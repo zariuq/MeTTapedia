@@ -14,6 +14,7 @@ import Mettapedia.Coalgebra.InitialFinal.Recursive
 import Mettapedia.Coalgebra.InitialFinal.QPFMeet
 import Mettapedia.Coalgebra.InitialFinal.Instances
 import Mettapedia.Coalgebra.InitialFinal.Controls
+import Mettapedia.Coalgebra.InitialFinal.RecursiveWellFounded
 
 /-!
 # Coalgebra
