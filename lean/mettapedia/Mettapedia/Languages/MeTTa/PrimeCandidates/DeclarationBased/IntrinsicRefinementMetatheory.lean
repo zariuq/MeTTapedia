@@ -1,3 +1,4 @@
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyArgumentTyping
 import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicRefinementAxis
 
 /-!
@@ -3550,12 +3551,9 @@ def budgetEstablishedIotaReceipt :
       (extension := .app (signatureEvidence (.var 8)) (.var 0))
     have weakened := afterBeforeBinder.weaken
       (extension := .app (signatureEvidence (.var 9)) (.var 1))
-    have afterJudgment := Presentation.HasType.appElim weakened
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      beforeTyping
-    have afterAfter := Presentation.HasType.appElim afterBefore afterTyping
-    have source := Presentation.HasType.appElim afterAfter refinementTyping
+    have source := applyArgs_hasType weakened
+      (.cons judgmentTyping (.cons beforeTyping (.cons afterTyping (.cons refinementTyping (.nil
+        _)))))
     convert source using 1
     all_goals decide
   targetTyping := by
@@ -3571,14 +3569,8 @@ def budgetEstablishedIotaReceipt :
         BudgetRefinementHasType budgetEstablishedIotaContext (.var 0)
           (.app (signatureEvidence (.var 10)) (.var 2)) := by
       exact Presentation.HasType.var 0
-    have afterJudgment := Presentation.HasType.appElim
-      (Presentation.HasType.var (R := budgetRefinementRules)
-        (Γ := budgetEstablishedIotaContext) (8 : Fin 11))
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      beforeEvidenceTyping
-    have target := Presentation.HasType.appElim afterBefore
-      afterEvidenceTyping
+    have target := applyArgs_hasType (Presentation.HasType.var (R := budgetRefinementRules) (Γ := budgetEstablishedIotaContext) (8 : Fin 11))
+      (.cons judgmentTyping (.cons beforeEvidenceTyping (.cons afterEvidenceTyping (.nil _))))
     convert target using 1
     all_goals decide
   evidence := by
@@ -3676,12 +3668,9 @@ def budgetRefutedIotaReceipt :
       (extension := .app (signatureObstruction (.var 8)) (.var 0))
     have weakened := afterBeforeBinder.weaken
       (extension := .app (signatureObstruction (.var 9)) (.var 1))
-    have afterJudgment := Presentation.HasType.appElim weakened
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      beforeTyping
-    have afterAfter := Presentation.HasType.appElim afterBefore afterTyping
-    have source := Presentation.HasType.appElim afterAfter refinementTyping
+    have source := applyArgs_hasType weakened
+      (.cons judgmentTyping (.cons beforeTyping (.cons afterTyping (.cons refinementTyping (.nil
+        _)))))
     convert source using 1
     all_goals decide
   targetTyping := by
@@ -3697,14 +3686,9 @@ def budgetRefutedIotaReceipt :
         BudgetRefinementHasType budgetRefutedIotaContext (.var 0)
           (.app (signatureObstruction (.var 10)) (.var 2)) := by
       exact Presentation.HasType.var 0
-    have afterJudgment := Presentation.HasType.appElim
-      (Presentation.HasType.var (R := budgetRefinementRules)
-        (Γ := budgetRefutedIotaContext) (7 : Fin 11))
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      beforeObstructionTyping
-    have target := Presentation.HasType.appElim afterBefore
-      afterObstructionTyping
+    have target := applyArgs_hasType (Presentation.HasType.var (R := budgetRefinementRules) (Γ := budgetRefutedIotaContext) (7 : Fin 11))
+      (.cons judgmentTyping (.cons beforeObstructionTyping (.cons afterObstructionTyping (.nil
+        _))))
     convert target using 1
     all_goals decide
   evidence := by
@@ -3782,12 +3766,9 @@ def budgetOutsideFragmentIotaReceipt :
         (extension := signatureJudgment (.var 7))
     have weakened := afterJudgmentBinder.weaken
       (extension := .app (signatureBoundary (.var 8)) (.var 0))
-    have afterJudgment := Presentation.HasType.appElim weakened
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      outcomeTyping
-    have afterAfter := Presentation.HasType.appElim afterBefore outcomeTyping
-    have source := Presentation.HasType.appElim afterAfter refinementTyping
+    have source := applyArgs_hasType weakened
+      (.cons judgmentTyping (.cons outcomeTyping (.cons outcomeTyping (.cons refinementTyping
+        (.nil _)))))
     convert source using 1
     all_goals decide
   targetTyping := by
@@ -3799,11 +3780,8 @@ def budgetOutsideFragmentIotaReceipt :
         BudgetRefinementHasType budgetOutsideFragmentIotaContext
           (.var 0) (.app (signatureBoundary (.var 9)) (.var 1)) := by
       exact Presentation.HasType.var 0
-    have afterJudgment := Presentation.HasType.appElim
-      (Presentation.HasType.var (R := budgetRefinementRules)
-        (Γ := budgetOutsideFragmentIotaContext) (5 : Fin 10))
-      judgmentTyping
-    have target := Presentation.HasType.appElim afterJudgment reasonTyping
+    have target := applyArgs_hasType (Presentation.HasType.var (R := budgetRefinementRules) (Γ := budgetOutsideFragmentIotaContext) (5 : Fin 10))
+      (.cons judgmentTyping (.cons reasonTyping (.nil _)))
     convert target using 1
     all_goals decide
   evidence := by
@@ -3901,12 +3879,9 @@ def budgetIncompleteIotaReceipt :
       (extension := .app (signatureFrontier (.var 8)) (.var 0))
     have weakened := afterBeforeBinder.weaken
       (extension := .app (signatureFrontier (.var 9)) (.var 1))
-    have afterJudgment := Presentation.HasType.appElim weakened
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      beforeTyping
-    have afterAfter := Presentation.HasType.appElim afterBefore afterTyping
-    have source := Presentation.HasType.appElim afterAfter refinementTyping
+    have source := applyArgs_hasType weakened
+      (.cons judgmentTyping (.cons beforeTyping (.cons afterTyping (.cons refinementTyping (.nil
+        _)))))
     convert source using 1
     all_goals decide
   targetTyping := by
@@ -3922,14 +3897,8 @@ def budgetIncompleteIotaReceipt :
         BudgetRefinementHasType budgetIncompleteIotaContext (.var 0)
           (.app (signatureFrontier (.var 10)) (.var 2)) := by
       exact Presentation.HasType.var 0
-    have afterJudgment := Presentation.HasType.appElim
-      (Presentation.HasType.var (R := budgetRefinementRules)
-        (Γ := budgetIncompleteIotaContext) (5 : Fin 11))
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      beforeFrontierTyping
-    have target := Presentation.HasType.appElim afterBefore
-      afterFrontierTyping
+    have target := applyArgs_hasType (Presentation.HasType.var (R := budgetRefinementRules) (Γ := budgetIncompleteIotaContext) (5 : Fin 11))
+      (.cons judgmentTyping (.cons beforeFrontierTyping (.cons afterFrontierTyping (.nil _))))
     convert target using 1
     all_goals decide
   evidence := by
@@ -4031,12 +4000,9 @@ def budgetIncompleteEstablishedIotaReceipt :
       (extension := .app (signatureFrontier (.var 8)) (.var 0))
     have weakened := afterFrontierBinder.weaken
       (extension := .app (signatureEvidence (.var 9)) (.var 1))
-    have afterJudgment := Presentation.HasType.appElim weakened
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      beforeTyping
-    have afterAfter := Presentation.HasType.appElim afterBefore afterTyping
-    have source := Presentation.HasType.appElim afterAfter refinementTyping
+    have source := applyArgs_hasType weakened
+      (.cons judgmentTyping (.cons beforeTyping (.cons afterTyping (.cons refinementTyping (.nil
+        _)))))
     convert source using 1
     all_goals decide
   targetTyping := by
@@ -4052,13 +4018,8 @@ def budgetIncompleteEstablishedIotaReceipt :
         BudgetRefinementHasType budgetIncompleteEstablishedIotaContext
           (.var 0) (.app (signatureEvidence (.var 10)) (.var 2)) := by
       exact Presentation.HasType.var 0
-    have afterJudgment := Presentation.HasType.appElim
-      (Presentation.HasType.var (R := budgetRefinementRules)
-        (Γ := budgetIncompleteEstablishedIotaContext) (4 : Fin 11))
-      judgmentTyping
-    have afterFrontier := Presentation.HasType.appElim afterJudgment
-      frontierTyping
-    have target := Presentation.HasType.appElim afterFrontier evidenceTyping
+    have target := applyArgs_hasType (Presentation.HasType.var (R := budgetRefinementRules) (Γ := budgetIncompleteEstablishedIotaContext) (4 : Fin 11))
+      (.cons judgmentTyping (.cons frontierTyping (.cons evidenceTyping (.nil _))))
     convert target using 1
     all_goals decide
   evidence := by
@@ -4159,12 +4120,9 @@ def budgetIncompleteRefutedIotaReceipt :
       (extension := .app (signatureFrontier (.var 8)) (.var 0))
     have weakened := afterFrontierBinder.weaken
       (extension := .app (signatureObstruction (.var 9)) (.var 1))
-    have afterJudgment := Presentation.HasType.appElim weakened
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      beforeTyping
-    have afterAfter := Presentation.HasType.appElim afterBefore afterTyping
-    have source := Presentation.HasType.appElim afterAfter refinementTyping
+    have source := applyArgs_hasType weakened
+      (.cons judgmentTyping (.cons beforeTyping (.cons afterTyping (.cons refinementTyping (.nil
+        _)))))
     convert source using 1
     all_goals decide
   targetTyping := by
@@ -4180,14 +4138,8 @@ def budgetIncompleteRefutedIotaReceipt :
         BudgetRefinementHasType budgetIncompleteRefutedIotaContext
           (.var 0) (.app (signatureObstruction (.var 10)) (.var 2)) := by
       exact Presentation.HasType.var 0
-    have afterJudgment := Presentation.HasType.appElim
-      (Presentation.HasType.var (R := budgetRefinementRules)
-        (Γ := budgetIncompleteRefutedIotaContext) (3 : Fin 11))
-      judgmentTyping
-    have afterFrontier := Presentation.HasType.appElim afterJudgment
-      frontierTyping
-    have target := Presentation.HasType.appElim afterFrontier
-      obstructionTyping
+    have target := applyArgs_hasType (Presentation.HasType.var (R := budgetRefinementRules) (Γ := budgetIncompleteRefutedIotaContext) (3 : Fin 11))
+      (.cons judgmentTyping (.cons frontierTyping (.cons obstructionTyping (.nil _))))
     convert target using 1
     all_goals decide
   evidence := by

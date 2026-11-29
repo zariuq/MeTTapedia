@@ -2,6 +2,7 @@ import Mettapedia.Logic.LP.RuntimeMaterialize
 import Mettapedia.Logic.LP.RuntimeClauseEntry
 import Mettapedia.Logic.LP.RuntimeException
 import Mettapedia.Logic.LP.RuntimeTermHash
+import Mettapedia.Machines.ScopedCommit
 
 /-!
 # Demand-driven execution of typed LP clauses
@@ -30,6 +31,7 @@ namespace Mettapedia.Logic.LP
 namespace RuntimeQuery
 
 open RuntimeTerm RuntimeMaterialize
+open Mettapedia.Machines
 
 /-- Runtime hooks whose control behavior must be handled by the query engine.
 Only cut is needed for the pure-clause kernel; further built-ins extend this
@@ -1434,10 +1436,10 @@ structure TransactionHandlerCore where
   checkpoint : Memory.Checkpoint
   choiceDepth : Nat
 
-/-- Success behavior attached to one return frame.  `hard` discards the
-conditional marker together with condition-local alternatives.  `soft`
-discards only its distinguished else marker, leaving condition alternatives
-available for later answers. -/
+/-- Success behavior attached to one return frame. `hard` discards the
+conditional marker together with condition-local alternatives. `soft`
+disables else in its marker while leaving condition alternatives available
+for later answers. -/
 inductive ReturnCommit where
   | ordinary
   | hard (mark : Nat)
@@ -1562,10 +1564,10 @@ inductive ChoicePointCore (σ : LPSignature)
     (Instruction SourceClause : Type*) where
   | clause (cursor : ClauseCursorCore σ Instruction SourceClause)
   | branch (alternative : BranchChoiceCore σ Instruction)
-  /-- The else alternative of soft if-then-else.  Its distinct constructor
-  lets the success frame remove exactly this delimiter while preserving all
-  condition alternatives above it. -/
-  | softElse (alternative : BranchChoiceCore σ Instruction)
+  /-- The else continuation of a soft conditional. After a condition succeeds,
+  the slot remains until exhausted so depths captured by newer alternatives
+  still refer to their original boundaries. -/
+  | softElse (alternative : Option (BranchChoiceCore σ Instruction))
   /-- Backtracking to this sentinel means the generator is exhausted. -/
   | collection (boundary : CollectionChoiceCore σ Instruction)
   /-- Database transaction rollback sentinel. -/
@@ -1768,19 +1770,18 @@ theorem clausesFor_append {σ : LPSignature} [DecidableEq σ.relationSymbols]
       clausesFor left symbol ++ clausesFor right symbol := by
   simp [clausesFor]
 
-/-- Keep exactly the oldest `mark` entries of a newest-first choice stack. -/
-def retainBottom (mark : Nat) (choices : List α) : List α :=
-  choices.drop (choices.length - mark)
+abbrev retainBottom (mark : Nat) (choices : List α) : List α :=
+  ScopedCommit.retainBottom mark choices
 
 theorem retainBottom_length_of_le {mark : Nat} {choices : List α}
     (h : mark ≤ choices.length) :
     (retainBottom mark choices).length = mark := by
-  simp [retainBottom, Nat.sub_sub_self h]
+  simp [retainBottom, ScopedCommit.retainBottom, Nat.sub_sub_self h]
 
 @[simp]
 theorem retainBottom_all (choices : List α) :
     retainBottom choices.length choices = choices := by
-  simp [retainBottom]
+  simp [retainBottom, ScopedCommit.retainBottom]
 
 /-! ## Opening and closing a query -/
 
@@ -2494,7 +2495,9 @@ def backtrackStep {σ : LPSignature} [DecidableEq σ.scoped.vars]
             phase := .select cursor
           } none
   | .branch alternative :: older => resumeBranchStep state alternative older
-  | .softElse alternative :: older => resumeBranchStep state alternative older
+  | .softElse (some alternative) :: older => resumeBranchStep state alternative older
+  | .softElse none :: older =>
+      .next { state with choices := older, phase := .backtrack } none
   | .collection boundary :: older =>
       finalizeCollectionStep state boundary older
   | .transaction boundary :: older =>
@@ -2521,22 +2524,31 @@ def backtrackStep {σ : LPSignature} [DecidableEq σ.scoped.vars]
             phase := .databaseClauseSelect cursor
           } none
 
-/-- Remove the soft-conditional delimiter immediately above the `mark` oldest
-choices.  The stack is newest first.  If that delimiter was already removed,
-the function is the identity; this is what permits each later condition answer
-to pass through the same saved success frame without committing the condition.
--/
-def eraseSoftElseAboveBottom (mark : Nat) :
+/-- Discard the saved else continuation at `mark` and retain its slot. Later
+condition answers reuse their saved depths, including when they execute cut. -/
+def commitSoftElse (mark : Nat) :
     List (ChoicePointCore σ Instruction SourceClause) →
       List (ChoicePointCore σ Instruction SourceClause)
   | [] => []
   | choice :: older =>
       if older.length = mark then
         match choice with
-        | .softElse _ => older
+        | .softElse _ => .softElse none :: older
         | _ => choice :: older
       else
-        choice :: eraseSoftElseAboveBottom mark older
+        choice :: commitSoftElse mark older
+
+@[simp]
+theorem commitSoftElse_length (mark : Nat)
+    (choices : List (ChoicePointCore σ Instruction SourceClause)) :
+    (commitSoftElse mark choices).length = choices.length := by
+  induction choices with
+  | nil => rfl
+  | cons choice older ih =>
+      simp only [commitSoftElse]
+      split
+      · cases choice <;> rfl
+      · simp [ih]
 
 /-- An empty current goal stack either returns to its caller frame or yields
 one answer at the outermost query. -/
@@ -2582,7 +2594,7 @@ def emptyCurrentStep {σ : LPSignature}
                 cutDepth := frame.callerCutDepth
                 frames
               }
-              choices := eraseSoftElseAboveBottom mark state.choices
+              choices := commitSoftElse mark state.choices
             } none
           else
             failWith state (.invalidCommitDepth mark state.choices.length)
@@ -2961,7 +2973,7 @@ def ifThenElseStep {σ : LPSignature}
   } none
 
 /-- Enter soft if-then-else on the same choice stack.  Its else continuation is
-tagged as a delimiter.  Each condition success removes only that delimiter,
+tagged as a delimiter.  Each condition success disables that continuation,
 so other condition alternatives remain available and run the then branch in
 source order. -/
 @[simp]
@@ -2990,7 +3002,7 @@ def softIfThenElseStep {σ : LPSignature}
       cutDepth := mark + 1
       frames := success :: state.control.frames
     }
-    choices := .softElse alternative :: state.choices
+    choices := .softElse (some alternative) :: state.choices
   } none
 
 /-- Enter `once/1` as a hard commit without an else marker.  Failure simply
@@ -4602,6 +4614,23 @@ theorem unifyingStep_singleSided_accepts_fresh_writes {σ : LPSignature}
       } none := by
   simp [unifyingStep, hProtected]
 
+/-- Cut keeps the exact caller suffix, including its saved continuations and
+their checkpoints, and continues in the current memory. -/
+theorem cutStep_retains_suffix {σ : LPSignature}
+    (state : StateCore σ Instruction SourceClause)
+    (newer older : List (ChoicePointCore σ Instruction SourceClause))
+    (rest : List Instruction)
+    (hChoices : state.choices = newer ++ older)
+    (hDepth : state.control.cutDepth = older.length) :
+    cutStep state rest =
+      .next {
+        state with
+        control := { state.control with current := rest }
+        choices := older
+      } none := by
+  rw [cutStep, hDepth, hChoices, dif_pos (by simp)]
+  simp only [retainBottom, ScopedCommit.retainBottom_append]
+
 /-- A cut whose captured depth is exactly the older suffix removes a newest
 structured branch while retaining every older caller alternative. -/
 theorem cutStep_prunes_newest_branch {σ : LPSignature}
@@ -4616,8 +4645,8 @@ theorem cutStep_prunes_newest_branch {σ : LPSignature}
         state with
         control := { state.control with current := rest }
         choices := older
-      } none := by
-  simp [cutStep, hChoices, hDepth, retainBottom]
+      } none :=
+  cutStep_retains_suffix state [.branch alternative] older rest hChoices hDepth
 
 /-- A hard conditional stores its else branch at the current checkpoint, runs
 the condition under a local cut depth that retains that branch, and installs a
@@ -4671,18 +4700,17 @@ theorem emptyCurrentStep_commit_of_depth {σ : LPSignature}
       } none := by
   simp [emptyCurrentStep, hFrames, hCollection, hTransaction, hCommit, hDepth]
 
-/-- Soft success removes its else marker at the marked boundary but preserves
-all choices created by the condition. -/
-theorem eraseSoftElseAboveBottom_marker
+/-- Soft success disables the else continuation and keeps its position. -/
+theorem commitSoftElse_at_marker
     (newer older : List (ChoicePointCore σ Instruction SourceClause))
-    (alternative : BranchChoiceCore σ Instruction) :
-    eraseSoftElseAboveBottom older.length
+    (alternative : Option (BranchChoiceCore σ Instruction)) :
+    commitSoftElse older.length
         (newer ++ .softElse alternative :: older) =
-      newer ++ older := by
+      newer ++ .softElse none :: older := by
   induction newer with
-  | nil => simp [eraseSoftElseAboveBottom]
+  | nil => simp [commitSoftElse]
   | cons choice newer ih =>
-      simp [eraseSoftElseAboveBottom, ih]
+      simp [commitSoftElse, ih]
       omega
 
 /-- A soft conditional installs the distinguished else marker and a soft
@@ -4702,14 +4730,14 @@ theorem softIfThenElseStep_exact {σ : LPSignature}
             commit := .soft state.choices.length
           } :: state.control.frames
         }
-        choices := .softElse {
+        choices := .softElse (some {
           checkpoint := state.memory.checkpoint
           control := {
             current := elseBranch ++ rest
             cutDepth := state.control.cutDepth
             frames := state.control.frames
           }
-        } :: state.choices
+        }) :: state.choices
       } none := rfl
 
 /-- A failed soft condition resumes the tagged else continuation after exact
@@ -4720,7 +4748,7 @@ theorem backtrackStep_softElse_of_restore {σ : LPSignature}
     (alternative : BranchChoiceCore σ Instruction)
     (older : List (ChoicePointCore σ Instruction SourceClause))
     (memory : Memory σ.scoped)
-    (hChoices : state.choices = .softElse alternative :: older)
+    (hChoices : state.choices = .softElse (some alternative) :: older)
     (hRestore : state.memory.restorePreserving state.persistentHeapFloor
       alternative.checkpoint = .ok memory) :
     backtrackStep state =
@@ -4733,14 +4761,25 @@ theorem backtrackStep_softElse_of_restore {σ : LPSignature}
       } none := by
   simp [backtrackStep, resumeBranchStep, hChoices, hRestore]
 
-/-- Each soft-condition success erases exactly the else delimiter.  Newer
-condition alternatives and older caller alternatives both survive. -/
+/-- Exhausting a committed soft condition consumes the now-empty slot.
+The next older choice still owns its original checkpoint. -/
+theorem backtrackStep_committedSoftElse {σ : LPSignature}
+    [DecidableEq σ.scoped.vars]
+    (state : StateCore σ Instruction SourceClause)
+    (older : List (ChoicePointCore σ Instruction SourceClause))
+    (hChoices : state.choices = .softElse none :: older) :
+    backtrackStep state =
+      .next { state with choices := older, phase := .backtrack } none := by
+  simp [backtrackStep, hChoices]
+
+/-- Each soft-condition success disables else. Both the active and already
+committed marker take the same path on later successes. -/
 theorem emptyCurrentStep_soft_of_marker {σ : LPSignature}
     (state : StateCore σ Instruction SourceClause)
     (frame : ReturnFrameCore σ Instruction)
     (frames : List (ReturnFrameCore σ Instruction))
     (newer older : List (ChoicePointCore σ Instruction SourceClause))
-    (alternative : BranchChoiceCore σ Instruction)
+    (alternative : Option (BranchChoiceCore σ Instruction))
     (hFrames : state.control.frames = frame :: frames)
     (hCollection : frame.collection = none)
     (hTransaction : frame.transaction = none)
@@ -4754,10 +4793,10 @@ theorem emptyCurrentStep_soft_of_marker {σ : LPSignature}
           cutDepth := frame.callerCutDepth
           frames
         }
-        choices := newer ++ older
+        choices := newer ++ .softElse none :: older
       } none := by
   simp [emptyCurrentStep, hFrames, hCollection, hTransaction, hCommit, hChoices,
-    eraseSoftElseAboveBottom_marker]
+    commitSoftElse_at_marker]
   omega
 
 /-- `once/1` installs one hard-success frame at the current choice depth and

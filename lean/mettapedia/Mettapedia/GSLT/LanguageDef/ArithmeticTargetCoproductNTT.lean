@@ -336,7 +336,8 @@ theorem external_rule_premises_commute :
         ExternalCallMachine.branchRule, ExternalCallMachine.callRule,
         ExternalCallMachine.returnFaultRule,
         ExternalCallMachine.consumeFuel, ExternalCallMachine.fetch,
-        ExternalCallMachine.query, List.mem_cons, List.mem_nil_iff,
+        ExternalCallMachine.query, List.flatMap_cons, List.flatMap_nil, baseQueries,
+        List.cons_append, List.nil_append, List.mem_cons, List.mem_nil_iff,
         or_false] at premiseMembership
     all_goals aesop
   obtain ⟨relation, arguments, rfl⟩ := relationForm
@@ -366,7 +367,8 @@ theorem radix_rule_premises_commute :
         RadixDigitLanguageDef.resourceFaultTransition,
         RadixDigitLanguageDef.faultTransition,
         RadixDigitLanguageDef.fetchedPremises,
-        RadixDigitLanguageDef.query, List.mem_cons, List.mem_nil_iff,
+        RadixDigitLanguageDef.query, List.flatMap_cons, List.flatMap_nil, baseQueries,
+        List.cons_append, List.nil_append, List.mem_cons, List.mem_nil_iff,
         or_false] at premiseMembership
     all_goals aesop
   obtain ⟨relation, arguments, rfl⟩ := relationForm

@@ -51,6 +51,16 @@ wiring is arithmetic and a caller may reserve a disjoint range for a sibling.
 sense of `Inertness.Linear`, so no name in it has two possible partners. With
 that and the size equality, `assemble` is a compiler with both a cost theorem
 and a non-interference theorem.
+
+## References
+
+- K. Honda and N. Yoshida, *Combinatory Representation of Mobile Processes*,
+  POPL 1994, pp. 348–360.
+- L. G. Meredith and M. Radestock, *A Reflective Higher-Order Calculus*,
+  ENTCS 141(5):49–67, 2005.
+- G. Huet, *The Zipper*, Journal of Functional Programming 7(5):549–554, 1997.
+- C. McBride, *The Derivative of a Regular Type is its Type of One-Hole Contexts*,
+  2001.
 -/
 import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NameGrowth
 import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Inertness
@@ -98,31 +108,17 @@ def fill : NameContext → Comb → Comb
 count, is what the compiled chain costs. -/
 def weight : NameContext → ℕ
   | hole => 0
-  | parLeft ctx _ => ctx.weight + 2
-  | parRight _ ctx => ctx.weight + 2
-  | msgLeft ctx _ => ctx.weight + 2
-  | msgRight _ ctx => ctx.weight + 2
-  | ddSubject ctx _ _ => ctx.weight + 3
-  | ddFirst _ ctx _ => ctx.weight + 3
-  | ddSecond _ _ ctx => ctx.weight + 3
-  | sySubject ctx _ _ => ctx.weight + 3
-  | syFirst _ ctx _ => ctx.weight + 3
-  | sySecond _ _ ctx => ctx.weight + 3
+  | parLeft ctx _ | parRight _ ctx | msgLeft ctx _ | msgRight _ ctx => ctx.weight + 2
+  | ddSubject ctx _ _ | ddFirst _ ctx _ | ddSecond _ _ ctx
+  | sySubject ctx _ _ | syFirst _ ctx _ | sySecond _ _ ctx => ctx.weight + 3
 
 /-- How many slots a compiled context reserves: three per node, so a caller can
 hand a sibling a disjoint range by advancing this far. -/
 def slotsUsed : NameContext → ℕ
   | hole => 0
-  | parLeft ctx _ => ctx.slotsUsed + 3
-  | parRight _ ctx => ctx.slotsUsed + 3
-  | msgLeft ctx _ => ctx.slotsUsed + 3
-  | msgRight _ ctx => ctx.slotsUsed + 3
-  | ddSubject ctx _ _ => ctx.slotsUsed + 3
-  | ddFirst _ ctx _ => ctx.slotsUsed + 3
-  | ddSecond _ _ ctx => ctx.slotsUsed + 3
-  | sySubject ctx _ _ => ctx.slotsUsed + 3
-  | syFirst _ ctx _ => ctx.slotsUsed + 3
-  | sySecond _ _ ctx => ctx.slotsUsed + 3
+  | parLeft ctx _ | parRight _ ctx | msgLeft ctx _ | msgRight _ ctx
+  | ddSubject ctx _ _ | ddFirst _ ctx _ | ddSecond _ _ ctx
+  | sySubject ctx _ _ | syFirst _ ctx _ | sySecond _ _ ctx => ctx.slotsUsed + 3
 
 end NameContext
 
@@ -189,41 +185,31 @@ def assemble (s : Comb) : NameContext → Comb → Comb → ℕ → Comb
 
 /-! ## The traces -/
 
+private theorem node_reaches_shell {sub inName payload mid w shell target result : Comb}
+    (ih : ReachesFull (par sub (mm inName payload)) (mm mid w))
+    (hRearrange : components (par (mm mid w) shell) = components target)
+    (fire : ReachesFull target result) :
+    ReachesFull (par (par sub shell) (mm inName payload)) result :=
+  ReachesFull.trans
+    (ReachesFull.congruent (cong_of_components (by simp only [components]; ac_rfl)))
+    (ReachesFull.trans (ReachesFull.parLeft _ ih)
+      (ReachesFull.trans (ReachesFull.congruent (cong_of_components hRearrange)) fire))
+
 /-- **A binary node.**  A sub-assembly emitting at `mid`, one statically known
 sibling, and a constructor reading both. -/
 theorem node_reaches {sub inName payload mid w s1 v1 atom result : Comb}
     (ih : ReachesFull (par sub (mm inName payload)) (mm mid w))
     (fire : ReachesFull (par atom (par (mm mid w) (mm s1 v1))) result) :
-    ReachesFull (par (par sub (par (mm s1 v1) atom)) (mm inName payload)) result := by
-  refine ReachesFull.trans (ReachesFull.congruent (cong_of_components (show
-      components (par (par sub (par (mm s1 v1) atom)) (mm inName payload))
-        = components (par (par sub (mm inName payload)) (par (mm s1 v1) atom))
-      from by simp only [components]; ac_rfl))) ?_
-  refine ReachesFull.trans (ReachesFull.parLeft _ ih) ?_
-  refine ReachesFull.trans (ReachesFull.congruent (cong_of_components (show
-      components (par (mm mid w) (par (mm s1 v1) atom))
-        = components (par atom (par (mm mid w) (mm s1 v1)))
-      from by simp only [components]; ac_rfl))) ?_
-  exact fire
+    ReachesFull (par (par sub (par (mm s1 v1) atom)) (mm inName payload)) result :=
+  node_reaches_shell ih (by simp only [components]; ac_rfl) fire
 
 /-- **A ternary node.**  The same, with two statically known siblings. -/
 theorem node_reaches3 {sub inName payload mid w s1 v1 s2 v2 atom result : Comb}
     (ih : ReachesFull (par sub (mm inName payload)) (mm mid w))
     (fire : ReachesFull (par atom (par (mm mid w) (par (mm s1 v1) (mm s2 v2)))) result) :
     ReachesFull (par (par sub (par (mm s1 v1) (par (mm s2 v2) atom)))
-      (mm inName payload)) result := by
-  refine ReachesFull.trans (ReachesFull.congruent (cong_of_components (show
-      components (par (par sub (par (mm s1 v1) (par (mm s2 v2) atom)))
-          (mm inName payload))
-        = components (par (par sub (mm inName payload))
-          (par (mm s1 v1) (par (mm s2 v2) atom)))
-      from by simp only [components]; ac_rfl))) ?_
-  refine ReachesFull.trans (ReachesFull.parLeft _ ih) ?_
-  refine ReachesFull.trans (ReachesFull.congruent (cong_of_components (show
-      components (par (mm mid w) (par (mm s1 v1) (par (mm s2 v2) atom)))
-        = components (par atom (par (mm mid w) (par (mm s1 v1) (mm s2 v2))))
-      from by simp only [components]; ac_rfl))) ?_
-  exact fire
+      (mm inName payload)) result :=
+  node_reaches_shell ih (by simp only [components]; ac_rfl) fire
 
 /-- The constructor reads its children in its own argument order; when the hole
 is not the first child the message block is permuted first. -/
@@ -245,61 +231,41 @@ theorem assemble_reaches (s : Comb) : ∀ (ctx : NameContext) (inName outName : 
   | .hole, inName, outName, _, v =>
       ReachesFull.ofReaches (Reaches.single (StepMinus.forward outName v (Cong.refl inName)))
   | .parLeft ctx right, inName, outName, offset, v =>
-      node_reaches (assemble_reaches s ctx inName (slot s offset)
-          (offset + 3) v)
-        (ReachesFull.single (Step.buildPar outName (ctx.fill v) right
-          (Cong.refl _) (Cong.refl _)))
+      node_reaches (assemble_reaches s ctx inName (slot s offset) (offset + 3) v)
+        (.single (.buildPar outName (ctx.fill v) right (.refl _) (.refl _)))
   | .msgLeft ctx payload, inName, outName, offset, v =>
-      node_reaches (assemble_reaches s ctx inName (slot s offset)
-          (offset + 3) v)
-        (ReachesFull.single (Step.buildMsg outName (ctx.fill v) payload
-          (Cong.refl _) (Cong.refl _)))
+      node_reaches (assemble_reaches s ctx inName (slot s offset) (offset + 3) v)
+        (.single (.buildMsg outName (ctx.fill v) payload (.refl _) (.refl _)))
   | .parRight left ctx, inName, outName, offset, v =>
-      node_reaches (assemble_reaches s ctx inName (slot s offset)
-          (offset + 3) v)
+      node_reaches (assemble_reaches s ctx inName (slot s offset) (offset + 3) v)
         (fire_after_reorder (by simp only [components]; ac_rfl)
-          (ReachesFull.single (Step.buildPar outName left (ctx.fill v)
-            (Cong.refl _) (Cong.refl _))))
+          (.single (.buildPar outName left (ctx.fill v) (.refl _) (.refl _))))
   | .msgRight subject ctx, inName, outName, offset, v =>
-      node_reaches (assemble_reaches s ctx inName (slot s offset)
-          (offset + 3) v)
+      node_reaches (assemble_reaches s ctx inName (slot s offset) (offset + 3) v)
         (fire_after_reorder (by simp only [components]; ac_rfl)
-          (ReachesFull.single (Step.buildMsg outName subject (ctx.fill v)
-            (Cong.refl _) (Cong.refl _))))
+          (.single (.buildMsg outName subject (ctx.fill v) (.refl _) (.refl _))))
   | .ddSubject ctx b c, inName, outName, offset, v =>
-      node_reaches3 (assemble_reaches s ctx inName (slot s offset)
-          (offset + 3) v)
-        (ReachesFull.single (Step.buildDup outName (ctx.fill v) b c
-          (Cong.refl _) (Cong.refl _) (Cong.refl _)))
+      node_reaches3 (assemble_reaches s ctx inName (slot s offset) (offset + 3) v)
+        (.single (.buildDup outName (ctx.fill v) b c (.refl _) (.refl _) (.refl _)))
   | .sySubject ctx b c, inName, outName, offset, v =>
-      node_reaches3 (assemble_reaches s ctx inName (slot s offset)
-          (offset + 3) v)
-        (ReachesFull.single (Step.buildSyn outName (ctx.fill v) b c
-          (Cong.refl _) (Cong.refl _) (Cong.refl _)))
+      node_reaches3 (assemble_reaches s ctx inName (slot s offset) (offset + 3) v)
+        (.single (.buildSyn outName (ctx.fill v) b c (.refl _) (.refl _) (.refl _)))
   | .ddFirst a ctx c, inName, outName, offset, v =>
-      node_reaches3 (assemble_reaches s ctx inName (slot s offset)
-          (offset + 3) v)
+      node_reaches3 (assemble_reaches s ctx inName (slot s offset) (offset + 3) v)
         (fire_after_reorder (by simp only [components]; ac_rfl)
-          (ReachesFull.single (Step.buildDup outName a (ctx.fill v) c
-            (Cong.refl _) (Cong.refl _) (Cong.refl _))))
+          (.single (.buildDup outName a (ctx.fill v) c (.refl _) (.refl _) (.refl _))))
   | .ddSecond a b ctx, inName, outName, offset, v =>
-      node_reaches3 (assemble_reaches s ctx inName (slot s offset)
-          (offset + 3) v)
+      node_reaches3 (assemble_reaches s ctx inName (slot s offset) (offset + 3) v)
         (fire_after_reorder (by simp only [components]; ac_rfl)
-          (ReachesFull.single (Step.buildDup outName a b (ctx.fill v)
-            (Cong.refl _) (Cong.refl _) (Cong.refl _))))
+          (.single (.buildDup outName a b (ctx.fill v) (.refl _) (.refl _) (.refl _))))
   | .syFirst a ctx c, inName, outName, offset, v =>
-      node_reaches3 (assemble_reaches s ctx inName (slot s offset)
-          (offset + 3) v)
+      node_reaches3 (assemble_reaches s ctx inName (slot s offset) (offset + 3) v)
         (fire_after_reorder (by simp only [components]; ac_rfl)
-          (ReachesFull.single (Step.buildSyn outName a (ctx.fill v) c
-            (Cong.refl _) (Cong.refl _) (Cong.refl _))))
+          (.single (.buildSyn outName a (ctx.fill v) c (.refl _) (.refl _) (.refl _))))
   | .sySecond a b ctx, inName, outName, offset, v =>
-      node_reaches3 (assemble_reaches s ctx inName (slot s offset)
-          (offset + 3) v)
+      node_reaches3 (assemble_reaches s ctx inName (slot s offset) (offset + 3) v)
         (fire_after_reorder (by simp only [components]; ac_rfl)
-          (ReachesFull.single (Step.buildSyn outName a b (ctx.fill v)
-            (Cong.refl _) (Cong.refl _) (Cong.refl _))))
+          (.single (.buildSyn outName a b (ctx.fill v) (.refl _) (.refl _) (.refl _))))
 
 /-! ## The arity law -/
 
@@ -332,8 +298,7 @@ theorem collapsed_constructor_realized (s : Comb) (ctx : NameContext)
     ReachesFull (par (assemble s ctx inName outName 0) (mm inName v))
         (mm outName (ctx.fill v))
       ∧ atomCount (assemble s ctx inName outName 0) = ctx.weight + 1 :=
-  ⟨assemble_reaches s ctx inName outName 0 v,
-    atomCount_assemble s ctx inName outName 0⟩
+  ⟨assemble_reaches s ctx inName outName 0 v, atomCount_assemble s ctx inName outName 0⟩
 
 /-- The converse direction, recorded: each member of the constructor family is
 the collapsed atom at a one-hole context of a single node, so neither form
@@ -360,185 +325,96 @@ theorem speakingSubjects_par (p q : Comb) :
 present them. -/
 def listeningIndices : NameContext → ℕ → List ℕ
   | .hole, _ => []
-  | .parLeft ctx _, d => listeningIndices ctx (d + 3) ++ [d, d + 1]
-  | .parRight _ ctx, d => listeningIndices ctx (d + 3) ++ [d + 1, d]
-  | .msgLeft ctx _, d => listeningIndices ctx (d + 3) ++ [d, d + 1]
-  | .msgRight _ ctx, d => listeningIndices ctx (d + 3) ++ [d + 1, d]
-  | .ddSubject ctx _ _, d => listeningIndices ctx (d + 3) ++ [d, d + 1, d + 2]
-  | .ddFirst _ ctx _, d => listeningIndices ctx (d + 3) ++ [d + 1, d, d + 2]
-  | .ddSecond _ _ ctx, d => listeningIndices ctx (d + 3) ++ [d + 1, d + 2, d]
-  | .sySubject ctx _ _, d => listeningIndices ctx (d + 3) ++ [d, d + 1, d + 2]
-  | .syFirst _ ctx _, d => listeningIndices ctx (d + 3) ++ [d + 1, d, d + 2]
-  | .sySecond _ _ ctx, d => listeningIndices ctx (d + 3) ++ [d + 1, d + 2, d]
+  | .parLeft ctx _, d | .msgLeft ctx _, d => listeningIndices ctx (d + 3) ++ [d, d + 1]
+  | .parRight _ ctx, d | .msgRight _ ctx, d => listeningIndices ctx (d + 3) ++ [d + 1, d]
+  | .ddSubject ctx _ _, d | .sySubject ctx _ _, d =>
+      listeningIndices ctx (d + 3) ++ [d, d + 1, d + 2]
+  | .ddFirst _ ctx _, d | .syFirst _ ctx _, d =>
+      listeningIndices ctx (d + 3) ++ [d + 1, d, d + 2]
+  | .ddSecond _ _ ctx, d | .sySecond _ _ ctx, d =>
+      listeningIndices ctx (d + 3) ++ [d + 1, d + 2, d]
 
 /-- The slot indices the compiled soup speaks at: one per statically known
 sibling. -/
 def speakingIndices : NameContext → ℕ → List ℕ
   | .hole, _ => []
-  | .parLeft ctx _, d => speakingIndices ctx (d + 3) ++ [d + 1]
-  | .parRight _ ctx, d => speakingIndices ctx (d + 3) ++ [d + 1]
-  | .msgLeft ctx _, d => speakingIndices ctx (d + 3) ++ [d + 1]
-  | .msgRight _ ctx, d => speakingIndices ctx (d + 3) ++ [d + 1]
-  | .ddSubject ctx _ _, d => speakingIndices ctx (d + 3) ++ [d + 1, d + 2]
-  | .ddFirst _ ctx _, d => speakingIndices ctx (d + 3) ++ [d + 1, d + 2]
-  | .ddSecond _ _ ctx, d => speakingIndices ctx (d + 3) ++ [d + 1, d + 2]
-  | .sySubject ctx _ _, d => speakingIndices ctx (d + 3) ++ [d + 1, d + 2]
-  | .syFirst _ ctx _, d => speakingIndices ctx (d + 3) ++ [d + 1, d + 2]
-  | .sySecond _ _ ctx, d => speakingIndices ctx (d + 3) ++ [d + 1, d + 2]
+  | .parLeft ctx _, d | .parRight _ ctx, d | .msgLeft ctx _, d | .msgRight _ ctx, d =>
+      speakingIndices ctx (d + 3) ++ [d + 1]
+  | .ddSubject ctx _ _, d | .ddFirst _ ctx _, d | .ddSecond _ _ ctx, d
+  | .sySubject ctx _ _, d | .syFirst _ ctx _, d | .sySecond _ _ ctx, d =>
+      speakingIndices ctx (d + 3) ++ [d + 1, d + 2]
+
+/-- One inductive step for any bottom-up three-slot allocator over `NameContext`:
+range containment `[d, d + ctx.slotsUsed)` and pairwise distinctness follow
+simultaneously from local range `[d, d + 3)` and local distinctness. -/
+private theorem slotIndices_step {f : NameContext → ℕ → List ℕ} {ctx' ctx : NameContext} {d : ℕ}
+    {tail : List ℕ}
+    (hSlots : ctx'.slotsUsed = ctx.slotsUsed + 3)
+    (hEq : f ctx' d = f ctx (d + 3) ++ tail)
+    (hTailNodup : tail.Nodup)
+    (hTailRange : ∀ j ∈ tail, d ≤ j ∧ j < d + 3)
+    (ih : (∀ i ∈ f ctx (d + 3), d + 3 ≤ i ∧ i < d + 3 + ctx.slotsUsed) ∧
+      (f ctx (d + 3)).Nodup) :
+    (∀ i ∈ f ctx' d, d ≤ i ∧ i < d + ctx'.slotsUsed) ∧ (f ctx' d).Nodup := by
+  rw [hEq, hSlots]
+  refine ⟨fun i hi => ?_, List.nodup_append.mpr ⟨ih.2, hTailNodup, fun a ha b hb => ?_⟩⟩
+  · rcases List.mem_append.mp hi with h | h
+    · obtain ⟨h1, h2⟩ := ih.1 i h; omega
+    · obtain ⟨h1, h2⟩ := hTailRange i h; omega
+  · obtain ⟨ha1, _⟩ := ih.1 a ha
+    obtain ⟨_, hb2⟩ := hTailRange b hb
+    omega
+
+private theorem listeningIndices_spec (ctx : NameContext) (d : ℕ) :
+    (∀ i ∈ listeningIndices ctx d, d ≤ i ∧ i < d + ctx.slotsUsed) ∧
+      (listeningIndices ctx d).Nodup := by
+  induction ctx generalizing d with
+  | hole => simp [listeningIndices]
+  | _ =>
+      rename_i ih
+      exact slotIndices_step rfl rfl (by simp)
+        (fun j hj => by simp only [List.mem_cons, List.not_mem_nil, or_false] at hj; omega)
+        (ih (d + 3))
+
+private theorem speakingIndices_spec (ctx : NameContext) (d : ℕ) :
+    (∀ i ∈ speakingIndices ctx d, d ≤ i ∧ i < d + ctx.slotsUsed) ∧
+      (speakingIndices ctx d).Nodup := by
+  induction ctx generalizing d with
+  | hole => simp [speakingIndices]
+  | _ =>
+      rename_i ih
+      exact slotIndices_step rfl rfl (by simp)
+        (fun j hj => by simp only [List.mem_cons, List.not_mem_nil, or_false] at hj; omega)
+        (ih (d + 3))
 
 /-- Every wiring index belongs to the node's own offset or deeper. -/
-theorem le_of_mem_listeningIndices : ∀ (ctx : NameContext) (d i : ℕ),
-    i ∈ listeningIndices ctx d → d ≤ i
-  | .hole, _, _, h => by simp [listeningIndices] at h
-  | .parLeft ctx _, d, i, h
-  | .parRight _ ctx, d, i, h
-  | .msgLeft ctx _, d, i, h
-  | .msgRight _ ctx, d, i, h => by
-      simp only [listeningIndices, List.mem_append, List.mem_cons,
-        List.not_mem_nil, or_false] at h
-      rcases h with h | h
-      · have := le_of_mem_listeningIndices ctx (d + 3) i h; omega
-      · rcases h with rfl | rfl <;> omega
-  | .ddSubject ctx _ _, d, i, h
-  | .ddFirst _ ctx _, d, i, h
-  | .ddSecond _ _ ctx, d, i, h
-  | .sySubject ctx _ _, d, i, h
-  | .syFirst _ ctx _, d, i, h
-  | .sySecond _ _ ctx, d, i, h => by
-      simp only [listeningIndices, List.mem_append, List.mem_cons,
-        List.not_mem_nil, or_false] at h
-      rcases h with h | h
-      · have := le_of_mem_listeningIndices ctx (d + 3) i h; omega
-      · rcases h with rfl | rfl | rfl <;> omega
+theorem le_of_mem_listeningIndices (ctx : NameContext) (d i : ℕ)
+    (h : i ∈ listeningIndices ctx d) : d ≤ i :=
+  ((listeningIndices_spec ctx d).1 i h).1
 
-theorem le_of_mem_speakingIndices : ∀ (ctx : NameContext) (d i : ℕ),
-    i ∈ speakingIndices ctx d → d ≤ i
-  | .hole, _, _, h => by simp [speakingIndices] at h
-  | .parLeft ctx _, d, i, h
-  | .parRight _ ctx, d, i, h
-  | .msgLeft ctx _, d, i, h
-  | .msgRight _ ctx, d, i, h => by
-      simp only [speakingIndices, List.mem_append, List.mem_cons,
-        List.not_mem_nil, or_false] at h
-      rcases h with h | h
-      · have := le_of_mem_speakingIndices ctx (d + 3) i h; omega
-      · subst h; omega
-  | .ddSubject ctx _ _, d, i, h
-  | .ddFirst _ ctx _, d, i, h
-  | .ddSecond _ _ ctx, d, i, h
-  | .sySubject ctx _ _, d, i, h
-  | .syFirst _ ctx _, d, i, h
-  | .sySecond _ _ ctx, d, i, h => by
-      simp only [speakingIndices, List.mem_append, List.mem_cons,
-        List.not_mem_nil, or_false] at h
-      rcases h with h | h
-      · have := le_of_mem_speakingIndices ctx (d + 3) i h; omega
-      · rcases h with rfl | rfl <;> omega
+theorem le_of_mem_speakingIndices (ctx : NameContext) (d i : ℕ)
+    (h : i ∈ speakingIndices ctx d) : d ≤ i :=
+  ((speakingIndices_spec ctx d).1 i h).1
 
 /-- Every wiring index stays inside the range the context reserved, which is
 what lets a caller give a sibling a disjoint range. -/
-theorem lt_of_mem_listeningIndices : ∀ (ctx : NameContext) (d i : ℕ),
-    i ∈ listeningIndices ctx d → i < d + ctx.slotsUsed
-  | .hole, _, _, h => by simp [listeningIndices] at h
-  | .parLeft ctx _, d, i, h
-  | .parRight _ ctx, d, i, h
-  | .msgLeft ctx _, d, i, h
-  | .msgRight _ ctx, d, i, h
-  | .ddSubject ctx _ _, d, i, h
-  | .ddFirst _ ctx _, d, i, h
-  | .ddSecond _ _ ctx, d, i, h
-  | .sySubject ctx _ _, d, i, h
-  | .syFirst _ ctx _, d, i, h
-  | .sySecond _ _ ctx, d, i, h => by
-      simp only [listeningIndices, List.mem_append, List.mem_cons,
-        List.not_mem_nil, or_false, NameContext.slotsUsed] at h ⊢
-      rcases h with h | h
-      · have := lt_of_mem_listeningIndices ctx (d + 3) i h
-        omega
-      · have base : 3 ≤ ctx.slotsUsed + 3 := by omega
-        rcases h with rfl | rfl | rfl <;> omega
+theorem lt_of_mem_listeningIndices (ctx : NameContext) (d i : ℕ)
+    (h : i ∈ listeningIndices ctx d) : i < d + ctx.slotsUsed :=
+  ((listeningIndices_spec ctx d).1 i h).2
 
-theorem lt_of_mem_speakingIndices : ∀ (ctx : NameContext) (d i : ℕ),
-    i ∈ speakingIndices ctx d → i < d + ctx.slotsUsed
-  | .hole, _, _, h => by simp [speakingIndices] at h
-  | .parLeft ctx _, d, i, h
-  | .parRight _ ctx, d, i, h
-  | .msgLeft ctx _, d, i, h
-  | .msgRight _ ctx, d, i, h
-  | .ddSubject ctx _ _, d, i, h
-  | .ddFirst _ ctx _, d, i, h
-  | .ddSecond _ _ ctx, d, i, h
-  | .sySubject ctx _ _, d, i, h
-  | .syFirst _ ctx _, d, i, h
-  | .sySecond _ _ ctx, d, i, h => by
-      simp only [speakingIndices, List.mem_append, List.mem_cons,
-        List.not_mem_nil, or_false, NameContext.slotsUsed] at h ⊢
-      rcases h with h | h
-      · have := lt_of_mem_speakingIndices ctx (d + 3) i h
-        omega
-      · rcases h with rfl | rfl <;> omega
+theorem lt_of_mem_speakingIndices (ctx : NameContext) (d i : ℕ)
+    (h : i ∈ speakingIndices ctx d) : i < d + ctx.slotsUsed :=
+  ((speakingIndices_spec ctx d).1 i h).2
 
 /-- **The wiring indices are distinct.**  Each node's slots sit strictly below
 its subtree's, so distinctness is arithmetic. -/
-theorem nodup_listeningIndices : ∀ (ctx : NameContext) (d : ℕ),
-    (listeningIndices ctx d).Nodup
-  | .hole, _ => by simp [listeningIndices]
-  | .parLeft ctx _, d
-  | .parRight _ ctx, d
-  | .msgLeft ctx _, d
-  | .msgRight _ ctx, d => by
-      have ih := nodup_listeningIndices ctx (d + 3)
-      have bound := le_of_mem_listeningIndices ctx (d + 3)
-      simp only [listeningIndices, List.nodup_append]
-      refine ⟨ih, by simp, ?_⟩
-      intro a ha b hb
-      have deep := bound _ ha
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
-      omega
-  | .ddSubject ctx _ _, d
-  | .ddFirst _ ctx _, d
-  | .ddSecond _ _ ctx, d
-  | .sySubject ctx _ _, d
-  | .syFirst _ ctx _, d
-  | .sySecond _ _ ctx, d => by
-      have ih := nodup_listeningIndices ctx (d + 3)
-      have bound := le_of_mem_listeningIndices ctx (d + 3)
-      simp only [listeningIndices, List.nodup_append]
-      refine ⟨ih, by simp, ?_⟩
-      intro a ha b hb
-      have deep := bound _ ha
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
-      omega
+theorem nodup_listeningIndices (ctx : NameContext) (d : ℕ) :
+    (listeningIndices ctx d).Nodup :=
+  (listeningIndices_spec ctx d).2
 
-theorem nodup_speakingIndices : ∀ (ctx : NameContext) (d : ℕ),
-    (speakingIndices ctx d).Nodup
-  | .hole, _ => by simp [speakingIndices]
-  | .parLeft ctx _, d
-  | .parRight _ ctx, d
-  | .msgLeft ctx _, d
-  | .msgRight _ ctx, d => by
-      have ih := nodup_speakingIndices ctx (d + 3)
-      have bound := le_of_mem_speakingIndices ctx (d + 3)
-      simp only [speakingIndices, List.nodup_append]
-      refine ⟨ih, by simp, ?_⟩
-      intro a ha b hb
-      have deep := bound _ ha
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
-      omega
-  | .ddSubject ctx _ _, d
-  | .ddFirst _ ctx _, d
-  | .ddSecond _ _ ctx, d
-  | .sySubject ctx _ _, d
-  | .syFirst _ ctx _, d
-  | .sySecond _ _ ctx, d => by
-      have ih := nodup_speakingIndices ctx (d + 3)
-      have bound := le_of_mem_speakingIndices ctx (d + 3)
-      simp only [speakingIndices, List.nodup_append]
-      refine ⟨ih, by simp, ?_⟩
-      intro a ha b hb
-      have deep := bound _ ha
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
-      omega
+theorem nodup_speakingIndices (ctx : NameContext) (d : ℕ) :
+    (speakingIndices ctx d).Nodup :=
+  (speakingIndices_spec ctx d).2
 
 /-- Components are atoms, so an atom's subject multiset is its subject list. -/
 theorem listeningSubjects_of_atom {t : Comb} (h : components t = {t}) :
@@ -565,6 +441,36 @@ theorem nodup_triple_add {a b c : Comb} (hab : a ≠ b) (hac : a ≠ c) (hbc : b
     from rfl, Multiset.coe_nodup]
   simp [hab, hac, hbc]
 
+/-- Extending a distinct wiring multiset supported in `[d + 3, d + 3 + n)` by a
+distinct local slot block in `[d, d + 3)` preserves distinctness and stays
+inside `[d, d + n + 3)`. -/
+private theorem wiring_extend_slots {s : Comb} {d n : ℕ} {wiring : Multiset Comb}
+    (added : List ℕ)
+    (hNodup : wiring.Nodup)
+    (hSlots : ∀ x ∈ wiring, ∃ i, d + 3 ≤ i ∧ i < d + 3 + n ∧ x = slot s i)
+    (hAddNodup : added.Nodup)
+    (hAddRange : ∀ k ∈ added, d ≤ k ∧ k < d + 3) :
+    (wiring + (added.map (slot s) : Multiset Comb)).Nodup ∧
+      ∀ x ∈ wiring + (added.map (slot s) : Multiset Comb),
+        ∃ i, d ≤ i ∧ i < d + (n + 3) ∧ x = slot s i := by
+  have hMapNodup : ((added.map (slot s) : List Comb) : Multiset Comb).Nodup :=
+    Multiset.coe_nodup.mpr (hAddNodup.map fun _ _ h => by
+      by_contra hne; exact slot_ne hne h)
+  refine ⟨Multiset.nodup_add.mpr ⟨hNodup, hMapNodup, Multiset.disjoint_left.mpr fun {a} ha hb => ?_⟩,
+    fun x hx => ?_⟩
+  · obtain ⟨i, hi, _, rfl⟩ := hSlots a ha
+    rw [Multiset.mem_coe, List.mem_map] at hb
+    obtain ⟨k, hk, hEq⟩ := hb
+    obtain ⟨_, hkLt⟩ := hAddRange k hk
+    exact slot_ne (by omega) hEq.symm
+  · rcases Multiset.mem_add.mp hx with h | h
+    · obtain ⟨i, hi, hiLt, rfl⟩ := hSlots x h
+      exact ⟨i, by omega, by omega, rfl⟩
+    · rw [Multiset.mem_coe, List.mem_map] at h
+      obtain ⟨k, hk, rfl⟩ := h
+      obtain ⟨hkGe, hkLt⟩ := hAddRange k hk
+      exact ⟨k, hkGe, by omega, rfl⟩
+
 /-- **The listening positions of a compiled soup.**  One is the name the soup
 waits for; every other is a wiring slot at the node's own offset or deeper, and
 they are pairwise distinct. -/
@@ -583,26 +489,13 @@ theorem listening_structure (s : Comb) : ∀ (ctx : NameContext) (inName outName
   | .msgRight _ ctx, inName, outName, d => by
       obtain ⟨wiring, hEq, hNodup, hSlots⟩ :=
         listening_structure s ctx inName (slot s d) (d + 3)
-      refine ⟨wiring + ({slot s d} + {slot s (d + 1)}), ?_, ?_, ?_⟩
-      · rw [assemble, listeningSubjects_par, listeningSubjects_par, hEq]
-        simp only [listeningSubjects, components, Multiset.singleton_bind,
-          listenSubjects, Multiset.coe_nil, coe_pair]
-        ac_rfl
-      · rw [Multiset.nodup_add]
-        refine ⟨hNodup, nodup_pair_add (slot_ne (by omega)), ?_⟩
-        refine Multiset.disjoint_left.mpr ?_
-        intro a ha hb
-        obtain ⟨i, hi, hiLt, rfl⟩ := hSlots a ha
-        simp only [Multiset.mem_add, Multiset.mem_singleton] at hb
-        rcases hb with h | h <;> exact slot_ne (by omega) h
-      · intro x hx
-        simp only [Multiset.mem_add, Multiset.mem_singleton] at hx
-        rcases hx with h | h | h
-        · obtain ⟨i, hi, hiLt, rfl⟩ := hSlots x h
-          simp only [NameContext.slotsUsed]
-          exact ⟨i, by omega, by omega, rfl⟩
-        · exact ⟨d, by omega, by simp only [NameContext.slotsUsed]; omega, h⟩
-        · exact ⟨d + 1, by omega, by simp only [NameContext.slotsUsed]; omega, h⟩
+      obtain ⟨hNodup', hSlots'⟩ := wiring_extend_slots [d, d + 1] hNodup hSlots
+        (by simp) (by intro k hk; simp at hk; omega)
+      refine ⟨wiring + (([d, d + 1].map (slot s) : List Comb) : Multiset Comb), ?_, hNodup', hSlots'⟩
+      rw [assemble, listeningSubjects_par, listeningSubjects_par, hEq]
+      simp only [listeningSubjects, components, Multiset.singleton_bind,
+        listenSubjects, Multiset.coe_nil, List.map_cons, List.map_nil, coe_pair]
+      ac_rfl
   | .ddSubject ctx _ _, inName, outName, d
   | .ddFirst _ ctx _, inName, outName, d
   | .ddSecond _ _ ctx, inName, outName, d
@@ -611,30 +504,14 @@ theorem listening_structure (s : Comb) : ∀ (ctx : NameContext) (inName outName
   | .sySecond _ _ ctx, inName, outName, d => by
       obtain ⟨wiring, hEq, hNodup, hSlots⟩ :=
         listening_structure s ctx inName (slot s d) (d + 3)
-      refine ⟨wiring + ({slot s d} + ({slot s (d + 1)} + {slot s (d + 2)})),
-        ?_, ?_, ?_⟩
-      · rw [assemble, listeningSubjects_par, listeningSubjects_par,
-          listeningSubjects_par, hEq]
-        simp only [listeningSubjects, components, Multiset.singleton_bind,
-          listenSubjects, Multiset.coe_nil, coe_triple]
-        ac_rfl
-      · rw [Multiset.nodup_add]
-        refine ⟨hNodup, nodup_triple_add (slot_ne (by omega)) (slot_ne (by omega))
-          (slot_ne (by omega)), ?_⟩
-        refine Multiset.disjoint_left.mpr ?_
-        intro a ha hb
-        obtain ⟨i, hi, hiLt, rfl⟩ := hSlots a ha
-        simp only [Multiset.mem_add, Multiset.mem_singleton] at hb
-        rcases hb with h | h | h <;> exact slot_ne (by omega) h
-      · intro x hx
-        simp only [Multiset.mem_add, Multiset.mem_singleton] at hx
-        rcases hx with h | h | h | h
-        · obtain ⟨i, hi, hiLt, rfl⟩ := hSlots x h
-          simp only [NameContext.slotsUsed]
-          exact ⟨i, by omega, by omega, rfl⟩
-        · exact ⟨d, by omega, by simp only [NameContext.slotsUsed]; omega, h⟩
-        · exact ⟨d + 1, by omega, by simp only [NameContext.slotsUsed]; omega, h⟩
-        · exact ⟨d + 2, by omega, by simp only [NameContext.slotsUsed]; omega, h⟩
+      obtain ⟨hNodup', hSlots'⟩ := wiring_extend_slots [d, d + 1, d + 2] hNodup hSlots
+        (by simp) (by intro k hk; simp at hk; omega)
+      refine ⟨wiring + (([d, d + 1, d + 2].map (slot s) : List Comb) : Multiset Comb),
+        ?_, hNodup', hSlots'⟩
+      rw [assemble, listeningSubjects_par, listeningSubjects_par, listeningSubjects_par, hEq]
+      simp only [listeningSubjects, components, Multiset.singleton_bind,
+        listenSubjects, Multiset.coe_nil, List.map_cons, List.map_nil, coe_triple]
+      ac_rfl
 
 /-- **The speaking positions of a compiled soup.**  One per statically known
 sibling, all at the node's own offset or deeper, pairwise distinct. -/
@@ -653,25 +530,13 @@ theorem speaking_structure (s : Comb) : ∀ (ctx : NameContext) (inName outName 
   | .msgRight _ ctx, inName, outName, d => by
       obtain ⟨wiring, hEq, hNodup, hSlots⟩ :=
         speaking_structure s ctx inName (slot s d) (d + 3)
-      refine ⟨wiring + {slot s (d + 1)}, ?_, ?_, ?_⟩
-      · rw [assemble, speakingSubjects_par, speakingSubjects_par, hEq]
-        simp only [speakingSubjects, components, Multiset.singleton_bind,
-          speakSubjects, Multiset.coe_nil, coe_single]
-        ac_rfl
-      · rw [Multiset.nodup_add]
-        refine ⟨hNodup, Multiset.nodup_singleton _, ?_⟩
-        refine Multiset.disjoint_left.mpr ?_
-        intro a ha hb
-        obtain ⟨i, hi, hiLt, rfl⟩ := hSlots a ha
-        simp only [Multiset.mem_singleton] at hb
-        exact slot_ne (by omega) hb
-      · intro x hx
-        simp only [Multiset.mem_add, Multiset.mem_singleton] at hx
-        rcases hx with h | h
-        · obtain ⟨i, hi, hiLt, rfl⟩ := hSlots x h
-          simp only [NameContext.slotsUsed]
-          exact ⟨i, by omega, by omega, rfl⟩
-        · exact ⟨d + 1, by omega, by simp only [NameContext.slotsUsed]; omega, h⟩
+      obtain ⟨hNodup', hSlots'⟩ := wiring_extend_slots [d + 1] hNodup hSlots
+        (by simp) (by intro k hk; simp at hk; omega)
+      refine ⟨wiring + (([d + 1].map (slot s) : List Comb) : Multiset Comb), ?_, hNodup', hSlots'⟩
+      rw [assemble, speakingSubjects_par, speakingSubjects_par, hEq]
+      simp only [speakingSubjects, components, Multiset.singleton_bind,
+        speakSubjects, Multiset.coe_nil, List.map_cons, List.map_nil, coe_single]
+      ac_rfl
   | .ddSubject ctx _ _, inName, outName, d
   | .ddFirst _ ctx _, inName, outName, d
   | .ddSecond _ _ ctx, inName, outName, d
@@ -680,27 +545,14 @@ theorem speaking_structure (s : Comb) : ∀ (ctx : NameContext) (inName outName 
   | .sySecond _ _ ctx, inName, outName, d => by
       obtain ⟨wiring, hEq, hNodup, hSlots⟩ :=
         speaking_structure s ctx inName (slot s d) (d + 3)
-      refine ⟨wiring + ({slot s (d + 1)} + {slot s (d + 2)}), ?_, ?_, ?_⟩
-      · rw [assemble, speakingSubjects_par, speakingSubjects_par,
-          speakingSubjects_par, hEq]
-        simp only [speakingSubjects, components, Multiset.singleton_bind,
-          speakSubjects, Multiset.coe_nil, coe_single]
-        ac_rfl
-      · rw [Multiset.nodup_add]
-        refine ⟨hNodup, nodup_pair_add (slot_ne (by omega)), ?_⟩
-        refine Multiset.disjoint_left.mpr ?_
-        intro a ha hb
-        obtain ⟨i, hi, hiLt, rfl⟩ := hSlots a ha
-        simp only [Multiset.mem_add, Multiset.mem_singleton] at hb
-        rcases hb with h | h <;> exact slot_ne (by omega) h
-      · intro x hx
-        simp only [Multiset.mem_add, Multiset.mem_singleton] at hx
-        rcases hx with h | h | h
-        · obtain ⟨i, hi, hiLt, rfl⟩ := hSlots x h
-          simp only [NameContext.slotsUsed]
-          exact ⟨i, by omega, by omega, rfl⟩
-        · exact ⟨d + 1, by omega, by simp only [NameContext.slotsUsed]; omega, h⟩
-        · exact ⟨d + 2, by omega, by simp only [NameContext.slotsUsed]; omega, h⟩
+      obtain ⟨hNodup', hSlots'⟩ := wiring_extend_slots [d + 1, d + 2] hNodup hSlots
+        (by simp) (by intro k hk; simp at hk; omega)
+      refine ⟨wiring + (([d + 1, d + 2].map (slot s) : List Comb) : Multiset Comb),
+        ?_, hNodup', hSlots'⟩
+      rw [assemble, speakingSubjects_par, speakingSubjects_par, speakingSubjects_par, hEq]
+      simp only [speakingSubjects, components, Multiset.singleton_bind,
+        speakSubjects, Multiset.coe_nil, List.map_cons, List.map_nil, coe_single, coe_pair]
+      ac_rfl
 
 /-- **The compiled soup is linear.**  Wired from the slots of the very term it
 waits at, no name in the compiled chain has two possible partners.  Together

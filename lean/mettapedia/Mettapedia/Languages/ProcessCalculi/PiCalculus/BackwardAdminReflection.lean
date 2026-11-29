@@ -4,17 +4,30 @@ import Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardNormalization
 /-!
 # Backward Admin Reflection (π→ρ, Derived Layer)
 
-This module starts the backward side by packaging reflected structure from the
-proved non-RF administrative forward closure:
+Packages backward reflection over the derived ρ-calculus layer for the π→ρ
+encoding:
 
-- encoded-image closure up to structural congruence (`EncodedSC`)
+- encoded-image closure up to ρ structural congruence (`EncodedSC`)
 - reflected witnesses for combined ν/seed/replicate administrative traces
+- restriction-free (RF) one-step and multi-step derived reflection endpoints
 - concrete and nontrivial canaries
+
+## References
+
+- R. Milner, J. Parrow, and D. Walker, *A Calculus of Mobile Processes, I & II*,
+  Information and Computation 100(1):1–77, 1992.
+- D. Sangiorgi and D. Walker, *The π-Calculus: A Theory of Mobile Processes*,
+  Cambridge University Press, 2001.
+- L. G. Meredith and M. Radestock, *A Reflective Higher-Order Calculus*,
+  ENTCS 141(5):49–67, 2005.
+- D. Sangiorgi, *Introduction to Bisimulation and Coinduction*,
+  Cambridge University Press, 2011.
 -/
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardAdminReflection
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
+open Mettapedia.OSLF.MeTTaIL.Substitution (closeFVar)
 open Mettapedia.Languages.ProcessCalculi.PiCalculus
 open Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus
@@ -22,13 +35,12 @@ open Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
 
 /-- Encoded image closed under ρ structural congruence. -/
 def EncodedSC (n v : String) (p : Pattern) : Prop :=
-  ∃ p0, EncodingMorphism.Encoded n v p0 ∧
-    Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence p p0
+  ∃ p0, EncodingMorphism.Encoded n v p0 ∧ RhoCalculus.StructuralCongruence p p0
 
 /-- Any directly encoded term is in `EncodedSC`. -/
 theorem encodedSC_of_encoded {n v : String} {p : Pattern}
     (h : EncodingMorphism.Encoded n v p) : EncodedSC n v p :=
-  ⟨p, h, Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence.refl _⟩
+  ⟨p, h, RhoCalculus.StructuralCongruence.refl _⟩
 
 /-- Encoding outputs are in `EncodedSC`. -/
 theorem encode_is_EncodedSC (P : Process) (n v : String) :
@@ -37,13 +49,11 @@ theorem encode_is_EncodedSC (P : Process) (n v : String) :
 
 /-- `EncodedSC` is stable under left structural congruence transport. -/
 theorem EncodedSC.of_sc {n v : String} {p q : Pattern}
-    (hp : EncodedSC n v p)
-    (hsc : Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence p q) :
+    (hp : EncodedSC n v p) (hsc : RhoCalculus.StructuralCongruence p q) :
     EncodedSC n v q := by
   rcases hp with ⟨p0, henc, hp0⟩
-  refine ⟨p0, henc, ?_⟩
-  exact Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence.trans
-    _ _ _ (Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence.symm _ _ hsc) hp0
+  exact ⟨p0, henc, RhoCalculus.StructuralCongruence.trans _ _ _
+    (RhoCalculus.StructuralCongruence.symm _ _ hsc) hp0⟩
 
 /-- Non-RF admin-layer sources used in π→ρ derived correspondence. -/
 inductive AdminSource : Pattern → Prop where
@@ -55,7 +65,6 @@ inductive AdminSource : Pattern → Prop where
         (rhoPar (nameServer x z v s) (.apply "PInput" [.fvar z, .lambda none listenerBody]))
   | replicate (x y : Name) (P : Process) (n v : String) :
       AdminSource (encode (.replicate x y P) n v)
-
 
 /-- Canonical admin targets paired with `AdminSource` terms. -/
 inductive AdminCanonicalTarget : Pattern → Pattern → Prop where
@@ -70,7 +79,7 @@ inductive AdminCanonicalTarget : Pattern → Pattern → Prop where
         (rhoPar (nameServer x z v s) (.apply "PInput" [.fvar z, .lambda none listenerBody]))
         (.collection .hashBag
           [semanticCommSubst listenerBody (.apply "PDrop" [.fvar s]),
-           rhoReplicate (Mettapedia.Languages.ProcessCalculi.PiCalculus.nameServerBody x z v),
+           rhoReplicate (nameServerBody x z v),
            dropOperation x] none)
   | replicate (x y : Name) (P : Process) (n v : String) :
       AdminCanonicalTarget
@@ -87,7 +96,7 @@ abbrev AdminProgress (N : Finset String) (src : Pattern) : Prop :=
 /-- A π step whose encoding matches the source and reflects a derived ρ trace. -/
 abbrev ReflectedPiStep (N : Finset String) (src : Pattern) : Prop :=
   ∃ P Q n v tgt,
-    Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence src (encode P n v) ∧
+    RhoCalculus.StructuralCongruence src (encode P n v) ∧
     Nonempty (P ⇝ Q) ∧ Nonempty ((encode P n v) ⇝ᵈ* tgt) ∧
     WeakRestrictedBisimD N tgt (encode Q n v)
 
@@ -131,38 +140,24 @@ theorem admin_source_forward_progress {N : Finset String} {src : Pattern}
       tgt ≈ᵈ{N} canon := by
   cases hsrc with
   | nuListener x P n v listenerBody =>
-      rcases forward_single_step_nu_listener_derived
-          (N := N) x P n v listenerBody with ⟨tgt, hstep, hbisim⟩
-      exact ⟨tgt,
-        .collection .hashBag
-          [semanticCommSubst listenerBody (.fvar n),
-           rhoInput (.fvar n) x (encode P (n ++ "_" ++ n) v)] none,
-        hstep, AdminCanonicalTarget.nuListener x P n v listenerBody, hbisim⟩
+      rcases forward_single_step_nu_listener_derived (N := N) x P n v listenerBody with
+        ⟨tgt, hstep, hbisim⟩
+      exact ⟨tgt, _, hstep, .nuListener x P n v listenerBody, hbisim⟩
   | seedListener x z v s listenerBody =>
-      rcases forward_single_step_nameServer_listener_derived
-          (N := N) x z v s listenerBody with ⟨tgt, hstep, hbisim⟩
-      exact ⟨tgt,
-        .collection .hashBag
-          [semanticCommSubst listenerBody (.apply "PDrop" [.fvar s]),
-           rhoReplicate (Mettapedia.Languages.ProcessCalculi.PiCalculus.nameServerBody x z v),
-           dropOperation x] none,
-        hstep, AdminCanonicalTarget.seedListener x z v s listenerBody, hbisim⟩
+      rcases forward_single_step_nameServer_listener_derived (N := N) x z v s listenerBody with
+        ⟨tgt, hstep, hbisim⟩
+      exact ⟨tgt, _, hstep, .seedListener x z v s listenerBody, hbisim⟩
   | replicate x y P n v =>
-      rcases forward_single_step_replicate_derived
-          (N := N) x y P n v with ⟨tgt, hstep, hbisim⟩
-      exact ⟨tgt,
-        rhoPar
-          (rhoInput (piNameToRhoName x) y (encode P (n ++ "_rep") v))
-          (encode (.replicate x y P) n v),
-        hstep, AdminCanonicalTarget.replicate x y P n v, hbisim⟩
+      rcases forward_single_step_replicate_derived (N := N) x y P n v with
+        ⟨tgt, hstep, hbisim⟩
+      exact ⟨tgt, _, hstep, .replicate x y P n v, hbisim⟩
 
-/-- Weak backward reflection outcomes for non-RF admin sources.
-The second branch is reserved for direct π-step reflection once proved. -/
+/-- Weak backward reflection outcomes for non-RF admin sources. -/
 inductive WeakBackwardOutcome (N : Finset String) (src : Pattern) : Prop where
   | adminProgress :
       (tgt : Pattern) →
       (canon : Pattern) →
-      Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.ReducesDerivedStar src tgt) →
+      Nonempty (ReducesDerivedStar src tgt) →
       AdminCanonicalTarget src canon →
       WeakRestrictedBisimD N tgt canon →
       WeakBackwardOutcome N src
@@ -170,9 +165,9 @@ inductive WeakBackwardOutcome (N : Finset String) (src : Pattern) : Prop where
       (P P' : Process) →
       (n v : String) →
       (tgt : Pattern) →
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence src (encode P n v) →
+      RhoCalculus.StructuralCongruence src (encode P n v) →
       Nonempty (P ⇝ P') →
-      Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.ReducesDerivedStar (encode P n v) tgt) →
+      Nonempty (ReducesDerivedStar (encode P n v) tgt) →
       WeakRestrictedBisimD N tgt (encode P' n v) →
       WeakBackwardOutcome N src
 
@@ -192,11 +187,19 @@ theorem WeakBackwardOutcome.mono {N N' : Finset String} {src : Pattern}
     WeakBackwardOutcome N' src := by
   cases h with
   | adminProgress tgt canon hstep hcanon hbisim =>
-      exact WeakBackwardOutcome.adminProgress tgt canon hstep hcanon
-        (WeakRestrictedBisimD.mono hbisim hsub)
+      exact .adminProgress tgt canon hstep hcanon (hbisim.mono hsub)
   | piStep P P' n v tgt hsrcSC hpi hstep hbisim =>
-      exact WeakBackwardOutcome.piStep P P' n v tgt hsrcSC hpi hstep
-        (WeakRestrictedBisimD.mono hbisim hsub)
+      exact .piStep P P' n v tgt hsrcSC hpi hstep (hbisim.mono hsub)
+
+private theorem WeakBackwardOutcome.of_adminProgress {N : Finset String} {src : Pattern}
+    (h : AdminProgress N src) : WeakBackwardOutcome N src := by
+  rcases h with ⟨tgt, canon, hstep, hcanon, hbisim⟩
+  exact .adminProgress tgt canon hstep hcanon hbisim
+
+private theorem WeakBackwardOutcome.of_reflectedPiStep {N : Finset String} {src : Pattern}
+    (h : ReflectedPiStep N src) : WeakBackwardOutcome N src := by
+  rcases h with ⟨P, P', n, v, tgt, hsrcSC, hpi, hstep, hbisim⟩
+  exact .piStep P P' n v tgt hsrcSC hpi hstep hbisim
 
 /-- SC-source adequacy wrapper for `piStep` outcomes:
 if a source is SC-equivalent to an encoded π term, it can be reflected via the
@@ -204,333 +207,151 @@ if a source is SC-equivalent to an encoded π term, it can be reflected via the
 theorem weak_backward_outcome_piStep_of_SC_source
     {N : Finset String} {src tgt : Pattern}
     (P P' : Process) (n v : String)
-    (hsrcSC :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-        src (encode P n v))
+    (hsrcSC : RhoCalculus.StructuralCongruence src (encode P n v))
     (hpi : Nonempty (P ⇝ P'))
-    (hstep : Nonempty
-      (Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.ReducesDerivedStar
-        (encode P n v) tgt))
+    (hstep : Nonempty (ReducesDerivedStar (encode P n v) tgt))
     (hbisim : WeakRestrictedBisimD N tgt (encode P' n v)) :
-    WeakBackwardOutcome N src := by
-  exact WeakBackwardOutcome.piStep P P' n v tgt hsrcSC hpi hstep hbisim
+    WeakBackwardOutcome N src :=
+  .piStep P P' n v tgt hsrcSC hpi hstep hbisim
 
 private theorem hasDerivedHead_elem_false_of_any_false
     {elems : List Pattern} {e : Pattern}
-    (hany : (elems.map Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead).any
-      (fun b => b) = false)
+    (hany : (elems.map hasDerivedHead).any (fun b => b) = false)
     (he : e ∈ elems) :
-    Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead e = false := by
-  by_cases hfalse :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead e = false
-  · exact hfalse
-  · have htrue :
-        Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead e = true := by
-      cases hbe :
-          Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead e with
-      | false =>
-          exact False.elim (hfalse hbe)
-      | true =>
-          rfl
-    have hmemTrue : true ∈ elems.map
-        Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead := by
-      exact List.mem_map.mpr ⟨e, he, by simp [htrue]⟩
-    have hanyTrue :
-        (elems.map Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead).any
-          (fun b => b) = true := by
-      exact List.any_eq_true.mpr ⟨true, by simpa [htrue] using hmemTrue, rfl⟩
-    simp [hany] at hanyTrue
+    hasDerivedHead e = false := by
+  simpa using List.any_eq_false.mp hany (hasDerivedHead e) (List.mem_map_of_mem he)
 
 private theorem hasDerivedHead_closeFVar_false {k : Nat} {x : String} {p : Pattern}
-    (hp : Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead p = false) :
-    Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead
-      (Mettapedia.OSLF.MeTTaIL.Substitution.closeFVar k x p) = false := by
-  suffices h :
-      ∀ (p : Pattern) (k : Nat),
-        Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead p = false →
-          Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead
-            (Mettapedia.OSLF.MeTTaIL.Substitution.closeFVar k x p) = false from
-    h p k hp
-  intro p
-  induction p using Pattern.inductionOn with
+    (hp : hasDerivedHead p = false) :
+    hasDerivedHead (closeFVar k x p) = false := by
+  induction p using Pattern.inductionOn generalizing k with
   | hbvar n =>
-      intro k hp'
-      simp [Mettapedia.OSLF.MeTTaIL.Substitution.closeFVar,
-        Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead]
+      simp [closeFVar, hasDerivedHead]
   | hfvar y =>
-      intro k hp'
-      simp [Mettapedia.OSLF.MeTTaIL.Substitution.closeFVar]
-      split_ifs <;>
-      simp [Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead]
+      simp only [closeFVar]
+      split_ifs <;> simp [hasDerivedHead]
   | happly c args ih =>
-      intro k hp'
       by_cases hrep : c = "PReplicate"
-      · subst hrep
-        simp [Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead] at hp'
+      · subst hrep; simp [hasDerivedHead] at hp
       by_cases hnu : c = "PNu"
-      · subst hnu
-        simp [Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead] at hp'
-      · have hany :
-            (args.map Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead).any
-              (fun b => b) = false := by
-          simpa [Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead, hrep, hnu]
-            using hp'
-        have hall :
-            ∀ a ∈ args,
-              Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead a = false := by
-          intro a ha
-          exact hasDerivedHead_elem_false_of_any_false hany ha
-        have hallCloseMap :
-            ∀ e ∈ args.map (Mettapedia.OSLF.MeTTaIL.Substitution.closeFVar k x),
-              Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead e = false := by
-          intro e he
-          rcases List.mem_map.mp he with ⟨a, ha, rfl⟩
-          exact ih a ha k (hall a ha)
-        have hanyClose :
-            ((args.map (Mettapedia.OSLF.MeTTaIL.Substitution.closeFVar k x)).map
-              Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead).any
-                (fun b => b) = false := by
-          exact
-            Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead_any_false_of_forall_false
-              hallCloseMap
-        simpa [Mettapedia.OSLF.MeTTaIL.Substitution.closeFVar,
-          Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead, hrep, hnu] using
-          hanyClose
-  | hlambda _ body ih =>
-      intro k hp'
-      have hbody :
-          Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead body = false := by
-        simpa [Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead] using hp'
-      have hclose :=
-        ih (k + 1) hbody
-      simpa [Mettapedia.OSLF.MeTTaIL.Substitution.closeFVar,
-        Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead] using hclose
-  | hmultiLambda n _ body ih =>
-      intro k hp'
-      have hbody :
-          Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead body = false := by
-        simpa [Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead] using hp'
-      have hclose :=
-        ih (k + n) hbody
-      simpa [Mettapedia.OSLF.MeTTaIL.Substitution.closeFVar,
-        Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead] using hclose
-  | hsubst body repl ihBody ihRepl =>
-      intro k hp'
-      have hparts :
-          Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead body = false ∧
-          Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead repl = false := by
-        simpa [Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead,
-          Bool.or_eq_false_iff] using hp'
-      have hbodyClose :=
-        ihBody (k + 1) hparts.1
-      have hreplClose :=
-        ihRepl k hparts.2
-      simp [Mettapedia.OSLF.MeTTaIL.Substitution.closeFVar,
-        Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead,
-        hbodyClose, hreplClose]
-  | hcollection ct elems rest ih =>
-      intro k hp'
-      have hany :
-          (elems.map Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead).any
-            (fun b => b) = false := by
-        simpa [Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead] using hp'
-      have hall :
-          ∀ a ∈ elems,
-            Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead a = false := by
+      · subst hnu; simp [hasDerivedHead] at hp
+      · simp only [hasDerivedHead, List.any_eq_false, List.mem_map,
+          forall_exists_index, and_imp, forall_apply_eq_imp_iff₂] at hp
+        simp only [closeFVar, hasDerivedHead, List.any_eq_false, List.mem_map,
+          forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
         intro a ha
-        exact hasDerivedHead_elem_false_of_any_false hany ha
-      have hallCloseMap :
-          ∀ e ∈ elems.map (Mettapedia.OSLF.MeTTaIL.Substitution.closeFVar k x),
-            Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead e = false := by
-        intro e he
-        rcases List.mem_map.mp he with ⟨a, ha, rfl⟩
-        exact ih a ha k (hall a ha)
-      have hanyClose :
-          ((elems.map (Mettapedia.OSLF.MeTTaIL.Substitution.closeFVar k x)).map
-            Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead).any
-              (fun b => b) = false := by
-        exact
-          Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead_any_false_of_forall_false
-            hallCloseMap
-      simpa [Mettapedia.OSLF.MeTTaIL.Substitution.closeFVar,
-        Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead] using hanyClose
+        simpa [Bool.not_eq_true] using ih a ha (k := k) (by simpa using hp a ha)
+  | hlambda _ body ih =>
+      simpa [closeFVar, hasDerivedHead] using ih (k := k + 1) (by simpa [hasDerivedHead] using hp)
+  | hmultiLambda n _ body ih =>
+      simpa [closeFVar, hasDerivedHead] using ih (k := k + n) (by simpa [hasDerivedHead] using hp)
+  | hsubst body repl ihBody ihRepl =>
+      have hparts : hasDerivedHead body = false ∧ hasDerivedHead repl = false := by
+        simpa [hasDerivedHead, Bool.or_eq_false_iff] using hp
+      simp [closeFVar, hasDerivedHead, ihBody (k := k + 1) hparts.1, ihRepl (k := k) hparts.2]
+  | hcollection ct elems rest ih =>
+      simp only [hasDerivedHead, List.any_eq_false, List.mem_map, forall_exists_index, and_imp,
+        forall_apply_eq_imp_iff₂] at hp
+      simp only [closeFVar, hasDerivedHead, List.any_eq_false, List.mem_map, forall_exists_index,
+        and_imp, forall_apply_eq_imp_iff₂]
+      intro a ha
+      simpa [Bool.not_eq_true] using ih a ha (k := k) (by simpa using hp a ha)
 
 private theorem rhoPar_eq_parComponents_append (p q : Pattern) :
     rhoPar p q = .collection .hashBag
-      (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents p ++
-       Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents q) none := by
+      (RhoCalculus.Context.parComponents p ++ RhoCalculus.Context.parComponents q) none := by
   cases p <;> cases q <;>
-    simp only [rhoPar, Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents] <;>
+    simp only [rhoPar, RhoCalculus.Context.parComponents] <;>
     (repeat (first | cases ‹CollType› | cases ‹Option String›)) <;>
     first | rfl | (split <;> first | rfl | simp_all)
 
 private theorem hasDerivedHead_parComponents_false_of_false {p : Pattern}
-    (hp : Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead p = false) :
-    ∀ e ∈ Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents p,
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead e = false := by
+    (hp : hasDerivedHead p = false) :
+    ∀ e ∈ RhoCalculus.Context.parComponents p, hasDerivedHead e = false := by
   intro e he
-  cases p
-  all_goals
-    first
-    | simp [Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents] at he
-      rcases he with rfl
-      simpa using hp
-    | cases ‹CollType› <;> cases ‹Option String›
-      · simp [Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents] at he
-        rcases he with rfl
-        simpa using hp
-      · simp [Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents] at he
-        rcases he with rfl
-        simpa using hp
-      · have hc :
-            Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.CoreCanonical
-              (.collection .hashBag ‹List Pattern› none) := by
-          simpa [Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.CoreCanonical] using hp
-        simpa [Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.CoreCanonical] using
-          (Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.coreCanonical_elem_of_collection
-            (ct := .hashBag) (elems := ‹List Pattern›) (e := e) hc he)
-      · simp [Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents] at he
-        rcases he with rfl
-        simpa using hp
-      · simp [Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents] at he
-        rcases he with rfl
-        simpa using hp
-      · simp [Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents] at he
-        rcases he with rfl
-        simpa using hp
+  cases p with
+  | collection ct elems rest =>
+      cases ct <;> cases rest <;> simp [RhoCalculus.Context.parComponents] at he
+      case hashBag.none =>
+        exact coreCanonical_elem_of_collection (ct := .hashBag) (elems := elems) (e := e) hp he
+      all_goals (subst he; exact hp)
+  | _ =>
+      simp [RhoCalculus.Context.parComponents] at he
+      subst he; exact hp
 
 private theorem hasDerivedHead_collection_false_of_forall {elems : List Pattern}
-    (hall : ∀ e ∈ elems,
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead e = false) :
-    Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead
-      (.collection .hashBag elems none) = false := by
-  unfold Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead
-  simpa using
-    (Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead_any_false_of_forall_false hall)
+    (hall : ∀ e ∈ elems, hasDerivedHead e = false) :
+    hasDerivedHead (.collection .hashBag elems none) = false := by
+  unfold hasDerivedHead
+  simpa using hasDerivedHead_any_false_of_forall_false hall
 
 private theorem hasDerivedHead_rhoPar_false (p q : Pattern)
-    (hp : Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead p = false)
-    (hq : Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead q = false) :
-    Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead (rhoPar p q) = false := by
-  have hpAll : ∀ e ∈ Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents p,
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead e = false :=
-    hasDerivedHead_parComponents_false_of_false hp
-  have hqAll : ∀ e ∈ Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents q,
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead e = false :=
-    hasDerivedHead_parComponents_false_of_false hq
-  have hall : ∀ e ∈
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents p ++
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents q,
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead e = false := by
-    intro e he
-    rcases List.mem_append.mp he with hmem | hmem
-    · exact hpAll e hmem
-    · exact hqAll e hmem
+    (hp : hasDerivedHead p = false) (hq : hasDerivedHead q = false) :
+    hasDerivedHead (rhoPar p q) = false := by
   rw [rhoPar_eq_parComponents_append]
-  exact hasDerivedHead_collection_false_of_forall hall
+  refine hasDerivedHead_collection_false_of_forall fun e he => ?_
+  rcases List.mem_append.mp he with hmem | hmem
+  · exact hasDerivedHead_parComponents_false_of_false hp e hmem
+  · exact hasDerivedHead_parComponents_false_of_false hq e hmem
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem hasDerivedHead_encode_rf {P : Process}
     (hrf : ForwardSimulation.RestrictionFree P) :
-    ∀ n v,
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead
-        (encode P n v) = false := by
+    ∀ n v, hasDerivedHead (encode P n v) = false := by
   induction P with
   | nil =>
-      intro n v
-      simp [encode, rhoNil,
-        Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead]
+      intro n v; simp [encode, rhoNil, hasDerivedHead]
   | par P Q ihP ihQ =>
       intro n v
-      have hrfPQ : ForwardSimulation.RestrictionFree P ∧ ForwardSimulation.RestrictionFree Q := by
-        simpa [ForwardSimulation.RestrictionFree] using hrf
-      have hP :
-          Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead
-            (encode P (n ++ "_L") v) = false :=
-        ihP hrfPQ.1 (n ++ "_L") v
-      have hQ :
-          Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead
-            (encode Q (n ++ "_R") v) = false :=
-        ihQ hrfPQ.2 (n ++ "_R") v
-      exact hasDerivedHead_rhoPar_false (encode P (n ++ "_L") v) (encode Q (n ++ "_R") v) hP hQ
+      exact hasDerivedHead_rhoPar_false _ _ (ihP hrf.1 (n ++ "_L") v) (ihQ hrf.2 (n ++ "_R") v)
   | input x y P ih =>
       intro n v
-      have hrfP : ForwardSimulation.RestrictionFree P := by
-        simpa [ForwardSimulation.RestrictionFree] using hrf
-      have hBody :
-          Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead
-            (encode P n v) = false :=
-        ih hrfP n v
-      have hClose :
-          Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead
-            (Mettapedia.OSLF.MeTTaIL.Substitution.closeFVar 0 y (encode P n v)) = false :=
-        hasDerivedHead_closeFVar_false hBody
-      simp [encode, rhoInput,
-        Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead,
-        hClose, piNameToRhoName]
+      simp [encode, rhoInput, hasDerivedHead, hasDerivedHead_closeFVar_false (ih hrf n v),
+        piNameToRhoName]
   | output x z =>
-      intro n v
-      simp [encode, rhoOutput, rhoDrop, piNameToRhoName,
-        Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.hasDerivedHead]
-  | nu x P ih =>
-      cases hrf
-  | replicate x y P ih =>
-      cases hrf
+      intro n v; simp [encode, rhoOutput, rhoDrop, piNameToRhoName, hasDerivedHead]
+  | nu x P _ => cases hrf
+  | replicate x y P _ => cases hrf
+
+private theorem coreCanonical_of_sc_encode_rf {P : Process} {p : Pattern}
+    (hrf : ForwardSimulation.RestrictionFree P) (n v : String)
+    (hsc : RhoCalculus.StructuralCongruence p (encode P n v)) :
+    CoreCanonical p :=
+  coreCanonical_of_SC (hasDerivedHead_encode_rf hrf n v)
+    (RhoCalculus.StructuralCongruence.symm _ _ hsc)
+
+private theorem rf_core_bisim_derived {N : Finset String} {P Q : Process} {n v : String}
+    {T : Pattern} (hrfQ : ForwardSimulation.RestrictionFree Q)
+    (hstar : Nonempty (RhoCalculus.ReducesStar (encode P n v) T))
+    (hsc : RhoCalculus.StructuralCongruence T (encode Q n v)) :
+    Nonempty ((encode P n v) ⇝ᵈ* T) ∧ WeakRestrictedBisimD N T (encode Q n v) :=
+  ⟨⟨ReducesStar.toDerived (Classical.choice hstar)⟩,
+    WeakRestrictedBisimD.of_SC_coreCanonical hsc (coreCanonical_of_sc_encode_rf hrfQ n v hsc)⟩
 
 private theorem reducesRF_to_reduces
     {P Q : Process} (h : ForwardSimulation.ReducesRF P Q) :
     Nonempty (P ⇝ Q) := by
   induction h with
-  | comm x y z R =>
-      exact ⟨Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduces.comm x y z R⟩
-  | par_left P P' R h ih =>
-      rcases ih with ⟨h'⟩
-      exact ⟨Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduces.par_left P P' R h'⟩
-  | par_right P Q Q' h ih =>
-      rcases ih with ⟨h'⟩
-      exact ⟨Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduces.par_right P Q Q' h'⟩
-  | struct P P' Q Q' hsc₁ hred hsc₂ ih =>
+  | comm x y z R => exact ⟨PiCalculus.Reduces.comm x y z R⟩
+  | par_left P P' R _ ih => rcases ih with ⟨h'⟩; exact ⟨.par_left P P' R h'⟩
+  | par_right P Q Q' _ ih => rcases ih with ⟨h'⟩; exact ⟨.par_right P Q Q' h'⟩
+  | struct P P' Q Q' hsc₁ _ hsc₂ ih =>
       rcases ForwardSimulation.rfsc_to_sc hsc₁ with ⟨hsc₁'⟩
       rcases ih with ⟨h'⟩
       rcases ForwardSimulation.rfsc_to_sc hsc₂ with ⟨hsc₂'⟩
-      exact ⟨Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduces.struct P P' Q Q' hsc₁' h' hsc₂'⟩
+      exact ⟨.struct P P' Q Q' hsc₁' h' hsc₂'⟩
 
-/-- Any RF one-step has a reflected `piStep` outcome in the derived backward
-layer at arbitrary encoding seeds/channels `(n,v)`. -/
-theorem weak_backward_outcome_piStep_rf_step_at
-    {N : Finset String} {P Q : Process}
+private theorem rf_reflected_piStep {N : Finset String} {P Q : Process} {src : Pattern}
     (h : ForwardSimulation.ReducesRF P Q)
     (hrf : ForwardSimulation.RestrictionFree P)
     (hsafe : ForwardSimulation.CommSafe h)
-    (n v : String) :
-    WeakBackwardOutcome N (encode P n v) := by
-  have hpi : Nonempty (P ⇝ Q) := reducesRF_to_reduces h
-  rcases ForwardSimulation.forward_single_step_rf h hrf hsafe n v with
-    ⟨tgt, hstepCore, hscTgt⟩
-  have hstepDerived :
-      Nonempty ((encode P n v) ⇝ᵈ* tgt) := by
-    exact ⟨Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.ReducesStar.toDerived
-      (Classical.choice hstepCore)⟩
-  have hrfQ : ForwardSimulation.RestrictionFree Q :=
-    ForwardSimulation.reducesRF_preserves_rf h hrf
-  have hcanonEncodeQ :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.CoreCanonical
-        (encode Q n v) := by
-    unfold Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.CoreCanonical
-    simpa using hasDerivedHead_encode_rf hrfQ n v
-  have hcanonTgt :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.CoreCanonical tgt := by
-    exact
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.coreCanonical_of_SC
-        hcanonEncodeQ
-        (Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence.symm _ _ hscTgt)
-  have hbisim : tgt ≈ᵈ{N} (encode Q n v) := by
-    exact WeakRestrictedBisimD.of_SC_coreCanonical
-      (N := N) (p := tgt) (q := encode Q n v) hscTgt hcanonTgt
-  exact WeakBackwardOutcome.piStep
-    P Q n v tgt
-    (Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence.refl _)
-    hpi hstepDerived hbisim
+    (n v : String)
+    (hsrcSC : RhoCalculus.StructuralCongruence src (encode P n v)) :
+    ReflectedPiStep N src := by
+  rcases ForwardSimulation.forward_single_step_rf h hrf hsafe n v with ⟨tgt, hstepCore, hscTgt⟩
+  rcases rf_core_bisim_derived (N := N) (ForwardSimulation.reducesRF_preserves_rf h hrf)
+      hstepCore hscTgt with ⟨hstepDerived, hbisim⟩
+  exact ⟨P, Q, n, v, tgt, hsrcSC, reducesRF_to_reduces h, hstepDerived, hbisim⟩
 
 /-- SC-source lift for arbitrary RF one-step reflected `piStep` outcomes
 at arbitrary encoding seeds/channels `(n,v)`. -/
@@ -540,36 +361,21 @@ theorem weak_backward_outcome_piStep_rf_step_of_SC_source_at
     (hrf : ForwardSimulation.RestrictionFree P)
     (hsafe : ForwardSimulation.CommSafe h)
     (n v : String)
-    (hsrcSC :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-        src
-        (encode P n v)) :
-    WeakBackwardOutcome N src := by
-  have hpi : Nonempty (P ⇝ Q) := reducesRF_to_reduces h
-  rcases ForwardSimulation.forward_single_step_rf h hrf hsafe n v with
-    ⟨tgt, hstepCore, hscTgt⟩
-  have hstepDerived :
-      Nonempty ((encode P n v) ⇝ᵈ* tgt) := by
-    exact ⟨Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.ReducesStar.toDerived
-      (Classical.choice hstepCore)⟩
-  have hrfQ : ForwardSimulation.RestrictionFree Q :=
-    ForwardSimulation.reducesRF_preserves_rf h hrf
-  have hcanonEncodeQ :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.CoreCanonical
-        (encode Q n v) := by
-    unfold Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.CoreCanonical
-    simpa using hasDerivedHead_encode_rf hrfQ n v
-  have hcanonTgt :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.CoreCanonical tgt := by
-    exact
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.coreCanonical_of_SC
-        hcanonEncodeQ
-        (Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence.symm _ _ hscTgt)
-  have hbisim : tgt ≈ᵈ{N} (encode Q n v) := by
-    exact WeakRestrictedBisimD.of_SC_coreCanonical
-      (N := N) (p := tgt) (q := encode Q n v) hscTgt hcanonTgt
-  exact weak_backward_outcome_piStep_of_SC_source
-    (P := P) (P' := Q) (n := n) (v := v) hsrcSC hpi hstepDerived hbisim
+    (hsrcSC : RhoCalculus.StructuralCongruence src (encode P n v)) :
+    WeakBackwardOutcome N src :=
+  .of_reflectedPiStep (rf_reflected_piStep h hrf hsafe n v hsrcSC)
+
+/-- Any RF one-step has a reflected `piStep` outcome in the derived backward
+layer at arbitrary encoding seeds/channels `(n,v)`. -/
+theorem weak_backward_outcome_piStep_rf_step_at
+    {N : Finset String} {P Q : Process}
+    (h : ForwardSimulation.ReducesRF P Q)
+    (hrf : ForwardSimulation.RestrictionFree P)
+    (hsafe : ForwardSimulation.CommSafe h)
+    (n v : String) :
+    WeakBackwardOutcome N (encode P n v) :=
+  weak_backward_outcome_piStep_rf_step_of_SC_source_at h hrf hsafe n v
+    (RhoCalculus.StructuralCongruence.refl _)
 
 /-- Backward-compatible fixed-seed wrapper for RF one-step `piStep` reflection. -/
 theorem weak_backward_outcome_piStep_rf_step
@@ -577,412 +383,244 @@ theorem weak_backward_outcome_piStep_rf_step
     (h : ForwardSimulation.ReducesRF P Q)
     (hrf : ForwardSimulation.RestrictionFree P)
     (hsafe : ForwardSimulation.CommSafe h) :
-    WeakBackwardOutcome N (encode P "n_init" "v_init") := by
-  simpa using weak_backward_outcome_piStep_rf_step_at
-    (N := N) (P := P) (Q := Q) h hrf hsafe "n_init" "v_init"
+    WeakBackwardOutcome N (encode P "n_init" "v_init") :=
+  weak_backward_outcome_piStep_rf_step_at h hrf hsafe "n_init" "v_init"
 
 /-- Weak backward reflection (non-RF admin layer):
 an encoded/admin source reflects to administrative progress or a corresponding π-step.
 Current closure is established by the administrative branch. -/
 theorem weak_backward_reflection_nonRF_admin {N : Finset String} {src : Pattern}
     (hsrc : AdminSource src) :
-    WeakBackwardOutcome N src := by
-  rcases admin_source_forward_progress (N := N) hsrc with
-    ⟨tgt, canon, hstep, hcanon, hbisim⟩
-  exact WeakBackwardOutcome.adminProgress tgt canon hstep hcanon hbisim
+    WeakBackwardOutcome N src :=
+  .of_adminProgress (admin_source_forward_progress (N := N) hsrc)
 
 /-- Freshness + user-observation discipline for ν-listener admin sources:
 bundles disjointness of reserved names with the backward admin outcome. -/
 theorem weak_backward_reflection_nonRF_admin_nu_fresh_userObs
     {N : Finset String} (x : Name) (P : Process) (listenerBody : Pattern)
-    (hobs : N ⊆ P.freeNames)
-    (hfresh : EncodingFresh P) :
+    (hobs : N ⊆ P.freeNames) (hfresh : EncodingFresh P) :
     WeakBackwardOutcomeFreshAt N
       (rhoPar (encode (.nu x P) "n_init" "v_init")
         (.apply "PInput" [.fvar "v_init", .lambda none listenerBody]))
-      fullEncodeReservedNames := by
-  have hdisj : Disjoint N fullEncodeReservedNames :=
-    obs_disjoint_reserved_of_subset_freeNames (P := P) (N := N) hobs hfresh
-  have hout :
-      WeakBackwardOutcome N
-        (rhoPar (encode (.nu x P) "n_init" "v_init")
-          (.apply "PInput" [.fvar "v_init", .lambda none listenerBody])) :=
-    weak_backward_reflection_nonRF_admin
-      (N := N)
-      (src := rhoPar (encode (.nu x P) "n_init" "v_init")
-        (.apply "PInput" [.fvar "v_init", .lambda none listenerBody]))
-      (AdminSource.nuListener x P "n_init" "v_init" listenerBody)
-  exact ⟨hdisj, hout⟩
+      fullEncodeReservedNames :=
+  ⟨obs_disjoint_reserved_of_subset_freeNames (P := P) (N := N) hobs hfresh,
+    weak_backward_reflection_nonRF_admin (.nuListener x P "n_init" "v_init" listenerBody)⟩
 
 /-- Freshness + user-observation discipline for seed-listener admin sources:
 bundles disjointness of reserved names with the backward admin outcome. -/
 theorem weak_backward_reflection_nonRF_admin_seed_fresh_userObs
     {N : Finset String} (P : Process) (listenerBody : Pattern)
-    (hobs : N ⊆ P.freeNames)
-    (hfresh : EncodingFresh P) :
+    (hobs : N ⊆ P.freeNames) (hfresh : EncodingFresh P) :
     WeakBackwardOutcomeFreshAt N
       (rhoPar (nameServer "ns_x" "ns_z" "v_init" "ns_seed")
         (.apply "PInput" [.fvar "ns_z", .lambda none listenerBody]))
-      fullEncodeReservedNames := by
-  have hdisj : Disjoint N fullEncodeReservedNames :=
-    obs_disjoint_reserved_of_subset_freeNames (P := P) (N := N) hobs hfresh
-  have hout :
-      WeakBackwardOutcome N
-        (rhoPar (nameServer "ns_x" "ns_z" "v_init" "ns_seed")
-          (.apply "PInput" [.fvar "ns_z", .lambda none listenerBody])) :=
-    weak_backward_reflection_nonRF_admin
-      (N := N)
-      (src := rhoPar (nameServer "ns_x" "ns_z" "v_init" "ns_seed")
-        (.apply "PInput" [.fvar "ns_z", .lambda none listenerBody]))
-      (AdminSource.seedListener "ns_x" "ns_z" "v_init" "ns_seed" listenerBody)
-  exact ⟨hdisj, hout⟩
+      fullEncodeReservedNames :=
+  ⟨obs_disjoint_reserved_of_subset_freeNames (P := P) (N := N) hobs hfresh,
+    weak_backward_reflection_nonRF_admin (.seedListener "ns_x" "ns_z" "v_init" "ns_seed" listenerBody)⟩
 
 /-- Freshness + user-observation discipline for replicate admin sources:
 bundles disjointness of the chosen seed pair with the backward admin outcome. -/
 theorem weak_backward_reflection_nonRF_admin_replicate_freshAt_userObs
     {N : Finset String} (x y : Name) (P : Process) (n v : String)
-    (hobs : N ⊆ P.freeNames)
-    (hfresh : EncodingFreshAt P n v) :
-    WeakBackwardOutcomeFreshAt N (encode (.replicate x y P) n v)
-      ({ n, v } : Finset Name) := by
-  have hdisj : Disjoint N ({ n, v } : Finset Name) :=
-    obs_disjoint_seedPair_of_subset_freeNames (P := P) (N := N) (n := n) (v := v) hobs hfresh
-  have hout : WeakBackwardOutcome N (encode (.replicate x y P) n v) :=
-    weak_backward_reflection_nonRF_admin
-      (N := N) (src := encode (.replicate x y P) n v)
-      (AdminSource.replicate x y P n v)
-  exact ⟨hdisj, hout⟩
+    (hobs : N ⊆ P.freeNames) (hfresh : EncodingFreshAt P n v) :
+    WeakBackwardOutcomeFreshAt N (encode (.replicate x y P) n v) ({ n, v } : Finset Name) :=
+  ⟨obs_disjoint_seedPair_of_subset_freeNames (P := P) (N := N) (n := n) (v := v) hobs hfresh,
+    weak_backward_reflection_nonRF_admin (.replicate x y P n v)⟩
 
 /-- Admin sources equipped with user-observation discipline and freshness
 assumptions needed to derive disjointness of reserved names. -/
 inductive AdminSourceFresh (N : Finset String) : Pattern → Prop where
   | nuListener (x : Name) (P : Process) (listenerBody : Pattern)
-      (hobs : N ⊆ P.freeNames)
-      (hfresh : EncodingFresh P) :
+      (hobs : N ⊆ P.freeNames) (hfresh : EncodingFresh P) :
       AdminSourceFresh N
         (rhoPar (encode (.nu x P) "n_init" "v_init")
           (.apply "PInput" [.fvar "v_init", .lambda none listenerBody]))
   | seedListener (P : Process) (listenerBody : Pattern)
-      (hobs : N ⊆ P.freeNames)
-      (hfresh : EncodingFresh P) :
+      (hobs : N ⊆ P.freeNames) (hfresh : EncodingFresh P) :
       AdminSourceFresh N
         (rhoPar (nameServer "ns_x" "ns_z" "v_init" "ns_seed")
           (.apply "PInput" [.fvar "ns_z", .lambda none listenerBody]))
   | replicate (x y : Name) (P : Process) (n v : String)
-      (hobs : N ⊆ P.freeNames)
-      (hfresh : EncodingFreshAt P n v) :
+      (hobs : N ⊆ P.freeNames) (hfresh : EncodingFreshAt P n v) :
       AdminSourceFresh N (encode (.replicate x y P) n v)
 
 /-- Forgetful map from fresh admin sources to plain admin sources. -/
 theorem AdminSourceFresh.to_AdminSource
-    {N : Finset String} {src : Pattern}
-    (h : AdminSourceFresh N src) : AdminSource src := by
+    {N : Finset String} {src : Pattern} (h : AdminSourceFresh N src) : AdminSource src := by
   cases h with
-  | nuListener x P listenerBody _ _ =>
-      exact AdminSource.nuListener x P "n_init" "v_init" listenerBody
-  | seedListener _ listenerBody _ _ =>
-      exact AdminSource.seedListener "ns_x" "ns_z" "v_init" "ns_seed" listenerBody
-  | replicate x y P n v _ _ =>
-      exact AdminSource.replicate x y P n v
+  | nuListener x P listenerBody _ _ => exact .nuListener x P "n_init" "v_init" listenerBody
+  | seedListener _ listenerBody _ _ => exact .seedListener "ns_x" "ns_z" "v_init" "ns_seed" listenerBody
+  | replicate x y P n v _ _ => exact .replicate x y P n v
 
 /-- Fresh admin sources yield admin-progress data with explicit disjointness. -/
 theorem admin_source_forward_progress_fresh
-    {N : Finset String} {src : Pattern}
-    (h : AdminSourceFresh N src) :
+    {N : Finset String} {src : Pattern} (h : AdminSourceFresh N src) :
     ∃ seeds tgt canon,
       Disjoint N seeds ∧
       Nonempty (src ⇝ᵈ* tgt) ∧
       AdminCanonicalTarget src canon ∧
       WeakRestrictedBisimD N tgt canon := by
+  rcases admin_source_forward_progress (N := N) h.to_AdminSource with
+    ⟨tgt, canon, hstep, hcanon, hbisim⟩
   cases h with
-  | nuListener x P listenerBody hobs hfresh =>
-      have hdisj : Disjoint N fullEncodeReservedNames :=
-        obs_disjoint_reserved_of_subset_freeNames (P := P) (N := N) hobs hfresh
-      rcases admin_source_forward_progress
-          (N := N)
-          (src := rhoPar (encode (.nu x P) "n_init" "v_init")
-            (.apply "PInput" [.fvar "v_init", .lambda none listenerBody]))
-          (AdminSource.nuListener x P "n_init" "v_init" listenerBody) with
-        ⟨tgt, canon, hstep, hcanon, hbisim⟩
-      exact ⟨fullEncodeReservedNames, tgt, canon, hdisj, hstep, hcanon, hbisim⟩
-  | seedListener P listenerBody hobs hfresh =>
-      have hdisj : Disjoint N fullEncodeReservedNames :=
-        obs_disjoint_reserved_of_subset_freeNames (P := P) (N := N) hobs hfresh
-      rcases admin_source_forward_progress
-          (N := N)
-          (src := rhoPar (nameServer "ns_x" "ns_z" "v_init" "ns_seed")
-            (.apply "PInput" [.fvar "ns_z", .lambda none listenerBody]))
-          (AdminSource.seedListener "ns_x" "ns_z" "v_init" "ns_seed" listenerBody) with
-        ⟨tgt, canon, hstep, hcanon, hbisim⟩
-      exact ⟨fullEncodeReservedNames, tgt, canon, hdisj, hstep, hcanon, hbisim⟩
-  | replicate x y P n v hobs hfresh =>
-      have hdisj : Disjoint N ({ n, v } : Finset Name) :=
-        obs_disjoint_seedPair_of_subset_freeNames (P := P) (N := N) (n := n) (v := v)
-          hobs hfresh
-      rcases admin_source_forward_progress
-          (N := N)
-          (src := encode (.replicate x y P) n v)
-          (AdminSource.replicate x y P n v) with
-        ⟨tgt, canon, hstep, hcanon, hbisim⟩
-      exact ⟨({ n, v } : Finset Name), tgt, canon, hdisj, hstep, hcanon, hbisim⟩
+  | nuListener _ P _ hobs hfresh =>
+      exact ⟨fullEncodeReservedNames, tgt, canon,
+        obs_disjoint_reserved_of_subset_freeNames (P := P) (N := N) hobs hfresh,
+        hstep, hcanon, hbisim⟩
+  | seedListener P _ hobs hfresh =>
+      exact ⟨fullEncodeReservedNames, tgt, canon,
+        obs_disjoint_reserved_of_subset_freeNames (P := P) (N := N) hobs hfresh,
+        hstep, hcanon, hbisim⟩
+  | replicate _ _ P n v hobs hfresh =>
+      exact ⟨({ n, v } : Finset Name), tgt, canon,
+        obs_disjoint_seedPair_of_subset_freeNames (P := P) (N := N) (n := n) (v := v) hobs hfresh,
+        hstep, hcanon, hbisim⟩
 
 /-- Broader step-source classifier:
 reuses admin sources and allows generic RF steps through the `rfStepAt` branch. -/
 inductive EncodedSCStepSource (N : Finset String) : Pattern → Prop where
-  | admin {src : Pattern} :
-      AdminSource src →
-      EncodedSCStepSource N src
+  | admin {src : Pattern} : AdminSource src → EncodedSCStepSource N src
   | rfStepAt {src : Pattern}
       (P Q : Process) (n v : String)
       (h : ForwardSimulation.ReducesRF P Q)
       (hrf : ForwardSimulation.RestrictionFree P)
       (hsafe : ForwardSimulation.CommSafe h)
-      (hsrcSC :
-        Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-          src
-          (encode P n v)) :
+      (hsrcSC : RhoCalculus.StructuralCongruence src (encode P n v)) :
       EncodedSCStepSource N src
 
 /-- EncodedSC step sources equipped with freshness data for both admin and
 RF-step branches. -/
 inductive EncodedSCStepSourceFresh (N : Finset String) : Pattern → Prop where
-  | admin {src : Pattern} :
-      AdminSourceFresh N src →
-      EncodedSCStepSourceFresh N src
+  | admin {src : Pattern} : AdminSourceFresh N src → EncodedSCStepSourceFresh N src
   | rfStepAt {src : Pattern}
       (P Q : Process) (n v : String)
       (h : ForwardSimulation.ReducesRF P Q)
       (hrf : ForwardSimulation.RestrictionFree P)
       (hsafe : ForwardSimulation.CommSafe h)
-      (hsrcSC :
-        Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-          src
-          (encode P n v))
+      (hsrcSC : RhoCalculus.StructuralCongruence src (encode P n v))
       (hobs : N ⊆ P.freeNames)
       (hfresh : EncodingFreshAt P n v) :
       EncodedSCStepSourceFresh N src
 
 /-- Forgetful map from fresh EncodedSC step sources to the base classifier. -/
 theorem EncodedSCStepSourceFresh.to_EncodedSCStepSource
-    {N : Finset String} {src : Pattern}
-    (h : EncodedSCStepSourceFresh N src) :
+    {N : Finset String} {src : Pattern} (h : EncodedSCStepSourceFresh N src) :
     EncodedSCStepSource N src := by
   cases h with
-  | admin hAdmin =>
-      exact EncodedSCStepSource.admin (AdminSourceFresh.to_AdminSource hAdmin)
-  | rfStepAt P Q n v h hrf hsafe hsrcSC _ _ =>
-      exact EncodedSCStepSource.rfStepAt
-        (P := P) (Q := Q) (n := n) (v := v) h hrf hsafe hsrcSC
+  | admin hAdmin => exact .admin hAdmin.to_AdminSource
+  | rfStepAt P Q n v h hrf hsafe hsrcSC _ _ => exact .rfStepAt P Q n v h hrf hsafe hsrcSC
 
 /-- Data package for RF-step sources in the generic branch. -/
 def RFStepData (src : Pattern) : Prop :=
   ∃ (P Q : Process) (n v : String) (h : ForwardSimulation.ReducesRF P Q),
     ForwardSimulation.RestrictionFree P ∧
     ForwardSimulation.CommSafe h ∧
-    Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence src (encode P n v)
+    RhoCalculus.StructuralCongruence src (encode P n v)
 
-/-- Generic RF-step classifier: any RF step source yields the rfStepAt branch. -/
+/-- Generic RF-step classifier: any RF step source yields the `rfStepAt` branch. -/
 theorem encodedSC_step_classifier_rfStepAt
     {N : Finset String} {src : Pattern}
     (P Q : Process) (n v : String)
     (h : ForwardSimulation.ReducesRF P Q)
     (hrf : ForwardSimulation.RestrictionFree P)
     (hsafe : ForwardSimulation.CommSafe h)
-    (hsrcSC :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-        src (encode P n v)) :
-    EncodedSCStepSource N src := by
-  exact EncodedSCStepSource.rfStepAt
-    (P := P) (Q := Q) (n := n) (v := v) h hrf hsafe hsrcSC
+    (hsrcSC : RhoCalculus.StructuralCongruence src (encode P n v)) :
+    EncodedSCStepSource N src :=
+  .rfStepAt P Q n v h hrf hsafe hsrcSC
 
 /-- Generic fresh RF-step classifier: RF step sources with freshness data
-yield the fresh rfStepAt branch. -/
+yield the fresh `rfStepAt` branch. -/
 theorem encodedSC_step_classifier_rfStepAt_fresh
     {N : Finset String} {src : Pattern}
     (P Q : Process) (n v : String)
     (h : ForwardSimulation.ReducesRF P Q)
     (hrf : ForwardSimulation.RestrictionFree P)
     (hsafe : ForwardSimulation.CommSafe h)
-    (hsrcSC :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-        src (encode P n v))
+    (hsrcSC : RhoCalculus.StructuralCongruence src (encode P n v))
     (hobs : N ⊆ P.freeNames)
     (hfresh : EncodingFreshAt P n v) :
-    EncodedSCStepSourceFresh N src := by
-  exact EncodedSCStepSourceFresh.rfStepAt
-    (P := P) (Q := Q) (n := n) (v := v) h hrf hsafe hsrcSC hobs hfresh
+    EncodedSCStepSourceFresh N src :=
+  .rfStepAt P Q n v h hrf hsafe hsrcSC hobs hfresh
 
 /-- Observation-index monotonicity for the EncodedSC step-source classifier:
 classification data can be reused at any observation set. -/
 theorem EncodedSCStepSource.mono {N N' : Finset String} {src : Pattern}
-    (h : EncodedSCStepSource N src) :
-    EncodedSCStepSource N' src := by
+    (h : EncodedSCStepSource N src) : EncodedSCStepSource N' src := by
   cases h with
-  | admin hAdmin =>
-      exact EncodedSCStepSource.admin hAdmin
-  | rfStepAt P Q n v h hrf hsafe hsrcSC =>
-      exact EncodedSCStepSource.rfStepAt
-        (P := P) (Q := Q) (n := n) (v := v) h hrf hsafe hsrcSC
+  | admin hAdmin => exact .admin hAdmin
+  | rfStepAt P Q n v h hrf hsafe hsrcSC => exact .rfStepAt P Q n v h hrf hsafe hsrcSC
 
 /-- Collapse the RF-classification of an encoded source into either admin
-progress or a generic RF-step branch. This retires specialized legacy
-handling in downstream theorems. -/
+progress or a generic RF-step branch. -/
 theorem EncodedSCStepSource.to_admin_or_rf
-    {N : Finset String} {src : Pattern}
-    (h : EncodedSCStepSource N src) :
+    {N : Finset String} {src : Pattern} (h : EncodedSCStepSource N src) :
     AdminSource src ∨ RFStepData src := by
   cases h with
-  | admin hAdmin =>
-      exact Or.inl hAdmin
-  | rfStepAt P Q n v h hrf hsafe hsrcSC =>
-      exact Or.inr ⟨P, Q, n, v, h, hrf, hsafe, hsrcSC⟩
+  | admin hAdmin => exact Or.inl hAdmin
+  | rfStepAt P Q n v h hrf hsafe hsrcSC => exact Or.inr ⟨P, Q, n, v, h, hrf, hsafe, hsrcSC⟩
 
-/-- EncodedSC step-classifier for a direct RF COMM redex: builds the
-`rfStepAt` branch and witnesses the core COMM step using component-level
-inversion plus `comm_exists_from_parComponents`. -/
+private theorem rf_comm_candidate_reduces {src : Pattern}
+    (x y z : Name) (P : Process) (n v : String)
+    (hsc : RhoCalculus.StructuralCongruence src
+      (encode (Process.par (Process.input x y P) (Process.output x z)) n v)) :
+    ∃ tgt, Nonempty (RhoCalculus.Reduction.Reduces src tgt) := by
+  let src0 := encode (Process.par (Process.input x y P) (Process.output x z)) n v
+  have hmemIn :
+      .apply "PInput" [.fvar x, .lambda none (closeFVar 0 y (encode P (n ++ "_L") v))] ∈
+        RhoCalculus.Context.parComponents src0 := by
+    simp [src0, encode, rhoPar, rhoInput, rhoOutput, rhoDrop, piNameToRhoName,
+      RhoCalculus.Context.parComponents]
+  have hmemOut :
+      .apply "POutput" [.fvar x, rhoDrop (.fvar z)] ∈
+        RhoCalculus.Context.parComponents src0 := by
+    simp [src0, encode, rhoPar, rhoInput, rhoOutput, rhoDrop, piNameToRhoName,
+      RhoCalculus.Context.parComponents]
+  rcases BackwardNormalization.comm_exists_from_parComponents_src
+      (src := src0) (x := .fvar x) (body := closeFVar 0 y (encode P (n ++ "_L") v))
+      (q := rhoDrop (.fvar z)) hmemIn hmemOut with ⟨tgt, hred⟩
+  exact ⟨tgt, ⟨.equiv hsc (Classical.choice hred) (.refl _)⟩⟩
+
+/-- EncodedSC step-classifier for a direct RF COMM redex: builds the `rfStepAt` branch. -/
 theorem encodedSCStepSource_of_rf_comm_candidate
     {N : Finset String} (x y z : Name) (P : Process) (n v : String)
     (hrf : ForwardSimulation.RestrictionFree P)
-    (hsafe : ForwardSimulation.CommSafe
-      (ForwardSimulation.ReducesRF.comm x y z P)) :
+    (hsafe : ForwardSimulation.CommSafe (ForwardSimulation.ReducesRF.comm x y z P)) :
     EncodedSCStepSource N
-      (encode (Process.par (Process.input x y P) (Process.output x z)) n v) := by
-  let src := encode (Process.par (Process.input x y P) (Process.output x z)) n v
-  have hrfSrc :
-      ForwardSimulation.RestrictionFree
-        (Process.par (Process.input x y P) (Process.output x z)) := by
-    simp [ForwardSimulation.RestrictionFree, hrf]
-  have hmemIn :
-      .apply "PInput"
-        [.fvar x,
-          .lambda none (Mettapedia.OSLF.MeTTaIL.Substitution.closeFVar 0 y (encode P (n ++ "_L") v))]
-        ∈
-        Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents src := by
-    simp [src, encode, rhoPar, rhoInput, rhoOutput, rhoDrop,
-      piNameToRhoName,
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents]
-  have hmemOut :
-      .apply "POutput" [.fvar x, rhoDrop (.fvar z)]
-        ∈
-        Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents src := by
-    simp [src, encode, rhoPar, rhoInput, rhoOutput, rhoDrop,
-      piNameToRhoName,
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents]
-  -- Use the canInteract-based COMM witness.
-  have _hcomm :
-      ∃ tgt,
-        Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src tgt) := by
-    exact
-      Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardNormalization.comm_exists_from_parComponents_src
-        (src := src)
-        (x := .fvar x)
-        (body := Mettapedia.OSLF.MeTTaIL.Substitution.closeFVar 0 y (encode P (n ++ "_L") v))
-        (q := rhoDrop (.fvar z))
-        hmemIn hmemOut
-  -- Build the rfStepAt branch.
-  exact
-    EncodedSCStepSource.rfStepAt
-      (P := Process.par (Process.input x y P) (Process.output x z))
-      (Q := P.substitute y z)
-      (n := n) (v := v)
-      (h := ForwardSimulation.ReducesRF.comm x y z P)
-      (hrf := hrfSrc)
-      (hsafe := hsafe)
-      (hsrcSC := Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence.refl _)
+      (encode (Process.par (Process.input x y P) (Process.output x z)) n v) :=
+  .rfStepAt (Process.par (Process.input x y P) (Process.output x z)) (P.substitute y z) n v
+    (.comm x y z P) (by simp [ForwardSimulation.RestrictionFree, hrf]) hsafe (.refl _)
 
 /-- EncodedSC step-classifier for RF COMM redexes up to structural congruence:
-produces the rfStepAt branch and a core COMM witness using component
+produces the `rfStepAt` branch and a core COMM witness using component
 inversion + `comm_exists_from_parComponents`. -/
 theorem encodedSC_step_classifier_rf_comm_candidate_sc
     {N : Finset String} {src : Pattern}
     (x y z : Name) (P : Process) (n v : String)
     (hrf : ForwardSimulation.RestrictionFree P)
-    (hsafe : ForwardSimulation.CommSafe
-      (ForwardSimulation.ReducesRF.comm x y z P))
-    (hsc :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-        src (encode (Process.par (Process.input x y P) (Process.output x z)) n v)) :
+    (hsafe : ForwardSimulation.CommSafe (ForwardSimulation.ReducesRF.comm x y z P))
+    (hsc : RhoCalculus.StructuralCongruence src
+      (encode (Process.par (Process.input x y P) (Process.output x z)) n v)) :
     EncodedSCStepSource N src ∧
-    ∃ tgt, Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src tgt) := by
-  have hclass :
-      EncodedSCStepSource N src :=
-    EncodedSCStepSource.rfStepAt
-      (P := Process.par (Process.input x y P) (Process.output x z))
-      (Q := P.substitute y z)
-      (n := n) (v := v)
-      (h := ForwardSimulation.ReducesRF.comm x y z P)
-      (hrf := by
-        simp [ForwardSimulation.RestrictionFree, hrf])
-      (hsafe := hsafe)
-      (hsrcSC := hsc)
-  let src0 := encode (Process.par (Process.input x y P) (Process.output x z)) n v
-  have hmemIn :
-      .apply "PInput"
-        [.fvar x,
-          .lambda none (Mettapedia.OSLF.MeTTaIL.Substitution.closeFVar 0 y (encode P (n ++ "_L") v))]
-        ∈
-        Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents src0 := by
-    simp [src0, encode, rhoPar, rhoInput, rhoOutput, rhoDrop, piNameToRhoName,
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents]
-  have hmemOut :
-      .apply "POutput" [.fvar x, rhoDrop (.fvar z)]
-        ∈
-        Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents src0 := by
-    simp [src0, encode, rhoPar, rhoInput, rhoOutput, rhoDrop, piNameToRhoName,
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context.parComponents]
-  have hcomm0 :
-      ∃ tgt,
-        Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src0 tgt) := by
-    exact
-      Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardNormalization.comm_exists_from_parComponents_src
-        (src := src0)
-        (x := .fvar x)
-        (body := Mettapedia.OSLF.MeTTaIL.Substitution.closeFVar 0 y (encode P (n ++ "_L") v))
-        (q := rhoDrop (.fvar z))
-        hmemIn hmemOut
-  rcases hcomm0 with ⟨tgt, hred⟩
-  have hred' :
-      Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src tgt) := by
-    exact ⟨Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces.equiv
-      hsc (Classical.choice hred)
-      (Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence.refl _)⟩
-  exact ⟨hclass, ⟨tgt, hred'⟩⟩
+    ∃ tgt, Nonempty (RhoCalculus.Reduction.Reduces src tgt) :=
+  ⟨.rfStepAt (Process.par (Process.input x y P) (Process.output x z)) (P.substitute y z) n v
+      (.comm x y z P) (by simp [ForwardSimulation.RestrictionFree, hrf]) hsafe hsc,
+    rf_comm_candidate_reduces x y z P n v hsc⟩
 
 /-- Fresh EncodedSC classifier for RF COMM redexes up to structural congruence. -/
 theorem encodedSC_step_classifier_rf_comm_candidate_sc_fresh
     {N : Finset String} {src : Pattern}
     (x y z : Name) (P : Process) (n v : String)
     (hrf : ForwardSimulation.RestrictionFree P)
-    (hsafe : ForwardSimulation.CommSafe
-      (ForwardSimulation.ReducesRF.comm x y z P))
-    (hsc :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-        src (encode (Process.par (Process.input x y P) (Process.output x z)) n v))
-    (hobs :
-      N ⊆ (Process.par (Process.input x y P) (Process.output x z)).freeNames)
-    (hfresh :
-      EncodingFreshAt (Process.par (Process.input x y P) (Process.output x z)) n v) :
+    (hsafe : ForwardSimulation.CommSafe (ForwardSimulation.ReducesRF.comm x y z P))
+    (hsc : RhoCalculus.StructuralCongruence src
+      (encode (Process.par (Process.input x y P) (Process.output x z)) n v))
+    (hobs : N ⊆ (Process.par (Process.input x y P) (Process.output x z)).freeNames)
+    (hfresh : EncodingFreshAt (Process.par (Process.input x y P) (Process.output x z)) n v) :
     EncodedSCStepSourceFresh N src ∧
-    ∃ tgt, Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src tgt) := by
-  have hclass :
-      EncodedSCStepSourceFresh N src :=
-    EncodedSCStepSourceFresh.rfStepAt
-      (P := Process.par (Process.input x y P) (Process.output x z))
-      (Q := P.substitute y z)
-      (n := n) (v := v)
-      (h := ForwardSimulation.ReducesRF.comm x y z P)
-      (hrf := by simp [ForwardSimulation.RestrictionFree, hrf])
-      (hsafe := hsafe)
-      (hsrcSC := hsc)
-      (hobs := hobs)
-      (hfresh := hfresh)
-  have hcomm :
-      ∃ tgt, Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src tgt) :=
-    (encodedSC_step_classifier_rf_comm_candidate_sc
-      (N := N) (src := src)
-      (x := x) (y := y) (z := z) (P := P) (n := n) (v := v)
-      hrf hsafe hsc).2
-  exact ⟨hclass, hcomm⟩
+    ∃ tgt, Nonempty (RhoCalculus.Reduction.Reduces src tgt) :=
+  ⟨.rfStepAt (Process.par (Process.input x y P) (Process.output x z)) (P.substitute y z) n v
+      (.comm x y z P) (by simp [ForwardSimulation.RestrictionFree, hrf]) hsafe hsc hobs hfresh,
+    rf_comm_candidate_reduces x y z P n v hsc⟩
 
 /-- Generic RF one-step target-sensitive core extraction from an SC source. -/
 theorem rfStepAt_oneStep_toCore
@@ -991,27 +629,12 @@ theorem rfStepAt_oneStep_toCore
     (h : ForwardSimulation.ReducesRF P Q)
     (hrf : ForwardSimulation.RestrictionFree P)
     (_hsafe : ForwardSimulation.CommSafe h)
-    (hsrcSC :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-        src
-        (encode P n v))
+    (hsrcSC : RhoCalculus.StructuralCongruence src (encode P n v))
     (hstep : Nonempty (src ⇝ᵈ tgt)) :
-    Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src tgt) := by
+    Nonempty (RhoCalculus.Reduction.Reduces src tgt) := by
   rcases hstep with ⟨hfirst⟩
-  have hcanonEnc :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.CoreCanonical
-        (encode P n v) := by
-    unfold Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.CoreCanonical
-    simpa using hasDerivedHead_encode_rf hrf n v
-  have hcanonSrc :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.CoreCanonical src := by
-    exact
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.coreCanonical_of_SC
-        hcanonEnc
-        (Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence.symm _ _ hsrcSC)
-  exact
-    ⟨Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.ReducesDerived.toCore_of_coreCanonical
-      hcanonSrc hfirst⟩
+  exact ⟨ReducesDerived.toCore_of_coreCanonical
+    (coreCanonical_of_sc_encode_rf hrf n v hsrcSC) hfirst⟩
 
 /-- Generic RF one-step reflected right-branch data from an SC source. -/
 theorem rfStepAt_oneStep_partition_right
@@ -1020,36 +643,10 @@ theorem rfStepAt_oneStep_partition_right
     (h : ForwardSimulation.ReducesRF P Q)
     (hrf : ForwardSimulation.RestrictionFree P)
     (hsafe : ForwardSimulation.CommSafe h)
-    (hsrcSC :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-        src
-        (encode P n v))
+    (hsrcSC : RhoCalculus.StructuralCongruence src (encode P n v))
     (_hstep : Nonempty (src ⇝ᵈ tgt)) :
-    ReflectedPiStep N src := by
-  have hpi : Nonempty (P ⇝ Q) := reducesRF_to_reduces h
-  rcases ForwardSimulation.forward_single_step_rf h hrf hsafe n v with
-    ⟨tgt', hstepCore, hscTgt⟩
-  have hstepDerived :
-      Nonempty ((encode P n v) ⇝ᵈ* tgt') := by
-    exact ⟨Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.ReducesStar.toDerived
-      (Classical.choice hstepCore)⟩
-  have hrfQ : ForwardSimulation.RestrictionFree Q :=
-    ForwardSimulation.reducesRF_preserves_rf h hrf
-  have hcanonEncodeQ :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.CoreCanonical
-        (encode Q n v) := by
-    unfold Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.CoreCanonical
-    simpa using hasDerivedHead_encode_rf hrfQ n v
-  have hcanonTgt :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.CoreCanonical tgt' := by
-    exact
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.coreCanonical_of_SC
-        hcanonEncodeQ
-        (Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence.symm _ _ hscTgt)
-  have hbisim : tgt' ≈ᵈ{N} (encode Q n v) := by
-    exact WeakRestrictedBisimD.of_SC_coreCanonical
-      (N := N) (p := tgt') (q := encode Q n v) hscTgt hcanonTgt
-  exact ⟨P, Q, n, v, tgt', hsrcSC, hpi, hstepDerived, hbisim⟩
+    ReflectedPiStep N src :=
+  rf_reflected_piStep h hrf hsafe n v hsrcSC
 
 /-! ## RF multi-step (trace) reflection endpoints -/
 
@@ -1059,10 +656,8 @@ theorem restrictionFree_of_multiStepRF
     (hrf : ForwardSimulation.RestrictionFree P) :
     ForwardSimulation.RestrictionFree Q := by
   induction h with
-  | refl P =>
-      simpa using hrf
-  | step hstep hrest ih =>
-      exact ih (ForwardSimulation.reducesRF_preserves_rf hstep hrf)
+  | refl _ => exact hrf
+  | step hstep _ ih => exact ih (ForwardSimulation.reducesRF_preserves_rf hstep hrf)
 
 /-- Forward RF-trace endpoint (derived): multi-step RF traces produce a derived
 trace and a derived bisim to the encoded target. -/
@@ -1074,35 +669,12 @@ theorem rfTraceAt_forward
     (hsafe : ForwardSimulation.MultiCommSafe h) :
     ∃ T, Nonempty ((encode P n v) ⇝ᵈ* T) ∧
       WeakRestrictedBisimD N T (encode Q n v) := by
-  rcases ForwardSimulation.forward_multi_step_rf h hrf hsafe n v with
-    ⟨T, hstar, hsc⟩
-  have hderived :
-      Nonempty ((encode P n v) ⇝ᵈ* T) := by
-    exact ⟨Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.ReducesStar.toDerived
-      (Classical.choice hstar)⟩
-  have hrfQ : ForwardSimulation.RestrictionFree Q :=
-    restrictionFree_of_multiStepRF h hrf
-  have hcanonEncodeQ :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.CoreCanonical
-        (encode Q n v) := by
-    unfold Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.CoreCanonical
-    simpa using hasDerivedHead_encode_rf hrfQ n v
-  have hcanonT :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.CoreCanonical T := by
-    exact
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu.coreCanonical_of_SC
-        hcanonEncodeQ
-        (Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence.symm _ _ hsc)
-  have hbisim : WeakRestrictedBisimD N T (encode Q n v) := by
-    exact WeakRestrictedBisimD.of_SC_coreCanonical (N := N) (p := T) (q := encode Q n v) hsc hcanonT
-  exact ⟨T, hderived, hbisim⟩
+  rcases ForwardSimulation.forward_multi_step_rf h hrf hsafe n v with ⟨T, hstar, hsc⟩
+  exact ⟨T, rf_core_bisim_derived (restrictionFree_of_multiStepRF h hrf) hstar hsc⟩
 
-/-- Encoded RF trace sources (multi-step): admin sources or exact RF-encoded
-sources. -/
+/-- Encoded RF trace sources (multi-step): admin sources or exact RF-encoded sources. -/
 inductive EncodedRFTraceSource (N : Finset String) : Pattern → Prop where
-  | admin {src : Pattern} :
-      AdminSource src →
-      EncodedRFTraceSource N src
+  | admin {src : Pattern} : AdminSource src → EncodedRFTraceSource N src
   | rfTraceAt (P Q : Process) (n v : String)
       (h : ForwardSimulation.MultiStepRF P Q)
       (hrf : ForwardSimulation.RestrictionFree P)
@@ -1123,35 +695,24 @@ theorem weak_backward_reflection_trace_encodedRF
       WeakRestrictedBisimD N T (encode Q n v)) := by
   cases hsrc with
   | admin hAdmin =>
-      rcases admin_source_forward_progress (N := N) hAdmin with
-        ⟨tgt, canon, hstep, hcanon, hbisim⟩
-      exact Or.inl ⟨tgt, canon, hstep, hcanon, hbisim⟩
+      exact Or.inl (admin_source_forward_progress (N := N) hAdmin)
   | rfTraceAt P Q n v h hrf hsafe =>
-      rcases rfTraceAt_forward (N := N) P Q n v h hrf hsafe with
-        ⟨T, hstep, hbisim⟩
+      rcases rfTraceAt_forward (N := N) P Q n v h hrf hsafe with ⟨T, hstep, hbisim⟩
       exact Or.inr ⟨P, Q, n, v, T, rfl, ⟨h⟩, hstep, hbisim⟩
 
 /-! ## Generic RF one-step endpoint over SC sources -/
+
 theorem weak_backward_reflection_step_rfStepAt_target_sensitive
     {N : Finset String} {src tgt : Pattern}
     (P Q : Process) (n v : String)
     (h : ForwardSimulation.ReducesRF P Q)
     (hrf : ForwardSimulation.RestrictionFree P)
     (hsafe : ForwardSimulation.CommSafe h)
-    (hsrcSC :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-        src
-        (encode P n v))
+    (hsrcSC : RhoCalculus.StructuralCongruence src (encode P n v))
     (hstep : Nonempty (src ⇝ᵈ tgt)) :
-    Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src tgt) ∧
-    ReflectedPiStep N src := by
-  refine ⟨?_, ?_⟩
-  · exact rfStepAt_oneStep_toCore
-      (src := src) (tgt := tgt)
-      (P := P) (Q := Q) (n := n) (v := v) h hrf hsafe hsrcSC hstep
-  · exact rfStepAt_oneStep_partition_right
-      (N := N) (src := src) (tgt := tgt)
-      (P := P) (Q := Q) (n := n) (v := v) h hrf hsafe hsrcSC hstep
+    Nonempty (RhoCalculus.Reduction.Reduces src tgt) ∧ ReflectedPiStep N src :=
+  ⟨rfStepAt_oneStep_toCore P Q n v h hrf hsafe hsrcSC hstep,
+    rfStepAt_oneStep_partition_right P Q n v h hrf hsafe hsrcSC hstep⟩
 
 /-- Freshness + user-observation discipline for the RF one-step target-sensitive
 endpoint: includes disjointness of the chosen seed pair `{n, v}`. -/
@@ -1161,24 +722,14 @@ theorem weak_backward_reflection_step_rfStepAt_target_sensitive_fresh_userObs
     (h : ForwardSimulation.ReducesRF P Q)
     (hrf : ForwardSimulation.RestrictionFree P)
     (hsafe : ForwardSimulation.CommSafe h)
-    (hsrcSC :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-        src
-        (encode P n v))
+    (hsrcSC : RhoCalculus.StructuralCongruence src (encode P n v))
     (hobs : N ⊆ P.freeNames)
     (hfresh : EncodingFreshAt P n v)
     (hstep : Nonempty (src ⇝ᵈ tgt)) :
     Disjoint N ({ n, v } : Finset Name) ∧
-    (Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src tgt) ∧
-      ReflectedPiStep N src) := by
-  have hdisj : Disjoint N ({ n, v } : Finset Name) :=
-    obs_disjoint_seedPair_of_subset_freeNames (P := P) (N := N) (n := n) (v := v) hobs hfresh
-  have htarget :=
-    weak_backward_reflection_step_rfStepAt_target_sensitive
-      (N := N) (src := src) (tgt := tgt)
-      (P := P) (Q := Q) (n := n) (v := v)
-      h hrf hsafe hsrcSC hstep
-  exact ⟨hdisj, htarget⟩
+    (Nonempty (RhoCalculus.Reduction.Reduces src tgt) ∧ ReflectedPiStep N src) :=
+  ⟨obs_disjoint_seedPair_of_subset_freeNames (P := P) (N := N) (n := n) (v := v) hobs hfresh,
+    weak_backward_reflection_step_rfStepAt_target_sensitive P Q n v h hrf hsafe hsrcSC hstep⟩
 
 /-- Freshness + user-observation discipline for RF one-step sources:
 bundles disjointness of the chosen seed pair with the backward `piStep` outcome. -/
@@ -1188,50 +739,29 @@ theorem weak_backward_outcome_piStep_rfStepAt_fresh_userObs
     (h : ForwardSimulation.ReducesRF P Q)
     (hrf : ForwardSimulation.RestrictionFree P)
     (hsafe : ForwardSimulation.CommSafe h)
-    (hsrcSC :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-        src
-        (encode P n v))
+    (hsrcSC : RhoCalculus.StructuralCongruence src (encode P n v))
     (hobs : N ⊆ P.freeNames)
     (hfresh : EncodingFreshAt P n v)
     (hstep : Nonempty (src ⇝ᵈ tgt)) :
-    WeakBackwardOutcomeFreshAt N src ({ n, v } : Finset Name) := by
-  have hdisj : Disjoint N ({ n, v } : Finset Name) :=
-    obs_disjoint_seedPair_of_subset_freeNames (P := P) (N := N) (n := n) (v := v) hobs hfresh
-  rcases weak_backward_reflection_step_rfStepAt_target_sensitive
-      (N := N) (src := src) (tgt := tgt)
-      (P := P) (Q := Q) (n := n) (v := v) h hrf hsafe hsrcSC hstep with
-    ⟨_hcore, P', P'', n', v', tgt', hsrcSC', hpi, hstar, hbisim⟩
-  exact ⟨hdisj, WeakBackwardOutcome.piStep P' P'' n' v' tgt' hsrcSC' hpi hstar hbisim⟩
+    WeakBackwardOutcomeFreshAt N src ({ n, v } : Finset Name) :=
+  ⟨obs_disjoint_seedPair_of_subset_freeNames (P := P) (N := N) (n := n) (v := v) hobs hfresh,
+    .of_reflectedPiStep
+      (weak_backward_reflection_step_rfStepAt_target_sensitive P Q n v h hrf hsafe hsrcSC hstep).2⟩
 
-/-- Trace-sensitive target-sensitive decomposition for generic RF one-step SC
-sources. -/
+/-- Trace-sensitive target-sensitive decomposition for generic RF one-step SC sources. -/
 theorem weak_backward_reflection_star_rfStepAt_trace_sensitive_target_sensitive
     {N : Finset String} {src tgt : Pattern}
     (P Q : Process) (n v : String)
     (h : ForwardSimulation.ReducesRF P Q)
     (hrf : ForwardSimulation.RestrictionFree P)
     (hsafe : ForwardSimulation.CommSafe h)
-    (hsrcSC :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-        src
-        (encode P n v))
+    (hsrcSC : RhoCalculus.StructuralCongruence src (encode P n v))
     (hstep : Nonempty (src ⇝ᵈ* tgt)) :
-    src = tgt
-    ∨
+    src = tgt ∨
     DerivedTraceHead src tgt (fun mid =>
-      (Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src mid) ∧
-        ReflectedPiStep N src)) := by
-  rcases hstep with ⟨hs⟩
-  cases hs with
-  | refl =>
-      exact Or.inl rfl
-  | step hfirst hrest =>
-      rcases weak_backward_reflection_step_rfStepAt_target_sensitive
-          (N := N) (src := src) (tgt := _)
-          (P := P) (Q := Q) (n := n) (v := v) h hrf hsafe hsrcSC ⟨hfirst⟩ with
-        ⟨hcore, hright⟩
-      exact Or.inr ⟨_, ⟨hfirst⟩, ⟨hrest⟩, hcore, hright⟩
+      Nonempty (RhoCalculus.Reduction.Reduces src mid) ∧ ReflectedPiStep N src) :=
+  DerivedTraceHead.eq_or_of_star hstep fun _ hfirst =>
+    weak_backward_reflection_step_rfStepAt_target_sensitive P Q n v h hrf hsafe hsrcSC hfirst
 
 /-- Freshness + user-observation discipline for the RF star-level
 trace-sensitive target-sensitive endpoint: includes disjointness of `{n, v}`. -/
@@ -1241,27 +771,17 @@ theorem weak_backward_reflection_star_rfStepAt_trace_sensitive_target_sensitive_
     (h : ForwardSimulation.ReducesRF P Q)
     (hrf : ForwardSimulation.RestrictionFree P)
     (hsafe : ForwardSimulation.CommSafe h)
-    (hsrcSC :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-        src
-        (encode P n v))
+    (hsrcSC : RhoCalculus.StructuralCongruence src (encode P n v))
     (hobs : N ⊆ P.freeNames)
     (hfresh : EncodingFreshAt P n v)
     (hstep : Nonempty (src ⇝ᵈ* tgt)) :
     Disjoint N ({ n, v } : Finset Name) ∧
-    (src = tgt
-      ∨
+    (src = tgt ∨
       DerivedTraceHead src tgt (fun mid =>
-      (Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src mid) ∧
-          ReflectedPiStep N src))) := by
-  have hdisj : Disjoint N ({ n, v } : Finset Name) :=
-    obs_disjoint_seedPair_of_subset_freeNames (P := P) (N := N) (n := n) (v := v) hobs hfresh
-  have htarget :=
+        Nonempty (RhoCalculus.Reduction.Reduces src mid) ∧ ReflectedPiStep N src)) :=
+  ⟨obs_disjoint_seedPair_of_subset_freeNames (P := P) (N := N) (n := n) (v := v) hobs hfresh,
     weak_backward_reflection_star_rfStepAt_trace_sensitive_target_sensitive
-      (N := N) (src := src) (tgt := tgt)
-      (P := P) (Q := Q) (n := n) (v := v)
-      h hrf hsafe hsrcSC hstep
-  exact ⟨hdisj, htarget⟩
+      P Q n v h hrf hsafe hsrcSC hstep⟩
 
 /-- Observation-set weakening for generic RF one-step target-sensitive
 backward endpoints over SC sources. -/
@@ -1272,19 +792,12 @@ theorem weak_backward_reflection_step_rfStepAt_target_sensitive_of_obsSuperset
     (h : ForwardSimulation.ReducesRF P Q)
     (hrf : ForwardSimulation.RestrictionFree P)
     (hsafe : ForwardSimulation.CommSafe h)
-    (hsrcSC :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-        src
-        (encode P n v))
+    (hsrcSC : RhoCalculus.StructuralCongruence src (encode P n v))
     (hstep : Nonempty (src ⇝ᵈ tgt)) :
-    Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src tgt) ∧
-    ReflectedPiStep N src := by
-  rcases weak_backward_reflection_step_rfStepAt_target_sensitive
-      (N := Nsup) (src := src) (tgt := tgt)
-      (P := P) (Q := Q) (n := n) (v := v)
-      h hrf hsafe hsrcSC hstep with
-    ⟨hcore, P', P'', n', v', tgt', hsrcSC', hpi, hstar, hbisim⟩
-  exact ⟨hcore, P', P'', n', v', tgt', hsrcSC', hpi, hstar, WeakRestrictedBisimD.mono hbisim hsub⟩
+    Nonempty (RhoCalculus.Reduction.Reduces src tgt) ∧ ReflectedPiStep N src := by
+  have r := weak_backward_reflection_step_rfStepAt_target_sensitive
+    (N := Nsup) P Q n v h hrf hsafe hsrcSC hstep
+  exact ⟨r.1, r.2.restrictObservations hsub⟩
 
 /-- Observation-set weakening for generic RF trace-sensitive target-sensitive
 backward endpoints over SC sources. -/
@@ -1295,68 +808,40 @@ theorem weak_backward_reflection_star_rfStepAt_trace_sensitive_target_sensitive_
     (h : ForwardSimulation.ReducesRF P Q)
     (hrf : ForwardSimulation.RestrictionFree P)
     (hsafe : ForwardSimulation.CommSafe h)
-    (hsrcSC :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-        src
-        (encode P n v))
+    (hsrcSC : RhoCalculus.StructuralCongruence src (encode P n v))
     (hstep : Nonempty (src ⇝ᵈ* tgt)) :
-    src = tgt
-    ∨
+    src = tgt ∨
     DerivedTraceHead src tgt (fun mid =>
-      (Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src mid) ∧
-        ReflectedPiStep N src)) := by
-  rcases weak_backward_reflection_star_rfStepAt_trace_sensitive_target_sensitive
-      (N := Nsup) (src := src) (tgt := tgt)
-      (P := P) (Q := Q) (n := n) (v := v)
-      h hrf hsafe hsrcSC hstep with hrefl | hstepd
-  · exact Or.inl hrefl
-  · rcases hstepd with ⟨mid, hmid, hrest, hcore, P', P'', n', v', tgt', hsrcSC', hpi, hstar, hbisim⟩
-    exact Or.inr
-      ⟨mid, hmid, hrest, hcore, P', P'', n', v', tgt', hsrcSC', hpi, hstar,
-        WeakRestrictedBisimD.mono hbisim hsub⟩
+      Nonempty (RhoCalculus.Reduction.Reduces src mid) ∧ ReflectedPiStep N src) :=
+  Or.imp id (fun d => d.imp fun _ p => ⟨p.1, p.2.restrictObservations hsub⟩)
+    (weak_backward_reflection_star_rfStepAt_trace_sensitive_target_sensitive
+      (N := Nsup) P Q n v h hrf hsafe hsrcSC hstep)
+
+/-- Constructor-sensitive one-step reflection over `EncodedSCStepSource`:
+for admin sources, returns explicit admin-progress branch data; for RF-step
+sources, returns target-sensitive reflected π-step branch data. -/
+theorem weak_backward_reflection_step_encodedSC_branch_sensitive
+    {N : Finset String} {src tgt : Pattern}
+    (hsrc : EncodedSCStepSource N src)
+    (hstep : Nonempty (src ⇝ᵈ tgt)) :
+    AdminProgress N src ∨
+    (Nonempty (RhoCalculus.Reduction.Reduces src tgt) ∧ ReflectedPiStep N src) := by
+  cases hsrc.to_admin_or_rf with
+  | inl hAdmin => exact Or.inl (admin_source_forward_progress (N := N) hAdmin)
+  | inr hrfData =>
+      rcases hrfData with ⟨P, Q, n, v, h, hrf, hsafe, hsrcSC⟩
+      exact Or.inr (weak_backward_reflection_step_rfStepAt_target_sensitive
+        P Q n v h hrf hsafe hsrcSC hstep)
 
 /-- One-step reflection over the broader EncodedSC-driven classifier. -/
 theorem weak_backward_reflection_oneStep_encodedSC
     {N : Finset String} {src tgt : Pattern}
     (hsrc : EncodedSCStepSource N src)
     (hstep : Nonempty (src ⇝ᵈ tgt)) :
-    WeakBackwardOutcome N src := by
-  rcases hstep with ⟨hfirst⟩
-  cases EncodedSCStepSource.to_admin_or_rf hsrc with
-  | inl hAdmin =>
-      exact weak_backward_reflection_nonRF_admin (N := N) hAdmin
-  | inr hrfData =>
-      rcases hrfData with ⟨P, Q, n, v, h, hrf, hsafe, hsrcSC⟩
-      rcases weak_backward_reflection_step_rfStepAt_target_sensitive
-          (N := N) (src := src) (tgt := tgt)
-          (P := P) (Q := Q) (n := n) (v := v)
-          h hrf hsafe hsrcSC ⟨hfirst⟩ with
-        ⟨_hcore, P', P'', n', v', tgt', hsrcSC', hpi, hstar, hbisim⟩
-      exact WeakBackwardOutcome.piStep P' P'' n' v' tgt' hsrcSC' hpi hstar hbisim
-
-/-- Constructor-sensitive one-step reflection over `EncodedSCStepSource`:
-for admin sources, returns explicit admin-progress branch data with an
-`AdminSource` witness; for RF-step sources, returns target-sensitive
-reflected π-step branch data. -/
-theorem weak_backward_reflection_step_encodedSC_branch_sensitive
-    {N : Finset String} {src tgt : Pattern}
-    (hsrc : EncodedSCStepSource N src)
-    (hstep : Nonempty (src ⇝ᵈ tgt)) :
-    AdminProgress N src
-    ∨
-    (Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src tgt) ∧
-      ReflectedPiStep N src) := by
-  cases EncodedSCStepSource.to_admin_or_rf hsrc with
-  | inl hAdmin =>
-      rcases admin_source_forward_progress (N := N) hAdmin with
-        ⟨tgt', canon, hstar, hcanon, hbisim⟩
-      exact Or.inl ⟨tgt', canon, hstar, hcanon, hbisim⟩
-  | inr hrfData =>
-      rcases hrfData with ⟨P, Q, n, v, h, hrf, hsafe, hsrcSC⟩
-      exact Or.inr <| weak_backward_reflection_step_rfStepAt_target_sensitive
-        (N := N) (src := src) (tgt := tgt)
-        (P := P) (Q := Q) (n := n) (v := v)
-        h hrf hsafe hsrcSC hstep
+    WeakBackwardOutcome N src :=
+  (weak_backward_reflection_step_encodedSC_branch_sensitive hsrc hstep).elim
+    WeakBackwardOutcome.of_adminProgress
+    (fun h => WeakBackwardOutcome.of_reflectedPiStep h.2)
 
 /-- Branch-sensitive one-step reflection for RF COMM redexes up to SC:
 builds the EncodedSC classifier using component inversion + `comm_exists_from_parComponents`,
@@ -1365,53 +850,33 @@ theorem weak_backward_reflection_step_comm_candidate_sc_branch_sensitive
     {N : Finset String} {src tgt : Pattern}
     (x y z : Name) (P : Process) (n v : String)
     (hrf : ForwardSimulation.RestrictionFree P)
-    (hsafe : ForwardSimulation.CommSafe
-      (ForwardSimulation.ReducesRF.comm x y z P))
-    (hsc :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-        src (encode (Process.par (Process.input x y P) (Process.output x z)) n v))
+    (hsafe : ForwardSimulation.CommSafe (ForwardSimulation.ReducesRF.comm x y z P))
+    (hsc : RhoCalculus.StructuralCongruence src
+      (encode (Process.par (Process.input x y P) (Process.output x z)) n v))
     (hstep : Nonempty (src ⇝ᵈ tgt)) :
-    AdminProgress N src
-    ∨
-    (Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src tgt) ∧
-      ReflectedPiStep N src) := by
-  have hclass :
-      EncodedSCStepSource N src :=
-    (encodedSC_step_classifier_rf_comm_candidate_sc
-      (N := N) (src := src)
-      (x := x) (y := y) (z := z) (P := P) (n := n) (v := v)
-      hrf hsafe hsc).1
-  exact weak_backward_reflection_step_encodedSC_branch_sensitive
-    (N := N) (src := src) (tgt := tgt) hclass hstep
+    AdminProgress N src ∨
+    (Nonempty (RhoCalculus.Reduction.Reduces src tgt) ∧ ReflectedPiStep N src) :=
+  weak_backward_reflection_step_encodedSC_branch_sensitive
+    (encodedSC_step_classifier_rf_comm_candidate_sc x y z P n v hrf hsafe hsc).1 hstep
 
 /-- Constructor-sensitive trace decomposition over `EncodedSCStepSource`:
-for admin sources, returns explicit admin-progress branch data with an
-`AdminSource` witness; for RF-step sources, consumes the full star
-witness and returns the trace-sensitive + target-sensitive reflected branch
-decomposition. -/
+for admin sources, returns explicit admin-progress branch data; for RF-step
+sources, consumes the full star witness and returns the trace-sensitive +
+target-sensitive reflected branch decomposition. -/
 theorem weak_backward_reflection_star_encodedSC_branch_sensitive
     {N : Finset String} {src tgt : Pattern}
     (hsrc : EncodedSCStepSource N src)
     (hstep : Nonempty (src ⇝ᵈ* tgt)) :
-    AdminProgress N src
-    ∨
-    (src = tgt
-      ∨
+    AdminProgress N src ∨
+    (src = tgt ∨
       DerivedTraceHead src tgt (fun mid =>
-      (Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src mid) ∧
-          ReflectedPiStep N src))) := by
-  cases EncodedSCStepSource.to_admin_or_rf hsrc with
-  | inl hAdmin =>
-      rcases admin_source_forward_progress (N := N) hAdmin with
-        ⟨tgt', canon, hstar, hcanon, hbisim⟩
-      exact Or.inl ⟨tgt', canon, hstar, hcanon, hbisim⟩
+        Nonempty (RhoCalculus.Reduction.Reduces src mid) ∧ ReflectedPiStep N src)) := by
+  cases hsrc.to_admin_or_rf with
+  | inl hAdmin => exact Or.inl (admin_source_forward_progress (N := N) hAdmin)
   | inr hrfData =>
       rcases hrfData with ⟨P, Q, n, v, h, hrf, hsafe, hsrcSC⟩
-      exact Or.inr <|
-        weak_backward_reflection_star_rfStepAt_trace_sensitive_target_sensitive
-        (N := N) (src := src) (tgt := tgt)
-        (P := P) (Q := Q) (n := n) (v := v)
-        h hrf hsafe hsrcSC hstep
+      exact Or.inr (weak_backward_reflection_star_rfStepAt_trace_sensitive_target_sensitive
+        P Q n v h hrf hsafe hsrcSC hstep)
 
 /-- Constructor-sensitive one-step reflection over the fresh EncodedSC
 classifier, with explicit disjointness of the relevant seed set. -/
@@ -1423,28 +888,17 @@ theorem weak_backward_reflection_step_encodedSC_branch_sensitive_fresh_userObs
       Disjoint N seeds ∧
       Nonempty (src ⇝ᵈ* tgt') ∧
       AdminCanonicalTarget src canon ∧
-      WeakRestrictedBisimD N tgt' canon)
-    ∨
+      WeakRestrictedBisimD N tgt' canon) ∨
     (∃ n v,
       Disjoint N ({ n, v } : Finset Name) ∧
-      (Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src tgt) ∧
-        ReflectedPiStep N src)) := by
+      (Nonempty (RhoCalculus.Reduction.Reduces src tgt) ∧ ReflectedPiStep N src)) := by
   cases hsrc with
   | admin hAdmin =>
-      rcases admin_source_forward_progress_fresh (N := N) (src := src) hAdmin with
-        ⟨seeds, tgt', canon, hdisj, hstep', hcanon, hbisim⟩
-      exact Or.inl ⟨seeds, tgt', canon, hdisj, hstep', hcanon, hbisim⟩
+      exact Or.inl (admin_source_forward_progress_fresh hAdmin)
   | rfStepAt P Q n v h hrf hsafe hsrcSC hobs hfresh =>
-      have hdisj : Disjoint N ({ n, v } : Finset Name) :=
-        obs_disjoint_seedPair_of_subset_freeNames (P := P) (N := N) (n := n) (v := v)
-          hobs hfresh
-      rcases weak_backward_reflection_step_rfStepAt_target_sensitive
-          (N := N) (src := src) (tgt := tgt)
-          (P := P) (Q := Q) (n := n) (v := v)
-          h hrf hsafe hsrcSC hstep with
-        ⟨hcore, P', P'', n', v', tgt', hsrcSC', hpi, hstar, hbisim⟩
-      exact Or.inr ⟨n, v, hdisj, hcore, P', P'', n', v', tgt',
-        hsrcSC', hpi, hstar, hbisim⟩
+      exact Or.inr ⟨n, v,
+        weak_backward_reflection_step_rfStepAt_target_sensitive_fresh_userObs
+          P Q n v h hrf hsafe hsrcSC hobs hfresh hstep⟩
 
 /-- Fresh backward outcome from a fresh EncodedSC step source: packages the
 branch-sensitive result into a `WeakBackwardOutcomeFreshAt` witness. -/
@@ -1453,53 +907,33 @@ theorem weak_backward_outcome_fresh_of_encodedSC_step_source_fresh
     (hsrc : EncodedSCStepSourceFresh N src)
     (hstep : Nonempty (src ⇝ᵈ tgt)) :
     ∃ seeds, WeakBackwardOutcomeFreshAt N src seeds := by
-  rcases
-      weak_backward_reflection_step_encodedSC_branch_sensitive_fresh_userObs
-        (N := N) (src := src) (tgt := tgt) hsrc hstep with
-    hadmin | hrf
-  · rcases hadmin with ⟨seeds, tgt', canon, hdisj, hstep', hcanon, hbisim⟩
-    exact ⟨seeds, hdisj,
-      WeakBackwardOutcome.adminProgress tgt' canon hstep' hcanon hbisim⟩
-  · rcases hrf with
-      ⟨n, v, hdisj, _hcore, P', P'', n', v', tgt', hsrcSC', hpi, hstar, hbisim⟩
-    exact ⟨({ n, v } : Finset Name), hdisj,
-      WeakBackwardOutcome.piStep P' P'' n' v' tgt' hsrcSC' hpi hstar hbisim⟩
+  rcases weak_backward_reflection_step_encodedSC_branch_sensitive_fresh_userObs hsrc hstep with
+    ⟨seeds, tgt', canon, hdisj, hstep', hcanon, hbisim⟩ | ⟨n, v, hdisj, _, hpi⟩
+  · exact ⟨seeds, hdisj, .adminProgress tgt' canon hstep' hcanon hbisim⟩
+  · exact ⟨({ n, v } : Finset Name), hdisj, .of_reflectedPiStep hpi⟩
 
-/-- Fresh branch-sensitive one-step reflection for RF COMM redexes up to SC:
-builds the fresh EncodedSC classifier, then applies the fresh branch-sensitive
-step reflection. -/
+/-- Fresh branch-sensitive one-step reflection for RF COMM redexes up to SC. -/
 theorem weak_backward_reflection_step_comm_candidate_sc_branch_sensitive_fresh_userObs
     {N : Finset String} {src tgt : Pattern}
     (x y z : Name) (P : Process) (n v : String)
     (hrf : ForwardSimulation.RestrictionFree P)
-    (hsafe : ForwardSimulation.CommSafe
-      (ForwardSimulation.ReducesRF.comm x y z P))
-    (hsc :
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-        src (encode (Process.par (Process.input x y P) (Process.output x z)) n v))
-    (hobs :
-      N ⊆ (Process.par (Process.input x y P) (Process.output x z)).freeNames)
-    (hfresh :
-      EncodingFreshAt (Process.par (Process.input x y P) (Process.output x z)) n v)
+    (hsafe : ForwardSimulation.CommSafe (ForwardSimulation.ReducesRF.comm x y z P))
+    (hsc : RhoCalculus.StructuralCongruence src
+      (encode (Process.par (Process.input x y P) (Process.output x z)) n v))
+    (hobs : N ⊆ (Process.par (Process.input x y P) (Process.output x z)).freeNames)
+    (hfresh : EncodingFreshAt (Process.par (Process.input x y P) (Process.output x z)) n v)
     (hstep : Nonempty (src ⇝ᵈ tgt)) :
     (∃ seeds tgt' canon,
       Disjoint N seeds ∧
       Nonempty (src ⇝ᵈ* tgt') ∧
       AdminCanonicalTarget src canon ∧
-      WeakRestrictedBisimD N tgt' canon)
-    ∨
+      WeakRestrictedBisimD N tgt' canon) ∨
     (∃ n v,
       Disjoint N ({ n, v } : Finset Name) ∧
-      (Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src tgt) ∧
-        ReflectedPiStep N src)) := by
-  have hclass :
-      EncodedSCStepSourceFresh N src :=
-    (encodedSC_step_classifier_rf_comm_candidate_sc_fresh
-      (N := N) (src := src)
-      (x := x) (y := y) (z := z) (P := P) (n := n) (v := v)
-      hrf hsafe hsc hobs hfresh).1
-  exact weak_backward_reflection_step_encodedSC_branch_sensitive_fresh_userObs
-    (N := N) (src := src) (tgt := tgt) hclass hstep
+      (Nonempty (RhoCalculus.Reduction.Reduces src tgt) ∧ ReflectedPiStep N src)) :=
+  weak_backward_reflection_step_encodedSC_branch_sensitive_fresh_userObs
+    (encodedSC_step_classifier_rf_comm_candidate_sc_fresh x y z P n v hrf hsafe hsc hobs hfresh).1
+    hstep
 
 /-- Constructor-sensitive star-level reflection over the fresh EncodedSC
 classifier, with explicit disjointness of the relevant seed set. -/
@@ -1511,33 +945,19 @@ theorem weak_backward_reflection_star_encodedSC_branch_sensitive_fresh_userObs
       Disjoint N seeds ∧
       Nonempty (src ⇝ᵈ* tgt') ∧
       AdminCanonicalTarget src canon ∧
-      WeakRestrictedBisimD N tgt' canon)
-    ∨
+      WeakRestrictedBisimD N tgt' canon) ∨
     (∃ n v,
       Disjoint N ({ n, v } : Finset Name) ∧
-      (src = tgt
-        ∨
+      (src = tgt ∨
         DerivedTraceHead src tgt (fun mid =>
-      (Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src mid) ∧
-            ReflectedPiStep N src)))) := by
+          Nonempty (RhoCalculus.Reduction.Reduces src mid) ∧ ReflectedPiStep N src))) := by
   cases hsrc with
   | admin hAdmin =>
-      rcases admin_source_forward_progress_fresh (N := N) (src := src) hAdmin with
-        ⟨seeds, tgt', canon, hdisj, hstep', hcanon, hbisim⟩
-      exact Or.inl ⟨seeds, tgt', canon, hdisj, hstep', hcanon, hbisim⟩
+      exact Or.inl (admin_source_forward_progress_fresh hAdmin)
   | rfStepAt P Q n v h hrf hsafe hsrcSC hobs hfresh =>
-      have hdisj : Disjoint N ({ n, v } : Finset Name) :=
-        obs_disjoint_seedPair_of_subset_freeNames (P := P) (N := N) (n := n) (v := v)
-          hobs hfresh
-      rcases weak_backward_reflection_star_rfStepAt_trace_sensitive_target_sensitive
-          (N := N) (src := src) (tgt := tgt)
-          (P := P) (Q := Q) (n := n) (v := v)
-          h hrf hsafe hsrcSC hstep with hrefl | hstepd
-      · exact Or.inr ⟨n, v, hdisj, Or.inl hrefl⟩
-      · rcases hstepd with ⟨mid, hmid, hrest, hcore, P', P'', n', v', tgt', hsrcSC', hpi, hstar, hbisim⟩
-        exact Or.inr ⟨n, v, hdisj, Or.inr
-          ⟨mid, hmid, hrest, hcore, P', P'', n', v', tgt',
-            hsrcSC', hpi, hstar, hbisim⟩⟩
+      exact Or.inr ⟨n, v,
+        weak_backward_reflection_star_rfStepAt_trace_sensitive_target_sensitive_fresh_userObs
+          P Q n v h hrf hsafe hsrcSC hobs hfresh hstep⟩
 
 /-- Fresh backward outcome from a fresh EncodedSC star source: packages the
 trace-sensitive fresh branch data into a `WeakBackwardOutcomeFreshAt` witness. -/
@@ -1546,26 +966,16 @@ theorem weak_backward_outcome_fresh_of_encodedSC_star_source_fresh
     (hsrc : EncodedSCStepSourceFresh N src)
     (hstep : Nonempty (src ⇝ᵈ* tgt)) :
     ∃ seeds, WeakBackwardOutcomeFreshAt N src seeds := by
+  let _ := hstep
   cases hsrc with
   | admin hAdmin =>
-      rcases admin_source_forward_progress_fresh (N := N) (src := src) hAdmin with
+      rcases admin_source_forward_progress_fresh hAdmin with
         ⟨seeds, tgt', canon, hdisj, hstep', hcanon, hbisim⟩
-      exact ⟨seeds, hdisj,
-        WeakBackwardOutcome.adminProgress tgt' canon hstep' hcanon hbisim⟩
+      exact ⟨seeds, hdisj, .adminProgress tgt' canon hstep' hcanon hbisim⟩
   | rfStepAt P Q n v h hrf hsafe hsrcSC hobs hfresh =>
-      rcases weak_backward_reflection_star_rfStepAt_trace_sensitive_target_sensitive_fresh_userObs
-          (N := N) (src := src) (tgt := tgt)
-          (P := P) (Q := Q) (n := n) (v := v)
-          h hrf hsafe hsrcSC hobs hfresh hstep with
-        ⟨hdisj, hrefl | hstepd⟩
-      · have hout : WeakBackwardOutcome N src :=
-          weak_backward_outcome_piStep_rf_step_of_SC_source_at
-            (N := N) (P := P) (Q := Q) h hrf hsafe n v hsrcSC
-        exact ⟨({ n, v } : Finset Name), hdisj, hout⟩
-      · rcases hstepd with
-          ⟨mid, hmid, hrest, _hcore, P', P'', n', v', tgt', hsrcSC', hpi, hstar, hbisim⟩
-        exact ⟨({ n, v } : Finset Name), hdisj,
-          WeakBackwardOutcome.piStep P' P'' n' v' tgt' hsrcSC' hpi hstar hbisim⟩
+      exact ⟨({ n, v } : Finset Name),
+        obs_disjoint_seedPair_of_subset_freeNames (P := P) (N := N) (n := n) (v := v) hobs hfresh,
+        weak_backward_outcome_piStep_rf_step_of_SC_source_at h hrf hsafe n v hsrcSC⟩
 
 /-- Observation-set weakening for constructor-sensitive one-step EncodedSC
 decomposition endpoints. -/
@@ -1574,12 +984,9 @@ theorem weak_backward_reflection_step_encodedSC_branch_sensitive_of_obsSuperset
     (hsub : N ⊆ Nsup)
     (hsrc : EncodedSCStepSource Nsup src)
     (hstep : Nonempty (src ⇝ᵈ tgt)) :
-    AdminProgress N src
-    ∨
-    (Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src tgt) ∧
-      ReflectedPiStep N src) := by
-  exact Or.imp (fun h => AdminProgress.restrictObservations h hsub)
-    (fun h => ⟨h.1, ReflectedPiStep.restrictObservations h.2 hsub⟩)
+    AdminProgress N src ∨
+    (Nonempty (RhoCalculus.Reduction.Reduces src tgt) ∧ ReflectedPiStep N src) :=
+  Or.imp (fun h => h.restrictObservations hsub) (fun h => ⟨h.1, h.2.restrictObservations hsub⟩)
     (weak_backward_reflection_step_encodedSC_branch_sensitive hsrc hstep)
 
 /-- Observation-set weakening for constructor-sensitive star EncodedSC
@@ -1589,101 +996,39 @@ theorem weak_backward_reflection_star_encodedSC_branch_sensitive_of_obsSuperset
     (hsub : N ⊆ Nsup)
     (hsrc : EncodedSCStepSource Nsup src)
     (hstep : Nonempty (src ⇝ᵈ* tgt)) :
-    AdminProgress N src
-    ∨
-    (src = tgt
-      ∨
+    AdminProgress N src ∨
+    (src = tgt ∨
       DerivedTraceHead src tgt (fun mid =>
-      (Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src mid) ∧
-          ReflectedPiStep N src))) := by
-  rcases weak_backward_reflection_star_encodedSC_branch_sensitive
-      (N := Nsup) (src := src) (tgt := tgt) hsrc hstep with hleft | hright
-  · rcases hleft with ⟨tgt', canon, hstar, hcanon, hbisim⟩
-    exact Or.inl ⟨tgt', canon, hstar, hcanon, WeakRestrictedBisimD.mono hbisim hsub⟩
-  · rcases hright with hrefl | hstepd
-    · exact Or.inr (Or.inl hrefl)
-    · rcases hstepd with ⟨mid, hmid, hrest, hcore, P', P'', n, v, tgt', hsrcSC, hpi, hstar, hbisim⟩
-      exact Or.inr (Or.inr
-        ⟨mid, hmid, hrest, hcore, P', P'', n, v, tgt', hsrcSC, hpi, hstar,
-          WeakRestrictedBisimD.mono hbisim hsub⟩)
+        Nonempty (RhoCalculus.Reduction.Reduces src mid) ∧ ReflectedPiStep N src)) :=
+  Or.imp (fun h => h.restrictObservations hsub)
+    (Or.imp id fun d => d.imp fun _ p => ⟨p.1, p.2.restrictObservations hsub⟩)
+    (weak_backward_reflection_star_encodedSC_branch_sensitive hsrc hstep)
 
 /-- Star-indexed `WeakBackwardOutcome` endpoint derived from constructor-sensitive
-branch data. This consumes the full `⇝ᵈ*` witness through
-`weak_backward_reflection_star_encodedSC_branch_sensitive`. -/
+branch data. -/
 theorem weak_backward_reflection_star_encodedSC_from_branch_sensitive
     {N : Finset String} {src tgt : Pattern}
     (hsrc : EncodedSCStepSource N src)
     (hstep : Nonempty (src ⇝ᵈ* tgt)) :
     WeakBackwardOutcome N src := by
-  rcases weak_backward_reflection_star_encodedSC_branch_sensitive
-      (N := N) (src := src) (tgt := tgt) hsrc hstep with hleft | hright
-  · rcases hleft with ⟨tgt', canon, hstar, hcanon, hbisim⟩
-    exact WeakBackwardOutcome.adminProgress tgt' canon hstar hcanon hbisim
-  · rcases hright with hrefl | hstepd
-    · cases EncodedSCStepSource.to_admin_or_rf hsrc with
-      | inl hAdmin =>
-          exact weak_backward_reflection_nonRF_admin (N := N) hAdmin
-      | inr hrfData =>
-          rcases hrfData with ⟨P, Q, n, v, h, hrf, hsafe, hsrcSC⟩
-          exact weak_backward_outcome_piStep_rf_step_of_SC_source_at
-            (N := N) (P := P) (Q := Q) h hrf hsafe n v hsrcSC
-    · rcases hstepd with ⟨_mid, _hmid, _hrest, _hcore, P, P', n, v, tgt', hsrcSC, hpi, hstar, hbisim⟩
-      exact WeakBackwardOutcome.piStep P P' n v tgt' hsrcSC hpi hstar hbisim
+  rcases weak_backward_reflection_star_encodedSC_branch_sensitive hsrc hstep with
+    hleft | (_ | ⟨_, _, _, _, hpi⟩)
+  · exact .of_adminProgress hleft
+  · cases hsrc.to_admin_or_rf with
+    | inl hAdmin => exact weak_backward_reflection_nonRF_admin hAdmin
+    | inr hrfData =>
+        rcases hrfData with ⟨P, Q, n, v, h, hrf, hsafe, hsrcSC⟩
+        exact weak_backward_outcome_piStep_rf_step_of_SC_source_at h hrf hsafe n v hsrcSC
+  · exact .of_reflectedPiStep hpi
 
-/-- Observation-set weakening for the star-indexed branch-sensitive outcome
-endpoint. -/
+/-- Observation-set weakening for the star-indexed branch-sensitive outcome endpoint. -/
 theorem weak_backward_reflection_star_encodedSC_from_branch_sensitive_of_obsSuperset
     {N Nsup : Finset String} {src tgt : Pattern}
     (hsub : N ⊆ Nsup)
     (hsrc : EncodedSCStepSource Nsup src)
     (hstep : Nonempty (src ⇝ᵈ* tgt)) :
-    WeakBackwardOutcome N src := by
-  have houtSup :
-      WeakBackwardOutcome Nsup src :=
-    weak_backward_reflection_star_encodedSC_from_branch_sensitive
-      (N := Nsup) (src := src) (tgt := tgt) hsrc hstep
-  exact WeakBackwardOutcome.mono houtSup hsub
-
-/-- One-step partition theorem over the broader EncodedSC step-source family:
-from a witnessed derived one-step, obtain explicit branch data for either
-administrative progress or reflected π-step correspondence. -/
-theorem weak_backward_reflection_step_encodedSC_partition
-    {N : Finset String} {src tgt : Pattern}
-    (hsrc : EncodedSCStepSource N src)
-    (hstep : Nonempty (src ⇝ᵈ tgt)) :
-    AdminProgress N src
-    ∨
-    ReflectedPiStep N src := by
-  cases EncodedSCStepSource.to_admin_or_rf hsrc with
-  | inl hAdmin =>
-      rcases admin_source_forward_progress (N := N) hAdmin with
-        ⟨tgt', canon, hstar, hcanon, hbisim⟩
-      exact Or.inl ⟨tgt', canon, hstar, hcanon, hbisim⟩
-  | inr hrfData =>
-      rcases hrfData with ⟨P, Q, n, v, h, hrf, hsafe, hsrcSC⟩
-      have htarget :
-          Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src tgt) ∧
-          ReflectedPiStep N src :=
-        weak_backward_reflection_step_rfStepAt_target_sensitive
-          (N := N) (src := src) (tgt := tgt)
-          (P := P) (Q := Q) (n := n) (v := v)
-          h hrf hsafe hsrcSC hstep
-      exact Or.inr <| htarget.2
-
-/-- Observation-set weakening for one-step EncodedSC partition endpoints:
-if the partition holds at a superset of observed channels, it also holds at any
-subset by monotonicity of `WeakRestrictedBisimD`. -/
-theorem weak_backward_reflection_step_encodedSC_partition_of_obsSuperset
-    {N Nsup : Finset String} {src tgt : Pattern}
-    (hsub : N ⊆ Nsup)
-    (hsrc : EncodedSCStepSource Nsup src)
-    (hstep : Nonempty (src ⇝ᵈ tgt)) :
-    AdminProgress N src
-    ∨
-    ReflectedPiStep N src := by
-  exact Or.imp (fun h => AdminProgress.restrictObservations h hsub)
-    (fun h => ReflectedPiStep.restrictObservations h hsub)
-    (weak_backward_reflection_step_encodedSC_partition hsrc hstep)
+    WeakBackwardOutcome N src :=
+  (weak_backward_reflection_star_encodedSC_from_branch_sensitive hsrc hstep).mono hsub
 
 /-- Target-sensitive one-step partition over EncodedSC step-sources:
 admin sources produce admin-progress branch; RF-step sources additionally
@@ -1692,38 +1037,39 @@ theorem weak_backward_reflection_step_encodedSC_partition_target_sensitive
     {N : Finset String} {src tgt : Pattern}
     (hsrc : EncodedSCStepSource N src)
     (hstep : Nonempty (src ⇝ᵈ tgt)) :
-    AdminProgress N src
-    ∨
-    (Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src tgt) ∧
-      ReflectedPiStep N src) := by
-  cases EncodedSCStepSource.to_admin_or_rf hsrc with
-  | inl hAdmin =>
-      rcases admin_source_forward_progress (N := N) hAdmin with
-        ⟨tgt', canon, hstar, hcanon, hbisim⟩
-      exact Or.inl ⟨tgt', canon, hstar, hcanon, hbisim⟩
-  | inr hrfData =>
-      rcases hrfData with ⟨P, Q, n, v, h, hrf, hsafe, hsrcSC⟩
-      rcases weak_backward_reflection_step_rfStepAt_target_sensitive
-          (N := N) (src := src) (tgt := tgt)
-          (P := P) (Q := Q) (n := n) (v := v)
-          h hrf hsafe hsrcSC hstep with
-        ⟨hcore, hright⟩
-      exact Or.inr ⟨hcore, hright⟩
+    AdminProgress N src ∨
+    (Nonempty (RhoCalculus.Reduction.Reduces src tgt) ∧ ReflectedPiStep N src) :=
+  weak_backward_reflection_step_encodedSC_branch_sensitive hsrc hstep
 
-/-- Observation-set weakening for target-sensitive one-step EncodedSC partition
-endpoints. -/
+/-- Observation-set weakening for target-sensitive one-step EncodedSC partition endpoints. -/
 theorem weak_backward_reflection_step_encodedSC_partition_target_sensitive_of_obsSuperset
     {N Nsup : Finset String} {src tgt : Pattern}
     (hsub : N ⊆ Nsup)
     (hsrc : EncodedSCStepSource Nsup src)
     (hstep : Nonempty (src ⇝ᵈ tgt)) :
-    AdminProgress N src
-    ∨
-    (Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src tgt) ∧
-      ReflectedPiStep N src) := by
-  exact Or.imp (fun h => AdminProgress.restrictObservations h hsub)
-    (fun h => ⟨h.1, ReflectedPiStep.restrictObservations h.2 hsub⟩)
-    (weak_backward_reflection_step_encodedSC_partition_target_sensitive hsrc hstep)
+    AdminProgress N src ∨
+    (Nonempty (RhoCalculus.Reduction.Reduces src tgt) ∧ ReflectedPiStep N src) :=
+  weak_backward_reflection_step_encodedSC_branch_sensitive_of_obsSuperset hsub hsrc hstep
+
+/-- One-step partition theorem over the broader EncodedSC step-source family:
+from a witnessed derived one-step, obtain explicit branch data for either
+administrative progress or reflected π-step correspondence. -/
+theorem weak_backward_reflection_step_encodedSC_partition
+    {N : Finset String} {src tgt : Pattern}
+    (hsrc : EncodedSCStepSource N src)
+    (hstep : Nonempty (src ⇝ᵈ tgt)) :
+    AdminProgress N src ∨ ReflectedPiStep N src :=
+  Or.imp id And.right (weak_backward_reflection_step_encodedSC_branch_sensitive hsrc hstep)
+
+/-- Observation-set weakening for one-step EncodedSC partition endpoints. -/
+theorem weak_backward_reflection_step_encodedSC_partition_of_obsSuperset
+    {N Nsup : Finset String} {src tgt : Pattern}
+    (hsub : N ⊆ Nsup)
+    (hsrc : EncodedSCStepSource Nsup src)
+    (hstep : Nonempty (src ⇝ᵈ tgt)) :
+    AdminProgress N src ∨ ReflectedPiStep N src :=
+  Or.imp (fun h => h.restrictObservations hsub) (fun h => h.restrictObservations hsub)
+    (weak_backward_reflection_step_encodedSC_partition hsrc hstep)
 
 /-- Star-level partition theorem over EncodedSC step-sources:
 consumes a full derived trace witness and returns explicit branch data. -/
@@ -1731,124 +1077,76 @@ theorem weak_backward_reflection_star_encodedSC_partition
     {N : Finset String} {src tgt : Pattern}
     (hsrc : EncodedSCStepSource N src)
     (hstep : Nonempty (src ⇝ᵈ* tgt)) :
-    AdminProgress N src
-    ∨
-    ReflectedPiStep N src := by
-  rcases hstep with ⟨hs⟩
-  cases hs with
-  | refl =>
-      have hout :
-          WeakBackwardOutcome N src :=
-        weak_backward_reflection_star_encodedSC_from_branch_sensitive
-          (N := N) (src := src) (tgt := src) hsrc ⟨.refl src⟩
-      cases hout with
-      | adminProgress tgt' canon hstar hcanon hbisim =>
-          exact Or.inl ⟨tgt', canon, hstar, hcanon, hbisim⟩
-      | piStep P P' n v tgt' hsrcSC hpi hstar hbisim =>
-          exact Or.inr ⟨P, P', n, v, tgt', hsrcSC, hpi, hstar, hbisim⟩
-  | step hfirst _hrest =>
-      exact weak_backward_reflection_step_encodedSC_partition
-        (N := N) (src := src) (tgt := _) hsrc ⟨hfirst⟩
+    AdminProgress N src ∨ ReflectedPiStep N src := by
+  cases weak_backward_reflection_star_encodedSC_from_branch_sensitive hsrc hstep with
+  | adminProgress tgt' canon hstar hcanon hbisim =>
+      exact Or.inl ⟨tgt', canon, hstar, hcanon, hbisim⟩
+  | piStep P P' n v tgt' hsrcSC hpi hstar hbisim =>
+      exact Or.inr ⟨P, P', n, v, tgt', hsrcSC, hpi, hstar, hbisim⟩
 
-/-- Trace-sensitive star decomposition over EncodedSC step-sources:
-consumes the full `⇝ᵈ*` witness and either identifies the reflexive case
-(`src = tgt`) or extracts a concrete head step plus tail trace. The head step
-is then partitioned into admin-progress or reflected π-step data. -/
+/-- Trace-sensitive star decomposition over EncodedSC step-sources. -/
 theorem weak_backward_reflection_star_encodedSC_partition_trace_sensitive
     {N : Finset String} {src tgt : Pattern}
     (hsrc : EncodedSCStepSource N src)
     (hstep : Nonempty (src ⇝ᵈ* tgt)) :
-    src = tgt
-    ∨
-    DerivedTraceHead src tgt (fun _ =>
-      (AdminProgress N src
-      ∨
-      ReflectedPiStep N src)) := by
-  exact DerivedTraceHead.eq_or_of_star hstep fun _ hfirst =>
+    src = tgt ∨
+    DerivedTraceHead src tgt (fun _ => AdminProgress N src ∨ ReflectedPiStep N src) :=
+  DerivedTraceHead.eq_or_of_star hstep fun _ hfirst =>
     weak_backward_reflection_step_encodedSC_partition hsrc hfirst
 
-/-- Trace-sensitive + target-sensitive star decomposition over EncodedSC
-step-sources: on non-refl traces, exposes head/tail decomposition and keeps
-the reflected branch target-sensitive at the concrete head-step target. -/
+/-- Trace-sensitive + target-sensitive star decomposition over EncodedSC step-sources. -/
 theorem weak_backward_reflection_star_encodedSC_partition_trace_sensitive_target_sensitive
     {N : Finset String} {src tgt : Pattern}
     (hsrc : EncodedSCStepSource N src)
     (hstep : Nonempty (src ⇝ᵈ* tgt)) :
-    src = tgt
-    ∨
+    src = tgt ∨
     DerivedTraceHead src tgt (fun mid =>
-      (AdminProgress N src
-      ∨
-      (Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src mid) ∧
-        ReflectedPiStep N src))) := by
-  exact DerivedTraceHead.eq_or_of_star hstep fun _ hfirst =>
+      AdminProgress N src ∨
+      (Nonempty (RhoCalculus.Reduction.Reduces src mid) ∧ ReflectedPiStep N src)) :=
+  DerivedTraceHead.eq_or_of_star hstep fun _ hfirst =>
     weak_backward_reflection_step_encodedSC_partition_target_sensitive hsrc hfirst
 
-/-- Fully general backward-simulation endpoint over EncodedSC step-sources.
-It flattens the trace-sensitive decomposition into three branches:
+/-- Fully general backward-simulation endpoint over EncodedSC step-sources:
 refl, admin-progress, or reflected π-step data with explicit head/tail trace. -/
 theorem weak_backward_full_simulation_encodedSC
     {N : Finset String} {src tgt : Pattern}
     (hsrc : EncodedSCStepSource N src)
     (hstep : Nonempty (src ⇝ᵈ* tgt)) :
-    src = tgt
-    ∨
-    AdminProgress N src
-    ∨
+    src = tgt ∨
+    AdminProgress N src ∨
     DerivedTraceHead src tgt (fun mid =>
-      Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src mid) ∧
-      ReflectedPiStep N src) := by
+      Nonempty (RhoCalculus.Reduction.Reduces src mid) ∧ ReflectedPiStep N src) := by
   rcases weak_backward_reflection_star_encodedSC_partition_trace_sensitive_target_sensitive
-      (N := N) (src := src) (tgt := tgt) hsrc hstep with hrefl | htail
+      hsrc hstep with hrefl | ⟨mid, hmid, hrest, hadmin | hpi⟩
   · exact Or.inl hrefl
-  · rcases htail with ⟨mid, hmid, hrest, hbranch⟩
-    rcases hbranch with hadmin | hpi
-    · rcases hadmin with ⟨tgt', canon, hstar, hcanon, hbisim⟩
-      exact Or.inr (Or.inl ⟨tgt', canon, hstar, hcanon, hbisim⟩)
-    · rcases hpi with ⟨hcore, P, P', n, v, tgt', hsrcSC, hpi, hstar, hbisim⟩
-      exact Or.inr (Or.inr
-        ⟨mid, hmid, hrest, hcore, P, P', n, v, tgt', hsrcSC, hpi, hstar, hbisim⟩)
+  · exact Or.inr (Or.inl hadmin)
+  · exact Or.inr (Or.inr ⟨mid, hmid, hrest, hpi⟩)
 
-/-- Encoded-source specialization of the full backward-simulation endpoint:
-requires an `EncodedSCStepSource` classifier witness for `encode P n v`. -/
+/-- Encoded-source specialization of the full backward-simulation endpoint. -/
 theorem weak_backward_full_simulation_encode
     {N : Finset String} {P : Process} {n v : String} {tgt : Pattern}
     (hsrc : EncodedSCStepSource N (encode P n v))
     (hstep : Nonempty ((encode P n v) ⇝ᵈ* tgt)) :
-    encode P n v = tgt
-    ∨
-    AdminProgress N (encode P n v)
-    ∨
+    encode P n v = tgt ∨
+    AdminProgress N (encode P n v) ∨
     DerivedTraceHead (encode P n v) tgt (fun mid =>
-      Nonempty
-        (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces (encode P n v) mid) ∧
-      ReflectedPiStep N (encode P n v)) := by
-  exact weak_backward_full_simulation_encodedSC
-    (N := N) (src := encode P n v) (tgt := tgt) hsrc hstep
+      Nonempty (RhoCalculus.Reduction.Reduces (encode P n v) mid) ∧
+      ReflectedPiStep N (encode P n v)) :=
+  weak_backward_full_simulation_encodedSC hsrc hstep
 
-/-- RF-step-at encoded-source specialization:
-builds the `EncodedSCStepSource` classifier from a concrete RF witness and
-instantiates `weak_backward_full_simulation_encode`. -/
+/-- RF-step-at encoded-source specialization. -/
 theorem weak_backward_full_simulation_encode_rfStepAt
     {N : Finset String} {P Q : Process} {n v : String} {tgt : Pattern}
     (h : ForwardSimulation.ReducesRF P Q)
     (hrf : ForwardSimulation.RestrictionFree P)
     (hsafe : ForwardSimulation.CommSafe h)
     (hstep : Nonempty ((encode P n v) ⇝ᵈ* tgt)) :
-    encode P n v = tgt
-    ∨
-    AdminProgress N (encode P n v)
-    ∨
+    encode P n v = tgt ∨
+    AdminProgress N (encode P n v) ∨
     DerivedTraceHead (encode P n v) tgt (fun mid =>
-      Nonempty
-        (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces (encode P n v) mid) ∧
-      ReflectedPiStep N (encode P n v)) := by
-  exact weak_backward_full_simulation_encode
-    (N := N) (P := P) (n := n) (v := v) (tgt := tgt)
-    (hsrc := EncodedSCStepSource.rfStepAt
-      (P := P) (Q := Q) (n := n) (v := v) h hrf hsafe
-      (Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence.refl _))
-    hstep
+      Nonempty (RhoCalculus.Reduction.Reduces (encode P n v) mid) ∧
+      ReflectedPiStep N (encode P n v)) :=
+  weak_backward_full_simulation_encode (.rfStepAt P Q n v h hrf hsafe (.refl _)) hstep
 
 /-- Observation-set weakening for trace-sensitive+target-sensitive star
 decomposition over EncodedSC step-sources. -/
@@ -1857,16 +1155,12 @@ theorem weak_backward_reflection_star_encodedSC_partition_trace_sensitive_target
     (hsub : N ⊆ Nsup)
     (hsrc : EncodedSCStepSource Nsup src)
     (hstep : Nonempty (src ⇝ᵈ* tgt)) :
-    src = tgt
-    ∨
+    src = tgt ∨
     DerivedTraceHead src tgt (fun mid =>
-      (AdminProgress N src
-      ∨
-      (Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src mid) ∧
-        ReflectedPiStep N src))) := by
-  exact Or.imp id (fun h => DerivedTraceHead.imp h fun _ =>
-    Or.imp (fun a => AdminProgress.restrictObservations a hsub)
-      (fun p => ⟨p.1, ReflectedPiStep.restrictObservations p.2 hsub⟩))
+      AdminProgress N src ∨
+      (Nonempty (RhoCalculus.Reduction.Reduces src mid) ∧ ReflectedPiStep N src)) :=
+  Or.imp id (fun h => h.imp fun _ =>
+    Or.imp (fun a => a.restrictObservations hsub) (fun p => ⟨p.1, p.2.restrictObservations hsub⟩))
     (weak_backward_reflection_star_encodedSC_partition_trace_sensitive_target_sensitive hsrc hstep)
 
 /-- Observation-set weakening for star-level EncodedSC partition endpoints. -/
@@ -1875,32 +1169,38 @@ theorem weak_backward_reflection_star_encodedSC_partition_of_obsSuperset
     (hsub : N ⊆ Nsup)
     (hsrc : EncodedSCStepSource Nsup src)
     (hstep : Nonempty (src ⇝ᵈ* tgt)) :
-    AdminProgress N src
-    ∨
-    ReflectedPiStep N src := by
-  exact Or.imp (fun h => AdminProgress.restrictObservations h hsub)
-    (fun h => ReflectedPiStep.restrictObservations h hsub)
+    AdminProgress N src ∨ ReflectedPiStep N src :=
+  Or.imp (fun h => h.restrictObservations hsub) (fun h => h.restrictObservations hsub)
     (weak_backward_reflection_star_encodedSC_partition hsrc hstep)
+
+/-! ## Concrete canaries and observation-weakening regressions -/
+
+private theorem subset_pair_left (a b : String) : ({ a } : Finset String) ⊆ { a, b } := by
+  intro x hx; simp at hx ⊢; exact Or.inl hx
+
+private abbrev canaryCommProc : Process :=
+  Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w")
+
+private theorem canaryComm_rf : ForwardSimulation.RestrictionFree canaryCommProc := by
+  simp [ForwardSimulation.RestrictionFree]
+
+private theorem canaryComm_safe :
+    ForwardSimulation.CommSafe (ForwardSimulation.ReducesRF.comm "alpha" "u" "w" .nil) :=
+  ⟨by decide, by simp [ForwardSimulation.BarendregtFor]⟩
 
 /-- Non-empty-observation canary for the adminProgress branch. -/
 theorem weak_backward_reflection_nonRF_admin_canary_nonempty :
     WeakBackwardOutcome ({ "v_init" } : Finset String)
       (rhoPar (encode (.nu "x" .nil) "n_init" "v_init")
-        (.apply "PInput" [.fvar "v_init", .lambda none rhoNil])) := by
-  simpa using
-    (weak_backward_reflection_nonRF_admin
-      (N := ({ "v_init" } : Finset String))
-      (AdminSource.nuListener "x" .nil "n_init" "v_init" rhoNil))
+        (.apply "PInput" [.fvar "v_init", .lambda none rhoNil])) :=
+  weak_backward_reflection_nonRF_admin (.nuListener "x" .nil "n_init" "v_init" rhoNil)
 
 /-- Non-empty-observation canary for the seed-listener adminProgress branch. -/
 theorem weak_backward_reflection_nonRF_admin_seed_canary_nonempty :
     WeakBackwardOutcome ({ "ns_z" } : Finset String)
       (rhoPar (nameServer "ns_x" "ns_z" "v_init" "ns_seed")
-        (.apply "PInput" [.fvar "ns_z", .lambda none rhoNil])) := by
-  simpa using
-    (weak_backward_reflection_nonRF_admin
-      (N := ({ "ns_z" } : Finset String))
-      (AdminSource.seedListener "ns_x" "ns_z" "v_init" "ns_seed" rhoNil))
+        (.apply "PInput" [.fvar "ns_z", .lambda none rhoNil])) :=
+  weak_backward_reflection_nonRF_admin (.seedListener "ns_x" "ns_z" "v_init" "ns_seed" rhoNil)
 
 /-- Observation-set weakening for the non-empty ν-listener admin canary. -/
 theorem weak_backward_reflection_nonRF_admin_nu_canary_nonempty_of_obsSuperset
@@ -1910,28 +1210,19 @@ theorem weak_backward_reflection_nonRF_admin_nu_canary_nonempty_of_obsSuperset
         (.apply "PInput" [.fvar "v_init", .lambda none rhoNil])) →
     WeakBackwardOutcome N
       (rhoPar (encode (.nu "x" .nil) "n_init" "v_init")
-        (.apply "PInput" [.fvar "v_init", .lambda none rhoNil])) := by
-  intro h
-  exact WeakBackwardOutcome.mono h hsub
+        (.apply "PInput" [.fvar "v_init", .lambda none rhoNil])) :=
+  fun h => h.mono hsub
 
-/-- Regression: strict-superset weakening check for ν-listener admin branch.
-If the outcome holds at `{v_init, aux}`, it also holds at `{v_init}`. -/
+/-- Regression: strict-superset weakening check for ν-listener admin branch. -/
 theorem weak_backward_reflection_nonRF_admin_nu_obs_superset_regression :
     WeakBackwardOutcome ({ "v_init", "aux" } : Finset String)
       (rhoPar (encode (.nu "x" .nil) "n_init" "v_init")
         (.apply "PInput" [.fvar "v_init", .lambda none rhoNil])) →
     WeakBackwardOutcome ({ "v_init" } : Finset String)
       (rhoPar (encode (.nu "x" .nil) "n_init" "v_init")
-        (.apply "PInput" [.fvar "v_init", .lambda none rhoNil])) := by
-  intro h
-  exact weak_backward_reflection_nonRF_admin_nu_canary_nonempty_of_obsSuperset
-    (N := ({ "v_init" } : Finset String))
-    (Nsup := ({ "v_init", "aux" } : Finset String))
-    (hsub := by
-      intro x hx
-      simp at hx ⊢
-      exact Or.inl hx)
-    h
+        (.apply "PInput" [.fvar "v_init", .lambda none rhoNil])) :=
+  weak_backward_reflection_nonRF_admin_nu_canary_nonempty_of_obsSuperset
+    (subset_pair_left "v_init" "aux")
 
 /-- Observation-set weakening for the non-empty seed-listener admin canary. -/
 theorem weak_backward_reflection_nonRF_admin_seed_canary_nonempty_of_obsSuperset
@@ -1941,262 +1232,91 @@ theorem weak_backward_reflection_nonRF_admin_seed_canary_nonempty_of_obsSuperset
         (.apply "PInput" [.fvar "ns_z", .lambda none rhoNil])) →
     WeakBackwardOutcome N
       (rhoPar (nameServer "ns_x" "ns_z" "v_init" "ns_seed")
-        (.apply "PInput" [.fvar "ns_z", .lambda none rhoNil])) := by
-  intro h
-  exact WeakBackwardOutcome.mono h hsub
+        (.apply "PInput" [.fvar "ns_z", .lambda none rhoNil])) :=
+  fun h => h.mono hsub
 
-/-- Regression: strict-superset weakening check for seed-listener admin branch.
-If the outcome holds at `{ns_z, aux}`, it also holds at `{ns_z}`. -/
+/-- Regression: strict-superset weakening check for seed-listener admin branch. -/
 theorem weak_backward_reflection_nonRF_admin_seed_obs_superset_regression :
     WeakBackwardOutcome ({ "ns_z", "aux" } : Finset String)
       (rhoPar (nameServer "ns_x" "ns_z" "v_init" "ns_seed")
         (.apply "PInput" [.fvar "ns_z", .lambda none rhoNil])) →
     WeakBackwardOutcome ({ "ns_z" } : Finset String)
       (rhoPar (nameServer "ns_x" "ns_z" "v_init" "ns_seed")
-        (.apply "PInput" [.fvar "ns_z", .lambda none rhoNil])) := by
-  intro h
-  exact weak_backward_reflection_nonRF_admin_seed_canary_nonempty_of_obsSuperset
-    (N := ({ "ns_z" } : Finset String))
-    (Nsup := ({ "ns_z", "aux" } : Finset String))
-    (hsub := by
-      intro x hx
-      simp at hx ⊢
-      exact Or.inl hx)
-    h
+        (.apply "PInput" [.fvar "ns_z", .lambda none rhoNil])) :=
+  weak_backward_reflection_nonRF_admin_seed_canary_nonempty_of_obsSuperset
+    (subset_pair_left "ns_z" "aux")
 
-/-- Non-empty observation canary for the generic RF-step SC-source `piStep`
-wrapper. -/
+/-- Non-empty observation canary for the generic RF-step SC-source `piStep` wrapper. -/
 theorem weak_backward_outcome_piStep_rf_step_of_SC_source_at_canary_nonempty :
     WeakBackwardOutcome ({ "alpha" } : Finset String)
-      (encode (Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w"))
-        "n_custom" "v_custom") := by
-  let Psrc : Process := Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w")
-  let Qdst : Process := Process.nil.substitute "u" "w"
-  have hrfSrc : ForwardSimulation.RestrictionFree Psrc := by
-    simp [Psrc, ForwardSimulation.RestrictionFree]
-  have hsafe :
-      ForwardSimulation.CommSafe (ForwardSimulation.ReducesRF.comm "alpha" "u" "w" .nil) := by
-    change "u" ≠ "w" ∧ ForwardSimulation.BarendregtFor "u" "w" .nil
-    exact ⟨by decide, by simp [ForwardSimulation.BarendregtFor]⟩
-  exact
-    weak_backward_outcome_piStep_rf_step_of_SC_source_at
-      (N := ({ "alpha" } : Finset String))
-      (P := Psrc) (Q := Qdst)
-      (h := ForwardSimulation.ReducesRF.comm "alpha" "u" "w" .nil)
-      hrfSrc hsafe "n_custom" "v_custom"
-      (Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence.refl _)
+      (encode canaryCommProc "n_custom" "v_custom") :=
+  weak_backward_outcome_piStep_rf_step_of_SC_source_at
+    (ForwardSimulation.ReducesRF.comm "alpha" "u" "w" .nil)
+    canaryComm_rf canaryComm_safe "n_custom" "v_custom" (.refl _)
 
-/-- Non-empty canary for the generic RF-step one-step target-sensitive
-backward endpoint. -/
+/-- Non-empty canary for the generic RF-step one-step target-sensitive backward endpoint. -/
 theorem weak_backward_reflection_step_rfStepAt_target_sensitive_canary_nonempty :
     ∃ tgt,
-      Nonempty
-        ((encode (Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w"))
-          "n_custom" "v_custom") ⇝ᵈ tgt) ∧
-      (Nonempty
-        (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces
-          (encode (Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w"))
-            "n_custom" "v_custom")
-          tgt) ∧
-        ∃ P' P'' n v tgt',
-          Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-            (encode (Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w"))
-              "n_custom" "v_custom")
-            (encode P' n v) ∧
-          Nonempty (P' ⇝ P'') ∧
-          Nonempty ((encode P' n v) ⇝ᵈ* tgt') ∧
-          WeakRestrictedBisimD ({ "alpha" } : Finset String) tgt' (encode P'' n v)) := by
-  let Psrc : Process := Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w")
-  let src : Pattern := encode Psrc "n_custom" "v_custom"
-  let Qdst : Process := Process.nil.substitute "u" "w"
-  have hrfSrc : ForwardSimulation.RestrictionFree Psrc := by
-    simp [Psrc, ForwardSimulation.RestrictionFree]
-  have hsafe :
-      ForwardSimulation.CommSafe (ForwardSimulation.ReducesRF.comm "alpha" "u" "w" .nil) := by
-    change "u" ≠ "w" ∧ ForwardSimulation.BarendregtFor "u" "w" .nil
-    exact ⟨by decide, by simp [ForwardSimulation.BarendregtFor]⟩
-  have hcore :
-      ∃ tgt, Nonempty (src ⇝ tgt) := by
-    simpa [src, Psrc, encode, rhoPar, rhoInput, rhoOutput, rhoDrop, piNameToRhoName] using
-      (Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardNormalization.comm_exists_from_encoded_source_via_canInteract
-          "alpha" "u" "w" .nil ("n_custom" ++ "_L") "v_custom" [])
+      Nonempty ((encode canaryCommProc "n_custom" "v_custom") ⇝ᵈ tgt) ∧
+      (Nonempty (RhoCalculus.Reduction.Reduces (encode canaryCommProc "n_custom" "v_custom") tgt) ∧
+        ReflectedPiStep ({ "alpha" } : Finset String)
+          (encode canaryCommProc "n_custom" "v_custom")) := by
+  have hcore : ∃ tgt, Nonempty ((encode canaryCommProc "n_custom" "v_custom") ⇝ tgt) := by
+    simpa [canaryCommProc, encode, rhoPar, rhoInput, rhoOutput, rhoDrop, piNameToRhoName] using
+      (BackwardNormalization.comm_exists_from_encoded_source_via_canInteract
+        "alpha" "u" "w" .nil ("n_custom" ++ "_L") "v_custom" [])
   rcases hcore with ⟨tgt, hcoreStep⟩
-  have hstepD : Nonempty (src ⇝ᵈ tgt) := ⟨.core (Classical.choice hcoreStep)⟩
-  have htarget :
-      Nonempty
-        (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src tgt) ∧
-      (∃ P' P'' n v tgt',
-        Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence src (encode P' n v) ∧
-        Nonempty (P' ⇝ P'') ∧
-        Nonempty ((encode P' n v) ⇝ᵈ* tgt') ∧
-        WeakRestrictedBisimD ({ "alpha" } : Finset String) tgt' (encode P'' n v)) :=
+  have hstepD : Nonempty ((encode canaryCommProc "n_custom" "v_custom") ⇝ᵈ tgt) :=
+    ⟨.core (Classical.choice hcoreStep)⟩
+  exact ⟨tgt, hstepD,
     weak_backward_reflection_step_rfStepAt_target_sensitive
-      (N := ({ "alpha" } : Finset String))
-      (src := src) (tgt := tgt)
-      (P := Psrc) (Q := Qdst) (n := "n_custom") (v := "v_custom")
-      (h := ForwardSimulation.ReducesRF.comm "alpha" "u" "w" .nil)
-      hrfSrc hsafe
-      (Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence.refl _)
-      hstepD
-  exact ⟨tgt, hstepD, htarget⟩
+      canaryCommProc (Process.nil.substitute "u" "w") "n_custom" "v_custom"
+      (.comm "alpha" "u" "w" .nil) canaryComm_rf canaryComm_safe (.refl _) hstepD⟩
 
 /-- Non-empty observation canary for the generic RF-step star-level
 trace-sensitive target-sensitive backward endpoint. -/
 theorem weak_backward_reflection_star_rfStepAt_trace_sensitive_target_sensitive_canary_nonempty :
-    (encode (Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w"))
-        "n_custom" "v_custom") =
-      (encode (Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w"))
-        "n_custom" "v_custom")
-    ∨
-    (∃ mid,
-      Nonempty
-        ((encode (Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w"))
-          "n_custom" "v_custom") ⇝ᵈ mid) ∧
-      Nonempty
-        (mid ⇝ᵈ*
-          (encode (Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w"))
-            "n_custom" "v_custom")) ∧
-      (Nonempty
-        (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces
-          (encode (Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w"))
-            "n_custom" "v_custom")
-          mid) ∧
-        ∃ P' P'' n v tgt',
-          Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-            (encode (Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w"))
-              "n_custom" "v_custom")
-            (encode P' n v) ∧
-          Nonempty (P' ⇝ P'') ∧
-          Nonempty ((encode P' n v) ⇝ᵈ* tgt') ∧
-          WeakRestrictedBisimD ({ "alpha" } : Finset String) tgt' (encode P'' n v))) := by
-  let Psrc : Process := Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w")
-  let src : Pattern := encode Psrc "n_custom" "v_custom"
-  let Qdst : Process := Process.nil.substitute "u" "w"
-  have hrfSrc : ForwardSimulation.RestrictionFree Psrc := by
-    simp [Psrc, ForwardSimulation.RestrictionFree]
-  have hsafe :
-      ForwardSimulation.CommSafe (ForwardSimulation.ReducesRF.comm "alpha" "u" "w" .nil) := by
-    change "u" ≠ "w" ∧ ForwardSimulation.BarendregtFor "u" "w" .nil
-    exact ⟨by decide, by simp [ForwardSimulation.BarendregtFor]⟩
-  have hstep : Nonempty (src ⇝ᵈ* src) := ⟨.refl src⟩
-  have h :=
-    weak_backward_reflection_star_rfStepAt_trace_sensitive_target_sensitive
-      (N := ({ "alpha" } : Finset String)) (src := src) (tgt := src)
-      (P := Psrc) (Q := Qdst) (n := "n_custom") (v := "v_custom")
-      (h := ForwardSimulation.ReducesRF.comm "alpha" "u" "w" .nil)
-      hrfSrc hsafe
-      (Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence.refl _)
-      hstep
-  dsimp [src] at h
-  exact h
+    encode canaryCommProc "n_custom" "v_custom" = encode canaryCommProc "n_custom" "v_custom" ∨
+    DerivedTraceHead (encode canaryCommProc "n_custom" "v_custom")
+      (encode canaryCommProc "n_custom" "v_custom") (fun mid =>
+        Nonempty (RhoCalculus.Reduction.Reduces (encode canaryCommProc "n_custom" "v_custom") mid) ∧
+        ReflectedPiStep ({ "alpha" } : Finset String)
+          (encode canaryCommProc "n_custom" "v_custom")) :=
+  weak_backward_reflection_star_rfStepAt_trace_sensitive_target_sensitive
+    canaryCommProc (Process.nil.substitute "u" "w") "n_custom" "v_custom"
+    (.comm "alpha" "u" "w" .nil) canaryComm_rf canaryComm_safe (.refl _) ⟨.refl _⟩
 
 /-- Observation-set weakening regression for the generic RF-step star-level
 trace-sensitive target-sensitive endpoint. -/
 theorem weak_backward_reflection_star_rfStepAt_trace_sensitive_target_sensitive_canary_nonempty_of_obsSuperset :
-    (encode (Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w"))
-        "n_custom" "v_custom") =
-      (encode (Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w"))
-        "n_custom" "v_custom")
-    ∨
-    (∃ mid,
-      Nonempty
-        ((encode (Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w"))
-          "n_custom" "v_custom") ⇝ᵈ mid) ∧
-      Nonempty
-        (mid ⇝ᵈ*
-          (encode (Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w"))
-            "n_custom" "v_custom")) ∧
-      (Nonempty
-        (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces
-          (encode (Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w"))
-            "n_custom" "v_custom")
-          mid) ∧
-        ∃ P' P'' n v tgt',
-          Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-            (encode (Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w"))
-              "n_custom" "v_custom")
-            (encode P' n v) ∧
-          Nonempty (P' ⇝ P'') ∧
-          Nonempty ((encode P' n v) ⇝ᵈ* tgt') ∧
-          WeakRestrictedBisimD ({ "alpha" } : Finset String) tgt' (encode P'' n v))) := by
-  let Psrc : Process := Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w")
-  let src : Pattern := encode Psrc "n_custom" "v_custom"
-  let Qdst : Process := Process.nil.substitute "u" "w"
-  have hrfSrc : ForwardSimulation.RestrictionFree Psrc := by
-    simp [Psrc, ForwardSimulation.RestrictionFree]
-  have hsafe :
-      ForwardSimulation.CommSafe (ForwardSimulation.ReducesRF.comm "alpha" "u" "w" .nil) := by
-    change "u" ≠ "w" ∧ ForwardSimulation.BarendregtFor "u" "w" .nil
-    exact ⟨by decide, by simp [ForwardSimulation.BarendregtFor]⟩
-  have hstep : Nonempty (src ⇝ᵈ* src) := ⟨.refl src⟩
-  have hsup :
-      src = src
-      ∨
-      DerivedTraceHead src src (fun mid =>
-      (Nonempty (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction.Reduces src mid) ∧
-          ∃ P' P'' n v tgt',
-            Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence src (encode P' n v) ∧
-            Nonempty (P' ⇝ P'') ∧
-            Nonempty ((encode P' n v) ⇝ᵈ* tgt') ∧
-            WeakRestrictedBisimD ({ "alpha" } : Finset String) tgt' (encode P'' n v))) :=
-    (weak_backward_reflection_star_rfStepAt_trace_sensitive_target_sensitive_of_obsSuperset
-      (N := ({ "alpha" } : Finset String))
-      (Nsup := ({ "alpha", "aux" } : Finset String))
-      (src := src) (tgt := src)
-      (hsub := by
-        intro x hx
-        simp at hx ⊢
-        exact Or.inl hx)
-      (P := Psrc) (Q := Qdst) (n := "n_custom") (v := "v_custom")
-      (h := ForwardSimulation.ReducesRF.comm "alpha" "u" "w" .nil)
-      hrfSrc hsafe
-      (Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence.refl _)
-      hstep)
-  dsimp [src] at hsup
-  exact hsup
+    encode canaryCommProc "n_custom" "v_custom" = encode canaryCommProc "n_custom" "v_custom" ∨
+    DerivedTraceHead (encode canaryCommProc "n_custom" "v_custom")
+      (encode canaryCommProc "n_custom" "v_custom") (fun mid =>
+        Nonempty (RhoCalculus.Reduction.Reduces (encode canaryCommProc "n_custom" "v_custom") mid) ∧
+        ReflectedPiStep ({ "alpha" } : Finset String)
+          (encode canaryCommProc "n_custom" "v_custom")) :=
+  weak_backward_reflection_star_rfStepAt_trace_sensitive_target_sensitive_of_obsSuperset
+    (Nsup := ({ "alpha", "aux" } : Finset String)) (subset_pair_left "alpha" "aux")
+    canaryCommProc (Process.nil.substitute "u" "w") "n_custom" "v_custom"
+    (.comm "alpha" "u" "w" .nil) canaryComm_rf canaryComm_safe (.refl _) ⟨.refl _⟩
 
-
-/-- Non-empty observation canary for the fresh star-level outcome wrapper
-over rfStepAt sources. -/
+/-- Non-empty observation canary for the fresh star-level outcome wrapper over `rfStepAt` sources. -/
 theorem weak_backward_outcome_fresh_of_encodedSC_star_source_fresh_canary_nonempty :
     ∃ seeds,
       WeakBackwardOutcomeFreshAt ({ "alpha" } : Finset String)
-        (encode (Process.par (Process.input "alpha" "u" .nil)
-          (Process.output "alpha" "w")) "n_custom" "v_custom") seeds := by
-  let Psrc : Process :=
-    Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w")
-  let src : Pattern := encode Psrc "n_custom" "v_custom"
-  have hrfSrc : ForwardSimulation.RestrictionFree Psrc := by
-    simp [Psrc, ForwardSimulation.RestrictionFree]
-  have hsafe :
-      ForwardSimulation.CommSafe (ForwardSimulation.ReducesRF.comm "alpha" "u" "w" .nil) := by
-    change "u" ≠ "w" ∧ ForwardSimulation.BarendregtFor "u" "w" .nil
-    exact ⟨by decide, by simp [ForwardSimulation.BarendregtFor]⟩
-  have hobs :
-      ({ "alpha" } : Finset String) ⊆ Psrc.freeNames := by
-    intro a ha
-    simp at ha
-    subst a
+        (encode canaryCommProc "n_custom" "v_custom") seeds := by
+  have hobs : ({ "alpha" } : Finset String) ⊆ canaryCommProc.freeNames := by
+    intro a ha; simp at ha; subst a
     exact Finset.mem_insert_self "alpha" ({"w"} : Finset String)
-  have hfresh : EncodingFreshAt Psrc "n_custom" "v_custom" := by
-    simp [EncodingFreshAt, Psrc, Process.freeNames]
-  have hsrc :
-      EncodedSCStepSourceFresh ({ "alpha" } : Finset String) src :=
-    encodedSC_step_classifier_rfStepAt_fresh
-      (N := ({ "alpha" } : Finset String))
-      (src := src)
-      (P := Psrc) (Q := Process.nil.substitute "u" "w") (n := "n_custom") (v := "v_custom")
-      (h := ForwardSimulation.ReducesRF.comm "alpha" "u" "w" .nil)
-      hrfSrc hsafe
-      (Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence.refl _)
-      hobs hfresh
-  have hstep : Nonempty (src ⇝ᵈ* src) := ⟨.refl src⟩
-  simpa [src] using
-    (weak_backward_outcome_fresh_of_encodedSC_star_source_fresh
-      (N := ({ "alpha" } : Finset String)) (src := src) (tgt := src) hsrc hstep)
+  have hfresh : EncodingFreshAt canaryCommProc "n_custom" "v_custom" := by
+    simp [EncodingFreshAt, Process.freeNames]
+  exact weak_backward_outcome_fresh_of_encodedSC_star_source_fresh
+    (encodedSC_step_classifier_rfStepAt_fresh
+      canaryCommProc (Process.nil.substitute "u" "w") "n_custom" "v_custom"
+      (.comm "alpha" "u" "w" .nil) canaryComm_rf canaryComm_safe (.refl _) hobs hfresh)
+    ⟨.refl _⟩
 
-/-- Regression: combined admin + piStep weakening in one statement.
-If both outcomes hold at strict supersets, they hold at the reduced sets. -/
+/-- Regression: combined admin + piStep weakening in one statement. -/
 theorem weak_backward_outcome_admin_and_piStep_obs_superset_regression
     (hnu : WeakBackwardOutcome ({ "v_init", "aux" } : Finset String)
       (rhoPar (encode (.nu "x" .nil) "n_init" "v_init")
@@ -2209,22 +1329,9 @@ theorem weak_backward_outcome_admin_and_piStep_obs_superset_regression
         (.apply "PInput" [.fvar "v_init", .lambda none rhoNil])) ∧
     WeakBackwardOutcome ({ "a" } : Finset String)
       (encode (Process.par (Process.input "a" "y" .nil) (Process.output "a" "z"))
-        "n_init" "v_init") := by
-  refine ⟨?_, ?_⟩
-  · exact weak_backward_reflection_nonRF_admin_nu_canary_nonempty_of_obsSuperset
-      (N := ({ "v_init" } : Finset String))
-      (Nsup := ({ "v_init", "aux" } : Finset String))
-      (hsub := by
-        intro x hx
-        simp at hx ⊢
-        exact Or.inl hx)
-      hnu
-  · exact WeakBackwardOutcome.mono
-      hcomm
-      (by
-        intro x hx
-        simp at hx ⊢
-        exact Or.inl hx)
+        "n_init" "v_init") :=
+  ⟨weak_backward_reflection_nonRF_admin_nu_obs_superset_regression hnu,
+    hcomm.mono (subset_pair_left "a" "aux")⟩
 
 /-- Backward outcomes for the three admitted administrative source shapes. -/
 private abbrev NonRFAdminBackwardOutcomes (N : Finset String)
@@ -2251,11 +1358,10 @@ private theorem nonRF_admin_backward_outcomes {N : Finset String}
     (x : Name) (P : Process) (nuListenerBody seedListenerBody : Pattern)
     (xr yr : Name) (Pr : Process) (n v : String) :
     NonRFAdminBackwardOutcomes N x P nuListenerBody seedListenerBody xr yr Pr n v :=
-  ⟨weak_backward_reflection_nonRF_admin (N := N)
-      (AdminSource.nuListener x P "n_init" "v_init" nuListenerBody),
-    weak_backward_reflection_nonRF_admin (N := N)
-      (AdminSource.seedListener "ns_x" "ns_z" "v_init" "ns_seed" seedListenerBody),
-    weak_backward_reflection_nonRF_admin (N := N) (AdminSource.replicate xr yr Pr n v)⟩
+  ⟨weak_backward_reflection_nonRF_admin (.nuListener x P "n_init" "v_init" nuListenerBody),
+    weak_backward_reflection_nonRF_admin
+      (.seedListener "ns_x" "ns_z" "v_init" "ns_seed" seedListenerBody),
+    weak_backward_reflection_nonRF_admin (.replicate xr yr Pr n v)⟩
 
 /-- Restrict the observer while retaining the existing rewrite traces and
 endpoints. Only the weak bisimulations and backward outcomes are projected. -/
@@ -2263,15 +1369,14 @@ theorem NonRFAdminOutcome.mono {N Nsup : Finset String} {x xr yr : Name} {P Pr :
     {nuListenerBody seedListenerBody : Pattern} {n v : String}
     (outcome : NonRFAdminOutcome Nsup x P nuListenerBody seedListenerBody xr yr Pr n v)
     (subset : N ⊆ Nsup) : NonRFAdminOutcome N x P nuListenerBody seedListenerBody xr yr Pr n v := by
-  rcases outcome with ⟨rep, combined, nuBack, seedBack, repBack⟩
-  rcases rep with ⟨Trep, repTrace, repBisim⟩
-  rcases combined with ⟨Tnu, Tseed, TrepNu, encoding, trace, swap, nuBisim, seedBisim, repNuBisim⟩
+  rcases outcome with ⟨⟨Trep, repTrace, repBisim⟩,
+    ⟨Tnu, Tseed, TrepNu, encoding, trace, swap, nuBisim, seedBisim, repNuBisim⟩,
+    nuBack, seedBack, repBack⟩
   exact ⟨⟨Trep, repTrace, repBisim.mono subset⟩,
     ⟨Tnu, Tseed, TrepNu, encoding, trace, swap, nuBisim.mono subset, seedBisim.mono subset,
       repNuBisim.mono subset⟩, nuBack.mono subset, seedBack.mono subset, repBack.mono subset⟩
 
-/-- Full non-RF admin correspondence (both directions, derived weak form):
-forward wrappers plus backward reflection outcomes for ν/seed/replicate admin sources. -/
+/-- Full non-RF admin correspondence (both directions, derived weak form). -/
 theorem full_nonRF_admin_correspondence_bidir {N : Finset String}
     (x : Name) (P : Process) (nuListenerBody seedListenerBody : Pattern)
     (xr yr : Name) (Pr : Process) (n v : String) :
@@ -2295,16 +1400,12 @@ of reserved full-encode names alongside the backward/admin outcomes. -/
 theorem full_nonRF_admin_correspondence_bidir_fresh_userObs {N : Finset String}
     (x : Name) (P : Process) (nuListenerBody seedListenerBody : Pattern)
     (xr yr : Name) (Pr : Process) (n v : String)
-    (hobs : N ⊆ P.freeNames)
-    (hfresh : EncodingFresh P) :
+    (hobs : N ⊆ P.freeNames) (hfresh : EncodingFresh P) :
     Disjoint N fullEncodeReservedNames ∧
-    NonRFAdminOutcome N x P nuListenerBody seedListenerBody xr yr Pr n v := by
-  have hdisj : Disjoint N fullEncodeReservedNames :=
-    obs_disjoint_reserved_of_subset_freeNames (P := P) (N := N) hobs hfresh
-  have hrest :=
-    full_nonRF_admin_correspondence_bidir_fresh
-      (N := N) x P nuListenerBody seedListenerBody xr yr Pr n v hfresh
-  exact ⟨hdisj, hrest⟩
+    NonRFAdminOutcome N x P nuListenerBody seedListenerBody xr yr Pr n v :=
+  ⟨obs_disjoint_reserved_of_subset_freeNames (P := P) (N := N) hobs hfresh,
+    full_nonRF_admin_correspondence_bidir_fresh x P nuListenerBody seedListenerBody
+      xr yr Pr n v hfresh⟩
 
 /-- Backward reflection package for the combined non-RF administrative closure:
 extracts explicit source components and encoded-image witnesses. -/
@@ -2321,10 +1422,9 @@ theorem backward_reflect_fullEncode_nu_admin_progress {N : Finset String}
       srcRep = encode (.replicate "ns_x" "_drop" .nil) "n_init" "v_init" ∧
       EncodedSC "n_init" "v_init" (encode (.nu x P) "n_init" "v_init") ∧
       EncodedSC "n_init" "v_init" srcRep ∧
-      Nonempty
-        ((.collection .hashBag [srcNu, srcSeed, srcRep] none) ⇝ᵈ*
-          (.collection .hashBag [Tnu, Tseed, Trep] none)) ∧
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+      Nonempty ((.collection .hashBag [srcNu, srcSeed, srcRep] none) ⇝ᵈ*
+        (.collection .hashBag [Tnu, Tseed, Trep] none)) ∧
+      RhoCalculus.StructuralCongruence
         (.collection .hashBag [Tnu, Tseed] none)
         (.collection .hashBag [Tseed, Tnu] none) ∧
       WeakRestrictedBisimD N Tnu
@@ -2334,24 +1434,18 @@ theorem backward_reflect_fullEncode_nu_admin_progress {N : Finset String}
       WeakRestrictedBisimD N Tseed
         (.collection .hashBag
           [semanticCommSubst seedListenerBody (.apply "PDrop" [.fvar "ns_seed"]),
-           rhoReplicate (Mettapedia.Languages.ProcessCalculi.PiCalculus.nameServerBody "ns_x" "ns_z" "v_init"),
+           rhoReplicate (nameServerBody "ns_x" "ns_z" "v_init"),
            dropOperation "ns_x"] none) ∧
       WeakRestrictedBisimD N Trep
         (rhoPar
           (rhoInput (piNameToRhoName "ns_x") "_drop" (encode .nil ("n_init" ++ "_rep") "v_init"))
           (encode (.replicate "ns_x" "_drop" .nil) "n_init" "v_init")) := by
-  let srcNu : Pattern := rhoPar (encode (.nu x P) "n_init" "v_init")
-    (.apply "PInput" [.fvar "v_init", .lambda none nuListenerBody])
-  let srcSeed : Pattern := rhoPar (nameServer "ns_x" "ns_z" "v_init" "ns_seed")
-    (.apply "PInput" [.fvar "ns_z", .lambda none seedListenerBody])
-  let srcRep : Pattern := encode (.replicate "ns_x" "_drop" .nil) "n_init" "v_init"
-  rcases fullEncode_nu_admin_progress_combined_derived
-      (N := N) x P nuListenerBody seedListenerBody with
-    ⟨Tnu, Tseed, Trep, hfull, htrace, hswap, hnu, hseed, hrep⟩
-  refine ⟨srcNu, srcSeed, srcRep, Tnu, Tseed, Trep, hfull, rfl, rfl, rfl, ?_, ?_, htrace, hswap, hnu, hseed, hrep⟩
-  · exact encode_is_EncodedSC (.nu x P) "n_init" "v_init"
-  · simpa [srcRep] using
-      (encode_is_EncodedSC (.replicate "ns_x" "_drop" .nil) "n_init" "v_init")
+  rcases fullEncode_nu_admin_progress_combined_derived (N := N) x P nuListenerBody seedListenerBody
+    with ⟨Tnu, Tseed, Trep, hfull, htrace, hswap, hnu, hseed, hrep⟩
+  exact ⟨_, _, _, Tnu, Tseed, Trep, hfull, rfl, rfl, rfl,
+    encode_is_EncodedSC (.nu x P) "n_init" "v_init",
+    encode_is_EncodedSC (.replicate "ns_x" "_drop" .nil) "n_init" "v_init",
+    htrace, hswap, hnu, hseed, hrep⟩
 
 /-- Concrete backward-stage canary. -/
 theorem backward_reflect_fullEncode_nu_admin_progress_canary :
@@ -2366,9 +1460,8 @@ theorem backward_reflect_fullEncode_nu_admin_progress_canary :
       srcRep = encode (.replicate "ns_x" "_drop" .nil) "n_init" "v_init" ∧
       Nonempty ((.collection .hashBag [srcNu, srcSeed, srcRep] none) ⇝ᵈ*
         (.collection .hashBag [Tnu, Tseed, Trep] none)) := by
-  rcases backward_reflect_fullEncode_nu_admin_progress
-      (N := (∅ : Finset String)) "x" .nil rhoNil rhoNil with
-    ⟨srcNu, srcSeed, srcRep, Tnu, Tseed, Trep, hfull, hnuEq, hseedEq, hrepEq, _hEncNu, _hEncRep, htrace, _hswap, _hnu, _hseed, _hrep⟩
+  rcases backward_reflect_fullEncode_nu_admin_progress (N := ∅) "x" .nil rhoNil rhoNil with
+    ⟨srcNu, srcSeed, srcRep, Tnu, Tseed, Trep, hfull, hnuEq, hseedEq, hrepEq, _, _, htrace, _⟩
   exact ⟨srcNu, srcSeed, srcRep, Tnu, Tseed, Trep, hfull, hnuEq, hseedEq, hrepEq, htrace⟩
 
 /-- Nontrivial backward-stage canary with concrete non-`rhoNil` listeners. -/
@@ -2381,11 +1474,9 @@ theorem backward_reflect_fullEncode_nu_admin_progress_canary_nontrivial :
       srcRep = encode (.replicate "ns_x" "_drop" .nil) "n_init" "v_init" ∧
       Nonempty ((.collection .hashBag [srcNu, srcSeed, srcRep] none) ⇝ᵈ*
         (.collection .hashBag [Tnu, Tseed, Trep] none)) := by
-  rcases backward_reflect_fullEncode_nu_admin_progress
-      (N := (∅ : Finset String)) "x" .nil
+  rcases backward_reflect_fullEncode_nu_admin_progress (N := ∅) "x" .nil
       (.apply "PDrop" [.fvar "k"]) (.apply "NQuote" [.fvar "m"]) with
-    ⟨srcNu, srcSeed, srcRep, Tnu, Tseed, Trep, _hfull, hnuEq, hseedEq, hrepEq,
-      _hEncNu, _hEncRep, htrace, _hswap, _hnu, _hseed, _hrep⟩
+    ⟨srcNu, srcSeed, srcRep, Tnu, Tseed, Trep, _, hnuEq, hseedEq, hrepEq, _, _, htrace, _⟩
   exact ⟨srcNu, srcSeed, srcRep, Tnu, Tseed, Trep, hnuEq, hseedEq, hrepEq, htrace⟩
 
 /-- Strong nontrivial backward-stage canary:
@@ -2404,7 +1495,7 @@ theorem backward_reflect_fullEncode_nu_admin_progress_canary_nontrivial_full :
       EncodedSC "n_init" "v_init" srcRep ∧
       Nonempty ((.collection .hashBag [srcNu, srcSeed, srcRep] none) ⇝ᵈ*
         (.collection .hashBag [Tnu, Tseed, Trep] none)) ∧
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+      RhoCalculus.StructuralCongruence
         (.collection .hashBag [Tnu, Tseed] none)
         (.collection .hashBag [Tseed, Tnu] none) ∧
       WeakRestrictedBisimD (∅ : Finset String) Tnu
@@ -2414,15 +1505,13 @@ theorem backward_reflect_fullEncode_nu_admin_progress_canary_nontrivial_full :
       WeakRestrictedBisimD (∅ : Finset String) Tseed
         (.collection .hashBag
           [semanticCommSubst (.apply "NQuote" [.fvar "m"]) (.apply "PDrop" [.fvar "ns_seed"]),
-           rhoReplicate (Mettapedia.Languages.ProcessCalculi.PiCalculus.nameServerBody "ns_x" "ns_z" "v_init"),
+           rhoReplicate (nameServerBody "ns_x" "ns_z" "v_init"),
            dropOperation "ns_x"] none) ∧
       WeakRestrictedBisimD (∅ : Finset String) Trep
         (rhoPar
           (rhoInput (piNameToRhoName "ns_x") "_drop" (encode .nil ("n_init" ++ "_rep") "v_init"))
-          (encode (.replicate "ns_x" "_drop" .nil) "n_init" "v_init")) := by
-  simpa using
-    (backward_reflect_fullEncode_nu_admin_progress
-      (N := (∅ : Finset String)) "x" .nil
-      (.apply "PDrop" [.fvar "k"]) (.apply "NQuote" [.fvar "m"]))
+          (encode (.replicate "ns_x" "_drop" .nil) "n_init" "v_init")) :=
+  backward_reflect_fullEncode_nu_admin_progress (N := ∅) "x" .nil
+    (.apply "PDrop" [.fvar "k"]) (.apply "NQuote" [.fvar "m"])
 
 end Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardAdminReflection

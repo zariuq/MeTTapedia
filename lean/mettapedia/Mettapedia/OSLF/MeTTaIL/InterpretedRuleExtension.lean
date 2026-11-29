@@ -7,7 +7,8 @@ An interpreted reduction may inspect the whole language when matching,
 instantiating, or evaluating non-recursive premises. Inclusion of rule lists
 alone therefore does not preserve derivations. Under explicit stability of
 those operations, rule inclusion transports every finite conditional
-derivation, including recursively used congruence premises.
+derivation, including recursively used congruence premises and quantified
+premises.
 -/
 
 namespace Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
@@ -47,14 +48,26 @@ theorem StepAt.mono_language
               PremiseAt interpretation base lang₂ fuel
                 initial premise final := by
         intro initial final premise premiseEvidence
-        cases premiseEvidence with
-        | freshness member => exact .freshness (baseMono _ _ _ member)
-        | relationQuery member => exact .relationQuery (baseMono _ _ _ member)
-        | forAll member => exact .forAll (baseMono _ _ _ member)
-        | congruence recursive matched merged =>
-            exact .congruence (inductionHypothesis recursive) matched merged
-        | scopedRoot empty recursive matched merged =>
-            exact .scopedRoot empty (inductionHypothesis recursive) matched merged
+        induction premise generalizing initial final with
+        | freshness _ =>
+            cases premiseEvidence with
+            | freshness member => exact .freshness (baseMono _ _ _ member)
+        | relationQuery _ _ =>
+            cases premiseEvidence with
+            | relationQuery member => exact .relationQuery (baseMono _ _ _ member)
+        | forAll _ _ _ bodyMono =>
+            cases premiseEvidence with
+            | forAll found bodies =>
+                exact .forAll found (forAllAt_iff.mpr fun element inside =>
+                  (forAllAt_iff.mp bodies element inside).imp fun _ => bodyMono)
+        | congruence _ _ =>
+            cases premiseEvidence with
+            | congruence recursive matched merged =>
+                exact .congruence (inductionHypothesis recursive) matched merged
+        | scopedStep _ =>
+            cases premiseEvidence with
+            | scopedRoot empty recursive matched merged =>
+                exact .scopedRoot empty (inductionHypothesis recursive) matched merged
       have premisesMono :
           ∀ {initial final : Bindings} {premises : List Premise},
             PremisesAt interpretation base lang₁ fuel

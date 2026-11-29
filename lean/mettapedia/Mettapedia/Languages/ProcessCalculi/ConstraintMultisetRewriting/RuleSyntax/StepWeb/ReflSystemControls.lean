@@ -981,37 +981,16 @@ theorem p7_ground_comm_with_inner_binders :
         (bagLaws_of_nameLaws unif)
       intro x mem v lk
       exact agU x (by rwa [ReflUniform.pvars_predotU, ReflUniform.pvars_predotU]) v lk
-    rw [applyDot_eq bs A foA]
-    have ground : GroundValued (fun x => (bs.lookup x).map nQuote) := by
-      intro x v found
-      change (bs.lookup x).map nQuote = some v at found
-      obtain ⟨w, look, rfl⟩ := Option.map_eq_some_iff.mp found
-      obtain ⟨w', look', closed⟩ := bound x (mem_keys_of_lookup keysOf look)
-      rw [look] at look'
-      obtain rfl := Option.some.inj look'
-      simp [nQuote, pvars, MeTTaOperationsComm.pvars.pvarsList, closed]
-    have untouched : ∀ x ∈ binders A, (fun x => (bs.lookup x).map nQuote) x = Option.none := by
-      intro x inside
-      exact by simp [lookup_eq_none_of_keys keysOf (fun inK => keptA x inK inside)]
-    rw [ReflUniform.predotU_psubst ground A untouched]
-    unfold dotted
-    rw [psubst_comp, psubst_comp]
-    apply psubst_nameLaws_congr
-    intro x occurs
-    have inA : x ∈ pvars A := by rwa [ReflUniform.pvars_predotU] at occurs
-    by_cases inKeys : x ∈ pvars t ++ pvars u
-    · have inT : x ∈ pvars t := by
-        rcases List.mem_append.mp inKeys with h | h
-        · exact h
-        · exact absurd inA (conv.rightOutside x h)
-      obtain ⟨v, found, closed⟩ := bound x inKeys
-      simp only [pcomp, quoteOn, if_pos inT, Option.getD_some, psubst_nQuote, found, Option.map_some]
-      rw [psubst_of_pvars_nil σ v closed]
-      exact nameLaws_nQuote (agrees x inKeys v found)
-    · have notT : x ∉ pvars t := fun h => inKeys (List.mem_append_left _ h)
-      have look : bs.lookup x = none := lookup_eq_none_of_keys keysOf inKeys
-      simp only [pcomp, quoteOn, if_neg notT, look, Option.map_none]
-      exact NameLaws.refl _
+    apply FiniteProgram.dotted_reads_view keysOf bound A foA
+      (fun x member => List.mem_append_left _ member) _ keptA
+      (fun h => by rwa [ReflUniform.pvars_predotU] at h)
+      (fun ground outside => ReflUniform.predotU_psubst ground A outside)
+      NameLaws.refl (fun agree => psubst_nameLaws_congr _ agree)
+      (fun x key v found => nameLaws_nQuote (agrees x key v found))
+    intro x occurs key
+    rcases List.mem_append.mp key with left | right
+    · exact left
+    · exact absurd occurs (conv.rightOutside x right)
   · dsimp only
     refine ⟨by decide +kernel, fun σ hx => ?_⟩
     have gpX : GroundPrincipal (.fvar "x") pZero [("x", pZero)] := by

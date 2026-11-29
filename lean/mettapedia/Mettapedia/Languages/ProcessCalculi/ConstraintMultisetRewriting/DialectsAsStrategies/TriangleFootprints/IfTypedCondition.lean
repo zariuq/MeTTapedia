@@ -1,3 +1,4 @@
+import Mettapedia.Languages.MeTTa.HE.Spec.ScopedArgumentPlans
 import Mettapedia.Languages.MeTTa.HE.Spec.CompletedInvocation
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TriangleFootprints.IfAtFrames
 
@@ -96,43 +97,10 @@ theorem five_checks {signature : SelectedTypePolicy} {frame : Frame} {frames : L
       (rawTypeLookupRel (Space.ofList ifProgram)) policy fiveCall Atom.undefinedType signature
       frame frames errors) :
     frames = [] ∧ errors = [badArg] := by
-  have projections := if_projections functionType
-  cases checks with
-  | wrongArity shaped arity =>
-      simp only [fiveCall, app, Atom.expression.injEq, List.cons.injEq] at shaped
-      obtain ⟨_, rfl⟩ := shaped
-      rw [projections.1] at arity
-      exact absurd rfl arity
-  | checked shaped arguments returned =>
-      simp only [fiveCall, app, Atom.expression.injEq, List.cons.injEq] at shaped
-      obtain ⟨_, rfl⟩ := shaped
-      rw [projections.1] at arguments
-      cases arguments with
-      | cons head later =>
-          cases head with
-          | cons queried paired nilChecks =>
-              cases nilChecks
-              have same := StorageTypesRel.unique
-                (show StorageTypesRel (Space.ofList ifProgram) (.grounded (.int 5)) _ from queried)
-                five_types
-              subst same
-              obtain ⟨check, checks, checkedOne, nilPaired, rfl⟩ :=
-                List.forall₂_cons_left_iff.mp paired
-              obtain rfl := List.forall₂_nil_left_iff.mp nilPaired
-              cases checkedOne with
-              | accepted renewed => exact (bool_number_no_match _ _ renewed.source).elim
-              | rejected _ =>
-                  simp only [Completed.checkedFrames, Completed.checkedFailures, List.filterMap_cons,
-                    List.filterMap_nil, List.map_cons, List.map_nil, List.append_nil] at later ⊢
-                  cases later with
-                  | cons head2 later2 =>
-                      cases head2
-                      cases later2 with
-                      | cons head3 later3 =>
-                          cases head3
-                          cases later3
-                          cases returned
-                          simp
+  exact checks.first_rejected_argument (pre := []) (preT := [])
+    (if_projections functionType).1 rfl .nil
+    (fun bindings {types} arrived => (Completed.raw_lookup_singleton five_types [] bindings types).mp arrived)
+    (fun _ _ renewed => bool_number_no_match _ _ renewed.source)
 
 /-- **Every admission of `(if 5 yes no)` is exhausted with the one diagnostic, without a tuple.** -/
 theorem five_selection {live : List Atom} {scope : List String} {frame : Frame}
@@ -143,22 +111,8 @@ theorem five_selection {live : List Atom} {scope : List String} {frame : Frame}
   obtain ⟨candidates, queried, scanned⟩ := chosenRel
   have same := StorageTypesRel.unique
     (show StorageTypesRel (Space.ofList ifProgram) (.symbol "if") candidates from queried) if_types
-  cases scanned with
-  | nil => cases same
-  | nonFunction notArrow _ =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨rfl, rfl⟩ := same
-      exact absurd ⟨_, _, ifPolicy.isFunction⟩ notArrow
-  | selected checks nonempty =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨functionType, rfl⟩ := same
-      exact absurd (five_checks functionType checks).1 nonempty
-  | rejected checks rest =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨functionType, rfl⟩ := same
-      obtain ⟨_, rfl⟩ := five_checks functionType checks
-      cases rest
-      rfl
+  subst candidates
+  exact scanned.singleton_rejected ⟨_, _, ifPolicy.isFunction⟩ five_checks
 
 theorem badArg_error : isErrorAtom badArg = true := rfl
 

@@ -434,6 +434,43 @@ theorem V13RealLinearAdaptiveQRowExperiment.branchRows_card_le {m q : Nat}
     (E.branchRows omega).card ≤ q := by
   exact (E.observer.staticBranch (E.branch omega)).readBudget
 
+/-- Equality of the selected transcript transports the causal branch.
+The transcript retains both the row functionals and their observed values. -/
+private theorem causalBranch_eq_of_transcript
+    {m q : Nat} (observer : V13RealLinearCausalRowObserver m q)
+    (before after : V13RealLinearAdaptiveQRowWorld m (V13F2LinearEquiv m))
+    (rows : Finset (Fin m))
+    (selected : (v13RealLinearUniformCausalQRowExperiment observer).branchRows before = rows)
+    (same :
+      v13RealLinearRowsTranscript rows
+          (v13RealLinearPublicInput ((v13RealLinearUniformCausalQRowExperiment observer).world before)) =
+        v13RealLinearRowsTranscript rows
+          (v13RealLinearPublicInput ((v13RealLinearUniformCausalQRowExperiment observer).world after))) :
+    (v13RealLinearUniformCausalQRowExperiment observer).branch after =
+      (v13RealLinearUniformCausalQRowExperiment observer).branch before := by
+  let E := v13RealLinearUniformCausalQRowExperiment observer
+  let p := v13RealLinearPublicInput (E.world before)
+  let q := v13RealLinearPublicInput (E.world after)
+  change observer.rows (observer.branch p) = rows at selected
+  change observer.branch q = observer.branch p
+  apply observer.branch_eq_of_same_branchRowsTranscript
+  rw [selected]
+  exact same
+
+private theorem causalBranchRows_eq_of_transcript
+    {m q : Nat} (observer : V13RealLinearCausalRowObserver m q)
+    (before after : V13RealLinearAdaptiveQRowWorld m (V13F2LinearEquiv m))
+    (rows : Finset (Fin m))
+    (selected : (v13RealLinearUniformCausalQRowExperiment observer).branchRows before = rows)
+    (same :
+      v13RealLinearRowsTranscript rows
+          (v13RealLinearPublicInput ((v13RealLinearUniformCausalQRowExperiment observer).world before)) =
+        v13RealLinearRowsTranscript rows
+          (v13RealLinearPublicInput ((v13RealLinearUniformCausalQRowExperiment observer).world after))) :
+    (v13RealLinearUniformCausalQRowExperiment observer).branchRows after = rows :=
+  (congrArg observer.rows
+    (causalBranch_eq_of_transcript observer before after rows selected same)).trans selected
+
 def V13RealLinearAdaptiveQRowExperiment.blocked {m q : Nat} {Seed : Type*}
     (E : V13RealLinearAdaptiveQRowExperiment m q Seed) (i₀ : Fin m)
     (omega : V13RealLinearAdaptiveQRowWorld m Seed) : Prop :=
@@ -1757,7 +1794,7 @@ theorem
   intro hgen
   have hrowsEmpty : rows = ∅ := Finset.card_eq_zero.mp hrows
   subst rows
-  haveI : IsEmpty ((∅ : Finset (Fin m)) : Type) := by
+  have : IsEmpty ((∅ : Finset (Fin m)) : Type) := by
     refine ⟨?_⟩
     intro row
     exact Finset.notMem_empty row.1 row.2
@@ -3352,7 +3389,7 @@ theorem v13RealLinear_rowsTargetCoefficient_card_le_one {m : Nat}
     (A : V13F2LinearEquiv m) (rows : Finset (Fin m)) (i₀ : Fin m) :
     Fintype.card (V13RealLinearRowsTargetCoefficient A rows i₀) ≤ 1 := by
   classical
-  letI := v13RealLinearRowsTargetCoefficient_subsingleton A rows i₀
+  let := v13RealLinearRowsTargetCoefficient_subsingleton A rows i₀
   exact Fintype.card_le_one_iff_subsingleton.mpr inferInstance
 
 theorem v13RealLinear_rowsTargetCoefficient_card_eq_one_of_rowsGenerateTarget
@@ -3363,7 +3400,7 @@ theorem v13RealLinear_rowsTargetCoefficient_card_eq_one_of_rowsGenerateTarget
   rcases hgen with ⟨coeff, hcoeff⟩
   let witness : V13RealLinearRowsTargetCoefficient A rows i₀ :=
     ⟨coeff, hcoeff⟩
-  letI := v13RealLinearRowsTargetCoefficient_subsingleton A rows i₀
+  let := v13RealLinearRowsTargetCoefficient_subsingleton A rows i₀
   let equiv : V13RealLinearRowsTargetCoefficient A rows i₀ ≃ Unit :=
     {
       toFun := fun _ => ()
@@ -4148,32 +4185,7 @@ theorem v13RealLinearUniformCausalOneRowGenerated_exists_targetRow_cylinder
   · simpa [E, v13RealLinearUniformCausalQRowExperiment,
       v13RealLinearUniformQRowExperiment] using htarget
   · intro omega' hsame
-    let public₀ :=
-      v13RealLinearPublicInput
-        ((v13RealLinearUniformCausalQRowExperiment observer).world omega)
-    let public₁ :=
-      v13RealLinearPublicInput
-        ((v13RealLinearUniformCausalQRowExperiment observer).world omega')
-    have hrowsObserver :
-        observer.rows (observer.branch public₀) =
-          ({row} : Finset (Fin m)) := by
-      simpa [public₀, E,
-        V13RealLinearAdaptiveQRowExperiment.branchRows,
-        V13RealLinearAdaptiveQRowExperiment.branch,
-        V13RealLinearCausalRowObserver.toAdaptive,
-        V13RealLinearCausalRowObserver.staticBranch,
-        v13RealLinearUniformCausalQRowExperiment,
-        v13RealLinearUniformQRowExperiment] using hrows
-    have hsameBranch :
-        v13RealLinearRowsTranscript
-            (observer.rows (observer.branch public₀)) public₀ =
-          v13RealLinearRowsTranscript
-            (observer.rows (observer.branch public₀)) public₁ := by
-      rw [hrowsObserver]
-      simpa [public₀, public₁] using hsame
-    exact
-      observer.branch_eq_of_same_branchRowsTranscript
-        public₀ public₁ hsameBranch
+    exact causalBranch_eq_of_transcript observer omega omega' {row} hrows hsame
 
 theorem v13RealLinearUniformCausalOneRowGenerated_exists_generated_cylinder
     {m : Nat} (observer : V13RealLinearCausalRowObserver m 1)
@@ -4202,43 +4214,11 @@ theorem v13RealLinearUniformCausalOneRowGenerated_exists_generated_cylinder
   rcases
       v13RealLinearUniformCausalOneRowGenerated_exists_targetRow_cylinder
         observer i₀ omega hgen with
-    ⟨row, hrows, htarget, hcylinder⟩
+    ⟨row, hrows, htarget, _⟩
   refine ⟨row, hrows, htarget, ?_⟩
   intro omega' hsame
-  have hbranch :
-      observer.branch
-          (v13RealLinearPublicInput
-            ((v13RealLinearUniformCausalQRowExperiment observer).world
-              omega')) =
-        observer.branch
-          (v13RealLinearPublicInput
-            ((v13RealLinearUniformCausalQRowExperiment observer).world
-              omega)) :=
-    hcylinder omega' hsame
-  have hbranchRows' :
-      (v13RealLinearUniformCausalQRowExperiment observer).branchRows omega' =
-          ({row} : Finset (Fin m)) := by
-    have hrowsEq :=
-      congrArg observer.rows hbranch
-    have hrowsOmega :
-        observer.rows
-            (observer.branch
-              (v13RealLinearPublicInput
-                ((v13RealLinearUniformCausalQRowExperiment observer).world
-                  omega))) =
-          ({row} : Finset (Fin m)) := by
-      simpa [v13RealLinearUniformCausalQRowExperiment,
-        v13RealLinearUniformQRowExperiment,
-        V13RealLinearAdaptiveQRowExperiment.branchRows,
-        V13RealLinearAdaptiveQRowExperiment.branch,
-        V13RealLinearCausalRowObserver.toAdaptive,
-        V13RealLinearCausalRowObserver.staticBranch] using hrows
-    simpa [v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using hrowsEq.trans hrowsOmega
+  have hbranchRows' :=
+    causalBranchRows_eq_of_transcript observer omega omega' {row} hrows hsame
   have hview :
       v13RealLinearRowView row
           (v13RealLinearPublicInput
@@ -5402,6 +5382,110 @@ theorem v13RealLinearShear01_branchRows_cases
       ((v13RealLinearUniformCausalQRowExperiment observer).branchRows_card_le
         (v13RealLinearShear01, x))
 
+/-- A chosen invertible map realizes two sets of row values exactly when
+their requirements agree on shared rows. Build the output vector first and
+take its preimage. -/
+private theorem rowValues_have_preimage_iff
+    {m : Nat} (A : V13F2LinearEquiv m)
+    (left right : F2Vec m) (s t : Finset (Fin m)) :
+    (∃ x : F2Vec m, (∀ i ∈ s, A.toEquiv x i = left i) ∧
+      (∀ i ∈ t, A.toEquiv x i = right i)) ↔
+      ∀ i ∈ s, i ∈ t → left i = right i := by
+  constructor
+  · rintro ⟨x, leftValues, rightValues⟩ i hs ht
+    exact (leftValues i hs).symm.trans (rightValues i ht)
+  · intro agree
+    let y : F2Vec m := fun i => if i ∈ s then left i else right i
+    refine ⟨A.toEquiv.symm y, ?_, ?_⟩
+    · intro i hi
+      rw [Equiv.apply_symm_apply]
+      simp [y, hi]
+    · intro i ht
+      rw [Equiv.apply_symm_apply]
+      by_cases hs : i ∈ s
+      · simp [y, hs, agree i hs ht]
+      · simp [y, hs]
+
+theorem v13RealLinearUniformCausalOneRow_branchRows_ne_empty_of_singletonWitness
+    {m : Nat} (observer : V13RealLinearCausalRowObserver m 1)
+    (rest omega : V13RealLinearAdaptiveQRowWorld m (V13F2LinearEquiv m))
+    (row : Fin m)
+    (homegaRows :
+      (v13RealLinearUniformCausalQRowExperiment observer).branchRows omega =
+        ({row} : Finset (Fin m))) :
+    (v13RealLinearUniformCausalQRowExperiment observer).branchRows rest ≠
+      ∅ := by
+  intro noRows
+  have same :
+      v13RealLinearRowsTranscript ∅
+          (v13RealLinearPublicInput ((v13RealLinearUniformCausalQRowExperiment observer).world rest)) =
+        v13RealLinearRowsTranscript ∅
+          (v13RealLinearPublicInput ((v13RealLinearUniformCausalQRowExperiment observer).world omega)) := by
+    funext i
+    exact (Finset.notMem_empty i.val i.property).elim
+  have transported := causalBranchRows_eq_of_transcript observer rest omega ∅ noRows same
+  exact Finset.singleton_ne_empty row (homegaRows.symm.trans transported)
+
+theorem v13RealLinearUniformCausalOneRow_restActiveSingleton_collision_of_bridge
+    {m : Nat} (observer : V13RealLinearCausalRowObserver m 1)
+    (rest active bridge :
+      V13RealLinearAdaptiveQRowWorld m (V13F2LinearEquiv m))
+    (restRow activeRow : Fin m)
+    (hrestRows :
+      (v13RealLinearUniformCausalQRowExperiment observer).branchRows rest =
+        ({restRow} : Finset (Fin m)))
+    (hactiveRows :
+      (v13RealLinearUniformCausalQRowExperiment observer).branchRows active =
+        ({activeRow} : Finset (Fin m)))
+    (hrestSame :
+      v13RealLinearRowsTranscript ({restRow} : Finset (Fin m))
+          (v13RealLinearPublicInput
+            ((v13RealLinearUniformCausalQRowExperiment observer).world rest)) =
+        v13RealLinearRowsTranscript ({restRow} : Finset (Fin m))
+          (v13RealLinearPublicInput
+            ((v13RealLinearUniformCausalQRowExperiment observer).world bridge)))
+    (hactiveSame :
+      v13RealLinearRowsTranscript ({activeRow} : Finset (Fin m))
+          (v13RealLinearPublicInput
+            ((v13RealLinearUniformCausalQRowExperiment observer).world active)) =
+        v13RealLinearRowsTranscript ({activeRow} : Finset (Fin m))
+          (v13RealLinearPublicInput
+            ((v13RealLinearUniformCausalQRowExperiment observer).world bridge)))
+    (hne : activeRow ≠ restRow) :
+    False := by
+  have observedRest := causalBranchRows_eq_of_transcript observer rest bridge
+    {restRow} hrestRows hrestSame
+  have observedActive := causalBranchRows_eq_of_transcript observer active bridge
+    {activeRow} hactiveRows hactiveSame
+  exact hne (Finset.singleton_inj.mp (observedActive.symm.trans observedRest))
+
+/-- Two different selected rows cannot both be reproduced at one world.
+The row functionals are supplied by the bridge map. A preimage supplies the
+two observed values at their distinct row indices. -/
+private theorem causalBranchRows_ne_singleton_of_bridgeMap
+    {m : Nat} (observer : V13RealLinearCausalRowObserver m 1)
+    (rest active : V13RealLinearAdaptiveQRowWorld m (V13F2LinearEquiv m))
+    (restRow activeRow : Fin m)
+    (activeRows : (v13RealLinearUniformCausalQRowExperiment observer).branchRows active = {activeRow})
+    (different : activeRow ≠ restRow) (bridgeA : V13F2LinearEquiv m)
+    (restMap : ∀ x : F2Vec m, rest.1.toEquiv x restRow = bridgeA.toEquiv x restRow)
+    (activeMap : ∀ x : F2Vec m, active.1.toEquiv x activeRow = bridgeA.toEquiv x activeRow) :
+    (v13RealLinearUniformCausalQRowExperiment observer).branchRows rest ≠ {restRow} := by
+  intro restRows
+  obtain ⟨bridgeX, restValues, activeValues⟩ :=
+    (rowValues_have_preimage_iff bridgeA (rest.1.toEquiv rest.2) (active.1.toEquiv active.2)
+      {restRow} {activeRow}).mpr (by
+        intro row hr ha
+        exact (different ((Finset.mem_singleton.mp ha).symm.trans
+          (Finset.mem_singleton.mp hr))).elim)
+  exact v13RealLinearUniformCausalOneRow_restActiveSingleton_collision_of_bridge
+    observer rest active (bridgeA, bridgeX) restRow activeRow restRows activeRows
+    (v13RealLinearRowsTranscript_singleton_eq_of_row_match rest.1 bridgeA rest.2 bridgeX
+      restRow restMap (restValues restRow (Finset.mem_singleton_self _)).symm)
+    (v13RealLinearRowsTranscript_singleton_eq_of_row_match active.1 bridgeA active.2 bridgeX
+      activeRow activeMap (activeValues activeRow (Finset.mem_singleton_self _)).symm)
+    different
+
 theorem v13RealLinearSwapShear10_branchRows_ne_empty_of_singletonWitness
     (observer : V13RealLinearCausalRowObserver 2 1) (x : F2Vec 2)
     (omega : V13RealLinearAdaptiveQRowWorld 2 (V13F2LinearEquiv 2))
@@ -5411,56 +5495,8 @@ theorem v13RealLinearSwapShear10_branchRows_ne_empty_of_singletonWitness
         ({row} : Finset (Fin 2))) :
     (v13RealLinearUniformCausalQRowExperiment observer).branchRows
         (v13RealLinearSwapShear10, x) ≠ ∅ := by
-  classical
-  intro hrestRows
-  let E := v13RealLinearUniformCausalQRowExperiment observer
-  let rest : V13RealLinearAdaptiveQRowWorld 2 (V13F2LinearEquiv 2) :=
-    (v13RealLinearSwapShear10, x)
-  let publicRest :=
-    v13RealLinearPublicInput (E.world rest)
-  let publicOmega :=
-    v13RealLinearPublicInput (E.world omega)
-  have hobserverRestRows :
-      observer.rows (observer.branch publicRest) = ∅ := by
-    simpa [E, rest, publicRest, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using hrestRows
-  have hsame :
-      v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicRest)) publicRest =
-        v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicRest)) publicOmega := by
-    funext row
-    have hmemEmpty : row.val ∈ (∅ : Finset (Fin 2)) := by
-      rw [← hobserverRestRows]
-      exact row.property
-    simp at hmemEmpty
-  have hbranch :
-      observer.branch publicOmega = observer.branch publicRest :=
-    observer.branch_eq_of_same_branchRowsTranscript publicRest publicOmega
-      hsame
-  have hrowsEq :
-      observer.rows (observer.branch publicOmega) =
-        observer.rows (observer.branch publicRest) :=
-    congrArg observer.rows hbranch
-  have homegaObserverRows :
-      observer.rows (observer.branch publicOmega) =
-        ({row} : Finset (Fin 2)) := by
-    simpa [E, publicOmega, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using homegaRows
-  have hsingletonEmpty :
-      ({row} : Finset (Fin 2)) = ∅ := by
-    rw [← homegaObserverRows, hrowsEq, hobserverRestRows]
-  have hmem : row ∈ ({row} : Finset (Fin 2)) := by simp
-  rw [hsingletonEmpty] at hmem
-  simp at hmem
+  exact v13RealLinearUniformCausalOneRow_branchRows_ne_empty_of_singletonWitness
+    observer (v13RealLinearSwapShear10, x) omega row homegaRows
 
 theorem v13RealLinearSwapShear10_branchRows_ne_zero_of_singletonOneWitness
     (observer : V13RealLinearCausalRowObserver 2 1) (x : F2Vec 2)
@@ -5473,132 +5509,17 @@ theorem v13RealLinearSwapShear10_branchRows_ne_zero_of_singletonOneWitness
     (v13RealLinearUniformCausalQRowExperiment observer).branchRows
         (v13RealLinearSwapShear10, x) ≠
       ({(0 : Fin 2)} : Finset (Fin 2)) := by
-  classical
-  intro hrestRows
-  let E := v13RealLinearUniformCausalQRowExperiment observer
-  let rest : V13RealLinearAdaptiveQRowWorld 2 (V13F2LinearEquiv 2) :=
-    (v13RealLinearSwapShear10, x)
-  let bridgeX : F2Vec 2 :=
-    fun r => if r = (0 : Fin 2) then omega.2 (0 : Fin 2) else x (1 : Fin 2)
-  let bridge : V13RealLinearAdaptiveQRowWorld 2 (V13F2LinearEquiv 2) :=
-    (v13RealLinearPerm (Equiv.swap (0 : Fin 2) (1 : Fin 2)), bridgeX)
-  let publicRest := v13RealLinearPublicInput (E.world rest)
-  let publicBridge := v13RealLinearPublicInput (E.world bridge)
-  let publicOmega := v13RealLinearPublicInput (E.world omega)
-  have hrestObserverRows :
-      observer.rows (observer.branch publicRest) =
-        ({(0 : Fin 2)} : Finset (Fin 2)) := by
-    simpa [E, rest, publicRest, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using hrestRows
-  have hsameRest :
-      v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicRest)) publicRest =
-        v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicRest)) publicBridge := by
-    rw [hrestObserverRows]
-    funext row
-    rcases row with ⟨row, hrow⟩
-    have hrow0 : row = (0 : Fin 2) := by
-      simpa using hrow
-    subst row
-    apply Prod.ext
-    · funext probe
-      change
-        v13RealLinearSwapShear10.toEquiv probe (0 : Fin 2) =
-          (v13RealLinearPerm (Equiv.swap (0 : Fin 2) (1 : Fin 2))).toEquiv
-            probe (0 : Fin 2)
-      simp [v13RealLinearSwapShear10, v13RealLinearPerm]
-    · change
-        v13RealLinearSwapShear10.toEquiv x (0 : Fin 2) =
-          (v13RealLinearPerm (Equiv.swap (0 : Fin 2) (1 : Fin 2))).toEquiv
-            bridgeX (0 : Fin 2)
-      simp [v13RealLinearSwapShear10, v13RealLinearPerm, bridgeX]
-  have hbranchRest :
-      observer.branch publicBridge = observer.branch publicRest :=
-    observer.branch_eq_of_same_branchRowsTranscript publicRest publicBridge
-      hsameRest
-  have hbridgeRowsZero :
-      E.branchRows bridge = ({(0 : Fin 2)} : Finset (Fin 2)) := by
-    have hrowsEq :
-        observer.rows (observer.branch publicBridge) =
-          observer.rows (observer.branch publicRest) :=
-      congrArg observer.rows hbranchRest
-    simpa [E, bridge, publicBridge, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using
-        hrowsEq.trans hrestObserverRows
-  have homegaObserverRows :
-      observer.rows (observer.branch publicOmega) =
-        ({(1 : Fin 2)} : Finset (Fin 2)) := by
-    simpa [E, publicOmega, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using homegaRows
-  have htargetFun :
-      ∀ probe : F2Vec 2, omega.1.toEquiv probe (1 : Fin 2) =
-        probe (0 : Fin 2) :=
-    (v13RealLinear_mem_targetRows_iff omega.1 (0 : Fin 2) (1 : Fin 2)).1
-      htarget
-  have hsameOmega :
-      v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicOmega)) publicOmega =
-        v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicOmega)) publicBridge := by
-    rw [homegaObserverRows]
-    funext row
-    rcases row with ⟨row, hrow⟩
-    have hrow1 : row = (1 : Fin 2) := by
-      simpa using hrow
-    subst row
-    apply Prod.ext
-    · funext probe
-      change
-        omega.1.toEquiv probe (1 : Fin 2) =
-          (v13RealLinearPerm (Equiv.swap (0 : Fin 2) (1 : Fin 2))).toEquiv
-            probe (1 : Fin 2)
-      rw [htargetFun probe]
-      simp [v13RealLinearPerm]
-    · have htargetX := htargetFun omega.2
-      change
-        omega.1.toEquiv omega.2 (1 : Fin 2) =
-          (v13RealLinearPerm (Equiv.swap (0 : Fin 2) (1 : Fin 2))).toEquiv
-            bridgeX (1 : Fin 2)
-      rw [htargetX]
-      simp [v13RealLinearPerm, bridgeX]
-  have hbranchOmega :
-      observer.branch publicBridge = observer.branch publicOmega :=
-    observer.branch_eq_of_same_branchRowsTranscript publicOmega publicBridge
-      hsameOmega
-  have hbridgeRowsOne :
-      E.branchRows bridge = ({(1 : Fin 2)} : Finset (Fin 2)) := by
-    have hrowsEq :
-        observer.rows (observer.branch publicBridge) =
-          observer.rows (observer.branch publicOmega) :=
-      congrArg observer.rows hbranchOmega
-    simpa [E, bridge, publicBridge, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using
-        hrowsEq.trans homegaObserverRows
-  have hzeroOne :
-      ({(0 : Fin 2)} : Finset (Fin 2)) =
-        ({(1 : Fin 2)} : Finset (Fin 2)) :=
-    hbridgeRowsZero.symm.trans hbridgeRowsOne
-  have hmem : (0 : Fin 2) ∈ ({(1 : Fin 2)} : Finset (Fin 2)) := by
-    rw [← hzeroOne]
-    simp
-  simp at hmem
+  refine causalBranchRows_ne_singleton_of_bridgeMap observer
+    (v13RealLinearSwapShear10, x) omega (0 : Fin 2) (1 : Fin 2)
+    homegaRows (by decide) (v13RealLinearPerm (Equiv.swap (0 : Fin 2) (1 : Fin 2))) ?_ ?_
+  · intro probe
+    change v13RealLinearSwapShear10.toEquiv probe 0 = ((v13RealLinearPerm (Equiv.swap (0 : Fin 2) (1 : Fin 2)))).toEquiv probe 0
+    simp [v13RealLinearSwapShear10, v13RealLinearPerm]
+  · intro probe
+    have row := (v13RealLinear_mem_targetRows_iff omega.1 (0 : Fin 2) (1 : Fin 2)).mp htarget probe
+    change omega.1.toEquiv probe 1 = ((v13RealLinearPerm (Equiv.swap (0 : Fin 2) (1 : Fin 2)))).toEquiv probe 1
+    rw [row]
+    simp [v13RealLinearPerm]
 
 theorem v13RealLinearSwapShear10_branchRows_ne_one_of_singletonZeroWitness
     (observer : V13RealLinearCausalRowObserver 2 1) (x : F2Vec 2)
@@ -5611,132 +5532,17 @@ theorem v13RealLinearSwapShear10_branchRows_ne_one_of_singletonZeroWitness
     (v13RealLinearUniformCausalQRowExperiment observer).branchRows
         (v13RealLinearSwapShear10, x) ≠
       ({(1 : Fin 2)} : Finset (Fin 2)) := by
-  classical
-  intro hrestRows
-  let E := v13RealLinearUniformCausalQRowExperiment observer
-  let rest : V13RealLinearAdaptiveQRowWorld 2 (V13F2LinearEquiv 2) :=
-    (v13RealLinearSwapShear10, x)
-  let bridgeX : F2Vec 2 :=
-    fun r =>
-      if r = (0 : Fin 2) then omega.2 (0 : Fin 2)
-      else omega.2 (0 : Fin 2) + (x (0 : Fin 2) + x (1 : Fin 2))
-  let bridge : V13RealLinearAdaptiveQRowWorld 2 (V13F2LinearEquiv 2) :=
-    (v13RealLinearShear01, bridgeX)
-  let publicRest := v13RealLinearPublicInput (E.world rest)
-  let publicBridge := v13RealLinearPublicInput (E.world bridge)
-  let publicOmega := v13RealLinearPublicInput (E.world omega)
-  have hrestObserverRows :
-      observer.rows (observer.branch publicRest) =
-        ({(1 : Fin 2)} : Finset (Fin 2)) := by
-    simpa [E, rest, publicRest, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using hrestRows
-  have hsameRest :
-      v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicRest)) publicRest =
-        v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicRest)) publicBridge := by
-    rw [hrestObserverRows]
-    funext row
-    rcases row with ⟨row, hrow⟩
-    have hrow1 : row = (1 : Fin 2) := by
-      simpa using hrow
-    subst row
-    apply Prod.ext
-    · funext probe
-      change
-        v13RealLinearSwapShear10.toEquiv probe (1 : Fin 2) =
-          v13RealLinearShear01.toEquiv probe (1 : Fin 2)
-      simp [v13RealLinearSwapShear10, v13RealLinearShear01]
-    · change
-        v13RealLinearSwapShear10.toEquiv x (1 : Fin 2) =
-          v13RealLinearShear01.toEquiv bridgeX (1 : Fin 2)
-      simp [v13RealLinearSwapShear10, v13RealLinearShear01, bridgeX,
-        add_assoc, add_left_comm, add_comm]
-      simpa using f2_add_right_self (0 : ZMod 2) (omega.2 (0 : Fin 2))
-  have hbranchRest :
-      observer.branch publicBridge = observer.branch publicRest :=
-    observer.branch_eq_of_same_branchRowsTranscript publicRest publicBridge
-      hsameRest
-  have hbridgeRowsOne :
-      E.branchRows bridge = ({(1 : Fin 2)} : Finset (Fin 2)) := by
-    have hrowsEq :
-        observer.rows (observer.branch publicBridge) =
-          observer.rows (observer.branch publicRest) :=
-      congrArg observer.rows hbranchRest
-    simpa [E, bridge, publicBridge, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using
-        hrowsEq.trans hrestObserverRows
-  have homegaObserverRows :
-      observer.rows (observer.branch publicOmega) =
-        ({(0 : Fin 2)} : Finset (Fin 2)) := by
-    simpa [E, publicOmega, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using homegaRows
-  have htargetFun :
-      ∀ probe : F2Vec 2, omega.1.toEquiv probe (0 : Fin 2) =
-        probe (0 : Fin 2) :=
-    (v13RealLinear_mem_targetRows_iff omega.1 (0 : Fin 2) (0 : Fin 2)).1
-      htarget
-  have hsameOmega :
-      v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicOmega)) publicOmega =
-        v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicOmega)) publicBridge := by
-    rw [homegaObserverRows]
-    funext row
-    rcases row with ⟨row, hrow⟩
-    have hrow0 : row = (0 : Fin 2) := by
-      simpa using hrow
-    subst row
-    apply Prod.ext
-    · funext probe
-      change
-        omega.1.toEquiv probe (0 : Fin 2) =
-          v13RealLinearShear01.toEquiv probe (0 : Fin 2)
-      rw [htargetFun probe]
-      simp [v13RealLinearShear01]
-    · have htargetX := htargetFun omega.2
-      change
-        omega.1.toEquiv omega.2 (0 : Fin 2) =
-          v13RealLinearShear01.toEquiv bridgeX (0 : Fin 2)
-      rw [htargetX]
-      simp [v13RealLinearShear01, bridgeX]
-  have hbranchOmega :
-      observer.branch publicBridge = observer.branch publicOmega :=
-    observer.branch_eq_of_same_branchRowsTranscript publicOmega publicBridge
-      hsameOmega
-  have hbridgeRowsZero :
-      E.branchRows bridge = ({(0 : Fin 2)} : Finset (Fin 2)) := by
-    have hrowsEq :
-        observer.rows (observer.branch publicBridge) =
-          observer.rows (observer.branch publicOmega) :=
-      congrArg observer.rows hbranchOmega
-    simpa [E, bridge, publicBridge, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using
-        hrowsEq.trans homegaObserverRows
-  have honeZero :
-      ({(1 : Fin 2)} : Finset (Fin 2)) =
-        ({(0 : Fin 2)} : Finset (Fin 2)) :=
-    hbridgeRowsOne.symm.trans hbridgeRowsZero
-  have hmem : (1 : Fin 2) ∈ ({(0 : Fin 2)} : Finset (Fin 2)) := by
-    rw [← honeZero]
-    simp
-  simp at hmem
+  refine causalBranchRows_ne_singleton_of_bridgeMap observer
+    (v13RealLinearSwapShear10, x) omega (1 : Fin 2) (0 : Fin 2)
+    homegaRows (by decide) v13RealLinearShear01 ?_ ?_
+  · intro probe
+    change v13RealLinearSwapShear10.toEquiv probe 1 = (v13RealLinearShear01).toEquiv probe 1
+    simp [v13RealLinearSwapShear10, v13RealLinearShear01]
+  · intro probe
+    have row := (v13RealLinear_mem_targetRows_iff omega.1 (0 : Fin 2) (0 : Fin 2)).mp htarget probe
+    change omega.1.toEquiv probe 0 = (v13RealLinearShear01).toEquiv probe 0
+    rw [row]
+    simp [v13RealLinearShear01]
 
 noncomputable def v13RealLinearTargetRowOccurrenceFour
     (k : Fin 4) : V13RealLinearUniformTargetRowOccurrence (0 : Fin 2) :=
@@ -7192,39 +6998,8 @@ theorem
         (A, x.val.val) =
       (v13RealLinearUniformCausalQRowExperiment observer).branch
         (A, y.val.val) := by
-  let E := v13RealLinearUniformCausalQRowExperiment observer
-  let publicX :=
-    v13RealLinearPublicInput (E.world (A, x.val.val))
-  let publicY :=
-    v13RealLinearPublicInput (E.world (A, y.val.val))
-  have hrowsX :
-      observer.rows (observer.branch publicX) = rows := by
-    simpa [E, publicX, V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearAdaptiveQRowExperiment.world,
-      V13RealLinearCausalRowObserver.staticBranch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment] using x.val.property
-  have htransRows :
-      v13RealLinearRowsTranscript rows publicX =
-        v13RealLinearRowsTranscript rows publicY := by
-    exact x.property.trans y.property.symm
-  have hsame :
-      v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicX)) publicX =
-        v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicX)) publicY := by
-    rw [hrowsX]
-    exact htransRows
-  have hbranch :=
-    observer.branch_eq_of_same_branchRowsTranscript publicX publicY hsame
-  simpa [E, publicX, publicY,
-    V13RealLinearAdaptiveQRowExperiment.branch,
-    V13RealLinearAdaptiveQRowExperiment.world,
-    V13RealLinearCausalRowObserver.toAdaptive,
-    v13RealLinearUniformCausalQRowExperiment,
-    v13RealLinearUniformQRowExperiment] using hbranch.symm
+  exact (causalBranch_eq_of_transcript observer
+    (A, x.val.val) (A, y.val.val) rows x.val.property (x.property.trans y.property.symm)).symm
 
 theorem v13RealLinearRowsTargetCoefficient_target_eq_of_rowsTranscript_eq
     {m : Nat} (A : V13F2LinearEquiv m) (rows : Finset (Fin m))
@@ -9724,7 +9499,7 @@ theorem
   unfold V13RealLinearAdaptiveQRowTraceCosetHitCountingBound
   unfold V13RealLinearAdaptiveDeferredDecisionNewCaptureCountingBound
   intro t
-  letI : DecidablePred
+  let : DecidablePred
       (V13RealLinearAdaptiveQRowTraceFirstCosetHit
         (v13RealLinearNoTargetRowsSequentialQRowExperiment i₀ observer)
         i₀
@@ -10621,64 +10396,6 @@ noncomputable instance {m : Nat}
   unfold V13RealLinearUniformOneRowGeneratedRowIndex
   infer_instance
 
-theorem v13RealLinearUniformCausalOneRow_branchRows_ne_empty_of_singletonWitness
-    {m : Nat} (observer : V13RealLinearCausalRowObserver m 1)
-    (rest omega : V13RealLinearAdaptiveQRowWorld m (V13F2LinearEquiv m))
-    (row : Fin m)
-    (homegaRows :
-      (v13RealLinearUniformCausalQRowExperiment observer).branchRows omega =
-        ({row} : Finset (Fin m))) :
-    (v13RealLinearUniformCausalQRowExperiment observer).branchRows rest ≠
-      ∅ := by
-  classical
-  intro hrestRows
-  let E := v13RealLinearUniformCausalQRowExperiment observer
-  let publicRest :=
-    v13RealLinearPublicInput (E.world rest)
-  let publicOmega :=
-    v13RealLinearPublicInput (E.world omega)
-  have hobserverRestRows :
-      observer.rows (observer.branch publicRest) = ∅ := by
-    simpa [E, publicRest, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using hrestRows
-  have hsame :
-      v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicRest)) publicRest =
-        v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicRest)) publicOmega := by
-    funext row'
-    have hmemEmpty : row'.val ∈ (∅ : Finset (Fin m)) := by
-      rw [← hobserverRestRows]
-      exact row'.property
-    simp at hmemEmpty
-  have hbranch :
-      observer.branch publicOmega = observer.branch publicRest :=
-    observer.branch_eq_of_same_branchRowsTranscript publicRest publicOmega
-      hsame
-  have hrowsEq :
-      observer.rows (observer.branch publicOmega) =
-        observer.rows (observer.branch publicRest) :=
-    congrArg observer.rows hbranch
-  have homegaObserverRows :
-      observer.rows (observer.branch publicOmega) =
-        ({row} : Finset (Fin m)) := by
-    simpa [E, publicOmega, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using homegaRows
-  have hsingletonEmpty :
-      ({row} : Finset (Fin m)) = ∅ := by
-    rw [← homegaObserverRows, hrowsEq, hobserverRestRows]
-  have hmem : row ∈ ({row} : Finset (Fin m)) := by simp
-  rw [hsingletonEmpty] at hmem
-  simp at hmem
-
 theorem v13RealLinearUniformCausalOneRow_branchRows_ne_empty_of_activeRowIndex
     {m : Nat} (observer : V13RealLinearCausalRowObserver m 1)
     (i₀ : Fin m)
@@ -10752,114 +10469,6 @@ def V13RealLinearUniformCausalOneRowNoTargetRestMismatchExclusion : Prop :=
       (v13RealLinearUniformCausalQRowExperiment observer).branchRows
           (v13RealLinearNoTargetRowShear i₀ hm, x) ≠
         ({restRow} : Finset (Fin m))
-
-theorem v13RealLinearUniformCausalOneRow_restActiveSingleton_collision_of_bridge
-    {m : Nat} (observer : V13RealLinearCausalRowObserver m 1)
-    (rest active bridge :
-      V13RealLinearAdaptiveQRowWorld m (V13F2LinearEquiv m))
-    (restRow activeRow : Fin m)
-    (hrestRows :
-      (v13RealLinearUniformCausalQRowExperiment observer).branchRows rest =
-        ({restRow} : Finset (Fin m)))
-    (hactiveRows :
-      (v13RealLinearUniformCausalQRowExperiment observer).branchRows active =
-        ({activeRow} : Finset (Fin m)))
-    (hrestSame :
-      v13RealLinearRowsTranscript ({restRow} : Finset (Fin m))
-          (v13RealLinearPublicInput
-            ((v13RealLinearUniformCausalQRowExperiment observer).world rest)) =
-        v13RealLinearRowsTranscript ({restRow} : Finset (Fin m))
-          (v13RealLinearPublicInput
-            ((v13RealLinearUniformCausalQRowExperiment observer).world bridge)))
-    (hactiveSame :
-      v13RealLinearRowsTranscript ({activeRow} : Finset (Fin m))
-          (v13RealLinearPublicInput
-            ((v13RealLinearUniformCausalQRowExperiment observer).world active)) =
-        v13RealLinearRowsTranscript ({activeRow} : Finset (Fin m))
-          (v13RealLinearPublicInput
-            ((v13RealLinearUniformCausalQRowExperiment observer).world bridge)))
-    (hne : activeRow ≠ restRow) :
-    False := by
-  classical
-  let E := v13RealLinearUniformCausalQRowExperiment observer
-  let publicRest := v13RealLinearPublicInput (E.world rest)
-  let publicActive := v13RealLinearPublicInput (E.world active)
-  let publicBridge := v13RealLinearPublicInput (E.world bridge)
-  have hrestObserverRows :
-      observer.rows (observer.branch publicRest) =
-        ({restRow} : Finset (Fin m)) := by
-    simpa [E, publicRest, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using hrestRows
-  have hrestSameObserver :
-      v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicRest)) publicRest =
-        v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicRest)) publicBridge := by
-    rw [hrestObserverRows]
-    simpa [E, publicRest, publicBridge] using hrestSame
-  have hbranchRest :
-      observer.branch publicBridge = observer.branch publicRest :=
-    observer.branch_eq_of_same_branchRowsTranscript publicRest publicBridge
-      hrestSameObserver
-  have hbridgeRowsRest :
-      E.branchRows bridge = ({restRow} : Finset (Fin m)) := by
-    have hrowsEq :
-        observer.rows (observer.branch publicBridge) =
-          observer.rows (observer.branch publicRest) :=
-      congrArg observer.rows hbranchRest
-    simpa [E, publicBridge, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using
-        hrowsEq.trans hrestObserverRows
-  have hactiveObserverRows :
-      observer.rows (observer.branch publicActive) =
-        ({activeRow} : Finset (Fin m)) := by
-    simpa [E, publicActive, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using hactiveRows
-  have hactiveSameObserver :
-      v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicActive)) publicActive =
-        v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicActive)) publicBridge := by
-    rw [hactiveObserverRows]
-    simpa [E, publicActive, publicBridge] using hactiveSame
-  have hbranchActive :
-      observer.branch publicBridge = observer.branch publicActive :=
-    observer.branch_eq_of_same_branchRowsTranscript publicActive publicBridge
-      hactiveSameObserver
-  have hbridgeRowsActive :
-      E.branchRows bridge = ({activeRow} : Finset (Fin m)) := by
-    have hrowsEq :
-        observer.rows (observer.branch publicBridge) =
-          observer.rows (observer.branch publicActive) :=
-      congrArg observer.rows hbranchActive
-    simpa [E, publicBridge, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using
-        hrowsEq.trans hactiveObserverRows
-  have hsingletons :
-      ({restRow} : Finset (Fin m)) = ({activeRow} : Finset (Fin m)) :=
-    hbridgeRowsRest.symm.trans hbridgeRowsActive
-  have hmem : restRow ∈ ({activeRow} : Finset (Fin m)) := by
-    rw [← hsingletons]
-    simp
-  have hrowEq : restRow = activeRow := by
-    simpa using hmem
-  exact hne hrowEq.symm
 
 theorem v13RealLinearNoTargetRowShear_branchRows_ne_of_activeRowIndex_of_bridgeFamily
     {m : Nat} (observer : V13RealLinearCausalRowObserver m 1)
@@ -10949,81 +10558,18 @@ theorem v13RealLinearNoTargetRowShear_branchRows_ne_of_activeRowIndex_of_bridgeM
     (v13RealLinearUniformCausalQRowExperiment observer).branchRows
         (v13RealLinearNoTargetRowShear i₀ hm, x) ≠
       ({restRow} : Finset (Fin m)) := by
-  classical
-  let bridge :
-      ∀ active :
-          V13RealLinearAdaptiveQRowWorld m (V13F2LinearEquiv m),
-        (v13RealLinearUniformCausalQRowExperiment observer).branchRows active =
-            ({activeRow.val} : Finset (Fin m)) →
-        activeRow.val ∈ V13RealLinearTargetRows active.1 i₀ →
-          V13RealLinearAdaptiveQRowWorld m (V13F2LinearEquiv m) :=
-    fun active hactiveRows htarget =>
-      let bridgeA := (bridgeMap active hactiveRows htarget).val
-      let restBit :=
-        (v13RealLinearNoTargetRowShear i₀ hm).toEquiv x restRow
-      let targetBit := active.2 i₀
-      let bridgeX :=
-        Classical.choose
-          (v13RealLinearNoTargetRowShear_exists_bridgeX_for_row_target_bits
-            i₀ hm restRow restBit targetBit)
-      (bridgeA, bridgeX)
-  refine
-    v13RealLinearNoTargetRowShear_branchRows_ne_of_activeRowIndex_of_bridgeFamily
-      observer i₀ hm x activeRow restRow hneq bridge ?_
-  intro active hactiveRows htarget
-  let bridgeMapData := bridgeMap active hactiveRows htarget
-  let bridgeA := bridgeMapData.val
-  let restBit :=
-    (v13RealLinearNoTargetRowShear i₀ hm).toEquiv x restRow
-  let targetBit := active.2 i₀
-  let bridgeX :=
-    Classical.choose
-      (v13RealLinearNoTargetRowShear_exists_bridgeX_for_row_target_bits
-        i₀ hm restRow restBit targetBit)
-  have hbridgeX :
-      (v13RealLinearNoTargetRowShear i₀ hm).toEquiv bridgeX restRow =
-          restBit ∧
-        bridgeX i₀ = targetBit :=
-    Classical.choose_spec
-      (v13RealLinearNoTargetRowShear_exists_bridgeX_for_row_target_bits
-        i₀ hm restRow restBit targetBit)
-  have hrestFun :
-      ∀ probe : F2Vec m,
-        (v13RealLinearNoTargetRowShear i₀ hm).toEquiv probe restRow =
-          bridgeA.toEquiv probe restRow :=
-    bridgeMapData.property.1
-  have hactiveFun :
-      ∀ probe : F2Vec m,
-        active.1.toEquiv probe activeRow.val =
-          bridgeA.toEquiv probe activeRow.val :=
-    bridgeMapData.property.2
-  have htargetFun :
-      ∀ probe : F2Vec m,
-        active.1.toEquiv probe activeRow.val = probe i₀ :=
-    (v13RealLinear_mem_targetRows_iff active.1 i₀ activeRow.val).1 htarget
-  have hrestBit :
-      (v13RealLinearNoTargetRowShear i₀ hm).toEquiv x restRow =
-        bridgeA.toEquiv bridgeX restRow := by
-    calc
-      (v13RealLinearNoTargetRowShear i₀ hm).toEquiv x restRow = restBit := rfl
-      _ = (v13RealLinearNoTargetRowShear i₀ hm).toEquiv bridgeX restRow :=
-        hbridgeX.1.symm
-      _ = bridgeA.toEquiv bridgeX restRow := hrestFun bridgeX
-  have hactiveBit :
-      active.1.toEquiv active.2 activeRow.val =
-        bridgeA.toEquiv bridgeX activeRow.val := by
-    calc
-      active.1.toEquiv active.2 activeRow.val = active.2 i₀ :=
-        htargetFun active.2
-      _ = bridgeX i₀ := hbridgeX.2.symm
-      _ = active.1.toEquiv bridgeX activeRow.val := (htargetFun bridgeX).symm
-      _ = bridgeA.toEquiv bridgeX activeRow.val := hactiveFun bridgeX
-  simpa [v13RealLinearUniformCausalQRowExperiment,
-    v13RealLinearUniformQRowExperiment, V13RealLinearAdaptiveQRowExperiment.world,
-    bridge, bridgeMapData, bridgeA, bridgeX, restBit, targetBit] using
-    v13RealLinearNoTargetRowShear_bridgeTranscripts_of_row_matches
-      i₀ hm x active.2 bridgeX active.1 bridgeA restRow activeRow.val
-      hrestFun hrestBit hactiveFun hactiveBit
+  rcases activeRow.property with ⟨idx, hidx⟩
+  rcases idx.property with ⟨active, _hgen, hactiveRows, htarget, _hbit⟩
+  have rowEq : idx.val.1 = activeRow.val := hidx
+  have selected :
+      (v13RealLinearUniformCausalQRowExperiment observer).branchRows active = {activeRow.val} := by
+    simpa [v13RealLinearUniformCausalQRowExperiment, rowEq] using hactiveRows
+  have hits : activeRow.val ∈ V13RealLinearTargetRows active.1 i₀ := by
+    simpa [rowEq] using htarget
+  let map := bridgeMap active selected hits
+  exact causalBranchRows_ne_singleton_of_bridgeMap observer
+    (v13RealLinearNoTargetRowShear i₀ hm, x) active restRow activeRow.val
+    selected hneq map.val map.property.1 map.property.2
 
 theorem v13RealLinearNoTargetRowShear_branchRows_ne_of_activeRowIndex
     {m : Nat} (observer : V13RealLinearCausalRowObserver m 1)
@@ -11193,56 +10739,8 @@ theorem v13RealLinearShear01_branchRows_ne_empty_of_singletonWitness_one
         ({row} : Finset (Fin 2))) :
     (v13RealLinearUniformCausalQRowExperiment observer).branchRows
         (v13RealLinearShear01, x) ≠ ∅ := by
-  classical
-  intro hrestRows
-  let E := v13RealLinearUniformCausalQRowExperiment observer
-  let rest : V13RealLinearAdaptiveQRowWorld 2 (V13F2LinearEquiv 2) :=
-    (v13RealLinearShear01, x)
-  let publicRest :=
-    v13RealLinearPublicInput (E.world rest)
-  let publicOmega :=
-    v13RealLinearPublicInput (E.world omega)
-  have hobserverRestRows :
-      observer.rows (observer.branch publicRest) = ∅ := by
-    simpa [E, rest, publicRest, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using hrestRows
-  have hsame :
-      v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicRest)) publicRest =
-        v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicRest)) publicOmega := by
-    funext row
-    have hmemEmpty : row.val ∈ (∅ : Finset (Fin 2)) := by
-      rw [← hobserverRestRows]
-      exact row.property
-    simp at hmemEmpty
-  have hbranch :
-      observer.branch publicOmega = observer.branch publicRest :=
-    observer.branch_eq_of_same_branchRowsTranscript publicRest publicOmega
-      hsame
-  have hrowsEq :
-      observer.rows (observer.branch publicOmega) =
-        observer.rows (observer.branch publicRest) :=
-    congrArg observer.rows hbranch
-  have homegaObserverRows :
-      observer.rows (observer.branch publicOmega) =
-        ({row} : Finset (Fin 2)) := by
-    simpa [E, publicOmega, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using homegaRows
-  have hsingletonEmpty :
-      ({row} : Finset (Fin 2)) = ∅ := by
-    rw [← homegaObserverRows, hrowsEq, hobserverRestRows]
-  have hmem : row ∈ ({row} : Finset (Fin 2)) := by simp
-  rw [hsingletonEmpty] at hmem
-  simp at hmem
+  exact v13RealLinearUniformCausalOneRow_branchRows_ne_empty_of_singletonWitness
+    observer (v13RealLinearShear01, x) omega row homegaRows
 
 theorem v13RealLinearShear01_branchRows_ne_zero_of_singletonOneWitness_one
     (observer : V13RealLinearCausalRowObserver 2 1) (x : F2Vec 2)
@@ -11255,128 +10753,17 @@ theorem v13RealLinearShear01_branchRows_ne_zero_of_singletonOneWitness_one
     (v13RealLinearUniformCausalQRowExperiment observer).branchRows
         (v13RealLinearShear01, x) ≠
       ({(0 : Fin 2)} : Finset (Fin 2)) := by
-  classical
-  intro hrestRows
-  let E := v13RealLinearUniformCausalQRowExperiment observer
-  let rest : V13RealLinearAdaptiveQRowWorld 2 (V13F2LinearEquiv 2) :=
-    (v13RealLinearShear01, x)
-  let bridgeX : F2Vec 2 :=
-    fun r => if r = (0 : Fin 2) then x (0 : Fin 2) else omega.2 (1 : Fin 2)
-  let bridge : V13RealLinearAdaptiveQRowWorld 2 (V13F2LinearEquiv 2) :=
-    (v13RealLinearIdentity 2, bridgeX)
-  let publicRest := v13RealLinearPublicInput (E.world rest)
-  let publicBridge := v13RealLinearPublicInput (E.world bridge)
-  let publicOmega := v13RealLinearPublicInput (E.world omega)
-  have hrestObserverRows :
-      observer.rows (observer.branch publicRest) =
-        ({(0 : Fin 2)} : Finset (Fin 2)) := by
-    simpa [E, rest, publicRest, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using hrestRows
-  have hsameRest :
-      v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicRest)) publicRest =
-        v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicRest)) publicBridge := by
-    rw [hrestObserverRows]
-    funext row
-    rcases row with ⟨row, hrow⟩
-    have hrow0 : row = (0 : Fin 2) := by
-      simpa using hrow
-    subst row
-    apply Prod.ext
-    · funext probe
-      change
-        v13RealLinearShear01.toEquiv probe (0 : Fin 2) =
-          (v13RealLinearIdentity 2).toEquiv probe (0 : Fin 2)
-      simp [v13RealLinearShear01, v13RealLinearIdentity]
-    · change
-        v13RealLinearShear01.toEquiv x (0 : Fin 2) =
-          (v13RealLinearIdentity 2).toEquiv bridgeX (0 : Fin 2)
-      simp [v13RealLinearShear01, v13RealLinearIdentity, bridgeX]
-  have hbranchRest :
-      observer.branch publicBridge = observer.branch publicRest :=
-    observer.branch_eq_of_same_branchRowsTranscript publicRest publicBridge
-      hsameRest
-  have hbridgeRowsZero :
-      E.branchRows bridge = ({(0 : Fin 2)} : Finset (Fin 2)) := by
-    have hrowsEq :
-        observer.rows (observer.branch publicBridge) =
-          observer.rows (observer.branch publicRest) :=
-      congrArg observer.rows hbranchRest
-    simpa [E, bridge, publicBridge, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using
-        hrowsEq.trans hrestObserverRows
-  have homegaObserverRows :
-      observer.rows (observer.branch publicOmega) =
-        ({(1 : Fin 2)} : Finset (Fin 2)) := by
-    simpa [E, publicOmega, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using homegaRows
-  have htargetFun :
-      ∀ probe : F2Vec 2, omega.1.toEquiv probe (1 : Fin 2) =
-        probe (1 : Fin 2) :=
-    (v13RealLinear_mem_targetRows_iff omega.1 (1 : Fin 2) (1 : Fin 2)).1
-      htarget
-  have hsameOmega :
-      v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicOmega)) publicOmega =
-        v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicOmega)) publicBridge := by
-    rw [homegaObserverRows]
-    funext row
-    rcases row with ⟨row, hrow⟩
-    have hrow1 : row = (1 : Fin 2) := by
-      simpa using hrow
-    subst row
-    apply Prod.ext
-    · funext probe
-      change
-        omega.1.toEquiv probe (1 : Fin 2) =
-          (v13RealLinearIdentity 2).toEquiv probe (1 : Fin 2)
-      rw [htargetFun probe]
-      simp [v13RealLinearIdentity]
-    · have htargetX := htargetFun omega.2
-      change
-        omega.1.toEquiv omega.2 (1 : Fin 2) =
-          (v13RealLinearIdentity 2).toEquiv bridgeX (1 : Fin 2)
-      rw [htargetX]
-      simp [v13RealLinearIdentity, bridgeX]
-  have hbranchOmega :
-      observer.branch publicBridge = observer.branch publicOmega :=
-    observer.branch_eq_of_same_branchRowsTranscript publicOmega publicBridge
-      hsameOmega
-  have hbridgeRowsOne :
-      E.branchRows bridge = ({(1 : Fin 2)} : Finset (Fin 2)) := by
-    have hrowsEq :
-        observer.rows (observer.branch publicBridge) =
-          observer.rows (observer.branch publicOmega) :=
-      congrArg observer.rows hbranchOmega
-    simpa [E, bridge, publicBridge, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using
-        hrowsEq.trans homegaObserverRows
-  have hzeroOne :
-      ({(0 : Fin 2)} : Finset (Fin 2)) =
-        ({(1 : Fin 2)} : Finset (Fin 2)) :=
-    hbridgeRowsZero.symm.trans hbridgeRowsOne
-  have hmem : (0 : Fin 2) ∈ ({(1 : Fin 2)} : Finset (Fin 2)) := by
-    rw [← hzeroOne]
-    simp
-  simp at hmem
+  refine causalBranchRows_ne_singleton_of_bridgeMap observer
+    (v13RealLinearShear01, x) omega (0 : Fin 2) (1 : Fin 2)
+    homegaRows (by decide) (v13RealLinearIdentity 2) ?_ ?_
+  · intro probe
+    change v13RealLinearShear01.toEquiv probe 0 = ((v13RealLinearIdentity 2)).toEquiv probe 0
+    simp [v13RealLinearShear01, v13RealLinearIdentity]
+  · intro probe
+    have row := (v13RealLinear_mem_targetRows_iff omega.1 (1 : Fin 2) (1 : Fin 2)).mp htarget probe
+    change omega.1.toEquiv probe 1 = ((v13RealLinearIdentity 2)).toEquiv probe 1
+    rw [row]
+    simp [v13RealLinearIdentity]
 
 theorem v13RealLinearShear01_branchRows_ne_one_of_singletonZeroWitness_one
     (observer : V13RealLinearCausalRowObserver 2 1) (x : F2Vec 2)
@@ -11389,132 +10776,17 @@ theorem v13RealLinearShear01_branchRows_ne_one_of_singletonZeroWitness_one
     (v13RealLinearUniformCausalQRowExperiment observer).branchRows
         (v13RealLinearShear01, x) ≠
       ({(1 : Fin 2)} : Finset (Fin 2)) := by
-  classical
-  intro hrestRows
-  let E := v13RealLinearUniformCausalQRowExperiment observer
-  let rest : V13RealLinearAdaptiveQRowWorld 2 (V13F2LinearEquiv 2) :=
-    (v13RealLinearShear01, x)
-  let bridgeX : F2Vec 2 :=
-    fun r =>
-      if r = (1 : Fin 2) then omega.2 (1 : Fin 2)
-      else omega.2 (1 : Fin 2) + (x (0 : Fin 2) + x (1 : Fin 2))
-  let bridge : V13RealLinearAdaptiveQRowWorld 2 (V13F2LinearEquiv 2) :=
-    (v13RealLinearSwapShear10, bridgeX)
-  let publicRest := v13RealLinearPublicInput (E.world rest)
-  let publicBridge := v13RealLinearPublicInput (E.world bridge)
-  let publicOmega := v13RealLinearPublicInput (E.world omega)
-  have hrestObserverRows :
-      observer.rows (observer.branch publicRest) =
-        ({(1 : Fin 2)} : Finset (Fin 2)) := by
-    simpa [E, rest, publicRest, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using hrestRows
-  have hsameRest :
-      v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicRest)) publicRest =
-        v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicRest)) publicBridge := by
-    rw [hrestObserverRows]
-    funext row
-    rcases row with ⟨row, hrow⟩
-    have hrow1 : row = (1 : Fin 2) := by
-      simpa using hrow
-    subst row
-    apply Prod.ext
-    · funext probe
-      change
-        v13RealLinearShear01.toEquiv probe (1 : Fin 2) =
-          v13RealLinearSwapShear10.toEquiv probe (1 : Fin 2)
-      simp [v13RealLinearShear01, v13RealLinearSwapShear10]
-    · change
-        v13RealLinearShear01.toEquiv x (1 : Fin 2) =
-          v13RealLinearSwapShear10.toEquiv bridgeX (1 : Fin 2)
-      simp [v13RealLinearShear01, v13RealLinearSwapShear10, bridgeX,
-        add_assoc, add_left_comm, add_comm]
-      simpa using f2_add_right_self (0 : ZMod 2) (omega.2 (1 : Fin 2))
-  have hbranchRest :
-      observer.branch publicBridge = observer.branch publicRest :=
-    observer.branch_eq_of_same_branchRowsTranscript publicRest publicBridge
-      hsameRest
-  have hbridgeRowsOne :
-      E.branchRows bridge = ({(1 : Fin 2)} : Finset (Fin 2)) := by
-    have hrowsEq :
-        observer.rows (observer.branch publicBridge) =
-          observer.rows (observer.branch publicRest) :=
-      congrArg observer.rows hbranchRest
-    simpa [E, bridge, publicBridge, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using
-        hrowsEq.trans hrestObserverRows
-  have homegaObserverRows :
-      observer.rows (observer.branch publicOmega) =
-        ({(0 : Fin 2)} : Finset (Fin 2)) := by
-    simpa [E, publicOmega, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using homegaRows
-  have htargetFun :
-      ∀ probe : F2Vec 2, omega.1.toEquiv probe (0 : Fin 2) =
-        probe (1 : Fin 2) :=
-    (v13RealLinear_mem_targetRows_iff omega.1 (1 : Fin 2) (0 : Fin 2)).1
-      htarget
-  have hsameOmega :
-      v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicOmega)) publicOmega =
-        v13RealLinearRowsTranscript
-          (observer.rows (observer.branch publicOmega)) publicBridge := by
-    rw [homegaObserverRows]
-    funext row
-    rcases row with ⟨row, hrow⟩
-    have hrow0 : row = (0 : Fin 2) := by
-      simpa using hrow
-    subst row
-    apply Prod.ext
-    · funext probe
-      change
-        omega.1.toEquiv probe (0 : Fin 2) =
-          v13RealLinearSwapShear10.toEquiv probe (0 : Fin 2)
-      rw [htargetFun probe]
-      simp [v13RealLinearSwapShear10]
-    · have htargetX := htargetFun omega.2
-      change
-        omega.1.toEquiv omega.2 (0 : Fin 2) =
-          v13RealLinearSwapShear10.toEquiv bridgeX (0 : Fin 2)
-      rw [htargetX]
-      simp [v13RealLinearSwapShear10, bridgeX]
-  have hbranchOmega :
-      observer.branch publicBridge = observer.branch publicOmega :=
-    observer.branch_eq_of_same_branchRowsTranscript publicOmega publicBridge
-      hsameOmega
-  have hbridgeRowsZero :
-      E.branchRows bridge = ({(0 : Fin 2)} : Finset (Fin 2)) := by
-    have hrowsEq :
-        observer.rows (observer.branch publicBridge) =
-          observer.rows (observer.branch publicOmega) :=
-      congrArg observer.rows hbranchOmega
-    simpa [E, bridge, publicBridge, v13RealLinearUniformCausalQRowExperiment,
-      v13RealLinearUniformQRowExperiment,
-      V13RealLinearAdaptiveQRowExperiment.branchRows,
-      V13RealLinearAdaptiveQRowExperiment.branch,
-      V13RealLinearCausalRowObserver.toAdaptive,
-      V13RealLinearCausalRowObserver.staticBranch] using
-        hrowsEq.trans homegaObserverRows
-  have honeZero :
-      ({(1 : Fin 2)} : Finset (Fin 2)) =
-        ({(0 : Fin 2)} : Finset (Fin 2)) :=
-    hbridgeRowsOne.symm.trans hbridgeRowsZero
-  have hmem : (1 : Fin 2) ∈ ({(0 : Fin 2)} : Finset (Fin 2)) := by
-    rw [← honeZero]
-    simp
-  simp at hmem
+  refine causalBranchRows_ne_singleton_of_bridgeMap observer
+    (v13RealLinearShear01, x) omega (1 : Fin 2) (0 : Fin 2)
+    homegaRows (by decide) v13RealLinearSwapShear10 ?_ ?_
+  · intro probe
+    change v13RealLinearShear01.toEquiv probe 1 = (v13RealLinearSwapShear10).toEquiv probe 1
+    simp [v13RealLinearShear01, v13RealLinearSwapShear10]
+  · intro probe
+    have row := (v13RealLinear_mem_targetRows_iff omega.1 (1 : Fin 2) (0 : Fin 2)).mp htarget probe
+    change omega.1.toEquiv probe 0 = (v13RealLinearSwapShear10).toEquiv probe 0
+    rw [row]
+    simp [v13RealLinearSwapShear10]
 
 theorem v13RealLinearShear01_branchRows_ne_empty_of_activeRowIndex_one
     (observer : V13RealLinearCausalRowObserver 2 1) (x : F2Vec 2)
@@ -14383,38 +13655,9 @@ noncomputable def
           _ = (transcript row).2 :=
             v13RealLinearRowsTranscriptCompletion_of_mem
               transcript assignment row.property
-    have hrowsZ : E.branchRows (A, z) = rows := by
-      let publicW :=
-        v13RealLinearPublicInput (E.world (A, witness.val.val))
-      let publicZ :=
-        v13RealLinearPublicInput (E.world (A, z))
-      have hrowsW :
-          observer.rows (observer.branch publicW) = rows := by
-        simpa [E, publicW, V13RealLinearAdaptiveQRowExperiment.branchRows,
-          V13RealLinearAdaptiveQRowExperiment.branch,
-          V13RealLinearAdaptiveQRowExperiment.world,
-          V13RealLinearCausalRowObserver.staticBranch,
-          V13RealLinearCausalRowObserver.toAdaptive,
-          v13RealLinearUniformCausalQRowExperiment,
-          v13RealLinearUniformQRowExperiment] using witness.val.property
-      have hsame :
-          v13RealLinearRowsTranscript
-              (observer.rows (observer.branch publicW)) publicW =
-            v13RealLinearRowsTranscript
-              (observer.rows (observer.branch publicW)) publicZ := by
-        rw [hrowsW]
-        exact witness.property.trans htranscriptZ.symm
-      have hbranch :=
-        observer.branch_eq_of_same_branchRowsTranscript publicW publicZ hsame
-      have hrowsEq := congrArg observer.rows hbranch
-      simpa [E, publicW, publicZ,
-        V13RealLinearAdaptiveQRowExperiment.branchRows,
-        V13RealLinearAdaptiveQRowExperiment.branch,
-        V13RealLinearAdaptiveQRowExperiment.world,
-        V13RealLinearCausalRowObserver.staticBranch,
-        V13RealLinearCausalRowObserver.toAdaptive,
-        v13RealLinearUniformCausalQRowExperiment,
-        v13RealLinearUniformQRowExperiment] using hrowsEq.trans hrowsW
+    have hrowsZ : E.branchRows (A, z) = rows :=
+      causalBranchRows_eq_of_transcript observer (A, witness.val.val) (A, z)
+        rows witness.val.property (witness.property.trans htranscriptZ.symm)
     exact ⟨⟨z, hrowsZ⟩, htranscriptZ⟩
   inj' := by
     classical

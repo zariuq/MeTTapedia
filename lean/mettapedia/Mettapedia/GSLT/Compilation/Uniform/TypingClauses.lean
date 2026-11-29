@@ -8,6 +8,9 @@ import Mettapedia.GSLT.Compilation.Uniform.PatternRows
 The types of `TypingUnknowns` get rows (`typeCodes`): base categories by their names, composite types by their heads,
 and unknowns by the name, the index or the position they stand for. Two unknowns are told apart by clauses
 (`differ_iff`): names by the source's own freshness check, numbers and positions structurally.
+
+A pattern is typed at a ground binder context (`contextRow`): the clause of typing derives exactly the types the pattern
+has under that context, extended by some loose binders, and some free context (`typed_iff`).
 -/
 
 set_option autoImplicit false
@@ -553,6 +556,106 @@ theorem termRow_const (name : String) :
   | .collection kind element => by
       simp only [typeRowTerm, collectionRowTerm, TypingUnknowns.typeTerm, termRow_collectionTerm,
         RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm, inst_typeRowTerm θ element]
+
+/-- **The row of a type** with no unknowns. -/
+def typeRow (type : TypeExpr) : Expr := termRow typeCodes (TypingUnknowns.typeTerm type)
+
+/-- **The row of a binder context**: the rows of its types, innermost first. -/
+def contextRow (bound : List TypeExpr) : Expr := listRow (bound.map typeRow)
+
+theorem typeRow_injective : Function.Injective typeRow := by
+  intro first second same
+  have terms := UnificationClauses.termRow_injective typeCodes same
+  simpa only [TypingUnknowns.decodeType_typeTerm] using congrArg TypingUnknowns.decodeType terms
+
+theorem contextRow_injective : Function.Injective contextRow := by
+  intro first second same
+  exact List.map_injective_iff.mpr typeRow_injective (UnificationClauses.listRow_injective same)
+
+theorem contextRow_eq (bound : List TypeExpr) :
+    contextRow bound = listRow ((bound.map TypingUnknowns.typeTerm).map (termRow typeCodes)) := by
+  rw [contextRow, List.map_map]
+  rfl
+
+@[simp] theorem contextRow_nil : contextRow [] = .sym 0 := rfl
+
+@[simp] theorem contextRow_cons (type : TypeExpr) (bound : List TypeExpr) :
+    contextRow (type :: bound) = .app (typeRow type) (contextRow bound) := rfl
+
+/-- Copies of a type before a context, as the repeating clauses produce them, are a context. -/
+theorem contextRow_append_replicate (count : ℕ) (entry : TypeExpr) (bound : List TypeExpr) :
+    listRow ((List.replicate count (TypingUnknowns.typeTerm entry) ++ bound.map TypingUnknowns.typeTerm).map
+      (termRow typeCodes)) = contextRow (List.replicate count entry ++ bound) := by
+  rw [contextRow_eq]
+  simp only [List.map_append, List.map_replicate]
+
+/-- A type row of a base category is that category. -/
+theorem typeRow_base_inv {name : String} {T : TypeExpr}
+    (same : Expr.app (.sym 1) (.sym (labelCode name)) = typeRow T) : T = .base name := by
+  cases T with
+  | base other =>
+      simp only [typeRow, TypingUnknowns.typeTerm, termRow_const, Expr.app.injEq, Expr.sym.injEq, true_and] at same
+      rw [labelCode_injective same]
+  | arrow domain codomain => simp [typeRow, TypingUnknowns.typeTerm, termRow_arrowTerm] at same
+  | multiBinder body => simp [typeRow, TypingUnknowns.typeTerm, termRow_binderTerm] at same
+  | collection kind element => simp [typeRow, TypingUnknowns.typeTerm, termRow_collectionTerm] at same
+
+/-- A type row of an arrow is an arrow between the types of its two rows. -/
+theorem typeRow_arrow_inv {a b : Expr} {T : TypeExpr}
+    (same : Expr.app (.sym 2) (.app (.sym 3) (.app a (.app b (.sym 0)))) = typeRow T) :
+    ∃ domain codomain, T = .arrow domain codomain ∧ a = typeRow domain ∧ b = typeRow codomain := by
+  cases T with
+  | base other => simp [typeRow, TypingUnknowns.typeTerm, termRow_const] at same
+  | arrow domain codomain =>
+      simp only [typeRow, TypingUnknowns.typeTerm, termRow_arrowTerm, Expr.app.injEq, true_and, and_true] at same
+      exact ⟨domain, codomain, rfl, same.1, same.2⟩
+  | multiBinder body =>
+      simp only [typeRow, TypingUnknowns.typeTerm, termRow_binderTerm, Expr.app.injEq, Expr.sym.injEq,
+        true_and] at same
+      cases same.1
+  | collection kind element =>
+      simp only [typeRow, TypingUnknowns.typeTerm, termRow_collectionTerm, Expr.app.injEq, Expr.sym.injEq,
+        true_and] at same
+      cases kind <;> simp [collectionCode] at same
+
+/-- A type row of the type of a binder of several names is that type, of the type of its row. -/
+theorem typeRow_multiBinder_inv {a : Expr} {T : TypeExpr}
+    (same : Expr.app (.sym 2) (.app (.sym 4) (.app a (.sym 0))) = typeRow T) :
+    ∃ body, T = .multiBinder body ∧ a = typeRow body := by
+  cases T with
+  | base other => simp [typeRow, TypingUnknowns.typeTerm, termRow_const] at same
+  | arrow domain codomain =>
+      simp only [typeRow, TypingUnknowns.typeTerm, termRow_arrowTerm, Expr.app.injEq, Expr.sym.injEq,
+        true_and] at same
+      cases same.1
+  | multiBinder body =>
+      simp only [typeRow, TypingUnknowns.typeTerm, termRow_binderTerm, Expr.app.injEq, true_and, and_true] at same
+      exact ⟨body, rfl, same⟩
+  | collection kind element =>
+      simp only [typeRow, TypingUnknowns.typeTerm, termRow_collectionTerm, Expr.app.injEq, Expr.sym.injEq,
+        true_and] at same
+      cases kind <;> simp [collectionCode] at same
+
+/-- A type row of a collection type of a kind is that kind's collection type, of the type of its row. -/
+theorem typeRow_collection_inv {kind : CollType} {a : Expr} {T : TypeExpr}
+    (same : Expr.app (.sym 2) (.app (.sym (collectionCode kind)) (.app a (.sym 0))) = typeRow T) :
+    ∃ element, T = .collection kind element ∧ a = typeRow element := by
+  cases T with
+  | base other => simp [typeRow, TypingUnknowns.typeTerm, termRow_const] at same
+  | arrow domain codomain =>
+      simp only [typeRow, TypingUnknowns.typeTerm, termRow_arrowTerm, Expr.app.injEq, Expr.sym.injEq,
+        true_and] at same
+      cases kind <;> simp [collectionCode] at same
+  | multiBinder body =>
+      simp only [typeRow, TypingUnknowns.typeTerm, termRow_binderTerm, Expr.app.injEq, Expr.sym.injEq,
+        true_and] at same
+      cases kind <;> simp [collectionCode] at same
+  | collection other element =>
+      simp only [typeRow, TypingUnknowns.typeTerm, termRow_collectionTerm, Expr.app.injEq, Expr.sym.injEq,
+        true_and, and_true] at same
+      obtain ⟨kindIs, elementIs⟩ := same
+      obtain rfl := collectionCode_injective kindIs
+      exact ⟨element, rfl, elementIs⟩
 
 @[simp] theorem unknowns_typeRowTerm : ∀ type : TypeExpr, RuleSyntax.Machines.unknowns (typeRowTerm type) = []
   | .base _ => rfl
@@ -1540,11 +1643,12 @@ end Generate
 
 /-! ## Typing as clauses -/
 
-/-- **The clause of typing**: a pattern has a type when the equations it generates are solved. -/
+/-- **The clause of typing at a context**: a pattern has a type under a binder context when the equations it generates
+there are solved. -/
 def typedClause : Clause :=
-  { relation := typedRelation, input := appTerm (.var 0) (.var 1), output := unit,
-    body := [.ask generateRelation (quint (.var 0) (.var 1) (symTerm 0) (symTerm 0) (symTerm 0)) (.var 2),
-      .ask UnificationClauses.solveRelation (.var 2) unit] }
+  { relation := typedRelation, input := appTerm (.var 2) (appTerm (.var 0) (.var 1)), output := unit,
+    body := [.ask generateRelation (quint (.var 0) (.var 1) (.var 2) (symTerm 0) (symTerm 0)) (.var 3),
+      .ask UnificationClauses.solveRelation (.var 3) unit] }
 
 theorem typedClause_moded : DemandTransformation.Moded typedClause := DemandTransformation.moded_of_check (by decide)
 
@@ -1562,13 +1666,14 @@ theorem TypedProgram.unification {language : LanguageDef} {R : Relations} {progr
     (typed : TypedProgram language R program) : UnificationClauses.UnificationProgram typeCodes R program :=
   ⟨typed.unificationIncluded, typed.unificationOnly, differ_iff typed.differ⟩
 
-/-- **The clauses of typing derive exactly the types a pattern has under some contexts.** -/
+/-- **The clauses of typing derive exactly the types a pattern has under a binder context**, extended by some loose
+binders, and some free context. -/
 theorem typed_iff {language : LanguageDef} {R : Relations} {program : List Clause}
-    (typed : TypedProgram language R program) (p : Pattern) (T : TypeExpr) :
-    Derives R program typedRelation (.app (encode p) (termRow typeCodes (TypingUnknowns.typeTerm T))) (.sym 0) ↔
-      ∃ (free : Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext) (bound : List TypeExpr),
-        Mettapedia.GSLT.LanguageDef.WellSorted.HasType language free bound p T := by
-  rw [← TypingUnknowns.typed_iff]
+    (typed : TypedProgram language R program) (bound : List TypeExpr) (p : Pattern) (T : TypeExpr) :
+    Derives R program typedRelation (.app (contextRow bound) (.app (encode p) (typeRow T))) (.sym 0) ↔
+      ∃ (free : Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext) (extra : List TypeExpr),
+        Mettapedia.GSLT.LanguageDef.WellSorted.HasType language free (bound ++ extra) p T := by
+  rw [← TypingUnknowns.typed_iff, contextRow_eq]
   constructor
   · rintro ⟨depth, derived⟩
     cases depth with
@@ -1578,12 +1683,12 @@ theorem typed_iff {language : LanguageDef} {R : Relations} {program : List Claus
         obtain rfl := typed.onlyTyped c member isTyped
         simp only [typedClause, RootRewritesOnTheStep.inst_appTerm, DemandTransformation.inst_unknown,
           Expr.app.injEq] at input
-        obtain ⟨pIs, TIs⟩ := input
+        obtain ⟨ctxIs, pIs, TIs⟩ := input
         have first := goals _ List.mem_cons_self
         have second := goals _ (List.mem_cons_of_mem _ List.mem_cons_self)
         simp only [goalHolds, quint, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
-          DemandTransformation.inst_unknown, pIs, TIs] at first
-        obtain ⟨E, generated, eqsIs⟩ := generate_sound typed.typing depth p _ [] [] [] _ first
+          DemandTransformation.inst_unknown, pIs, TIs, ctxIs] at first
+        obtain ⟨E, generated, eqsIs⟩ := generate_sound typed.typing depth p _ _ [] [] _ first
         simp only [goalHolds, DemandTransformation.inst_unknown, unit, RootRewritesOnTheStep.inst_symTerm, eqsIs,
           List.append_nil] at second
         exact ⟨E, generated, (UnificationClauses.solve_iff typeCodes typed.unification E).mp ⟨depth, second⟩⟩
@@ -1592,10 +1697,11 @@ theorem typed_iff {language : LanguageDef} {R : Relations} {program : List Claus
     have solved := (UnificationClauses.solve_iff typeCodes typed.unification E).mpr unifiable
     rw [List.append_nil] at generatedDerived
     have clause := derives_of_clause (R := R) typed.typed
-      (pick [encode p, termRow typeCodes (TypingUnknowns.typeTerm T), eqsRow typeCodes E]) (fun g inside => by
+      (pick [encode p, typeRow T, listRow ((bound.map TypingUnknowns.typeTerm).map (termRow typeCodes)),
+        eqsRow typeCodes E]) (fun g inside => by
         simp only [typedClause, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl
-        · simpa [goalHolds, quint, pick, generateRow, listRow, pathRow, eqsRow] using generatedDerived
+        · simpa [goalHolds, quint, pick, generateRow, pathRow, eqsRow, typeRow] using generatedDerived
         · simpa [goalHolds, unit, pick] using solved)
     simpa [typedClause, unit, pick] using clause
 

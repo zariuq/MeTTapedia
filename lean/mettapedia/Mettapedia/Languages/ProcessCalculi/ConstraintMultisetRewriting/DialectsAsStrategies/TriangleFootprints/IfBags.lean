@@ -165,32 +165,10 @@ theorem condition_packets {space : Space} {lookup : CastLookup} {live : List Ato
       | continuing _ yesArguments later =>
           have rest := condition_packets readY readN hs Lc' restErase
             (fun a member => booleans a (List.mem_cons_of_mem _ member)) later
-          cases yesArguments with
-          | cons yesRel yesBranches =>
-              have yesDelivered := atom_demand_source yesRel
-              subst yesDelivered
-              rw [readY] at yesBranches
-              cases yesBranches with
-              | stopped stopped _ =>
-                  obtain ⟨_, different⟩ := stopped
-                  exact absurd rfl different
-              | continuing _ noArguments restYes =>
-                  cases restYes
-                  cases noArguments with
-                  | cons noRel noBranches =>
-                      have noDelivered := atom_demand_source noRel
-                      subst noDelivered
-                      rw [readN] at noBranches
-                      cases noBranches with
-                      | stopped stopped _ =>
-                          obtain ⟨_, different⟩ := stopped
-                          exact absurd rfl different
-                      | continuing _ packets restNo =>
-                          cases restNo
-                          cases packets
-                          simp only [List.map_cons, List.map_nil, List.append_nil,
-                            Completed.argumentPrepend_packet, List.cons_append, List.nil_append]
-                          rw [rest]
+          rw [AtomDemands.argumentsRel_pair_fixed yesArguments (readY _) (readN _)]
+          simp only [List.map_cons, List.map_nil,
+            Completed.argumentPrepend_packet, List.cons_append, List.nil_append]
+          rw [rest]
 
 /-- **The calls over the assembled values return, per answer, the selected branch's answers.** -/
 theorem bag_calls {atoms : List Atom} (program : IfCallProgram atoms) {c y n : Atom}

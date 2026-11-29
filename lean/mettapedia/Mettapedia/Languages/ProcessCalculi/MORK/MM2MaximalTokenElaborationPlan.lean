@@ -7,6 +7,15 @@ The parser grammar determines the possible labelled CST nodes.  This module
 assigns each such constructor one operation from a small, serializable fold
 algebra.  The resulting compiler is therefore driven by finite authored data,
 while the independent structural elaborator remains the correctness oracle.
+
+## References
+
+- D. E. Knuth, *Semantics of Context-Free Languages*, Mathematical Systems
+  Theory 2(2):127–145, 1968 (synthesized attribute grammars as catamorphisms
+  over concrete syntax trees).
+- X. Leroy, *Formal Verification of a Realistic Compiler*, CACM 52(7):107–115,
+  2009 (semantic equivalence between table-driven lowering and reference
+  elaboration).
 -/
 
 set_option autoImplicit false
@@ -173,60 +182,6 @@ def compileNode (label : String) (children : List Attribute) :
       | none => .error .malformedCST
   | none => .error .malformedCST
 
-private theorem lookup_programOpen (arity : Nat) :
-    lookup? "mm2:program-open" arity =
-      if arity = 2 then
-        some (row "mm2:program-open" 2 .programCons)
-      else none := by
-  by_cases equal : arity = 2
-  · subst arity
-    simp [lookup?, rows, row, List.find?]
-  · have reverse : 2 ≠ arity := Ne.symm equal
-    have boolean : (2 == arity) = false := beq_eq_false_iff_ne.mpr reverse
-    simp [lookup?, rows, row, List.find?, equal, boolean]
-
-private theorem programOpen_not_lexical (children : List Attribute) :
-    elaborateLexicalNode? "mm2:program-open" children = none := by
-  rfl
-
-private theorem programOpen_semantics (children : List Attribute) :
-    elaborateNode "mm2:program-open" children =
-      match execute .programCons children with
-      | some result => .ok result
-      | none => .error .malformedCST := by
-  unfold elaborateNode
-  rw [programOpen_not_lexical]
-  rcases children with _ | ⟨head, rest⟩
-  · rfl
-  · rcases rest with _ | ⟨tail, rest⟩
-    · cases head <;> rfl
-    · rcases rest with _ | ⟨third, rest⟩
-      · cases head <;> cases tail <;> rfl
-      · cases head <;> cases tail <;> rfl
-
-private theorem compileNode_programOpen
-    (children : List Attribute) :
-    compileNode "mm2:program-open" children =
-      elaborateNode "mm2:program-open" children := by
-  rw [compileNode, lookup_programOpen, programOpen_semantics]
-  by_cases arity : children.length = 2
-  · rw [if_pos arity]
-    rfl
-  · rw [if_neg arity]
-    rcases children with _ | ⟨head, rest⟩
-    · rfl
-    · rcases rest with _ | ⟨tail, rest⟩
-      · cases head <;> rfl
-      · rcases rest with _ | ⟨third, rest⟩
-        · simp at arity
-        · cases head <;> cases tail <;> rfl
-
-private theorem compileNode_programOpen_exact
-    (head : Atom) (tail : List Atom) :
-    compileNode "mm2:program-open" [.atom head, .program tail] =
-      .ok (.program (head :: tail)) := by
-  rfl
-
 mutual
   def compileTrees : List CST -> Except ElaborationError (List Attribute)
     | [] => .ok []
@@ -249,301 +204,114 @@ end
 def compileRoot (tree : CST) : ElaborationOutcome :=
   finishElaboration (compileTree tree)
 
-/-! ## Exactness on the canonical renderer image -/
+/-! ## Universal equivalence with the structural elaborator -/
 
-private theorem compileLexical_bareHead (character : Char) :
-    compileNode "mm2:lex-bare-head" [.terminal [character.toNat]] =
-      .ok (.scalar character.toNat) := by
-  rfl
+private theorem elaborateNode_of_compileNode_ok {label : String} {children : List Attribute}
+    {val : Attribute} (h : compileNode label children = .ok val) :
+    elaborateNode label children = .ok val := by
+  unfold compileNode at h
+  cases hfind : lookup? label children.length with
+  | none => simp [hfind] at h
+  | some r =>
+    simp only [hfind] at h
+    have hr := List.mem_of_find?_eq_some hfind
+    have hpred := List.find?_some hfind
+    simp only [Bool.and_eq_true, beq_iff_eq] at hpred
+    rcases hpred with ⟨rfl, _⟩
+    cases hexec : execute r.instruction children with
+    | none => simp [hexec] at h
+    | some v =>
+      simp only [hexec, Except.ok.injEq] at h
+      subst h
+      simp only [rows, row, List.mem_cons, List.not_mem_nil, or_false] at hr
+      rcases hr with
+        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+        rfl | rfl | rfl | rfl |
+        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      · dsimp only [execute] at hexec ⊢
+        split at hexec <;> first | contradiction | (cases hexec; rfl)
 
-private theorem compileLexical_bareChar (character : Char) :
-    compileNode "mm2:lex-bare-char" [.terminal [character.toNat]] =
-      .ok (.scalar character.toNat) := by
-  rfl
+private theorem compileNode_of_elaborateNode_ok {label : String} {children : List Attribute}
+    {val : Attribute} (h : elaborateNode label children = .ok val) :
+    compileNode label children = .ok val := by
+  unfold elaborateNode at h
+  cases hlex : elaborateLexicalNode? label children with
+  | some lex =>
+    rw [hlex] at h; cases h
+    unfold elaborateLexicalNode? at hlex
+    split at hlex <;> dsimp only at hlex
+    all_goals
+      first
+      | cases hlex
+      | (rcases Option.map_eq_some_iff.mp hlex with ⟨cp, hsc, rfl⟩
+         unfold lexicalScalar? at hsc
+         split at hsc <;> cases hsc
+         rfl)
+  | none =>
+    rw [hlex] at h; dsimp only at h
+    by_cases hmem : label ∈ (rows.drop 8).map PlanRow.label
+    · simp only [rows, row, List.drop, List.map_cons, List.map_nil, List.mem_cons,
+        List.not_mem_nil, or_false] at hmem
+      rcases hmem with
+        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+        rfl | rfl | rfl | rfl |
+        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      · simp only at h
+        split at h <;> (cases h; try rfl)
+    · simp only [rows, row, List.drop, List.map_cons, List.map_nil, List.mem_cons,
+        List.not_mem_nil, or_false, not_or] at hmem
+      simp [hmem] at h
 
-private theorem compileLexical_variableChar (character : Char) :
-    compileNode "mm2:lex-variable-char" [.terminal [character.toNat]] =
-      .ok (.scalar character.toNat) := by
-  rfl
-
-private theorem compileLexical_space :
-    compileNode "mm2:lex-whitespace" [.terminal [32]] =
-      .ok (.scalar 32) := by
-  rfl
-
-private theorem compileLexical_lineFeed :
-    compileNode "mm2:lex-whitespace" [.terminal [10]] =
-      .ok (.scalar 10) := by
-  rfl
-
-private theorem compileNode_bareTailEmpty :
-    compileNode "mm2:bare-tail-empty" [] = .ok (.codepoints []) := by
-  rfl
-
-private theorem compileNode_bareTailCons (head : Nat) (tail : List Nat) :
-    compileNode "mm2:bare-tail-cons" [.scalar head, .codepoints tail] =
-      .ok (.codepoints (head :: tail)) := by
-  rfl
-
-private theorem compileNode_variableCharsEmpty :
-    compileNode "mm2:variable-chars-empty" [] =
-      .ok (.codepoints []) := by
-  rfl
-
-private theorem compileNode_variableCharsCons
-    (head : Nat) (tail : List Nat) :
-    compileNode "mm2:variable-chars-cons" [.scalar head, .codepoints tail] =
-      .ok (.codepoints (head :: tail)) := by
-  rfl
-
-private theorem compileNode_variable (values : List Nat) :
-    compileNode "mm2:variable" [.codepoints values] =
-      .ok (.codepoints values) := by
-  rfl
-
-private theorem compileNode_openBare (head : Nat) (tail : List Nat) :
-    compileNode "mm2:open-atom-bare" [.scalar head, .codepoints tail] =
-      .ok (.atom (.symbol (codepointsToString (head :: tail)))) := by
-  rfl
-
-private theorem compileNode_openVariable (values : List Nat) :
-    compileNode "mm2:open-atom-variable" [.codepoints values] =
-      .ok (.atom (.var (codepointsToString values))) := by
-  rfl
-
-private theorem compileNode_expression (values : List Atom) :
-    compileNode "mm2:expression" [.atoms values] =
-      .ok (.atom (.expression values)) := by
-  rfl
-
-private theorem compileNode_closedExpression (value : Atom) :
-    compileNode "mm2:closed-atom-expression" [.atom value] =
-      .ok (.atom value) := by
-  rfl
-
-private theorem compileNode_atomsEmpty :
-    compileNode "mm2:atoms-empty" [] = .ok (.atoms []) := by
-  rfl
-
-private theorem compileNode_atomsOpen (head : Atom) (tail : List Atom) :
-    compileNode "mm2:atoms-open" [.atom head, .atoms tail] =
-      .ok (.atoms (head :: tail)) := by
-  rfl
-
-private theorem compileNode_atomsClosed (head : Atom) (tail : List Atom) :
-    compileNode "mm2:atoms-closed" [.atom head, .atoms tail] =
-      .ok (.atoms (head :: tail)) := by
-  rfl
-
-private theorem compileNode_atomsAfterOpenEnd :
-    compileNode "mm2:atoms-after-open-end" [] = .ok (.atoms []) := by
-  rfl
-
-private theorem compileNode_atomsAfterOpenWhitespace
-    (head : Nat) (tail : List Atom) :
-    compileNode "mm2:atoms-after-open-whitespace"
-      [.scalar head, .atoms tail] = .ok (.atoms tail) := by
-  rfl
-
-private theorem compileNode_atomsWhitespace
-    (head : Nat) (tail : List Atom) :
-    compileNode "mm2:atoms-whitespace" [.scalar head, .atoms tail] =
-      .ok (.atoms tail) := by
-  rfl
-
-private theorem compileNode_programEmpty :
-    compileNode "mm2:program-empty" [] = .ok (.program []) := by
-  rfl
-
-private theorem compileNode_programClosed
-    (head : Atom) (tail : List Atom) :
-    compileNode "mm2:program-closed" [.atom head, .program tail] =
-      .ok (.program (head :: tail)) := by
-  rfl
-
-private theorem compileNode_programAfterOpenWhitespace
-    (head : Nat) (tail : List Atom) :
-    compileNode "mm2:program-after-open-whitespace"
-      [.scalar head, .program tail] = .ok (.program tail) := by
-  rfl
-
-private theorem compileNode_programWhitespace
-    (head : Nat) (tail : List Atom) :
-    compileNode "mm2:program-whitespace" [.scalar head, .program tail] =
-      .ok (.program tail) := by
-  rfl
-
-private theorem compileBareTail :
-    forall characters cursor,
-      compileTree (canonicalBareTail characters cursor) =
-        .ok (.codepoints (characters.map Char.toNat))
-  | [], _ => by rfl
-  | character :: rest, cursor => by
-      simp [canonicalBareTail, lexical, node, compileTree, compileTrees,
-        compileNode_bareTailCons,
-        compileLexical_bareChar character,
-        compileBareTail rest (cursor + 1)]
-
-private theorem compileVariableChars :
-    forall characters cursor,
-      compileTree (canonicalVariableChars characters cursor) =
-        .ok (.codepoints (characters.map Char.toNat))
-  | [], _ => by rfl
-  | character :: rest, cursor => by
-      simp [canonicalVariableChars, lexical, node, compileTree, compileTrees,
-        compileNode_variableCharsCons,
-        compileLexical_variableChar character,
-        compileVariableChars rest (cursor + 1)]
-
-private theorem compileCanonicalSymbol
-    (value : String) (cursor : Nat)
-    (safe : atomSafe (.symbol value) = true) :
-    compileTree (canonicalOpenAtom (.symbol value) cursor) =
-      .ok (.atom (.symbol value)) := by
-  simp only [atomSafe] at safe
-  cases characters : value.toList with
-  | nil => simp [bareSymbolSafe, characters] at safe
-  | cons head tail =>
-      simp only [bareSymbolSafe, characters, Bool.and_eq_true] at safe
-      have decoded :
-          codepointsToString ((head :: tail).map Char.toNat) = value := by
-        calc
-          codepointsToString ((head :: tail).map Char.toNat) =
-              codepointsToString (stringScalars value) := by
-            congr 1
-            simp [stringScalars, characters]
-          _ = value := codepointsToString_stringScalars value
-      simp [canonicalOpenAtom, characters, lexical, node, compileTree,
-        compileTrees, compileNode_openBare,
-        compileLexical_bareHead head,
-        compileBareTail tail (cursor + 1)]
-      simpa using decoded
-
-private theorem compileCanonicalVariable
-    (name : String) (cursor : Nat) :
-    compileTree (canonicalOpenAtom (.var name) cursor) =
-      .ok (.atom (.var name)) := by
-  simp [canonicalOpenAtom, node, compileTree, compileTrees,
-    compileNode_variable, compileNode_openVariable,
-    compileVariableChars name.toList (cursor + 1)]
-  simpa [stringScalars] using codepointsToString_stringScalars name
+/-- The finite table-driven fold agrees with `elaborateNode` on every label and
+child-attribute list, including malformed arities and unknown labels. -/
+theorem compileNode_eq_elaborateNode (label : String) (children : List Attribute) :
+    compileNode label children = elaborateNode label children := by
+  cases hc : compileNode label children with
+  | error e₁ =>
+    cases he : elaborateNode label children with
+    | error e₂ => cases e₁; cases e₂; rfl
+    | ok v =>
+      have := compileNode_of_elaborateNode_ok he
+      rw [hc] at this; cases this
+  | ok v => exact (elaborateNode_of_compileNode_ok hc).symm
 
 mutual
-  private theorem compileCanonicalExpression
-      (atoms : List Atom) (cursor : Nat)
-      (safe : atomSafe (.expression atoms) = true) :
-      compileTree (canonicalClosedAtom (.expression atoms) cursor) =
-        .ok (.atom (.expression atoms)) := by
-    simp only [atomSafe, Bool.and_eq_true] at safe
-    simp [canonicalClosedAtom, node, compileTree, compileTrees,
-      compileNode_expression, compileNode_closedExpression,
-      compileCanonicalAtoms atoms (cursor + 1) safe.2]
+  theorem compileTrees_eq_elaborateTrees :
+      ∀ trees : List CST, compileTrees trees = elaborateTrees trees
+    | [] => rfl
+    | tree :: trees => by
+        rw [compileTrees, elaborateTrees,
+          compileTree_eq_elaborateTree tree,
+          compileTrees_eq_elaborateTrees trees]
+        rfl
 
-  private theorem compileCanonicalAtoms
-      (atoms : List Atom) (cursor : Nat) (safe : atomsSafe atoms = true) :
-      compileTree (canonicalAtoms atoms cursor) = .ok (.atoms atoms) := by
-    cases atoms with
-    | nil => rfl
-    | cons atom rest =>
-        simp only [atomsSafe, Bool.and_eq_true] at safe
-        cases atom with
-        | symbol value =>
-            cases rest with
-            | nil =>
-                rw [canonicalAtoms]
-                simp [node, compileTree, compileTrees,
-                  compileNode_atomsAfterOpenEnd, compileNode_atomsOpen,
-                  compileCanonicalSymbol value cursor safe.1]
-            | cons next tail =>
-                have tailExact := compileCanonicalAtoms (next :: tail)
-                  (cursor + (canonicalAtomScalars (.symbol value)).length + 1)
-                  safe.2
-                rw [canonicalAtoms]
-                simp [lexical, node, compileTree, compileTrees,
-                  compileNode_atomsAfterOpenWhitespace,
-                  compileNode_atomsOpen, compileLexical_space, tailExact,
-                  compileCanonicalSymbol value cursor safe.1]
-        | var name =>
-            cases rest with
-            | nil =>
-                rw [canonicalAtoms]
-                simp [node, compileTree, compileTrees,
-                  compileNode_atomsAfterOpenEnd, compileNode_atomsOpen,
-                  compileCanonicalVariable name cursor]
-            | cons next tail =>
-                have tailExact := compileCanonicalAtoms (next :: tail)
-                  (cursor + (canonicalAtomScalars (.var name)).length + 1)
-                  safe.2
-                rw [canonicalAtoms]
-                simp [lexical, node, compileTree, compileTrees,
-                  compileNode_atomsAfterOpenWhitespace,
-                  compileNode_atomsOpen, compileLexical_space, tailExact,
-                  compileCanonicalVariable name cursor]
-        | grounded value => simp [atomSafe] at safe
-        | expression children =>
-            cases rest with
-            | nil =>
-                rw [canonicalAtoms]
-                simp [node, compileTree, compileTrees,
-                  compileNode_atomsEmpty, compileNode_atomsClosed,
-                  compileCanonicalExpression children cursor safe.1]
-            | cons next tail =>
-                have tailExact := compileCanonicalAtoms (next :: tail)
-                  (cursor +
-                    (canonicalAtomScalars (.expression children)).length + 1)
-                  safe.2
-                rw [canonicalAtoms]
-                simp [lexical, node, compileTree, compileTrees,
-                  compileNode_atomsWhitespace, compileNode_atomsClosed,
-                  compileLexical_space, tailExact,
-                  compileCanonicalExpression children cursor safe.1]
+  theorem compileTree_eq_elaborateTree :
+      ∀ tree : CST, compileTree tree = elaborateTree tree
+    | .terminal _ _ _ => rfl
+    | .node label _ _ children => by
+        rw [compileTree, elaborateTree,
+          compileTrees_eq_elaborateTrees children]
+        cases elaborateTrees children with
+        | error _ => rfl
+        | ok attrs => exact compileNode_eq_elaborateNode label attrs
 end
 
-private theorem programAtomsSafe (program : List Atom)
-    (safe : programSafe program = true) : program.all atomSafe = true := by
-  simp only [programSafe, Bool.and_eq_true] at safe
-  exact safe.1
-
-private theorem compileCanonicalProgramTree :
-    forall program cursor,
-      program.all atomSafe = true ->
-        compileTree (canonicalProgramCST program cursor) =
-          .ok (.program program)
-  | [], _, _ => by rfl
-  | atom :: rest, cursor, safe => by
-      simp only [List.all_cons, Bool.and_eq_true] at safe
-      have tailExact := compileCanonicalProgramTree rest
-        (cursor + (canonicalAtomScalars atom).length + 1) safe.2
-      cases atom with
-      | symbol value =>
-          rw [canonicalProgramCST]
-          simp [lexical, node, compileTree, compileTrees,
-            compileNode_programAfterOpenWhitespace,
-            compileNode_programOpen_exact, compileLexical_lineFeed, tailExact,
-            compileCanonicalSymbol value cursor safe.1]
-      | var name =>
-          rw [canonicalProgramCST]
-          simp [lexical, node, compileTree, compileTrees,
-            compileNode_programAfterOpenWhitespace,
-            compileNode_programOpen_exact, compileLexical_lineFeed, tailExact,
-            compileCanonicalVariable name cursor]
-      | grounded value => simp [atomSafe] at safe
-      | expression atoms =>
-          rw [canonicalProgramCST]
-          simp [lexical, node, compileTree, compileTrees,
-            compileNode_programWhitespace, compileNode_programClosed,
-            compileLexical_lineFeed, tailExact,
-            compileCanonicalExpression atoms cursor safe.1]
+/-- Unconditional equivalence between the finite plan compiler and the
+independent structural elaborator across all CSTs. -/
+theorem compileRoot_eq_elaborateRootCST (tree : CST) :
+    compileRoot tree = elaborateRootCST tree :=
+  congrArg finishElaboration (compileTree_eq_elaborateTree tree)
 
 /-- The finite plan exactly lowers every program in the canonical renderer
 image.  This is the source-to-target bridge used by the MM-to-MM2 exporter. -/
 theorem compileCanonicalProgram
     (program : List Atom) (cursor : Nat) (safe : programSafe program = true) :
-    compileRoot (canonicalProgramCST program cursor) = .program program := by
-  have atomsSafe := programAtomsSafe program safe
-  simp [compileRoot, finishElaboration,
-    compileCanonicalProgramTree program cursor atomsSafe,
-    finishAttribute]
+    compileRoot (canonicalProgramCST program cursor) = .program program :=
+  (compileRoot_eq_elaborateRootCST _).trans
+    (elaborateCanonicalProgram program cursor safe)
 
 /-- One generated parse whose independent elaboration and finite-plan
 elaboration agree on the exact ordered atom program. -/
@@ -557,23 +325,8 @@ theorem successful_render_has_planned_parser_square
     (renderedExact : renderProgram? program = some rendered) :
     ∃ parsed : PlannedProgram (stringScalars rendered),
       parsed.atoms = program := by
-  rcases (renderProgram?_eq_some_iff program rendered).mp renderedExact with
-    ⟨safe, rfl⟩
-  have safeParts :
-      program.all atomSafe = true ∧ programVariableBudget program = true := by
-    simpa only [programSafe, Bool.and_eq_true] using safe
-  have recursiveSafe : atomsSafe program = true := by
-    rw [atomsSafe_eq_all]
-    exact safeParts.1
-  obtain ⟨derivation⟩ := canonical_program_has_parser_derivation program safe
-  rw [canonicalProgramScalars_eq_rendererScalars
-    program recursiveSafe] at derivation
-  exact ⟨{
-    tree := canonicalProgramCST program 0
-    atoms := program
-    derivation := derivation
-    lowering := elaborateCanonicalProgram program 0 safe
-    compiledLowering := compileCanonicalProgram program 0 safe }, rfl⟩
+  obtain ⟨parsed, hEq⟩ := successful_render_has_exact_parser_square renderedExact
+  exact ⟨{ parsed with compiledLowering := (compileRoot_eq_elaborateRootCST _).trans parsed.lowering }, hEq⟩
 
 /-! ## Source coverage and behavioral controls -/
 

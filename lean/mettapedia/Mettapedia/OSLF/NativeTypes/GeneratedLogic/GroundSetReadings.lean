@@ -41,6 +41,8 @@ structure GroundSetRule (rule : RewriteRule) (takes gives : List String) (rest :
   right : rule.right = .collection .hashSet (gives.map token) (some rest)
   noPremises : rule.premises = []
   distinct : takes.Nodup
+  /-- The rule is read by the capture convention. -/
+  byCapture : readsByCapture rule = true
 
 /-- Every rule of the language is a ground set rule. -/
 def GroundRules (language : LanguageDef) : Prop :=
@@ -141,6 +143,7 @@ theorem ground_fires {index : ℕ} {rule : RewriteRule} {takes gives : List Stri
     rw [matchPatternForRule_eq_syntactic, ground.left]
     exact matchPattern_iff_matchRel.mpr (.collection (by decide) bag)
   have fired := StepValid.rule (relEnv := relEnv) found matched (by rw [ground.noPremises]; exact .nil _)
+    (ruleReduct?_of_readsByCapture ground.byCapture _)
   rw [ground.right] at fired
   simpa only [applyBindingsScoped, restSplice_keeps (by simp : List.find? (·.1 == rest)
       [(rest, Pattern.collection .hashSet residual none)] = some (rest, .collection .hashSet residual none)),
@@ -155,10 +158,12 @@ theorem ground_step {witness : Witness} {values : List Pattern} {target : Patter
       witness = .rule index [(rest, .collection .hashSet residual none)] [] ∧
       target = .collection .hashSet (gives.map token ++ residual) none := by
   cases valid with
-  | @rule _ index rule initial final witnesses found matched premises =>
+  | @rule _ _ index rule initial final witnesses found matched premises reduced =>
     obtain ⟨takes, gives, rest, ground⟩ := rules rule (List.mem_of_getElem? found)
     rw [ground.noPremises] at premises
     cases premises
+    rw [ruleReduct?_of_readsByCapture ground.byCapture, Option.some.injEq] at reduced
+    subst reduced
     rw [matchPatternForRule_eq_syntactic, ground.left] at matched
     have related := matchPattern_iff_matchRel.mp matched
     cases related with
@@ -906,18 +911,19 @@ theorem either_one_iff (lang : GroundSetLanguage language carrier sort)
 
 /-! ### Encodings in consume -/
 
-/-- Give back what a rule takes. -/
+/-- Give back what a rule takes. The new rule is read by the capture convention: it declares no binding. -/
 def giveBack (rule : RewriteRule) : RewriteRule :=
   match rule.left, rule.right with
   | .collection .hashSet taken (some _), .collection .hashSet given (some rest) =>
-      { rule with right := .collection .hashSet (given ++ taken) (some rest) }
+      { rule with right := .collection .hashSet (given ++ taken) (some rest), bindings := none }
   | _, _ => rule
 
-/-- One rule for each part of what a rule takes that it gives back. -/
+/-- One rule for each part of what a rule takes that it gives back, each read by the capture convention. -/
 def keepParts (rule : RewriteRule) : List RewriteRule :=
   match rule.left, rule.right with
   | .collection .hashSet taken (some _), .collection .hashSet given (some rest) =>
-      taken.sublists.map fun part => { rule with right := .collection .hashSet (given ++ part) (some rest) }
+      taken.sublists.map fun part =>
+        { rule with right := .collection .hashSet (given ++ part) (some rest), bindings := none }
   | _, _ => [rule]
 
 def giveBackLanguage (language : LanguageDef) : LanguageDef :=
@@ -928,28 +934,28 @@ def keepPartsLanguage (language : LanguageDef) : LanguageDef :=
 
 theorem giveBack_eq {rule : RewriteRule} {takes gives : List String} {rest : String}
     (ground : GroundSetRule rule takes gives rest) :
-    giveBack rule = { rule with right := .collection .hashSet ((gives ++ takes).map token) (some rest) } := by
+    giveBack rule =
+      { rule with right := .collection .hashSet ((gives ++ takes).map token) (some rest), bindings := none } := by
   simp only [giveBack, ground.left, ground.right, List.map_append]
 
 theorem giveBack_ground {rule : RewriteRule} {takes gives : List String} {rest : String}
     (ground : GroundSetRule rule takes gives rest) : GroundSetRule (giveBack rule) takes (gives ++ takes) rest := by
   rw [giveBack_eq ground]
-  exact ⟨ground.left, rfl, ground.noPremises, ground.distinct⟩
+  exact ⟨ground.left, rfl, ground.noPremises, ground.distinct, rfl⟩
 
 theorem keepParts_ground {rule : RewriteRule} {takes gives : List String} {rest : String}
     (ground : GroundSetRule rule takes gives rest) :
     keepParts rule = takes.sublists.map fun part =>
-      { rule with right := .collection .hashSet ((gives ++ part).map token) (some rest) } := by
+      { rule with right := .collection .hashSet ((gives ++ part).map token) (some rest), bindings := none } := by
   unfold keepParts
   rw [ground.left, ground.right]
   simp [List.sublists_map]
 
 theorem keepPart_ground {rule : RewriteRule} {takes gives part : List String} {rest : String}
     (ground : GroundSetRule rule takes gives rest) :
-    GroundSetRule { rule with right := .collection .hashSet ((gives ++ part).map token) (some rest) } takes
-      (gives ++ part)
-      rest :=
-  ⟨ground.left, rfl, ground.noPremises, ground.distinct⟩
+    GroundSetRule { rule with right := .collection .hashSet ((gives ++ part).map token) (some rest), bindings := none }
+      takes (gives ++ part) rest :=
+  ⟨ground.left, rfl, ground.noPremises, ground.distinct, rfl⟩
 
 theorem giveBack_language (lang : GroundSetLanguage language carrier sort) :
     GroundSetLanguage (giveBackLanguage language) carrier sort where
@@ -1080,8 +1086,9 @@ theorem either_is_consume_keeping_parts (lang : GroundSetLanguage language carri
     rw [targetCanonical] at reached
     let part := takes.filter (· ∈ kept)
     have partMember : part ∈ takes.sublists := List.mem_sublists.mpr List.filter_sublist
-    have inEncoded : { rule with right := .collection .hashSet ((gives ++ part).map token) (some rest) } ∈
-        (keepPartsLanguage language).rewrites := by
+    have inEncoded :
+        { rule with right := .collection .hashSet ((gives ++ part).map token) (some rest), bindings := none } ∈
+          (keepPartsLanguage language).rewrites := by
       apply List.mem_flatMap.mpr
       refine ⟨rule, List.mem_of_getElem? found, ?_⟩
       rw [keepParts_ground ground]
@@ -1152,14 +1159,15 @@ theorem either_is_consume_keeping_parts (lang : GroundSetLanguage language carri
 
 theorem keepsRest_of_ground {rule : RewriteRule} {takes gives : List String} {rest : String}
     (ground : GroundSetRule rule takes gives rest) : keepsRest rule = true := by
-  simp [keepsRest, ground.left, ground.right, ground.noPremises]
+  simp [keepsRest, ground.byCapture, ground.left, ground.right, ground.noPremises]
 
 theorem groundRules_keepsRest (rules : GroundRules language) : language.rewrites.all keepsRest = true :=
   List.all_eq_true.mpr fun rule member => by
     obtain ⟨takes, gives, rest, ground⟩ := rules rule member
     exact keepsRest_of_ground ground
 
-theorem useA_ground : GroundSetRule useA ["A"] ["B"] "rest" := ⟨rfl, rfl, rfl, List.nodup_singleton _⟩
+theorem useA_ground : GroundSetRule useA ["A"] ["B"] "rest" :=
+  ⟨rfl, rfl, rfl, List.nodup_singleton _, by decide +kernel⟩
 
 /-- **The pool is a ground set language.** -/
 theorem pool_ground : GroundSetLanguage pool poolRule "Atom" where
@@ -1213,7 +1221,7 @@ def pairPool : LanguageDef :=
   { name := "SetReadings.PairPool", types := [⟨"Atom", .ast⟩, ⟨"Pool", .ast⟩],
     terms := [atomRule "A", atomRule "B", atomRule "C", poolRule], equations := [], rewrites := [useAB] }
 
-theorem useAB_ground : GroundSetRule useAB ["A", "B"] ["C"] "rest" := ⟨rfl, rfl, rfl, by decide⟩
+theorem useAB_ground : GroundSetRule useAB ["A", "B"] ["C"] "rest" := ⟨rfl, rfl, rfl, by decide, by decide +kernel⟩
 
 theorem pairPool_ground : GroundSetLanguage pairPool poolRule "Atom" where
   noEquations := rfl

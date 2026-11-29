@@ -29,6 +29,19 @@ theorem encode_object (term : Maude.Term) : isObjectPattern (encode term) = true
   · intro first rest firstIH restIH
     simp only [List.map_cons, isObjectPatternList, firstIH, restIH, Bool.and_self]
 
+theorem encode_canonical (term : Maude.Term) : (encode term).hasCanonicalBinderMetadata = true := by
+  refine Maude.Term.rec
+    (motive_1 := fun term => (encode term).hasCanonicalBinderMetadata = true)
+    (motive_2 := fun terms => Pattern.hasCanonicalBinderMetadataList (terms.map encode) = true)
+    ?_ ?_ ?_ ?_ term
+  · intro name
+    rw [encode, Pattern.hasCanonicalBinderMetadata]
+  · intro id arguments ih
+    simpa only [encode, Pattern.hasCanonicalBinderMetadata] using ih
+  · rfl
+  · intro first rest firstIH restIH
+    simp only [List.map_cons, Pattern.hasCanonicalBinderMetadataList, firstIH, restIH, Bool.and_self]
+
 def assignmentBindings (names : List String) (assignment : Maude.Valuation) : Bindings :=
   names.map fun name => (name, encode (assignment name))
 
@@ -70,15 +83,16 @@ theorem context_lookup_of_mem {declarations : Maude.VariableContext}
 theorem source_valuation_sorted (prepared : Prepared) (ambient declarations : Maude.VariableContext)
     (assignment : Maude.Valuation) (distinct : (declarations.map Prod.fst).Nodup)
     (typed : Maude.TypedValuation prepared.source.signature ambient declarations assignment) :
-    SortedBindingsIn prepared.language (freeContext ambient)
+    SortedBindings prepared.language (freeContext ambient) [] BinderScope.empty
       (declarations.map fun entry => (entry.1, TypeExpr.base entry.2))
       (assignmentBindings (declarations.map Prod.fst) assignment) := by
   intro name type member
   obtain ⟨⟨key, sort⟩, sourceMember, same⟩ := List.mem_map.mp member
   cases same
   rw [assignmentBindings_apply _ assignment (List.mem_map.mpr ⟨(key, sort), sourceMember, rfl⟩)]
-  exact ⟨encode_object _, (prepared_typing_iff prepared ambient (assignment key) sort).mpr
-    (typed key sort (context_lookup_of_mem distinct sourceMember))⟩
+  have valueTyped := (prepared_typing_iff prepared ambient (assignment key) sort).mpr
+    (typed key sort (context_lookup_of_mem distinct sourceMember))
+  exact ⟨valueTyped, encode_canonical _, encode_object _, valueTyped.isWellScopedAt⟩
 
 theorem usedContext_distinct {signature : Maude.Signature} {row : Maude.Row}
     (checked : row.check signature = true) : (row.usedContext.map Prod.fst).Nodup := by
@@ -92,7 +106,7 @@ theorem row_valuation_sorted (prepared : Prepared) (ambient : Maude.VariableCont
     (row : Maude.Row) (assignment : Maude.Valuation)
     (checked : row.check prepared.source.signature = true)
     (typed : Maude.TypedValuation prepared.source.signature ambient row.usedContext assignment) :
-    SortedBindingsIn prepared.language (freeContext ambient) (context row)
+    SortedBindings prepared.language (freeContext ambient) [] BinderScope.empty (context row)
       (assignmentBindings (row.usedContext.map Prod.fst) assignment) :=
   source_valuation_sorted prepared ambient row.usedContext assignment (usedContext_distinct checked) typed
 
@@ -110,7 +124,7 @@ theorem compiled_equation_valuation_sorted (prepared : Prepared) (ambient : Maud
     (produced : equation? prepared.source.signature index row = some equation)
     (checked : row.check prepared.source.signature = true)
     (typed : Maude.TypedValuation prepared.source.signature ambient row.usedContext assignment) :
-    SortedBindingsIn prepared.language (freeContext ambient) equation.typeContext
+    SortedBindings prepared.language (freeContext ambient) [] BinderScope.empty equation.typeContext
       (assignmentBindings (row.usedContext.map Prod.fst) assignment) := by
   rw [equation_context produced]
   exact row_valuation_sorted prepared ambient row assignment checked typed

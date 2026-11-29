@@ -46,7 +46,7 @@ theorem result_instantiated (sites leading items target : Pattern) :
 theorem step (environment : Engine.RelationEnv) (leading items : Pattern) (statements : List Pattern)
     (projected : Reference.itemsInto? items [] = some statements) :
     ReferenceStep.Step environment language (call (source leading items)) (Reference.program statements) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨2,rule,rule_at,initial leading items,?_,extended leading items (Reference.program statements),?_,
     result_instantiated _ _ _ _⟩
   · rw [match_source]

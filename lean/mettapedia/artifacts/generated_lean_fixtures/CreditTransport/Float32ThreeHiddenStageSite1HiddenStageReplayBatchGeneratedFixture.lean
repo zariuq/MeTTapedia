@@ -1,3 +1,4 @@
+import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32FixtureWords
 import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32HiddenStageReplayCertificate
 import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32ThreeHiddenStageSite1AffineSiLUReplayBatchGeneratedFixture
 import Mathlib.Tactic
@@ -19,26 +20,10 @@ noncomputable section
 -- source probe SHA-256: 68a5a3a1aa70540ec9b2f9f2cbe892b52c7c8e579eb2b8a0adb1aba9db262167
 -- affine-SiLU batch SHA-256: 2f3ad1533b91f42eb267228884c4bc1d700f8b455a030731e702090f59992fde
 
-def invocation0Row0Activation : FiniteFloat32Word where
-  word := 0
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row0Error : FiniteFloat32Word where
-  word := 0
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row0Sum : FiniteFloat32Word where
-  word := 0
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row0Center : FiniteFloat32Word where
-  word := 0
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row0Activation := 0
+finite_float32_word invocation0Row0Error := 0
+finite_float32_word invocation0Row0Sum := 0
+finite_float32_word invocation0Row0Center := 0
 def invocation0Row0Add : Float32AddReplay where
   left := invocation0Row0Activation
   right := invocation0Row0Error
@@ -76,26 +61,10 @@ theorem hiddenReplay0_is_accepted : hiddenReplay0.check = true := by
   · exact ⟨(Float32AddMaskReplay.check_eq_true_iff invocation0Row0AddMask).mp
         invocation0Row0AddMask_is_accepted, rfl, rfl⟩
 
-def invocation1Row0Activation : FiniteFloat32Word where
-  word := 0
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation1Row0Error : FiniteFloat32Word where
-  word := 0
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation1Row0Sum : FiniteFloat32Word where
-  word := 0
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation1Row0Center : FiniteFloat32Word where
-  word := 0
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation1Row0Activation := 0
+finite_float32_word invocation1Row0Error := 0
+finite_float32_word invocation1Row0Sum := 0
+finite_float32_word invocation1Row0Center := 0
 def invocation1Row0Add : Float32AddReplay where
   left := invocation1Row0Activation
   right := invocation1Row0Error

@@ -1,3 +1,4 @@
+import Mettapedia.Tools.AuditStandardAxioms
 import Mettapedia.Machines.ContextualCarrierSupport
 import Mettapedia.Machines.ConstraintPropagation
 
@@ -166,13 +167,4 @@ theorem unreachable_cycle_is_discarded (select : Selector (Fin 3)) :
 end Controls
 end Mettapedia.Machines.ConditionalContextProjection
 
-#print axioms Mettapedia.Machines.ConditionalContextProjection.roots_retained
-#print axioms Mettapedia.Machines.ConditionalContextProjection.retained_closed
-#print axioms Mettapedia.Machines.ConditionalContextProjection.retained_least
-#print axioms Mettapedia.Machines.ConditionalContextProjection.restrict_substitution
-#print axioms Mettapedia.Machines.ConditionalContextProjection.conditional_roots_preserved
-#print axioms Mettapedia.Machines.ConditionalContextProjection.retention_policy_independent
-#print axioms Mettapedia.Machines.ConditionalContextProjection.selected_value_support
-#print axioms Mettapedia.Machines.ConditionalContextProjection.Controls.transitive_check_reads
-#print axioms Mettapedia.Machines.ConditionalContextProjection.Controls.value_only_projection_changes_check
-#print axioms Mettapedia.Machines.ConditionalContextProjection.Controls.unreachable_cycle_is_discarded
+#audit_current_standard_axioms

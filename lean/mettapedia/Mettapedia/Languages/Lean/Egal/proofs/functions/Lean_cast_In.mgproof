@@ -1,0 +1,6 @@
+let u. assume Hu: nat_p u.
+let A. let B. let h. assume Hh: h :e Lean_Eq_Prop (LeanSort u) A B. let a. assume Ha: a :e A.
+claim E: A = B.
+{ exact LeanEq_sound (LeanSort u) A B h Hh. }
+rewrite Lean_cast_unfold.
+rewrite <- E. exact Ha.

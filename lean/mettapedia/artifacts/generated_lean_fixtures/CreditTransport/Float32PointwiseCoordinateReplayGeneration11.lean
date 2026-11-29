@@ -1,3 +1,4 @@
+import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32FixtureWords
 import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32WorkNormalizedPointwiseReplay
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
@@ -15,179 +16,43 @@ noncomputable section
 -- Source probe SHA-256: c33008f04e26033d8b26367118057c5b77baeaa5a2539820b3b6e2b6ea68e9c4
 -- Enumerated coordinates: 16.
 
-def beforeWord : FiniteFloat32Word where
-  word := 1065829613
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def declaredDrawWorkWord : FiniteFloat32Word where
-  word := 1073741824
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def afterWord0 : FiniteFloat32Word where
-  word := 1065829598
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def afterWord1 : FiniteFloat32Word where
-  word := 1065829604
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def afterWord2 : FiniteFloat32Word where
-  word := 1065829607
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def afterWord3 : FiniteFloat32Word where
-  word := 1065829607
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def afterWord4 : FiniteFloat32Word where
-  word := 1065829607
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def afterWord5 : FiniteFloat32Word where
-  word := 1065829607
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def afterWord6 : FiniteFloat32Word where
-  word := 1065829607
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def afterWord7 : FiniteFloat32Word where
-  word := 1065829607
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def afterWord8 : FiniteFloat32Word where
-  word := 1065829607
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def afterWord9 : FiniteFloat32Word where
-  word := 1065829608
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def afterWord10 : FiniteFloat32Word where
-  word := 1065829608
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def afterWord11 : FiniteFloat32Word where
-  word := 1065829608
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def afterWord12 : FiniteFloat32Word where
-  word := 1065829608
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def afterWord13 : FiniteFloat32Word where
-  word := 1065829609
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def afterWord14 : FiniteFloat32Word where
-  word := 1065829609
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def afterWord15 : FiniteFloat32Word where
-  word := 1065829609
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word beforeWord := 1065829613
+finite_float32_word declaredDrawWorkWord := 1073741824
+finite_float32_word afterWord0 := 1065829598
+finite_float32_word afterWord1 := 1065829604
+finite_float32_word afterWord2 := 1065829607
+finite_float32_word afterWord3 := 1065829607
+finite_float32_word afterWord4 := 1065829607
+finite_float32_word afterWord5 := 1065829607
+finite_float32_word afterWord6 := 1065829607
+finite_float32_word afterWord7 := 1065829607
+finite_float32_word afterWord8 := 1065829607
+finite_float32_word afterWord9 := 1065829608
+finite_float32_word afterWord10 := 1065829608
+finite_float32_word afterWord11 := 1065829608
+finite_float32_word afterWord12 := 1065829608
+finite_float32_word afterWord13 := 1065829609
+finite_float32_word afterWord14 := 1065829609
+finite_float32_word afterWord15 := 1065829609
 def afterWords : Fin 16 → FiniteFloat32Word :=
   ![afterWord0, afterWord1, afterWord2, afterWord3, afterWord4, afterWord5, afterWord6, afterWord7, afterWord8, afterWord9, afterWord10, afterWord11, afterWord12, afterWord13, afterWord14, afterWord15]
 
-def squaredGradientWeightWord0 : FiniteFloat32Word where
-  word := 949284580
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def squaredGradientWeightWord1 : FiniteFloat32Word where
-  word := 942111197
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def squaredGradientWeightWord2 : FiniteFloat32Word where
-  word := 940306765
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def squaredGradientWeightWord3 : FiniteFloat32Word where
-  word := 938796625
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def squaredGradientWeightWord4 : FiniteFloat32Word where
-  word := 938452060
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def squaredGradientWeightWord5 : FiniteFloat32Word where
-  word := 938052301
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def squaredGradientWeightWord6 : FiniteFloat32Word where
-  word := 937130946
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def squaredGradientWeightWord7 : FiniteFloat32Word where
-  word := 936987927
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def squaredGradientWeightWord8 : FiniteFloat32Word where
-  word := 936633173
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def squaredGradientWeightWord9 : FiniteFloat32Word where
-  word := 936248975
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def squaredGradientWeightWord10 : FiniteFloat32Word where
-  word := 936100079
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def squaredGradientWeightWord11 : FiniteFloat32Word where
-  word := 935943339
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def squaredGradientWeightWord12 : FiniteFloat32Word where
-  word := 935854595
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def squaredGradientWeightWord13 : FiniteFloat32Word where
-  word := 933930607
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def squaredGradientWeightWord14 : FiniteFloat32Word where
-  word := 933604791
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def squaredGradientWeightWord15 : FiniteFloat32Word where
-  word := 933434042
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word squaredGradientWeightWord0 := 949284580
+finite_float32_word squaredGradientWeightWord1 := 942111197
+finite_float32_word squaredGradientWeightWord2 := 940306765
+finite_float32_word squaredGradientWeightWord3 := 938796625
+finite_float32_word squaredGradientWeightWord4 := 938452060
+finite_float32_word squaredGradientWeightWord5 := 938052301
+finite_float32_word squaredGradientWeightWord6 := 937130946
+finite_float32_word squaredGradientWeightWord7 := 936987927
+finite_float32_word squaredGradientWeightWord8 := 936633173
+finite_float32_word squaredGradientWeightWord9 := 936248975
+finite_float32_word squaredGradientWeightWord10 := 936100079
+finite_float32_word squaredGradientWeightWord11 := 935943339
+finite_float32_word squaredGradientWeightWord12 := 935854595
+finite_float32_word squaredGradientWeightWord13 := 933930607
+finite_float32_word squaredGradientWeightWord14 := 933604791
+finite_float32_word squaredGradientWeightWord15 := 933434042
 def squaredGradientWeights : Fin 16 → FiniteFloat32Word :=
   ![squaredGradientWeightWord0, squaredGradientWeightWord1, squaredGradientWeightWord2, squaredGradientWeightWord3, squaredGradientWeightWord4, squaredGradientWeightWord5, squaredGradientWeightWord6, squaredGradientWeightWord7, squaredGradientWeightWord8, squaredGradientWeightWord9, squaredGradientWeightWord10, squaredGradientWeightWord11, squaredGradientWeightWord12, squaredGradientWeightWord13, squaredGradientWeightWord14, squaredGradientWeightWord15]
 
@@ -286,86 +151,22 @@ theorem squaredGradientReplay_descends :
       squaredGradientReplay.beforeReal :=
   squaredGradientReplay.check_sound squaredGradientReplay_is_accepted
 
-def uniformWeightWord0 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def uniformWeightWord1 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def uniformWeightWord2 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def uniformWeightWord3 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def uniformWeightWord4 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def uniformWeightWord5 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def uniformWeightWord6 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def uniformWeightWord7 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def uniformWeightWord8 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def uniformWeightWord9 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def uniformWeightWord10 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def uniformWeightWord11 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def uniformWeightWord12 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def uniformWeightWord13 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def uniformWeightWord14 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def uniformWeightWord15 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word uniformWeightWord0 := 1065353216
+finite_float32_word uniformWeightWord1 := 1065353216
+finite_float32_word uniformWeightWord2 := 1065353216
+finite_float32_word uniformWeightWord3 := 1065353216
+finite_float32_word uniformWeightWord4 := 1065353216
+finite_float32_word uniformWeightWord5 := 1065353216
+finite_float32_word uniformWeightWord6 := 1065353216
+finite_float32_word uniformWeightWord7 := 1065353216
+finite_float32_word uniformWeightWord8 := 1065353216
+finite_float32_word uniformWeightWord9 := 1065353216
+finite_float32_word uniformWeightWord10 := 1065353216
+finite_float32_word uniformWeightWord11 := 1065353216
+finite_float32_word uniformWeightWord12 := 1065353216
+finite_float32_word uniformWeightWord13 := 1065353216
+finite_float32_word uniformWeightWord14 := 1065353216
+finite_float32_word uniformWeightWord15 := 1065353216
 def uniformWeights : Fin 16 → FiniteFloat32Word :=
   ![uniformWeightWord0, uniformWeightWord1, uniformWeightWord2, uniformWeightWord3, uniformWeightWord4, uniformWeightWord5, uniformWeightWord6, uniformWeightWord7, uniformWeightWord8, uniformWeightWord9, uniformWeightWord10, uniformWeightWord11, uniformWeightWord12, uniformWeightWord13, uniformWeightWord14, uniformWeightWord15]
 

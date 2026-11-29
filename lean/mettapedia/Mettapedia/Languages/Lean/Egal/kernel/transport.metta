@@ -4,18 +4,18 @@
 ; the transport export (artifacts/lean-declarations/transport/proofs.metta).
 ; A transported theorem states what the reading's cited lemma states: a type
 ; is any set, a term lies in its type, a hypothesis is the proof value of its
-; proposition, and then 0 :e P.  Its proof is Lean's term, followed: an
+; proposition, and then 0 :e P.  Its proof is Lean's term, translated: an
 ; abstraction is a binder of the context, and the kernel's prover makes only
 ; the side conditions the term leaves to definition.  A theorem whose
 ; statement or proof applies a quotient primitive at a level this reading does
-; not interpret (TransportOutsideProfile C PART WHY) is not followed; where a
+; not interpret (TransportOutsideProfile C PART WHY) is not translated; where a
 ; library theorem states the same, it is cited instead (TrFoundation).
 ;
 ;   (tr:claim C)      the kernel proposition C states, or None
-;   (tr:prove E C)    the kernel theorem of (tr:claim C), or (Unfollowed C WHY)
+;   (tr:prove E C)    the kernel theorem of (tr:claim C), or (Untranslated C WHY)
 ;   (tr:prove-with E C PROOF)
-;                     the same, following PROOF in place of Lean's (a control: a
-;                     proof of another statement must not follow)
+;                     the same, translating PROOF in place of Lean's (a control: a
+;                     proof of another statement must be refused)
 
 ; The export keeps the proofs inside terms, (by p), for the way back to Lean.  This reading
 ; is of sets, where a proof is 0 whatever its term: each is read as (proof).
@@ -99,31 +99,31 @@
             ((hyp $g $Q) (cons-atom (hyp $g (csubst $Q (($h (proof))))) $rest))
             ($b (cons-atom $b $rest)))))))
 
-; The proof followed.  Each binder of the statement takes one abstraction of
+; The proof translated.  Each binder of the statement takes one abstraction of
 ; the proof; SENV names the statement's variables and PENV the proof's (the
 ; two may name one variable differently).  Then the body is proved, and the
 ; theorem is closed over the context.
 (= (tr:prove $E $c) (tr:prove-with $E $c (tr:proof-of $c)))
 (= (tr:prove-with $E $c $proof)
    (let $outside (collapse (match &self (TransportOutsideProfile $c $part $why) ($part $why)))
-     (if (not (== $outside ())) (Unfollowed $c (outside-profile (car-atom $outside)))
+     (if (not (== $outside ())) (Untranslated $c (outside-profile (car-atom $outside)))
          (case (tr:stated $c)
            (((Stated $bs $P)
-             (if (== $proof None) (Unfollowed $c no-proof)
-                 (tr:follow-levels $E (mg:empty-context) (tr:levels-of $c) $bs $P $proof () () ())))
-            ($other (Unfollowed $c no-statement)))))))
+             (if (== $proof None) (Untranslated $c no-proof)
+                 (tr:translate-levels $E (mg:empty-context) (tr:levels-of $c) $bs $P $proof () ((hyps)) ())))
+            ($other (Untranslated $c no-statement)))))))
 ; Each level parameter: a variable of the logic and the hypothesis that it is a natural
 ; number; Lean's proof has no abstraction for it.
-(= (tr:follow-levels $E $ctx $ls $bs $P $proof $senv $penv $kinds)
-   (if (== $ls ()) (tr:follow-binders $E $ctx $bs $P $proof $senv $penv $kinds)
+(= (tr:translate-levels $E $ctx $ls $bs $P $proof $senv $penv $kinds)
+   (if (== $ls ()) (tr:translate-binders $E $ctx $bs $P $proof $senv $penv $kinds)
        (case (mg:try-term-binder (eq:theory $E) $ctx (Tp.base 0))
-         (((Error $c $w) (Unfollowed level-binder $w))
+         (((Error $c $w) (Untranslated level-binder $w))
           ($c1 (case (mg:try-proof-binder (eq:theory $E) $c1 (tr:nat-p (Tm.db 0)))
-                 (((Error $c2 $w2) (Unfollowed level-binder $w2))
-                  ($c2 (tr:follow-levels $E $c2 (cdr-atom $ls) $bs $P $proof
+                 (((Error $c2 $w2) (Untranslated level-binder $w2))
+                  ($c2 (tr:translate-levels $E $c2 (cdr-atom $ls) $bs $P $proof
                          (cons-atom (car-atom $ls) $senv) (cons-atom (car-atom $ls) $penv) (cons-atom V $kinds))))))))))
-(= (tr:follow-binders $E $ctx $bs $P $proof $senv $penv $kinds)
-   (if (== $bs ()) (tr:closed $E $kinds (tr:follow $E $ctx $penv (tr:hyps-of $ctx) (tr:renamed $P $senv $penv) $proof))
+(= (tr:translate-binders $E $ctx $bs $P $proof $senv $penv $kinds)
+   (if (== $bs ()) (tr:closed $E $kinds (tr:translate $E $ctx $penv (tr:renamed $P $senv $penv) $proof))
        (case $proof
          (((plam $x $T $body)
            (let $rest (cdr-atom $bs)
@@ -133,13 +133,13 @@
                 ((term $v $D) (tr:bind-term $E $ctx (tr:renamed $D $senv $penv) $rest $P $body (cons-atom $v $senv) (cons-atom $x $penv) $kinds))
                 ((hyp $h $Q)
                  (case (mg:try-proof-binder (eq:theory $E) $ctx (typ:member (tr:zero) (tr:wire (tr:renamed $Q $senv $penv) $penv)))
-                   (((Error $call $why) (Unfollowed binder $why))
-                    ($c1 (let $kept (tr:note-hyp $c1 $x)
-                           (tr:follow-binders $E $c1 (tr:proof-for-all $rest $h) (csubst $P (($h (proof)))) $body $senv $penv (cons-atom H $kinds)))))))))))
+                   (((Error $call $why) (Untranslated binder $why))
+                    ($c1 (tr:translate-binders $E $c1 (tr:proof-for-all $rest $h) (csubst $P (($h (proof)))) $body $senv
+                           (tr:with-hyp $penv $x (length-of (mg:hypotheses $ctx))) (cons-atom H $kinds))))))))))
           ($other
            (case (tr:eta $proof (car-atom $bs))
-             (((Eta $x $applied) (tr:follow-binders $E $ctx $bs $P (plam $x none $applied) $senv $penv $kinds))
-              ($none (Unfollowed binders $other)))))))))
+             (((Eta $x $applied) (tr:translate-binders $E $ctx $bs $P (plam $x none $applied) $senv $penv $kinds))
+              ($none (Untranslated binders $other)))))))))
 ; A proof shorter than its statement (Lean's term eta-reduced): the binder is
 ; taken, and the proof is applied to it, a variable as a term, a hypothesis as
 ; a proof.
@@ -161,29 +161,42 @@
 ; hypothesis that it lies in D.  D is in the proof's names.
 (= (tr:bind-term $E $ctx $D $rest $P $body $senv $penv $kinds)
    (case (mg:try-term-binder (eq:theory $E) $ctx (Tp.base 0))
-     (((Error $call $why) (Unfollowed binder $why))
-      ($c1 (if (== $D None) (tr:follow-binders $E $c1 $rest $P $body $senv $penv (cons-atom T $kinds))
+     (((Error $call $why) (Untranslated binder $why))
+      ($c1 (if (== $D None) (tr:translate-binders $E $c1 $rest $P $body $senv $penv (cons-atom T $kinds))
                (case (mg:try-proof-binder (eq:theory $E) $c1 (typ:member (Tm.db 0) (mgt:shift (tr:wire-type $D (cdr-atom $penv)) 1 0)))
-                 (((Error $call2 $why2) (Unfollowed binder $why2))
-                  ($c2 (tr:follow-binders $E $c2 $rest $P $body $senv $penv (cons-atom V $kinds))))))))))
+                 (((Error $call2 $why2) (Untranslated binder $why2))
+                  ($c2 (tr:translate-binders $E $c2 $rest $P $body $senv $penv (cons-atom V $kinds))))))))))
 ; The statement's variables under the proof's names.
 (= (tr:renamed $P $senv $penv)
    (if (== $senv ()) $P
        (let $s (car-atom $senv)
          (let $p (car-atom $penv)
            (tr:renamed (if (== $s $p) $P (csubst $P (($s (var $p))))) (cdr-atom $senv) (cdr-atom $penv))))))
-; Which hypotheses of a context are Lean's (a proof variable of the
-; statement): (TrHyp CTX NAME) rows; the kernel numbers hypotheses from the
-; innermost, so a name's number is its place in the context's list.
-(= (tr:note-hyp $ctx $x) (add-atom &self (TrHyp $ctx $x)))
-(= (tr:hyps-of $ctx) ())
+; The proof's names: ENV lists the variables of the logic, innermost first, as the
+; kernel numbers them; its last entry, (hyps (X O) ..), keeps for each proof variable X
+; how many hypotheses come before the one the translation uses for it, newest first: a
+; hypothesis of the statement (no variable of the logic stands for it), or for a
+; variable an abstraction binds, its membership, then the fact of 0 its body is given.
+(= (tr:with-hyp $env $x $o)
+   (if (== $env ()) ()
+       (let $first (car-atom $env)
+         (if (== (cdr-atom $env) ())
+             (if (tr:is-kept-hyps $first) (cons-atom (cons-atom hyps (cons-atom ($x $o) (cdr-atom $first))) ()) $env)
+             (cons-atom $first (tr:with-hyp (cdr-atom $env) $x $o))))))
+(= (tr:is-kept-hyps $e)
+   (if (== (get-metatype $e) Expression) (if (== $e ()) False (== (car-atom $e) hyps)) False))
+(= (tr:hyps-kept $env)
+   (if (== $env ()) ()
+       (if (== (cdr-atom $env) ())
+           (let $last (car-atom $env) (if (tr:is-kept-hyps $last) (cdr-atom $last) ()))
+           (tr:hyps-kept (cdr-atom $env)))))
 ; The theorem closed over the context in the order of the statement's
 ; binders, innermost first: a hypothesis is discharged; a term variable has
 ; its membership discharged and is generalized; a type is generalized.  So it
 ; states what the claim states.
 (= (tr:closed $E $kinds $theorem)
    (case $theorem
-     (((Unfollowed $a $b) (Unfollowed $a $b))
+     (((Untranslated $a $b) (Untranslated $a $b))
       ($thm (tr:close-kinds $thm $kinds)))))
 (= (tr:close-kinds $thm $kinds)
    (if (== $kinds ()) $thm
@@ -194,53 +207,88 @@
                           (((Error $c $w) (Error $c $w))
                            ($t1 (mg:try-term-lam $t1)))))))
          (case $next
-           (((Error $c $w) (Unfollowed closing $w))
+           (((Error $c $w) (Untranslated closing $w))
             ($t (tr:close-kinds $t (cdr-atom $kinds))))))))
 ; The body.  A goal is a kernel proposition 0 :e T in CTX; the proof's terms
-; are in ENV's names.  A proof goal is followed by Lean's term, node by node:
+; are in ENV's names.  A proof goal is translated from Lean's term, node by node:
 ; the kernel's prover makes only the side conditions the term leaves to
 ; definition (that a term lies in its type, a constructor's premises, a
-; canonical form), never a proof goal by itself, so that a theorem followed is
-; Lean's proof followed.  Every result is restated as its goal.
-(= (tr:follow $E $ctx $env $hyps $P $proof)
-   (tr:follow-goal $E $ctx $env (typ:member (tr:zero) (tr:wire $P $env)) $proof))
-(= (tr:follow-goal $E $ctx $env $goal $proof)
-   (tr:follow-by-term $E $ctx $env $goal $proof))
-(= (tr:follow-by-term $E $ctx $env $goal $proof)
+; canonical form), never a proof goal by itself, so that a theorem translated is
+; Lean's proof translated.  Every result is restated as its goal.
+(= (tr:translate $E $ctx $env $P $proof)
+   (tr:translate-goal $E $ctx $env (typ:member (tr:zero) (tr:wire $P $env)) $proof))
+(= (tr:translate-goal $E $ctx $env $goal $proof)
+   (let $by-term (tr:translate-by-term $E $ctx $env $goal $proof)
+     (case $by-term
+       (((Untranslated restate $at)
+         (if (== $at $goal) (tr:translate-eta $E $ctx $env $goal $proof $by-term) $by-term))
+        ($other $by-term)))))
+; Lean's eta: a proof that takes one more argument (a theorem, a constructor, a
+; recursor or a hypothesis given fewer arguments than it takes) is the
+; abstraction of its application, fun x => p x.  Where it is not restated as a
+; product it stands against, it is translated so; the new argument is a proof
+; where the product's domain is a proposition, a term otherwise.
+(= (tr:translate-eta $E $ctx $env $goal $proof $failed)
+   (case (tr:product-parts $E $ctx (tr:goal-type $goal))
+     (((Parts $A $F $B)
+       (let $x (eta (tr:length $env))
+         (case (tr:eta-applied $proof (if (== (tr:prop-of $E $ctx $A) None) (var $x) (phyp $x ())))
+           ((None $failed)
+            ($applied (tr:translate-lam $E $ctx $env $goal $x $applied))))))
+      ($other $failed))))
+; A type's product: as written, by its head's definition (Not p is p -> False), or as
+; its value; tr:translate-lam opens the goal the same way.
+(= (tr:product-parts $E $ctx $T)
+   (let $direct (tr:pi-parts (mgt:beta $T))
+     (if (== $direct None)
+         (let $open (typ:unfold-head $T)
+           (if (== $open None)
+               (tr:pi-parts (mgt:beta (conv:result $T (conv:run $E $ctx (Cv.strong (egal:evaluator)) $T))))
+               (tr:pi-parts (mgt:beta $open))))
+         $direct)))
+(= (tr:eta-applied $proof $arg)
    (case $proof
-     (((plam $x $T $body) (tr:follow-lam $E $ctx $env $goal $x $body))
-      ((phave $fact $by $body) (tr:follow-have $E $ctx $env $goal $fact $by $body))
-      ((phyp $h $args) (tr:follow-hyp $E $ctx $env $goal $h $args))
-      ((pcite propext $args) (tr:follow-propext $E $ctx $env $goal $args))
-      ((pcite $c $args) (tr:follow-cite $E $ctx $env $goal $c $args))
-      ((pctor $c $args) (tr:follow-proof-ok $E $ctx $env $goal $c $args))
-      ((prec Eq.rec $args) (tr:follow-eq-rec $E $ctx $env $goal $args))
-      ((prec $r $args) (tr:follow-proof-ok $E $ctx $env $goal $r $args))
-      ((pproj $S $i $x $args) (tr:follow-proj $E $ctx $env $goal $S $i $x $args))
-      ($other (Unfollowed (tr:head-of $proof) $goal)))))
+     (((pcite $c $args) (pcite $c (append-lists $args ($arg))))
+      ((pctor $c $args) (pctor $c (append-lists $args ($arg))))
+      ((prec $r $args) (prec $r (append-lists $args ($arg))))
+      ((phyp $h $args) (phyp $h (append-lists $args ($arg))))
+      ($other None))))
+(= (tr:length $l) (if (== $l ()) 0 (+ 1 (tr:length (cdr-atom $l)))))
+(= (tr:translate-by-term $E $ctx $env $goal $proof)
+   (case $proof
+     (((plam $x $T $body) (tr:translate-lam $E $ctx $env $goal $x $body))
+      ((phave $fact $by $body) (tr:translate-have $E $ctx $env $goal $fact $by $body))
+      ((phyp $h $args) (tr:translate-hyp $E $ctx $env $goal $h $args))
+      ((pcite propext $args) (tr:translate-propext $E $ctx $env $goal $args))
+      ((pcite $c $args) (tr:translate-cite $E $ctx $env $goal $c $args))
+      ((pctor $c $args) (tr:translate-proof-ok $E $ctx $env $goal $c $args))
+      ((prec Eq.rec $args) (tr:translate-eq-rec $E $ctx $env $goal $args))
+      ((prec $r $args) (tr:translate-proof-ok $E $ctx $env $goal $r $args))
+      ((pproj $S $i $x $args) (tr:translate-proj $E $ctx $env $goal $S $i $x $args))
+      ($other (Untranslated (tr:head-of $proof) $goal)))))
 ; The projection of a structure's proof field (LeanProofProjection F S ctor i
 ; np): the reader's theorem for Lean's projection F (proved from S's
 ; elimination and the field's guard), at S's parameters, read from the
 ; value's type, and at the value; further arguments apply it as a hypothesis
 ; is applied.
-(= (tr:follow-proj $E $ctx $env $goal $S $i $x $args)
+(= (tr:translate-proj $E $ctx $env $goal $S $i $x $args)
    (let $found (collapse (match &self (LeanProofProjection $f $S $c $i $np) (Proj $f $np)))
-     (if (== $found ()) (tr:follow-data-proj $E $ctx $env $goal $S $i $x $args)
+     (if (== $found ()) (tr:translate-data-proj $E $ctx $env $goal $S $i $x $args)
          (case (car-atom $found)
            (((Proj $f $np)
              (case (mg:try-known-in (eq:theory $E) $ctx (egal:id (format-args "{}_proof" ((egal $f)))))
-               (((Error $c1 $w1) (Unfollowed (no-proof-projection $f) $w1))
+               (((Error $c1 $w1) (Untranslated (no-proof-projection $f) $w1))
                 ($thm
                   (let $v (tr:wire (tr:value $x) $env)
                     (case (typ:infer $E $ctx () $v)
-                      ((None (Unfollowed (untyped-value $S) $goal))
+                      ((None (Untranslated (untyped-value $S) $goal))
                        ((Typed $T $typed)
                         (case (tr:apply-steps $thm (tr:param-steps $E $ctx (tr:last-n (tr:type-args $T ()) $np)))
-                          (((Error $c2 $w2) (Unfollowed proj-params $w2))
+                          (((Error $c2 $w2) (Untranslated proj-params $w2))
                            ($t1 (case (tr:apply-steps $t1 ((T $v) (P $typed)))
-                                  (((Error $c3 $w3) (Unfollowed proj-value $w3))
+                                  (((Error $c3 $w3) (Untranslated proj-value $w3))
                                    ($t2 (case (tr:hyp-apply $E $ctx $env $t2 $args)
-                                          (((Unfollowed $a $b) (Unfollowed $a $b))
+                                          (((Untranslated $a $b) (Untranslated $a $b))
                                            ($t3 (tr:as-goal $E $ctx $t3 $goal)))))))))))))))))))))))
 ; The arguments of a type that is a family applied to them, in order.
 (= (tr:type-args $T $acc)
@@ -261,33 +309,34 @@
 (= (tr:goal-type $goal) (case (typ:parts $goal) (((Member $z $T) $T) ($other None))))
 
 ; An abstraction against a product Pi A F: x is a variable lying in A; the
-; body is followed against F's body; the theorem is discharged and
+; body is translated against F's body; the theorem is discharged and
 ; generalized, and Pi_0_In gives 0 :e Pi A F.
 (= (tr:pi-parts $T)
    (case $T
      (((Tm.app (Tm.app (Tm.named $pi) $A) (Tm.lam $ty $B))
        (if (== $pi (egal:id "Pi")) (Parts $A (Tm.lam $ty $B) $B) None))
       ($other None))))
-(= (tr:follow-lam $E $ctx $env $goal $x $body)
+(= (tr:translate-lam $E $ctx $env $goal $x $body)
    (case (tr:pi-parts (mgt:beta (tr:goal-type $goal)))
      (((Parts $A $F $B)
        (case (mg:try-term-binder (eq:theory $E) $ctx (Tp.base 0))
-         (((Error $c $w) (Unfollowed lam-binder $w))
+         (((Error $c $w) (Untranslated lam-binder $w))
           ($c1 (case (mg:try-proof-binder (eq:theory $E) $c1 (typ:member (Tm.db 0) (mgt:shift $A 1 0)))
-                 (((Error $c $w) (Unfollowed lam-hyp $w))
-                  ($c2 (let $inner (tr:follow-under $E $c2 (cons-atom $x $env) (mgt:shift $A 1 0) (typ:member (tr:zero) $B) $body)
+                 (((Error $c $w) (Untranslated lam-hyp $w))
+                  ($c2 (let $inner (tr:translate-under $E $c2 (tr:with-hyp (cons-atom $x $env) $x (length-of (mg:hypotheses $c1)))
+                                                        (mgt:shift $A 1 0) (typ:member (tr:zero) $B) $body)
                          (case $inner
-                           (((Unfollowed $a $b) (Unfollowed $a $b))
+                           (((Untranslated $a $b) (Untranslated $a $b))
                             ($thm (tr:pi-intro $E $ctx $A $F $thm $goal))))))))))))
-      ($other (tr:follow-lam-opened $E $ctx $env $goal $x $body)))))
+      ($other (tr:translate-lam-opened $E $ctx $env $goal $x $body)))))
 (= (tr:pi-intro $E $ctx $A $F $thm $goal)
    (case (mg:try-proof-lam $thm)
-     (((Error $c $w) (Unfollowed discharge $w))
+     (((Error $c $w) (Untranslated discharge $w))
       ($t1 (case (mg:try-term-lam $t1)
-             (((Error $c $w) (Unfollowed generalize $w))
+             (((Error $c $w) (Untranslated generalize $w))
               ($t2 (let $pi (mg:known-in (eq:theory $E) $ctx (egal:id "Pi_0_In"))
                      (case (tr:apply-steps $pi ((T $A) (T $F) (P $t2)))
-                       (((Error $c $w) (Unfollowed pi-0-in $w))
+                       (((Error $c $w) (Untranslated pi-0-in $w))
                         ($p3 (tr:as-goal $E $ctx $p3 $goal))))))))))))
 ; A theorem restated as the goal, where the kernel finds them convertible, or,
 ; for two memberships of one element, where the two types have one value under
@@ -302,72 +351,163 @@
      ((((Member $z1 $T1) (Member $z $T))
        (if (== $z1 $z)
            (let $r (typ:retype-inside $E $ctx $z $T1 $T $thm)
-             (if (== $r None) (Unfollowed restate $goal) $r))
-           (Unfollowed restate $goal)))
-      ($other (Unfollowed restate $goal)))))
-(= (tr:follow-hyp $E $ctx $env $goal $h $args)
-   (let* (($t (tr:wire (apv (var $h) (tr:values $args)) $env)) ($T (tr:goal-type $goal))
-          ($typed (typ:prove $E $ctx () (typ:member $t $T))))
-     (if (== $typed None)
-         (tr:follow-proof-hyp $E $ctx $env $goal $args 0 (length-of (mg:hypotheses $ctx)) ())
-         (tr:zero-in $E $ctx $t $T $typed $goal))))
+             (if (== $r None) (tr:as-goal-in-guard $E $ctx $thm $goal $T) $r))
+           (Untranslated restate $goal)))
+      ($other (Untranslated restate $goal)))))
+; A goal 0 :e {z :e 1 | z :e P}, the guard of a proof field (Lean_ProofField P,
+; unfolded): the theorem restated as 0 :e P, and Lean_ProofField_intro.
+(= (tr:as-goal-in-guard $E $ctx $thm $goal $T)
+   (case $T
+     (((Tm.app (Tm.app (Tm.named $sep) $one) (Tm.lam $ty $body))
+       (if (and (== $sep (egal:id "Sep")) (== $one (wire:literal 1)))
+           (case (typ:parts $body)
+             (((Member (Tm.db 0) $P)
+               (let $p (mgt:beta (Tm.app (Tm.lam $ty $P) (tr:zero)))
+                 (case (tr:as-goal $E $ctx $thm (typ:member (tr:zero) $p))
+                   (((Untranslated $a $b) (Untranslated restate $goal))
+                    ($in (case (tr:apply-steps (mg:known-in (eq:theory $E) $ctx (egal:id "Lean_ProofField_intro"))
+                                               ((T $p) (P $in)))
+                           (((Error $c $w) (Untranslated restate $goal))
+                            ($guarded (let $r (collapse (mg:exact (eq:theory $E) $ctx $goal $guarded))
+                                        (if (== $r ()) (Untranslated restate $goal) (car-atom $r)))))))))))
+              ($no (Untranslated restate $goal))))
+           (Untranslated restate $goal)))
+      ($other (Untranslated restate $goal)))))
+; A hypothesis of the statement is no variable of the logic: H applied has no reading as a
+; term, and only the hypothesis itself is tried.
+(= (tr:translate-hyp $E $ctx $env $goal $h $args)
+   (if (== (tr:position $h $env 0) None)
+       (tr:translate-proof-hyp-named $E $ctx $env $goal $h $args)
+       (let* (($t (tr:wire (apv (var $h) (tr:values $args)) $env)) ($T (tr:goal-type $goal))
+              ($typed (typ:prove $E $ctx () (typ:member $t $T))))
+         (if (== $typed None)
+             (tr:translate-proof-hyp-named $E $ctx $env $goal $h $args)
+             (tr:zero-in $E $ctx $t $T $typed $goal)))))
+; Lean names the hypothesis it uses, and that one is tried first; only if it is refused are
+; all the context's hypotheses tried (any hypothesis the kernel accepts proves the goal).
+(= (tr:translate-proof-hyp-named $E $ctx $env $goal $h $args)
+   (let* (($n (length-of (mg:hypotheses $ctx))) ($p (tr:hyp-index $E $ctx $env $h $n)))
+     (if (== $p None) (tr:translate-proof-hyp $E $ctx $env $goal $args 0 $n ())
+         (case (tr:hyp-at $E $ctx $env $goal $args $p)
+           ((None (tr:translate-proof-hyp $E $ctx $env $goal $args 0 $n ()))
+            ($ok $ok))))))
+; Where the hypothesis Lean names stands among the context's N, numbered from the innermost:
+; ENV's last entry keeps how many hypotheses come before it.
+(= (tr:hyp-index $E $ctx $env $h $n) (tr:kept-hyp-index (tr:hyps-kept $env) $h $n))
+(= (tr:kept-hyp-index $known $h $n)
+   (if (== $known ()) None
+       (case (car-atom $known)
+         ((($x $o) (if (== $x $h) (- (- $n 1) $o) (tr:kept-hyp-index (cdr-atom $known) $h $n)))
+          ($other None)))))
+(= (tr:hyp-at $E $ctx $env $goal $args $i)
+   (case (tr:hyp-apply $E $ctx $env (mg:hyp (eq:theory $E) $ctx $i) $args)
+     (((Untranslated $a $b) None)
+      ($done (case (tr:as-goal-opened $E $ctx $done $goal)
+               (((Untranslated $a2 $b2) None)
+                ($ok $ok)))))))
+(= (tr:position $x $l $i)
+   (if (== $l ()) None (if (== (car-atom $l) $x) $i (tr:position $x (cdr-atom $l) (+ $i 1)))))
 ; A hypothesis that is a proof (its value 0) of a product of propositions,
 ; applied to arguments: each argument instantiates it by Pi_0_ap, a term typed
-; by the prover, a proof followed as its goal.  Which hypothesis of the context
-; Lean's name is need not be tracked: each is tried, and the kernel accepts
-; only one whose instance is the goal (any one is as good, every proof is 0).
-(= (tr:follow-proof-hyp $E $ctx $env $goal $args $i $n $tried)
-   (if (>= $i $n) (Unfollowed hypothesis (Refused (Goal (egal:text $goal)) (Arguments $args) (Tried $tried)))
+; by the prover, a proof translated as its goal.  Each hypothesis is tried in turn,
+; and the kernel accepts only one whose instance is the goal (any one is as good,
+; every proof is 0).
+(= (tr:translate-proof-hyp $E $ctx $env $goal $args $i $n $tried)
+   (if (>= $i $n) (Untranslated hypothesis (Refused (Goal (egal:text $goal)) (Arguments $args) (Tried $tried)))
        (case (tr:hyp-apply $E $ctx $env (mg:hyp (eq:theory $E) $ctx $i) $args)
-         (((Unfollowed $a $b)
-           (tr:follow-proof-hyp $E $ctx $env $goal $args (+ $i 1) $n (cons-atom (At $i $a $b) $tried)))
+         (((Untranslated $a $b)
+           (tr:translate-proof-hyp $E $ctx $env $goal $args (+ $i 1) $n (cons-atom (At $i $a $b) $tried)))
           ($done (case (tr:as-goal-opened $E $ctx $done $goal)
-                   (((Unfollowed $a $b)
-                     (tr:follow-proof-hyp $E $ctx $env $goal $args (+ $i 1) $n
+                   (((Untranslated $a $b)
+                     (tr:translate-proof-hyp $E $ctx $env $goal $args (+ $i 1) $n
                        (cons-atom (At $i applied (egal:text (mgt:beta (mg:proposition $done)))) $tried)))
                     ($ok $ok))))))))
 (= (tr:hyp-apply $E $ctx $env $thm $args)
+   (let $doomed (tr:doomed-any $args)
+     (if (not (== $doomed None)) $doomed (tr:hyp-apply-each $E $ctx $env $thm $args))))
+(= (tr:hyp-apply-each $E $ctx $env $thm $args)
    (if (== $args ()) $thm
        (case (tr:pi-parts (mgt:beta (tr:goal-type (mgt:beta (mg:proposition $thm)))))
          (((Parts $A $F $B)
            (let* (($a (car-atom $args))
                   ($v (tr:wire (tr:value $a) $env))
                   ($in (typ:member $v $A))
-                  ($by (if (tr:is-proof $a) (tr:follow-goal $E $ctx $env $in $a) (typ:prove $E $ctx () $in))))
+                  ($by (if (tr:is-proof $a) (tr:translate-goal $E $ctx $env $in $a) (typ:prove $E $ctx () $in))))
              (case $by
-               (((Unfollowed $x $y) (Unfollowed $x $y))
-                (None (Unfollowed hypothesis-argument $in))
+               (((Untranslated $x $y) (Untranslated $x $y))
+                (None (Untranslated hypothesis-argument $in))
                 ($hv (case (tr:apply-steps (mg:known-in (eq:theory $E) $ctx (egal:id "Pi_0_ap")) ((T $A) (T $F) (P $thm) (T $v) (P $hv)))
-                       (((Error $c $w) (Unfollowed pi-0-ap $w))
+                       (((Error $c $w) (Untranslated pi-0-ap $w))
                         ($next (tr:hyp-apply $E $ctx $env $next (cdr-atom $args))))))))))
           ($other (tr:hyp-apply-opened $E $ctx $env $thm $args))))))
+; The proof, 0, in T; restated as its goal, a guard opened first where T is one (the proof
+; field of a subtype lies in its guard; the goal states the proposition).
 (= (tr:zero-in $E $ctx $t $T $typed $goal)
    (let $prop (tr:prop-of $E $ctx $T)
-     (if (== $prop None) (Unfollowed not-a-proposition $goal)
+     (if (== $prop None) (Untranslated not-a-proposition $goal)
          (case (tr:apply-steps (mg:known-in (eq:theory $E) $ctx (egal:id "Lean_prop_0_of")) ((T $T) (P $prop) (T $t) (P $typed)))
-           (((Error $c $w) (Unfollowed prop-0-of $w))
-            ($a4 (tr:as-goal $E $ctx $a4 $goal)))))))
+           (((Error $c $w) (Untranslated prop-0-of $w))
+            ($a4 (tr:as-goal-opened $E $ctx $a4 $goal)))))))
 
 ; A theorem applied to arguments: its transported theorem, kept once.
-(= (tr:follow-cite $E $ctx $env $goal $c $args)
+(= (tr:translate-cite $E $ctx $env $goal $c $args)
    (case (tr:theorem-name $E $c)
-     (((Unfollowed $a $b) (Unfollowed (cites $c) $a))
+     (((Untranslated $a $b) (Untranslated (cites $c) $a))
       ($name (tr:known-at $E $ctx $env $goal (mg:known-in (eq:theory $E) $ctx $name) $args)))))
 ; A constructor or a recursor of a proposition, read as Lean states its type:
 ; the family's lemma that 0 lies there (Lean_F_C_proof_ok, Lean_F_rec_proof_ok),
 ; instantiated at the arguments in Lean's order.
-(= (tr:follow-proof-ok $E $ctx $env $goal $c $args)
+(= (tr:translate-proof-ok $E $ctx $env $goal $c $args)
    (case (mg:try-known-in (eq:theory $E) $ctx (egal:id (format-args "{}_proof_ok" ((egal $c)))))
-     (((Error $x $w) (Unfollowed (no-proof-ok $c) $goal))
+     (((Error $x $w) (Untranslated (no-proof-ok $c) $goal))
       ($thm (tr:known-at $E $ctx $env $goal $thm $args)))))
 ; A known instantiated at the arguments, then restated as the goal.
 (= (tr:known-at $E $ctx $env $goal $thm $args)
-   (case (tr:instantiate $E $ctx $env $thm $args)
-     (((Unfollowed $a $b) (Unfollowed $a $b))
-      ($done (tr:as-goal $E $ctx $done $goal)))))
+   (let $doomed (if (== (tr:doomed-any $args) None) None (tr:doomed $env (mgt:beta (mg:proposition $thm)) $args))
+     (if (not (== $doomed None)) $doomed
+         (case (tr:instantiate $E $ctx $env $thm $args)
+           (((Untranslated $a $b) (Untranslated $a $b))
+            ($done (tr:as-goal $E $ctx $done $goal)))))))
+; The arguments a known certainly translates as proofs, read from its statement as
+; tr:instantiate fills it (only where some argument cites a theorem kept untranslated):
+; one citing such a theorem fails wherever it stands, so the known fails at once, for
+; that reason, before the arguments ahead of it are translated.
+(= (tr:doomed $env $p $args)
+   (if (== $args ()) None
+       (let* (($a (car-atom $args)) ($rest (cdr-atom $args)))
+         (case $p
+           (((Tm.all $T $body)
+             (let $v (tr:value-at $T $a $env)
+               (case $v
+                 (((Untranslated $u $w) None)
+                  ($val (tr:doomed-after $env (mgt:beta (mgt:inst $body $val)) $body $a $val $rest))))))
+            ((Tm.imp $premise $more) (tr:doomed-or (tr:doomed-proof $a) $env (mgt:beta $more) $rest))
+            ($other (tr:doomed-any $args)))))))
+(= (tr:doomed-after $env $p $body $a $val $rest)
+   (case $p
+     (((Tm.imp $premise $more)
+       (if (and (tr:types-bound $body) (tr:types-value $premise $val))
+           (tr:doomed-or (tr:doomed-proof $a) $env (mgt:beta $more) $rest)
+           (if (== $premise (tr:nat-p $val)) (tr:doomed $env (mgt:beta $more) $rest) (tr:doomed $env $p $rest))))
+      ($other (tr:doomed $env $p $rest)))))
+(= (tr:doomed-or $d $env $p $rest) (if (== $d None) (tr:doomed $env $p $rest) $d))
+; Arguments applied as a hypothesis is applied: each proof among them is translated.
+(= (tr:doomed-any $args)
+   (if (== $args ()) None
+       (let $d (tr:doomed-proof (car-atom $args)) (if (== $d None) (tr:doomed-any (cdr-atom $args)) $d))))
+(= (tr:doomed-proof $a) (if (tr:is-proof $a) (tr:cites-untranslated $a) None))
+(= (tr:cites-untranslated $a)
+   (case $a
+     (((pcite $c $args)
+       (if (== $c propext) None
+           (if (== (collapse (match &self (TrFoundation $c $lib) $lib)) ())
+               (let $left (collapse (match &self (TrUntranslated $c $why $at) $why))
+                 (if (== $left ()) None (Untranslated (cites $c) (car-atom $left))))
+               None)))
+      ($other None))))
 ; Each argument fills the next quantifier: its value is the term (a proof's
 ; is 0).  A premise that types the value just given (a membership of it) is
-; proved by following the argument when it is a proof, by the prover when it
+; proved by translating the argument when it is a proof, by the prover when it
 ; is a term; any other premise is filled by the next argument.
 (= (tr:instantiate $E $ctx $env $thm $args)
    (if (== $args ()) $thm
@@ -376,10 +516,10 @@
            (((Tm.all $T $body)
              (let $v (tr:value-at $T $a $env)
                (case $v
-                 (((Unfollowed $u $w) $v)
+                 (((Untranslated $u $w) $v)
                   ($val (case (mg:try-term-app $thm $val)
-                          (((Error $c $w) (Unfollowed instantiate (Refused (With (egal:text $val)) (At (egal:text $p)) (Why $w))))
-                           ($t1 (tr:premise-of $E $ctx $env $t1 $a $val $rest)))))))))
+                          (((Error $c $w) (Untranslated instantiate (Refused (With (egal:text $val)) (At (egal:text $p)) (Why $w))))
+                           ($t1 (tr:premise-of $E $ctx $env $t1 $a $val $rest (tr:types-bound $body))))))))))
             ((Tm.imp $premise $more) (tr:premise-by $E $ctx $env $thm $premise $a $rest))
             ; more arguments than quantifiers: the conclusion is a product (a motive that is a
             ; function of a proof), applied to the rest
@@ -397,85 +537,92 @@
        (case $a
          (((lam $x $Tx $body)
            (let $inner (tr:value-at $B $body (cons-atom $x $env))
-             (case $inner (((Unfollowed $u $w) $inner) ($b (Tm.lam (Tp.base 0) $b))))))
-          ($other (Unfollowed function-argument $a)))))
+             (case $inner (((Untranslated $u $w) $inner) ($b (Tm.lam (Tp.base 0) $b))))))
+          ($other (Untranslated function-argument $a)))))
       ($other (tr:wire (tr:value $a) $env)))))
-(= (tr:premise-of $E $ctx $env $thm $a $val $rest)
+;; Whether the quantifier's first premise types its own variable (x :e T), read on the
+;; statement before the value is put in: a proof's value 0 must not take a premise about
+;; 0 that is the next argument's (an index t given as a proof, the major premise after it).
+(= (tr:types-bound $body)
+   (case $body
+     (((Tm.imp $premise $more) (case (typ:parts $premise) (((Member $z $X) (== $z (Tm.db 0))) ($o False))))
+      ($o False))))
+(= (tr:premise-of $E $ctx $env $thm $a $val $rest $typed)
    (case (mgt:beta (mg:proposition $thm))
      (((Tm.imp $premise $more)
-       (if (tr:types-value $premise $val)
+       (if (and $typed (tr:types-value $premise $val))
            (tr:premise-by $E $ctx $env $thm $premise $a $rest)
            (if (== $premise (tr:nat-p $val))
                (case (tr:prove-nat $E $ctx $val)
-                 ((None (Unfollowed level-premise (egal:text $premise)))
+                 ((None (Untranslated level-premise (egal:text $premise)))
                   ($pn (case (mg:try-proof-app $thm $pn)
-                         (((Error $c $w) (Unfollowed level-premise $w))
+                         (((Error $c $w) (Untranslated level-premise $w))
                           ($t1 (tr:instantiate $E $ctx $env $t1 $rest)))))))
                (tr:instantiate $E $ctx $env $thm $rest))))
       ($other (tr:instantiate $E $ctx $env $thm $rest)))))
 (= (tr:types-value $premise $v)
    (case (typ:parts $premise) (((Member $z $T) (== $z $v)) ($other False))))
 (= (tr:premise-by $E $ctx $env $thm $premise $a $rest)
-   (let $pf (if (tr:is-proof $a) (tr:follow-goal $E $ctx $env (tr:as-membership-of-zero $premise) $a)
+   (let $pf (if (tr:is-proof $a) (tr:translate-goal $E $ctx $env (tr:as-membership-of-zero $premise) $a)
                 (let $by (typ:prove $E $ctx () $premise) (if (== $by None) (tr:prove-canonical $E $ctx $premise) $by)))
      (case $pf
-       (((Unfollowed $x $y) (Unfollowed $x $y))
+       (((Untranslated $x $y) (Untranslated $x $y))
         ($q (case (mg:try-proof-app $thm (tr:as-premise $E $ctx $q $premise))
-              (((Error $c $w) (Unfollowed premise $w))
+              (((Error $c $w) (Untranslated premise $w))
                ($t1 (tr:instantiate $E $ctx $env $t1 $rest)))))))))
 ; A proof's premise reads x :e T with x its value 0.
 (= (tr:as-membership-of-zero $premise) $premise)
 (= (tr:as-premise $E $ctx $q $premise)
-   (case (tr:as-goal $E $ctx $q $premise) (((Unfollowed $a $b) $q) ($r $r))))
+   (case (tr:as-goal $E $ctx $q $premise) (((Untranslated $a $b) $q) ($r $r))))
 
 ; Eq.rec: from m in motive a (refl) and h in a = b, motive b h.  The equation
 ; of h is the kernel's equality (LeanEq_sound); the motive is carried along it.
-(= (tr:follow-eq-rec $E $ctx $env $goal $args)
-   (if (< (length-of $args) 6) (Unfollowed eq-rec-arguments $goal)
-       (if (> (length-of $args) 6) (tr:follow-eq-rec-further $E $ctx $env $goal $args)
+(= (tr:translate-eq-rec $E $ctx $env $goal $args)
+   (if (< (length-of $args) 6) (Untranslated eq-rec-arguments $goal)
+       (if (> (length-of $args) 6) (tr:translate-eq-rec-further $E $ctx $env $goal $args)
            (let* (($A (mgt:nth $args 0)) ($a (mgt:nth $args 1)) ($motive (mgt:nth $args 2))
                   ($m (mgt:nth $args 3)) ($b (mgt:nth $args 4)) ($h (mgt:nth $args 5)))
              (case $motive
                (((lam $x $T1 (lam $hx $T2 $body))
-                 (case (tr:follow $E $ctx $env () (app Eq ($A $a $b)) $h)
-                   (((Unfollowed $u $v) (Unfollowed $u $v))
+                 (case (tr:translate $E $ctx $env (app Eq ($A $a $b)) $h)
+                   (((Untranslated $u $v) (Untranslated $u $v))
                     ($thm-h
                       (let* (($Mz (csubst $body (($hx (proof)))))
-                             ($thm-m (tr:follow $E $ctx $env () (csubst $Mz (($x $a))) $m)))
+                             ($thm-m (tr:translate $E $ctx $env (csubst $Mz (($x $a))) $m)))
                         (case $thm-m
-                          (((Unfollowed $u $v) (Unfollowed $u $v))
+                          (((Untranslated $u $v) (Untranslated $u $v))
                            ($tm (tr:eq-transport $E $ctx $env $goal $A $a $b $x $Mz $thm-h $tm)))))))))
-                ($other (Unfollowed eq-rec-motive $goal))))))))
+                ($other (Untranslated eq-rec-motive $goal))))))))
 (= (tr:eq-transport $E $ctx $env $goal $A $a $b $x $Mz $thm-h $thm-m)
    (let* (($A1 (tr:wire $A $env)) ($a1 (tr:wire $a $env)) ($b1 (tr:wire $b $env)) ($z (tr:zero))
           ($sound (mg:known-in (eq:theory $E) $ctx (egal:id "LeanEq_sound"))))
      (case (tr:apply-steps $sound ((T $A1) (T $a1) (T $b1) (T $z) (P $thm-h)))
-       (((Error $c $w) (Unfollowed eq-sound $w))
+       (((Error $c $w) (Untranslated eq-sound $w))
         ($ab (let $motive (Tm.lam (Tp.base 0) (typ:member (tr:zero) (tr:wire $Mz (cons-atom $x $env))))
                (case (mg:try-convertible (eq:theory $E) $ctx (mg:proposition $thm-m) (mgt:beta (Tm.app $motive $a1)))
                  ((True (tr:as-goal $E $ctx (eq:mp $E $ctx $motive $b1 $a1 (eq:sym $E $ctx $a1 $b1 $ab) $thm-m) $goal))
-                  ($other (Unfollowed eq-rec-minor-form $goal))))))))))
+                  ($other (Untranslated eq-rec-minor-form $goal))))))))))
 
 ; propext a b h: equivalent propositions are equal (Lean_propext_value), and
 ; then 0 :e Eq Prop a b (Lean_Eq_proof_of).
-(= (tr:follow-propext $E $ctx $env $goal $args)
+(= (tr:translate-propext $E $ctx $env $goal $args)
    (if (== (length-of $args) 3)
        (let* (($a (mgt:nth $args 0)) ($b (mgt:nth $args 1)) ($h (mgt:nth $args 2))
-              ($iff (tr:follow $E $ctx $env () (app Iff ($a $b)) $h)))
+              ($iff (tr:translate $E $ctx $env (app Iff ($a $b)) $h)))
          (case $iff
-           (((Unfollowed $u $v) (Unfollowed $u $v))
+           (((Untranslated $u $v) (Untranslated $u $v))
             ($thm-iff
               (let* (($a1 (tr:wire $a $env)) ($b1 (tr:wire $b $env)) ($prop (Tm.named (egal:id "LeanProp")))
                      ($ta (typ:prove $E $ctx () (typ:member $a1 $prop)))
                      ($tb (typ:prove $E $ctx () (typ:member $b1 $prop))))
-                (if (or (== $ta None) (== $tb None)) (Unfollowed propext-not-propositions $goal)
+                (if (or (== $ta None) (== $tb None)) (Untranslated propext-not-propositions $goal)
                     (case (tr:apply-steps (mg:known-in (eq:theory $E) $ctx (egal:id "Lean_propext_value"))
                                           ((T $a1) (P $ta) (T $b1) (P $tb) (P $thm-iff)))
-                      (((Error $c $w) (Unfollowed propext $w))
+                      (((Error $c $w) (Untranslated propext $w))
                        ($eq (case (tr:apply-steps (mg:known-in (eq:theory $E) $ctx (egal:id "Lean_Eq_proof_of")) ((T $prop) (T $a1) (T $b1) (P $eq)))
-                              (((Error $c $w) (Unfollowed propext-eq $w))
+                              (((Error $c $w) (Untranslated propext-eq $w))
                                ($done (tr:as-goal $E $ctx $done $goal)))))))))))))
-       (Unfollowed propext-arguments $goal)))
+       (Untranslated propext-arguments $goal)))
 ; A known applied to terms (T t) and proofs (P p) in order.
 (= (tr:apply-steps $thm $steps)
    (if (== $steps ()) $thm
@@ -486,8 +633,10 @@
            (((Error $c $w) (Error $c $w))
             ($t1 (tr:apply-steps $t1 (cdr-atom $steps))))))))
 
-; The transported theorem of C: followed once, kept in the theory under a
-; name of its own; the name is what a citation reads.
+; The transported theorem of C: translated once in a session, and the outcome kept, whether the
+; theorem, published under a name of its own (TrTheorem C NAME), or the reason C is not translated
+; (TrUntranslated C WHY AT).  Every later citation, and every run over the corpus, reads the kept outcome; the
+; name is what a citation reads.
 ; A foundation (TrFoundation C LIB): Lean proves C from what the reading does
 ; not interpret at C's levels (its quotient axiom); the library's theorem LIB
 ; is cited instead, and only where it states exactly what C's claim states.
@@ -497,21 +646,32 @@
      (if (== $found ()) (tr:theorem-name-transported $E $c) (tr:foundation $E $c (car-atom $found)))))
 (= (tr:foundation $E $c $lib)
    (case (mg:try-known-in (eq:theory $E) (mg:empty-context) (egal:id $lib))
-     (((Error $x $w) (Unfollowed (no-foundation $c) $w))
+     (((Error $x $w) (Untranslated (no-foundation $c) $w))
       ($thm (if (== (mg:try-convertible (eq:theory $E) (mg:empty-context) (mg:proposition $thm) (tr:claim $c)) True)
                 (egal:id $lib)
-                (Unfollowed (foundation-differs $c $lib) $lib))))))
+                (Untranslated (foundation-differs $c $lib) $lib))))))
 (= (tr:theorem-name-transported $E $c)
    (let $kept (collapse (match &self (TrTheorem $c $name) $name))
-     (if (== $kept ())
-         (let $thm (tr:prove $E $c)
-           (case $thm
-             (((Unfollowed $a $b) (Unfollowed $a $b))
-              ($t (let* (($name (format-args "Lean_{}_transported" ((egal $c)))))
-                    (case (mg:try-publish (eq:theory $E) $t $name)
-                      (((Error $x $w) (Unfollowed publish $w))
-                       ($published (let $done (add-atom &self (TrTheorem $c $name)) $name)))))))))
-         (car-atom $kept))))
+     (if (not (== $kept ())) (car-atom $kept)
+         (let $left (collapse (match &self (TrUntranslated $c $why $at) (Untranslated $why $at)))
+           (if (not (== $left ())) (car-atom $left)
+               (case (tr:prove $E $c)
+                 (((Untranslated $a $b) (let $done (add-atom &self (TrUntranslated $c $a $b)) (Untranslated $a $b)))
+                  ($t (case (tr:publish-merged (eq:theory $E) $t (format-args "Lean_{}_transported" ((egal $c))))
+                        (((Untranslated $x $w) (let $done (add-atom &self (TrUntranslated $c $x $w)) (Untranslated $x $w)))
+                         ($name (let $done (add-atom &self (TrTheorem $c $name)) $name))))))))))))
+; The theorem published under its name.  Two Lean names have one Egal name only when they state
+; one thing (EgalNames: a private copy of a lemma and the lemma), so where the name is published
+; already, the theorem there states this claim: the readings merge and that theorem serves.
+(= (tr:publish-merged $theory $t $name)
+   (case (mg:try-publish $theory $t $name)
+     (((Error $x $w)
+       (case (mg:try-known-in $theory (mg:empty-context) $name)
+         (((Error $x2 $w2) (Untranslated publish $w))
+          ($known (if (== (mg:try-convertible $theory (mg:empty-context) (mg:proposition $known) (mg:proposition $t)) True)
+                      $name
+                      (Untranslated publish (taken-by-another-statement $name)))))))
+      ($published $name))))
 
 ; Transport mode: the document's hand proofs of Lean's lemmas (LemmaProof),
 ; and the lemmas for the proofs inside definitions, which cite them (the
@@ -587,11 +747,11 @@
 ; lemmas state (LeanUniv l; LeanProp at 0), then restated as written.
 (= (tr:prove-canonical $E $ctx $premise)
    (let $canon (tr:canon-sorts $premise)
-     (if (== $canon $premise) (Unfollowed argument-type $premise)
+     (if (== $canon $premise) (Untranslated argument-type $premise)
          (let $by (typ:prove $E $ctx () $canon)
-           (if (== $by None) (Unfollowed argument-type $canon)
+           (if (== $by None) (Untranslated argument-type $canon)
                (case (tr:as-goal $E $ctx $by $premise)
-                 (((Unfollowed $a $b) (Unfollowed argument-type-restate $premise))
+                 (((Untranslated $a $b) (Untranslated argument-type-restate $premise))
                   ($ok $ok))))))))
 (= (tr:canon-sorts $t)
    (case $t
@@ -632,38 +792,38 @@
 ; of below): x's type, evaluated by the rules (below at a constructor is a PProd), is the
 ; structure S at its parameters; the field's typing (S_field{i}_typed) puts the field in its
 ; type, a proposition, so 0 lies there.
-(= (tr:follow-data-proj $E $ctx $env $goal $S $i $x $args)
+(= (tr:translate-data-proj $E $ctx $env $goal $S $i $x $args)
    (let $v (tr:wire (tr:value $x) $env)
      (case (typ:infer $E $ctx () $v)
-       ((None (Unfollowed (untyped-value $S) $goal))
+       ((None (Untranslated (untyped-value $S) $goal))
         ((Typed $T $typed)
          (let* (($T2 (conv:result $T (conv:run $E $ctx (Cv.strong (egal:evaluator)) $T)))
                 ($typed2 (if (== $T2 $T) $typed (typ:retype-inside $E $ctx $v $T $T2 $typed))))
-           (if (== $typed2 None) (Unfollowed (data-proj-retype $S) $goal)
+           (if (== $typed2 None) (Untranslated (data-proj-retype $S) $goal)
                (case (mg:try-known-in (eq:theory $E) $ctx (egal:id (format-args "{}_field{}_typed" ((egal $S) $i))))
-                 (((Error $c $w) (Unfollowed (no-field-typing $S $i) $goal))
+                 (((Error $c $w) (Untranslated (no-field-typing $S $i) $goal))
                   ($lemma
                     (case (tr:apply-steps $lemma (append-lists (tr:term-steps (tr:type-args $T2 ())) ((T $v) (P $typed2))))
-                      (((Error $c2 $w2) (Unfollowed (data-proj $S $i) $w2))
+                      (((Error $c2 $w2) (Untranslated (data-proj $S $i) $w2))
                        ($ft (case (typ:parts (mg:proposition $ft))
                               (((Member $t $A) (tr:field-applied $E $ctx $env $goal $t $A $ft $args))
-                               ($other (Unfollowed (data-proj-field $S $i) $goal)))))))))))))))))
+                               ($other (Untranslated (data-proj-field $S $i) $goal)))))))))))))))))
 
 ; Eq.rec whose motive is a product (a proof of a function type), applied to more: the first six
 ; at the motive's statement at b, then that proof applied to the rest.
-(= (tr:follow-eq-rec-further $E $ctx $env $goal $args)
+(= (tr:translate-eq-rec-further $E $ctx $env $goal $args)
    (let* (($first (take-n $args 6)) ($more (drop-n $args 6)) ($motive (mgt:nth $args 2)) ($b (mgt:nth $args 4)))
      (case $motive
        (((lam $x $T1 (lam $hx $T2 $body))
          (let* (($Mb (csubst (csubst $body (($hx (proof)))) (($x $b))))
                 ($g1 (typ:member (tr:zero) (tr:wire $Mb $env)))
-                ($t1 (tr:follow-eq-rec $E $ctx $env $g1 $first)))
+                ($t1 (tr:translate-eq-rec $E $ctx $env $g1 $first)))
            (case $t1
-             (((Unfollowed $u $v) $t1)
+             (((Untranslated $u $v) $t1)
               ($thm (case (tr:hyp-apply $E $ctx $env $thm $more)
-                      (((Unfollowed $u2 $v2) (Unfollowed $u2 $v2))
+                      (((Untranslated $u2 $v2) (Untranslated $u2 $v2))
                        ($t2 (tr:as-goal $E $ctx $t2 $goal)))))))))
-        ($other (Unfollowed eq-rec-motive $goal))))))
+        ($other (Untranslated eq-rec-motive $goal))))))
 
 ; A maximum of two levels is a level (max and imax).
 (= (tr:prove-nat-two $E $ctx $lemma $A $B)
@@ -705,16 +865,49 @@
          (tr:stated-as $od_E $od_ctx (typ:member $od_x $od_body) $od_thm))))
 (= (tr:as-goal-opened $ao_E $ao_ctx $ao_thm $ao_goal)
    (case (tr:as-goal $ao_E $ao_ctx $ao_thm $ao_goal)
-     (((Unfollowed $ao_a $ao_b)
+     (((Untranslated $ao_a $ao_b)
        (let $ao_open (tr:guard-of $ao_E $ao_ctx $ao_thm)
-         (if (== $ao_open None) (Unfollowed $ao_a $ao_b)
+         (if (== $ao_open None) (Untranslated $ao_a $ao_b)
              (tr:as-goal-opened $ao_E $ao_ctx $ao_open $ao_goal))))
       ($ao_ok $ao_ok))))
 (= (tr:hyp-apply-opened $ha_E $ha_ctx $ha_env $ha_thm $ha_args)
    (let $ha_open (tr:opened $ha_E $ha_ctx $ha_thm)
      (if (== $ha_open None)
-         (Unfollowed hypothesis-not-a-product (Refused (Proposition (egal:text (mg:proposition $ha_thm))) (Arguments $ha_args)))
+         (let $ha_head (tr:hyp-evaluated $ha_E $ha_ctx $ha_thm head)
+           (if (== $ha_head None) (tr:hyp-apply-valued $ha_E $ha_ctx $ha_env $ha_thm $ha_args)
+               (case (tr:hyp-apply $ha_E $ha_ctx $ha_env $ha_head $ha_args)
+                 (((Untranslated $ha_a $ha_b) (tr:hyp-apply-valued $ha_E $ha_ctx $ha_env $ha_thm $ha_args))
+                  ($ha_ok $ha_ok)))))
          (tr:hyp-apply $ha_E $ha_ctx $ha_env $ha_open $ha_args))))
+; The hypothesis applied with its type's value inside its binders too.
+(= (tr:hyp-apply-valued $hs_E $hs_ctx $hs_env $hs_thm $hs_args)
+   (let $hs_valued (tr:hyp-evaluated $hs_E $hs_ctx $hs_thm strong)
+     (if (== $hs_valued None)
+         (Untranslated hypothesis-not-a-product (Refused (Proposition (egal:text (mg:proposition $hs_thm))) (Arguments $hs_args)))
+         (tr:hyp-apply $hs_E $hs_ctx $hs_env $hs_valued $hs_args))))
+; A hypothesis whose type is an application that computes to a product (a motive at its
+; arguments, an induction hypothesis; noConfusionType, a recursor at a constructor):
+; Lean's weak head normal form is the product; the hypothesis is retyped along the
+; kernel's computation of it.  HOW is head (the type as far as its head, tr:head-product)
+; or strong (its value inside its binders too).
+(= (tr:hyp-evaluated $he_E $he_ctx $he_thm $he_how)
+   (case (typ:parts (mgt:beta (mg:proposition $he_thm)))
+     (((Member $he_z (Tm.app $he_f $he_x))
+       (let* (($he_T (Tm.app $he_f $he_x))
+              ($he_T2 (if (== $he_how head) (tr:head-product $he_E $he_ctx $he_T) (tr:strong-value $he_E $he_ctx $he_T))))
+         (if (== $he_T2 None) None
+             (if (== (tr:pi-parts $he_T2) None) None
+                 (typ:retype-inside $he_E $he_ctx $he_z $he_T $he_T2 $he_thm)))))
+      ($he_other None))))
+; A type as far as its head, as Lean's weak head normal form exposes a product: beta, then
+; steps at the root by need (typ:whnf); None where no product shows.
+(= (tr:head-product $hp_E $hp_ctx $hp_T)
+   (let* (($hp_T0 (mgt:beta $hp_T))
+          ($hp_W (mgt:beta (conv:result $hp_T0 (typ:whnf $hp_E $hp_ctx $hp_T0 (typ:whnf-fuel))))))
+     (if (== (tr:pi-parts $hp_W) None) None $hp_W)))
+; A type's value inside its binders too.
+(= (tr:strong-value $sv_E $sv_ctx $sv_T)
+   (mgt:beta (conv:result $sv_T (conv:run $sv_E $sv_ctx (Cv.strong (egal:evaluator)) $sv_T))))
 (= (tr:guard-of $gd_E $gd_ctx $gd_thm)
    (case (typ:parts (mgt:beta (mg:proposition $gd_thm)))
      (((Member $gd_x $gd_T) (tr:open-guard $gd_E $gd_ctx $gd_thm $gd_x $gd_T))
@@ -730,36 +923,67 @@
                  ($sa_id (case (mg:try-proof-app $sa_id $sa_thm)
                            (((Error $sa_c3 $sa_w3) None)
                             ($sa_ok $sa_ok))))))))))
-; An abstraction against a product named by a definition (Not p): followed against the
+; An abstraction against a product named by a definition (Not p): translated against the
 ; definition's body, and stated as the goal.
-(= (tr:follow-lam-opened $lo_E $lo_ctx $lo_env $lo_goal $lo_x $lo_body)
+(= (tr:translate-lam-opened $lo_E $lo_ctx $lo_env $lo_goal $lo_x $lo_body)
    (case (typ:parts (mgt:beta $lo_goal))
      (((Member $lo_z $lo_T)
        (let $lo_open (typ:unfold-head $lo_T)
          (if (or (== $lo_open None) (== (tr:pi-parts $lo_open) None))
-             (tr:follow-lam-evaluated $lo_E $lo_ctx $lo_env $lo_goal $lo_z $lo_T $lo_x $lo_body)
-             (case (tr:follow-lam $lo_E $lo_ctx $lo_env (typ:member $lo_z $lo_open) $lo_x $lo_body)
-               (((Unfollowed $lo_a $lo_b) (Unfollowed $lo_a $lo_b))
+             (tr:translate-lam-evaluated $lo_E $lo_ctx $lo_env $lo_goal $lo_z $lo_T $lo_x $lo_body)
+             (case (tr:translate-lam $lo_E $lo_ctx $lo_env (typ:member $lo_z $lo_open) $lo_x $lo_body)
+               (((Untranslated $lo_a $lo_b) (Untranslated $lo_a $lo_b))
                 ($lo_thm (let $lo_r (tr:stated-as $lo_E $lo_ctx $lo_goal $lo_thm)
-                           (if (== $lo_r None) (Unfollowed lam-restate $lo_goal) $lo_r))))))))
-      ($lo_other (Unfollowed lam-not-against-a-product $lo_goal)))))
+                           (if (== $lo_r None) (Untranslated lam-restate $lo_goal) $lo_r))))))))
+      ($lo_other (Untranslated lam-not-against-a-product $lo_goal)))))
 ; A field that is a proof (an induction hypothesis in a below tower), applied: it is 0 in
 ; its type, which is then a product for the arguments.
 (= (tr:field-applied $fa_E $fa_ctx $fa_env $fa_goal $fa_t $fa_A $fa_thm $fa_args)
    (if (== $fa_args ()) (tr:zero-in $fa_E $fa_ctx $fa_t $fa_A $fa_thm $fa_goal)
        (case (tr:zero-in $fa_E $fa_ctx $fa_t $fa_A $fa_thm (typ:member (tr:zero) $fa_A))
-         (((Unfollowed $fa_u $fa_w) (Unfollowed $fa_u $fa_w))
+         (((Untranslated $fa_u $fa_w) (Untranslated $fa_u $fa_w))
           ($fa_zero (case (tr:hyp-apply $fa_E $fa_ctx $fa_env $fa_zero $fa_args)
-                      (((Unfollowed $fa_u2 $fa_w2) (Unfollowed $fa_u2 $fa_w2))
+                      (((Untranslated $fa_u2 $fa_w2) (Untranslated $fa_u2 $fa_w2))
                        ($fa_done (tr:as-goal $fa_E $fa_ctx $fa_done $fa_goal)))))))))
-; T is a proposition: proved, or T is a function into propositions at any argument
-; (a motive at a proof, whose value 0 nothing types again).
+; T is a proposition: a guard opened, or proved, or T is a function into propositions at
+; any argument (a motive at a proof, whose value 0 nothing types again), or its head's
+; definition is one.  A type of a family Lean types in Type is none of these: no lemma
+; states such a type a proposition, so the prover is not asked.
 (= (tr:prop-of $po_E $po_ctx $po_T)
-   (let $po_by (typ:prove $po_E $po_ctx () (typ:member $po_T (Tm.named (egal:id "LeanProp"))))
-     (if (== $po_by None)
-         (let $po_guard (tr:prop-guard $po_E $po_ctx $po_T)
-           (if (== $po_guard None) (tr:prop-applied $po_E $po_ctx $po_T) $po_guard))
-         $po_by)))
+   (if (tr:data-family-type $po_T) None
+       (let $po_guard (tr:prop-guard $po_E $po_ctx $po_T)
+         (if (not (== $po_guard None)) $po_guard
+             (let $po_by (typ:prove $po_E $po_ctx () (typ:member $po_T (Tm.named (egal:id "LeanProp"))))
+               (if (not (== $po_by None)) $po_by
+                   (let $po_app (tr:prop-applied $po_E $po_ctx $po_T)
+                     (if (== $po_app None) (tr:prop-unfolded $po_E $po_ctx $po_T) $po_app))))))))
+(= (tr:data-family-type $dt_T)
+   (case (mgt:head $dt_T)
+     (((Tm.named $dt_id) (not (== (mgt:position (Tm.named $dt_id) (tr:data-family-heads) 0) None)))
+      ($dt_other False))))
+; The heads of the families Lean types in Type, read once.
+(= (tr:data-family-heads)
+   (let $dh_kept (collapse (match &self (TrDataFamilyHeads $dh_heads) $dh_heads))
+     (if (== $dh_kept ())
+         (let* (($dh_names (collapse (match &self (LeanFamily (Family $dh_n $dh_ps $dh_is Type $dh_cs) $dh_u $dh_e $dh_k) $dh_n)))
+                ($dh_heads (tr:heads-of-names $dh_names))
+                ($dh_done (add-atom &self (TrDataFamilyHeads $dh_heads))))
+           $dh_heads)
+         (car-atom $dh_kept))))
+(= (tr:heads-of-names $hn_ns)
+   (if (== $hn_ns ()) ()
+       (let* (($hn_id (egal:id (egal (car-atom $hn_ns)))) ($hn_rest (tr:heads-of-names (cdr-atom $hn_ns))))
+         (cons-atom (Tm.named $hn_id) $hn_rest))))
+; A proposition named by a definition (Not p): its body a proposition, and the kernel
+; states the same of the name.
+(= (tr:prop-unfolded $pu_E $pu_ctx $pu_T)
+   (let $pu_open (typ:unfold-head $pu_T)
+     (if (== $pu_open None) None
+         (let $pu_by (tr:prop-of $pu_E $pu_ctx $pu_open)
+           (if (== $pu_by None) None
+               (let $pu_r (collapse (mg:exact (eq:theory $pu_E) $pu_ctx
+                                              (typ:member $pu_T (Tm.named (egal:id "LeanProp"))) $pu_by))
+                 (if (== $pu_r ()) None (car-atom $pu_r))))))))
 ; A guard {z :e 1 | z :e P} is a proposition (Lean_ProofField P, unfolded).
 (= (tr:prop-guard $pg_E $pg_ctx $pg_T)
    (case $pg_T
@@ -792,31 +1016,76 @@
                           (((Error $pf_c2 $pf_w2) None) ($pf_ok $pf_ok))))))
            None))
       ($pf_other None))))
-; An abstraction against a motive at its arguments: the product is its value, each beta
-; step under its membership, and the proof is retyped along those steps.
-(= (tr:follow-lam-evaluated $le_E $le_ctx $le_env $le_goal $le_z $le_T $le_x $le_body)
-   (let $le_T2 (mgt:beta (conv:result $le_T (conv:run $le_E $le_ctx (Cv.strong (egal:evaluator)) $le_T)))
-     (if (== (tr:pi-parts $le_T2) None) (Unfollowed lam-not-against-a-product $le_goal)
-         (case (tr:follow-lam $le_E $le_ctx $le_env (typ:member $le_z $le_T2) $le_x $le_body)
-           (((Unfollowed $le_a $le_b) (Unfollowed $le_a $le_b))
-            ($le_thm (let $le_r (typ:retype-inside $le_E $le_ctx $le_z $le_T2 $le_T $le_thm)
-                       (if (== $le_r None) (Unfollowed lam-retype $le_goal) $le_r))))))))
+; An abstraction against a motive at its arguments: the product is its weak head normal
+; form, and the proof is retyped along the steps to it.  Where the abstraction is not
+; translated against that product, it is tried against the type's value inside its binders.
+(= (tr:translate-lam-evaluated $le_E $le_ctx $le_env $le_goal $le_z $le_T $le_x $le_body)
+   (let $le_head (tr:head-product $le_E $le_ctx $le_T)
+     (if (== $le_head None)
+         (tr:translate-lam-valued $le_E $le_ctx $le_env $le_goal $le_z $le_T (tr:strong-value $le_E $le_ctx $le_T) $le_x $le_body)
+         (case (tr:translate-lam-valued $le_E $le_ctx $le_env $le_goal $le_z $le_T $le_head $le_x $le_body)
+           (((Untranslated $le_a $le_b)
+             (let $le_S (tr:strong-value $le_E $le_ctx $le_T)
+               (if (== $le_S $le_head) (Untranslated $le_a $le_b)
+                   (tr:translate-lam-valued $le_E $le_ctx $le_env $le_goal $le_z $le_T $le_S $le_x $le_body))))
+            ($le_ok $le_ok))))))
+(= (tr:translate-lam-valued $lv_E $lv_ctx $lv_env $lv_goal $lv_z $lv_T $lv_T2 $lv_x $lv_body)
+   (if (== (tr:pi-parts $lv_T2) None) (Untranslated lam-not-against-a-product $lv_goal)
+       (case (tr:translate-lam $lv_E $lv_ctx $lv_env (typ:member $lv_z $lv_T2) $lv_x $lv_body)
+         (((Untranslated $lv_a $lv_b) (Untranslated $lv_a $lv_b))
+          ($lv_thm (let $lv_r (typ:retype-inside $lv_E $lv_ctx $lv_z $lv_T2 $lv_T $lv_thm)
+                     (if (== $lv_r None) (Untranslated lam-retype $lv_goal) $lv_r)))))))
 ; Under a variable of a proposition, that proposition holds of 0 (proof irrelevance): a
-; hypothesis for the body, discharged by Lean_prop_0_of before the binder closes.
-(= (tr:follow-under $fu_E $fu_ctx $fu_env $fu_A $fu_goal $fu_body)
-   (let $fu_fact (tr:proof-variable $fu_E $fu_ctx $fu_A)
-     (if (== $fu_fact None) (tr:follow-goal $fu_E $fu_ctx $fu_env $fu_goal $fu_body)
-         (let $fu_P (typ:member (tr:zero) $fu_A)
+; hypothesis for the body, discharged by Lean_prop_0_of before the binder closes.  Where
+; the proposition is a proof field's guard {z :e 1 | z :e p}, the hypothesis is p itself
+; (Lean_of_guard), the fact the body's premises ask for.
+(= (tr:translate-under $fu_E $fu_ctx $fu_env $fu_A $fu_goal $fu_body)
+   (let $fu_fact (tr:fact-opened $fu_E $fu_ctx (tr:proof-variable $fu_E $fu_ctx $fu_A))
+     (if (== $fu_fact None) (tr:translate-goal $fu_E $fu_ctx $fu_env $fu_goal $fu_body)
+         (let $fu_P (mg:proposition $fu_fact)
            (case (mg:try-proof-binder (eq:theory $fu_E) $fu_ctx $fu_P)
-             (((Error $fu_c $fu_w) (tr:follow-goal $fu_E $fu_ctx $fu_env $fu_goal $fu_body))
-              ($fu_in (case (tr:follow-goal $fu_E $fu_in $fu_env $fu_goal $fu_body)
-                        (((Unfollowed $fu_a $fu_b) (Unfollowed $fu_a $fu_b))
-                         ($fu_thm (tr:cut $fu_thm $fu_P $fu_fact)))))))))))
+             (((Error $fu_c $fu_w) (tr:translate-goal $fu_E $fu_ctx $fu_env $fu_goal $fu_body))
+              ($fu_in (let $fu_named (tr:with-hyp $fu_env (car-atom $fu_env) (length-of (mg:hypotheses $fu_ctx)))
+                      (case (tr:translate-goal $fu_E $fu_in $fu_named $fu_goal $fu_body)
+                        (((Untranslated $fu_a $fu_b)
+                          (case (tr:translate-at-zero $fu_E $fu_in $fu_named $fu_A $fu_goal $fu_body)
+                            ((None (Untranslated $fu_a $fu_b))
+                             ($fu_thm0 (tr:cut $fu_thm0 $fu_P $fu_fact)))))
+                         ($fu_thm (tr:cut $fu_thm $fu_P $fu_fact))))))))))))
+; Every proof is 0, and Lean's term reads each proof so; a goal can still name the proof
+; variable inside a term (a constructor's proof field: Decidable.isFalse h).  The body is
+; translated with 0 in the variable's place, and the result carried back along the variable's
+; equation with 0 (LeanProp_proof_irrelevant).  Tried only where the goal as stated fails.
+(= (tr:translate-at-zero $E $ctx $env $A $goal $body)
+   (let* (($Q (Tm.lam (Tp.base 0) (mgt:shift $goal 1 1)))
+          ($goal0 (mgt:beta (Tm.app $Q (tr:zero)))))
+     (if (== $goal0 $goal) None
+         (case (tr:translate-goal $E $ctx $env $goal0 $body)
+           (((Untranslated $a $b) None)
+            ($thm0 (case (tr:variable-is-zero $E $ctx $A)
+                     ((None None)
+                      ($eq (eq:mp $E $ctx $Q (Tm.db 0) (tr:zero) $eq $thm0))))))))))
+; x = 0 for the proof variable x of a proposition A (the innermost term variable).
+(= (tr:variable-is-zero $E $ctx $A)
+   (let $prop (tr:prop-of $E $ctx $A)
+     (if (== $prop None) None
+         (case (typ:infer-variable $E $ctx (Tm.db 0) (mg:hypotheses $ctx) 0)
+           (((Typed $T $in)
+             (case (tr:apply-steps (mg:known-in (eq:theory $E) $ctx (egal:id "Lean_prop_0_of"))
+                                   ((T $A) (P $prop) (T (Tm.db 0)) (P $in)))
+               (((Error $c $w) None)
+                ($zero (case (tr:apply-steps (mg:known-in (eq:theory $E) $ctx (egal:id "LeanProp_proof_irrelevant"))
+                                             ((T $A) (P $prop) (T (Tm.db 0)) (P $in) (T (tr:zero)) (P $zero)))
+                         (((Error $c2 $w2) None) ($eq $eq)))))))
+            ($none None))))))
+(= (tr:fact-opened $fo_E $fo_ctx $fo_fact)
+   (if (== $fo_fact None) None
+       (let $fo_open (tr:guard-of $fo_E $fo_ctx $fo_fact) (if (== $fo_open None) $fo_fact $fo_open))))
 (= (tr:cut $cut_thm $cut_P $cut_fact)
    (case (mg:try-proof-lam-of $cut_thm $cut_P)
-     (((Error $cut_c $cut_w) (Unfollowed cut $cut_w))
+     (((Error $cut_c $cut_w) (Untranslated cut $cut_w))
       ($cut_imp (case (mg:try-proof-app $cut_imp $cut_fact)
-                  (((Error $cut_c2 $cut_w2) (Unfollowed cut $cut_w2))
+                  (((Error $cut_c2 $cut_w2) (Untranslated cut $cut_w2))
                    ($cut_ok $cut_ok)))))))
 (= (tr:proof-variable $pv_E $pv_ctx $pv_A)
    (let $pv_prop (tr:prop-of $pv_E $pv_ctx $pv_A)
@@ -841,20 +1110,36 @@
            (if (== $om_at None) None
                (if (== $om_x (tr:zero)) $om_at
                    (case (tr:zero-in $om_E $om_ctx $om_x $om_T2 $om_at (typ:member (tr:zero) $om_T2))
-                     (((Unfollowed $om_u $om_w) None) ($om_ok $om_ok)))))))))
+                     (((Untranslated $om_u $om_w) None) ($om_ok $om_ok)))))))))
 ; A cut Lean's proof has silently (a motive at a proof): the fact proved, then a hypothesis
 ; for the proof that uses it, then discharged.
-(= (tr:follow-have $hv_E $hv_ctx $hv_env $hv_goal $hv_fact $hv_by $hv_body)
+(= (tr:translate-have $hv_E $hv_ctx $hv_env $hv_goal $hv_fact $hv_by $hv_body)
    (let* (($hv_T (norm-term $hv_fact)) ($hv_P (typ:member (tr:zero) (tr:wire $hv_T $hv_env))))
-     (case (tr:follow-goal $hv_E $hv_ctx $hv_env $hv_P $hv_by)
-       (((Unfollowed $hv_a $hv_b) (Unfollowed $hv_a $hv_b))
+     (case (tr:translate-goal $hv_E $hv_ctx $hv_env $hv_P $hv_by)
+       (((Untranslated $hv_a $hv_b) (Untranslated $hv_a $hv_b))
         ($hv_proof
           (case (mg:try-proof-binder (eq:theory $hv_E) $hv_ctx $hv_P)
-            (((Error $hv_c $hv_w) (Unfollowed cut-binder $hv_w))
-             ($hv_in (case (tr:follow-goal $hv_E $hv_in $hv_env $hv_goal $hv_body)
-                       (((Unfollowed $hv_a2 $hv_b2) (Unfollowed $hv_a2 $hv_b2))
+            (((Error $hv_c $hv_w) (Untranslated cut-binder $hv_w))
+             ($hv_in (case (tr:translate-goal $hv_E $hv_in $hv_env $hv_goal $hv_body)
+                       (((Untranslated $hv_a2 $hv_b2) (Untranslated $hv_a2 $hv_b2))
                         ($hv_thm (tr:cut $hv_thm $hv_P $hv_proof))))))))))))
 ; A term enters the kernel with its matchers at their bodies, whether it is from a statement,
 ; an argument, a motive or a binder.  Only that: the reading must commute with substitution
 ; (a motive read and then instantiated is the instance read), as beta-normalizing would not.
-(= (tr:wire $tw_t $tw_env) (wire (expand $tw_t) $tw_env))
+; The kernel term depends on the term and on the variables it is read under and on nothing
+; else, and one context reads the same terms again and again (its types, its motives, its
+; arguments): each is read once and kept, in a space of its own.
+!(bind! &tr-wired (new-space))
+(= (tr:wire $tw_t $tw_env)
+   (let* (($tw_key (tr:term-env $tw_env))
+          ($tw_kept (collapse (match &tr-wired (TrWired $tw_t $tw_key $tw_w) $tw_w))))
+     (if (== $tw_kept ())
+         (let* (($tw_w (wire (expand $tw_t) $tw_env)) ($tw_done (add-atom &tr-wired (TrWired $tw_t $tw_key $tw_w)))) $tw_w)
+         (car-atom $tw_kept))))
+; ENV's variables of the logic: ENV without its last entry where that keeps the proof
+; variables' hypotheses (tr:with-hyp), which no term reads.
+(= (tr:term-env $te_env)
+   (if (== $te_env ()) ()
+       (if (== (cdr-atom $te_env) ())
+           (if (tr:is-kept-hyps (car-atom $te_env)) () $te_env)
+           (cons-atom (car-atom $te_env) (tr:term-env (cdr-atom $te_env))))))

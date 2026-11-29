@@ -5,7 +5,14 @@ import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingCanonical
 
 A block whose components fall into parts using disjoint sets of its restrictions reads back as its parts side by side
 (`decode_split`), each a block over the restrictions it uses; so a block reads back as its molecules side by side
-(`decode_partition`).
+(`decode_partition`), and replicated molecules read back as the replication of the block (`decode_replicatedOf`).
+
+## References
+
+- Luca Cardelli and Andrew D. Gordon, "Mobile Ambients", *Theoretical Computer Science*
+  240(1):177–213 (2000), §2.2 (structural congruence laws for restriction extrusion and replication).
+- Robin Milner, *Communicating and Mobile Systems: the π-Calculus*, Cambridge University Press (1999),
+  Ch. 9 (structural congruence and replication distribution `!(P | Q) ≡ !P | !Q`, `!!P ≡ !P`).
 -/
 
 set_option autoImplicit false
@@ -36,46 +43,39 @@ theorem WellLocated.part {isLoc : Pattern → Prop} {place : Pattern} {count : N
     (oneUses : ∀ component ∈ partOne, ∀ index, FreeIn index component → index < count → index ∈ first)
     (twoApart : ∀ component ∈ partTwo, ∀ index ∈ first, ¬ FreeIn index component) :
     WellLocated isLoc place ⟨first.length, partOne.map (rename (Prenex.groupIndex count first))⟩ := by
-  have oneWell : WellLocated isLoc place ⟨count, partOne⟩ := by
-    refine well.drop locVariables (dropped := partTwo) List.perm_append_comm
-      fun component member index isPlaced marker inTwo isChild => ?_
-    obtain ⟨child, below, same⟩ := childOf_bvar_of_kind
-      (well.kinds marker (List.mem_append_right _ inTwo)) isChild
-    simp only [Pattern.bvar.injEq] at same
-    subst same
-    change index < count at below
-    exact twoApart marker inTwo index (oneUses component member index (freeIn_placeAt isPlaced) below)
-      (freeIn_child isChild)
+  have oneWell : WellLocated isLoc place ⟨count, partOne⟩ :=
+    well.drop locVariables (dropped := partTwo) List.perm_append_comm
+      fun component member index isPlaced marker inTwo isChild => by
+        obtain ⟨_, below, same⟩ := childOf_bvar_of_kind
+          (well.kinds marker (List.mem_append_right _ inTwo)) isChild
+        have hlt : index < count := Pattern.bvar.inj same ▸ below
+        exact twoApart marker inTwo index (oneUses component member index (freeIn_placeAt isPlaced) hlt)
+          (freeIn_child isChild)
   refine WellLocated.comap (relabel := ungroup count first) (ungroup_injective nodup inside)
     (fun index below => by
       simp only [ungroup, below, if_true]
       rw [List.getD_eq_getElem _ _ below]
       exact inside _ (List.getElem_mem below))
     (fun offset => by simp only [ungroup]; split_ifs <;> omega) ?_ locVariables
-  rw [ungroup_restores inside oneUses]
-  exact oneWell
+  rwa [ungroup_restores inside oneUses]
 
 theorem filter_range_lt {kept : Nat} : ∀ {count : Nat}, kept ≤ count →
     (List.range count).filter (fun index => decide (index < kept)) = List.range kept
   | 0, below => by
-      have : kept = 0 := by omega
-      subst this
+      obtain rfl : kept = 0 := by omega
       rfl
   | count + 1, below => by
       rw [List.range_succ, List.filter_append]
       by_cases equal : kept = count + 1
       · subst equal
-        rw [List.filter_eq_self.mpr fun index member => by simpa using Nat.lt_succ_of_lt (List.mem_range.mp member)]
+        rw [List.filter_eq_self.mpr fun _ m => by simpa using Nat.lt_succ_of_lt (List.mem_range.mp m)]
         simp [List.range_succ]
       · rw [filter_range_lt (by omega)]
         simp [show ¬ count < kept by omega]
 
 theorem idxOf_range {kept index : Nat} (below : index < kept) : (List.range kept).idxOf index = index := by
-  have member : index ∈ List.range kept := List.mem_range.mpr below
-  have nodup : (List.range kept).Nodup := List.nodup_range
-  have get := List.getElem_idxOf (List.idxOf_lt_length_of_mem member)
-  rw [List.getElem_range] at get
-  exact get
+  have get := List.getElem_idxOf (List.idxOf_lt_length_of_mem (List.mem_range.mpr below))
+  rwa [List.getElem_range] at get
 
 /-- **A block whose components fall into two parts using disjoint restrictions reads back as the parts side by
 side**, each over the restrictions it uses. -/
@@ -99,17 +99,14 @@ theorem decode_split {bound : List TypeExpr} {isLoc : Pattern → Prop} {outer c
   have isOrder : IsOrder count order := parts.splitOrder_perm
   have total := parts.lengths
   set kept := second.length + first.length with keptIs
-  set unusedHere := (List.range count).filter fun index => decide (kept ≤ index) with unusedHereIs
-  have unusedNodup : unusedHere.Nodup := List.nodup_range.filter _
+  set unusedHere := (List.range count).filter fun index => decide (kept ≤ index)
   have unusedInside : ∀ index ∈ unusedHere, index < count :=
-    fun index member => List.mem_range.mp (List.mem_filter.mp member).1
-  -- the reordered components use only the kept restrictions
+    fun _ member => List.mem_range.mp (List.mem_filter.mp member).1
   have uses : ∀ component ∈ (partOne ++ partTwo).map (rename (Prenex.permute count order)),
       ∀ index, FreeIn index component → index < count → index < kept := by
     intro component member index freeHere low
     obtain ⟨original, originalMember, rfl⟩ := List.mem_map.mp member
-    obtain ⟨source, sourceFree, moved⟩ := (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.freeIn_rename original).mp
-      freeHere
+    obtain ⟨source, sourceFree, moved⟩ := (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.freeIn_rename original).mp freeHere
     simp only [Prenex.permute] at moved
     split_ifs at moved with sourceInside
     · rw [orderIs, splitOrder_getD sourceInside] at moved
@@ -119,32 +116,24 @@ theorem decode_split {bound : List TypeExpr} {isLoc : Pattern → Prop} {outer c
           parts.disjoint source inFirst (List.contains_iff_mem.mp found)
         have place : splitPlace count first second source = second.length + first.idxOf source := by
           simp only [splitPlace, if_neg notSecond, if_pos (List.contains_iff_mem.mpr inFirst)]
-        have := List.idxOf_lt_length_of_mem inFirst
-        omega
+        have := List.idxOf_lt_length_of_mem inFirst; omega
       · have inSecond := twoUses original inTwo source sourceFree sourceInside
         have place : splitPlace count first second source = second.idxOf source := by
           simp only [splitPlace, if_pos (List.contains_iff_mem.mpr inSecond)]
-        have := List.idxOf_lt_length_of_mem inSecond
-        omega
+        have := List.idxOf_lt_length_of_mem inSecond; omega
     · omega
   have apart : ∀ component ∈ (partOne ++ partTwo).map (rename (Prenex.permute count order)),
-      ∀ index ∈ unusedHere, ¬ FreeIn index component := by
-    intro component member index listed freeHere
+      ∀ index ∈ unusedHere, ¬ FreeIn index component := fun c m i listed fh => by
     obtain ⟨inRange, high⟩ := List.mem_filter.mp listed
     simp only [decide_eq_true_eq] at high
-    have := uses component member index freeHere (List.mem_range.mp inRange)
-    omega
+    have := uses c m i fh (List.mem_range.mp inRange); omega
   have outsideIs : outsideOf count unusedHere = List.range kept := by
     unfold outsideOf
     rw [← filter_range_lt (kept := kept) (count := count) (by omega)]
-    apply List.filter_congr
-    intro index member
-    have below := List.mem_range.mp member
+    refine List.filter_congr fun index member => ?_
     by_cases low : index < kept
     · have notListed : index ∉ unusedHere := fun listed => by
-        have high := (List.mem_filter.mp listed).2
-        simp only [decide_eq_true_eq] at high
-        omega
+        have high := (List.mem_filter.mp listed).2; simp only [decide_eq_true_eq] at high; omega
       simp [notListed, low]
     · have listed : index ∈ unusedHere := List.mem_filter.mpr ⟨member, by simp only [decide_eq_true_eq]; omega⟩
       simp [listed, low]
@@ -153,58 +142,46 @@ theorem decode_split {bound : List TypeExpr} {isLoc : Pattern → Prop} {outer c
     (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.orders_reorders (List.range count) order
       (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.orders_complete _ _ isOrder)) members
   have reordered := decode_reorder (free := free) fuel (.bvar outer) isOrder members
-  have dropped := decode_drop (free := free) fuel (.bvar outer) unusedNodup unusedInside reorderedMembers apart
+  have dropped := decode_drop (free := free) fuel (.bvar outer) (List.nodup_range.filter _) unusedInside reorderedMembers apart
   rw [outsideIs, List.length_range] at dropped
-  -- the narrowed block is the two parts side by side
   have components : ((partOne ++ partTwo).map (rename (Prenex.permute count order))).map
       (rename (Prenex.groupIndex count (List.range kept))) =
       (Prenex.par ⟨first.length, partOne.map (rename (Prenex.groupIndex count first))⟩
         ⟨second.length, partTwo.map (rename (Prenex.groupIndex count second))⟩).components := by
     have lowered : ∀ component ∈ (partOne ++ partTwo).map (rename (Prenex.permute count order)),
         rename (Prenex.groupIndex count (List.range kept)) component =
-          rename (lowerAbove kept (unusedRestrictions count first second).length) component := by
-      intro component member
-      apply rename_congr
-      intro index freeHere
-      simp only [Prenex.groupIndex, lowerAbove]
-      by_cases below : index < count
-      · have low := uses component member index freeHere below
-        simp only [below, if_true, low, idxOf_range low]
-      · simp only [below, if_false, List.length_range, show ¬ index < kept by omega]
-        omega
+          rename (lowerAbove kept (unusedRestrictions count first second).length) component := fun component member =>
+      rename_congr component fun index freeHere => by
+        simp only [Prenex.groupIndex, lowerAbove]
+        by_cases below : index < count
+        · have low := uses component member index freeHere below
+          simp only [below, if_true, low, idxOf_range low]
+        · simp only [below, if_false, List.length_range, show ¬ index < kept by omega]; omega
     rw [List.map_congr_left lowered]
     simp only [Prenex.par, List.map_append, List.map_map]
-    congr 1
-    · apply List.map_congr_left
-      intro component member
-      exact first_part_renaming parts (oneUses component member)
-    · apply List.map_congr_left
-      intro component member
-      exact second_part_renaming parts (twoUses component member)
+    exact congrArg₂ (· ++ ·)
+      (List.map_congr_left fun c m => first_part_renaming parts (oneUses c m))
+      (List.map_congr_left fun c m => second_part_renaming parts (twoUses c m))
   have parCount : kept = (Prenex.par ⟨first.length, partOne.map (rename (Prenex.groupIndex count first))⟩
       ⟨second.length, partTwo.map (rename (Prenex.groupIndex count second))⟩).count := by
-    simp only [Prenex.par, keptIs]
-    omega
+    simp only [Prenex.par, keptIs]; omega
   rw [components, parCount] at dropped
-  -- the parts are well-located, so they read back side by side
   have oneWell := well.part locVariables parts.firstNodup parts.firstInside oneUses
-    fun component member index listed freeHere =>
-      parts.disjoint index listed (twoUses component member index freeHere (parts.firstInside index listed))
+    fun c m i l f => parts.disjoint i l (twoUses c m i f (parts.firstInside i l))
   have twoWell := (well.drop locVariables (dropped := []) List.perm_append_comm (by simp)).part locVariables
     parts.secondNodup parts.secondInside twoUses
-    fun component member index listed freeHere =>
-      parts.disjoint index (oneUses component member index freeHere (parts.secondInside index listed)) listed
+    fun c m i l f => parts.disjoint i (oneUses c m i f (parts.secondInside i l)) l
   have sideBySide := decodeForm_par fuel (.bvar outer) oneWell.rooted twoWell.rooted
-  have oneMembers := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.part_members (language := locatedCalc)
-    (block := locatedBlock) (restrictions := first)
-    (fun element member => members element (List.mem_append_left _ member)) oneUses
-  have twoMembers := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.part_members (language := locatedCalc)
-    (block := locatedBlock) (restrictions := second)
-    (fun element member => members element (List.mem_append_right _ member)) twoUses
   have decodedOne := (decode_typed (free := free) (fuel + 1)).1 (.bvar outer)
-    ⟨first.length, partOne.map (rename (Prenex.groupIndex count first))⟩ oneMembers
+    ⟨first.length, partOne.map (rename (Prenex.groupIndex count first))⟩
+    (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.part_members (language := locatedCalc)
+      (block := locatedBlock) (restrictions := first)
+      (fun e m => members e (List.mem_append_left _ m)) oneUses)
   have decodedTwo := (decode_typed (free := free) (fuel + 1)).1 (.bvar outer)
-    ⟨second.length, partTwo.map (rename (Prenex.groupIndex count second))⟩ twoMembers
+    ⟨second.length, partTwo.map (rename (Prenex.groupIndex count second))⟩
+    (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.part_members (language := locatedCalc)
+      (block := locatedBlock) (restrictions := second)
+      (fun e m => members e (List.mem_append_right _ m)) twoUses)
   have paired := par_equivalent (language := ambientCoreCalc) (block := ambientBlock) decodedOne decodedTwo
   rw [← sideBySide] at paired
   exact .trans _ _ _ (Relation.EqvGen.symm _ _ reordered) (.trans _ _ _ (Relation.EqvGen.symm _ _ dropped)
@@ -231,16 +208,15 @@ theorem decode_partition {bound : List TypeExpr} {isLoc : Pattern → Prop} {out
       have empty : readPlaced fuel (liftBVars 0 count (.bvar outer)) [] = [] := by cases fuel <;> rfl
       simp only [decodeForm, Prenex.toPattern, empty]
       exact .trans _ _ _ (restricts_unit_equivalent (language := ambientCoreCalc) (block := ambientRepBlock) count)
-        (Relation.EqvGen.symm _ _ (bag_body_equivalent (language := ambientCoreCalc) (block := ambientBlock)
-          Members.nil))
+        (Relation.EqvGen.symm _ _ (bag_body_equivalent (language := ambientCoreCalc) (block := ambientBlock) Members.nil))
   | count, group :: rest, partition, well, members => by
       have parts := partition.splitParts
       have restPartition := partition.tail
       simp only [List.flatMap_cons] at well members ⊢
       have oneMembers : Members locatedCalc locatedBlock free (List.replicate count nameType ++ bound)
-          group.components := fun element member => members element (List.mem_append_left _ member)
+          group.components := fun e m => members e (List.mem_append_left _ m)
       have twoMembers : Members locatedCalc locatedBlock free (List.replicate count nameType ++ bound)
-          (rest.flatMap Group.components) := fun element member => members element (List.mem_append_right _ member)
+          (rest.flatMap Group.components) := fun e m => members e (List.mem_append_right _ m)
       have split := decode_split (free := free) parts well locVariables members
         (partition.uses group List.mem_cons_self) restPartition.rest_uses fuel
       have relabelledMembers := part_members (language := locatedCalc) (block := locatedBlock)
@@ -254,9 +230,8 @@ theorem decode_partition {bound : List TypeExpr} {isLoc : Pattern → Prop} {out
         rw [← components]
         exact (well.drop locVariables (dropped := []) List.perm_append_comm (by simp)).part locVariables
           parts.secondNodup parts.secondInside restPartition.rest_uses
-          fun component member index listed freeHere =>
-            parts.disjoint index (partition.uses group List.mem_cons_self component member index freeHere
-              (parts.secondInside index listed)) listed
+          fun c m i l f => parts.disjoint i
+            (partition.uses group List.mem_cons_self c m i f (parts.secondInside i l)) l
       rw [components] at split relabelledMembers
       have inner := decode_partition locVariables fuel restPartition.relabel restWell relabelledMembers
       have molecules : (rest.map (Group.relabel count (Partition.outer rest))).map
@@ -265,24 +240,23 @@ theorem decode_partition {bound : List TypeExpr} {isLoc : Pattern → Prop} {out
           rest.map fun other => Prenex.toPattern ambientBlock
             (decodeForm (fuel + 1) (.bvar outer) (Prenex.molecule count other)) := by
         rw [List.map_map]
-        apply List.map_congr_left
-        intro other member
-        simp only [Function.comp_apply]
-        rw [molecule_relabel (fun index listed => List.mem_flatMap.mpr ⟨other, member, listed⟩)
-          (restPartition.uses other member)]
+        exact List.map_congr_left fun other member => by
+          simp only [Function.comp_apply]
+          rw [molecule_relabel (fun _ listed => List.mem_flatMap.mpr ⟨other, member, listed⟩)
+            (restPartition.uses other member)]
       rw [molecules] at inner
-      have groupTyped := (decode_typed (free := free) (fuel + 1)).1 (.bvar outer) (Prenex.molecule count group)
-        (part_members (language := locatedCalc) (block := locatedBlock) oneMembers
-          (partition.uses group List.mem_cons_self))
+      have groupPattern := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.restricts_typed (language := ambientCoreCalc)
+        (block := ambientBlock) _ (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.body_typed
+          ((decode_typed (free := free) (fuel + 1)).1 (.bvar outer) (Prenex.molecule count group)
+            (part_members (language := locatedCalc) (block := locatedBlock) oneMembers
+              (partition.uses group List.mem_cons_self))))
       have moleculeMembers : Members ambientCoreCalc ambientBlock free bound (rest.map fun other =>
           Prenex.toPattern ambientBlock (decodeForm (fuel + 1) (.bvar outer) (Prenex.molecule count other))) := by
-        intro element member
+        intro _ member
         obtain ⟨other, otherMember, rfl⟩ := List.mem_map.mp member
         exact decodeForm_typed (fuel + 1) (.bvar outer) (part_members (language := locatedCalc)
-          (block := locatedBlock) (fun element listed => twoMembers element
-            (List.mem_flatMap.mpr ⟨other, otherMember, listed⟩)) (restPartition.uses other otherMember))
-      have groupPattern := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.restricts_typed (language := ambientCoreCalc)
-        (block := ambientBlock) _ (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.body_typed groupTyped)
+          (block := locatedBlock) (fun e l => twoMembers e (List.mem_flatMap.mpr ⟨other, otherMember, l⟩))
+          (restPartition.uses other otherMember))
       have filled := bag_fill (language := ambientCoreCalc) (block := ambientBlock)
         (before := [Prenex.toPattern ambientBlock (decodeForm (fuel + 1) (.bvar outer) (Prenex.molecule count group))])
         (after := []) (rest := none) (Members.cons groupPattern Members.nil) Members.nil inner
@@ -292,27 +266,25 @@ theorem decode_partition {bound : List TypeExpr} {isLoc : Pattern → Prop} {out
 termination_by _ parts => parts.length
 decreasing_by simp
 
+private theorem groups_eq_through (count : Nat) (components : List Pattern) :
+    Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groups ⟨count, components⟩ =
+      Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groupsThrough (List.range count) count components := by
+  unfold Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groups
+    Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groupsThrough
+    Mettapedia.GSLT.LanguageDef.RestrictionBlocks.insertComponent
+  congr 1; funext _ _; congr 1
+  refine (List.filter_eq_self.mpr fun _ member => ?_).symm
+  simpa using (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.mem_usedRestrictions.mp member).1
+
 /-- **The restrictions of a molecule are used by it**: the groups of a block are its groups through all its
 restrictions, whose restrictions are those their components use. -/
 theorem groups_covered (form : Prenex) : ∀ group ∈ Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groups form,
     ∀ index ∈ group.restrictions, ∃ component ∈ group.components, FreeIn index component := by
   obtain ⟨count, components⟩ := form
-  have asThrough : Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groups ⟨count, components⟩ =
-      Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groupsThrough (List.range count) count components := by
-    unfold Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groups
-      Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groupsThrough
-      Mettapedia.GSLT.LanguageDef.RestrictionBlocks.insertComponent
-    congr 1
-    funext groups component
-    congr 1
-    refine (List.filter_eq_self.mpr fun index member => ?_).symm
-    have := (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.mem_usedRestrictions.mp member).1
-    simpa using this
   intro group groupMember index listed
-  rw [asThrough] at groupMember
+  rw [groups_eq_through] at groupMember
   have mapped := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groupsThrough_map (List.range count) count id components
-  rw [List.map_id] at mapped
-  rw [mapped] at groupMember
+  rw [List.map_id] at mapped; rw [mapped] at groupMember
   obtain ⟨items, -, rfl⟩ := List.mem_map.mp groupMember
   obtain ⟨item, inItems, keyed⟩ := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.mem_restrictionsOf.mp listed
   simp only [Mettapedia.GSLT.LanguageDef.RestrictionBlocks.throughKeys, List.mem_filter,
@@ -325,8 +297,7 @@ place, depths fall, so a marker at the place is reached. -/
 theorem WellLocated.sits_at_place {isLoc : Pattern → Prop} {place : Pattern} {count : Nat} {components : List Pattern}
     (well : WellLocated isLoc place ⟨count, components⟩) {component : Pattern} (member : component ∈ components) :
     ∃ top ∈ components, placeAt top = some (liftBVars 0 count place) := by
-  have hasPlace : ∀ other ∈ components, ∃ at', placeAt other = some at' := by
-    intro other inComponents
+  have hasPlace : ∀ other ∈ components, ∃ at', placeAt other = some at' := fun other inComponents => by
     cases well.kinds other inComponents with
     | marker isMarker _ => exact ⟨_, placeAt_ofMarker isMarker _ _ _⟩
     | capability listed => exact ⟨_, placeAt_capability listed _ _ _⟩
@@ -342,45 +313,28 @@ theorem WellLocated.sits_at_place {isLoc : Pattern → Prop} {place : Pattern} {
     | _ height recurse =>
         intro other inComponents index isPlaced below depthIs
         obtain ⟨marker, markerMember, isChild⟩ : Marked components index := by
-          rcases well.placed other inComponents _ isPlaced with same | ⟨other', -, same, isMarked⟩
-          · exact absurd same (by
-              cases place with
-              | bvar outer => simp [liftBVars]; omega
-              | _ => simp [liftBVars])
-          · simp only [Pattern.bvar.injEq] at same
-            subst same
-            exact isMarked
+          rcases well.placed other inComponents _ isPlaced with same | ⟨_, -, same, isMarked⟩
+          · exact absurd same (by cases place <;> simp [liftBVars]; omega)
+          · exact Pattern.bvar.inj same ▸ isMarked
         obtain ⟨at', markerPlace⟩ := hasPlace marker markerMember
         rcases well.placed marker markerMember at' markerPlace with same | ⟨above, aboveBelow, rfl, -⟩
-        · exact ⟨marker, markerMember, by rw [markerPlace, same]⟩
-        · exact recurse (depth above) (by
-              have := grows marker markerMember above index aboveBelow below markerPlace isChild
-              omega) marker markerMember above markerPlace aboveBelow rfl
+        · exact ⟨marker, markerMember, same ▸ markerPlace⟩
+        · exact recurse (depth above)
+            (by have := grows marker markerMember above index aboveBelow below markerPlace isChild; omega)
+            marker markerMember above markerPlace aboveBelow rfl
   obtain ⟨at', isPlaced⟩ := hasPlace component member
   rcases well.placed component member at' isPlaced with same | ⟨index, below, rfl, -⟩
-  · exact ⟨component, member, by rw [isPlaced, same]⟩
+  · exact ⟨component, member, same ▸ isPlaced⟩
   · exact climb _ component member index isPlaced below rfl
 
 /-- **Every molecule of a block has a component.** -/
 theorem groups_nonempty (form : Prenex) : ∀ group ∈ Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groups form,
     group.components ≠ [] := by
   obtain ⟨count, components⟩ := form
-  have asThrough : Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groups ⟨count, components⟩ =
-      Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groupsThrough (List.range count) count components := by
-    unfold Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groups
-      Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groupsThrough
-      Mettapedia.GSLT.LanguageDef.RestrictionBlocks.insertComponent
-    congr 1
-    funext groups component
-    congr 1
-    refine (List.filter_eq_self.mpr fun index member => ?_).symm
-    have := (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.mem_usedRestrictions.mp member).1
-    simpa using this
   intro group groupMember
-  rw [asThrough] at groupMember
+  rw [groups_eq_through] at groupMember
   have mapped := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groupsThrough_map (List.range count) count id components
-  rw [List.map_id] at mapped
-  rw [mapped] at groupMember
+  rw [List.map_id] at mapped; rw [mapped] at groupMember
   obtain ⟨items, inBuild, rfl⟩ := List.mem_map.mp groupMember
   have grouping := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Linked.build_grouping
     (keys := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.throughKeys (List.range count) count id) components
@@ -417,14 +371,13 @@ theorem molecule_facts {bound : List TypeExpr} {isLoc : Pattern → Prop} {outer
     obtain ⟨other, otherMember, componentIn⟩ := List.mem_flatMap.mp inOthers
     have otherInGroups : other ∈ Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groups ⟨count, components⟩ := by
       rw [splitIs]
-      rcases List.mem_append.mp otherMember with inPre | inPost
-      · exact List.mem_append_left _ inPre
-      · exact List.mem_append_right _ (List.mem_cons_of_mem _ inPost)
+      exact (List.mem_append.mp otherMember).elim (List.mem_append_left _)
+        (fun h => List.mem_append_right _ (List.mem_cons_of_mem _ h))
     have used := partition.uses other otherInGroups component componentIn index freeHere
       (partition.inside group member index listed)
-    rcases List.mem_append.mp otherMember with inPre | inPost
-    · exact crossed other inPre group List.mem_cons_self index used listed
-    · exact groupFirst other inPost index listed used
+    exact (List.mem_append.mp otherMember).elim
+      (fun h => crossed other h group List.mem_cons_self index used listed)
+      (fun h => groupFirst other h index listed used)
   have groupMembers : Members locatedCalc locatedBlock free (List.replicate count nameType ++ bound)
       group.components := fun element inGroup => members element (whole.symm.subset (List.mem_append_left _ inGroup))
   have moleculeWell : WellLocated isLoc (.bvar outer) (Prenex.molecule count group) :=
@@ -435,8 +388,7 @@ theorem molecule_facts {bound : List TypeExpr} {isLoc : Pattern → Prop} {outer
   · refine Mettapedia.GSLT.LanguageDef.RestrictionBlocks.decompose_toPattern
       (fun component inMolecule => ComponentKind.decompose_atom (moleculeWell.kinds component inMolecule)) ?_
     intro index below
-    have listedIndex : index < group.restrictions.length := below
-    have listed : group.restrictions[index] ∈ group.restrictions := List.getElem_mem listedIndex
+    have listed : group.restrictions[index] ∈ group.restrictions := List.getElem_mem below
     obtain ⟨original, inGroup, freeHere⟩ := groups_covered ⟨count, components⟩ group member _ listed
     refine ⟨rename (Prenex.groupIndex count group.restrictions) original,
       List.mem_map.mpr ⟨original, inGroup, rfl⟩, ?_⟩
@@ -446,8 +398,7 @@ theorem molecule_facts {bound : List TypeExpr} {isLoc : Pattern → Prop} {outer
     exact (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.mentions_iff _ index).mpr
       ((Mettapedia.GSLT.LanguageDef.RestrictionBlocks.freeIn_rename original).mpr ⟨_, freeHere, moved⟩)
   · obtain ⟨first, firstMember⟩ := List.exists_mem_of_ne_nil _ (groups_nonempty ⟨count, components⟩ group member)
-    obtain ⟨top, topMember, topPlace⟩ := moleculeWell.sits_at_place
-      (List.mem_map.mpr ⟨first, firstMember, rfl⟩)
+    obtain ⟨top, topMember, topPlace⟩ := moleculeWell.sits_at_place (List.mem_map.mpr ⟨first, firstMember, rfl⟩)
     exact ⟨top, topMember, by rw [topPlace]; simp [liftBVars, Prenex.molecule]⟩
 
 /-! ## Replicated molecules -/
@@ -455,6 +406,12 @@ theorem molecule_facts {bound : List TypeExpr} {isLoc : Pattern → Prop} {outer
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (replicatedOf canonicalOf normal decompose decompose_canonicalOf
   canonicalOf_sound replicate_typed replicate_twice_equivalent replicate_fill replicate_bag_equivalent BaseContext
   size sizeList mass_le_size_toPattern body_congr body_typed restricts_typed decompose_sound)
+
+private theorem insideLoc_zero_iff {isLoc : Pattern → Prop} (locVariables : LocVariables isLoc)
+    (cs : List Pattern) (pattern : Pattern) : insideLoc isLoc 0 cs pattern ↔ isLoc pattern := by
+  cases pattern with
+  | bvar _ | fvar _ => simp [insideLoc]
+  | _ => exact ⟨by simp [insideLoc], fun h => by have := locVariables _ h; simp [isVariable] at this⟩
 
 /-- **The replicated component of a molecule**, as replication reads it: a lone replication stays one, since
 `!!P = !P`; any other molecule is replicated whole, read canonically. -/
@@ -496,7 +453,6 @@ theorem replicated_entry {bound : List TypeExpr} {isLoc : Pattern → Prop} {out
   have restrictFresh : locatedRepBlock.replicate ≠ locatedRepBlock.restrict := by decide
   have formTyped : HasType locatedCalc free bound (Prenex.toPattern locatedBlock form) procType :=
     restricts_typed (language := locatedCalc) (block := locatedBlock) _ (body_typed members)
-  -- the whole molecule replicated, read canonically
   have whole : ∃ argument, argument = canonicalOf locatedRepBlock (Prenex.toPattern locatedBlock form) ∧
       placeAt (.apply "LRep" [argument]) = some (.bvar outer) ∧
       WellLocated isLoc (.bvar outer) (decompose locatedBlock argument) ∧
@@ -516,82 +472,65 @@ theorem replicated_entry {bound : List TypeExpr} {isLoc : Pattern → Prop} {out
         simp only [placeAt, size, sizeList]
         rw [show 2 * (size (Prenex.toPattern locatedBlock form) + 0 + 1) + 1 =
           (2 * size (Prenex.toPattern locatedBlock form) + 2) + 1 by omega]
-        simp only [placeOf, if_true]
-        rw [decomposed]
+        simp only [placeOf, if_true, decomposed]
       rw [unfolded]
       obtain ⟨count, components⟩ := form
-      refine outerPlace_well well sits fun component member => ?_
+      refine outerPlace_well well sits fun _ member => ?_
       have heavier := mass_le_size_toPattern (block := locatedBlock) (Prenex.mk count components)
       have inside := size_le_sizeList member
-      simp only [Prenex.mass] at heavier
-      omega
-    refine ⟨_, rfl, placeAt_replicated_canonical placed (by
-        rw [decomposed]
-        exact normalWell), by rw [argumentBlock]; exact normalWell, ?_, fun fuel enough => ?_⟩
-    · exact replicate_typed (language := locatedCalc) (block := locatedRepBlock)
-        (canonicalOf_sound (language := locatedCalc) (block := locatedRepBlock) context formTyped).1
-    · rw [argumentBlock]
-      exact replicate_fill (language := ambientCoreCalc) (block := ambientRepBlock)
-        (normalReads fuel (by unfold entryFloor at enough; omega) (by unfold entryFloor at enough; omega))
+      simp only [Prenex.mass] at heavier; omega
+    refine ⟨_, rfl, placeAt_replicated_canonical placed (by rw [decomposed]; exact normalWell),
+      by rw [argumentBlock]; exact normalWell,
+      replicate_typed (language := locatedCalc) (block := locatedRepBlock)
+        (canonicalOf_sound (language := locatedCalc) (block := locatedRepBlock) context formTyped).1,
+      fun fuel enough => by
+        rw [argumentBlock]
+        exact replicate_fill (language := ambientCoreCalc) (block := ambientRepBlock)
+          (normalReads fuel (by unfold entryFloor at enough; omega) (by unfold entryFloor at enough; omega))⟩
   obtain ⟨count, components⟩ := form
   unfold replicatedEntry
   split
-  · -- a lone component: a replication stays one
-    rename_i label argument countIs componentsIs
-    simp only at countIs componentsIs
-    subst countIs componentsIs
+  · rename_i label argument countIs componentsIs
+    simp only at countIs componentsIs; subst countIs componentsIs
     split_ifs with isReplicate
-    · change label = "LRep" at isReplicate
-      subst isReplicate
+    · change label = "LRep" at isReplicate; subst isReplicate
       have member : Pattern.apply "LRep" [argument] ∈ [Pattern.apply "LRep" [argument]] := List.mem_singleton_self _
-      obtain ⟨top, topMember, topPlace⟩ := sits
-      rw [List.mem_singleton] at topMember
-      subst topMember
-      have placed : placeAt (.apply "LRep" [argument]) = some (.bvar outer) := by simpa using topPlace
-      have innerWell : WellLocated isLoc (.bvar outer) (decompose locatedBlock argument) := by
-        have inner := match well with
-          | .intro _ _ _ _ _ _ reps _ _ _ _ _ => reps _ member argument (.bvar outer) rfl placed
-        refine inner.mono (insideLoc_locVariables isLoc 0 _) (fun pattern isLocation => ?_) well.placeIsLoc
-        have isVar := locVariables pattern isLocation
-        cases pattern with
-        | bvar index => simpa [insideLoc] using isLocation
-        | fvar name => simpa [insideLoc] using isLocation
-        | _ => simp [isVariable] at isVar
+      obtain ⟨_, topMember, topPlace⟩ := sits
+      have placed : placeAt (.apply "LRep" [argument]) = some (.bvar outer) := by
+        simpa [List.mem_singleton.mp topMember] using topPlace
+      have innerWell : WellLocated isLoc (.bvar outer) (decompose locatedBlock argument) :=
+        (match well with
+          | .intro _ _ _ _ _ _ reps _ _ _ _ _ => reps _ member argument (.bvar outer) rfl placed).mono
+          (insideLoc_locVariables isLoc 0 _) (fun _ h => (insideLoc_zero_iff locVariables _ _).mpr h) well.placeIsLoc
       have argumentTyped : HasType locatedCalc free bound argument procType := by
-        have typed := members _ member
-        simp only [List.replicate_zero, List.nil_append] at typed
-        exact rep_inv typed
+        have typed := members _ member; simp only [List.replicate_zero, List.nil_append] at typed; exact rep_inv typed
       obtain ⟨innerMembers, -⟩ := decompose_sound (language := locatedCalc) (block := locatedBlock) argumentTyped
       obtain ⟨normalWell, normalReads⟩ := decode_normal _ innerWell locVariables context innerMembers
-      refine ⟨_, rfl, placeAt_replicated_canonical placed normalWell, by
-          rw [decompose_canonicalOf fresh restrictFresh]; exact normalWell, ?_, fun fuel enough => ?_⟩
-      · exact replicate_typed (language := locatedCalc) (block := locatedRepBlock)
-          (canonicalOf_sound (language := locatedCalc) (block := locatedRepBlock) context argumentTyped).1
-      · simp only [entryFloor, List.headD_cons, innerWeight] at enough
-        obtain ⟨step, rfl⟩ : ∃ step, fuel = step + 3 := ⟨fuel - 3, by omega⟩
-        rw [decompose_canonicalOf fresh restrictFresh]
-        have read : Prenex.toPattern ambientBlock (decodeForm (step + 3) (.bvar outer)
-            ⟨0, [.apply "LRep" [argument]]⟩) =
-            .apply "ARep" [Prenex.toPattern ambientBlock (decodeForm step (.bvar outer)
-              (decompose locatedBlock argument))] := by
-          have here : placedAt (.bvar outer) (.apply "LRep" [argument]) = true := by
-            simp [placedAt, placed]
-          have lifted : liftBVars 0 0 (Pattern.bvar outer) = .bvar outer := by simp [liftBVars]
-          simp only [decodeForm, readPlaced_succ, lifted, List.filter_cons_of_pos here, List.filter_nil,
-            List.map_cons, List.map_nil, Prenex.toPattern, Prenex.restricts, Prenex.body]
-          simp [readComponent, Prenex.toPattern, Prenex.body]
-        rw [read]
-        have settled := decodeForm_settled (.bvar outer) (decompose locatedBlock argument)
-          (first := step + 3) (second := step) (by omega) (by omega)
-        refine .trans _ _ _ (replicate_fill (language := ambientCoreCalc) (block := ambientRepBlock)
-          (normalReads (step + 3) (by omega) (by omega))) ?_
-        rw [settled]
-        exact Relation.EqvGen.symm _ _ (replicate_twice_equivalent (language := ambientCoreCalc)
-          (block := ambientRepBlock) (decodeForm_typed step (.bvar outer) innerMembers))
-    · obtain ⟨argument, rfl, facts⟩ := whole
-      exact ⟨_, rfl, facts⟩
-  · obtain ⟨argument, rfl, facts⟩ := whole
-    exact ⟨_, rfl, facts⟩
+      refine ⟨_, rfl, placeAt_replicated_canonical placed normalWell,
+        by rw [decompose_canonicalOf fresh restrictFresh]; exact normalWell,
+        replicate_typed (language := locatedCalc) (block := locatedRepBlock)
+          (canonicalOf_sound (language := locatedCalc) (block := locatedRepBlock) context argumentTyped).1,
+        fun fuel enough => ?_⟩
+      simp only [entryFloor, List.headD_cons, innerWeight] at enough
+      obtain ⟨step, rfl⟩ : ∃ step, fuel = step + 3 := ⟨fuel - 3, by omega⟩
+      rw [decompose_canonicalOf fresh restrictFresh]
+      have read : Prenex.toPattern ambientBlock (decodeForm (step + 3) (.bvar outer) ⟨0, [.apply "LRep" [argument]]⟩) =
+          .apply "ARep" [Prenex.toPattern ambientBlock (decodeForm step (.bvar outer) (decompose locatedBlock argument))] := by
+        have here : placedAt (.bvar outer) (.apply "LRep" [argument]) = true := by simp [placedAt, placed]
+        have lifted : liftBVars 0 0 (Pattern.bvar outer) = .bvar outer := by simp [liftBVars]
+        simp only [decodeForm, readPlaced_succ, lifted, List.filter_cons_of_pos here, List.filter_nil,
+          List.map_cons, List.map_nil, Prenex.toPattern, Prenex.restricts, Prenex.body]
+        simp [readComponent, Prenex.toPattern, Prenex.body]
+      rw [read]
+      have settled := decodeForm_settled (.bvar outer) (decompose locatedBlock argument)
+        (first := step + 3) (second := step) (by omega) (by omega)
+      refine .trans _ _ _ (replicate_fill (language := ambientCoreCalc) (block := ambientRepBlock)
+        (normalReads (step + 3) (by omega) (by omega))) ?_
+      rw [settled]
+      exact Relation.EqvGen.symm _ _ (replicate_twice_equivalent (language := ambientCoreCalc)
+        (block := ambientRepBlock) (decodeForm_typed step (.bvar outer) innerMembers))
+    · obtain ⟨_, rfl, facts⟩ := whole; exact ⟨_, rfl, facts⟩
+  · obtain ⟨_, rfl, facts⟩ := whole; exact ⟨_, rfl, facts⟩
 
 /-- **Replicated molecules read back as the replicated block**: the replicated components of a well-located block,
 one per molecule, are well-located, typed, and read back as the replication of the block. -/
@@ -610,7 +549,7 @@ theorem decode_replicatedOf {bound : List TypeExpr} {isLoc : Pattern → Prop} {
   rw [replicatedOf_eq]
   obtain ⟨partition, permuted⟩ := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groups_partition ⟨count, components⟩
   simp only at partition permuted
-  set groupList := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groups (Prenex.mk count components) with groupListIs
+  set groupList := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.groups (Prenex.mk count components)
   have entryFacts : ∀ group ∈ groupList, ∃ argument,
       replicatedEntry (Prenex.molecule count group) = .apply "LRep" [argument] ∧
       placeAt (.apply "LRep" [argument]) = some (.bvar outer) ∧
@@ -623,127 +562,86 @@ theorem decode_replicatedOf {bound : List TypeExpr} {isLoc : Pattern → Prop} {
     obtain ⟨moleculeWell, moleculeMembers, decomposed, sits⟩ := molecule_facts well locVariables members member
     exact replicated_entry moleculeWell locVariables context moleculeMembers decomposed sits
   set entries := groupList.map fun group => replicatedEntry (Prenex.molecule count group) with entriesIs
-  have entryOf : ∀ entry ∈ entries, ∃ group ∈ groupList, entry = replicatedEntry (Prenex.molecule count group) :=
-    fun entry member => by
-      obtain ⟨group, groupMember, rfl⟩ := List.mem_map.mp member
-      exact ⟨group, groupMember, rfl⟩
   have entryShape : ∀ entry ∈ entries, ∃ argument, entry = .apply "LRep" [argument] ∧
       placeAt (.apply "LRep" [argument]) = some (.bvar outer) ∧
       WellLocated isLoc (.bvar outer) (decompose locatedBlock argument) ∧
-      HasType locatedCalc free bound (.apply "LRep" [argument]) procType := by
-    intro entry member
-    obtain ⟨group, groupMember, rfl⟩ := entryOf entry member
-    obtain ⟨argument, entryIs, placed, argumentWell, typed, -⟩ := entryFacts group groupMember
-    exact ⟨argument, entryIs, placed, argumentWell, typed⟩
-  have entriesMembers : Members locatedCalc locatedBlock free (List.replicate 0 nameType ++ bound) entries := by
-    intro entry member
-    obtain ⟨argument, rfl, -, -, typed⟩ := entryShape entry member
-    simpa using typed
-  have entriesWell : WellLocated isLoc (.bvar outer) ⟨0, entries⟩ := by
-    refine .intro well.placeIsLoc (fun entry member => ?_) (fun entry member at' isPlaced => ?_) (fun index => ?_)
-      (fun entry member name isName => ?_) (fun entry member label at' name continuation isCap listed => ?_)
-      (fun entry member argument at' isRep isPlaced => ?_) (fun entry member argument isRep => ?_)
-      ⟨id, fun entry member index child below childBelow isPlaced isChild => ?_⟩
-      (fun entry member message isMsgOf => ?_) (fun entry member at' message continuation isCapComponent => ?_)
-      (fun entry member label at' binder body isInput listed => ?_)
-    · obtain ⟨argument, rfl, -, -, -⟩ := entryShape entry member
-      exact .replication
-    · obtain ⟨argument, rfl, placed, -, -⟩ := entryShape entry member
-      rw [placed, Option.some.injEq] at isPlaced
-      exact .inl (by rw [← isPlaced]; simp [liftBVars])
-    · rw [List.filter_eq_nil_iff.mpr fun entry member isChild => by
-        obtain ⟨argument, rfl, -, -, -⟩ := entryShape entry member
-        simp [childOf] at isChild]
-      simp
-    · obtain ⟨argument, rfl, -, -, -⟩ := entryShape entry member
-      simp [nameOf] at isName
-    · obtain ⟨argument, rfl, -, -, -⟩ := entryShape entry member
-      simp at isCap
-    · obtain ⟨argument', rfl, placed, argumentWell, -⟩ := entryShape entry member
-      simp only [Pattern.apply.injEq, List.cons.injEq, and_true, true_and] at isRep
-      subst isRep
-      rw [placed, Option.some.injEq] at isPlaced
-      subst isPlaced
-      refine argumentWell.mono locVariables (fun pattern inside => ?_) well.placeIsLoc
-      cases pattern with
-      | bvar index => simpa [insideLoc] using inside
-      | fvar name => simpa [insideLoc] using inside
-      | _ => simp [insideLoc] at inside
-    · obtain ⟨argument', rfl, placed, -, -⟩ := entryShape entry member
-      simp only [Pattern.apply.injEq, List.cons.injEq, and_true, true_and] at isRep
-      subst isRep
-      rw [placed]
-      rfl
-    · obtain ⟨argument, rfl, -, -, -⟩ := entryShape entry member
-      simp [childOf] at isChild
-    · obtain ⟨argument, rfl, -, -, -⟩ := entryShape entry member
-      simp [messageOf] at isMsgOf
-    · obtain ⟨argument, rfl, -, -, -⟩ := entryShape entry member
-      simp at isCapComponent
-    · obtain ⟨argument, rfl, -, -, -⟩ := entryShape entry member
-      simp at isInput
-  refine ⟨entriesWell, entriesMembers, ?_⟩
-  set floor := (groupList.map fun group => entryFloor (Prenex.molecule count group)).sum with floorIs
-  refine ⟨floor, fun fuel enough => ?_⟩
-  have floorOf : ∀ group ∈ groupList, entryFloor (Prenex.molecule count group) ≤ fuel := fun group member =>
-    le_trans (List.le_sum_of_mem (List.mem_map_of_mem (f := fun group => entryFloor (Prenex.molecule count group))
-      member)) enough
-  -- every replicated component sits at the place and reads as the replication of its argument's block
-  have lifted : liftBVars 0 0 (Pattern.bvar outer) = .bvar outer := by simp [liftBVars]
-  have allHere : entries.filter (placedAt (.bvar outer)) = entries := List.filter_eq_self.mpr fun entry member => by
-    obtain ⟨argument, rfl, placed, -, -⟩ := entryShape entry member
-    simp [placedAt, placed]
+      HasType locatedCalc free bound (.apply "LRep" [argument]) procType := fun _ member => by
+    obtain ⟨group, groupMember, rfl⟩ := List.mem_map.mp member
+    obtain ⟨argument, e, p, w, t, -⟩ := entryFacts group groupMember
+    exact ⟨argument, e, p, w, t⟩
+  have entriesMembers : Members locatedCalc locatedBlock free (List.replicate 0 nameType ++ bound) entries :=
+    fun entry member => by obtain ⟨_, rfl, -, -, typed⟩ := entryShape entry member; simpa using typed
+  have entriesWell : WellLocated isLoc (.bvar outer) ⟨0, entries⟩ :=
+    .intro well.placeIsLoc
+      (fun e m => by obtain ⟨_, rfl, -⟩ := entryShape e m; exact .replication)
+      (fun e m _ isPlaced => by
+        obtain ⟨_, rfl, placed, -⟩ := entryShape e m
+        rw [placed, Option.some.injEq] at isPlaced
+        exact .inl (by rw [← isPlaced]; simp [liftBVars]))
+      (fun _ => by
+        rw [List.filter_eq_nil_iff.mpr fun e m h => by obtain ⟨_, rfl, -⟩ := entryShape e m; simp [childOf] at h]
+        simp)
+      (fun e m _ h => by obtain ⟨_, rfl, -⟩ := entryShape e m; simp [nameOf] at h)
+      (fun e m _ _ _ _ h _ => by obtain ⟨_, rfl, -⟩ := entryShape e m; simp at h)
+      (fun e m _ _ isRep isPlaced => by
+        obtain ⟨_, rfl, placed, argWell, -⟩ := entryShape e m
+        simp only [Pattern.apply.injEq, List.cons.injEq, and_true, true_and] at isRep; subst isRep
+        rw [placed, Option.some.injEq] at isPlaced; subst isPlaced
+        exact argWell.mono locVariables (fun _ h => (insideLoc_zero_iff locVariables _ _).mp h) well.placeIsLoc)
+      (fun e m _ isRep => by
+        obtain ⟨_, rfl, placed, -⟩ := entryShape e m
+        simp only [Pattern.apply.injEq, List.cons.injEq, and_true, true_and] at isRep; subst isRep; rw [placed]; rfl)
+      ⟨id, fun e m _ _ _ _ _ h => by obtain ⟨_, rfl, -⟩ := entryShape e m; simp [childOf] at h⟩
+      (fun e m _ h => by obtain ⟨_, rfl, -⟩ := entryShape e m; simp [messageOf] at h)
+      (fun e m _ _ _ h => by obtain ⟨_, rfl, -⟩ := entryShape e m; simp at h)
+      (fun e m _ _ _ _ h _ => by obtain ⟨_, rfl, -⟩ := entryShape e m; simp at h)
+  refine ⟨entriesWell, entriesMembers, (groupList.map fun g => entryFloor (Prenex.molecule count g)).sum, fun fuel enough => ?_⟩
+  have floorOf : ∀ group ∈ groupList, entryFloor (Prenex.molecule count group) ≤ fuel := fun _ member =>
+    le_trans (List.le_sum_of_mem (List.mem_map_of_mem (f := fun g => entryFloor (Prenex.molecule count g)) member)) enough
+  have allHere : entries.filter (placedAt (.bvar outer)) = entries := List.filter_eq_self.mpr fun e m => by
+    obtain ⟨_, rfl, placed, -⟩ := entryShape e m; simp [placedAt, placed]
   have noneElsewhere : (entries.filter fun other => !placedAt (.bvar outer) other) = [] :=
-    List.filter_eq_nil_iff.mpr fun entry member => by
-      obtain ⟨argument, rfl, placed, -, -⟩ := entryShape entry member
-      simp [placedAt, placed]
+    List.filter_eq_nil_iff.mpr fun e m => by obtain ⟨_, rfl, placed, -⟩ := entryShape e m; simp [placedAt, placed]
   have read : Prenex.toPattern ambientBlock (decodeForm (fuel + 3) (.bvar outer) ⟨0, entries⟩) =
       Prenex.body ambientBlock (entries.map fun entry => readComponent (fuel + 1) (.bvar outer) entry []) := by
+    have lifted : liftBVars 0 0 (Pattern.bvar outer) = .bvar outer := by simp [liftBVars]
     simp only [decodeForm, lifted, readPlaced_succ, allHere, noneElsewhere, Prenex.toPattern, Prenex.restricts]
   rw [read]
-  -- the replications of the molecules
-  have moleculeMembers : ∀ group ∈ groupList, Members locatedCalc locatedBlock free
-      (List.replicate (Prenex.molecule count group).count nameType ++ bound) (Prenex.molecule count group).components :=
-    fun group member => (molecule_facts well locVariables members member).2.1
   have pointwise : List.Forall₂ (ProcEquiv ambientCoreCalc ambientBlock free bound)
       (entries.map fun entry => readComponent (fuel + 1) (.bvar outer) entry [])
       (groupList.map fun group => .apply "ARep" [Prenex.toPattern ambientBlock
         (decodeForm (fuel + 1) (.bvar outer) (Prenex.molecule count group))]) := by
     rw [entriesIs, List.map_map]
     refine forall₂_map_map fun group member => ?_
-    obtain ⟨argument, entryIs, -, -, -, reads⟩ := entryFacts group member
+    obtain ⟨_, entryIs, -, -, -, reads⟩ := entryFacts group member
     have floorHere := floorOf group member
     simp only [Function.comp_apply, entryIs]
-    have settled := decodeForm_settled (.bvar outer) (Prenex.molecule count group) (first := fuel)
-      (second := fuel + 1) (by unfold entryFloor at floorHere; omega) (by unfold entryFloor at floorHere; omega)
-    rw [← settled]
+    rw [← decodeForm_settled (.bvar outer) (Prenex.molecule count group) (first := fuel) (second := fuel + 1)
+      (by unfold entryFloor at floorHere; omega) (by unfold entryFloor at floorHere; omega)]
     simpa [readComponent] using reads fuel floorHere
   have readMembers : Members ambientCoreCalc ambientBlock free bound
-      (entries.map fun entry => readComponent (fuel + 1) (.bvar outer) entry []) := by
-    intro element member
+      (entries.map fun entry => readComponent (fuel + 1) (.bvar outer) entry []) := fun _ member => by
     obtain ⟨entry, inEntries, rfl⟩ := List.mem_map.mp member
     exact (decode_typed (fuel + 1)).2.2 _ _ _ (by simpa using entriesMembers entry inEntries) Members.nil
   have moleculeReads : Members ambientCoreCalc ambientBlock free bound (groupList.map fun group =>
-      Prenex.toPattern ambientBlock (decodeForm (fuel + 1) (.bvar outer) (Prenex.molecule count group))) := by
-    intro element member
+      Prenex.toPattern ambientBlock (decodeForm (fuel + 1) (.bvar outer) (Prenex.molecule count group))) := fun _ member => by
     obtain ⟨group, groupMember, rfl⟩ := List.mem_map.mp member
-    exact decodeForm_typed (fuel + 1) (.bvar outer) (moleculeMembers group groupMember)
+    exact decodeForm_typed (fuel + 1) (.bvar outer) (molecule_facts well locVariables members groupMember).2.1
   have replicatedReads := replicate_bag_equivalent (language := ambientCoreCalc) (block := ambientRepBlock) moleculeReads
   rw [List.map_map] at replicatedReads
   have whole : WellLocated isLoc (.bvar outer) ⟨count, groupList.flatMap Group.components⟩ :=
     well.drop locVariables (dropped := []) permuted.symm (by simp)
   have wholeMembers : Members locatedCalc locatedBlock free (List.replicate count nameType ++ bound)
-      (groupList.flatMap Group.components) := fun element member => members element (permuted.subset member)
-  have split := decode_partition (free := free) locVariables fuel partition whole wholeMembers
-  have reordered := decode_perm (free := free) fuel (.bvar outer) permuted wholeMembers
-  refine .trans _ _ _ (body_congr readMembers pointwise) ?_
-  refine .trans _ _ _ (Relation.EqvGen.symm _ _ (bag_body_equivalent (language := ambientCoreCalc) (block := ambientBlock)
-    (fun element member => by
-      obtain ⟨group, groupMember, rfl⟩ := List.mem_map.mp member
-      exact replicate_typed (language := ambientCoreCalc) (block := ambientRepBlock)
-        (moleculeReads _ (List.mem_map_of_mem groupMember))))) ?_
-  refine .trans _ _ _ (Relation.EqvGen.symm _ _ replicatedReads) ?_
-  exact replicate_fill (language := ambientCoreCalc) (block := ambientRepBlock)
-    (.trans _ _ _ (Relation.EqvGen.symm _ _ split) reordered)
+      (groupList.flatMap Group.components) := fun e m => members e (permuted.subset m)
+  refine .trans _ _ _ (body_congr readMembers pointwise)
+    (.trans _ _ _ (Relation.EqvGen.symm _ _ (bag_body_equivalent (language := ambientCoreCalc) (block := ambientBlock)
+      fun _ member => by
+        obtain ⟨group, groupMember, rfl⟩ := List.mem_map.mp member
+        exact replicate_typed (language := ambientCoreCalc) (block := ambientRepBlock)
+          (moleculeReads _ (List.mem_map_of_mem groupMember))))
+      (.trans _ _ _ (Relation.EqvGen.symm _ _ replicatedReads)
+        (replicate_fill (language := ambientCoreCalc) (block := ambientRepBlock)
+          (.trans _ _ _ (Relation.EqvGen.symm _ _ (decode_partition (free := free) locVariables fuel partition whole wholeMembers))
+            (decode_perm (free := free) fuel (.bvar outer) permuted wholeMembers)))))
 
 end Mettapedia.Languages.ProcessCalculi.Ambient.Decoding

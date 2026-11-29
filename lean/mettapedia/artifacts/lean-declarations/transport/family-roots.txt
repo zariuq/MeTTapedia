@@ -24,3 +24,17 @@ Finset
 List.Mem.below
 List.Pairwise.below
 List.Sublist.below
+NatCast
+Int
+Int.NonNeg
+Nat.le.below
+# The omega certificate's structures and the families their statements name.
+Nonempty
+Inhabited
+Fin
+Lean.Omega.LinearCombo
+Lean.Omega.Constraint
+Prod
+Subtype
+Subsingleton
+LE

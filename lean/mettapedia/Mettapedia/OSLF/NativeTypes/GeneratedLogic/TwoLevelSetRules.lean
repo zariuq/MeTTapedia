@@ -821,6 +821,7 @@ structure TwoLevelSetLanguage (language : LanguageDef) (carrier : GrammarRule) (
   rules : ∀ rule ∈ language.rewrites, ∃ patterns rest, rule.left = .collection .hashSet patterns rest ∧
     patterns.length + 1 ≤ bound ∧ (∀ pattern ∈ patterns, TwoLevelElement language carrier.category width pattern) ∧
     (rest.toList ++ patternNamesList patterns).Nodup ∧ rule.premises = []
+  byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
 
 variable {relEnv : RelationEnv} {carrier : GrammarRule} {bound : ℕ}
 
@@ -956,7 +957,10 @@ theorem twoLevel_coherent (lang : TwoLevelSetLanguage language carrier width bou
     (hereditary_iff _).mp (canonical.invariant admitted before)
   have redexCanon : BagForms.sortBags redex = state := ((canonical.same admitted before).symm).trans canonState
   cases valid with
-  | @rule _ index rule initial final witnesses found matched premises =>
+  | @rule _ _ index rule initial final witnesses found matched premises reduced =>
+    have reads := lang.byCapture rule (List.mem_of_getElem? found)
+    rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
+    subst reduced
     obtain ⟨patterns, rest, leftIs, short, elements, distinct, noPremises⟩ := lang.rules rule (List.mem_of_getElem? found)
     rw [noPremises] at premises
     cases premises
@@ -990,6 +994,7 @@ theorem twoLevel_coherent (lang : TwoLevelSetLanguage language carrier width bou
         rw [matchPatternForRule_eq_syntactic, leftIs]
         exact matchPattern_iff_matchRel.mpr (.collection (by decide) matched'')
       have fired := StepValid.rule (relEnv := relEnv) found matchedFinal (by rw [noPremises]; exact .nil _)
+        (ruleReduct?_of_readsByCapture reads _)
       refine ⟨(.rule index bindings'' [], applyBindingsScoped (captureSites rule) bindings'' 0 rule.right),
         mem_listedAt.mpr ⟨_, shown, mem_stepsAt_of_enough (enoughAt_iff.mp complete _ shown) fired⟩,
         fun label => by cases label <;> rfl, ?_⟩

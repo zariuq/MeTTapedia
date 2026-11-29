@@ -1,5 +1,6 @@
 import Mathlib.Data.List.Basic
 import Mathlib.Data.List.Infix
+import Mettapedia.Machines.ScopedCommit
 
 /-!
 # An equation's cut on a frame stack
@@ -132,26 +133,27 @@ structure Config (S : Type u) where
   frames : List (Frame S)
 
 /-- A stack cut to height `b`: its `b` oldest entries. -/
-def trunc {α : Type*} (b : ℕ) (fs : List α) : List α := fs.drop (fs.length - b)
+abbrev trunc {α : Type*} (b : ℕ) (fs : List α) : List α :=
+  ScopedCommit.retainBottom b fs
 
 theorem length_trunc {α : Type*} {b : ℕ} {fs : List α} (h : b ≤ fs.length) :
     (trunc b fs).length = b := by
-  simp only [trunc, List.length_drop]
+  simp only [trunc, ScopedCommit.retainBottom, List.length_drop]
   omega
 
 theorem trunc_cons {α : Type*} {b : ℕ} (x : α) {fs : List α} (h : b ≤ fs.length) :
     trunc b (x :: fs) = trunc b fs := by
-  simp only [trunc, List.length_cons]
+  simp only [trunc, ScopedCommit.retainBottom, List.length_cons]
   rw [show fs.length + 1 - b = (fs.length - b) + 1 by omega, List.drop_succ_cons]
 
 theorem trunc_trunc {α : Type*} {c b : ℕ} {fs : List α} (hcb : c ≤ b) (hb : b ≤ fs.length) :
     trunc c (trunc b fs) = trunc c fs := by
-  simp only [trunc, List.length_drop, List.drop_drop]
+  simp only [trunc, ScopedCommit.retainBottom, List.length_drop, List.drop_drop]
   congr 1
   omega
 
 theorem trunc_length {α : Type*} (fs : List α) : trunc fs.length fs = fs := by
-  simp [trunc]
+  simp [trunc, ScopedCommit.retainBottom]
 
 /-! A representation change may replace one frame by several target frames,
 or remove a marker that has no target frame. A cut must retain the image of
@@ -165,8 +167,8 @@ def expandedBarrier {α β : Type*} (blocks : α → List β) (b : ℕ) (fs : Li
   ((trunc b fs).flatMap blocks).length
 
 theorem trunc_append_length {α : Type*} (newer older : List α) :
-    trunc older.length (newer ++ older) = older := by
-  simp [trunc]
+    trunc older.length (newer ++ older) = older :=
+  ScopedCommit.retainBottom_append newer older
 
 /-- Expanding the stack and rebasing its barrier commutes with commitment.
 The result preserves every retained occurrence, including duplicates. -/
@@ -176,7 +178,7 @@ theorem trunc_expanded {α β : Type*} (blocks : α → List β) (b : ℕ) (fs :
   have split : fs.flatMap blocks =
       (fs.take (fs.length - b)).flatMap blocks ++ (trunc b fs).flatMap blocks := by
     rw [← List.flatMap_append]
-    simp [trunc]
+    simp [trunc, ScopedCommit.retainBottom]
   unfold expandedBarrier
   rw [split]
   exact trunc_append_length _ _
@@ -187,7 +189,7 @@ theorem expandedBarrier_le_length {α β : Type*} (blocks : α → List β)
   have split : fs.flatMap blocks =
       (fs.take (fs.length - b)).flatMap blocks ++ (trunc b fs).flatMap blocks := by
     rw [← List.flatMap_append]
-    simp [trunc]
+    simp [trunc, ScopedCommit.retainBottom]
   rw [split, List.length_append]
   exact Nat.le_add_left _ _
 
@@ -256,7 +258,7 @@ def decode (P : Program S) : List (Frame S) → List S
         (decode P fs)
 termination_by fs => fs.length
 decreasing_by
-  all_goals simp only [trunc, List.length_drop, List.length_cons]
+  all_goals simp only [trunc, ScopedCommit.retainBottom, List.length_drop, List.length_cons]
   all_goals omega
 
 /-- The continuation of returns `rets` over the stack `fs` beneath them. -/
@@ -441,7 +443,7 @@ theorem ok_start (n : ℕ) (body : Body S) (s : S) : Ok (start n body s) := by
 
 theorem denote_start (P : Program S) (n : ℕ) (body : Body S) (s : S) :
     denote P (start n body s) = den P n body s (fun t φ => t :: φ) [] [] := by
-  simp only [denote, start, trunc, List.length_nil, List.drop_nil, decode]
+  simp only [denote, start, trunc, ScopedCommit.retainBottom, List.drop_nil, decode]
   rfl
 
 /-- Every answer a run emits is the query's, in order. -/

@@ -16,6 +16,7 @@ def encode {depth : Nat} (environment : Fin depth → Atom) (next : Nat) :
     GuardSyntax.Term depth → Atom
   | .var position => environment position
   | .name identifier => node "const" [.symbol identifier]
+  | .proof => node "proof" []
   | .app function argument => node "app" [encode environment next function, encode environment next argument]
   | .pi domain body =>
       let binder := s!"q{next}"

@@ -19,6 +19,16 @@ and slot indices. Every plan that generalizes the two inputs and cites all its
 obligations has a unique specialization to the least general plan. Its
 substitution restricts along each input environment to that original
 environment, preserving its ordered premises.
+
+### References
+- G. D. Plotkin, *A note on inductive generalization*, Machine Intelligence 5:153–163,
+  Edinburgh University Press, 1970 (least general generalization / anti-unification with
+  shared disagreement variables).
+- J. C. Reynolds, *Transformational systems and the algebraic structure of atomic formulas*,
+  Machine Intelligence 5:135–151, Edinburgh University Press, 1970 (anti-unification lattice
+  and universal property).
+- M. C. F. Cerna and T. Kutsia, *Anti-unification and generalization: a survey*,
+  IJCAI 2023, pp. 6563–6573 (anti-unification over typed and structured derivations).
 -/
 
 set_option autoImplicit false
@@ -36,59 +46,36 @@ variable {definition : ValidatedCalculusLanguageDef}
 /-! ## Equality of erased open proofs -/
 
 instance : DecidableEq RuleInstance := fun first second =>
-  match decEq first.ruleId second.ruleId, decEq first.arguments second.arguments with
-  | isTrue sameId, isTrue sameArguments =>
-      isTrue (by
-        cases first
-        cases second
-        simp only at sameId sameArguments
-        subst sameId sameArguments
-        rfl)
-  | isFalse differentId, _ =>
-      isFalse (by
-        intro same
-        cases first
-        cases second
-        cases same
-        exact differentId rfl)
-  | _, isFalse differentArguments =>
-      isFalse (by
-        intro same
-        cases first
-        cases second
-        cases same
-        exact differentArguments rfl)
+  decidable_of_iff (first.ruleId = second.ruleId ∧ first.arguments = second.arguments)
+    (by cases first; cases second; simp)
 
 mutual
 
 private def decEqRawOpenProof : DecidableEq RawOpenProof
   | .premise index, .premise index' =>
-      if same : index = index' then isTrue (by subst same; rfl)
-      else isFalse (by
-        intro equal
-        cases equal
-        exact same rfl)
-  | .premise _, .node _ _ => isFalse (by intro equal; cases equal)
-  | .node _ _, .premise _ => isFalse (by intro equal; cases equal)
+      if same : index = index' then isTrue (same ▸ rfl)
+      else isFalse fun h => same (RawOpenProof.premise.inj h)
+  | .premise _, .node _ _ => isFalse fun h => nomatch h
+  | .node _ _, .premise _ => isFalse fun h => nomatch h
   | .node ruleInstance children, .node ruleInstance' children' =>
       match decEq ruleInstance ruleInstance' with
-      | isFalse different => isFalse (fun equal => different (by cases equal; rfl))
+      | isFalse different => isFalse fun h => different (RawOpenProof.node.inj h).1
       | isTrue sameInstance =>
           match decEqRawOpenProofList children children' with
-          | isFalse different => isFalse (fun equal => different (by cases equal; rfl))
-          | isTrue sameChildren => isTrue (by subst sameInstance; subst sameChildren; rfl)
+          | isFalse different => isFalse fun h => different (RawOpenProof.node.inj h).2
+          | isTrue sameChildren => isTrue (sameInstance ▸ sameChildren ▸ rfl)
 
 private def decEqRawOpenProofList : DecidableEq (List RawOpenProof)
   | [], [] => isTrue rfl
-  | [], _ :: _ => isFalse (by intro equal; cases equal)
-  | _ :: _, [] => isFalse (by intro equal; cases equal)
+  | [], _ :: _ => isFalse fun h => nomatch h
+  | _ :: _, [] => isFalse fun h => nomatch h
   | head :: tail, head' :: tail' =>
       match decEqRawOpenProof head head' with
-      | isFalse different => isFalse (fun equal => different (List.cons.inj equal).1)
+      | isFalse different => isFalse fun h => different (List.cons.inj h).1
       | isTrue sameHead =>
           match decEqRawOpenProofList tail tail' with
-          | isFalse different => isFalse (fun equal => different (List.cons.inj equal).2)
-          | isTrue sameTail => isTrue (by subst sameHead; subst sameTail; rfl)
+          | isFalse different => isFalse fun h => different (List.cons.inj h).2
+          | isTrue sameTail => isTrue (sameHead ▸ sameTail ▸ rfl)
 
 end
 
@@ -177,17 +164,22 @@ abbrev obligationsOf {leftContext rightContext : List Pattern}
     (slots : List (Slot definition leftContext rightContext)) : List Pattern :=
   slots.map Slot.goal
 
-def slotLefts {leftContext rightContext : List Pattern} :
+private def slotProj {leftContext rightContext ctx : List Pattern}
+    (proj : (slot : Slot definition leftContext rightContext) → OpenDerivation definition ctx slot.goal) :
     (slots : List (Slot definition leftContext rightContext)) →
-      OpenDerivationList definition leftContext (obligationsOf slots)
+      OpenDerivationList definition ctx (obligationsOf slots)
   | [] => .nil
-  | slot :: slots => .cons slot.left (slotLefts slots)
+  | slot :: slots => .cons (proj slot) (slotProj proj slots)
 
-def slotRights {leftContext rightContext : List Pattern} :
-    (slots : List (Slot definition leftContext rightContext)) →
-      OpenDerivationList definition rightContext (obligationsOf slots)
-  | [] => .nil
-  | slot :: slots => .cons slot.right (slotRights slots)
+def slotLefts {leftContext rightContext : List Pattern}
+    (slots : List (Slot definition leftContext rightContext)) :
+    OpenDerivationList definition leftContext (obligationsOf slots) :=
+  slotProj Slot.left slots
+
+def slotRights {leftContext rightContext : List Pattern}
+    (slots : List (Slot definition leftContext rightContext)) :
+    OpenDerivationList definition rightContext (obligationsOf slots) :=
+  slotProj Slot.right slots
 
 theorem obligations_append_nil {leftContext rightContext : List Pattern}
     (seen : List (Slot definition leftContext rightContext)) :
@@ -464,37 +456,37 @@ theorem transportGoal_proof_irrel {context : List Pattern} {source goal : Patter
   unfold transportGoal
   rfl
 
+private theorem slotProj_appended {ctx : List Pattern}
+    (proj : (slot : Slot definition leftContext rightContext) → OpenDerivation definition ctx slot.goal)
+    (seen : List (Slot definition leftContext rightContext))
+    (slot : Slot definition leftContext rightContext) :
+    transportGoal (appendedGoal seen slot)
+        ((slotProj proj (seen ++ [slot])).get (appendedIndex seen slot)) =
+      proj slot := by
+  induction seen with
+  | nil =>
+      simp only [List.nil_append, slotProj, appendedIndex, OpenDerivationList.get]
+      exact transportGoal_id (appendedGoal [] slot) (proj slot)
+  | cons head tail ih =>
+      simp only [List.cons_append, slotProj, OpenDerivationList.get]
+      rw [transportGoal_proof_irrel (appendedGoal (head :: tail) slot) (appendedGoal tail slot)]
+      exact ih
+
 /-- The derivation stored for an appended slot is that slot's left sub-plan. -/
 theorem slotLefts_appended (seen : List (Slot definition leftContext rightContext))
     (slot : Slot definition leftContext rightContext) :
     transportGoal (appendedGoal seen slot)
         ((slotLefts (seen ++ [slot])).get (appendedIndex seen slot)) =
-      slot.left := by
-  induction seen with
-  | nil =>
-      simp only [List.nil_append, slotLefts, appendedIndex, OpenDerivationList.get]
-      exact transportGoal_id (appendedGoal [] slot) slot.left
-  | cons head tail inductionHypothesis =>
-      simp only [List.cons_append, slotLefts, OpenDerivationList.get]
-      rw [transportGoal_proof_irrel
-        (appendedGoal (head :: tail) slot) (appendedGoal tail slot)]
-      exact inductionHypothesis
+      slot.left :=
+  slotProj_appended Slot.left seen slot
 
 /-- The derivation stored for an appended slot is that slot's right sub-plan. -/
 theorem slotRights_appended (seen : List (Slot definition leftContext rightContext))
     (slot : Slot definition leftContext rightContext) :
     transportGoal (appendedGoal seen slot)
         ((slotRights (seen ++ [slot])).get (appendedIndex seen slot)) =
-      slot.right := by
-  induction seen with
-  | nil =>
-      simp only [List.nil_append, slotRights, appendedIndex, OpenDerivationList.get]
-      exact transportGoal_id (appendedGoal [] slot) slot.right
-  | cons head tail inductionHypothesis =>
-      simp only [List.cons_append, slotRights, OpenDerivationList.get]
-      rw [transportGoal_proof_irrel
-        (appendedGoal (head :: tail) slot) (appendedGoal tail slot)]
-      exact inductionHypothesis
+      slot.right :=
+  slotProj_appended Slot.right seen slot
 
 /-! ## Casts along obligation equalities -/
 
@@ -520,49 +512,35 @@ theorem transportGoal_of_erasure {context : List Pattern} {storedGoal goal : Pat
 theorem transportContext_cast {source target : List Pattern} {goal : Pattern}
     (backup : source = target) (derivation : OpenDerivation definition source goal) :
     transportContext backup derivation = backup ▸ derivation := by
-  unfold transportContext
-  cases decEq source target with
-  | isTrue equal =>
-      simp only [dif_pos equal]
-  | isFalse different =>
-      exact absurd backup different
+  cases backup; unfold transportContext; rw [dif_pos rfl]
 
 theorem transportContextList_cast {source target goals : List Pattern}
     (backup : source = target)
     (derivations : OpenDerivationList definition source goals) :
     transportContextList backup derivations = backup ▸ derivations := by
-  unfold transportContextList
-  cases decEq source target with
-  | isTrue equal =>
-      simp only [dif_pos equal]
-  | isFalse different =>
-      exact absurd backup different
+  cases backup; unfold transportContextList; rw [dif_pos rfl]
 
 theorem cast_context_bind {source target outer : List Pattern} {goal : Pattern}
     (equal : source = target) (derivation : OpenDerivation definition source goal)
     (environment : OpenDerivationList definition outer source) :
     (equal ▸ derivation).bind (equal ▸ environment) = derivation.bind environment := by
-  cases equal
-  rfl
+  cases equal; rfl
 
 theorem cast_contextList_bind {source target outer goals : List Pattern}
     (equal : source = target) (plans : OpenDerivationList definition source goals)
     (environment : OpenDerivationList definition outer source) :
     (equal ▸ plans).bind (equal ▸ environment) = plans.bind environment := by
-  cases equal
-  rfl
+  cases equal; rfl
 
 theorem slotLefts_heq {xs ys : List (Slot definition leftContext rightContext)}
     (equal : xs = ys) :
     slotLefts xs = (congrArg obligationsOf equal).symm ▸ slotLefts ys := by
-  cases equal
-  rfl
+  cases equal; rfl
 
 theorem slotRights_heq {xs ys : List (Slot definition leftContext rightContext)}
     (equal : xs = ys) :
     slotRights xs = (congrArg obligationsOf equal).symm ▸ slotRights ys := by
-  cases equal
-  rfl
+  cases equal; rfl
 
 theorem slotLefts_append_nil (seen : List (Slot definition leftContext rightContext)) :
     slotLefts (seen ++ []) = (obligations_append_nil seen) ▸ slotLefts seen :=
@@ -578,82 +556,79 @@ theorem derivationList_cons_cast {context : List Pattern} {goal : Pattern}
     (tail : OpenDerivationList definition context goals) :
     OpenDerivationList.cons head (equal ▸ tail) =
       congrArg (List.cons goal) equal ▸ OpenDerivationList.cons head tail := by
-  cases equal
-  rfl
+  cases equal; rfl
+
+private theorem slotProj_append {ctx : List Pattern}
+    (proj : (slot : Slot definition leftContext rightContext) → OpenDerivation definition ctx slot.goal)
+    (base extra : List (Slot definition leftContext rightContext)) :
+    slotProj proj (base ++ extra) =
+      (obligations_append base extra) ▸ ((slotProj proj base).append (slotProj proj extra)) := by
+  induction base with
+  | nil => simp only [List.nil_append, slotProj, OpenDerivationList.nil_append]
+  | cons head tail ih =>
+      simp only [List.cons_append, slotProj, OpenDerivationList.cons_append]
+      rw [ih, derivationList_cons_cast]
 
 theorem slotLefts_append (base extra : List (Slot definition leftContext rightContext)) :
     slotLefts (base ++ extra) =
-      (obligations_append base extra) ▸ ((slotLefts base).append (slotLefts extra)) := by
-  induction base with
-  | nil =>
-      simp only [List.nil_append, slotLefts, OpenDerivationList.nil_append]
-  | cons head tail inductionHypothesis =>
-      simp only [List.cons_append, slotLefts, OpenDerivationList.cons_append]
-      rw [inductionHypothesis, derivationList_cons_cast]
+      (obligations_append base extra) ▸ ((slotLefts base).append (slotLefts extra)) :=
+  slotProj_append Slot.left base extra
 
 theorem slotRights_append (base extra : List (Slot definition leftContext rightContext)) :
     slotRights (base ++ extra) =
-      (obligations_append base extra) ▸ ((slotRights base).append (slotRights extra)) := by
-  induction base with
-  | nil =>
-      simp only [List.nil_append, slotRights, OpenDerivationList.nil_append]
-  | cons head tail inductionHypothesis =>
-      simp only [List.cons_append, slotRights, OpenDerivationList.cons_append]
-      rw [inductionHypothesis, derivationList_cons_cast]
+      (obligations_append base extra) ▸ ((slotRights base).append (slotRights extra)) :=
+  slotProj_append Slot.right base extra
+
+private theorem slotProj_assoc {ctx : List Pattern}
+    (proj : (slot : Slot definition leftContext rightContext) → OpenDerivation definition ctx slot.goal)
+    (first second third : List (Slot definition leftContext rightContext)) :
+    slotProj proj (first ++ (second ++ third)) =
+      (obligations_assoc first second third) ▸ slotProj proj ((first ++ second) ++ third) := by
+  induction first with
+  | nil => simp only [List.nil_append]
+  | cons head tail ih =>
+      simp only [List.cons_append, slotProj]
+      rw [ih, derivationList_cons_cast]
 
 theorem slotLefts_assoc (first second third : List (Slot definition leftContext rightContext)) :
     slotLefts (first ++ (second ++ third)) =
-      (obligations_assoc first second third) ▸ slotLefts ((first ++ second) ++ third) := by
-  induction first with
-  | nil =>
-      simp only [List.nil_append]
-  | cons head tail inductionHypothesis =>
-      simp only [List.cons_append, slotLefts]
-      rw [inductionHypothesis, derivationList_cons_cast]
+      (obligations_assoc first second third) ▸ slotLefts ((first ++ second) ++ third) :=
+  slotProj_assoc Slot.left first second third
 
 theorem slotRights_assoc (first second third : List (Slot definition leftContext rightContext)) :
     slotRights (first ++ (second ++ third)) =
-      (obligations_assoc first second third) ▸ slotRights ((first ++ second) ++ third) := by
-  induction first with
-  | nil =>
-      simp only [List.nil_append]
-  | cons head tail inductionHypothesis =>
-      simp only [List.cons_append, slotRights]
-      rw [inductionHypothesis, derivationList_cons_cast]
+      (obligations_assoc first second third) ▸ slotRights ((first ++ second) ++ third) :=
+  slotProj_assoc Slot.right first second third
+
+private theorem slotProj_at {ctx : List Pattern}
+    (proj : (slot : Slot definition leftContext rightContext) → OpenDerivation definition ctx slot.goal)
+    (seen : List (Slot definition leftContext rightContext)) (index : Fin seen.length) :
+    transportGoal (slotGoal_get seen index) ((slotProj proj seen).get (obligationIndex seen index)) =
+      proj (seen.get index) := by
+  induction seen with
+  | nil => exact Fin.elim0 index
+  | cons head tail ih =>
+      refine Fin.cases ?_ ?_ index
+      · simp only [slotProj, OpenDerivationList.get]
+        exact transportGoal_id (slotGoal_get (head :: tail) 0) (proj head)
+      · intro tailIndex
+        simp only [slotProj, OpenDerivationList.get]
+        rw [transportGoal_proof_irrel (slotGoal_get (head :: tail) tailIndex.succ) (slotGoal_get tail tailIndex)]
+        exact ih tailIndex
 
 theorem slotLefts_at (seen : List (Slot definition leftContext rightContext))
     (index : Fin seen.length) :
     transportGoal (slotGoal_get seen index)
         ((slotLefts seen).get (obligationIndex seen index)) =
-      (seen.get index).left := by
-  induction seen with
-  | nil => exact Fin.elim0 index
-  | cons head tail inductionHypothesis =>
-      refine Fin.cases ?_ ?_ index
-      · simp only [slotLefts, OpenDerivationList.get]
-        exact transportGoal_id (slotGoal_get (head :: tail) 0) head.left
-      · intro tailIndex
-        simp only [slotLefts, OpenDerivationList.get]
-        rw [transportGoal_proof_irrel
-          (slotGoal_get (head :: tail) tailIndex.succ) (slotGoal_get tail tailIndex)]
-        exact inductionHypothesis tailIndex
+      (seen.get index).left :=
+  slotProj_at Slot.left seen index
 
 theorem slotRights_at (seen : List (Slot definition leftContext rightContext))
     (index : Fin seen.length) :
     transportGoal (slotGoal_get seen index)
         ((slotRights seen).get (obligationIndex seen index)) =
-      (seen.get index).right := by
-  induction seen with
-  | nil => exact Fin.elim0 index
-  | cons head tail inductionHypothesis =>
-      refine Fin.cases ?_ ?_ index
-      · simp only [slotRights, OpenDerivationList.get]
-        exact transportGoal_id (slotGoal_get (head :: tail) 0) head.right
-      · intro tailIndex
-        simp only [slotRights, OpenDerivationList.get]
-        rw [transportGoal_proof_irrel
-          (slotGoal_get (head :: tail) tailIndex.succ) (slotGoal_get tail tailIndex)]
-        exact inductionHypothesis tailIndex
+      (seen.get index).right :=
+  slotProj_at Slot.right seen index
 
 theorem weakenAssumption_bind {context extra outer : List Pattern}
     (index : Fin context.length)
@@ -720,45 +695,49 @@ theorem weakenSlots_right {base extra : List (Slot definition leftContext rightC
 
 /-! ## The two substitutions recover the original plans -/
 
+private theorem reuse_side {goal : Pattern} {ctx : List Pattern}
+    (proj : (slot : Slot definition leftContext rightContext) → OpenDerivation definition ctx slot.goal)
+    (seen : List (Slot definition leftContext rightContext))
+    (left : OpenDerivation definition leftContext goal)
+    (right : OpenDerivation definition rightContext goal)
+    (found : seen.findIdx (fun slot => slot.matches left right) < seen.length)
+    (target : OpenDerivation definition ctx goal)
+    (erasedSide : ∀ slot : Slot definition leftContext rightContext,
+      slot.left.eraseOpen = left.eraseOpen ∧ slot.right.eraseOpen = right.eraseOpen →
+      (proj slot).eraseOpen = target.eraseOpen) :
+    (reusePlan seen left right found).bind (slotProj proj (seen ++ [])) = target := by
+  let index : Fin seen.length := ⟨seen.findIdx (fun slot => slot.matches left right), found⟩
+  have matched : (seen.get index).matches left right = true :=
+    List.findIdx_getElem (xs := seen) (p := fun slot => slot.matches left right) (w := found)
+  have erased : (seen.get index).left.eraseOpen = left.eraseOpen ∧
+      (seen.get index).right.eraseOpen = right.eraseOpen := of_decide_eq_true matched
+  have appendNil : slotProj proj (seen ++ []) = obligations_append_nil seen ▸ slotProj proj seen := by
+    have heq : ∀ {xs ys : List (Slot definition leftContext rightContext)} (eq : xs = ys),
+        slotProj proj xs = (congrArg obligationsOf eq).symm ▸ slotProj proj ys := by
+      intro _ _ eq; cases eq; rfl
+    exact heq (List.append_nil seen)
+  unfold reusePlan citeMatchingSlot
+  dsimp only
+  rw [transportContext_cast, appendNil, cast_context_bind, cite_bind,
+    transportGoal_trans (toSecond := slotGoal_get seen index)
+      (toThird := (eraseOpen_determines (seen.get index).left left erased.1).1), slotProj_at]
+  have sideEq := erasedSide (seen.get index) erased
+  rw [transportGoal_proof_irrel _ (eraseOpen_determines (proj (seen.get index)) target sideEq).1]
+  exact transportGoal_of_erasure (proj (seen.get index)) target sideEq
+
 theorem reuse_left {goal : Pattern} (seen : List (Slot definition leftContext rightContext))
     (left : OpenDerivation definition leftContext goal)
     (right : OpenDerivation definition rightContext goal)
     (found : seen.findIdx (fun slot => slot.matches left right) < seen.length) :
-    (reusePlan seen left right found).bind (slotLefts (seen ++ [])) = left := by
-  let index : Fin seen.length :=
-    ⟨seen.findIdx (fun slot => slot.matches left right), found⟩
-  have matched : (seen.get index).matches left right = true :=
-    List.findIdx_getElem (xs := seen)
-      (p := fun slot => slot.matches left right) (w := found)
-  have erased :
-      (seen.get index).left.eraseOpen = left.eraseOpen ∧
-        (seen.get index).right.eraseOpen = right.eraseOpen :=
-    of_decide_eq_true matched
-  unfold reusePlan citeMatchingSlot
-  dsimp only
-  rw [transportContext_cast, slotLefts_append_nil, cast_context_bind, cite_bind,
-    transportGoal_trans (toSecond := slotGoal_get seen index), slotLefts_at]
-  exact transportGoal_of_erasure (seen.get index).left left erased.1
+    (reusePlan seen left right found).bind (slotLefts (seen ++ [])) = left :=
+  reuse_side Slot.left seen left right found left (fun _ h => h.1)
 
 theorem reuse_right {goal : Pattern} (seen : List (Slot definition leftContext rightContext))
     (left : OpenDerivation definition leftContext goal)
     (right : OpenDerivation definition rightContext goal)
     (found : seen.findIdx (fun slot => slot.matches left right) < seen.length) :
-    (reusePlan seen left right found).bind (slotRights (seen ++ [])) = right := by
-  let index : Fin seen.length :=
-    ⟨seen.findIdx (fun slot => slot.matches left right), found⟩
-  have matched : (seen.get index).matches left right = true :=
-    List.findIdx_getElem (xs := seen)
-      (p := fun slot => slot.matches left right) (w := found)
-  have erased :
-      (seen.get index).left.eraseOpen = left.eraseOpen ∧
-        (seen.get index).right.eraseOpen = right.eraseOpen :=
-    of_decide_eq_true matched
-  unfold reusePlan citeMatchingSlot
-  dsimp only
-  rw [transportContext_cast, slotRights_append_nil, cast_context_bind, cite_bind,
-    transportGoal_trans (toSecond := slotGoal_get seen index), slotRights_at]
-  exact transportGoal_of_erasure (seen.get index).right right erased.2
+    (reusePlan seen left right found).bind (slotRights (seen ++ [])) = right :=
+  reuse_side Slot.right seen left right found right (fun _ h => h.2)
 
 theorem share_left {goal : Pattern} (seen : List (Slot definition leftContext rightContext))
     (left : OpenDerivation definition leftContext goal)
@@ -767,8 +746,7 @@ theorem share_left {goal : Pattern} (seen : List (Slot definition leftContext ri
         (slotLefts (seen ++ (share seen left right).added)) = left := by
   unfold share
   by_cases found : seen.findIdx (fun slot => slot.matches left right) < seen.length
-  · rw [dif_pos found]
-    exact reuse_left seen left right found
+  · rw [dif_pos found]; exact reuse_left seen left right found
   · rw [dif_neg found, cite_bind, slotLefts_appended]
 
 theorem share_right {goal : Pattern} (seen : List (Slot definition leftContext rightContext))
@@ -778,8 +756,7 @@ theorem share_right {goal : Pattern} (seen : List (Slot definition leftContext r
         (slotRights (seen ++ (share seen left right).added)) = right := by
   unfold share
   by_cases found : seen.findIdx (fun slot => slot.matches left right) < seen.length
-  · rw [dif_pos found]
-    exact reuse_right seen left right found
+  · rw [dif_pos found]; exact reuse_right seen left right found
   · rw [dif_neg found, cite_bind, slotRights_appended]
 
 theorem leastStepList_cons {goal : Pattern} {tailGoals : List Pattern}
@@ -806,27 +783,18 @@ theorem leastStep_left {goal : Pattern} :
     (right : OpenDerivation definition rightContext goal) →
     (leastStep seen left right).plan.bind
         (slotLefts (seen ++ (leastStep seen left right).added)) = left
-  | seen, .assumption index, right => by
-      simp only [leastStep]
-      exact share_left seen (.assumption index) right
+  | seen, .assumption index, right => share_left seen (.assumption index) right
   | seen, .byRule (premises := premises) ruleInstance application children, right => by
       cases right
       case assumption index =>
-        simp only [leastStep]
-        exact share_left seen
-          (.byRule (premises := premises) ruleInstance application children)
-          (.assumption index)
+        exact share_left seen (.byRule ruleInstance application children) (.assumption index)
       case byRule ruleInstance' premises' children' application' =>
         simp only [leastStep]
         by_cases same : ruleInstance.ruleId = ruleInstance'.ruleId ∧
             ruleInstance.arguments = ruleInstance'.arguments ∧ premises = premises'
-        · rw [dif_pos same]
-          simp only [OpenDerivation.bind]
+        · rw [dif_pos same]; simp only [OpenDerivation.bind]
           rw [leastStepList_left seen children (same.2.2 ▸ children')]
-        · rw [dif_neg same]
-          exact share_left seen
-            (.byRule (premises := premises) ruleInstance application children)
-            (.byRule (premises := premises') ruleInstance' application' children')
+        · rw [dif_neg same]; exact share_left seen _ _
 
 theorem leastStepList_left {goals : List Pattern} :
     (seen : List (Slot definition leftContext rightContext)) →
@@ -836,13 +804,10 @@ theorem leastStepList_left {goals : List Pattern} :
         (slotLefts (seen ++ (leastStepList seen left right).added)) = left
   | _, .nil, .nil => rfl
   | seen, .cons head tail, .cons head' tail' => by
-      rw [leastStepList_cons]
-      simp only [OpenDerivationList.bind]
+      rw [leastStepList_cons]; simp only [OpenDerivationList.bind]
       congr 1
-      · rw [transportContext_cast, slotLefts_assoc, cast_context_bind, weakenSlots_left,
-          leastStep_left]
-      · rw [transportContextList_cast, slotLefts_assoc, cast_contextList_bind,
-          leastStepList_left]
+      · rw [transportContext_cast, slotLefts_assoc, cast_context_bind, weakenSlots_left, leastStep_left]
+      · rw [transportContextList_cast, slotLefts_assoc, cast_contextList_bind, leastStepList_left]
 
 theorem leastStep_right {goal : Pattern} :
     (seen : List (Slot definition leftContext rightContext)) →
@@ -850,31 +815,21 @@ theorem leastStep_right {goal : Pattern} :
     (right : OpenDerivation definition rightContext goal) →
     (leastStep seen left right).plan.bind
         (slotRights (seen ++ (leastStep seen left right).added)) = right
-  | seen, .assumption index, right => by
-      simp only [leastStep]
-      exact share_right seen (.assumption index) right
+  | seen, .assumption index, right => share_right seen (.assumption index) right
   | seen, .byRule (premises := premises) ruleInstance application children, right => by
       cases right
       case assumption index =>
-        simp only [leastStep]
-        exact share_right seen
-          (.byRule (premises := premises) ruleInstance application children)
-          (.assumption index)
+        exact share_right seen (.byRule ruleInstance application children) (.assumption index)
       case byRule ruleInstance' premises' children' application' =>
         simp only [leastStep]
         by_cases same : ruleInstance.ruleId = ruleInstance'.ruleId ∧
             ruleInstance.arguments = ruleInstance'.arguments ∧ premises = premises'
-        · rw [dif_pos same]
-          simp only [OpenDerivation.bind]
+        · rw [dif_pos same]; simp only [OpenDerivation.bind]
           obtain ⟨sameId, sameArguments, samePremises⟩ := same
           have sameInstance := ruleInstance_ext sameId sameArguments
-          subst sameInstance
-          subst samePremises
+          subst sameInstance; subst samePremises
           rw [leastStepList_right seen children children']
-        · rw [dif_neg same]
-          exact share_right seen
-            (.byRule (premises := premises) ruleInstance application children)
-            (.byRule (premises := premises') ruleInstance' application' children')
+        · rw [dif_neg same]; exact share_right seen _ _
 
 theorem leastStepList_right {goals : List Pattern} :
     (seen : List (Slot definition leftContext rightContext)) →
@@ -884,13 +839,10 @@ theorem leastStepList_right {goals : List Pattern} :
         (slotRights (seen ++ (leastStepList seen left right).added)) = right
   | _, .nil, .nil => rfl
   | seen, .cons head tail, .cons head' tail' => by
-      rw [leastStepList_cons]
-      simp only [OpenDerivationList.bind]
+      rw [leastStepList_cons]; simp only [OpenDerivationList.bind]
       congr 1
-      · rw [transportContext_cast, slotRights_assoc, cast_context_bind, weakenSlots_right,
-          leastStep_right]
-      · rw [transportContextList_cast, slotRights_assoc, cast_contextList_bind,
-          leastStepList_right]
+      · rw [transportContext_cast, slotRights_assoc, cast_context_bind, weakenSlots_right, leastStep_right]
+      · rw [transportContextList_cast, slotRights_assoc, cast_contextList_bind, leastStepList_right]
 
 end
 
@@ -1185,18 +1137,12 @@ end
 theorem generalization_obligations_pos {goal : Pattern} {c : Prop} [d : Decidable c]
     (h : c) (t : c → Generalization definition leftContext rightContext goal)
     (e : ¬ c → Generalization definition leftContext rightContext goal) :
-    (dite c t e).obligations = (t h).obligations := by
-  match d with
-  | isTrue _ => rfl
-  | isFalse hc => exact absurd h hc
+    (dite c t e).obligations = (t h).obligations := by rw [dif_pos h]
 
 theorem generalization_obligations_neg {goal : Pattern} {c : Prop} [d : Decidable c]
     (h : ¬ c) (t : c → Generalization definition leftContext rightContext goal)
     (e : ¬ c → Generalization definition leftContext rightContext goal) :
-    (dite c t e).obligations = (e h).obligations := by
-  match d with
-  | isTrue hc => exact absurd hc h
-  | isFalse _ => rfl
+    (dite c t e).obligations = (e h).obligations := by rw [dif_neg h]
 
 /-- The plan of a decidable branch, transported back onto the branched context. -/
 theorem generalization_plan_pos {goal : Pattern} {c : Prop} [d : Decidable c]
@@ -1204,34 +1150,24 @@ theorem generalization_plan_pos {goal : Pattern} {c : Prop} [d : Decidable c]
     (e : ¬ c → Generalization definition leftContext rightContext goal) :
     (dite c t e).plan =
       (generalization_obligations_pos h t e).symm ▸ ((t h).plan) := by
-  match d with
-  | isTrue _ => rfl
-  | isFalse hc => exact absurd h hc
+  cases d with | isTrue _ => rfl | isFalse hc => exact absurd h hc
 
 theorem generalization_plan_neg {goal : Pattern} {c : Prop} [d : Decidable c]
     (h : ¬ c) (t : c → Generalization definition leftContext rightContext goal)
     (e : ¬ c → Generalization definition leftContext rightContext goal) :
     (dite c t e).plan =
       (generalization_obligations_neg h t e).symm ▸ ((e h).plan) := by
-  match d with
-  | isTrue hc => exact absurd hc h
-  | isFalse _ => rfl
+  cases d with | isTrue hc => exact absurd hc h | isFalse _ => rfl
 
 theorem least_added_pos {goal : Pattern}
     (seen : List (Slot definition leftContext rightContext)) {c : Prop} [d : Decidable c]
     (h : c) (t : c → LeastStep seen goal) (e : ¬ c → LeastStep seen goal) :
-    (dite c t e).added = (t h).added := by
-  match d with
-  | isTrue _ => rfl
-  | isFalse hc => exact absurd h hc
+    (dite c t e).added = (t h).added := by rw [dif_pos h]
 
 theorem least_added_neg {goal : Pattern}
     (seen : List (Slot definition leftContext rightContext)) {c : Prop} [d : Decidable c]
     (h : ¬ c) (t : c → LeastStep seen goal) (e : ¬ c → LeastStep seen goal) :
-    (dite c t e).added = (e h).added := by
-  match d with
-  | isTrue hc => exact absurd hc h
-  | isFalse _ => rfl
+    (dite c t e).added = (e h).added := by rw [dif_neg h]
 
 theorem least_plan_pos {goal : Pattern}
     (seen : List (Slot definition leftContext rightContext)) {c : Prop} [d : Decidable c]
@@ -1239,9 +1175,7 @@ theorem least_plan_pos {goal : Pattern}
     (dite c t e).plan =
       (congrArg (fun added => obligationsOf (seen ++ added)) (least_added_pos seen h t e)).symm ▸
         ((t h).plan) := by
-  match d with
-  | isTrue _ => rfl
-  | isFalse hc => exact absurd h hc
+  cases d with | isTrue _ => rfl | isFalse hc => exact absurd h hc
 
 theorem least_plan_neg {goal : Pattern}
     (seen : List (Slot definition leftContext rightContext)) {c : Prop} [d : Decidable c]
@@ -1249,9 +1183,7 @@ theorem least_plan_neg {goal : Pattern}
     (dite c t e).plan =
       (congrArg (fun added => obligationsOf (seen ++ added)) (least_added_neg seen h t e)).symm ▸
         ((e h).plan) := by
-  match d with
-  | isTrue hc => exact absurd hc h
-  | isFalse _ => rfl
+  cases d with | isTrue hc => exact absurd hc h | isFalse _ => rfl
 
 theorem antiUnifyList_plans_cons {goal : Pattern} {tailGoals : List Pattern}
     (head : OpenDerivation definition leftContext goal)
@@ -1271,16 +1203,12 @@ theorem antiUnifyList_plans_cons {goal : Pattern} {tailGoals : List Pattern}
 theorem bind_symm_cast {source target result : List Pattern} {goal : Pattern}
     (equal : source = target) (plan : OpenDerivation definition target goal)
     (environment : OpenDerivationList definition result source) :
-    (equal.symm ▸ plan).bind environment = plan.bind (equal ▸ environment) := by
-  cases equal
-  rfl
+    (equal.symm ▸ plan).bind environment = plan.bind (equal ▸ environment) := by cases equal; rfl
 
 theorem goals_cast_cancel {source target result : List Pattern}
     (equal : source = target)
     (environment : OpenDerivationList definition result target) :
-    equal ▸ (equal.symm ▸ environment) = environment := by
-  cases equal
-  rfl
+    equal ▸ (equal.symm ▸ environment) = environment := by cases equal; rfl
 
 theorem byRule_transport {source target premises : List Pattern} {conclusion : Pattern}
     (equal : source = target) (ruleInstance : RuleInstance)
@@ -1288,26 +1216,20 @@ theorem byRule_transport {source target premises : List Pattern} {conclusion : P
     (children : OpenDerivationList definition source premises) :
     (equal ▸ (.byRule ruleInstance application children :
         OpenDerivation definition source conclusion)) =
-      .byRule ruleInstance application (equal ▸ children) := by
-  cases equal
-  rfl
+      .byRule ruleInstance application (equal ▸ children) := by cases equal; rfl
 
 theorem bind_singleton_context {context context' : List Pattern} {goal : Pattern}
     (equal : context = context') (plan : OpenDerivation definition context goal) :
     (OpenDerivation.assumption (⟨0, Nat.zero_lt_succ 0⟩ : Fin [goal].length)).bind
         (equal ▸ OpenDerivationList.cons plan .nil) =
-      equal ▸ plan := by
-  cases equal
-  exact bind_singleton plan
+      equal ▸ plan := by cases equal; rfl
 
 theorem bindList_context_cast {source target goals result : List Pattern}
     (equal : source = target)
     (plans : OpenDerivationList definition source goals)
     (environment : OpenDerivationList definition result target) :
     (equal ▸ plans).bind environment =
-      plans.bind (equal.symm ▸ environment) := by
-  cases equal
-  rfl
+      plans.bind (equal.symm ▸ environment) := by cases equal; rfl
 
 theorem cons_context_cast {source target : List Pattern} {premise : Pattern}
     {premises : List Pattern} (equal : source = target)
@@ -1315,9 +1237,7 @@ theorem cons_context_cast {source target : List Pattern} {premise : Pattern}
     (tail : OpenDerivationList definition source premises) :
     (equal ▸ (OpenDerivationList.cons head tail :
         OpenDerivationList definition source (premise :: premises))) =
-      .cons (equal ▸ head) (equal ▸ tail) := by
-  cases equal
-  rfl
+      .cons (equal ▸ head) (equal ▸ tail) := by cases equal; rfl
 
 /-- The two cast orders on a context and a goal vector agree. -/
 theorem identified_cast_square {cL cS cM cR gL gS gA gR : List Pattern}
@@ -1328,47 +1248,28 @@ theorem identified_cast_square {cL cS cM cR gL gS gA gR : List Pattern}
     (listId : OpenDerivationList definition cL gL) :
     stepObl ▸ (stepAdded ▸ (idAddedSymm ▸ (idOblSymm ▸ listId))) =
       antiOblSymm ▸ (leastAddedSymm ▸ (listObl ▸ (listAdded ▸ listId))) := by
-  cases idAddedSymm
-  cases idOblSymm
-  cases stepAdded
-  cases stepObl
-  cases listAdded
-  cases listObl
-  cases leastAddedSymm
-  cases antiOblSymm
-  rfl
+  cases idAddedSymm; cases idOblSymm; cases stepAdded; cases stepObl
+  cases listAdded; cases listObl; cases leastAddedSymm; cases antiOblSymm; rfl
 
 theorem found_added_pos
     (seen : List (Slot definition leftContext rightContext)) {c : Prop} [d : Decidable c]
     (h : c) (t : c → Found seen) (e : ¬ c → Found seen) :
-    (dite c t e).added = (t h).added := by
-  match d with
-  | isTrue _ => rfl
-  | isFalse hc => exact absurd h hc
+    (dite c t e).added = (t h).added := by rw [dif_pos h]
 
 theorem found_added_neg
     (seen : List (Slot definition leftContext rightContext)) {c : Prop} [d : Decidable c]
     (h : ¬ c) (t : c → Found seen) (e : ¬ c → Found seen) :
-    (dite c t e).added = (e h).added := by
-  match d with
-  | isTrue hc => exact absurd hc h
-  | isFalse _ => rfl
+    (dite c t e).added = (e h).added := by rw [dif_neg h]
 
 theorem found_obligations_pos {c : Prop} [d : Decidable c]
     (seen : List (Slot definition leftContext rightContext))
     (h : c) (t : c → Found seen) (e : ¬ c → Found seen) :
-    (dite c t e).obligations = (t h).obligations := by
-  match d with
-  | isTrue _ => rfl
-  | isFalse hc => exact absurd h hc
+    (dite c t e).obligations = (t h).obligations := by rw [dif_pos h]
 
 theorem found_obligations_neg {c : Prop} [d : Decidable c]
     (seen : List (Slot definition leftContext rightContext))
     (h : ¬ c) (t : c → Found seen) (e : ¬ c → Found seen) :
-    (dite c t e).obligations = (e h).obligations := by
-  match d with
-  | isTrue hc => exact absurd hc h
-  | isFalse _ => rfl
+    (dite c t e).obligations = (e h).obligations := by rw [dif_neg h]
 
 theorem found_identified_pos
     (seen : List (Slot definition leftContext rightContext)) {c : Prop} [d : Decidable c]
@@ -1376,9 +1277,7 @@ theorem found_identified_pos
     (dite c t e).identified =
       (congrArg (fun added => obligationsOf (seen ++ added)) (found_added_pos seen h t e)).symm ▸
         ((found_obligations_pos seen h t e).symm ▸ ((t h).identified)) := by
-  match d with
-  | isTrue _ => rfl
-  | isFalse hc => exact absurd h hc
+  cases d with | isTrue _ => rfl | isFalse hc => exact absurd h hc
 
 theorem found_identified_neg
     (seen : List (Slot definition leftContext rightContext)) {c : Prop} [d : Decidable c]
@@ -1386,9 +1285,7 @@ theorem found_identified_neg
     (dite c t e).identified =
       (congrArg (fun added => obligationsOf (seen ++ added)) (found_added_neg seen h t e)).symm ▸
         ((found_obligations_neg seen h t e).symm ▸ ((e h).identified)) := by
-  match d with
-  | isTrue hc => exact absurd hc h
-  | isFalse _ => rfl
+  cases d with | isTrue hc => exact absurd hc h | isFalse _ => rfl
 
 private theorem erase_contextCast {first second : List Pattern} {goal : Pattern}
     (same : first = second) (proof : OpenDerivation definition first goal) :
@@ -1672,26 +1569,11 @@ theorem castIdentified_match {goal : Pattern} {premises premises' : List Pattern
           castIdentifiedList seen children (same.2.2 ▸ children')
             (identifyList_added seen children (same.2.2 ▸ children'))
             (identifyList_obligations seen children (same.2.2 ▸ children'))) := by
-  simp only [castIdentified, castIdentifiedList]
-  rw [identifyStep_identified_match seen application application' children children' same]
-  exact identified_cast_square
-    ((congrArg (fun added => obligationsOf (seen ++ added))
-        (identify_added_match seen application application' children children' same)).symm)
-    ((identify_obligations_match seen application application' children children' same).symm)
-    (congrArg (fun added => obligationsOf (seen ++ added))
-      (identifyStep_added seen
-        (.byRule (premises := premises) ruleInstance application children)
-        (.byRule (premises := premises') ruleInstance' application' children')))
-    (identifyStep_obligations seen
-      (.byRule (premises := premises) ruleInstance application children)
-      (.byRule (premises := premises') ruleInstance' application' children'))
-    (congrArg (fun added => obligationsOf (seen ++ added))
-      (identifyList_added seen children (same.2.2 ▸ children')))
-    (identifyList_obligations seen children (same.2.2 ▸ children'))
-    ((congrArg (fun added => obligationsOf (seen ++ added))
-        (least_added_match seen application application' children children' same)).symm)
-    ((antiUnify_obligations_match application application' children children' same).symm)
-    (identifyList seen children (same.2.2 ▸ children')).identified
+  apply eraseOpenList_injective
+  rw [castIdentified, castIdentifiedList, erase_goalsListCast, erase_contextListCast,
+    erase_goalsListCast, erase_contextListCast, erase_goalsListCast, erase_contextListCast]
+  simp only [identifyStep]
+  rw [dif_pos same]
 
 theorem castIdentified_mismatch {goal : Pattern} {premises premises' : List Pattern}
     (seen : List (Slot definition leftContext rightContext))
@@ -1718,29 +1600,12 @@ theorem castIdentified_mismatch {goal : Pattern} {premises premises' : List Patt
               (.byRule (premises := premises) ruleInstance application children)
               (.byRule (premises := premises') ruleInstance' application' children')).plan
             .nil) := by
-  simp only [castIdentified]
-  rw [identifyStep_identified_mismatch seen application application' children children' diff]
-  simp only [foundFromShare]
-  exact identified_cast_square
-    ((congrArg (fun added => obligationsOf (seen ++ added))
-        (identify_added_mismatch seen application application' children children' diff)).symm)
-    ((identify_obligations_mismatch seen application application' children children' diff).symm)
-    (congrArg (fun added => obligationsOf (seen ++ added))
-      (identifyStep_added seen
-        (.byRule (premises := premises) ruleInstance application children)
-        (.byRule (premises := premises') ruleInstance' application' children')))
-    (identifyStep_obligations seen
-      (.byRule (premises := premises) ruleInstance application children)
-      (.byRule (premises := premises') ruleInstance' application' children'))
-    rfl
-    rfl
-    ((congrArg (fun added => obligationsOf (seen ++ added))
-        (least_added_mismatch seen application application' children children' diff)).symm)
-    ((antiUnify_obligations_mismatch application application' children children' diff).symm)
-    (.cons (share seen
-        (.byRule (premises := premises) ruleInstance application children)
-        (.byRule (premises := premises') ruleInstance' application' children')).plan
-      .nil)
+  apply eraseOpenList_injective
+  rw [castIdentified, erase_goalsListCast, erase_contextListCast,
+    erase_goalsListCast, erase_contextListCast]
+  simp only [identifyStep]
+  rw [dif_neg diff]
+  rfl
 
 theorem obligations_cons_append {goal : Pattern} {tailGoals : List Pattern}
     (head : OpenDerivation definition leftContext goal)
@@ -1904,41 +1769,20 @@ theorem identifyStep_spec {goal : Pattern} :
         by_cases same : ruleInstance.ruleId = ruleInstance'.ruleId ∧
             ruleInstance.arguments = ruleInstance'.arguments ∧ premises = premises'
         · rw [antiUnify_plan_match application application' children children' same,
-            least_plan_match seen application application' children children' same]
-          rw [bind_symm_cast]
-          rw [byRule_transport
-              ((congrArg (fun added => obligationsOf (seen ++ added))
-                  (least_added_match seen application application' children children' same)).symm)]
+            least_plan_match seen application application' children children' same,
+            bind_symm_cast, byRule_transport]
           simp only [OpenDerivation.bind]
           apply congrArg (OpenDerivation.byRule ruleInstance application)
-          rw [castIdentified_match seen application application' children children' same]
-          rw [goals_cast_cancel
-              (antiUnify_obligations_match application application' children children' same)]
-          rw [bindList_cast_environment
-              ((congrArg (fun added => obligationsOf (seen ++ added))
-                  (least_added_match seen application application' children children' same)).symm)]
-          exact congrArg
-            (fun (plans : OpenDerivationList definition
-                (obligationsOf (seen ++
-                  (leastStepList seen children (same.2.2 ▸ children')).added))
-                premises) =>
-              (congrArg (fun added => obligationsOf (seen ++ added))
-                  (least_added_match seen application application' children children' same)).symm ▸
-                plans)
-            (identifyList_spec seen children (same.2.2 ▸ children'))
+          rw [castIdentified_match seen application application' children children' same,
+            goals_cast_cancel (antiUnify_obligations_match application application' children children' same),
+            bindList_cast_environment, identifyList_spec seen children (same.2.2 ▸ children')]
           exact antiUnify_obligations_match application application' children children' same
         · rw [antiUnify_plan_mismatch application application' children children' same,
-            least_plan_mismatch seen application application' children children' same]
-          rw [bind_symm_cast]
-          rw [castIdentified_mismatch seen application application' children children' same]
-          rw [goals_cast_cancel
-              (antiUnify_obligations_mismatch application application' children children' same)]
-          exact bind_singleton_context
-            ((congrArg (fun added => obligationsOf (seen ++ added))
-                (least_added_mismatch seen application application' children children' same)).symm)
-            (share seen
-              (.byRule (premises := premises) ruleInstance application children)
-              (.byRule (premises := premises') ruleInstance' application' children')).plan
+            least_plan_mismatch seen application application' children children' same,
+            bind_symm_cast,
+            castIdentified_mismatch seen application application' children children' same,
+            goals_cast_cancel (antiUnify_obligations_mismatch application application' children children' same)]
+          exact bind_singleton_context _ _
           exact antiUnify_obligations_mismatch application application' children children' same
 
 /-- Pointwise form. -/
@@ -1953,58 +1797,18 @@ theorem identifyList_spec {goals : List Pattern} :
   | _, .nil, .nil => rfl
   | seen, .cons head tail, .cons head' tail' => by
       rw [castIdentifiedList_cons]
-      show
-          OpenDerivationList.cons
-            (((antiUnify head head').plan.bind
-                (OpenDerivationList.leftProjection (antiUnify head head').obligations
-                  (antiUnifyList tail tail').obligations)).bind
-              ((transportContextList
-                    (obligations_assoc seen (leastStep seen head head').added
-                      (leastStepList (seen ++ (leastStep seen head head').added) tail tail').added)
-                  (weakenSlotsList (base := seen ++ (leastStep seen head head').added)
-                    (extra :=
-                      (leastStepList (seen ++ (leastStep seen head head').added) tail tail').added)
-                    (castIdentified seen head head'
-                      (identifyStep_added seen head head')
-                      (identifyStep_obligations seen head head')))).append
-                (transportContextList
-                    (obligations_assoc seen (leastStep seen head head').added
-                      (leastStepList (seen ++ (leastStep seen head head').added) tail tail').added)
-                  (castIdentifiedList (seen ++ (leastStep seen head head').added) tail tail'
-                    (identifyList_added (seen ++ (leastStep seen head head').added) tail tail')
-                    (identifyList_obligations
-                      (seen ++ (leastStep seen head head').added) tail tail')))))
-            (((antiUnifyList tail tail').plans.bind
-                (OpenDerivationList.rightProjection (antiUnify head head').obligations
-                  (antiUnifyList tail tail').obligations)).bind
-              ((transportContextList
-                    (obligations_assoc seen (leastStep seen head head').added
-                      (leastStepList (seen ++ (leastStep seen head head').added) tail tail').added)
-                  (weakenSlotsList (base := seen ++ (leastStep seen head head').added)
-                    (extra :=
-                      (leastStepList (seen ++ (leastStep seen head head').added) tail tail').added)
-                    (castIdentified seen head head'
-                      (identifyStep_added seen head head')
-                      (identifyStep_obligations seen head head')))).append
-                (transportContextList
-                    (obligations_assoc seen (leastStep seen head head').added
-                      (leastStepList (seen ++ (leastStep seen head head').added) tail tail').added)
-                  (castIdentifiedList (seen ++ (leastStep seen head head').added) tail tail'
-                    (identifyList_added (seen ++ (leastStep seen head head').added) tail tail')
-                    (identifyList_obligations
-                      (seen ++ (leastStep seen head head').added) tail tail'))))) =
-          OpenDerivationList.cons
-            (transportContext
-                (obligations_assoc seen (leastStep seen head head').added
-                  (leastStepList (seen ++ (leastStep seen head head').added) tail tail').added)
-              (weakenSlots (base := seen ++ (leastStep seen head head').added)
-                (extra :=
-                  (leastStepList (seen ++ (leastStep seen head head').added) tail tail').added)
-                (leastStep seen head head').plan))
-            (transportContextList
-                (obligations_assoc seen (leastStep seen head head').added
-                  (leastStepList (seen ++ (leastStep seen head head').added) tail tail').added)
-              (leastStepList (seen ++ (leastStep seen head head').added) tail tail').plans)
+      let hId := transportContextList (obligations_assoc seen (leastStep seen head head').added
+        (leastStepList (seen ++ (leastStep seen head head').added) tail tail').added)
+        (weakenSlotsList (castIdentified seen head head' (identifyStep_added seen head head')
+          (identifyStep_obligations seen head head')))
+      let tId := transportContextList (obligations_assoc seen (leastStep seen head head').added
+        (leastStepList (seen ++ (leastStep seen head head').added) tail tail').added)
+        (castIdentifiedList (seen ++ (leastStep seen head head').added) tail tail'
+          (identifyList_added _ tail tail') (identifyList_obligations _ tail tail'))
+      change OpenDerivationList.cons
+        (((antiUnify head head').plan.bind (OpenDerivationList.leftProjection _ _)).bind (hId.append tId))
+        (((antiUnifyList tail tail').plans.bind (OpenDerivationList.rightProjection _ _)).bind (hId.append tId)) =
+        OpenDerivationList.cons _ _
       congr 1
       · rw [OpenDerivation.bind_assoc, OpenDerivationList.leftProjection_bind_append,
           bind_transportContext, bind_weakenSlotsList, identifyStep_spec]

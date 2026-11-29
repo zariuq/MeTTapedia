@@ -146,10 +146,10 @@ mutual
       HasType target free bound (translated target old new kind pattern) type := by
     cases original with
     | bvar found =>
-      simpa only [translated, renameConstructor, CoreReduction.unwrap] using
+      simpa only [translated, renameConstructor, CoreReduction.unwrap, CoreReduction.unwrapList_eq_map] using
         (HasType.bvar (language := target) found)
     | fvar found =>
-      simpa only [translated, renameConstructor, CoreReduction.unwrap] using
+      simpa only [translated, renameConstructor, CoreReduction.unwrap, CoreReduction.unwrapList_eq_map] using
         (HasType.fvar (language := target) found)
     | @constructor bound rule arguments member notBare argumentsTyped =>
       have mapped := arguments_typed signature representation checked named shape free bound argumentsTyped
@@ -169,7 +169,7 @@ mutual
           have result := HasType.collectionConstructor (rule := renameUnitReferences old.label new.label new)
             (rest := none) signature.replaced newShape elements
           simpa only [translated, renameConstructor, ↓reduceIte, packing, List.map_cons,
-            List.map_nil, CoreReduction.unwrap, lookup,
+            List.map_nil, CoreReduction.unwrap, CoreReduction.unwrapList_eq_map, lookup,
             List.map_map, Function.comp_def, renameUnitReferences, ← category] using result
         | wrapped =>
           have lookup : (CoreReduction.bareLabels target).lookup new.label = none := by
@@ -186,28 +186,28 @@ mutual
           have result := HasType.constructor (rule := renameUnitReferences old.label new.label new)
             signature.replaced ordinary packed
           simpa only [translated, renameConstructor, ↓reduceIte, packing, List.map_cons,
-            List.map_nil, CoreReduction.unwrap, lookup,
+            List.map_nil, CoreReduction.unwrap, CoreReduction.unwrapList_eq_map, lookup,
             List.map_map, Function.comp_def, renameUnitReferences, ← category] using result
       · have result := HasType.constructor (rule := renameUnitReferences old.label new.label rule)
           (signature.retained rule member selected) notBare mapped
-        simpa only [translated, renameConstructor, if_neg selected, CoreReduction.unwrap,
+        simpa only [translated, renameConstructor, if_neg selected, CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,
           representation.retained rule member selected notBare, List.map_map, Function.comp_def,
           renameUnitReferences] using result
     | @lambda bound binder body domain codomain bodyTyped =>
-      simpa only [translated, renameConstructor, CoreReduction.unwrap] using
+      simpa only [translated, renameConstructor, CoreReduction.unwrap, CoreReduction.unwrapList_eq_map] using
         (HasType.lambda (binder := binder) (typed signature representation checked named shape free (domain :: bound) bodyTyped))
     | @multiLambda bound arity binders body domain codomain bodyTyped =>
-      simpa only [translated, renameConstructor, CoreReduction.unwrap] using
+      simpa only [translated, renameConstructor, CoreReduction.unwrap, CoreReduction.unwrapList_eq_map] using
         (HasType.multiLambda (binders := binders)
           (typed signature representation checked named shape free (List.replicate arity domain ++ bound) bodyTyped))
     | @subst bound body replacement domain codomain bodyTyped replacementTyped =>
-      simpa only [translated, renameConstructor, CoreReduction.unwrap] using
+      simpa only [translated, renameConstructor, CoreReduction.unwrap, CoreReduction.unwrapList_eq_map] using
         (HasType.subst (typed signature representation checked named shape free (domain :: bound) bodyTyped)
           (typed signature representation checked named shape free bound replacementTyped))
     | @collection bound actual elements rest elementType elementsTyped =>
       have result := HasType.collection (collectionType := actual) (rest := rest)
         (elements_typed signature representation checked named shape free bound _ elementsTyped)
-      simpa only [translated, renameConstructor, CoreReduction.unwrap, List.map_map, Function.comp_def] using
+      simpa only [translated, renameConstructor, CoreReduction.unwrap, CoreReduction.unwrapList_eq_map, List.map_map, Function.comp_def] using
         result
     | @collectionConstructor bound rule parameter actual elements rest element member bare elementsTyped =>
       have mapped := elements_typed signature representation checked named shape free bound _ elementsTyped
@@ -216,7 +216,7 @@ mutual
         have same := signature.unique rule member sameLabel
         subst rule
         exact old_not_bare checked named shape ⟨parameter, actual, element, bare⟩
-      simpa only [translated, renameConstructor, CoreReduction.unwrap, List.map_map,
+      simpa only [translated, renameConstructor, CoreReduction.unwrap, CoreReduction.unwrapList_eq_map, List.map_map,
         Function.comp_def, renameUnitReferences] using
         (HasType.collectionConstructor (rule := renameUnitReferences old.label new.label rule)
           (rest := rest) (signature.retained rule member selected) bare mapped)

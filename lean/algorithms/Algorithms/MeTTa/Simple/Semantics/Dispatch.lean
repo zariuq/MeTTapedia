@@ -1140,13 +1140,13 @@ private theorem flatMap_eq_nil_of_forall' {α β : Type _} (l : List α) (f : α
     The caller proves `hMatchDiffHead` and `hMatchNonApply` from the concrete
     `matchPatternMeTTa` semantics; the `h ≠ "cons"` condition handles the
     cons-decomposition fallback path in `matchPatternMeTTa`. -/
-theorem compatRewriteStep_empty_of_disjoint_heads
+theorem compatRewriteStep_empty_of_disjoint_nonvariable_heads
     (I : CompatRewriteInterface σ) (s : σ)
     (ctor : String) (args : List Pattern)
     (hRules : ∀ r ∈ I.rewrites s,
       (∀ h as, r.left = .apply h as → h ≠ ctor ∧ h.startsWith "$" = false ∧ h ≠ "cons") ∧
       (∀ x, r.left ≠ .fvar x))
-    (hMatchDiffHead : ∀ h pArgs, h ≠ ctor → h ≠ "cons" →
+    (hMatchDiffHead : ∀ h pArgs, h ≠ ctor → h.startsWith "$" = false → h ≠ "cons" →
       I.matchPattern (.apply h pArgs) (.apply ctor args) = [])
     (hMatchNonApply : ∀ p,
       (∀ h as, p ≠ .apply h as) → (∀ x, p ≠ .fvar x) →
@@ -1162,7 +1162,7 @@ theorem compatRewriteStep_empty_of_disjoint_heads
     | apply h as =>
         obtain ⟨hNe, hND, hNCons⟩ := hHead h as hL
         obtain ⟨pArgs, hLeft⟩ := renameFVarsWith_apply_head _ h as hND
-        rw [hLeft, hMatchDiffHead h pArgs hNe hNCons]
+        rw [hLeft, hMatchDiffHead h pArgs hNe hND hNCons]
         simp
     | fvar x => exact absurd hL (hNoFvar x)
     | bvar n =>
@@ -1187,5 +1187,27 @@ theorem compatRewriteStep_empty_of_disjoint_heads
         simp
   · simp at hPrem
     simp [hPrem]
+
+/-- `compatRewriteStep` returns `[]` for `.apply ctor args` when every rule's LHS
+    has a head disjoint from `ctor` (and not "$"-prefixed, not "cons"),
+    and `matchPattern` returns `[]` for mismatched heads.
+
+    The caller proves `hMatchDiffHead` and `hMatchNonApply` from the concrete
+    `matchPatternMeTTa` semantics; the `h ≠ "cons"` condition handles the
+    cons-decomposition fallback path in `matchPatternMeTTa`. -/
+theorem compatRewriteStep_empty_of_disjoint_heads
+    (I : CompatRewriteInterface σ) (s : σ)
+    (ctor : String) (args : List Pattern)
+    (hRules : ∀ r ∈ I.rewrites s,
+      (∀ h as, r.left = .apply h as → h ≠ ctor ∧ h.startsWith "$" = false ∧ h ≠ "cons") ∧
+      (∀ x, r.left ≠ .fvar x))
+    (hMatchDiffHead : ∀ h pArgs, h ≠ ctor → h ≠ "cons" →
+      I.matchPattern (.apply h pArgs) (.apply ctor args) = [])
+    (hMatchNonApply : ∀ p,
+      (∀ h as, p ≠ .apply h as) → (∀ x, p ≠ .fvar x) →
+      I.matchPattern p (.apply ctor args) = []) :
+    compatRewriteStep I s (.apply ctor args) = [] :=
+  compatRewriteStep_empty_of_disjoint_nonvariable_heads I s ctor args hRules
+    (fun h pArgs different _ notCons => hMatchDiffHead h pArgs different notCons) hMatchNonApply
 
 end Algorithms.MeTTa.Simple.Semantics.Dispatch

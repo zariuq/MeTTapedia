@@ -407,8 +407,7 @@ theorem fastPathEq_directIntrinsicTerminal
   show Algorithms.MeTTa.Simple.Backend.OptimizedEval.evalWithState
       Session.optimizedBackendInterface s (.apply ctor argsV) =
     Backend.SessionReference.evalWithStateCore s (.apply ctor argsV)
-  simp only [Backend.SessionReference.evalWithStateCore,
-    Session.optimizedBackendInterface_evalWithStateCore_eq_N]
+  simp only [Backend.SessionReference.evalWithStateCore]
   rw [hRef]
   -- Goal: OptimizedEval.evalWithState OBI s (.apply ctor argsV) = (s, [result])
   -- Split on raw hasMultipleRootRuleChoices
@@ -418,43 +417,13 @@ theorem fastPathEq_directIntrinsicTerminal
     simp only [Algorithms.MeTTa.Simple.Backend.OptimizedEval.evalWithState,
       h.hSupported.accepted.strict, h.hSupported.accepted.unblocked, hMultiRaw,
       h.hSupported.accepted.noOverlap, h.hSupported.accepted.noCoreBuiltinOverrides,
-      Bool.true_and, Bool.and_true, Bool.not_false, Bool.not_true, ite_true, ite_false]
-    -- Goal: let detFuel := ...; let (sDet, outDet) := evalDeterministicCore s detFuel term;
-    --       if resolved outDet && ... then (sDet, [outDet]) else ref
-    -- Need: evalDeterministicCore s detFuel term = (s, result)
-    -- Chain: eval one-step (directIntrinsic) then terminal
-    have hDetFuel : Nat.max 4096 (Session.optimizedBackendInterface.maxNodes s) ≥ 2 :=
-      Nat.le_trans (by omega : 2 ≤ 4096) (Nat.le_max_left 4096 _)
-    have hRootStep :=
-      directIntrinsic_det_onestep outerFuel (Nat.max 4096 (Session.optimizedBackendInterface.maxNodes s))
-        s ctor argsV result
-        h.hNotEq h.hNotIf h.hNotExpr
-        (by simpa [Session.detEvalInterface] using h.hSupported.noTranslateAtRoot)
-        h.hPreserveArgs h.hDetArity
-        (by simpa [det_intrinsicDirect_eq] using h.hDirectSingleton)
-        h.hNotSelf (by omega)
-    have hResultDet :=
-      det_eval_terminal outerFuel s result
-        (Nat.max 4096 (Session.optimizedBackendInterface.maxNodes s) - 1)
-        (by omega) h.hResultDet
-    -- Combine: evalDeterministicCore = eval = rootStep ▸ resultDet = (s, result)
-    -- Use hDetEq: OBI.evalDeterministicCore s detFuel term = (s, result)
-    -- The goal after simp [guards] should have:
-    -- let (sDet, outDet) := OBI.evalDeterministicCore s detFuel term
-    -- if resolved outDet && (outDet != term || accept term) then (sDet, [outDet]) else ref
-    -- Rewrite evalDeterministicCore with hDetEq
-    -- The goal after simp [guards]: let (sDet, outDet) := evalDeterministicCore ...;
-    -- if resolved outDet && accepted then (sDet, [outDet]) else fallback
-    -- evalDeterministicCore uses detFuel = max 4096 (OBI.maxNodes s) = max 4096 s.maxNodes
+      Bool.and_true, Bool.not_false, ite_true]
     have hMaxEq : Session.optimizedBackendInterface.maxNodes s = s.maxNodes := rfl
     -- resolved/accepted use (detResult s term).2 which is (evalDeterministicCore s detFuel term).2
     -- After hDetEq: (evalDeterministicCore s detFuel term) = (s, result)
     -- So (evalDeterministicCore s detFuel term).2 = result
     have hDetSnd : (Session.optimizedBackendInterface.evalDeterministicCore s
         (Nat.max 4096 s.maxNodes) (.apply ctor argsV)).2 = result := by
-      rw [h.hDetEq]
-    have hDetFst : (Session.optimizedBackendInterface.evalDeterministicCore s
-        (Nat.max 4096 s.maxNodes) (.apply ctor argsV)).1 = s := by
       rw [h.hDetEq]
     -- resolved and accepted hold for result (from DeterministicAccepted)
     have hResolved := h.hSupported.accepted.resolved
@@ -475,11 +444,7 @@ theorem fastPathEq_directIntrinsicTerminal
     rw [hDetSnd] at hResolved hAccepted
     -- Now hResolved : isResolvedDeterministicResult result = true
     -- hAccepted : (result != term || accept term) = true
-    simp only [Algorithms.MeTTa.Simple.Backend.OptimizedEval.evalWithState,
-      h.hSupported.accepted.strict, h.hSupported.accepted.unblocked, hMultiRaw,
-      h.hSupported.accepted.noOverlap, h.hSupported.accepted.noCoreBuiltinOverrides,
-      Bool.true_and, Bool.and_true, Bool.not_false, Bool.not_true, ite_true, ite_false,
-      hMaxEq, h.hDetEq, hResolved, hAccepted]
+    simp only [Bool.and_true, ite_true, hMaxEq, h.hDetEq, hResolved, hAccepted]
   · -- Guards-fail branch: optimized eval falls back to reference
     have hMultiTrue :
         Session.optimizedBackendInterface.hasMultipleRootRuleChoices s (.apply ctor argsV) = true := by
@@ -487,7 +452,7 @@ theorem fastPathEq_directIntrinsicTerminal
         simp_all
     simp only [Algorithms.MeTTa.Simple.Backend.OptimizedEval.evalWithState,
       h.hSupported.accepted.strict, h.hSupported.accepted.unblocked, hMultiTrue,
-      Bool.not_true, Bool.true_and, Bool.and_false, ite_false]
+      Bool.not_true, Bool.true_and, Bool.and_false]
     -- Fallback = evalWithStateCore = evalWithStateCoreN (referenceProofFuel s) = (s, [result])
     simp only [Session.optimizedBackendInterface_evalWithStateCore_eq_N]
     exact hRef

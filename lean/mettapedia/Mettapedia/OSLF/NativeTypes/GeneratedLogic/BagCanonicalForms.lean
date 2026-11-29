@@ -23,7 +23,9 @@ coherent with them. The front door computes them by structural recursion (`sortB
   from the sorted elements, and what remains of a sorted list is sorted, so a rest captures the
   canonical form of what it captured before.
 - **Instantiation respects sorting** (`applyBindingsScoped_same`): captures with the same canonical
-  forms give right sides with the same canonical form.
+  forms give right sides with the same canonical form. A rule read by the capture convention has the
+  scope-correct applier's reduct (`ReferenceStep.ruleReduct?_of_readsByCapture`), so the rules below are
+  read so.
 - **Coherence** (`coherent`): when every premise is a guard, a relation query with no arguments, a step
   from an admitted term is matched by a step of the same rule from its canonical form (`simulates`). A
   guard reads no binding, so it holds at canonical captures whenever it holds (`guards_canon`), in every
@@ -794,38 +796,44 @@ theorem guards_canon : ∀ (premises : List Premise) {sites : Pattern} {initial 
 
 /-- **A step of a guarded rule from a term with no set is matched by a step of the same rule from its
 canonical form**, to a term with the same canonical form. -/
-theorem simulates (guarded : language.rewrites.all (fun rule => rule.premises.all guard) = true)
+theorem simulates
+    (guarded : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all guard) = true)
     {redex : Pattern} {witness : Witness} {contractum : Pattern} (free : setFree redex = true)
     (valid : StepValid relEnv language redex witness contractum) :
     ∃ witness' contractum', StepValid relEnv language (canon redex) witness' contractum' ∧
       (∀ label : StepLabel, label.admits witness = label.admits witness') ∧ canon contractum' = canon contractum := by
   cases valid with
-  | rule found matched premises =>
+  | rule found matched premises reduced =>
     rename_i index rule initial final witnesses
-    obtain ⟨finalSame, noSteps, witnesses', canonValid, canonNoSteps⟩ :=
-      guards_canon rule.premises (List.all_eq_true.mp guarded rule (List.mem_of_getElem? found)) premises
+    obtain ⟨reads, guards⟩ := Bool.and_eq_true_iff.mp (List.all_eq_true.mp guarded rule (List.mem_of_getElem? found))
+    rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
+    subst reduced
+    obtain ⟨finalSame, noSteps, witnesses', canonValid, canonNoSteps⟩ := guards_canon rule.premises guards premises
     subst finalSame
     rw [matchPatternForRule_eq_syntactic, matchPattern_iff_matchRel] at matched
     refine ⟨.rule index (canonBindings final) witnesses',
       applyBindingsScoped (captureSites rule) (canonBindings final) 0 rule.right,
-      .rule found ?_ canonValid, fun label => admits_rule label index _ _ (noSteps.trans canonNoSteps.symm), ?_⟩
+      .rule found ?_ canonValid (ruleReduct?_of_readsByCapture reads _),
+      fun label => admits_rule label index _ _ (noSteps.trans canonNoSteps.symm), ?_⟩
     · rw [matchPatternForRule_eq_syntactic, matchPattern_iff_matchRel]
       exact matchRel_canon rule.left redex final free matched
     · exact applyBindingsScoped_same _ (bindingsSame_canon final) 0 rule.right
 
-/-- **Guarded rules are coherent with sorted bags.** -/
+/-- **Guarded rules read by the capture convention are coherent with sorted bags.** -/
 theorem coherent (noEquations : language.equations = []) (noAlgebra : language.hasAlgebraDeclarations = false)
-    (guarded : language.rewrites.all (fun rule => rule.premises.all guard) = true) (fuel : ℕ) :
+    (guarded : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all guard) = true)
+    (fuel : ℕ) :
     Coherent relEnv language fuel sortBags (domain language) List.singleton :=
   coherent_of_simulation (canonical noEquations noAlgebra) fun {redex _ _} _ admitted valid => by
     simp only [domain, sortBags_eq_canon, Bool.and_eq_true] at admitted
     rw [sortBags_eq_canon]
     exact simulates guarded ((canon_setFree redex).symm.trans admitted.1.2) valid
 
-/-- **Canonical forms for a bag language** with no authored equations, no collection algebra, and rules whose
-premises are guards, for the front door. -/
+/-- **Canonical forms for a bag language** with no authored equations, no collection algebra, and rules read by the
+capture convention whose premises are guards, for the front door. -/
 def forms (noEquations : language.equations = []) (noAlgebra : language.hasAlgebraDeclarations = false)
-    (guarded : language.rewrites.all (fun rule => rule.premises.all guard) = true) (fuel : ℕ) :
+    (guarded : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all guard) = true)
+    (fuel : ℕ) :
     CanonicalForms relEnv language fuel :=
   .ofCoherent (canonical noEquations noAlgebra) (coherent noEquations noAlgebra guarded fuel)
 
@@ -992,28 +1000,32 @@ theorem queries_canon (respects : RespectsCanon relEnv) : ∀ (premises : List P
 /-- **A step of a rule whose premises are queries over metavariables is matched by a step of the same rule
 from the canonical form**, when the relation environment respects canonical forms. -/
 theorem simulatesQueries (respects : RespectsCanon relEnv)
-    (queried : language.rewrites.all (fun rule => rule.premises.all query) = true)
+    (queried : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all query) = true)
     {redex : Pattern} {witness : Witness} {contractum : Pattern} (free : setFree redex = true)
     (valid : StepValid relEnv language redex witness contractum) :
     ∃ witness' contractum', StepValid relEnv language (canon redex) witness' contractum' ∧
       (∀ label : StepLabel, label.admits witness = label.admits witness') ∧ canon contractum' = canon contractum := by
   cases valid with
-  | rule found matched premises =>
+  | rule found matched premises reduced =>
     rename_i index rule initial final witnesses
-    obtain ⟨noSteps, witnesses', canonValid, canonNoSteps⟩ :=
-      queries_canon respects rule.premises (List.all_eq_true.mp queried rule (List.mem_of_getElem? found)) premises
+    obtain ⟨reads, queries⟩ := Bool.and_eq_true_iff.mp (List.all_eq_true.mp queried rule (List.mem_of_getElem? found))
+    rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
+    subst reduced
+    obtain ⟨noSteps, witnesses', canonValid, canonNoSteps⟩ := queries_canon respects rule.premises queries premises
     rw [matchPatternForRule_eq_syntactic, matchPattern_iff_matchRel] at matched
     refine ⟨.rule index (canonBindings initial) witnesses',
       applyBindingsScoped (captureSites rule) (canonBindings final) 0 rule.right,
-      .rule found ?_ canonValid, fun label => admits_rule label index _ _ (noSteps.trans canonNoSteps.symm), ?_⟩
+      .rule found ?_ canonValid (ruleReduct?_of_readsByCapture reads _),
+      fun label => admits_rule label index _ _ (noSteps.trans canonNoSteps.symm), ?_⟩
     · rw [matchPatternForRule_eq_syntactic, matchPattern_iff_matchRel]
       exact matchRel_canon rule.left redex initial free matched
     · exact applyBindingsScoped_same _ (bindingsSame_canon final) 0 rule.right
 
-/-- **Rules whose premises are queries over metavariables are coherent with sorted bags**, in a relation
-environment that respects canonical forms. -/
+/-- **Rules read by the capture convention whose premises are queries over metavariables are coherent with sorted
+bags**, in a relation environment that respects canonical forms. -/
 theorem coherentQueries (noEquations : language.equations = []) (noAlgebra : language.hasAlgebraDeclarations = false)
-    (queried : language.rewrites.all (fun rule => rule.premises.all query) = true) (respects : RespectsCanon relEnv)
+    (queried : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all query) = true)
+    (respects : RespectsCanon relEnv)
     (fuel : ℕ) : Coherent relEnv language fuel sortBags (domain language) List.singleton :=
   coherent_of_simulation (canonical noEquations noAlgebra) fun {redex _ _} _ admitted valid => by
     simp only [domain, sortBags_eq_canon, Bool.and_eq_true] at admitted
@@ -1023,7 +1035,8 @@ theorem coherentQueries (noEquations : language.equations = []) (noAlgebra : lan
 /-- **Canonical forms for a bag language whose rules query captured values**, in a relation environment that
 respects canonical forms. -/
 def formsQueries (noEquations : language.equations = []) (noAlgebra : language.hasAlgebraDeclarations = false)
-    (queried : language.rewrites.all (fun rule => rule.premises.all query) = true) (respects : RespectsCanon relEnv)
+    (queried : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all query) = true)
+    (respects : RespectsCanon relEnv)
     (fuel : ℕ) : CanonicalForms relEnv language fuel :=
   .ofCoherent (canonical noEquations noAlgebra) (coherentQueries noEquations noAlgebra queried respects fuel)
 

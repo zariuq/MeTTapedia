@@ -7,9 +7,10 @@ import Mettapedia.OSLF.NativeTypes.Product.OneCore
 # The certified languages from their files
 
 Each language with certified forms is written as a `.module` file (`moduleText`) and read back as the executable reads
-it: elaborated under the names it is written with (`ModuleSource.elaborateAuthored`), its rows read as they are written
-(`readingOf`). `#language_file_roundtrip L` checks that the reading is `L` itself, so that the executable answers the
-file with `L`'s certified forms and decider:
+it: elaborated under the names it is written with (`ModuleSource.elaborateAuthored`), which gives every variable of its
+rows the sort of its positions, and read as the certified language its rows as written present (`readingOf`,
+`certifiedPresentation`). `#language_file_roundtrip L` checks that the reading is `L` itself, so that the executable
+answers the file with `L`'s certified forms and decider:
 
 - the π-calculus with its restriction laws and laws of replication, and its parallel fragment with its flattening
   algebra;
@@ -21,9 +22,13 @@ file with `L`'s certified forms and decider:
 Rows that declare their binding are written with named binders whose reduction is the declaration, the exchange of
 restrictions as `ν x. ν y. P = ν y. ν x. P`; the others with anonymous binders, as they are.
 
+The certified languages leave the sorts of some rule variables to their positions, as `rest` in π's communication, so
+the direct reading of a file is the language with those sorts, which presents the language, and not the language
+itself.
+
 A file's two readings are different languages with one core (`readingOf_core`). The controls below check this for each
-certified language: its direct reading is the language, its core reading is another language, and both have the
-core of the file. Languages that differ have different cores.
+certified language, with its file read as elaboration reads it: its direct reading presents the language, its core
+reading is another language, and both have the core of the file. Languages that differ have different cores.
 -/
 
 namespace Mettapedia.OSLF.NativeTypes.Product.FileRoundTrip
@@ -80,23 +85,36 @@ def written (language : LanguageDef) : LanguageDef :=
   { language with «equations» := language.equations.map (namedEquation language),
                   «rewrites» := language.rewrites.map (namedRewrite language) }
 
+/-- A language's file as elaboration reads it: its rows as the file writes them, each variable with the sort of its
+positions (`ModuleSource.inferSorts`). -/
+def elaborated (language : LanguageDef) : Option LanguageDef :=
+  (inferSorts (written language)).toOption.map Sigma.fst
+
 /-- The core of a language, if it has one. -/
 def coreOf (language : LanguageDef) : Option LanguageDef :=
   (Mettapedia.OSLF.MeTTaIL.CoreReduction.reduce language).toOption
 
-/-- Whether a language's file is read directly as the language, read as its core as another language, and has one
-core under both readings. -/
+/-- Whether a language's file, as elaboration reads it, is read directly as the language it presents, is read as its
+core as another language, and has one core under both readings. -/
 def oneCore (language : LanguageDef) : Bool :=
-  let file := written language
-  let core := (file.toCore).toOption.map (·.language)
-  (directReading file).toOption == some language && core != some language && core.isSome &&
-    coreOf language == coreOf file
+  match elaborated language with
+  | none => false
+  | some file =>
+    let core := (file.toCore).toOption.map (·.language)
+    (directReading file).toOption.bind certifiedPresentation == some language && core != some language &&
+      core.isSome && coreOf language == coreOf file
 
 #guard [piFull, piParallel, ccsRepCalc, ambientNuCalc, ambientCommCalc, Mettapedia.Languages.ProcessCalculi.CCS.ccsCalc,
   Mettapedia.OSLF.MeTTaIL.Syntax.rhoCalc, Mettapedia.Languages.ProcessCalculi.CCS.Recursive.ccsRecCalc].all oneCore
 
 -- A file with declared rows is not its reading: its rows are written with named binders.
 #guard !decide (written piFull = piFull) && !decide (written ambientNuCalc = ambientNuCalc)
+
+-- The direct reading of a file is not the language it presents when the language leaves sorts to positions: π's
+-- parallel fragment, with the sorts of `rest` and of the premises' endpoints, which its rules leave undeclared.
+#guard (elaborated piParallel).bind (fun file => (directReading file).toOption) != some piParallel &&
+  (elaborated piParallel).bind (fun file => (directReading file).toOption) ==
+    (inferSorts piParallel).toOption.map Sigma.fst
 
 -- Languages that differ have different cores.
 #guard coreOf piFull != coreOf piParallel && coreOf ambientNuCalc != coreOf ambientCommCalc

@@ -1,4 +1,5 @@
 import Mettapedia.Machines.TIsa.StoreInstructions.ProjectedCandidate
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
 import Mettapedia.Machines.TIsa.X86IndexedAddress
 
 /-!
@@ -58,6 +59,27 @@ structure Checked (image : NativeImage.View) (start refused : ℕ) (source : Fin
   copyIndex : Code image (start + 16) (registerCode 0x89 source 1)
   locate : Code image (start + 19) (X86IndexedAddress.addressCode 15 indexReg 3 pointerReg)
   readPointer : Code image (start + 23) (X86DataLoad.code true 7 15 0)
+
+def emit (source : Fin 16) (field : BitVec 32) (start refused : ℕ) : List ℕ :=
+  X86DataLoad.code true 14 7 field ++
+    (NativeDecisions.compareBytes .lessUnsigned source 14 (start + 7) refused ++
+      (registerCode 0x89 source 1 ++
+        (X86IndexedAddress.addressCode 15 indexReg 3 pointerReg ++ X86DataLoad.code true 7 15 0)))
+
+theorem emit_size (source : Fin 16) (field : BitVec 32) (start refused : ℕ) :
+    (emit source field start refused).length = 30 := rfl
+
+theorem checked_of_emitted (image : NativeImage.View) (source : Fin 16) (field : BitVec 32) (start refused : ℕ)
+    (extent : start + 30 ≤ image.size) (target : refused ≤ image.size) (short : image.size < 2 ^ 31)
+    (bytes : Code image start (emit source field start refused)) : Checked image start refused source field := by
+  obtain ⟨count, rest⟩ := NativeWords.code_append (show Code image start (X86DataLoad.code true 14 7 field ++ _) from bytes)
+  change Code image (start + 7) _ at rest
+  obtain ⟨comparison, rest⟩ := NativeWords.code_append rest
+  rw [NativeDecisions.compare_size] at rest
+  obtain ⟨ordinal, rest⟩ := NativeWords.code_append rest
+  obtain ⟨locate, load⟩ := NativeWords.code_append rest
+  exact ⟨extent, count, NativeDecisions.compare_placed image .lessUnsigned source 14 (start + 7) refused
+    (by omega) target short comparison, ordinal, locate, load⟩
 
 abbrev clobbers : Finset Register := {.r14, .rflags, .rcx, .r15, .rdi, .rip}
 

@@ -10,6 +10,15 @@ import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Controls
 import Mettapedia.GSLT.LanguageDef.ModuleSource.FaithfulSpellingControls
 import Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedVariableControls
+import Mettapedia.GSLT.LanguageDef.ModuleSource.EquationSortControls
+import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
+import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpellingControls
+import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionLiteralKinds
+import Mettapedia.GSLT.LanguageDef.ModuleSource.ElaboratedRows
+import Mettapedia.GSLT.LanguageDef.ModuleSource.ElaboratedRowsControls
+import Mettapedia.GSLT.LanguageDef.ModuleSource.BinderReadingControls
+import Mettapedia.GSLT.LanguageDef.ModuleSource.RuleSortControls
+import Mettapedia.GSLT.LanguageDef.ModuleSource.RelationSortControls
 import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
 import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSource
 import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSourceControls

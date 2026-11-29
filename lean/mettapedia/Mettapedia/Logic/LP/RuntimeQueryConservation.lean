@@ -18,6 +18,8 @@ open RuntimeTerm RuntimeMaterialize
 
 namespace Conservation
 
+open Mettapedia.Machines
+
 variable {sigma : LPSignature}
 variable {Instruction₁ Instruction₂ SourceClause₁ SourceClause₂ : Type*}
 
@@ -178,7 +180,7 @@ def mapChoicePoint (instruction : Instruction₁ → Instruction₂)
   | .clause cursor => .clause (mapCursor instruction sourceClause cursor)
   | .branch alternative => .branch (mapBranchChoice instruction alternative)
   | .softElse alternative =>
-      .softElse (mapBranchChoice instruction alternative)
+      .softElse (alternative.map (mapBranchChoice instruction))
   | .collection boundary =>
       .collection (mapCollectionChoice instruction boundary)
   | .transaction boundary =>
@@ -229,22 +231,22 @@ theorem closeTransactionChoice_map
         cases choice <;> rfl
       · simp [h, ih]
 
-/-- Removing a soft-conditional delimiter is independent of the instruction
+/-- Committing a soft-conditional delimiter is independent of the instruction
 and source-clause representation. -/
 @[simp]
-theorem eraseSoftElseAboveBottom_map
+theorem commitSoftElse_map
     (instruction : Instruction₁ → Instruction₂)
     (sourceClause : SourceClause₁ → SourceClause₂)
     (mark : Nat)
     (choices : List (ChoicePointCore sigma Instruction₁ SourceClause₁)) :
-    eraseSoftElseAboveBottom mark
+    commitSoftElse mark
         (choices.map (mapChoicePoint instruction sourceClause)) =
-      (eraseSoftElseAboveBottom mark choices).map
+      (commitSoftElse mark choices).map
         (mapChoicePoint instruction sourceClause) := by
   induction choices with
   | nil => rfl
   | cons choice older ih =>
-      simp only [List.map_cons, eraseSoftElseAboveBottom, List.length_map]
+      simp only [List.map_cons, commitSoftElse, List.length_map]
       by_cases h : older.length = mark
       · simp [h]
         cases choice <;> rfl
@@ -648,7 +650,7 @@ theorem beginCatchRecovery_conserves [DecidableEq sigma.scoped.vars]
         | ok installed =>
             simp [beginCatchRecovery, mapState, mapPhase, mapControl,
               mapCatchSelection, mapCatchTarget, mapCatchHandler,
-              mapReturnFrame, mapChoicePoint, mapStepResult, retainBottom,
+              mapReturnFrame, mapChoicePoint, mapStepResult, retainBottom, ScopedCommit.retainBottom,
               hDepth, hRestore, hInstall]
   · cases hCleanup : memory.restorePreserving heapFloor checkpoint <;>
       simp [beginCatchRecovery, mapState, mapPhase, mapControl,
@@ -906,12 +908,17 @@ theorem stepCore_conserves [DecidableEq sigma.scoped.vars]
                   backtrackStep, resumeBranchStep, failWith, closeMemory,
                   hRestore, hCleanup]
           | softElse alternative =>
-              cases hRestore : memory.restorePreserving heapFloor alternative.checkpoint <;>
-                cases hCleanup : memory.restorePreserving heapFloor checkpoint <;>
-                simp [stepCore, mapState, mapPhase, mapControl,
-                  mapBranchChoice, mapChoicePoint, mapStepResult,
-                  backtrackStep, resumeBranchStep, failWith, closeMemory,
-                  hRestore, hCleanup]
+              cases alternative with
+              | none =>
+                  simp [stepCore, mapState, mapPhase, mapControl, mapChoicePoint,
+                    mapStepResult, backtrackStep]
+              | some alternative =>
+                  cases hRestore : memory.restorePreserving heapFloor alternative.checkpoint <;>
+                    cases hCleanup : memory.restorePreserving heapFloor checkpoint <;>
+                    simp [stepCore, mapState, mapPhase, mapControl,
+                      mapBranchChoice, mapChoicePoint, mapStepResult,
+                      backtrackStep, resumeBranchStep, failWith, closeMemory,
+                      hRestore, hCleanup]
           | collection boundary =>
               simpa [stepCore, mapState, mapPhase, mapControl,
                 mapChoicePoint, backtrackStep] using
@@ -980,7 +987,7 @@ theorem stepCore_conserves [DecidableEq sigma.scoped.vars]
                           by_cases hDepth : mark ≤ choices.length
                           · simp [stepCore, mapState, mapPhase, mapControl,
                               mapReturnFrame, mapChoicePoint, mapStepResult,
-                              emptyCurrentStep, retainBottom, hDepth]
+                              emptyCurrentStep, retainBottom, ScopedCommit.retainBottom, hDepth]
                           · cases hCleanup : memory.restorePreserving heapFloor checkpoint <;>
                               simp [stepCore, mapState, mapPhase, mapControl,
                                 mapReturnFrame, mapChoicePoint, mapStepResult,
@@ -1012,11 +1019,11 @@ theorem stepCore_conserves [DecidableEq sigma.scoped.vars]
               by_cases hDepth : cutDepth ≤ choices.length
               · simp [mapDispatchAction, dispatchActionStep, cutStep,
                   mapState, mapControl, mapCursor, mapPhase, mapReturnFrame,
-                  mapStepResult, retainBottom, hDepth]
+                  mapStepResult, retainBottom, ScopedCommit.retainBottom, hDepth]
               · cases hCleanup : memory.restorePreserving heapFloor checkpoint <;>
                   simp [mapDispatchAction, dispatchActionStep, cutStep,
                     mapState, mapControl, mapCursor, mapPhase, mapReturnFrame,
-                    mapStepResult, failWith, closeMemory, retainBottom,
+                    mapStepResult, failWith, closeMemory, retainBottom, ScopedCommit.retainBottom,
                     hDepth, hCleanup]
           | branch left right =>
               simp [mapDispatchAction, dispatchActionStep, branchStep,

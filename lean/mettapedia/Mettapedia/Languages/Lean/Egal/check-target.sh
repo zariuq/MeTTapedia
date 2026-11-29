@@ -23,7 +23,7 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$(cd "$here/../../../../../.." && pwd)
 megalodon=${MEGALODON:-$root/megalodon/bin/megalodon}
 mgcheck=${MG_CHECK:-mg-check}
-cetta=${CETTA:-cetta}
+cetta=$(command -v "${CETTA:-cetta}") || { echo "no CeTTa: ${CETTA:-cetta}" >&2; exit 1; }
 preamble=$root/megalodon/examples/egal/PfgEAug2022Preamble.mgs
 (cd "$root" && sha256sum --status --check "$here/Foundation.sha256") || {
     echo "check: the imported Egal signature differs from Foundation.sha256" >&2; exit 1;

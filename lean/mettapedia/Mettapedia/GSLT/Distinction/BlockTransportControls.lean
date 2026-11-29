@@ -27,6 +27,17 @@ observation: whether the exchange has finished.
   state and a silently divergent one at distance `0`, while the primitive
   reading separates them by the discount; a returned state is separated from a
   stuck one only through the observation that reads return.
+
+## References
+
+- R. van Glabbeek and W. P. Weijland, *Branching Time and Abstraction in
+  Bisimulation Semantics*, JACM 43(3):555–600, 1996.
+- M. Hennessy and R. Milner, *Algebraic Laws for Nondeterminism and
+  Concurrency*, JACM 32(1):137–161, 1985.
+- F. van Breugel and J. Worrell, *A Behavioural Pseudometric for Probabilistic
+  Transition Systems*, TCS 331(1):115–142, 2005.
+- J. Desharnais, V. Gupta, R. Jagadeesan, and P. Panangaden, *Metrics for
+  Labelled Markov Processes*, TCS 318(3):323–354, 2004.
 -/
 
 set_option autoImplicit false
@@ -47,6 +58,29 @@ noncomputable abbrev flagReading (Term : Type) (step : Term → Term → Prop) (
   value_nonneg _ term := by split_ifs <;> norm_num
   value_le_one _ term := by split_ifs <;> norm_num
   value_resp _ _ _ equal := by rw [show _ = _ from equal]
+
+/-- Smart constructor for a `BlockReading` on a `plainGSLT`, discharging the
+three structural-equivalence respect laws automatically since `Equiv = Eq`. -/
+private abbrev plainBlockReading {Term : Type} {step : Term → Term → Prop}
+    (silent : Term → Term → Prop)
+    (complete : Unit → Term → Term → Prop)
+    (external : Term → Term → Prop)
+    (silent_step : ∀ {s t}, silent s t → step s t)
+    (complete_step : ∀ {l s t}, complete l s t → step s t)
+    (external_step : ∀ {s t}, external s t → step s t)
+    (classify : ∀ {s t}, step s t →
+      silent s t ∨ (∃ l, complete l s t) ∨ external s t) :
+    BlockReading (plainGSLT Term step) Unit where
+  silent := silent
+  complete := complete
+  external := external
+  silent_step := silent_step
+  complete_step := complete_step
+  external_step := external_step
+  classify := classify
+  silent_resp_left := fun {_ _ t} eq h => ⟨t, eq ▸ h, rfl⟩
+  complete_resp_left := fun {_ _ _ t} eq h => ⟨t, eq ▸ h, rfl⟩
+  complete_resp_right := fun {_ _ _ _} h eq => eq ▸ h
 
 /-! ## The source exchange -/
 
@@ -71,10 +105,8 @@ noncomputable abbrev exchangeGraded : GradedSystem.{0, 0, 0, 0} exchange :=
 
 theorem exchange_imageFinite : exchangeGraded.dynamics.ImageFiniteModulo := by
   intro _ _
-  refine ⟨{Phase.done}, Set.finite_singleton _, ?_⟩
-  intro target step
-  change exchangeStep _ target at step
-  obtain ⟨-, rfl⟩ := step
+  refine ⟨{Phase.done}, Set.finite_singleton _, fun target step => ?_⟩
+  obtain ⟨-, rfl⟩ : exchangeStep _ target := step
   exact ⟨Phase.done, rfl, rfl⟩
 
 /-! ## The four-step lowering -/
@@ -103,83 +135,83 @@ def Lowered.finished : Lowered → Bool
 
 /-- The block reading: the first three steps are administrative and the last
 completes the exchange. -/
-def fourReading : BlockReading fourStep Unit where
-  silent source target := LoweredStep source target ∧ target ≠ .done
-  complete _ source target := source = .third ∧ target = .done
-  external _ _ := False
-  silent_step := fun silences => silences.1
-  complete_step := by
-    rintro _ _ _ ⟨rfl, rfl⟩
-    exact LoweredStep.closing
-  external_step := fun never => never.elim
-  classify := by
-    intro source target step
-    cases step with
-    | opening => exact Or.inl ⟨LoweredStep.opening, by decide⟩
-    | sending => exact Or.inl ⟨LoweredStep.sending, by decide⟩
-    | receiving => exact Or.inl ⟨LoweredStep.receiving, by decide⟩
-    | closing => exact Or.inr (Or.inl ⟨(), rfl, rfl⟩)
-  silent_resp_left := by
-    intro _ _ target equal silences
-    exact ⟨target, equal ▸ silences, rfl⟩
-  complete_resp_left := by
-    intro _ _ _ target equal completes
-    exact ⟨target, equal ▸ completes, rfl⟩
-  complete_resp_right := by
-    intro _ _ _ _ completes equal
-    exact equal ▸ completes
+def fourReading : BlockReading fourStep Unit :=
+  plainBlockReading
+    (silent := fun source target => LoweredStep source target ∧ target ≠ .done)
+    (complete := fun _ source target => source = .third ∧ target = .done)
+    (external := fun _ _ => False)
+    (silent_step := fun s => s.1)
+    (complete_step := by rintro _ _ _ ⟨rfl, rfl⟩; exact .closing)
+    (external_step := False.elim)
+    (classify := fun step => by
+      cases step with
+      | opening => exact .inl ⟨.opening, by decide⟩
+      | sending => exact .inl ⟨.sending, by decide⟩
+      | receiving => exact .inl ⟨.receiving, by decide⟩
+      | closing => exact .inr (.inl ⟨(), rfl, rfl⟩))
 
 /-- Compile the phases. -/
 def lowerFour : Phase → Lowered
   | .ready => .ready
   | .done => .done
 
-/-- The four-step block of the exchange. -/
-def fourPath : {source target : Phase} → exchange.Step source target →
-    ExecutionPath fourStep (lowerFour source) (lowerFour target)
+/-- Generic path lifting the four lowered steps along an embedding `embed`. -/
+private def loweredPath {α : Type} {S : α → α → Prop} (embed : Lowered → α)
+    (liftStep : ∀ {a b}, LoweredStep a b → S (embed a) (embed b)) :
+    {source target : Phase} → exchange.Step source target →
+      ExecutionPath (plainGSLT α S) (embed (lowerFour source)) (embed (lowerFour target))
   | .ready, .done, _ =>
-      .cons ⟨LoweredStep.opening⟩ (.cons ⟨LoweredStep.sending⟩ (.cons ⟨LoweredStep.receiving⟩
-        (.cons ⟨LoweredStep.closing⟩ (.refl _))))
+      .cons ⟨liftStep .opening⟩ (.cons ⟨liftStep .sending⟩
+        (.cons ⟨liftStep .receiving⟩ (.cons ⟨liftStep .closing⟩ (.refl _))))
   | .ready, .ready, step => absurd step.2 (by decide)
   | .done, _, step => absurd step.1 (by decide)
+
+/-- The four-step block of the exchange. -/
+def fourPath : {source target : Phase} → exchange.Step source target →
+    ExecutionPath fourStep (lowerFour source) (lowerFour target) :=
+  loweredPath id id
 
 /-- The four-step realization: a path-valued compiler realization. -/
 def fourRealization : OperationalRealization exchange fourStep where
   mapTerm := lowerFour
-  mapEquiv := fun equal => congrArg lowerFour equal
-  mapStep := fun step => fourPath step
+  mapEquiv := congrArg lowerFour
+  mapStep := fourPath
 
 theorem silentStar_done {middle : Lowered}
     (administrative : Relation.ReflTransGen fourReading.silent .done middle) : middle = .done := by
   induction administrative with
   | refl => rfl
-  | tail _ last inductionHypothesis =>
-      subst inductionHypothesis
-      obtain ⟨step, -⟩ := last
-      cases step
+  | tail _ last ih => subst ih; cases last.1
 
 theorem protocolStar_done {target : Lowered}
     (protocol : Relation.ReflTransGen fourReading.ProtocolStep .done target) : target = .done := by
   induction protocol with
   | refl => rfl
-  | tail _ last inductionHypothesis =>
-      subst inductionHypothesis
-      rcases last with ⟨step, -⟩ | ⟨_, absurdity, -⟩
+  | tail _ last ih =>
+      subst ih
+      rcases last with ⟨step, -⟩ | ⟨_, h, -⟩
       · cases step
-      · cases absurdity
+      · cases h
+
+/-- Generic administrative reachability from `embed .ready` to any non-done state. -/
+private theorem lowered_silentStar_of_map {α : Type} {R : α → α → Prop} (embed : Lowered → α)
+    (liftSilent : ∀ {a b}, LoweredStep a b → b ≠ .done → R (embed a) (embed b))
+    (target : Lowered) (notDone : target ≠ .done) :
+    Relation.ReflTransGen R (embed .ready) (embed target) := by
+  have s1 := liftSilent .opening (by decide)
+  have s2 := liftSilent .sending (by decide)
+  have s3 := liftSilent .receiving (by decide)
+  cases target with
+  | ready => exact .refl
+  | first => exact .single s1
+  | second => exact (Relation.ReflTransGen.single s1).tail s2
+  | third => exact ((Relation.ReflTransGen.single s1).tail s2).tail s3
+  | done => exact absurd rfl notDone
 
 /-- Every state before completion is administratively reachable from `ready`. -/
 theorem silentStar_ready (target : Lowered) (notDone : target ≠ .done) :
-    Relation.ReflTransGen fourReading.silent .ready target := by
-  have open' : fourReading.silent .ready .first := ⟨LoweredStep.opening, by decide⟩
-  have send : fourReading.silent .first .second := ⟨LoweredStep.sending, by decide⟩
-  have receive : fourReading.silent .second .third := ⟨LoweredStep.receiving, by decide⟩
-  cases target with
-  | ready => exact .refl
-  | first => exact .single open'
-  | second => exact (Relation.ReflTransGen.single open').tail send
-  | third => exact ((Relation.ReflTransGen.single open').tail send).tail receive
-  | done => exact absurd rfl notDone
+    Relation.ReflTransGen fourReading.silent .ready target :=
+  lowered_silentStar_of_map id (fun step nd => ⟨step, nd⟩) target notDone
 
 /-- **The four-step lowering compiles the exchange in blocks.** -/
 def fourBlocks : CompiledBlocks exchange fourStep fourReading where
@@ -188,54 +220,41 @@ def fourBlocks : CompiledBlocks exchange fourStep fourReading where
     intro source target step
     match source, target, step with
     | .ready, .done, _ =>
-        exact BlockReading.IsBlock.silent (B := fourReading) LoweredStep.opening
-          ⟨LoweredStep.opening, by decide⟩
-          (BlockReading.IsBlock.silent (B := fourReading) LoweredStep.sending
-            ⟨LoweredStep.sending, by decide⟩
-            (BlockReading.IsBlock.silent (B := fourReading) LoweredStep.receiving
-              ⟨LoweredStep.receiving, by decide⟩
-              (BlockReading.IsBlock.complete (B := fourReading) LoweredStep.closing ⟨rfl, rfl⟩)))
+        exact .silent (B := fourReading) .opening ⟨.opening, by decide⟩
+          (.silent (B := fourReading) .sending ⟨.sending, by decide⟩
+            (.silent (B := fourReading) .receiving ⟨.receiving, by decide⟩
+              (.complete (B := fourReading) .closing ⟨rfl, rfl⟩)))
     | .ready, .ready, step => exact absurd step.2 (by decide)
     | .done, _, step => exact absurd step.1 (by decide)
   reflectBlock := by
-    intro source target' block
-    obtain ⟨middle, administrative, rfl, rfl⟩ := block
+    rintro source target' ⟨middle, administrative, rfl, rfl⟩
     cases source with
-    | ready => exact ⟨Phase.done, ⟨rfl, rfl⟩, rfl⟩
-    | done =>
-        have := silentStar_done administrative
-        cases this
+    | ready => exact ⟨.done, ⟨rfl, rfl⟩, rfl⟩
+    | done => cases silentStar_done administrative
   prefixReflection := by
     intro source target' protocol
     cases source with
     | ready =>
         by_cases finished : target' = .done
-        · subst finished
-          exact ⟨Phase.done, .single ⟨rfl, rfl⟩, Lowered.done, rfl, .refl⟩
-        · exact ⟨Phase.ready, .refl, Lowered.ready, rfl, silentStar_ready target' finished⟩
+        · subst finished; exact ⟨.done, .single ⟨rfl, rfl⟩, .done, rfl, .refl⟩
+        · exact ⟨.ready, .refl, .ready, rfl, silentStar_ready target' finished⟩
     | done =>
-        have := protocolStar_done protocol
-        subst this
-        exact ⟨Phase.done, .refl, Lowered.done, rfl, .refl⟩
+        have hdone := protocolStar_done protocol
+        subst hdone
+        exact ⟨.done, .refl, .done, rfl, .refl⟩
 
 /-! ## The one-step lowering -/
 
 /-- The block reading of the exchange itself: its step completes. -/
-def oneReading : BlockReading exchange Unit where
-  silent _ _ := False
-  complete _ source target := exchangeStep source target
-  external _ _ := False
-  silent_step := fun never => never.elim
-  complete_step := fun completes => completes
-  external_step := fun never => never.elim
-  classify := fun step => Or.inr (Or.inl ⟨(), step⟩)
-  silent_resp_left := fun _ never => never.elim
-  complete_resp_left := by
-    intro _ _ _ target equal completes
-    exact ⟨target, equal ▸ completes, rfl⟩
-  complete_resp_right := by
-    intro _ _ _ _ completes equal
-    exact equal ▸ completes
+def oneReading : BlockReading exchange Unit :=
+  plainBlockReading
+    (silent := fun _ _ => False)
+    (complete := fun _ source target => exchangeStep source target)
+    (external := fun _ _ => False)
+    (silent_step := False.elim)
+    (complete_step := id)
+    (external_step := False.elim)
+    (classify := fun step => .inr (.inl ⟨(), step⟩))
 
 /-- **The one-step lowering compiles the exchange in blocks.** -/
 def oneBlocks : CompiledBlocks exchange exchange oneReading where
@@ -251,10 +270,10 @@ def oneBlocks : CompiledBlocks exchange exchange oneReading where
     refine ⟨target', ?_, target', rfl, .refl⟩
     induction protocol with
     | refl => exact .refl
-    | tail _ last inductionHypothesis =>
+    | tail _ last ih =>
         rcases last with never | ⟨_, completes⟩
         · exact never.elim
-        · exact inductionHypothesis.tail completes
+        · exact ih.tail completes
 
 /-! ## Equal block observations, different accounts -/
 
@@ -268,13 +287,11 @@ noncomputable abbrev oneGraded : GradedSystem.{0, 0, 0, 0} exchange :=
 
 /-- The four-step transport. -/
 noncomputable def fourTransport : ObservationBisimulation exchangeGraded fourGraded :=
-  fourBlocks.transport _ _ zero_le_one le_rfl id fun _ phase => by
-    cases phase <;> rfl
+  fourBlocks.transport _ _ zero_le_one le_rfl id fun _ phase => by cases phase <;> rfl
 
 /-- The one-step transport. -/
 noncomputable def oneTransport : ObservationBisimulation exchangeGraded oneGraded :=
-  oneBlocks.transport _ _ zero_le_one le_rfl id fun _ phase => by
-    cases phase <;> rfl
+  oneBlocks.transport _ _ zero_le_one le_rfl id fun _ phase => by cases phase <;> rfl
 
 /-- The one source run. -/
 def exchangeRun : ExecutionPath exchange Phase.ready Phase.done :=
@@ -288,8 +305,8 @@ theorem accounts_control :
       fourGraded.eval (fourTransport.translate formula) (lowerFour phase) =
         oneGraded.eval (oneTransport.translate formula) phase) ∧
       fourRealization.blockAccount.of exchangeRun = Multiplicative.ofAdd 4 ∧
-      (OperationalRealization.id exchange).blockAccount.of exchangeRun = Multiplicative.ofAdd 1 := by
-  exact ⟨fun formula phase => (fourTransport.eval_translate formula phase).trans
+      (OperationalRealization.id exchange).blockAccount.of exchangeRun = Multiplicative.ofAdd 1 :=
+  ⟨fun formula phase => (fourTransport.eval_translate formula phase).trans
     (oneTransport.eval_translate formula phase).symm, rfl, rfl⟩
 
 /-- **Block distances transport** onto both lowerings. -/
@@ -298,9 +315,9 @@ theorem blocks_transport (left right : Phase) :
         exchangeGraded.behaviouralDistance left right ∧
       oneGraded.behaviouralDistance left right = exchangeGraded.behaviouralDistance left right :=
   ⟨fourBlocks.behaviouralDistance_eq _ _ zero_le_one le_rfl id (fun _ phase => by cases phase <;> rfl)
-      (fun observation => ⟨observation, rfl⟩) exchange_imageFinite left right,
+      (fun o => ⟨o, rfl⟩) exchange_imageFinite left right,
     oneBlocks.behaviouralDistance_eq _ _ zero_le_one le_rfl id (fun _ phase => by cases phase <;> rfl)
-      (fun observation => ⟨observation, rfl⟩) exchange_imageFinite left right⟩
+      (fun o => ⟨o, rfl⟩) exchange_imageFinite left right⟩
 
 /-! ## Primitive discounting separates the lowerings -/
 
@@ -316,41 +333,25 @@ def bothFinished : Phase ⊕ Lowered → Bool
   | .inr state => state.finished
 
 /-- The block reading of both lowerings. -/
-def bothReading : BlockReading both Unit where
-  silent source target := ∃ left right, source = .inr left ∧ target = .inr right ∧
-    fourReading.silent left right
-  complete _ source target := (source = .inl .ready ∧ target = .inl .done) ∨
-    (source = .inr .third ∧ target = .inr .done)
-  external _ _ := False
-  silent_step := by
-    rintro _ _ ⟨left, right, rfl, rfl, step, -⟩
-    exact BothStep.long step
-  complete_step := by
-    rintro _ _ _ (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · exact BothStep.short ⟨rfl, rfl⟩
-    · exact BothStep.long LoweredStep.closing
-  external_step := fun never => never.elim
-  classify := by
-    intro source target step
-    cases step with
-    | short completes =>
-        obtain ⟨rfl, rfl⟩ := completes
-        exact Or.inr (Or.inl ⟨(), Or.inl ⟨rfl, rfl⟩⟩)
-    | long step =>
-        cases step with
-        | opening => exact Or.inl ⟨_, _, rfl, rfl, LoweredStep.opening, by decide⟩
-        | sending => exact Or.inl ⟨_, _, rfl, rfl, LoweredStep.sending, by decide⟩
-        | receiving => exact Or.inl ⟨_, _, rfl, rfl, LoweredStep.receiving, by decide⟩
-        | closing => exact Or.inr (Or.inl ⟨(), Or.inr ⟨rfl, rfl⟩⟩)
-  silent_resp_left := by
-    intro _ _ target equal silences
-    exact ⟨target, equal ▸ silences, rfl⟩
-  complete_resp_left := by
-    intro _ _ _ target equal completes
-    exact ⟨target, equal ▸ completes, rfl⟩
-  complete_resp_right := by
-    intro _ _ _ _ completes equal
-    exact equal ▸ completes
+def bothReading : BlockReading both Unit :=
+  plainBlockReading
+    (silent := fun source target => ∃ left right, source = .inr left ∧ target = .inr right ∧
+      fourReading.silent left right)
+    (complete := fun _ source target => (source = .inl .ready ∧ target = .inl .done) ∨
+      (source = .inr .third ∧ target = .inr .done))
+    (external := fun _ _ => False)
+    (silent_step := by rintro _ _ ⟨_, _, rfl, rfl, step, -⟩; exact .long step)
+    (complete_step := by rintro _ _ _ (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩); exact .short ⟨rfl, rfl⟩; exact .long .closing)
+    (external_step := False.elim)
+    (classify := fun step => by
+      cases step with
+      | short completes => obtain ⟨rfl, rfl⟩ := completes; exact .inr (.inl ⟨(), .inl ⟨rfl, rfl⟩⟩)
+      | long step =>
+          cases step with
+          | opening => exact .inl ⟨_, _, rfl, rfl, .opening, by decide⟩
+          | sending => exact .inl ⟨_, _, rfl, rfl, .sending, by decide⟩
+          | receiving => exact .inl ⟨_, _, rfl, rfl, .receiving, by decide⟩
+          | closing => exact .inr (.inl ⟨(), .inr ⟨rfl, rfl⟩⟩))
 
 /-- The block system of both lowerings. -/
 noncomputable abbrev bothBlocks (discount : ℝ) (nonneg : 0 ≤ discount) (le_one : discount ≤ 1) :
@@ -370,17 +371,17 @@ theorem both_unfinished_block (state : Phase ⊕ Lowered) (unfinished : bothFini
     fun left right step notDone => ⟨left, right, rfl, rfl, step, notDone⟩
   rcases state with phase | lowered
   · cases phase with
-    | ready => exact ⟨.inl .done, ⟨_, .refl, Or.inl ⟨rfl, rfl⟩⟩, rfl⟩
+    | ready => exact ⟨.inl .done, ⟨_, .refl, .inl ⟨rfl, rfl⟩⟩, rfl⟩
     | done => exact absurd unfinished (by decide)
-  · have closing : bothReading.complete () (.inr .third) (.inr .done) := Or.inr ⟨rfl, rfl⟩
+  · have closing : bothReading.complete () (.inr .third) (.inr .done) := .inr ⟨rfl, rfl⟩
+    have s1 := silentAt _ _ .opening (by decide)
+    have s2 := silentAt _ _ .sending (by decide)
+    have s3 := silentAt _ _ .receiving (by decide)
     refine ⟨.inr .done, ?_, rfl⟩
-    have s1 := silentAt _ _ LoweredStep.opening (by decide)
-    have s2 := silentAt _ _ LoweredStep.sending (by decide)
-    have s3 := silentAt _ _ LoweredStep.receiving (by decide)
     cases lowered with
     | ready => exact ⟨.inr .third, ((Relation.ReflTransGen.single s1).tail s2).tail s3, closing⟩
     | first => exact ⟨.inr .third, (Relation.ReflTransGen.single s2).tail s3, closing⟩
-    | second => exact ⟨.inr .third, Relation.ReflTransGen.single s3, closing⟩
+    | second => exact ⟨.inr .third, .single s3, closing⟩
     | third => exact ⟨.inr .third, .refl, closing⟩
     | done => exact absurd unfinished (by decide)
 
@@ -391,48 +392,33 @@ theorem both_finished_no_block {state target : Phase ⊕ Lowered}
     clear completes
     induction administrative with
     | refl => rfl
-    | tail _ last inductionHypothesis =>
-        subst inductionHypothesis
-        obtain ⟨left, right, rfl, rfl, step, notDone⟩ := last
-        cases step
-        all_goals simp_all [bothFinished, Lowered.finished]
+    | tail _ last ih =>
+        subst ih; obtain ⟨_, _, rfl, rfl, step, _⟩ := last
+        cases step <;> simp_all [bothFinished, Lowered.finished]
   subst stays
-  rcases completes with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> simp_all [bothFinished, Phase.finished,
-    Lowered.finished]
+  rcases completes with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> simp_all [bothFinished, Phase.finished, Lowered.finished]
 
 /-- **The block reading identifies the lowerings**: the compiled starts are at
 block distance `0`, at every discount. -/
 theorem both_block_zero (discount : ℝ) (nonneg : 0 ≤ discount) (le_one : discount ≤ 1) :
     (bothBlocks discount nonneg le_one).logicalDistance (.inl .ready) (.inr .ready) = 0 := by
+  have sim : ∀ {a b a' : Phase ⊕ Lowered}, bothFinished a = bothFinished b →
+      bothReading.Block () a a' →
+      ∃ b', bothReading.Block () b b' ∧ bothFinished a' = bothFinished b' := by
+    intro a b a' rel block
+    have unfinished : bothFinished a = false := by
+      by_contra fin; exact both_finished_no_block (Bool.eq_true_of_not_eq_false fin) block
+    obtain ⟨b', bBlock, bFin⟩ := both_unfinished_block b (rel ▸ unfinished)
+    have aFin : bothFinished a' = true := by
+      obtain ⟨_, _, c⟩ := block; rcases c with ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> rfl
+    exact ⟨b', bBlock, aFin.trans bFin.symm⟩
   refine (bothBlocks discount nonneg le_one).logicalDistance_eq_zero_of_gradedBisimilar
-    ⟨fun first second => bothFinished first = bothFinished second, ⟨?_, ?_, ?_⟩, rfl⟩
-  · intro first second related _ first' block
-    have unfinished : bothFinished first = false := by
-      by_contra finished
-      exact both_finished_no_block (Bool.eq_true_of_not_eq_false finished) block
-    obtain ⟨second', secondBlock, secondFinished⟩ :=
-      both_unfinished_block second (related ▸ unfinished)
-    refine ⟨second', secondBlock, ?_⟩
-    have firstFinished : bothFinished first' = true := by
-      obtain ⟨middle, administrative, completes⟩ := block
-      rcases completes with ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> rfl
-    change bothFinished first' = bothFinished second'
-    rw [firstFinished, secondFinished]
-  · intro first second related _ second' block
-    have unfinished : bothFinished second = false := by
-      by_contra finished
-      exact both_finished_no_block (Bool.eq_true_of_not_eq_false finished) block
-    obtain ⟨first', firstBlock, firstFinished⟩ :=
-      both_unfinished_block first (related.symm ▸ unfinished)
-    refine ⟨first', firstBlock, ?_⟩
-    have secondFinished : bothFinished second' = true := by
-      obtain ⟨middle, administrative, completes⟩ := block
-      rcases completes with ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> rfl
-    change bothFinished first' = bothFinished second'
-    rw [firstFinished, secondFinished]
-  · intro first second related _
-    change (if bothFinished first then (1 : ℝ) else 0) = if bothFinished second then 1 else 0
-    rw [show bothFinished first = bothFinished second from related]
+    ⟨fun first second => bothFinished first = bothFinished second,
+      ⟨fun _ _ rel _ _ b => sim rel b,
+       fun _ _ rel _ _ b => let ⟨a', ab, eq⟩ := sim rel.symm b; ⟨a', ab, eq.symm⟩,
+       fun first second rel _ => by
+         change (if bothFinished first then (1 : ℝ) else 0) = if bothFinished second then 1 else 0
+         rw [show bothFinished first = bothFinished second from rel]⟩, rfl⟩
 
 /-- **The primitive reading separates the lowerings** by at least the
 discount: after one primitive step the one-step lowering has finished and the
@@ -444,31 +430,19 @@ theorem both_primitive_separates (discount : ℝ) (nonneg : 0 ≤ discount) (le_
   have shortSuccessors : (bothPrimitive discount nonneg le_one).successors () (.inl .ready) =
       {.inl .done} := by
     ext target
-    constructor
-    · intro step
-      change BothStep (.inl .ready) target at step
-      cases step with
-      | short completes => obtain ⟨-, rfl⟩ := completes; rfl
-    · rintro rfl
-      exact BothStep.short ⟨rfl, rfl⟩
+    exact ⟨fun step => by cases (step : BothStep _ _) with | short c => exact congrArg Sum.inl c.2,
+           by rintro rfl; exact .short ⟨rfl, rfl⟩⟩
   have longSuccessors : (bothPrimitive discount nonneg le_one).successors () (.inr .ready) =
       {.inr .first} := by
     ext target
-    constructor
-    · intro step
-      change BothStep (.inr .ready) target at step
-      cases step with
-      | long step => cases step; rfl
-    · rintro rfl
-      exact BothStep.long LoweredStep.opening
+    exact ⟨fun step => by cases (step : BothStep _ _) with | long s => cases s; rfl,
+           by rintro rfl; exact .long .opening⟩
   rw [GradedSystem.eval_dia, GradedSystem.eval_dia, shortSuccessors, longSuccessors,
     Set.image_singleton, Set.image_singleton, csSup_singleton, csSup_singleton,
     GradedSystem.eval_atom, GradedSystem.eval_atom] at probe
   change |discount * (if bothFinished (.inl .done) then (1 : ℝ) else 0) -
     discount * (if bothFinished (.inr .first) then (1 : ℝ) else 0)| ≤ _ at probe
-  simp only [bothFinished, Phase.finished, Lowered.finished, if_true, Bool.false_eq_true,
-    if_false, mul_one, mul_zero, sub_zero, abs_of_nonneg nonneg] at probe
-  exact probe
+  simpa [bothFinished, Phase.finished, Lowered.finished, abs_of_nonneg nonneg] using probe
 
 /-- **Primitive discounting separates a one-step from a four-step lowering**,
 while their blocks agree. -/
@@ -502,72 +476,43 @@ def leakyComplete (source target : Option Lowered) : Prop :=
   source = some .third ∧ target = some .done
 
 /-- **Read as completing an action**, the extra interaction is a block. -/
-def visibleReading : BlockReading leaky Unit where
-  silent := leakySilent
-  complete _ source target := leakyComplete source target ∨ (source = some .first ∧ target = none)
-  external _ _ := False
-  silent_step := by
-    rintro _ _ ⟨left, right, rfl, rfl, step, -⟩
-    exact LeakyStep.protocol step
-  complete_step := by
-    rintro _ _ _ (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · exact LeakyStep.protocol LoweredStep.closing
-    · exact LeakyStep.leak
-  external_step := fun never => never.elim
-  classify := by
-    intro source target step
-    cases step with
-    | protocol step =>
-        cases step with
-        | opening => exact Or.inl ⟨_, _, rfl, rfl, LoweredStep.opening, by decide⟩
-        | sending => exact Or.inl ⟨_, _, rfl, rfl, LoweredStep.sending, by decide⟩
-        | receiving => exact Or.inl ⟨_, _, rfl, rfl, LoweredStep.receiving, by decide⟩
-        | closing => exact Or.inr (Or.inl ⟨(), Or.inl ⟨rfl, rfl⟩⟩)
-    | leak => exact Or.inr (Or.inl ⟨(), Or.inr ⟨rfl, rfl⟩⟩)
-  silent_resp_left := by
-    intro _ _ target equal silences
-    exact ⟨target, equal ▸ silences, rfl⟩
-  complete_resp_left := by
-    intro _ _ _ target equal completes
-    exact ⟨target, equal ▸ completes, rfl⟩
-  complete_resp_right := by
-    intro _ _ _ _ completes equal
-    exact equal ▸ completes
+def visibleReading : BlockReading leaky Unit :=
+  plainBlockReading
+    (silent := leakySilent)
+    (complete := fun _ s t => leakyComplete s t ∨ (s = some .first ∧ t = none))
+    (external := fun _ _ => False)
+    (silent_step := by rintro _ _ ⟨_, _, rfl, rfl, step, -⟩; exact .protocol step)
+    (complete_step := by rintro _ _ _ (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩); exact .protocol .closing; exact .leak)
+    (external_step := False.elim)
+    (classify := fun step => by
+      cases step with
+      | protocol step =>
+          cases step with
+          | opening => exact .inl ⟨_, _, rfl, rfl, .opening, by decide⟩
+          | sending => exact .inl ⟨_, _, rfl, rfl, .sending, by decide⟩
+          | receiving => exact .inl ⟨_, _, rfl, rfl, .receiving, by decide⟩
+          | closing => exact .inr (.inl ⟨(), .inl ⟨rfl, rfl⟩⟩)
+      | leak => exact .inr (.inl ⟨(), .inr ⟨rfl, rfl⟩⟩))
 
 /-- **Read as external**, the extra interaction lies outside the observed
 protocol. -/
-def boundedReading : BlockReading leaky Unit where
-  silent := leakySilent
-  complete _ := leakyComplete
-  external source target := source = some .first ∧ target = none
-  silent_step := by
-    rintro _ _ ⟨left, right, rfl, rfl, step, -⟩
-    exact LeakyStep.protocol step
-  complete_step := by
-    rintro _ _ _ ⟨rfl, rfl⟩
-    exact LeakyStep.protocol LoweredStep.closing
-  external_step := by
-    rintro _ _ ⟨rfl, rfl⟩
-    exact LeakyStep.leak
-  classify := by
-    intro source target step
-    cases step with
-    | protocol step =>
-        cases step with
-        | opening => exact Or.inl ⟨_, _, rfl, rfl, LoweredStep.opening, by decide⟩
-        | sending => exact Or.inl ⟨_, _, rfl, rfl, LoweredStep.sending, by decide⟩
-        | receiving => exact Or.inl ⟨_, _, rfl, rfl, LoweredStep.receiving, by decide⟩
-        | closing => exact Or.inr (Or.inl ⟨(), rfl, rfl⟩)
-    | leak => exact Or.inr (Or.inr ⟨rfl, rfl⟩)
-  silent_resp_left := by
-    intro _ _ target equal silences
-    exact ⟨target, equal ▸ silences, rfl⟩
-  complete_resp_left := by
-    intro _ _ _ target equal completes
-    exact ⟨target, equal ▸ completes, rfl⟩
-  complete_resp_right := by
-    intro _ _ _ _ completes equal
-    exact equal ▸ completes
+def boundedReading : BlockReading leaky Unit :=
+  plainBlockReading
+    (silent := leakySilent)
+    (complete := fun _ => leakyComplete)
+    (external := fun source target => source = some .first ∧ target = none)
+    (silent_step := by rintro _ _ ⟨_, _, rfl, rfl, step, -⟩; exact .protocol step)
+    (complete_step := by rintro _ _ _ ⟨rfl, rfl⟩; exact .protocol .closing)
+    (external_step := by rintro _ _ ⟨rfl, rfl⟩; exact .leak)
+    (classify := fun step => by
+      cases step with
+      | protocol step =>
+          cases step with
+          | opening => exact .inl ⟨_, _, rfl, rfl, .opening, by decide⟩
+          | sending => exact .inl ⟨_, _, rfl, rfl, .sending, by decide⟩
+          | receiving => exact .inl ⟨_, _, rfl, rfl, .receiving, by decide⟩
+          | closing => exact .inr (.inl ⟨(), rfl, rfl⟩)
+      | leak => exact .inr (.inr ⟨rfl, rfl⟩))
 
 /-- Compile the phases into the leaky protocol. -/
 def lowerLeaky : Phase → Option Lowered
@@ -577,11 +522,7 @@ def lowerLeaky : Phase → Option Lowered
 /-- The four-step block of the exchange in the leaky protocol. -/
 def leakyPath : {source target : Phase} → exchange.Step source target →
     ExecutionPath leaky (lowerLeaky source) (lowerLeaky target)
-  | .ready, .done, _ =>
-      .cons ⟨LeakyStep.protocol LoweredStep.opening⟩
-        (.cons ⟨LeakyStep.protocol LoweredStep.sending⟩
-          (.cons ⟨LeakyStep.protocol LoweredStep.receiving⟩
-            (.cons ⟨LeakyStep.protocol LoweredStep.closing⟩ (.refl _))))
+  | .ready, .done, _ => loweredPath some LeakyStep.protocol (source := .ready) (target := .done) ⟨rfl, rfl⟩
   | .ready, .ready, step => absurd step.2 (by decide)
   | .done, _, step => absurd step.1 (by decide)
 
@@ -591,70 +532,39 @@ theorem leakySilentStar {source middle : Option Lowered}
   intro sourceSome
   induction administrative with
   | refl => exact sourceSome
-  | tail _ last _ =>
-      obtain ⟨_, right, -, rfl, -⟩ := last
-      exact ⟨right, rfl⟩
+  | tail _ last _ => obtain ⟨_, right, -, rfl, -⟩ := last; exact ⟨right, rfl⟩
 
 theorem leakySilentStar_done {middle : Option Lowered}
     (administrative : Relation.ReflTransGen leakySilent (some .done) middle) :
     middle = some .done := by
   induction administrative with
   | refl => rfl
-  | tail _ last inductionHypothesis =>
-      subst inductionHypothesis
-      obtain ⟨left, right, sourceEq, rfl, step, -⟩ := last
-      cases sourceEq
-      cases step
+  | tail _ last ih =>
+      subst ih; obtain ⟨_, _, eq, rfl, step, -⟩ := last; cases eq; cases step
 
 /-- **With the interaction outside the observer boundary**, the leaky target
 compiles the exchange in blocks. -/
 def boundedBlocks : CompiledBlocks exchange leaky boundedReading where
-  realization :=
-    { mapTerm := lowerLeaky
-      mapEquiv := fun equal => congrArg lowerLeaky equal
-      mapStep := fun step => leakyPath step }
+  realization := ⟨lowerLeaky, congrArg lowerLeaky, leakyPath⟩
   realizedBlocks := by
     intro source target step
     match source, target, step with
     | .ready, .done, _ =>
-        exact BlockReading.IsBlock.silent (B := boundedReading) (LeakyStep.protocol LoweredStep.opening)
-          ⟨_, _, rfl, rfl, LoweredStep.opening, by decide⟩
-          (BlockReading.IsBlock.silent (B := boundedReading) (LeakyStep.protocol LoweredStep.sending)
-            ⟨_, _, rfl, rfl, LoweredStep.sending, by decide⟩
-            (BlockReading.IsBlock.silent (B := boundedReading)
-              (LeakyStep.protocol LoweredStep.receiving)
-              ⟨_, _, rfl, rfl, LoweredStep.receiving, by decide⟩
-              (BlockReading.IsBlock.complete (B := boundedReading)
-                (LeakyStep.protocol LoweredStep.closing) ⟨rfl, rfl⟩)))
+        exact .silent (B := boundedReading) (.protocol .opening) ⟨_, _, rfl, rfl, .opening, by decide⟩
+          (.silent (B := boundedReading) (.protocol .sending) ⟨_, _, rfl, rfl, .sending, by decide⟩
+            (.silent (B := boundedReading) (.protocol .receiving) ⟨_, _, rfl, rfl, .receiving, by decide⟩
+              (.complete (B := boundedReading) (.protocol .closing) ⟨rfl, rfl⟩)))
     | .ready, .ready, step => exact absurd step.2 (by decide)
     | .done, _, step => exact absurd step.1 (by decide)
   reflectBlock := by
-    intro source target' block
-    obtain ⟨middle, administrative, rfl, rfl⟩ := block
+    rintro source target' ⟨middle, administrative, rfl, rfl⟩
     cases source with
-    | ready => exact ⟨Phase.done, ⟨rfl, rfl⟩, rfl⟩
-    | done =>
-        have := leakySilentStar_done administrative
-        cases this
+    | ready => exact ⟨.done, ⟨rfl, rfl⟩, rfl⟩
+    | done => cases leakySilentStar_done administrative
   prefixReflection := by
     intro source target' protocol
-    have leakySilentAt : ∀ left right : Lowered, LoweredStep left right → right ≠ .done →
-        leakySilent (some left) (some right) :=
-      fun left right step notDone => ⟨left, right, rfl, rfl, step, notDone⟩
     cases source with
     | ready =>
-        have reach : ∀ state : Lowered, state ≠ .done →
-            Relation.ReflTransGen leakySilent (some .ready) (some state) := by
-          intro state notDone
-          have s1 := leakySilentAt _ _ LoweredStep.opening (by decide)
-          have s2 := leakySilentAt _ _ LoweredStep.sending (by decide)
-          have s3 := leakySilentAt _ _ LoweredStep.receiving (by decide)
-          cases state with
-          | ready => exact .refl
-          | first => exact .single s1
-          | second => exact (Relation.ReflTransGen.single s1).tail s2
-          | third => exact ((Relation.ReflTransGen.single s1).tail s2).tail s3
-          | done => exact absurd rfl notDone
         have someTarget : ∃ state, target' = some state := by
           induction protocol with
           | refl => exact ⟨.ready, rfl⟩
@@ -664,21 +574,19 @@ def boundedBlocks : CompiledBlocks exchange leaky boundedReading where
               · exact ⟨.done, rfl⟩
         obtain ⟨state, rfl⟩ := someTarget
         by_cases finished : state = .done
-        · subst finished
-          exact ⟨Phase.done, .single ⟨rfl, rfl⟩, some Lowered.done, rfl, .refl⟩
-        · exact ⟨Phase.ready, .refl, some Lowered.ready, rfl, reach state finished⟩
+        · subst finished; exact ⟨.done, .single ⟨rfl, rfl⟩, some .done, rfl, .refl⟩
+        · exact ⟨.ready, .refl, some .ready, rfl,
+            lowered_silentStar_of_map some (fun step nd => ⟨_, _, rfl, rfl, step, nd⟩) state finished⟩
     | done =>
         have stays : target' = some .done := by
           induction protocol with
           | refl => rfl
-          | tail _ last inductionHypothesis =>
-              subst inductionHypothesis
-              rcases last with ⟨left, right, sourceEq, rfl, step, -⟩ | ⟨_, sourceEq, -⟩
-              · cases sourceEq
-                cases step
-              · cases sourceEq
-        subst stays
-        exact ⟨Phase.done, .refl, some Lowered.done, rfl, .refl⟩
+          | tail _ last ih =>
+              subst ih
+              rcases last with ⟨_, _, eq, rfl, step, -⟩ | ⟨_, eq, -⟩
+              · cases eq; cases step
+              · cases eq
+        subst stays; exact ⟨.done, .refl, some .done, rfl, .refl⟩
 
 /-- The block system of the visible reading. -/
 noncomputable abbrev visibleGraded : GradedSystem.{0, 0, 0, 0} leaky :=
@@ -690,12 +598,7 @@ def unfinishedProbe : exchangeGraded.Formula := .dia () (.neg (.atom ()))
 theorem exchange_probe : exchangeGraded.eval unfinishedProbe Phase.ready = 0 := by
   have successors : exchangeGraded.successors () Phase.ready = {Phase.done} := by
     ext target
-    constructor
-    · intro step
-      change exchangeStep _ target at step
-      exact step.2
-    · rintro rfl
-      exact ⟨rfl, rfl⟩
+    exact ⟨fun step => (step : exchangeStep _ _).2, by rintro rfl; exact ⟨rfl, rfl⟩⟩
   rw [unfinishedProbe, GradedSystem.eval_dia, successors, Set.image_singleton, csSup_singleton,
     GradedSystem.eval_neg, GradedSystem.eval_atom]
   change (1 : ℝ) * (1 - (if Phase.finished .done then 1 else 0)) = 0
@@ -704,7 +607,7 @@ theorem exchange_probe : exchangeGraded.eval unfinishedProbe Phase.ready = 0 := 
 theorem visible_probe :
     visibleGraded.eval (.dia () (.neg (.atom ()))) (some .ready) = 1 := by
   have reachesLeak : none ∈ visibleGraded.successors () (some .ready) :=
-    ⟨some .first, .single ⟨_, _, rfl, rfl, LoweredStep.opening, by decide⟩, Or.inr ⟨rfl, rfl⟩⟩
+    ⟨some .first, .single ⟨_, _, rfl, rfl, .opening, by decide⟩, .inr ⟨rfl, rfl⟩⟩
   rw [GradedSystem.eval_dia]
   have upper := visibleGraded.sSup_image_le_one (.neg (.atom ())) (visibleGraded.successors () (some .ready))
   have lower : visibleGraded.eval (.neg (.atom ())) none ≤
@@ -715,8 +618,7 @@ theorem visible_probe :
     change 1 - (if leakyFinished none then (1 : ℝ) else 0) = 1
     norm_num [leakyFinished]
   change (1 : ℝ) * _ = 1
-  rw [one_mul]
-  linarith
+  rw [one_mul]; linarith
 
 /-- **An extra target interaction breaks preservation unless the observer
 boundary excludes it.** Read as completing an action, the interaction makes a
@@ -735,17 +637,12 @@ theorem interaction_control :
   refine ⟨fun map ready => ?_, ?_, ?_, ⟨boundedBlocks⟩⟩
   · have preserved := map.eval_translate unfinishedProbe Phase.ready
     rw [exchange_probe, ready] at preserved
-    have translated : map.translate unfinishedProbe = .dia () (.neg (.atom ())) := rfl
-    rw [translated, visible_probe] at preserved
-    norm_num at preserved
-  · have opening : visibleReading.ProtocolStep (some .ready) (some .first) :=
-      Or.inl ⟨_, _, rfl, rfl, LoweredStep.opening, by decide⟩
-    have leaking : visibleReading.ProtocolStep (some .first) none :=
-      Or.inr ⟨(), Or.inr ⟨rfl, rfl⟩⟩
-    exact (Relation.ReflTransGen.single opening).tail leaking
+    change visibleGraded.eval (.dia () (.neg (.atom ()))) (some .ready) = 0 at preserved
+    rw [visible_probe] at preserved; norm_num at preserved
+  · exact (Relation.ReflTransGen.single
+      (.inl ⟨_, _, rfl, rfl, .opening, by decide⟩)).tail (.inr ⟨(), .inr ⟨rfl, rfl⟩⟩)
   · intro phase settled compiled administrative
-    obtain ⟨right, isSome⟩ := leakySilentStar administrative
-      (by cases phase <;> exact ⟨_, compiled.symm⟩)
+    obtain ⟨_, isSome⟩ := leakySilentStar administrative (by cases phase <;> exact ⟨_, compiled.symm⟩)
     cases isSome
 
 /-! ## Divergence, deadlock and return -/
@@ -767,23 +664,18 @@ def Ending.finished : Ending → Bool
   | _ => false
 
 /-- The block reading: the divergent loop is administrative. -/
-def endingReading : BlockReading ending Unit where
-  silent := endingStep
-  complete _ _ _ := False
-  external _ _ := False
-  silent_step := fun step => step
-  complete_step := fun never => never.elim
-  external_step := fun never => never.elim
-  classify := fun step => Or.inl step
-  silent_resp_left := by
-    intro _ _ target equal silences
-    exact ⟨target, equal ▸ silences, rfl⟩
-  complete_resp_left := fun _ never => never.elim
-  complete_resp_right := fun never _ => never.elim
+def endingReading : BlockReading ending Unit :=
+  plainBlockReading
+    (silent := endingStep)
+    (complete := fun _ _ _ => False)
+    (external := fun _ _ => False)
+    (silent_step := id)
+    (complete_step := False.elim)
+    (external_step := False.elim)
+    (classify := fun step => .inl step)
 
-theorem ending_no_block (state target : Ending) : ¬ endingReading.Block () state target := by
-  rintro ⟨_, _, never⟩
-  exact never
+theorem ending_no_block (state target : Ending) : ¬ endingReading.Block () state target :=
+  fun ⟨_, _, never⟩ => never
 
 /-- **Blocks see neither divergence nor deadlock**, and they see return only
 through an observation that reads it; the primitive reading separates a stuck
@@ -798,46 +690,34 @@ theorem ending_control (discount : ℝ) (positive : 0 < discount) (le_one : disc
       discount ≤ (GradedSystem.stepping ending (noReadings ending) discount positive.le
         le_one).logicalDistance .stuck .spinning := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · refine GradedSystem.logicalDistance_eq_zero_of_gradedBisimilar _
-      ⟨fun first second => Ending.finished first = Ending.finished second,
-        ⟨fun _ _ _ _ _ block => (ending_no_block _ _ block).elim,
-          fun _ _ _ _ _ block => (ending_no_block _ _ block).elim, ?_⟩, rfl⟩
-    intro first second related _
-    change (if Ending.finished first then (1 : ℝ) else 0) = if Ending.finished second then 1 else 0
-    rw [show Ending.finished first = Ending.finished second from related]
   · exact GradedSystem.logicalDistance_eq_zero_of_gradedBisimilar _
-      ⟨fun _ _ => True, ⟨fun _ _ _ _ _ block => (ending_no_block _ _ block).elim,
-        fun _ _ _ _ _ block => (ending_no_block _ _ block).elim, fun _ _ _ atom => atom.elim⟩,
-        trivial⟩
+      ⟨fun first second => Ending.finished first = Ending.finished second,
+        ⟨fun _ _ _ _ _ b => (ending_no_block _ _ b).elim,
+         fun _ _ _ _ _ b => (ending_no_block _ _ b).elim,
+         fun first second rel _ => by
+           change (if Ending.finished first then (1 : ℝ) else 0) = if Ending.finished second then 1 else 0
+           rw [show Ending.finished first = Ending.finished second from rel]⟩, rfl⟩
+  · exact GradedSystem.logicalDistance_eq_zero_of_gradedBisimilar _
+      ⟨fun _ _ => True, ⟨fun _ _ _ _ _ b => (ending_no_block _ _ b).elim,
+        fun _ _ _ _ _ b => (ending_no_block _ _ b).elim, fun _ _ _ a => a.elim⟩, trivial⟩
   · refine le_antisymm (GradedSystem.logicalDistance_le_one _ _ _) ?_
     have probe := (endingReading.graded (flagReading Ending endingStep Ending.finished) discount
       positive.le le_one).abs_eval_sub_le_logicalDistance (.atom ()) .returned .stuck
     change |(if Ending.finished .returned then (1 : ℝ) else 0) -
       (if Ending.finished .stuck then 1 else 0)| ≤ _ at probe
-    norm_num [Ending.finished] at probe
-    exact probe
+    simpa [Ending.finished] using probe
   · have probe := (GradedSystem.stepping ending (noReadings ending) discount positive.le
       le_one).abs_eval_sub_le_logicalDistance (.dia () .top) .stuck .spinning
     have stuckSuccessors : (GradedSystem.stepping ending (noReadings ending) discount positive.le
         le_one).successors () .stuck = ∅ := by
-      ext target
-      simp only [Set.mem_empty_iff_false, iff_false]
-      intro step
-      change endingStep .stuck target at step
-      exact absurd step.1 (by decide)
-    have spinningSuccessors : (GradedSystem.stepping ending (noReadings ending) discount
-        positive.le le_one).successors () .spinning = {.spinning} := by
-      ext target
-      constructor
-      · intro step
-        change endingStep .spinning target at step
-        exact step.2
-      · rintro rfl
-        exact ⟨rfl, rfl⟩
+      ext target; simp only [Set.mem_empty_iff_false, iff_false]
+      exact fun step => absurd (step : endingStep .stuck target).1 (by decide)
+    have spinningSuccessors : (GradedSystem.stepping ending (noReadings ending) discount positive.le
+        le_one).successors () .spinning = {.spinning} := by
+      ext target; exact ⟨fun step => (step : endingStep .spinning target).2, by rintro rfl; exact ⟨rfl, rfl⟩⟩
     rw [GradedSystem.eval_dia, GradedSystem.eval_dia, stuckSuccessors, spinningSuccessors,
       Set.image_empty, Set.image_singleton, Real.sSup_empty, csSup_singleton,
       GradedSystem.eval_top] at probe
-    norm_num [abs_of_nonneg positive.le] at probe
-    exact probe
+    simpa [abs_of_nonneg positive.le] using probe
 
 end Mettapedia.GSLT.Distinction.BlockTransportControls

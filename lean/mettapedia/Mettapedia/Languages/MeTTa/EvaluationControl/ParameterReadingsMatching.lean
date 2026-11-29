@@ -12,7 +12,8 @@ parameters is the special case of a head made of distinct variables:
   with ground bindings and enough fuel, unification has exactly the outcome of matching: one
   success with the matching bindings when `matchTm p t` succeeds, no outcome when it fails.
 * `unify_ground_eq_match_in_role`: the same with the target read in any role; each binding
-  carries the role (`wrapBinds`).
+  carries the role (`wrapBinds`). Both theorems are instances of one role-indexed unification
+  lemma parameterized by the role's fuel cost (`plain` = 0, `held`/`val` = 1).
 * `match_ground_rows`: on a space of ground rows, from a store without bindings,
   `(match &self p template)` runs the template once for each row that `p` matches one-way, in
   row order, with the matching bindings in the reading's role.
@@ -29,6 +30,15 @@ Positive and negative examples (`matching_examples`): `(fact 1 $v)` against `(fa
 `$v` to `2`; `(pair $a $a)` against `(pair 3 4)` has no outcome, against `(pair 3 3)` it binds `$a`
 once. Against a target with a variable the two differ: matching `(fact 1 $v)` against
 `(fact $y 2)` fails, and unification binds `$v` to `2` and `$y` to `1`.
+
+## References
+
+- J. A. Robinson, *A Machine-Oriented Logic Based on the Resolution Principle*,
+  JACM 12(1):23–41, 1965.
+- A. Martelli and U. Montanari, *An Efficient Unification Algorithm*,
+  ACM TOPLAS 4(2):258–282, 1982.
+- F. Baader and W. Snyder, *Unification Theory*, in *Handbook of Automated
+  Reasoning*, Vol. I, Elsevier / MIT Press, 2001.
 -/
 
 set_option autoImplicit false
@@ -38,9 +48,7 @@ namespace Mettapedia.Languages.MeTTa.EvaluationControl.ParameterReadings
 mutual
 /-- A term without variables, cells or role markers. -/
 def isGround : Tm → Bool
-  | .sym _ => true
-  | .num _ => true
-  | .str _ => true
+  | .sym _ | .num _ | .str _ => true
   | .expr items => isGroundList items
   | _ => false
 
@@ -52,10 +60,7 @@ end
 mutual
 /-- A pattern: a term without cells or role markers. -/
 def isPattern : Tm → Bool
-  | .var _ => true
-  | .sym _ => true
-  | .num _ => true
-  | .str _ => true
+  | .var _ | .sym _ | .num _ | .str _ => true
   | .expr items => isPatternList items
   | _ => false
 
@@ -68,8 +73,7 @@ mutual
 /-- The nesting depth of a term. -/
 def depth : Tm → Nat
   | .expr items => depthList items + 1
-  | .held t => depth t + 1
-  | .val t => depth t + 1
+  | .held t | .val t => depth t + 1
   | _ => 0
 
 def depthList : List Tm → Nat
@@ -83,48 +87,28 @@ def GroundBinds (θ : List (String × Tm)) : Prop := ∀ q ∈ θ, isGround q.2 
 theorem groundBinds_nil : GroundBinds [] := fun _ h => absurd h List.not_mem_nil
 
 theorem groundBinds_cons {x : String} {t : Tm} {θ : List (String × Tm)} (ht : isGround t = true)
-    (hθ : GroundBinds θ) : GroundBinds ((x, t) :: θ) := by
-  intro q hq
-  rcases List.mem_cons.mp hq with rfl | hq
-  · exact ht
-  · exact hθ q hq
+    (hθ : GroundBinds θ) : GroundBinds ((x, t) :: θ) := fun q hq =>
+  (List.mem_cons.mp hq).elim (· ▸ ht) (hθ q)
 
 mutual
 theorem inst_ground (θ : List (String × Tm)) : ∀ t, isGround t = true → inst θ t = t
-  | .sym _, _ => rfl
-  | .num _, _ => rfl
-  | .str _, _ => rfl
-  | .expr items, h => by
-      simp only [isGround] at h
-      simp only [inst]
-      rw [instList_ground θ items h]
-  | .var _, h => by simp [isGround] at h
-  | .held _, h => by simp [isGround] at h
-  | .val _, h => by simp [isGround] at h
-  | .cell _, h => by simp [isGround] at h
+  | .sym _, _ | .num _, _ | .str _, _ => rfl
+  | .expr items, h => by simp only [isGround] at h; simp only [inst]; rw [instList_ground θ items h]
+  | .var _, h | .held _, h | .val _, h | .cell _, h => by simp [isGround] at h
 
 theorem instList_ground (θ : List (String × Tm)) :
     ∀ ts, isGroundList ts = true → instList θ ts = ts
   | [], _ => rfl
   | t :: ts, h => by
       simp only [isGroundList, Bool.and_eq_true] at h
-      simp only [instList]
-      rw [inst_ground θ t h.1, instList_ground θ ts h.2]
+      simp only [instList]; rw [inst_ground θ t h.1, instList_ground θ ts h.2]
 end
 
 mutual
 theorem occurs_ground (x : String) : ∀ t, isGround t = true → occurs x t = false
-  | .sym _, _ => rfl
-  | .num _, _ => rfl
-  | .str _, _ => rfl
-  | .expr items, h => by
-      simp only [isGround] at h
-      simp only [occurs]
-      exact occursList_ground x items h
-  | .var _, h => by simp [isGround] at h
-  | .held _, h => by simp [isGround] at h
-  | .val _, h => by simp [isGround] at h
-  | .cell _, h => by simp [isGround] at h
+  | .sym _, _ | .num _, _ | .str _, _ => rfl
+  | .expr items, h => by simp only [isGround] at h; simp only [occurs]; exact occursList_ground x items h
+  | .var _, h | .held _, h | .val _, h | .cell _, h => by simp [isGround] at h
 
 theorem occursList_ground (x : String) :
     ∀ ts, isGroundList ts = true → occursList x ts = false
@@ -134,41 +118,39 @@ theorem occursList_ground (x : String) :
       simp only [occursList, occurs_ground x t h.1, occursList_ground x ts h.2, Bool.or_self]
 end
 
-/-- Binding a variable to a ground term, over ground bindings, only adds the binding. -/
-theorem bindVar_ground (st : Store) (x : String) {u : Tm} (hθ : GroundBinds st.binds) :
+/-- Binding a variable over bindings that it leaves as they are only adds the binding. -/
+theorem bindVar_of_fixed (st : Store) (x : String) (u : Tm)
+    (h : ∀ q ∈ st.binds, inst [(x, u)] q.2 = q.2) :
     st.bindVar x u = { st with binds := (x, u) :: st.binds } := by
   unfold Store.bindVar
   congr 2
   conv => rhs; rw [← List.map_id st.binds]
-  apply List.map_congr_left
-  intro q hq
-  rw [inst_ground _ _ (hθ q hq)]
-  rfl
+  exact List.map_congr_left fun q hq => by rw [h q hq]; rfl
+
+/-- Binding a variable to a ground term, over ground bindings, only adds the binding. -/
+theorem bindVar_ground (st : Store) (x : String) {u : Tm} (hθ : GroundBinds st.binds) :
+    st.bindVar x u = { st with binds := (x, u) :: st.binds } :=
+  bindVar_of_fixed st x u fun q hq => inst_ground _ _ (hθ q hq)
 
 theorem depth_le_of_mem {t : Tm} : ∀ {ts : List Tm}, t ∈ ts → depth t ≤ depthList ts
-  | _ :: _, .head _ => by simp only [depthList]; exact Nat.le_max_left _ _
-  | _ :: _, .tail _ h => by
-      simp only [depthList]
-      exact Nat.le_trans (depth_le_of_mem h) (Nat.le_max_right _ _)
+  | _ :: _, .head _ => Nat.le_max_left _ _
+  | _ :: _, .tail _ h => Nat.le_trans (depth_le_of_mem h) (Nat.le_max_right _ _)
 
-theorem depthList_tail_le (t : Tm) (ts : List Tm) : depthList ts ≤ depthList (t :: ts) := by
-  simp only [depthList]; exact Nat.le_max_right _ _
+theorem depthList_tail_le (t : Tm) (ts : List Tm) : depthList ts ≤ depthList (t :: ts) :=
+  Nat.le_max_right _ _
 
-theorem depth_head_le (t : Tm) (ts : List Tm) : depth t ≤ depthList (t :: ts) := by
-  simp only [depthList]; exact Nat.le_max_left _ _
+theorem depth_head_le (t : Tm) (ts : List Tm) : depth t ≤ depthList (t :: ts) :=
+  Nat.le_max_left _ _
 
 theorem matchList_length : ∀ (ps ts : List Tm) (σ σ' : List (String × Tm)),
     matchList ps ts σ = some σ' → ps.length = ts.length
   | [], [], _, _, _ => rfl
-  | [], _ :: _, _, _, h => by simp [matchList] at h
-  | _ :: _, [], _, _, h => by simp [matchList] at h
+  | [], _ :: _, _, _, h | _ :: _, [], _, _, h => by simp [matchList] at h
   | p :: ps, t :: ts, σ, σ', h => by
       simp only [matchList] at h
       cases hm : matchTm p t σ with
       | none => rw [hm] at h; simp at h
-      | some σ₁ =>
-          rw [hm] at h
-          simp only [List.length_cons, matchList_length ps ts σ₁ σ' h]
+      | some σ₁ => rw [hm] at h; simp only [List.length_cons, matchList_length ps ts σ₁ σ' h]
 
 mutual
 /-- Matching against a ground term binds only ground terms. -/
@@ -178,19 +160,15 @@ theorem matchTm_groundBinds : ∀ (p t : Tm) (σ σ' : List (String × Tm)), isG
       simp only [matchTm] at h
       cases hl : lookupVar σ x with
       | some u =>
-          rw [hl] at h
-          simp only at h
+          rw [hl] at h; simp only at h
           split at h
           · simp only [Option.some.injEq] at h; subst h; exact hσ
           · simp at h
       | none =>
-          rw [hl] at h
-          simp only [Option.some.injEq] at h
-          subst h
+          rw [hl] at h; simp only [Option.some.injEq] at h; subst h
           exact groundBinds_cons ht hσ
   | .expr ps, .expr ts, σ, σ', ht, hσ, h => by
-      simp only [matchTm] at h
-      simp only [isGround] at ht
+      simp only [matchTm] at h; simp only [isGround] at ht
       exact matchList_groundBinds ps ts σ σ' ht hσ h
   | .expr _, .sym _, σ, σ', _, hσ, h | .expr _, .num _, σ, σ', _, hσ, h
   | .expr _, .str _, σ, σ', _, hσ, h | .expr _, .var _, σ, σ', _, hσ, h
@@ -205,19 +183,15 @@ theorem matchTm_groundBinds : ∀ (p t : Tm) (σ σ' : List (String × Tm)), isG
 
 theorem matchList_groundBinds : ∀ (ps ts : List Tm) (σ σ' : List (String × Tm)),
     isGroundList ts = true → GroundBinds σ → matchList ps ts σ = some σ' → GroundBinds σ'
-  | [], [], σ, σ', _, hσ, h => by
-      simp only [matchList, Option.some.injEq] at h; subst h; exact hσ
-  | [], _ :: _, _, _, _, _, h => by simp [matchList] at h
-  | _ :: _, [], _, _, _, _, h => by simp [matchList] at h
+  | [], [], σ, σ', _, hσ, h => by simp only [matchList, Option.some.injEq] at h; subst h; exact hσ
+  | [], _ :: _, _, _, _, _, h | _ :: _, [], _, _, _, _, h => by simp [matchList] at h
   | p :: ps, t :: ts, σ, σ', ht, hσ, h => by
-      simp only [isGroundList, Bool.and_eq_true] at ht
-      simp only [matchList] at h
+      simp only [isGroundList, Bool.and_eq_true] at ht; simp only [matchList] at h
       cases hm : matchTm p t σ with
       | none => rw [hm] at h; simp at h
       | some σ₁ =>
           rw [hm] at h
-          exact matchList_groundBinds ps ts σ₁ σ' ht.2
-            (matchTm_groundBinds p t σ σ₁ ht.1 hσ hm) h
+          exact matchList_groundBinds ps ts σ₁ σ' ht.2 (matchTm_groundBinds p t σ σ₁ ht.1 hσ hm) h
 end
 
 section Unification
@@ -238,9 +212,7 @@ theorem groundBinds_lookup {θ : List (String × Tm)} {x : String} {u : Tm} (hθ
   cases hf : θ.find? (fun p => p.1 == x) with
   | none => rw [hf] at h; simp at h
   | some q =>
-      rw [hf] at h
-      simp only [Option.map_some, Option.some.injEq] at h
-      subst h
+      rw [hf] at h; simp only [Option.map_some, Option.some.injEq] at h; subst h
       exact hθ q (List.mem_of_find?_eq_some hf)
 
 /-- **Two ground terms unify exactly when they are equal**, and unifying them binds nothing. -/
@@ -248,7 +220,7 @@ theorem unify_ground_ground (m : Nat) (ra rb : Role) : ∀ (u t : Tm) (st : Stor
     isGround t = true → depth t < m →
     unifyM force m ra u rb t st = if u = t then [.ok () st] else [] := by
   induction m with
-  | zero => intro u t st _ _ hd; exact absurd hd (Nat.not_lt_zero _)
+  | zero => intro _ _ _ _ _ hd; exact absurd hd (Nat.not_lt_zero _)
   | succ m ih =>
     have hl : ∀ (us ts : List Tm) (st : Store), isGroundList us = true →
         isGroundList ts = true → depthList ts < m → us.length = ts.length →
@@ -256,11 +228,7 @@ theorem unify_ground_ground (m : Nat) (ra rb : Role) : ∀ (u t : Tm) (st : Stor
           if us = ts then [.ok () st] else [] := by
       intro us
       induction us with
-      | nil =>
-          intro ts st _ _ _ hlen
-          cases ts with
-          | nil => simp [unifyPairs, M.pure]
-          | cons => simp at hlen
+      | nil => intro ts st _ _ _ hlen; cases ts with | nil => simp [unifyPairs, M.pure] | cons => simp at hlen
       | cons u us ihl =>
           intro ts st hu ht hd hlen
           cases ts with
@@ -268,14 +236,11 @@ theorem unify_ground_ground (m : Nat) (ra rb : Role) : ∀ (u t : Tm) (st : Stor
           | cons t ts =>
               simp only [isGroundList, Bool.and_eq_true] at hu ht
               simp only [List.zip_cons_cons]
-              rw [unifyPairs_cons, ih u t st hu.1 ht.1
-                (Nat.lt_of_le_of_lt (depth_head_le t ts) hd)]
+              rw [unifyPairs_cons, ih u t st hu.1 ht.1 (Nat.lt_of_le_of_lt (depth_head_le t ts) hd)]
               by_cases e : u = t
               · subst e
-                simp only [if_true, List.flatMap_cons, List.flatMap_nil, List.append_nil,
-                  Out.next]
-                rw [ihl ts st hu.2 ht.2 (Nat.lt_of_le_of_lt (depthList_tail_le u ts) hd)
-                  (by simpa using hlen)]
+                simp only [if_true, List.flatMap_cons, List.flatMap_nil, List.append_nil, Out.next]
+                rw [ihl ts st hu.2 ht.2 (Nat.lt_of_le_of_lt (depthList_tail_le u ts) hd) (by simpa using hlen)]
                 simp
               · simp [e]
     intro u t st hu ht hd
@@ -302,119 +267,12 @@ theorem ustep_expr_ground (θ : List (String × Tm)) (ra rb : Role) (ps : List T
       | _ => .fail := by
   cases t <;> simp only [isGround, Bool.false_eq_true] at ht <;> simp [ustep]
 
-/-- **One-way matching is unification against a ground target.** For a pattern `p` and a ground
-term `t`, over ground bindings and with fuel deeper than `t`, unification has exactly the outcome
-of matching `p` against `t`: one success with the bindings matching gives, or no outcome. -/
-theorem unify_ground_eq_match (n : Nat) : ∀ (p t : Tm) (st : Store), isPattern p = true →
-    isGround t = true → GroundBinds st.binds → depth t + 1 < n →
-    unifyM force n .plain p .plain t st =
-      match matchTm p t st.binds with
-      | some σ => [.ok () { st with binds := σ }]
-      | none => [] := by
-  induction n with
-  | zero => intro p t st _ _ _ hd; exact absurd hd (Nat.not_lt_zero _)
-  | succ n ih =>
-    have hl : ∀ (ps ts : List Tm) (st : Store), isPatternList ps = true →
-        isGroundList ts = true → GroundBinds st.binds → depthList ts + 1 < n →
-        ps.length = ts.length →
-        unifyPairs (fun x y => unifyM force n .plain x .plain y) (ps.zip ts) st =
-          match matchList ps ts st.binds with
-          | some σ => [.ok () { st with binds := σ }]
-          | none => [] := by
-      intro ps
-      induction ps with
-      | nil =>
-          intro ts st _ _ _ _ hlen
-          cases ts with
-          | nil => rfl
-          | cons => simp at hlen
-      | cons p ps ihl =>
-          intro ts st hp ht hθ hd hlen
-          cases ts with
-          | nil => simp at hlen
-          | cons t ts =>
-              simp only [isPatternList, isGroundList, Bool.and_eq_true] at hp ht
-              simp only [List.zip_cons_cons]
-              rw [unifyPairs_cons, ih p t st hp.1 ht.1 hθ
-                (by have := depth_head_le t ts; omega)]
-              simp only [matchList]
-              cases hm : matchTm p t st.binds with
-              | none => rfl
-              | some σ₁ =>
-                  simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, Out.next]
-                  rw [ihl ts { st with binds := σ₁ } hp.2 ht.2
-                    (matchTm_groundBinds p t st.binds σ₁ ht.1 hθ hm)
-                    (by have := depthList_tail_le t ts; omega) (by simpa using hlen)]
-    intro p t st hp ht hθ hd
-    rw [unifyM_succ]
-    cases p with
-    | var x =>
-        rw [ustep_var_ground _ _ _ x ht]
-        cases hx : lookupVar st.binds x with
-        | some u =>
-            simp only [runUStep]
-            rw [unify_ground_ground force n .plain .plain u t st (groundBinds_lookup hθ hx) ht (by omega)]
-            simp only [matchTm, hx]
-            by_cases e : u = t
-            · subst e; simp
-            · simp [e]
-        | none =>
-            simp only [runUStep, bindTo, inst_ground _ _ ht, occurs_ground _ _ ht, Role.wrap,
-              bindVar_ground _ _ hθ, matchTm, hx]
-            simp
-    | expr ps =>
-        rw [ustep_expr_ground _ _ _ ps ht]
-        cases t with
-        | expr ts =>
-            simp only [isPattern] at hp
-            simp only [isGround] at ht
-            simp only [depth] at hd
-            simp only [matchTm]
-            by_cases hlen : ps.length = ts.length
-            · rw [if_pos hlen]
-              exact hl ps ts st hp ht hθ (by omega) hlen
-            · rw [if_neg hlen]
-              cases hm : matchList ps ts st.binds with
-              | none => rfl
-              | some σ => exact absurd (matchList_length ps ts _ σ hm) hlen
-        | sym _ => simp [runUStep, matchTm]
-        | num _ => simp [runUStep, matchTm]
-        | str _ => simp [runUStep, matchTm]
-        | var _ => simp [isGround] at ht
-        | held _ => simp [isGround] at ht
-        | val _ => simp [isGround] at ht
-        | cell _ => simp [isGround] at ht
-    | sym _ | num _ | str _ =>
-        cases t <;> simp only [isGround, Bool.false_eq_true] at ht <;>
-          simp only [ustep, runUStep, matchTm] <;> split <;>
-          simp_all [M.pure]
-    | held _ => simp [isPattern] at hp
-    | val _ => simp [isPattern] at hp
-    | cell _ => simp [isPattern] at hp
-
-/-- **A variable parameter takes a running argument without running it**: unifying an unbound
-variable with a need cell binds the variable to the cell and forces nothing. -/
-theorem unify_var_cell (n : Nat) (x : String) (i : Nat) (st : Store)
-    (hx : lookupVar st.binds x = none) :
-    unifyM force (n + 1) .plain (.var x) .plain (.cell i) st = [.ok () (st.bindVar x (.cell i))] := by
-  simp [unifyM_succ, ustep, hx, runUStep, bindTo, inst, occurs, Role.wrap]
-
-/-- **A variable parameter takes held syntax as it is**: unifying an unbound variable with held
-code `t` (no variables, cells or roles) binds the variable to the held code. -/
-theorem unify_var_held (n : Nat) (x : String) (t : Tm) (st : Store)
-    (hx : lookupVar st.binds x = none) (ht : isGround t = true) :
-    unifyM force (n + 2) .plain (.var x) .plain (.held t) st =
-      [.ok () (st.bindVar x (asHeld t))] := by
-  rw [unifyM_succ]
-  simp only [ustep, runUStep]
-  rw [unifyM_succ, ustep_var_ground _ _ _ x ht, hx]
-  simp only [runUStep, bindTo, inst_ground _ _ ht, occurs_ground _ _ ht, Role.wrap]
-  simp
-
-
 /-- Bindings `σ` with every term put in role `r`. -/
 def wrapBinds (r : Role) (σ : List (String × Tm)) : List (String × Tm) :=
   σ.map fun q => (q.1, r.wrap q.2)
+
+private theorem wrapBinds_plain (σ : List (String × Tm)) : wrapBinds .plain σ = σ := by
+  simp only [wrapBinds, Role.wrap]; exact List.map_id' σ
 
 theorem lookupVar_wrapBinds (r : Role) (σ : List (String × Tm)) (x : String) :
     lookupVar (wrapBinds r σ) x = (lookupVar σ x).map r.wrap := by
@@ -433,59 +291,53 @@ theorem inst_wrap_ground (θ : List (String × Tm)) (r : Role) {u : Tm} (hu : is
   rw [wrap_ground r hu]
   cases r <;> simp only [inst, inst_ground θ u hu]
 
-/-- Binding a variable over bindings that it leaves as they are only adds the binding. -/
-theorem bindVar_of_fixed (st : Store) (x : String) (u : Tm)
-    (h : ∀ q ∈ st.binds, inst [(x, u)] q.2 = q.2) :
-    st.bindVar x u = { st with binds := (x, u) :: st.binds } := by
-  unfold Store.bindVar
-  congr 2
-  conv => rhs; rw [← List.map_id st.binds]
-  apply List.map_congr_left
-  intro q hq
-  rw [h q hq]
-  rfl
-
 theorem wrapBinds_fixed (r : Role) {σ : List (String × Tm)} (hσ : GroundBinds σ) (x : String)
     (u : Tm) : ∀ q ∈ wrapBinds r σ, inst [(x, u)] q.2 = q.2 := by
   intro q hq
-  simp only [wrapBinds, List.mem_map] at hq
-  obtain ⟨q', hq', rfl⟩ := hq
+  obtain ⟨q', hq', rfl⟩ := List.mem_map.mp hq
   exact inst_wrap_ground _ r (hσ q' hq')
+
+/-- Extra fuel step required to enter a role wrapper (`0` for `.plain`, `1` for `.held`/`.val`). -/
+private def Role.extraFuel : Role → Nat
+  | .plain => 0
+  | .held | .val => 1
+
+private theorem unify_wrap_ground_aux (m : Nat) (r ra rb : Role) (u t : Tm) (st : Store)
+    (hu : isGround u = true) (ht : isGround t = true) (hd : depth t + r.extraFuel < m) :
+    unifyM force m ra (r.wrap u) rb t st = if u = t then [.ok () st] else [] := by
+  rw [wrap_ground r hu]
+  cases r with
+  | plain => exact unify_ground_ground force m ra rb u t st hu ht (by simpa [Role.extraFuel] using hd)
+  | held =>
+      obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by simp [Role.extraFuel] at hd; omega⟩
+      rw [unifyM_succ]; simp only [ustep, runUStep]
+      exact unify_ground_ground force k .held rb u t st hu ht (by simp [Role.extraFuel] at hd; omega)
+  | val =>
+      obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by simp [Role.extraFuel] at hd; omega⟩
+      rw [unifyM_succ]; simp only [ustep, runUStep]
+      exact unify_ground_ground force k .val rb u t st hu ht (by simp [Role.extraFuel] at hd; omega)
 
 /-- **A ground term in a role unifies with a ground term exactly when they are equal.** Entering
 the role costs one step of fuel. -/
 theorem unify_wrap_ground (m : Nat) (r ra rb : Role) (u t : Tm) (st : Store)
     (hu : isGround u = true) (ht : isGround t = true) (hd : depth t + 1 < m) :
-    unifyM force m ra (r.wrap u) rb t st = if u = t then [.ok () st] else [] := by
-  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
-  rw [wrap_ground r hu]
-  cases r with
-  | plain => exact unify_ground_ground force (k + 1) ra rb u t st hu ht (by omega)
-  | held =>
-      rw [unifyM_succ]
-      simp only [ustep, runUStep]
-      exact unify_ground_ground force k .held rb u t st hu ht (by omega)
-  | val =>
-      rw [unifyM_succ]
-      simp only [ustep, runUStep]
-      exact unify_ground_ground force k .val rb u t st hu ht (by omega)
+    unifyM force m ra (r.wrap u) rb t st = if u = t then [.ok () st] else [] :=
+  unify_wrap_ground_aux force m r ra rb u t st hu ht (by cases r <;> simp [Role.extraFuel] <;> omega)
 
-/-- **One-way matching is unification against a ground target, in any role.** With the target
-read in role `r`, as `match` reads a row in the reading's role, unification has exactly the
-outcome of matching, each binding carrying the role. -/
-theorem unify_ground_eq_match_in_role (r : Role) (n : Nat) : ∀ (p t : Tm)
+/-- Unified role-indexed matching theorem with exact fuel `depth t + 1 + r.extraFuel < n`. -/
+private theorem unify_ground_eq_match_aux (r : Role) (n : Nat) : ∀ (p t : Tm)
     (σ : List (String × Tm)) (st : Store), isPattern p = true → isGround t = true →
-    GroundBinds σ → st.binds = wrapBinds r σ → depth t + 2 < n →
+    GroundBinds σ → st.binds = wrapBinds r σ → depth t + 1 + r.extraFuel < n →
     unifyM force n .plain p r t st =
       match matchTm p t σ with
       | some σ' => [.ok () { st with binds := wrapBinds r σ' }]
       | none => [] := by
   induction n with
-  | zero => intro p t σ st _ _ _ _ hd; exact absurd hd (Nat.not_lt_zero _)
+  | zero => intro _ _ _ _ _ _ _ _ hd; exact absurd hd (Nat.not_lt_zero _)
   | succ n ih =>
     have hl : ∀ (ps ts : List Tm) (σ : List (String × Tm)) (st : Store),
         isPatternList ps = true → isGroundList ts = true → GroundBinds σ →
-        st.binds = wrapBinds r σ → depthList ts + 2 < n → ps.length = ts.length →
+        st.binds = wrapBinds r σ → depthList ts + 1 + r.extraFuel < n → ps.length = ts.length →
         unifyPairs (fun x y => unifyM force n .plain x r y) (ps.zip ts) st =
           match matchList ps ts σ with
           | some σ' => [.ok () { st with binds := wrapBinds r σ' }]
@@ -495,8 +347,7 @@ theorem unify_ground_eq_match_in_role (r : Role) (n : Nat) : ∀ (p t : Tm)
       | nil =>
           intro ts σ st _ _ _ hst _ hlen
           cases ts with
-          | nil =>
-              simp only [List.zip_nil_left, unifyPairs, M.pure, matchList, ← hst]
+          | nil => simp only [List.zip_nil_left, unifyPairs, M.pure, matchList, ← hst]
           | cons => simp at hlen
       | cons p ps ihl =>
           intro ts σ st hp ht hσ hst hd hlen
@@ -523,8 +374,7 @@ theorem unify_ground_eq_match_in_role (r : Role) (n : Nat) : ∀ (p t : Tm)
         cases hx : lookupVar σ x with
         | some u =>
             simp only [Option.map_some, runUStep]
-            rw [unify_wrap_ground force n r .plain r u t st (groundBinds_lookup hσ hx) ht
-              (by omega)]
+            rw [unify_wrap_ground_aux force n r .plain r u t st (groundBinds_lookup hσ hx) ht (by omega)]
             simp only [matchTm, hx]
             by_cases e : u = t
             · subst e; simp [← hst]
@@ -538,35 +388,65 @@ theorem unify_ground_eq_match_in_role (r : Role) (n : Nat) : ∀ (p t : Tm)
         rw [ustep_expr_ground _ _ _ ps ht]
         cases t with
         | expr ts =>
-            simp only [isPattern] at hp
-            simp only [isGround] at ht
-            simp only [depth] at hd
+            simp only [isPattern] at hp; simp only [isGround] at ht; simp only [depth] at hd
             simp only [matchTm]
             by_cases hlen : ps.length = ts.length
-            · rw [if_pos hlen]
-              exact hl ps ts σ st hp ht hσ hst (by omega) hlen
+            · rw [if_pos hlen]; exact hl ps ts σ st hp ht hσ hst (by omega) hlen
             · rw [if_neg hlen]
               cases hm : matchList ps ts σ with
               | none => rfl
               | some σ' => exact absurd (matchList_length ps ts _ σ' hm) hlen
-        | sym _ => simp [runUStep, matchTm]
-        | num _ => simp [runUStep, matchTm]
-        | str _ => simp [runUStep, matchTm]
-        | var _ => simp [isGround] at ht
-        | held _ => simp [isGround] at ht
-        | val _ => simp [isGround] at ht
-        | cell _ => simp [isGround] at ht
+        | sym _ | num _ | str _ => simp [runUStep, matchTm]
+        | var _ | held _ | val _ | cell _ => simp [isGround] at ht
     | sym _ | num _ | str _ =>
         obtain ⟨sp, ce, bi, fr⟩ := st
-        simp only at hst
-        subst hst
+        simp only at hst; subst hst
         cases t <;> simp only [isGround, Bool.false_eq_true] at ht <;>
-          simp only [ustep, runUStep, matchTm] <;> split <;>
-          simp_all [M.pure]
-    | held _ => simp [isPattern] at hp
-    | val _ => simp [isPattern] at hp
-    | cell _ => simp [isPattern] at hp
+          simp only [ustep, runUStep, matchTm] <;> split <;> simp_all [M.pure]
+    | held _ | val _ | cell _ => simp [isPattern] at hp
 
+/-- **One-way matching is unification against a ground target.** For a pattern `p` and a ground
+term `t`, over ground bindings and with fuel deeper than `t`, unification has exactly the outcome
+of matching `p` against `t`: one success with the bindings matching gives, or no outcome. -/
+theorem unify_ground_eq_match (n : Nat) : ∀ (p t : Tm) (st : Store), isPattern p = true →
+    isGround t = true → GroundBinds st.binds → depth t + 1 < n →
+    unifyM force n .plain p .plain t st =
+      match matchTm p t st.binds with
+      | some σ => [.ok () { st with binds := σ }]
+      | none => [] := fun p t st hp ht hθ hd => by
+  have h := unify_ground_eq_match_aux force .plain n p t st.binds st hp ht hθ
+    (wrapBinds_plain st.binds).symm (by simpa [Role.extraFuel] using hd)
+  simpa [wrapBinds_plain] using h
+
+/-- **One-way matching is unification against a ground target, in any role.** With the target
+read in role `r`, as `match` reads a row in the reading's role, unification has exactly the
+outcome of matching, each binding carrying the role. -/
+theorem unify_ground_eq_match_in_role (r : Role) (n : Nat) : ∀ (p t : Tm)
+    (σ : List (String × Tm)) (st : Store), isPattern p = true → isGround t = true →
+    GroundBinds σ → st.binds = wrapBinds r σ → depth t + 2 < n →
+    unifyM force n .plain p r t st =
+      match matchTm p t σ with
+      | some σ' => [.ok () { st with binds := wrapBinds r σ' }]
+      | none => [] := fun p t σ st hp ht hσ hst hd =>
+  unify_ground_eq_match_aux force r n p t σ st hp ht hσ hst
+    (by cases r <;> simp [Role.extraFuel] <;> omega)
+
+/-- **A variable parameter takes a running argument without running it**: unifying an unbound
+variable with a need cell binds the variable to the cell and forces nothing. -/
+theorem unify_var_cell (n : Nat) (x : String) (i : Nat) (st : Store)
+    (hx : lookupVar st.binds x = none) :
+    unifyM force (n + 1) .plain (.var x) .plain (.cell i) st = [.ok () (st.bindVar x (.cell i))] := by
+  simp [unifyM_succ, ustep, hx, runUStep, bindTo, inst, occurs, Role.wrap]
+
+/-- **A variable parameter takes held syntax as it is**: unifying an unbound variable with held
+code `t` (no variables, cells or roles) binds the variable to the held code. -/
+theorem unify_var_held (n : Nat) (x : String) (t : Tm) (st : Store)
+    (hx : lookupVar st.binds x = none) (ht : isGround t = true) :
+    unifyM force (n + 2) .plain (.var x) .plain (.held t) st =
+      [.ok () (st.bindVar x (asHeld t))] := by
+  rw [unifyM_succ]; simp only [ustep, runUStep]
+  rw [unifyM_succ, ustep_var_ground _ _ _ x ht, hx]
+  simp [runUStep, bindTo, inst_ground _ _ ht, occurs_ground _ _ ht, Role.wrap]
 
 /-- What a parameter receives from `bindOne` when the argument runs or is held: a need cell, or
 held syntax. -/
@@ -586,8 +466,7 @@ theorem unify_var_received (n : Nat) (x : String) (a : Tm) (st : Store)
     unifyM force (n + 2) .plain (.var x) .plain a st = [.ok () (st.bindVar x a)] := by
   rcases ha with ⟨i, rfl⟩ | ⟨t, rfl, ht⟩
   · exact unify_var_cell force (n + 1) x i st hx
-  · rw [unify_var_held force n x t st hx ht]
-    cases t <;> simp_all [isGround, asHeld]
+  · rw [unify_var_held force n x t st hx ht]; cases t <;> simp_all [isGround, asHeld]
 
 /-- **A head of distinct variables binds each parameter to what it received**, cell or held
 syntax, in order, running nothing: on such heads unification is the substitution of the received
@@ -597,21 +476,19 @@ theorem unify_head_vars (n : Nat) : ∀ (xs : List String) (as : List Tm) (st : 
     (∀ a ∈ as, Received a) →
     unifyPairs (fun p a => unifyM force (n + 2) .plain p .plain a) ((xs.map Tm.var).zip as) st =
       [.ok () ((xs.zip as).foldl (fun s q => s.bindVar q.1 q.2) st)]
-  | [], [], st, _, _, _, _ => rfl
-  | [], _ :: _, _, _, h, _, _ => by simp at h
-  | _ :: _, [], _, _, h, _, _ => by simp at h
+  | [], [], _, _, _, _, _ => rfl
+  | [], _ :: _, _, _, h, _, _ | _ :: _, [], _, _, h, _, _ => by simp at h
   | x :: xs, a :: as, st, hnd, hlen, hun, hrec => by
       simp only [List.map_cons, List.zip_cons_cons, List.foldl_cons]
       rw [unifyPairs_cons, unify_var_received force n x a st (hun x List.mem_cons_self)
         (hrec a List.mem_cons_self)]
       simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, Out.next]
-      have hx : x ∉ xs := (List.nodup_cons.mp hnd).1
-      refine unify_head_vars n xs as (st.bindVar x a) (List.nodup_cons.mp hnd).2
-        (by simpa using hlen) ?_ (fun b m => hrec b (List.mem_cons_of_mem _ m))
+      obtain ⟨hx, hnd'⟩ := List.nodup_cons.mp hnd
+      refine unify_head_vars n xs as (st.bindVar x a) hnd' (by simpa using hlen) ?_
+        (fun b m => hrec b (List.mem_cons_of_mem _ m))
       intro y hy
-      have hyx : y ≠ x := fun e => hx (e ▸ hy)
       simp only [Store.bindVar]
-      rw [lookupVar_cons_ne hyx, lookupVar_mapSnd, hun y (List.mem_cons_of_mem _ hy)]
+      rw [lookupVar_cons_ne (show y ≠ x from fun e => hx (e ▸ hy)), lookupVar_mapSnd, hun y (List.mem_cons_of_mem _ hy)]
       rfl
 
 /-- The examples of the module header, computed: `(fact 1 $v)` against `(fact 1 2)` binds `$v`
@@ -633,19 +510,15 @@ theorem matching_examples :
       none ∧
     unifyM force 4 .plain (.expr [.sym "fact", .num 1, .var "v"]) .plain
         (.expr [.sym "fact", .var "y", .num 2]) (Store.init []) =
-      [.ok () { Store.init [] with binds := [("v", .num 2), ("y", .num 1)] }] := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+      [.ok () { Store.init [] with binds := [("v", .num 2), ("y", .num 1)] }] :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 mutual
 theorem inst_nil : ∀ t : Tm, inst [] t = t
-  | .var _ => rfl
   | .expr items => by simp only [inst]; rw [instList_nil items]
   | .held t => by simp only [inst]; rw [inst_nil t]
   | .val t => by simp only [inst]; rw [inst_nil t]
-  | .sym _ => rfl
-  | .num _ => rfl
-  | .str _ => rfl
-  | .cell _ => rfl
+  | .var _ | .sym _ | .num _ | .str _ | .cell _ => rfl
 
 theorem instList_nil : ∀ ts : List Tm, instList [] ts = ts
   | [] => rfl
@@ -654,24 +527,15 @@ end
 
 mutual
 theorem rename_ground (k : Nat) : ∀ t : Tm, isGround t = true → rename k t = t
-  | .sym _, _ => rfl
-  | .num _, _ => rfl
-  | .str _, _ => rfl
-  | .expr items, h => by
-      simp only [isGround] at h
-      simp only [rename]
-      rw [renameList_ground k items h]
-  | .var _, h => by simp [isGround] at h
-  | .held _, h => by simp [isGround] at h
-  | .val _, h => by simp [isGround] at h
-  | .cell _, h => by simp [isGround] at h
+  | .sym _, _ | .num _, _ | .str _, _ => rfl
+  | .expr items, h => by simp only [isGround] at h; simp only [rename]; rw [renameList_ground k items h]
+  | .var _, h | .held _, h | .val _, h | .cell _, h => by simp [isGround] at h
 
 theorem renameList_ground (k : Nat) : ∀ ts : List Tm, isGroundList ts = true → renameList k ts = ts
   | [], _ => rfl
   | t :: ts, h => by
       simp only [isGroundList, Bool.and_eq_true] at h
-      simp only [renameList]
-      rw [rename_ground k t h.1, renameList_ground k ts h.2]
+      simp only [renameList]; rw [rename_ground k t h.1, renameList_ground k ts h.2]
 end
 
 theorem flatMap_congr_mem {α β : Type} {l : List α} {f g : α → List β}
@@ -703,19 +567,14 @@ theorem match_ground_rows (R : Reading) (check : Verdicts) (n : Nat) (p template
           (fun _ => eval R check n (inst st.binds template)) { st with fresh := st.fresh + 1 } :=
     rfl
   rw [hstep, hb, inst_nil, inst_nil]
-  apply flatMap_congr_mem
-  intro row hrow
+  refine flatMap_congr_mem fun row hrow => ?_
   obtain ⟨hg, hd⟩ := hrows row hrow
   rw [rename_ground _ _ hg]
   simp only [M.bind]
   rw [unify_ground_eq_match_in_role _ R.bindRole n p row []
     { space := st.space, cells := st.cells, binds := [], fresh := st.fresh + 1 } hp hg
     groundBinds_nil (by simp [wrapBinds]) hd]
-  cases matchTm p row [] with
-  | none => rfl
-  | some σ => simp [Out.next]
-
-
+  cases matchTm p row [] <;> simp [Out.next]
 
 /-! ## Reading rows: law 3 on ground rows -/
 
@@ -732,25 +591,20 @@ theorem match_reads_values (R : Reading) (hR : R.bindRole = .val) (check : Verdi
             { st with binds := wrapBinds .val σ, fresh := st.fresh + 1 }]
         | none => [] := by
   rw [match_ground_rows R check (n + 1) p (.var x) st hp hb hrows]
-  apply flatMap_congr_mem
-  intro row hrow
+  refine flatMap_congr_mem fun row hrow => ?_
   cases hm : matchTm p row [] with
   | none => rfl
   | some σ =>
-      have hσ : GroundBinds σ :=
-        matchTm_groundBinds p row [] σ (hrows row hrow).1 groundBinds_nil hm
+      have hσ := matchTm_groundBinds p row [] σ (hrows row hrow).1 groundBinds_nil hm
       simp only [hR]
-      show stepForm R check (eval R check n) n
-          (classify (inst (wrapBinds .val σ) (.var x))) _ = _
+      show stepForm R check (eval R check n) n (classify (inst (wrapBinds .val σ) (.var x))) _ = _
       simp only [inst, lookupVar_wrapBinds]
       cases hx : lookupVar σ x with
       | none => rfl
       | some u =>
-          have hu : isGround u = true := groundBinds_lookup hσ hx
+          have hu := groundBinds_lookup hσ hx
           simp only [Option.map_some, Option.getD_some]
-          rw [wrap_ground .val hu]
-          have hv : asVal u = .val u := by cases u <;> simp_all [isGround, asVal]
-          rw [hv]
+          rw [wrap_ground .val hu, show asVal u = .val u by cases u <;> simp_all [isGround, asVal]]
           rfl
 
 /-- **Under `substitute`, reading a ground row runs it**: for each row that `p` matches, the part
@@ -765,23 +619,16 @@ theorem match_runs_reads (R : Reading) (hR : R.bindRole = .plain) (check : Verdi
             { st with binds := σ, fresh := st.fresh + 1 }
         | none => [] := by
   rw [match_ground_rows R check (n + 1) p (.var x) st hp hb hrows]
-  apply flatMap_congr_mem
-  intro row hrow
+  refine flatMap_congr_mem fun row hrow => ?_
   cases hm : matchTm p row [] with
   | none => rfl
   | some σ =>
-      have hσ : GroundBinds σ :=
-        matchTm_groundBinds p row [] σ (hrows row hrow).1 groundBinds_nil hm
-      have hw : wrapBinds .plain σ = σ := by
-        simp only [wrapBinds, Role.wrap]
-        exact List.map_id' σ
-      simp only [hR, hw]
+      have hσ := matchTm_groundBinds p row [] σ (hrows row hrow).1 groundBinds_nil hm
+      simp only [hR, wrapBinds_plain]
       show stepForm R check (eval R check n) n (classify (inst σ (.var x))) _ =
         stepForm R check (eval R check n) n (classify (inst σ ((lookupVar σ x).getD (.var x)))) _
       cases hx : lookupVar σ x with
       | none => simp only [inst, hx, Option.getD_none]
-      | some u =>
-          have hu : isGround u = true := groundBinds_lookup hσ hx
-          simp only [inst, hx, Option.getD_some, inst_ground σ u hu]
+      | some u => simp only [inst, hx, Option.getD_some, inst_ground σ u (groundBinds_lookup hσ hx)]
 
 end Mettapedia.Languages.MeTTa.EvaluationControl.ParameterReadings

@@ -6,8 +6,22 @@ import Mettapedia.Logic.HOL.WitnessedWorld
 The classical `ClosedTheorySet.World` includes a same-world `all_counterexample`
 field.  For the EM-free route we keep the constructive core only: deductive
 closure, consistency, disjunction primeness, and Henkin witnesses for
-existentials.  Universal counterexamples are instead produced by passing to a
-prime extension that omits a fresh instance.
+existentials — the standard prime/saturated theories used in canonical Kripke
+completeness proofs for intuitionistic predicate and higher-order logic
+(Kripke 1965, "Semantical Analysis of Intuitionistic Logic I"; Thomason 1968;
+Aczel 1968; Fitting 1969, *Intuitionistic Logic, Model Theory and Forcing*;
+Gabbay 1981, *Semantical Investigations in Heyting's Intuitionistic Logic*;
+Troelstra & van Dalen 1988, *Constructivism in Mathematics*, Vol. 1, Ch. 2.5;
+combined with Henkin 1950 general-model witness constants).
+
+Universal counterexamples are produced by passing to a prime extension that
+omits a fresh instance.  Because a deductively closed carrier over `WithParams`
+necessarily contains `c = c` for every future parameter `c` (proved below in
+`IntuitionisticWorld.not_avoids_param_layer`), freshness-sensitive Kripke
+successor arguments operate on a **raw finite-support base** (`W.raw`) whose
+deductive closure supplies the semantic carrier (`W.carrier`), and build
+prime-and-witnessed successors as directed `ω`-chain colimits (`theoryChainLimit`)
+driven by support-respecting schedulers.
 -/
 
 namespace Mettapedia.Logic.HOL
@@ -1182,6 +1196,50 @@ theorem noConstOccurrence_param_stage_ne_instantiate
       (k := k) (j := j) hrs)
     hφ
 
+/-- Generic constant-avoidance preservation for `witnessInstanceChainUsing`: if a
+constant `c` avoids every witness parameter emitted by `supply` and every
+enumerated existential body, then `c` does not occur in any formula added along
+the finite witness-instance chain. -/
+theorem witnessInstanceChainUsing_noConstOccurrence
+    {σ : Ty Base} {c : WithParams Const σ}
+    {supply : WitnessSupply} {T : ClosedTheorySet (WithParams Const)}
+    {enum : Nat → Body Const}
+    (hSupply : ∀ (ρ : Ty Base) (j : Nat),
+      NoConstOccurrence c (.const (param ρ (supply.index j)) : ClosedTerm (WithParams Const) ρ))
+    (hEnum : ∀ n, NoConstOccurrence c (enum n).2) :
+    ∀ n, ∀ {ψ : ClosedFormula (WithParams Const)},
+      ψ ∈ witnessInstanceChainUsing supply T enum n → NoConstOccurrence c ψ := by
+  intro n
+  induction n with
+  | zero =>
+      intro ψ hψ
+      simp [witnessInstanceChainUsing] at hψ
+  | succ n ih =>
+      intro ψ hψ
+      classical
+      simp only [witnessInstanceChainUsing] at hψ
+      split_ifs at hψ with hEx
+      · rcases List.mem_cons.mp hψ with rfl | htail
+        · exact noConstOccurrence_instantiate (hSupply (enum n).1 _) (hEnum n)
+        · exact ih htail
+      · exact ih hψ
+
+/-- Generic constant-avoidance preservation for `witnessInstanceLimitUsing`. -/
+theorem witnessInstanceLimitUsing_noConstOccurrence
+    {σ : Ty Base} {c : WithParams Const σ}
+    {supply : WitnessSupply} {T : ClosedTheorySet (WithParams Const)}
+    {enum : Nat → Body Const}
+    (hT : ∀ ψ ∈ T, NoConstOccurrence c ψ)
+    (hSupply : ∀ (ρ : Ty Base) (j : Nat),
+      NoConstOccurrence c (.const (param ρ (supply.index j)) : ClosedTerm (WithParams Const) ρ))
+    (hEnum : ∀ n, NoConstOccurrence c (enum n).2) :
+    ∀ ψ ∈ witnessInstanceLimitUsing supply T enum, NoConstOccurrence c ψ := by
+  intro ψ hψ
+  simp only [witnessInstanceLimitUsing, Set.mem_union, Set.mem_ofPred_eq] at hψ
+  rcases hψ with hψT | ⟨n, hψn⟩
+  · exact hT ψ hψT
+  · exact witnessInstanceChainUsing_noConstOccurrence hSupply hEnum n hψn
+
 /-- A level-`ℓ` witness instance preserves absence of all strictly higher
 parameter layers. -/
 theorem witnessInstance_levelWitnessSupply_avoids_future_layers
@@ -1193,15 +1251,8 @@ theorem witnessInstance_levelWitnessSupply_avoids_future_layers
           (.const (param (enum n).1 ((levelWitnessSupply ℓ).index
             (witnessIndex
               (witnessInstanceChainUsing (levelWitnessSupply ℓ) T enum n) (enum n)))))
-          (enum n).2) := by
-  intro σ m k hm
-  refine noConstOccurrence_param_pair_ne_instantiate
-    (Const := Const) (σ := σ) (ρ := (enum n).1) (m := m) (ℓ := ℓ) (k := k)
-    (j := witnessIndex
-      (witnessInstanceChainUsing (levelWitnessSupply ℓ) T enum n) (enum n))
-    ?_ ?_
-  · omega
-  · exact hEnum n σ m k hm
+          (enum n).2) := fun σ m k hm =>
+  noConstOccurrence_param_pair_ne_instantiate (Const := Const) (by omega) (hEnum n σ m k hm)
 
 /-- Every formula in a level-`ℓ` omission-preserving witness-instance chain
 avoids strictly higher parameter layers when the base and enumerated bodies do. -/
@@ -1211,28 +1262,10 @@ theorem witnessInstanceChainUsing_levelWitnessSupply_avoids_future_layers
     ∀ n, ∀ {ψ : ClosedFormula (WithParams Const)},
       ψ ∈ witnessInstanceChainUsing (levelWitnessSupply ℓ) T enum n →
         ∀ (σ : Ty Base) (m k : Nat), ℓ + 1 ≤ m →
-          NoConstOccurrence (param σ (Nat.pair m k)) ψ := by
-  intro n
-  induction n with
-  | zero =>
-      intro ψ hψ
-      simp [witnessInstanceChainUsing] at hψ
-  | succ n ih =>
-      intro ψ hψ σ m k hm
-      classical
-      simp only [witnessInstanceChainUsing] at hψ
-      by_cases hEx : Provable (Const := WithParams Const)
-          (T ∪ {ψ | ψ ∈ witnessInstanceChainUsing (levelWitnessSupply ℓ) T enum n})
-          (.ex (enum n).2)
-      · simp [hEx] at hψ
-        rcases hψ with hhead | htail
-        · subst hhead
-          exact witnessInstance_levelWitnessSupply_avoids_future_layers
-            (Base := Base) (Const := Const) (ℓ := ℓ) (n := n) (T := T)
-            (enum := enum) hEnum σ m k hm
-        · exact ih htail σ m k hm
-      · simp [hEx] at hψ
-        exact ih hψ σ m k hm
+          NoConstOccurrence (param σ (Nat.pair m k)) ψ := fun n {_} hψ σ m k hm =>
+  witnessInstanceChainUsing_noConstOccurrence
+    (fun _ _ => noConstOccurrence_param_pair_ne_const (Const := Const) (by omega))
+    (fun i => hEnum i σ m k hm) n hψ
 
 /-- The level-`ℓ` omission-preserving witness-instance limit of a theory that
 avoids all strictly higher layers also avoids those higher layers. -/
@@ -1241,14 +1274,11 @@ theorem witnessInstanceLimitUsing_levelWitnessSupply_avoids_future_layers
     (hT : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) T)
     (hEnum : BodyAvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) enum) :
     AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1)
-      (witnessInstanceLimitUsing (levelWitnessSupply ℓ) T enum) := by
-  intro ψ hψ σ m k hm
-  simp only [witnessInstanceLimitUsing, Set.mem_union, Set.mem_ofPred_eq] at hψ
-  rcases hψ with hψT | ⟨n, hψn⟩
-  · exact hT ψ hψT σ m k hm
-  · exact witnessInstanceChainUsing_levelWitnessSupply_avoids_future_layers
-      (Base := Base) (Const := Const) (ℓ := ℓ) (T := T) (enum := enum)
-      hEnum n hψn σ m k hm
+      (witnessInstanceLimitUsing (levelWitnessSupply ℓ) T enum) := fun ψ hψ σ m k hm =>
+  witnessInstanceLimitUsing_noConstOccurrence
+    (fun ξ hξ => hT ξ hξ σ m k hm)
+    (fun _ _ => noConstOccurrence_param_pair_ne_const (Const := Const) (by omega))
+    (fun i => hEnum i σ m k hm) ψ hψ
 
 /-- An omission-preserving witness instance inserted at stage `s` of layer `ℓ`
 preserves absence of all strictly higher parameter layers. -/
@@ -1261,16 +1291,8 @@ theorem witnessInstance_stageWitnessSupply_avoids_future_layers
           (.const (param (enum n).1 ((stageWitnessSupply ℓ s).index
             (witnessIndex
               (witnessInstanceChainUsing (stageWitnessSupply ℓ s) T enum n) (enum n)))))
-          (enum n).2) := by
-  intro σ m k hm
-  refine noConstOccurrence_param_pair_ne_instantiate
-    (Const := Const) (σ := σ) (ρ := (enum n).1) (m := m) (ℓ := ℓ) (k := k)
-    (j := Nat.pair s
-      (witnessIndex
-        (witnessInstanceChainUsing (stageWitnessSupply ℓ s) T enum n) (enum n)))
-    ?_ ?_
-  · omega
-  · exact hEnum n σ m k hm
+          (enum n).2) := fun σ m k hm =>
+  noConstOccurrence_param_pair_ne_instantiate (Const := Const) (by omega) (hEnum n σ m k hm)
 
 /-- An omission-preserving witness instance inserted at stage `s` of layer `ℓ`
 preserves absence of all later stages in that same outer layer. -/
@@ -1283,16 +1305,8 @@ theorem witnessInstance_stageWitnessSupply_avoids_future_stages
           (.const (param (enum n).1 ((stageWitnessSupply ℓ s).index
             (witnessIndex
               (witnessInstanceChainUsing (stageWitnessSupply ℓ s) T enum n) (enum n)))))
-          (enum n).2) := by
-  intro σ r k hrs
-  refine noConstOccurrence_param_stage_ne_instantiate
-    (Const := Const) (σ := σ) (ρ := (enum n).1) (ℓ := ℓ) (r := r) (s := s)
-    (k := k)
-    (j := witnessIndex
-      (witnessInstanceChainUsing (stageWitnessSupply ℓ s) T enum n) (enum n))
-    ?_ ?_
-  · omega
-  · exact hEnum n σ r k hrs
+          (enum n).2) := fun σ r k hrs =>
+  noConstOccurrence_param_stage_ne_instantiate (Const := Const) (by omega) (hEnum n σ r k hrs)
 
 /-- Every formula in a stage-`s` omission-preserving witness-instance chain
 avoids strictly higher parameter layers when the base and enumerated bodies do. -/
@@ -1302,28 +1316,10 @@ theorem witnessInstanceChainUsing_stageWitnessSupply_avoids_future_layers
     ∀ n, ∀ {ψ : ClosedFormula (WithParams Const)},
       ψ ∈ witnessInstanceChainUsing (stageWitnessSupply ℓ s) T enum n →
         ∀ (σ : Ty Base) (m k : Nat), ℓ + 1 ≤ m →
-          NoConstOccurrence (param σ (Nat.pair m k)) ψ := by
-  intro n
-  induction n with
-  | zero =>
-      intro ψ hψ
-      simp [witnessInstanceChainUsing] at hψ
-  | succ n ih =>
-      intro ψ hψ σ m k hm
-      classical
-      simp only [witnessInstanceChainUsing] at hψ
-      by_cases hEx : Provable (Const := WithParams Const)
-          (T ∪ {ψ | ψ ∈ witnessInstanceChainUsing (stageWitnessSupply ℓ s) T enum n})
-          (.ex (enum n).2)
-      · simp [hEx] at hψ
-        rcases hψ with hhead | htail
-        · subst hhead
-          exact witnessInstance_stageWitnessSupply_avoids_future_layers
-            (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) (n := n) (T := T)
-            (enum := enum) hEnum σ m k hm
-        · exact ih htail σ m k hm
-      · simp [hEx] at hψ
-        exact ih hψ σ m k hm
+          NoConstOccurrence (param σ (Nat.pair m k)) ψ := fun n {_} hψ σ m k hm =>
+  witnessInstanceChainUsing_noConstOccurrence
+    (fun _ _ => noConstOccurrence_param_pair_ne_const (Const := Const) (by omega))
+    (fun i => hEnum i σ m k hm) n hψ
 
 /-- Every formula in a stage-`s` omission-preserving witness-instance chain
 avoids later stages of the same outer layer when the base and enumerated bodies do. -/
@@ -1333,28 +1329,10 @@ theorem witnessInstanceChainUsing_stageWitnessSupply_avoids_future_stages
     ∀ n, ∀ {ψ : ClosedFormula (WithParams Const)},
       ψ ∈ witnessInstanceChainUsing (stageWitnessSupply ℓ s) T enum n →
         ∀ (σ : Ty Base) (r k : Nat), s + 1 ≤ r →
-          NoConstOccurrence (param σ (Nat.pair ℓ (Nat.pair r k))) ψ := by
-  intro n
-  induction n with
-  | zero =>
-      intro ψ hψ
-      simp [witnessInstanceChainUsing] at hψ
-  | succ n ih =>
-      intro ψ hψ σ r k hrs
-      classical
-      simp only [witnessInstanceChainUsing] at hψ
-      by_cases hEx : Provable (Const := WithParams Const)
-          (T ∪ {ψ | ψ ∈ witnessInstanceChainUsing (stageWitnessSupply ℓ s) T enum n})
-          (.ex (enum n).2)
-      · simp [hEx] at hψ
-        rcases hψ with hhead | htail
-        · subst hhead
-          exact witnessInstance_stageWitnessSupply_avoids_future_stages
-            (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) (n := n) (T := T)
-            (enum := enum) hEnum σ r k hrs
-        · exact ih htail σ r k hrs
-      · simp [hEx] at hψ
-        exact ih hψ σ r k hrs
+          NoConstOccurrence (param σ (Nat.pair ℓ (Nat.pair r k))) ψ := fun n {_} hψ σ r k hrs =>
+  witnessInstanceChainUsing_noConstOccurrence
+    (fun _ _ => noConstOccurrence_param_stage_ne_const (Const := Const) (by omega))
+    (fun i => hEnum i σ r k hrs) n hψ
 
 /-- The stage-`s` omission-preserving witness-instance limit of a theory that
 avoids higher layers also avoids those higher layers. -/
@@ -1363,14 +1341,11 @@ theorem witnessInstanceLimitUsing_stageWitnessSupply_avoids_future_layers
     (hT : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) T)
     (hEnum : BodyAvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) enum) :
     AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1)
-      (witnessInstanceLimitUsing (stageWitnessSupply ℓ s) T enum) := by
-  intro ψ hψ σ m k hm
-  simp only [witnessInstanceLimitUsing, Set.mem_union, Set.mem_ofPred_eq] at hψ
-  rcases hψ with hψT | ⟨n, hψn⟩
-  · exact hT ψ hψT σ m k hm
-  · exact witnessInstanceChainUsing_stageWitnessSupply_avoids_future_layers
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) (T := T) (enum := enum)
-      hEnum n hψn σ m k hm
+      (witnessInstanceLimitUsing (stageWitnessSupply ℓ s) T enum) := fun ψ hψ σ m k hm =>
+  witnessInstanceLimitUsing_noConstOccurrence
+    (fun ξ hξ => hT ξ hξ σ m k hm)
+    (fun _ _ => noConstOccurrence_param_pair_ne_const (Const := Const) (by omega))
+    (fun i => hEnum i σ m k hm) ψ hψ
 
 /-- The stage-`s` omission-preserving witness-instance limit of a theory that
 avoids later stages in the same outer layer also avoids those later stages. -/
@@ -1379,14 +1354,11 @@ theorem witnessInstanceLimitUsing_stageWitnessSupply_avoids_future_stages
     (hT : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (s + 1) T)
     (hEnum : BodyAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (s + 1) enum) :
     AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (s + 1)
-      (witnessInstanceLimitUsing (stageWitnessSupply ℓ s) T enum) := by
-  intro ψ hψ σ r k hrs
-  simp only [witnessInstanceLimitUsing, Set.mem_union, Set.mem_ofPred_eq] at hψ
-  rcases hψ with hψT | ⟨n, hψn⟩
-  · exact hT ψ hψT σ r k hrs
-  · exact witnessInstanceChainUsing_stageWitnessSupply_avoids_future_stages
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) (T := T) (enum := enum)
-      hEnum n hψn σ r k hrs
+      (witnessInstanceLimitUsing (stageWitnessSupply ℓ s) T enum) := fun ψ hψ σ r k hrs =>
+  witnessInstanceLimitUsing_noConstOccurrence
+    (fun ξ hξ => hT ξ hξ σ r k hrs)
+    (fun _ _ => noConstOccurrence_param_stage_ne_const (Const := Const) (by omega))
+    (fun i => hEnum i σ r k hrs) ψ hψ
 
 /-- A stage-local variant of the fair witness-instance property.  It only
 promises witnesses for bodies covered by the stage-local enumeration, which is
@@ -1440,6 +1412,73 @@ theorem exists_witnessInstanceLimitUsing_of_stageFair
   left
   rw [hEnum]
 
+/-- Shared seed for a stage-indexed disjunction branch: given a provable
+disjunction `pair.1 ∨ pair.2` supported below outer layer `ℓ + 1` and stage `s`,
+pick a disjunct `δ` whose insertion into `T` still omits `θ` and preserves both
+support bounds. -/
+private theorem exists_raw_branch_stage_seed
+    {ℓ s : Nat} {T : ClosedTheorySet (WithParams Const)}
+    (pair : ClosedFormulaPair Const) {θ : ClosedFormula (WithParams Const)}
+    (hLayer : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) T)
+    (hStage : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ s T)
+    (hPairLayer : FormulaPairAvoidsParamLayersFromAt
+      (Base := Base) (Const := Const) (ℓ + 1) pair)
+    (hPairStage : FormulaPairAvoidsParamStagesFromAt
+      (Base := Base) (Const := Const) ℓ s pair)
+    (hNot : ¬ Provable (Const := WithParams Const) T θ)
+    (hOr : Provable (Const := WithParams Const) T (.or pair.1 pair.2)) :
+    ∃ δ : ClosedFormula (WithParams Const),
+      (δ = pair.1 ∨ δ = pair.2) ∧
+      ¬ Provable (Const := WithParams Const) (insert δ T) θ ∧
+      AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) (insert δ T) ∧
+      AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ s (insert δ T) := by
+  obtain ⟨δ, hδchoice, hδNot, _⟩ :=
+    exists_raw_or_branch_supply_omitting (Base := Base) (Const := Const)
+      (stageWitnessSupply ℓ s) (T₀ := T) hNot hOr
+      (AvoidsParamStagesFrom.fresh_for_stageSupply hStage)
+      (fun σ k => (hPairStage σ s k (le_refl s)).1)
+      (fun σ k => (hPairStage σ s k (le_refl s)).2)
+  have hδLayer : FormulaAvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) δ := by
+    rcases hδchoice with rfl | rfl
+    · exact fun σ m k h => (hPairLayer σ m k h).1
+    · exact fun σ m k h => (hPairLayer σ m k h).2
+  have hδStage : FormulaAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ s δ := by
+    rcases hδchoice with rfl | rfl
+    · exact fun σ r k h => (hPairStage σ r k h).1
+    · exact fun σ r k h => (hPairStage σ r k h).2
+  exact ⟨δ, hδchoice, hδNot,
+    AvoidsParamLayersFrom.insert hLayer hδLayer,
+    AvoidsParamStagesFrom.insert hStage hδStage⟩
+
+/-- A raw witness-repair step without a disjunction decision.  This is the
+fallback branch of the alternating construction when the currently enumerated
+disjunction is not yet derivable from the raw stage. -/
+theorem exists_raw_witnessInstance_step
+    {ℓ : Nat} {T : ClosedTheorySet (WithParams Const)}
+    (bodyEnum : Nat → Body Const)
+    (hfair : BodyFairAfter (Const := Const) bodyEnum)
+    {θ : ClosedFormula (WithParams Const)}
+    (hT : AvoidsParamLayersFrom (Base := Base) (Const := Const) ℓ T)
+    (hBody : BodyAvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) bodyEnum)
+    (hθ : FormulaAvoidsParamLayersFrom (Base := Base) (Const := Const) ℓ θ)
+    (hNot : ¬ Provable (Const := WithParams Const) T θ) :
+    ∃ R : ClosedTheorySet (WithParams Const),
+      (∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ T → ψ ∈ R) ∧
+      ¬ Provable (Const := WithParams Const) R θ ∧
+      AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) R ∧
+      (∀ {σ : Ty Base} {φ : Formula (WithParams Const) [σ]},
+        Provable (Const := WithParams Const) R (.ex φ) →
+          ∃ t : ClosedTerm (WithParams Const) σ,
+            instantiate (Base := Base) t φ ∈ R) :=
+  ⟨witnessInstanceLimitUsing (levelWitnessSupply ℓ) T bodyEnum,
+    fun hψ => subset_witnessInstanceLimitUsing _ T bodyEnum hψ,
+    witnessInstanceLimitUsing_omits (levelWitnessSupply ℓ) T bodyEnum hNot
+      (fun ξ hξ σ k => hT ξ hξ σ ℓ k (le_refl ℓ))
+      (fun σ k => hθ σ ℓ k (le_refl ℓ)),
+    witnessInstanceLimitUsing_levelWitnessSupply_avoids_future_layers
+      (AvoidsParamLayersFrom.mono (Nat.le_succ ℓ) hT) hBody,
+    fun hEx => exists_witnessInstanceLimitUsing _ T bodyEnum hfair hEx⟩
+
 /-- One raw alternating step: decide one enumerated disjunction, then run the
 omission-preserving witness-instance saturation at the current layer.  The
 result is still raw, extends the old raw base, contains the chosen disjunct,
@@ -1467,113 +1506,21 @@ theorem exists_raw_branch_witnessInstance_step
           Provable (Const := WithParams Const) R (.ex φ) →
             ∃ t : ClosedTerm (WithParams Const) σ,
               instantiate (Base := Base) t φ ∈ R) := by
-  let supply := levelWitnessSupply ℓ
-  have hTsupply : ∀ ξ ∈ T, ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) ξ := by
-    intro ξ hξ σ k
-    exact hT ξ hξ σ ℓ k (le_refl ℓ)
-  have hLeftFresh : ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) (pairEnum n).1 := by
-    intro σ k
-    exact (hPair n σ ℓ k (le_refl ℓ)).1
-  have hRightFresh : ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) (pairEnum n).2 := by
-    intro σ k
-    exact (hPair n σ ℓ k (le_refl ℓ)).2
-  obtain ⟨δ, hδchoice, hδNot, _hδSupply⟩ :=
-    exists_raw_or_branch_supply_omitting
-      (Base := Base) (Const := Const) supply
-      (T₀ := T) hNot hOr hTsupply hLeftFresh hRightFresh
-  let Tδ : ClosedTheorySet (WithParams Const) := insert δ T
-  let R : ClosedTheorySet (WithParams Const) :=
-    witnessInstanceLimitUsing supply Tδ bodyEnum
+  obtain ⟨δ, hδchoice, hδNot, _⟩ :=
+    exists_raw_or_branch_supply_omitting (Base := Base) (Const := Const)
+      (levelWitnessSupply ℓ) (T₀ := T) hNot hOr
+      (fun ξ hξ σ k => hT ξ hξ σ ℓ k (le_refl ℓ))
+      (fun σ k => (hPair n σ ℓ k (le_refl ℓ)).1)
+      (fun σ k => (hPair n σ ℓ k (le_refl ℓ)).2)
   have hδFuture : FormulaAvoidsParamLayersFrom (Base := Base) (Const := Const) ℓ δ := by
     rcases hδchoice with rfl | rfl
-    · intro σ m k hℓm
-      exact (hPair n σ m k hℓm).1
-    · intro σ m k hℓm
-      exact (hPair n σ m k hℓm).2
-  have hTδ : AvoidsParamLayersFrom (Base := Base) (Const := Const) ℓ Tδ :=
-    AvoidsParamLayersFrom.insert
-      (Base := Base) (Const := Const) hT hδFuture
-  have hTδNext : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) Tδ :=
-    AvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const) (Nat.le_succ ℓ) hTδ
-  have hTδSupply : ∀ ξ ∈ Tδ, ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) ξ := by
-    intro ξ hξ σ k
-    exact hTδ ξ hξ σ ℓ k (le_refl ℓ)
-  have hθSupply : ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) θ := by
-    intro σ k
-    exact hθ σ ℓ k (le_refl ℓ)
-  have hOmitR : ¬ Provable (Const := WithParams Const) R θ := by
-    exact witnessInstanceLimitUsing_omits
-      (Base := Base) (Const := Const) supply Tδ bodyEnum hδNot hTδSupply hθSupply
-  have hAvoidR : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) R := by
-    exact witnessInstanceLimitUsing_levelWitnessSupply_avoids_future_layers
-      (Base := Base) (Const := Const) (ℓ := ℓ) (T := Tδ) (enum := bodyEnum)
-      hTδNext hBody
-  refine ⟨R, δ, hδchoice, ?_, ?_, hOmitR, hAvoidR, ?_⟩
-  · intro ψ hψ
-    exact subset_witnessInstanceLimitUsing
-      (Base := Base) (Const := Const) supply Tδ bodyEnum
-      (Set.mem_insert_of_mem δ hψ)
-  · exact subset_witnessInstanceLimitUsing
-      (Base := Base) (Const := Const) supply Tδ bodyEnum
-      (Set.mem_insert δ T)
-  · intro σ φ hEx
-    exact exists_witnessInstanceLimitUsing
-      (Base := Base) (Const := Const) supply Tδ bodyEnum hfair hEx
-
-/-- A raw witness-repair step without a disjunction decision.  This is the
-fallback branch of the alternating construction when the currently enumerated
-disjunction is not yet derivable from the raw stage. -/
-theorem exists_raw_witnessInstance_step
-    {ℓ : Nat} {T : ClosedTheorySet (WithParams Const)}
-    (bodyEnum : Nat → Body Const)
-    (hfair : BodyFairAfter (Const := Const) bodyEnum)
-    {θ : ClosedFormula (WithParams Const)}
-    (hT : AvoidsParamLayersFrom (Base := Base) (Const := Const) ℓ T)
-    (hBody : BodyAvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) bodyEnum)
-    (hθ : FormulaAvoidsParamLayersFrom (Base := Base) (Const := Const) ℓ θ)
-    (hNot : ¬ Provable (Const := WithParams Const) T θ) :
-    ∃ R : ClosedTheorySet (WithParams Const),
-      (∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ T → ψ ∈ R) ∧
-      ¬ Provable (Const := WithParams Const) R θ ∧
-      AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) R ∧
-      (∀ {σ : Ty Base} {φ : Formula (WithParams Const) [σ]},
-        Provable (Const := WithParams Const) R (.ex φ) →
-          ∃ t : ClosedTerm (WithParams Const) σ,
-            instantiate (Base := Base) t φ ∈ R) := by
-  let supply := levelWitnessSupply ℓ
-  let R : ClosedTheorySet (WithParams Const) :=
-    witnessInstanceLimitUsing supply T bodyEnum
-  have hTsupply : ∀ ξ ∈ T, ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) ξ := by
-    intro ξ hξ σ k
-    exact hT ξ hξ σ ℓ k (le_refl ℓ)
-  have hθSupply : ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) θ := by
-    intro σ k
-    exact hθ σ ℓ k (le_refl ℓ)
-  have hTNext : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) T :=
-    AvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const) (Nat.le_succ ℓ) hT
-  have hOmitR : ¬ Provable (Const := WithParams Const) R θ :=
-    witnessInstanceLimitUsing_omits
-      (Base := Base) (Const := Const) supply T bodyEnum hNot hTsupply hθSupply
-  have hAvoidR : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) R :=
-    witnessInstanceLimitUsing_levelWitnessSupply_avoids_future_layers
-      (Base := Base) (Const := Const) (ℓ := ℓ) (T := T) (enum := bodyEnum)
-      hTNext hBody
-  refine ⟨R, ?_, hOmitR, hAvoidR, ?_⟩
-  · intro ψ hψ
-    exact subset_witnessInstanceLimitUsing
-      (Base := Base) (Const := Const) supply T bodyEnum hψ
-  · intro σ φ hEx
-    exact exists_witnessInstanceLimitUsing
-      (Base := Base) (Const := Const) supply T bodyEnum hfair hEx
+    · exact fun σ m k h => (hPair n σ m k h).1
+    · exact fun σ m k h => (hPair n σ m k h).2
+  obtain ⟨R, hExt, hOmit, hAvoid, hWitness⟩ :=
+    exists_raw_witnessInstance_step (Base := Base) (Const := Const) (ℓ := ℓ) (T := insert δ T)
+      bodyEnum hfair (AvoidsParamLayersFrom.insert hT hδFuture) hBody hθ hδNot
+  exact ⟨R, δ, hδchoice, fun hψ => hExt (Set.mem_insert_of_mem δ hψ),
+    hExt (Set.mem_insert δ T), hOmit, hAvoid, hWitness⟩
 
 /-- A raw witness-repair step using only stage `s` inside outer layer `ℓ`.  The
 result preserves the finite outer support bound `ℓ + 1` while consuming only the
@@ -1597,39 +1544,16 @@ theorem exists_raw_witnessInstance_stage_step
       (∀ {σ : Ty Base} {φ : Formula (WithParams Const) [σ]},
         Provable (Const := WithParams Const) R (.ex φ) →
           ∃ t : ClosedTerm (WithParams Const) σ,
-            instantiate (Base := Base) t φ ∈ R) := by
-  let supply := stageWitnessSupply ℓ s
-  let R : ClosedTheorySet (WithParams Const) :=
-    witnessInstanceLimitUsing supply T bodyEnum
-  have hTsupply : ∀ ξ ∈ T, ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) ξ := by
-    exact AvoidsParamStagesFrom.fresh_for_stageSupply
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) hStage
-  have hθSupply : ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) θ := by
-    exact FormulaAvoidsParamStagesFrom.fresh_for_stageSupply
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) hθStage
-  have hStageNext : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (s + 1) T :=
-    AvoidsParamStagesFrom.mono
-      (Base := Base) (Const := Const) (Nat.le_succ s) hStage
-  have hOmitR : ¬ Provable (Const := WithParams Const) R θ :=
-    witnessInstanceLimitUsing_omits
-      (Base := Base) (Const := Const) supply T bodyEnum hNot hTsupply hθSupply
-  have hAvoidLayerR : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) R :=
-    witnessInstanceLimitUsing_stageWitnessSupply_avoids_future_layers
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) (T := T) (enum := bodyEnum)
-      hLayer hBodyLayer
-  have hAvoidStageR : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (s + 1) R :=
+            instantiate (Base := Base) t φ ∈ R) :=
+  ⟨witnessInstanceLimitUsing (stageWitnessSupply ℓ s) T bodyEnum,
+    fun hψ => subset_witnessInstanceLimitUsing _ T bodyEnum hψ,
+    witnessInstanceLimitUsing_omits (stageWitnessSupply ℓ s) T bodyEnum hNot
+      (AvoidsParamStagesFrom.fresh_for_stageSupply hStage)
+      (FormulaAvoidsParamStagesFrom.fresh_for_stageSupply hθStage),
+    witnessInstanceLimitUsing_stageWitnessSupply_avoids_future_layers hLayer hBodyLayer,
     witnessInstanceLimitUsing_stageWitnessSupply_avoids_future_stages
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) (T := T) (enum := bodyEnum)
-      hStageNext hBodyStage
-  refine ⟨R, ?_, hOmitR, hAvoidLayerR, hAvoidStageR, ?_⟩
-  · intro ψ hψ
-    exact subset_witnessInstanceLimitUsing
-      (Base := Base) (Const := Const) supply T bodyEnum hψ
-  · intro σ φ hEx
-    exact exists_witnessInstanceLimitUsing
-      (Base := Base) (Const := Const) supply T bodyEnum hfair hEx
+      (AvoidsParamStagesFrom.mono (Nat.le_succ s) hStage) hBodyStage,
+    fun hEx => exists_witnessInstanceLimitUsing _ T bodyEnum hfair hEx⟩
 
 /-- Stage-local raw witness repair.  Unlike
 `exists_raw_witnessInstance_stage_step`, this does not require the stage
@@ -1658,39 +1582,17 @@ theorem exists_raw_witnessInstance_stage_step_of_stageFair
           (⟨σ, φ⟩ : Body Const) →
         Provable (Const := WithParams Const) R (.ex φ) →
           ∃ t : ClosedTerm (WithParams Const) σ,
-            instantiate (Base := Base) t φ ∈ R) := by
-  let supply := stageWitnessSupply ℓ s
-  let R : ClosedTheorySet (WithParams Const) :=
-    witnessInstanceLimitUsing supply T bodyEnum
-  have hTsupply : ∀ ξ ∈ T, ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) ξ := by
-    exact AvoidsParamStagesFrom.fresh_for_stageSupply
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) hStage
-  have hθSupply : ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) θ := by
-    exact FormulaAvoidsParamStagesFrom.fresh_for_stageSupply
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) hθStage
-  have hStageNext : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (s + 1) T :=
-    AvoidsParamStagesFrom.mono
-      (Base := Base) (Const := Const) (Nat.le_succ s) hStage
-  have hOmitR : ¬ Provable (Const := WithParams Const) R θ :=
-    witnessInstanceLimitUsing_omits
-      (Base := Base) (Const := Const) supply T bodyEnum hNot hTsupply hθSupply
-  have hAvoidLayerR : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) R :=
-    witnessInstanceLimitUsing_stageWitnessSupply_avoids_future_layers
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) (T := T) (enum := bodyEnum)
-      hLayer hBodyLayer
-  have hAvoidStageR : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (s + 1) R :=
+            instantiate (Base := Base) t φ ∈ R) :=
+  ⟨witnessInstanceLimitUsing (stageWitnessSupply ℓ s) T bodyEnum,
+    fun hψ => subset_witnessInstanceLimitUsing _ T bodyEnum hψ,
+    witnessInstanceLimitUsing_omits (stageWitnessSupply ℓ s) T bodyEnum hNot
+      (AvoidsParamStagesFrom.fresh_for_stageSupply hStage)
+      (FormulaAvoidsParamStagesFrom.fresh_for_stageSupply hθStage),
+    witnessInstanceLimitUsing_stageWitnessSupply_avoids_future_layers hLayer hBodyLayer,
     witnessInstanceLimitUsing_stageWitnessSupply_avoids_future_stages
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) (T := T) (enum := bodyEnum)
-      hStageNext hBodyStage
-  refine ⟨R, ?_, hOmitR, hAvoidLayerR, hAvoidStageR, ?_⟩
-  · intro ψ hψ
-    exact subset_witnessInstanceLimitUsing
-      (Base := Base) (Const := Const) supply T bodyEnum hψ
-  · intro σ φ hBodyLayer hBodyStage hEx
-    exact exists_witnessInstanceLimitUsing_of_stageFair
-      (Base := Base) (Const := Const) supply T bodyEnum hfair hBodyLayer hBodyStage hEx
+      (AvoidsParamStagesFrom.mono (Nat.le_succ s) hStage) hBodyStage,
+    fun hBL hBS hEx =>
+      exists_witnessInstanceLimitUsing_of_stageFair _ T bodyEnum hfair hBL hBS hEx⟩
 
 /-- A stage-indexed raw branch-and-witness step.  It decides one currently
 proved disjunction, inserts an omission-preserving disjunct, then repairs
@@ -1724,134 +1626,14 @@ theorem exists_raw_branch_witnessInstance_stage_step
           Provable (Const := WithParams Const) R (.ex φ) →
             ∃ t : ClosedTerm (WithParams Const) σ,
               instantiate (Base := Base) t φ ∈ R) := by
-  let supply := stageWitnessSupply ℓ s
-  have hTsupply : ∀ ξ ∈ T, ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) ξ := by
-    exact AvoidsParamStagesFrom.fresh_for_stageSupply
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) hStage
-  have hLeftFresh : ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) (pairEnum n).1 := by
-    intro σ k
-    exact (hPairStage n σ s k (le_refl s)).1
-  have hRightFresh : ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) (pairEnum n).2 := by
-    intro σ k
-    exact (hPairStage n σ s k (le_refl s)).2
-  obtain ⟨δ, hδchoice, hδNot, _hδSupply⟩ :=
-    exists_raw_or_branch_supply_omitting
-      (Base := Base) (Const := Const) supply
-      (T₀ := T) hNot hOr hTsupply hLeftFresh hRightFresh
-  let Tδ : ClosedTheorySet (WithParams Const) := insert δ T
-  have hδLayer : FormulaAvoidsParamLayersFrom
-      (Base := Base) (Const := Const) (ℓ + 1) δ := by
-    rcases hδchoice with rfl | rfl
-    · intro σ m k hℓm
-      exact (hPairLayer n σ m k hℓm).1
-    · intro σ m k hℓm
-      exact (hPairLayer n σ m k hℓm).2
-  have hδStage : FormulaAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) ℓ s δ := by
-    rcases hδchoice with rfl | rfl
-    · intro σ r k hsr
-      exact (hPairStage n σ r k hsr).1
-    · intro σ r k hsr
-      exact (hPairStage n σ r k hsr).2
-  have hTδLayer : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) Tδ :=
-    AvoidsParamLayersFrom.insert
-      (Base := Base) (Const := Const) hLayer hδLayer
-  have hTδStage : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ s Tδ :=
-    AvoidsParamStagesFrom.insert
-      (Base := Base) (Const := Const) hStage hδStage
+  obtain ⟨δ, hδchoice, hδNot, hTδLayer, hTδStage⟩ :=
+    exists_raw_branch_stage_seed (pairEnum n) hLayer hStage
+      (hPairLayer.at n) (hPairStage.at n) hNot hOr
   obtain ⟨R, hExtTδ, hOmit, hAvoidLayer, hAvoidStage, hWitness⟩ :=
-    exists_raw_witnessInstance_stage_step
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) (T := Tδ)
-      bodyEnum hfair hTδLayer hTδStage hBodyLayer hBodyStage hθStage hδNot
-  refine ⟨R, δ, hδchoice, ?_, ?_, hOmit, hAvoidLayer, hAvoidStage, hWitness⟩
-  · intro ψ hψ
-    exact hExtTδ (Set.mem_insert_of_mem δ hψ)
-  · exact hExtTδ (Set.mem_insert δ T)
-
-/-- Stage-local branch-and-witness step with the same local witness guarantee as
-`exists_raw_witnessInstance_stage_step_of_stageFair`. -/
-theorem exists_raw_branch_witnessInstance_stage_step_of_stageFair
-    {ℓ s : Nat} {T : ClosedTheorySet (WithParams Const)}
-    (bodyEnum : Nat → Body Const)
-    (hfair : BodyStageFairAfter (Base := Base) (Const := Const) ℓ (s + 1) bodyEnum)
-    (pairEnum : Nat → ClosedFormulaPair Const) (n : Nat)
-    {θ : ClosedFormula (WithParams Const)}
-    (hLayer : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) T)
-    (hStage : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ s T)
-    (hBodyLayer : BodyAvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) bodyEnum)
-    (hBodyStage : BodyAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (s + 1) bodyEnum)
-    (hPairLayer : FormulaPairAvoidsParamLayersFrom
-      (Base := Base) (Const := Const) (ℓ + 1) pairEnum)
-    (hPairStage : FormulaPairAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) ℓ s pairEnum)
-    (hθStage : FormulaAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ s θ)
-    (hNot : ¬ Provable (Const := WithParams Const) T θ)
-    (hOr : Provable (Const := WithParams Const) T (.or (pairEnum n).1 (pairEnum n).2)) :
-    ∃ R : ClosedTheorySet (WithParams Const),
-      ∃ δ : ClosedFormula (WithParams Const),
-        (δ = (pairEnum n).1 ∨ δ = (pairEnum n).2) ∧
-        (∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ T → ψ ∈ R) ∧
-        δ ∈ R ∧
-        ¬ Provable (Const := WithParams Const) R θ ∧
-        AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) R ∧
-        AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (s + 1) R ∧
-        (∀ {σ : Ty Base} {φ : Formula (WithParams Const) [σ]},
-          BodyAvoidsParamLayersFromAt (Base := Base) (Const := Const) (ℓ + 1)
-            (⟨σ, φ⟩ : Body Const) →
-          BodyAvoidsParamStagesFromAt (Base := Base) (Const := Const) ℓ (s + 1)
-            (⟨σ, φ⟩ : Body Const) →
-          Provable (Const := WithParams Const) R (.ex φ) →
-            ∃ t : ClosedTerm (WithParams Const) σ,
-              instantiate (Base := Base) t φ ∈ R) := by
-  let supply := stageWitnessSupply ℓ s
-  have hTsupply : ∀ ξ ∈ T, ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) ξ := by
-    exact AvoidsParamStagesFrom.fresh_for_stageSupply
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) hStage
-  have hLeftFresh : ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) (pairEnum n).1 := by
-    intro σ k
-    exact (hPairStage n σ s k (le_refl s)).1
-  have hRightFresh : ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) (pairEnum n).2 := by
-    intro σ k
-    exact (hPairStage n σ s k (le_refl s)).2
-  obtain ⟨δ, hδchoice, hδNot, _hδSupply⟩ :=
-    exists_raw_or_branch_supply_omitting
-      (Base := Base) (Const := Const) supply
-      (T₀ := T) hNot hOr hTsupply hLeftFresh hRightFresh
-  let Tδ : ClosedTheorySet (WithParams Const) := insert δ T
-  have hδLayer : FormulaAvoidsParamLayersFrom
-      (Base := Base) (Const := Const) (ℓ + 1) δ := by
-    rcases hδchoice with rfl | rfl
-    · intro σ m k hℓm
-      exact (hPairLayer n σ m k hℓm).1
-    · intro σ m k hℓm
-      exact (hPairLayer n σ m k hℓm).2
-  have hδStage : FormulaAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) ℓ s δ := by
-    rcases hδchoice with rfl | rfl
-    · intro σ r k hsr
-      exact (hPairStage n σ r k hsr).1
-    · intro σ r k hsr
-      exact (hPairStage n σ r k hsr).2
-  have hTδLayer : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) Tδ :=
-    AvoidsParamLayersFrom.insert
-      (Base := Base) (Const := Const) hLayer hδLayer
-  have hTδStage : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ s Tδ :=
-    AvoidsParamStagesFrom.insert
-      (Base := Base) (Const := Const) hStage hδStage
-  obtain ⟨R, hExtTδ, hOmit, hAvoidLayer, hAvoidStage, hWitness⟩ :=
-    exists_raw_witnessInstance_stage_step_of_stageFair
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) (T := Tδ)
-      bodyEnum hfair hTδLayer hTδStage hBodyLayer hBodyStage hθStage hδNot
-  refine ⟨R, δ, hδchoice, ?_, ?_, hOmit, hAvoidLayer, hAvoidStage, hWitness⟩
-  · intro ψ hψ
-    exact hExtTδ (Set.mem_insert_of_mem δ hψ)
-  · exact hExtTδ (Set.mem_insert δ T)
+    exists_raw_witnessInstance_stage_step (Base := Base) (Const := Const) (ℓ := ℓ) (s := s)
+      (T := insert δ T) bodyEnum hfair hTδLayer hTδStage hBodyLayer hBodyStage hθStage hδNot
+  exact ⟨R, δ, hδchoice, fun hψ => hExtTδ (Set.mem_insert_of_mem δ hψ),
+    hExtTδ (Set.mem_insert δ T), hOmit, hAvoidLayer, hAvoidStage, hWitness⟩
 
 /-- Single-pair form of the stage-local branch-and-witness step. -/
 theorem exists_raw_branch_witnessInstance_stage_step_at_of_stageFair
@@ -1887,52 +1669,53 @@ theorem exists_raw_branch_witnessInstance_stage_step_at_of_stageFair
           Provable (Const := WithParams Const) R (.ex φ) →
             ∃ t : ClosedTerm (WithParams Const) σ,
               instantiate (Base := Base) t φ ∈ R) := by
-  let supply := stageWitnessSupply ℓ s
-  have hTsupply : ∀ ξ ∈ T, ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) ξ := by
-    exact AvoidsParamStagesFrom.fresh_for_stageSupply
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) hStage
-  have hLeftFresh : ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) pair.1 := by
-    intro σ k
-    exact (hPairStage σ s k (le_refl s)).1
-  have hRightFresh : ∀ (σ : Ty Base) (k : Nat),
-      NoConstOccurrence (param σ (supply.index k)) pair.2 := by
-    intro σ k
-    exact (hPairStage σ s k (le_refl s)).2
-  obtain ⟨δ, hδchoice, hδNot, _hδSupply⟩ :=
-    exists_raw_or_branch_supply_omitting
-      (Base := Base) (Const := Const) supply
-      (T₀ := T) hNot hOr hTsupply hLeftFresh hRightFresh
-  let Tδ : ClosedTheorySet (WithParams Const) := insert δ T
-  have hδLayer : FormulaAvoidsParamLayersFrom
-      (Base := Base) (Const := Const) (ℓ + 1) δ := by
-    rcases hδchoice with rfl | rfl
-    · intro σ m k hℓm
-      exact (hPairLayer σ m k hℓm).1
-    · intro σ m k hℓm
-      exact (hPairLayer σ m k hℓm).2
-  have hδStage : FormulaAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) ℓ s δ := by
-    rcases hδchoice with rfl | rfl
-    · intro σ r k hsr
-      exact (hPairStage σ r k hsr).1
-    · intro σ r k hsr
-      exact (hPairStage σ r k hsr).2
-  have hTδLayer : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) Tδ :=
-    AvoidsParamLayersFrom.insert
-      (Base := Base) (Const := Const) hLayer hδLayer
-  have hTδStage : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ s Tδ :=
-    AvoidsParamStagesFrom.insert
-      (Base := Base) (Const := Const) hStage hδStage
+  obtain ⟨δ, hδchoice, hδNot, hTδLayer, hTδStage⟩ :=
+    exists_raw_branch_stage_seed pair hLayer hStage hPairLayer hPairStage hNot hOr
   obtain ⟨R, hExtTδ, hOmit, hAvoidLayer, hAvoidStage, hWitness⟩ :=
-    exists_raw_witnessInstance_stage_step_of_stageFair
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) (T := Tδ)
+    exists_raw_witnessInstance_stage_step_of_stageFair (Base := Base) (Const := Const)
+      (ℓ := ℓ) (s := s) (T := insert δ T)
       bodyEnum hfair hTδLayer hTδStage hBodyLayer hBodyStage hθStage hδNot
-  refine ⟨R, δ, hδchoice, ?_, ?_, hOmit, hAvoidLayer, hAvoidStage, hWitness⟩
-  · intro ψ hψ
-    exact hExtTδ (Set.mem_insert_of_mem δ hψ)
-  · exact hExtTδ (Set.mem_insert δ T)
+  exact ⟨R, δ, hδchoice, fun hψ => hExtTδ (Set.mem_insert_of_mem δ hψ),
+    hExtTδ (Set.mem_insert δ T), hOmit, hAvoidLayer, hAvoidStage, hWitness⟩
+
+/-- Stage-local branch-and-witness step with the same local witness guarantee as
+`exists_raw_witnessInstance_stage_step_of_stageFair`. -/
+theorem exists_raw_branch_witnessInstance_stage_step_of_stageFair
+    {ℓ s : Nat} {T : ClosedTheorySet (WithParams Const)}
+    (bodyEnum : Nat → Body Const)
+    (hfair : BodyStageFairAfter (Base := Base) (Const := Const) ℓ (s + 1) bodyEnum)
+    (pairEnum : Nat → ClosedFormulaPair Const) (n : Nat)
+    {θ : ClosedFormula (WithParams Const)}
+    (hLayer : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) T)
+    (hStage : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ s T)
+    (hBodyLayer : BodyAvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) bodyEnum)
+    (hBodyStage : BodyAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (s + 1) bodyEnum)
+    (hPairLayer : FormulaPairAvoidsParamLayersFrom
+      (Base := Base) (Const := Const) (ℓ + 1) pairEnum)
+    (hPairStage : FormulaPairAvoidsParamStagesFrom
+      (Base := Base) (Const := Const) ℓ s pairEnum)
+    (hθStage : FormulaAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ s θ)
+    (hNot : ¬ Provable (Const := WithParams Const) T θ)
+    (hOr : Provable (Const := WithParams Const) T (.or (pairEnum n).1 (pairEnum n).2)) :
+    ∃ R : ClosedTheorySet (WithParams Const),
+      ∃ δ : ClosedFormula (WithParams Const),
+        (δ = (pairEnum n).1 ∨ δ = (pairEnum n).2) ∧
+        (∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ T → ψ ∈ R) ∧
+        δ ∈ R ∧
+        ¬ Provable (Const := WithParams Const) R θ ∧
+        AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) R ∧
+        AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (s + 1) R ∧
+        (∀ {σ : Ty Base} {φ : Formula (WithParams Const) [σ]},
+          BodyAvoidsParamLayersFromAt (Base := Base) (Const := Const) (ℓ + 1)
+            (⟨σ, φ⟩ : Body Const) →
+          BodyAvoidsParamStagesFromAt (Base := Base) (Const := Const) ℓ (s + 1)
+            (⟨σ, φ⟩ : Body Const) →
+          Provable (Const := WithParams Const) R (.ex φ) →
+            ∃ t : ClosedTerm (WithParams Const) σ,
+              instantiate (Base := Base) t φ ∈ R) :=
+  exists_raw_branch_witnessInstance_stage_step_at_of_stageFair
+    bodyEnum hfair (pairEnum n) hLayer hStage hBodyLayer hBodyStage
+    (hPairLayer.at n) (hPairStage.at n) hθStage hNot hOr
 
 /-- One total stage-indexed raw alternating step.  It repairs witnesses and,
 when the current enumerated disjunction is derivable, chooses one disjunct,
@@ -1969,71 +1752,13 @@ theorem exists_raw_alternating_stage_step
   classical
   by_cases hOr : Provable (Const := WithParams Const) T (.or (pairEnum n).1 (pairEnum n).2)
   · obtain ⟨R, δ, hδchoice, hExt, hδR, hOmit, hAvoidLayer, hAvoidStage, hWitness⟩ :=
-      exists_raw_branch_witnessInstance_stage_step
-        (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) (T := T)
-        bodyEnum hfair pairEnum n hLayer hStage hBodyLayer hBodyStage
-        hPairLayer hPairStage hθStage hNot hOr
-    refine ⟨R, hExt, hOmit, hAvoidLayer, hAvoidStage, hWitness, ?_⟩
-    intro _h
-    exact ⟨δ, hδchoice, hδR⟩
+      exists_raw_branch_witnessInstance_stage_step bodyEnum hfair pairEnum n hLayer hStage
+        hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot hOr
+    exact ⟨R, hExt, hOmit, hAvoidLayer, hAvoidStage, hWitness, fun _ => ⟨δ, hδchoice, hδR⟩⟩
   · obtain ⟨R, hExt, hOmit, hAvoidLayer, hAvoidStage, hWitness⟩ :=
-      exists_raw_witnessInstance_stage_step
-        (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) (T := T)
-        bodyEnum hfair hLayer hStage hBodyLayer hBodyStage hθStage hNot
-    refine ⟨R, hExt, hOmit, hAvoidLayer, hAvoidStage, hWitness, ?_⟩
-    intro hOr'
-    exact False.elim (hOr hOr')
-
-/-- Total stage-indexed raw alternating step with stage-local body fairness. -/
-theorem exists_raw_alternating_stage_step_of_stageFair
-    {ℓ s : Nat} {T : ClosedTheorySet (WithParams Const)}
-    (bodyEnum : Nat → Body Const)
-    (hfair : BodyStageFairAfter (Base := Base) (Const := Const) ℓ (s + 1) bodyEnum)
-    (pairEnum : Nat → ClosedFormulaPair Const) (n : Nat)
-    {θ : ClosedFormula (WithParams Const)}
-    (hLayer : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) T)
-    (hStage : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ s T)
-    (hBodyLayer : BodyAvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) bodyEnum)
-    (hBodyStage : BodyAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (s + 1) bodyEnum)
-    (hPairLayer : FormulaPairAvoidsParamLayersFrom
-      (Base := Base) (Const := Const) (ℓ + 1) pairEnum)
-    (hPairStage : FormulaPairAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) ℓ s pairEnum)
-    (hθStage : FormulaAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ s θ)
-    (hNot : ¬ Provable (Const := WithParams Const) T θ) :
-    ∃ R : ClosedTheorySet (WithParams Const),
-      (∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ T → ψ ∈ R) ∧
-      ¬ Provable (Const := WithParams Const) R θ ∧
-      AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) R ∧
-      AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (s + 1) R ∧
-      (∀ {σ : Ty Base} {φ : Formula (WithParams Const) [σ]},
-        BodyAvoidsParamLayersFromAt (Base := Base) (Const := Const) (ℓ + 1)
-          (⟨σ, φ⟩ : Body Const) →
-        BodyAvoidsParamStagesFromAt (Base := Base) (Const := Const) ℓ (s + 1)
-          (⟨σ, φ⟩ : Body Const) →
-        Provable (Const := WithParams Const) R (.ex φ) →
-          ∃ t : ClosedTerm (WithParams Const) σ,
-            instantiate (Base := Base) t φ ∈ R) ∧
-      (Provable (Const := WithParams Const) T (.or (pairEnum n).1 (pairEnum n).2) →
-        ∃ δ : ClosedFormula (WithParams Const),
-          (δ = (pairEnum n).1 ∨ δ = (pairEnum n).2) ∧ δ ∈ R) := by
-  classical
-  by_cases hOr : Provable (Const := WithParams Const) T (.or (pairEnum n).1 (pairEnum n).2)
-  · obtain ⟨R, δ, hδchoice, hExt, hδR, hOmit, hAvoidLayer, hAvoidStage, hWitness⟩ :=
-      exists_raw_branch_witnessInstance_stage_step_of_stageFair
-        (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) (T := T)
-        bodyEnum hfair pairEnum n hLayer hStage hBodyLayer hBodyStage
-        hPairLayer hPairStage hθStage hNot hOr
-    refine ⟨R, hExt, hOmit, hAvoidLayer, hAvoidStage, hWitness, ?_⟩
-    intro _h
-    exact ⟨δ, hδchoice, hδR⟩
-  · obtain ⟨R, hExt, hOmit, hAvoidLayer, hAvoidStage, hWitness⟩ :=
-      exists_raw_witnessInstance_stage_step_of_stageFair
-        (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) (T := T)
-        bodyEnum hfair hLayer hStage hBodyLayer hBodyStage hθStage hNot
-    refine ⟨R, hExt, hOmit, hAvoidLayer, hAvoidStage, hWitness, ?_⟩
-    intro hOr'
-    exact False.elim (hOr hOr')
+      exists_raw_witnessInstance_stage_step bodyEnum hfair hLayer hStage
+        hBodyLayer hBodyStage hθStage hNot
+    exact ⟨R, hExt, hOmit, hAvoidLayer, hAvoidStage, hWitness, fun hOr' => absurd hOr' hOr⟩
 
 /-- Single-pair total stage-indexed raw alternating step with stage-local body
 fairness. -/
@@ -2072,20 +1797,50 @@ theorem exists_raw_alternating_stage_step_at_of_stageFair
   classical
   by_cases hOr : Provable (Const := WithParams Const) T (.or pair.1 pair.2)
   · obtain ⟨R, δ, hδchoice, hExt, hδR, hOmit, hAvoidLayer, hAvoidStage, hWitness⟩ :=
-      exists_raw_branch_witnessInstance_stage_step_at_of_stageFair
-        (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) (T := T)
-        bodyEnum hfair pair hLayer hStage hBodyLayer hBodyStage
-        hPairLayer hPairStage hθStage hNot hOr
-    refine ⟨R, hExt, hOmit, hAvoidLayer, hAvoidStage, hWitness, ?_⟩
-    intro _h
-    exact ⟨δ, hδchoice, hδR⟩
+      exists_raw_branch_witnessInstance_stage_step_at_of_stageFair bodyEnum hfair pair hLayer
+        hStage hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot hOr
+    exact ⟨R, hExt, hOmit, hAvoidLayer, hAvoidStage, hWitness, fun _ => ⟨δ, hδchoice, hδR⟩⟩
   · obtain ⟨R, hExt, hOmit, hAvoidLayer, hAvoidStage, hWitness⟩ :=
-      exists_raw_witnessInstance_stage_step_of_stageFair
-        (Base := Base) (Const := Const) (ℓ := ℓ) (s := s) (T := T)
-        bodyEnum hfair hLayer hStage hBodyLayer hBodyStage hθStage hNot
-    refine ⟨R, hExt, hOmit, hAvoidLayer, hAvoidStage, hWitness, ?_⟩
-    intro hOr'
-    exact False.elim (hOr hOr')
+      exists_raw_witnessInstance_stage_step_of_stageFair bodyEnum hfair hLayer hStage
+        hBodyLayer hBodyStage hθStage hNot
+    exact ⟨R, hExt, hOmit, hAvoidLayer, hAvoidStage, hWitness, fun hOr' => absurd hOr' hOr⟩
+
+/-- Total stage-indexed raw alternating step with stage-local body fairness. -/
+theorem exists_raw_alternating_stage_step_of_stageFair
+    {ℓ s : Nat} {T : ClosedTheorySet (WithParams Const)}
+    (bodyEnum : Nat → Body Const)
+    (hfair : BodyStageFairAfter (Base := Base) (Const := Const) ℓ (s + 1) bodyEnum)
+    (pairEnum : Nat → ClosedFormulaPair Const) (n : Nat)
+    {θ : ClosedFormula (WithParams Const)}
+    (hLayer : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) T)
+    (hStage : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ s T)
+    (hBodyLayer : BodyAvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) bodyEnum)
+    (hBodyStage : BodyAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (s + 1) bodyEnum)
+    (hPairLayer : FormulaPairAvoidsParamLayersFrom
+      (Base := Base) (Const := Const) (ℓ + 1) pairEnum)
+    (hPairStage : FormulaPairAvoidsParamStagesFrom
+      (Base := Base) (Const := Const) ℓ s pairEnum)
+    (hθStage : FormulaAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ s θ)
+    (hNot : ¬ Provable (Const := WithParams Const) T θ) :
+    ∃ R : ClosedTheorySet (WithParams Const),
+      (∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ T → ψ ∈ R) ∧
+      ¬ Provable (Const := WithParams Const) R θ ∧
+      AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) R ∧
+      AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (s + 1) R ∧
+      (∀ {σ : Ty Base} {φ : Formula (WithParams Const) [σ]},
+        BodyAvoidsParamLayersFromAt (Base := Base) (Const := Const) (ℓ + 1)
+          (⟨σ, φ⟩ : Body Const) →
+        BodyAvoidsParamStagesFromAt (Base := Base) (Const := Const) ℓ (s + 1)
+          (⟨σ, φ⟩ : Body Const) →
+        Provable (Const := WithParams Const) R (.ex φ) →
+          ∃ t : ClosedTerm (WithParams Const) σ,
+            instantiate (Base := Base) t φ ∈ R) ∧
+      (Provable (Const := WithParams Const) T (.or (pairEnum n).1 (pairEnum n).2) →
+        ∃ δ : ClosedFormula (WithParams Const),
+          (δ = (pairEnum n).1 ∨ δ = (pairEnum n).2) ∧ δ ∈ R) :=
+  exists_raw_alternating_stage_step_at_of_stageFair
+    bodyEnum hfair (pairEnum n) hLayer hStage hBodyLayer hBodyStage
+    (hPairLayer.at n) (hPairStage.at n) hθStage hNot
 
 /-- A support-respecting scheduler for the fixed-outer-layer raw construction.
 At stage `s`, it supplies a local body enumeration that is fair for bodies
@@ -2127,6 +1882,115 @@ theorem FormulaPairFairAfter.incompatible_with_avoids_layers
     simpa [p, hp] using hNo
   exact noConstOccurrence_self_const_false c hNoSelf
 
+/-- Directed `ω`-union (colimit) of a chain of raw closed theories.
+Shared compactness and saturation backbone for prime-and-witnessed Kripke
+extensions (Fitting 1969; Troelstra & van Dalen 1988, Vol. 1, Ch. 2.5). -/
+def theoryChainLimit (c : Nat → ClosedTheorySet (WithParams Const)) :
+    ClosedTheorySet (WithParams Const) :=
+  {ψ | ∃ N, ψ ∈ c N}
+
+/-- Monotonicity of a chain of raw theories from adjacent inclusion steps. -/
+theorem theoryChain_mono
+    {c : Nat → ClosedTheorySet (WithParams Const)}
+    (hStep : ∀ n {ψ : ClosedFormula (WithParams Const)}, ψ ∈ c n → ψ ∈ c (n + 1))
+    {m n : Nat} (hmn : m ≤ n) :
+    ∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ c m → ψ ∈ c n := by
+  induction n, hmn using Nat.le_induction with
+  | base => exact fun hψ => hψ
+  | succ n _ ih => exact fun hψ => hStep n (ih hψ)
+
+/-- Compactness of a directed `ω`-union: any finite premise list drawn from
+`theoryChainLimit c` already lies in a single finite stage `c N`. -/
+theorem exists_stage_theoryChainLimit
+    {c : Nat → ClosedTheorySet (WithParams Const)}
+    (hStep : ∀ n {ψ : ClosedFormula (WithParams Const)}, ψ ∈ c n → ψ ∈ c (n + 1)) :
+    ∀ (Γ : List (ClosedFormula (WithParams Const))),
+      (∀ ψ ∈ Γ, ψ ∈ theoryChainLimit (Base := Base) (Const := Const) c) →
+      ∃ N, ∀ ψ ∈ Γ, ψ ∈ c N
+  | [], _ => ⟨0, by intro ψ hψ; cases hψ⟩
+  | a :: Γ, hΓ => by
+      obtain ⟨N, hN⟩ :=
+        exists_stage_theoryChainLimit hStep Γ (fun ψ hψ => hΓ ψ (List.mem_cons_of_mem _ hψ))
+      obtain ⟨na, hna⟩ := hΓ a List.mem_cons_self
+      refine ⟨max N na, fun ψ hψ => ?_⟩
+      rcases List.mem_cons.mp hψ with rfl | hψ'
+      · exact theoryChain_mono hStep (le_max_right N na) hna
+      · exact theoryChain_mono hStep (le_max_left N na) (hN ψ hψ')
+
+/-- Omission preservation along a monotone `ω`-chain of raw theories. -/
+theorem theoryChainLimit_omits
+    {c : Nat → ClosedTheorySet (WithParams Const)}
+    {θ : ClosedFormula (WithParams Const)}
+    (hStep : ∀ n {ψ : ClosedFormula (WithParams Const)}, ψ ∈ c n → ψ ∈ c (n + 1))
+    (hOmits : ∀ N, ¬ Provable (Const := WithParams Const) (c N) θ) :
+    ¬ Provable (Const := WithParams Const)
+      (theoryChainLimit (Base := Base) (Const := Const) c) θ := by
+  rintro ⟨Γ, hΓ, d⟩
+  obtain ⟨N, hN⟩ := exists_stage_theoryChainLimit hStep Γ hΓ
+  exact hOmits N ⟨Γ, hN, d⟩
+
+/-- Any raw chain limit omitting a formula `θ` is consistent. -/
+theorem theoryChainLimit_consistent
+    {c : Nat → ClosedTheorySet (WithParams Const)}
+    {θ : ClosedFormula (WithParams Const)}
+    (hOmit : ¬ Provable (Const := WithParams Const)
+      (theoryChainLimit (Base := Base) (Const := Const) c) θ) :
+    Consistent (Const := WithParams Const)
+      (theoryChainLimit (Base := Base) (Const := Const) c) := fun ⟨Γ, hΓ, d⟩ =>
+  hOmit ⟨Γ, hΓ, ExtDerivation.botE d⟩
+
+/-- Generic disjunction primeness for the deductive closure of a monotone raw
+`ω`-chain whose schedule fairly visits `(φ, ψ)` and inserts a disjunct at the
+next stage. -/
+theorem theoryChainLimit_prime_or_of_fair
+    {c : Nat → ClosedTheorySet (WithParams Const)}
+    (pair : Nat → ClosedFormulaPair Const)
+    (hStep : ∀ n {ψ : ClosedFormula (WithParams Const)}, ψ ∈ c n → ψ ∈ c (n + 1))
+    (hBranch : ∀ n,
+      Provable (Const := WithParams Const) (c n) (.or (pair n).1 (pair n).2) →
+      ∃ δ : ClosedFormula (WithParams Const),
+        (δ = (pair n).1 ∨ δ = (pair n).2) ∧ δ ∈ c (n + 1))
+    {φ ψ : ClosedFormula (WithParams Const)}
+    (hFair : ∀ N : Nat, ∃ n, N ≤ n ∧ pair n = (φ, ψ))
+    (hOr : (.or φ ψ : ClosedFormula (WithParams Const)) ∈
+      ClosedTheorySet.provableClosure (Const := WithParams Const)
+        (theoryChainLimit (Base := Base) (Const := Const) c)) :
+    φ ∈ ClosedTheorySet.provableClosure (Const := WithParams Const)
+        (theoryChainLimit (Base := Base) (Const := Const) c) ∨
+      ψ ∈ ClosedTheorySet.provableClosure (Const := WithParams Const)
+        (theoryChainLimit (Base := Base) (Const := Const) c) := by
+  rcases hOr with ⟨Γ, hΓ, d⟩
+  obtain ⟨N, hN⟩ := exists_stage_theoryChainLimit hStep Γ hΓ
+  obtain ⟨n, hNn, hpair⟩ := hFair N
+  have hOrn : Provable (Const := WithParams Const) (c n) (.or (pair n).1 (pair n).2) := by
+    simpa [hpair] using provable_mono (Const := WithParams Const)
+      (fun h => theoryChain_mono hStep hNn h) ⟨Γ, hN, d⟩
+  obtain ⟨δ, hδchoice, hδmem⟩ := hBranch n hOrn
+  have hδlim : δ ∈ theoryChainLimit (Base := Base) (Const := Const) c := ⟨n + 1, hδmem⟩
+  rcases hδchoice with hδ | hδ
+  · left; rw [hpair] at hδ; cases hδ; exact ClosedTheorySet.subset_provableClosure _ hδlim
+  · right; rw [hpair] at hδ; cases hδ; exact ClosedTheorySet.subset_provableClosure _ hδlim
+
+/-- Generic existential witness property for the deductive closure of a
+monotone raw `ω`-chain. -/
+theorem theoryChainLimit_exists_witness_of_step
+    {c : Nat → ClosedTheorySet (WithParams Const)}
+    (hStep : ∀ n {ψ : ClosedFormula (WithParams Const)}, ψ ∈ c n → ψ ∈ c (n + 1))
+    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
+    (hWitness : ∀ N, Provable (Const := WithParams Const) (c N) (.ex φ) →
+      ∃ M, ∃ t : ClosedTerm (WithParams Const) σ, instantiate (Base := Base) t φ ∈ c M)
+    (hEx : (.ex φ : ClosedFormula (WithParams Const)) ∈
+      ClosedTheorySet.provableClosure (Const := WithParams Const)
+        (theoryChainLimit (Base := Base) (Const := Const) c)) :
+    ∃ t : ClosedTerm (WithParams Const) σ,
+      instantiate (Base := Base) t φ ∈
+        ClosedTheorySet.provableClosure (Const := WithParams Const)
+          (theoryChainLimit (Base := Base) (Const := Const) c) := by
+  rcases hEx with ⟨Γ, hΓ, d⟩
+  obtain ⟨N, hN⟩ := exists_stage_theoryChainLimit hStep Γ hΓ
+  obtain ⟨M, t, ht⟩ := hWitness N ⟨Γ, hN, d⟩
+  exact ⟨t, ClosedTheorySet.subset_provableClosure _ ⟨M, ht⟩⟩
+
 /-- A proof-carrying finite approximation driven by a support-respecting
 scheduler. -/
 structure RawAlternatingScheduledStageApprox
@@ -2137,6 +2001,33 @@ structure RawAlternatingScheduledStageApprox
   omits : ¬ Provable (Const := WithParams Const) theory θ
   avoids_layer : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) theory
   avoids_stage : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ N theory
+
+private theorem scheduledStageStepExists
+    {ℓ : Nat} {T : ClosedTheorySet (WithParams Const)}
+    (S : RawAlternatingStageScheduler (Base := Base) (Const := Const) ℓ)
+    {θ : ClosedFormula (WithParams Const)}
+    (hθStage : FormulaAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ 0 θ)
+    (N : Nat)
+    (prev : RawAlternatingScheduledStageApprox (Base := Base) (Const := Const) ℓ T θ N) :
+    ∃ R : ClosedTheorySet (WithParams Const),
+      (∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ prev.theory → ψ ∈ R) ∧
+      ¬ Provable (Const := WithParams Const) R θ ∧
+      AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) R ∧
+      AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (N + 1) R ∧
+      (∀ {σ : Ty Base} {φ : Formula (WithParams Const) [σ]},
+        BodyAvoidsParamLayersFromAt (Base := Base) (Const := Const) (ℓ + 1) (⟨σ, φ⟩ : Body Const) →
+        BodyAvoidsParamStagesFromAt (Base := Base) (Const := Const) ℓ (N + 1) (⟨σ, φ⟩ : Body Const) →
+        Provable (Const := WithParams Const) R (.ex φ) →
+          ∃ t : ClosedTerm (WithParams Const) σ, instantiate (Base := Base) t φ ∈ R) ∧
+      (Provable (Const := WithParams Const) prev.theory (.or (S.pair N).1 (S.pair N).2) →
+        ∃ δ : ClosedFormula (WithParams Const),
+          (δ = (S.pair N).1 ∨ δ = (S.pair N).2) ∧ δ ∈ R) :=
+  exists_raw_alternating_stage_step_at_of_stageFair
+    (Base := Base) (Const := Const) (ℓ := ℓ) (s := N) (T := prev.theory)
+    (S.body N) (S.body_fair N) (S.pair N)
+    prev.avoids_layer prev.avoids_stage
+    (S.body_layer N) (S.body_stage N) (S.pair_layer N) (S.pair_stage N)
+    (FormulaAvoidsParamStagesFrom.mono (by omega) hθStage) prev.omits
 
 /-- The chosen scheduler-indexed raw approximation chain. -/
 noncomputable def rawAlternatingScheduledStageApprox
@@ -2151,30 +2042,16 @@ noncomputable def rawAlternatingScheduledStageApprox
       RawAlternatingScheduledStageApprox (Base := Base) (Const := Const) ℓ T θ N
   | 0 =>
       { theory := T
-        base_subset := by intro ψ hψ; exact hψ
+        base_subset := fun hψ => hψ
         omits := hNot
         avoids_layer := hLayer
-        avoids_stage := by simpa using hStage }
+        avoids_stage := hStage }
   | N + 1 =>
-      let prev :=
-        rawAlternatingScheduledStageApprox S hLayer hStage hθStage hNot N
-      have hθStageN : FormulaAvoidsParamStagesFrom
-          (Base := Base) (Const := Const) ℓ N θ := by
-        exact FormulaAvoidsParamStagesFrom.mono
-          (Base := Base) (Const := Const) (by omega) hθStage
-      let stepExists :=
-        exists_raw_alternating_stage_step_at_of_stageFair
-          (Base := Base) (Const := Const) (ℓ := ℓ) (s := N) (T := prev.theory)
-          (S.body N) (S.body_fair N) (S.pair N)
-          prev.avoids_layer prev.avoids_stage
-          (S.body_layer N) (S.body_stage N) (S.pair_layer N) (S.pair_stage N)
-          hθStageN prev.omits
-      let R := Classical.choose stepExists
-      have hR := Classical.choose_spec stepExists
-      { theory := R
-        base_subset := by
-          intro ψ hψ
-          exact hR.1 (prev.base_subset hψ)
+      let prev := rawAlternatingScheduledStageApprox S hLayer hStage hθStage hNot N
+      let stepExists := scheduledStageStepExists S hθStage N prev
+      let hR := Classical.choose_spec stepExists
+      { theory := Classical.choose stepExists
+        base_subset := fun hψ => hR.1 (prev.base_subset hψ)
         omits := hR.2.1
         avoids_layer := hR.2.2.1
         avoids_stage := hR.2.2.2.1 }
@@ -2193,26 +2070,9 @@ theorem rawAlternatingScheduledStageApprox_subset_succ
       ψ ∈ (rawAlternatingScheduledStageApprox
         (Base := Base) (Const := Const) S hLayer hStage hθStage hNot N).theory →
       ψ ∈ (rawAlternatingScheduledStageApprox
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot (N + 1)).theory := by
-  intro ψ hψ
-  let prev :=
-    rawAlternatingScheduledStageApprox
-      (Base := Base) (Const := Const) S hLayer hStage hθStage hNot N
-  change ψ ∈ prev.theory at hψ
-  have hθStageN : FormulaAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) ℓ N θ := by
-    exact FormulaAvoidsParamStagesFrom.mono
-      (Base := Base) (Const := Const) (by omega) hθStage
-  let stepExists :=
-    exists_raw_alternating_stage_step_at_of_stageFair
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := N) (T := prev.theory)
-      (S.body N) (S.body_fair N) (S.pair N)
-      prev.avoids_layer prev.avoids_stage
-      (S.body_layer N) (S.body_stage N) (S.pair_layer N) (S.pair_stage N)
-      hθStageN prev.omits
-  have hR := Classical.choose_spec stepExists
-  change ψ ∈ Classical.choose stepExists
-  exact hR.1 hψ
+        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot (N + 1)).theory :=
+  (Classical.choose_spec (scheduledStageStepExists S hθStage N
+    (rawAlternatingScheduledStageApprox S hLayer hStage hθStage hNot N))).1
 
 /-- If the scheduled disjunction is provable at stage `N`, the next scheduled
 approximation contains one of its disjuncts. -/
@@ -2232,28 +2092,9 @@ theorem rawAlternatingScheduledStageApprox_or_branch_succ
     ∃ δ : ClosedFormula (WithParams Const),
       (δ = (S.pair N).1 ∨ δ = (S.pair N).2) ∧
         δ ∈ (rawAlternatingScheduledStageApprox
-          (Base := Base) (Const := Const) S hLayer hStage hθStage hNot (N + 1)).theory := by
-  let prev :=
-    rawAlternatingScheduledStageApprox
-      (Base := Base) (Const := Const) S hLayer hStage hθStage hNot N
-  change Provable (Const := WithParams Const) prev.theory
-      (.or (S.pair N).1 (S.pair N).2) at hOr
-  have hθStageN : FormulaAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) ℓ N θ := by
-    exact FormulaAvoidsParamStagesFrom.mono
-      (Base := Base) (Const := Const) (by omega) hθStage
-  let stepExists :=
-    exists_raw_alternating_stage_step_at_of_stageFair
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := N) (T := prev.theory)
-      (S.body N) (S.body_fair N) (S.pair N)
-      prev.avoids_layer prev.avoids_stage
-      (S.body_layer N) (S.body_stage N) (S.pair_layer N) (S.pair_stage N)
-      hθStageN prev.omits
-  have hR := Classical.choose_spec stepExists
-  obtain ⟨δ, hδchoice, hδmem⟩ := hR.2.2.2.2.2 hOr
-  refine ⟨δ, hδchoice, ?_⟩
-  change δ ∈ Classical.choose stepExists
-  exact hδmem
+          (Base := Base) (Const := Const) S hLayer hStage hθStage hNot (N + 1)).theory :=
+  (Classical.choose_spec (scheduledStageStepExists S hθStage N
+    (rawAlternatingScheduledStageApprox S hLayer hStage hθStage hNot N))).2.2.2.2.2 hOr
 
 /-- The next scheduled approximation witnesses any currently provable
 existential whose body is supported below the next stage. -/
@@ -2277,26 +2118,10 @@ theorem rawAlternatingScheduledStageApprox_exists_witness_succ
     ∃ t : ClosedTerm (WithParams Const) σ,
       instantiate (Base := Base) t φ ∈
         (rawAlternatingScheduledStageApprox
-          (Base := Base) (Const := Const) S hLayer hStage hθStage hNot (N + 1)).theory := by
-  let prev :=
-    rawAlternatingScheduledStageApprox
-      (Base := Base) (Const := Const) S hLayer hStage hθStage hNot N
-  change Provable (Const := WithParams Const) prev.theory (.ex φ) at hEx
-  have hθStageN : FormulaAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) ℓ N θ := by
-    exact FormulaAvoidsParamStagesFrom.mono
-      (Base := Base) (Const := Const) (by omega) hθStage
-  let stepExists :=
-    exists_raw_alternating_stage_step_at_of_stageFair
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := N) (T := prev.theory)
-      (S.body N) (S.body_fair N) (S.pair N)
-      prev.avoids_layer prev.avoids_stage
-      (S.body_layer N) (S.body_stage N) (S.pair_layer N) (S.pair_stage N)
-      hθStageN prev.omits
-  have hR := Classical.choose_spec stepExists
-  have hExR : Provable (Const := WithParams Const) (Classical.choose stepExists) (.ex φ) :=
-    provable_mono (Const := WithParams Const) hR.1 hEx
-  exact hR.2.2.2.2.1 hBodyLayer hBodyStage hExR
+          (Base := Base) (Const := Const) S hLayer hStage hθStage hNot (N + 1)).theory :=
+  let hR := Classical.choose_spec (scheduledStageStepExists S hθStage N
+    (rawAlternatingScheduledStageApprox S hLayer hStage hθStage hNot N))
+  hR.2.2.2.2.1 hBodyLayer hBodyStage (provable_mono (Const := WithParams Const) hR.1 hEx)
 
 /-- Monotonicity of the scheduler-indexed approximation chain. -/
 theorem rawAlternatingScheduledStageApprox_mono
@@ -2312,15 +2137,9 @@ theorem rawAlternatingScheduledStageApprox_mono
       ψ ∈ (rawAlternatingScheduledStageApprox
         (Base := Base) (Const := Const) S hLayer hStage hθStage hNot m).theory →
       ψ ∈ (rawAlternatingScheduledStageApprox
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot n).theory := by
-  induction n, hmn using Nat.le_induction with
-  | base =>
-      intro ψ hψ
-      exact hψ
-  | succ n _ ih =>
-      intro ψ hψ
-      exact rawAlternatingScheduledStageApprox_subset_succ
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot n (ih hψ)
+        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot n).theory :=
+  theoryChain_mono
+    (fun k => rawAlternatingScheduledStageApprox_subset_succ S hLayer hStage hθStage hNot k) hmn
 
 /-- The raw limit of the scheduler-indexed approximation chain. -/
 noncomputable def rawAlternatingScheduledStageLimit
@@ -2332,8 +2151,8 @@ noncomputable def rawAlternatingScheduledStageLimit
     (hθStage : FormulaAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ 0 θ)
     (hNot : ¬ Provable (Const := WithParams Const) T θ) :
     ClosedTheorySet (WithParams Const) :=
-  {ψ | ∃ N, ψ ∈ (rawAlternatingScheduledStageApprox
-    (Base := Base) (Const := Const) S hLayer hStage hθStage hNot N).theory}
+  theoryChainLimit fun N =>
+    (rawAlternatingScheduledStageApprox S hLayer hStage hθStage hNot N).theory
 
 /-- The initial raw base is included in the scheduler-indexed raw limit. -/
 theorem subset_rawAlternatingScheduledStageLimit
@@ -2346,11 +2165,8 @@ theorem subset_rawAlternatingScheduledStageLimit
     (hNot : ¬ Provable (Const := WithParams Const) T θ) :
     ∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ T →
       ψ ∈ rawAlternatingScheduledStageLimit
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot := by
-  intro ψ hψ
-  refine ⟨0, ?_⟩
-  exact (rawAlternatingScheduledStageApprox
-    (Base := Base) (Const := Const) S hLayer hStage hθStage hNot 0).base_subset hψ
+        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot := fun hψ =>
+  ⟨0, (rawAlternatingScheduledStageApprox S hLayer hStage hθStage hNot 0).base_subset hψ⟩
 
 /-- Every finite scheduler-indexed approximation is included in the raw limit. -/
 theorem rawAlternatingScheduledStageApprox_subset_limit
@@ -2366,9 +2182,8 @@ theorem rawAlternatingScheduledStageApprox_subset_limit
       ψ ∈ (rawAlternatingScheduledStageApprox
         (Base := Base) (Const := Const) S hLayer hStage hθStage hNot N).theory →
       ψ ∈ rawAlternatingScheduledStageLimit
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot := by
-  intro ψ hψ
-  exact ⟨N, hψ⟩
+        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot := fun hψ =>
+  ⟨N, hψ⟩
 
 /-- The scheduler-indexed raw limit preserves the fixed outer support bound. -/
 theorem rawAlternatingScheduledStageLimit_avoids_future_layers
@@ -2381,12 +2196,8 @@ theorem rawAlternatingScheduledStageLimit_avoids_future_layers
     (hNot : ¬ Provable (Const := WithParams Const) T θ) :
     AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1)
       (rawAlternatingScheduledStageLimit
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot) := by
-  intro ψ hψ σ m k hm
-  rcases hψ with ⟨N, hψN⟩
-  exact (rawAlternatingScheduledStageApprox
-    (Base := Base) (Const := Const) S hLayer hStage hθStage hNot N).avoids_layer
-    ψ hψN σ m k hm
+        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot) := fun ψ ⟨N, hψN⟩ σ m k hm =>
+  (rawAlternatingScheduledStageApprox S hLayer hStage hθStage hNot N).avoids_layer ψ hψN σ m k hm
 
 /-- A finite list of formulas from the scheduler-indexed raw limit already
 occurs in one finite approximation. -/
@@ -2402,21 +2213,9 @@ theorem exists_stage_rawAlternatingScheduledStageLimit
       (∀ ψ ∈ Γ, ψ ∈ rawAlternatingScheduledStageLimit
         (Base := Base) (Const := Const) S hLayer hStage hθStage hNot) →
       ∃ N, ∀ ψ ∈ Γ, ψ ∈ (rawAlternatingScheduledStageApprox
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot N).theory
-  | [], _ => ⟨0, by intro ψ hψ; cases hψ⟩
-  | a :: Γ, hΓ => by
-      obtain ⟨N, hN⟩ :=
-        exists_stage_rawAlternatingScheduledStageLimit S hLayer hStage hθStage hNot Γ
-          (fun ψ hψ => hΓ ψ (List.mem_cons_of_mem _ hψ))
-      obtain ⟨na, hna⟩ := hΓ a List.mem_cons_self
-      refine ⟨max N na, fun ψ hψ => ?_⟩
-      rcases List.mem_cons.mp hψ with rfl | hψ'
-      · exact rawAlternatingScheduledStageApprox_mono
-          (Base := Base) (Const := Const) S hLayer hStage hθStage hNot
-          (le_max_right N na) hna
-      · exact rawAlternatingScheduledStageApprox_mono
-          (Base := Base) (Const := Const) S hLayer hStage hθStage hNot
-          (le_max_left N na) (hN ψ hψ')
+        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot N).theory :=
+  exists_stage_theoryChainLimit
+    (fun k => rawAlternatingScheduledStageApprox_subset_succ S hLayer hStage hθStage hNot k)
 
 /-- The scheduler-indexed raw limit still omits the target formula. -/
 theorem rawAlternatingScheduledStageLimit_omits
@@ -2429,15 +2228,10 @@ theorem rawAlternatingScheduledStageLimit_omits
     (hNot : ¬ Provable (Const := WithParams Const) T θ) :
     ¬ Provable (Const := WithParams Const)
       (rawAlternatingScheduledStageLimit
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot) θ := by
-  intro hProv
-  rcases hProv with ⟨Γ, hΓ, d⟩
-  obtain ⟨N, hN⟩ :=
-    exists_stage_rawAlternatingScheduledStageLimit
-      (Base := Base) (Const := Const) S hLayer hStage hθStage hNot Γ hΓ
-  exact (rawAlternatingScheduledStageApprox
-    (Base := Base) (Const := Const) S hLayer hStage hθStage hNot N).omits
-    ⟨Γ, hN, d⟩
+        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot) θ :=
+  theoryChainLimit_omits
+    (fun k => rawAlternatingScheduledStageApprox_subset_succ S hLayer hStage hθStage hNot k)
+    (fun N => (rawAlternatingScheduledStageApprox S hLayer hStage hθStage hNot N).omits)
 
 /-- The scheduler-indexed raw limit is consistent whenever it omits the target. -/
 theorem rawAlternatingScheduledStageLimit_consistent
@@ -2450,13 +2244,9 @@ theorem rawAlternatingScheduledStageLimit_consistent
     (hNot : ¬ Provable (Const := WithParams Const) T θ) :
     Consistent (Const := WithParams Const)
       (rawAlternatingScheduledStageLimit
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot) := by
-  intro hbot
-  exact rawAlternatingScheduledStageLimit_omits
-    (Base := Base) (Const := Const) S hLayer hStage hθStage hNot
-    (by
-      rcases hbot with ⟨Γ, hΓ, d⟩
-      exact ⟨Γ, hΓ, ExtDerivation.botE d⟩)
+        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot) :=
+  theoryChainLimit_consistent
+    (rawAlternatingScheduledStageLimit_omits S hLayer hStage hθStage hNot)
 
 /-- Supported disjunction primeness for the scheduler-indexed raw limit.  The
 pair must be supported below the next outer layer; future-stage support is
@@ -2480,58 +2270,12 @@ theorem rawAlternatingScheduledStageLimit_prime_or_supported
             (Base := Base) (Const := Const) S hLayer hStage hθStage hNot) ∨
           ψ ∈ ClosedTheorySet.provableClosure (Const := WithParams Const)
             (rawAlternatingScheduledStageLimit
-              (Base := Base) (Const := Const) S hLayer hStage hθStage hNot) := by
-  intro φ ψ hPairLayer hOr
-  rcases hOr with ⟨Γ, hΓ, d⟩
-  obtain ⟨N, hN⟩ :=
-    exists_stage_rawAlternatingScheduledStageLimit
-      (Base := Base) (Const := Const) S hLayer hStage hθStage hNot Γ hΓ
-  obtain ⟨n, hNn, hpair⟩ := S.pair_fair (φ, ψ) hPairLayer N
-  have hOrN : Provable (Const := WithParams Const)
-      (rawAlternatingScheduledStageApprox
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot N).theory
-      (.or φ ψ) := ⟨Γ, hN, d⟩
-  have hOrn : Provable (Const := WithParams Const)
-      (rawAlternatingScheduledStageApprox
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot n).theory
-      (.or (S.pair n).1 (S.pair n).2) := by
-    have hMono : ∀ {ξ : ClosedFormula (WithParams Const)},
-        ξ ∈ (rawAlternatingScheduledStageApprox
-          (Base := Base) (Const := Const) S hLayer hStage hθStage hNot N).theory →
-        ξ ∈ (rawAlternatingScheduledStageApprox
-          (Base := Base) (Const := Const) S hLayer hStage hθStage hNot n).theory :=
-      rawAlternatingScheduledStageApprox_mono
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot hNn
-    have hLift : Provable (Const := WithParams Const)
-        (rawAlternatingScheduledStageApprox
-          (Base := Base) (Const := Const) S hLayer hStage hθStage hNot n).theory
-        (.or φ ψ) :=
-      provable_mono (Const := WithParams Const) hMono hOrN
-    simpa [hpair] using hLift
-  obtain ⟨δ, hδchoice, hδmem⟩ :=
-    rawAlternatingScheduledStageApprox_or_branch_succ
-      (Base := Base) (Const := Const) S hLayer hStage hθStage hNot n hOrn
-  have hδlimit : δ ∈ rawAlternatingScheduledStageLimit
-      (Base := Base) (Const := Const) S hLayer hStage hθStage hNot := by
-    exact rawAlternatingScheduledStageApprox_subset_limit
-      (Base := Base) (Const := Const) S hLayer hStage hθStage hNot (n + 1) hδmem
-  rcases hδchoice with hδ | hδ
-  · left
-    rw [hpair] at hδ
-    cases hδ
-    exact ClosedTheorySet.subset_provableClosure
-      (Const := WithParams Const)
-      (rawAlternatingScheduledStageLimit
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot)
-      hδlimit
-  · right
-    rw [hpair] at hδ
-    cases hδ
-    exact ClosedTheorySet.subset_provableClosure
-      (Const := WithParams Const)
-        (rawAlternatingScheduledStageLimit
-          (Base := Base) (Const := Const) S hLayer hStage hθStage hNot)
-      hδlimit
+              (Base := Base) (Const := Const) S hLayer hStage hθStage hNot) :=
+  fun hPairLayer hOr =>
+    theoryChainLimit_prime_or_of_fair S.pair
+      (fun k => rawAlternatingScheduledStageApprox_subset_succ S hLayer hStage hθStage hNot k)
+      (fun k => rawAlternatingScheduledStageApprox_or_branch_succ S hLayer hStage hθStage hNot k)
+      (S.pair_fair _ hPairLayer) hOr
 
 /-- Supported existential witness property for the scheduler-indexed raw limit.
 The body must be supported below the next outer layer; stage support is obtained
@@ -2557,48 +2301,20 @@ theorem rawAlternatingScheduledStageLimit_exists_witness_supported
               (rawAlternatingScheduledStageLimit
                 (Base := Base) (Const := Const) S hLayer hStage hθStage hNot) := by
   intro σ φ hBodyLayer hEx
-  rcases hEx with ⟨Γ, hΓ, d⟩
-  obtain ⟨N, hN⟩ :=
-    exists_stage_rawAlternatingScheduledStageLimit
-      (Base := Base) (Const := Const) S hLayer hStage hθStage hNot Γ hΓ
+  refine theoryChainLimit_exists_witness_of_step
+    (fun k => rawAlternatingScheduledStageApprox_subset_succ S hLayer hStage hθStage hNot k)
+    (fun N hExN => ?_) hEx
   let M := max N (maxParam φ)
-  have hNM : N ≤ M := le_max_left N (maxParam φ)
   have hBodyStage : BodyAvoidsParamStagesFromAt (Base := Base) (Const := Const) ℓ (M + 1)
-      (⟨σ, φ⟩ : Body Const) := by
-    exact BodyAvoidsParamStagesFromAt.mono
-      (Base := Base) (Const := Const)
-      (by
-        dsimp [M]
-        omega)
-      (BodyAvoidsParamStagesFromAt.of_maxParam
-        (Base := Base) (Const := Const) ℓ (⟨σ, φ⟩ : Body Const))
-  have hExN : Provable (Const := WithParams Const)
-      (rawAlternatingScheduledStageApprox
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot N).theory
-      (.ex φ) := ⟨Γ, hN, d⟩
-  have hExM : Provable (Const := WithParams Const)
-      (rawAlternatingScheduledStageApprox
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot M).theory
-      (.ex φ) := by
-    have hMono : ∀ {ξ : ClosedFormula (WithParams Const)},
-        ξ ∈ (rawAlternatingScheduledStageApprox
-          (Base := Base) (Const := Const) S hLayer hStage hθStage hNot N).theory →
-        ξ ∈ (rawAlternatingScheduledStageApprox
-          (Base := Base) (Const := Const) S hLayer hStage hθStage hNot M).theory :=
-      rawAlternatingScheduledStageApprox_mono
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot hNM
-    exact provable_mono (Const := WithParams Const) hMono hExN
-  obtain ⟨t, ht⟩ :=
-    rawAlternatingScheduledStageApprox_exists_witness_succ
-      (Base := Base) (Const := Const) S hLayer hStage hθStage hNot M
-      hBodyLayer hBodyStage hExM
-  refine ⟨t, ?_⟩
-  exact ClosedTheorySet.subset_provableClosure
-    (Const := WithParams Const)
-    (rawAlternatingScheduledStageLimit
-      (Base := Base) (Const := Const) S hLayer hStage hθStage hNot)
-    (rawAlternatingScheduledStageApprox_subset_limit
-      (Base := Base) (Const := Const) S hLayer hStage hθStage hNot (M + 1) ht)
+      (⟨σ, φ⟩ : Body Const) :=
+    BodyAvoidsParamStagesFromAt.mono (by dsimp [M]; omega)
+      (BodyAvoidsParamStagesFromAt.of_maxParam ℓ (⟨σ, φ⟩ : Body Const))
+  have hExM := provable_mono (Const := WithParams Const)
+    (fun h => rawAlternatingScheduledStageApprox_mono S hLayer hStage hθStage hNot
+      (le_max_left N (maxParam φ)) h) hExN
+  obtain ⟨t, ht⟩ := rawAlternatingScheduledStageApprox_exists_witness_succ
+    S hLayer hStage hθStage hNot M hBodyLayer hBodyStage hExM
+  exact ⟨M + 1, t, ht⟩
 
 /-- The deductive closure of the scheduler-indexed raw limit is a closed,
 consistent, supported-prime, supported-witnessed extension that still omits the
@@ -2626,34 +2342,20 @@ theorem exists_closed_supported_prime_rawAlternatingScheduledStageLimit_separati
         (.ex φ : ClosedFormula (WithParams Const)) ∈ U →
           ∃ t : ClosedTerm (WithParams Const) σ,
             instantiate (Base := Base) t φ ∈ U) ∧
-      θ ∉ U := by
-  let L : ClosedTheorySet (WithParams Const) :=
-    rawAlternatingScheduledStageLimit
-      (Base := Base) (Const := Const) S hLayer hStage hθStage hNot
-  let U : ClosedTheorySet (WithParams Const) :=
-    ClosedTheorySet.provableClosure (Const := WithParams Const) L
-  refine ⟨U, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro ψ hψ
-    exact ClosedTheorySet.subset_provableClosure
-      (Const := WithParams Const) L
-      (subset_rawAlternatingScheduledStageLimit
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot hψ)
-  · exact ClosedTheorySet.provableClosure_deductivelyClosed
-      (Const := WithParams Const) L
-  · exact ClosedTheorySet.provableClosure_consistent
-      (Const := WithParams Const)
-      (rawAlternatingScheduledStageLimit_consistent
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot)
-  · intro φ ψ hPair hOr
-    exact rawAlternatingScheduledStageLimit_prime_or_supported
-      (Base := Base) (Const := Const) S hLayer hStage hθStage hNot hPair hOr
-  · intro σ φ hBody hEx
-    exact rawAlternatingScheduledStageLimit_exists_witness_supported
-      (Base := Base) (Const := Const) S hLayer hStage hθStage hNot hBody hEx
-  · exact ClosedTheorySet.not_mem_provableClosure_of_not_provable
-      (Const := WithParams Const)
-      (rawAlternatingScheduledStageLimit_omits
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot)
+      θ ∉ U :=
+  let L := rawAlternatingScheduledStageLimit S hLayer hStage hθStage hNot
+  ⟨ClosedTheorySet.provableClosure L,
+    fun hψ => ClosedTheorySet.subset_provableClosure L
+      (subset_rawAlternatingScheduledStageLimit S hLayer hStage hθStage hNot hψ),
+    ClosedTheorySet.provableClosure_deductivelyClosed L,
+    ClosedTheorySet.provableClosure_consistent
+      (rawAlternatingScheduledStageLimit_consistent S hLayer hStage hθStage hNot),
+    fun hPair hOr =>
+      rawAlternatingScheduledStageLimit_prime_or_supported S hLayer hStage hθStage hNot hPair hOr,
+    fun hBody hEx =>
+      rawAlternatingScheduledStageLimit_exists_witness_supported S hLayer hStage hθStage hNot hBody hEx,
+    ClosedTheorySet.not_mem_provableClosure_of_not_provable
+      (rawAlternatingScheduledStageLimit_omits S hLayer hStage hθStage hNot)⟩
 
 /-- Package the scheduler-indexed raw limit as a supported presented world at
 the successor level. -/
@@ -2668,39 +2370,23 @@ theorem exists_supported_presented_rawAlternatingScheduledStageLimit_separating
     ∃ W : SupportedPresentedIntuitionisticWorld (Base := Base) Const,
       W.level = ℓ + 1 ∧
       (∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ T → ψ ∈ W.carrier) ∧
-      θ ∉ W.carrier := by
-  let L : ClosedTheorySet (WithParams Const) :=
-    rawAlternatingScheduledStageLimit
-      (Base := Base) (Const := Const) S hLayer hStage hθStage hNot
-  let W : SupportedPresentedIntuitionisticWorld (Base := Base) Const :=
-    { level := ℓ + 1
-      raw := L
-      raw_avoids_future :=
-        rawAlternatingScheduledStageLimit_avoids_future_layers
-          (Base := Base) (Const := Const) S hLayer hStage hθStage hNot
-      consistent :=
-        ClosedTheorySet.provableClosure_consistent
-          (Const := WithParams Const)
-          (rawAlternatingScheduledStageLimit_consistent
-            (Base := Base) (Const := Const) S hLayer hStage hθStage hNot)
-      supported_prime_or := by
-        intro φ ψ hPair hOr
-        exact rawAlternatingScheduledStageLimit_prime_or_supported
-          (Base := Base) (Const := Const) S hLayer hStage hθStage hNot hPair hOr
-      supported_exists_witness := by
-        intro σ φ hBody hEx
-        exact rawAlternatingScheduledStageLimit_exists_witness_supported
-          (Base := Base) (Const := Const) S hLayer hStage hθStage hNot hBody hEx }
-  refine ⟨W, rfl, ?_, ?_⟩
-  · intro ψ hψ
-    exact ClosedTheorySet.subset_provableClosure
-      (Const := WithParams Const) L
-      (subset_rawAlternatingScheduledStageLimit
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot hψ)
-  · exact ClosedTheorySet.not_mem_provableClosure_of_not_provable
-      (Const := WithParams Const)
-      (rawAlternatingScheduledStageLimit_omits
-        (Base := Base) (Const := Const) S hLayer hStage hθStage hNot)
+      θ ∉ W.carrier :=
+  let L := rawAlternatingScheduledStageLimit S hLayer hStage hθStage hNot
+  ⟨{ level := ℓ + 1
+     raw := L
+     raw_avoids_future :=
+       rawAlternatingScheduledStageLimit_avoids_future_layers S hLayer hStage hθStage hNot
+     consistent := ClosedTheorySet.provableClosure_consistent
+       (rawAlternatingScheduledStageLimit_consistent S hLayer hStage hθStage hNot)
+     supported_prime_or := fun hPair hOr =>
+       rawAlternatingScheduledStageLimit_prime_or_supported S hLayer hStage hθStage hNot hPair hOr
+     supported_exists_witness := fun hBody hEx =>
+       rawAlternatingScheduledStageLimit_exists_witness_supported S hLayer hStage hθStage hNot hBody hEx },
+    rfl,
+    fun hψ => ClosedTheorySet.subset_provableClosure L
+      (subset_rawAlternatingScheduledStageLimit S hLayer hStage hθStage hNot hψ),
+    ClosedTheorySet.not_mem_provableClosure_of_not_provable
+      (rawAlternatingScheduledStageLimit_omits S hLayer hStage hθStage hNot)⟩
 
 /-- Scheduler-based supported successor for an existing presented world. -/
 theorem PresentedIntuitionisticWorld.exists_supported_successor_separating
@@ -2741,6 +2427,37 @@ theorem SupportedPresentedIntuitionisticWorld.not_provable_of_not_imp_mem
     provable_imp_of_insert (Const := WithParams Const) hInsert
   exact hNotImp hImpRaw
 
+/-- Shared implication-successor construction at any layer `m ≥ W.level` above
+both `φ` and `ψ`. -/
+private theorem SupportedPresentedIntuitionisticWorld.exists_supported_successor_for_imp_at
+    (W : SupportedPresentedIntuitionisticWorld Const)
+    {m : Nat} (S : RawAlternatingStageScheduler (Base := Base) (Const := Const) m)
+    {φ ψ : ClosedFormula (WithParams Const)}
+    (hm : W.level ≤ m)
+    (hφ : FormulaAvoidsParamLayersFrom (Base := Base) (Const := Const) m φ)
+    (hψ : FormulaAvoidsParamLayersFrom (Base := Base) (Const := Const) m ψ)
+    (hNotImp : (.imp φ ψ : ClosedFormula (WithParams Const)) ∉ W.carrier) :
+    ∃ W' : SupportedPresentedIntuitionisticWorld (Base := Base) Const,
+      W'.level = m + 1 ∧
+      (∀ {χ : ClosedFormula (WithParams Const)}, χ ∈ W.raw → χ ∈ W'.carrier) ∧
+      φ ∈ W'.carrier ∧
+      ψ ∉ W'.carrier := by
+  have hRawAt : AvoidsParamLayersFrom (Base := Base) (Const := Const) m W.raw :=
+    AvoidsParamLayersFrom.mono hm W.raw_avoids_future
+  obtain ⟨W', hLevel, hExt, hOmit⟩ :=
+    exists_supported_presented_rawAlternatingScheduledStageLimit_separating
+      (Base := Base) (Const := Const) (ℓ := m) (T := insert φ W.raw) S
+      (AvoidsParamLayersFrom.insert
+        (AvoidsParamLayersFrom.mono (Nat.le_succ m) hRawAt)
+        (FormulaAvoidsParamLayersFrom.mono (Nat.le_succ m) hφ))
+      (AvoidsParamStagesFrom.insert
+        (AvoidsParamLayersFrom.to_stages hRawAt)
+        (FormulaAvoidsParamLayersFrom.to_stages hφ))
+      (FormulaAvoidsParamLayersFrom.to_stages hψ)
+      (W.not_provable_of_not_imp_mem hNotImp)
+  exact ⟨W', hLevel, fun hχ => hExt (Set.mem_insert_of_mem φ hχ),
+    hExt (Set.mem_insert φ W.raw), hOmit⟩
+
 /-- Scheduler-based implication successor for supported presented worlds.  If
 `φ → ψ` is absent, the successor extends the raw base plus `φ` and still omits
 `ψ`, while preserving the raw support interface needed by the Kripke frame. -/
@@ -2755,42 +2472,8 @@ theorem SupportedPresentedIntuitionisticWorld.exists_supported_successor_for_imp
       W'.level = W.level + 1 ∧
       (∀ {χ : ClosedFormula (WithParams Const)}, χ ∈ W.raw → χ ∈ W'.carrier) ∧
       φ ∈ W'.carrier ∧
-      ψ ∉ W'.carrier := by
-  have hRawLayer : AvoidsParamLayersFrom
-      (Base := Base) (Const := Const) (W.level + 1) W.raw :=
-    AvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const) (Nat.le_succ W.level) W.raw_avoids_future
-  have hφLayer : FormulaAvoidsParamLayersFrom
-      (Base := Base) (Const := Const) (W.level + 1) φ :=
-    FormulaAvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const) (Nat.le_succ W.level) hφ
-  have hLayer : AvoidsParamLayersFrom
-      (Base := Base) (Const := Const) (W.level + 1) (insert φ W.raw) :=
-    AvoidsParamLayersFrom.insert
-      (Base := Base) (Const := Const) hRawLayer hφLayer
-  have hStage : AvoidsParamStagesFrom
-      (Base := Base) (Const := Const) W.level 0 (insert φ W.raw) :=
-    AvoidsParamStagesFrom.insert
-      (Base := Base) (Const := Const)
-      (AvoidsParamLayersFrom.to_stages
-        (Base := Base) (Const := Const) W.raw_avoids_future)
-      (FormulaAvoidsParamLayersFrom.to_stages
-        (Base := Base) (Const := Const) hφ)
-  have hψStage : FormulaAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) W.level 0 ψ :=
-    FormulaAvoidsParamLayersFrom.to_stages
-      (Base := Base) (Const := Const) hψ
-  have hNot : ¬ Provable (Const := WithParams Const) (insert φ W.raw) ψ :=
-    SupportedPresentedIntuitionisticWorld.not_provable_of_not_imp_mem
-      (Base := Base) (Const := Const) W hNotImp
-  obtain ⟨W', hLevel, hExt, hOmit⟩ :=
-    exists_supported_presented_rawAlternatingScheduledStageLimit_separating
-      (Base := Base) (Const := Const) (ℓ := W.level) (T := insert φ W.raw)
-      S hLayer hStage hψStage hNot
-  refine ⟨W', hLevel, ?_, ?_, hOmit⟩
-  · intro χ hχ
-    exact hExt (Set.mem_insert_of_mem φ hχ)
-  · exact hExt (Set.mem_insert φ W.raw)
+      ψ ∉ W'.carrier :=
+  W.exists_supported_successor_for_imp_at S (le_refl W.level) hφ hψ hNotImp
 
 /-- Scheduler-based implication successor at any sufficiently high layer.  This
 is the version used by the full canonical implication clause when the
@@ -2808,60 +2491,11 @@ theorem SupportedPresentedIntuitionisticWorld.exists_supported_successor_for_imp
       W'.level = m + 1 ∧
       (∀ {χ : ClosedFormula (WithParams Const)}, χ ∈ W.raw → χ ∈ W'.carrier) ∧
       φ ∈ W'.carrier ∧
-      ψ ∉ W'.carrier := by
-  have hRawLayer : AvoidsParamLayersFrom
-      (Base := Base) (Const := Const) (m + 1) W.raw :=
-    AvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const) (by omega) W.raw_avoids_future
-  have hRawStageLayer : AvoidsParamLayersFrom
-      (Base := Base) (Const := Const) m W.raw :=
-    AvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const) hm W.raw_avoids_future
-  have hφLayer : FormulaAvoidsParamLayersFrom
-      (Base := Base) (Const := Const) (m + 1) φ :=
-    FormulaAvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const) (by omega)
-      (FormulaAvoidsParamLayersFrom.mono
-        (Base := Base) (Const := Const) hφMax
-        (FormulaAvoidsParamLayersFrom.of_maxParam
-          (Base := Base) (Const := Const) φ))
-  have hφStageLayer : FormulaAvoidsParamLayersFrom
-      (Base := Base) (Const := Const) m φ :=
-    FormulaAvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const) hφMax
-      (FormulaAvoidsParamLayersFrom.of_maxParam
-        (Base := Base) (Const := Const) φ)
-  have hLayer : AvoidsParamLayersFrom
-      (Base := Base) (Const := Const) (m + 1) (insert φ W.raw) :=
-    AvoidsParamLayersFrom.insert
-      (Base := Base) (Const := Const) hRawLayer hφLayer
-  have hStage : AvoidsParamStagesFrom
-      (Base := Base) (Const := Const) m 0 (insert φ W.raw) :=
-    AvoidsParamStagesFrom.insert
-      (Base := Base) (Const := Const)
-      (AvoidsParamLayersFrom.to_stages
-        (Base := Base) (Const := Const) hRawStageLayer)
-      (FormulaAvoidsParamLayersFrom.to_stages
-        (Base := Base) (Const := Const) hφStageLayer)
-  have hψStage : FormulaAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) m 0 ψ :=
-    FormulaAvoidsParamLayersFrom.to_stages
-      (Base := Base) (Const := Const)
-      (FormulaAvoidsParamLayersFrom.mono
-        (Base := Base) (Const := Const) hψMax
-        (FormulaAvoidsParamLayersFrom.of_maxParam
-          (Base := Base) (Const := Const) ψ))
-  have hNot : ¬ Provable (Const := WithParams Const) (insert φ W.raw) ψ :=
-    SupportedPresentedIntuitionisticWorld.not_provable_of_not_imp_mem
-      (Base := Base) (Const := Const) W hNotImp
-  obtain ⟨W', hLevel, hExt, hOmit⟩ :=
-    exists_supported_presented_rawAlternatingScheduledStageLimit_separating
-      (Base := Base) (Const := Const) (ℓ := m) (T := insert φ W.raw)
-      S hLayer hStage hψStage hNot
-  refine ⟨W', hLevel, ?_, ?_, hOmit⟩
-  · intro χ hχ
-    exact hExt (Set.mem_insert_of_mem φ hχ)
-  · exact hExt (Set.mem_insert φ W.raw)
+      ψ ∉ W'.carrier :=
+  W.exists_supported_successor_for_imp_at S hm
+    (FormulaAvoidsParamLayersFrom.mono hφMax (FormulaAvoidsParamLayersFrom.of_maxParam φ))
+    (FormulaAvoidsParamLayersFrom.mono hψMax (FormulaAvoidsParamLayersFrom.of_maxParam ψ))
+    hNotImp
 
 /-- If an implication is absent from the closed carrier of a full presented
 world, then adding the antecedent to the raw base cannot derive the consequent. -/
@@ -2951,60 +2585,6 @@ theorem SupportedPresentedIntuitionisticWorld.exists_supported_successor_for_all
     (Base := Base) (Const := Const) (ℓ := m + 1) (T := W.raw)
     S hRawLayer hStage hθStage hNotθ
 
-/-- Finite prefixes of the stage-indexed raw alternating construction.  The
-outer layer bound stays fixed, while the future-stage bound advances by the
-prefix length. -/
-theorem exists_raw_alternating_stage_prefix
-    (N : Nat) {ℓ : Nat} {T : ClosedTheorySet (WithParams Const)}
-    (bodyEnum : Nat → Body Const)
-    (hfair : BodyFairAfter (Const := Const) bodyEnum)
-    (pairEnum : Nat → ClosedFormulaPair Const)
-    {θ : ClosedFormula (WithParams Const)}
-    (hLayer : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) T)
-    (hStage : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ 0 T)
-    (hBodyLayer : BodyAvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) bodyEnum)
-    (hBodyStage : BodyAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ 0 bodyEnum)
-    (hPairLayer : FormulaPairAvoidsParamLayersFrom
-      (Base := Base) (Const := Const) (ℓ + 1) pairEnum)
-    (hPairStage : FormulaPairAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) ℓ 0 pairEnum)
-    (hθStage : FormulaAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ 0 θ)
-    (hNot : ¬ Provable (Const := WithParams Const) T θ) :
-    ∃ R : ClosedTheorySet (WithParams Const),
-      (∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ T → ψ ∈ R) ∧
-      ¬ Provable (Const := WithParams Const) R θ ∧
-      AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) R ∧
-      AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ N R := by
-  induction N with
-  | zero =>
-      refine ⟨T, ?_, hNot, hLayer, ?_⟩
-      · intro ψ hψ
-        exact hψ
-      · simpa using hStage
-  | succ N ih =>
-      obtain ⟨R, hExt, hOmit, hAvoidLayer, hAvoidStage⟩ := ih
-      have hBodyStageN : BodyAvoidsParamStagesFrom
-          (Base := Base) (Const := Const) ℓ (N + 1) bodyEnum := by
-        exact BodyAvoidsParamStagesFrom.mono
-          (Base := Base) (Const := Const) (by omega) hBodyStage
-      have hPairStageN : FormulaPairAvoidsParamStagesFrom
-          (Base := Base) (Const := Const) ℓ N pairEnum := by
-        exact FormulaPairAvoidsParamStagesFrom.mono
-          (Base := Base) (Const := Const) (by omega) hPairStage
-      have hθStageN : FormulaAvoidsParamStagesFrom
-          (Base := Base) (Const := Const) ℓ N θ := by
-        exact FormulaAvoidsParamStagesFrom.mono
-          (Base := Base) (Const := Const) (by omega) hθStage
-      obtain ⟨R', hStepExt, hStepOmit, hStepLayer, hStepStage, _hWitness, _hBranch⟩ :=
-        exists_raw_alternating_stage_step
-          (Base := Base) (Const := Const) (ℓ := ℓ) (s := N) (T := R)
-          bodyEnum hfair pairEnum N hAvoidLayer hAvoidStage hBodyLayer hBodyStageN
-          hPairLayer hPairStageN hθStageN hOmit
-      refine ⟨R', ?_, hStepOmit, hStepLayer, ?_⟩
-      · intro ψ hψ
-        exact hStepExt (hExt hψ)
-      · simpa using hStepStage
-
 /-- A proof-carrying finite approximation to the stage-indexed raw alternating
 construction.  The outer support bound stays fixed at `ℓ + 1`; the stage bound
 advances with the approximation index. -/
@@ -3016,6 +2596,42 @@ structure RawAlternatingStageApprox
   omits : ¬ Provable (Const := WithParams Const) theory θ
   avoids_layer : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) theory
   avoids_stage : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ N theory
+
+private theorem stageStepExists
+    {ℓ : Nat} {T : ClosedTheorySet (WithParams Const)}
+    (bodyEnum : Nat → Body Const)
+    (hfair : BodyFairAfter (Const := Const) bodyEnum)
+    (pairEnum : Nat → ClosedFormulaPair Const)
+    {θ : ClosedFormula (WithParams Const)}
+    (hBodyLayer : BodyAvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) bodyEnum)
+    (hBodyStage : BodyAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ 0 bodyEnum)
+    (hPairLayer : FormulaPairAvoidsParamLayersFrom
+      (Base := Base) (Const := Const) (ℓ + 1) pairEnum)
+    (hPairStage : FormulaPairAvoidsParamStagesFrom
+      (Base := Base) (Const := Const) ℓ 0 pairEnum)
+    (hθStage : FormulaAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ 0 θ)
+    (N : Nat)
+    (prev : RawAlternatingStageApprox (Base := Base) (Const := Const) ℓ T θ N) :
+    ∃ R : ClosedTheorySet (WithParams Const),
+      (∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ prev.theory → ψ ∈ R) ∧
+      ¬ Provable (Const := WithParams Const) R θ ∧
+      AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) R ∧
+      AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (N + 1) R ∧
+      (∀ {σ : Ty Base} {φ : Formula (WithParams Const) [σ]},
+        Provable (Const := WithParams Const) R (.ex φ) →
+          ∃ t : ClosedTerm (WithParams Const) σ, instantiate (Base := Base) t φ ∈ R) ∧
+      (Provable (Const := WithParams Const) prev.theory (.or (pairEnum N).1 (pairEnum N).2) →
+        ∃ δ : ClosedFormula (WithParams Const),
+          (δ = (pairEnum N).1 ∨ δ = (pairEnum N).2) ∧ δ ∈ R) :=
+  exists_raw_alternating_stage_step
+    (Base := Base) (Const := Const) (ℓ := ℓ) (s := N) (T := prev.theory)
+    bodyEnum hfair pairEnum N prev.avoids_layer prev.avoids_stage
+    hBodyLayer
+    (BodyAvoidsParamStagesFrom.mono (by omega) hBodyStage)
+    hPairLayer
+    (FormulaPairAvoidsParamStagesFrom.mono (by omega) hPairStage)
+    (FormulaAvoidsParamStagesFrom.mono (by omega) hθStage)
+    prev.omits
 
 /-- A coherent chosen sequence of stage-indexed finite approximations.  It is
 the fixed-outer-layer replacement for the older layer-consuming approximation
@@ -3039,41 +2655,49 @@ noncomputable def rawAlternatingStageApprox
     (N : Nat) → RawAlternatingStageApprox (Base := Base) (Const := Const) ℓ T θ N
   | 0 =>
       { theory := T
-        base_subset := by intro ψ hψ; exact hψ
+        base_subset := fun hψ => hψ
         omits := hNot
         avoids_layer := hLayer
-        avoids_stage := by simpa using hStage }
+        avoids_stage := hStage }
   | N + 1 =>
-      let prev :=
-        rawAlternatingStageApprox
-          bodyEnum hfair pairEnum hLayer hStage hBodyLayer hBodyStage
-          hPairLayer hPairStage hθStage hNot N
-      have hBodyStageN : BodyAvoidsParamStagesFrom
-          (Base := Base) (Const := Const) ℓ (N + 1) bodyEnum := by
-        exact BodyAvoidsParamStagesFrom.mono
-          (Base := Base) (Const := Const) (by omega) hBodyStage
-      have hPairStageN : FormulaPairAvoidsParamStagesFrom
-          (Base := Base) (Const := Const) ℓ N pairEnum := by
-        exact FormulaPairAvoidsParamStagesFrom.mono
-          (Base := Base) (Const := Const) (by omega) hPairStage
-      have hθStageN : FormulaAvoidsParamStagesFrom
-          (Base := Base) (Const := Const) ℓ N θ := by
-        exact FormulaAvoidsParamStagesFrom.mono
-          (Base := Base) (Const := Const) (by omega) hθStage
-      let stepExists :=
-        exists_raw_alternating_stage_step
-          (Base := Base) (Const := Const) (ℓ := ℓ) (s := N) (T := prev.theory)
-          bodyEnum hfair pairEnum N prev.avoids_layer prev.avoids_stage
-          hBodyLayer hBodyStageN hPairLayer hPairStageN hθStageN prev.omits
-      let R := Classical.choose stepExists
-      have hR := Classical.choose_spec stepExists
-      { theory := R
-        base_subset := by
-          intro ψ hψ
-          exact hR.1 (prev.base_subset hψ)
+      let prev := rawAlternatingStageApprox bodyEnum hfair pairEnum hLayer hStage
+        hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot N
+      let stepExists := stageStepExists bodyEnum hfair pairEnum
+        hBodyLayer hBodyStage hPairLayer hPairStage hθStage N prev
+      let hR := Classical.choose_spec stepExists
+      { theory := Classical.choose stepExists
+        base_subset := fun hψ => hR.1 (prev.base_subset hψ)
         omits := hR.2.1
         avoids_layer := hR.2.2.1
         avoids_stage := hR.2.2.2.1 }
+
+/-- Finite prefixes of the stage-indexed raw alternating construction.  The
+outer layer bound stays fixed, while the future-stage bound advances by the
+prefix length. -/
+theorem exists_raw_alternating_stage_prefix
+    (N : Nat) {ℓ : Nat} {T : ClosedTheorySet (WithParams Const)}
+    (bodyEnum : Nat → Body Const)
+    (hfair : BodyFairAfter (Const := Const) bodyEnum)
+    (pairEnum : Nat → ClosedFormulaPair Const)
+    {θ : ClosedFormula (WithParams Const)}
+    (hLayer : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) T)
+    (hStage : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ 0 T)
+    (hBodyLayer : BodyAvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) bodyEnum)
+    (hBodyStage : BodyAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ 0 bodyEnum)
+    (hPairLayer : FormulaPairAvoidsParamLayersFrom
+      (Base := Base) (Const := Const) (ℓ + 1) pairEnum)
+    (hPairStage : FormulaPairAvoidsParamStagesFrom
+      (Base := Base) (Const := Const) ℓ 0 pairEnum)
+    (hθStage : FormulaAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ 0 θ)
+    (hNot : ¬ Provable (Const := WithParams Const) T θ) :
+    ∃ R : ClosedTheorySet (WithParams Const),
+      (∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ T → ψ ∈ R) ∧
+      ¬ Provable (Const := WithParams Const) R θ ∧
+      AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) R ∧
+      AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ N R :=
+  let a := rawAlternatingStageApprox bodyEnum hfair pairEnum hLayer hStage
+    hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot N
+  ⟨a.theory, a.base_subset, a.omits, a.avoids_layer, a.avoids_stage⟩
 
 /-- Adjacent monotonicity of the chosen stage-indexed approximation chain. -/
 theorem rawAlternatingStageApprox_subset_succ
@@ -3099,33 +2723,11 @@ theorem rawAlternatingStageApprox_subset_succ
         hBodyStage hPairLayer hPairStage hθStage hNot N).theory →
       ψ ∈ (rawAlternatingStageApprox
         (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-        hBodyStage hPairLayer hPairStage hθStage hNot (N + 1)).theory := by
-  intro ψ hψ
-  let prev :=
-    rawAlternatingStageApprox
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-      hBodyStage hPairLayer hPairStage hθStage hNot N
-  change ψ ∈ prev.theory at hψ
-  have hBodyStageN : BodyAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) ℓ (N + 1) bodyEnum := by
-    exact BodyAvoidsParamStagesFrom.mono
-      (Base := Base) (Const := Const) (by omega) hBodyStage
-  have hPairStageN : FormulaPairAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) ℓ N pairEnum := by
-    exact FormulaPairAvoidsParamStagesFrom.mono
-      (Base := Base) (Const := Const) (by omega) hPairStage
-  have hθStageN : FormulaAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) ℓ N θ := by
-    exact FormulaAvoidsParamStagesFrom.mono
-      (Base := Base) (Const := Const) (by omega) hθStage
-  let stepExists :=
-    exists_raw_alternating_stage_step
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := N) (T := prev.theory)
-      bodyEnum hfair pairEnum N prev.avoids_layer prev.avoids_stage
-      hBodyLayer hBodyStageN hPairLayer hPairStageN hθStageN prev.omits
-  have hR := Classical.choose_spec stepExists
-  change ψ ∈ Classical.choose stepExists
-  exact hR.1 hψ
+        hBodyStage hPairLayer hPairStage hθStage hNot (N + 1)).theory :=
+  (Classical.choose_spec (stageStepExists bodyEnum hfair pairEnum
+    hBodyLayer hBodyStage hPairLayer hPairStage hθStage N
+    (rawAlternatingStageApprox bodyEnum hfair pairEnum hLayer hStage
+      hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot N))).1
 
 /-- If the selected disjunction is provable at a stage-indexed raw
 approximation, the next approximation contains one of its disjuncts. -/
@@ -3155,35 +2757,11 @@ theorem rawAlternatingStageApprox_or_branch_succ
       (δ = (pairEnum N).1 ∨ δ = (pairEnum N).2) ∧
         δ ∈ (rawAlternatingStageApprox
           (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-          hBodyStage hPairLayer hPairStage hθStage hNot (N + 1)).theory := by
-  let prev :=
-    rawAlternatingStageApprox
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-      hBodyStage hPairLayer hPairStage hθStage hNot N
-  change Provable (Const := WithParams Const) prev.theory
-      (.or (pairEnum N).1 (pairEnum N).2) at hOr
-  have hBodyStageN : BodyAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) ℓ (N + 1) bodyEnum := by
-    exact BodyAvoidsParamStagesFrom.mono
-      (Base := Base) (Const := Const) (by omega) hBodyStage
-  have hPairStageN : FormulaPairAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) ℓ N pairEnum := by
-    exact FormulaPairAvoidsParamStagesFrom.mono
-      (Base := Base) (Const := Const) (by omega) hPairStage
-  have hθStageN : FormulaAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) ℓ N θ := by
-    exact FormulaAvoidsParamStagesFrom.mono
-      (Base := Base) (Const := Const) (by omega) hθStage
-  let stepExists :=
-    exists_raw_alternating_stage_step
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := N) (T := prev.theory)
-      bodyEnum hfair pairEnum N prev.avoids_layer prev.avoids_stage
-      hBodyLayer hBodyStageN hPairLayer hPairStageN hθStageN prev.omits
-  have hR := Classical.choose_spec stepExists
-  obtain ⟨δ, hδchoice, hδmem⟩ := hR.2.2.2.2.2 hOr
-  refine ⟨δ, hδchoice, ?_⟩
-  change δ ∈ Classical.choose stepExists
-  exact hδmem
+          hBodyStage hPairLayer hPairStage hθStage hNot (N + 1)).theory :=
+  (Classical.choose_spec (stageStepExists bodyEnum hfair pairEnum
+    hBodyLayer hBodyStage hPairLayer hPairStage hθStage N
+    (rawAlternatingStageApprox bodyEnum hfair pairEnum hLayer hStage
+      hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot N))).2.2.2.2.2 hOr
 
 /-- The next chosen stage-indexed approximation witnesses any existential
 already provable at the current approximation. -/
@@ -3213,33 +2791,12 @@ theorem rawAlternatingStageApprox_exists_witness_succ
       instantiate (Base := Base) t φ ∈
         (rawAlternatingStageApprox
           (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-          hBodyStage hPairLayer hPairStage hθStage hNot (N + 1)).theory := by
-  let prev :=
-    rawAlternatingStageApprox
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-      hBodyStage hPairLayer hPairStage hθStage hNot N
-  change Provable (Const := WithParams Const) prev.theory (.ex φ) at hEx
-  have hBodyStageN : BodyAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) ℓ (N + 1) bodyEnum := by
-    exact BodyAvoidsParamStagesFrom.mono
-      (Base := Base) (Const := Const) (by omega) hBodyStage
-  have hPairStageN : FormulaPairAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) ℓ N pairEnum := by
-    exact FormulaPairAvoidsParamStagesFrom.mono
-      (Base := Base) (Const := Const) (by omega) hPairStage
-  have hθStageN : FormulaAvoidsParamStagesFrom
-      (Base := Base) (Const := Const) ℓ N θ := by
-    exact FormulaAvoidsParamStagesFrom.mono
-      (Base := Base) (Const := Const) (by omega) hθStage
-  let stepExists :=
-    exists_raw_alternating_stage_step
-      (Base := Base) (Const := Const) (ℓ := ℓ) (s := N) (T := prev.theory)
-      bodyEnum hfair pairEnum N prev.avoids_layer prev.avoids_stage
-      hBodyLayer hBodyStageN hPairLayer hPairStageN hθStageN prev.omits
-  have hR := Classical.choose_spec stepExists
-  have hExR : Provable (Const := WithParams Const) (Classical.choose stepExists) (.ex φ) :=
-    provable_mono (Const := WithParams Const) hR.1 hEx
-  exact hR.2.2.2.2.1 hExR
+          hBodyStage hPairLayer hPairStage hθStage hNot (N + 1)).theory :=
+  let hR := Classical.choose_spec (stageStepExists bodyEnum hfair pairEnum
+    hBodyLayer hBodyStage hPairLayer hPairStage hθStage N
+    (rawAlternatingStageApprox bodyEnum hfair pairEnum hLayer hStage
+      hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot N))
+  hR.2.2.2.2.1 (provable_mono (Const := WithParams Const) hR.1 hEx)
 
 /-- Monotonicity of the chosen stage-indexed approximation chain. -/
 theorem rawAlternatingStageApprox_mono
@@ -3265,16 +2822,10 @@ theorem rawAlternatingStageApprox_mono
         hBodyStage hPairLayer hPairStage hθStage hNot m).theory →
       ψ ∈ (rawAlternatingStageApprox
         (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-        hBodyStage hPairLayer hPairStage hθStage hNot n).theory := by
-  induction n, hmn using Nat.le_induction with
-  | base =>
-      intro ψ hψ
-      exact hψ
-  | succ n _ ih =>
-      intro ψ hψ
-      exact rawAlternatingStageApprox_subset_succ
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-        hBodyStage hPairLayer hPairStage hθStage hNot n (ih hψ)
+        hBodyStage hPairLayer hPairStage hθStage hNot n).theory :=
+  theoryChain_mono
+    (fun k => rawAlternatingStageApprox_subset_succ bodyEnum hfair pairEnum hLayer hStage
+      hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot k) hmn
 
 /-- The fixed-outer-layer raw limit of the chosen stage-indexed approximation
 chain. -/
@@ -3295,9 +2846,9 @@ noncomputable def rawAlternatingStageLimit
     (hθStage : FormulaAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ 0 θ)
     (hNot : ¬ Provable (Const := WithParams Const) T θ) :
     ClosedTheorySet (WithParams Const) :=
-  {ψ | ∃ N, ψ ∈ (rawAlternatingStageApprox
-    (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-    hBodyStage hPairLayer hPairStage hθStage hNot N).theory}
+  theoryChainLimit fun N =>
+    (rawAlternatingStageApprox bodyEnum hfair pairEnum hLayer hStage
+      hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot N).theory
 
 /-- The initial raw base is included in the stage-indexed raw limit. -/
 theorem subset_rawAlternatingStageLimit
@@ -3319,12 +2870,9 @@ theorem subset_rawAlternatingStageLimit
     ∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ T →
       ψ ∈ rawAlternatingStageLimit
         (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-        hBodyStage hPairLayer hPairStage hθStage hNot := by
-  intro ψ hψ
-  refine ⟨0, ?_⟩
-  exact (rawAlternatingStageApprox
-    (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-    hBodyStage hPairLayer hPairStage hθStage hNot 0).base_subset hψ
+        hBodyStage hPairLayer hPairStage hθStage hNot := fun hψ =>
+  ⟨0, (rawAlternatingStageApprox bodyEnum hfair pairEnum hLayer hStage
+    hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot 0).base_subset hψ⟩
 
 /-- Every finite stage-indexed raw approximation is included in the limit. -/
 theorem rawAlternatingStageApprox_subset_limit
@@ -3350,9 +2898,8 @@ theorem rawAlternatingStageApprox_subset_limit
         hBodyStage hPairLayer hPairStage hθStage hNot N).theory →
       ψ ∈ rawAlternatingStageLimit
         (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-        hBodyStage hPairLayer hPairStage hθStage hNot := by
-  intro ψ hψ
-  exact ⟨N, hψ⟩
+        hBodyStage hPairLayer hPairStage hθStage hNot := fun hψ =>
+  ⟨N, hψ⟩
 
 /-- The stage-indexed raw limit preserves the fixed outer support bound. -/
 theorem rawAlternatingStageLimit_avoids_future_layers
@@ -3374,12 +2921,9 @@ theorem rawAlternatingStageLimit_avoids_future_layers
     AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1)
       (rawAlternatingStageLimit
         (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-        hBodyStage hPairLayer hPairStage hθStage hNot) := by
-  intro ψ hψ σ m k hm
-  rcases hψ with ⟨N, hψN⟩
-  exact (rawAlternatingStageApprox
-    (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-    hBodyStage hPairLayer hPairStage hθStage hNot N).avoids_layer ψ hψN σ m k hm
+        hBodyStage hPairLayer hPairStage hθStage hNot) := fun ψ ⟨N, hψN⟩ σ m k hm =>
+  (rawAlternatingStageApprox bodyEnum hfair pairEnum hLayer hStage
+    hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot N).avoids_layer ψ hψN σ m k hm
 
 /-- A finite list of formulas from the stage-indexed raw limit already occurs
 in one finite stage-indexed raw approximation. -/
@@ -3405,25 +2949,10 @@ theorem exists_stage_rawAlternatingStageLimit
         hBodyStage hPairLayer hPairStage hθStage hNot) →
       ∃ N, ∀ ψ ∈ Γ, ψ ∈ (rawAlternatingStageApprox
         (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-        hBodyStage hPairLayer hPairStage hθStage hNot N).theory
-  | [], _ => ⟨0, by intro ψ hψ; cases hψ⟩
-  | a :: Γ, hΓ => by
-      obtain ⟨N, hN⟩ :=
-        exists_stage_rawAlternatingStageLimit
-          bodyEnum hfair pairEnum hLayer hStage hBodyLayer hBodyStage hPairLayer hPairStage
-          hθStage hNot Γ
-          (fun ψ hψ => hΓ ψ (List.mem_cons_of_mem _ hψ))
-      obtain ⟨na, hna⟩ := hΓ a List.mem_cons_self
-      refine ⟨max N na, fun ψ hψ => ?_⟩
-      rcases List.mem_cons.mp hψ with rfl | hψ'
-      · exact rawAlternatingStageApprox_mono
-          (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-          hBodyStage hPairLayer hPairStage hθStage hNot
-          (le_max_right N na) hna
-      · exact rawAlternatingStageApprox_mono
-          (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-          hBodyStage hPairLayer hPairStage hθStage hNot
-          (le_max_left N na) (hN ψ hψ')
+        hBodyStage hPairLayer hPairStage hθStage hNot N).theory :=
+  exists_stage_theoryChainLimit
+    (fun k => rawAlternatingStageApprox_subset_succ bodyEnum hfair pairEnum hLayer hStage
+      hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot k)
 
 /-- The stage-indexed raw limit still omits the target formula. -/
 theorem rawAlternatingStageLimit_omits
@@ -3445,17 +2974,12 @@ theorem rawAlternatingStageLimit_omits
     ¬ Provable (Const := WithParams Const)
       (rawAlternatingStageLimit
         (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-        hBodyStage hPairLayer hPairStage hθStage hNot) θ := by
-  intro hProv
-  rcases hProv with ⟨Γ, hΓ, d⟩
-  obtain ⟨N, hN⟩ :=
-    exists_stage_rawAlternatingStageLimit
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-      hBodyStage hPairLayer hPairStage hθStage hNot Γ hΓ
-  exact (rawAlternatingStageApprox
-    (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-    hBodyStage hPairLayer hPairStage hθStage hNot N).omits
-    ⟨Γ, hN, d⟩
+        hBodyStage hPairLayer hPairStage hθStage hNot) θ :=
+  theoryChainLimit_omits
+    (fun k => rawAlternatingStageApprox_subset_succ bodyEnum hfair pairEnum hLayer hStage
+      hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot k)
+    (fun N => (rawAlternatingStageApprox bodyEnum hfair pairEnum hLayer hStage
+      hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot N).omits)
 
 /-- The stage-indexed raw limit is consistent whenever it omits the target. -/
 theorem rawAlternatingStageLimit_consistent
@@ -3477,14 +3001,10 @@ theorem rawAlternatingStageLimit_consistent
     Consistent (Const := WithParams Const)
       (rawAlternatingStageLimit
         (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-        hBodyStage hPairLayer hPairStage hθStage hNot) := by
-  intro hbot
-  exact rawAlternatingStageLimit_omits
-    (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-    hBodyStage hPairLayer hPairStage hθStage hNot
-    (by
-      rcases hbot with ⟨Γ, hΓ, d⟩
-      exact ⟨Γ, hΓ, ExtDerivation.botE d⟩)
+        hBodyStage hPairLayer hPairStage hθStage hNot) :=
+  theoryChainLimit_consistent
+    (rawAlternatingStageLimit_omits bodyEnum hfair pairEnum hLayer hStage
+      hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot)
 
 /-- The deductive-closure readout of the stage-indexed raw limit is
 disjunction-prime when the pair enumeration is fair. -/
@@ -3518,70 +3038,13 @@ theorem rawAlternatingStageLimit_prime_or
           ψ ∈ ClosedTheorySet.provableClosure (Const := WithParams Const)
             (rawAlternatingStageLimit
               (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-              hBodyStage hPairLayer hPairStage hθStage hNot) := by
-  intro φ ψ hOr
-  rcases hOr with ⟨Γ, hΓ, d⟩
-  obtain ⟨N, hN⟩ :=
-    exists_stage_rawAlternatingStageLimit
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-      hBodyStage hPairLayer hPairStage hθStage hNot Γ hΓ
-  obtain ⟨n, hNn, hpair⟩ := hPairFair (φ, ψ) N
-  have hOrN : Provable (Const := WithParams Const)
-      (rawAlternatingStageApprox
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-        hBodyStage hPairLayer hPairStage hθStage hNot N).theory
-      (.or φ ψ) := ⟨Γ, hN, d⟩
-  have hOrn : Provable (Const := WithParams Const)
-      (rawAlternatingStageApprox
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-        hBodyStage hPairLayer hPairStage hθStage hNot n).theory
-      (.or (pairEnum n).1 (pairEnum n).2) := by
-    have hMono : ∀ {ξ : ClosedFormula (WithParams Const)},
-        ξ ∈ (rawAlternatingStageApprox
-          (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-          hBodyStage hPairLayer hPairStage hθStage hNot N).theory →
-        ξ ∈ (rawAlternatingStageApprox
-          (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-          hBodyStage hPairLayer hPairStage hθStage hNot n).theory :=
-      rawAlternatingStageApprox_mono
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-        hBodyStage hPairLayer hPairStage hθStage hNot hNn
-    have hLift : Provable (Const := WithParams Const)
-        (rawAlternatingStageApprox
-          (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-          hBodyStage hPairLayer hPairStage hθStage hNot n).theory
-        (.or φ ψ) :=
-      provable_mono (Const := WithParams Const) hMono hOrN
-    simpa [hpair] using hLift
-  obtain ⟨δ, hδchoice, hδmem⟩ :=
-    rawAlternatingStageApprox_or_branch_succ
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-      hBodyStage hPairLayer hPairStage hθStage hNot n hOrn
-  have hδlimit : δ ∈ rawAlternatingStageLimit
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-      hBodyStage hPairLayer hPairStage hθStage hNot := by
-    exact rawAlternatingStageApprox_subset_limit
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-      hBodyStage hPairLayer hPairStage hθStage hNot (n + 1) hδmem
-  rcases hδchoice with hδ | hδ
-  · left
-    rw [hpair] at hδ
-    cases hδ
-    exact ClosedTheorySet.subset_provableClosure
-      (Const := WithParams Const)
-      (rawAlternatingStageLimit
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-        hBodyStage hPairLayer hPairStage hθStage hNot)
-      hδlimit
-  · right
-    rw [hpair] at hδ
-    cases hδ
-    exact ClosedTheorySet.subset_provableClosure
-      (Const := WithParams Const)
-      (rawAlternatingStageLimit
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-        hBodyStage hPairLayer hPairStage hθStage hNot)
-      hδlimit
+              hBodyStage hPairLayer hPairStage hθStage hNot) := fun hOr =>
+  theoryChainLimit_prime_or_of_fair pairEnum
+    (fun k => rawAlternatingStageApprox_subset_succ bodyEnum hfair pairEnum hLayer hStage
+      hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot k)
+    (fun k => rawAlternatingStageApprox_or_branch_succ bodyEnum hfair pairEnum hLayer hStage
+      hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot k)
+    (hPairFair _) hOr
 
 /-- The deductive-closure readout of the stage-indexed raw limit has the
 existential witness property when the body enumeration is fair. -/
@@ -3612,31 +3075,15 @@ theorem rawAlternatingStageLimit_exists_witness
             ClosedTheorySet.provableClosure (Const := WithParams Const)
               (rawAlternatingStageLimit
                 (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-                hBodyStage hPairLayer hPairStage hθStage hNot) := by
-  intro σ φ hEx
-  rcases hEx with ⟨Γ, hΓ, d⟩
-  obtain ⟨N, hN⟩ :=
-    exists_stage_rawAlternatingStageLimit
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-      hBodyStage hPairLayer hPairStage hθStage hNot Γ hΓ
-  have hExN : Provable (Const := WithParams Const)
-      (rawAlternatingStageApprox
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-        hBodyStage hPairLayer hPairStage hθStage hNot N).theory
-      (.ex φ) := ⟨Γ, hN, d⟩
-  obtain ⟨t, ht⟩ :=
-    rawAlternatingStageApprox_exists_witness_succ
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-      hBodyStage hPairLayer hPairStage hθStage hNot N hExN
-  refine ⟨t, ?_⟩
-  exact ClosedTheorySet.subset_provableClosure
-    (Const := WithParams Const)
-    (rawAlternatingStageLimit
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-      hBodyStage hPairLayer hPairStage hθStage hNot)
-    (rawAlternatingStageApprox_subset_limit
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hLayer hStage hBodyLayer
-      hBodyStage hPairLayer hPairStage hθStage hNot (N + 1) ht)
+                hBodyStage hPairLayer hPairStage hθStage hNot) := fun hEx =>
+  theoryChainLimit_exists_witness_of_step
+    (fun k => rawAlternatingStageApprox_subset_succ bodyEnum hfair pairEnum hLayer hStage
+      hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot k)
+    (fun N hExN =>
+      let ⟨t, ht⟩ := rawAlternatingStageApprox_exists_witness_succ bodyEnum hfair pairEnum
+        hLayer hStage hBodyLayer hBodyStage hPairLayer hPairStage hθStage hNot N hExN
+      ⟨N + 1, t, ht⟩)
+    hEx
 
 /-- The global full-world raw limit assumptions are incompatible.  A pair
 enumeration cannot be both globally fair and uniformly avoid a future parameter
@@ -3695,59 +3142,6 @@ theorem exists_raw_alternating_step
     intro hOr'
     exact False.elim (hOr hOr')
 
-/-- Finite prefixes of the raw alternating construction exist and preserve the
-core invariant: extension of the initial raw base, omission of the target, and
-support above the advanced layer. -/
-theorem exists_raw_alternating_prefix
-    (N : Nat) {ℓ : Nat} {T : ClosedTheorySet (WithParams Const)}
-    (bodyEnum : Nat → Body Const)
-    (hfair : BodyFairAfter (Const := Const) bodyEnum)
-    (pairEnum : Nat → ClosedFormulaPair Const)
-    {θ : ClosedFormula (WithParams Const)}
-    (hT : AvoidsParamLayersFrom (Base := Base) (Const := Const) ℓ T)
-    (hBody : BodyAvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) bodyEnum)
-    (hPair : FormulaPairAvoidsParamLayersFrom (Base := Base) (Const := Const) ℓ pairEnum)
-    (hθ : FormulaAvoidsParamLayersFrom (Base := Base) (Const := Const) ℓ θ)
-    (hNot : ¬ Provable (Const := WithParams Const) T θ) :
-    ∃ R : ClosedTheorySet (WithParams Const),
-      (∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ T → ψ ∈ R) ∧
-      ¬ Provable (Const := WithParams Const) R θ ∧
-      AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + N) R := by
-  induction N with
-  | zero =>
-      refine ⟨T, ?_, hNot, ?_⟩
-      · intro ψ hψ
-        exact hψ
-      · simpa using hT
-  | succ N ih =>
-      obtain ⟨R, hExt, hOmit, hAvoid⟩ := ih
-      have hBodyN : BodyAvoidsParamLayersFrom
-          (Base := Base) (Const := Const) ((ℓ + N) + 1) bodyEnum := by
-        exact BodyAvoidsParamLayersFrom.mono
-          (Base := Base) (Const := Const)
-          (by omega)
-          hBody
-      have hPairN : FormulaPairAvoidsParamLayersFrom
-          (Base := Base) (Const := Const) (ℓ + N) pairEnum := by
-        exact FormulaPairAvoidsParamLayersFrom.mono
-          (Base := Base) (Const := Const)
-          (by omega)
-          hPair
-      have hθN : FormulaAvoidsParamLayersFrom
-          (Base := Base) (Const := Const) (ℓ + N) θ := by
-        exact FormulaAvoidsParamLayersFrom.mono
-          (Base := Base) (Const := Const)
-          (by omega)
-          hθ
-      obtain ⟨R', hStepExt, hStepOmit, hStepAvoid, _hWitness, _hBranch⟩ :=
-        exists_raw_alternating_step
-          (Base := Base) (Const := Const) (ℓ := ℓ + N) (T := R)
-          bodyEnum hfair pairEnum N hAvoid hBodyN hPairN hθN hOmit
-      refine ⟨R', ?_, hStepOmit, ?_⟩
-      · intro ψ hψ
-        exact hStepExt (hExt hψ)
-      · simpa [Nat.add_assoc] using hStepAvoid
-
 /-- A proof-carrying finite approximation to the raw alternating construction.
 The `N`th approximation extends the initial raw base, still omits the target,
 and has support above layer `ℓ + N`. -/
@@ -3758,6 +3152,35 @@ structure RawAlternatingApprox
   base_subset : ∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ T → ψ ∈ theory
   omits : ¬ Provable (Const := WithParams Const) theory θ
   avoids : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + N) theory
+
+private theorem layerStepExists
+    {ℓ : Nat} {T : ClosedTheorySet (WithParams Const)}
+    (bodyEnum : Nat → Body Const)
+    (hfair : BodyFairAfter (Const := Const) bodyEnum)
+    (pairEnum : Nat → ClosedFormulaPair Const)
+    {θ : ClosedFormula (WithParams Const)}
+    (hBody : BodyAvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) bodyEnum)
+    (hPair : FormulaPairAvoidsParamLayersFrom (Base := Base) (Const := Const) ℓ pairEnum)
+    (hθ : FormulaAvoidsParamLayersFrom (Base := Base) (Const := Const) ℓ θ)
+    (N : Nat)
+    (prev : RawAlternatingApprox (Base := Base) (Const := Const) ℓ T θ N) :
+    ∃ R : ClosedTheorySet (WithParams Const),
+      (∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ prev.theory → ψ ∈ R) ∧
+      ¬ Provable (Const := WithParams Const) R θ ∧
+      AvoidsParamLayersFrom (Base := Base) (Const := Const) ((ℓ + N) + 1) R ∧
+      (∀ {σ : Ty Base} {φ : Formula (WithParams Const) [σ]},
+        Provable (Const := WithParams Const) R (.ex φ) →
+          ∃ t : ClosedTerm (WithParams Const) σ, instantiate (Base := Base) t φ ∈ R) ∧
+      (Provable (Const := WithParams Const) prev.theory (.or (pairEnum N).1 (pairEnum N).2) →
+        ∃ δ : ClosedFormula (WithParams Const),
+          (δ = (pairEnum N).1 ∨ δ = (pairEnum N).2) ∧ δ ∈ R) :=
+  exists_raw_alternating_step
+    (Base := Base) (Const := Const) (ℓ := ℓ + N) (T := prev.theory)
+    bodyEnum hfair pairEnum N prev.avoids
+    (BodyAvoidsParamLayersFrom.mono (by omega) hBody)
+    (FormulaPairAvoidsParamLayersFrom.mono (by omega) hPair)
+    (FormulaAvoidsParamLayersFrom.mono (by omega) hθ)
+    prev.omits
 
 /-- A coherent chosen sequence of finite approximations, obtained by recursively
 choosing the total alternating step.  This is the raw chain that the later limit
@@ -3776,38 +3199,38 @@ noncomputable def rawAlternatingApprox
     (N : Nat) → RawAlternatingApprox (Base := Base) (Const := Const) ℓ T θ N
   | 0 =>
       { theory := T
-        base_subset := by intro ψ hψ; exact hψ
+        base_subset := fun hψ => hψ
         omits := hNot
         avoids := by simpa using hT }
   | N + 1 =>
       let prev := rawAlternatingApprox bodyEnum hfair pairEnum hT hBody hPair hθ hNot N
-      have hBodyN : BodyAvoidsParamLayersFrom
-          (Base := Base) (Const := Const) ((ℓ + N) + 1) bodyEnum := by
-        exact BodyAvoidsParamLayersFrom.mono
-          (Base := Base) (Const := Const) (by omega) hBody
-      have hPairN : FormulaPairAvoidsParamLayersFrom
-          (Base := Base) (Const := Const) (ℓ + N) pairEnum := by
-        exact FormulaPairAvoidsParamLayersFrom.mono
-          (Base := Base) (Const := Const) (by omega) hPair
-      have hθN : FormulaAvoidsParamLayersFrom
-          (Base := Base) (Const := Const) (ℓ + N) θ := by
-        exact FormulaAvoidsParamLayersFrom.mono
-          (Base := Base) (Const := Const) (by omega) hθ
-      let stepExists :=
-        exists_raw_alternating_step
-          (Base := Base) (Const := Const) (ℓ := ℓ + N) (T := prev.theory)
-          bodyEnum hfair pairEnum N prev.avoids hBodyN hPairN hθN prev.omits
-      let R := Classical.choose stepExists
-      have hR := Classical.choose_spec stepExists
-      { theory := R
-        base_subset := by
-          intro ψ hψ
-          exact hR.1 (prev.base_subset hψ)
+      let stepExists := layerStepExists bodyEnum hfair pairEnum hBody hPair hθ N prev
+      let hR := Classical.choose_spec stepExists
+      { theory := Classical.choose stepExists
+        base_subset := fun hψ => hR.1 (prev.base_subset hψ)
         omits := hR.2.1
-        avoids := by
-          change AvoidsParamLayersFrom (Base := Base) (Const := Const)
-            (ℓ + (N + 1)) (Classical.choose stepExists)
-          simpa [Nat.add_assoc] using hR.2.2.1 }
+        avoids := by simpa [Nat.add_assoc] using hR.2.2.1 }
+
+/-- Finite prefixes of the raw alternating construction exist and preserve the
+core invariant: extension of the initial raw base, omission of the target, and
+support above the advanced layer. -/
+theorem exists_raw_alternating_prefix
+    (N : Nat) {ℓ : Nat} {T : ClosedTheorySet (WithParams Const)}
+    (bodyEnum : Nat → Body Const)
+    (hfair : BodyFairAfter (Const := Const) bodyEnum)
+    (pairEnum : Nat → ClosedFormulaPair Const)
+    {θ : ClosedFormula (WithParams Const)}
+    (hT : AvoidsParamLayersFrom (Base := Base) (Const := Const) ℓ T)
+    (hBody : BodyAvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) bodyEnum)
+    (hPair : FormulaPairAvoidsParamLayersFrom (Base := Base) (Const := Const) ℓ pairEnum)
+    (hθ : FormulaAvoidsParamLayersFrom (Base := Base) (Const := Const) ℓ θ)
+    (hNot : ¬ Provable (Const := WithParams Const) T θ) :
+    ∃ R : ClosedTheorySet (WithParams Const),
+      (∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ T → ψ ∈ R) ∧
+      ¬ Provable (Const := WithParams Const) R θ ∧
+      AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + N) R :=
+  let a := rawAlternatingApprox bodyEnum hfair pairEnum hT hBody hPair hθ hNot N
+  ⟨a.theory, a.base_subset, a.omits, a.avoids⟩
 
 /-- Adjacent monotonicity of the chosen raw alternating approximation chain. -/
 theorem rawAlternatingApprox_subset_succ
@@ -3826,30 +3249,9 @@ theorem rawAlternatingApprox_subset_succ
       ψ ∈ (rawAlternatingApprox
         (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot N).theory →
       ψ ∈ (rawAlternatingApprox
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot (N + 1)).theory := by
-  intro ψ hψ
-  let prev := rawAlternatingApprox
-    (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot N
-  change ψ ∈ prev.theory at hψ
-  have hBodyN : BodyAvoidsParamLayersFrom
-      (Base := Base) (Const := Const) ((ℓ + N) + 1) bodyEnum := by
-    exact BodyAvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const) (by omega) hBody
-  have hPairN : FormulaPairAvoidsParamLayersFrom
-      (Base := Base) (Const := Const) (ℓ + N) pairEnum := by
-    exact FormulaPairAvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const) (by omega) hPair
-  have hθN : FormulaAvoidsParamLayersFrom
-      (Base := Base) (Const := Const) (ℓ + N) θ := by
-    exact FormulaAvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const) (by omega) hθ
-  let stepExists :=
-    exists_raw_alternating_step
-      (Base := Base) (Const := Const) (ℓ := ℓ + N) (T := prev.theory)
-      bodyEnum hfair pairEnum N prev.avoids hBodyN hPairN hθN prev.omits
-  have hR := Classical.choose_spec stepExists
-  change ψ ∈ Classical.choose stepExists
-  exact hR.1 hψ
+        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot (N + 1)).theory :=
+  (Classical.choose_spec (layerStepExists bodyEnum hfair pairEnum hBody hPair hθ N
+    (rawAlternatingApprox bodyEnum hfair pairEnum hT hBody hPair hθ hNot N))).1
 
 /-- If the selected disjunction is provable at a raw approximation stage, the
 next chosen approximation contains one of its disjuncts. -/
@@ -3873,32 +3275,9 @@ theorem rawAlternatingApprox_or_branch_succ
       (δ = (pairEnum N).1 ∨ δ = (pairEnum N).2) ∧
         δ ∈ (rawAlternatingApprox
           (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot
-          (N + 1)).theory := by
-  let prev := rawAlternatingApprox
-    (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot N
-  change Provable (Const := WithParams Const) prev.theory
-      (.or (pairEnum N).1 (pairEnum N).2) at hOr
-  have hBodyN : BodyAvoidsParamLayersFrom
-      (Base := Base) (Const := Const) ((ℓ + N) + 1) bodyEnum := by
-    exact BodyAvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const) (by omega) hBody
-  have hPairN : FormulaPairAvoidsParamLayersFrom
-      (Base := Base) (Const := Const) (ℓ + N) pairEnum := by
-    exact FormulaPairAvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const) (by omega) hPair
-  have hθN : FormulaAvoidsParamLayersFrom
-      (Base := Base) (Const := Const) (ℓ + N) θ := by
-    exact FormulaAvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const) (by omega) hθ
-  let stepExists :=
-    exists_raw_alternating_step
-      (Base := Base) (Const := Const) (ℓ := ℓ + N) (T := prev.theory)
-      bodyEnum hfair pairEnum N prev.avoids hBodyN hPairN hθN prev.omits
-  have hR := Classical.choose_spec stepExists
-  obtain ⟨δ, hδchoice, hδmem⟩ := hR.2.2.2.2 hOr
-  refine ⟨δ, hδchoice, ?_⟩
-  change δ ∈ Classical.choose stepExists
-  exact hδmem
+          (N + 1)).theory :=
+  (Classical.choose_spec (layerStepExists bodyEnum hfair pairEnum hBody hPair hθ N
+    (rawAlternatingApprox bodyEnum hfair pairEnum hT hBody hPair hθ hNot N))).2.2.2.2 hOr
 
 /-- The next chosen raw approximation witnesses any existential already provable
 at the current approximation. -/
@@ -3922,30 +3301,10 @@ theorem rawAlternatingApprox_exists_witness_succ
       instantiate (Base := Base) t φ ∈
         (rawAlternatingApprox
           (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot
-          (N + 1)).theory := by
-  let prev := rawAlternatingApprox
-    (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot N
-  change Provable (Const := WithParams Const) prev.theory (.ex φ) at hEx
-  have hBodyN : BodyAvoidsParamLayersFrom
-      (Base := Base) (Const := Const) ((ℓ + N) + 1) bodyEnum := by
-    exact BodyAvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const) (by omega) hBody
-  have hPairN : FormulaPairAvoidsParamLayersFrom
-      (Base := Base) (Const := Const) (ℓ + N) pairEnum := by
-    exact FormulaPairAvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const) (by omega) hPair
-  have hθN : FormulaAvoidsParamLayersFrom
-      (Base := Base) (Const := Const) (ℓ + N) θ := by
-    exact FormulaAvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const) (by omega) hθ
-  let stepExists :=
-    exists_raw_alternating_step
-      (Base := Base) (Const := Const) (ℓ := ℓ + N) (T := prev.theory)
-      bodyEnum hfair pairEnum N prev.avoids hBodyN hPairN hθN prev.omits
-  have hR := Classical.choose_spec stepExists
-  have hExR : Provable (Const := WithParams Const) (Classical.choose stepExists) (.ex φ) :=
-    provable_mono (Const := WithParams Const) hR.1 hEx
-  exact hR.2.2.2.1 hExR
+          (N + 1)).theory :=
+  let hR := Classical.choose_spec (layerStepExists bodyEnum hfair pairEnum hBody hPair hθ N
+    (rawAlternatingApprox bodyEnum hfair pairEnum hT hBody hPair hθ hNot N))
+  hR.2.2.2.1 (provable_mono (Const := WithParams Const) hR.1 hEx)
 
 /-- Monotonicity of the chosen raw alternating approximation chain. -/
 theorem rawAlternatingApprox_mono
@@ -3964,16 +3323,9 @@ theorem rawAlternatingApprox_mono
       ψ ∈ (rawAlternatingApprox
         (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot m).theory →
       ψ ∈ (rawAlternatingApprox
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot n).theory := by
-  induction n, hmn using Nat.le_induction with
-  | base =>
-      intro ψ hψ
-      exact hψ
-  | succ n _ ih =>
-      intro ψ hψ
-      exact rawAlternatingApprox_subset_succ
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot n
-        (ih hψ)
+        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot n).theory :=
+  theoryChain_mono
+    (fun k => rawAlternatingApprox_subset_succ bodyEnum hfair pairEnum hT hBody hPair hθ hNot k) hmn
 
 /-- The raw limit of the chosen alternating approximation chain. -/
 noncomputable def rawAlternatingLimit
@@ -3988,8 +3340,8 @@ noncomputable def rawAlternatingLimit
     (hθ : FormulaAvoidsParamLayersFrom (Base := Base) (Const := Const) ℓ θ)
     (hNot : ¬ Provable (Const := WithParams Const) T θ) :
     ClosedTheorySet (WithParams Const) :=
-  {ψ | ∃ N, ψ ∈ (rawAlternatingApprox
-    (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot N).theory}
+  theoryChainLimit fun N =>
+    (rawAlternatingApprox bodyEnum hfair pairEnum hT hBody hPair hθ hNot N).theory
 
 /-- The initial raw base is included in the alternating raw limit. -/
 theorem subset_rawAlternatingLimit
@@ -4005,11 +3357,8 @@ theorem subset_rawAlternatingLimit
     (hNot : ¬ Provable (Const := WithParams Const) T θ) :
     ∀ {ψ : ClosedFormula (WithParams Const)}, ψ ∈ T →
       ψ ∈ rawAlternatingLimit
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot := by
-  intro ψ hψ
-  refine ⟨0, ?_⟩
-  exact (rawAlternatingApprox
-    (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot 0).base_subset hψ
+        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot := fun hψ =>
+  ⟨0, (rawAlternatingApprox bodyEnum hfair pairEnum hT hBody hPair hθ hNot 0).base_subset hψ⟩
 
 /-- Every finite raw approximation is included in the alternating raw limit. -/
 theorem rawAlternatingApprox_subset_limit
@@ -4028,9 +3377,8 @@ theorem rawAlternatingApprox_subset_limit
       ψ ∈ (rawAlternatingApprox
         (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot N).theory →
       ψ ∈ rawAlternatingLimit
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot := by
-  intro ψ hψ
-  exact ⟨N, hψ⟩
+        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot := fun hψ =>
+  ⟨N, hψ⟩
 
 /-- A finite list of formulas from the raw alternating limit already occurs in
 one finite raw approximation. -/
@@ -4049,21 +3397,9 @@ theorem exists_stage_rawAlternatingLimit
       (∀ ψ ∈ Γ, ψ ∈ rawAlternatingLimit
         (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot) →
       ∃ N, ∀ ψ ∈ Γ, ψ ∈ (rawAlternatingApprox
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot N).theory
-  | [], _ => ⟨0, by intro ψ hψ; cases hψ⟩
-  | a :: Γ, hΓ => by
-      obtain ⟨N, hN⟩ :=
-        exists_stage_rawAlternatingLimit bodyEnum hfair pairEnum hT hBody hPair hθ hNot Γ
-          (fun ψ hψ => hΓ ψ (List.mem_cons_of_mem _ hψ))
-      obtain ⟨na, hna⟩ := hΓ a List.mem_cons_self
-      refine ⟨max N na, fun ψ hψ => ?_⟩
-      rcases List.mem_cons.mp hψ with rfl | hψ'
-      · exact rawAlternatingApprox_mono
-          (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot
-          (le_max_right N na) hna
-      · exact rawAlternatingApprox_mono
-          (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot
-          (le_max_left N na) (hN ψ hψ')
+        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot N).theory :=
+  exists_stage_theoryChainLimit
+    (fun k => rawAlternatingApprox_subset_succ bodyEnum hfair pairEnum hT hBody hPair hθ hNot k)
 
 /-- The raw alternating limit still omits the target formula. -/
 theorem rawAlternatingLimit_omits
@@ -4079,15 +3415,10 @@ theorem rawAlternatingLimit_omits
     (hNot : ¬ Provable (Const := WithParams Const) T θ) :
     ¬ Provable (Const := WithParams Const)
       (rawAlternatingLimit
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot) θ := by
-  intro hProv
-  rcases hProv with ⟨Γ, hΓ, d⟩
-  obtain ⟨N, hN⟩ :=
-    exists_stage_rawAlternatingLimit
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot Γ hΓ
-  exact (rawAlternatingApprox
-    (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot N).omits
-    ⟨Γ, hN, d⟩
+        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot) θ :=
+  theoryChainLimit_omits
+    (fun k => rawAlternatingApprox_subset_succ bodyEnum hfair pairEnum hT hBody hPair hθ hNot k)
+    (fun N => (rawAlternatingApprox bodyEnum hfair pairEnum hT hBody hPair hθ hNot N).omits)
 
 /-- The raw alternating limit is consistent whenever it omits the target formula. -/
 theorem rawAlternatingLimit_consistent
@@ -4103,13 +3434,9 @@ theorem rawAlternatingLimit_consistent
     (hNot : ¬ Provable (Const := WithParams Const) T θ) :
     Consistent (Const := WithParams Const)
       (rawAlternatingLimit
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot) := by
-  intro hbot
-  exact rawAlternatingLimit_omits
-    (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot
-    (by
-      rcases hbot with ⟨Γ, hΓ, d⟩
-      exact ⟨Γ, hΓ, ExtDerivation.botE d⟩)
+        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot) :=
+  theoryChainLimit_consistent
+    (rawAlternatingLimit_omits bodyEnum hfair pairEnum hT hBody hPair hθ hNot)
 
 /-- The deductive-closure readout of the raw alternating limit is
 disjunction-prime when the pair enumeration is fair. -/
@@ -4135,58 +3462,12 @@ theorem rawAlternatingLimit_prime_or
             (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot) ∨
           ψ ∈ ClosedTheorySet.provableClosure (Const := WithParams Const)
             (rawAlternatingLimit
-              (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot) := by
-  intro φ ψ hOr
-  rcases hOr with ⟨Γ, hΓ, d⟩
-  obtain ⟨N, hN⟩ :=
-    exists_stage_rawAlternatingLimit
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot Γ hΓ
-  obtain ⟨n, hNn, hpair⟩ := hPairFair (φ, ψ) N
-  have hOrN : Provable (Const := WithParams Const)
-      (rawAlternatingApprox
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot N).theory
-      (.or φ ψ) := ⟨Γ, hN, d⟩
-  have hOrn : Provable (Const := WithParams Const)
-      (rawAlternatingApprox
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot n).theory
-      (.or (pairEnum n).1 (pairEnum n).2) := by
-    have hMono : ∀ {ξ : ClosedFormula (WithParams Const)},
-        ξ ∈ (rawAlternatingApprox
-          (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot N).theory →
-        ξ ∈ (rawAlternatingApprox
-          (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot n).theory :=
-      rawAlternatingApprox_mono
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot hNn
-    have hLift : Provable (Const := WithParams Const)
-        (rawAlternatingApprox
-          (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot n).theory
-        (.or φ ψ) :=
-      provable_mono (Const := WithParams Const) hMono hOrN
-    simpa [hpair] using hLift
-  obtain ⟨δ, hδchoice, hδmem⟩ :=
-    rawAlternatingApprox_or_branch_succ
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot n hOrn
-  have hδlimit : δ ∈ rawAlternatingLimit
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot := by
-    exact rawAlternatingApprox_subset_limit
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot (n + 1) hδmem
-  rcases hδchoice with hδ | hδ
-  · left
-    rw [hpair] at hδ
-    cases hδ
-    exact ClosedTheorySet.subset_provableClosure
-      (Const := WithParams Const)
-      (rawAlternatingLimit
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot)
-      hδlimit
-  · right
-    rw [hpair] at hδ
-    cases hδ
-    exact ClosedTheorySet.subset_provableClosure
-      (Const := WithParams Const)
-      (rawAlternatingLimit
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot)
-      hδlimit
+              (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot) :=
+  fun hOr =>
+    theoryChainLimit_prime_or_of_fair pairEnum
+      (fun k => rawAlternatingApprox_subset_succ bodyEnum hfair pairEnum hT hBody hPair hθ hNot k)
+      (fun k => rawAlternatingApprox_or_branch_succ bodyEnum hfair pairEnum hT hBody hPair hθ hNot k)
+      (hPairFair _) hOr
 
 /-- The deductive-closure readout of the raw alternating limit has the
 existential witness property when the body enumeration is fair. -/
@@ -4210,26 +3491,15 @@ theorem rawAlternatingLimit_exists_witness
           instantiate (Base := Base) t φ ∈
             ClosedTheorySet.provableClosure (Const := WithParams Const)
               (rawAlternatingLimit
-                (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot) := by
-  intro σ φ hEx
-  rcases hEx with ⟨Γ, hΓ, d⟩
-  obtain ⟨N, hN⟩ :=
-    exists_stage_rawAlternatingLimit
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot Γ hΓ
-  have hExN : Provable (Const := WithParams Const)
-      (rawAlternatingApprox
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot N).theory
-      (.ex φ) := ⟨Γ, hN, d⟩
-  obtain ⟨t, ht⟩ :=
-    rawAlternatingApprox_exists_witness_succ
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot N hExN
-  refine ⟨t, ?_⟩
-  exact ClosedTheorySet.subset_provableClosure
-    (Const := WithParams Const)
-    (rawAlternatingLimit
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot)
-    (rawAlternatingApprox_subset_limit
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot (N + 1) ht)
+                (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot) :=
+  fun hEx =>
+    theoryChainLimit_exists_witness_of_step
+      (fun k => rawAlternatingApprox_subset_succ bodyEnum hfair pairEnum hT hBody hPair hθ hNot k)
+      (fun N hExN =>
+        let ⟨t, ht⟩ := rawAlternatingApprox_exists_witness_succ
+          bodyEnum hfair pairEnum hT hBody hPair hθ hNot N hExN
+        ⟨N + 1, t, ht⟩)
+      hEx
 
 /-- The deductive closure of the alternating raw limit is a closed, consistent,
 disjunction-prime, existentially witnessed extension that still omits the
@@ -4256,34 +3526,20 @@ theorem exists_closed_witnessed_prime_rawAlternatingLimit_separating
         (.ex φ : ClosedFormula (WithParams Const)) ∈ U →
           ∃ t : ClosedTerm (WithParams Const) σ,
             instantiate (Base := Base) t φ ∈ U) ∧
-      θ ∉ U := by
-  let L : ClosedTheorySet (WithParams Const) :=
-    rawAlternatingLimit
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot
-  let U : ClosedTheorySet (WithParams Const) :=
-    ClosedTheorySet.provableClosure (Const := WithParams Const) L
-  refine ⟨U, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro ψ hψ
-    exact ClosedTheorySet.subset_provableClosure
-      (Const := WithParams Const) L
-      (subset_rawAlternatingLimit
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot hψ)
-  · exact ClosedTheorySet.provableClosure_deductivelyClosed
-      (Const := WithParams Const) L
-  · exact ClosedTheorySet.provableClosure_consistent
-      (Const := WithParams Const)
-      (rawAlternatingLimit_consistent
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot)
-  · intro φ ψ hOr
-    exact rawAlternatingLimit_prime_or
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hPairFair hT hBody hPair hθ hNot hOr
-  · intro σ φ hEx
-    exact rawAlternatingLimit_exists_witness
-      (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot hEx
-  · exact ClosedTheorySet.not_mem_provableClosure_of_not_provable
-      (Const := WithParams Const)
-      (rawAlternatingLimit_omits
-        (Base := Base) (Const := Const) bodyEnum hfair pairEnum hT hBody hPair hθ hNot)
+      θ ∉ U :=
+  let L := rawAlternatingLimit bodyEnum hfair pairEnum hT hBody hPair hθ hNot
+  ⟨ClosedTheorySet.provableClosure L,
+    fun hψ => ClosedTheorySet.subset_provableClosure L
+      (subset_rawAlternatingLimit bodyEnum hfair pairEnum hT hBody hPair hθ hNot hψ),
+    ClosedTheorySet.provableClosure_deductivelyClosed L,
+    ClosedTheorySet.provableClosure_consistent
+      (rawAlternatingLimit_consistent bodyEnum hfair pairEnum hT hBody hPair hθ hNot),
+    fun hOr =>
+      rawAlternatingLimit_prime_or bodyEnum hfair pairEnum hPairFair hT hBody hPair hθ hNot hOr,
+    fun hEx =>
+      rawAlternatingLimit_exists_witness bodyEnum hfair pairEnum hT hBody hPair hθ hNot hEx,
+    ClosedTheorySet.not_mem_provableClosure_of_not_provable
+      (rawAlternatingLimit_omits bodyEnum hfair pairEnum hT hBody hPair hθ hNot)⟩
 
 /-- Read the alternating raw limit as a bare closed intuitionistic world.  This
 does not assert that the resulting closed carrier has finite future support; use
@@ -4349,6 +3605,44 @@ theorem noConstOccurrence_param_stage_ne_witnessAxiom
       (Const := Const) (σ := σ) (ρ := ρ) (ℓ := ℓ) (r := r) (s := s)
       (k := k) (j := j) hrs hφ)
 
+/-- Generic constant-avoidance preservation for `witnessChainUsing`. -/
+theorem witnessChainUsing_noConstOccurrence
+    {σ : Ty Base} {c : WithParams Const σ}
+    {supply : WitnessSupply} {enum : Nat → Body Const}
+    (hSupply : ∀ (ρ : Ty Base) (j : Nat),
+      NoConstOccurrence c (.const (param ρ (supply.index j)) : ClosedTerm (WithParams Const) ρ))
+    (hEnum : ∀ n, NoConstOccurrence c (enum n).2) :
+    ∀ n, ∀ {ψ : ClosedFormula (WithParams Const)},
+      ψ ∈ witnessChainUsing supply enum n → NoConstOccurrence c ψ := by
+  intro n
+  induction n with
+  | zero =>
+      intro ψ hψ
+      simp [witnessChainUsing] at hψ
+  | succ n ih =>
+      intro ψ hψ
+      rw [witnessChainUsing] at hψ
+      rcases List.mem_cons.mp hψ with rfl | htail
+      · exact NoConstOccurrence.imp (NoConstOccurrence.ex (hEnum n))
+          (noConstOccurrence_instantiate (hSupply (enum n).1 _) (hEnum n))
+      · exact ih htail
+
+/-- Generic constant-avoidance preservation for `witnessLimitUsing`. -/
+theorem witnessLimitUsing_noConstOccurrence
+    {σ : Ty Base} {c : WithParams Const σ}
+    {supply : WitnessSupply} {T : ClosedTheorySet (WithParams Const)}
+    {enum : Nat → Body Const}
+    (hT : ∀ ψ ∈ T, NoConstOccurrence c ψ)
+    (hSupply : ∀ (ρ : Ty Base) (j : Nat),
+      NoConstOccurrence c (.const (param ρ (supply.index j)) : ClosedTerm (WithParams Const) ρ))
+    (hEnum : ∀ n, NoConstOccurrence c (enum n).2) :
+    ∀ ψ ∈ witnessLimitUsing supply T enum, NoConstOccurrence c ψ := by
+  intro ψ hψ
+  simp only [witnessLimitUsing, Set.mem_union, Set.mem_ofPred_eq] at hψ
+  rcases hψ with hψT | ⟨n, hψn⟩
+  · exact hT ψ hψT
+  · exact witnessChainUsing_noConstOccurrence hSupply hEnum n hψn
+
 /-- A level-`ℓ` witness axiom preserves absence of all strictly higher layers. -/
 theorem witnessAxiom_levelWitnessSupply_avoids_future_layers
     {ℓ n : Nat} {enum : Nat → Body Const}
@@ -4358,14 +3652,8 @@ theorem witnessAxiom_levelWitnessSupply_avoids_future_layers
         (witnessAxiom
           (param (enum n).1 ((levelWitnessSupply ℓ).index
             (witnessIndex (witnessChainUsing (levelWitnessSupply ℓ) enum n) (enum n))))
-          (enum n).2) := by
-  intro σ m k hm
-  refine noConstOccurrence_param_pair_ne_witnessAxiom
-    (Const := Const) (σ := σ) (ρ := (enum n).1) (m := m) (ℓ := ℓ) (k := k)
-    (j := witnessIndex (witnessChainUsing (levelWitnessSupply ℓ) enum n) (enum n))
-    ?_ ?_
-  · omega
-  · exact hEnum n σ m k hm
+          (enum n).2) := fun σ m k hm =>
+  noConstOccurrence_param_pair_ne_witnessAxiom (Const := Const) (by omega) (hEnum n σ m k hm)
 
 /-- A witness axiom inserted at stage `s` of layer `ℓ` preserves absence of all
 later stages in that same outer layer. -/
@@ -4377,15 +3665,8 @@ theorem witnessAxiom_stageWitnessSupply_avoids_future_stages
         (witnessAxiom
           (param (enum n).1 ((stageWitnessSupply ℓ s).index
             (witnessIndex (witnessChainUsing (stageWitnessSupply ℓ s) enum n) (enum n))))
-          (enum n).2) := by
-  intro σ r k hrs
-  refine noConstOccurrence_param_stage_ne_witnessAxiom
-    (Const := Const) (σ := σ) (ρ := (enum n).1) (ℓ := ℓ) (r := r) (s := s)
-    (k := k)
-    (j := witnessIndex (witnessChainUsing (stageWitnessSupply ℓ s) enum n) (enum n))
-    ?_ ?_
-  · omega
-  · exact hEnum n σ r k hrs
+          (enum n).2) := fun σ r k hrs =>
+  noConstOccurrence_param_stage_ne_witnessAxiom (Const := Const) (by omega) (hEnum n σ r k hrs)
 
 /-- Every axiom in a level-`ℓ` witness chain avoids strictly higher parameter
 layers when the enumerated bodies do. -/
@@ -4395,20 +3676,10 @@ theorem witnessChainUsing_levelWitnessSupply_avoids_future_layers
     ∀ n, ∀ {ψ : ClosedFormula (WithParams Const)},
       ψ ∈ witnessChainUsing (levelWitnessSupply ℓ) enum n →
         ∀ (σ : Ty Base) (m k : Nat), ℓ + 1 ≤ m →
-          NoConstOccurrence (param σ (Nat.pair m k)) ψ := by
-  intro n
-  induction n with
-  | zero =>
-      intro ψ hψ
-      simp [witnessChainUsing] at hψ
-  | succ n ih =>
-      intro ψ hψ σ m k hm
-      rw [witnessChainUsing] at hψ
-      rcases List.mem_cons.mp hψ with hhead | htail
-      · subst hhead
-        exact witnessAxiom_levelWitnessSupply_avoids_future_layers
-          (Const := Const) (ℓ := ℓ) (n := n) (enum := enum) hEnum σ m k hm
-      · exact ih htail σ m k hm
+          NoConstOccurrence (param σ (Nat.pair m k)) ψ := fun n {_} hψ σ m k hm =>
+  witnessChainUsing_noConstOccurrence
+    (fun _ _ => noConstOccurrence_param_pair_ne_const (Const := Const) (by omega))
+    (fun i => hEnum i σ m k hm) n hψ
 
 /-- Every axiom in a stage-`s` witness chain avoids later stages of the same
 outer layer when the enumerated bodies do. -/
@@ -4418,21 +3689,10 @@ theorem witnessChainUsing_stageWitnessSupply_avoids_future_stages
     ∀ n, ∀ {ψ : ClosedFormula (WithParams Const)},
       ψ ∈ witnessChainUsing (stageWitnessSupply ℓ s) enum n →
         ∀ (σ : Ty Base) (r k : Nat), s + 1 ≤ r →
-          NoConstOccurrence (param σ (Nat.pair ℓ (Nat.pair r k))) ψ := by
-  intro n
-  induction n with
-  | zero =>
-      intro ψ hψ
-      simp [witnessChainUsing] at hψ
-  | succ n ih =>
-      intro ψ hψ σ r k hrs
-      rw [witnessChainUsing] at hψ
-      rcases List.mem_cons.mp hψ with hhead | htail
-      · subst hhead
-        exact witnessAxiom_stageWitnessSupply_avoids_future_stages
-          (Const := Const) (ℓ := ℓ) (s := s) (n := n) (enum := enum)
-          hEnum σ r k hrs
-      · exact ih htail σ r k hrs
+          NoConstOccurrence (param σ (Nat.pair ℓ (Nat.pair r k))) ψ := fun n {_} hψ σ r k hrs =>
+  witnessChainUsing_noConstOccurrence
+    (fun _ _ => noConstOccurrence_param_stage_ne_const (Const := Const) (by omega))
+    (fun i => hEnum i σ r k hrs) n hψ
 
 /-- The level-`ℓ` Henkin saturation of a theory that avoids all strictly higher
 layers also avoids those layers.  This is a raw-theory support lemma; deductive
@@ -4442,13 +3702,11 @@ theorem witnessLimitUsing_levelWitnessSupply_avoids_future_layers
     (hT : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) T)
     (hEnum : BodyAvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) enum) :
     AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1)
-      (witnessLimitUsing (levelWitnessSupply ℓ) T enum) := by
-  intro ψ hψ σ m k hm
-  simp only [witnessLimitUsing, Set.mem_union, Set.mem_ofPred_eq] at hψ
-  rcases hψ with hψT | ⟨n, hψn⟩
-  · exact hT ψ hψT σ m k hm
-  · exact witnessChainUsing_levelWitnessSupply_avoids_future_layers
-      (Const := Const) (ℓ := ℓ) (enum := enum) hEnum n hψn σ m k hm
+      (witnessLimitUsing (levelWitnessSupply ℓ) T enum) := fun ψ hψ σ m k hm =>
+  witnessLimitUsing_noConstOccurrence
+    (fun ξ hξ => hT ξ hξ σ m k hm)
+    (fun _ _ => noConstOccurrence_param_pair_ne_const (Const := Const) (by omega))
+    (fun i => hEnum i σ m k hm) ψ hψ
 
 /-- The stage-`s` Henkin saturation of a theory that avoids all later stages in
 the same outer layer also avoids those later stages.  This is the support lemma
@@ -4458,13 +3716,11 @@ theorem witnessLimitUsing_stageWitnessSupply_avoids_future_stages
     (hT : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (s + 1) T)
     (hEnum : BodyAvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (s + 1) enum) :
     AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ (s + 1)
-      (witnessLimitUsing (stageWitnessSupply ℓ s) T enum) := by
-  intro ψ hψ σ r k hrs
-  simp only [witnessLimitUsing, Set.mem_union, Set.mem_ofPred_eq] at hψ
-  rcases hψ with hψT | ⟨n, hψn⟩
-  · exact hT ψ hψT σ r k hrs
-  · exact witnessChainUsing_stageWitnessSupply_avoids_future_stages
-      (Const := Const) (ℓ := ℓ) (s := s) (enum := enum) hEnum n hψn σ r k hrs
+      (witnessLimitUsing (stageWitnessSupply ℓ s) T enum) := fun ψ hψ σ r k hrs =>
+  witnessLimitUsing_noConstOccurrence
+    (fun ξ hξ => hT ξ hξ σ r k hrs)
+    (fun _ _ => noConstOccurrence_param_stage_ne_const (Const := Const) (by omega))
+    (fun i => hEnum i σ r k hrs) ψ hψ
 
 /-- A deductively closed world over the full `WithParams` signature cannot have a
 carrier that avoids an entire parameter layer: equality reflexivity puts

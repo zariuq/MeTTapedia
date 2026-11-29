@@ -99,7 +99,7 @@ theorem information (a : Prepared (rules := rules) (before := before)) :
   simp only [initial, Work.problem, List.reverse_nil, List.append_nil, takes, reads, List.zip, List.map_zipWith,
     List.append_assoc]
 
-private theorem takes_ready (a : Prepared (rules := rules) (before := before)) : Ready before .take (initial σ) (takes a) := by
+theorem takes_ready (a : Prepared (rules := rules) (before := before)) : Ready before .take (initial σ) (takes a) := by
   apply Ready.takes
   · intro port listed
     have inTakes : port.2 ∈ (takes a).map Prod.snd := List.mem_map.mpr ⟨port, listed, rfl⟩
@@ -109,7 +109,7 @@ private theorem takes_ready (a : Prepared (rules := rules) (before := before)) :
   · intro port _
     exact List.not_mem_nil
 
-private theorem reads_ready (a : Prepared (rules := rules) (before := before)) :
+theorem reads_ready (a : Prepared (rules := rules) (before := before)) :
     Ready before .read (afterTakes a) (reads a) := by
   have already : (afterTakes a).taken = a.seed.firing.selection.taken := by
     rw [afterTakes, (SymbolicPortCode.extendAll_take before.state.label _ _).1, taken_ports]

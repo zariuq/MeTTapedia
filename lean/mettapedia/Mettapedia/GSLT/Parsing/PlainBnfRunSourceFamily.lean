@@ -242,11 +242,13 @@ theorem combine_closed : PlainBnfHeapCombineSourceExecution.language.rewrites.al
     intro premise present
     have closed := List.all_eq_true.mp (List.all_eq_true.mp
       PlainBnfHeapCombineSourceExecution.dependencies_closed rule member) premise present
-    cases premise with
+    clear present
+    induction premise with
     | congruence source target => exact headedBy_mono _ _ (by decide) _ closed
     | scopedStep step =>
       simp only [premiseClosed, Bool.or_eq_true] at closed ⊢
       exact closed.imp id (headedBy_mono _ _ (by decide) step.source)
+    | forAll _ _ _ bodyMono => exact bodyMono closed
     | _ => rfl
   · have closed : PlainBnfHeapCombineSourceExecution.combineRules.all
         (fun rule => rule.premises.all (premiseClosed combineHeads)) = true := by
@@ -388,11 +390,12 @@ theorem dependents_closed : dependentsRules.all
 private theorem premise_mono (small large : List String) (included : small ⊆ large)
     (premise : Premise) (closed : premiseClosed small premise = true) :
     premiseClosed large premise = true := by
-  cases premise with
+  induction premise with
   | congruence source target => exact headedBy_mono small large included source closed
   | scopedStep step =>
     simp only [premiseClosed, Bool.or_eq_true] at closed ⊢
     exact closed.imp id (headedBy_mono small large included step.source)
+  | forAll _ _ _ bodyMono => exact bodyMono closed
   | _ => rfl
 
 theorem family_closed : language.rewrites.all

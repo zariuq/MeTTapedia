@@ -1,0 +1,2 @@
+let m. assume Hm: m :e Lean_Int.
+exact Lean_Int_decNonneg_recIn m Hm.

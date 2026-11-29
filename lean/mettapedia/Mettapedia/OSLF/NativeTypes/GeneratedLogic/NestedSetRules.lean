@@ -272,6 +272,7 @@ structure NestedSetLanguageWith (relEnv : RelationEnv) (language : LanguageDef) 
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, NestedElement language carrier.category bounds rule.left ∧
     (patternNames rule.left).Nodup ∧ PremisesTransfer relEnv language rule.premises
+  byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
 
 /-- **A nested set language, under bounds by depth**: a hereditary set language whose rules' left sides are nested
 element patterns under the bounds, with distinct names, and whose rules have no premises. -/
@@ -279,6 +280,7 @@ structure NestedSetLanguage (language : LanguageDef) (carrier : GrammarRule) (bo
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, NestedElement language carrier.category bounds rule.left ∧
     (patternNames rule.left).Nodup ∧ rule.premises = []
+  byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
 
 variable {relEnv : RelationEnv} {carrier : GrammarRule} {bounds : List ℕ}
 
@@ -289,6 +291,7 @@ theorem NestedSetLanguage.withPremises (lang : NestedSetLanguage language carrie
   rules rule member := by
     obtain ⟨element, distinct, noPremises⟩ := lang.rules rule member
     exact ⟨element, distinct, noPremises ▸ premisesTransfer_nil⟩
+  byCapture := lang.byCapture
 
 /-- **Coherence for nested set languages with premises**: a step from any presentation of a canonical hereditary set
 is matched, with the same labels and up to canonical form, by a step listed at a presentation whose sets hold each
@@ -302,7 +305,10 @@ theorem nested_coherent_with (lang : NestedSetLanguageWith relEnv language carri
     (hereditary_iff _).mp (canonical.invariant admitted before)
   have redexCanon : BagForms.sortBags redex = state := ((canonical.same admitted before).symm).trans canonState
   cases valid with
-  | @rule _ index rule initial final witnesses found matched premises =>
+  | @rule _ _ index rule initial final witnesses found matched premises reduced =>
+    have reads := lang.byCapture rule (List.mem_of_getElem? found)
+    rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
+    subst reduced
     obtain ⟨element, distinct, transfers⟩ := lang.rules rule (List.mem_of_getElem? found)
     rw [matchPatternForRule_eq_syntactic] at matched
     obtain ⟨partner, listed, bindings', matched', same⟩ :=
@@ -313,6 +319,7 @@ theorem nested_coherent_with (lang : NestedSetLanguageWith relEnv language carri
       rw [matchPatternForRule_eq_syntactic]
       exact matchPattern_iff_matchRel.mpr matched'
     have fired := StepValid.rule (relEnv := relEnv) found matchedFinal premises'
+      (ruleReduct?_of_readsByCapture reads _)
     refine ⟨(.rule index bindings' witnesses', applyBindingsScoped (captureSites rule) final' 0 rule.right),
       mem_listedAt.mpr ⟨_, listed, mem_stepsAt_of_enough (enoughAt_iff.mp complete _ listed) fired⟩,
       fun label => BagForms.admits_rule label index _ _ (noSteps.trans noSteps'.symm), ?_⟩

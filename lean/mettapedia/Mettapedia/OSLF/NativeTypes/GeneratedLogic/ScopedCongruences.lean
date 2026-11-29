@@ -124,6 +124,10 @@ theorem captureSites_flattenRule (rule : RewriteRule) : captureSites (flattenRul
   simp only [captureSites, captureSitesOf, flattenRule]
   rw [foldl_flattenPremise rule.left rule.premises []]
 
+/-- Flattening keeps a rule's reduct: it keeps its sides, binding sites and declaration. -/
+theorem ruleReduct?_flattenRule (rule : RewriteRule) : ruleReduct? (flattenRule rule) = ruleReduct? rule :=
+  ruleReduct?_congr rfl rfl (captureSites_flattenRule rule) rfl
+
 /-! ## Premises hold alike -/
 
 variable (relEnv : RelationEnv)
@@ -202,13 +206,13 @@ theorem stepValid_flatten : ∀ (witness : Witness) {source target : Pattern},
     StepValid relEnv language source witness target → StepValid relEnv (flattenScoped language) source witness target
   | .rule index _ witnesses, _, _, valid => by
     cases valid with
-    | @rule _ _ rule _ _ _ found matched premises =>
+    | @rule _ _ _ rule _ _ _ found matched premises reduced =>
       have found' : (flattenScoped language).rewrites[index]? = some (flattenRule rule) := by
         rw [getElem?_flattenScoped, found, Option.map_some]
       have flat := (premisesValid_flattenRule_iff relEnv (rule := rule)).mpr
         (premisesValid_flatten witnesses premises)
-      have stepped := StepValid.rule found' (by simpa [flattenRule] using matched) flat
-      rwa [captureSites_flattenRule] at stepped
+      exact StepValid.rule found' (by simpa [flattenRule] using matched) flat
+        (by rw [ruleReduct?_flattenRule]; exact reduced)
   | .base _, _, _, valid => by cases valid
   | .premiseStep _ _ _ _, _, _, valid => by cases valid
   | .forAll _, _, _, valid => by cases valid
@@ -229,7 +233,11 @@ theorem premiseValid_flatten : ∀ (witness : Witness) {sites : Pattern} {initia
       PremiseValid relEnv (flattenScoped language) sites initial premise witness final
   | .base _, _, _, _, _, valid => by
     cases valid with
-    | base base member => exact .base base member
+    | base base member =>
+        refine .base base ?_
+        rwa [← Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises_eq_premiseStepWithEnv,
+          Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises_language_independent relEnv language (flattenScoped language),
+          Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises_eq_premiseStepWithEnv] at member
   | .premiseStep step _ _ _, _, _, _, _, valid => by
     cases valid with
     | step endpoints stepped matched merged => exact .step endpoints (stepValid_flatten step stepped) matched merged
@@ -256,12 +264,12 @@ theorem stepValid_unflatten : ∀ (witness : Witness) {source target : Pattern},
     StepValid relEnv (flattenScoped language) source witness target → StepValid relEnv language source witness target
   | .rule index _ witnesses, _, _, valid => by
     cases valid with
-    | @rule _ _ flat _ _ _ found matched premises =>
+    | @rule _ _ _ flat _ _ _ found matched premises reduced =>
       rw [getElem?_flattenScoped] at found
       obtain ⟨rule, original, rfl⟩ := Option.map_eq_some_iff.mp found
       have unflat := premisesValid_unflatten witnesses ((premisesValid_flattenRule_iff relEnv).mp premises)
-      have stepped := StepValid.rule original (by simpa [flattenRule] using matched) unflat
-      rwa [← captureSites_flattenRule] at stepped
+      exact StepValid.rule original (by simpa [flattenRule] using matched) unflat
+        (by rw [← ruleReduct?_flattenRule]; exact reduced)
   | .base _, _, _, valid => by cases valid
   | .premiseStep _ _ _ _, _, _, valid => by cases valid
   | .forAll _, _, _, valid => by cases valid
@@ -282,7 +290,11 @@ theorem premiseValid_unflatten : ∀ (witness : Witness) {sites : Pattern} {init
       PremiseValid relEnv language sites initial premise witness final
   | .base _, _, _, _, _, valid => by
     cases valid with
-    | base base member => exact .base base member
+    | base base member =>
+        refine .base base ?_
+        rwa [← Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises_eq_premiseStepWithEnv,
+          Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises_language_independent relEnv (flattenScoped language) language,
+          Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises_eq_premiseStepWithEnv] at member
   | .premiseStep step _ _ _, _, _, _, _, valid => by
     cases valid with
     | step endpoints stepped matched merged => exact .step endpoints (stepValid_unflatten step stepped) matched merged
@@ -379,7 +391,9 @@ theorem bindingsAdmitted_flattenScoped_iff {discipline : EquationDiscipline} {ty
     {bindings : Bindings} :
     BindingsAdmitted (flattenScoped language) discipline typeContext bindings ↔
       BindingsAdmitted language discipline typeContext bindings := by
-  cases discipline <;> simp only [BindingsAdmitted, hasType_flattenScoped_iff]
+  cases discipline <;>
+    simp only [BindingsAdmitted, Mettapedia.GSLT.LanguageDef.EquationSemantics.SortedBindings,
+      OpenPatternWellSorted, hasType_flattenScoped_iff]
 
 theorem formed_flattenScoped_iff {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr}
     {formed : Pattern → Prop} {term : Pattern} :

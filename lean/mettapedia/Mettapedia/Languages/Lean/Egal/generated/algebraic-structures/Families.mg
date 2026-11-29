@@ -1080,6 +1080,12 @@ apply Lean_Mul_ind.
   let x0. assume Hx0. exact (Pi_0_ap (Pi_ ux :e P0, (Pi_ ux :e P0, P0)) (fun x0 => (motive (Lean_Mul_mk_node x0))) H0 x0 Hx0).
 Qed.
 
+Theorem Lean_Mul_field0_typed : forall s :e Lean_Mul, Lean_RecordField 0 s :e (Pi_ ux :e P0, (Pi_ ux :e P0, P0)).
+apply Lean_Mul_ind.
+let x0. assume H0: x0 :e (Pi_ ux :e P0, (Pi_ ux :e P0, P0)).
+prove (proj1 (Lean_Mul_mk_node x0)) 0 :e (Pi_ ux :e P0, (Pi_ ux :e P0, P0)).
+rewrite Lean_Mul_mk_field0 x0. exact H0.
+Qed.
 
 
 
@@ -1606,6 +1612,12 @@ apply Lean_NPow_ind.
   let x0. assume Hx0. exact (Pi_0_ap (Pi_ ux :e Lean_Nat, (Pi_ ux :e P0, P0)) (fun x0 => (motive (Lean_NPow_mk_node x0))) H0 x0 Hx0).
 Qed.
 
+Theorem Lean_NPow_field0_typed : forall s :e Lean_NPow, Lean_RecordField 0 s :e (Pi_ ux :e Lean_Nat, (Pi_ ux :e P0, P0)).
+apply Lean_NPow_ind.
+let x0. assume H0: x0 :e (Pi_ ux :e Lean_Nat, (Pi_ ux :e P0, P0)).
+prove (proj1 (Lean_NPow_mk_node x0)) 0 :e (Pi_ ux :e Lean_Nat, (Pi_ ux :e P0, P0)).
+rewrite Lean_NPow_mk_field0 x0. exact H0.
+Qed.
 
 
 
@@ -1987,6 +1999,22 @@ apply Lean_Semigroup_ind.
     (((Lean_Eq_Prop P0) ((((proj1 x0) 0) ((((proj1 x0) 0) q0) q1)) q2)) ((((proj1 x0) 0) q0) ((((proj1 x0) 0) q1) q2))))))}, (motive (Lean_Semigroup_mk_node x0 x1)))) H0 x0 Hx0) x1 Hx1).
 Qed.
 
+Theorem Lean_Semigroup_field0_typed : forall s :e Lean_Semigroup, Lean_RecordField 0 s :e (Lean_Mul P0).
+apply Lean_Semigroup_ind.
+let x0. assume H0: x0 :e (Lean_Mul P0). let x1. assume H1: x1 :e {z :e 1 | z :e (Pi_ q0 :e P0, (Pi_ q1 :e P0, (Pi_ q2 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x0) 0) ((((proj1 x0) 0) q0) q1)) q2))
+    ((((proj1 x0) 0) q0) ((((proj1 x0) 0) q1) q2))))))}.
+prove (proj1 (Lean_Semigroup_mk_node x0 x1)) 0 :e (Lean_Mul P0).
+rewrite Lean_Semigroup_mk_field0 x0 x1. exact H0.
+Qed.
+Theorem Lean_Semigroup_field1_typed : forall s :e Lean_Semigroup, Lean_RecordField 1 s :e {z :e 1 | z :e (Pi_ q0 :e P0, (Pi_ q1 :e P0, (Pi_ q2 :e P0, (((Lean_Eq_Prop P0) ((((proj1 (Lean_RecordField 0
+    s)) 0) ((((proj1 (Lean_RecordField 0 s)) 0) q0) q1)) q2)) ((((proj1 (Lean_RecordField 0 s)) 0) q0) ((((proj1 (Lean_RecordField 0 s)) 0) q1) q2))))))}.
+apply Lean_Semigroup_ind.
+let x0. assume H0: x0 :e (Lean_Mul P0). let x1. assume H1: x1 :e {z :e 1 | z :e (Pi_ q0 :e P0, (Pi_ q1 :e P0, (Pi_ q2 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x0) 0) ((((proj1 x0) 0) q0) q1)) q2))
+    ((((proj1 x0) 0) q0) ((((proj1 x0) 0) q1) q2))))))}.
+prove (proj1 (Lean_Semigroup_mk_node x0 x1)) 1 :e {z :e 1 | z :e (Pi_ q0 :e P0, (Pi_ q1 :e P0, (Pi_ q2 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 (Lean_Semigroup_mk_node x0 x1)) 0)) 0) ((((proj1
+    ((proj1 (Lean_Semigroup_mk_node x0 x1)) 0)) 0) q0) q1)) q2)) ((((proj1 ((proj1 (Lean_Semigroup_mk_node x0 x1)) 0)) 0) q0) ((((proj1 ((proj1 (Lean_Semigroup_mk_node x0 x1)) 0)) 0) q1) q2))))))}.
+rewrite Lean_Semigroup_mk_field1 x0 x1. rewrite Lean_Semigroup_mk_field0 x0 x1. exact H1.
+Qed.
 
 
 
@@ -2957,6 +2985,78 @@ apply Lean_Monoid_ind.
     x6))))))))) H0 x0 Hx0) x1 Hx1) x2 Hx2) x3 Hx3) x4 Hx4) x5 Hx5) x6 Hx6).
 Qed.
 
+Theorem Lean_Monoid_field0_typed : forall s :e Lean_Monoid, Lean_RecordField 0 s :e (Lean_Semigroup P0).
+apply Lean_Monoid_ind.
+let x0. assume H0: x0 :e (Lean_Semigroup P0). let x1. assume H1: x1 :e (Lean_One P0). let x2. assume H2: x2 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) ((proj1
+    x1) 0)) q0)) q0))}. let x3. assume H3: x3 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) q0) ((proj1 x1) 0))) q0))}. let x4. assume H4: x4 :e (Lean_NPow P0).
+    let x5. assume H5: x5 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (LeanNum 0)) q0)) ((proj1 x1) 0)))}. let x6. assume H6: x6 :e {z :e 1 | z :e (Pi_ q0 :e Lean_Nat, (Pi_
+    q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (Lean_Nat_succ_node q0)) q1)) ((((proj1 ((proj1 x0) 0)) 0) ((((proj1 x4) 0) q0) q1)) q1))))}.
+prove (proj1 (Lean_Monoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 0 :e (Lean_Semigroup P0).
+rewrite Lean_Monoid_mk_field0 x0 x1 x2 x3 x4 x5 x6. exact H0.
+Qed.
+Theorem Lean_Monoid_field1_typed : forall s :e Lean_Monoid, Lean_RecordField 1 s :e (Lean_One P0).
+apply Lean_Monoid_ind.
+let x0. assume H0: x0 :e (Lean_Semigroup P0). let x1. assume H1: x1 :e (Lean_One P0). let x2. assume H2: x2 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) ((proj1
+    x1) 0)) q0)) q0))}. let x3. assume H3: x3 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) q0) ((proj1 x1) 0))) q0))}. let x4. assume H4: x4 :e (Lean_NPow P0).
+    let x5. assume H5: x5 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (LeanNum 0)) q0)) ((proj1 x1) 0)))}. let x6. assume H6: x6 :e {z :e 1 | z :e (Pi_ q0 :e Lean_Nat, (Pi_
+    q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (Lean_Nat_succ_node q0)) q1)) ((((proj1 ((proj1 x0) 0)) 0) ((((proj1 x4) 0) q0) q1)) q1))))}.
+prove (proj1 (Lean_Monoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 1 :e (Lean_One P0).
+rewrite Lean_Monoid_mk_field1 x0 x1 x2 x3 x4 x5 x6. exact H1.
+Qed.
+Theorem Lean_Monoid_field2_typed : forall s :e Lean_Monoid, Lean_RecordField 2 s :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 (Lean_RecordField 0 s)) 0)) 0) ((proj1
+    (Lean_RecordField 1 s)) 0)) q0)) q0))}.
+apply Lean_Monoid_ind.
+let x0. assume H0: x0 :e (Lean_Semigroup P0). let x1. assume H1: x1 :e (Lean_One P0). let x2. assume H2: x2 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) ((proj1
+    x1) 0)) q0)) q0))}. let x3. assume H3: x3 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) q0) ((proj1 x1) 0))) q0))}. let x4. assume H4: x4 :e (Lean_NPow P0).
+    let x5. assume H5: x5 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (LeanNum 0)) q0)) ((proj1 x1) 0)))}. let x6. assume H6: x6 :e {z :e 1 | z :e (Pi_ q0 :e Lean_Nat, (Pi_
+    q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (Lean_Nat_succ_node q0)) q1)) ((((proj1 ((proj1 x0) 0)) 0) ((((proj1 x4) 0) q0) q1)) q1))))}.
+prove (proj1 (Lean_Monoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 2 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 ((proj1 (Lean_Monoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 0)) 0)) 0)
+    ((proj1 ((proj1 (Lean_Monoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 1)) 0)) q0)) q0))}.
+rewrite Lean_Monoid_mk_field2 x0 x1 x2 x3 x4 x5 x6. rewrite Lean_Monoid_mk_field0 x0 x1 x2 x3 x4 x5 x6. rewrite Lean_Monoid_mk_field1 x0 x1 x2 x3 x4 x5 x6. exact H2.
+Qed.
+Theorem Lean_Monoid_field3_typed : forall s :e Lean_Monoid, Lean_RecordField 3 s :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 (Lean_RecordField 0 s)) 0)) 0) q0) ((proj1
+    (Lean_RecordField 1 s)) 0))) q0))}.
+apply Lean_Monoid_ind.
+let x0. assume H0: x0 :e (Lean_Semigroup P0). let x1. assume H1: x1 :e (Lean_One P0). let x2. assume H2: x2 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) ((proj1
+    x1) 0)) q0)) q0))}. let x3. assume H3: x3 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) q0) ((proj1 x1) 0))) q0))}. let x4. assume H4: x4 :e (Lean_NPow P0).
+    let x5. assume H5: x5 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (LeanNum 0)) q0)) ((proj1 x1) 0)))}. let x6. assume H6: x6 :e {z :e 1 | z :e (Pi_ q0 :e Lean_Nat, (Pi_
+    q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (Lean_Nat_succ_node q0)) q1)) ((((proj1 ((proj1 x0) 0)) 0) ((((proj1 x4) 0) q0) q1)) q1))))}.
+prove (proj1 (Lean_Monoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 3 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 ((proj1 (Lean_Monoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 0)) 0)) 0) q0)
+    ((proj1 ((proj1 (Lean_Monoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 1)) 0))) q0))}.
+rewrite Lean_Monoid_mk_field3 x0 x1 x2 x3 x4 x5 x6. rewrite Lean_Monoid_mk_field0 x0 x1 x2 x3 x4 x5 x6. rewrite Lean_Monoid_mk_field1 x0 x1 x2 x3 x4 x5 x6. exact H3.
+Qed.
+Theorem Lean_Monoid_field4_typed : forall s :e Lean_Monoid, Lean_RecordField 4 s :e (Lean_NPow P0).
+apply Lean_Monoid_ind.
+let x0. assume H0: x0 :e (Lean_Semigroup P0). let x1. assume H1: x1 :e (Lean_One P0). let x2. assume H2: x2 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) ((proj1
+    x1) 0)) q0)) q0))}. let x3. assume H3: x3 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) q0) ((proj1 x1) 0))) q0))}. let x4. assume H4: x4 :e (Lean_NPow P0).
+    let x5. assume H5: x5 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (LeanNum 0)) q0)) ((proj1 x1) 0)))}. let x6. assume H6: x6 :e {z :e 1 | z :e (Pi_ q0 :e Lean_Nat, (Pi_
+    q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (Lean_Nat_succ_node q0)) q1)) ((((proj1 ((proj1 x0) 0)) 0) ((((proj1 x4) 0) q0) q1)) q1))))}.
+prove (proj1 (Lean_Monoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 4 :e (Lean_NPow P0).
+rewrite Lean_Monoid_mk_field4 x0 x1 x2 x3 x4 x5 x6. exact H4.
+Qed.
+Theorem Lean_Monoid_field5_typed : forall s :e Lean_Monoid, Lean_RecordField 5 s :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 (Lean_RecordField 4 s)) 0) (LeanNum 0)) q0)) ((proj1
+    (Lean_RecordField 1 s)) 0)))}.
+apply Lean_Monoid_ind.
+let x0. assume H0: x0 :e (Lean_Semigroup P0). let x1. assume H1: x1 :e (Lean_One P0). let x2. assume H2: x2 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) ((proj1
+    x1) 0)) q0)) q0))}. let x3. assume H3: x3 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) q0) ((proj1 x1) 0))) q0))}. let x4. assume H4: x4 :e (Lean_NPow P0).
+    let x5. assume H5: x5 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (LeanNum 0)) q0)) ((proj1 x1) 0)))}. let x6. assume H6: x6 :e {z :e 1 | z :e (Pi_ q0 :e Lean_Nat, (Pi_
+    q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (Lean_Nat_succ_node q0)) q1)) ((((proj1 ((proj1 x0) 0)) 0) ((((proj1 x4) 0) q0) q1)) q1))))}.
+prove (proj1 (Lean_Monoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 5 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 (Lean_Monoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 4)) 0) (LeanNum 0)) q0))
+    ((proj1 ((proj1 (Lean_Monoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 1)) 0)))}.
+rewrite Lean_Monoid_mk_field5 x0 x1 x2 x3 x4 x5 x6. rewrite Lean_Monoid_mk_field4 x0 x1 x2 x3 x4 x5 x6. rewrite Lean_Monoid_mk_field1 x0 x1 x2 x3 x4 x5 x6. exact H5.
+Qed.
+Theorem Lean_Monoid_field6_typed : forall s :e Lean_Monoid, Lean_RecordField 6 s :e {z :e 1 | z :e (Pi_ q0 :e Lean_Nat, (Pi_ q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 (Lean_RecordField 4 s)) 0)
+    (Lean_Nat_succ_node q0)) q1)) ((((proj1 ((proj1 (Lean_RecordField 0 s)) 0)) 0) ((((proj1 (Lean_RecordField 4 s)) 0) q0) q1)) q1))))}.
+apply Lean_Monoid_ind.
+let x0. assume H0: x0 :e (Lean_Semigroup P0). let x1. assume H1: x1 :e (Lean_One P0). let x2. assume H2: x2 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) ((proj1
+    x1) 0)) q0)) q0))}. let x3. assume H3: x3 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) q0) ((proj1 x1) 0))) q0))}. let x4. assume H4: x4 :e (Lean_NPow P0).
+    let x5. assume H5: x5 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (LeanNum 0)) q0)) ((proj1 x1) 0)))}. let x6. assume H6: x6 :e {z :e 1 | z :e (Pi_ q0 :e Lean_Nat, (Pi_
+    q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (Lean_Nat_succ_node q0)) q1)) ((((proj1 ((proj1 x0) 0)) 0) ((((proj1 x4) 0) q0) q1)) q1))))}.
+prove (proj1 (Lean_Monoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 6 :e {z :e 1 | z :e (Pi_ q0 :e Lean_Nat, (Pi_ q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 (Lean_Monoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 4))
+    0) (Lean_Nat_succ_node q0)) q1)) ((((proj1 ((proj1 ((proj1 (Lean_Monoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 0)) 0)) 0) ((((proj1 ((proj1 (Lean_Monoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 4)) 0) q0) q1))
+    q1))))}.
+rewrite Lean_Monoid_mk_field6 x0 x1 x2 x3 x4 x5 x6. rewrite Lean_Monoid_mk_field4 x0 x1 x2 x3 x4 x5 x6. rewrite Lean_Monoid_mk_field0 x0 x1 x2 x3 x4 x5 x6. exact H6.
+Qed.
 
 
 
@@ -3310,6 +3410,12 @@ apply Lean_Add_ind.
   let x0. assume Hx0. exact (Pi_0_ap (Pi_ ux :e P0, (Pi_ ux :e P0, P0)) (fun x0 => (motive (Lean_Add_mk_node x0))) H0 x0 Hx0).
 Qed.
 
+Theorem Lean_Add_field0_typed : forall s :e Lean_Add, Lean_RecordField 0 s :e (Pi_ ux :e P0, (Pi_ ux :e P0, P0)).
+apply Lean_Add_ind.
+let x0. assume H0: x0 :e (Pi_ ux :e P0, (Pi_ ux :e P0, P0)).
+prove (proj1 (Lean_Add_mk_node x0)) 0 :e (Pi_ ux :e P0, (Pi_ ux :e P0, P0)).
+rewrite Lean_Add_mk_field0 x0. exact H0.
+Qed.
 
 
 
@@ -3844,6 +3950,12 @@ apply Lean_NSMul_ind.
   let x0. assume Hx0. exact (Pi_0_ap (Pi_ ux :e Lean_Nat, (Pi_ ux :e P0, P0)) (fun x0 => (motive (Lean_NSMul_mk_node x0))) H0 x0 Hx0).
 Qed.
 
+Theorem Lean_NSMul_field0_typed : forall s :e Lean_NSMul, Lean_RecordField 0 s :e (Pi_ ux :e Lean_Nat, (Pi_ ux :e P0, P0)).
+apply Lean_NSMul_ind.
+let x0. assume H0: x0 :e (Pi_ ux :e Lean_Nat, (Pi_ ux :e P0, P0)).
+prove (proj1 (Lean_NSMul_mk_node x0)) 0 :e (Pi_ ux :e Lean_Nat, (Pi_ ux :e P0, P0)).
+rewrite Lean_NSMul_mk_field0 x0. exact H0.
+Qed.
 
 
 
@@ -4241,6 +4353,23 @@ apply Lean_AddSemigroup_ind.
     P0, (((Lean_Eq_Prop P0) ((((proj1 x0) 0) ((((proj1 x0) 0) q0) q1)) q2)) ((((proj1 x0) 0) q0) ((((proj1 x0) 0) q1) q2))))))}, (motive (Lean_AddSemigroup_mk_node x0 x1)))) H0 x0 Hx0) x1 Hx1).
 Qed.
 
+Theorem Lean_AddSemigroup_field0_typed : forall s :e Lean_AddSemigroup, Lean_RecordField 0 s :e (Lean_Add P0).
+apply Lean_AddSemigroup_ind.
+let x0. assume H0: x0 :e (Lean_Add P0). let x1. assume H1: x1 :e {z :e 1 | z :e (Pi_ q0 :e P0, (Pi_ q1 :e P0, (Pi_ q2 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x0) 0) ((((proj1 x0) 0) q0) q1)) q2))
+    ((((proj1 x0) 0) q0) ((((proj1 x0) 0) q1) q2))))))}.
+prove (proj1 (Lean_AddSemigroup_mk_node x0 x1)) 0 :e (Lean_Add P0).
+rewrite Lean_AddSemigroup_mk_field0 x0 x1. exact H0.
+Qed.
+Theorem Lean_AddSemigroup_field1_typed : forall s :e Lean_AddSemigroup, Lean_RecordField 1 s :e {z :e 1 | z :e (Pi_ q0 :e P0, (Pi_ q1 :e P0, (Pi_ q2 :e P0, (((Lean_Eq_Prop P0) ((((proj1
+    (Lean_RecordField 0 s)) 0) ((((proj1 (Lean_RecordField 0 s)) 0) q0) q1)) q2)) ((((proj1 (Lean_RecordField 0 s)) 0) q0) ((((proj1 (Lean_RecordField 0 s)) 0) q1) q2))))))}.
+apply Lean_AddSemigroup_ind.
+let x0. assume H0: x0 :e (Lean_Add P0). let x1. assume H1: x1 :e {z :e 1 | z :e (Pi_ q0 :e P0, (Pi_ q1 :e P0, (Pi_ q2 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x0) 0) ((((proj1 x0) 0) q0) q1)) q2))
+    ((((proj1 x0) 0) q0) ((((proj1 x0) 0) q1) q2))))))}.
+prove (proj1 (Lean_AddSemigroup_mk_node x0 x1)) 1 :e {z :e 1 | z :e (Pi_ q0 :e P0, (Pi_ q1 :e P0, (Pi_ q2 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 (Lean_AddSemigroup_mk_node x0 x1)) 0)) 0)
+    ((((proj1 ((proj1 (Lean_AddSemigroup_mk_node x0 x1)) 0)) 0) q0) q1)) q2)) ((((proj1 ((proj1 (Lean_AddSemigroup_mk_node x0 x1)) 0)) 0) q0) ((((proj1 ((proj1 (Lean_AddSemigroup_mk_node x0 x1)) 0))
+    0) q1) q2))))))}.
+rewrite Lean_AddSemigroup_mk_field1 x0 x1. rewrite Lean_AddSemigroup_mk_field0 x0 x1. exact H1.
+Qed.
 
 
 
@@ -5227,6 +5356,78 @@ apply Lean_AddMonoid_ind.
     (Lean_AddMonoid_mk_node x0 x1 x2 x3 x4 x5 x6))))))))) H0 x0 Hx0) x1 Hx1) x2 Hx2) x3 Hx3) x4 Hx4) x5 Hx5) x6 Hx6).
 Qed.
 
+Theorem Lean_AddMonoid_field0_typed : forall s :e Lean_AddMonoid, Lean_RecordField 0 s :e (Lean_AddSemigroup P0).
+apply Lean_AddMonoid_ind.
+let x0. assume H0: x0 :e (Lean_AddSemigroup P0). let x1. assume H1: x1 :e (Lean_Zero P0). let x2. assume H2: x2 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0)
+    ((proj1 x1) 0)) q0)) q0))}. let x3. assume H3: x3 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) q0) ((proj1 x1) 0))) q0))}. let x4. assume H4: x4 :e
+    (Lean_NSMul P0). let x5. assume H5: x5 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (LeanNum 0)) q0)) ((proj1 x1) 0)))}. let x6. assume H6: x6 :e {z :e 1 | z :e (Pi_ q0
+    :e Lean_Nat, (Pi_ q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (Lean_Nat_succ_node q0)) q1)) ((((proj1 ((proj1 x0) 0)) 0) ((((proj1 x4) 0) q0) q1)) q1))))}.
+prove (proj1 (Lean_AddMonoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 0 :e (Lean_AddSemigroup P0).
+rewrite Lean_AddMonoid_mk_field0 x0 x1 x2 x3 x4 x5 x6. exact H0.
+Qed.
+Theorem Lean_AddMonoid_field1_typed : forall s :e Lean_AddMonoid, Lean_RecordField 1 s :e (Lean_Zero P0).
+apply Lean_AddMonoid_ind.
+let x0. assume H0: x0 :e (Lean_AddSemigroup P0). let x1. assume H1: x1 :e (Lean_Zero P0). let x2. assume H2: x2 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0)
+    ((proj1 x1) 0)) q0)) q0))}. let x3. assume H3: x3 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) q0) ((proj1 x1) 0))) q0))}. let x4. assume H4: x4 :e
+    (Lean_NSMul P0). let x5. assume H5: x5 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (LeanNum 0)) q0)) ((proj1 x1) 0)))}. let x6. assume H6: x6 :e {z :e 1 | z :e (Pi_ q0
+    :e Lean_Nat, (Pi_ q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (Lean_Nat_succ_node q0)) q1)) ((((proj1 ((proj1 x0) 0)) 0) ((((proj1 x4) 0) q0) q1)) q1))))}.
+prove (proj1 (Lean_AddMonoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 1 :e (Lean_Zero P0).
+rewrite Lean_AddMonoid_mk_field1 x0 x1 x2 x3 x4 x5 x6. exact H1.
+Qed.
+Theorem Lean_AddMonoid_field2_typed : forall s :e Lean_AddMonoid, Lean_RecordField 2 s :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 (Lean_RecordField 0 s)) 0)) 0) ((proj1
+    (Lean_RecordField 1 s)) 0)) q0)) q0))}.
+apply Lean_AddMonoid_ind.
+let x0. assume H0: x0 :e (Lean_AddSemigroup P0). let x1. assume H1: x1 :e (Lean_Zero P0). let x2. assume H2: x2 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0)
+    ((proj1 x1) 0)) q0)) q0))}. let x3. assume H3: x3 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) q0) ((proj1 x1) 0))) q0))}. let x4. assume H4: x4 :e
+    (Lean_NSMul P0). let x5. assume H5: x5 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (LeanNum 0)) q0)) ((proj1 x1) 0)))}. let x6. assume H6: x6 :e {z :e 1 | z :e (Pi_ q0
+    :e Lean_Nat, (Pi_ q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (Lean_Nat_succ_node q0)) q1)) ((((proj1 ((proj1 x0) 0)) 0) ((((proj1 x4) 0) q0) q1)) q1))))}.
+prove (proj1 (Lean_AddMonoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 2 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 ((proj1 (Lean_AddMonoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 0)) 0)) 0)
+    ((proj1 ((proj1 (Lean_AddMonoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 1)) 0)) q0)) q0))}.
+rewrite Lean_AddMonoid_mk_field2 x0 x1 x2 x3 x4 x5 x6. rewrite Lean_AddMonoid_mk_field0 x0 x1 x2 x3 x4 x5 x6. rewrite Lean_AddMonoid_mk_field1 x0 x1 x2 x3 x4 x5 x6. exact H2.
+Qed.
+Theorem Lean_AddMonoid_field3_typed : forall s :e Lean_AddMonoid, Lean_RecordField 3 s :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 (Lean_RecordField 0 s)) 0)) 0) q0)
+    ((proj1 (Lean_RecordField 1 s)) 0))) q0))}.
+apply Lean_AddMonoid_ind.
+let x0. assume H0: x0 :e (Lean_AddSemigroup P0). let x1. assume H1: x1 :e (Lean_Zero P0). let x2. assume H2: x2 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0)
+    ((proj1 x1) 0)) q0)) q0))}. let x3. assume H3: x3 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) q0) ((proj1 x1) 0))) q0))}. let x4. assume H4: x4 :e
+    (Lean_NSMul P0). let x5. assume H5: x5 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (LeanNum 0)) q0)) ((proj1 x1) 0)))}. let x6. assume H6: x6 :e {z :e 1 | z :e (Pi_ q0
+    :e Lean_Nat, (Pi_ q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (Lean_Nat_succ_node q0)) q1)) ((((proj1 ((proj1 x0) 0)) 0) ((((proj1 x4) 0) q0) q1)) q1))))}.
+prove (proj1 (Lean_AddMonoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 3 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 ((proj1 (Lean_AddMonoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 0)) 0)) 0)
+    q0) ((proj1 ((proj1 (Lean_AddMonoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 1)) 0))) q0))}.
+rewrite Lean_AddMonoid_mk_field3 x0 x1 x2 x3 x4 x5 x6. rewrite Lean_AddMonoid_mk_field0 x0 x1 x2 x3 x4 x5 x6. rewrite Lean_AddMonoid_mk_field1 x0 x1 x2 x3 x4 x5 x6. exact H3.
+Qed.
+Theorem Lean_AddMonoid_field4_typed : forall s :e Lean_AddMonoid, Lean_RecordField 4 s :e (Lean_NSMul P0).
+apply Lean_AddMonoid_ind.
+let x0. assume H0: x0 :e (Lean_AddSemigroup P0). let x1. assume H1: x1 :e (Lean_Zero P0). let x2. assume H2: x2 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0)
+    ((proj1 x1) 0)) q0)) q0))}. let x3. assume H3: x3 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) q0) ((proj1 x1) 0))) q0))}. let x4. assume H4: x4 :e
+    (Lean_NSMul P0). let x5. assume H5: x5 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (LeanNum 0)) q0)) ((proj1 x1) 0)))}. let x6. assume H6: x6 :e {z :e 1 | z :e (Pi_ q0
+    :e Lean_Nat, (Pi_ q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (Lean_Nat_succ_node q0)) q1)) ((((proj1 ((proj1 x0) 0)) 0) ((((proj1 x4) 0) q0) q1)) q1))))}.
+prove (proj1 (Lean_AddMonoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 4 :e (Lean_NSMul P0).
+rewrite Lean_AddMonoid_mk_field4 x0 x1 x2 x3 x4 x5 x6. exact H4.
+Qed.
+Theorem Lean_AddMonoid_field5_typed : forall s :e Lean_AddMonoid, Lean_RecordField 5 s :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 (Lean_RecordField 4 s)) 0) (LeanNum 0)) q0))
+    ((proj1 (Lean_RecordField 1 s)) 0)))}.
+apply Lean_AddMonoid_ind.
+let x0. assume H0: x0 :e (Lean_AddSemigroup P0). let x1. assume H1: x1 :e (Lean_Zero P0). let x2. assume H2: x2 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0)
+    ((proj1 x1) 0)) q0)) q0))}. let x3. assume H3: x3 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) q0) ((proj1 x1) 0))) q0))}. let x4. assume H4: x4 :e
+    (Lean_NSMul P0). let x5. assume H5: x5 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (LeanNum 0)) q0)) ((proj1 x1) 0)))}. let x6. assume H6: x6 :e {z :e 1 | z :e (Pi_ q0
+    :e Lean_Nat, (Pi_ q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (Lean_Nat_succ_node q0)) q1)) ((((proj1 ((proj1 x0) 0)) 0) ((((proj1 x4) 0) q0) q1)) q1))))}.
+prove (proj1 (Lean_AddMonoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 5 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 (Lean_AddMonoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 4)) 0) (LeanNum 0))
+    q0)) ((proj1 ((proj1 (Lean_AddMonoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 1)) 0)))}.
+rewrite Lean_AddMonoid_mk_field5 x0 x1 x2 x3 x4 x5 x6. rewrite Lean_AddMonoid_mk_field4 x0 x1 x2 x3 x4 x5 x6. rewrite Lean_AddMonoid_mk_field1 x0 x1 x2 x3 x4 x5 x6. exact H5.
+Qed.
+Theorem Lean_AddMonoid_field6_typed : forall s :e Lean_AddMonoid, Lean_RecordField 6 s :e {z :e 1 | z :e (Pi_ q0 :e Lean_Nat, (Pi_ q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 (Lean_RecordField 4 s)) 0)
+    (Lean_Nat_succ_node q0)) q1)) ((((proj1 ((proj1 (Lean_RecordField 0 s)) 0)) 0) ((((proj1 (Lean_RecordField 4 s)) 0) q0) q1)) q1))))}.
+apply Lean_AddMonoid_ind.
+let x0. assume H0: x0 :e (Lean_AddSemigroup P0). let x1. assume H1: x1 :e (Lean_Zero P0). let x2. assume H2: x2 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0)
+    ((proj1 x1) 0)) q0)) q0))}. let x3. assume H3: x3 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 x0) 0)) 0) q0) ((proj1 x1) 0))) q0))}. let x4. assume H4: x4 :e
+    (Lean_NSMul P0). let x5. assume H5: x5 :e {z :e 1 | z :e (Pi_ q0 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (LeanNum 0)) q0)) ((proj1 x1) 0)))}. let x6. assume H6: x6 :e {z :e 1 | z :e (Pi_ q0
+    :e Lean_Nat, (Pi_ q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 x4) 0) (Lean_Nat_succ_node q0)) q1)) ((((proj1 ((proj1 x0) 0)) 0) ((((proj1 x4) 0) q0) q1)) q1))))}.
+prove (proj1 (Lean_AddMonoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 6 :e {z :e 1 | z :e (Pi_ q0 :e Lean_Nat, (Pi_ q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 (Lean_AddMonoid_mk_node x0 x1 x2 x3 x4 x5
+    x6)) 4)) 0) (Lean_Nat_succ_node q0)) q1)) ((((proj1 ((proj1 ((proj1 (Lean_AddMonoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 0)) 0)) 0) ((((proj1 ((proj1 (Lean_AddMonoid_mk_node x0 x1 x2 x3 x4 x5 x6)) 4))
+    0) q0) q1)) q1))))}.
+rewrite Lean_AddMonoid_mk_field6 x0 x1 x2 x3 x4 x5 x6. rewrite Lean_AddMonoid_mk_field4 x0 x1 x2 x3 x4 x5 x6. rewrite Lean_AddMonoid_mk_field0 x0 x1 x2 x3 x4 x5 x6. exact H6.
+Qed.
 
 
 
@@ -5712,6 +5913,22 @@ apply Lean_AddCommMonoid_ind.
     P0) ((((proj1 ((proj1 ((proj1 x0) 0)) 0)) 0) q0) q1)) ((((proj1 ((proj1 ((proj1 x0) 0)) 0)) 0) q1) q0))))}, (motive (Lean_AddCommMonoid_mk_node x0 x1)))) H0 x0 Hx0) x1 Hx1).
 Qed.
 
+Theorem Lean_AddCommMonoid_field0_typed : forall s :e Lean_AddCommMonoid, Lean_RecordField 0 s :e (Lean_AddMonoid P0).
+apply Lean_AddCommMonoid_ind.
+let x0. assume H0: x0 :e (Lean_AddMonoid P0). let x1. assume H1: x1 :e {z :e 1 | z :e (Pi_ q0 :e P0, (Pi_ q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 ((proj1 x0) 0)) 0)) 0) q0) q1)) ((((proj1
+    ((proj1 ((proj1 x0) 0)) 0)) 0) q1) q0))))}.
+prove (proj1 (Lean_AddCommMonoid_mk_node x0 x1)) 0 :e (Lean_AddMonoid P0).
+rewrite Lean_AddCommMonoid_mk_field0 x0 x1. exact H0.
+Qed.
+Theorem Lean_AddCommMonoid_field1_typed : forall s :e Lean_AddCommMonoid, Lean_RecordField 1 s :e {z :e 1 | z :e (Pi_ q0 :e P0, (Pi_ q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 ((proj1
+    (Lean_RecordField 0 s)) 0)) 0)) 0) q0) q1)) ((((proj1 ((proj1 ((proj1 (Lean_RecordField 0 s)) 0)) 0)) 0) q1) q0))))}.
+apply Lean_AddCommMonoid_ind.
+let x0. assume H0: x0 :e (Lean_AddMonoid P0). let x1. assume H1: x1 :e {z :e 1 | z :e (Pi_ q0 :e P0, (Pi_ q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 ((proj1 x0) 0)) 0)) 0) q0) q1)) ((((proj1
+    ((proj1 ((proj1 x0) 0)) 0)) 0) q1) q0))))}.
+prove (proj1 (Lean_AddCommMonoid_mk_node x0 x1)) 1 :e {z :e 1 | z :e (Pi_ q0 :e P0, (Pi_ q1 :e P0, (((Lean_Eq_Prop P0) ((((proj1 ((proj1 ((proj1 ((proj1 (Lean_AddCommMonoid_mk_node x0 x1)) 0)) 0))
+    0)) 0) q0) q1)) ((((proj1 ((proj1 ((proj1 ((proj1 (Lean_AddCommMonoid_mk_node x0 x1)) 0)) 0)) 0)) 0) q1) q0))))}.
+rewrite Lean_AddCommMonoid_mk_field1 x0 x1. rewrite Lean_AddCommMonoid_mk_field0 x0 x1. exact H1.
+Qed.
 
 
 

@@ -34,14 +34,18 @@ def language : LanguageDef :=
 theorem elaboration_succeeds : _root_.NativeNaturalCounter.language = .ok language := by
   rfl
 
+/-- The elaborated rows, each variable with the sort of its positions. -/
 theorem rewrite_rows : language.rewrites = [
-    { «name» := "Advance", typeContext := [], premises := [],
+    { «name» := "Advance", typeContext := [("n", .base "Nat")], premises := [],
       left := .apply "Counter" [.fvar "n"],
       right := .apply "Counter" [.apply "NSucc" [.fvar "n"]] },
-    { «name» := "NatZero", typeContext := [], premises := [],
+    { «name» := "NatZero", typeContext := [("p", .base "Term"), ("z", .base "Term"), ("s", .base "Term")],
+      premises := [],
       left := .apply "NatEliminate" [.fvar "p", .fvar "z", .fvar "s", .apply "NZero" []],
       right := .fvar "z" },
-    { «name» := "NatSucc", typeContext := [], premises := [],
+    { «name» := "NatSucc",
+      typeContext := [("p", .base "Term"), ("z", .base "Term"), ("s", .base "Term"), ("n", .base "Nat")],
+      premises := [],
       left := .apply "NatEliminate" [.fvar "p", .fvar "z", .fvar "s", .apply "NSucc" [.fvar "n"]],
       right := .apply "Apply" [.apply "Apply" [.fvar "s", .apply "Embed" [.fvar "n"]],
         .apply "NatEliminate" [.fvar "p", .fvar "z", .fvar "s", .fvar "n"]] }] := by

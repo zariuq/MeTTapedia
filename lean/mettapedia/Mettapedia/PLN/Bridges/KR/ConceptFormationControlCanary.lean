@@ -356,7 +356,7 @@ structure ConceptFormationControlCanaryProfile where
 
 /-- Public control-canary profile for the concept-formation ITV bridge and its
 finite-gate de Finetti adapter boundary. -/
-def conceptFormationControlCanaryProfile : ConceptFormationControlCanaryProfile where
+theorem conceptFormationControlCanaryProfile : ConceptFormationControlCanaryProfile where
   untypedPermissiveNotRobustFullReadout := by
     simpa [FlyingFamilyUntypedFullReadout, flyingFamilyWidthComplementITV] using
       flyingFamilyConcept_widthComplementITV_full_readout

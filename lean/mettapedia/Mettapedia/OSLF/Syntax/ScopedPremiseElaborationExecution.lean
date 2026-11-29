@@ -70,30 +70,61 @@ theorem runPremises_compiled_singleton
     premiseResults_compiled_congruence oracle relEnv language free ambient
       rule spec index source target payload assignment compiled]
 
-/-- Collection quantification currently has no result in the scoped
-executor, regardless of its body. This is an explicit boundary of the
-comparison, not an assertion that the quantified premise is valid. -/
-theorem premiseResults_forAll
-    {Evidence : Type} (oracle : StepOracle Evidence)
-    (relEnv : RelationEnv) (language : LanguageDef)
-    (rule : RewriteRule) (spec : RuleBindingSpec) (ambient index : Nat)
-    (collection parameter : String) (body : Premise)
-    (assignment : Assignment) :
-    premiseResults oracle relEnv language rule spec ambient index
-      (.forAll collection parameter body) assignment = [] := by
-  change rootResults relEnv language spec ambient index
-    (.forAll collection parameter body) assignment = []
-  unfold rootResults
-  by_cases hasOccurrence : hasOccurrenceAt spec index = true
-  · simp [hasOccurrence]
-  · have absent : hasOccurrenceAt spec index = false :=
-      Bool.eq_false_iff.mpr hasOccurrence
-    simp only [absent, Bool.false_eq_true, if_false]
-    cases Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.projectRoot?
-      ambient assignment with
-    | none => rfl
-    | some root =>
-        simp [Mettapedia.OSLF.MeTTaIL.Engine.premiseStepWithEnv]
+/-- Elaboration keeps what the root evaluator answers: a compiled step premise
+and its source are both step premises, which the root evaluator does not
+answer, and a quantified premise's body is compiled alike. -/
+theorem premiseStepWithEnv_compile (relEnv : RelationEnv) (language : LanguageDef)
+    (ambient : List TypeExpr) :
+    ∀ (premise : Premise) {free : FreeTypeContext} {canonical : CanonicalPremise}
+      (bindings : Mettapedia.OSLF.MeTTaIL.Match.Bindings),
+      compile? language free ambient premise = some canonical →
+        Mettapedia.OSLF.MeTTaIL.Engine.premiseStepWithEnv relEnv language bindings
+            canonical.toAuthored =
+          Mettapedia.OSLF.MeTTaIL.Engine.premiseStepWithEnv relEnv language bindings premise
+  | .freshness condition, _, _, _, compiled => by
+      simp only [compile?, Option.some.injEq] at compiled
+      subst compiled
+      rfl
+  | .congruence source target, free, _, _, compiled => by
+      cases inferred : inferRootSort? language free ambient source target with
+      | none => simp [compile?, inferred] at compiled
+      | some resultType =>
+          simp [compile?, inferred] at compiled
+          subst compiled
+          rfl
+  | .scopedStep step, free, _, _, compiled => by
+      cases checked : Mettapedia.GSLT.LanguageDef.TypedScopedStepPremise.check
+          language free ambient step with
+      | false => simp [compile?, checked] at compiled
+      | true =>
+          simp [compile?, checked] at compiled
+          subst compiled
+          rfl
+  | .relationQuery relation arguments, _, _, _, compiled => by
+      simp only [compile?, Option.some.injEq] at compiled
+      subst compiled
+      rfl
+  | .forAll collection parameter body, free, _, bindings, compiled => by
+      cases hcollection : free collection with
+      | none => simp [compile?, hcollection] at compiled
+      | some ty =>
+          cases ty with
+          | base _ => simp [compile?, hcollection] at compiled
+          | arrow _ _ => simp [compile?, hcollection] at compiled
+          | multiBinder _ => simp [compile?, hcollection] at compiled
+          | collection kind elementType =>
+              cases hbody : compile? language
+                  (fun name => if name = parameter then some elementType
+                    else free name) ambient body with
+              | none => simp [compile?, hcollection, hbody] at compiled
+              | some nested =>
+                  simp [compile?, hcollection, hbody] at compiled
+                  subst compiled
+                  simp only [CanonicalPremise.toAuthored,
+                    Mettapedia.OSLF.MeTTaIL.Engine.premiseStepWithEnv]
+                  congr 1
+                  funext inner
+                  exact premiseStepWithEnv_compile relEnv language ambient body inner hbody
 
 /-- Successful checked elaboration preserves the exact proof-relevant result
 list of the current scoped executor. In particular, root-step inference does
@@ -158,13 +189,18 @@ theorem premiseResults_compile
                     exact ⟨nested, rfl⟩
       obtain ⟨nested, equal⟩ := canonicalForAll
       subst canonical
-      simp only [CanonicalPremise.toAuthored]
-      rw [premiseResults_forAll, premiseResults_forAll]
+      change rootResults relEnv language spec ambient.length index
+          (CanonicalPremise.forAll collection parameter nested).toAuthored assignment =
+        rootResults relEnv language spec ambient.length index
+          (.forAll collection parameter body) assignment
+      unfold rootResults
+      simp only [premiseStepWithEnv_compile relEnv language ambient
+        (.forAll collection parameter body) _ compiled]
 
 /-- Elaborating a complete ordered premise list preserves the exact list of
 completed assignments and premise-event histories at every initial index.
-This covers repeated root occurrences and mixed step/relation premises; the
-currently unsupported quantified case stays empty on both sides. -/
+This covers repeated root occurrences, mixed step/relation premises, and
+quantified premises, read by the root evaluator on both sides. -/
 theorem runPremises_compileList
     {Evidence : Type} (oracle : StepOracle Evidence)
     (relEnv : RelationEnv) (language : LanguageDef)

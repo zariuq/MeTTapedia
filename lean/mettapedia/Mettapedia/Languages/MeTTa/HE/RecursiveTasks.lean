@@ -584,6 +584,7 @@ inductive Task where
       (heads : List Result)
   | invocations (live : List Atom) (scope : List String) (expected : Atom) (signature : SelectedTypePolicy)
       (operator : Entry.Value) (arguments : List Entry.Value) (activations : List Completed.Frame)
+  | offers (site : Completed.CallSite) (remaining : List (Completed.CallOffer Completed.Frame))
   | minimal (live : List Atom) (scope : List String) (caller : Option Atom) (value : Entry.Value) (activation : Completed.Frame)
   | body (live : List Atom) (scope : List String) (caller : Option Atom) (value : Entry.Value) (activation : Completed.Frame)
   | invocation (live : List Atom) (scope : List String) (caller : Option Atom) (value : Entry.Value) (activation : Completed.Frame)
@@ -648,7 +649,7 @@ def Task.SourceRel (space : Space) (dispatch : Spec.Eval.GroundedDispatch)
       Spec.Eval.Completed.ReturnRel space dispatch lookup live scope original expected value activation results
         (policy := policy)
 
-  | .capture _ _ _, _ | .restore _ _ _, _ => False
+  | .offers _ _, _ | .capture _ _ _, _ | .restore _ _ _, _ => False
 
 /-- First-order continuations retain pending source occurrences and values.
 Publication is a separate boundary after all caller work has returned. -/
@@ -897,134 +898,149 @@ open Mettapedia.Machines.OrderedProtocol.Completion
 primitive transitions nor host contracts consult this completed evidence. -/
 def Task.WorldSourceRel {Context World : Type}
     (environment : WorldEnvironment Context World) (policy : Policy) (label : Context) (world : World) :
-    Task → List Result → World → Prop
-  | .atom live scope value expected activation, results, afterWorld =>
+    Task → List Result → World → (planning : Option (Completed.CallPlanner Context World) := none) → Prop
+  | .atom live scope value expected activation, results, afterWorld, planning =>
       Completed.Stateful.AtomRel environment label world live scope value expected activation results
-        afterWorld (policy := policy)
-  | .tuple live scope values activation, results, afterWorld =>
-      Completed.Stateful.TupleRel environment label world live scope values activation results afterWorld (policy := policy)
-  | .branches live scope tail heads, results, afterWorld =>
-      Completed.Stateful.TupleBranchesRel environment label world live scope tail heads results afterWorld (policy := policy)
-  | .arguments live scope requests activation, results, afterWorld =>
-      Completed.Stateful.ArgumentsRel environment label world live scope requests activation results afterWorld (policy := policy)
-  | .argumentBranches live scope original requests heads, results, afterWorld =>
-      Completed.Stateful.ArgumentBranchesRel environment label world live scope original requests heads results afterWorld (policy := policy)
-  | .function live scope expected signature operator operands activation, results, afterWorld =>
-      Completed.Stateful.FunctionRel environment label world live scope expected signature operator operands activation results afterWorld (policy := policy)
-  | .functionBranches live scope requests heads, results, afterWorld =>
-      Completed.Stateful.FunctionBranchesRel environment label world live scope requests heads results afterWorld (policy := policy)
-  | .invocations live scope expected signature operator operands activations, results, afterWorld =>
-      Completed.Stateful.InvocationsRel environment label world live scope expected signature operator operands activations results afterWorld (policy := policy)
-  | .minimal live scope caller value activation, results, afterWorld =>
-      Completed.Stateful.MinimalRel environment label world live scope caller value activation results afterWorld (policy := policy)
-  | .body live scope caller value activation, results, afterWorld =>
-      Completed.Stateful.BodyRel environment label world live scope caller value activation results afterWorld (policy := policy)
-  | .invocation live scope caller value activation, results, afterWorld =>
-      Completed.Stateful.InvocationRel environment label world live scope caller value activation results afterWorld (policy := policy)
-  | .invocationEquations live scope original activation works, results, afterWorld =>
-      Completed.Stateful.InvocationEquationsRel environment label world live scope original activation works results afterWorld (policy := policy)
-  | .boundary live scope caller site value activation, results, afterWorld =>
-      Completed.Stateful.BoundaryRel environment label world live scope caller site value activation results afterWorld (policy := policy)
-  | .boundaryBatch live scope caller site rows, results, afterWorld =>
-      Completed.Stateful.BoundaryBatchRel environment label world live scope caller site rows results afterWorld (policy := policy)
-  | .calls live scope expected rows, results, afterWorld =>
-      Completed.Stateful.CallsRel environment label world live scope expected rows results afterWorld (policy := policy)
-  | .call live scope value expected activation, results, afterWorld =>
-      Completed.Stateful.CallRel environment label world live scope value expected activation results afterWorld (policy := policy)
-  | .equations live scope original expected activation works, results, afterWorld =>
+        afterWorld (policy := policy) (planning := planning)
+  | .tuple live scope values activation, results, afterWorld, planning =>
+      Completed.Stateful.TupleRel environment label world live scope values activation results afterWorld (policy := policy) (planning := planning)
+  | .branches live scope tail heads, results, afterWorld, planning =>
+      Completed.Stateful.TupleBranchesRel environment label world live scope tail heads results afterWorld (policy := policy) (planning := planning)
+  | .arguments live scope requests activation, results, afterWorld, planning =>
+      Completed.Stateful.ArgumentsRel environment label world live scope requests activation results afterWorld (policy := policy) (planning := planning)
+  | .argumentBranches live scope original requests heads, results, afterWorld, planning =>
+      Completed.Stateful.ArgumentBranchesRel environment label world live scope original requests heads results afterWorld (policy := policy) (planning := planning)
+  | .function live scope expected signature operator operands activation, results, afterWorld, planning =>
+      Completed.Stateful.FunctionRel environment label world live scope expected signature operator operands activation results afterWorld (policy := policy) (planning := planning)
+  | .functionBranches live scope requests heads, results, afterWorld, planning =>
+      Completed.Stateful.FunctionBranchesRel environment label world live scope requests heads results afterWorld (policy := policy) (planning := planning)
+  | .invocations live scope expected signature operator operands activations, results, afterWorld, planning =>
+      Completed.Stateful.InvocationsRel environment label world live scope expected signature operator operands activations results afterWorld (policy := policy) (planning := planning)
+  | .offers site pending, results, afterWorld, planning =>
+      match planning with
+      | none => False
+      | some planner =>
+          Completed.Stateful.CallOffersRel environment label policy site pending world results afterWorld
+            (planning := some planner)
+  | .minimal live scope caller value activation, results, afterWorld, planning =>
+      Completed.Stateful.MinimalRel environment label world live scope caller value activation results afterWorld (policy := policy) (planning := planning)
+  | .body live scope caller value activation, results, afterWorld, planning =>
+      Completed.Stateful.BodyRel environment label world live scope caller value activation results afterWorld (policy := policy) (planning := planning)
+  | .invocation live scope caller value activation, results, afterWorld, planning =>
+      Completed.Stateful.InvocationRel environment label world live scope caller value activation results afterWorld (policy := policy) (planning := planning)
+  | .invocationEquations live scope original activation works, results, afterWorld, planning =>
+      Completed.Stateful.InvocationEquationsRel environment label world live scope original activation works results afterWorld (policy := policy) (planning := planning)
+  | .boundary live scope caller site value activation, results, afterWorld, planning =>
+      Completed.Stateful.BoundaryRel environment label world live scope caller site value activation results afterWorld (policy := policy) (planning := planning)
+  | .boundaryBatch live scope caller site rows, results, afterWorld, planning =>
+      Completed.Stateful.BoundaryBatchRel environment label world live scope caller site rows results afterWorld (policy := policy) (planning := planning)
+  | .calls live scope expected rows, results, afterWorld, planning =>
+      Completed.Stateful.CallsRel environment label world live scope expected rows results afterWorld (policy := policy) (planning := planning)
+  | .call live scope value expected activation, results, afterWorld, planning =>
+      Completed.Stateful.CallRel environment label world live scope value expected activation results afterWorld (policy := policy) (planning := planning)
+  | .equations live scope original expected activation works, results, afterWorld, planning =>
       Completed.Stateful.EquationBodiesRel environment label world live scope original expected activation works results
-        afterWorld (policy := policy)
-  | .returned live scope original expected value activation, results, afterWorld =>
+        afterWorld (policy := policy) (planning := planning)
+  | .returned live scope original expected value activation, results, afterWorld, planning =>
       Completed.Stateful.ReturnRel environment label world live scope original expected value activation results
-        afterWorld (policy := policy)
+        afterWorld (policy := policy) (planning := planning)
 
 
-  | .capture rows saved caller, results, afterWorld =>
+  | .capture rows saved caller, results, afterWorld, _ =>
       ∃ snapshots packed, environment.services.snapshots = some snapshots ∧
         Completed.CaptureRowsRel snapshots label world rows saved packed afterWorld ∧ results = [(packed,caller)]
-  | .restore pairs saved caller, results, afterWorld =>
+  | .restore pairs saved caller, results, afterWorld, _ =>
       ∃ snapshots, environment.services.snapshots = some snapshots ∧ afterWorld = world ∧
         Completed.RestoreRowsRel snapshots label world policy caller pairs saved results
 
 /-- A saved continuation resumes in its child's reached world. -/
 inductive Continuation.WorldApplies {Context World : Type}
     (environment : WorldEnvironment Context World) (policy : Policy) :
-    Context → World → Continuation → List Result → List Result → World → Prop where
-  | publish {label world original raw selected} :
+    Context → World → Continuation → List Result → List Result → World →
+      (planning : Option (Completed.CallPlanner Context World) := none) → Prop where
+  | publish {label world original raw selected planning} :
       SuccessPriorityRel (fun result : Result => isErrorAtom result.1.erase)
         (raw.map (Completed.readResult policy)) selected →
-      WorldApplies environment policy label world (.publish original) raw
+      WorldApplies environment policy label world (.publish original) raw (planning := planning)
         (selected.map (Completed.publishResult policy original)) world
-  | singleton {label world} (results) :
-      WorldApplies environment policy label world .singleton results
+  | singleton {label world planning} (results) :
+      WorldApplies environment policy label world .singleton results (planning := planning)
         (results.map Completed.tupleSingleton) world
-  | branches {label world afterWorld live scope tail heads results} :
-      Completed.Stateful.TupleBranchesRel environment label world live scope tail heads results afterWorld (policy := policy) →
-      WorldApplies environment policy label world (.branches live scope tail) heads results afterWorld
-  | tupleTail {label world} (head) (results) :
-      WorldApplies environment policy label world (.tupleTail head) results
+  | branches {label world afterWorld live scope tail heads results planning} :
+      Completed.Stateful.TupleBranchesRel environment label world live scope tail heads results afterWorld
+        (policy := policy) (planning := planning) →
+      WorldApplies environment policy label world (.branches live scope tail) heads results afterWorld (planning := planning)
+  | tupleTail {label world planning} (head) (results) :
+      WorldApplies environment policy label world (.tupleTail head) results (planning := planning)
         (results.map (Completed.tuplePrepend head)) world
-  | arguments {label world afterWorld live scope original requests heads results} :
-      Completed.Stateful.ArgumentBranchesRel environment label world live scope original requests heads results afterWorld (policy := policy) →
-      WorldApplies environment policy label world (.arguments live scope original requests) heads results afterWorld
-  | argumentTail {label world} (head) (results) :
-      WorldApplies environment policy label world (.argumentTail head) results
+  | arguments {label world afterWorld live scope original requests heads results planning} :
+      Completed.Stateful.ArgumentBranchesRel environment label world live scope original requests heads results afterWorld
+        (policy := policy) (planning := planning) →
+      WorldApplies environment policy label world (.arguments live scope original requests) heads results afterWorld (planning := planning)
+  | argumentTail {label world planning} (head) (results) :
+      WorldApplies environment policy label world (.argumentTail head) results (planning := planning)
         (results.map (Completed.argumentPrepend head)) world
-  | functionHeads {label world afterWorld live scope requests heads results} :
-      Completed.Stateful.FunctionBranchesRel environment label world live scope requests heads results afterWorld (policy := policy) →
-      WorldApplies environment policy label world (.functionHeads live scope requests) heads results afterWorld
-  | functionAssemble {label world} (head) (results) :
-      WorldApplies environment policy label world (.functionAssemble head) results
+  | functionHeads {label world afterWorld live scope requests heads results planning} :
+      Completed.Stateful.FunctionBranchesRel environment label world live scope requests heads results afterWorld
+        (policy := policy) (planning := planning) →
+      WorldApplies environment policy label world (.functionHeads live scope requests) heads results afterWorld (planning := planning)
+  | functionAssemble {label world planning} (head) (results) :
+      WorldApplies environment policy label world (.functionAssemble head) results (planning := planning)
         (results.map (Completed.functionAssemble head)) world
-  | diagnostics {label world} (errors) (activation) (results) :
-      WorldApplies environment policy label world (.diagnostics errors activation) results
+  | diagnostics {label world planning} (errors) (activation) (results) :
+      WorldApplies environment policy label world (.diagnostics errors activation) results (planning := planning)
         (results ++ Completed.diagnosticResults errors activation) world
-  | boundaryBatch {label world afterWorld live scope caller site rows results} :
-      Completed.Stateful.BoundaryBatchRel environment label world live scope caller site rows results afterWorld (policy := policy) →
-      WorldApplies environment policy label world (.boundaryBatch live scope caller site) rows results afterWorld
-  | calls {label world afterWorld live scope expected rows results} :
-      Completed.Stateful.CallsRel environment label world live scope expected rows results afterWorld (policy := policy) →
-      WorldApplies environment policy label world (.calls live scope expected) rows results afterWorld
-  | append {label world afterWorld remaining before after} :
-      remaining.WorldSourceRel environment policy label world after afterWorld →
-      WorldApplies environment policy label world (.append remaining) before (before ++ after) afterWorld
-  | prepend {label world} (selected results) :
-      WorldApplies environment policy label world (.prepend selected) results (selected ++ results) world
-  | collect {label world afterWorld caller rows packed snapshots} :
+  | boundaryBatch {label world afterWorld live scope caller site rows results planning} :
+      Completed.Stateful.BoundaryBatchRel environment label world live scope caller site rows results afterWorld
+        (policy := policy) (planning := planning) →
+      WorldApplies environment policy label world (.boundaryBatch live scope caller site) rows results afterWorld (planning := planning)
+  | calls {label world afterWorld live scope expected rows results planning} :
+      Completed.Stateful.CallsRel environment label world live scope expected rows results afterWorld
+        (policy := policy) (planning := planning) →
+      WorldApplies environment policy label world (.calls live scope expected) rows results afterWorld (planning := planning)
+  | append {label world afterWorld remaining before after planning} :
+      remaining.WorldSourceRel environment policy label world after afterWorld (planning := planning) →
+      WorldApplies environment policy label world (.append remaining) before (before ++ after) afterWorld (planning := planning)
+  | prepend {label world planning} (selected results) :
+      WorldApplies environment policy label world (.prepend selected) results (selected ++ results) world (planning := planning)
+  | collect {label world afterWorld caller rows packed snapshots planning} :
       environment.services.snapshots = some snapshots →
       Completed.CaptureRowsRel snapshots label world rows [] packed afterWorld →
-      WorldApplies environment policy label world (.collect caller) rows [(packed,caller)] afterWorld
+      WorldApplies environment policy label world (.collect caller) rows [(packed,caller)] afterWorld (planning := planning)
 
 inductive WorldStackRel {Context World : Type}
     (environment : WorldEnvironment Context World) (policy : Policy) (label : Context) :
-    World → List Continuation → List Result → List Result → World → Prop where
-  | nil {world} (results) : WorldStackRel environment policy label world [] results results world
-  | cons {world middleWorld afterWorld frame stack before middle after} :
-      frame.WorldApplies environment policy label world before middle middleWorld →
-      WorldStackRel environment policy label middleWorld stack middle after afterWorld →
-      WorldStackRel environment policy label world (frame :: stack) before after afterWorld
+    World → List Continuation → List Result → List Result → World →
+      (planning : Option (Completed.CallPlanner Context World) := none) → Prop where
+  | nil {world planning} (results) : WorldStackRel environment policy label world [] results results world (planning := planning)
+  | cons {world middleWorld afterWorld frame stack before middle after planning} :
+      frame.WorldApplies environment policy label world before middle middleWorld (planning := planning) →
+      WorldStackRel environment policy label middleWorld stack middle after afterWorld (planning := planning) →
+      WorldStackRel environment policy label world (frame :: stack) before after afterWorld (planning := planning)
 
 inductive Control.WorldSourceRel {Context World : Type}
     (environment : WorldEnvironment Context World) (policy : Policy) :
-    Context → World → Control Context → List Result → World → Prop where
-  | work {label world afterWorld task results} :
-      task.WorldSourceRel environment policy label world results afterWorld →
-      WorldSourceRel environment policy label world (.work task) results afterWorld
-  | returning {label world} (results) :
-      WorldSourceRel environment policy label world (.returning results) results world
-  | context {label childLabel world childWorld afterWorld child stack current results} :
-      WorldSourceRel environment policy childLabel world child current childWorld →
-      WorldStackRel environment policy childLabel childWorld stack current results afterWorld →
-      WorldSourceRel environment policy label world (.context childLabel child stack) results afterWorld
+    Context → World → Control Context → List Result → World →
+      (planning : Option (Completed.CallPlanner Context World) := none) → Prop where
+  | work {label world afterWorld task results planning} :
+      task.WorldSourceRel environment policy label world results afterWorld (planning := planning) →
+      WorldSourceRel environment policy label world (.work task) results afterWorld (planning := planning)
+  | returning {label world planning} (results) :
+      WorldSourceRel environment policy label world (.returning results) results world (planning := planning)
+  | context {label childLabel world childWorld afterWorld child stack current results planning} :
+      WorldSourceRel environment policy childLabel world child current childWorld (planning := planning) →
+      WorldStackRel environment policy childLabel childWorld stack current results afterWorld (planning := planning) →
+      WorldSourceRel environment policy label world (.context childLabel child stack) results afterWorld (planning := planning)
 
 /-- The retained source meaning includes the final reached world and the
 already emitted ordered prefix. It does not postulate termination. -/
 def WorldConfiguration.SourceRel {Context World : Type}
     (environment : WorldEnvironment Context World) (policy : Policy)
-    (state : WorldConfiguration Context World) (answers : List Result) (afterWorld : World) : Prop :=
+    (state : WorldConfiguration Context World) (answers : List Result) (afterWorld : World)
+    (planning : Option (Completed.CallPlanner Context World) := none) : Prop :=
   ∃ current pending childWorld,
-    state.control.WorldSourceRel environment policy state.context state.world current childWorld ∧
-    WorldStackRel environment policy state.context childWorld state.stack current pending afterWorld ∧
+    state.control.WorldSourceRel environment policy state.context state.world current childWorld (planning := planning) ∧
+    WorldStackRel environment policy state.context childWorld state.stack current pending afterWorld (planning := planning) ∧
     answers = state.emitted ++ pending
 
 /-! ## Simultaneous Variable Renaming on Retained Contextual Control and Configurations -/
@@ -1037,6 +1053,36 @@ private theorem perm_symm_mul_self (p : Equiv.Perm String) :
     p.symm * p = Equiv.refl String := by
   ext x
   simp
+
+def renameCallSite (p : Equiv.Perm String) (site : Completed.CallSite) : Completed.CallSite :=
+  ⟨site.live.map (renameTypeVars p), site.scope.map p, site.operator.rename p,
+    site.arguments.map (Entry.Value.rename p), renameTypeVars p site.expected, site.caller.rename p⟩
+
+def renameCallOffer (p : Equiv.Perm String) :
+    Completed.CallOffer Completed.Frame → Completed.CallOffer Completed.Frame
+  | .tuple => .tuple
+  | .invoke signature frame => .invoke (Spec.Eval.Renaming.policy p signature) (frame.rename p)
+  | .diagnostic error frame => .diagnostic (renameTypeVars p error) (frame.rename p)
+
+@[simp] private theorem renameCallSite_id (site : Completed.CallSite) :
+    renameCallSite (Equiv.refl String) site = site := by
+  cases site
+  simp [renameCallSite, show (Equiv.refl String : String → String) = id from rfl]
+
+@[simp] private theorem renameCallOffer_id :
+    renameCallOffer (Equiv.refl String) = id := by
+  funext offer
+  cases offer <;> simp [renameCallOffer]
+
+private theorem renameCallSite_comp (p q : Equiv.Perm String) (site : Completed.CallSite) :
+    renameCallSite q (renameCallSite p site) = renameCallSite (q * p) site := by
+  cases site
+  simp [renameCallSite, List.map_map, Function.comp_def, renameTypeVars_comp,
+    Entry.Value.rename_comp, Completed.Frame.rename_comp, Equiv.Perm.coe_mul]
+
+private theorem renameCallOffer_comp (p q : Equiv.Perm String) (offer : Completed.CallOffer Completed.Frame) :
+    renameCallOffer q (renameCallOffer p offer) = renameCallOffer (q * p) offer := by
+  cases offer <;> simp [renameCallOffer, renameTypeVars_comp, Completed.Frame.rename_comp]
 
 def Task.rename (p : Equiv.Perm String) : Task → Task
   | .atom live scope value expected activation =>
@@ -1068,6 +1114,7 @@ def Task.rename (p : Equiv.Perm String) : Task → Task
         (renameTypeVars p expected) (Spec.Eval.Renaming.policy p signature)
         (operator.rename p) (operands.map (Entry.Value.rename p))
         (activations.map (Completed.Frame.rename p))
+  | .offers site pending => .offers (renameCallSite p site) (pending.map (renameCallOffer p))
   | .minimal live scope caller value activation =>
       .minimal (live.map (renameTypeVars p)) (scope.map p)
         (caller.map (renameTypeVars p)) (value.rename p) (activation.rename p)
@@ -1127,7 +1174,7 @@ theorem Task.rename_comp (p q : Equiv.Perm String) (task : Task) :
       renameTypeVars_comp, Entry.Value.rename_comp, Completed.Frame.rename_comp,
       Completed.Result.rename_comp, Completed.ArgumentRequest.rename_comp,
       Completed.Boundary.rename_comp, Spec.Eval.Steps.EquationWork.rename_comp,
-      Equiv.Perm.coe_mul]
+      renameCallSite_comp, renameCallOffer_comp, Equiv.Perm.coe_mul]
 
 @[simp] theorem Task.rename_cancel (p : Equiv.Perm String) (task : Task) :
     (task.rename p).rename p.symm = task := by

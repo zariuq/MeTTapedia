@@ -7,10 +7,20 @@ import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
 A field is recursive, one fixed set, or the functions from a fixed set into the
 carrier. A constructor is its list of fields, and the value of constructor `i` is the
 constructor value of simple signatures whose tag is the numeral `i`.
-The carrier is the least set of those values at fitting arguments. It is
-collected as the image of path codes: a code is a function from finite lists of
-moves to node labels. The union of the finite iterates of one step is not that
-carrier once a function field ranges over an infinite set.
+The carrier is the least set of those values at fitting arguments — the set-theoretic
+realization of strictly positive inductive types / W-types with infinitely branching
+function fields (Martin-Löf 1984, *Intuitionistic Type Theory*; Aczel 1978, 1986,
+*The Type Theoretic Interpretation of Constructive Set Theory*; Dybjer 1997,
+*Representing Inductively Defined Sets by Wellorderings in Martin-Löf's Type Theory*,
+Theoretical Computer Science 176(1–2), 329–335).
+
+The carrier is collected inside any closed Grothendieck-style universe (Moerdijk &
+Palmgren 2000, *Wellfounded trees in categories*, APAL 104(1–3), 189–218; Gambino &
+Hyland 2004, *Wellfounded trees and dependent polynomial functors*, TYPES 2003) as
+the image of path codes: a code is a function from finite lists of moves to node
+labels. The union of the finite iterates of one step is not that carrier once a
+function field ranges over an infinite set (witnessed by Brouwer ordinal notations
+in `OrdinalNotation`).
 -/
 
 set_option autoImplicit false
@@ -196,15 +206,9 @@ theorem arg_of_immediate {sig : Signature.{u}} {y : ZFSet.{u}} {i : Nat} {c : Co
     (hy : Immediate sig y (constructorValue (numeral i) args))
     (atIndex : sig[i]? = some c) : Arg y c args := by
   obtain ⟨j, d, ds, atJ, equal, _, harg⟩ := hy
-  have indexEq : i = j := numeral_injective (constructorValue_tag equal)
-  have argsEq : args = ds := constructorValue_args equal
-  cases indexEq
-  cases argsEq
-  have ctorEq : d = c := by
-    have tags : some d = some c := by
-      rw [← atJ, ← atIndex]
-    exact Option.some_inj.mp tags
-  cases ctorEq
+  cases numeral_injective (constructorValue_tag equal)
+  cases constructorValue_args equal
+  cases Option.some_inj.mp (atJ.symm.trans atIndex)
   exact harg
 
 theorem immediate_inCarrier {sig : Signature.{u}} {y x : ZFSet.{u}}
@@ -342,21 +346,14 @@ theorem recFun_constructor (sig : Signature.{u})
           result = step j ds
             (mapResults (totalize sig (constructorValue (numeral i) args)
               (fun y _ => recFun sig step y)) d ds)
-  have existsValue : ∃ result, pred result := by
-    refine ⟨step i args (mapResults (recFun sig step) c args), ?_⟩
-    intro j d ds atJ equal fitting'
-    obtain ⟨tags, rfl⟩ := constructorValue_injective.mp equal
-    cases numeral_injective tags
-    have ctorEq : d = c := by
-      have tags : some d = some c := by rw [← atJ, ← atIndex]
-      exact Option.some_inj.mp tags
-    cases ctorEq
-    rw [mapResults_totalize sig step atIndex fitting']
-  have spec := Classical.epsilon_spec_aux ⟨(∅ : ZFSet.{u})⟩ pred existsValue
-  change recBody sig step (constructorValue (numeral i) args) (fun y _ => recFun sig step y) = _
-  have applied := spec i c args atIndex rfl fitting
-  rw [mapResults_totalize sig step atIndex fitting] at applied
-  exact applied
+  have existsValue : ∃ result, pred result :=
+    ⟨step i args (mapResults (recFun sig step) c args), fun j d ds atJ equal fitting' => by
+      obtain ⟨tags, rfl⟩ := constructorValue_injective.mp equal
+      cases numeral_injective tags
+      cases Option.some_inj.mp (atJ.symm.trans atIndex)
+      rw [mapResults_totalize sig step atIndex fitting']⟩
+  have applied := Classical.epsilon_spec_aux ⟨(∅ : ZFSet.{u})⟩ pred existsValue i c args atIndex rfl fitting
+  rwa [mapResults_totalize sig step atIndex fitting] at applied
 
 theorem recFun_unique (sig : Signature.{u})
     (step : Nat → List ZFSet.{u} → List ZFSet.{u} → ZFSet.{u})
@@ -371,16 +368,11 @@ theorem recFun_unique (sig : Signature.{u})
     (fun atIndex fitting agree => by
       rw [equations atIndex fitting, recFun_constructor sig step atIndex fitting, agree])
     rfl
-    (fun _ _ hp hrest => by
-      rw [mapResults_recursive, mapResults_recursive, hp, hrest])
+    (fun _ _ hp hrest => by rw [mapResults_recursive, mapResults_recursive, hp, hrest])
     (fun _ _ hrest => by rw [mapResults_ofSet, mapResults_ofSet, hrest])
     (fun _ _ _ ihValues ihRest => by
       rw [mapResults_ofFun, mapResults_ofFun, ihRest]
-      apply congrArg (fun head => head :: mapResults (recFun sig step) _ _)
-      apply congrArg traceLam
-      apply graph_congr
-      intro b hb
-      exact ihValues b hb)
+      exact congrArg (· :: _) (congrArg traceLam (graph_congr fun b hb => ihValues b hb)))
     hx
 
 /-! ## Membership of a generated element -/
@@ -398,30 +390,19 @@ theorem fitsPred_arg_mem {U : ZFSet.{u}} (closed : Closed U) {c : Constructor}
     (fitting : FitsPred (fun a => a ∈ U) c args) :
     ∀ a, a ∈ args → a ∈ U := by
   induction fitting with
-  | nil =>
-      intro a ha
-      cases ha
+  | nil => intro _ ha; cases ha
   | recursive member _ ih =>
-      intro b hb
-      rcases List.mem_cons.mp hb with rfl | hb
+      rintro b hb; rcases List.mem_cons.mp hb with rfl | hb
       · exact member
-      · exact ih (fun A hA => sets A (List.mem_cons_of_mem _ hA))
-          (fun A hA => domains A (List.mem_cons_of_mem _ hA)) b hb
+      · exact ih (fun A h => sets A (.tail _ h)) (fun A h => domains A (.tail _ h)) b hb
   | ofSet member _ ih =>
-      intro b hb
-      rcases List.mem_cons.mp hb with rfl | hb
+      rintro b hb; rcases List.mem_cons.mp hb with rfl | hb
       · exact closed.transitive _ (sets _ List.mem_cons_self) member
-      · exact ih (fun A hA => sets A (List.mem_cons_of_mem _ hA))
-          (fun A hA => domains A (List.mem_cons_of_mem _ hA)) b hb
+      · exact ih (fun A h => sets A (.tail _ h)) (fun A h => domains A (.tail _ h)) b hb
   | ofFun total values _ ih =>
-      rename_i domA _ _ _ _
-      intro b hb
-      rcases List.mem_cons.mp hb with rfl | hb
-      · have hA : domA ∈ U := domains domA List.mem_cons_self
-        rw [total]
-        exact traceLam_graph_mem closed hA values
-      · exact ih (fun A hA => sets A (List.mem_cons_of_mem _ hA))
-          (fun A hA => domains A (List.mem_cons_of_mem _ hA)) b hb
+      rintro b hb; rcases List.mem_cons.mp hb with rfl | hb
+      · rw [total]; exact traceLam_graph_mem closed (domains _ List.mem_cons_self) values
+      · exact ih (fun A h => sets A (.tail _ h)) (fun A h => domains A (.tail _ h)) b hb
 
 theorem inCarrier_mem {sig : Signature.{u}} {U : ZFSet.{u}} (closed : Closed U)
     (hω : ZFSet.omega ∈ U)
@@ -816,45 +797,43 @@ theorem codeOf_is_trace {sig : Signature.{u}} {x : ZFSet.{u}} (hx : InCarrier si
       unfold assembled
       exact ⟨_, rfl⟩
 
+private theorem resultAt_mapResults_succ (sig : Signature.{u}) (ev : ZFSet.{u} → ZFSet.{u})
+    (field : Field.{u}) (fs : List Field.{u}) (a : ZFSet.{u}) (args : List ZFSet.{u})
+    (k : Nat) (payload : ZFSet.{u}) :
+    resultAt sig (mapResults ev (field :: fs) (a :: args)) (field :: fs) (k + 1) payload =
+      resultAt sig (mapResults ev fs args) fs k payload := by
+  cases field <;> rfl
+
+private theorem resultAt_code_lift {sig : Signature.{u}} {Q : ZFSet.{u} → Prop}
+    (hAbs : Q (absentCode sig)) :
+    ∀ {c : Constructor} {args : List ZFSet.{u}}, Deriv sig c args →
+      (∀ y, Arg y c args → Q (codeOf sig y)) →
+      ∀ k payload, Q (resultAt sig (mapResults (codeOf sig) c args) c k payload)
+  | _, _, .nil, _, _, _ => hAbs
+  | _, _, .recursive _ rest, hArg, 0, _ => hArg _ Arg.recHere
+  | _, _, .recursive _ rest, hArg, k + 1, p =>
+      resultAt_code_lift hAbs rest (fun y hy => hArg y (Arg.skip hy)) k p
+  | _, _, .ofSet _ _, _, 0, _ => hAbs
+  | _, _, .ofSet _ rest, hArg, k + 1, p =>
+      resultAt_code_lift hAbs rest (fun y hy => hArg y (Arg.skip hy)) k p
+  | _, _, .ofFun (A := A) _ _ _, hArg, 0, p => by
+      cases Classical.propDecidable (p ∈ A) with
+      | isTrue hm =>
+          rw [mapResults_ofFun, resultAt_fun_pos sig _ _ A _ p hm, traceApp_graph_beta _ hm]
+          exact hArg _ (Arg.funHere hm)
+      | isFalse hm =>
+          rw [mapResults_ofFun, resultAt_fun_neg sig _ _ A _ p hm]; exact hAbs
+  | _, _, .ofFun _ _ rest, hArg, k + 1, p =>
+      resultAt_code_lift hAbs rest (fun y hy => hArg y (Arg.skip hy)) k p
+
 theorem resultAt_code_trace {sig : Signature.{u}} {c : Constructor} {args : List ZFSet.{u}}
     (fitting : Deriv sig c args) :
     ∀ k payload, ∃ lab : ZFSet.{u} → ZFSet.{u},
       resultAt sig (mapResults (codeOf sig) c args) c k payload =
         traceLam (graph (paths sig) lab) :=
-  match fitting with
-  | .nil => fun k payload => by
-      rw [mapResults_nil, resultAt_nil]
-      exact ⟨fun _ => absentLabel, rfl⟩
-  | .recursive member rest => fun k payload => by
-      cases k with
-      | zero =>
-          rw [mapResults_recursive, resultAt_rec_zero]
-          exact codeOf_is_trace member
-      | succ k =>
-          rw [mapResults_recursive, resultAt_rec_succ]
-          exact resultAt_code_trace rest k payload
-  | .ofSet _ rest => fun k payload => by
-      cases k with
-      | zero =>
-          rw [mapResults_ofSet, resultAt_set_zero]
-          exact ⟨fun _ => absentLabel, rfl⟩
-      | succ k =>
-          rw [mapResults_ofSet, resultAt_set_succ]
-          exact resultAt_code_trace rest k payload
-  | .ofFun (A := A) (f := f) total values rest => fun k payload => by
-      cases k with
-      | zero =>
-          match Classical.propDecidable (payload ∈ A) with
-          | isTrue hmem =>
-              rw [mapResults_ofFun, resultAt_fun_pos sig _ _ A _ payload hmem,
-                traceApp_graph_beta _ hmem]
-              exact codeOf_is_trace (values payload hmem)
-          | isFalse hmem =>
-              rw [mapResults_ofFun, resultAt_fun_neg sig _ _ A _ payload hmem]
-              exact ⟨fun _ => absentLabel, rfl⟩
-      | succ k =>
-          rw [mapResults_ofFun, resultAt_fun_succ]
-          exact resultAt_code_trace rest k payload
+  resultAt_code_lift (Q := fun z => ∃ lab : ZFSet.{u} → ZFSet.{u}, z = traceLam (graph (paths sig) lab))
+    ⟨fun _ => absentLabel, rfl⟩ fitting fun _ hy =>
+    codeOf_is_trace (arg_inCarrier fitting hy)
 
 theorem views_of_assembled {sig : Signature.{u}} {i : Nat} {c : Constructor}
     {args ds recs recs' : List ZFSet.{u}}
@@ -866,27 +845,15 @@ theorem views_of_assembled {sig : Signature.{u}} {i : Nat} {c : Constructor}
     ∀ k payload, payload ∈ payloadSet sig →
       resultAt sig recs c k payload = resultAt sig recs' c k payload := by
   intro k payload hpay
-  have hmove : moveFun k payload ∈ moveSet sig := moveFun_mem hpay
-  let m : Elements (moveSet sig) := ⟨moveFun k payload, hmove⟩
-  have hk : natOf (moveIndex m.1) = k := by
-    rw [moveIndex_fun, natOf_numeral]
-  have hpayload : movePayload m.1 = payload := by
-    rw [movePayload_fun]
-  have point : ∀ xs : List (Elements (moveSet sig)),
-      traceApp (resultAt sig recs c k payload) (encode xs) =
-        traceApp (resultAt sig recs' c k payload) (encode xs) := by
-    intro xs
-    have happ := congrArg (fun t => traceApp t (encode (m :: xs))) h
-    rw [traceApp_assembled_cons m xs, traceApp_assembled_cons m xs, hk, hpayload] at happ
-    exact happ
+  let m : Elements (moveSet sig) := ⟨moveFun k payload, moveFun_mem hpay⟩
   obtain ⟨labL, hL⟩ := leftT k payload
   obtain ⟨labR, hR⟩ := rightT k payload
   rw [hL, hR]
-  apply traceLam_ext
-  intro p hp
+  refine traceLam_ext fun p hp => ?_
   rw [← traceApp_graph_beta labL hp, ← traceApp_graph_beta labR hp, ← hL, ← hR]
   obtain ⟨xs, rfl⟩ := mem_listCode.mp hp
-  exact point xs
+  have happ := congrArg (fun t => traceApp t (encode (m :: xs))) h
+  simpa only [traceApp_assembled_cons, m, moveIndex_fun, natOf_numeral, movePayload_fun] using happ
 
 structure SubInj (sig : Signature.{u}) (c : Constructor) (args : List ZFSet.{u}) : Prop where
   inj : ∀ y, Arg y c args → ∀ z, InCarrier sig z → codeOf sig y = codeOf sig z → y = z
@@ -905,85 +872,32 @@ theorem args_eq {sig : Signature.{u}} {c : Constructor} {args ds : List ZFSet.{u
       resultAt sig (mapResults (codeOf sig) c args) c k payload =
         resultAt sig (mapResults (codeOf sig) c ds) c k payload) :
     args = ds :=
-  match fitting with
-  | .nil => by
-      match fitting' with
-      | .nil => rfl
-  | .recursive (fs := fs) (a := a) (args := tail) _ rest => by
-      match fitting' with
-      | .recursive (a := b) (args := tail') member' rest' =>
-          have codeEq : codeOf sig a = codeOf sig b := by
-            have v := views 0 ∅ (mem_payloadSet_left sig)
-            rw [mapResults_recursive, mapResults_recursive, resultAt_rec_zero,
-              resultAt_rec_zero] at v
-            exact v
-          have headEq : a = b := sub.inj a Arg.recHere b member' codeEq
-          have setsTail : setArgs sig fs tail = setArgs sig fs tail' := by
-            rw [setArgs_recursive, setArgs_recursive] at sets
-            exact sets
-          have viewsTail : ∀ k payload, payload ∈ payloadSet sig →
-              resultAt sig (mapResults (codeOf sig) fs tail) fs k payload =
-                resultAt sig (mapResults (codeOf sig) fs tail') fs k payload := by
-            intro k payload hp
-            have v := views (k + 1) payload hp
-            rw [mapResults_recursive, mapResults_recursive, resultAt_rec_succ,
-              resultAt_rec_succ] at v
-            exact v
-          have tailEq := args_eq rest rest' sub.tail
-            (fun A hA => setsIn A (List.mem_cons_of_mem _ hA))
-            (fun A hA => domsIn A (List.mem_cons_of_mem _ hA)) setsTail viewsTail
-          exact congrArg₂ List.cons headEq tailEq
-  | .ofSet (A := A) (fs := fs) (a := a) (args := tail) member rest => by
-      match fitting' with
-      | .ofSet (a := b) (args := tail') member' rest' =>
-          have ha : a ∈ dataBound sig := setsIn A List.mem_cons_self member
-          have hb : b ∈ dataBound sig := setsIn A List.mem_cons_self member'
-          rw [setArgs_ofSet_pos sig A fs a tail ha, setArgs_ofSet_pos sig A fs b tail' hb] at sets
-          have splitSets := List.cons.inj sets
-          have headEq : a = b := congrArg Subtype.val splitSets.1
-          have setsTail : setArgs sig fs tail = setArgs sig fs tail' := splitSets.2
-          have viewsTail : ∀ k payload, payload ∈ payloadSet sig →
-              resultAt sig (mapResults (codeOf sig) fs tail) fs k payload =
-                resultAt sig (mapResults (codeOf sig) fs tail') fs k payload := by
-            intro k payload hp
-            have v := views (k + 1) payload hp
-            rw [mapResults_ofSet, mapResults_ofSet, resultAt_set_succ, resultAt_set_succ] at v
-            exact v
-          have tailEq := args_eq rest rest' sub.tail
-            (fun B hB => setsIn B (List.mem_cons_of_mem _ hB))
-            (fun B hB => domsIn B (List.mem_cons_of_mem _ hB)) setsTail viewsTail
-          exact congrArg₂ List.cons headEq tailEq
-  | .ofFun (A := A) (f := f) (fs := fs) (args := tail) total _ rest => by
-      match fitting' with
-      | .ofFun (f := g) (args := tail') total' values' rest' =>
-          have valueEq : ∀ b, b ∈ A → traceApp f b = traceApp g b := by
-            intro b hb
-            have hpay : b ∈ payloadSet sig :=
-              mem_payloadSet_of_body (domsIn A List.mem_cons_self hb)
-            have v := views 0 b hpay
-            rw [mapResults_ofFun, mapResults_ofFun,
-              resultAt_fun_pos sig _ _ A _ b hb, resultAt_fun_pos sig _ _ A _ b hb,
-              traceApp_graph_beta _ hb, traceApp_graph_beta _ hb] at v
-            exact sub.inj (traceApp f b) (Arg.funHere hb) (traceApp g b) (values' b hb) v
-          have headEq : f = g := by
-            rw [total, total']
-            apply congrArg traceLam
-            apply graph_congr
-            exact valueEq
-          have setsTail : setArgs sig fs tail = setArgs sig fs tail' := by
-            rw [setArgs_ofFun, setArgs_ofFun] at sets
-            exact sets
-          have viewsTail : ∀ k payload, payload ∈ payloadSet sig →
-              resultAt sig (mapResults (codeOf sig) fs tail) fs k payload =
-                resultAt sig (mapResults (codeOf sig) fs tail') fs k payload := by
-            intro k payload hp
-            have v := views (k + 1) payload hp
-            rw [mapResults_ofFun, mapResults_ofFun, resultAt_fun_succ, resultAt_fun_succ] at v
-            exact v
-          have tailEq := args_eq rest rest' sub.tail
-            (fun B hB => setsIn B (List.mem_cons_of_mem _ hB))
-            (fun B hB => domsIn B (List.mem_cons_of_mem _ hB)) setsTail viewsTail
-          exact congrArg₂ List.cons headEq tailEq
+  match fitting, fitting' with
+  | .nil, .nil => rfl
+  | .recursive (a := a) _ rest, .recursive (a := b) member' rest' =>
+      congrArg₂ List.cons
+        (sub.inj a Arg.recHere b member' (views 0 ∅ (mem_payloadSet_left sig)))
+        (args_eq rest rest' sub.tail (fun A h => setsIn A (.tail _ h)) (fun A h => domsIn A (.tail _ h))
+          sets (fun k p hp => by simpa only [resultAt_mapResults_succ] using views (k + 1) p hp))
+  | .ofSet (A := A) (fs := fs) (a := a) (args := tail) member rest,
+    .ofSet (a := b) (args := tail') member' rest' => by
+      rw [setArgs_ofSet_pos sig A fs a tail (setsIn A List.mem_cons_self member),
+          setArgs_ofSet_pos sig A fs b tail' (setsIn A List.mem_cons_self member')] at sets
+      obtain ⟨h1, h2⟩ := List.cons.inj sets
+      exact congrArg₂ List.cons (congrArg Subtype.val h1)
+        (args_eq rest rest' sub.tail (fun B h => setsIn B (.tail _ h)) (fun B h => domsIn B (.tail _ h))
+          h2 (fun k p hp => by simpa only [resultAt_mapResults_succ] using views (k + 1) p hp))
+  | .ofFun (A := A) (f := f) total _ rest, .ofFun (f := g) total' values' rest' =>
+      congrArg₂ List.cons
+        (by
+          rw [total, total']
+          refine congrArg traceLam (graph_congr fun b hb => ?_)
+          have v := views 0 b (mem_payloadSet_of_body (domsIn A List.mem_cons_self hb))
+          rw [mapResults_ofFun, mapResults_ofFun, resultAt_fun_pos sig _ _ A _ b hb,
+            resultAt_fun_pos sig _ _ A _ b hb, traceApp_graph_beta _ hb, traceApp_graph_beta _ hb] at v
+          exact sub.inj (traceApp f b) (Arg.funHere hb) (traceApp g b) (values' b hb) v)
+        (args_eq rest rest' sub.tail (fun B h => setsIn B (.tail _ h)) (fun B h => domsIn B (.tail _ h))
+          sets (fun k p hp => by simpa only [resultAt_mapResults_succ] using views (k + 1) p hp))
 
 theorem codeOf_injective {sig : Signature.{u}} {x y : ZFSet.{u}}
     (hx : InCarrier sig x) (hy : InCarrier sig y) (h : codeOf sig x = codeOf sig y) : x = y :=
@@ -998,28 +912,18 @@ theorem codeOf_injective {sig : Signature.{u}} {x y : ZFSet.{u}}
           rw [traceApp_assembled_nil, traceApp_assembled_nil] at roots
           obtain ⟨hi, hsets⟩ := presentLabel_injective roots
           cases hi
-          have ctorEq : _ = c := Option.some_inj.mp (atJ.symm.trans atIndex)
-          cases ctorEq
+          cases Option.some_inj.mp (atJ.symm.trans atIndex)
           have hc : c ∈ sig := mem_of_get? atIndex
-          have argsEq := args_eq fitting fitting' sub
-            (fun A hA => ofSet_subset_dataBound hc hA)
+          cases args_eq fitting fitting' sub (fun A hA => ofSet_subset_dataBound hc hA)
             (fun A hA => ofFun_subset_payloadBody hc hA) hsets
-            (views_of_assembled hcode (resultAt_code_trace fitting)
-              (resultAt_code_trace fitting'))
-          cases argsEq
+            (views_of_assembled hcode (resultAt_code_trace fitting) (resultAt_code_trace fitting'))
           rfl)
     ⟨fun _ hy => by cases hy⟩
     (fun _ _ subA subRest => ⟨fun y hy z hz hcode => by
-      cases hy with
-      | recHere => exact subA z hz hcode
-      | skip hskip => exact subRest.inj y hskip z hz hcode⟩)
-    (fun _ _ subRest => ⟨fun y hy z hz hcode => by
-      cases hy with
-      | skip hskip => exact subRest.inj y hskip z hz hcode⟩)
-    (fun _ _ _ ihValues subRest => ⟨fun y hy z hz hcode => by
-      cases hy with
-      | funHere hb => exact ihValues _ hb z hz hcode
-      | skip hskip => exact subRest.inj y hskip z hz hcode⟩)
+      cases hy with | recHere => exact subA z hz hcode | skip h => exact subRest.inj y h z hz hcode⟩)
+    (fun _ _ subRest => ⟨fun y hy z hz hcode => by cases hy with | skip h => exact subRest.inj y h z hz hcode⟩)
+    (fun _ _ _ ihV subRest => ⟨fun y hy z hz hcode => by
+      cases hy with | funHere hb => exact ihV _ hb z hz hcode | skip h => exact subRest.inj y h z hz hcode⟩)
     hx y hy h
 
 /-! ## The code of a generated element lies in the code space -/
@@ -1028,62 +932,24 @@ theorem codeOf_mem_codeSpace {sig : Signature.{u}} {x : ZFSet.{u}} (hx : InCarri
     codeOf sig x ∈ codeSpace sig :=
   InCarrier.rec
     (motive_1 := fun y _ => codeOf sig y ∈ codeSpace sig)
-    (motive_2 := fun c args _ => ∀ k payload,
-      resultAt sig (mapResults (codeOf sig) c args) c k payload ∈ codeSpace sig)
-    (fun {i c args} atIndex fitting labelsMem => by
+    (motive_2 := fun c args _ => ∀ y, Arg y c args → codeOf sig y ∈ codeSpace sig)
+    (fun {i c args} atIndex fitting subMem => by
+      have labelsMem := resultAt_code_lift (absentCode_mem sig) fitting subMem
       rw [codeOf_assembled atIndex fitting]
-      refine mem_tracePiSet_of_total ?_ ?_
+      refine mem_tracePiSet_of_total ?_ fun p hp => ?_
       · conv_lhs => unfold assembled
-        apply congrArg traceLam
-        apply graph_congr
-        intro p hp
-        rw [assembled, traceApp_graph_beta _ hp]
-      · intro p hp
-        obtain ⟨xs, rfl⟩ := mem_listCode.mp hp
+        exact traceLam_ext fun p hp => by rw [assembled, traceApp_graph_beta _ hp]
+      · obtain ⟨xs, rfl⟩ := mem_listCode.mp hp
         unfold assembled
         rw [traceApp_graph_beta _ hp, labelAt_encode]
         cases xs with
         | nil => exact presentLabel_mem sig i (setArgs sig c args)
         | cons m rest =>
-            exact traceApp_mem
-              ⟨resultAt sig (mapResults (codeOf sig) c args) c
-                  (natOf (moveIndex m.1)) (movePayload m.1),
-                labelsMem _ _⟩
-              ⟨encode rest, ZFSet.mem_range_self rest⟩)
-    (fun k payload => by
-      rw [mapResults_nil, resultAt_nil]
-      exact absentCode_mem sig)
-    (fun _ _ childMem restMem k payload => by
-      cases k with
-      | zero =>
-          rw [mapResults_recursive, resultAt_rec_zero]
-          exact childMem
-      | succ k =>
-          rw [mapResults_recursive, resultAt_rec_succ]
-          exact restMem k payload)
-    (fun _ _ restMem k payload => by
-      cases k with
-      | zero =>
-          rw [mapResults_ofSet, resultAt_set_zero]
-          exact absentCode_mem sig
-      | succ k =>
-          rw [mapResults_ofSet, resultAt_set_succ]
-          exact restMem k payload)
-    (fun {A _fs _args _f} _ _ _ ihValues restMem => by
-      intro k payload
-      cases k with
-      | zero =>
-          cases Classical.propDecidable (payload ∈ A) with
-          | isTrue hmem =>
-              rw [mapResults_ofFun, resultAt_fun_pos sig _ _ A _ payload hmem,
-                traceApp_graph_beta _ hmem]
-              exact ihValues payload hmem
-          | isFalse hmem =>
-              rw [mapResults_ofFun, resultAt_fun_neg sig _ _ A _ payload hmem]
-              exact absentCode_mem sig
-      | succ k =>
-          rw [mapResults_ofFun, resultAt_fun_succ]
-          exact restMem k payload)
+            exact traceApp_mem ⟨_, labelsMem _ _⟩ ⟨encode rest, ZFSet.mem_range_self rest⟩)
+    (fun _ hy => by cases hy)
+    (fun _ _ hA hR y hy => by cases hy with | recHere => exact hA | skip h => exact hR y h)
+    (fun _ _ hR y hy => by cases hy with | skip h => exact hR y h)
+    (fun _ _ _ ihV hR y hy => by cases hy with | funHere hb => exact ihV _ hb | skip h => exact hR y h)
     hx
 
 /-! ## The carrier -/
@@ -1217,55 +1083,20 @@ theorem ofSet_of_mem_constructorSets {c : Constructor} {A : ZFSet.{u}}
   induction c with
   | nil => cases h
   | cons field fs ih =>
-      have hsplit : constructorSets (field :: fs) = fieldSets field ++ constructorSets fs := rfl
-      rw [hsplit] at h
-      rcases List.mem_append.mp h with hfield | hrest
-      · cases field with
-        | recursive =>
-            have hempty : fieldSets Field.recursive = [] := rfl
-            rw [hempty] at hfield
-            cases hfield
-        | ofSet B =>
-            have hset : fieldSets (Field.ofSet B) = [B] := rfl
-            rw [hset] at hfield
-            cases List.mem_cons.mp hfield with
-            | inl heq =>
-                cases heq
-                exact List.mem_cons_self
-            | inr htail => cases htail
-        | ofFun B =>
-            have hempty : fieldSets (Field.ofFun B) = [] := rfl
-            rw [hempty] at hfield
-            cases hfield
-      · exact List.mem_cons_of_mem _ (ih hrest)
+      rcases List.mem_append.mp h with hf | hr
+      · cases field <;> simp [fieldSets] at hf
+        subst hf; exact List.mem_cons_self
+      · exact List.mem_cons_of_mem _ (ih hr)
 
 theorem ofFun_of_mem_constructorDomains {c : Constructor} {A : ZFSet.{u}}
     (h : A ∈ constructorDomains c) : Field.ofFun A ∈ c := by
   induction c with
   | nil => cases h
   | cons field fs ih =>
-      have hsplit : constructorDomains (field :: fs) =
-          fieldDomains field ++ constructorDomains fs := rfl
-      rw [hsplit] at h
-      rcases List.mem_append.mp h with hfield | hrest
-      · cases field with
-        | recursive =>
-            have hempty : fieldDomains Field.recursive = [] := rfl
-            rw [hempty] at hfield
-            cases hfield
-        | ofSet B =>
-            have hempty : fieldDomains (Field.ofSet B) = [] := rfl
-            rw [hempty] at hfield
-            cases hfield
-        | ofFun B =>
-            have hdom : fieldDomains (Field.ofFun B) = [B] := rfl
-            rw [hdom] at hfield
-            cases List.mem_cons.mp hfield with
-            | inl heq =>
-                cases heq
-                exact List.mem_cons_self
-            | inr htail => cases htail
-      · exact List.mem_cons_of_mem _ (ih hrest)
+      rcases List.mem_append.mp h with hf | hr
+      · cases field <;> simp [fieldDomains] at hf
+        subst hf; exact List.mem_cons_self
+      · exact List.mem_cons_of_mem _ (ih hr)
 
 theorem signatureSet_mem {sig : Signature.{u}} {U : ZFSet.{u}}
     (fields : ∀ c, c ∈ sig → ∀ A, Field.ofSet A ∈ c → A ∈ U)
@@ -1273,11 +1104,9 @@ theorem signatureSet_mem {sig : Signature.{u}} {U : ZFSet.{u}}
   induction sig with
   | nil => cases h
   | cons c cs ih =>
-      have happ : signatureSets (c :: cs) = constructorSets c ++ signatureSets cs := rfl
-      rw [happ] at h
       rcases List.mem_append.mp h with hc | hcs
       · exact fields c List.mem_cons_self _ (ofSet_of_mem_constructorSets hc)
-      · exact ih (fun d hd => fields d (List.mem_cons_of_mem _ hd)) hcs
+      · exact ih (fun d hd => fields d (.tail _ hd)) hcs
 
 theorem signatureDomain_mem {sig : Signature.{u}} {U : ZFSet.{u}}
     (fields : ∀ c, c ∈ sig → ∀ A, Field.ofFun A ∈ c → A ∈ U)
@@ -1285,12 +1114,9 @@ theorem signatureDomain_mem {sig : Signature.{u}} {U : ZFSet.{u}}
   induction sig with
   | nil => cases h
   | cons c cs ih =>
-      have happ : signatureDomains (c :: cs) =
-          constructorDomains c ++ signatureDomains cs := rfl
-      rw [happ] at h
       rcases List.mem_append.mp h with hc | hcs
       · exact fields c List.mem_cons_self _ (ofFun_of_mem_constructorDomains hc)
-      · exact ih (fun d hd => fields d (List.mem_cons_of_mem _ hd)) hcs
+      · exact ih (fun d hd => fields d (.tail _ hd)) hcs
 
 theorem unionList_mem {U : ZFSet.{u}} (closed : Closed U) (omega : ZFSet.omega ∈ U) :
     ∀ as : List ZFSet.{u}, (∀ a, a ∈ as → a ∈ U) → unionList as ∈ U
@@ -1430,132 +1256,66 @@ theorem eraseSignatureFrom_cons (k : Nat) (c : Constructor) (cs : Signature.{u})
       | some fs, some cs' => some (⟨numeral k, fs⟩ :: cs')
       | _, _ => none := rfl
 
+private theorem eraseConstructor_eq_some_inv : ∀ {c : Constructor} {c' : List ZFSetInductive.Field.{u}},
+    eraseConstructor c = some c' →
+      (c = [] ∧ c' = []) ∨
+      (∃ fs fs', c = .recursive :: fs ∧ c' = .recursive :: fs' ∧ eraseConstructor fs = some fs') ∨
+      (∃ A fs fs', c = .ofSet A :: fs ∧ c' = .ofSet A :: fs' ∧ eraseConstructor fs = some fs')
+  | [], _, h => Or.inl ⟨rfl, (Option.some.inj h).symm⟩
+  | .recursive :: fs, _, h => by
+      cases hf : eraseConstructor fs with
+      | none => simp [eraseConstructor, hf] at h
+      | some fs' => simp [eraseConstructor, hf] at h; exact Or.inr (Or.inl ⟨fs, fs', rfl, h.symm, hf⟩)
+  | .ofSet A :: fs, _, h => by
+      cases hf : eraseConstructor fs with
+      | none => simp [eraseConstructor, hf] at h
+      | some fs' => simp [eraseConstructor, hf] at h; exact Or.inr (Or.inr ⟨A, fs, fs', rfl, h.symm, hf⟩)
+  | .ofFun _ :: _, _, h => by cases h
+
 theorem fits_to_simple {X : ZFSet.{u}} {c : Constructor} {args : List ZFSet.{u}}
     {c' : List ZFSetInductive.Field.{u}} (fitting : Fits X c args)
-    (erased : eraseConstructor c = some c') : ZFSetInductive.Fits X c' args :=
-  match fitting with
-  | .nil => by
-      cases erased
-      exact ZFSetInductive.Fits.nil
-  | .recursive (fs := fs) member rest => by
-      rw [eraseConstructor_recursive] at erased
-      match htail : eraseConstructor fs with
-      | none =>
-          rw [htail] at erased
-          cases erased
-      | some fs' =>
-          rw [htail] at erased
-          cases erased
-          exact ZFSetInductive.Fits.recursive member (fits_to_simple rest htail)
-  | .ofSet (fs := fs) member rest => by
-      rw [eraseConstructor_ofSet] at erased
-      match htail : eraseConstructor fs with
-      | none =>
-          rw [htail] at erased
-          cases erased
-      | some fs' =>
-          rw [htail] at erased
-          cases erased
-          exact ZFSetInductive.Fits.ofSet member (fits_to_simple rest htail)
-  | .ofFun _ _ => by
-      rw [eraseConstructor_ofFun] at erased
-      cases erased
+    (erased : eraseConstructor c = some c') : ZFSetInductive.Fits X c' args := by
+  induction fitting generalizing c' with
+  | nil => cases Option.some.inj erased; exact .nil
+  | recursive member _ ih =>
+      rcases eraseConstructor_eq_some_inv erased with ⟨h, _⟩ | ⟨_, fs', h, rfl, hf⟩ | ⟨_, _, _, h, _⟩
+      · cases h
+      · cases h; exact .recursive member (ih hf)
+      · cases h
+  | ofSet member _ ih =>
+      rcases eraseConstructor_eq_some_inv erased with ⟨h, _⟩ | ⟨_, _, h, _⟩ | ⟨_, _, fs', h, rfl, hf⟩
+      · cases h
+      · cases h
+      · cases h; exact .ofSet member (ih hf)
+  | ofFun _ _ => cases erased
 
 theorem fits_from_simple {X : ZFSet.{u}} {c' : List ZFSetInductive.Field.{u}}
     {args : List ZFSet.{u}} (fitting : ZFSetInductive.Fits X c' args) {c : Constructor}
-    (erased : eraseConstructor c = some c') : Fits X c args :=
-  match fitting with
-  | .nil => by
-      match c, erased with
-      | [], erased =>
-          cases erased
-          exact Fits.nil
-      | .recursive :: fs, erased =>
-          rw [eraseConstructor_recursive] at erased
-          match hfs : eraseConstructor fs with
-          | none =>
-              rw [hfs] at erased
-              cases erased
-          | some _ =>
-              rw [hfs] at erased
-              injection erased with heq
-              cases heq
-      | .ofSet _ :: fs, erased =>
-          rw [eraseConstructor_ofSet] at erased
-          match hfs : eraseConstructor fs with
-          | none =>
-              rw [hfs] at erased
-              cases erased
-          | some _ =>
-              rw [hfs] at erased
-              injection erased with heq
-              cases heq
-      | .ofFun _ :: _, erased =>
-          rw [eraseConstructor_ofFun] at erased
-          cases erased
-  | .recursive member rest => by
-      match c, erased with
-      | [], erased =>
-          rw [eraseConstructor_nil] at erased
-          cases erased
-      | .recursive :: fs, erased =>
-          rw [eraseConstructor_recursive] at erased
-          match hfs : eraseConstructor fs with
-          | none =>
-              rw [hfs] at erased
-              cases erased
-          | some _ =>
-              rw [hfs] at erased
-              injection erased with heq
-              injection heq with _ htail
-              cases htail
-              exact Fits.recursive member (fits_from_simple rest hfs)
-      | .ofSet _ :: fs, erased =>
-          rw [eraseConstructor_ofSet] at erased
-          match hfs : eraseConstructor fs with
-          | none =>
-              rw [hfs] at erased
-              cases erased
-          | some _ =>
-              rw [hfs] at erased
-              injection erased with heq
-              injection heq with hfield _
-              cases hfield
-      | .ofFun _ :: _, erased =>
-          rw [eraseConstructor_ofFun] at erased
-          cases erased
-  | .ofSet member rest => by
-      match c, erased with
-      | [], erased =>
-          rw [eraseConstructor_nil] at erased
-          cases erased
-      | .recursive :: fs, erased =>
-          rw [eraseConstructor_recursive] at erased
-          match hfs : eraseConstructor fs with
-          | none =>
-              rw [hfs] at erased
-              cases erased
-          | some _ =>
-              rw [hfs] at erased
-              injection erased with heq
-              injection heq with hfield _
-              cases hfield
-      | .ofSet _ :: fs, erased =>
-          rw [eraseConstructor_ofSet] at erased
-          match hfs : eraseConstructor fs with
-          | none =>
-              rw [hfs] at erased
-              cases erased
-          | some _ =>
-              rw [hfs] at erased
-              injection erased with heq
-              injection heq with hfield htail
-              cases hfield
-              cases htail
-              exact Fits.ofSet member (fits_from_simple rest hfs)
-      | .ofFun _ :: _, erased =>
-          rw [eraseConstructor_ofFun] at erased
-          cases erased
+    (erased : eraseConstructor c = some c') : Fits X c args := by
+  induction fitting generalizing c with
+  | nil =>
+      rcases eraseConstructor_eq_some_inv erased with ⟨rfl, _⟩ | ⟨_, _, _, h, _⟩ | ⟨_, _, _, _, h, _⟩
+      · exact .nil
+      · cases h
+      · cases h
+  | recursive member _ ih =>
+      rcases eraseConstructor_eq_some_inv erased with ⟨_, h⟩ | ⟨_, _, rfl, h, hf⟩ | ⟨_, _, _, _, h, _⟩
+      · cases h
+      · cases List.cons.inj h |>.2; exact .recursive member (ih hf)
+      · cases (List.cons.inj h).1
+  | ofSet member _ ih =>
+      rcases eraseConstructor_eq_some_inv erased with ⟨_, h⟩ | ⟨_, _, _, h, _⟩ | ⟨_, _, _, rfl, h, hf⟩
+      · cases h
+      · cases (List.cons.inj h).1
+      · obtain ⟨h1, rfl⟩ := List.cons.inj h; cases h1; exact .ofSet member (ih hf)
+
+private theorem eraseSignatureFrom_cons_inv {k : Nat} {head : Constructor} {tail : Signature.{u}}
+    {sig' : ZFSetInductive.Signature.{u}} (h : eraseSignatureFrom k (head :: tail) = some sig') :
+    ∃ head' tail', eraseConstructor head = some head' ∧
+      eraseSignatureFrom (k + 1) tail = some tail' ∧ sig' = ⟨numeral k, head'⟩ :: tail' := by
+  cases hc : eraseConstructor head <;> simp [eraseSignatureFrom, hc] at h
+  cases ht : eraseSignatureFrom (k + 1) tail <;> simp [ht] at h
+  exact ⟨_, _, rfl, rfl, h.symm⟩
 
 theorem eraseFrom_atIndex {k : Nat} {sig : Signature.{u}} {sig' : ZFSetInductive.Signature.{u}}
     (h : eraseSignatureFrom k sig = some sig') {i : Nat} {c : Constructor}
@@ -1564,55 +1324,26 @@ theorem eraseFrom_atIndex {k : Nat} {sig : Signature.{u}} {sig' : ZFSetInductive
   induction sig generalizing k sig' i with
   | nil => cases atIndex
   | cons head tail ih =>
-      rw [eraseSignatureFrom_cons] at h
-      match hc : eraseConstructor head, ht : eraseSignatureFrom (k + 1) tail with
-      | none, _ =>
-          rw [hc] at h
-          cases h
-      | some _, none =>
-          rw [hc, ht] at h
-          cases h
-      | some head', some tail' =>
-          rw [hc, ht] at h
-          cases h
-          cases i with
-          | zero =>
-              cases atIndex
-              exact ⟨head', rfl, hc⟩
-          | succ i =>
-              obtain ⟨fs, atTail, herase⟩ := ih ht (atIndex : tail[i]? = some c)
-              refine ⟨fs, ?_, herase⟩
-              rw [show k + (i + 1) = k + 1 + i by omega]
-              exact atTail
+      obtain ⟨head', tail', hc, ht, rfl⟩ := eraseSignatureFrom_cons_inv h
+      cases i with
+      | zero => cases Option.some.inj atIndex; exact ⟨head', rfl, hc⟩
+      | succ i =>
+          obtain ⟨fs, atTail, herase⟩ := ih ht (atIndex : tail[i]? = some c)
+          exact ⟨fs, by rwa [show k + (i + 1) = k + 1 + i by omega], herase⟩
 
 theorem eraseFrom_atIndex_symm {k : Nat} {sig : Signature.{u}}
     {sig' : ZFSetInductive.Signature.{u}} (h : eraseSignatureFrom k sig = some sig') {i : Nat}
     {c' : ZFSetInductive.Constructor.{u}} (atIndex : sig'[i]? = some c') :
     ∃ c, sig[i]? = some c ∧ eraseConstructor c = some c'.fields ∧ c'.tag = numeral (k + i) := by
   induction sig generalizing k sig' i with
-  | nil =>
-      cases h
-      cases atIndex
+  | nil => cases Option.some.inj h; cases atIndex
   | cons head tail ih =>
-      rw [eraseSignatureFrom_cons] at h
-      match hc : eraseConstructor head, ht : eraseSignatureFrom (k + 1) tail with
-      | none, _ =>
-          rw [hc] at h
-          cases h
-      | some _, none =>
-          rw [hc, ht] at h
-          cases h
-      | some head', some tail' =>
-          rw [hc, ht] at h
-          cases h
-          cases i with
-          | zero =>
-              cases atIndex
-              exact ⟨head, rfl, hc, rfl⟩
-          | succ i =>
-              obtain ⟨c, atTail, herase, tag⟩ := ih ht (atIndex : tail'[i]? = some c')
-              refine ⟨c, atTail, herase, ?_⟩
-              rw [tag, show k + (i + 1) = k + 1 + i by omega]
+      obtain ⟨head', tail', hc, ht, rfl⟩ := eraseSignatureFrom_cons_inv h
+      cases i with
+      | zero => cases Option.some.inj atIndex; exact ⟨head, rfl, hc, rfl⟩
+      | succ i =>
+          obtain ⟨c, atTail, herase, tag⟩ := ih ht (atIndex : tail'[i]? = some c')
+          exact ⟨c, atTail, herase, by rwa [show k + (i + 1) = k + 1 + i by omega]⟩
 
 /-- Without function fields the carrier is the carrier of the erased simple signature. -/
 theorem carrier_eq_of_erase {sig : Signature.{u}} {sig' : ZFSetInductive.Signature.{u}}

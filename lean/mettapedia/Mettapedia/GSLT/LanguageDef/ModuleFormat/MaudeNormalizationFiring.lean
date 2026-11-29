@@ -64,7 +64,7 @@ theorem source_of_sorted_root_match (prepared : Prepared) (ambient : Maude.Varia
     (rightTyped : Maude.HasSort prepared.source.signature row.usedContext row.right sort)
     (matched : bindings ∈ matchPattern (encode row.left) (encode source))
     (applied : applyBindings bindings (encode row.right) = encode target)
-    (sorted : SortedBindingsIn (language prepared) (freeContext ambient) (context row) bindings) :
+    (sorted : SortedBindings (language prepared) (freeContext ambient) [] BinderScope.empty (context row) bindings) :
     Maude.EquationReduction prepared.source ambient sort source target := by
   obtain ⟨assignment, typed, first, last⟩ := sorted_row_instance_readback prepared ambient row source target
     matched applied (sorted_bindings_original prepared ambient sorted)

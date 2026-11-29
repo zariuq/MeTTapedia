@@ -33,6 +33,7 @@ namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagForms
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (readsByCapture)
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags
   (canon canon_collection canon_apply canon_idempotent arrange_bag setFree setFreeList_iff)
 open Mettapedia.OSLF.MeTTaIL.PatternLexOrder (sortLex)
@@ -161,7 +162,7 @@ collection algebra, and rules whose premises are queries over metavariables. -/
 def factStoreForms {language : LanguageDef} {stored : List (List Pattern)}
     (first : ∀ tuple ∈ stored, ∀ x ∈ tuple, FirstOrder x) (noEquations : language.equations = [])
     (noAlgebra : language.hasAlgebraDeclarations = false)
-    (queried : language.rewrites.all (fun rule => rule.premises.all query) = true) (fuel : ℕ) :
+    (queried : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all query) = true) (fuel : ℕ) :
     CanonicalForms (factStore relation complement stored) language fuel :=
   formsQueries noEquations noAlgebra queried (respectsCanon_factStore first) fuel
 

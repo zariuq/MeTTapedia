@@ -19,6 +19,20 @@ form alone (`canon_eq_named`).
 Tameness is needed: a process may contain a code, which the closed form
 cannot tell apart from a bound occurrence, so two processes can have the same
 closed form without being related by renaming (`alphaEq_not_alpha_with_code`).
+
+## References
+
+- N. G. de Bruijn (1972), *"Lambda Calculus Notation with Nameless Dummies"*,
+  Indagationes Mathematicae 34(5), 381–392 (canonical nameless closed form).
+- M. J. Gabbay & A. M. Pitts (2002), *"A New Approach to Abstract Syntax with
+  Variable Binding"*, Formal Aspects of Computing 13(3–5), 341–363;
+  A. M. Pitts (2003), *"Nominal Logic"*, Information and Computation 186(2),
+  165–193 (alpha-equivalence via freshness and name swapping).
+- B. Aydemir, A. Charguéraud, B. C. Pierce, R. Pollack & S. Weirich (2008),
+  *"Engineering Formal Metatheory"*, POPL 2008, 3–15 (locally nameless
+  closing/opening and canonical renaming).
+- L. G. Meredith & M. Radestock (2005), *"A Reflective Higher-Order Calculus"*,
+  ENTCS 141(5), 49–67 (reflective guard binders `for(t <- x)k`).
 -/
 
 set_option autoImplicit false
@@ -30,7 +44,21 @@ open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsComm
   (psubst pvars PSubst psubst_congr psubst_comp pcomp)
 
-/-! ## Tame processes -/
+/-! ## Structural eliminators & tame processes -/
+
+private theorem pattern_rec_mem {P : Pattern → Prop}
+    (bvar : ∀ n, P (.bvar n))
+    (fvar : ∀ x, P (.fvar x))
+    (apply : ∀ c args, (∀ q ∈ args, P q) → P (.apply c args))
+    (lambda : ∀ nm body, P body → P (.lambda nm body))
+    (multiLambda : ∀ n nms body, P body → P (.multiLambda n nms body))
+    (subst : ∀ body repl, P body → P repl → P (.subst body repl))
+    (collection : ∀ ct elems rest, (∀ q ∈ elems, P q) → P (.collection ct elems rest))
+    (p : Pattern) : P p :=
+  Pattern.rec (motive_2 := fun ps => ∀ q ∈ ps, P q)
+    bvar fvar apply lambda multiLambda subst collection
+    (fun _ h => nomatch h)
+    (fun _ _ hd tl _ m => (List.mem_cons.mp m).elim (· ▸ hd) (tl _)) p
 
 mutual
 /-- Calculus syntax whose guards have exactly three arguments and a
@@ -73,35 +101,43 @@ theorem tame_pFor {t x k : Pattern} :
     tame (pFor t x k) = true ↔ calcTerm t = true ∧ guardFree t = true ∧ tame x = true ∧ tame k = true := by
   simp [pFor, tame, tameFor, and_assoc]
 
-theorem tame_calcTerm (p : Pattern) (tameP : tame p = true) : calcTerm p = true := by
-  induction p using Pattern.rec (motive_2 := fun ps => ∀ q ∈ ps, tame q = true → calcTerm q = true) with
-  | bvar n => simp [tame] at tameP
-  | fvar x => rfl
+/-- Canonical structural eliminator for tame processes: exposes only the four
+admissible constructors (`fvar`, well-formed guard `pFor`, non-guard `apply`,
+and rest-free `collection`). -/
+private theorem tame_rec {P : ∀ p, tame p = true → Prop}
+    (fvar : ∀ x, P (.fvar x) rfl)
+    (guard : ∀ t x k (cT : calcTerm t = true) (fT : guardFree t = true)
+      (tX : tame x = true) (tK : tame k = true),
+      P x tX → P k tK → P (pFor t x k) (tame_pFor.mpr ⟨cT, fT, tX, tK⟩))
+    (apply : ∀ c args (hne : c ≠ "MFor") (ha : ∀ q ∈ args, tame q = true),
+      (∀ q (m : q ∈ args), P q (ha q m)) → P (.apply c args) (by simpa [tame, hne, tameList_iff] using ha))
+    (collection : ∀ ct elems (he : ∀ q ∈ elems, tame q = true),
+      (∀ q (m : q ∈ elems), P q (he q m)) → P (.collection ct elems none) (by simpa [tame, tameList_iff] using he))
+    (p : Pattern) (hp : tame p = true) : P p hp := by
+  induction p using pattern_rec_mem with
+  | bvar _ | lambda _ _ _ | multiLambda _ _ _ _ | subst _ _ _ _ => simp [tame] at hp
+  | fvar x => exact fvar x
   | apply c args ih =>
-      simp only [calcTerm, calcList_iff]
-      simp only [tame] at tameP
-      split at tameP
-      · obtain ⟨t, x, k, rfl, calcT, _, tameX, tameK⟩ := (tameFor_iff _).mp tameP
-        intro q member
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-        rcases member with rfl | rfl | rfl
-        · exact calcT
-        · exact ih q (by simp) tameX
-        · exact ih q (by simp) tameK
-      · exact fun q member => ih q member ((tameList_iff args).mp tameP q member)
-  | lambda nm body ih => simp [tame] at tameP
-  | multiLambda n nms body ih => simp [tame] at tameP
-  | subst body repl ihb ihr => simp [tame] at tameP
+      by_cases h : c = "MFor"
+      · subst h; simp only [tame, if_true] at hp
+        obtain ⟨t, x, k, rfl, cT, fT, tX, tK⟩ := (tameFor_iff _).mp hp
+        exact guard t x k cT fT tX tK (ih x (by simp) tX) (ih k (by simp) tK)
+      · have ha : ∀ q ∈ args, tame q = true := by simpa [tame, h, tameList_iff] using hp
+        exact apply c args h ha fun q m => ih q m (ha q m)
   | collection ct elems rest ih =>
-      simp only [tame, Bool.and_eq_true, tameList_iff] at tameP
-      simp only [calcTerm, Bool.and_eq_true, calcList_iff]
-      exact ⟨tameP.1, fun q member => ih q member (tameP.2 q member)⟩
-  | nil => simp_all
-  | cons p ps head tail =>
-      rename_i q member tameQ
-      rcases List.mem_cons.mp member with rfl | later
-      · exact head tameQ
-      · exact tail q later tameQ
+      simp only [tame, Bool.and_eq_true, Option.isNone_iff_eq_none, tameList_iff] at hp
+      rcases hp with ⟨rfl, hE⟩
+      exact collection ct elems hE fun q m => ih q m (hE q m)
+
+theorem tame_calcTerm (p : Pattern) (tameP : tame p = true) : calcTerm p = true := by
+  induction p, tameP using tame_rec with
+  | fvar _ => rfl
+  | guard t x k cT _ _ _ ihX ihK =>
+      simp [pFor, calcTerm, calcList_iff, cT, ihX, ihK]
+  | apply c args _ _ ih =>
+      simp only [calcTerm, calcList_iff]; exact ih
+  | collection ct elems _ ih =>
+      simp only [calcTerm, Option.isNone_none, Bool.true_and, calcList_iff]; exact ih
 
 /-! ## Renaming, structurally -/
 
@@ -110,15 +146,13 @@ theorem rename_fvar (g : String → String) (x : String) : rename g (.fvar x) = 
 theorem rename_apply (g : String → String) (c : String) (args : List Pattern) :
     rename g (.apply c args) = .apply c (args.map (rename g)) := by
   show Pattern.apply c (psubst.psubstList _ args) = _
-  rw [psubstList_eq_map]
-  rfl
+  rw [psubstList_eq_map]; rfl
 
 theorem rename_collection (g : String → String) (ct : CollType) (elems : List Pattern)
     (rest : Option String) :
     rename g (.collection ct elems rest) = .collection ct (elems.map (rename g)) rest := by
   show Pattern.collection ct (psubst.psubstList _ elems) rest = _
-  rw [psubstList_eq_map]
-  rfl
+  rw [psubstList_eq_map]; rfl
 
 theorem rename_pFor (g : String → String) (t x k : Pattern) :
     rename g (pFor t x k) = pFor (rename g t) (rename g x) (rename g k) := by
@@ -126,11 +160,8 @@ theorem rename_pFor (g : String → String) (t x k : Pattern) :
 
 theorem rename_rename (f g : String → String) (p : Pattern) :
     rename f (rename g p) = rename (fun v => f (g v)) p := by
-  unfold rename
-  rw [psubst_comp]
-  apply psubst_congr
-  intro x _
-  simp [pcomp, psubst]
+  unfold rename; rw [psubst_comp]
+  exact psubst_congr _ _ _ fun _ _ => by simp [pcomp, psubst]
 
 theorem rename_id (p : Pattern) : rename (fun v => v) p = p :=
   rename_of_fixed _ p fun _ _ => rfl
@@ -138,83 +169,44 @@ theorem rename_id (p : Pattern) : rename (fun v => v) p = p :=
 /-- Renaming renames the bound variables of inner guards. -/
 theorem binders_rename (g : String → String) (p : Pattern) :
     binders (rename g p) = (binders p).map g := by
-  induction p using Pattern.rec (motive_2 := fun ps => ∀ q ∈ ps,
-      binders (rename g q) = (binders q).map g) with
-  | bvar n => rfl
-  | fvar x => rfl
+  induction p using pattern_rec_mem with
+  | bvar _ | fvar _ => rfl
   | apply c args ih =>
       rw [rename_apply, binders_apply, binders_apply]
       by_cases guard : c = "MFor"
       · simp only [guard, if_true]
         by_cases short : args.length < 3
-        · rw [bindersFor_short _ (by simpa using short), bindersFor_short _ short, List.flatMap_map,
-            List.map_flatMap]
-          exact List.flatMap_congr fun q member => ih q member
+        · rw [bindersFor_short _ (by simpa using short), bindersFor_short _ short,
+            List.flatMap_map, List.map_flatMap]
+          exact List.flatMap_congr ih
         · match args, short with
-          | [_], h => simp at h
-          | [_, _], h => simp at h
+          | [_], h | [_, _], h => simp at h
           | t :: x :: k :: rest, _ =>
               simp only [List.map_cons]
               rw [bindersFor_cons3, bindersFor_cons3, pvars_rename, ih x (by simp), ih k (by simp),
                 List.flatMap_map]
               simp only [List.map_append, List.map_flatMap]
-              congr 1
-              exact List.flatMap_congr fun q member => ih q (by simp [member])
+              exact congrArg _ (List.flatMap_congr fun q m => ih q (by simp [m]))
       · simp only [guard, if_false, List.flatMap_map, List.map_flatMap]
-        exact List.flatMap_congr fun q member => ih q member
-  | lambda nm body ih => simpa [rename, psubst, binders] using ih
-  | multiLambda n nms body ih => simpa [rename, psubst, binders] using ih
-  | subst body repl ihb ihr =>
-      simp only [rename, psubst, binders, List.map_append] at ihb ihr ⊢
-      rw [ihb, ihr]
-  | collection ct elems rest ih =>
+        exact List.flatMap_congr ih
+  | lambda _ _ ih | multiLambda _ _ _ ih => simpa [rename, psubst, binders] using ih
+  | subst _ _ ihb ihr =>
+      simp only [rename, psubst, binders, List.map_append] at ihb ihr ⊢; rw [ihb, ihr]
+  | collection _ _ _ ih =>
       rw [rename_collection]
       simp only [binders, bindersList_eq_flatMap, List.flatMap_map, List.map_flatMap]
-      exact List.flatMap_congr fun q member => ih q member
-  | nil => simp_all
-  | cons p ps head tail =>
-      rename_i q member
-      rcases List.mem_cons.mp member with rfl | later
-      · exact head
-      · exact tail q later
+      exact List.flatMap_congr ih
 
 theorem calcTerm_rename (g : String → String) (p : Pattern) : calcTerm (rename g p) = calcTerm p := by
-  induction p using Pattern.rec (motive_2 := fun ps => ∀ q ∈ ps, calcTerm (rename g q) = calcTerm q) with
-  | bvar n => rfl
-  | fvar x => rfl
-  | apply c args ih =>
-      rw [rename_apply]
-      simp only [calcTerm]
-      have each : ∀ ps : List Pattern, (∀ q ∈ ps, calcTerm (rename g q) = calcTerm q) →
-          calcList (ps.map (rename g)) = calcList ps := by
-        intro ps hps
-        induction ps with
-        | nil => rfl
-        | cons p ps ihp =>
-            simp only [List.map_cons, calcList, hps p (List.mem_cons_self ..),
-              ihp fun q m => hps q (List.mem_cons_of_mem _ m)]
-      exact each args ih
-  | lambda nm body ih => rfl
-  | multiLambda n nms body ih => rfl
-  | subst body repl ihb ihr => rfl
-  | collection ct elems rest ih =>
-      rw [rename_collection]
-      simp only [calcTerm]
-      have each : ∀ ps : List Pattern, (∀ q ∈ ps, calcTerm (rename g q) = calcTerm q) →
-          calcList (ps.map (rename g)) = calcList ps := by
-        intro ps hps
-        induction ps with
-        | nil => rfl
-        | cons p ps ihp =>
-            simp only [List.map_cons, calcList, hps p (List.mem_cons_self ..),
-              ihp fun q m => hps q (List.mem_cons_of_mem _ m)]
-      rw [each elems ih]
-  | nil => simp_all
-  | cons p ps head tail =>
-      rename_i q member
-      rcases List.mem_cons.mp member with rfl | later
-      · exact head
-      · exact tail q later
+  have calcMap (ps : List Pattern) (hps : ∀ q ∈ ps, calcTerm (rename g q) = calcTerm q) :
+      calcList (ps.map (rename g)) = calcList ps := by
+    rw [Bool.eq_iff_iff, calcList_iff, calcList_iff]
+    exact ⟨fun h q m => hps q m ▸ h _ (List.mem_map_of_mem m),
+      fun h _ m => by rcases List.mem_map.mp m with ⟨q, mq, rfl⟩; exact (hps q mq).trans (h q mq)⟩
+  induction p using pattern_rec_mem with
+  | bvar _ | fvar _ | lambda _ _ _ | multiLambda _ _ _ _ | subst _ _ _ _ => rfl
+  | apply _ args ih => rw [rename_apply]; exact calcMap args ih
+  | collection _ elems _ ih => rw [rename_collection]; simp only [calcTerm, calcMap elems ih]
 
 /-! ## Canonical names -/
 
@@ -247,9 +239,7 @@ end
 
 theorem canonList_eq_map (n : ℕ → ℕ → String) (D : ℕ) (ps : List Pattern) :
     canonList n D ps = ps.map (canon n D) := by
-  induction ps with
-  | nil => rfl
-  | cons p ps ih => simp [canonList, ih]
+  induction ps with | nil => rfl | cons _ _ ih => simp [canonList, ih]
 
 theorem canon_pFor (n : ℕ → ℕ → String) (D : ℕ) (t x k : Pattern) :
     canon n D (pFor t x k) =
@@ -282,9 +272,7 @@ end
 
 theorem namedList_eq_map (n : ℕ → ℕ → String) (D : ℕ) (ps : List Pattern) :
     namedList n D ps = ps.map (named n D) := by
-  induction ps with
-  | nil => rfl
-  | cons p ps ih => simp [namedList, ih]
+  induction ps with | nil => rfl | cons _ _ ih => simp [namedList, ih]
 
 theorem named_pFor (n : ℕ → ℕ → String) (D : ℕ) (t x k : Pattern) :
     named n D (pFor t x k) = pFor (named n (D + 1) t) (named n D x) (named n (D + 1) k) := by
@@ -302,58 +290,34 @@ theorem envName_cons_mem (n : ℕ → ℕ → String) {f : List String} {env : L
 
 theorem envName_cons_not_mem (n : ℕ → ℕ → String) {f : List String} {env : List (List String)}
     {v : String} (outside : v ∉ f) : envName n (f :: env) v = envName n env v := by
-  unfold envName
-  simp only [lookupBound, outside, if_false]
+  unfold envName; simp only [lookupBound, outside, if_false]
   cases lookupBound env v with
   | none => rfl
-  | some found =>
-      simp only [Option.map_some, List.length_cons]
-      congr 1
-      omega
+  | some _ => simp only [Option.map_some, List.length_cons]; congr 1; omega
 
 /-- A closed guard-free pattern, read back at depth `D + 1`, is its frame
 renamed to the canonical names of depth `D`. -/
 theorem named_closeIn_pattern (n : ℕ → ℕ → String) (D : ℕ) (l : List String) (t : Pattern)
     (calcT : calcTerm t = true) (free : guardFree t = true) (inside : ∀ v ∈ pvars t, v ∈ l) :
     named n (D + 1) (closeIn [l] t) = rename (fun v => n D (l.idxOf v)) t := by
-  induction t using Pattern.rec (motive_2 := fun ps => ∀ q ∈ ps, calcTerm q = true →
-      guardFree q = true → (∀ v ∈ pvars q, v ∈ l) →
-      named n (D + 1) (closeIn [l] q) = rename (fun v => n D (l.idxOf v)) q) with
-  | bvar k => simp [calcTerm] at calcT
+  induction t using pattern_rec_mem with
+  | bvar _ | lambda _ _ _ | multiLambda _ _ _ _ | subst _ _ _ _ => simp [calcTerm] at calcT
   | fvar v =>
-      have member := inside v (by simp [pvars])
-      simp [closeIn, lookupBound_single_mem member, boundCode, named, rename_fvar]
+      simp [closeIn, lookupBound_single_mem (inside v (by simp [pvars])), boundCode, named, rename_fvar]
   | apply c args ih =>
-      have notGuard : c ≠ "MFor" := by
-        intro same; subst same; simp [guardFree] at free
-      rw [closeIn_apply, if_neg notGuard, rename_apply]
-      simp only [named, if_neg notGuard, namedList_eq_map, List.map_map]
-      congr 1
-      apply List.map_congr_left
-      intro q member
       simp only [calcTerm, calcList_iff] at calcT
       simp only [guardFree, Bool.and_eq_true, bne_iff_ne, ne_eq, guardFreeList_iff] at free
-      exact ih q member (calcT q member) (free.2 q member) fun v occurs =>
-        inside v (mem_pvars_apply_of member occurs)
-  | lambda nm body ih => simp [calcTerm] at calcT
-  | multiLambda k nms body ih => simp [calcTerm] at calcT
-  | subst body repl ihb ihr => simp [calcTerm] at calcT
-  | collection ct elems rest ih =>
-      rw [rename_collection]
-      simp only [closeIn, closeList_eq_map, named, namedList_eq_map, List.map_map]
-      congr 1
-      apply List.map_congr_left
-      intro q member
+      rw [closeIn_apply, if_neg free.1, rename_apply]
+      simp only [named, if_neg free.1, namedList_eq_map, List.map_map]
+      exact congrArg _ (List.map_congr_left fun q m =>
+        ih q m (calcT q m) (free.2 q m) fun v h => inside v (mem_pvars_apply_of m h))
+  | collection _ _ _ ih =>
       simp only [calcTerm, Bool.and_eq_true, calcList_iff] at calcT
       simp only [guardFree, guardFreeList_iff] at free
-      exact ih q member (calcT.2 q member) (free q member) fun v occurs =>
-        inside v (mem_pvars_collection_of member occurs)
-  | nil => simp_all
-  | cons p ps head tail =>
-      rename_i q member calcQ freeQ insideQ
-      rcases List.mem_cons.mp member with rfl | later
-      · exact head calcQ freeQ insideQ
-      · exact tail q later calcQ freeQ insideQ
+      rw [rename_collection]
+      simp only [closeIn, closeList_eq_map, named, namedList_eq_map, List.map_map]
+      exact congrArg (fun es => Pattern.collection _ es _) (List.map_congr_left fun q m =>
+        ih q m (calcT.2 q m) (free q m) fun v h => inside v (mem_pvars_collection_of m h))
 
 /-- No canonical name is among `names`. -/
 def AvoidsCanonical (n : ℕ → ℕ → String) (names : List String) : Prop :=
@@ -369,204 +333,120 @@ then the environment's variables gives the closed form read back. -/
 theorem named_closeIn (n : ℕ → ℕ → String) (p : Pattern) (tameP : tame p = true) :
     ∀ env : List (List String), (∀ f ∈ env, AvoidsCanonical n f) → AvoidsCanonical n (pvars p) →
       rename (envName n env) (canon n env.length p) = named n env.length (closeIn env p) := by
-  induction p using Pattern.rec (motive_2 := fun ps => ∀ q ∈ ps, tame q = true →
-      ∀ env : List (List String), (∀ f ∈ env, AvoidsCanonical n f) → AvoidsCanonical n (pvars q) →
-        rename (envName n env) (canon n env.length q) = named n env.length (closeIn env q)) with
-  | bvar k => simp [tame] at tameP
+  induction p, tameP using tame_rec with
   | fvar v =>
       intro env _ _
       cases found : lookupBound env v with
       | none => simp [canon, rename_fvar, envName, found, closeIn, named]
-      | some position =>
-          have small := lookupBound_lt found
-          simp [canon, rename_fvar, envName, found, closeIn, boundCode, named, small]
-  | apply c args ih =>
+      | some _ => simp [canon, rename_fvar, envName, found, closeIn, boundCode, named, lookupBound_lt found]
+  | guard t x k calcT freeT _ _ ihX ihK =>
       intro env clean fresh
-      by_cases guard : c = "MFor"
-      · subst guard
-        simp only [tame, if_true] at tameP
-        obtain ⟨t, x, k, rfl, calcT, freeT, tameX, tameK⟩ := (tameFor_iff _).mp tameP
-        have freshT : AvoidsCanonical n (pvars t) := fun v occurs =>
-          fresh v (mem_pvars_apply_of (by simp) occurs)
-        have freshX : AvoidsCanonical n (pvars x) := fun v occurs =>
-          fresh v (mem_pvars_apply_of (by simp) occurs)
-        have freshK : AvoidsCanonical n (pvars k) := fun v occurs =>
-          fresh v (mem_pvars_apply_of (by simp) occurs)
-        have frameClean : AvoidsCanonical n (frame t) := fun v member =>
-          freshT v (frame_subset t v member)
-        change rename (envName n env) (canon n env.length (pFor t x k)) =
-          named n env.length (closeIn env (pFor t x k))
-        rw [canon_pFor, rename_pFor, closeIn_pFor, named_pFor]
-        congr 1
-        · -- the pattern
-          rw [rename_rename, named_closeIn_pattern n env.length (frame t) t calcT freeT
-            (by rw [frame_of_guardFree t freeT]; exact fun v h => h)]
-          apply rename_congr
-          intro v occurs
-          have member : v ∈ frame t := by rw [frame_of_guardFree t freeT]; exact occurs
-          simp [levelRename, member, envName, lookupBound_canonical clean]
-        · exact ih x (by simp) tameX env clean freshX
-        · -- the continuation
-          rw [rename_rename]
-          have step := ih k (by simp) tameK (frame t :: env)
-            (fun f member => by
-              rcases List.mem_cons.mp member with rfl | later
-              · exact frameClean
-              · exact clean f later) freshK
-          simp only [List.length_cons] at step
-          rw [← step]
-          congr 1
-          funext v
-          by_cases member : v ∈ frame t
-          · rw [envName_cons_mem n member]
-            simp [levelRename, member, envName, lookupBound_canonical clean]
-          · rw [envName_cons_not_mem n member]
-            simp [levelRename, member]
-      · rw [closeIn_apply, if_neg guard]
-        simp only [canon, if_neg guard, canonList_eq_map, named, namedList_eq_map, rename_apply,
-          List.map_map]
-        simp only [tame, if_neg guard, tameList_iff] at tameP
-        congr 1
-        apply List.map_congr_left
-        intro q member
-        exact ih q member (tameP q member) env clean fun v occurs =>
-          fresh v (mem_pvars_apply_of member occurs)
-  | lambda nm body ih => simp [tame] at tameP
-  | multiLambda k nms body ih => simp [tame] at tameP
-  | subst body repl ihb ihr => simp [tame] at tameP
-  | collection ct elems rest ih =>
+      have freshSub {q} (mq : q ∈ [t, x, k]) : AvoidsCanonical n (pvars q) :=
+        fun v h => fresh v (mem_pvars_apply_of mq h)
+      rw [canon_pFor, rename_pFor, closeIn_pFor, named_pFor]
+      congr 1
+      · rw [rename_rename, named_closeIn_pattern n env.length (frame t) t calcT freeT
+          (by rw [frame_of_guardFree t freeT]; exact fun _ h => h)]
+        exact rename_congr fun v h => by
+          have m : v ∈ frame t := by rw [frame_of_guardFree t freeT]; exact h
+          simp [levelRename, m, envName, lookupBound_canonical clean]
+      · exact ihX env clean (freshSub (by simp))
+      · rw [rename_rename]
+        have step := ihK (frame t :: env) (fun f mf => (List.mem_cons.mp mf).elim
+            (fun h => h ▸ fun v mv => freshSub (by simp) v (frame_subset t v mv)) (clean f))
+          (freshSub (by simp))
+        simp only [List.length_cons] at step
+        rw [← step]; congr 1; funext v
+        by_cases m : v ∈ frame t
+        · rw [envName_cons_mem n m]; simp [levelRename, m, envName, lookupBound_canonical clean]
+        · rw [envName_cons_not_mem n m]; simp [levelRename, m]
+  | apply c args hne _ ih =>
       intro env clean fresh
-      simp only [tame, Bool.and_eq_true, tameList_iff] at tameP
+      rw [closeIn_apply, if_neg hne]
+      simp only [canon, if_neg hne, canonList_eq_map, named, namedList_eq_map, rename_apply, List.map_map]
+      exact congrArg _ (List.map_congr_left fun q m =>
+        ih q m env clean fun v h => fresh v (mem_pvars_apply_of m h))
+  | collection _ _ _ ih =>
+      intro env clean fresh
       simp only [canon, canonList_eq_map, rename_collection, closeIn, closeList_eq_map, named,
         namedList_eq_map, List.map_map]
-      congr 1
-      apply List.map_congr_left
-      intro q member
-      exact ih q member (tameP.2 q member) env clean fun v occurs =>
-        fresh v (mem_pvars_collection_of member occurs)
-  | nil => simp_all
-  | cons p ps head tail =>
-      rename_i q member tameQ env clean freshQ
-      rcases List.mem_cons.mp member with rfl | later
-      · exact head tameQ env clean freshQ
-      · exact tail q later tameQ env clean freshQ
+      exact congrArg (fun es => Pattern.collection _ es _) (List.map_congr_left fun q m =>
+        ih q m env clean fun v h => fresh v (mem_pvars_collection_of m h))
 
 /-- **The canonical process is a function of the closed form.** -/
 theorem canon_eq_named (n : ℕ → ℕ → String) (p : Pattern) (tameP : tame p = true)
     (fresh : AvoidsCanonical n (pvars p)) : canon n 0 p = named n 0 (close p) := by
-  have := named_closeIn n p tameP [] (by simp) fresh
-  simp only [List.length_nil] at this
-  show canon n 0 p = named n 0 (closeIn [] p)
-  rw [← this]
-  exact (rename_of_fixed _ _ fun v _ => by simp [envName, lookupBound]).symm
+  have h := named_closeIn n p tameP [] (by simp) fresh
+  simp only [List.length_nil] at h
+  exact (rename_of_fixed _ _ fun _ _ => by simp [envName, lookupBound]).symm.trans h
 
 /-! ## Canonical renaming is a chain of alpha steps -/
 
 theorem pvars_canon (n : ℕ → ℕ → String) (p : Pattern) (tameP : tame p = true) :
     ∀ D, ∀ w ∈ pvars (canon n D p), w ∈ pvars p ∨ ∃ L i, D ≤ L ∧ w = n L i := by
-  induction p using Pattern.rec (motive_2 := fun ps => ∀ q ∈ ps, tame q = true →
-      ∀ D, ∀ w ∈ pvars (canon n D q), w ∈ pvars q ∨ ∃ L i, D ≤ L ∧ w = n L i) with
-  | bvar k => simp [tame] at tameP
-  | fvar v => intro D w occurs; exact .inl (by simpa [canon] using occurs)
-  | apply c args ih =>
+  induction p, tameP using tame_rec with
+  | fvar _ => intro D w h; exact .inl (by simpa [canon] using h)
+  | guard t x k _ freeT _ _ ihX ihK =>
       intro D w occurs
-      by_cases guard : c = "MFor"
-      · subst guard
-        simp only [tame, if_true] at tameP
-        obtain ⟨t, x, k, rfl, _, freeT, tameX, tameK⟩ := (tameFor_iff _).mp tameP
-        change w ∈ pvars (canon n D (pFor t x k)) at occurs
-        rw [canon_pFor, pvars_pFor, List.mem_append, List.mem_append, pvars_rename, pvars_rename] at occurs
-        rcases occurs with (inT | inX) | inK
-        · obtain ⟨v, vIn, rfl⟩ := List.mem_map.mp inT
-          have member : v ∈ frame t := by rw [frame_of_guardFree t freeT]; exact vIn
-          exact .inr ⟨D, (frame t).idxOf v, le_rfl, by simp [levelRename, member]⟩
-        · rcases ih x (by simp) tameX D w inX with own | named
-          · exact .inl (mem_pvars_apply_of (by simp) own)
-          · exact .inr named
-        · obtain ⟨v, vIn, rfl⟩ := List.mem_map.mp inK
-          by_cases member : v ∈ frame t
-          · exact .inr ⟨D, (frame t).idxOf v, le_rfl, by simp [levelRename, member]⟩
-          · simp only [levelRename, member, if_false]
-            rcases ih k (by simp) tameK (D + 1) v vIn with own | ⟨L, i, deeper, rfl⟩
-            · exact .inl (mem_pvars_apply_of (by simp) own)
-            · exact .inr ⟨L, i, by omega, rfl⟩
-      · simp only [tame, if_neg guard, tameList_iff] at tameP
-        simp only [canon, if_neg guard, canonList_eq_map, pvars_apply, pvarsList_eq_flatMap,
-          List.flatMap_map, List.mem_flatMap] at occurs
-        obtain ⟨q, member, inQ⟩ := occurs
-        rcases ih q member (tameP q member) D w inQ with own | named
-        · exact .inl (mem_pvars_apply_of member own)
-        · exact .inr named
-  | lambda nm body ih => simp [tame] at tameP
-  | multiLambda k nms body ih => simp [tame] at tameP
-  | subst body repl ihb ihr => simp [tame] at tameP
-  | collection ct elems rest ih =>
+      rw [canon_pFor, pvars_pFor, List.mem_append, List.mem_append, pvars_rename, pvars_rename] at occurs
+      rcases occurs with (inT | inX) | inK
+      · obtain ⟨v, vIn, rfl⟩ := List.mem_map.mp inT
+        have m : v ∈ frame t := by rw [frame_of_guardFree t freeT]; exact vIn
+        exact .inr ⟨D, (frame t).idxOf v, le_rfl, by simp [levelRename, m]⟩
+      · exact (ihX D w inX).imp (mem_pvars_apply_of (by simp)) id
+      · obtain ⟨v, vIn, rfl⟩ := List.mem_map.mp inK
+        by_cases m : v ∈ frame t
+        · exact .inr ⟨D, (frame t).idxOf v, le_rfl, by simp [levelRename, m]⟩
+        · simp only [levelRename, m, if_false]
+          exact (ihK (D + 1) v vIn).imp (mem_pvars_apply_of (by simp)) fun ⟨L, i, d, e⟩ => ⟨L, i, by omega, e⟩
+  | apply c args hne _ ih =>
       intro D w occurs
-      simp only [tame, Bool.and_eq_true, tameList_iff] at tameP
+      simp only [canon, if_neg hne, canonList_eq_map, pvars_apply, pvarsList_eq_flatMap,
+        List.flatMap_map, List.mem_flatMap] at occurs
+      obtain ⟨q, m, inQ⟩ := occurs
+      exact (ih q m D w inQ).imp (mem_pvars_apply_of m) id
+  | collection _ _ _ ih =>
+      intro D w occurs
       simp only [canon, canonList_eq_map, pvars, pvarsList_eq_flatMap, List.flatMap_map,
         List.mem_flatMap] at occurs
-      obtain ⟨q, member, inQ⟩ := occurs
-      rcases ih q member (tameP.2 q member) D w inQ with own | named
-      · exact .inl (mem_pvars_collection_of member own)
-      · exact .inr named
-  | nil => simp_all
-  | cons p ps head tail =>
-      rename_i q member tameQ D w occurs
-      rcases List.mem_cons.mp member with rfl | later
-      · exact head tameQ D w occurs
-      · exact tail q later tameQ D w occurs
+      obtain ⟨q, m, inQ⟩ := occurs
+      exact (ih q m D w inQ).imp (mem_pvars_collection_of m) id
 
 theorem binders_canon (n : ℕ → ℕ → String) (p : Pattern) (tameP : tame p = true) :
     ∀ D, ∀ w ∈ binders (canon n D p), ∃ L i, D ≤ L ∧ w = n L i := by
-  induction p using Pattern.rec (motive_2 := fun ps => ∀ q ∈ ps, tame q = true →
-      ∀ D, ∀ w ∈ binders (canon n D q), ∃ L i, D ≤ L ∧ w = n L i) with
-  | bvar k => simp [tame] at tameP
-  | fvar v => intro D w occurs; simp [canon, binders] at occurs
-  | apply c args ih =>
+  induction p, tameP using tame_rec with
+  | fvar _ => intro _ _ h; simp [canon, binders] at h
+  | guard t x k _ freeT _ _ ihX ihK =>
       intro D w occurs
-      by_cases guard : c = "MFor"
-      · subst guard
-        simp only [tame, if_true] at tameP
-        obtain ⟨t, x, k, rfl, _, freeT, tameX, tameK⟩ := (tameFor_iff _).mp tameP
-        change w ∈ binders (canon n D (pFor t x k)) at occurs
-        rw [canon_pFor] at occurs
-        simp only [pFor, binders_apply, if_true] at occurs
-        rw [bindersFor_cons3] at occurs
-        simp only [List.flatMap_nil, List.append_nil, List.mem_append] at occurs
-        rcases occurs with (inT | inX) | inK
-        · rw [pvars_rename] at inT
-          obtain ⟨v, vIn, rfl⟩ := List.mem_map.mp inT
-          have member : v ∈ frame t := by rw [frame_of_guardFree t freeT]; exact vIn
-          exact ⟨D, (frame t).idxOf v, le_rfl, by simp [levelRename, member]⟩
-        · exact ih x (by simp) tameX D w inX
-        · rw [binders_rename] at inK
-          obtain ⟨v, vIn, rfl⟩ := List.mem_map.mp inK
-          by_cases member : v ∈ frame t
-          · exact ⟨D, (frame t).idxOf v, le_rfl, by simp [levelRename, member]⟩
-          · simp only [levelRename, member, if_false]
-            obtain ⟨L, i, deeper, rfl⟩ := ih k (by simp) tameK (D + 1) v vIn
-            exact ⟨L, i, by omega, rfl⟩
-      · simp only [tame, if_neg guard, tameList_iff] at tameP
-        simp only [canon, if_neg guard, canonList_eq_map, binders_apply, List.flatMap_map,
-          List.mem_flatMap] at occurs
-        obtain ⟨q, member, inQ⟩ := occurs
-        exact ih q member (tameP q member) D w inQ
-  | lambda nm body ih => simp [tame] at tameP
-  | multiLambda k nms body ih => simp [tame] at tameP
-  | subst body repl ihb ihr => simp [tame] at tameP
-  | collection ct elems rest ih =>
+      rw [canon_pFor] at occurs
+      simp only [pFor, binders_apply, if_true] at occurs
+      rw [bindersFor_cons3] at occurs
+      simp only [List.flatMap_nil, List.append_nil, List.mem_append] at occurs
+      rcases occurs with (inT | inX) | inK
+      · rw [pvars_rename] at inT
+        obtain ⟨v, vIn, rfl⟩ := List.mem_map.mp inT
+        have m : v ∈ frame t := by rw [frame_of_guardFree t freeT]; exact vIn
+        exact ⟨D, (frame t).idxOf v, le_rfl, by simp [levelRename, m]⟩
+      · exact ihX D w inX
+      · rw [binders_rename] at inK
+        obtain ⟨v, vIn, rfl⟩ := List.mem_map.mp inK
+        by_cases m : v ∈ frame t
+        · exact ⟨D, (frame t).idxOf v, le_rfl, by simp [levelRename, m]⟩
+        · simp only [levelRename, m, if_false]
+          obtain ⟨L, i, d, rfl⟩ := ihK (D + 1) v vIn
+          exact ⟨L, i, by omega, rfl⟩
+  | apply c args hne _ ih =>
       intro D w occurs
-      simp only [tame, Bool.and_eq_true, tameList_iff] at tameP
+      simp only [canon, if_neg hne, canonList_eq_map, binders_apply, List.flatMap_map,
+        List.mem_flatMap] at occurs
+      obtain ⟨q, m, inQ⟩ := occurs
+      exact ih q m D w inQ
+  | collection _ _ _ ih =>
+      intro D w occurs
       simp only [canon, canonList_eq_map, binders, bindersList_eq_flatMap, List.flatMap_map,
         List.mem_flatMap] at occurs
-      obtain ⟨q, member, inQ⟩ := occurs
-      exact ih q member (tameP.2 q member) D w inQ
-  | nil => simp_all
-  | cons p ps head tail =>
-      rename_i q member tameQ D w occurs
-      rcases List.mem_cons.mp member with rfl | later
-      · exact head tameQ D w occurs
-      · exact tail q later tameQ D w occurs
+      obtain ⟨q, m, inQ⟩ := occurs
+      exact ih q m D w inQ
 
 /-- Rename the variables `vs` of a frame, one at a time, by instances of the
 manuscript's rule. -/
@@ -580,181 +460,115 @@ theorem alpha_rename_frame (n : ℕ → ℕ → String)
         (pFor (rename (fun v => if v ∈ vs then levelRename n D (frame t) v else v) t) X
           (rename (fun v => if v ∈ vs then levelRename n D (frame t) v else v) K)) := by
   have frameIs : frame t = pvars t := frame_of_guardFree t free
-  intro vs
-  induction vs with
+  intro vs; induction vs with
   | nil =>
-      intro _ _
-      simp only [List.not_mem_nil, if_false]
-      rw [rename_id, rename_id]
-      exact .refl _
+      intro _ _; simp only [List.not_mem_nil, if_false]; rw [rename_id, rename_id]; exact .refl _
   | cons y vs ih =>
       intro nodup inside
-      have yOut : y ∉ vs := (List.nodup_cons.mp nodup).1
+      obtain ⟨yOut, vsNodup⟩ := List.nodup_cons.mp nodup
       have yFrame : y ∈ frame t := inside y (List.mem_cons_self ..)
       have yT : y ∈ pvars t := frame_subset t y yFrame
       have yClean : ∀ L i, n L i ≠ y := freshT y yT
-      have before := ih (List.nodup_cons.mp nodup).2 fun v member => inside v (List.mem_cons_of_mem _ member)
+      have insideVs : ∀ v ∈ vs, v ∈ frame t := fun v m => inside v (List.mem_cons_of_mem _ m)
+      have before := ih vsNodup insideVs
       let h : String → String := fun v => if v ∈ vs then levelRename n D (frame t) v else v
       let z := n D ((frame t).idxOf y)
-      have hy : h y = y := by simp [h, yOut]
-      -- a renamed variable is canonical at depth `D`
-      have renamedCanon : ∀ w, w ∈ vs → h w = n D ((frame t).idxOf w) := by
-        intro w member
-        have wFrame : w ∈ frame t := inside w (List.mem_cons_of_mem _ member)
-        simp [h, member, levelRename, wFrame]
-      have notZ : ∀ w, w ∈ frame t → h w = z → w = y := by
-        intro w wFrame same
-        by_cases member : w ∈ vs
-        · rw [renamedCanon w member] at same
-          have := (inj _ _ _ _ same).2
-          exact (List.idxOf_inj wFrame).mp this
-        · simp only [h, member, if_false] at same
-          exact absurd same.symm (freshT w (frame_subset t w wFrame) D _)
+      have renamedCanon : ∀ w ∈ vs, h w = n D ((frame t).idxOf w) := fun w m => by
+        simp [h, m, levelRename, insideVs w m]
+      have notZ : ∀ w ∈ vs, h w ≠ z := fun w m same =>
+        yOut (((List.idxOf_inj (insideVs w m)).mp (inj _ _ _ _ (renamedCanon w m ▸ same)).2) ▸ m)
       have rule := AlphaRule.rename (rename h t) X (rename h K) y z
-        (by rw [pvars_rename]; exact List.mem_map.mpr ⟨y, yT, hy⟩)
+        (by rw [pvars_rename]; exact List.mem_map.mpr ⟨y, yT, by simp [h, yOut]⟩)
         (by
-          rw [pvars_rename]
-          intro inside'
-          obtain ⟨w, wIn, same⟩ := List.mem_map.mp inside'
-          have wFrame : w ∈ frame t := by rw [frameIs]; exact wIn
-          exact yOut (notZ w wFrame same ▸ (by
-            by_cases member : w ∈ vs
-            · exact member
-            · exfalso
-              simp only [h, member, if_false] at same
-              exact freshT w wIn D _ same.symm)))
+          rw [pvars_rename]; rintro h'; obtain ⟨w, wIn, same⟩ := List.mem_map.mp h'
+          by_cases m : w ∈ vs
+          · exact notZ w m same
+          · simp only [h, m, if_false] at same; exact freshT w wIn D _ same.symm)
         (by
-          rw [pvars_rename]
-          intro inside'
-          obtain ⟨w, wIn, same⟩ := List.mem_map.mp inside'
-          by_cases member : w ∈ vs
-          · have wFrame : w ∈ frame t := inside w (List.mem_cons_of_mem _ member)
-            exact yOut (notZ w wFrame same ▸ member)
-          · simp only [h, member, if_false] at same
-            rcases bodyNames w wIn with clean | ⟨L, i, deeper, rfl⟩
+          rw [pvars_rename]; rintro h'; obtain ⟨w, wIn, same⟩ := List.mem_map.mp h'
+          by_cases m : w ∈ vs
+          · exact notZ w m same
+          · simp only [h, m, if_false] at same
+            rcases bodyNames w wIn with clean | ⟨L, _, deeper, rfl⟩
             · exact clean D _ same.symm
-            · have := (inj _ _ _ _ same).1
-              omega)
+            · have := (inj _ _ _ _ same).1; omega)
         (by
-          rw [binders_rename]
-          intro inside'
-          obtain ⟨w, wIn, same⟩ := List.mem_map.mp inside'
+          rw [binders_rename]; rintro h'; obtain ⟨w, wIn, same⟩ := List.mem_map.mp h'
           obtain ⟨L, i, _, rfl⟩ := bodyBinders w wIn
-          have notVs : n L i ∉ vs := fun member =>
-            freshT _ (frame_subset t _ (inside _ (List.mem_cons_of_mem _ member))) L i rfl
-          simp only [h, notVs, if_false] at same
-          exact yClean L i same)
+          have notVs : n L i ∉ vs := fun m => freshT _ (frame_subset t _ (insideVs _ m)) L i rfl
+          simp only [h, notVs, if_false] at same; exact yClean L i same)
         (by rw [guardFree_rename]; exact free)
-      have swapped : ∀ p : Pattern, rename (swapTo y z) (rename h p) =
+      have swapped (p : Pattern) : rename (swapTo y z) (rename h p) =
           rename (fun v => if v ∈ y :: vs then levelRename n D (frame t) v else v) p := by
-        intro p
-        rw [rename_rename]
-        congr 1
-        funext v
-        by_cases member : v ∈ vs
-        · have vy : v ≠ y := fun same => yOut (same ▸ member)
-          rw [renamedCanon v member]
-          have different : n D ((frame t).idxOf v) ≠ y := yClean D _
-          have vFrame : v ∈ frame t := inside v (List.mem_cons_of_mem _ member)
-          simp [swapTo, different, member, levelRename, vFrame]
+        rw [rename_rename]; congr 1; funext v
+        by_cases m : v ∈ vs
+        · rw [renamedCanon v m]; simp [swapTo, yClean D _, m, levelRename, insideVs v m]
         · by_cases same : v = y
-          · subst same
-            simp [h, member, swapTo, z, levelRename, yFrame]
-          · simp [h, member, swapTo, same]
+          · subst same; simp [h, m, swapTo, z, levelRename, yFrame]
+          · simp [h, m, swapTo, same]
       rw [swapped t, swapped K] at rule
       exact .trans before (.rule rule)
 
-theorem alpha_apply_map (c : String) (notGuard : c ≠ "MFor") (f : Pattern → Pattern) :
-    ∀ (before args : List Pattern), (∀ a ∈ args, Alpha a (f a)) →
-      Alpha (.apply c (before ++ args)) (.apply c (before ++ args.map f)) := by
-  intro before args
-  induction args generalizing before with
-  | nil => intro _; simpa using Alpha.refl (.apply c before)
-  | cons a args ih =>
+private theorem alpha_ctx_map (ctx : List Pattern → Pattern)
+    (step : ∀ before a a' after, Alpha a a' → Alpha (ctx (before ++ a :: after)) (ctx (before ++ a' :: after)))
+    (f : Pattern → Pattern) :
+    ∀ (before xs : List Pattern), (∀ a ∈ xs, Alpha a (f a)) →
+      Alpha (ctx (before ++ xs)) (ctx (before ++ xs.map f)) := by
+  intro before xs; induction xs generalizing before with
+  | nil => intro _; simpa using Alpha.refl (ctx before)
+  | cons a xs ih =>
       intro each
-      have first := Alpha.apply c before args (fun h => notGuard h.1) (each a (List.mem_cons_self ..))
-      have rest := ih (before ++ [f a]) fun b member => each b (List.mem_cons_of_mem _ member)
+      have first := step before a (f a) xs (each a (List.mem_cons_self ..))
+      have rest := ih (before ++ [f a]) fun b m => each b (List.mem_cons_of_mem _ m)
       simp only [List.append_assoc, List.singleton_append] at rest
       exact .trans first (by simpa using rest)
 
+theorem alpha_apply_map (c : String) (notGuard : c ≠ "MFor") (f : Pattern → Pattern) :
+    ∀ (before args : List Pattern), (∀ a ∈ args, Alpha a (f a)) →
+      Alpha (.apply c (before ++ args)) (.apply c (before ++ args.map f)) :=
+  alpha_ctx_map (.apply c) (fun b _ _ a h => Alpha.apply c b a (fun hc => notGuard hc.1) h) f
+
 theorem alpha_collection_map (ct : CollType) (rest : Option String) (f : Pattern → Pattern) :
     ∀ (before elems : List Pattern), (∀ a ∈ elems, Alpha a (f a)) →
-      Alpha (.collection ct (before ++ elems) rest) (.collection ct (before ++ elems.map f) rest) := by
-  intro before elems
-  induction elems generalizing before with
-  | nil => intro _; simpa using Alpha.refl (.collection ct before rest)
-  | cons a elems ih =>
-      intro each
-      have first := Alpha.collection ct before elems rest (each a (List.mem_cons_self ..))
-      have later := ih (before ++ [f a]) fun b member => each b (List.mem_cons_of_mem _ member)
-      simp only [List.append_assoc, List.singleton_append] at later
-      exact .trans first (by simpa using later)
+      Alpha (.collection ct (before ++ elems) rest) (.collection ct (before ++ elems.map f) rest) :=
+  alpha_ctx_map (fun es => .collection ct es rest) (fun b _ _ a h => Alpha.collection ct b a rest h) f
 
 /-- **Canonical renaming is alpha.** -/
 theorem alpha_canon (n : ℕ → ℕ → String) (inj : ∀ L i L' i', n L i = n L' i' → L = L' ∧ i = i')
     (p : Pattern) (tameP : tame p = true) :
     ∀ D, AvoidsCanonical n (pvars p) → Alpha p (canon n D p) := by
-  induction p using Pattern.rec (motive_2 := fun ps => ∀ q ∈ ps, tame q = true →
-      ∀ D, AvoidsCanonical n (pvars q) → Alpha q (canon n D q)) with
-  | bvar k => simp [tame] at tameP
-  | fvar v => intro D _; exact .refl _
-  | apply c args ih =>
+  induction p, tameP using tame_rec with
+  | fvar _ => intro _ _; exact .refl _
+  | guard t x k _ freeT _ tameK ihX ihK =>
       intro D fresh
-      by_cases guard : c = "MFor"
-      · subst guard
-        simp only [tame, if_true] at tameP
-        obtain ⟨t, x, k, rfl, calcT, freeT, tameX, tameK⟩ := (tameFor_iff _).mp tameP
-        have freshT : AvoidsCanonical n (pvars t) := fun v occurs =>
-          fresh v (mem_pvars_apply_of (by simp) occurs)
-        have freshX : AvoidsCanonical n (pvars x) := fun v occurs =>
-          fresh v (mem_pvars_apply_of (by simp) occurs)
-        have freshK : AvoidsCanonical n (pvars k) := fun v occurs =>
-          fresh v (mem_pvars_apply_of (by simp) occurs)
-        change Alpha (pFor t x k) (canon n D (pFor t x k))
-        rw [canon_pFor]
-        have channel : Alpha (pFor t x k) (pFor t (canon n D x) k) :=
-          Alpha.apply "MFor" [t] [k] (by simp) (ih x (by simp) tameX D freshX)
-        have body : Alpha (pFor t (canon n D x) k) (pFor t (canon n D x) (canon n (D + 1) k)) :=
-          Alpha.apply "MFor" [t, canon n D x] [] (by simp) (ih k (by simp) tameK (D + 1) freshK)
-        have frameNodup := List.nodup_dedup (frame t)
-        have rename := alpha_rename_frame n inj D t (canon n D x) (canon n (D + 1) k) freeT freshT
-          (fun w occurs => by
-            rcases pvars_canon n k tameK (D + 1) w occurs with own | ⟨L, i, deeper, rfl⟩
-            · exact .inl fun L i same => freshK w own L i same
-            · exact .inr ⟨L, i, by omega, rfl⟩)
-          (fun w occurs => by
-            obtain ⟨L, i, deeper, rfl⟩ := binders_canon n k tameK (D + 1) w occurs
-            exact ⟨L, i, by omega, rfl⟩)
-          (frame t).dedup frameNodup (fun v member => List.mem_dedup.mp member)
-        have whole : (fun v => if v ∈ (frame t).dedup then levelRename n D (frame t) v else v) =
-            levelRename n D (frame t) := by
-          funext v
-          by_cases member : v ∈ frame t
-          · simp [List.mem_dedup, member]
-          · simp [List.mem_dedup, member, levelRename]
-        rw [whole] at rename
-        exact .trans channel (.trans body rename)
-      · simp only [tame, if_neg guard, tameList_iff] at tameP
-        simp only [canon, if_neg guard, canonList_eq_map]
-        have := alpha_apply_map c guard (canon n D) [] args fun a member =>
-          ih a member (tameP a member) D fun v occurs => fresh v (mem_pvars_apply_of member occurs)
-        simpa using this
-  | lambda nm body ih => simp [tame] at tameP
-  | multiLambda k nms body ih => simp [tame] at tameP
-  | subst body repl ihb ihr => simp [tame] at tameP
-  | collection ct elems rest ih =>
+      have freshSub {q} (mq : q ∈ [t, x, k]) : AvoidsCanonical n (pvars q) :=
+        fun v h => fresh v (mem_pvars_apply_of mq h)
+      rw [canon_pFor]
+      have channel : Alpha (pFor t x k) (pFor t (canon n D x) k) :=
+        Alpha.apply "MFor" [t] [k] (by simp) (ihX D (freshSub (by simp)))
+      have body : Alpha (pFor t (canon n D x) k) (pFor t (canon n D x) (canon n (D + 1) k)) :=
+        Alpha.apply "MFor" [t, canon n D x] [] (by simp) (ihK (D + 1) (freshSub (by simp)))
+      have hren := alpha_rename_frame n inj D t (canon n D x) (canon n (D + 1) k) freeT
+        (freshSub (by simp))
+        (fun w h => (pvars_canon n k tameK (D + 1) w h).imp (freshSub (by simp) w)
+          fun ⟨L, i, d, e⟩ => ⟨L, i, by omega, e⟩)
+        (fun w h => let ⟨L, i, d, e⟩ := binders_canon n k tameK (D + 1) w h; ⟨L, i, by omega, e⟩)
+        (frame t).dedup (List.nodup_dedup _) fun _ m => List.mem_dedup.mp m
+      have whole : (fun v => if v ∈ (frame t).dedup then levelRename n D (frame t) v else v) =
+          levelRename n D (frame t) := by
+        funext v; by_cases m : v ∈ frame t <;> simp [List.mem_dedup, m, levelRename]
+      rw [whole] at hren
+      exact .trans channel (.trans body hren)
+  | apply c args hne _ ih =>
       intro D fresh
-      simp only [tame, Bool.and_eq_true, tameList_iff] at tameP
+      simp only [canon, if_neg hne, canonList_eq_map]
+      simpa using alpha_apply_map c hne (canon n D) [] args fun a m =>
+        ih a m D fun v h => fresh v (mem_pvars_apply_of m h)
+  | collection ct elems _ ih =>
+      intro D fresh
       simp only [canon, canonList_eq_map]
-      have := alpha_collection_map ct rest (canon n D) [] elems fun a member =>
-        ih a member (tameP.2 a member) D fun v occurs => fresh v (mem_pvars_collection_of member occurs)
-      simpa using this
-  | nil => simp_all
-  | cons p ps head tail =>
-      rename_i q member tameQ D freshQ
-      rcases List.mem_cons.mp member with rfl | later
-      · exact head tameQ D freshQ
-      · exact tail q later tameQ D freshQ
+      simpa using alpha_collection_map ct none (canon n D) [] elems fun a m =>
+        ih a m D fun v h => fresh v (mem_pvars_collection_of m h)
 
 /-! ## The converse inclusion -/
 
@@ -762,32 +576,25 @@ theorem alpha_canon (n : ℕ → ℕ → String) (inj : ∀ L i L' i', n L i = n
 def canonicalName (avoid : List String) (L i : ℕ) : String := freshName avoid (Nat.pair L i)
 
 theorem canonicalName_injective (avoid : List String) :
-    ∀ L i L' i', canonicalName avoid L i = canonicalName avoid L' i' → L = L' ∧ i = i' := by
-  intro L i L' i' same
-  exact Nat.pair_eq_pair.mp (freshName_injective avoid same)
+    ∀ L i L' i', canonicalName avoid L i = canonicalName avoid L' i' → L = L' ∧ i = i' :=
+  fun _ _ _ _ same => Nat.pair_eq_pair.mp (freshName_injective avoid same)
 
 /-- **Converse alpha inclusion.** Tame processes with equal closed forms are
 related by the manuscript's renaming rule, closed under equivalence and
 contexts. -/
 theorem alpha_of_alphaEq {p q : Pattern} (tameP : tame p = true) (tameQ : tame q = true)
     (same : AlphaEq p q) : Alpha p q := by
-  let n := canonicalName (pvars p ++ pvars q)
-  have inj := canonicalName_injective (pvars p ++ pvars q)
-  have freshP : AvoidsCanonical n (pvars p) := fun v occurs L i eq =>
-    freshName_not_mem (pvars p ++ pvars q) (Nat.pair L i) (by
-      rw [show freshName (pvars p ++ pvars q) (Nat.pair L i) = v from eq]
-      exact List.mem_append_left _ occurs)
-  have freshQ : AvoidsCanonical n (pvars q) := fun v occurs L i eq =>
-    freshName_not_mem (pvars p ++ pvars q) (Nat.pair L i) (by
-      rw [show freshName (pvars p ++ pvars q) (Nat.pair L i) = v from eq]
-      exact List.mem_append_right _ occurs)
-  have toP := alpha_canon n inj p tameP 0 freshP
-  have toQ := alpha_canon n inj q tameQ 0 freshQ
+  let avoid := pvars p ++ pvars q
+  let n := canonicalName avoid
+  have inj := canonicalName_injective avoid
+  have freshP : AvoidsCanonical n (pvars p) := fun v h L i eq =>
+    freshName_not_mem avoid (Nat.pair L i) ((show freshName avoid (Nat.pair L i) = v from eq).symm ▸ List.mem_append_left _ h)
+  have freshQ : AvoidsCanonical n (pvars q) := fun v h L i eq =>
+    freshName_not_mem avoid (Nat.pair L i) ((show freshName avoid (Nat.pair L i) = v from eq).symm ▸ List.mem_append_right _ h)
   have meet : canon n 0 p = canon n 0 q := by
     rw [canon_eq_named n p tameP freshP, canon_eq_named n q tameQ freshQ]
     exact congrArg (named n 0) same
-  rw [meet] at toP
-  exact .trans toP (.symm toQ)
+  exact .trans (meet ▸ alpha_canon n inj p tameP 0 freshP) (.symm (alpha_canon n inj q tameQ 0 freshQ))
 
 /-- **On tame processes, the manuscript's alpha-equivalence is equality of
 closed forms.** -/
@@ -801,22 +608,16 @@ theorem calcList_append (before after : List Pattern) :
     calcList (before ++ after) = (calcList before && calcList after) := by
   induction before with
   | nil => simp [calcList]
-  | cons p ps ih => simp [calcList, ih, Bool.and_assoc]
+  | cons _ _ ih => simp [calcList, ih, Bool.and_assoc]
 
 /-- The renaming rule and its closure keep calculus syntax calculus syntax. -/
 theorem alpha_calcTerm {p q : Pattern} (alpha : Alpha p q) : calcTerm p = calcTerm q := by
   induction alpha with
-  | rule rule =>
-      cases rule with
-      | rename t x k y z _ _ _ _ _ =>
-          simp only [pFor, calcTerm, calcList, calcTerm_rename]
-  | refl p => rfl
+  | rule rule => cases rule with | rename _ _ _ _ _ _ _ _ _ _ => simp only [pFor, calcTerm, calcList, calcTerm_rename]
+  | refl _ => rfl
   | symm _ ih => exact ih.symm
   | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
-  | apply c before after _ _ ih =>
-      simp only [calcTerm, calcList_append, calcList, ih]
-  | collection ct before after rest _ ih =>
-      simp only [calcTerm, calcList_append, calcList, ih]
+  | apply _ _ _ _ _ ih | collection _ _ _ _ _ ih => simp only [calcTerm, calcList_append, calcList, ih]
 
 /-- A guard whose continuation is a code at the guard's own frame. -/
 def codeContinuation : Pattern := pFor (.fvar "x") demoChan (.bvar (Nat.pair 0 0))
@@ -831,9 +632,7 @@ theorem alphaEq_not_alpha_with_code :
     AlphaEq boundContinuation codeContinuation ∧ ¬ Alpha boundContinuation codeContinuation ∧
       tame boundContinuation = true ∧ tame codeContinuation = false := by
   refine ⟨by decide +kernel, fun alpha => ?_, by decide +kernel, by decide +kernel⟩
-  have := alpha_calcTerm alpha
-  revert this
-  decide +kernel
+  have h := alpha_calcTerm alpha; revert h; decide +kernel
 
 /-- Positive control: the canary and its renamed variant are tame, so their
 alpha-equivalence follows from their closed forms alone. -/

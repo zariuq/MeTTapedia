@@ -191,13 +191,14 @@ theorem family_heads : language.rewrites.all (fun rule => headedBy relationHeads
 private theorem premiseClosed_mono (small large : List String) (included : small ⊆ large)
     (premise : Premise) (closed : premiseClosed small premise = true) :
     premiseClosed large premise = true := by
-  cases premise with
+  induction premise with
   | congruence source _ =>
     exact PlainBnfReadinessEnvironment.headedBy_mono small large included source closed
   | scopedStep step =>
     simp only [premiseClosed, Bool.or_eq_true] at closed ⊢
     exact closed.imp id
       (PlainBnfReadinessEnvironment.headedBy_mono small large included step.source)
+  | forAll _ _ _ bodyMono => exact bodyMono closed
   | _ => rfl
 
 theorem family_closed : language.rewrites.all

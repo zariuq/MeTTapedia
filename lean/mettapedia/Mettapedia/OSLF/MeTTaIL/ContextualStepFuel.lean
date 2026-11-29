@@ -19,22 +19,25 @@ theorem premiseStepUsing_mono_reduction
     (bindings : Bindings) (premise : Premise) :
     premiseStepUsing base lang first bindings premise ⊆
       premiseStepUsing base lang second bindings premise := by
-  intro output member
-  cases premise with
+  induction premise generalizing bindings with
   | congruence source target =>
+    intro output member
     simp only [premiseStepUsing, List.mem_flatMap, List.mem_filterMap] at member ⊢
     obtain ⟨candidate, step, matched, matchMember, merged⟩ := member
     exact ⟨candidate, inclusion _ step, matched, matchMember, merged⟩
   | scopedStep premise =>
+    intro output member
     by_cases empty : premise.binders.isEmpty = true
     · simp only [premiseStepUsing, empty, ↓reduceIte,
         List.mem_flatMap, List.mem_filterMap] at member ⊢
       obtain ⟨candidate, step, matched, matchMember, merged⟩ := member
       exact ⟨candidate, inclusion _ step, matched, matchMember, merged⟩
     · simp [premiseStepUsing, empty] at member
-  | freshness _ => exact member
-  | relationQuery _ _ => exact member
-  | forAll _ _ _ => exact member
+  | freshness _ => exact fun _ member => member
+  | relationQuery _ _ => exact fun _ member => member
+  | forAll _ _ _ bodyMono =>
+    simp only [premiseStepUsing]
+    exact Engine.forAllStep_mono (fun inner => bodyMono inner) bindings _ _
 
 theorem premisesUsing_mono_reduction
     {base : BasePremiseEvaluator} {lang : LanguageDef}
@@ -95,22 +98,13 @@ theorem StepAt.mono_fuel {base : BasePremiseEvaluator} {lang : LanguageDef}
 theorem PremiseAt.mono_fuel {base : BasePremiseEvaluator} {lang : LanguageDef}
     {first second : Nat} {initial final : Bindings} {premise : Premise}
     (evidence : PremiseAt base lang first initial premise final) (le : first ≤ second) :
-    PremiseAt base lang second initial premise final := by
-  cases evidence with
-  | freshness member => exact .freshness member
-  | relationQuery member => exact .relationQuery member
-  | forAll member => exact .forAll member
-  | congruence recursive matched merged => exact .congruence (recursive.mono_fuel le) matched merged
-  | scopedRoot empty recursive matched merged => exact .scopedRoot empty (recursive.mono_fuel le) matched merged
+    PremiseAt base lang second initial premise final :=
+  evidence.imp (fun member => member) (fun member => member) fun step => step.mono_fuel le
 
 theorem PremisesAt.mono_fuel {base : BasePremiseEvaluator} {lang : LanguageDef}
     {first second : Nat} {initial final : Bindings} {premises : List Premise}
     (evidence : PremisesAt base lang first initial premises final) (le : first ≤ second) :
-    PremisesAt base lang second initial premises final := by
-  induction premises generalizing initial final with
-  | nil => cases evidence; exact .nil initial
-  | cons premise premises inductionHypothesis =>
-    cases evidence with
-    | cons head tail => exact .cons (head.mono_fuel le) (inductionHypothesis tail)
+    PremisesAt base lang second initial premises final :=
+  evidence.imp (fun member => member) (fun member => member) fun step => step.mono_fuel le
 
 end Mettapedia.OSLF.MeTTaIL.ContextualStep

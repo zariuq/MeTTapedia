@@ -77,7 +77,7 @@ theorem meaning (kind : Fin 2) (input : Pattern) :
 theorem step (environment : Engine.RelationEnv) (kind : Fin 2) (input result : Pattern)
     (projected : childMeaning kind input = some result) :
     ReferenceStep.Step environment language (call (source kind input)) (output kind result) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨24 + kind.val,rule kind,rule_at kind,initial kind input,?_,extended kind input result,?_,
     result_instantiated _ _ _ _⟩
   · rw [match_call]

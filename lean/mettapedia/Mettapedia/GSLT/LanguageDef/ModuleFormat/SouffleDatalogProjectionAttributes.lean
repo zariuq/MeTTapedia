@@ -51,7 +51,7 @@ theorem step (environment : Engine.RelationEnv) (identifier before after sourceT
     (projected : Reference.attributeType? sourceType = some targetType) :
     ReferenceStep.Step environment language (call (source identifier before after sourceType))
       (result identifier targetType) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨15,rule,rule_at,initial identifier before after sourceType,?_,
     extended identifier before after sourceType targetType,?_,result_instantiated _ _ _ _ _ _⟩
   · rw [match_source]

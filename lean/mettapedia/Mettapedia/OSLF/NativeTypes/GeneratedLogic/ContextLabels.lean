@@ -669,7 +669,7 @@ theorem BagForms.congruentOn (noEquations : language.equations = [])
 variable (fuel : ℕ) in
 /-- **The successors of a language with sorted bags**, context labels included. -/
 def bagSuccessors (noEquations : language.equations = []) (noAlgebra : language.hasAlgebraDeclarations = false)
-    (guarded : language.rewrites.all (fun rule => rule.premises.all BagForms.guard) = true) :
+    (guarded : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all BagForms.guard) = true) :
     Successors relEnv language .syntax :=
   canonicalSuccessors fuel List.singleton (BagForms.canonical noEquations noAlgebra)
     (BagForms.coherent noEquations noAlgebra guarded fuel) (BagForms.congruentOn noEquations noAlgebra)

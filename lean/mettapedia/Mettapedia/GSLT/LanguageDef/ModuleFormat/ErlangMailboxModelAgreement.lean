@@ -43,7 +43,9 @@ theorem roots_readback {source target : Pattern}
     ContextualStep.Step (ContextualStep.engineBasePremises Engine.RelationEnv.empty) language source target := by
   have reference := directed_step_toReference_of_forward
     (uniform_profile.forward (type := .base "ErMailboxConfig") (by simp)) Engine.RelationEnv.empty (ReadsProvider.empty _) fired
-  have original := (reference_step_same_core_iff same_core Engine.RelationEnv.empty).mp reference
+  have original := (reference_step_same_core_iff same_core
+    (uniform_profile.forward (type := .base "ErMailboxConfig") (by simp)).byCapture aligned.byCapture
+    Engine.RelationEnv.empty).mp reference
   exact (ReferenceStep.contextualStep_iff_step Engine.RelationEnv.empty language aligned).mpr original
 
 theorem roots_iff_reference {source target : Pattern} (typed : Sorted source) :
@@ -53,7 +55,9 @@ theorem roots_iff_reference {source target : Pattern} (typed : Sorted source) :
       ContextualStep.Step (ContextualStep.engineBasePremises Engine.RelationEnv.empty) language source target :=
   ((uniform_profile).roots_iff_reference Engine.RelationEnv.empty
     (ReadsProvider.empty _) (by simp) typed).trans
-    ((reference_step_same_core_iff same_core Engine.RelationEnv.empty).trans
+    ((reference_step_same_core_iff same_core
+      (uniform_profile.forward (type := .base "ErMailboxConfig") (by simp)).byCapture aligned.byCapture
+      Engine.RelationEnv.empty).trans
       (ReferenceStep.contextualStep_iff_step Engine.RelationEnv.empty language aligned).symm)
 
 theorem equations_empty : plan.equations = [] := by cbv

@@ -85,6 +85,10 @@ theorem Plan.frames_bound {services : WorldServices Context World} {p w active t
     (plan : Plan services p w active task next body frames) : frames.length ≤ 1 := by
   cases plan <;> simp
 
+theorem Plan.enabled {services : WorldServices Context World} {p w active task next body frames}
+    (plan : Plan services p w active task next body frames) : ∃ snapshots, services.snapshots = some snapshots := by
+  cases plan <;> exact ⟨_, by assumption⟩
+
 /-- No case uses the current space to reconstruct the captured activation.
 Only capture itself may install a world supplied by the snapshot service. -/
 theorem step_iff (env : WorldEnvironment Context World) (p : Policy)

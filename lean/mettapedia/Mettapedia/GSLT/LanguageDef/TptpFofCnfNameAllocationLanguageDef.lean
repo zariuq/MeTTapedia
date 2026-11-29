@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
 import Mettapedia.GSLT.LanguageDef.StructuralInclusion
 import Mettapedia.GSLT.LanguageDef.TptpFofCnfAllocatedBatchLanguageDef
 import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
@@ -39,24 +40,14 @@ def a (label : String) (arguments : List Pattern := []) : Pattern :=
 
 def v (name : String) : Pattern := .fvar name
 
-def request (batch firstName : Pattern) : Pattern :=
-  a "tptp-fof-cnf-name-allocation:request" [batch, firstName]
-
-def allocateEntries (entries firstName : Pattern) : Pattern :=
-  a "tptp-fof-cnf-name-allocation:entries" [entries, firstName]
+declare_base_sort_operators addedTerms (a, ctor) [
+  request "tptp-fof-cnf-name-allocation:request" "TptpFofCnfNameAllocation:Request"
+    [(batch : "TptpFofBatch:Output"), (firstName as "first-name" : "TptpResolvedFof:Index")],
+  allocateEntries "tptp-fof-cnf-name-allocation:entries" "TptpFofCnfAllocated:AllocationResult"
+    [(entries : "TptpFofBatch:ClauseEntries"), (firstName as "first-name" : "TptpResolvedFof:Index")]
+]
 
 def addedTypes : List TypeDecl := ["TptpFofCnfNameAllocation:Request"]
-
-def addedTerms : List GrammarRule := [
-  ctor "tptp-fof-cnf-name-allocation:request"
-    "TptpFofCnfNameAllocation:Request"
-    [("batch", "TptpFofBatch:Output"),
-     ("first-name", "TptpResolvedFof:Index")],
-  ctor "tptp-fof-cnf-name-allocation:entries"
-    "TptpFofCnfAllocated:AllocationResult"
-    [("entries", "TptpFofBatch:ClauseEntries"),
-     ("first-name", "TptpResolvedFof:Index")]
-]
 
 def mkRule (name : String) (context : List (String × String))
     (premises : List Premise) (left right : Pattern) : RewriteRule := {

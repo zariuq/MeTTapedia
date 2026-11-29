@@ -105,7 +105,10 @@
      (format-args "({}_rec {})" ((egal $F) (join " " (render-all (append-lists $ps (append-lists $minors ($major))) $sub))))))
 
 (= (render-all $ts $sub)
-   (if (== $ts ()) () (cons-atom (render (car-atom $ts) $sub) (render-all (cdr-atom $ts) $sub))))
+   (if (== $ts ()) () (cons-atom (render-arg (car-atom $ts) $sub) (render-all (cdr-atom $ts) $sub))))
+; An argument: a sort with its level (LeanSort l, LeanUniv l) is one argument.
+(= (render-arg $t $sub)
+   (if (and (is-sort-term $t) (not (== $t (prop)))) (format-args "({})" ((sort-or-render $t))) (render $t $sub)))
 
 ; ---- the checkers' normal form ----
 ; Both checkers keep a proved statement beta-eta normal, but a goal and a
@@ -175,6 +178,7 @@
      (((var $x) (lookup-var-term $x $bind $t))
       ((num $k) $t)
       ((level $L) $t)
+      ((sort $L) $t)
       ((prop) $t)
       ((proof) $t)
       ((canon $P) (canon (fsubst $P $bind)))
@@ -1879,7 +1883,7 @@ Qed.
          ((layers-lift-text $f $k $all (cdr-atom $ls) $body $R $m $famT $ps (+ $i 1) (append-lists $before ((car-atom $ls))))
           (layer-lift-text $f $k $all $body $R $m $famT $ps $i $before (car-atom $ls) (cdr-atom $ls))))))
 (= (layer-lift-text $f $k $all $body $R $m $famT $ps $i $before $l $after)
-   (let* (($N (method-name $f $k $i)) ($z (ly-name $l)) ($T (render (ly-type $l) ()))
+   (let* (($N (method-name $f $k $i)) ($hand (named-typing-proof $N)) ($z (ly-name $l)) ($T (render (ly-type $l) ()))
           ($params (append-lists (map-atom $ps $p (pos-name $p)) (layer-names $before)))
           ($nparams (length-of $params))
           ($next (if (== $after ()) (render $body ())
@@ -1922,9 +1926,14 @@ Qed.
         $N (fixed-binders-text $f $m $ps $famT)
         (join "" (map-atom $before $b (format-args "forall {} :e {}, " ((ly-name $b) (render (ly-type $b) ())))))
         $head (pi-text (cons-atom $l $after) $R ())
-        (fixed-intros-text $f $m $ps $famT)
-        (join "" (map-atom $before $b (format-args "let {}. assume H{}: {} :e {}. " ((ly-name $b) (ly-name $b) (ly-name $b) (render (ly-type $b) ())))))
-        $finish))))
+        (if $hand "" (fixed-intros-text $f $m $ps $famT))
+        (if $hand "" (join "" (map-atom $before $b (format-args "let {}. assume H{}: {} :e {}. " ((ly-name $b) (ly-name $b) (ly-name $b) (render (ly-type $b) ()))))))
+        (if $hand (format-args "PROOF-FILE {}_In" ($N)) $finish)))))
+; A typing lemma proved in Egal by hand for a generated name, a method of a
+; function whose result needs a proof the reading does not carry
+; (proofs/functions/M_In.mgproof).
+(= (named-typing-proof $N)
+   (member-term $N (collapse (match &self (TypingProof $e) (format-args "{}" ($e))))))
 (= (layer-ctx $ls $ctx)
    (if (== $ls ()) $ctx
        (let $l (car-atom $ls)
@@ -1956,9 +1965,46 @@ Qed.
          (let $ren (param-renames (lhs-args $e) -1 0)
            (if (== $n 0)
                (format-args "Definition {} : set := {}.
-" ((egal $f) (render (eqn-rhs $e) ())))
+" ((egal $f) (render (level-free (eqn-rhs $e)) ())))
                (format-args "Definition {} : {} := fun {} => {}.
-" ((egal $f) (fun-type $n) (join " " $ps) (render (fsubst (eqn-rhs $e) $ren) $sub))))))))))
+" ((egal $f) (fun-type $n) (join " " $ps) (render (level-free (fsubst (eqn-rhs $e) $ren)) $sub))))))))))
+
+; A definition of the reading is a set function of its term arguments, with no
+; universe level.  Where a subsingleton family's eliminator (Eq.rec at any
+; sort) is applied in a body with a level among its arguments (cast's Eq.rec
+; over Sort u), it is written as its value, the minor premise: F_elim's
+; equation, F_elim ... m ... = m.  Lean's equation theorem, which quantifies
+; the level, is then proved by unfolding both.
+(= (level-free $t)
+   (case $t
+     (((app $c $args)
+       (if (and (is-subsingleton-rec $c) (any-level-var $args))
+           (level-free (nth $args (+ (param-count (rec-family $c)) 1)))
+           (app $c (level-free-all $args))))
+      ((apv $f $args) (apv (level-free $f) (level-free-all $args)))
+      ((lam $x $T $b) (lam $x (level-free $T) (level-free $b)))
+      ((arrow $A $B) (arrow (level-free $A) (level-free $B)))
+      ((pi $x $A $B) (pi $x (level-free $A) (level-free $B)))
+      ((canon $P) (canon (level-free $P)))
+      ($_ $t))))
+(= (level-free-all $ts) (if (== $ts ()) () (cons-atom (level-free (car-atom $ts)) (level-free-all (cdr-atom $ts)))))
+(= (any-level-var $ts) (if (== $ts ()) False (if (has-level-var (car-atom $ts)) True (any-level-var (cdr-atom $ts)))))
+(= (has-level-var $t)
+   (case $t
+     (((sort $L) (level-has-var $L))
+      ((app $c $args) (any-level-var $args))
+      ((apv $f $args) (if (has-level-var $f) True (any-level-var $args)))
+      ((lam $x $T $b) (if (has-level-var $T) True (has-level-var $b)))
+      ((arrow $A $B) (if (has-level-var $A) True (has-level-var $B)))
+      ((pi $x $A $B) (if (has-level-var $A) True (has-level-var $B)))
+      ($_ False))))
+(= (level-has-var $L)
+   (case $L
+     (((lvl $l) (not (== (get-metatype $l) Grounded)))
+      ((lsucc $X) (level-has-var $X))
+      ((lmax $A $B) (or (level-has-var $A) (level-has-var $B)))
+      ((limax $A $B) (or (level-has-var $A) (level-has-var $B)))
+      ($_ False))))
 
 ; ---- typing ----
 
@@ -2063,7 +2109,7 @@ Qed.
 (= (typ-at $t $T $sub $ctx)
    (case $t (((proof) (proof-at $T $sub $ctx))
              ((app (EgalLibrary proof-by) $ps)
-              (if (== (cdr-atom $ps) ()) (follow-or-search (car-atom $ps) $T $sub $ctx) (position-mark $ps $T $sub $ctx)))
+              (if (== (cdr-atom $ps) ()) (translate-or-search (car-atom $ps) $T $sub $ctx) (position-mark $ps $T $sub $ctx)))
              ((app (EgalLibrary cite $thm) $as) (cite-proof-at $thm $as $T $sub $ctx))
              ($_ (if (conv-worthy $T) (typ-at-conv $t $T $sub $ctx) (typ-at-result $t $T $sub $ctx))))))
 
@@ -2272,7 +2318,7 @@ Qed.
 
 (= (typ-fn $g $args $sub $ctx)
    (format-args "({}_In {})" ((egal $g) (join " " (append-lists (fn-level-args $g $args $ctx)
-                                                    (typ-args-raw $args (typing-kinds $g) (arg-types $g $args) (arg-types-raw $g $args) $sub $ctx))))))
+                                                    (typ-args-raw $args (typing-kinds-applied $g) (arg-types $g $args) (arg-types-raw $g $args) $sub $ctx))))))
 ; The declared types instantiated as written: Megalodon expects these (a
 ; set-level lambda applied is not reduced by conversion).
 ; A family argument (a motive) is passed with a meta-level copy, and the
@@ -2319,7 +2365,7 @@ Qed.
          (if (== (car-atom $ks) family) (cons-atom (render $a $sub) (cons-atom (meta-render $a $sub) $rest))
              (let $evidence
                (if (== $a (proof)) (proof-at (if (== $TR None) $T $TR) $sub $ctx)
-               (if (or (is-followed $a) (is-position-cite $a)) (typ-at $a (if (== $TR None) $T $TR) $sub $ctx)
+               (if (or (is-translated $a) (is-position-cite $a)) (typ-at $a (if (== $TR None) $T $TR) $sub $ctx)
                  (if (== $T None) (typ $a $sub $ctx)
                    (if (== $TR None) (typ-at $a $T $sub $ctx)
                      (if (and (not (== $TR $T)) (conv-worthy $TR))
@@ -2362,15 +2408,16 @@ Qed.
    (if (== (fn-accs $f (shape-m $s)) ()) (in-theorem-plain $f $s) (in-theorem-acc $f $s)))
 
 ; With its typing written in Egal (a proof argument's proposition is not
-; read), only the recursor's typing at the motive is generated.
+; read), only the recursor's typing at the motive is generated.  A result that
+; depends on the major premise is the motive at t.
 (= (rec-in-theorem $f $s)
    (let* (($m (shape-m $s)) ($fam (shape-fam $s)) ($e1 (car-atom (shape-eqs $s)))
           ($n (arity-of $f)) ($ps (vars-of $n "a")) ($sub (pos-subst $ps 0))
           ($ks (typing-kinds $f)) ($accs (fn-accs $f $m))
-          ($cm1 (cmethod $f $e1 $m $fam)) ($R (cm-result $cm1))
+          ($cm1 (cmethod $f $e1 $m $fam)) ($dep (dep-typed $f)) ($R (if $dep (pos-result $f) (cm-result $cm1)))
           ($ren1 (param-renames (lhs-args $e1) $m 0))
           ($Ts (acc-types $e1 $accs $ren1))
-          ($PiR (arrows $Ts $R))
+          ($PiR (if $dep (dep-pi $f $m $accs $Ts (var "t")) (arrows $Ts $R)))
           ($famT (major-type-text $f $s $sub))
           ($ctx (append-lists (pos-hyps $ks $m 0) (pos-tys $f $ks $m 0)))
           ($hms (hm-list $f (shape-eqs $s) $m $fam $sub $ctx))
@@ -2580,12 +2627,12 @@ Qed.
 ;   Theorem Lean_c_proof : forall binders, 0 :e P.
 ; whose binders are a typing statement's: a type is any set, a term lies in
 ; its type, a hypothesis is the proof value of its proposition.  A proof whose
-; term cites only such theorems, Quot.sound and propext is followed: an
+; term cites only such theorems, Quot.sound and propext is translated: an
 ; abstraction introduces a product of propositions, a hypothesis applied to
 ; arguments eliminates one, a citation is the theorem at its arguments.  Any
 ; other proof is proved as before, from its proposition alone.
 ;
-; In a term, a followed proof is (app (EgalLibrary proof-by) (t)) and a
+; In a term, a translated proof is (app (EgalLibrary proof-by) (t)) and a
 ; citation (app (EgalLibrary cite c) (arg ..)); both read as 0.
 
 (= (lemma-sig $c)
@@ -2602,7 +2649,7 @@ Qed.
    (if (== (get-metatype $c) Expression)
        (case $c (((EgalLibrary proof-by) True) ((EgalLibrary cite $x) True) ($_ False)))
        False))
-(= (is-followed $t) (case $t (((app (EgalLibrary proof-by) $ps) True) ($_ False))))
+(= (is-translated $t) (case $t (((app (EgalLibrary proof-by) $ps) True) ($_ False))))
 
 ; Lean's term in the reading's form, auxiliary theorems put in place.
 (= (encode-proof $t)
@@ -2628,18 +2675,18 @@ Qed.
        (case $t
          (((lam $x $T $b) (instantiate-proof (csubst $b (cons-atom ($x (car-atom $args)) ())) (cdr-atom $args)))
           ($_ (apv $t $args))))))
-(= (as-proof-node $p) (if (followable $p) (app (EgalLibrary proof-by) (cons-atom $p ())) (proof)))
-(= (followable $t)
+(= (as-proof-node $p) (if (translatable $p) (app (EgalLibrary proof-by) (cons-atom $p ())) (proof)))
+(= (translatable $t)
    (case $t
-     (((app (EgalLibrary cite $c) $args) (if (cite-known $c) (followable-all $args) False))
-      ((app $c $args) (followable-all $args))
-      ((apv $f $args) (followable-all (cons-atom $f $args)))
-      ((lam $x $T $b) (followable $b))
+     (((app (EgalLibrary cite $c) $args) (if (cite-known $c) (translatable-all $args) False))
+      ((app $c $args) (translatable-all $args))
+      ((apv $f $args) (translatable-all (cons-atom $f $args)))
+      ((lam $x $T $b) (translatable $b))
       ($_ True))))
-(= (followable-all $ts)
-   (if (== $ts ()) True (if (followable (car-atom $ts)) (followable-all (cdr-atom $ts)) False)))
+(= (translatable-all $ts)
+   (if (== $ts ()) True (if (translatable (car-atom $ts)) (translatable-all (cdr-atom $ts)) False)))
 
-; An equation's right side with each followed proof in place of its (proof).
+; An equation's right side with each translated proof in place of its (proof).
 ; A proof is placed when its free variables are the equation's own: its term
 ; and type binders, and the hypotheses its left side binds as parameters.
 ; (A proof that uses a variable bound inside the right side stays (proof).)
@@ -2687,7 +2734,7 @@ Qed.
            ((cons-atom $h $tail) $rest2)))))
 (= (placed-proof $p) (case $p (((proof) (proof)) ($_ (as-proof-node (encode-proof $p))))))
 
-; The theorems a term's followed proofs cite.
+; The theorems a term's translated proofs cite.
 (= (lemmas-in $t)
    (case $t
      (((app (EgalLibrary cite $c) $as)
@@ -2752,7 +2799,7 @@ Qed.
        (let* (($a (car-atom $args)) ($bs2 (cdr-atom $bs)) ($as2 (cdr-atom $args)))
          (case (car-atom $bs)
            (((hyp $x $P)
-             (cons-atom (follow-at $a (fsubst $P $bind) $sub $ctx) (cite-args $bs2 $as2 $bind $sub $ctx)))
+             (cons-atom (translate-proof-at $a (fsubst $P $bind) $sub $ctx) (cite-args $bs2 $as2 $bind $sub $ctx)))
             ((term $x $T)
              (cons-atom (render $a $sub)
                (cons-atom (typ-at $a (fsubst $T $bind) $sub $ctx)
@@ -2767,13 +2814,13 @@ Qed.
        ((render $Q $sub) (render (app Quot.mk ($A $r $a)) $sub) (render (app Quot.mk ($A $r $b)) $sub)
         (render $A $sub) (render $r $sub) (render $a $sub) (typ-at $a $A $sub $ctx)
         (render $b $sub) (typ-at $b $A $sub $ctx)
-        (follow-at $h (apv $r (cons-atom $a (cons-atom $b ()))) $sub $ctx)))))
+        (translate-proof-at $h (apv $r (cons-atom $a (cons-atom $b ()))) $sub $ctx)))))
 ; propext a b h: equivalent propositions are equal.
 (= (propext-evidence $args $sub $ctx)
    (let* (($a (nth $args 0)) ($b (nth $args 1)) ($h (nth $args 2)))
      (format-args "(Lean_Eq_proof_of LeanProp {} {} (Lean_propext_value {} {} {} {} {}))"
        ((render $a $sub) (render $b $sub) (render $a $sub) (typ $a $sub $ctx) (render $b $sub) (typ $b $sub $ctx)
-        (follow-at $h (app Iff (cons-atom $a (cons-atom $b ()))) $sub $ctx)))))
+        (translate-proof-at $h (app Iff (cons-atom $a (cons-atom $b ()))) $sub $ctx)))))
 
 ; A proof that 0 lies in the proposition P, by Lean's term t.
 (= (identity-sub $sub)
@@ -2782,29 +2829,29 @@ Qed.
 ; (A proof field of a family lies in the proof set of its proposition.)
 ; A citation of a definition's own lemma proves the proposition as declared;
 ; where a computation has rewritten the terms since, it is carried to them.
-(= (follow-at $t $P $sub $ctx)
+(= (translate-proof-at $t $P $sub $ctx)
    (let $core (case $t (((app (EgalLibrary proof-by) $ps) (car-atom $ps)) ($_ $t)))
      (case $core
        (((app (EgalLibrary cite (EqnProof $f $eqn $i)) $args) (position-evidence-at (EqnProof $f $eqn $i) $args $P $sub $ctx))
-        ($_ (follow-at-declared $t $P $sub $ctx))))))
-(= (follow-at-declared $t $P $sub $ctx)
+        ($_ (translate-proof-at-declared $t $P $sub $ctx))))))
+(= (translate-proof-at-declared $t $P $sub $ctx)
    (case $P
      (((app (EgalLibrary proof-field) ($condition))
        (format-args "(Lean_ProofField_intro {} {})"
-         ((render $condition $sub) (follow-at-proposition $t $condition $sub $ctx))))
-      ($_ (follow-at-proposition $t $P $sub $ctx)))))
-(= (follow-at-proposition $t $P $sub $ctx)
-   (if (or (not (identity-sub $sub)) (not (beta-needed $P))) (follow $t $P $sub $ctx)
+         ((render $condition $sub) (translate-proof-at-proposition $t $condition $sub $ctx))))
+      ($_ (translate-proof-at-proposition $t $P $sub $ctx)))))
+(= (translate-proof-at-proposition $t $P $sub $ctx)
+   (if (or (not (identity-sub $sub)) (not (beta-needed $P))) (translate-proof $t $P $sub $ctx)
        (case (beta-certificate $P $ctx 64)
          (((ceq $normal $equation)
-           (if (== $equation None) (follow $t $P $sub $ctx)
+           (if (== $equation None) (translate-proof $t $P $sub $ctx)
                (format-args "(In_eq_r 0 {} {} (eq_sym_i {} {} {}) {})"
                  ((render $normal ()) (render $P ()) (render $P ()) (render $normal ()) $equation
-                  (follow $t $normal $sub $ctx)))))
+                  (translate-proof $t $normal $sub $ctx)))))
           ($_ "UNDECIDED_typed_beta_conversion")))))
-(= (follow $t $P $sub $ctx)
+(= (translate-proof $t $P $sub $ctx)
    (case $t
-     (((app (EgalLibrary proof-by) $ps) (follow (car-atom $ps) $P $sub $ctx))
+     (((app (EgalLibrary proof-by) $ps) (translate-proof (car-atom $ps) $P $sub $ctx))
       ((app (EgalLibrary cite $c) $args) (cite-at $c $args $P $sub $ctx))
       ((lam $x $A $b)
        (let* (($hx (format-args "H{}" ($x))) ($sub2 (remove-key $x $sub)))
@@ -2813,11 +2860,11 @@ Qed.
              (let* (($B2 (if (== $x $y) $B (csubst $B (cons-atom ($y (var $x)) ()))))
                     ($ctx2 (cons-atom ($x $hx) (cons-atom ((ty $x) $A2) $ctx))))
                (format-args "(Pi_0_In {} (fun {} => {}) (fun {} {} => {}))"
-                 ((render $A2 $sub) $x (render $B2 $sub2) $x $hx (follow $b $B2 $sub2 $ctx2)))))
+                 ((render $A2 $sub) $x (render $B2 $sub2) $x $hx (translate-proof $b $B2 $sub2 $ctx2)))))
             ((arrow $A2 $B)
              (let $ctx2 (cons-atom ($x $hx) (cons-atom ((ty $x) $A2) $ctx))
                (format-args "(Pi_0_In {} (fun {} => {}) (fun {} {} => {}))"
-                 ((render $A2 $sub) $x (render $B $sub2) $x $hx (follow $b $B $sub2 $ctx2)))))
+                 ((render $A2 $sub) $x (render $B $sub2) $x $hx (translate-proof $b $B $sub2 $ctx2)))))
             ($_ "UNDECIDED_proof_abstraction")))))
       ((var $h)
        (format-args "(Lean_prop_0_of {} {} {} {})" ((render $P $sub) (typ $P $sub $ctx) (render $t $sub) (typ $t $sub $ctx))))
@@ -2844,8 +2891,8 @@ Qed.
                            $evidence)))
                   ($_ $evidence))))))))
 ; Lean's term where it leads to a proof, the proposition alone otherwise.
-(= (follow-or-search $t $P $sub $ctx)
-   (let $pf (follow-at $t $P $sub $ctx)
+(= (translate-or-search $t $P $sub $ctx)
+   (let $pf (translate-proof-at $t $P $sub $ctx)
      (if (text-has $pf "UNDECIDED") (proof-at $P $sub $ctx) $pf)))
 
 ; A cited theorem as a part of the document: after what its statement applies
@@ -3121,7 +3168,7 @@ Qed.
 ; A replayed step instantiates an equation with its proofs' terms: a
 ; hypothesis parameter is bound to the proof term of the argument there, and a
 ; proof whose term then holds an erased proof is erased again, so that a step
-; never follows a term it does not have in full.
+; never translates a term it does not have in full.
 (= (replay-rhs $e $args $b)
    (let* (($hs (argument-hyps (lhs-args $e) (argument-proofs $e)))
           ($b2 (bind-hyps (lhs-args $e) $hs $args $b)))
@@ -3171,23 +3218,23 @@ Qed.
                   ((app (EgalLibrary proof-by) $ps) (proof-complete (car-atom $args)))
                   ($_ True)))
                (proof-parts-complete (cdr-atom $args)) False))))
-; A constructor application with a followed proof among its fields is a value
+; A constructor application with a translated proof among its fields is a value
 ; as written: the proof is about the other fields as they stand, so they are
 ; not evaluated in place.  A projection or a case analysis takes them out.
 (= (is-proof-carrier $a) (case $a (((app $c $as) (is-proof-node $c)) ($_ False))))
-(= (any-followed $args)
-   (if (== $args ()) False (if (is-proof-carrier (car-atom $args)) True (any-followed (cdr-atom $args)))))
-(= (guarded-value $c $args) (if (is-ctor $c) (any-followed $args) False))
+(= (any-translated $args)
+   (if (== $args ()) False (if (is-proof-carrier (car-atom $args)) True (any-translated (cdr-atom $args)))))
+(= (guarded-value $c $args) (if (is-ctor $c) (any-translated $args) False))
 
 ; ---- the proofs of a definition, as its lemmas ----
 ; Lean abstracts the proofs inside a definition into auxiliary theorems
-; (f._proof_1).  So does the reading: the i-th followed proof of a direct
+; (f._proof_1).  So does the reading: the i-th translated proof of a direct
 ; definition's equation, where no binder of the right side encloses it, is
 ;   Theorem Lean_eqn_proof_i : <the definition's typing binders>, 0 :e P_i.
-; with P_i the proposition declared at that place, proved by following Lean's
+; with P_i the proposition declared at that place, proved by translating Lean's
 ; term while the definitions are in view.  The definition's typing cites it,
 ; and so does every computation: a step that needs the proof applies the lemma
-; to the definition's arguments and follows no term.
+; to the definition's arguments and translates no term.
 ;
 ; In a term the i-th proof is then (app (EgalLibrary cite (EqnProof f eqn i))
 ; (arg ..)), the arguments being those of the equation's left side.
@@ -3205,7 +3252,7 @@ Qed.
    (if (== $args ()) ()
        (cons-atom (if (== (car-atom $args) (proof)) (if (== (car-atom $hs) None) (proof) (var (car-atom $hs))) (car-atom $args))
          (position-arguments-of (cdr-atom $args) (cdr-atom $hs)))))
-; ($t' $next): the followed proofs of $t outside its binders, numbered from $i.
+; ($t' $next): the translated proofs of $t outside its binders, numbered from $i.
 ; $mode cite puts the lemma's citation in place; collect keeps Lean's term
 ; with its number, for the pass that states and proves the lemmas.
 (= (positioned $t $f $eqn $args $i $mode)
@@ -3241,7 +3288,7 @@ Qed.
    (case (car-atom (cdr-atom $ps))
      (((app (EgalLibrary position $i) $of)
        (let $kept (keep-position-statement $of $i $P)
-         (format-args "@@POS@@{}@@SEP@@{}@@SEP@@{}@@END@@" ($i (render $P $sub) (follow-or-search (car-atom $ps) $P $sub $ctx)))))
+         (format-args "@@POS@@{}@@SEP@@{}@@SEP@@{}@@END@@" ($i (render $P $sub) (translate-or-search (car-atom $ps) $P $sub $ctx)))))
       ($_ "UNDECIDED_position"))))
 (= (keep-position-statement $of $i $P)
    (if (== $of ()) True
@@ -4112,11 +4159,11 @@ Qed.
          (format-args "Theorem {}_unfold : {} = {}.
 reflexivity.
 Qed.
-" ((egal $f) (egal $f) (render (eqn-rhs $e) ())))
+" ((egal $f) (egal $f) (render (level-free (eqn-rhs $e)) ())))
          (format-args "Theorem {}_unfold : forall {}, {} {} = {}.
 let {}. reflexivity.
 Qed.
-" ((egal $f) (join " " $ps) (egal $f) (join " " $ps) (render (fsubst (eqn-rhs $e) $ren) $sub) (join " " $ps))))))
+" ((egal $f) (join " " $ps) (egal $f) (join " " $ps) (render (level-free (fsubst (eqn-rhs $e) $ren)) $sub) (join " " $ps))))))
 ; A step of a computation by a definition with no patterns: its unfolding.
 (= (unfold-step $g $e $args)
    (let $b (fmatch-list (lhs-args $e) $args ())
@@ -4124,41 +4171,40 @@ Qed.
          (step (replay-rhs $e $args $b)
            ((format-args "rewrite {}_unfold{}." ((egal $g) (join-sp (render-all $args ())))))))))
 
-; A projection, through its structure's recursor: its value lies in the
-; field's type, and on a constructor it is that field.
+; A projection function, as Lean defines it: the projection itself, read as a projection
+; s.i is read (Lean_RecordField i s), so that unfolding it is Lean's.  Its value lies in the
+; field's type by the family's field lemma, and on a constructor it is that field by the
+; constructor's field lemma.
 (= (projection-text $f $S $ctor $i $np)
    (let* (($ps (vars-of $np "a")) ($targs (map-vars $ps)) ($fs (struct-fields $S))
           ($m (length-of $fs))
           ($Fs (instantiate-field-types (field-fterms $fs (params-of $S) $targs) (map-vars (vars-of $m "y"))))
           ($sub (pos-subst $ps 0))
           ($layers (proj-layers $Fs 0))
-          ($M (lam-text $layers (var (field-name $i)) ()))
           ($Ri (nth $Fs $i))
           ($E (egal $S)) ($P (if (== $np 0) "" (format-args " {}" ((join " " $ps)))))
           ($famT (if (== $np 0) $E (format-args "({}{})" ($E $P))))
           ($node (if (== $m 0) (format-args "{}_node{}" ((egal $ctor) $P))
                      (format-args "({}_node{} {})" ((egal $ctor) $P (join " " (vars-of $m "y")))))))
      (format-args "(** Projection: {}, field {} of {}. **)
-Definition {} : {} := fun {} s => {}_rec{} {} s.
+Definition {} : {} := fun {} s => Lean_RecordField {} s.
 Theorem {}_In : {}forall s :e {}, {}{} s :e {}.
 {}let s. assume Hs: s :e {}.
-exact {}_rec_type{} (fun _ => {}) {} {} s Hs.
+exact {}_field{}_typed{} s Hs.
 Qed.
 Theorem {}_mk : {}{}{}{} {} = y{}.
-{}{}prove {}_rec{} {} {} = y{}.
-rewrite {}_iota0{} {}{}.
-{}reflexivity.
+{}{}prove (proj1 {}) {} = y{}.
+exact {}_field{}{} {}.
 Qed.
 "
        ((nm $f) $i $S
-        (egal $f) (fun-type (+ $np 1)) (join " " $ps) $E $P $M
+        (egal $f) (fun-type (+ $np 1)) (join " " $ps) $i
         (egal $f) (forall-plain $ps) $famT (egal $f) $P (render $Ri ())
         (let-plain $ps) $famT
-        $E $P (render $Ri ()) $M (hm-proof $layers (var (field-name $i)) () () $Ri)
+        $E $i $P
         (egal $f) (forall-plain $ps) (proj-binders $layers) (egal $f) $P $node $i
-        (let-plain $ps) (u-intros $layers ()) $E $P $M $node $i
-        $E $P $M (proj-field-args $m)
-        (beta-lines-plain $layers (var (field-name $i)))))))
+        (let-plain $ps) (u-intros $layers ()) $node $i $i
+        (egal $ctor) $i $P (join " " (vars-of $m "y"))))))
 
 (= (map-vars $ps) (if (== $ps ()) () (cons-atom (var (car-atom $ps)) (map-vars (cdr-atom $ps)))))
 (= (field-fterms $fs $params $targs)
@@ -4235,11 +4281,26 @@ Qed.
    (let* (($T (fn-type $f)) ($bs (type-binders-of $T 0)) ($R (type-result-of $T))
           ($xs (map-atom $bs $b (car-atom $b))) ($mb (meaning-binds $bs)))
      (format-args "(** {}'s type: the statement generated from Lean's, proved in Egal. **)
-Theorem {}_In : {}{} {} :e {}.
+Theorem {}_In : {}{}{} {} :e {}.
 PROOF-FILE {}_In
 Qed.
-{}" ((nm $f) (egal $f) (typing-binders $bs $mb)
+{}" ((nm $f) (egal $f)
+   (join "" (map-atom (typing-levels $bs $R) $l (format-args "forall {}, nat_p {} -> " ($l $l))))
+   (typing-binders-of $f $bs (typing-kinds $f) (length-of (typing-levels $bs $R)) $mb)
    (egal $f) (join " " $xs) (render (fsubst $R $mb) ()) (egal $f) (canonical-theorem $f $bs $xs $R)))))
+; The universe levels a typing statement writes: in the types of the arguments
+; whose membership it states (cast's h :e Lean_Eq_Prop (LeanSort u) A B), and in
+; the result; quantified first, each a natural number.
+(= (typing-levels $bs $R)
+   (level-names (stmt-levels-list (cons-atom $R (stated-types $bs)) ())))
+(= (stated-types $bs)
+   (if (== $bs ()) ()
+       (let (($x $A) $rest) ((car-atom $bs) (stated-types (cdr-atom $bs)))
+         (if (or (== $A (prop)) (or (is-sort-term $A) (is-family-type $A))) $rest (cons-atom $A $rest)))))
+(= (level-names $ls)
+   (if (== $ls ()) ()
+       (let $l (car-atom $ls)
+         (if (== (get-metatype $l) Grounded) (level-names (cdr-atom $ls)) (cons-atom $l (level-names (cdr-atom $ls)))))))
 (= (meaning-binds $bs)
    (if (== $bs ()) ()
        (let (($x $A) $rest) ((car-atom $bs) (meaning-binds (cdr-atom $bs)))
@@ -4247,11 +4308,45 @@ Qed.
 (= (typing-binders $bs $mb)
    (if (== $bs ()) ""
        (let* ((($x $A) (car-atom $bs)) ($rest (typing-binders (cdr-atom $bs) $mb)))
-         (if (== $A (prop)) (format-args "forall {} :e LeanProp, {}" ($x $rest))
-         (if (is-sort-term $A) (format-args "forall {}, {}" ($x $rest))
-         (if (is-family-type $A)
-             (format-args "forall {}, forall {}:{}, {}" ($x (meaning-name $x) (fun-type (family-arity $A)) $rest))
-             (format-args "forall {} :e {}, {}" ($x (render (fsubst $A $mb) ()) $rest))))))))
+         (typing-binder-text $x $A $mb $rest))))
+(= (typing-binder-text $x $A $mb $rest)
+   (if (== $A (prop)) (format-args "forall {} :e LeanProp, {}" ($x $rest))
+   (if (is-sort-term $A) (format-args "forall {}, {}" ($x $rest))
+   (if (is-family-type $A)
+       (format-args "forall {}, forall {}:{}, {}" ($x (meaning-name $x) (fun-type (family-arity $A)) $rest))
+       (format-args "forall {} :e {}, {}" ($x (render (fsubst $A $mb) ()) $rest))))))
+; A typing proof written by hand states the premises it assumes: a proof argument whose
+; membership it does not assume is a binder without one (the reading's value lies in the type
+; whatever that argument is), and the lemma is applied there without a proof of it.
+(= (typing-binders-of $f $bs $ks $i $mb)
+   (if (== $bs ()) ""
+       (let* ((($x $A) (car-atom $bs)) ($k (if (== $ks ()) term (car-atom $ks)))
+              ($rest (typing-binders-of $f (cdr-atom $bs) (if (== $ks ()) () (cdr-atom $ks)) (+ $i (opening-width $A)) $mb)))
+         (if (unassumed-proof-at $f $i $k) (format-args "forall {}, {}" ($x $rest)) (typing-binder-text $x $A $mb $rest)))))
+; A family argument is introduced with its meaning: two variables of the proof's opening.
+(= (opening-width $A) (if (is-family-type $A) 2 1))
+; The proof's opening introduces the statement's level variables first, then its binders in
+; order; I counts them.
+(= (unassumed-proof-at $f $i $k)
+   (if (== $k proof)
+       (if (has-typing-proof $f)
+           (let $e (egal $f) (not (== (collapse (match &self (TypingProofUnassumed $e $i) True)) ())))
+           False)
+       False))
+; The kinds of f's positions as its typing lemma is applied: a proof argument it is stated
+; without a premise for is passed as it is, as a type is.
+(= (typing-kinds-applied $f)
+   (if (has-typing-proof $f)
+       (unassumed-proof-kinds $f (typing-kinds $f) (typing-binder-list $f) (typing-level-count $f))
+       (typing-kinds $f)))
+(= (unassumed-proof-kinds $f $ks $bs $i)
+   (if (== $ks ()) ()
+       (let $w (if (== $bs ()) 1 (opening-width (car-atom (cdr-atom (car-atom $bs)))))
+         (cons-atom (if (unassumed-proof-at $f $i (car-atom $ks)) type (car-atom $ks))
+                    (unassumed-proof-kinds $f (cdr-atom $ks) (if (== $bs ()) () (cdr-atom $bs)) (+ $i $w))))))
+(= (typing-binder-list $f) (let $T (fn-type $f) (if (== $T None) () (type-binders-of $T 0))))
+(= (typing-level-count $f)
+   (let $T (fn-type $f) (if (== $T None) 0 (length-of (typing-levels (type-binders-of $T 0) (type-result-of $T))))))
 
 ; A direct definition lies in its result type: its right side does.  A
 ; type (RuleFamily := Tm -> Tm x Tm) lies in its universe.
@@ -4609,6 +4704,7 @@ Qed.
    (case $p
      (((field $i) (var (GuardField $i)))
       ((bound $name) (var $name))
+      ((proof) (proof))
       ((const $name)
        (let $i (param-index $name $params 0)
          (if (>= $i 0) (var (GuardParam $i)) (sort-fterm $name () ()))))
@@ -6337,7 +6433,7 @@ Qed.
        (let* (($a (car-atom $args)) ($bs2 (cdr-atom $bs)) ($as2 (cdr-atom $args)))
          (case (car-atom $bs)
            (((hyp $x $P)
-             (cons-atom (follow-at $a (fsubst $P $bind) $sub $ctx) (cite-args-u $bs2 $as2 $bind $lb $sub $ctx)))
+             (cons-atom (translate-proof-at $a (fsubst $P $bind) $sub $ctx) (cite-args-u $bs2 $as2 $bind $lb $sub $ctx)))
             ((term $x $T)
              (cons-atom (render $a $sub)
                (cons-atom (typ-at $a (fsubst $T $bind) $sub $ctx)

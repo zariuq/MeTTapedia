@@ -22889,6 +22889,27 @@ noncomputable def HELiveMatchMergeCoreCertified.withProjectedHeadSolutions
           (Metta.Bindings.ofSubst p.nextSubst) :=
       (leaOfSubst_solution_iff valuation p.nextSubst).symm
 
+/-- The right atom presentation can change while the live merge and its
+assignment evidence remain the exact same readouts. -/
+private noncomputable def HELiveMatchMergeCoreCertified.withProjectedResidual
+    {trace : List (String × Metta.Atom)} {allowed : List (String × String)}
+    {outerFuel : Nat} {front : List (Metta.Atom × Metta.Atom)} {outerSubst : Metta.Subst}
+    {fuel : Nat} {work : List (Metta.Atom × Metta.Atom)}
+    {subst result : Metta.Subst} {left right : List OSLFCore.Atom} {seed : Bindings}
+    {s : HEProjectedCertifiedListResidualSolutionState trace allowed
+      outerFuel front outerSubst fuel work subst result left right seed}
+    {nextLeft presented : OSLFCore.Atom} {leftRest : List OSLFCore.Atom} {merged : Bindings}
+    (h : HELiveMatchMergeCoreCertified trace allowed nextLeft presented seed)
+    (p : HEProjectedTailHeadResidualSolutionPackage s nextLeft leftRest)
+    (rightEq : presented = p.nextRight) (afterEq : h.liveMerge.after = merged)
+    (assignments : LeaEliminationTraceAssignmentsSound merged trace) :
+    HELiveMatchMergeCoreResidualCertified trace allowed nextLeft p.nextRight seed p.nextSubst := by
+  let projected := h.reindexRight rightEq
+  refine ⟨projected.withProjectedHeadSolutions p, ?_⟩
+  change LeaEliminationTraceAssignmentsSound (h.reindexRight rightEq).liveMerge.after trace
+  rw [h.reindexRight_liveAfter rightEq, afterEq]
+  exact assignments
+
 theorem not_atomOccurs_of_varNonVar_equation
     {valuation : String → Metta.Atom} {key : String} {value : Atom}
     (hnonvar : DeclMatchSpec.Atom.isVarB value = false)
@@ -25252,22 +25273,8 @@ theorem HEProjectedAssignmentHeadCoreResidualComplete.of_coreConflicts
                 inner.matchedAssignmentsSound
           obtain ⟨hmerge, hafter⟩ :=
             inner.toAssignmentReconcileMerge hclass hconsistent
-          let hcore : HELiveMatchMergeCoreCertified trace allowed
-              (.var key) p.nextRight seed :=
-            (hmerge.withCoreVarNonVarMatch hnonvar hoccurs).reindexRight hright.symm
-          exact ⟨{
-            toHELiveMatchMergeCoreSolutionCertified :=
-              hcore.withProjectedHeadSolutions p
-            afterAssignmentsSound := by
-              change LeaEliminationTraceAssignmentsSound
-                hcore.liveMerge.after trace
-              have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                  (hmerge.withCoreVarNonVarMatch hnonvar hoccurs) hright.symm
-              rw [hcoreAfter]
-              rw [hafter]
-              exact hinnerSound
-          }⟩
+          exact ⟨(hmerge.withCoreVarNonVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+            hinnerSound⟩
       | true =>
           by_cases hsame : first = value
           · exact p.exists_coreResidualVarNonVar_same hright hnonvar hoccurs
@@ -25281,22 +25288,8 @@ theorem HEProjectedAssignmentHeadCoreResidualComplete.of_coreConflicts
                   inner.matchedAssignmentsSound
             obtain ⟨hmerge, hafter⟩ :=
               inner.toAssignmentConflictMerge hclass hconsistent hsame
-            let hcore : HELiveMatchMergeCoreCertified trace allowed
-                (.var key) p.nextRight seed :=
-              (hmerge.withCoreVarNonVarMatch hnonvar hoccurs).reindexRight hright.symm
-            exact ⟨{
-              toHELiveMatchMergeCoreSolutionCertified :=
-                hcore.withProjectedHeadSolutions p
-              afterAssignmentsSound := by
-                change LeaEliminationTraceAssignmentsSound
-                  hcore.liveMerge.after trace
-                have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                  HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                    (hmerge.withCoreVarNonVarMatch hnonvar hoccurs) hright.symm
-                rw [hcoreAfter]
-                rw [hafter]
-                exact hinnerSound
-            }⟩
+            exact ⟨(hmerge.withCoreVarNonVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+              hinnerSound⟩
 
 /-- Symmetric residual-head closure with the same two recursive operational
 constructors. -/
@@ -25327,22 +25320,8 @@ theorem HEProjectedNonVarVarHeadCoreResidualComplete.of_coreConflicts
                 inner.matchedAssignmentsSound
           obtain ⟨hmerge, hafter⟩ :=
             inner.toAssignmentReconcileMerge hclass hconsistent
-          let hcore : HELiveMatchMergeCoreCertified trace allowed
-              value p.nextRight seed :=
-            (hmerge.withCoreNonVarVarMatch hnonvar hoccurs).reindexRight hright.symm
-          exact ⟨{
-            toHELiveMatchMergeCoreSolutionCertified :=
-              hcore.withProjectedHeadSolutions p
-            afterAssignmentsSound := by
-              change LeaEliminationTraceAssignmentsSound
-                hcore.liveMerge.after trace
-              have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                  (hmerge.withCoreNonVarVarMatch hnonvar hoccurs) hright.symm
-              rw [hcoreAfter]
-              rw [hafter]
-              exact hinnerSound
-          }⟩
+          exact ⟨(hmerge.withCoreNonVarVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+            hinnerSound⟩
       | true =>
           by_cases hsame : first = value
           · exact p.exists_coreResidualNonVarVar_same hright hnonvar hoccurs
@@ -25356,22 +25335,8 @@ theorem HEProjectedNonVarVarHeadCoreResidualComplete.of_coreConflicts
                   inner.matchedAssignmentsSound
             obtain ⟨hmerge, hafter⟩ :=
               inner.toAssignmentConflictMerge hclass hconsistent hsame
-            let hcore : HELiveMatchMergeCoreCertified trace allowed
-                value p.nextRight seed :=
-              (hmerge.withCoreNonVarVarMatch hnonvar hoccurs).reindexRight hright.symm
-            exact ⟨{
-              toHELiveMatchMergeCoreSolutionCertified :=
-                hcore.withProjectedHeadSolutions p
-              afterAssignmentsSound := by
-                change LeaEliminationTraceAssignmentsSound
-                  hcore.liveMerge.after trace
-                have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                  HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                    (hmerge.withCoreNonVarVarMatch hnonvar hoccurs) hright.symm
-                rw [hcoreAfter]
-                rw [hafter]
-                exact hinnerSound
-            }⟩
+            exact ⟨(hmerge.withCoreNonVarVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+              hinnerSound⟩
 
 /-- Direct consistent equality plus the two recursive joined-class branches
 discharge every variable/variable head at the four-certificate boundary. -/
@@ -25470,22 +25435,8 @@ theorem HEProjectedEqualityHeadCoreResidualComplete.of_operationalConflicts
                   obtain ⟨hmerge, hafter⟩ :=
                     inner.toEqualityPairConflictMerge
                       hvalues hconsistent hallowed
-                  let hcore : HELiveMatchMergeCoreCertified trace allowed
-                      (.var left) p.nextRight seed :=
-                    (hmerge.withCoreVarVarMatch hallowed).reindexRight
-                      hright.symm
-                  exact ⟨{
-                    toHELiveMatchMergeCoreSolutionCertified :=
-                      hcore.withProjectedHeadSolutions p
-                    afterAssignmentsSound := by
-                      change LeaEliminationTraceAssignmentsSound
-                        hcore.liveMerge.after trace
-                      have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                        HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                          (hmerge.withCoreVarVarMatch hallowed) hright.symm
-                      rw [hcoreAfter, hafter]
-                      exact hinnerSound
-                  }⟩
+                  exact ⟨(hmerge.withCoreVarVarMatch hallowed).withProjectedResidual p hright.symm hafter
+                    hinnerSound⟩
               | cons third rest =>
                   rw [hvalues] at hconsistent
                   obtain ⟨inner⟩ :=
@@ -25499,22 +25450,8 @@ theorem HEProjectedEqualityHeadCoreResidualComplete.of_operationalConflicts
                   obtain ⟨hmerge, hafter⟩ :=
                     inner.toEqualityClassConflictMerge
                       hvalues hconsistent hallowed
-                  let hcore : HELiveMatchMergeCoreCertified trace allowed
-                      (.var left) p.nextRight seed :=
-                    (hmerge.withCoreVarVarMatch hallowed).reindexRight
-                      hright.symm
-                  exact ⟨{
-                    toHELiveMatchMergeCoreSolutionCertified :=
-                      hcore.withProjectedHeadSolutions p
-                    afterAssignmentsSound := by
-                      change LeaEliminationTraceAssignmentsSound
-                        hcore.liveMerge.after trace
-                      have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                        HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                          (hmerge.withCoreVarVarMatch hallowed) hright.symm
-                      rw [hcoreAfter, hafter]
-                      exact hinnerSound
-                  }⟩
+                  exact ⟨(hmerge.withCoreVarVarMatch hallowed).withProjectedResidual p hright.symm hafter
+                    hinnerSound⟩
 
 /-- Exhaustive original-head dispatcher at the exact four-certificate
 boundary.  Leaf mismatches are eliminated only from a concrete satisfying
@@ -25705,21 +25642,8 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
                 inner.matchedAssignmentsSound
           obtain ⟨hmerge, hafter⟩ :=
             inner.toAssignmentReconcileMerge hclass hconsistent
-          let hcore : HELiveMatchMergeCoreCertified trace allowed
-              (.var key) p.nextRight seed :=
-            (hmerge.withCoreVarNonVarMatch hnonvar hoccurs).reindexRight hright.symm
-          exact ⟨{
-            toHELiveMatchMergeCoreSolutionCertified :=
-              hcore.withProjectedHeadSolutions p
-            afterAssignmentsSound := by
-              change LeaEliminationTraceAssignmentsSound
-                hcore.liveMerge.after trace
-              have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                  (hmerge.withCoreVarNonVarMatch hnonvar hoccurs) hright.symm
-              rw [hcoreAfter, hafter]
-              exact hinnerSound
-          }⟩
+          exact ⟨(hmerge.withCoreVarNonVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+            hinnerSound⟩
       | true =>
           by_cases hsame : first = value
           · exact p.exists_coreResidualVarNonVar_same hright hnonvar hoccurs
@@ -25733,21 +25657,8 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
                   inner.matchedAssignmentsSound
             obtain ⟨hmerge, hafter⟩ :=
               inner.toAssignmentConflictMerge hclass hconsistent hsame
-            let hcore : HELiveMatchMergeCoreCertified trace allowed
-                (.var key) p.nextRight seed :=
-              (hmerge.withCoreVarNonVarMatch hnonvar hoccurs).reindexRight hright.symm
-            exact ⟨{
-              toHELiveMatchMergeCoreSolutionCertified :=
-                hcore.withProjectedHeadSolutions p
-              afterAssignmentsSound := by
-                change LeaEliminationTraceAssignmentsSound
-                  hcore.liveMerge.after trace
-                have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                  HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                    (hmerge.withCoreVarNonVarMatch hnonvar hoccurs) hright.symm
-                rw [hcoreAfter, hafter]
-                exact hinnerSound
-            }⟩
+            exact ⟨(hmerge.withCoreVarNonVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+              hinnerSound⟩
 
 /-- Symmetric covered local non-variable/variable head closure. -/
 theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_of_coveredConflicts
@@ -25789,21 +25700,8 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
                 inner.matchedAssignmentsSound
           obtain ⟨hmerge, hafter⟩ :=
             inner.toAssignmentReconcileMerge hclass hconsistent
-          let hcore : HELiveMatchMergeCoreCertified trace allowed
-              value p.nextRight seed :=
-            (hmerge.withCoreNonVarVarMatch hnonvar hoccurs).reindexRight hright.symm
-          exact ⟨{
-            toHELiveMatchMergeCoreSolutionCertified :=
-              hcore.withProjectedHeadSolutions p
-            afterAssignmentsSound := by
-              change LeaEliminationTraceAssignmentsSound
-                hcore.liveMerge.after trace
-              have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                  (hmerge.withCoreNonVarVarMatch hnonvar hoccurs) hright.symm
-              rw [hcoreAfter, hafter]
-              exact hinnerSound
-          }⟩
+          exact ⟨(hmerge.withCoreNonVarVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+            hinnerSound⟩
       | true =>
           by_cases hsame : first = value
           · exact p.exists_coreResidualNonVarVar_same hright hnonvar hoccurs
@@ -25817,21 +25715,8 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
                   inner.matchedAssignmentsSound
             obtain ⟨hmerge, hafter⟩ :=
               inner.toAssignmentConflictMerge hclass hconsistent hsame
-            let hcore : HELiveMatchMergeCoreCertified trace allowed
-                value p.nextRight seed :=
-              (hmerge.withCoreNonVarVarMatch hnonvar hoccurs).reindexRight hright.symm
-            exact ⟨{
-              toHELiveMatchMergeCoreSolutionCertified :=
-                hcore.withProjectedHeadSolutions p
-              afterAssignmentsSound := by
-                change LeaEliminationTraceAssignmentsSound
-                  hcore.liveMerge.after trace
-                have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                  HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                    (hmerge.withCoreNonVarVarMatch hnonvar hoccurs) hright.symm
-                rw [hcoreAfter, hafter]
-                exact hinnerSound
-            }⟩
+            exact ⟨(hmerge.withCoreNonVarVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+              hinnerSound⟩
 
 /-- Alias-safe covered variable/non-variable closure.  Recursive callbacks
 return the exact live post-merge residual package, avoiding the false
@@ -25877,21 +25762,8 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
           obtain ⟨inner⟩ := hreconcile hclass hconsistent
           obtain ⟨hmerge, hafter⟩ :=
             inner.toAssignmentReconcileMergeLive hclass hconsistent
-          let hcore : HELiveMatchMergeCoreCertified trace allowed
-              (.var key) p.nextRight seed :=
-            (hmerge.withCoreVarNonVarMatch hnonvar hoccurs).reindexRight hright.symm
-          exact ⟨{
-            toHELiveMatchMergeCoreSolutionCertified :=
-              hcore.withProjectedHeadSolutions p
-            afterAssignmentsSound := by
-              change LeaEliminationTraceAssignmentsSound
-                hcore.liveMerge.after trace
-              have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                  (hmerge.withCoreVarNonVarMatch hnonvar hoccurs) hright.symm
-              rw [hcoreAfter, hafter]
-              exact inner.afterAssignmentsSound
-          }⟩
+          exact ⟨(hmerge.withCoreVarNonVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+            inner.afterAssignmentsSound⟩
       | true =>
           by_cases hsame : first = value
           · exact p.exists_coreResidualVarNonVar_same hright hnonvar hoccurs
@@ -25900,22 +25772,8 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarNonVar_
             obtain ⟨hmerge, hafter⟩ :=
               inner.toAssignmentConflictMergeLive
                 hclass hconsistent hsame
-            let hcore : HELiveMatchMergeCoreCertified trace allowed
-                (.var key) p.nextRight seed :=
-              (hmerge.withCoreVarNonVarMatch hnonvar hoccurs).reindexRight
-                hright.symm
-            exact ⟨{
-              toHELiveMatchMergeCoreSolutionCertified :=
-                hcore.withProjectedHeadSolutions p
-              afterAssignmentsSound := by
-                change LeaEliminationTraceAssignmentsSound
-                  hcore.liveMerge.after trace
-                have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                  HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                    (hmerge.withCoreVarNonVarMatch hnonvar hoccurs) hright.symm
-                rw [hcoreAfter, hafter]
-                exact inner.afterAssignmentsSound
-            }⟩
+            exact ⟨(hmerge.withCoreVarNonVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+              inner.afterAssignmentsSound⟩
 
 /-- Symmetric alias-safe non-variable/variable closure. -/
 theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_of_coveredLiveConflicts
@@ -25959,21 +25817,8 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
           obtain ⟨inner⟩ := hreconcile hclass hconsistent
           obtain ⟨hmerge, hafter⟩ :=
             inner.toAssignmentReconcileMergeLive hclass hconsistent
-          let hcore : HELiveMatchMergeCoreCertified trace allowed
-              value p.nextRight seed :=
-            (hmerge.withCoreNonVarVarMatch hnonvar hoccurs).reindexRight hright.symm
-          exact ⟨{
-            toHELiveMatchMergeCoreSolutionCertified :=
-              hcore.withProjectedHeadSolutions p
-            afterAssignmentsSound := by
-              change LeaEliminationTraceAssignmentsSound
-                hcore.liveMerge.after trace
-              have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                  (hmerge.withCoreNonVarVarMatch hnonvar hoccurs) hright.symm
-              rw [hcoreAfter, hafter]
-              exact inner.afterAssignmentsSound
-          }⟩
+          exact ⟨(hmerge.withCoreNonVarVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+            inner.afterAssignmentsSound⟩
       | true =>
           by_cases hsame : first = value
           · exact p.exists_coreResidualNonVarVar_same hright hnonvar hoccurs
@@ -25982,22 +25827,8 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualNonVarVar_
             obtain ⟨hmerge, hafter⟩ :=
               inner.toAssignmentConflictMergeLive
                 hclass hconsistent hsame
-            let hcore : HELiveMatchMergeCoreCertified trace allowed
-                value p.nextRight seed :=
-              (hmerge.withCoreNonVarVarMatch hnonvar hoccurs).reindexRight
-                hright.symm
-            exact ⟨{
-              toHELiveMatchMergeCoreSolutionCertified :=
-                hcore.withProjectedHeadSolutions p
-              afterAssignmentsSound := by
-                change LeaEliminationTraceAssignmentsSound
-                  hcore.liveMerge.after trace
-                have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                  HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                    (hmerge.withCoreNonVarVarMatch hnonvar hoccurs) hright.symm
-                rw [hcoreAfter, hafter]
-                exact inner.afterAssignmentsSound
-            }⟩
+            exact ⟨(hmerge.withCoreNonVarVarMatch hnonvar hoccurs).withProjectedResidual p hright.symm hafter
+              inner.afterAssignmentsSound⟩
 
 /-- Alias-safe covered variable/variable closure. -/
 theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarVar_of_coveredLiveConflicts
@@ -26056,44 +25887,16 @@ theorem HEProjectedTailHeadResidualSolutionPackage.exists_coreResidualVarVar_of_
                   obtain ⟨hmerge, hafter⟩ :=
                     inner.toEqualityPairConflictMergeLive
                       hvalues hconsistent hallowed
-                  let hcore : HELiveMatchMergeCoreCertified trace allowed
-                      (.var left) p.nextRight seed :=
-                    (hmerge.withCoreVarVarMatch hallowed).reindexRight
-                      hright.symm
-                  exact ⟨{
-                    toHELiveMatchMergeCoreSolutionCertified :=
-                      hcore.withProjectedHeadSolutions p
-                    afterAssignmentsSound := by
-                      change LeaEliminationTraceAssignmentsSound
-                        hcore.liveMerge.after trace
-                      have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                        HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                          (hmerge.withCoreVarVarMatch hallowed) hright.symm
-                      rw [hcoreAfter, hafter]
-                      exact inner.afterAssignmentsSound
-                  }⟩
+                  exact ⟨(hmerge.withCoreVarVarMatch hallowed).withProjectedResidual p hright.symm hafter
+                    inner.afterAssignmentsSound⟩
               | cons third rest =>
                   rw [hvalues] at hconsistent
                   obtain ⟨inner⟩ := hclass hvalues hconsistent
                   obtain ⟨hmerge, hafter⟩ :=
                     inner.toEqualityClassConflictMergeLive
                       hvalues hconsistent hallowed
-                  let hcore : HELiveMatchMergeCoreCertified trace allowed
-                      (.var left) p.nextRight seed :=
-                    (hmerge.withCoreVarVarMatch hallowed).reindexRight
-                      hright.symm
-                  exact ⟨{
-                    toHELiveMatchMergeCoreSolutionCertified :=
-                      hcore.withProjectedHeadSolutions p
-                    afterAssignmentsSound := by
-                      change LeaEliminationTraceAssignmentsSound
-                        hcore.liveMerge.after trace
-                      have hcoreAfter : hcore.liveMerge.after = hmerge.after :=
-                        HELiveMatchMergeCoreCertified.reindexRight_liveAfter
-                          (hmerge.withCoreVarVarMatch hallowed) hright.symm
-                      rw [hcoreAfter, hafter]
-                      exact inner.afterAssignmentsSound
-                  }⟩
+                  exact ⟨(hmerge.withCoreVarVarMatch hallowed).withProjectedResidual p hright.symm hafter
+                    inner.afterAssignmentsSound⟩
 
 /-- Exact alias-safe mutual-kernel interface at one projected Robinson
 state.  Every field is tied to an actual original head package and returns

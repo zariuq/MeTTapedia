@@ -10,6 +10,20 @@ admission established in `HEPeTTaSound`. The branch-tree and scoped depth-first
 linearization theorems preserve open caller correlations and ordered physical
 occurrences. They describe a shared fragment of the existing dialects; they do
 not define MeTTa or constrain HO MeTTa Prime.
+
+## References
+
+- Plotkin, G. D. (2004), "A Structural Approach to Operational Semantics",
+  *Journal of Logic and Algebraic Programming* 60–61, pp. 17–139
+  (structural operational semantics and contextual transition relations).
+- Felleisen, M. (1988), "The Theory and Practice of First-Class Prompts",
+  *POPL '88*, pp. 180–190, and Danvy, O. & Filinski, A. (1990), "Abstracting
+  Control", *LFP '90*, pp. 151–160 (delimited continuations and control boundaries).
+- Gabbay, M. J. & Pitts, A. M. (2002), "A New Approach to Abstract Syntax with
+  Variable Binding", *Formal Aspects of Computing* 13, pp. 341–363
+  (finite nominal support and freshness boundaries).
+- Warren, D. H. D. (1983), "An Abstract Prolog Instruction Set", SRI Technical
+  Note 309 (depth-first choicepoint queues and cut-boundary restoration).
 -/
 
 set_option autoImplicit false
@@ -379,132 +393,12 @@ inductive BranchStep (program : Program) : Control → Control → Prop where
 
 abbrev BranchPath (program : Program) := Relation.ReflTransGen (BranchStep program)
 
-mutual
-theorem Evaluation.paths {program : Program} {control : Control} {expression destination : Atom}
-    {older : List Goal} {outcomes : List Control}
-    (source : Evaluation program control expression destination older outcomes) :
-    ∀ outcome ∈ outcomes, BranchPath program control outcome := by
-  match source with
-  | @Evaluation.variable _ control sourceName slotName older after _private atGoal accepted =>
-      intro outcome member
-      obtain rfl := List.mem_singleton.mp member
-      let middle := {control with goals := .equate (.var sourceName) (.var slotName) :: older}
-      have opened : BranchStep program control middle := .expanded atGoal rfl (.variableValue sourceName)
-      have closed : BranchStep program middle {control with bindings := after, goals := older} := by
-        apply BranchStep.accepted (value := .var sourceName) (destination := .var slotName)
-        · rfl
-        · simpa only [middle] using accepted
-      exact (Relation.ReflTransGen.single opened).trans (Relation.ReflTransGen.single closed)
-  | @Evaluation.symbol _ control name destination older after _private atGoal accepted =>
-      intro outcome member
-      obtain rfl := List.mem_singleton.mp member
-      let middle := {control with goals := .equate (.symbol name) destination :: older}
-      have opened : BranchStep program control middle := .expanded atGoal rfl (.symbol name)
-      have closed : BranchStep program middle {control with bindings := after, goals := older} := by
-        apply BranchStep.accepted (value := .symbol name) (destination := destination)
-        · rfl
-        · simpa only [middle] using accepted
-      exact (Relation.ReflTransGen.single opened).trans (Relation.ReflTransGen.single closed)
-  | @Evaluation.grounded _ control value destination older after _private atGoal accepted =>
-      intro outcome member
-      obtain rfl := List.mem_singleton.mp member
-      let middle := {control with goals := .equate (.grounded value) destination :: older}
-      have opened : BranchStep program control middle := .expanded atGoal rfl (.grounded value)
-      have closed : BranchStep program middle {control with bindings := after, goals := older} := by
-        apply BranchStep.accepted (value := .grounded value) (destination := destination)
-        · rfl
-        · simpa only [middle] using accepted
-      exact (Relation.ReflTransGen.single opened).trans (Relation.ReflTransGen.single closed)
-  | @Evaluation.unit _ control destination older after _private atGoal accepted =>
-      intro outcome member
-      obtain rfl := List.mem_singleton.mp member
-      let middle := {control with goals := .equate (.expression []) destination :: older}
-      have opened : BranchStep program control middle := .expanded atGoal rfl (.tuple [] (by simp))
-      have closed : BranchStep program middle {control with bindings := after, goals := older} := by
-        apply BranchStep.accepted (value := .expression []) (destination := destination)
-        · rfl
-        · simpa only [middle] using accepted
-      exact (Relation.ReflTransGen.single opened).trans (Relation.ReflTransGen.single closed)
-  | @Evaluation.constructor _ control opened head arguments destination older outcomes
-      passive _private atGoal prepared argumentsRun =>
-      intro outcome member
-      have ordinary : scopedForm (.expression (.symbol head :: arguments)) = false := by
-        rcases passive.1 with ⟨_io,_known,excluded⟩
-        simp only [scopedForm]
-        split <;> simp_all
-      exact (Relation.ReflTransGen.single (BranchStep.expanded atGoal ordinary prepared)).trans
-        (argumentsRun.paths outcome member)
-  | @Evaluation.call _ control opened head arguments destination older outcomes
-      defined _private atGoal prepared argumentsRun =>
-      intro outcome member
-      have ordinary : scopedForm (.expression (.symbol head :: arguments)) = false := by
-        rcases defined.1 with ⟨_io,_known,excluded⟩
-        simp only [scopedForm]
-        split <;> simp_all
-      exact (Relation.ReflTransGen.single (BranchStep.expanded atGoal ordinary prepared)).trans
-        (argumentsRun.paths outcome member)
-termination_by structural source
-
-theorem Arguments.paths {program : Program} {control : Control} {rows : List (Atom × Atom)}
-    {assembled destination : Atom} {final : Goal} {older : List Goal} {outcomes : List Control}
-    (source : Arguments program control rows assembled destination final older outcomes) :
-    ∀ outcome ∈ outcomes, BranchPath program control outcome := by
-  match source with
-  | .nil _atGoal continued => exact continued.paths
-  | .cons _atGoal first branches =>
-      intro outcome member
-      obtain ⟨head,headMember,path⟩ := branches.paths outcome member
-      exact (first.paths head headMember).trans path
-termination_by structural source
-
-theorem ArgumentBranches.paths {program : Program} {heads : List Control}
-    {rows : List (Atom × Atom)} {assembled destination : Atom} {final : Goal} {older : List Goal}
-    {outcomes : List Control}
-    (source : ArgumentBranches program heads rows assembled destination final older outcomes) :
-    ∀ outcome ∈ outcomes, ∃ head ∈ heads, BranchPath program head outcome := by
-  match source with
-  | .nil => simp
-  | .cons first remaining =>
-      intro outcome member
-      rcases List.mem_append.mp member with member | member
-      · exact ⟨_,List.mem_cons_self,first.paths outcome member⟩
-      · obtain ⟨head,present,path⟩ := remaining.paths outcome member
-        exact ⟨head,List.mem_cons_of_mem _ present,path⟩
-termination_by structural source
-
-theorem Invocation.paths {program : Program} {control : Control} {assembled destination : Atom}
-    {final : Goal}
-    {older : List Goal} {outcomes : List Control}
-    (source : Invocation program control assembled destination final older outcomes) :
-    ∀ outcome ∈ outcomes, BranchPath program control outcome := by
-  match source with
-  | .constructor _passive _private atGoal accepted =>
-      intro outcome member
-      obtain rfl := List.mem_singleton.mp member
-      exact Relation.ReflTransGen.single (.accepted atGoal accepted)
-  | @Invocation.equations _ control extra head arguments destination older environment selected outcomes
-      _defined _private atGoal resolved _resolvedSupported frontier nonempty bodies =>
-      intro outcome member
-      obtain ⟨row,rowMember,path⟩ := bodies.paths outcome member
-      exact (Relation.ReflTransGen.single
-        (BranchStep.selected atGoal resolved frontier rowMember)).trans path
-termination_by structural source
-
-theorem Bodies.paths {program : Program} {destination : Atom} {older : List Goal}
-    {selected : List (Nat × Control)} {outcomes : List Control}
-    (source : Bodies program destination older selected outcomes) :
-    ∀ outcome ∈ outcomes,
-      ∃ row ∈ selected, BranchPath program row.2 outcome := by
-  match source with
-  | .nil => simp
-  | .cons _atGoal first later =>
-      intro outcome member
-      rcases List.mem_append.mp member with member | member
-      · exact ⟨_,List.mem_cons_self,first.paths outcome member⟩
-      · obtain ⟨row,present,path⟩ := later.paths outcome member
-        exact ⟨row,List.mem_cons_of_mem _ present,path⟩
-termination_by structural source
-end
+private theorem ordinary_scopedForm_false {head : String} (ordinary : OrdinaryHead head)
+    (arguments : List Atom) :
+    scopedForm (.expression (.symbol head :: arguments)) = false := by
+  rcases ordinary with ⟨_io, _known, excluded⟩
+  simp only [scopedForm]
+  split <;> simp_all
 
 /-! ## Ordered source-origin traces
 
@@ -548,15 +442,12 @@ theorem BranchTrace.toPath {program : Program} {before after : Control}
     BranchPath program before after := by
   induction source with
   | refl => exact .refl
-  | expanded atGoal ordinary prepared _ inductionHypothesis =>
-      exact (Relation.ReflTransGen.single (.expanded atGoal ordinary prepared)).trans
-        inductionHypothesis
-  | accepted atGoal refined _ inductionHypothesis =>
-      exact (Relation.ReflTransGen.single (.accepted atGoal refined)).trans
-        inductionHypothesis
-  | selected atGoal resolved frontier member _ inductionHypothesis =>
-      exact (Relation.ReflTransGen.single (.selected atGoal resolved frontier member)).trans
-        inductionHypothesis
+  | expanded atGoal ordinary prepared _ ih =>
+      exact (Relation.ReflTransGen.single (.expanded atGoal ordinary prepared)).trans ih
+  | accepted atGoal refined _ ih =>
+      exact (Relation.ReflTransGen.single (.accepted atGoal refined)).trans ih
+  | selected atGoal resolved frontier member _ ih =>
+      exact (Relation.ReflTransGen.single (.selected atGoal resolved frontier member)).trans ih
 
 theorem BranchTrace.trans {program : Program} {first middle last : Control}
     {firstOccurrences secondOccurrences : List Nat}
@@ -565,12 +456,10 @@ theorem BranchTrace.trans {program : Program} {first middle last : Control}
     BranchTrace program first (firstOccurrences ++ secondOccurrences) last := by
   induction before with
   | refl => simpa using suffix
-  | expanded atGoal ordinary prepared _ inductionHypothesis =>
-      exact .expanded atGoal ordinary prepared (inductionHypothesis suffix)
-  | accepted atGoal refined _ inductionHypothesis =>
-      exact .accepted atGoal refined (inductionHypothesis suffix)
-  | selected atGoal resolved frontier member _ inductionHypothesis =>
-      exact .selected atGoal resolved frontier member (inductionHypothesis suffix)
+  | expanded atGoal ordinary prepared _ ih => exact .expanded atGoal ordinary prepared (ih suffix)
+  | accepted atGoal refined _ ih => exact .accepted atGoal refined (ih suffix)
+  | selected atGoal resolved frontier member _ ih =>
+      exact .selected atGoal resolved frontier member (ih suffix)
 
 private theorem BranchTrace.prefix_forall₂
     {program : Program} {first middle : Control} {beforeTrace : List Nat}
@@ -578,11 +467,10 @@ private theorem BranchTrace.prefix_forall₂
     (before : BranchTrace program first beforeTrace middle)
     (after : List.Forall₂ (BranchTrace program middle) traces outcomes) :
     ∃ prefixed, List.Forall₂ (BranchTrace program first) prefixed outcomes := by
-  refine ⟨traces.map (beforeTrace ++ ·),?_⟩
+  refine ⟨traces.map (beforeTrace ++ ·), ?_⟩
   induction after with
   | nil => exact .nil
-  | cons path _ inductionHypothesis =>
-      exact .cons (before.trans path) inductionHypothesis
+  | cons path _ ih => exact .cons (before.trans path) ih
 
 private theorem BranchTrace.selected_forall₂
     {program : Program} {control : Control} {extra : Finset String} {head : String}
@@ -598,12 +486,35 @@ private theorem BranchTrace.selected_forall₂
       (rows.map fun row => [row.1]) (rows.map Prod.snd) := by
   induction rows with
   | nil => exact .nil
-  | cons row rows inductionHypothesis =>
-      rcases row with ⟨position,next⟩
+  | cons row rows ih =>
+      rcases row with ⟨position, next⟩
       exact .cons
         (.selected atGoal resolved frontier (included _ List.mem_cons_self) (.refl next))
-        (inductionHypothesis fun candidate member =>
-          included candidate (List.mem_cons_of_mem _ member))
+        (ih fun candidate member => included candidate (List.mem_cons_of_mem _ member))
+
+private theorem BranchTrace.leaf {program : Program} {control : Control}
+    {expression destination : Atom} {older : List Goal} {after : Equations}
+    (atGoal : control.goals = .evaluate expression destination :: older)
+    (ordinary : scopedForm expression = false)
+    (prepared : Prepared .eagerValue program control destination older expression
+      {control with goals := .equate expression destination :: older})
+    (accepted : Refinement control.bindings expression destination (some after)) :
+    ∃ traces, List.Forall₂ (BranchTrace program control) traces
+      [{control with bindings := after, goals := older}] :=
+  ⟨[[]], .cons (.expanded atGoal ordinary prepared (.accepted rfl accepted (.refl _))) .nil⟩
+
+private theorem branchPath_of_traces {program : Program} {control : Control}
+    {outcomes : List Control}
+    (hasTraces : ∃ traces, List.Forall₂ (BranchTrace program control) traces outcomes) :
+    ∀ outcome ∈ outcomes, BranchPath program control outcome := by
+  obtain ⟨traces, rel⟩ := hasTraces
+  intro outcome member
+  induction rel with
+  | nil => cases member
+  | cons trace _ ih =>
+      rcases List.mem_cons.mp member with rfl | member
+      · exact trace.toPath
+      · exact ih member
 
 mutual
 theorem Evaluation.traces {program : Program} {control : Control}
@@ -611,48 +522,18 @@ theorem Evaluation.traces {program : Program} {control : Control}
     (source : Evaluation program control expression destination older outcomes) :
     ∃ traces, List.Forall₂ (BranchTrace program control) traces outcomes := by
   match source with
-  | @Evaluation.variable _ control sourceName slotName older after _private atGoal accepted =>
-      let middle := {control with goals := .equate (.var sourceName) (.var slotName) :: older}
-      have refined : Refinement middle.bindings (.var sourceName) (.var slotName) (some after) := by
-        simpa only [middle] using accepted
-      exact ⟨[[]],.cons
-        (.expanded atGoal rfl (.variableValue sourceName)
-          (.accepted rfl refined (.refl _))) .nil⟩
-  | @Evaluation.symbol _ control name destination older after _private atGoal accepted =>
-      let middle := {control with goals := .equate (.symbol name) destination :: older}
-      have refined : Refinement middle.bindings (.symbol name) destination (some after) := by
-        simpa only [middle] using accepted
-      exact ⟨[[]],.cons
-        (.expanded atGoal rfl (.symbol name)
-          (.accepted rfl refined (.refl _))) .nil⟩
-  | @Evaluation.grounded _ control value destination older after _private atGoal accepted =>
-      let middle := {control with goals := .equate (.grounded value) destination :: older}
-      have refined : Refinement middle.bindings (.grounded value) destination (some after) := by
-        simpa only [middle] using accepted
-      exact ⟨[[]],.cons
-        (.expanded atGoal rfl (.grounded value)
-          (.accepted rfl refined (.refl _))) .nil⟩
-  | @Evaluation.unit _ control destination older after _private atGoal accepted =>
-      let middle := {control with goals := .equate (.expression []) destination :: older}
-      have refined : Refinement middle.bindings (.expression []) destination (some after) := by
-        simpa only [middle] using accepted
-      exact ⟨[[]],.cons
-        (.expanded atGoal rfl (.tuple [] (by simp))
-          (.accepted rfl refined (.refl _))) .nil⟩
-  | @Evaluation.constructor _ _ _ head arguments _ _ _ passive _private atGoal prepared argumentsRun =>
-      obtain ⟨traces,related⟩ := argumentsRun.traces
-      have ordinary : scopedForm (.expression (.symbol head :: arguments)) = false := by
-        rcases passive.1 with ⟨_io,_known,excluded⟩
-        simp only [scopedForm]
-        split <;> simp_all
-      exact ⟨traces,related.imp fun _ _ path => .expanded atGoal ordinary prepared path⟩
-  | @Evaluation.call _ _ _ head arguments _ _ _ defined _private atGoal prepared argumentsRun =>
-      obtain ⟨traces,related⟩ := argumentsRun.traces
-      have ordinary : scopedForm (.expression (.symbol head :: arguments)) = false := by
-        rcases defined.1 with ⟨_io,_known,excluded⟩
-        simp only [scopedForm]
-        split <;> simp_all
-      exact ⟨traces,related.imp fun _ _ path => .expanded atGoal ordinary prepared path⟩
+  | .variable _ atGoal accepted => exact BranchTrace.leaf atGoal rfl (.variableValue _) accepted
+  | .symbol _ atGoal accepted => exact BranchTrace.leaf atGoal rfl (.symbol _) accepted
+  | .grounded _ atGoal accepted => exact BranchTrace.leaf atGoal rfl (.grounded _) accepted
+  | .unit _ atGoal accepted => exact BranchTrace.leaf atGoal rfl (.tuple [] (by simp)) accepted
+  | .constructor passive _ atGoal prepared argumentsRun =>
+      obtain ⟨traces, related⟩ := argumentsRun.traces
+      exact ⟨traces, related.imp fun _ _ path =>
+        .expanded atGoal (ordinary_scopedForm_false passive.1 _) prepared path⟩
+  | .call defined _ atGoal prepared argumentsRun =>
+      obtain ⟨traces, related⟩ := argumentsRun.traces
+      exact ⟨traces, related.imp fun _ _ path =>
+        .expanded atGoal (ordinary_scopedForm_false defined.1 _) prepared path⟩
 termination_by structural source
 
 theorem Arguments.traces {program : Program} {control : Control}
@@ -661,9 +542,9 @@ theorem Arguments.traces {program : Program} {control : Control}
     (source : Arguments program control rows assembled destination final older outcomes) :
     ∃ traces, List.Forall₂ (BranchTrace program control) traces outcomes := by
   match source with
-  | .nil _atGoal continued => exact continued.traces
-  | .cons _atGoal first branches =>
-      obtain ⟨headTraces,headsRelated⟩ := first.traces
+  | .nil _ continued => exact continued.traces
+  | .cons _ first branches =>
+      obtain ⟨_, headsRelated⟩ := first.traces
       exact branches.traces headsRelated
 termination_by structural source
 
@@ -677,15 +558,14 @@ theorem ArgumentBranches.traces {program : Program} {heads : List Control}
   match source with
   | .nil =>
       cases headsRelated
-      exact ⟨[],.nil⟩
+      exact ⟨[], .nil⟩
   | .cons first remaining =>
       cases headsRelated with
       | cons headPath restPaths =>
-          obtain ⟨childTraces,childrenRelated⟩ := first.traces
-          obtain ⟨prefixedTraces,prefixed⟩ :=
-            BranchTrace.prefix_forall₂ headPath childrenRelated
-          obtain ⟨restTraces,restRelated⟩ := remaining.traces restPaths
-          exact ⟨prefixedTraces ++ restTraces,List.rel_append prefixed restRelated⟩
+          obtain ⟨_, childrenRelated⟩ := first.traces
+          obtain ⟨prefixedTraces, prefixed⟩ := BranchTrace.prefix_forall₂ headPath childrenRelated
+          obtain ⟨restTraces, restRelated⟩ := remaining.traces restPaths
+          exact ⟨prefixedTraces ++ restTraces, List.rel_append prefixed restRelated⟩
 termination_by structural source
 
 theorem Invocation.traces {program : Program} {control : Control}
@@ -694,13 +574,11 @@ theorem Invocation.traces {program : Program} {control : Control}
     (source : Invocation program control assembled destination final older outcomes) :
     ∃ traces, List.Forall₂ (BranchTrace program control) traces outcomes := by
   match source with
-  | .constructor _passive _private atGoal accepted =>
-      exact ⟨[[]],.cons (.accepted atGoal accepted (.refl _)) .nil⟩
-  | @Invocation.equations _ control extra head arguments destination older environment selected _
-      _defined _private atGoal resolved _resolvedSupported frontier _nonempty bodies =>
-      have selectedRelated := BranchTrace.selected_forall₂ atGoal resolved frontier
-        (rows := selected) (fun _ member => member)
-      exact bodies.traces selectedRelated
+  | .constructor _ _ atGoal accepted =>
+      exact ⟨[[]], .cons (.accepted atGoal accepted (.refl _)) .nil⟩
+  | @Invocation.equations _ _ _ _ _ _ _ _ selected _ _ _ atGoal resolved _ frontier _ bodies =>
+      exact bodies.traces
+        (BranchTrace.selected_forall₂ atGoal resolved frontier (rows := selected) fun _ m => m)
 termination_by structural source
 
 theorem Bodies.traces {program : Program} {destination : Atom} {older : List Goal}
@@ -713,17 +591,65 @@ theorem Bodies.traces {program : Program} {destination : Atom} {older : List Goa
   match source with
   | .nil =>
       cases selectedRelated
-      exact ⟨[],.nil⟩
-  | .cons _atGoal first later =>
+      exact ⟨[], .nil⟩
+  | .cons _ first later =>
       cases selectedRelated with
       | cons selectedPath restPaths =>
-          obtain ⟨childTraces,childrenRelated⟩ := first.traces
-          obtain ⟨prefixedTraces,prefixed⟩ :=
+          obtain ⟨_, childrenRelated⟩ := first.traces
+          obtain ⟨prefixedTraces, prefixed⟩ :=
             BranchTrace.prefix_forall₂ selectedPath childrenRelated
-          obtain ⟨restTraces,restRelated⟩ := later.traces restPaths
-          exact ⟨prefixedTraces ++ restTraces,List.rel_append prefixed restRelated⟩
+          obtain ⟨restTraces, restRelated⟩ := later.traces restPaths
+          exact ⟨prefixedTraces ++ restTraces, List.rel_append prefixed restRelated⟩
 termination_by structural source
 end
+
+theorem Evaluation.paths {program : Program} {control : Control} {expression destination : Atom}
+    {older : List Goal} {outcomes : List Control}
+    (source : Evaluation program control expression destination older outcomes) :
+    ∀ outcome ∈ outcomes, BranchPath program control outcome :=
+  branchPath_of_traces source.traces
+
+theorem Arguments.paths {program : Program} {control : Control} {rows : List (Atom × Atom)}
+    {assembled destination : Atom} {final : Goal} {older : List Goal} {outcomes : List Control}
+    (source : Arguments program control rows assembled destination final older outcomes) :
+    ∀ outcome ∈ outcomes, BranchPath program control outcome :=
+  branchPath_of_traces source.traces
+
+theorem ArgumentBranches.paths {program : Program} {heads : List Control}
+    {rows : List (Atom × Atom)} {assembled destination : Atom} {final : Goal} {older : List Goal}
+    {outcomes : List Control}
+    (source : ArgumentBranches program heads rows assembled destination final older outcomes) :
+    ∀ outcome ∈ outcomes, ∃ head ∈ heads, BranchPath program head outcome := by
+  match source with
+  | .nil => simp
+  | .cons first remaining =>
+      intro outcome member
+      rcases List.mem_append.mp member with member | member
+      · exact ⟨_, List.mem_cons_self, first.paths outcome member⟩
+      · obtain ⟨head, present, path⟩ := remaining.paths outcome member
+        exact ⟨head, List.mem_cons_of_mem _ present, path⟩
+termination_by structural source
+
+theorem Invocation.paths {program : Program} {control : Control} {assembled destination : Atom}
+    {final : Goal} {older : List Goal} {outcomes : List Control}
+    (source : Invocation program control assembled destination final older outcomes) :
+    ∀ outcome ∈ outcomes, BranchPath program control outcome :=
+  branchPath_of_traces source.traces
+
+theorem Bodies.paths {program : Program} {destination : Atom} {older : List Goal}
+    {selected : List (Nat × Control)} {outcomes : List Control}
+    (source : Bodies program destination older selected outcomes) :
+    ∀ outcome ∈ outcomes,
+      ∃ row ∈ selected, BranchPath program row.2 outcome := by
+  match source with
+  | .nil => simp
+  | .cons _ first later =>
+      intro outcome member
+      rcases List.mem_append.mp member with member | member
+      · exact ⟨_, List.mem_cons_self, first.paths outcome member⟩
+      · obtain ⟨row, present, path⟩ := later.paths outcome member
+        exact ⟨row, List.mem_cons_of_mem _ present, path⟩
+termination_by structural source
 
 /-- Every accepted refinement has a resolvable reached equation store. -/
 theorem refinement_resolves_after {before : Equations} {value destination : Atom}
@@ -911,6 +837,20 @@ theorem DelimitedControl.protected_support_eq {sourceOlder actualOlder : List Go
     actualGoals,rawGoals,List.flatMap_append,restoreCommit_atoms,List.append_nil,olderAtoms]
   rw [reserves]
 
+private theorem DelimitedControl.protected_rename_eq {sourceOlder actualOlder : List Goal}
+    {raw actual : Control}
+    (related : DelimitedControl sourceOlder actualOlder raw actual)
+    (extra boundary : Finset String)
+    (sameReserved : (protectControl actual boundary).reserved =
+      (protectControl raw extra).reserved)
+    (occurrence : Nat) (equation : Equation) :
+    ClauseChoice.rename (protectControl actual boundary) occurrence
+        (ClauseChoice.clauseAtoms equation) =
+      ClauseChoice.rename (protectControl raw extra) occurrence
+        (ClauseChoice.clauseAtoms equation) := by
+  funext name
+  simp only [ClauseChoice.rename, freshName, related.protected_support_eq extra boundary sameReserved]
+
 theorem DelimitedControl.protected_freshPattern_eq {sourceOlder actualOlder : List Goal}
     {raw actual : Control}
     (related : DelimitedControl sourceOlder actualOlder raw actual)
@@ -919,17 +859,10 @@ theorem DelimitedControl.protected_freshPattern_eq {sourceOlder actualOlder : Li
       (protectControl raw extra).reserved)
     (occurrence : Nat) (equation : Equation) :
     ClauseChoice.freshPattern (protectControl actual boundary) occurrence equation =
-      ClauseChoice.freshPattern (protectControl raw extra) occurrence equation := by
-  have namesEqual : ClauseChoice.rename (protectControl actual boundary) occurrence
-      (ClauseChoice.clauseAtoms equation) =
-      ClauseChoice.rename (protectControl raw extra) occurrence
-        (ClauseChoice.clauseAtoms equation) := by
-    funext name
-    simp only [ClauseChoice.rename,freshName,
-      related.protected_support_eq extra boundary sameReserved]
-  exact congrArg (fun rename =>
+      ClauseChoice.freshPattern (protectControl raw extra) occurrence equation :=
+  congrArg (fun rename =>
     HE.Spec.Type.RuntimeRefinement.renameTypeVars rename (ClauseChoice.pattern equation))
-    namesEqual
+    (related.protected_rename_eq extra boundary sameReserved occurrence equation)
 
 theorem DelimitedControl.protected_freshBody_eq {sourceOlder actualOlder : List Goal}
     {raw actual : Control}
@@ -939,16 +872,9 @@ theorem DelimitedControl.protected_freshBody_eq {sourceOlder actualOlder : List 
       (protectControl raw extra).reserved)
     (occurrence : Nat) (equation : Equation) :
     ClauseChoice.freshBody (protectControl actual boundary) occurrence equation =
-      ClauseChoice.freshBody (protectControl raw extra) occurrence equation := by
-  have namesEqual : ClauseChoice.rename (protectControl actual boundary) occurrence
-      (ClauseChoice.clauseAtoms equation) =
-      ClauseChoice.rename (protectControl raw extra) occurrence
-        (ClauseChoice.clauseAtoms equation) := by
-    funext name
-    simp only [ClauseChoice.rename,freshName,
-      related.protected_support_eq extra boundary sameReserved]
-  exact congrArg (fun rename =>
-    HE.Spec.Type.RuntimeRefinement.renameTypeVars rename equation.body) namesEqual
+      ClauseChoice.freshBody (protectControl raw extra) occurrence equation :=
+  congrArg (fun rename => HE.Spec.Type.RuntimeRefinement.renameTypeVars rename equation.body)
+    (related.protected_rename_eq extra boundary sameReserved occurrence equation)
 
 /-- A complete source row decision transports across a delimiter stack once
 the source and retained-machine protection sets synchronize their reserves. -/
@@ -971,47 +897,27 @@ theorem DelimitedControl.decision_lift {program : Program}
   | refused equation row sameHead incompatible =>
       apply ClauseChoice.Decision.refused equation row sameHead
       rw [related.protected_freshPattern_eq extra boundary sameReserved occurrence equation]
-      simpa only [protectControl,related.bindings] using incompatible
+      simpa only [protectControl, related.bindings] using incompatible
   | selected equation bindings row sameHead compatible =>
       have accepted : Refinement (protectControl actual boundary).bindings
           (.expression (.symbol head :: arguments))
           (ClauseChoice.freshPattern (protectControl actual boundary) occurrence equation)
           (some bindings) := by
         rw [related.protected_freshPattern_eq extra boundary sameReserved occurrence equation]
-        simpa only [protectControl,related.bindings] using compatible
+        simpa only [protectControl, related.bindings] using compatible
       have chosen := ClauseChoice.Decision.selected
         (program := program) (control := protectControl actual boundary)
         (head := head) (arguments := arguments) (destination := destination)
         (older := related.restores.map Goal.restoreCommit ++ actualOlder)
         equation bindings row sameHead accepted
-      let rawChoice : Control :=
-        { bindings := bindings
-          goals := .evaluate
-            (ClauseChoice.freshBody (protectControl raw extra) occurrence equation)
-              destination :: sourceOlder
-          destination := (protectControl raw extra).destination
-          reserved := (protectControl raw extra).reserved
-          cutBoundary := (protectControl raw extra).cutBoundary }
-      let actualChoice : Control :=
-        { bindings := bindings
-          goals := .evaluate
-            (ClauseChoice.freshBody (protectControl actual boundary) occurrence equation)
-              destination :: related.restores.map Goal.restoreCommit ++ actualOlder
-          destination := (protectControl actual boundary).destination
-          reserved := (protectControl actual boundary).reserved
-          cutBoundary := (protectControl actual boundary).cutBoundary }
-      have bodyEq :=
-        related.protected_freshBody_eq extra boundary sameReserved occurrence equation
-      have destinationEq : (protectControl actual boundary).destination =
+      have bodyEq := related.protected_freshBody_eq extra boundary sameReserved occurrence equation
+      have destEq : (protectControl actual boundary).destination =
           (protectControl raw extra).destination := by
         simpa only [protectControl] using related.destination
-      have choiceEq : delimitedClauseChoice actual.cutBoundary related.restores actualOlder
-          rawChoice = actualChoice := by
-        simp only [delimitedClauseChoice,rawChoice,actualChoice]
-        rw [bodyEq,destinationEq,sameReserved]
-        simp only [protectControl]
-      simpa only [rawChoice,actualChoice,Option.map_some,choiceEq,
-        List.cons_append] using chosen
+      rw [Option.map_some]
+      simp only [delimitedClauseChoice]
+      rw [← bodyEq, ← destEq, ← sameReserved]
+      simpa only [protectControl, List.cons_append] using chosen
 
 /-- Complete frontiers transport position-for-position.  Accepted duplicate
 occurrences remain duplicate entries in the same order. -/
@@ -2095,6 +2001,50 @@ theorem RootContinuationChain.split_append {Context : Type} {program : Program}
   exact ⟨middle,leftTerminals,rightTerminals,terminalsEq,
     ⟨leftLength,leftRun⟩,⟨rightLength,rightRun⟩⟩
 
+private theorem RootContinuationChain.split_take_drop {Context : Type} {program : Program}
+    {sourceOlder actualOlder : List Goal} {left right : List (Control × Finset String)}
+    {contSupports : List (Finset String)} {cSupp cSuppAfter : Finset String}
+    {terminals : List Control} {n : Nat}
+    (source : RootContinuationChain (Context := Context) program sourceOlder actualOlder
+      (left ++ right) contSupports cSupp terminals cSuppAfter)
+    (leftLen : left.length = n) :
+    ∃ leftTerminals rightTerminals,
+      terminals = leftTerminals ++ rightTerminals ∧
+      RootContinuationChain (Context := Context) program sourceOlder actualOlder
+        left (contSupports.take n) cSupp leftTerminals
+        (cSupp ∪ supportIncrement (contSupports.take n)) ∧
+      RootContinuationChain (Context := Context) program sourceOlder actualOlder
+        right (contSupports.drop n) (cSupp ∪ supportIncrement (contSupports.take n))
+        rightTerminals cSuppAfter := by
+  have hle : n ≤ contSupports.length := by
+    have := source.1
+    simp only [List.length_append] at this
+    omega
+  have takeLen : left.length = (contSupports.take n).length := by
+    rw [leftLen, List.length_take_of_le hle]
+  have repacked : RootContinuationChain (Context := Context) program sourceOlder actualOlder
+      (left ++ right) (contSupports.take n ++ contSupports.drop n) cSupp terminals cSuppAfter := by
+    simpa only [List.take_append_drop] using source
+  obtain ⟨middle, lt, rt, rfl, lChain, rChain⟩ := repacked.split_append takeLen
+  obtain rfl := lChain.cSuppAfter_eq
+  exact ⟨lt, rt, rfl, lChain, rChain⟩
+
+private theorem RootContinuationChain.cons_step {Context : Type} {program : Program}
+    {sourceOlder actualOlder : List Goal}
+    {control : Control} {pSupp : Finset String} {rest : List (Control × Finset String)}
+    {inc : Finset String} {incs : List (Finset String)}
+    {cSupp cSuppAfter : Finset String} {firstTerminals restTerminals : List Control}
+    (first : RootContinuationContract (Context := Context) program sourceOlder actualOlder
+      control pSupp cSupp firstTerminals (cSupp ∪ inc))
+    (tail : RootContinuationChain (Context := Context) program sourceOlder actualOlder
+      rest incs (cSupp ∪ inc) restTerminals cSuppAfter) :
+    RootContinuationChain (Context := Context) program sourceOlder actualOlder
+      ((control, pSupp) :: rest) (inc :: incs) cSupp (firstTerminals ++ restTerminals) cSuppAfter :=
+  ⟨by simp only [List.length_cons, tail.1],
+   OrderedStateFlatMapRel.cons
+     (step := RootContinuationStep (Context := Context) program sourceOlder actualOlder)
+     ⟨rfl, first⟩ tail.2⟩
+
 /-- Execute an ordered continuation chain against its concrete retained queue.
 The resulting answers are rebased to the common source root and base origin
 path, preserving every occurrence and its order. -/
@@ -2126,63 +2076,42 @@ theorem RootContinuationChain.run_queue {Context : Type} {program : Program}
           parents⟩) := by
   induction related generalizing increments cSupp terminals scope with
   | nil =>
-      have incrementsNil : increments = [] := by
-        apply List.eq_nil_of_length_eq_zero
-        simpa only [List.length_nil] using source.1.symm
-      subst increments
-      cases source.2
-      have sameScope :
-          {scope with frontier := basePending,collected := scope.collected} = scope := by
-        cases scope
-        simp_all
-      refine ⟨[],.nil,?_,?_⟩
-      · simpa only [List.append_nil,sameScope] using collectedEq
-      · have path := (PreReturnPath.refl .eagerValue program
-          (supply,⟨world,scope :: parents⟩)).toScoped
-        simpa only [List.append_nil,sameScope] using path
-  | @cons raw actual pSupp context origins trace queued work related path originsEq
-      supportEq rest inductionHypothesis =>
       cases increments with
+      | cons _ _ => have h := source.1; simp at h
       | nil =>
-          have impossible := source.1
-          simp at impossible
+          cases source.2
+          have sameScope : {scope with frontier := basePending, collected := scope.collected} = scope := by
+            cases scope; simp_all
+          refine ⟨[], .nil, by simpa only [List.append_nil, sameScope] using collectedEq, ?_⟩
+          simpa only [List.append_nil, sameScope] using
+            (PreReturnPath.refl .eagerValue program (supply, ⟨world, scope :: parents⟩)).toScoped
+  | @cons raw actual pSupp context origins trace queued work related path originsEq
+      supportEq rest ih =>
+      cases increments with
+      | nil => have h := source.1; simp at h
       | cons increment increments =>
-          rcases source with ⟨lengthEq,run⟩
+          rcases source with ⟨lengthEq, run⟩
           cases run with
-          | @cons _ _ _ middle _ headTerminals tailTerminals headStep tailRun =>
-              rcases headStep with ⟨rfl,headContract⟩
+          | @cons _ _ _ _ _ headTerminals tailTerminals headStep tailRun =>
+              rcases headStep with ⟨rfl, headContract⟩
               obtain ⟨relatedProof⟩ := related
-              have headFrontier : scope.frontier =
-                  (actual,context,origins) :: (work ++ basePending) := by
-                simpa only [List.cons_append] using frontier
-              obtain ⟨headAnswers,headRelated,headSupport,headPath⟩ :=
-                headContract supply world parents scope actual context origins
-                  (work ++ basePending) relatedProof headFrontier root
+              obtain ⟨headAnswers, headRelated, headSupport, headPath⟩ :=
+                headContract supply world parents scope actual context origins (work ++ basePending)
+                  relatedProof (by simpa only [List.cons_append] using frontier) root
                   supportEq.symm collectedEq
               let middleScope : CollectionScope Context :=
-                { frontier := work ++ basePending
-                  collected := scope.collected ++ headAnswers
+                { frontier := work ++ basePending, collected := scope.collected ++ headAnswers,
                   caller := scope.caller }
-              have tailLength : queued.length = increments.length := by
-                simpa only [List.length_cons,Nat.succ.injEq] using lengthEq
-              obtain ⟨tailAnswers,tailRelated,tailSupport,tailPath⟩ :=
-                inductionHypothesis
-                  (source := ⟨tailLength,tailRun⟩)
-                  (scope := middleScope) (frontier := rfl)
-                  (root := by simpa only [middleScope] using root)
-                  (collectedEq := by simpa only [middleScope] using headSupport)
-              have rebasedHead : List.Forall₂
-                  (OriginAnswerRel program rootControl baseOrigins)
+              obtain ⟨tailAnswers, tailRelated, tailSupport, tailPath⟩ :=
+                ih (source := ⟨Nat.succ.inj lengthEq, tailRun⟩) (scope := middleScope) rfl root headSupport
+              have rebasedHead : List.Forall₂ (OriginAnswerRel program rootControl baseOrigins)
                   headTerminals headAnswers :=
-                headRelated.imp fun terminal answer answerRelated => by
-                  obtain ⟨suffix,suffixPath,resolved⟩ := answerRelated
-                  exact ⟨trace ++ suffix,path.trans suffixPath,by
-                    simpa only [originsEq,List.append_assoc] using resolved⟩
-              refine ⟨headAnswers ++ tailAnswers,
-                List.rel_append rebasedHead tailRelated,?_,?_⟩
-              · simpa only [middleScope,List.append_assoc] using tailSupport
-              · have joined := headPath.trans tailPath
-                simpa only [middleScope,List.append_assoc] using joined
+                headRelated.imp fun _ _ ⟨suffix, suffixPath, resolved⟩ =>
+                  ⟨trace ++ suffix, path.trans suffixPath,
+                    by simpa only [originsEq, List.append_assoc] using resolved⟩
+              refine ⟨headAnswers ++ tailAnswers, List.rel_append rebasedHead tailRelated,
+                by simpa only [middleScope, List.append_assoc] using tailSupport,
+                by simpa only [middleScope, List.append_assoc] using headPath.trans tailPath⟩
 
 /-- Lift every argument-head continuation across the same remaining sibling
 goals and enclosing delimiter stack. -/
@@ -2204,36 +2133,20 @@ theorem RootContinuationChain.lift_argument {Context : Type} {program : Program}
       queued increments cSupp terminals cSuppAfter := by
   induction queued generalizing increments cSupp terminals with
   | nil =>
-      have incrementsNil : increments = [] := by
-        apply List.eq_nil_of_length_eq_zero
-        simpa only [List.length_nil] using source.1.symm
-      subst increments
-      cases source.2
-      exact ⟨rfl,.nil _⟩
-  | cons item queued inductionHypothesis =>
       cases increments with
-      | nil =>
-          have impossible := source.1
-          simp at impossible
+      | cons _ _ => have h := source.1; simp at h
+      | nil => cases source.2; exact ⟨rfl, .nil _⟩
+  | cons item queued ih =>
+      cases increments with
+      | nil => have h := source.1; simp at h
       | cons increment increments =>
-          rcases source with ⟨lengthEq,run⟩
+          rcases source with ⟨lengthEq, run⟩
           cases run with
           | cons first rest =>
-              have tailLength : queued.length = increments.length := by
-                simpa only [List.length_cons,Nat.succ.injEq] using lengthEq
-              have liftedFirst : RootContinuationStep (Context := Context) program
-                  (evaluationGoals rows ++ final :: sourceOlder)
-                  (evaluationGoals rows ++ final ::
-                    (outerRestores.map Goal.restoreCommit ++ actualOlder))
-                  (item,increment) _ _ _ := ⟨first.1,
-                first.2.lift_argument olderAtoms outerRestores
-                  (ready item List.mem_cons_self)⟩
-              have liftedRest := inductionHypothesis
-                (increments := increments)
-                (ready := fun candidate member =>
-                  ready candidate (List.mem_cons_of_mem item member))
-                (source := ⟨tailLength,rest⟩)
-              exact ⟨lengthEq,.cons liftedFirst liftedRest.2⟩
+              have liftedRest := ih (increments := increments)
+                (fun c m => ready c (List.mem_cons_of_mem item m)) ⟨Nat.succ.inj lengthEq, rest⟩
+              exact ⟨lengthEq, .cons ⟨first.1, first.2.lift_argument olderAtoms outerRestores
+                (ready item List.mem_cons_self)⟩ liftedRest.2⟩
 
 theorem RootContinuationChain.singleton_inv {Context : Type} {program : Program}
     {sourceOlder actualOlder : List Goal} {control : Control}
@@ -2244,12 +2157,12 @@ theorem RootContinuationChain.singleton_inv {Context : Type} {program : Program}
     cSuppAfter = cSupp ∪ increment ∧
       RootContinuationContract (Context := Context) program sourceOlder actualOlder control
         pSupp cSupp terminals (cSupp ∪ increment) := by
-  rcases source with ⟨_length,run⟩
+  rcases source with ⟨_, run⟩
   cases run with
   | cons head tail =>
       cases tail
-      simpa only [zipSupportIncrements,List.zip_cons_cons,List.zip_nil_left,
-        List.append_nil,RootContinuationStep] using head
+      simpa only [zipSupportIncrements, List.zip_cons_cons, List.zip_nil_left,
+        List.append_nil, RootContinuationStep] using head
 
 theorem RootContinuationChain.singleton_contract {Context : Type} {program : Program}
     {sourceOlder actualOlder : List Goal} {control : Control}
@@ -2259,19 +2172,11 @@ theorem RootContinuationChain.singleton_contract {Context : Type} {program : Pro
       [(control,pSupp)] increments cSupp terminals cSuppAfter) :
     RootContinuationContract (Context := Context) program sourceOlder actualOlder
       control pSupp cSupp terminals cSuppAfter := by
-  cases increments with
-  | nil =>
-      have impossible := source.1
-      simp at impossible
-  | cons increment increments =>
-      have tailNil : increments = [] := by
-        apply List.eq_nil_of_length_eq_zero
-        have lengthEq : 1 = Nat.succ increments.length := by
-          simpa only [List.length_cons,List.length_nil] using source.1
-        omega
-      subst increments
-      obtain ⟨rfl,contract⟩ := RootContinuationChain.singleton_inv source
-      exact contract
+  rcases increments with _ | ⟨increment, _ | _⟩
+  · have h := source.1; simp at h
+  · obtain ⟨rfl, contract⟩ := RootContinuationChain.singleton_inv source
+    exact contract
+  · have h := source.1; simp at h
 
 theorem direct_evaluation_contract {Context : Type} {program : Program}
     {raw after : Control} {sourceOlder actualOlder : List Goal}
@@ -2323,41 +2228,28 @@ theorem root_terminal_chain {Context : Type} (program : Program)
       cSupp outcomes (cSupp ∪ supportIncrement (outcomes.map rawAnswerSupport)) := by
   induction outcomes generalizing queued cSupp with
   | nil =>
-      have queuedNil : queued = [] := by
-        cases queued with
-        | nil => rfl
-        | cons item queued => simp at aligned
-      subst queued
-      exact ⟨rfl,by
-        simpa only [List.map_nil,zipSupportIncrements,List.zip_nil_left,
-          supportIncrement,List.foldr_nil,Finset.union_empty] using
-          (OrderedStateFlatMapRel.nil
-            (step := RootContinuationStep (Context := Context) program [] []) cSupp)⟩
-  | cons outcome outcomes inductionHypothesis =>
+      cases queued with
+      | cons _ _ => simp at aligned
+      | nil =>
+          exact ⟨rfl, by
+            simpa only [List.map_nil, zipSupportIncrements, List.zip_nil_left,
+              supportIncrement, List.foldr_nil, Finset.union_empty] using
+              (OrderedStateFlatMapRel.nil
+                (step := RootContinuationStep (Context := Context) program [] []) cSupp)⟩
+  | cons outcome outcomes ih =>
       cases queued with
       | nil => simp at aligned
       | cons item queued =>
-        rcases item with ⟨actualOutcome,pSupp⟩
-        simp only [List.map_cons,List.cons.injEq] at aligned
-        rcases aligned with ⟨actualEq,tailAligned⟩
-        subst actualOutcome
-        have head := root_terminal_contract (Context := Context) program outcome
-          pSupp cSupp
-          (ready outcome List.mem_cons_self).1 (ready outcome List.mem_cons_self).2
-        have tail := inductionHypothesis
-          queued (cSupp := cSupp ∪ rawAnswerSupport outcome) tailAligned
-          (fun candidate member => ready candidate (List.mem_cons_of_mem _ member))
-        have headStep :
-            RootContinuationStep (Context := Context) program [] []
-              ((outcome,pSupp),rawAnswerSupport outcome)
-              cSupp [outcome] (cSupp ∪ rawAnswerSupport outcome) := ⟨rfl,head⟩
-        refine ⟨?_,?_⟩
-        · simpa only [List.length_cons,List.length_map] using
-            congrArg Nat.succ tail.1
-        simpa only [List.map_cons,zipSupportIncrements,List.zip_cons_cons,
-          List.singleton_append,supportIncrement,List.foldr_cons,Finset.union_assoc] using
-            (OrderedStateFlatMapRel.cons
-              (step := RootContinuationStep (Context := Context) program [] []) headStep tail.2)
+          rcases item with ⟨actualOutcome, pSupp⟩
+          simp only [List.map_cons, List.cons.injEq] at aligned
+          obtain ⟨actualEq, tailAligned⟩ := aligned
+          subst actualOutcome
+          have head := root_terminal_contract (Context := Context) program outcome pSupp cSupp
+            (ready outcome List.mem_cons_self).1 (ready outcome List.mem_cons_self).2
+          have tail := ih queued (cSupp := cSupp ∪ rawAnswerSupport outcome) tailAligned
+            (fun c m => ready c (List.mem_cons_of_mem _ m))
+          simpa only [List.map_cons, List.singleton_append, supportIncrement, List.foldr_cons,
+            Finset.union_assoc] using RootContinuationChain.cons_step head tail
 
 mutual
 /-- Static queue-tail support carried by every outcome of a source subtree.
@@ -2715,6 +2607,27 @@ theorem queuedSelections_fst (base : Finset String)
   | cons row selected inductionHypothesis =>
       simp only [queuedSelections,List.map_cons,inductionHypothesis]
 
+private theorem drain_direct_leaf {Context : Type} {program : Program} {control : Control}
+    {expression destination : Atom} {sourceOlder actualOlder : List Goal}
+    {after : Equations} {pSupp cSupp cSuppAfter : Finset String}
+    {contSupports : List (Finset String)} {terminals : List Control}
+    (atGoal : control.goals = .evaluate expression destination :: sourceOlder)
+    (prepared : ∀ c o, Prepared .eagerValue program c destination o expression
+      (replace c ([.equate expression destination] ++ o)))
+    (ordinary : scopedForm expression = false)
+    (accepted : Refinement control.bindings expression destination (some after))
+    (continuation : RootContinuationChain (Context := Context) program
+      sourceOlder actualOlder [({control with bindings := after, goals := sourceOlder}, pSupp)]
+      contSupports cSupp terminals cSuppAfter) :
+    RootContinuationContract (Context := Context) program sourceOlder actualOlder
+      control pSupp cSupp terminals cSuppAfter :=
+  have t := direct_evaluation_transition (Context := Context) (program := program)
+    (sourceOlder := sourceOlder) (actualOlder := actualOlder)
+    atGoal ordinary (prepared control sourceOlder)
+    (fun actual related => prepared actual (related.restores.map Goal.restoreCommit ++ actualOlder))
+    accepted
+  direct_evaluation_contract t.1 t.2 continuation
+
 mutual
 theorem Evaluation.drain {Context : Type} {program : Program} {control : Control}
     {expression destination : Atom} {sourceOlder : List Goal} {outcomes : List Control}
@@ -2728,59 +2641,24 @@ theorem Evaluation.drain {Context : Type} {program : Program} {control : Control
     RootContinuationContract (Context := Context) program sourceOlder actualOlder
       control pSupp cSupp terminals cSuppAfter := by
   match source with
-  | @Evaluation.variable _ control sourceName slotName sourceOlder after
-      _private atGoal accepted =>
-      have transition := direct_evaluation_transition (Context := Context) (program := program)
-        (sourceOlder := sourceOlder) (actualOlder := actualOlder)
-        atGoal rfl (.variableValue (program := program) sourceName)
-        (fun _actual _related => .variableValue (program := program) sourceName) accepted
-      exact direct_evaluation_contract transition.1 transition.2 continuation
-  | @Evaluation.symbol _ control name destination sourceOlder after
-      _private atGoal accepted =>
-      have transition := direct_evaluation_transition (Context := Context) (program := program)
-        (sourceOlder := sourceOlder) (actualOlder := actualOlder)
-        atGoal rfl (.symbol (program := program) name)
-        (fun _actual _related => .symbol (program := program) name) accepted
-      exact direct_evaluation_contract transition.1 transition.2 continuation
-  | @Evaluation.grounded _ control value destination sourceOlder after
-      _private atGoal accepted =>
-      have transition := direct_evaluation_transition (Context := Context) (program := program)
-        (sourceOlder := sourceOlder) (actualOlder := actualOlder)
-        atGoal rfl (.grounded (program := program) value)
-        (fun _actual _related => .grounded (program := program) value) accepted
-      exact direct_evaluation_contract transition.1 transition.2 continuation
-  | @Evaluation.unit _ control destination sourceOlder after _private atGoal accepted =>
-      have transition := direct_evaluation_transition (Context := Context) (program := program)
-        (sourceOlder := sourceOlder) (actualOlder := actualOlder)
-        atGoal rfl (.tuple (program := program) [] (by simp))
-        (fun _actual _related => .tuple (program := program) [] (by simp)) accepted
-      exact direct_evaluation_contract transition.1 transition.2 continuation
-  | @Evaluation.constructor _ control opened head arguments destination sourceOlder outcomes
-      passive _private atGoal prepared argumentsRun =>
-      have syncParts : PreparedDelimitedRel prepared ∧
-          Arguments.ExtraSynchronized argumentsRun pSupp cSupp contSupports := by
-        simpa only [Evaluation.ExtraSynchronized] using sync
-      have suffix := Arguments.drain (Context := Context) argumentsRun syncParts.2 continuation
-      have ordinary : scopedForm (.expression (.symbol head :: arguments)) = false := by
-        rcases passive.1 with ⟨_io,_known,excluded⟩
-        simp only [scopedForm]
-        split <;> simp_all
-      have transition := DelimitedTransition.of_prepared (Context := Context)
-        (actualOlder := actualOlder) atGoal ordinary prepared syncParts.1
-      exact suffix.prepend transition.2 transition.1
-  | @Evaluation.call _ control opened head arguments destination sourceOlder outcomes
-      defined _private atGoal prepared argumentsRun =>
-      have syncParts : PreparedDelimitedRel prepared ∧
-          Arguments.ExtraSynchronized argumentsRun pSupp cSupp contSupports := by
-        simpa only [Evaluation.ExtraSynchronized] using sync
-      have suffix := Arguments.drain (Context := Context) argumentsRun syncParts.2 continuation
-      have ordinary : scopedForm (.expression (.symbol head :: arguments)) = false := by
-        rcases defined.1 with ⟨_io,_known,excluded⟩
-        simp only [scopedForm]
-        split <;> simp_all
-      have transition := DelimitedTransition.of_prepared (Context := Context)
-        (actualOlder := actualOlder) atGoal ordinary prepared syncParts.1
-      exact suffix.prepend transition.2 transition.1
+  | .variable _ atGoal accepted =>
+      exact drain_direct_leaf atGoal (fun _ _ => .variableValue _) rfl accepted continuation
+  | .symbol _ atGoal accepted =>
+      exact drain_direct_leaf atGoal (fun _ _ => .symbol _) rfl accepted continuation
+  | .grounded _ atGoal accepted =>
+      exact drain_direct_leaf atGoal (fun _ _ => .grounded _) rfl accepted continuation
+  | .unit _ atGoal accepted =>
+      exact drain_direct_leaf atGoal (fun _ _ => .tuple [] (by simp)) rfl accepted continuation
+  | .constructor passive _ atGoal prepared argumentsRun =>
+      have suffix := Arguments.drain (Context := Context) argumentsRun sync.2 continuation
+      have t := DelimitedTransition.of_prepared (Context := Context) (actualOlder := actualOlder)
+        atGoal (ordinary_scopedForm_false passive.1 _) prepared sync.1
+      exact suffix.prepend t.2 t.1
+  | .call defined _ atGoal prepared argumentsRun =>
+      have suffix := Arguments.drain (Context := Context) argumentsRun sync.2 continuation
+      have t := DelimitedTransition.of_prepared (Context := Context) (actualOlder := actualOlder)
+        atGoal (ordinary_scopedForm_false defined.1 _) prepared sync.1
+      exact suffix.prepend t.2 t.1
 termination_by Evaluation.height source
 decreasing_by all_goals simp [Evaluation.height]
 
@@ -2797,40 +2675,20 @@ theorem Arguments.drain {Context : Type} {program : Program} {control : Control}
     RootContinuationContract (Context := Context) program sourceOlder actualOlder
       control pSupp cSupp terminals cSuppAfter := by
   match source with
-  | .nil _atGoal continued =>
-      exact Invocation.drain (Context := Context) continued
-        (by simpa only [Arguments.ExtraSynchronized] using sync) continuation
-  | @Arguments.cons _ control sourceAtom slot rows assembled destination final sourceOlder
-      heads outcomes atGoal first branches =>
-      have syncParts :
-          Evaluation.ExtraSynchronized first pSupp cSupp
-              (ArgumentBranches.headContSupports branches contSupports) ∧
-            ArgumentBranches.ExtraSynchronized branches
-              (Evaluation.queuedOutcomes first pSupp) cSupp contSupports := by
-        simpa only [Arguments.ExtraSynchronized] using sync
+  | .nil _ continued => exact Invocation.drain (Context := Context) continued sync continuation
+  | @Arguments.cons _ _ _ _ rows _ _ final sourceOlder heads _ atGoal first branches =>
       let headsQueued := Evaluation.queuedOutcomes first pSupp
-      have headsAligned : headsQueued.map Prod.fst = heads :=
-        Evaluation.queuedOutcomes_fst first pSupp
-      have branchesContinuation : RootContinuationChain (Context := Context) program
-          sourceOlder actualOlder
-          (ArgumentBranches.queuedOutcomes branches headsQueued)
-          contSupports cSupp terminals cSuppAfter := by
-        simpa only [Arguments.queuedOutcomes,headsQueued] using continuation
+      have headsAligned : headsQueued.map Prod.fst = heads := Evaluation.queuedOutcomes_fst first pSupp
       have headsOuter := ArgumentBranches.drain (Context := Context) branches headsQueued
-        headsAligned syncParts.2 branchesContinuation
+        headsAligned sync.2 continuation
       intro supply world parents scope actual context origins pending related frontier root
         pendingEq collectedEq
       have readyQueued : ∀ item ∈ headsQueued,
-          item.1.goals = evaluationGoals rows ++ final :: sourceOlder := by
-        intro item member
-        have rawMember : item.1 ∈ heads := by
-          rw [← headsAligned]
-          exact List.mem_map_of_mem member
-        exact (first.outcomes_ready item.1 rawMember).1
-      have headsChild := headsOuter.lift_argument related.older_atoms related.restores
-        readyQueued
-      have firstContract := Evaluation.drain (Context := Context) first syncParts.1 headsChild
-      exact firstContract supply world parents scope actual context origins pending
+          item.1.goals = evaluationGoals rows ++ final :: sourceOlder := fun item m =>
+        (first.outcomes_ready item.1 (headsAligned ▸ List.mem_map_of_mem m)).1
+      exact Evaluation.drain (Context := Context) first sync.1
+        (headsOuter.lift_argument related.older_atoms related.restores readyQueued)
+        supply world parents scope actual context origins pending
         (related.enter_argument atGoal) frontier root pendingEq collectedEq
 termination_by Arguments.height source
 decreasing_by all_goals simp [Arguments.height]
@@ -2852,75 +2710,30 @@ theorem ArgumentBranches.drain {Context : Type} {program : Program}
       cSupp terminals cSuppAfter := by
   match source with
   | .nil =>
-      have headsQueuedNil : headsQueued = [] := by
-        cases headsQueued with
-        | nil => rfl
-        | cons item rest => simp at aligned
-      subst headsQueued
-      have contSupportsNil : contSupports = [] := by
-        apply List.eq_nil_of_length_eq_zero
-        simpa only [ArgumentBranches.queuedOutcomes,List.length_nil] using continuation.1.symm
-      subst contSupports
-      simpa only [ArgumentBranches.queuedOutcomes,
-        ArgumentBranches.headContSupports] using continuation
-  | @ArgumentBranches.cons _ head heads rows assembled destination final sourceOlder
-      children rest first remaining =>
+      cases headsQueued with
+      | cons _ _ => simp at aligned
+      | nil =>
+          cases contSupports with
+          | cons _ _ => have h := continuation.1; simp [ArgumentBranches.queuedOutcomes] at h
+          | nil => simpa only [ArgumentBranches.queuedOutcomes, ArgumentBranches.headContSupports]
+              using continuation
+  | @ArgumentBranches.cons _ head _ _ _ _ _ _ children _ first remaining =>
       cases headsQueued with
       | nil => simp at aligned
       | cons queuedHead restQueued =>
-          rcases queuedHead with ⟨actualHead,headPSupp⟩
-          simp only [List.map_cons,List.cons.injEq] at aligned
-          rcases aligned with ⟨headEq,restAligned⟩
-          let firstCont := contSupports.take children.length
-          let restCont := contSupports.drop children.length
-          have contLength : contSupports.length = (children ++ rest).length := by
-            have queuedLength := congrArg List.length
-              (ArgumentBranches.queuedOutcomes_fst
-                (.cons first remaining) ((actualHead,headPSupp) :: restQueued)
-                (by simp only [List.map_cons,headEq,restAligned]))
-            simp only [List.length_map] at queuedLength
-            exact continuation.1.symm.trans queuedLength
-          have contEq : firstCont ++ restCont = contSupports := by
-            exact List.take_append_drop children.length contSupports
-          have firstContLength : firstCont.length = children.length := by
-            simp only [firstCont,List.length_take,List.length_append] at contLength ⊢
-            omega
-          have firstQueuedLength :
-              (Arguments.queuedOutcomes first headPSupp).length = firstCont.length := by
-            have firstLength := congrArg List.length
-              (Arguments.queuedOutcomes_fst first headPSupp)
-            simpa only [List.length_map,firstContLength] using firstLength
-          have repacked : RootContinuationChain (Context := Context) program
-              sourceOlder actualOlder
-              (Arguments.queuedOutcomes first headPSupp ++
-                ArgumentBranches.queuedOutcomes remaining restQueued)
-              (firstCont ++ restCont) cSupp terminals cSuppAfter := by
-            simpa only [ArgumentBranches.queuedOutcomes,contEq] using continuation
-          obtain ⟨middle,firstTerminals,restTerminals,rfl,firstChain,restChain⟩ :=
-            repacked.split_append firstQueuedLength
-          have middleEq := firstChain.cSuppAfter_eq
-          subst middle
-          have syncParts :
-              Arguments.ExtraSynchronized first headPSupp cSupp firstCont ∧
-                ArgumentBranches.ExtraSynchronized remaining restQueued
-                  (cSupp ∪ supportIncrement firstCont) restCont := by
-            simpa only [ArgumentBranches.ExtraSynchronized,firstCont,restCont] using sync
-          have firstContract := Arguments.drain (Context := Context) first syncParts.1 firstChain
+          rcases queuedHead with ⟨actualHead, headPSupp⟩
+          simp only [List.map_cons, List.cons.injEq] at aligned
+          obtain ⟨headEq, restAligned⟩ := aligned
+          have leftLen : (Arguments.queuedOutcomes first headPSupp).length = children.length := by
+            simpa only [List.length_map] using
+              congrArg List.length (Arguments.queuedOutcomes_fst first headPSupp)
+          obtain ⟨firstTerminals, restTerminals, rfl, firstChain, restChain⟩ :=
+            RootContinuationChain.split_take_drop continuation leftLen
+          have firstContract := Arguments.drain (Context := Context) first sync.1 firstChain
           have restResult := ArgumentBranches.drain (Context := Context) remaining
-            restQueued restAligned syncParts.2 restChain
+            restQueued restAligned sync.2 restChain
           subst actualHead
-          have headStep : RootContinuationStep (Context := Context) program
-              sourceOlder actualOlder
-              ((head,headPSupp),supportIncrement firstCont) cSupp firstTerminals
-              (cSupp ∪ supportIncrement firstCont) := ⟨rfl,firstContract⟩
-          refine ⟨?_,?_⟩
-          · simpa only [ArgumentBranches.headContSupports,List.length_cons] using
-              congrArg Nat.succ restResult.1
-          · simpa only [ArgumentBranches.headContSupports,firstCont,restCont,
-              zipSupportIncrements,List.zip_cons_cons,List.singleton_append] using
-              (OrderedStateFlatMapRel.cons
-                (step := RootContinuationStep (Context := Context) program
-                  sourceOlder actualOlder) headStep restResult.2)
+          exact RootContinuationChain.cons_step firstContract restResult
 termination_by ArgumentBranches.height source
 decreasing_by all_goals simp [ArgumentBranches.height]
 
@@ -2937,89 +2750,54 @@ theorem Invocation.drain {Context : Type} {program : Program} {control : Control
     RootContinuationContract (Context := Context) program sourceOlder actualOlder
       control pSupp cSupp terminals cSuppAfter := by
   match source with
-  | @Invocation.constructor _ control head arguments destination sourceOlder after
-      _passive _private atGoal accepted =>
-      have transition : DelimitedTransition (Context := Context) program
-          sourceOlder actualOlder control
-          {control with bindings := after,goals := sourceOlder} :=
-        DelimitedTransition.accepted atGoal accepted
-      have trace : BranchTrace program control []
-          {control with bindings := after,goals := sourceOlder} :=
-        .accepted atGoal accepted (.refl _)
-      exact direct_evaluation_contract transition trace continuation
+  | .constructor _ _ atGoal accepted =>
+      exact direct_evaluation_contract (DelimitedTransition.accepted atGoal accepted)
+        (.accepted atGoal accepted (.refl _)) continuation
   | @Invocation.equations _ control extra head arguments destination sourceOlder
-      environment selected outcomes defined _private atGoal resolved _supported coverage
-      _nonempty bodies =>
-      have syncParts :
-          (protectControl control (control.support ∪ pSupp ∪ cSupp)).reserved =
-              (protectControl control extra).reserved ∧
-            Bodies.ExtraSynchronized bodies pSupp cSupp contSupports := by
-        simpa only [Invocation.ExtraSynchronized] using sync
-      have bodiesChain := Bodies.drain (Context := Context) bodies syncParts.2 continuation
+      environment selected _ defined _ atGoal resolved _ coverage _ bodies =>
+      have bodiesChain := Bodies.drain (Context := Context) bodies sync.2 continuation
       intro supply world parents scope actual context origins pending related frontier root
         pendingEq collectedEq
       have supportEq := related.collectionSupport_eq world parents scope context origins
         pending frontier root
-      rw [pendingEq,collectedEq] at supportEq
+      rw [pendingEq, collectedEq] at supportEq
       have synchronized :
           (protectControl actual (collectionSupport
-            (⟨world,scope :: parents⟩ : CollectionConfiguration Context))).reserved =
+            (⟨world, scope :: parents⟩ : CollectionConfiguration Context))).reserved =
             (protectControl control extra).reserved := by
-        calc
-          _ = (protectControl control
-                (control.support ∪ pSupp ∪ cSupp)).reserved := by
-              simp only [protectControl,related.reserved,supportEq]
-          _ = _ := syncParts.1
+        simpa only [protectControl, related.reserved, supportEq] using sync.1
       have ordinary : head ≠ "parse" := by
-        intro same
-        subst head
-        have unknown := defined.1.2.1
-        simp [Mettapedia.Languages.MeTTa.PeTTa.StdLib.known] at unknown
+        rintro rfl
+        simpa [Mettapedia.Languages.MeTTa.PeTTa.StdLib.known] using defined.1.2.1
       have declared : program.equations.any (·.head == head) = true := by
-        obtain ⟨equation,member,same⟩ := defined.2
-        exact List.any_eq_true.mpr ⟨equation,member,by simp [same]⟩
+        obtain ⟨equation, member, same⟩ := defined.2
+        exact List.any_eq_true.mpr ⟨equation, member, by simp [same]⟩
       have equationPath := related.equations_step atGoal resolved ordinary
         defined.1.2.1 defined.1.1 declared coverage supply world parents scope context
         origins pending frontier synchronized
-      let actualChoices := selected.map fun row =>
-        (row.1,delimitedClauseChoice actual.cutBoundary related.restores actualOlder row.2)
       let enteredWork := selected.map
         (enteredEquationWork actual.cutBoundary related.restores actualOlder
           pending.length context origins)
       let enteredScope : CollectionScope Context :=
-        { frontier := enteredWork ++ pending
-          collected := scope.collected
-          caller := scope.caller }
+        { frontier := enteredWork ++ pending, collected := scope.collected, caller := scope.caller }
       have workRelated : QueuedWorkRel program sourceOlder actualOlder control origins pending
           (queuedSelections pSupp selected) enteredWork := by
-        simpa only [pendingEq,enteredWork] using
+        simpa only [pendingEq, enteredWork] using
           (Bodies.queuedWorkRel bodies related atGoal resolved coverage
-            (fun _ member => member) origins pending context)
-      obtain ⟨answers,answersRelated,supportAfter,afterPath⟩ :=
-        bodiesChain.run_queue workRelated supply world parents enteredScope rfl
-          (by simpa only [enteredScope] using root)
-          (by
-            change collectedSupport parents scope = cSupp
-            exact collectedEq)
-      refine ⟨answers,answersRelated,by simpa only [enteredScope] using supportAfter,?_⟩
-      have beforePath : ScopedSourcePath .eagerValue program
-          (supply,⟨world,scope :: parents⟩) []
-          (supply,⟨world,enteredScope :: parents⟩) := by
-        have sameWork :
-            actualChoices.map (fun row =>
-              (predicateEntry pending.length row.2,context,origins ++ [row.1])) =
-              enteredWork := by
-          dsimp only [actualChoices,enteredWork,enteredEquationWork]
-          rw [List.map_map]
-          apply List.map_congr_left
-          intro row _member
-          rcases row with ⟨position,selectedControl⟩
-          rfl
-        dsimp only at equationPath
-        rw [sameWork] at equationPath
-        simpa only [enteredScope] using equationPath.toScoped
-      have joined := beforePath.trans afterPath
-      simpa only [List.nil_append,enteredScope] using joined
+            (fun _ m => m) origins pending context)
+      obtain ⟨answers, answersRelated, supportAfter, afterPath⟩ :=
+        bodiesChain.run_queue workRelated supply world parents enteredScope rfl root collectedEq
+      have sameWork :
+          (selected.map fun row =>
+            (row.1, delimitedClauseChoice actual.cutBoundary related.restores actualOlder row.2)).map
+            (fun row => (predicateEntry pending.length row.2, context, origins ++ [row.1])) =
+            enteredWork := by
+        simp only [enteredWork, List.map_map]
+        rfl
+      dsimp only at equationPath
+      rw [sameWork] at equationPath
+      exact ⟨answers, answersRelated, supportAfter,
+        by simpa only [List.nil_append, enteredScope] using equationPath.toScoped.trans afterPath⟩
 termination_by Invocation.height source
 decreasing_by all_goals simp [Invocation.height]
 
@@ -3037,59 +2815,18 @@ theorem Bodies.drain {Context : Type} {program : Program} {destination : Atom}
       cSupp terminals cSuppAfter := by
   match source with
   | .nil =>
-      have contSupportsNil : contSupports = [] := by
-        apply List.eq_nil_of_length_eq_zero
-        simpa only [Bodies.queuedOutcomes,List.length_nil] using continuation.1.symm
-      subst contSupports
-      simpa only [Bodies.queuedOutcomes,queuedSelections,Bodies.headContSupports]
-        using continuation
-  | @Bodies.cons _ destination sourceOlder position selected remaining body children rest
-      atGoal first later =>
+      cases contSupports with
+      | cons _ _ => have h := continuation.1; simp [Bodies.queuedOutcomes] at h
+      | nil => simpa only [Bodies.queuedOutcomes, queuedSelections, Bodies.headContSupports]
+          using continuation
+  | @Bodies.cons _ _ _ _ _ remaining _ children _ _ first later =>
       let pSuppHead := remaining.foldr (fun row names => row.2.support ∪ names) pSupp
-      let firstCont := contSupports.take children.length
-      let restCont := contSupports.drop children.length
-      have contLength : contSupports.length = (children ++ rest).length := by
-        have queuedLength := congrArg List.length (Bodies.queuedOutcomes_fst
-          (.cons (position := position) atGoal first later) pSupp)
-        simp only [List.length_map] at queuedLength
-        exact continuation.1.symm.trans queuedLength
-      have contEq : firstCont ++ restCont = contSupports :=
-        List.take_append_drop children.length contSupports
-      have firstContLength : firstCont.length = children.length := by
-        simp only [firstCont,List.length_take,List.length_append] at contLength ⊢
-        omega
-      have firstQueuedLength :
-          (Evaluation.queuedOutcomes first pSuppHead).length = firstCont.length := by
-        have firstLength := Evaluation.queuedOutcomes_length first pSuppHead
-        exact firstLength.trans firstContLength.symm
-      have repacked : RootContinuationChain (Context := Context) program
-          sourceOlder actualOlder
-          (Evaluation.queuedOutcomes first pSuppHead ++ Bodies.queuedOutcomes later pSupp)
-          (firstCont ++ restCont) cSupp terminals cSuppAfter := by
-        simpa only [Bodies.queuedOutcomes,pSuppHead,contEq] using continuation
-      obtain ⟨middle,firstTerminals,restTerminals,rfl,firstChain,restChain⟩ :=
-        repacked.split_append firstQueuedLength
-      have middleEq := firstChain.cSuppAfter_eq
-      subst middle
-      have syncParts :
-          Evaluation.ExtraSynchronized first pSuppHead cSupp firstCont ∧
-            Bodies.ExtraSynchronized later pSupp
-              (cSupp ∪ supportIncrement firstCont) restCont := by
-        simpa only [Bodies.ExtraSynchronized,pSuppHead,firstCont,restCont] using sync
-      have firstContract := Evaluation.drain (Context := Context) first syncParts.1 firstChain
-      have restResult := Bodies.drain (Context := Context) later syncParts.2 restChain
-      have headStep : RootContinuationStep (Context := Context) program
-          sourceOlder actualOlder
-          ((selected,pSuppHead),supportIncrement firstCont) cSupp firstTerminals
-          (cSupp ∪ supportIncrement firstCont) := ⟨rfl,firstContract⟩
-      refine ⟨?_,?_⟩
-      · simpa only [queuedSelections,Bodies.headContSupports,List.length_cons] using
-          congrArg Nat.succ restResult.1
-      · simpa only [queuedSelections,Bodies.headContSupports,pSuppHead,firstCont,restCont,
-          zipSupportIncrements,List.zip_cons_cons,List.singleton_append] using
-          (OrderedStateFlatMapRel.cons
-            (step := RootContinuationStep (Context := Context) program
-              sourceOlder actualOlder) headStep restResult.2)
+      obtain ⟨firstTerminals, restTerminals, rfl, firstChain, restChain⟩ :=
+        RootContinuationChain.split_take_drop continuation
+          (Evaluation.queuedOutcomes_length first pSuppHead)
+      exact RootContinuationChain.cons_step
+        (Evaluation.drain (Context := Context) first sync.1 firstChain)
+        (Bodies.drain (Context := Context) later sync.2 restChain)
 termination_by Bodies.height source
 decreasing_by all_goals simp [Bodies.height]
 end
@@ -3132,26 +2869,12 @@ def Evaluation.Allocated {program : Program} {control : Control} {expression des
     (source : Evaluation program control expression destination older outcomes)
     (sourcePrefix sourcePending : List Atom) : Prop :=
   match source with
-  | .variable privateDestination _atGoal _accepted =>
-      privateDestination.name ∉ HE.Spec.Type.Presentation.TypeSubst.typeVarsList
+  | .variable pd _ _ | .symbol pd _ _ | .grounded pd _ _ | .unit pd _ _ =>
+      pd.name ∉ HE.Spec.Type.Presentation.TypeSubst.typeVarsList
         (sourcePrefix ++ expression :: sourcePending)
-  | .symbol privateDestination _atGoal _accepted =>
-      privateDestination.name ∉ HE.Spec.Type.Presentation.TypeSubst.typeVarsList
-        (sourcePrefix ++ expression :: sourcePending)
-  | .grounded privateDestination _atGoal _accepted =>
-      privateDestination.name ∉ HE.Spec.Type.Presentation.TypeSubst.typeVarsList
-        (sourcePrefix ++ expression :: sourcePending)
-  | .unit privateDestination _atGoal _accepted =>
-      privateDestination.name ∉ HE.Spec.Type.Presentation.TypeSubst.typeVarsList
-        (sourcePrefix ++ expression :: sourcePending)
-  | @Evaluation.constructor _ _ _ head _ _ _ _ _ privateDestination _atGoal _prepared
-      argumentsRun =>
-      privateDestination.name ∉ HE.Spec.Type.Presentation.TypeSubst.typeVarsList
-          (sourcePrefix ++ expression :: sourcePending) ∧
-        argumentsRun.Allocated sourcePrefix [.symbol head] sourcePending
-  | @Evaluation.call _ _ _ head _ _ _ _ _ privateDestination _atGoal _prepared
-      argumentsRun =>
-      privateDestination.name ∉ HE.Spec.Type.Presentation.TypeSubst.typeVarsList
+  | @Evaluation.constructor _ _ _ head _ _ _ _ _ pd _ _ argumentsRun
+  | @Evaluation.call _ _ _ head _ _ _ _ _ pd _ _ argumentsRun =>
+      pd.name ∉ HE.Spec.Type.Presentation.TypeSubst.typeVarsList
           (sourcePrefix ++ expression :: sourcePending) ∧
         argumentsRun.Allocated sourcePrefix [.symbol head] sourcePending
 
@@ -3297,10 +3020,8 @@ theorem inputInstances_weaken
     {sources : List Atom} {inputs : List Entry.Value}
     (instances : List.Forall₂ (InputInstance program scope) sources inputs)
     (included : ∀ name ∈ scope, name ∈ targetScope) :
-    List.Forall₂ (InputInstance program targetScope) sources inputs := by
-  induction instances with
-  | nil => exact .nil
-  | cons one _rest ih => exact .cons (one.weaken included) ih
+    List.Forall₂ (InputInstance program targetScope) sources inputs :=
+  instances.imp fun _ _ one => one.weaken included
 
 /-- Reading an already materialized term in a later passive frame is
 composition of passive materializers under the stable-data rebuild policy. -/
@@ -3505,15 +3226,20 @@ theorem SupportRel.of_prepared
     (supported : SupportRel scope live incoming hePacket sourcePacket control)
     (prepared : Mettapedia.Languages.MeTTa.PeTTa.EagerDFS.Destination.Source.Prepared
       policy program control destination older expression opened) :
-    SupportRel scope live incoming hePacket sourcePacket opened := by
-  have same := Mettapedia.Languages.MeTTa.Translation.OpenRecursive.Prepared.persistentSupport_eq
-    prepared
-  refine ⟨?_,?_,?_,?_,?_⟩ <;> intro name member <;> rw [same]
-  · exact supported.scope name member
-  · exact supported.live name member
-  · exact supported.incoming name member
-  · exact supported.hePacket name member
-  · exact supported.sourcePacket name member
+    SupportRel scope live incoming hePacket sourcePacket opened :=
+  supported.mono (by rw [Prepared.persistentSupport_eq prepared])
+
+private theorem SupportRel.map_packets
+    {scope : List String} {live : List Atom} {incoming : HE.Bindings}
+    {he₁ he₂ src₁ src₂ : List Atom} {control : Control}
+    (supported : SupportRel scope live incoming he₁ src₁ control)
+    (hHe : ∀ name ∈ HE.Spec.Type.Presentation.TypeSubst.typeVarsList he₂,
+      name ∈ HE.Spec.Type.Presentation.TypeSubst.typeVarsList he₁)
+    (hSrc : ∀ name ∈ HE.Spec.Type.Presentation.TypeSubst.typeVarsList src₂,
+      name ∈ HE.Spec.Type.Presentation.TypeSubst.typeVarsList src₁) :
+    SupportRel scope live incoming he₂ src₂ control :=
+  ⟨supported.scope, supported.live, supported.incoming,
+   fun n m => supported.hePacket n (hHe n m), fun n m => supported.sourcePacket n (hSrc n m)⟩
 
 /-- Replacing one expression coordinate by its child vector does not change
 the finite support required by the comparison. -/
@@ -3526,20 +3252,14 @@ theorem SupportRel.decompose
       (sourceFront ++ .expression sourceChildren :: sourcePending) control) :
     SupportRel scope live incoming
       (heFront ++ heChildren ++ hePending)
-      (sourceFront ++ sourceChildren ++ sourcePending) control := by
-  refine ⟨supported.scope,supported.live,supported.incoming,?_,?_⟩
-  · intro name member
-    apply supported.hePacket
-    simpa only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
+      (sourceFront ++ sourceChildren ++ sourcePending) control :=
+  supported.map_packets
+    (fun _ m => by simpa only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
       HE.Spec.Type.Presentation.TypeSubst.typeVarsList,
-      HE.Spec.Type.Presentation.TypeSubst.typeVars,List.mem_append,List.mem_cons,
-      List.append_assoc] using member
-  · intro name member
-    apply supported.sourcePacket
-    simpa only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
+      HE.Spec.Type.Presentation.TypeSubst.typeVars, List.mem_append, List.append_assoc] using m)
+    (fun _ m => by simpa only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
       HE.Spec.Type.Presentation.TypeSubst.typeVarsList,
-      HE.Spec.Type.Presentation.TypeSubst.typeVars,List.mem_append,List.mem_cons,
-      List.append_assoc] using member
+      HE.Spec.Type.Presentation.TypeSubst.typeVars, List.mem_append, List.append_assoc] using m)
 
 theorem SupportRel.assemble
     {scope : List String} {live : List Atom} {incoming : HE.Bindings}
@@ -3550,20 +3270,14 @@ theorem SupportRel.assemble
       (sourceFront ++ sourceChildren ++ sourcePending) control) :
     SupportRel scope live incoming
       (heFront ++ .expression heChildren :: hePending)
-      (sourceFront ++ .expression sourceChildren :: sourcePending) control := by
-  refine ⟨supported.scope,supported.live,supported.incoming,?_,?_⟩
-  · intro name member
-    apply supported.hePacket
-    simpa only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
+      (sourceFront ++ .expression sourceChildren :: sourcePending) control :=
+  supported.map_packets
+    (fun _ m => by simpa only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
       HE.Spec.Type.Presentation.TypeSubst.typeVarsList,
-      HE.Spec.Type.Presentation.TypeSubst.typeVars,List.mem_append,List.mem_cons,
-      List.append_assoc] using member
-  · intro name member
-    apply supported.sourcePacket
-    simpa only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
+      HE.Spec.Type.Presentation.TypeSubst.typeVars, List.mem_append, List.append_assoc] using m)
+    (fun _ m => by simpa only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
       HE.Spec.Type.Presentation.TypeSubst.typeVarsList,
-      HE.Spec.Type.Presentation.TypeSubst.typeVars,List.mem_append,List.mem_cons,
-      List.append_assoc] using member
+      HE.Spec.Type.Presentation.TypeSubst.typeVars, List.mem_append, List.append_assoc] using m)
 
 theorem SupportRel.readCoordinate
     {program : Program} {scope : List String} {live : List Atom} {incoming : HE.Bindings}
@@ -3576,21 +3290,16 @@ theorem SupportRel.readCoordinate
     SupportRel scope live incoming
       (heFront ++ (frame.read HE.Spec.Eval.Completed.Policy.unmarked input).erase :: hePending)
       sourcePacket control := by
-  refine ⟨supported.scope,supported.live,supported.incoming,?_,supported.sourcePacket⟩
+  refine ⟨supported.scope, supported.live, supported.incoming, ?_, supported.sourcePacket⟩
   intro name member
   simp only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
-    HE.Spec.Type.Presentation.TypeSubst.typeVarsList,List.mem_append] at member
-  rcases member with frontMember | tailMember
-  · apply supported.hePacket
-    simp only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
-      HE.Spec.Type.Presentation.TypeSubst.typeVarsList,List.mem_append]
-    exact Or.inl frontMember
-  · rcases tailMember with valueMember | pendingMember
-    · exact supported.scope name (code.vars_covered name valueMember)
-    · apply supported.hePacket
-      simp only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
-        HE.Spec.Type.Presentation.TypeSubst.typeVarsList,List.mem_append]
-      exact Or.inr (Or.inr pendingMember)
+    HE.Spec.Type.Presentation.TypeSubst.typeVarsList, List.mem_append] at member
+  rcases member with frontMember | valueMember | pendingMember
+  · exact supported.hePacket name (by simp only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
+      HE.Spec.Type.Presentation.TypeSubst.typeVarsList, List.mem_append]; exact Or.inl frontMember)
+  · exact supported.scope name (code.vars_covered name valueMember)
+  · exact supported.hePacket name (by simp only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
+      HE.Spec.Type.Presentation.TypeSubst.typeVarsList, List.mem_append]; exact Or.inr (Or.inr pendingMember))
 
 theorem SupportRel.unfocus
     {scope : List String} {live : List Atom} {incoming : HE.Bindings}
@@ -3599,18 +3308,14 @@ theorem SupportRel.unfocus
     (supported : SupportRel scope live incoming
       (query :: heFront ++ hePending) (sourceQuery :: sourceFront ++ sourcePending) control) :
     SupportRel scope live incoming
-      (heFront ++ query :: hePending) (sourceFront ++ sourceQuery :: sourcePending) control := by
-  refine ⟨supported.scope,supported.live,supported.incoming,?_,?_⟩
-  · intro name member
-    apply supported.hePacket
-    simpa only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
-      HE.Spec.Type.Presentation.TypeSubst.typeVarsList,List.mem_append,
-      or_comm,or_left_comm,or_assoc] using member
-  · intro name member
-    apply supported.sourcePacket
-    simpa only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
-      HE.Spec.Type.Presentation.TypeSubst.typeVarsList,List.mem_append,
-      or_comm,or_left_comm,or_assoc] using member
+      (heFront ++ query :: hePending) (sourceFront ++ sourceQuery :: sourcePending) control :=
+  supported.map_packets
+    (fun _ m => by simpa only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
+      HE.Spec.Type.Presentation.TypeSubst.typeVarsList, List.mem_append,
+      or_comm, or_left_comm, or_assoc] using m)
+    (fun _ m => by simpa only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
+      HE.Spec.Type.Presentation.TypeSubst.typeVarsList, List.mem_append,
+      or_comm, or_left_comm, or_assoc] using m)
 
 /-- One completed occurrence retains a single joint model for its evaluated
 prefix, returned value and caller packet.  It also carries only the persistent
@@ -3736,10 +3441,8 @@ theorem outcomes_rebase
     (related : List.Forall₂ (OutcomeRel program middleScope hePrefix sourcePrefix
       hePending sourcePending destination older middle) results sources) :
     List.Forall₂ (OutcomeRel program scope hePrefix sourcePrefix hePending sourcePending
-      destination older before) results sources := by
-  induction related with
-  | nil => exact .nil
-  | cons one _rest ih => exact .cons (one.rebase scopeIncluded monotone) ih
+      destination older before) results sources :=
+  related.imp fun _ _ one => one.rebase scopeIncluded monotone
 
 theorem outcomes_not_stopped
     {program : Program} {scope : List String}
@@ -3826,6 +3529,36 @@ theorem assemblePrefix_empty_open {program : Program} {scope : List String}
         simpa only [Entry.Value.erase] using NoErrorSymbol.tuple_clean safeAtoms
       simp only [tuplePrepend,clean,Bool.false_eq_true,↓reduceIte]
 
+private theorem read_expression (environment : Environment) (atoms : List Atom) :
+    read environment (.expression atoms) = .expression (atoms.map (read environment)) := by
+  simp only [read_eq_applyTypeValuation, HE.Spec.Type.RuntimeRefinement.applyTypeValuation]
+  exact congrArg Atom.expression (List.map_congr_left fun a _ =>
+    (read_eq_applyTypeValuation environment a).symm)
+
+/-- Naturality of joint observation equality under any tuple transformation that
+commutes with both HE valuations and source environment readouts. -/
+private theorem joint_packet_map {incoming : HE.Bindings} {before : Equations}
+    {he₁ he₂ src₁ src₂ : List Atom} (f : List Atom → List Atom)
+    (hHe : ∀ v, f (he₁.map (HE.Spec.Type.RuntimeRefinement.applyTypeValuation v)) =
+      he₂.map (HE.Spec.Type.RuntimeRefinement.applyTypeValuation v))
+    (hSrc : ∀ e, f (src₁.map (read e)) = src₂.map (read e))
+    (related : HE.Spec.Bindings.ScopeObservation.observedTuples incoming he₁ =
+      solutionTuples before src₁) :
+    HE.Spec.Bindings.ScopeObservation.observedTuples incoming he₂ =
+      solutionTuples before src₂ := by
+  have imageEq : f '' HE.Spec.Bindings.ScopeObservation.observedTuples incoming he₁ =
+      f '' solutionTuples before src₁ := congrArg (Set.image f) related
+  ext values
+  have memIff : values ∈ f '' HE.Spec.Bindings.ScopeObservation.observedTuples incoming he₁ ↔
+      values ∈ f '' solutionTuples before src₁ := by rw [imageEq]
+  constructor
+  · rintro ⟨v, mv, rfl⟩
+    obtain ⟨t, ⟨e, se, rfl⟩, hft⟩ := memIff.mp ⟨_, ⟨v, mv, rfl⟩, hHe v⟩
+    exact ⟨e, se, (hSrc e).symm.trans hft⟩
+  · rintro ⟨e, se, rfl⟩
+    obtain ⟨t, ⟨v, mv, rfl⟩, hft⟩ := memIff.mpr ⟨_, ⟨e, se, rfl⟩, hSrc e⟩
+    exact ⟨v, mv, (hHe v).symm.trans hft⟩
+
 /-- Expanding one expression coordinate back into its children preserves the
 same joint model.  Both the already evaluated prefix and the child vector may
 use different private names, so their lengths are recorded independently. -/
@@ -3839,50 +3572,14 @@ theorem joint_packet_decompose
     HE.Spec.Bindings.ScopeObservation.observedTuples incoming
         (heFront ++ heChildren ++ hePending) =
       solutionTuples before (sourceFront ++ sourceChildren ++ sourcePending) := by
-  have expressionRead (environment : Environment) (atoms : List Atom) :
-      read environment (.expression atoms) = .expression (atoms.map (read environment)) := by
-    simp only [read_eq_applyTypeValuation,HE.Spec.Type.RuntimeRefinement.applyTypeValuation]
-    exact congrArg Atom.expression (List.map_congr_left fun atom _ =>
-      (read_eq_applyTypeValuation environment atom).symm)
-  ext values
-  constructor
-  · rintro ⟨valuation,model,returned⟩
-    have assembled : (heFront ++ .expression heChildren :: hePending).map
-        (HE.Spec.Type.RuntimeRefinement.applyTypeValuation valuation) ∈
-        solutionTuples before (sourceFront ++ .expression sourceChildren :: sourcePending) := by
-      rw [← related]
-      exact ⟨valuation,model,rfl⟩
-    obtain ⟨environment,solved,same⟩ := assembled
-    simp only [List.map_append,List.map_cons,expressionRead,
-      HE.Spec.Type.RuntimeRefinement.applyTypeValuation] at same
-    obtain ⟨frontSame,restSame⟩ := List.append_inj same (by
-      simpa only [List.length_map] using frontLength.symm)
-    have expressionSame := (List.cons.inj restSame).1
-    have childrenSame : heChildren.map
-        (HE.Spec.Type.RuntimeRefinement.applyTypeValuation valuation) =
-        sourceChildren.map (read environment) := Atom.expression.inj expressionSame.symm
-    have pendingSame := (List.cons.inj restSame).2
-    refine ⟨environment,solved,?_⟩
-    simpa only [List.map_append,frontSame,childrenSame,pendingSame] using returned
-  · rintro ⟨environment,model,returned⟩
-    have assembled : (sourceFront ++ .expression sourceChildren :: sourcePending).map
-        (read environment) ∈
-        HE.Spec.Bindings.ScopeObservation.observedTuples incoming
-          (heFront ++ .expression heChildren :: hePending) := by
-      rw [related]
-      exact ⟨environment,model,rfl⟩
-    obtain ⟨valuation,solved,same⟩ := assembled
-    simp only [List.map_append,List.map_cons,expressionRead,
-      HE.Spec.Type.RuntimeRefinement.applyTypeValuation] at same
-    obtain ⟨frontSame,restSame⟩ := List.append_inj same (by
-      simpa only [List.length_map] using frontLength)
-    have expressionSame := (List.cons.inj restSame).1
-    have childrenSame : sourceChildren.map (read environment) =
-        heChildren.map (HE.Spec.Type.RuntimeRefinement.applyTypeValuation valuation) :=
-      Atom.expression.inj expressionSame.symm
-    have pendingSame := (List.cons.inj restSame).2
-    refine ⟨valuation,solved,?_⟩
-    simpa only [List.map_append,frontSame,childrenSame,pendingSame] using returned
+  let f : List Atom → List Atom := fun xs =>
+    xs.take heFront.length ++
+      (match xs.drop heFront.length with
+       | .expression cs :: rest => cs ++ rest
+       | rest => rest)
+  refine joint_packet_map f (fun v => ?_) (fun e => ?_) related
+  · simp [f, HE.Spec.Type.RuntimeRefinement.applyTypeValuation, List.append_assoc]
+  · simp [f, frontLength, read_expression, List.append_assoc]
 
 /-- Reassembling one coordinate after an already evaluated prefix preserves
 the same joint model. -/
@@ -3897,47 +3594,16 @@ theorem joint_packet_assemble_coordinate
     HE.Spec.Bindings.ScopeObservation.observedTuples incoming
         (heFront ++ .expression heChildren :: hePending) =
       solutionTuples before (sourceFront ++ .expression sourceChildren :: sourcePending) := by
-  have expressionRead (environment : Environment) (atoms : List Atom) :
-      read environment (.expression atoms) = .expression (atoms.map (read environment)) := by
-    simp only [read_eq_applyTypeValuation,HE.Spec.Type.RuntimeRefinement.applyTypeValuation]
-    exact congrArg Atom.expression (List.map_congr_left fun atom _ =>
-      (read_eq_applyTypeValuation environment atom).symm)
-  ext values
-  constructor
-  · rintro ⟨valuation,model,returned⟩
-    have flat : (heFront ++ heChildren ++ hePending).map
-        (HE.Spec.Type.RuntimeRefinement.applyTypeValuation valuation) ∈
-        solutionTuples before (sourceFront ++ sourceChildren ++ sourcePending) := by
-      rw [← related]
-      exact ⟨valuation,model,rfl⟩
-    obtain ⟨environment,solved,same⟩ := flat
-    simp only [List.map_append] at same
-    rw [List.append_assoc,List.append_assoc] at same
-    obtain ⟨frontSame,restSame⟩ := List.append_inj same (by
-      simpa only [List.length_map] using frontLength.symm)
-    obtain ⟨childrenSame,pendingSame⟩ := List.append_inj restSame (by
-      simpa only [List.length_map] using childrenLength.symm)
-    refine ⟨environment,solved,?_⟩
-    simp only [List.map_append,List.map_cons,expressionRead]
-    simpa only [frontSame,childrenSame,pendingSame,List.map_append,List.map_cons,
-      HE.Spec.Type.RuntimeRefinement.applyTypeValuation,expressionRead] using returned
-  · rintro ⟨environment,solved,returned⟩
-    have flat : (sourceFront ++ sourceChildren ++ sourcePending).map (read environment) ∈
-        HE.Spec.Bindings.ScopeObservation.observedTuples incoming
-          (heFront ++ heChildren ++ hePending) := by
-      rw [related]
-      exact ⟨environment,solved,rfl⟩
-    obtain ⟨valuation,model,same⟩ := flat
-    simp only [List.map_append] at same
-    rw [List.append_assoc,List.append_assoc] at same
-    obtain ⟨frontSame,restSame⟩ := List.append_inj same (by
-      simpa only [List.length_map] using frontLength)
-    obtain ⟨childrenSame,pendingSame⟩ := List.append_inj restSame (by
-      simpa only [List.length_map] using childrenLength)
-    refine ⟨valuation,model,?_⟩
-    simp only [List.map_append,List.map_cons]
-    simpa only [frontSame,childrenSame,pendingSame,List.map_append,List.map_cons,
-      HE.Spec.Type.RuntimeRefinement.applyTypeValuation,expressionRead] using returned
+  let f : List Atom → List Atom := fun xs =>
+    let tail := xs.drop heFront.length
+    xs.take heFront.length ++ .expression (tail.take heChildren.length) :: tail.drop heChildren.length
+  refine joint_packet_map f (fun v => ?_) (fun e => ?_) related
+  · simp only [f, List.map_append, List.map_cons, HE.Spec.Type.RuntimeRefinement.applyTypeValuation]
+    rw [List.append_assoc, List.take_left' (by simp), List.drop_left' (by simp),
+      List.take_left' (by simp), List.drop_left' (by simp)]
+  · simp only [f, frontLength, childrenLength, List.map_append, List.map_cons, read_expression]
+    rw [List.append_assoc, List.take_left' (by simp), List.drop_left' (by simp),
+      List.take_left' (by simp), List.drop_left' (by simp)]
 
 /-- Focusing the current coordinate before an equally long evaluated prefix
 is a shared observer permutation.  It changes neither solution theory nor
@@ -3953,36 +3619,13 @@ theorem joint_packet_focus_coordinate
     HE.Spec.Bindings.ScopeObservation.observedTuples incoming
         (query :: heFront ++ hePending) =
       solutionTuples before (sourceQuery :: sourceFront ++ sourcePending) := by
-  ext values
-  constructor
-  · rintro ⟨valuation,model,returned⟩
-    have original : (heFront ++ query :: hePending).map
-        (HE.Spec.Type.RuntimeRefinement.applyTypeValuation valuation) ∈
-        solutionTuples before (sourceFront ++ sourceQuery :: sourcePending) := by
-      rw [← related]
-      exact ⟨valuation,model,rfl⟩
-    obtain ⟨environment,solved,same⟩ := original
-    simp only [List.map_append,List.map_cons] at same
-    obtain ⟨frontSame,restSame⟩ := List.append_inj same (by
-      simpa only [List.length_map] using frontLength.symm)
-    have querySame := (List.cons.inj restSame).1
-    have pendingSame := (List.cons.inj restSame).2
-    refine ⟨environment,solved,?_⟩
-    simpa only [List.map_cons,List.map_append,frontSame,querySame,pendingSame] using returned
-  · rintro ⟨environment,solved,returned⟩
-    have original : (sourceFront ++ sourceQuery :: sourcePending).map (read environment) ∈
-        HE.Spec.Bindings.ScopeObservation.observedTuples incoming
-          (heFront ++ query :: hePending) := by
-      rw [related]
-      exact ⟨environment,solved,rfl⟩
-    obtain ⟨valuation,model,same⟩ := original
-    simp only [List.map_append,List.map_cons] at same
-    obtain ⟨frontSame,restSame⟩ := List.append_inj same (by
-      simpa only [List.length_map] using frontLength)
-    have querySame := (List.cons.inj restSame).1
-    have pendingSame := (List.cons.inj restSame).2
-    refine ⟨valuation,model,?_⟩
-    simpa only [List.map_cons,List.map_append,frontSame,querySame,pendingSame] using returned
+  let f : List Atom → List Atom := fun xs =>
+    match xs.drop heFront.length with
+    | q :: rest => q :: xs.take heFront.length ++ rest
+    | [] => xs
+  refine joint_packet_map f (fun v => ?_) (fun e => ?_) related
+  · simp [f]
+  · simp [f, frontLength]
 
 theorem joint_packet_unfocus_coordinate
     {incoming : HE.Bindings} {before : Equations}
@@ -3995,36 +3638,13 @@ theorem joint_packet_unfocus_coordinate
     HE.Spec.Bindings.ScopeObservation.observedTuples incoming
         (heFront ++ query :: hePending) =
       solutionTuples before (sourceFront ++ sourceQuery :: sourcePending) := by
-  ext values
-  constructor
-  · rintro ⟨valuation,model,returned⟩
-    have focused : (query :: heFront ++ hePending).map
-        (HE.Spec.Type.RuntimeRefinement.applyTypeValuation valuation) ∈
-        solutionTuples before (sourceQuery :: sourceFront ++ sourcePending) := by
-      rw [← related]
-      exact ⟨valuation,model,rfl⟩
-    obtain ⟨environment,solved,same⟩ := focused
-    simp only [List.map_append,List.map_cons] at same
-    have querySame := (List.cons.inj same).1
-    have restSame := (List.cons.inj same).2
-    obtain ⟨frontSame,pendingSame⟩ := List.append_inj restSame (by
-      simpa only [List.length_map] using frontLength.symm)
-    refine ⟨environment,solved,?_⟩
-    simpa only [List.map_cons,List.map_append,frontSame,querySame,pendingSame] using returned
-  · rintro ⟨environment,solved,returned⟩
-    have focused : (sourceQuery :: sourceFront ++ sourcePending).map (read environment) ∈
-        HE.Spec.Bindings.ScopeObservation.observedTuples incoming
-          (query :: heFront ++ hePending) := by
-      rw [related]
-      exact ⟨environment,solved,rfl⟩
-    obtain ⟨valuation,model,same⟩ := focused
-    simp only [List.map_append,List.map_cons] at same
-    have querySame := (List.cons.inj same).1
-    have restSame := (List.cons.inj same).2
-    obtain ⟨frontSame,pendingSame⟩ := List.append_inj restSame (by
-      simpa only [List.length_map] using frontLength)
-    refine ⟨valuation,model,?_⟩
-    simpa only [List.map_cons,List.map_append,frontSame,querySame,pendingSame] using returned
+  let f : List Atom → List Atom := fun xs =>
+    match xs with
+    | q :: rest => rest.take heFront.length ++ q :: rest.drop heFront.length
+    | [] => []
+  refine joint_packet_map f (fun v => ?_) (fun e => ?_) related
+  · simp [f]
+  · simp [f, frontLength]
 
 /-- A passive HE value and a correlated source value complete the same fresh
 destination occurrence.  The source may reach this final equation through a
@@ -4197,10 +3817,8 @@ private theorem outcomes_read
     List.Forall₂
       (OutcomeRel program scope hePrefix sourcePrefix hePending sourcePending destination older before)
       (results.map (HE.Spec.Eval.Completed.readResult HE.Spec.Eval.Completed.Policy.unmarked))
-      sources := by
-  induction related with
-  | nil => exact .nil
-  | cons one _rest ih => exact .cons one.readResult ih
+      sources :=
+  List.forall₂_map_left_iff.mpr (related.imp fun _ _ one => one.readResult)
 
 private theorem outcomes_publish
     {program : Program} {scope : List String}
@@ -4213,10 +3831,8 @@ private theorem outcomes_publish
     List.Forall₂
       (OutcomeRel program scope hePrefix sourcePrefix hePending sourcePending destination older before)
       (results.map (HE.Spec.Eval.Completed.publishResult
-        HE.Spec.Eval.Completed.Policy.unmarked original)) sources := by
-  induction related with
-  | nil => exact .nil
-  | cons one _rest ih => exact .cons one.publishResult ih
+        HE.Spec.Eval.Completed.Policy.unmarked original)) sources :=
+  List.forall₂_map_left_iff.mpr (related.imp fun _ _ one => one.publishResult)
 
 private theorem outcomes_no_error
     {program : Program} {scope : List String}
@@ -4439,52 +4055,30 @@ theorem SupportRel.frontierCoverage
     FrontierCoverage control live query incoming (query :: pending) sourcePacket := by
   have lift {name : String} (member : name ∈ PersistentSupport control) :
       name ∈ control.support := persistentSupport_subset_support control member
-  constructor
-  · intro name visible
-    rcases visible with queryVisible | liveVisible | assignmentKey |
-        assignmentValue | equalityEndpoint
-    · apply lift
-      apply supported.hePacket
-      exact HE.Spec.Type.Presentation.Freshness.typeVars_mem_typeVarsList_of_mem
-        List.mem_cons_self name
-        ((HE.Spec.Eval.Steps.atomOccurs_iff_mem_typeVars query name).mp queryVisible)
-    · obtain ⟨atom,member,occurs⟩ := liveVisible
-      apply lift
-      apply supported.live
-      exact HE.Spec.Type.Presentation.Freshness.typeVars_mem_typeVarsList_of_mem
-        member name ((HE.Spec.Eval.Steps.atomOccurs_iff_mem_typeVars atom name).mp occurs)
-    · obtain ⟨value,member⟩ := assignmentKey
-      apply lift
-      apply supported.incoming
-      simp only [HE.Spec.Bindings.ScopeObservation.specBindingVars,List.mem_append,List.mem_flatMap]
-      exact Or.inl ⟨(name,value),member,by simp⟩
-    · obtain ⟨key,value,member,occurs⟩ := assignmentValue
-      apply lift
-      apply supported.incoming
-      simp only [HE.Spec.Bindings.ScopeObservation.specBindingVars,List.mem_append,List.mem_flatMap]
-      exact Or.inl ⟨(key,value),member,by
-        exact List.mem_cons_of_mem _
-          ((HE.Spec.Eval.Steps.atomOccurs_iff_mem_typeVars value name).mp occurs)⟩
-    · obtain ⟨left,right,member,endpoint⟩ := equalityEndpoint
-      rcases endpoint with same | same
-      · subst name
-        apply lift
-        apply supported.incoming
-        simp only [HE.Spec.Bindings.ScopeObservation.specBindingVars,List.mem_append,List.mem_flatMap]
-        exact Or.inr ⟨(left,right),member,by simp⟩
-      · subst name
-        apply lift
-        apply supported.incoming
-        simp only [HE.Spec.Bindings.ScopeObservation.specBindingVars,List.mem_append,List.mem_flatMap]
-        exact Or.inr ⟨(left,right),member,by simp⟩
-  · intro name member
-    exact lift (supported.incoming name member)
-  · intro name member
-    exact lift (supported.hePacket name member)
-  · intro pair member name occurrence
-    exact lift (typeVars_mem_persistent_binding control pair member name occurrence)
-  · intro name member
-    exact lift (supported.sourcePacket name member)
+  refine ⟨?_, fun n m => lift (supported.incoming n m), fun n m => lift (supported.hePacket n m),
+    fun p mp n o => lift (typeVars_mem_persistent_binding control p mp n o),
+    fun n m => lift (supported.sourcePacket n m)⟩
+  intro name visible
+  apply lift
+  rcases visible with queryVisible | ⟨atom, member, occurs⟩ | ⟨value, member⟩ |
+      ⟨key, value, member, occurs⟩ | ⟨left, right, member, endpoint⟩
+  · exact supported.hePacket name
+      (HE.Spec.Type.Presentation.Freshness.typeVars_mem_typeVarsList_of_mem List.mem_cons_self name
+        ((HE.Spec.Eval.Steps.atomOccurs_iff_mem_typeVars query name).mp queryVisible))
+  · exact supported.live name
+      (HE.Spec.Type.Presentation.Freshness.typeVars_mem_typeVarsList_of_mem member name
+        ((HE.Spec.Eval.Steps.atomOccurs_iff_mem_typeVars atom name).mp occurs))
+  · exact supported.incoming name (by
+      simp only [HE.Spec.Bindings.ScopeObservation.specBindingVars, List.mem_append, List.mem_flatMap]
+      exact Or.inl ⟨(name, value), member, by simp⟩)
+  · exact supported.incoming name (by
+      simp only [HE.Spec.Bindings.ScopeObservation.specBindingVars, List.mem_append, List.mem_flatMap]
+      exact Or.inl ⟨(key, value), member, List.mem_cons_of_mem _
+        ((HE.Spec.Eval.Steps.atomOccurs_iff_mem_typeVars value name).mp occurs)⟩)
+  · rcases endpoint with eq | eq <;> subst name <;>
+      exact supported.incoming _ (by
+        simp only [HE.Spec.Bindings.ScopeObservation.specBindingVars, List.mem_append, List.mem_flatMap]
+        exact Or.inr ⟨(left, right), member, by simp⟩)
 
 /-- At a focused invocation, source resolution may change the syntax of the
 argument vector.  Its variables are licensed by the source allocator; every
@@ -4752,6 +4346,47 @@ theorem ClausePendingAgreement.pattern_supported
     exact List.mem_append_right _ List.mem_cons_self
   · exact List.mem_append_right _ member
 
+private theorem ordinary_head_values {program : Program} {scope : List String}
+    {head : String} (ordinary : OrdinaryHead head) {evaluated : List Entry.Value}
+    (evaluatedValues : ∀ value ∈ evaluated,
+      Value program value.erase scope ∧ NoErrorSymbol value.erase) :
+    ∀ value ∈ (Entry.Value.symbol head :: evaluated),
+      Value program value.erase scope ∧ NoErrorSymbol value.erase := by
+  intro value member
+  rcases List.mem_cons.mp member with rfl | member
+  · exact ⟨by simpa only [Entry.Value.erase] using ordinary.symbol_value (program := program) (scope := scope),
+      by simpa only [Entry.Value.erase] using NoErrorSymbol.symbol fun s => ordinary.2.2 (by simp [s])⟩
+  · exact evaluatedValues value member
+
+private theorem leaf_forward
+    {program : Program} {allowed machineScope : List String} {live : List Atom}
+    {frame : Frame} {control : Control} {input : Entry.Value}
+    {sourceValue destination : Atom} {older : List Goal} {after : Equations}
+    (sourceInstance : InputInstance program allowed sourceValue input)
+    (notActive : ∀ head arguments,
+      Entry.Value.ofAtom sourceValue ≠ .expression .active (.symbol head :: arguments))
+    (passive : PassiveEnvironment program allowed frame.environment)
+    {heFront sourceFront hePending sourcePending : List Atom}
+    (related : HE.Spec.Bindings.ScopeObservation.observedTuples frame.bindings
+        (heFront ++ input.erase :: hePending) =
+      solutionTuples control.bindings (sourceFront ++ sourceValue :: sourcePending))
+    (supported : SupportRel allowed live frame.bindings
+      (heFront ++ input.erase :: hePending)
+      (sourceFront ++ sourceValue :: sourcePending) control)
+    (privateDestination : PrivateDestination control sourceValue destination older)
+    (packetFresh : privateDestination.name ∉ HE.Spec.Type.Presentation.TypeSubst.typeVarsList
+      (sourceFront ++ sourceValue :: sourcePending))
+    (accepted : Refinement control.bindings sourceValue destination (some after)) :
+    ∃ results,
+      AtomRel (equationSpace program) noForeign rawLookup live machineScope input
+        Atom.undefinedType frame results (policy := HE.Spec.Eval.Completed.Policy.unmarked) ∧
+      List.Forall₂ (OutcomeRel program allowed heFront sourceFront hePending sourcePending
+        destination older control) results [{control with bindings := after, goals := older}] :=
+  have admitted := sourceInstance.source_data notActive
+  direct_forward_batch program allowed machineScope live frame control input sourceValue
+    destination older sourceInstance admitted.1 admitted.2 passive heFront sourceFront
+    hePending sourcePending related supported privateDestination packetFresh accepted
+
 /-- Both constructor applications and defined calls first materialize the same
 ordered argument packet. The argument derivation supplies the continuation
 chosen at the source node. -/
@@ -4807,77 +4442,40 @@ private theorem prepared_application_forward
       List.Forall₂ (OutcomeRel program scope heFront sourceFront hePending sourcePending
         destination older control) results outcomes := by
   let readInput := frame.read HE.Spec.Eval.Completed.Policy.unmarked input
-  have readInstance : InputInstance program scope
-      (.expression (.symbol head :: sourceArguments)) readInput :=
-    sourceInstance.read frame passive
-  have readCode := readInstance.code_input
-  obtain ⟨arguments,readShape,instances⟩ := readInstance.application
-  have readRelated : HE.Spec.Bindings.ScopeObservation.observedTuples frame.bindings
-      (heFront ++ readInput.erase :: hePending) =
-    solutionTuples control.bindings
-      (sourceFront ++ .expression (.symbol head :: sourceArguments) :: sourcePending) :=
-    (observed_read_coordinate HE.Spec.Eval.Completed.Policy.unmarked frame
-      heFront hePending input).trans related
-  have readSupport := supported.readCoordinate readCode
+  have readInstance := sourceInstance.read frame passive
+  obtain ⟨arguments, readShape, instances⟩ := readInstance.application
+  have readRelated := (observed_read_coordinate HE.Spec.Eval.Completed.Policy.unmarked frame
+    heFront hePending input).trans related
   have flatRelated := joint_packet_decompose frontLength (by
-    simpa only [readInput,readShape,Entry.Value.erase,List.map_cons] using readRelated)
+    simpa only [readInput, readShape, Entry.Value.erase, List.map_cons] using readRelated)
   have readSupportExpr : SupportRel scope live frame.bindings
       (heFront ++ (.expression (.symbol head :: arguments.map Entry.Value.erase)) :: hePending)
       (sourceFront ++ .expression (.symbol head :: sourceArguments) :: sourcePending) control := by
-    simpa only [readInput,readShape,Entry.Value.erase,List.map_cons] using readSupport
-  have flatSupport := readSupportExpr.decompose |>.of_prepared prepared
-  have rowInstances : List.Forall₂ (InputInstance program scope)
-      ((sourceArguments.zip (freshSlots control sourceArguments.length)).map Prod.fst)
-      arguments := by
-    rw [List.map_fst_zip (by simp)]
-    exact instances
-  have rowSources :
-      (sourceArguments.zip (freshSlots control sourceArguments.length)).map Prod.fst =
-        sourceArguments := List.map_fst_zip (by simp)
-  have assembledShape :
-      (.expression (.symbol head :: freshSlots control sourceArguments.length) : Atom) =
-        .expression (.symbol head ::
-          (sourceArguments.zip (freshSlots control sourceArguments.length)).map Prod.snd) := by
-    rw [List.map_snd_zip (by simp)]
-  have argumentRelated : HE.Spec.Bindings.ScopeObservation.observedTuples frame.bindings
-      (heFront ++ [Entry.Value.symbol head].map Entry.Value.erase ++
-        arguments.map Entry.Value.erase ++ hePending) =
-    solutionTuples opened.bindings
-      (sourceFront ++ [Atom.symbol head] ++
-        (sourceArguments.zip (freshSlots control sourceArguments.length)).map Prod.fst ++
-          sourcePending) := by
-    rw [prepared.retains_frame.1,rowSources]
-    simpa only [Entry.Value.erase,List.map_cons,List.map_nil,List.nil_append,
-      List.singleton_append,List.cons_append,List.append_assoc] using flatRelated
-  have argumentSupport : SupportRel scope live frame.bindings
-      (heFront ++ [Entry.Value.symbol head].map Entry.Value.erase ++
-        arguments.map Entry.Value.erase ++ hePending)
-      (sourceFront ++ [Atom.symbol head] ++
-        (sourceArguments.zip (freshSlots control sourceArguments.length)).map Prod.fst ++
-          sourcePending) opened := by
-    rw [rowSources]
-    simpa only [Entry.Value.erase,List.map_cons,List.map_nil,List.nil_append,
-      List.singleton_append,List.cons_append,List.append_assoc] using flatSupport
+    simpa only [readInput, readShape, Entry.Value.erase, List.map_cons] using
+      supported.readCoordinate readInstance.code_input
+  have flatSupport := readSupportExpr.decompose.of_prepared prepared
+  have rowSources : (sourceArguments.zip (freshSlots control sourceArguments.length)).map Prod.fst =
+      sourceArguments := List.map_fst_zip (by simp)
   obtain ⟨tupleRows, raw, tuple, calls, rawRelated⟩ := runArguments arguments
-    rowInstances assembledShape argumentRelated argumentSupport (by
-      intro name member
-      apply flatSupport.live name
+    (by rw [rowSources]; exact instances)
+    (by rw [List.map_snd_zip (by simp)])
+    (by rw [prepared.retains_frame.1, rowSources]
+        simpa only [Entry.Value.erase, List.map_cons, List.map_nil, List.nil_append,
+          List.singleton_append, List.cons_append, List.append_assoc] using flatRelated)
+    (by rw [rowSources]
+        simpa only [Entry.Value.erase, List.map_cons, List.map_nil, List.nil_append,
+          List.singleton_append, List.cons_append, List.append_assoc] using flatSupport)
+    (fun name member => flatSupport.live name (by
       simpa only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList,
         HE.Spec.Type.Presentation.TypeSubst.typeVars, Atom.undefinedType, List.nil_append,
-        List.mem_append] using member)
-  have whole := prepend_symbol_tuple (program := program) ordinary arguments
-    HE.Spec.Eval.Completed.Policy.unmarked (Atom.undefinedType :: live) machineScope frame tuple
-  have preparedMono : PersistentSupport control ⊆ PersistentSupport opened := by
-    have same := Mettapedia.Languages.MeTTa.Translation.OpenRecursive.Prepared.persistentSupport_eq prepared
-    intro name member
-    rw [same]
-    exact member
-  have rebased := outcomes_rebase (program := program) (scope := scope)
-    (middleScope := scope) (fun _ member => member) preparedMono rawRelated
-  obtain ⟨results,completed,resultsRelated⟩ := expression_complete_open program scope machineScope live
-    head ordinary arguments frame input readShape
-    whole calls rebased
-  exact ⟨results,completed,resultsRelated⟩
+        List.mem_append] using member))
+  exact expression_complete_open program scope machineScope live head ordinary arguments frame input
+    readShape
+    (prepend_symbol_tuple (program := program) ordinary arguments
+      HE.Spec.Eval.Completed.Policy.unmarked (Atom.undefinedType :: live) machineScope frame tuple)
+    calls
+    (outcomes_rebase (program := program) (scope := scope) (middleScope := scope)
+      (fun _ m => m) (by rw [Prepared.persistentSupport_eq prepared]) rawRelated)
 
 mutual
 /-- Every admitted open source evaluation constructs the matching contextual
@@ -4906,52 +4504,23 @@ theorem Evaluation.forward
       List.Forall₂ (OutcomeRel program scope heFront sourceFront hePending sourcePending
         destination older control) results outcomes := by
   match source with
-  | @Evaluation.variable _ control sourceName slotName older after privateDestination atGoal accepted =>
-      have admitted := sourceInstance.source_data (by
-        intro head arguments impossible
-        simp [Entry.Value.ofAtom] at impossible)
-      exact direct_forward_batch program scope machineScope live frame control input (.var sourceName)
-        (.var slotName) older sourceInstance admitted.1 admitted.2 passive heFront sourceFront
-        hePending sourcePending related supported privateDestination allocated accepted
-  | @Evaluation.symbol _ control name destination older after privateDestination atGoal accepted =>
-      have admitted := sourceInstance.source_data (by
-        intro head arguments impossible
-        simp [Entry.Value.ofAtom] at impossible)
-      exact direct_forward_batch program scope machineScope live frame control input (.symbol name)
-        destination older sourceInstance admitted.1 admitted.2 passive heFront sourceFront
-        hePending sourcePending related supported privateDestination allocated accepted
-  | @Evaluation.grounded _ control value destination older after privateDestination atGoal accepted =>
-      have admitted := sourceInstance.source_data (by
-        intro head arguments impossible
-        simp [Entry.Value.ofAtom] at impossible)
-      exact direct_forward_batch program scope machineScope live frame control input (.grounded value)
-        destination older sourceInstance admitted.1 admitted.2 passive heFront sourceFront
-        hePending sourcePending related supported privateDestination allocated accepted
-  | @Evaluation.unit _ control destination older after privateDestination atGoal accepted =>
-      have admitted := sourceInstance.source_data (by
-        intro head arguments impossible
-        simp [Entry.Value.ofAtom] at impossible)
-      exact direct_forward_batch program scope machineScope live frame control input (.expression [])
-        destination older sourceInstance admitted.1 admitted.2 passive heFront sourceFront
-        hePending sourcePending related supported privateDestination allocated accepted
-  | @Evaluation.constructor _ control opened head sourceArguments destination older outcomes
-      constructor privateDestination atGoal prepared argumentsRun =>
-      apply prepared_application_forward constructor.1 prepared sourceInstance passive
-        frontLength related supported
-      intro arguments instances shape packet support liveSupported
-      exact Arguments.forward argumentsRun patterns programCode machineScope
-        (.symbol head :: Atom.undefinedType :: live) live scope frame head constructor.1 arguments [] []
-        instances (by simp) shape heFront sourceFront hePending sourcePending frontLength rfl packet
-        passive support allocated.2 liveSupported
-  | @Evaluation.call _ control opened head sourceArguments destination older outcomes
-      defined privateDestination atGoal prepared argumentsRun =>
-      apply prepared_application_forward defined.1 prepared sourceInstance passive
-        frontLength related supported
-      intro arguments instances shape packet support liveSupported
-      exact Arguments.forward argumentsRun patterns programCode machineScope
-        (.symbol head :: Atom.undefinedType :: live) live scope frame head defined.1 arguments [] []
-        instances (by simp) shape heFront sourceFront hePending sourcePending frontLength rfl packet
-        passive support allocated.2 liveSupported
+  | .variable pd _ accepted | .symbol pd _ accepted | .grounded pd _ accepted | .unit pd _ accepted =>
+      exact leaf_forward sourceInstance (fun _ _ h => by simp [Entry.Value.ofAtom] at h)
+        passive related supported pd allocated accepted
+  | .constructor ctor _ _ prepared argumentsRun =>
+      exact prepared_application_forward ctor.1 prepared sourceInstance passive
+        frontLength related supported fun arguments instances shape packet support liveSupported =>
+        Arguments.forward argumentsRun patterns programCode machineScope
+          (.symbol _ :: Atom.undefinedType :: live) live scope frame _ ctor.1 arguments [] []
+          instances (by simp) shape heFront sourceFront hePending sourcePending frontLength rfl packet
+          passive support allocated.2 liveSupported
+  | .call defined _ _ prepared argumentsRun =>
+      exact prepared_application_forward defined.1 prepared sourceInstance passive
+        frontLength related supported fun arguments instances shape packet support liveSupported =>
+        Arguments.forward argumentsRun patterns programCode machineScope
+          (.symbol _ :: Atom.undefinedType :: live) live scope frame _ defined.1 arguments [] []
+          instances (by simp) shape heFront sourceFront hePending sourcePending frontLength rfl packet
+          passive support allocated.2 liveSupported
 termination_by structural source
 
 theorem Arguments.forward
@@ -4994,166 +4563,97 @@ theorem Arguments.forward
       List.Forall₂ (OutcomeRel program scope heFront sourceFront hePending sourcePending
         destination older control) raw outcomes := by
   match source with
-  | .nil atGoal continued =>
+  | .nil _ continued =>
       cases instances
       have invocationRelated := joint_packet_assemble_coordinate
         (heFront := heFront) (sourceFront := sourceFront)
         (heChildren := (.symbol head :: evaluated).map Entry.Value.erase)
         (sourceChildren := .symbol head :: sourceEvaluated)
         (hePending := hePending) (sourcePending := sourcePending) frontLength
-        (by simpa only [List.length_map,List.length_cons] using congrArg Nat.succ evaluatedLength)
-        (by simpa only [List.map_nil,List.append_nil,assembledShape,List.nil_append]
-          using related)
-      have invocationSupport := (by
-        have normalized : SupportRel scope callLive frame.bindings
-            (heFront ++ (.symbol head :: evaluated).map Entry.Value.erase ++ hePending)
-            (sourceFront ++ (.symbol head :: sourceEvaluated) ++ sourcePending) control := by
-          simpa only [List.map_nil,List.append_nil,List.nil_append] using supported
-        have base := SupportRel.assemble
-          (heFront := heFront) (sourceFront := sourceFront)
-          (heChildren := (.symbol head :: evaluated).map Entry.Value.erase)
-          (sourceChildren := .symbol head :: sourceEvaluated)
-          (hePending := hePending) (sourcePending := sourcePending) normalized
-        simpa only [List.map_nil,List.append_nil,assembledShape,List.nil_append] using base)
-      have prefixValues : ∀ value ∈ (.symbol head :: evaluated),
-          Value program value.erase scope ∧ NoErrorSymbol value.erase := by
-        intro value member
-        rcases List.mem_cons.mp member with rfl | member
-        · exact ⟨by simpa only [Entry.Value.erase] using
-              (ordinary.symbol_value (program := program) (scope := scope)),
-            by simpa only [Entry.Value.erase] using
-              (NoErrorSymbol.symbol (fun same => ordinary.2.2 (by simp [same])))⟩
-        · exact evaluatedValues value member
-      have invocationShape : assembled = .expression (.symbol head :: sourceEvaluated) := by
-        simpa only [List.map_nil,List.append_nil] using assembledShape
-      obtain ⟨raw,call,rawRelated⟩ := Invocation.forward continued patterns programCode machineScope
-        callLive scope frame head evaluated sourceEvaluated evaluatedValues invocationShape
+        (by simpa only [List.length_map, List.length_cons] using congrArg Nat.succ evaluatedLength)
+        (by simpa only [List.map_nil, List.append_nil, assembledShape, List.nil_append] using related)
+      have invocationSupport := SupportRel.assemble
+        (heFront := heFront) (sourceFront := sourceFront)
+        (heChildren := (.symbol head :: evaluated).map Entry.Value.erase)
+        (sourceChildren := .symbol head :: sourceEvaluated)
+        (hePending := hePending) (sourcePending := sourcePending)
+        (by simpa only [List.map_nil, List.append_nil, List.nil_append] using supported)
+      obtain ⟨raw, call, rawRelated⟩ := Invocation.forward continued patterns programCode machineScope
+        callLive scope frame head evaluated sourceEvaluated evaluatedValues
+        (by simpa only [List.map_nil, List.append_nil] using assembledShape)
         heFront sourceFront hePending sourcePending frontLength
-        (by simpa only [Entry.Value.erase,List.map_cons] using invocationRelated) passive
-        (by simpa only [Entry.Value.erase,List.map_cons] using invocationSupport) allocated
-      have calls : CallsRel (equationSpace program) noForeign rawLookup callLive machineScope
-          Atom.undefinedType
-          ([(.expression .active [],frame)].map (assemblePrefix (.symbol head :: evaluated))) raw
-          (policy := HE.Spec.Eval.Completed.Policy.unmarked) := by
-        have assembledEmpty := assemblePrefix_empty_open (program := program) (scope := scope)
-          (.symbol head :: evaluated) prefixValues frame
-        rw [show [(.expression .active [],frame)].map
-          (assemblePrefix (.symbol head :: evaluated)) =
-          [(.expression .active (.symbol head :: evaluated),frame)] by
-            simp only [List.map_cons,List.map_nil,assembledEmpty]]
-        have emptyCalls : CallsRel (equationSpace program) noForeign rawLookup callLive
-            machineScope Atom.undefinedType [] []
-            (policy := HE.Spec.Eval.Completed.Policy.unmarked) := CallsRel.nil
-        simpa only [List.append_nil] using CallsRel.cons call emptyCalls
-      exact ⟨[(.expression .active [],frame)],raw,TupleRel.nil,calls,rawRelated⟩
+        (by simpa only [Entry.Value.erase, List.map_cons] using invocationRelated) passive
+        (by simpa only [Entry.Value.erase, List.map_cons] using invocationSupport) allocated
+      have assembledEmpty := assemblePrefix_empty_open (program := program) (scope := scope)
+        (.symbol head :: evaluated) (ordinary_head_values ordinary evaluatedValues) frame
+      refine ⟨[(.expression .active [], frame)], raw, TupleRel.nil, ?_, rawRelated⟩
+      rw [show [(.expression .active [], frame)].map (assemblePrefix (.symbol head :: evaluated)) =
+          [(.expression .active (.symbol head :: evaluated), frame)] by
+        simp only [List.map_cons, List.map_nil, assembledEmpty]]
+      simpa only [List.append_nil] using CallsRel.cons call CallsRel.nil
   | @Arguments.cons _ control sourceValue slot rows assembled destination final older heads outcomes
       atGoal first branches =>
-      have annotatedNonempty : annotated ≠ [] := by
-        intro empty
-        subst annotated
-        cases instances
-      obtain ⟨input,tail,rfl⟩ := List.exists_cons_of_ne_nil annotatedNonempty
       cases instances with
-      | cons headInstance tailInstances =>
-          obtain ⟨firstAllocated,branchesAllocated⟩ := allocated
+      | @cons _ input _ tail headInstance tailInstances =>
+          obtain ⟨firstAllocated, branchesAllocated⟩ := allocated
           let headLive := if tail = [] then tupleLive else
             .expression (tail.map Entry.Value.erase) :: tupleLive
-          have headRelated : HE.Spec.Bindings.ScopeObservation.observedTuples frame.bindings
+          have heBefore : ∀ name ∈ HE.Spec.Type.Presentation.TypeSubst.typeVarsList
               ((heFront ++ (.symbol head :: evaluated).map Entry.Value.erase) ++
-                input.erase :: (tail.map Entry.Value.erase ++ hePending)) =
-            solutionTuples control.bindings
-              ((sourceFront ++ (.symbol head :: sourceEvaluated)) ++ sourceValue ::
-                (rows.map Prod.fst ++ sourcePending)) := by
-            simpa only [List.map_cons,List.cons_append,List.append_assoc] using related
+                input.erase :: (tail.map Entry.Value.erase ++ hePending)),
+              name ∈ PersistentSupport control := fun name member =>
+            supported.hePacket name (by simpa only [List.map_cons, List.cons_append, List.append_assoc] using member)
+          have sourceBefore : ∀ name ∈ HE.Spec.Type.Presentation.TypeSubst.typeVarsList
+              ((sourceFront ++ .symbol head :: sourceEvaluated) ++
+                sourceValue :: (rows.map Prod.fst ++ sourcePending)),
+              name ∈ PersistentSupport control := fun name member =>
+            supported.sourcePacket name (by simpa only [List.map_cons, List.cons_append, List.append_assoc] using member)
           have headSupport : SupportRel scope headLive frame.bindings
               ((heFront ++ (.symbol head :: evaluated).map Entry.Value.erase) ++
                 input.erase :: (tail.map Entry.Value.erase ++ hePending))
               ((sourceFront ++ (.symbol head :: sourceEvaluated)) ++ sourceValue ::
                 (rows.map Prod.fst ++ sourcePending)) control := by
-            refine ⟨supported.scope,?_,supported.incoming,?_,?_⟩
-            · intro name member
-              unfold headLive at member
-              split at member
-              · exact tupleLiveSupported name member
-              · change name ∈ HE.Spec.Type.Presentation.TypeSubst.typeVars
-                    (.expression (tail.map Entry.Value.erase)) ++
-                    HE.Spec.Type.Presentation.TypeSubst.typeVarsList tupleLive at member
-                rcases List.mem_append.mp member with tailMember | liveMember
-                · change name ∈ HE.Spec.Type.Presentation.TypeSubst.typeVarsList
-                    (tail.map Entry.Value.erase) at tailMember
-                  obtain ⟨atom,atomMember,atomVar⟩ :=
-                    HE.Spec.Type.Presentation.Freshness.exists_mem_of_mem_typeVarsList tailMember
-                  apply supported.hePacket
-                  apply HE.Spec.Type.Presentation.Freshness.typeVars_mem_typeVarsList_of_mem
-                    (atom := atom)
-                  · exact List.mem_append_left hePending
-                      (List.mem_append_right
-                        (heFront ++ (.symbol head :: evaluated).map Entry.Value.erase)
-                        (by simpa only [List.map_cons] using
-                          (List.mem_cons_of_mem input.erase atomMember)))
-                  · exact atomVar
-                · exact tupleLiveSupported name liveMember
-            · intro name member
-              apply supported.hePacket
-              simpa only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
-                HE.Spec.Type.Presentation.TypeSubst.typeVarsList,List.mem_append,List.mem_cons,
-                List.map_cons,List.cons_append,List.append_assoc] using member
-            · intro name member
-              apply supported.sourcePacket
-              simpa only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append,
-                HE.Spec.Type.Presentation.TypeSubst.typeVarsList,List.mem_append,List.mem_cons,
-                List.map_cons,List.cons_append,List.append_assoc] using member
-          obtain ⟨headResults,headCompleted,headOutcomes⟩ := Evaluation.forward first patterns programCode
+            refine ⟨supported.scope, ?_, supported.incoming, heBefore, sourceBefore⟩
+            intro name member
+            unfold headLive at member
+            split at member
+            · exact tupleLiveSupported name member
+            · rcases List.mem_append.mp member with tailMember | liveMember
+              · obtain ⟨atom, atomMember, atomVar⟩ :=
+                  HE.Spec.Type.Presentation.Freshness.exists_mem_of_mem_typeVarsList tailMember
+                exact supported.hePacket name
+                  (HE.Spec.Type.Presentation.Freshness.typeVars_mem_typeVarsList_of_mem
+                    (List.mem_append_left hePending
+                      (List.mem_append_right _ (by simpa only [List.map_cons] using
+                        (List.mem_cons_of_mem input.erase atomMember)))) name atomVar)
+              · exact tupleLiveSupported name liveMember
+          obtain ⟨headResults, headCompleted, headOutcomes⟩ := Evaluation.forward first patterns programCode
             machineScope headLive scope frame input headInstance passive
             (heFront ++ (.symbol head :: evaluated).map Entry.Value.erase)
             (sourceFront ++ (.symbol head :: sourceEvaluated))
             (tail.map Entry.Value.erase ++ hePending)
             (rows.map Prod.fst ++ sourcePending)
-            (by simp only [List.length_append,List.length_map,List.length_cons]; omega)
-            headRelated headSupport firstAllocated
-          have heBefore : ∀ name ∈ HE.Spec.Type.Presentation.TypeSubst.typeVarsList
-              ((heFront ++ (.symbol head :: evaluated).map Entry.Value.erase) ++
-                input.erase :: (tail.map Entry.Value.erase ++ hePending)),
-              name ∈ PersistentSupport control := by
-            intro name member
-            apply supported.hePacket
-            simpa only [List.map_cons,List.cons_append,List.append_assoc] using member
-          have sourceBefore : ∀ name ∈ HE.Spec.Type.Presentation.TypeSubst.typeVarsList
-              ((sourceFront ++ .symbol head :: sourceEvaluated) ++
-                sourceValue :: (rows.map Prod.fst ++ sourcePending)),
-              name ∈ PersistentSupport control := by
-            intro name member
-            apply supported.sourcePacket
-            simpa only [List.map_cons,List.cons_append,List.append_assoc] using member
-          have branchPacketSupported := And.intro
-            (typeVarsList_remove_supported heBefore)
-            (typeVarsList_remove_supported sourceBefore)
-          obtain ⟨tupleRows,raw,branchRel,calls,rawRelated⟩ := ArgumentBranches.forward branches patterns programCode
-            machineScope tupleLive callLive scope control head ordinary evaluated tail slot
-            heFront sourceFront sourceEvaluated hePending sourcePending frontLength evaluatedLength
-            (by simpa only [List.map_cons,List.nil_append,List.cons_append,List.append_assoc]
-              using assembledShape)
+            (by simp only [List.length_append, List.length_map, List.length_cons]; omega)
+            (by simpa only [List.map_cons, List.cons_append, List.append_assoc] using related)
+            headSupport firstAllocated
+          obtain ⟨tupleRows, raw, branchRel, calls, rawRelated⟩ := ArgumentBranches.forward branches
+            patterns programCode machineScope tupleLive callLive scope control head ordinary evaluated
+            tail slot heFront sourceFront sourceEvaluated hePending sourcePending frontLength
+            evaluatedLength
+            (by simpa only [List.map_cons, List.nil_append, List.cons_append, List.append_assoc] using assembledShape)
             evaluatedValues tailInstances branchesAllocated supported.live tupleLiveSupported
-            (by
-              constructor
-              · intro name member
-                apply branchPacketSupported.1 name
-                simpa only [Entry.Value.erase,List.map_cons,List.cons_append,List.append_assoc]
-                  using member
-              · intro name member
-                apply branchPacketSupported.2 name
-                simpa only [List.cons_append,List.append_assoc] using member)
-            (by simpa only [Entry.Value.erase,List.map_cons] using headOutcomes)
-          have tuple : TupleRel (equationSpace program) noForeign rawLookup tupleLive machineScope
-              (input :: tail) frame tupleRows (policy := HE.Spec.Eval.Completed.Policy.unmarked) := by
-            cases tail with
-            | nil =>
-                rw [empty_tuple_branches branchRel (outcomes_not_stopped headOutcomes)]
-                exact .singleton (by simpa only [headLive,↓reduceIte] using headCompleted)
-            | cons next rest =>
-                exact .cons (by simpa only [headLive,List.cons_ne_nil,↓reduceIte] using headCompleted)
-                  branchRel
-          exact ⟨tupleRows,raw,tuple,calls,rawRelated⟩
+            ⟨fun n m => typeVarsList_remove_supported heBefore n
+                (by simpa only [Entry.Value.erase, List.map_cons, List.cons_append, List.append_assoc] using m),
+             fun n m => typeVarsList_remove_supported sourceBefore n
+                (by simpa only [List.cons_append, List.append_assoc] using m)⟩
+            (by simpa only [Entry.Value.erase, List.map_cons] using headOutcomes)
+          refine ⟨tupleRows, raw, ?_, calls, rawRelated⟩
+          cases tail with
+          | nil =>
+              rw [empty_tuple_branches branchRel (outcomes_not_stopped headOutcomes)]
+              exact .singleton (by simpa only [headLive, ↓reduceIte] using headCompleted)
+          | cons _ _ =>
+              exact .cons (by simpa only [headLive, List.cons_ne_nil, ↓reduceIte] using headCompleted) branchRel
 termination_by structural source
 
 theorem ArgumentBranches.forward
@@ -5195,8 +4695,7 @@ theorem ArgumentBranches.forward
         (annotated.map Entry.Value.erase ++ hePending)
         (rows.map Prod.fst ++ sourcePending) slot
         (evaluationGoals rows ++ final :: older) before)
-      headResults heads)
-    :
+      headResults heads) :
     ∃ tupleRows raw,
       TupleBranchesRel (equationSpace program) noForeign rawLookup tupleLive machineScope
         annotated headResults tupleRows (policy := HE.Spec.Eval.Completed.Policy.unmarked) ∧
@@ -5208,95 +4707,63 @@ theorem ArgumentBranches.forward
   match source with
   | .nil =>
       cases headRelated
-      exact ⟨[],[],.nil,.nil,.nil⟩
-  | @ArgumentBranches.cons _ headControl headControls rows assembled destination final older
-      children restControls first remaining =>
+      exact ⟨[], [], .nil, .nil, .nil⟩
+  | @ArgumentBranches.cons _ headControl _ _ _ _ _ _ _ _ first remaining =>
       cases headRelated with
-      | @cons headResult _ tailResults _ one rest =>
-          obtain ⟨headScope,scopeIncluded,headGoals,headMonotone,headScopeSupported,
-            headBindingsSupported,headDestinationSupported,headValid,headSafe,headPassive,
+      | @cons headResult _ _ _ one rest =>
+          obtain ⟨headScope, scopeIncluded, _, headMonotone, headScopeSupported,
+            headBindingsSupported, headDestinationSupported, headValid, headSafe, headPassive,
             headPacket⟩ := one
-          have weakenedInstances : List.Forall₂ (InputInstance program headScope)
-              (rows.map Prod.fst) annotated := inputInstances_weaken instances scopeIncluded
-          have weakenedValues : ∀ value ∈ evaluated,
-              Value program value.erase headScope ∧ NoErrorSymbol value.erase := by
-            intro value member
-            exact ⟨(evaluatedValues value member).1.weaken scopeIncluded,
-              (evaluatedValues value member).2⟩
           have extendedValues : ∀ value ∈ evaluated ++ [headResult.1],
               Value program value.erase headScope ∧ NoErrorSymbol value.erase := by
             intro value member
             rcases List.mem_append.mp member with old | latest
-            · exact weakenedValues value old
+            · exact ⟨(evaluatedValues value old).1.weaken scopeIncluded, (evaluatedValues value old).2⟩
             · obtain rfl := List.mem_singleton.mp latest
-              exact ⟨headValid,headSafe⟩
-          have tailSupport : SupportRel headScope callLive
-              headResult.2.bindings
+              exact ⟨headValid, headSafe⟩
+          have tailSupport : SupportRel headScope callLive headResult.2.bindings
               (heFront ++ (.symbol head :: (evaluated ++ [headResult.1])).map Entry.Value.erase ++
                 annotated.map Entry.Value.erase ++ hePending)
               (sourceFront ++ (.symbol head :: (sourceEvaluated ++ [slot])) ++
-                rows.map Prod.fst ++ sourcePending) headControl := by
-            refine ⟨headScopeSupported,?_,headBindingsSupported,?_,?_⟩
-            · intro name member
-              exact headMonotone (callLiveSupported name member)
-            · intro name member
-              have inserted := typeVarsList_insert_supported
-                (front := heFront ++ .symbol head :: evaluated.map Entry.Value.erase)
-                (suffix := annotated.map Entry.Value.erase ++ hePending)
-                (value := headResult.1.erase)
-                (fun candidate oldMember => headMonotone
-                  (packetSupported.1 candidate (by
-                    simpa only [List.append_assoc] using oldMember)))
-                (fun candidate valueMember => headScopeSupported candidate
-                  (Mettapedia.Languages.MeTTa.Translation.OpenRecursive.Value.typeVars_mem_scope
-                    headValid valueMember))
-              apply inserted name
-              simpa only [Entry.Value.erase,List.map_append,List.map_cons,List.map_nil,
-                List.singleton_append,List.cons_append,List.append_assoc] using member
-            · intro name member
-              have inserted := typeVarsList_insert_supported
-                (front := sourceFront ++ .symbol head :: sourceEvaluated)
-                (suffix := rows.map Prod.fst ++ sourcePending) (value := slot)
-                (fun candidate oldMember => headMonotone
-                  (packetSupported.2 candidate (by
-                    simpa only [List.append_assoc] using oldMember)))
-                (fun candidate slotMember => headDestinationSupported candidate slotMember)
-              apply inserted name
-              simpa only [List.singleton_append,List.cons_append,List.append_assoc] using member
-          have tailRelated : HE.Spec.Bindings.ScopeObservation.observedTuples headResult.2.bindings
-              (heFront ++ (.symbol head :: (evaluated ++ [headResult.1])).map Entry.Value.erase ++
-                annotated.map Entry.Value.erase ++ hePending) =
-            solutionTuples headControl.bindings
-              (sourceFront ++ (.symbol head :: (sourceEvaluated ++ [slot])) ++
-                rows.map Prod.fst ++ sourcePending) := by
-            simpa only [Entry.Value.erase,List.map_append,List.map_cons,List.map_nil,
-              List.nil_append,List.singleton_append,List.cons_append,List.append_assoc] using headPacket
-          obtain ⟨children,firstRaw,tailTuple,firstCalls,firstRelated⟩ := Arguments.forward first
+                rows.map Prod.fst ++ sourcePending) headControl :=
+            ⟨headScopeSupported, fun n m => headMonotone (callLiveSupported n m),
+             headBindingsSupported,
+             fun n m => typeVarsList_insert_supported
+               (front := heFront ++ .symbol head :: evaluated.map Entry.Value.erase)
+               (suffix := annotated.map Entry.Value.erase ++ hePending)
+               (value := headResult.1.erase)
+               (fun c om => headMonotone (packetSupported.1 c (by simpa only [List.append_assoc] using om)))
+               (fun c vm => headScopeSupported c (Value.typeVars_mem_scope headValid vm)) n
+               (by simpa only [Entry.Value.erase, List.map_append, List.map_cons, List.map_nil,
+                 List.singleton_append, List.cons_append, List.append_assoc] using m),
+             fun n m => typeVarsList_insert_supported
+               (front := sourceFront ++ .symbol head :: sourceEvaluated)
+               (suffix := rows.map Prod.fst ++ sourcePending) (value := slot)
+               (fun c om => headMonotone (packetSupported.2 c (by simpa only [List.append_assoc] using om)))
+               headDestinationSupported n
+               (by simpa only [List.singleton_append, List.cons_append, List.append_assoc] using m)⟩
+          obtain ⟨children, firstRaw, tailTuple, firstCalls, firstRelated⟩ := Arguments.forward first
             patterns programCode machineScope (headResult.1.erase :: tupleLive) callLive headScope
             headResult.2 head ordinary annotated (evaluated ++ [headResult.1])
-            (sourceEvaluated ++ [slot]) weakenedInstances extendedValues assembledShape
-            heFront sourceFront hePending sourcePending frontLength
-            (by simp [evaluatedLength]) tailRelated headPassive tailSupport
-            allocated.1 (by
-              intro name member
-              simp only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList,List.mem_append] at member
-              rcases member with valueMember | liveMember
-              · exact headScopeSupported name
-                  (Mettapedia.Languages.MeTTa.Translation.OpenRecursive.Value.typeVars_mem_scope
-                    headValid valueMember)
-              · exact headMonotone (tupleLiveSupported name liveMember))
-          obtain ⟨restRows,restRaw,restTuple,restCalls,restRelated⟩ := ArgumentBranches.forward remaining
+            (sourceEvaluated ++ [slot]) (inputInstances_weaken instances scopeIncluded)
+            extendedValues assembledShape heFront sourceFront hePending sourcePending frontLength
+            (by simp [evaluatedLength])
+            (by simpa only [Entry.Value.erase, List.map_append, List.map_cons, List.map_nil,
+              List.nil_append, List.singleton_append, List.cons_append, List.append_assoc] using headPacket)
+            headPassive tailSupport allocated.1
+            (typeVarsList_cons_supported
+              (fun n vm => headScopeSupported n (Value.typeVars_mem_scope headValid vm))
+              (fun n lm => headMonotone (tupleLiveSupported n lm)))
+          obtain ⟨restRows, restRaw, restTuple, restCalls, restRelated⟩ := ArgumentBranches.forward remaining
             patterns programCode machineScope tupleLive callLive scope before head ordinary evaluated
             annotated slot heFront sourceFront sourceEvaluated hePending sourcePending frontLength
             evaluatedLength assembledShape evaluatedValues instances allocated.2 callLiveSupported
             tupleLiveSupported packetSupported rest
-          have rebased := outcomes_rebase (program := program) (scope := scope)
-            (middleScope := headScope) scopeIncluded headMonotone firstRelated
-          refine ⟨children.map (tuplePrepend headResult.1) ++ restRows,firstRaw ++ restRaw,
-            .continuing headValid.not_stopped tailTuple restTuple,?_,?_⟩
-          · simpa only [List.map_append,List.map_map,Function.comp_def,
-              List.cons_append,←assemblePrefix_snoc] using firstCalls.append restCalls
-          · exact List.rel_append rebased restRelated
+          exact ⟨children.map (tuplePrepend headResult.1) ++ restRows, firstRaw ++ restRaw,
+            .continuing headValid.not_stopped tailTuple restTuple,
+            by simpa only [List.map_append, List.map_map, Function.comp_def,
+              List.cons_append, ← assemblePrefix_snoc] using firstCalls.append restCalls,
+            List.rel_append (outcomes_rebase scopeIncluded headMonotone firstRelated) restRelated⟩
 termination_by structural source
 
 theorem Invocation.forward
@@ -5329,102 +4796,49 @@ theorem Invocation.forward
   match source with
   | @Invocation.constructor _ control selectedHead selectedArguments destination older after
       constructor privateDestination atGoal accepted =>
-      have assembledChildren : .symbol selectedHead :: selectedArguments =
-          .symbol head :: sourceArguments := Atom.expression.inj assembledShape
-      have selectedHeadEq : selectedHead = head :=
-        Atom.symbol.inj (List.cons.inj assembledChildren).1
-      have selectedArgumentsEq : selectedArguments = sourceArguments :=
-        (List.cons.inj assembledChildren).2
-      subst head
-      subst sourceArguments
-      exact constructor_invocation_forward program scope machineScope live selectedHead selectedArguments evaluated
-        constructor argumentValues frame passive control destination older privateDestination heFront sourceFront
-        hePending sourcePending related supported allocated accepted
-  | @Invocation.equations _ control extra selectedHead selectedArguments destination older environment selected outcomes
-      defined privateDestination atGoal resolved resolvedSupported sourceFrontier nonempty bodies =>
-      have assembledChildren : .symbol selectedHead :: selectedArguments =
-          .symbol head :: sourceArguments := Atom.expression.inj assembledShape
-      have selectedHeadEq : selectedHead = head :=
-        Atom.symbol.inj (List.cons.inj assembledChildren).1
-      have selectedArgumentsEq : selectedArguments = sourceArguments :=
-        (List.cons.inj assembledChildren).2
-      subst head
-      subst sourceArguments
-      obtain ⟨packetFresh,bodiesAllocated⟩ := allocated
+      obtain ⟨hHead, hArgs⟩ := List.cons.inj (Atom.expression.inj assembledShape)
+      obtain rfl := Atom.symbol.inj hHead
+      obtain rfl := hArgs
+      exact constructor_invocation_forward program scope machineScope live selectedHead selectedArguments
+        evaluated constructor argumentValues frame passive control destination older privateDestination
+        heFront sourceFront hePending sourcePending related supported allocated accepted
+  | @Invocation.equations _ control extra selectedHead selectedArguments destination older environment
+      selected outcomes defined privateDestination atGoal resolved resolvedSupported sourceFrontier
+      nonempty bodies =>
+      obtain ⟨hHead, hArgs⟩ := List.cons.inj (Atom.expression.inj assembledShape)
+      obtain rfl := Atom.symbol.inj hHead
+      obtain rfl := hArgs
       let query : Atom := (Entry.Value.expression .active (.symbol selectedHead :: evaluated)).erase
       have frontierSupport : SupportRel scope (Atom.undefinedType :: live) frame.bindings
           (heFront ++ query :: hePending)
-          (sourceFront ++ .expression (.symbol selectedHead :: selectedArguments) :: sourcePending) control := by
-        refine ⟨supported.scope,?_,supported.incoming,?_,supported.sourcePacket⟩
-        · intro name member
-          apply supported.live name
-          simpa only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList,
-            HE.Spec.Type.Presentation.TypeSubst.typeVars,Atom.undefinedType,List.nil_append,
-            List.mem_append] using member
-        · simpa only [query] using supported.hePacket
-      obtain ⟨works,frontier,paired⟩ := equation_invocation_frontier program control extra selectedHead
+          (sourceFront ++ .expression (.symbol selectedHead :: selectedArguments) :: sourcePending) control :=
+        ⟨supported.scope, fun n m => supported.live n (by
+            simpa only [HE.Spec.Type.Presentation.TypeSubst.typeVarsList,
+              HE.Spec.Type.Presentation.TypeSubst.typeVars, Atom.undefinedType,
+              List.nil_append, List.mem_append] using m),
+         supported.incoming, supported.hePacket, supported.sourcePacket⟩
+      obtain ⟨works, frontier, paired⟩ := equation_invocation_frontier program control extra selectedHead
         selectedArguments destination older environment resolved (Atom.undefinedType :: live) query
-        frame.bindings heFront sourceFront hePending sourcePending frontLength
-        (by simpa only [query] using related) frontierSupport
+        frame.bindings heFront sourceFront hePending sourcePending frontLength related frontierSupport
         resolvedSupported sourceFrontier
-      have allValues : ∀ child ∈ (.symbol selectedHead :: evaluated),
-          Value program child.erase scope ∧ NoErrorSymbol child.erase := by
-        intro child member
-        rcases List.mem_cons.mp member with rfl | member
-        · exact ⟨by simpa only [Entry.Value.erase] using
-              (defined.1.symbol_value (program := program) (scope := scope)),
-            by simpa only [Entry.Value.erase] using
-              (NoErrorSymbol.symbol (fun same => defined.1.2.2 (by simp [same])))⟩
-        · exact argumentValues child member
-      have protectMono : PersistentSupport control ⊆
-          PersistentSupport (protectControl control extra) := by
-        rw [persistentSupport_protectControl]
-        exact Finset.subset_union_left
-      have guardedSupport := supported.mono protectMono
-      have callerFacts :
-          (∀ name ∈ scope, name ∈ PersistentSupport (protectControl control extra)) ∧
-          (∀ name ∈ HE.Spec.Type.Presentation.TypeSubst.typeVarsList live,
-            name ∈ PersistentSupport (protectControl control extra)) ∧
-          (∀ name ∈ HE.Spec.Bindings.ScopeObservation.specBindingVars frame.bindings,
-            name ∈ PersistentSupport (protectControl control extra)) ∧
-          (∀ name ∈ HE.Spec.Type.Presentation.TypeSubst.typeVarsList (heFront ++ hePending),
-            name ∈ PersistentSupport (protectControl control extra)) ∧
-          (∀ name ∈ HE.Spec.Type.Presentation.TypeSubst.typeVarsList
-              (sourceFront ++ sourcePending),
-            name ∈ PersistentSupport (protectControl control extra)) := by
-        refine ⟨guardedSupport.scope,guardedSupport.live,guardedSupport.incoming,?_,?_⟩
-        · intro name member
-          apply guardedSupport.hePacket
-          rw [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append] at member
-          rcases List.mem_append.mp member with frontMember | pendingMember
-          · rw [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append]
-            exact List.mem_append_left _ frontMember
-          · rw [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append]
-            exact List.mem_append_right _ (List.mem_append_right _ pendingMember)
-        · intro name member
-          apply guardedSupport.sourcePacket
-          rw [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append] at member
-          rcases List.mem_append.mp member with frontMember | pendingMember
-          · rw [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append]
-            exact List.mem_append_left _ frontMember
-          · rw [HE.Spec.Type.Presentation.TypeSubst.typeVarsList_append]
-            exact List.mem_append_right _ (List.mem_append_right _ pendingMember)
-      obtain ⟨raw,completed,guardedRelated⟩ := Bodies.forward bodies patterns programCode scope
+      have protectMono : PersistentSupport control ⊆ PersistentSupport (protectControl control extra) := by
+        rw [persistentSupport_protectControl]; exact Finset.subset_union_left
+      have gs := supported.mono protectMono
+      obtain ⟨raw, completed, guardedRelated⟩ := Bodies.forward bodies patterns programCode scope
         machineScope live (protectControl control extra) frame selectedHead defined.1 evaluated
         (.expression (.symbol selectedHead :: selectedArguments.map (read environment)))
-        heFront sourceFront hePending sourcePending frontLength argumentValues passive bodiesAllocated
-        callerFacts frontier (fun _ member => member) paired
-      have rawRelated := outcomes_rebase (program := program) (scope := scope)
-        (middleScope := scope) (fun _ member => member) protectMono guardedRelated
-      have worksNonempty : works ≠ [] := by
-        intro empty
-        rw [empty] at paired
-        exact nonempty (List.forall₂_nil_right_iff.mp paired)
-      refine ⟨raw,.equations ?_ ?_ frontier worksNonempty completed,rawRelated⟩
-      · have clean : selectedHead ≠ "Error" := fun same => defined.1.2.2 (by simp [same])
-        simp [Entry.Value.erase,HE.Spec.Eval.IsErrorRel,clean]
-      · simpa only [Entry.Value.erase,List.map_cons] using
-          (defined.1.he_non_grounded (evaluated.map Entry.Value.erase))
+        heFront sourceFront hePending sourcePending frontLength argumentValues passive allocated.2
+        ⟨gs.scope, gs.live, gs.incoming,
+          typeVarsList_remove_supported gs.hePacket, typeVarsList_remove_supported gs.sourcePacket⟩
+        frontier (fun _ m => m) paired
+      have worksNonempty : works ≠ [] := fun empty =>
+        nonempty (List.forall₂_nil_right_iff.mp (empty ▸ paired))
+      refine ⟨raw, .equations ?_ ?_ frontier worksNonempty completed,
+        outcomes_rebase (fun _ m => m) protectMono guardedRelated⟩
+      · have clean : selectedHead ≠ "Error" := fun s => defined.1.2.2 (by simp [s])
+        simp [Entry.Value.erase, HE.Spec.Eval.IsErrorRel, clean]
+      · simpa only [Entry.Value.erase, List.map_cons] using
+          defined.1.he_non_grounded (evaluated.map Entry.Value.erase)
 termination_by structural source
 
 theorem Bodies.forward
@@ -5466,142 +4880,84 @@ theorem Bodies.forward
   match source with
   | .nil =>
       cases paired
-      exact ⟨[],.nil,.nil⟩
+      exact ⟨[], .nil, .nil⟩
   | @Bodies.cons _ destination older position selected remaining body children rest atGoal first later =>
       cases paired with
-      | @cons selectedPair work selectedTail workTail agreement agreements =>
+      | @cons _ work _ _ agreement agreements =>
           have present : work ∈ allWorks := included work List.mem_cons_self
-          obtain ⟨matched,occurrence⟩ := frontier.occurrence present
+          obtain ⟨matched, occurrence⟩ := frontier.occurrence present
           have candidate : HE.Spec.Eval.Steps.UnifyCandidateRel
               (Entry.Value.expression .active (.symbol head :: evaluated)).erase work.pattern
-              frame.bindings work.bindings := ⟨matched,occurrence.selected.2,occurrence.result.1⟩
-          obtain ⟨valueEnvironment,unified,certified⟩ :=
+              frame.bindings work.bindings := ⟨matched, occurrence.selected.2, occurrence.result.1⟩
+          obtain ⟨valueEnvironment, unified, certified⟩ :=
             Entry.Value.UnifyRel.of_source_candidate
               (policy := HE.Spec.Eval.Completed.Policy.unmarked.rebuilding)
               (left := Entry.Value.expression .active (.symbol head :: evaluated))
               (right := Entry.Value.ofAtom work.pattern)
               frame.certified (by simpa only [Entry.Value.erase_ofAtom] using candidate)
-          let after : Frame := ⟨work.bindings,valueEnvironment,certified⟩
-          have childValues : ∀ child ∈ (.symbol head :: evaluated),
-              Value program child.erase scope ∧ NoErrorSymbol child.erase := by
-            intro child member
-            rcases List.mem_cons.mp member with rfl | member
-            · exact ⟨by simpa only [Entry.Value.erase] using
-                  (ordinary.symbol_value (program := program) (scope := scope)),
-                by simpa only [Entry.Value.erase] using
-                  (NoErrorSymbol.symbol (fun same => ordinary.2.2 (by simp [same])))⟩
-            · exact evaluatedValues child member
+          let after : Frame := ⟨work.bindings, valueEnvironment, certified⟩
           have entered := patterns.clause_entry programCode frontier present
-            HE.Spec.Eval.Completed.Policy.unmarked after passive childValues unified
+            HE.Spec.Eval.Completed.Policy.unmarked after passive
+            (ordinary_head_values ordinary evaluatedValues) unified
           let clauseScope := scope ++ HE.Spec.Type.Presentation.TypeSubst.typeVars work.pattern
           have rawBodyCode : CodeRel program clauseScope (Entry.Value.ofAtom work.body) :=
-            (programCode.work_body_code frontier present).weaken
-              (fun _ member => List.mem_append_right _ member)
-          have bodyInstance : InputInstance program clauseScope work.body
-              (after.read HE.Spec.Eval.Completed.Policy.unmarked (Entry.Value.ofAtom work.body)) :=
-            InputInstance.of_read rawBodyCode after entered.1
-          have beforeToSelected : PersistentSupport before ⊆ PersistentSupport selected :=
-            Mettapedia.Languages.MeTTa.Translation.OpenRecursive.ClausePendingAgreement.persistent_mono
-              agreement
-          have clauseNameSupported : ∀ name ∈ clauseScope,
-              name ∈ PersistentSupport selected := by
-            intro name member
-            rcases List.mem_append.mp member with old | fresh
-            · exact beforeToSelected (callerSupport.1 name old)
-            · exact Mettapedia.Languages.MeTTa.Translation.OpenRecursive.ClausePendingAgreement.pattern_supported
-                agreement fresh
+            (programCode.work_body_code frontier present).weaken (fun _ m => List.mem_append_right _ m)
+          have beforeToSelected := ClausePendingAgreement.persistent_mono agreement
+          have clauseNameSupported : ∀ name ∈ clauseScope, name ∈ PersistentSupport selected := fun name m =>
+            (List.mem_append.mp m).elim (fun old => beforeToSelected (callerSupport.1 name old))
+              (ClausePendingAgreement.pattern_supported agreement)
           have clauseSupport : SupportRel clauseScope live work.bindings
               ((after.read HE.Spec.Eval.Completed.Policy.unmarked
                 (Entry.Value.ofAtom work.body)).erase :: heFront ++ hePending)
               (work.body :: sourceFront ++ sourcePending) selected := by
-            refine ⟨?_,?_,?_,?_,?_⟩
-            · exact clauseNameSupported
-            · intro name member
-              exact beforeToSelected (callerSupport.2.1 name member)
-            · intro name member
-              rw [unifyCandidate_support candidate name] at member
-              rcases member with old | queryVar | patternVar
-              · exact beforeToSelected (callerSupport.2.2.1 name old)
-              · have queryChildren : name ∈ HE.Spec.Type.Presentation.TypeSubst.typeVarsList
-                    (.symbol head :: evaluated.map Entry.Value.erase) := by
-                  simpa only [Entry.Value.erase,List.map_cons,
-                    HE.Spec.Type.Presentation.TypeSubst.typeVars] using queryVar
-                obtain ⟨child,childMember,childVar⟩ :=
-                  HE.Spec.Type.Presentation.Freshness.exists_mem_of_mem_typeVarsList queryChildren
-                rcases List.mem_cons.mp childMember with rfl | argumentMember
-                · simp [HE.Spec.Type.Presentation.TypeSubst.typeVars] at childVar
-                · obtain ⟨value,present,rfl⟩ := List.mem_map.mp argumentMember
-                  exact beforeToSelected (callerSupport.1 name
-                    (Mettapedia.Languages.MeTTa.Translation.OpenRecursive.Value.typeVars_mem_scope
-                      (evaluatedValues value present).1 childVar))
-              · exact Mettapedia.Languages.MeTTa.Translation.OpenRecursive.ClausePendingAgreement.pattern_supported
-                  agreement patternVar
-            · intro name member
-              exact typeVarsList_cons_supported
-                (fun candidate bodyVar => clauseNameSupported candidate
-                  (entered.2.vars_covered candidate bodyVar))
-                (fun candidate pendingVar => beforeToSelected
-                  (callerSupport.2.2.2.1 candidate pendingVar)) name member
-            · intro name member
-              exact typeVarsList_cons_supported
-                (fun candidate bodyVar => clauseNameSupported candidate
-                  (rawBodyCode.vars_covered candidate (by
-                    simpa only [Entry.Value.erase_ofAtom] using bodyVar)))
-                (fun candidate pendingVar => beforeToSelected
-                  (callerSupport.2.2.2.2 candidate pendingVar)) name member
-          have bodyRelated : HE.Spec.Bindings.ScopeObservation.observedTuples work.bindings
+            refine ⟨clauseNameSupported, fun n m => beforeToSelected (callerSupport.2.1 n m), ?_,
+              typeVarsList_cons_supported (fun c v => clauseNameSupported c (entered.2.vars_covered c v))
+                (fun c v => beforeToSelected (callerSupport.2.2.2.1 c v)),
+              typeVarsList_cons_supported (fun c v => clauseNameSupported c
+                (rawBodyCode.vars_covered c (by simpa only [Entry.Value.erase_ofAtom] using v)))
+                (fun c v => beforeToSelected (callerSupport.2.2.2.2 c v))⟩
+            intro name member
+            rcases (unifyCandidate_support candidate name).mp member with old | queryVar | patternVar
+            · exact beforeToSelected (callerSupport.2.2.1 name old)
+            · obtain ⟨child, childMember, childVar⟩ :=
+                HE.Spec.Type.Presentation.Freshness.exists_mem_of_mem_typeVarsList (by
+                  simpa only [Entry.Value.erase, List.map_cons,
+                    HE.Spec.Type.Presentation.TypeSubst.typeVars] using queryVar)
+              rcases List.mem_cons.mp childMember with rfl | argumentMember
+              · simp [HE.Spec.Type.Presentation.TypeSubst.typeVars] at childVar
+              · obtain ⟨value, present, rfl⟩ := List.mem_map.mp argumentMember
+                exact beforeToSelected (callerSupport.1 name
+                  (Value.typeVars_mem_scope (evaluatedValues value present).1 childVar))
+            · exact ClausePendingAgreement.pattern_supported agreement patternVar
+          have bodyRelated : HE.Spec.Bindings.ScopeObservation.observedTuples after.bindings
               ((after.read HE.Spec.Eval.Completed.Policy.unmarked
                 (Entry.Value.ofAtom work.body)).erase :: heFront ++ hePending) =
-            solutionTuples selected.bindings (work.body :: sourceFront ++ sourcePending) := by
-            have rawObserved : HE.Spec.Bindings.ScopeObservation.observedTuples after.bindings
-                ((Entry.Value.ofAtom work.body).erase :: heFront ++ hePending) =
-              solutionTuples selected.bindings (work.body :: sourceFront ++ sourcePending) := by
-              simpa only [after,Entry.Value.erase_ofAtom,List.cons_append] using agreement.observations
-            exact (observed_read_coordinate HE.Spec.Eval.Completed.Policy.unmarked after []
-              (heFront ++ hePending) (Entry.Value.ofAtom work.body)).trans rawObserved
+            solutionTuples selected.bindings (work.body :: sourceFront ++ sourcePending) :=
+            (observed_read_coordinate HE.Spec.Eval.Completed.Policy.unmarked after []
+              (heFront ++ hePending) (Entry.Value.ofAtom work.body)).trans
+              (by simpa only [after, Entry.Value.erase_ofAtom, List.nil_append, List.cons_append]
+                using agreement.observations)
           have bodyRelatedAt := joint_packet_unfocus_coordinate frontLength bodyRelated
           have bodySupportAt := clauseSupport.unfocus
-          have bodyEq : body = work.body := by
-            have same := atGoal.symm.trans agreement.goals
-            exact (Goal.evaluate.inj (List.cons.inj same).1).1
-          have actualBodyInstance : InputInstance program clauseScope body
-              (after.read HE.Spec.Eval.Completed.Policy.unmarked (Entry.Value.ofAtom work.body)) := by
-            simpa only [bodyEq] using bodyInstance
-          have actualBodyRelated : HE.Spec.Bindings.ScopeObservation.observedTuples work.bindings
-              (heFront ++ (after.read HE.Spec.Eval.Completed.Policy.unmarked
-                (Entry.Value.ofAtom work.body)).erase :: hePending) =
-            solutionTuples selected.bindings (sourceFront ++ body :: sourcePending) := by
-            simpa only [bodyEq] using bodyRelatedAt
-          have actualBodySupport : SupportRel clauseScope live work.bindings
-              (heFront ++ (after.read HE.Spec.Eval.Completed.Policy.unmarked
-                (Entry.Value.ofAtom work.body)).erase :: hePending)
-              (sourceFront ++ body :: sourcePending) selected := by
-            simpa only [bodyEq] using bodySupportAt
-          obtain ⟨firstRaw,bodyCompleted,firstRelated⟩ := Evaluation.forward first patterns programCode
+          have bodyEq : body = work.body :=
+            (Goal.evaluate.inj (List.cons.inj (atGoal.symm.trans agreement.goals)).1).1
+          obtain ⟨firstRaw, bodyCompleted, firstRelated⟩ := Evaluation.forward first patterns programCode
             machineScope live clauseScope after
             (after.read HE.Spec.Eval.Completed.Policy.unmarked (Entry.Value.ofAtom work.body))
-            actualBodyInstance entered.1 heFront sourceFront hePending sourcePending frontLength
-            actualBodyRelated actualBodySupport allocated.1
-          have returned : ReturnRel (equationSpace program) noForeign rawLookup live machineScope
-              (.expression .active (.symbol head :: evaluated)) Atom.undefinedType
-              (after.read HE.Spec.Eval.Completed.Policy.unmarked (Entry.Value.ofAtom work.body))
-              after firstRaw (policy := HE.Spec.Eval.Completed.Policy.unmarked) :=
-            .evaluate
-              (Mettapedia.Languages.MeTTa.Translation.OpenRecursive.CodeRel.not_refusal entered.2)
-              (Mettapedia.Languages.MeTTa.Translation.OpenRecursive.CodeRel.not_stopped entered.2)
-              bodyCompleted
-          obtain ⟨restRaw,tail,restRelated⟩ := Bodies.forward later patterns programCode scope machineScope
+            (bodyEq ▸ InputInstance.of_read rawBodyCode after entered.1)
+            entered.1 heFront sourceFront hePending sourcePending frontLength
+            (bodyEq ▸ bodyRelatedAt) (bodyEq ▸ bodySupportAt) allocated.1
+          obtain ⟨restRaw, tail, restRelated⟩ := Bodies.forward later patterns programCode scope machineScope
             live before frame head ordinary evaluated sourceQuery heFront sourceFront hePending sourcePending
             frontLength evaluatedValues passive allocated.2 callerSupport frontier
-            (fun work member => included work (List.mem_cons_of_mem _ member)) agreements
-          have rebased := outcomes_rebase (program := program) (scope := scope)
-            (middleScope := clauseScope)
-            (fun name member => List.mem_append_left _ member) beforeToSelected firstRelated
+            (fun w m => included w (List.mem_cons_of_mem _ m)) agreements
           exact ⟨firstRaw ++ restRaw,
             .ordinary_cons rfl unified
-              (Mettapedia.Languages.MeTTa.Translation.OpenRecursive.CodeRel.not_function_pending
-                entered.2 HE.Spec.Eval.Completed.Policy.unmarked) returned tail,
-            List.rel_append rebased restRelated⟩
+              (CodeRel.not_function_pending entered.2 HE.Spec.Eval.Completed.Policy.unmarked)
+              (.evaluate (CodeRel.not_refusal entered.2) (CodeRel.not_stopped entered.2) bodyCompleted) tail,
+            List.rel_append
+              (outcomes_rebase (fun _ m => List.mem_append_left _ m) beforeToSelected firstRelated)
+              restRelated⟩
 termination_by structural source
 end
 
@@ -6093,16 +5449,18 @@ private def stripArgument (occurrence : Nat) :
   · rfl
   · simpa only [stripArgumentAfter,stripSlot] using stripArgumentAccepted occurrence
 
-private theorem stripArgumentAfter_solvable (occurrence : Nat) :
-    ∃ environment, resolve (stripArgumentAfter occurrence).bindings = some environment := by
-  apply resolve_complete
-  refine ⟨zeroEnvironment,?_⟩
+private theorem zero_solves_stripArgumentAfter (occurrence : Nat) :
+    Solves zeroEnvironment (stripArgumentAfter occurrence).bindings := by
   intro pair member
-  simp only [stripArgumentAfter,List.mem_append,List.mem_singleton] at member
+  simp only [stripArgumentAfter, List.mem_append, List.mem_singleton] at member
   rcases member with old | rfl
   · rw [stripOpened_bindings] at old
     exact zero_solves_forkBindings occurrence pair old
-  · simp [stripSlot,read_zero_var]
+  · simp [stripSlot, read_zero_var]
+
+private theorem stripArgumentAfter_solvable (occurrence : Nat) :
+    ∃ environment, resolve (stripArgumentAfter occurrence).bindings = some environment :=
+  resolve_complete ⟨zeroEnvironment, zero_solves_stripArgumentAfter occurrence⟩
 
 private noncomputable def stripEnvironment (occurrence : Nat) : Environment :=
   Classical.choose (stripArgumentAfter_solvable occurrence)
@@ -6129,12 +5487,9 @@ private theorem solved_stripArgument_reads_slot
     (occurrence : Nat) (environment : Environment)
     (solved : Solves environment (stripArgumentAfter occurrence).bindings) :
     read environment (stripSlot occurrence) = .symbol "Z" := by
-  have old : Solves environment (forkBindings occurrence) := by
-    intro pair member
-    apply solved pair
-    simp [stripArgumentAfter,stripOpened_bindings,List.mem_append,member]
-  have linked := solved
-    (.var (forkVariable occurrence),stripSlot occurrence)
+  have old : Solves environment (forkBindings occurrence) := fun pair member =>
+    solved pair (by simp [stripArgumentAfter, stripOpened_bindings, List.mem_append, member])
+  have linked := solved (.var (forkVariable occurrence), stripSlot occurrence)
     (by simp [stripArgumentAfter])
   exact linked.symm.trans (solved_forkBindings_reads_variable occurrence environment old)
 
@@ -6157,16 +5512,9 @@ private theorem baseAccepted (occurrence : Nat) :
     Refinement (stripGuard occurrence).bindings stripQuery
       (ClauseChoice.freshPattern (stripGuard occurrence) 0 base)
       (some (baseBindings occurrence)) := by
-  apply Refinement.accepted zeroEnvironment
-  · intro pair member
-    change pair ∈ (stripArgumentAfter occurrence).bindings at member
-    simp only [stripArgumentAfter,List.mem_append,List.mem_singleton] at member
-    rcases member with old | rfl
-    · rw [stripOpened_bindings] at old
-      exact zero_solves_forkBindings occurrence pair old
-    · simp [stripSlot,read_zero_var]
-  · simp [stripQuery,base,boxed,ClauseChoice.freshPattern,ClauseChoice.pattern,
-      HE.Spec.Type.RuntimeRefinement.renameTypeVars]
+  apply Refinement.accepted zeroEnvironment (zero_solves_stripArgumentAfter occurrence)
+  simp [stripQuery, base, boxed, ClauseChoice.freshPattern, ClauseChoice.pattern,
+    HE.Spec.Type.RuntimeRefinement.renameTypeVars]
 
 private theorem stepRefused (occurrence : Nat) :
     Refinement (stripGuard occurrence).bindings stripQuery
@@ -6182,24 +5530,11 @@ private theorem stripFrontier (occurrence : Nat) :
     ClauseChoice.Frontier program (stripGuard occurrence) "strip" [.symbol "Z"]
       (.var "out") [] (List.range program.equations.length)
       [(0,baseChoice occurrence)] := by
-  apply ClauseChoice.Frontier.keep
-  · exact .selected base (baseBindings occurrence) (by rfl) rfl (baseAccepted occurrence)
-  apply ClauseChoice.Frontier.skip
-  · exact .refused stepRule (by rfl) rfl (stepRefused occurrence)
-  apply ClauseChoice.Frontier.skip
-  · exact .other forkRule (by rfl) (by decide +kernel)
-  apply ClauseChoice.Frontier.skip
-  · exact .other forkRule (by rfl) (by decide +kernel)
+  apply ClauseChoice.Frontier.keep (.selected base (baseBindings occurrence) rfl rfl (baseAccepted occurrence))
+  apply ClauseChoice.Frontier.skip (.refused stepRule rfl rfl (stepRefused occurrence))
+  apply ClauseChoice.Frontier.skip (.other forkRule rfl (by decide +kernel))
+  apply ClauseChoice.Frontier.skip (.other forkRule rfl (by decide +kernel))
   exact .nil
-
-private theorem zero_solves_stripArgumentAfter (occurrence : Nat) :
-    Solves zeroEnvironment (stripArgumentAfter occurrence).bindings := by
-  intro pair member
-  simp only [stripArgumentAfter,List.mem_append,List.mem_singleton] at member
-  rcases member with old | rfl
-  · rw [stripOpened_bindings] at old
-    exact zero_solves_forkBindings occurrence pair old
-  · simp [stripSlot,read_zero_var]
 
 private theorem zero_solves_baseBindings (occurrence : Nat) :
     Solves zeroEnvironment (baseBindings occurrence) := by
@@ -6382,31 +5717,32 @@ private theorem boxEnvironment_solves_baseBindings (occurrence : Nat) :
     _ = read boxEnvironment pair.2 :=
       (boxEnvironment_agrees_without_out pair.2 fresh.2).symm
 
+private theorem boxEnvironment_solves_boxArgumentAfter (occurrence : Nat) :
+    Solves boxEnvironment (boxArgumentAfter occurrence).bindings := by
+  intro pair member
+  simp only [boxArgumentAfter, List.mem_append, List.mem_singleton] at member
+  rcases member with old | rfl
+  · rw [boxOpened_bindings] at old
+    exact boxEnvironment_solves_baseBindings occurrence pair old
+  · calc
+      read boxEnvironment (.symbol "Z") = read zeroEnvironment (.symbol "Z") :=
+        boxEnvironment_agrees_without_out _ (by simp [HE.Spec.Type.Presentation.TypeSubst.typeVars])
+      _ = read zeroEnvironment (boxSlot occurrence) := by
+        simp [boxSlot, read_zero_var, read_zero_symbol]
+      _ = read boxEnvironment (boxSlot occurrence) :=
+        (boxEnvironment_agrees_without_out _ (by
+          simp [boxSlot, HE.Spec.Type.Presentation.TypeSubst.typeVars,
+            (boxSlot_ne_out occurrence).symm])).symm
+
 private theorem boxReturnAccepted (occurrence : Nat) :
     Refinement (boxArgumentAfter occurrence).bindings
       (.expression [.symbol "Box",boxSlot occurrence]) (.var "out")
       (some ((boxArgumentAfter occurrence).bindings ++
         [(.expression [.symbol "Box",boxSlot occurrence],.var "out")])) := by
-  apply Refinement.accepted boxEnvironment
-  · intro pair member
-    simp only [boxArgumentAfter,List.mem_append,List.mem_singleton] at member
-    rcases member with old | rfl
-    · rw [boxOpened_bindings] at old
-      exact boxEnvironment_solves_baseBindings occurrence pair old
-    · calc
-        read boxEnvironment (.symbol "Z") = read zeroEnvironment (.symbol "Z") :=
-          boxEnvironment_agrees_without_out _ (by
-            simp [HE.Spec.Type.Presentation.TypeSubst.typeVars])
-        _ = read zeroEnvironment (boxSlot occurrence) := by
-          simp [boxSlot,read_zero_var,read_zero_symbol]
-        _ = read boxEnvironment (boxSlot occurrence) :=
-          (boxEnvironment_agrees_without_out _ (by
-            simp [boxSlot,HE.Spec.Type.Presentation.TypeSubst.typeVars,
-              (boxSlot_ne_out occurrence).symm])).symm
-  · rw [boxEnvironment_read_out]
-    rw [read_eq_applyTypeValuation]
-    simp [boxSlot,boxEnvironment,boxed,
-      HE.Spec.Type.RuntimeRefinement.applyTypeValuation,boxSlot_ne_out]
+  apply Refinement.accepted boxEnvironment (boxEnvironment_solves_boxArgumentAfter occurrence)
+  rw [boxEnvironment_read_out, read_eq_applyTypeValuation]
+  simp [boxSlot, boxEnvironment, boxed,
+    HE.Spec.Type.RuntimeRefinement.applyTypeValuation, boxSlot_ne_out]
 
 private def boxResult (occurrence : Nat) : Control :=
   { boxArgumentAfter occurrence with
@@ -6429,29 +5765,11 @@ private theorem baseBody_eq (occurrence : Nat) :
 
 private def boxedEvaluation (occurrence : Nat) :
     Evaluation program (baseChoice occurrence) boxed (.var "out") []
-      [boxResult occurrence] := by
-  change Evaluation program (baseChoice occurrence)
-    (.expression [.symbol "Box",.symbol "Z"]) (.var "out") []
-      [boxResult occurrence]
-  apply Evaluation.constructor passive_box (boxPrivate occurrence)
-    (by simp [baseChoice,baseBody_eq,boxed])
-    (boxPrepared occurrence)
-  apply Arguments.cons
-  · rfl
-  · exact boxArgument occurrence
-  · have terminal : Arguments program (boxArgumentAfter occurrence) []
-        (.expression [.symbol "Box",boxSlot occurrence]) (.var "out")
-        (.equate (.expression [.symbol "Box",boxSlot occurrence]) (.var "out")) []
-        [boxResult occurrence] := .nil rfl (boxInvocation occurrence)
-    have branches : ArgumentBranches program [boxArgumentAfter occurrence] []
-        (.expression [.symbol "Box",boxSlot occurrence]) (.var "out")
-        (.equate (.expression [.symbol "Box",boxSlot occurrence]) (.var "out")) []
-        [boxResult occurrence] := .cons terminal .nil
-    change ArgumentBranches program [boxArgumentAfter occurrence] []
-      (.expression [.symbol "Box",boxSlot occurrence]) (.var "out")
-      (.equate (.expression [.symbol "Box",boxSlot occurrence]) (.var "out")) []
-      [boxResult occurrence]
-    exact branches
+      [boxResult occurrence] :=
+  Evaluation.constructor passive_box (boxPrivate occurrence)
+    (by simp [baseChoice, baseBody_eq, boxed]) (boxPrepared occurrence)
+    (Arguments.cons rfl (boxArgument occurrence)
+      (.cons (.nil rfl (boxInvocation occurrence)) .nil))
 
 private def stripReturnPrivate (occurrence : Nat) :
     PrivateDestination (stripArgumentAfter occurrence)
@@ -6473,50 +5791,23 @@ private noncomputable def stripInvocation (occurrence : Nat) :
       (.expression [.symbol "strip",stripSlot occurrence]) (.var "out")
       (.invoke "strip" [stripSlot occurrence] (.var "out")) []
       [boxResult occurrence] := by
-  have solved := resolve_sound (stripResolved occurrence)
   have readSlot := solved_stripArgument_reads_slot occurrence
-    (stripEnvironment occurrence) solved
-  have frontier : ClauseChoice.Frontier program
-      (protectControl (stripArgumentAfter occurrence) (profile.stripExtra occurrence)) "strip"
-      ([stripSlot occurrence].map (read (stripEnvironment occurrence))) (.var "out") []
-      (List.range program.equations.length) [(0,baseChoice occurrence)] := by
-    simpa only [stripGuard,List.map_cons,List.map_nil,readSlot] using stripFrontier occurrence
-  have bodies : Bodies program (.var "out") [] [(0,baseChoice occurrence)]
-      [boxResult occurrence] :=
-    .cons (by simp [baseChoice,baseBody_eq,boxed]) (boxedEvaluation occurrence) .nil
-  apply Invocation.equations (extra := profile.stripExtra occurrence)
-    defined_strip (stripReturnPrivate occurrence) rfl
-    (stripResolved occurrence)
-  · intro name member
-    simp only [List.map_cons,List.map_nil,readSlot,
-      HE.Spec.Type.Presentation.TypeSubst.typeVarsList,
-      HE.Spec.Type.Presentation.TypeSubst.typeVars] at member
-    simp at member
-  · exact frontier
-  · simp
-  · exact bodies
+    (stripEnvironment occurrence) (resolve_sound (stripResolved occurrence))
+  refine Invocation.equations (extra := profile.stripExtra occurrence)
+    defined_strip (stripReturnPrivate occurrence) rfl (stripResolved occurrence)
+    (fun _ m => by simp [readSlot, HE.Spec.Type.Presentation.TypeSubst.typeVarsList,
+      HE.Spec.Type.Presentation.TypeSubst.typeVars] at m)
+    (by simpa only [stripGuard, List.map_cons, List.map_nil, readSlot] using stripFrontier occurrence)
+    (by simp)
+    (.cons (by simp [baseChoice, baseBody_eq, boxed]) (boxedEvaluation occurrence) .nil)
 
 private noncomputable def stripEvaluation (occurrence : Nat) :
     Evaluation program (forkChoice occurrence) (forkBody occurrence) (.var "out") []
-      [boxResult occurrence] := by
-  apply Evaluation.call defined_strip (stripPrivate occurrence)
-    (by simp [forkChoice,forkBody_eq,forkBody]) (stripPrepared occurrence)
-  apply Arguments.cons
-  · rfl
-  · exact stripArgument occurrence
-  · have terminal : Arguments program (stripArgumentAfter occurrence) []
-        (.expression [.symbol "strip",stripSlot occurrence]) (.var "out")
-        (.invoke "strip" [stripSlot occurrence] (.var "out")) []
-        [boxResult occurrence] := .nil rfl (stripInvocation occurrence)
-    have branches : ArgumentBranches program [stripArgumentAfter occurrence] []
-        (.expression [.symbol "strip",stripSlot occurrence]) (.var "out")
-        (.invoke "strip" [stripSlot occurrence] (.var "out")) []
-        [boxResult occurrence] := .cons terminal .nil
-    change ArgumentBranches program [stripArgumentAfter occurrence] []
-      (.expression [.symbol "strip",stripSlot occurrence]) (.var "out")
-      (.invoke "strip" [stripSlot occurrence] (.var "out")) []
-      [boxResult occurrence]
-    exact branches
+      [boxResult occurrence] :=
+  Evaluation.call defined_strip (stripPrivate occurrence)
+    (by simp [forkChoice, forkBody_eq, forkBody]) (stripPrepared occurrence)
+    (Arguments.cons rfl (stripArgument occurrence)
+      (.cons (.nil rfl (stripInvocation occurrence)) .nil))
 
 private noncomputable def rootEnvironment : Environment :=
   Classical.choose rootSolvable
@@ -6530,13 +5821,10 @@ omit profile in
 private theorem solved_root_reads_slot
     (environment : Environment) (solved : Solves environment rootArgumentAfter.bindings) :
     read environment rootSlot = .symbol "Z" := by
-  have first := solved (.var "x",.symbol "Z") (by
-    simp [rootArgumentAfter,rootOpened_bindings])
-  have second := solved (.var "x",rootSlot) (by
-    simp [rootArgumentAfter])
+  have first := solved (.var "x",.symbol "Z") (by simp [rootArgumentAfter,rootOpened_bindings])
+  have second := solved (.var "x",rootSlot) (by simp [rootArgumentAfter])
   exact second.symm.trans (first.trans (by
-    rw [read_eq_applyTypeValuation]
-    simp [HE.Spec.Type.RuntimeRefinement.applyTypeValuation]))
+    rw [read_eq_applyTypeValuation]; simp [HE.Spec.Type.RuntimeRefinement.applyTypeValuation]))
 
 private def rootReturnPrivate :
     PrivateDestination rootArgumentAfter
@@ -6547,59 +5835,30 @@ private def rootReturnPrivate :
     rcases member with old | rfl
     · rw [rootOpened_bindings] at old
       exact rootPrivate.storeFresh pair old
-    · simp [rootSlot,HE.Spec.Type.Presentation.TypeSubst.typeVars,
-        (rootSlot_ne_out).symm]
+    · simp [rootSlot,HE.Spec.Type.Presentation.TypeSubst.typeVars,rootSlot_ne_out.symm]
   · simp [rootSlot,HE.Spec.Type.Presentation.TypeSubst.typeVars,
-      HE.Spec.Type.Presentation.TypeSubst.typeVarsList,(rootSlot_ne_out).symm]
+      HE.Spec.Type.Presentation.TypeSubst.typeVarsList,rootSlot_ne_out.symm]
 
 private noncomputable def rootInvocation :
     Invocation program rootArgumentAfter (.expression [.symbol "fork",rootSlot])
       (.var "out") (.invoke "fork" [rootSlot] (.var "out")) []
       [boxResult 2,boxResult 3] := by
-  have solved := resolve_sound rootResolved
-  have readSlot := solved_root_reads_slot rootEnvironment solved
-  have frontier : ClauseChoice.Frontier program
-      (protectControl rootArgumentAfter profile.rootExtra) "fork"
-      ([rootSlot].map (read rootEnvironment)) (.var "out") []
-      (List.range program.equations.length) [(2,forkChoice 2),(3,forkChoice 3)] := by
-    simpa only [guardedRoot,List.map_cons,List.map_nil,readSlot] using forkFrontier
-  have bodies : Bodies program (.var "out") []
-      [(2,forkChoice 2),(3,forkChoice 3)] [boxResult 2,boxResult 3] := by
-    simpa only [List.singleton_append] using
-      (Bodies.cons (by simp [forkChoice,forkBody_eq,forkBody]) (stripEvaluation 2)
-        (Bodies.cons (by simp [forkChoice,forkBody_eq,forkBody])
-          (stripEvaluation 3) Bodies.nil))
-  apply Invocation.equations (extra := profile.rootExtra)
+  have readSlot := solved_root_reads_slot rootEnvironment (resolve_sound rootResolved)
+  refine Invocation.equations (extra := profile.rootExtra)
     defined_fork rootReturnPrivate rfl rootResolved
-  · intro name member
-    simp only [List.map_cons,List.map_nil,readSlot,
-      HE.Spec.Type.Presentation.TypeSubst.typeVarsList,
-      HE.Spec.Type.Presentation.TypeSubst.typeVars] at member
-    simp at member
-  · exact frontier
-  · simp
-  · exact bodies
+    (fun _ m => by simp [readSlot, HE.Spec.Type.Presentation.TypeSubst.typeVarsList,
+      HE.Spec.Type.Presentation.TypeSubst.typeVars] at m)
+    (by simpa only [guardedRoot, List.map_cons, List.map_nil, readSlot] using forkFrontier)
+    (by simp)
+    (by simpa only [List.singleton_append] using
+      (Bodies.cons (by simp [forkChoice, forkBody_eq, forkBody]) (stripEvaluation 2)
+        (Bodies.cons (by simp [forkChoice, forkBody_eq, forkBody]) (stripEvaluation 3) .nil)))
 
 private noncomputable def openRecursiveSource :
     Evaluation program rootControl query (.var "out") []
-      [boxResult 2,boxResult 3] := by
-  apply Evaluation.call defined_fork rootPrivate rfl rootPrepared
-  apply Arguments.cons
-  · rfl
-  · exact rootArgument
-  · have terminal : Arguments program rootArgumentAfter []
-        (.expression [.symbol "fork",rootSlot]) (.var "out")
-        (.invoke "fork" [rootSlot] (.var "out")) []
-        [boxResult 2,boxResult 3] := .nil rfl rootInvocation
-    have branches : ArgumentBranches program [rootArgumentAfter] []
-        (.expression [.symbol "fork",rootSlot]) (.var "out")
-        (.invoke "fork" [rootSlot] (.var "out")) []
-        [boxResult 2,boxResult 3] := .cons terminal .nil
-    change ArgumentBranches program [rootArgumentAfter] []
-      (.expression [.symbol "fork",rootSlot]) (.var "out")
-      (.invoke "fork" [rootSlot] (.var "out")) []
-      [boxResult 2,boxResult 3]
-    exact branches
+      [boxResult 2,boxResult 3] :=
+  Evaluation.call defined_fork rootPrivate rfl rootPrepared
+    (Arguments.cons rfl rootArgument (.cons (.nil rfl rootInvocation) .nil))
 
 private def openBindings : HE.Bindings := ⟨[("x",.symbol "Z")],[]⟩
 
@@ -6762,7 +6021,7 @@ private theorem branchPacketFreshness (occurrence : Nat) :
 private theorem openAllocated :
     openRecursiveSource.Allocated [] [.var "x"] := by
   simp only [openRecursiveSource,rootInvocation,stripEvaluation,stripInvocation,
-    boxedEvaluation,boxInvocation,rootArgument,stripArgument,boxArgument,id,
+    boxedEvaluation,boxInvocation,rootArgument,stripArgument,boxArgument,
     Evaluation.Allocated,Arguments.Allocated,ArgumentBranches.Allocated,
     Invocation.Allocated,Bodies.Allocated,List.nil_append,List.map_nil,
     List.singleton_append]
@@ -6781,52 +6040,21 @@ private theorem openAllocated :
   exact ⟨⟨outCaller,outCaller⟩,⟨rootCaller,rootCaller⟩,
     ⟨rootReturn,outCaller⟩,branchPacketFreshness 2,branchPacketFreshness 3⟩
 
-private theorem boxEnvironment_solves_boxArgumentAfter (occurrence : Nat) :
-    Solves boxEnvironment (boxArgumentAfter occurrence).bindings := by
-  intro pair member
-  simp only [boxArgumentAfter,List.mem_append,List.mem_singleton] at member
-  rcases member with old | rfl
-  · rw [boxOpened_bindings] at old
-    exact boxEnvironment_solves_baseBindings occurrence pair old
-  · calc
-      read boxEnvironment (.symbol "Z") = read zeroEnvironment (.symbol "Z") :=
-        boxEnvironment_agrees_without_out _ (by
-          simp [HE.Spec.Type.Presentation.TypeSubst.typeVars])
-      _ = read zeroEnvironment (boxSlot occurrence) := by
-        simp [boxSlot,read_zero_var,read_zero_symbol]
-      _ = read boxEnvironment (boxSlot occurrence) :=
-        (boxEnvironment_agrees_without_out _ (by
-          simp [boxSlot,HE.Spec.Type.Presentation.TypeSubst.typeVars,
-            (boxSlot_ne_out occurrence).symm])).symm
-
 private theorem boxEnvironment_solves_result (occurrence : Nat) :
     Solves boxEnvironment (boxResult occurrence).bindings := by
   intro pair member
-  simp only [boxResult,List.mem_append,List.mem_singleton] at member
+  simp only [boxResult, List.mem_append, List.mem_singleton] at member
   rcases member with old | rfl
   · exact boxEnvironment_solves_boxArgumentAfter occurrence pair old
-  · rw [boxEnvironment_read_out]
-    rw [read_eq_applyTypeValuation]
-    simp [boxSlot,boxEnvironment,boxed,
-      HE.Spec.Type.RuntimeRefinement.applyTypeValuation,boxSlot_ne_out]
+  · rw [boxEnvironment_read_out, read_eq_applyTypeValuation]
+    simp [boxSlot, boxEnvironment, boxed,
+      HE.Spec.Type.RuntimeRefinement.applyTypeValuation, boxSlot_ne_out]
 
 private theorem x_binding_mem_result (occurrence : Nat) :
     (.var "x",.symbol "Z") ∈ (boxResult occurrence).bindings := by
-  simp only [boxResult,List.mem_append,List.mem_singleton]
-  apply Or.inl
-  simp only [boxArgumentAfter,List.mem_append,List.mem_singleton]
-  apply Or.inl
-  rw [boxOpened_bindings]
-  simp only [baseBindings,List.mem_append,List.mem_singleton]
-  apply Or.inl
-  change (.var "x",.symbol "Z") ∈ (stripArgumentAfter occurrence).bindings
-  simp only [stripArgumentAfter,List.mem_append,List.mem_singleton]
-  apply Or.inl
-  rw [stripOpened_bindings]
-  simp only [forkBindings,List.mem_append,List.mem_singleton]
-  apply Or.inl
-  rw [guardedRoot_bindings]
-  exact List.mem_cons_self
+  simp [boxResult, boxArgumentAfter, boxOpened_bindings, baseBindings,
+    stripGuard, protectControl, stripArgumentAfter, stripOpened_bindings,
+    forkBindings, guardedRoot_bindings]
 
 private theorem outcome_positive (occurrence : Nat) :
     [boxed,.symbol "Z"] ∈
@@ -6837,17 +6065,24 @@ private theorem outcome_positive (occurrence : Nat) :
 private theorem outcome_negative (occurrence : Nat) :
     [boxed,.expression [.symbol "S",.symbol "Z"]] ∉
       solutionTuples (boxResult occurrence).bindings [.var "out",.var "x"] := by
-  rintro ⟨environment,solved,returned⟩
-  have xBound := solved (.var "x",.symbol "Z") (x_binding_mem_result occurrence)
-  have returnedX : read environment (.var "x") =
-      .expression [.symbol "S",.symbol "Z"] := by
-    exact (List.cons.inj (List.cons.inj returned).2).1
+  rintro ⟨environment, solved, returned⟩
+  have xBound := solved (.var "x", .symbol "Z") (x_binding_mem_result occurrence)
+  have returnedX : read environment (.var "x") = .expression [.symbol "S", .symbol "Z"] :=
+    (List.cons.inj (List.cons.inj returned).2).1
   have readZ : read environment (.symbol "Z") = .symbol "Z" := by
-    rw [read_eq_applyTypeValuation]
-    simp [HE.Spec.Type.RuntimeRefinement.applyTypeValuation]
-  have impossible : (.symbol "Z" : Atom) = .expression [.symbol "S",.symbol "Z"] :=
-    (xBound.trans readZ).symm.trans returnedX
-  cases impossible
+    rw [read_eq_applyTypeValuation]; simp [HE.Spec.Type.RuntimeRefinement.applyTypeValuation]
+  cases (xBound.trans readZ).symm.trans returnedX
+
+private theorem outcomes_checked :
+    ∀ outcome ∈ [boxResult (profile := profile) 2, boxResult (profile := profile) 3],
+      [boxed, .symbol "Z"] ∈ solutionTuples outcome.bindings [.var "out", .var "x"] ∧
+      [boxed, .expression [.symbol "S", .symbol "Z"]] ∉
+        solutionTuples outcome.bindings [.var "out", .var "x"] := by
+  intro outcome member
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+  rcases member with rfl | rfl
+  · exact ⟨outcome_positive 2, outcome_negative 2⟩
+  · exact ⟨outcome_positive 3, outcome_negative 3⟩
 
 private theorem openRecursiveSource_synchronized_of (pSupp cSupp : Finset String)
     (rootSync :
@@ -6867,7 +6102,7 @@ private theorem openRecursiveSource_synchronized_of (pSupp cSupp : Finset String
     Evaluation.ExtraSynchronized openRecursiveSource pSupp cSupp
       ([boxResult 2,boxResult 3].map rawAnswerSupport) := by
   simp only [openRecursiveSource,rootInvocation,stripEvaluation,stripInvocation,
-    boxedEvaluation,boxInvocation,rootArgument,stripArgument,boxArgument,id,
+    boxedEvaluation,boxInvocation,rootArgument,stripArgument,boxArgument,
     Evaluation.ExtraSynchronized,Arguments.ExtraSynchronized,
     ArgumentBranches.ExtraSynchronized,Invocation.ExtraSynchronized,
     Bodies.ExtraSynchronized,Evaluation.queuedOutcomes,supportIncrement]
@@ -6993,15 +6228,8 @@ theorem open_recursive_duplicate_realization {Context : Type}
       (by simpa only [List.nil_append,Entry.Value.erase_ofAtom] using rootSupport)
       openAllocated pSupp cSupp
       (open_recursive_duplicate_synchronized pSupp cSupp)
-  refine ⟨results,completed,outcomesRelated,paths,packets,drain,?_,?_⟩
-  · simpa using outcomesRelated.length_eq
-  · intro outcome member
-    simp only [List.mem_cons] at member
-    rcases member with rfl | member
-    · exact ⟨outcome_positive 2,outcome_negative 2⟩
-    · rcases member with rfl | impossible
-      · exact ⟨outcome_positive 3,outcome_negative 3⟩
-      · cases impossible
+  refine ⟨results, completed, outcomesRelated, paths, packets, drain,
+    by simpa using outcomesRelated.length_eq, outcomes_checked (profile := profile)⟩
 
 #print axioms open_recursive_duplicate_realization
 
@@ -7034,15 +6262,8 @@ theorem open_recursive_duplicate_transport [profile : FresheningProfile] :
       (by simpa only [List.nil_append,Entry.Value.erase_ofAtom] using initialPacket)
       (by simpa only [List.nil_append,Entry.Value.erase_ofAtom] using rootSupport)
       openAllocated
-  refine ⟨results,completed,outcomesRelated,paths,packets,?_,?_⟩
-  · simpa using outcomesRelated.length_eq
-  · intro outcome member
-    simp only [List.mem_cons] at member
-    rcases member with rfl | member
-    · exact ⟨outcome_positive 2,outcome_negative 2⟩
-    · rcases member with rfl | impossible
-      · exact ⟨outcome_positive 3,outcome_negative 3⟩
-      · cases impossible
+  exact ⟨results, completed, outcomesRelated, paths, packets,
+    by simpa using outcomesRelated.length_eq, outcomes_checked⟩
 
 #print axioms open_recursive_duplicate_transport
 

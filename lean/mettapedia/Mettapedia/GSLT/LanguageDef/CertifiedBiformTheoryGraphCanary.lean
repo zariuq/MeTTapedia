@@ -111,8 +111,7 @@ theorem source_false_certificate_accepts :
 theorem translated_false_with_true_certificate_rejects :
     (qualifiedTarget.contract.checker ()).check
       targetFalseSentence targetTrueCertificate = false := by
-  simp only [qualifiedTarget, targetAuthority, nativeProofBoundary_check,
-    nativeProofConclusion, targetTrueCertificate]
+  change decide (targetTrueSentence = targetFalseSentence) = false
   exact decide_eq_false target_sentences_distinct.symm
 
 /-- Negative control: a preserved biform route is not enough when certificate

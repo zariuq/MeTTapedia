@@ -54,7 +54,7 @@ theorem meaning (kind : Fin 2) (space relation : Pattern) (tail : List Pattern) 
 theorem step (environment : Engine.RelationEnv) (kind : Fin 2) (space relation : Pattern) (tail : List Pattern) :
     ReferenceStep.Step environment language (call (source kind space relation) tail)
       (program (statement kind relation :: tail)) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨8 + kind.val,rule kind,rule_at kind,initial space relation tail,?_,initial space relation tail,?_,
     result_instantiated _ _ _ _ _⟩
   · rw [match_call]

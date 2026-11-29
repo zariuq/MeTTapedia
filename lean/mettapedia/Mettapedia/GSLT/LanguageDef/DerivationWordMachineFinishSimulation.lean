@@ -659,13 +659,10 @@ theorem finish_source_encodes_running
       serviceStatePattern
     EncodesConfig host (record :: remainingRecords) (.running before)
       source := by
-  dsimp only
-  constructor
-  · simp [DerivationCheckMachineBinary.decodeProgramUsing?,
-      recordInstructionDecoded, remainingDecoded]
-  · simp [runningPattern?, nodesEncoded, serviceStateEncoded, rootEncoded,
-      recordsPattern, recordsCons, DerivationWordMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
+  exact record_source_encodes_running host rootState rootPatternValue record
+    remainingRecords (.finish) remainingInstructions oldNodes nextId serviceState
+    serviceStatePattern nodesPatternValue recordInstructionDecoded remainingDecoded
+    rootEncoded serviceStateEncoded nodesEncoded
 
 #print axioms finish_source_encodes_running
 
@@ -719,22 +716,7 @@ theorem finish_trailing_semantic_square_encoded_root
       EncodesConfig host (nextRecord :: trailingRecords)
         (.halted (.fault failure)) target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host
-          (Instruction.finish :
-            Instruction Formula Rule Evidence Provenance Obligation) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:finish") := by
-    simp [instructionPattern?, DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:finish") := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:finish"]
-    exact decodeDecision_wordsPattern_exact host record .finish
-      (DerivationCheckMachineLanguageDef.a "dcm:finish")
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_finish_words_exact host record recordInstructionDecoded
   constructor
   · exact finish_source_encodes_running host rootState rootPatternValue record
       (nextRecord :: trailingRecords)
@@ -1608,22 +1590,7 @@ theorem finish_missing_root_semantic_square
         [target] ∧
       EncodesConfig host [] (.halted (.fault failure)) target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host
-          (Instruction.finish :
-            Instruction Formula Rule Evidence Provenance Obligation) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:finish") := by
-    simp [instructionPattern?, DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:finish") := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:finish"]
-    exact decodeDecision_wordsPattern_exact host record .finish
-      (DerivationCheckMachineLanguageDef.a "dcm:finish")
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_finish_words_exact host record recordInstructionDecoded
   constructor
   · exact finish_source_encodes_running host none
       DerivationCheckMachineLanguageDef.rootNone record [] [] oldNodes nextId
@@ -1682,22 +1649,7 @@ theorem finish_irrelevant_semantic_square
         [target] ∧
       EncodesConfig host [] (.halted (.fault failure)) target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host
-          (Instruction.finish :
-            Instruction Formula Rule Evidence Provenance Obligation) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:finish") := by
-    simp [instructionPattern?, DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:finish") := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:finish"]
-    exact decodeDecision_wordsPattern_exact host record .finish
-      (DerivationCheckMachineLanguageDef.a "dcm:finish")
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_finish_words_exact host record recordInstructionDecoded
   have rootEncoded : rootPattern? host (some root) =
       some (DerivationCheckMachineLanguageDef.rootSome
         (indexPattern root.id) formulaPattern obligationPattern) := by
@@ -1778,22 +1730,7 @@ theorem finish_root_rejected_semantic_square
         [target] ∧
       EncodesConfig host [] (.halted (.fault failure)) target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host
-          (Instruction.finish :
-            Instruction Formula Rule Evidence Provenance Obligation) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:finish") := by
-    simp [instructionPattern?, DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:finish") := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:finish"]
-    exact decodeDecision_wordsPattern_exact host record .finish
-      (DerivationCheckMachineLanguageDef.a "dcm:finish")
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_finish_words_exact host record recordInstructionDecoded
   have rootEncoded : rootPattern? host (some root) =
       some (DerivationCheckMachineLanguageDef.rootSome
         (indexPattern root.id) formulaPattern obligationPattern) := by
@@ -1888,22 +1825,7 @@ theorem finish_verified_semantic_square
         [target] ∧
       EncodesConfig host [] (.halted (.verified root)) target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host
-          (Instruction.finish :
-            Instruction Formula Rule Evidence Provenance Obligation) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:finish") := by
-    simp [instructionPattern?, DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:finish") := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:finish"]
-    exact decodeDecision_wordsPattern_exact host record .finish
-      (DerivationCheckMachineLanguageDef.a "dcm:finish")
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_finish_words_exact host record recordInstructionDecoded
   have rootEncoded : rootPattern? host (some root) =
       some (DerivationCheckMachineLanguageDef.rootSome
         (indexPattern root.id) formulaPattern obligationPattern) := by

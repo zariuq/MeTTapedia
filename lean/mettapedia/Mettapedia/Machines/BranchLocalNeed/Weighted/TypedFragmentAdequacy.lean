@@ -25,21 +25,37 @@ and proves their quantitative adequacy against `CallTimeChoice.Derives` and `Cal
    preserves answer counts.
 3. **Store-Transition Algebra & Operational Adequacy:**
    * Establishes the result-list homomorphisms (`resultSum_append`,
-     `resultSum_indicator_eq_values_count`) and the four-branch `NeedCellBehavior` store-threading
-     identities (`operationalSeqPending_eq_evalPending_seq`, `seq_toWebFn_eq_needComult_sum`).
+     `resultSum_indicator_eq_values_count`), the Kleisli-bind linearity theorem
+     (`derives_seqK_bind`) for `CallTimeChoice.Derives` over `.seqK`, and the four-branch
+     `NeedCellBehavior` store-threading identities (`operationalSeqPending_eq_evalPending_seq`,
+     `seq_toWebFn_eq_needComult_sum`).
    * Proves `GroundComp.derives_groundComp_adequacy` and `GroundComp.derives_groundComp_preserves_cells`:
      every `m : GroundComp G` derives a complete result list `L` under `CallTimeChoice.Derives`
      that preserves the incoming cell array (`r.2.cells = σ.cells`), produces only encoded ground
      values, and has exact multiplicity `(values L).count (encodeVal v) = m.denote Nat v`.
    * Proves the **General Two-Force Memoization Theorem** (`GroundComp.derives_need_doubleBody_adequacy`
-     and `GroundComp.derives_need_doubleBody_empty`): for every finite Boolean producer
-     `p : GroundComp .bool`, allocating `p.toComp` with `Comp.need` and forcing the cell twice
-     via `NeedScopeComp.doubleBody.toComp` derives a complete result list `L` whose successful
-     values are all diagonal Boolean pairs and whose counts satisfy
-     `(values L).count (encodeVal (a, b)) = if a = b then p.denote Nat a else 0 = denoteNeedClosed Nat (p.denote Nat) doubleBody (a, b)`.
+     and `GroundComp.derives_need_doubleBody_empty`) and **General $n$-Cell Dependent Telescope
+     Adequacy** (`derives_needChain_adequacy`, with two-cell corollary
+     `derives_need_twoCell_chain_adequacy`).
    * Proves the five positive and negative distinguishing controls (`control_need_double_coin`,
      `control_need_double_dupFalse`, `control_need_double_fail`, `control_need_discard_fail`,
      `control_delay_double_dupFalse`).
+
+## Literature References
+* Paul Blain Levy, *Call-By-Push-Value: A Functional/Imperative Synthesis*, Semantic Structures
+  in Computation, Vol. 2, Springer (2003) — value/computation polarity (`GroundTy`/`GroundComp`/
+  `NeedScopeComp`) and Kleisli sequencing (`seqK`).
+* James D. Laird, Giulio Manzonetto, Guy McCusker, and Michele Pagani, *Weighted Relational
+  Models of Typed Lambda-Calculi*, LICS 2013 — quantitative semiring-weighted relational models
+  `Rel_S` and exact multiplicity adequacy.
+* John Launchbury, *A Natural Semantics for Lazy Evaluation*, POPL 1993; Zena M. Ariola and
+  Matthias Felleisen, *The Call-by-Need Lambda Calculus*, JFP 7(3), 1997; John Maraist,
+  Martin Odersky, and Philip Wadler, *The Call-by-Need Lambda Calculus*, JFP 8(3), 1998 —
+  heap/store memoization and blackholing (`.pending` / `.evaluating` / `.done`).
+* Heinrich Hussmann, *Nondeterministic Algebraic Specifications and Nonconfluent Term Rewriting*,
+  JLP 12(3), 1992; Francisco J. López-Fraguas, Juan Rodríguez-Hortalá, and Jaime
+  Sánchez-Hernández, *A Simple Rewrite Notion for Call-Time Choice Semantics*, PPDP 2007 —
+  call-time choice (`need`) versus run-time choice (`delay`) semantics.
 -/
 
 set_option autoImplicit false
@@ -132,6 +148,103 @@ theorem values_append (L₁ L₂ : List Result) :
     values (L₁ ++ L₂) = values L₁ ++ values L₂ := by
   unfold values
   rw [List.filterMap_append]
+
+/-- Congruence for `resultSum` over the elements of `L`. -/
+theorem resultSum_congr_mem {L : List Result} {f g : Val Nat → Store → Nat}
+    (h : ∀ r ∈ L, ∀ w, r.1 = .ok w → f w r.2 = g w r.2) :
+    resultSum L f = resultSum L g := by
+  induction L with
+  | nil => rfl
+  | cons r rest ih =>
+      rcases r with ⟨o, σ⟩
+      have hrest : ∀ r ∈ rest, ∀ w, r.1 = .ok w → f w r.2 = g w r.2 :=
+        fun r hr => h r (List.mem_cons_of_mem _ hr)
+      cases o with
+      | ok w =>
+          simp only [resultSum_ok, h (.ok w, σ) List.mem_cons_self w rfl, ih hrest]
+      | fail | blackhole => exact ih hrest
+
+/-- If `f` vanishes on every `.ok` result in `L`, then `resultSum L f = 0`. -/
+theorem resultSum_eq_zero {L : List Result} {f : Val Nat → Store → Nat}
+    (h : ∀ r ∈ L, ∀ w, r.1 = .ok w → f w r.2 = 0) :
+    resultSum L f = 0 := by
+  rw [resultSum_congr_mem (g := fun _ _ => 0) h]
+  clear h
+  induction L with
+  | nil => rfl
+  | cons r rest ih =>
+      rcases r with ⟨o, σ⟩
+      cases o with
+      | ok _ => simp only [resultSum_ok, Nat.zero_add, ih]
+      | fail => simpa only [resultSum_fail] using ih
+      | blackhole => simpa only [resultSum_blackhole] using ih
+
+/-- **Kleisli Linearity of `seqK` (`derives_seqK_bind`):**
+For any continuation `c : Comp`, environment `ρ`, incoming result list `L₁`,
+per-result invariant `Q : Result → Prop` preserved by stop outcomes (`.fail`, `.blackhole`),
+and any indexed family of weight observers `F : ι → Val Nat → Store → Nat`:
+if every successful branch `(.ok w, σ) ∈ L₁` evaluates `c` in `(σ, w :: ρ)` to a
+result list `L_w` satisfying `Q` with `resultSum L_w (F i) = G i w σ`, then
+`.seqK c ρ L₁` derives a complete result list `L` satisfying `Q` whose `F i`-measure
+equals `resultSum L₁ (G i)`.
+
+This factors the common CBPV Kleisli-extension induction shared by `derives_seqK_bool_gen`,
+`derives_seqK_bool`, `derives_doubleBody_seqK`, and `derives_needScope_pending_seqK`. -/
+theorem derives_seqK_bind {P : Program} {ι : Type*}
+    (c : Comp) (ρ : List (Val Nat)) (L₁ : List Result)
+    (Q : Result → Prop)
+    (F G : ι → Val Nat → Store → Nat)
+    (hStop : ∀ r ∈ L₁, (r.1 = .fail ∨ r.1 = .blackhole) → Q r)
+    (hStep : ∀ r ∈ L₁, ∀ w, r.1 = .ok w →
+      ∃ L_w : List Result,
+        Derives P (.eval r.2 (w :: ρ) c) L_w ∧
+        (∀ r' ∈ L_w, Q r') ∧
+        (∀ i : ι, resultSum L_w (F i) = G i w r.2)) :
+    ∃ L : List Result,
+      Derives P (.seqK c ρ L₁) L ∧
+      (∀ r ∈ L, Q r) ∧
+      (∀ i : ι, resultSum L (F i) = resultSum L₁ (G i)) := by
+  induction L₁ with
+  | nil =>
+      exact ⟨[], .seqKNil, fun _ hr => (by cases hr), fun _ => rfl⟩
+  | cons r rest ih =>
+      rcases r with ⟨o, σ⟩
+      obtain ⟨L_rest, hDer_rest, hQ_rest, hSum_rest⟩ :=
+        ih (fun r hr => hStop r (List.mem_cons_of_mem _ hr))
+           (fun r hr => hStep r (List.mem_cons_of_mem _ hr))
+      cases o with
+      | fail =>
+          refine ⟨(.fail, σ) :: L_rest, .seqKStop rfl hDer_rest, ?_, fun i => hSum_rest i⟩
+          intro r hr
+          rcases List.mem_cons.mp hr with rfl | hr'
+          · exact hStop (.fail, σ) List.mem_cons_self (Or.inl rfl)
+          · exact hQ_rest r hr'
+      | blackhole =>
+          refine ⟨(.blackhole, σ) :: L_rest, .seqKStop rfl hDer_rest, ?_, fun i => hSum_rest i⟩
+          intro r hr
+          rcases List.mem_cons.mp hr with rfl | hr'
+          · exact hStop (.blackhole, σ) List.mem_cons_self (Or.inr rfl)
+          · exact hQ_rest r hr'
+      | ok w =>
+          obtain ⟨L_w, hDer_w, hQ_w, hSum_w⟩ := hStep (.ok w, σ) List.mem_cons_self w rfl
+          refine ⟨L_w ++ L_rest, .seqKOk hDer_w hDer_rest, ?_, ?_⟩
+          · intro r hr
+            rcases List.mem_append.mp hr with hr₁ | hr₂
+            · exact hQ_w r hr₁
+            · exact hQ_rest r hr₂
+          · intro i
+            rw [resultSum_append, resultSum_ok, hSum_w i, hSum_rest i]
+
+/-- Updating the memo of cell `ℓ` leaves all other cells `j ≠ ℓ` unchanged. -/
+theorem cells_setMemo_getElem?_ne (σ : Store) (ℓ j : Nat) (k : Memo) (hne : ℓ ≠ j) :
+    (σ.setMemo ℓ k).cells[j]? = σ.cells[j]? := by
+  simp [Store.setMemo, hne]
+
+/-- Allocating a cell at `σ.cells.length` leaves all earlier cells `j < σ.cells.length` unchanged. -/
+theorem cells_alloc_getElem?_lt (σ : Store) (code : Comp) (env : List (Val Nat))
+    {j : Nat} (hj : j < σ.cells.length) :
+    (σ.alloc code env).cells[j]? = σ.cells[j]? := by
+  simp [Store.alloc, List.getElem?_append_left hj]
 
 /-! ## 2. The Store-Transition Bijection for `NeedWeb` (Task 4 Core Bridge) -/
 
@@ -331,6 +444,137 @@ theorem encodeVal_injective : {G : GroundTy} → Function.Injective (@encodeVal 
       rw [encodeVal_injective hx, encodeVal_injective hy]
 
 end GroundTy
+
+/-- Dispatch helper for Boolean `caseCon` over `.var 0` holding `encodeVal b`. -/
+private theorem derives_caseBool_eval {P : Program} {σ : Store} {ρ : List (Val Nat)}
+    {cFalse cTrue : Comp} {L : List Result} (b : Bool)
+    (hD : Derives P (.eval σ (GroundTy.encodeVal (G := .bool) b :: ρ)
+      (if b then cTrue else cFalse)) L) :
+    Derives P (.eval σ (GroundTy.encodeVal (G := .bool) b :: ρ)
+      (.caseCon (.var 0) symFalse 0 cFalse
+        (.caseCon (.var 0) symTrue 0 cTrue .fail))) L := by
+  cases b
+  · exact .caseConHit (args := []) rfl hD
+  · exact .caseConMiss rfl (.caseConHit (args := []) rfl hD)
+
+/-- General `seqK` threading lemma for Boolean continuations that preserve `cells₀`. -/
+theorem derives_seqK_bool_gen {P : Program} {G : GroundTy}
+    (cFalse cTrue : Comp) (countFalse countTrue : G.Web → Nat)
+    (cells₀ : List Suspension) (ρ : List (Val Nat)) (L₁ : List Result)
+    (hCells₁ : ∀ r ∈ L₁, r.2.cells = cells₀)
+    (hL₁ : ∀ r ∈ L₁, ∀ w, r.1 = .ok w →
+      w = GroundTy.encodeVal (G := .bool) false ∨
+      w = GroundTy.encodeVal (G := .bool) true)
+    (ihF : ∀ σ : Store, σ.cells = cells₀ →
+      ∃ L, Derives P (.eval σ (GroundTy.encodeVal (G := .bool) false :: ρ) cFalse) L ∧
+        (∀ r ∈ L, r.2.cells = cells₀) ∧
+        (∀ r ∈ L, ∀ w, r.1 = .ok w → ∃ v₀ : G.Web, w = GroundTy.encodeVal v₀) ∧
+        (∀ v : G.Web, (values L).count (GroundTy.encodeVal v) = countFalse v))
+    (ihT : ∀ σ : Store, σ.cells = cells₀ →
+      ∃ L, Derives P (.eval σ (GroundTy.encodeVal (G := .bool) true :: ρ) cTrue) L ∧
+        (∀ r ∈ L, r.2.cells = cells₀) ∧
+        (∀ r ∈ L, ∀ w, r.1 = .ok w → ∃ v₀ : G.Web, w = GroundTy.encodeVal v₀) ∧
+        (∀ v : G.Web, (values L).count (GroundTy.encodeVal v) = countTrue v)) :
+    ∃ L,
+      Derives P
+        (.seqK
+          (.caseCon (.var 0) symFalse 0 cFalse
+            (.caseCon (.var 0) symTrue 0 cTrue .fail))
+          ρ L₁)
+        L ∧
+      (∀ r ∈ L, r.2.cells = cells₀) ∧
+      (∀ r ∈ L, ∀ w, r.1 = .ok w → ∃ v₀ : G.Web, w = GroundTy.encodeVal v₀) ∧
+      (∀ v : G.Web,
+        (values L).count (GroundTy.encodeVal v) =
+          (values L₁).count (GroundTy.encodeVal (G := .bool) false) * countFalse v +
+          (values L₁).count (GroundTy.encodeVal (G := .bool) true) * countTrue v) := by
+  let Q : Result → Prop := fun r =>
+    r.2.cells = cells₀ ∧ ∀ w, r.1 = .ok w → ∃ v₀ : G.Web, w = GroundTy.encodeVal v₀
+  let F : G.Web → Val Nat → Store → Nat := fun v w _ =>
+    if w = GroundTy.encodeVal v then 1 else 0
+  let Gfn : G.Web → Val Nat → Store → Nat := fun v w _ =>
+    (if w = GroundTy.encodeVal (G := .bool) false then 1 else 0) * countFalse v +
+    (if w = GroundTy.encodeVal (G := .bool) true then 1 else 0) * countTrue v
+  obtain ⟨L, hDer, hQ, hSum⟩ := derives_seqK_bind (P := P) (ι := G.Web)
+    (.caseCon (.var 0) symFalse 0 cFalse (.caseCon (.var 0) symTrue 0 cTrue .fail))
+    ρ L₁ Q F Gfn
+    (fun r hr hstop => ⟨hCells₁ r hr, fun _ hw => by rcases hstop with h | h <;> rw [h] at hw <;> cases hw⟩)
+    (fun r hr w hw => by
+      have hσ : r.2.cells = cells₀ := hCells₁ r hr
+      have hne : GroundTy.encodeVal (G := .bool) false ≠ GroundTy.encodeVal (G := .bool) true := by decide
+      rcases hL₁ r hr w hw with rfl | rfl
+      · obtain ⟨L_f, hDf, hCf, hExf, hCntf⟩ := ihF r.2 hσ
+        refine ⟨L_f, derives_caseBool_eval false hDf, fun r' hr' => ⟨hCf r' hr', hExf r' hr'⟩, fun v => ?_⟩
+        rw [resultSum_indicator_eq_values_count, hCntf v]
+        simp [Gfn, hne]
+      · obtain ⟨L_t, hDt, hCt, hExt, hCntt⟩ := ihT r.2 hσ
+        refine ⟨L_t, derives_caseBool_eval true hDt, fun r' hr' => ⟨hCt r' hr', hExt r' hr'⟩, fun v => ?_⟩
+        rw [resultSum_indicator_eq_values_count, hCntt v]
+        simp [Gfn, hne.symm])
+  refine ⟨L, hDer, fun r hr => (hQ r hr).1, fun r hr => (hQ r hr).2, fun v => ?_⟩
+  rw [← resultSum_indicator_eq_values_count, hSum v]
+  simp only [Gfn, resultSum_add, resultSum_mul_const, resultSum_indicator_eq_values_count]
+
+/-- First-force commitment lemma preserving all cell slots `j > ℓ`:
+running `commitK ℓ` over a producer result list `L_prod` where every branch has
+cell `c₀` at `ℓ`, preserves `cells₁[j]?` for all `j > ℓ`, and returns encoded Booleans
+produces a committed result list `L_commit` that preserves `cells₁[j]?` for all `j > ℓ`
+and commits `.done w` at cell `ℓ` on every successful branch. -/
+theorem derives_commitK_bool_ge {P : Program} (ℓ : Nat) (c₀ : Suspension)
+    (cells₁ : List Suspension)
+    (L_prod : List Result)
+    (hCell_at : ∀ r ∈ L_prod, r.2.cells[ℓ]? = some c₀)
+    (hCells_gt : ∀ r ∈ L_prod, ∀ j > ℓ, r.2.cells[j]? = cells₁[j]?)
+    (hBool : ∀ r ∈ L_prod, ∀ w, r.1 = .ok w →
+      w = GroundTy.encodeVal (G := .bool) false ∨
+      w = GroundTy.encodeVal (G := .bool) true) :
+    ∃ L_commit : List Result,
+      Derives P (.commitK ℓ L_prod) L_commit ∧
+      values L_commit = values L_prod ∧
+      (∀ r ∈ L_commit, ∀ j > ℓ, r.2.cells[j]? = cells₁[j]?) ∧
+      (∀ r ∈ L_commit, ∀ w, r.1 = .ok w →
+        (w = GroundTy.encodeVal (G := .bool) false ∨
+         w = GroundTy.encodeVal (G := .bool) true) ∧
+        r.2.cells[ℓ]? = some { c₀ with memo := .done w }) := by
+  induction L_prod with
+  | nil =>
+      exact ⟨[], .commitNil, rfl, fun _ hr => (by cases hr), fun _ hr => (by cases hr)⟩
+  | cons r rest ih =>
+      rcases r with ⟨o, σ⟩
+      obtain ⟨L_rest, hDer_rest, hVals_rest, hGt_Lrest, hPost_rest⟩ :=
+        ih (fun r hr => hCell_at r (List.mem_cons_of_mem _ hr))
+           (fun r hr => hCells_gt r (List.mem_cons_of_mem _ hr))
+           (fun r hr => hBool r (List.mem_cons_of_mem _ hr))
+      have hσ_gt : ∀ j > ℓ, σ.cells[j]? = cells₁[j]? :=
+        hCells_gt (o, σ) List.mem_cons_self
+      cases o with
+      | fail | blackhole =>
+          refine ⟨(_, σ.setMemo ℓ .pending) :: L_rest, .commitStop rfl hDer_rest,
+            by simpa [values] using hVals_rest, ?_, ?_⟩
+          · intro r hr j hj
+            rcases List.mem_cons.mp hr with rfl | hr'
+            · rw [cells_setMemo_getElem?_ne σ ℓ j .pending (Nat.ne_of_lt hj)]; exact hσ_gt j hj
+            · exact hGt_Lrest r hr' j hj
+          · intro r hr w hw
+            rcases List.mem_cons.mp hr with rfl | hr'
+            · cases hw
+            · exact hPost_rest r hr' w hw
+      | ok w =>
+          have hw := hBool (.ok w, σ) List.mem_cons_self w rfl
+          have hσ_at : σ.cells[ℓ]? = some c₀ := hCell_at (.ok w, σ) List.mem_cons_self
+          have hw_cell : w.isCell = false := by rcases hw with rfl | rfl <;> rfl
+          refine ⟨(.ok w, σ.setMemo ℓ (.done w)) :: L_rest,
+            .commitOk (.forceWhnf hw_cell) hDer_rest,
+            by simpa [values] using hVals_rest, ?_, ?_⟩
+          · intro r hr j hj
+            rcases List.mem_cons.mp hr with rfl | hr'
+            · rw [cells_setMemo_getElem?_ne σ ℓ j (.done w) (Nat.ne_of_lt hj)]; exact hσ_gt j hj
+            · exact hGt_Lrest r hr' j hj
+          · intro r hr w' hw'
+            rcases List.mem_cons.mp hr with rfl | hr'
+            · injection hw' with hw_eq; subst hw_eq
+              exact ⟨hw, by simp [Store.setMemo, hσ_at]⟩
+            · exact hPost_rest r hr' w' hw'
 
 /-! ## 4. Exact Operational Adequacy for Real `.need` Cells in `CallTimeChoice` (Task 4) -/
 
@@ -618,100 +862,15 @@ theorem derives_seqK_bool {P : Program} {G : GroundTy} (k : Bool → GroundComp 
       (∀ v : G.Web,
         (values L).count (GroundTy.encodeVal v) =
           (values L₁).count (GroundTy.encodeVal (G := .bool) false) * (k false).denote Nat v +
-          (values L₁).count (GroundTy.encodeVal (G := .bool) true) * (k true).denote Nat v) := by
-  induction L₁ with
-  | nil =>
-      refine ⟨[], .seqKNil, ?_, ?_, ?_⟩
-      · intro r hr; cases hr
-      · intro r hr; cases hr
-      · intro v
-        simp [values]
-  | cons r rest ih =>
-      rcases r with ⟨o, σ⟩
-      have hCells_rest : ∀ r ∈ rest, r.2.cells = cells₀ :=
-        fun r hr => hCells₁ r (List.mem_cons_of_mem _ hr)
-      have hrest : ∀ r ∈ rest, ∀ w, r.1 = .ok w →
-          w = GroundTy.encodeVal (G := .bool) false ∨
-          w = GroundTy.encodeVal (G := .bool) true :=
-        fun r hr => hL₁ r (List.mem_cons_of_mem _ hr)
-      obtain ⟨L_rest, hDer_rest, hCells_Lrest, hEx_rest, hCount_rest⟩ := ih hCells_rest hrest
-      have hσ_cells : σ.cells = cells₀ := hCells₁ (o, σ) List.mem_cons_self
-      cases o with
-      | fail =>
-          refine ⟨(.fail, σ) :: L_rest, .seqKStop rfl hDer_rest, ?_, ?_, ?_⟩
-          · intro r hr
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · exact hσ_cells
-            · exact hCells_Lrest r hr'
-          · intro r hr w hw
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · cases hw
-            · exact hEx_rest r hr' w hw
-          · intro v
-            simpa [values] using hCount_rest v
-      | blackhole =>
-          refine ⟨(.blackhole, σ) :: L_rest, .seqKStop rfl hDer_rest, ?_, ?_, ?_⟩
-          · intro r hr
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · exact hσ_cells
-            · exact hCells_Lrest r hr'
-          · intro r hr w hw
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · cases hw
-            · exact hEx_rest r hr' w hw
-          · intro v
-            simpa [values] using hCount_rest v
-      | ok w =>
-          have hw := hL₁ (.ok w, σ) List.mem_cons_self w rfl
-          rcases hw with rfl | rfl
-          · obtain ⟨L_f, hDer_f, hCells_f, hEx_f, hCount_f⟩ :=
-              ihk false σ (GroundTy.encodeVal (G := .bool) false :: ρ)
-            have hHit :
-                Derives P
-                  (.eval σ (GroundTy.encodeVal (G := .bool) false :: ρ)
-                    (.caseCon (.var 0) symFalse 0 (k false).toComp
-                      (.caseCon (.var 0) symTrue 0 (k true).toComp .fail)))
-                  L_f := .caseConHit (args := []) rfl hDer_f
-            refine ⟨L_f ++ L_rest, .seqKOk hHit hDer_rest, ?_, ?_, ?_⟩
-            · intro r hr
-              rcases List.mem_append.mp hr with hr₁ | hr₂
-              · rw [hCells_f r hr₁, hσ_cells]
-              · exact hCells_Lrest r hr₂
-            · intro r hr w' hw'
-              rcases List.mem_append.mp hr with hr₁ | hr₂
-              · exact hEx_f r hr₁ w' hw'
-              · exact hEx_rest r hr₂ w' hw'
-            · intro v
-              rw [values_append, List.count_append, hCount_f v, hCount_rest v]
-              have hne : GroundTy.encodeVal (G := .bool) false ≠
-                  GroundTy.encodeVal (G := .bool) true := by decide
-              simp only [values, List.filterMap_cons, List.count_cons, beq_self_eq_true,
-                ↓reduceIte, beq_iff_eq, hne, Nat.add_mul, Nat.one_mul]
-              omega
-          · obtain ⟨L_t, hDer_t, hCells_t, hEx_t, hCount_t⟩ :=
-              ihk true σ (GroundTy.encodeVal (G := .bool) true :: ρ)
-            have hMissHit :
-                Derives P
-                  (.eval σ (GroundTy.encodeVal (G := .bool) true :: ρ)
-                    (.caseCon (.var 0) symFalse 0 (k false).toComp
-                      (.caseCon (.var 0) symTrue 0 (k true).toComp .fail)))
-                  L_t := .caseConMiss rfl (.caseConHit (args := []) rfl hDer_t)
-            refine ⟨L_t ++ L_rest, .seqKOk hMissHit hDer_rest, ?_, ?_, ?_⟩
-            · intro r hr
-              rcases List.mem_append.mp hr with hr₁ | hr₂
-              · rw [hCells_t r hr₁, hσ_cells]
-              · exact hCells_Lrest r hr₂
-            · intro r hr w' hw'
-              rcases List.mem_append.mp hr with hr₁ | hr₂
-              · exact hEx_t r hr₁ w' hw'
-              · exact hEx_rest r hr₂ w' hw'
-            · intro v
-              rw [values_append, List.count_append, hCount_t v, hCount_rest v]
-              have hne : GroundTy.encodeVal (G := .bool) true ≠
-                  GroundTy.encodeVal (G := .bool) false := by decide
-              simp only [values, List.filterMap_cons, List.count_cons, beq_self_eq_true,
-                ↓reduceIte, beq_iff_eq, hne, Nat.add_mul, Nat.one_mul]
-              omega
+          (values L₁).count (GroundTy.encodeVal (G := .bool) true) * (k true).denote Nat v) :=
+  derives_seqK_bool_gen (k false).toComp (k true).toComp
+    ((k false).denote Nat) ((k true).denote Nat) cells₀ ρ L₁ hCells₁ hL₁
+    (fun σ hσ => by
+      obtain ⟨L, hD, hC, hEx, hCnt⟩ := ihk false σ (GroundTy.encodeVal (G := .bool) false :: ρ)
+      exact ⟨L, hD, fun r hr => (hC r hr).trans hσ, hEx, hCnt⟩)
+    (fun σ hσ => by
+      obtain ⟨L, hD, hC, hEx, hCnt⟩ := ihk true σ (GroundTy.encodeVal (G := .bool) true :: ρ)
+      exact ⟨L, hD, fun r hr => (hC r hr).trans hσ, hEx, hCnt⟩)
 
 /-- **General Structural Adequacy Theorem for `GroundComp` against `CallTimeChoice.Derives` (Task 4):**
 For every `m : GroundComp G`, program `P`, store `σ`, and environment `ρ`, there exists a
@@ -847,56 +1006,12 @@ theorem derives_commitK_bool {P : Program} (ℓ : Nat) (c₀ : Suspension)
         (w = GroundTy.encodeVal (G := .bool) false ∨
          w = GroundTy.encodeVal (G := .bool) true) ∧
         r.2.cells[ℓ]? = some { c₀ with memo := .done w }) := by
-  induction L_prod with
-  | nil =>
-      refine ⟨[], .commitNil, rfl, ?_⟩
-      intro r hr; cases hr
-  | cons r rest ih =>
-      rcases r with ⟨o, σ⟩
-      have hCells_rest : ∀ r ∈ rest, r.2.cells = cells₁ :=
-        fun r hr => hCells r (List.mem_cons_of_mem _ hr)
-      have hBool_rest : ∀ r ∈ rest, ∀ w, r.1 = .ok w →
-          w = GroundTy.encodeVal (G := .bool) false ∨
-          w = GroundTy.encodeVal (G := .bool) true :=
-        fun r hr => hBool r (List.mem_cons_of_mem _ hr)
-      obtain ⟨L_rest, hDer_rest, hVals_rest, hPost_rest⟩ := ih hCells_rest hBool_rest
-      cases o with
-      | fail =>
-          refine ⟨(.fail, σ.setMemo ℓ .pending) :: L_rest, .commitStop rfl hDer_rest, ?_, ?_⟩
-          · simpa [values] using hVals_rest
-          · intro r hr w hw
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · cases hw
-            · exact hPost_rest r hr' w hw
-      | blackhole =>
-          refine ⟨(.blackhole, σ.setMemo ℓ .pending) :: L_rest, .commitStop rfl hDer_rest, ?_, ?_⟩
-          · simpa [values] using hVals_rest
-          · intro r hr w hw
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · cases hw
-            · exact hPost_rest r hr' w hw
-      | ok w =>
-          have hw := hBool (.ok w, σ) List.mem_cons_self w rfl
-          have hσ : σ.cells = cells₁ := hCells (.ok w, σ) List.mem_cons_self
-          have hw_cell : w.isCell = false := by
-            rcases hw with rfl | rfl <;> rfl
-          have hWhnf :
-              Derives P (.forceVal (σ.setMemo ℓ (.done w)) w)
-                [(.ok w, σ.setMemo ℓ (.done w))] :=
-            .forceWhnf hw_cell
-          refine ⟨(.ok w, σ.setMemo ℓ (.done w)) :: L_rest,
-            .commitOk hWhnf hDer_rest, ?_, ?_⟩
-          · simpa [values] using hVals_rest
-          · intro r hr w' hw'
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · injection hw' with hw_eq
-              subst hw_eq
-              refine ⟨hw, ?_⟩
-              have hLookup : σ.cells[ℓ]? = some c₀ := by
-                rw [hσ]
-                exact hCell₁
-              exact cells_setMemo_getElem?_eq σ ℓ c₀ (.done w) hLookup
-            · exact hPost_rest r hr' w' hw'
+  obtain ⟨L_commit, hDer, hVals, _, hPost⟩ :=
+    derives_commitK_bool_ge (P := P) ℓ c₀ cells₁ L_prod
+      (fun r hr => by rw [hCells r hr]; exact hCell₁)
+      (fun r hr j _ => by rw [hCells r hr])
+      hBool
+  exact ⟨L_commit, hDer, hVals, hPost⟩
 
 /-- First-force theorem for a freshly allocated `GroundComp .bool` cell:
 evaluating `.force (.var 0)` in `(σ.alloc p.toComp ρ)` and `(.need σ.cells.length :: ρ)`
@@ -1015,105 +1130,46 @@ theorem derives_doubleBody_seqK {P : Program} (ℓ : Nat) (ρ : List (Val Nat))
           if ab.1 = ab.2 then
             (values L₁).count (GroundTy.encodeVal (G := .bool) ab.1)
           else 0) := by
-  induction L₁ with
-  | nil =>
-      refine ⟨[], .seqKNil, ?_, ?_⟩
-      · intro r hr; cases hr
-      · rintro ⟨a, b⟩
-        cases a <;> cases b <;> simp [values]
-  | cons r rest ih =>
-      rcases r with ⟨o, σ'⟩
-      have hRest : ∀ r ∈ rest, ∀ w, r.1 = .ok w →
-          (w = GroundTy.encodeVal (G := .bool) false ∨
-           w = GroundTy.encodeVal (G := .bool) true) ∧
-          ∃ c : Suspension, r.2.cells[ℓ]? = some c ∧ c.memo = .done w :=
-        fun r hr => hCommitted r (List.mem_cons_of_mem _ hr)
-      obtain ⟨L_rest, hDer_rest, hDiag_rest, hCount_rest⟩ := ih hRest
-      cases o with
-      | fail =>
-          refine ⟨(.fail, σ') :: L_rest, .seqKStop rfl hDer_rest, ?_, ?_⟩
-          · intro r hr w hw
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · cases hw
-            · exact hDiag_rest r hr' w hw
-          · intro ab
-            simpa [values] using hCount_rest ab
-      | blackhole =>
-          refine ⟨(.blackhole, σ') :: L_rest, .seqKStop rfl hDer_rest, ?_, ?_⟩
-          · intro r hr w hw
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · cases hw
-            · exact hDiag_rest r hr' w hw
-          · intro ab
-            simpa [values] using hCount_rest ab
-      | ok w =>
-          obtain ⟨hw_bool, c, hLookup, hMemo⟩ :=
-            hCommitted (.ok w, σ') List.mem_cons_self w rfl
-          rcases hw_bool with rfl | rfl
-          · have hEvalF := derives_doubleCont_false (P := P) ρ hLookup hMemo
-            refine ⟨(.ok (GroundTy.encodeVal (G := .pair .bool .bool) (false, false)), σ') :: L_rest,
-              .seqKOk hEvalF hDer_rest, ?_, ?_⟩
-            · intro r hr w' hw'
-              rcases List.mem_cons.mp hr with rfl | hr'
-              · injection hw' with hw_eq
-                exact ⟨(false, false), hw_eq.symm, rfl⟩
-              · exact hDiag_rest r hr' w' hw'
-            · rintro ⟨a, b⟩
-              rw [values_cons_ok, List.count_cons, hCount_rest (a, b),
-                  values_cons_ok, List.count_cons]
-              cases a <;> cases b
-              · have h1 : (GroundTy.encodeVal (G := .pair .bool .bool) (false, false) ==
-                    GroundTy.encodeVal (G := .pair .bool .bool) (false, false)) = true := rfl
-                have h2 : (GroundTy.encodeVal (G := .bool) false ==
-                    GroundTy.encodeVal (G := .bool) false) = true := rfl
-                rw [h1, h2]
-                simp
-              · have h1 : (GroundTy.encodeVal (G := .pair .bool .bool) (false, false) ==
-                    GroundTy.encodeVal (G := .pair .bool .bool) (false, true)) = false := rfl
-                rw [h1]
-                simp
-              · have h1 : (GroundTy.encodeVal (G := .pair .bool .bool) (false, false) ==
-                    GroundTy.encodeVal (G := .pair .bool .bool) (true, false)) = false := rfl
-                rw [h1]
-                simp
-              · have h1 : (GroundTy.encodeVal (G := .pair .bool .bool) (false, false) ==
-                    GroundTy.encodeVal (G := .pair .bool .bool) (true, true)) = false := rfl
-                have h2 : (GroundTy.encodeVal (G := .bool) false ==
-                    GroundTy.encodeVal (G := .bool) true) = false := rfl
-                rw [h1, h2]
-                simp
-          · have hEvalT := derives_doubleCont_true (P := P) ρ hLookup hMemo
-            refine ⟨(.ok (GroundTy.encodeVal (G := .pair .bool .bool) (true, true)), σ') :: L_rest,
-              .seqKOk hEvalT hDer_rest, ?_, ?_⟩
-            · intro r hr w' hw'
-              rcases List.mem_cons.mp hr with rfl | hr'
-              · injection hw' with hw_eq
-                exact ⟨(true, true), hw_eq.symm, rfl⟩
-              · exact hDiag_rest r hr' w' hw'
-            · rintro ⟨a, b⟩
-              rw [values_cons_ok, List.count_cons, hCount_rest (a, b),
-                  values_cons_ok, List.count_cons]
-              cases a <;> cases b
-              · have h1 : (GroundTy.encodeVal (G := .pair .bool .bool) (true, true) ==
-                    GroundTy.encodeVal (G := .pair .bool .bool) (false, false)) = false := rfl
-                have h2 : (GroundTy.encodeVal (G := .bool) true ==
-                    GroundTy.encodeVal (G := .bool) false) = false := rfl
-                rw [h1, h2]
-                simp
-              · have h1 : (GroundTy.encodeVal (G := .pair .bool .bool) (true, true) ==
-                    GroundTy.encodeVal (G := .pair .bool .bool) (false, true)) = false := rfl
-                rw [h1]
-                simp
-              · have h1 : (GroundTy.encodeVal (G := .pair .bool .bool) (true, true) ==
-                    GroundTy.encodeVal (G := .pair .bool .bool) (true, false)) = false := rfl
-                rw [h1]
-                simp
-              · have h1 : (GroundTy.encodeVal (G := .pair .bool .bool) (true, true) ==
-                    GroundTy.encodeVal (G := .pair .bool .bool) (true, true)) = true := rfl
-                have h2 : (GroundTy.encodeVal (G := .bool) true ==
-                    GroundTy.encodeVal (G := .bool) true) = true := rfl
-                rw [h1, h2]
-                simp
+  let Q : Result → Prop := fun r =>
+    ∀ w, r.1 = .ok w → ∃ ab : Bool × Bool,
+      w = GroundTy.encodeVal (G := .pair .bool .bool) ab ∧ ab.1 = ab.2
+  let F : Bool × Bool → Val Nat → Store → Nat := fun ab w _ =>
+    if w = GroundTy.encodeVal (G := .pair .bool .bool) ab then 1 else 0
+  let Gfn : Bool × Bool → Val Nat → Store → Nat := fun ab w _ =>
+    if ab.1 = ab.2 then (if w = GroundTy.encodeVal (G := .bool) ab.1 then 1 else 0) else 0
+  obtain ⟨L, hDer, hQ, hSum⟩ := derives_seqK_bind (P := P) (ι := Bool × Bool)
+    doubleCont (.need ℓ :: ρ) L₁ Q F Gfn
+    (fun _ _ hstop _ hw => by rcases hstop with h | h <;> rw [h] at hw <;> cases hw)
+    (fun r hr w hw => by
+      obtain ⟨hw_bool, c, hLookup, hMemo⟩ := hCommitted r hr w hw
+      have hStepBool (b : Bool) (hb : w = GroundTy.encodeVal (G := .bool) b) :
+          ∃ L_w : List Result,
+            Derives P (.eval r.2 (w :: .need ℓ :: ρ) doubleCont) L_w ∧
+            (∀ r' ∈ L_w, Q r') ∧
+            (∀ ab : Bool × Bool, resultSum L_w (F ab) = Gfn ab w r.2) := by
+        subst hb
+        have hEval : Derives P
+            (.eval r.2 (GroundTy.encodeVal (G := .bool) b :: .need ℓ :: ρ) doubleCont)
+            [(.ok (GroundTy.encodeVal (G := .pair .bool .bool) (b, b)), r.2)] := by
+          cases b
+          · exact derives_doubleCont_false ρ hLookup hMemo
+          · exact derives_doubleCont_true ρ hLookup hMemo
+        refine ⟨_, hEval, ?_, ?_⟩
+        · intro r' hr' w' hw'
+          simp only [List.mem_singleton] at hr'; subst hr'
+          injection hw' with hw_eq; exact ⟨(b, b), hw_eq.symm, rfl⟩
+        · rintro ⟨a₁, a₂⟩
+          simp only [resultSum_ok, resultSum_nil, Nat.add_zero, F, Gfn]
+          cases b <;> cases a₁ <;> cases a₂ <;> decide
+      rcases hw_bool with hF | hT
+      · exact hStepBool false hF
+      · exact hStepBool true hT)
+  refine ⟨L, hDer, hQ, fun ab => ?_⟩
+  rw [← resultSum_indicator_eq_values_count, hSum ab]
+  by_cases hEq : ab.1 = ab.2
+  · simp only [Gfn, hEq, ↓reduceIte, resultSum_indicator_eq_values_count]
+  · simp only [Gfn, hEq, ↓reduceIte]
+    exact resultSum_eq_zero fun _ _ _ _ => rfl
 
 /-- Algebraic evaluation of `NeedScopeComp.denoteNeedClosed` on `doubleBody`:
 because `doubleBody` forces its `NeedWeb Bool` argument twice via `needComult`,
@@ -1289,41 +1345,17 @@ theorem control_delay_double_dupFalse :
       (values L).count (GroundTy.encodeVal (G := .pair .bool .bool) (true, true)) = 0 ∧
       (values L).count (GroundTy.encodeVal (G := .pair .bool .bool) (false, true)) = 0 ∧
       (values L).count (GroundTy.encodeVal (G := .pair .bool .bool) (true, false)) = 0 := by
-  cases hrun : run [] 40 (.eval Store.empty [] (.delay dupFalseProducer.toComp NeedScopeComp.doubleBody.toComp)) with
-  | none =>
-      exfalso
-      revert hrun
-      decide
+  have hrun : (run [] 40 (.eval Store.empty []
+      (.delay dupFalseProducer.toComp NeedScopeComp.doubleBody.toComp))).map values =
+      some (List.replicate 4 (GroundTy.encodeVal (G := .pair .bool .bool) (false, false))) := by
+    decide
+  cases hr : run [] 40 (.eval Store.empty []
+      (.delay dupFalseProducer.toComp NeedScopeComp.doubleBody.toComp)) with
+  | none => rw [hr] at hrun; cases hrun
   | some L =>
-      refine ⟨L, run_sound [] 40 _ L hrun, ?_, ?_, ?_, ?_⟩
-      · have h : (values L).count (GroundTy.encodeVal (G := .pair .bool .bool) (false, false)) = 4 := by
-          have hvals : (run [] 40 (.eval Store.empty [] (.delay dupFalseProducer.toComp NeedScopeComp.doubleBody.toComp))).map
-              (fun res => (values res).count (GroundTy.encodeVal (G := .pair .bool .bool) (false, false))) = some 4 := by
-            decide
-          rw [hrun] at hvals
-          exact Option.some.inj hvals
-        exact h
-      · have h : (values L).count (GroundTy.encodeVal (G := .pair .bool .bool) (true, true)) = 0 := by
-          have hvals : (run [] 40 (.eval Store.empty [] (.delay dupFalseProducer.toComp NeedScopeComp.doubleBody.toComp))).map
-              (fun res => (values res).count (GroundTy.encodeVal (G := .pair .bool .bool) (true, true))) = some 0 := by
-            decide
-          rw [hrun] at hvals
-          exact Option.some.inj hvals
-        exact h
-      · have h : (values L).count (GroundTy.encodeVal (G := .pair .bool .bool) (false, true)) = 0 := by
-          have hvals : (run [] 40 (.eval Store.empty [] (.delay dupFalseProducer.toComp NeedScopeComp.doubleBody.toComp))).map
-              (fun res => (values res).count (GroundTy.encodeVal (G := .pair .bool .bool) (false, true))) = some 0 := by
-            decide
-          rw [hrun] at hvals
-          exact Option.some.inj hvals
-        exact h
-      · have h : (values L).count (GroundTy.encodeVal (G := .pair .bool .bool) (true, false)) = 0 := by
-          have hvals : (run [] 40 (.eval Store.empty [] (.delay dupFalseProducer.toComp NeedScopeComp.doubleBody.toComp))).map
-              (fun res => (values res).count (GroundTy.encodeVal (G := .pair .bool .bool) (true, false))) = some 0 := by
-            decide
-          rw [hrun] at hvals
-          exact Option.some.inj hvals
-        exact h
+      rw [hr] at hrun
+      have hvals := Option.some.inj hrun
+      refine ⟨L, run_sound [] 40 _ L hr, ?_, ?_, ?_, ?_⟩ <;> (rw [hvals]; decide)
 
 end GroundComp
 
@@ -1332,42 +1364,6 @@ end GroundComp
 section GeneralNeedAdequacy
 
 open GroundComp
-
-/-- Congruence for `resultSum` over the elements of `L`. -/
-theorem resultSum_congr_mem {L : List Result} {f g : Val Nat → Store → Nat}
-    (h : ∀ r ∈ L, ∀ w, r.1 = .ok w → f w r.2 = g w r.2) :
-    resultSum L f = resultSum L g := by
-  induction L with
-  | nil => rfl
-  | cons r rest ih =>
-      rcases r with ⟨o, σ⟩
-      have hrest : ∀ r ∈ rest, ∀ w, r.1 = .ok w → f w r.2 = g w r.2 :=
-        fun r hr => h r (List.mem_cons_of_mem _ hr)
-      cases o with
-      | ok w =>
-          simp only [resultSum_ok, h (.ok w, σ) List.mem_cons_self w rfl, ih hrest]
-      | fail => exact ih hrest
-      | blackhole => exact ih hrest
-
-/-- If `f` vanishes on every `.ok` result in `L`, then `resultSum L f = 0`. -/
-theorem resultSum_eq_zero {L : List Result} {f : Val Nat → Store → Nat}
-    (h : ∀ r ∈ L, ∀ w, r.1 = .ok w → f w r.2 = 0) :
-    resultSum L f = 0 := by
-  induction L with
-  | nil => rfl
-  | cons r rest ih =>
-      have hrest : ∀ r' ∈ rest, ∀ w, r'.1 = .ok w → f w r'.2 = 0 :=
-        fun r' hr' w hw => h r' (List.mem_cons_of_mem _ hr') w hw
-      have hih := ih hrest
-      rcases r with ⟨o, σ⟩
-      cases o with
-      | ok w =>
-          have h0 : f w σ = 0 := h (.ok w, σ) List.mem_cons_self w rfl
-          dsimp [resultSum] at hih ⊢
-          rw [h0, Nat.zero_add]
-          exact hih
-      | fail => exact hih
-      | blackhole => exact hih
 
 /-- Lookup of a variable expression `VExp.var depth` when `ρ[depth]? = some w`. -/
 theorem vexp_eval_var_of_getElem? {ρ : List (Val Nat)} {depth : Nat} {w : Val Nat}
@@ -1389,17 +1385,6 @@ theorem derives_force_var_done {P : Program} {σ : Store} {ρ : List (Val Nat)}
     exact .forceDone hLookup hMemo (.forceWhnf hw_cell)
   exact .force hForceVal
 
-/-- Updating the memo of cell `ℓ` leaves all other cells `j ≠ ℓ` unchanged. -/
-theorem cells_setMemo_getElem?_ne (σ : Store) (ℓ j : Nat) (k : Memo) (hne : ℓ ≠ j) :
-    (σ.setMemo ℓ k).cells[j]? = σ.cells[j]? := by
-  simp [Store.setMemo, hne]
-
-/-- Allocating a cell at `σ.cells.length` leaves all earlier cells `j < σ.cells.length` unchanged. -/
-theorem cells_alloc_getElem?_lt (σ : Store) (code : Comp) (env : List (Val Nat))
-    {j : Nat} (hj : j < σ.cells.length) :
-    (σ.alloc code env).cells[j]? = σ.cells[j]? := by
-  simp [Store.alloc, List.getElem?_append_left hj]
-
 /-- Algebraic identity for `NeedScopeComp.denoteRel` across `seqBool` in the cached/done phase:
 when cell `ℓ` is already committed to `a₀`, sequential composition via `needComult`
 factors into the product of `(none + some a₀)` sums. -/
@@ -1415,126 +1400,6 @@ theorem denoteRel_seqBool_done_sum {G : GroundTy}
   · simp [NeedScopeComp.denoteRel, Fintype.sum_option, needComult,
       Nat.mul_add, Nat.add_mul]
     omega
-
-/-- General `seqK` threading lemma for Boolean continuations that preserve `cells₀`. -/
-theorem derives_seqK_bool_gen {P : Program} {G : GroundTy}
-    (cFalse cTrue : Comp) (countFalse countTrue : G.Web → Nat)
-    (cells₀ : List Suspension) (ρ : List (Val Nat)) (L₁ : List Result)
-    (hCells₁ : ∀ r ∈ L₁, r.2.cells = cells₀)
-    (hL₁ : ∀ r ∈ L₁, ∀ w, r.1 = .ok w →
-      w = GroundTy.encodeVal (G := .bool) false ∨
-      w = GroundTy.encodeVal (G := .bool) true)
-    (ihF : ∀ σ : Store, σ.cells = cells₀ →
-      ∃ L, Derives P (.eval σ (GroundTy.encodeVal (G := .bool) false :: ρ) cFalse) L ∧
-        (∀ r ∈ L, r.2.cells = cells₀) ∧
-        (∀ r ∈ L, ∀ w, r.1 = .ok w → ∃ v₀ : G.Web, w = GroundTy.encodeVal v₀) ∧
-        (∀ v : G.Web, (values L).count (GroundTy.encodeVal v) = countFalse v))
-    (ihT : ∀ σ : Store, σ.cells = cells₀ →
-      ∃ L, Derives P (.eval σ (GroundTy.encodeVal (G := .bool) true :: ρ) cTrue) L ∧
-        (∀ r ∈ L, r.2.cells = cells₀) ∧
-        (∀ r ∈ L, ∀ w, r.1 = .ok w → ∃ v₀ : G.Web, w = GroundTy.encodeVal v₀) ∧
-        (∀ v : G.Web, (values L).count (GroundTy.encodeVal v) = countTrue v)) :
-    ∃ L,
-      Derives P
-        (.seqK
-          (.caseCon (.var 0) symFalse 0 cFalse
-            (.caseCon (.var 0) symTrue 0 cTrue .fail))
-          ρ L₁)
-        L ∧
-      (∀ r ∈ L, r.2.cells = cells₀) ∧
-      (∀ r ∈ L, ∀ w, r.1 = .ok w → ∃ v₀ : G.Web, w = GroundTy.encodeVal v₀) ∧
-      (∀ v : G.Web,
-        (values L).count (GroundTy.encodeVal v) =
-          (values L₁).count (GroundTy.encodeVal (G := .bool) false) * countFalse v +
-          (values L₁).count (GroundTy.encodeVal (G := .bool) true) * countTrue v) := by
-  induction L₁ with
-  | nil =>
-      refine ⟨[], .seqKNil, ?_, ?_, ?_⟩
-      · intro r hr; cases hr
-      · intro r hr; cases hr
-      · intro v; simp [values]
-  | cons r rest ih =>
-      rcases r with ⟨o, σ⟩
-      have hCells_rest : ∀ r ∈ rest, r.2.cells = cells₀ :=
-        fun r hr => hCells₁ r (List.mem_cons_of_mem _ hr)
-      have hrest : ∀ r ∈ rest, ∀ w, r.1 = .ok w →
-          w = GroundTy.encodeVal (G := .bool) false ∨
-          w = GroundTy.encodeVal (G := .bool) true :=
-        fun r hr => hL₁ r (List.mem_cons_of_mem _ hr)
-      obtain ⟨L_rest, hDer_rest, hCells_Lrest, hEx_rest, hCount_rest⟩ := ih hCells_rest hrest
-      have hσ_cells : σ.cells = cells₀ := hCells₁ (o, σ) List.mem_cons_self
-      cases o with
-      | fail =>
-          refine ⟨(.fail, σ) :: L_rest, .seqKStop rfl hDer_rest, ?_, ?_, ?_⟩
-          · intro r hr
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · exact hσ_cells
-            · exact hCells_Lrest r hr'
-          · intro r hr w hw
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · cases hw
-            · exact hEx_rest r hr' w hw
-          · intro v; simpa [values] using hCount_rest v
-      | blackhole =>
-          refine ⟨(.blackhole, σ) :: L_rest, .seqKStop rfl hDer_rest, ?_, ?_, ?_⟩
-          · intro r hr
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · exact hσ_cells
-            · exact hCells_Lrest r hr'
-          · intro r hr w hw
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · cases hw
-            · exact hEx_rest r hr' w hw
-          · intro v; simpa [values] using hCount_rest v
-      | ok w =>
-          have hw := hL₁ (.ok w, σ) List.mem_cons_self w rfl
-          rcases hw with rfl | rfl
-          · obtain ⟨L_f, hDer_f, hCells_f, hEx_f, hCount_f⟩ := ihF σ hσ_cells
-            have hHit :
-                Derives P
-                  (.eval σ (GroundTy.encodeVal (G := .bool) false :: ρ)
-                    (.caseCon (.var 0) symFalse 0 cFalse
-                      (.caseCon (.var 0) symTrue 0 cTrue .fail)))
-                  L_f := .caseConHit (args := []) rfl hDer_f
-            refine ⟨L_f ++ L_rest, .seqKOk hHit hDer_rest, ?_, ?_, ?_⟩
-            · intro r hr
-              rcases List.mem_append.mp hr with hr₁ | hr₂
-              · exact hCells_f r hr₁
-              · exact hCells_Lrest r hr₂
-            · intro r hr w' hw'
-              rcases List.mem_append.mp hr with hr₁ | hr₂
-              · exact hEx_f r hr₁ w' hw'
-              · exact hEx_rest r hr₂ w' hw'
-            · intro v
-              rw [values_append, List.count_append, hCount_f v, hCount_rest v]
-              have hne : GroundTy.encodeVal (G := .bool) false ≠
-                  GroundTy.encodeVal (G := .bool) true := by decide
-              simp only [values, List.filterMap_cons, List.count_cons, beq_self_eq_true,
-                ↓reduceIte, beq_iff_eq, hne, Nat.add_mul, Nat.one_mul]
-              omega
-          · obtain ⟨L_t, hDer_t, hCells_t, hEx_t, hCount_t⟩ := ihT σ hσ_cells
-            have hMissHit :
-                Derives P
-                  (.eval σ (GroundTy.encodeVal (G := .bool) true :: ρ)
-                    (.caseCon (.var 0) symFalse 0 cFalse
-                      (.caseCon (.var 0) symTrue 0 cTrue .fail)))
-                  L_t := .caseConMiss rfl (.caseConHit (args := []) rfl hDer_t)
-            refine ⟨L_t ++ L_rest, .seqKOk hMissHit hDer_rest, ?_, ?_, ?_⟩
-            · intro r hr
-              rcases List.mem_append.mp hr with hr₁ | hr₂
-              · exact hCells_t r hr₁
-              · exact hCells_Lrest r hr₂
-            · intro r hr w' hw'
-              rcases List.mem_append.mp hr with hr₁ | hr₂
-              · exact hEx_t r hr₁ w' hw'
-              · exact hEx_rest r hr₂ w' hw'
-            · intro v
-              rw [values_append, List.count_append, hCount_t v, hCount_rest v]
-              have hne : GroundTy.encodeVal (G := .bool) true ≠
-                  GroundTy.encodeVal (G := .bool) false := by decide
-              simp only [values, List.filterMap_cons, List.count_cons, beq_self_eq_true,
-                ↓reduceIte, beq_iff_eq, hne, Nat.add_mul, Nat.one_mul]
-              omega
 
 /-- **Phase 1 (Cached / Done Phase, `derives_needScope_done`):**
 For any `b : NeedScopeComp G`, when cell `ℓ` is bound at `ρ[depth]? = some (.need ℓ)`
@@ -1657,95 +1522,6 @@ theorem derives_needScope_done {G : GroundTy} (b : NeedScopeComp G)
       intro v
       rw [hCount_L v, hC₁ false, hC₁ true, denoteRel_seqBool_done_sum]
 
-/-- First-force commitment lemma preserving all cell slots `j > ℓ`:
-running `commitK ℓ` over a producer result list `L_prod` where every branch has
-cell `c₀` at `ℓ`, preserves `cells₁[j]?` for all `j > ℓ`, and returns encoded Booleans
-produces a committed result list `L_commit` that preserves `cells₁[j]?` for all `j > ℓ`
-and commits `.done w` at cell `ℓ` on every successful branch. -/
-theorem derives_commitK_bool_ge {P : Program} (ℓ : Nat) (c₀ : Suspension)
-    (cells₁ : List Suspension)
-    (L_prod : List Result)
-    (hCell_at : ∀ r ∈ L_prod, r.2.cells[ℓ]? = some c₀)
-    (hCells_gt : ∀ r ∈ L_prod, ∀ j > ℓ, r.2.cells[j]? = cells₁[j]?)
-    (hBool : ∀ r ∈ L_prod, ∀ w, r.1 = .ok w →
-      w = GroundTy.encodeVal (G := .bool) false ∨
-      w = GroundTy.encodeVal (G := .bool) true) :
-    ∃ L_commit : List Result,
-      Derives P (.commitK ℓ L_prod) L_commit ∧
-      values L_commit = values L_prod ∧
-      (∀ r ∈ L_commit, ∀ j > ℓ, r.2.cells[j]? = cells₁[j]?) ∧
-      (∀ r ∈ L_commit, ∀ w, r.1 = .ok w →
-        (w = GroundTy.encodeVal (G := .bool) false ∨
-         w = GroundTy.encodeVal (G := .bool) true) ∧
-        r.2.cells[ℓ]? = some { c₀ with memo := .done w }) := by
-  induction L_prod with
-  | nil =>
-      refine ⟨[], .commitNil, rfl, ?_, ?_⟩
-      · intro r hr; cases hr
-      · intro r hr; cases hr
-  | cons r rest ih =>
-      rcases r with ⟨o, σ⟩
-      have hAt_rest : ∀ r ∈ rest, r.2.cells[ℓ]? = some c₀ :=
-        fun r hr => hCell_at r (List.mem_cons_of_mem _ hr)
-      have hGt_rest : ∀ r ∈ rest, ∀ j > ℓ, r.2.cells[j]? = cells₁[j]? :=
-        fun r hr => hCells_gt r (List.mem_cons_of_mem _ hr)
-      have hBool_rest : ∀ r ∈ rest, ∀ w, r.1 = .ok w →
-          w = GroundTy.encodeVal (G := .bool) false ∨
-          w = GroundTy.encodeVal (G := .bool) true :=
-        fun r hr => hBool r (List.mem_cons_of_mem _ hr)
-      obtain ⟨L_rest, hDer_rest, hVals_rest, hGt_Lrest, hPost_rest⟩ :=
-        ih hAt_rest hGt_rest hBool_rest
-      have hσ_gt : ∀ j > ℓ, σ.cells[j]? = cells₁[j]? :=
-        hCells_gt (o, σ) List.mem_cons_self
-      cases o with
-      | fail =>
-          refine ⟨(.fail, σ.setMemo ℓ .pending) :: L_rest, .commitStop rfl hDer_rest, ?_, ?_, ?_⟩
-          · simpa [values] using hVals_rest
-          · intro r hr j hj
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · rw [cells_setMemo_getElem?_ne σ ℓ j .pending (Nat.ne_of_lt hj)]
-              exact hσ_gt j hj
-            · exact hGt_Lrest r hr' j hj
-          · intro r hr w hw
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · cases hw
-            · exact hPost_rest r hr' w hw
-      | blackhole =>
-          refine ⟨(.blackhole, σ.setMemo ℓ .pending) :: L_rest, .commitStop rfl hDer_rest, ?_, ?_, ?_⟩
-          · simpa [values] using hVals_rest
-          · intro r hr j hj
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · rw [cells_setMemo_getElem?_ne σ ℓ j .pending (Nat.ne_of_lt hj)]
-              exact hσ_gt j hj
-            · exact hGt_Lrest r hr' j hj
-          · intro r hr w hw
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · cases hw
-            · exact hPost_rest r hr' w hw
-      | ok w =>
-          have hw := hBool (.ok w, σ) List.mem_cons_self w rfl
-          have hσ_at : σ.cells[ℓ]? = some c₀ := hCell_at (.ok w, σ) List.mem_cons_self
-          have hw_cell : w.isCell = false := by
-            rcases hw with rfl | rfl <;> rfl
-          have hWhnf :
-              Derives P (.forceVal (σ.setMemo ℓ (.done w)) w)
-                [(.ok w, σ.setMemo ℓ (.done w))] :=
-            .forceWhnf hw_cell
-          refine ⟨(.ok w, σ.setMemo ℓ (.done w)) :: L_rest,
-            .commitOk hWhnf hDer_rest, ?_, ?_, ?_⟩
-          · simpa [values] using hVals_rest
-          · intro r hr j hj
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · rw [cells_setMemo_getElem?_ne σ ℓ j (.done w) (Nat.ne_of_lt hj)]
-              exact hσ_gt j hj
-            · exact hGt_Lrest r hr' j hj
-          · intro r hr w' hw'
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · injection hw' with hw_eq
-              subst hw_eq
-              exact ⟨hw, cells_setMemo_getElem?_eq σ ℓ c₀ (.done w) hσ_at⟩
-            · exact hPost_rest r hr' w' hw'
-
 /-- Indicator on `(w, σ')` testing `w = encodeVal v` and `σ'.cells[ℓ]? = some ⟨code_p, ρ₀, .pending⟩`. -/
 def indPending {G : GroundTy} (ℓ : Nat) (code_p : Comp) (ρ₀ : List (Val Nat))
     (v : G.Web) (w : Val Nat) (σ' : Store) : Nat :=
@@ -1865,209 +1641,115 @@ theorem derives_needScope_pending_seqK {P : Program} {G : GroundTy}
           (resultSum L₁ (indPending (G := .bool) ℓ code_p ρ₀ true) * (w_c a * (k true).denoteRel Nat (some a) v) +
            resultSum L₁ (indDone (G := .bool) ℓ code_p ρ₀ a true) *
              ((k true).denoteRel Nat none v + (k true).denoteRel Nat (some a) v))) := by
-  induction L₁ with
-  | nil =>
-      refine ⟨[], .seqKNil, ?_, ?_, ?_, ?_⟩
-      · intro r hr; cases hr
-      · intro r hr; cases hr
-      · intro v; simp [resultSum]
-      · intro a v; simp [resultSum]
-  | cons r rest ih =>
-      rcases r with ⟨o, σ'⟩
-      have hGt_rest : ∀ r ∈ rest, ∀ j > ℓ, r.2.cells[j]? = σ.cells[j]? :=
-        fun r hr => hGt₁ r (List.mem_cons_of_mem _ hr)
-      have hBranch_rest : ∀ r ∈ rest, ∀ w, r.1 = .ok w →
-          (w = GroundTy.encodeVal (G := .bool) false ∨
-           w = GroundTy.encodeVal (G := .bool) true) ∧
-          (r.2.cells = σ.cells ∨
-           ∃ a : Bool, r.2.cells[ℓ]? = some ⟨code_p, ρ₀, .done (GroundTy.encodeVal (G := .bool) a)⟩) :=
-        fun r hr => hBranch₁ r (List.mem_cons_of_mem _ hr)
-      obtain ⟨L_rest, hDer_rest, hGt_Lrest, hBr_Lrest, hPend_rest, hDone_rest⟩ :=
-        ih hGt_rest hBranch_rest
-      have hσ'_gt : ∀ j > ℓ, σ'.cells[j]? = σ.cells[j]? :=
-        hGt₁ (o, σ') List.mem_cons_self
-      cases o with
-      | fail =>
-          refine ⟨(.fail, σ') :: L_rest, .seqKStop rfl hDer_rest, ?_, ?_, ?_, ?_⟩
-          · intro r hr j hj
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · exact hσ'_gt j hj
-            · exact hGt_Lrest r hr' j hj
-          · intro r hr w hw
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · cases hw
-            · exact hBr_Lrest r hr' w hw
-          · intro v; simpa [resultSum] using hPend_rest v
-          · intro a v; simpa [resultSum] using hDone_rest a v
-      | blackhole =>
-          refine ⟨(.blackhole, σ') :: L_rest, .seqKStop rfl hDer_rest, ?_, ?_, ?_, ?_⟩
-          · intro r hr j hj
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · exact hσ'_gt j hj
-            · exact hGt_Lrest r hr' j hj
-          · intro r hr w hw
-            rcases List.mem_cons.mp hr with rfl | hr'
-            · cases hw
-            · exact hBr_Lrest r hr' w hw
-          · intro v; simpa [resultSum] using hPend_rest v
-          · intro a v; simpa [resultSum] using hDone_rest a v
-      | ok w =>
-          obtain ⟨hw_bool, hState⟩ := hBranch₁ (.ok w, σ') List.mem_cons_self w rfl
-          -- Establish continuation evaluation for mid : Bool in σ'
-          have hCont : ∀ (mid : Bool), w = GroundTy.encodeVal (G := .bool) mid →
-              ∃ L_k : List Result,
-                Derives P
-                  (.eval σ' (GroundTy.encodeVal (G := .bool) mid :: ρ)
-                    (.caseCon (.var 0) symFalse 0 ((k false).toCompAt (depth + 1))
-                      (.caseCon (.var 0) symTrue 0 ((k true).toCompAt (depth + 1)) .fail)))
-                  L_k ∧
-                (∀ r ∈ L_k, ∀ j > ℓ, r.2.cells[j]? = σ.cells[j]?) ∧
-                (∀ r ∈ L_k, ∀ w', r.1 = .ok w' →
-                  (∃ v₀ : G.Web, w' = GroundTy.encodeVal v₀) ∧
-                  (r.2.cells = σ.cells ∨
-                   ∃ a : Bool, r.2.cells[ℓ]? = some ⟨code_p, ρ₀, .done (GroundTy.encodeVal (G := .bool) a)⟩)) ∧
-                (∀ v : G.Web,
-                  resultSum L_k (indPending ℓ code_p ρ₀ v) =
-                    indPending (G := .bool) ℓ code_p ρ₀ mid w σ' * (k mid).denoteRel Nat none v) ∧
-                (∀ (a : Bool) (v : G.Web),
-                  resultSum L_k (indDone ℓ code_p ρ₀ a v) =
-                    indPending (G := .bool) ℓ code_p ρ₀ mid w σ' * (w_c a * (k mid).denoteRel Nat (some a) v) +
-                    indDone (G := .bool) ℓ code_p ρ₀ a mid w σ' *
-                      ((k mid).denoteRel Nat none v + (k mid).denoteRel Nat (some a) v)) := by
-            intro mid hmid
-            subst hmid
-            rcases hState with hCells_eq | ⟨a₀, hDone_a₀⟩
-            · -- Subcase 1: σ' is still pending (`σ'.cells = σ.cells`)
-              obtain ⟨L_k, hDk, hGtk, hBrk, hPendk, hDonek⟩ := ihk_pending mid σ' hCells_eq
-              have hCase :
-                  Derives P
-                    (.eval σ' (GroundTy.encodeVal (G := .bool) mid :: ρ)
-                      (.caseCon (.var 0) symFalse 0 ((k false).toCompAt (depth + 1))
-                        (.caseCon (.var 0) symTrue 0 ((k true).toCompAt (depth + 1)) .fail)))
-                    L_k := by
-                cases mid
-                · exact .caseConHit (args := []) rfl hDk
-                · exact .caseConMiss rfl (.caseConHit (args := []) rfl hDk)
-              have hLookup_σ' : σ'.cells[ℓ]? = some ⟨code_p, ρ₀, .pending⟩ := by
-                rw [hCells_eq]; exact hPending_σ
-              have hIndP : indPending (G := .bool) ℓ code_p ρ₀ mid (GroundTy.encodeVal (G := .bool) mid) σ' = 1 := by
-                simp [indPending, hLookup_σ']
-              have hIndD (a : Bool) :
-                  indDone (G := .bool) ℓ code_p ρ₀ a mid (GroundTy.encodeVal (G := .bool) mid) σ' = 0 := by
-                simp [indDone, hLookup_σ']
-              refine ⟨L_k, hCase, ?_, ?_, ?_, ?_⟩
-              · intro r hr j hj
-                rw [hGtk r hr j hj, hCells_eq]
-              · intro r hr w' hw'
-                obtain ⟨hEx, hSt⟩ := hBrk r hr w' hw'
-                rw [hCells_eq] at hSt
-                exact ⟨hEx, hSt⟩
-              · intro v
-                rw [hPendk v, hIndP, Nat.one_mul]
-              · intro a v
-                rw [hDonek a v, hIndP, hIndD a, Nat.one_mul, Nat.zero_mul, Nat.add_zero]
-            · -- Subcase 2: σ' is already committed to `a₀` (`hDone_a₀`)
-              have hEnv' : (GroundTy.encodeVal (G := .bool) mid :: ρ)[depth + 1]? = some (.need ℓ) := by
-                simpa using hEnv
-              obtain ⟨L_k, hDk, hCellsk, hExk, hCountk⟩ :=
-                derives_needScope_done (k mid) P ℓ a₀ (depth + 1)
-                  σ' (GroundTy.encodeVal (G := .bool) mid :: ρ)
-                  ⟨code_p, ρ₀, .done (GroundTy.encodeVal (G := .bool) a₀)⟩
-                  hEnv' hDone_a₀ rfl
-              have hCase :
-                  Derives P
-                    (.eval σ' (GroundTy.encodeVal (G := .bool) mid :: ρ)
-                      (.caseCon (.var 0) symFalse 0 ((k false).toCompAt (depth + 1))
-                        (.caseCon (.var 0) symTrue 0 ((k true).toCompAt (depth + 1)) .fail)))
-                    L_k := by
-                cases mid
-                · exact .caseConHit (args := []) rfl hDk
-                · exact .caseConMiss rfl (.caseConHit (args := []) rfl hDk)
-              have hIndP : indPending (G := .bool) ℓ code_p ρ₀ mid (GroundTy.encodeVal (G := .bool) mid) σ' = 0 := by
-                simp [indPending, hDone_a₀]
-              refine ⟨L_k, hCase, ?_, ?_, ?_, ?_⟩
-              · intro r hr j hj
-                rw [hCellsk r hr]
-                exact hσ'_gt j hj
-              · intro r hr w' hw'
-                refine ⟨hExk r hr w' hw', Or.inr ⟨a₀, ?_⟩⟩
-                rw [hCellsk r hr]
-                exact hDone_a₀
-              · intro v
-                rw [hIndP, Nat.zero_mul]
-                refine resultSum_eq_zero fun r hr w' _ => ?_
-                have hCell_r : r.2.cells[ℓ]? =
-                    some ⟨code_p, ρ₀, .done (GroundTy.encodeVal (G := .bool) a₀)⟩ := by
-                  rw [hCellsk r hr]; exact hDone_a₀
-                simp [indPending, hCell_r]
-              · intro a v
-                rw [hIndP, Nat.zero_mul, Nat.zero_add]
-                by_cases ha : a = a₀
-                · subst ha
-                  have hIndD : indDone (G := .bool) ℓ code_p ρ₀ a mid (GroundTy.encodeVal (G := .bool) mid) σ' = 1 := by
-                    simp [indDone, hDone_a₀]
-                  rw [hIndD, Nat.one_mul, ← hCountk v, ← resultSum_indicator_eq_values_count]
-                  refine resultSum_congr_mem fun r hr w' _ => ?_
-                  have hCell_r : r.2.cells[ℓ]? =
-                      some ⟨code_p, ρ₀, .done (GroundTy.encodeVal (G := .bool) a)⟩ := by
-                    rw [hCellsk r hr]; exact hDone_a₀
-                  simp [indDone, hCell_r]
-                · have hne_val : GroundTy.encodeVal (G := .bool) a₀ ≠
-                      GroundTy.encodeVal (G := .bool) a :=
-                    fun heq => ha (GroundTy.encodeVal_injective heq).symm
-                  have hIndD : indDone (G := .bool) ℓ code_p ρ₀ a mid (GroundTy.encodeVal (G := .bool) mid) σ' = 0 := by
-                    simp [indDone, hDone_a₀, hne_val]
-                  rw [hIndD, Nat.zero_mul]
-                  refine resultSum_eq_zero fun r hr w' _ => ?_
-                  have hCell_r : r.2.cells[ℓ]? =
-                      some ⟨code_p, ρ₀, .done (GroundTy.encodeVal (G := .bool) a₀)⟩ := by
-                    rw [hCellsk r hr]; exact hDone_a₀
-                  simp [indDone, hCell_r, hne_val]
-          rcases hw_bool with rfl | rfl
-          · obtain ⟨L_k, hCase, hGtk, hBrk, hPendk, hDonek⟩ := hCont false rfl
-            have hOtherP : indPending (G := .bool) ℓ code_p ρ₀ true (GroundTy.encodeVal (G := .bool) false) σ' = 0 := by
-              simp [indPending, GroundTy.encodeVal, symFalse, symTrue]
-            have hOtherD (a : Bool) : indDone (G := .bool) ℓ code_p ρ₀ a true (GroundTy.encodeVal (G := .bool) false) σ' = 0 := by
-              simp [indDone, GroundTy.encodeVal, symFalse, symTrue]
-            refine ⟨L_k ++ L_rest, .seqKOk hCase hDer_rest, ?_, ?_, ?_, ?_⟩
-            · intro r hr j hj
-              rcases List.mem_append.mp hr with hr₁ | hr₂
-              · exact hGtk r hr₁ j hj
-              · exact hGt_Lrest r hr₂ j hj
-            · intro r hr w' hw'
-              rcases List.mem_append.mp hr with hr₁ | hr₂
-              · exact hBrk r hr₁ w' hw'
-              · exact hBr_Lrest r hr₂ w' hw'
-            · intro v
-              rw [resultSum_append, hPendk v, hPend_rest v]
-              simp only [resultSum_ok, hOtherP, Nat.add_mul, Nat.zero_mul]
-              omega
-            · intro a v
-              rw [resultSum_append, hDonek a v, hDone_rest a v]
-              simp only [resultSum_ok, hOtherP, hOtherD a, Nat.add_mul, Nat.zero_mul]
-              omega
-          · obtain ⟨L_k, hCase, hGtk, hBrk, hPendk, hDonek⟩ := hCont true rfl
-            have hOtherP : indPending (G := .bool) ℓ code_p ρ₀ false (GroundTy.encodeVal (G := .bool) true) σ' = 0 := by
-              simp [indPending, GroundTy.encodeVal, symFalse, symTrue]
-            have hOtherD (a : Bool) : indDone (G := .bool) ℓ code_p ρ₀ a false (GroundTy.encodeVal (G := .bool) true) σ' = 0 := by
-              simp [indDone, GroundTy.encodeVal, symFalse, symTrue]
-            refine ⟨L_k ++ L_rest, .seqKOk hCase hDer_rest, ?_, ?_, ?_, ?_⟩
-            · intro r hr j hj
-              rcases List.mem_append.mp hr with hr₁ | hr₂
-              · exact hGtk r hr₁ j hj
-              · exact hGt_Lrest r hr₂ j hj
-            · intro r hr w' hw'
-              rcases List.mem_append.mp hr with hr₁ | hr₂
-              · exact hBrk r hr₁ w' hw'
-              · exact hBr_Lrest r hr₂ w' hw'
-            · intro v
-              rw [resultSum_append, hPendk v, hPend_rest v]
-              simp only [resultSum_ok, hOtherP, Nat.add_mul, Nat.zero_mul]
-              omega
-            · intro a v
-              rw [resultSum_append, hDonek a v, hDone_rest a v]
-              simp only [resultSum_ok, hOtherP, hOtherD a, Nat.add_mul, Nat.zero_mul]
-              omega
+  let Q : Result → Prop := fun r =>
+    (∀ j > ℓ, r.2.cells[j]? = σ.cells[j]?) ∧
+    (∀ w, r.1 = .ok w →
+      (∃ v₀ : G.Web, w = GroundTy.encodeVal v₀) ∧
+      (r.2.cells = σ.cells ∨
+       ∃ a : Bool, r.2.cells[ℓ]? = some ⟨code_p, ρ₀, .done (GroundTy.encodeVal (G := .bool) a)⟩))
+  let F : G.Web ⊕ (Bool × G.Web) → Val Nat → Store → Nat
+    | .inl v => indPending ℓ code_p ρ₀ v
+    | .inr (a, v) => indDone ℓ code_p ρ₀ a v
+  let Gfn : G.Web ⊕ (Bool × G.Web) → Val Nat → Store → Nat
+    | .inl v => fun w σ' =>
+        indPending (G := .bool) ℓ code_p ρ₀ false w σ' * (k false).denoteRel Nat none v +
+        indPending (G := .bool) ℓ code_p ρ₀ true w σ' * (k true).denoteRel Nat none v
+    | .inr (a, v) => fun w σ' =>
+        (indPending (G := .bool) ℓ code_p ρ₀ false w σ' * (w_c a * (k false).denoteRel Nat (some a) v) +
+         indDone (G := .bool) ℓ code_p ρ₀ a false w σ' *
+           ((k false).denoteRel Nat none v + (k false).denoteRel Nat (some a) v)) +
+        (indPending (G := .bool) ℓ code_p ρ₀ true w σ' * (w_c a * (k true).denoteRel Nat (some a) v) +
+         indDone (G := .bool) ℓ code_p ρ₀ a true w σ' *
+           ((k true).denoteRel Nat none v + (k true).denoteRel Nat (some a) v))
+  obtain ⟨L, hDer, hQ, hSum⟩ := derives_seqK_bind (P := P) (ι := G.Web ⊕ (Bool × G.Web))
+    (.caseCon (.var 0) symFalse 0 ((k false).toCompAt (depth + 1))
+      (.caseCon (.var 0) symTrue 0 ((k true).toCompAt (depth + 1)) .fail))
+    ρ L₁ Q F Gfn
+    (fun r hr hstop => ⟨hGt₁ r hr, fun _ hw => by rcases hstop with h | h <;> rw [h] at hw <;> cases hw⟩)
+    (fun r hr w hw => by
+      obtain ⟨hw_bool, hState⟩ := hBranch₁ r hr w hw
+      have hσ'_gt : ∀ j > ℓ, r.2.cells[j]? = σ.cells[j]? := hGt₁ r hr
+      have hStepMid (mid : Bool) (hmid : w = GroundTy.encodeVal (G := .bool) mid) :
+          ∃ L_k : List Result,
+            Derives P (.eval r.2 (w :: ρ)
+              (.caseCon (.var 0) symFalse 0 ((k false).toCompAt (depth + 1))
+                (.caseCon (.var 0) symTrue 0 ((k true).toCompAt (depth + 1)) .fail))) L_k ∧
+            (∀ r' ∈ L_k, Q r') ∧
+            (∀ i, resultSum L_k (F i) = Gfn i w r.2) := by
+        subst hmid
+        have hOtherP : indPending (G := .bool) ℓ code_p ρ₀ (!mid)
+            (GroundTy.encodeVal (G := .bool) mid) r.2 = 0 := by
+          cases mid <;> simp [indPending, GroundTy.encodeVal, symFalse, symTrue]
+        have hOtherD (a : Bool) : indDone (G := .bool) ℓ code_p ρ₀ a (!mid)
+            (GroundTy.encodeVal (G := .bool) mid) r.2 = 0 := by
+          cases mid <;> simp [indDone, GroundTy.encodeVal, symFalse, symTrue]
+        rcases hState with hCells_eq | ⟨a₀, hDone_a₀⟩
+        · obtain ⟨L_k, hDk, hGtk, hBrk, hPendk, hDonek⟩ := ihk_pending mid r.2 hCells_eq
+          have hCase : Derives P (.eval r.2 (GroundTy.encodeVal (G := .bool) mid :: ρ) _) L_k :=
+            derives_caseBool_eval mid (by cases mid <;> exact hDk)
+          have hLookup_σ' : r.2.cells[ℓ]? = some ⟨code_p, ρ₀, .pending⟩ := by
+            rw [hCells_eq]; exact hPending_σ
+          have hIndP : indPending (G := .bool) ℓ code_p ρ₀ mid
+              (GroundTy.encodeVal (G := .bool) mid) r.2 = 1 := by simp [indPending, hLookup_σ']
+          have hIndD (a : Bool) : indDone (G := .bool) ℓ code_p ρ₀ a mid
+              (GroundTy.encodeVal (G := .bool) mid) r.2 = 0 := by simp [indDone, hLookup_σ']
+          refine ⟨L_k, hCase, ?_, ?_⟩
+          · intro r' hr'
+            refine ⟨fun j hj => (hGtk r' hr' j hj).trans (by rw [hCells_eq]), fun w' hw' => ?_⟩
+            obtain ⟨hEx, hSt⟩ := hBrk r' hr' w' hw'; rw [hCells_eq] at hSt; exact ⟨hEx, hSt⟩
+          · rintro (v | ⟨a, v⟩)
+            · change resultSum L_k (indPending ℓ code_p ρ₀ v) = _
+              rw [hPendk v]
+              cases mid <;> (simp only [Bool.not_false, Bool.not_true] at hOtherP; simp [Gfn, hIndP, hOtherP])
+            · change resultSum L_k (indDone ℓ code_p ρ₀ a v) = _
+              rw [hDonek a v]
+              cases mid <;> (simp only [Bool.not_false, Bool.not_true] at hOtherP hOtherD; simp [Gfn, hIndP, hIndD a, hOtherP, hOtherD a])
+        · obtain ⟨L_k, hDk, hCellsk, hExk, hCountk⟩ :=
+            derives_needScope_done (k mid) P ℓ a₀ (depth + 1)
+              r.2 (GroundTy.encodeVal (G := .bool) mid :: ρ)
+              ⟨code_p, ρ₀, .done (GroundTy.encodeVal (G := .bool) a₀)⟩
+              (by simpa using hEnv) hDone_a₀ rfl
+          have hCase : Derives P (.eval r.2 (GroundTy.encodeVal (G := .bool) mid :: ρ) _) L_k :=
+            derives_caseBool_eval mid (by cases mid <;> exact hDk)
+          have hIndP : indPending (G := .bool) ℓ code_p ρ₀ mid
+              (GroundTy.encodeVal (G := .bool) mid) r.2 = 0 := by simp [indPending, hDone_a₀]
+          refine ⟨L_k, hCase, ?_, ?_⟩
+          · intro r' hr'
+            refine ⟨fun j hj => by rw [hCellsk r' hr']; exact hσ'_gt j hj, fun w' hw' =>
+              ⟨hExk r' hr' w' hw', Or.inr ⟨a₀, by rw [hCellsk r' hr']; exact hDone_a₀⟩⟩⟩
+          · rintro (v | ⟨a, v⟩)
+            · change resultSum L_k (indPending ℓ code_p ρ₀ v) = _
+              have h0 : resultSum L_k (indPending ℓ code_p ρ₀ v) = 0 :=
+                resultSum_eq_zero fun r' hr' _ _ => by simp [indPending, hCellsk r' hr', hDone_a₀]
+              rw [h0]
+              cases mid <;> (simp only [Bool.not_false, Bool.not_true] at hOtherP; simp [Gfn, hIndP, hOtherP])
+            · change resultSum L_k (indDone ℓ code_p ρ₀ a v) = _
+              by_cases ha : a = a₀
+              · subst ha
+                have hIndD : indDone (G := .bool) ℓ code_p ρ₀ a mid
+                    (GroundTy.encodeVal (G := .bool) mid) r.2 = 1 := by simp [indDone, hDone_a₀]
+                have hSumEq : resultSum L_k (indDone ℓ code_p ρ₀ a v) =
+                    (k mid).denoteRel Nat none v + (k mid).denoteRel Nat (some a) v := by
+                  rw [← hCountk v, ← resultSum_indicator_eq_values_count]
+                  exact resultSum_congr_mem fun r' hr' _ _ => by simp [indDone, hCellsk r' hr', hDone_a₀]
+                rw [hSumEq]
+                cases mid <;> (simp only [Bool.not_false, Bool.not_true] at hOtherP hOtherD; simp [Gfn, hIndP, hIndD, hOtherP, hOtherD a])
+              · have hne_val : GroundTy.encodeVal (G := .bool) a₀ ≠
+                    GroundTy.encodeVal (G := .bool) a :=
+                  fun heq => ha (GroundTy.encodeVal_injective heq).symm
+                have hIndD : indDone (G := .bool) ℓ code_p ρ₀ a mid
+                    (GroundTy.encodeVal (G := .bool) mid) r.2 = 0 := by
+                  simp [indDone, hDone_a₀, hne_val]
+                have h0 : resultSum L_k (indDone ℓ code_p ρ₀ a v) = 0 :=
+                  resultSum_eq_zero fun r' hr' _ _ => by simp [indDone, hCellsk r' hr', hDone_a₀, hne_val]
+                rw [h0]
+                cases mid <;> (simp only [Bool.not_false, Bool.not_true] at hOtherP hOtherD; simp [Gfn, hIndP, hIndD, hOtherP, hOtherD a])
+      rcases hw_bool with hF | hT
+      · exact hStepMid false hF
+      · exact hStepMid true hT)
+  refine ⟨L, hDer, fun r hr => (hQ r hr).1, fun r hr => (hQ r hr).2, fun v => ?_, fun a v => ?_⟩
+  · simpa only [F, Gfn, resultSum_add, resultSum_mul_const] using hSum (.inl v)
+  · simpa only [F, Gfn, resultSum_add, resultSum_mul_const] using hSum (.inr (a, v))
 
 /-- **Phase 2 (Pending Phase, `derives_needScope_pending`):**
 For any `b : NeedScopeComp G`, when cell `ℓ` is bound at `ρ[depth]? = some (.need ℓ)`
@@ -2256,6 +1938,52 @@ theorem derives_needScope_pending {G : GroundTy} (b : NeedScopeComp G)
         rw [hDone_L a v, hP₁ false, hP₁ true, hDn₁ a false, hDn₁ a true,
             denoteRel_seqBool_pending_some]
 
+/-- A closed ground Boolean producer `p : GroundComp .bool` automatically satisfies the
+pending-cell producer obligation for `derives_needScope_pending` and `derives_needChainAux_adequacy`. -/
+private theorem groundComp_prodObligation (p : GroundComp .bool) (P : Program)
+    (ℓ : Nat) (ρ : List (Val Nat)) (cells₀ : List Suspension) :
+    ∀ σ_eval : Store,
+      (∀ j ≤ ℓ, σ_eval.cells[j]? = (cells₀.modify ℓ fun c => { c with memo := .evaluating })[j]?) →
+      ∃ L_prod : List Result,
+        Derives P (.eval σ_eval ρ p.toComp) L_prod ∧
+        (∀ r ∈ L_prod, ∀ j ≥ ℓ, r.2.cells[j]? = σ_eval.cells[j]?) ∧
+        (∀ r ∈ L_prod, ∀ w, r.1 = .ok w →
+          w = GroundTy.encodeVal (G := .bool) false ∨
+          w = GroundTy.encodeVal (G := .bool) true) ∧
+        (∀ a : Bool, (values L_prod).count (GroundTy.encodeVal (G := .bool) a) = p.denote Nat a) := by
+  intro σ_eval _
+  obtain ⟨L_prod, hD_prod, hCells_prod, hEx_prod, hCount_prod⟩ :=
+    GroundComp.derives_groundComp_adequacy p P σ_eval ρ
+  refine ⟨L_prod, hD_prod, fun r hr j _ => by rw [hCells_prod r hr], fun r hr w hw => ?_, hCount_prod⟩
+  obtain ⟨b₀, hb₀⟩ := hEx_prod r hr w hw
+  cases b₀ <;> [exact Or.inl hb₀; exact Or.inr hb₀]
+
+/-- Combine `indPending` and `indDone` counts into `bindNeed w_c (b.denoteRel Nat) v`. -/
+private theorem values_count_eq_bindNeed_of_pending_done {G : GroundTy}
+    (ℓ : Nat) (code_p : Comp) (ρ₀ : List (Val Nat)) (w_c : Bool → Nat)
+    (b : NeedScopeComp G) (σ : Store) (L : List Result)
+    (hPending : σ.cells[ℓ]? = some ⟨code_p, ρ₀, .pending⟩)
+    (hBr : ∀ r ∈ L, ∀ w, r.1 = .ok w →
+      (∃ v₀ : G.Web, w = GroundTy.encodeVal v₀) ∧
+      (r.2.cells = σ.cells ∨
+       ∃ a : Bool, r.2.cells[ℓ]? = some ⟨code_p, ρ₀, .done (GroundTy.encodeVal (G := .bool) a)⟩))
+    (hPend : ∀ v : G.Web, resultSum L (indPending ℓ code_p ρ₀ v) = b.denoteRel Nat none v)
+    (hDone : ∀ (a : Bool) (v : G.Web),
+      resultSum L (indDone ℓ code_p ρ₀ a v) = w_c a * b.denoteRel Nat (some a) v)
+    (v : G.Web) :
+    (values L).count (GroundTy.encodeVal v) = bindNeed w_c (b.denoteRel Nat) v := by
+  have hDisj : ∀ r ∈ L, ∀ w, r.1 = .ok w →
+      r.2.cells[ℓ]? = some ⟨code_p, ρ₀, .pending⟩ ∨
+      ∃ a : Bool, r.2.cells[ℓ]? = some ⟨code_p, ρ₀, .done (GroundTy.encodeVal (G := .bool) a)⟩ := by
+    intro r hr w hw
+    rcases (hBr r hr w hw).2 with hEq | hD
+    · exact Or.inl (by rw [hEq]; exact hPending)
+    · exact Or.inr hD
+  rw [values_count_eq_indPending_add_indDone ℓ code_p ρ₀ L v hDisj,
+      hPend v, hDone false v, hDone true v]
+  simp only [bindNeed, Fintype.sum_bool]
+  omega
+
 /-- **General Single-Cell Adequacy Theorem (`derives_needScope_adequacy`):**
 For **every** finite Boolean producer `p : GroundComp .bool` and **every** body
 `b : NeedScopeComp G` (with arbitrary control flow, branching, events, and any number
@@ -2283,169 +2011,16 @@ theorem derives_needScope_adequacy {G : GroundTy}
   let σ₀ := σ.alloc p.toComp ρ
   have hPending₀ : σ₀.cells[ℓ]? = some ⟨p.toComp, ρ, .pending⟩ :=
     cells_alloc_getElem?_length σ p.toComp ρ
-  have hProd : ∀ σ_eval : Store,
-      (∀ j ≤ ℓ, σ_eval.cells[j]? = (σ₀.cells.modify ℓ fun c => { c with memo := .evaluating })[j]?) →
-      ∃ L_prod : List Result,
-        Derives P (.eval σ_eval ρ p.toComp) L_prod ∧
-        (∀ r ∈ L_prod, ∀ j ≥ ℓ, r.2.cells[j]? = σ_eval.cells[j]?) ∧
-        (∀ r ∈ L_prod, ∀ w, r.1 = .ok w →
-          w = GroundTy.encodeVal (G := .bool) false ∨
-          w = GroundTy.encodeVal (G := .bool) true) ∧
-        (∀ a : Bool, (values L_prod).count (GroundTy.encodeVal (G := .bool) a) = p.denote Nat a) := by
-    intro σ_eval _
-    obtain ⟨L_prod, hD_prod, hCells_prod, hEx_prod, hCount_prod⟩ :=
-      GroundComp.derives_groundComp_adequacy p P σ_eval ρ
-    refine ⟨L_prod, hD_prod, ?_, ?_, hCount_prod⟩
-    · intro r hr j _
-      rw [hCells_prod r hr]
-    · intro r hr w hw
-      obtain ⟨b₀, hb₀⟩ := hEx_prod r hr w hw
-      cases b₀
-      · exact Or.inl hb₀
-      · exact Or.inr hb₀
   obtain ⟨L, hD_body, hGt_L, hBr_L, hPend_L, hDone_L⟩ :=
-    derives_needScope_pending b P ℓ p.toComp ρ (p.denote Nat) σ₀.cells hPending₀ hProd
-      0 σ₀ (.need ℓ :: ρ) (fun _ _ => rfl) rfl
-  refine ⟨L, .need hD_body, hGt_L, ?_, ?_, ?_⟩
-  · intro r hr w hw
-    exact (hBr_L r hr w hw).1
-  · intro v
-    have hDisj : ∀ r ∈ L, ∀ w, r.1 = .ok w →
-        r.2.cells[ℓ]? = some ⟨p.toComp, ρ, .pending⟩ ∨
-        ∃ a : Bool, r.2.cells[ℓ]? = some ⟨p.toComp, ρ, .done (GroundTy.encodeVal (G := .bool) a)⟩ := by
-      intro r hr w hw
-      rcases (hBr_L r hr w hw).2 with hEq | hDone
-      · left; rw [hEq]; exact hPending₀
-      · right; exact hDone
-    rw [values_count_eq_indPending_add_indDone ℓ p.toComp ρ L v hDisj,
-        hPend_L v, hDone_L false v, hDone_L true v]
-    simp only [NeedScopeComp.denoteNeedClosed, Fintype.sum_bool]
-    omega
-  · intro v
-    rw [← NeedScopeComp.denoteNeedClosed_eq_bindNeed]
-    have hDisj : ∀ r ∈ L, ∀ w, r.1 = .ok w →
-        r.2.cells[ℓ]? = some ⟨p.toComp, ρ, .pending⟩ ∨
-        ∃ a : Bool, r.2.cells[ℓ]? = some ⟨p.toComp, ρ, .done (GroundTy.encodeVal (G := .bool) a)⟩ := by
-      intro r hr w hw
-      rcases (hBr_L r hr w hw).2 with hEq | hDone
-      · left; rw [hEq]; exact hPending₀
-      · right; exact hDone
-    rw [values_count_eq_indPending_add_indDone ℓ p.toComp ρ L v hDisj,
-        hPend_L v, hDone_L false v, hDone_L true v]
-    simp only [NeedScopeComp.denoteNeedClosed, Fintype.sum_bool]
-    omega
-
-/-- **General Dependent Two-Cell Chain Adequacy Theorem (`derives_need_twoCell_chain_adequacy`, Task 5c):**
-For **every** ground producer `p₁ : GroundComp .bool` (cell $c_1$), **every** dependent
-producer `p₂ : NeedScopeComp .bool` (cell $c_2$, which is in the scope of $c_1$ and may
-`force` $c_1$ zero, one, or many times), and **every** body `b₂ : NeedScopeComp G`
-(in the scope of $c_2$, which may `force` $c_2$ zero, one, or many times):
-`Comp.need p₁.toComp (.need p₂.toComp b₂.toComp)` derives a complete result list `L`
-under `CallTimeChoice.Derives` whose exact answer multiplicity for every `v : G.Web` is
-`bindNeed (bindNeed (p₁.denote Nat) (p₂.denoteRel Nat)) (b₂.denoteRel Nat) v`! -/
-theorem derives_need_twoCell_chain_adequacy {G : GroundTy}
-    (p₁ : GroundComp .bool) (p₂ : NeedScopeComp .bool) (b₂ : NeedScopeComp G)
-    (P : Program) (σ : Store) (ρ : List (Val Nat)) :
-    ∃ L : List Result,
-      Derives P (.eval σ ρ (.need p₁.toComp (.need p₂.toComp b₂.toComp))) L ∧
-      (∀ r ∈ L, ∀ w, r.1 = .ok w → ∃ v₀ : G.Web, w = GroundTy.encodeVal v₀) ∧
-      (∀ v : G.Web,
-        (values L).count (GroundTy.encodeVal v) =
-          bindNeed (bindNeed (p₁.denote Nat) (p₂.denoteRel Nat)) (b₂.denoteRel Nat) v) := by
-  let ℓ₁ := σ.cells.length
-  let σ₁ := σ.alloc p₁.toComp ρ
-  let ρ₁ := Val.need ℓ₁ :: ρ
-  let ℓ₂ := σ₁.cells.length
-  let σ₂ := σ₁.alloc p₂.toComp ρ₁
-  let ρ₂ := Val.need ℓ₂ :: ρ₁
-  have hℓ₁_lt_ℓ₂ : ℓ₁ < ℓ₂ := by
-    simp [ℓ₁, ℓ₂, σ₁, Store.alloc]
-  have hPending₁ : σ₁.cells[ℓ₁]? = some ⟨p₁.toComp, ρ, .pending⟩ :=
-    cells_alloc_getElem?_length σ p₁.toComp ρ
-  have hPending₂ : σ₂.cells[ℓ₂]? = some ⟨p₂.toComp, ρ₁, .pending⟩ :=
-    cells_alloc_getElem?_length σ₁ p₂.toComp ρ₁
-  -- Cell 1 producer obligation
-  have hProd₁ : ∀ σ_eval : Store,
-      (∀ j ≤ ℓ₁, σ_eval.cells[j]? = (σ₁.cells.modify ℓ₁ fun c => { c with memo := .evaluating })[j]?) →
-      ∃ L_prod : List Result,
-        Derives P (.eval σ_eval ρ p₁.toComp) L_prod ∧
-        (∀ r ∈ L_prod, ∀ j ≥ ℓ₁, r.2.cells[j]? = σ_eval.cells[j]?) ∧
-        (∀ r ∈ L_prod, ∀ w, r.1 = .ok w →
-          w = GroundTy.encodeVal (G := .bool) false ∨
-          w = GroundTy.encodeVal (G := .bool) true) ∧
-        (∀ a : Bool, (values L_prod).count (GroundTy.encodeVal (G := .bool) a) = p₁.denote Nat a) := by
-    intro σ_eval _
-    obtain ⟨L_prod, hD_prod, hCells_prod, hEx_prod, hCount_prod⟩ :=
-      GroundComp.derives_groundComp_adequacy p₁ P σ_eval ρ
-    refine ⟨L_prod, hD_prod, ?_, ?_, hCount_prod⟩
-    · intro r hr j _
-      rw [hCells_prod r hr]
-    · intro r hr w hw
-      obtain ⟨b₀, hb₀⟩ := hEx_prod r hr w hw
-      cases b₀
-      · exact Or.inl hb₀
-      · exact Or.inr hb₀
-  -- Cell 2 producer obligation (derived from `derives_needScope_pending` applied to `p₂` at cell `ℓ₁`!)
-  let w₂ : Bool → Nat := bindNeed (p₁.denote Nat) (p₂.denoteRel Nat)
-  have hProd₂ : ∀ σ_eval : Store,
-      (∀ j ≤ ℓ₂, σ_eval.cells[j]? = (σ₂.cells.modify ℓ₂ fun c => { c with memo := .evaluating })[j]?) →
-      ∃ L_prod : List Result,
-        Derives P (.eval σ_eval ρ₁ p₂.toComp) L_prod ∧
-        (∀ r ∈ L_prod, ∀ j ≥ ℓ₂, r.2.cells[j]? = σ_eval.cells[j]?) ∧
-        (∀ r ∈ L_prod, ∀ w, r.1 = .ok w →
-          w = GroundTy.encodeVal (G := .bool) false ∨
-          w = GroundTy.encodeVal (G := .bool) true) ∧
-        (∀ a : Bool, (values L_prod).count (GroundTy.encodeVal (G := .bool) a) = w₂ a) := by
-    intro σ_eval hσ_eval_le
-    have hσ_eval_le₁ : ∀ j ≤ ℓ₁, σ_eval.cells[j]? = σ₁.cells[j]? := by
-      intro j hj
-      have hj_lt_ℓ₂ : j < ℓ₂ := Nat.lt_of_le_of_lt hj hℓ₁_lt_ℓ₂
-      rw [hσ_eval_le j (Nat.le_of_lt hj_lt_ℓ₂)]
-      have hne : ℓ₂ ≠ j := Nat.ne_of_gt hj_lt_ℓ₂
-      simp only [List.getElem?_modify, hne, ↓reduceIte, Option.map_eq_map, Option.map_id']
-      exact cells_alloc_getElem?_lt σ₁ p₂.toComp ρ₁ hj_lt_ℓ₂
-    obtain ⟨L_prod, hD_p₂, hGt_p₂, hBr_p₂, hPend_p₂, hDone_p₂⟩ :=
-      derives_needScope_pending p₂ P ℓ₁ p₁.toComp ρ (p₁.denote Nat) σ₁.cells hPending₁ hProd₁
-        0 σ_eval ρ₁ hσ_eval_le₁ rfl
-    refine ⟨L_prod, hD_p₂, ?_, ?_, ?_⟩
-    · intro r hr j hj
-      exact hGt_p₂ r hr j (Nat.lt_of_lt_of_le hℓ₁_lt_ℓ₂ hj)
-    · intro r hr w hw
-      obtain ⟨⟨b₀, hb₀⟩, _⟩ := hBr_p₂ r hr w hw
-      cases b₀
-      · exact Or.inl hb₀
-      · exact Or.inr hb₀
-    · intro a
-      have hDisj : ∀ r ∈ L_prod, ∀ w, r.1 = .ok w →
-          r.2.cells[ℓ₁]? = some ⟨p₁.toComp, ρ, .pending⟩ ∨
-          ∃ a₁ : Bool, r.2.cells[ℓ₁]? = some ⟨p₁.toComp, ρ, .done (GroundTy.encodeVal (G := .bool) a₁)⟩ := by
-        intro r hr w hw
-        rcases (hBr_p₂ r hr w hw).2 with hEq | hDone
-        · left; rw [hEq, hσ_eval_le₁ ℓ₁ (Nat.le_refl ℓ₁)]; exact hPending₁
-        · right; exact hDone
-      rw [values_count_eq_indPending_add_indDone (G := .bool) ℓ₁ p₁.toComp ρ L_prod a hDisj,
-          hPend_p₂ a, hDone_p₂ false a, hDone_p₂ true a]
-      simp only [w₂, bindNeed, Fintype.sum_bool]
-      omega
-  -- Now evaluate `b₂` at cell `ℓ₂` using `derives_needScope_pending`!
-  obtain ⟨L, hD_b₂, _, hBr_b₂, hPend_b₂, hDone_b₂⟩ :=
-    derives_needScope_pending b₂ P ℓ₂ p₂.toComp ρ₁ w₂ σ₂.cells hPending₂ hProd₂
-      0 σ₂ ρ₂ (fun _ _ => rfl) rfl
-  refine ⟨L, .need (.need hD_b₂), ?_, ?_⟩
-  · intro r hr w hw
-    exact (hBr_b₂ r hr w hw).1
-  · intro v
-    have hDisj : ∀ r ∈ L, ∀ w, r.1 = .ok w →
-        r.2.cells[ℓ₂]? = some ⟨p₂.toComp, ρ₁, .pending⟩ ∨
-        ∃ a₂ : Bool, r.2.cells[ℓ₂]? = some ⟨p₂.toComp, ρ₁, .done (GroundTy.encodeVal (G := .bool) a₂)⟩ := by
-      intro r hr w hw
-      rcases (hBr_b₂ r hr w hw).2 with hEq | hDone
-      · left; rw [hEq]; exact hPending₂
-      · right; exact hDone
-    rw [values_count_eq_indPending_add_indDone ℓ₂ p₂.toComp ρ₁ L v hDisj,
-        hPend_b₂ v, hDone_b₂ false v, hDone_b₂ true v]
-    simp only [w₂, bindNeed, Fintype.sum_bool]
-    omega
+    derives_needScope_pending b P ℓ p.toComp ρ (p.denote Nat) σ₀.cells hPending₀
+      (groundComp_prodObligation p P ℓ ρ σ₀.cells) 0 σ₀ (.need ℓ :: ρ) (fun _ _ => rfl) rfl
+  have hBind (v : G.Web) :
+      (values L).count (GroundTy.encodeVal v) = bindNeed (p.denote Nat) (b.denoteRel Nat) v :=
+    values_count_eq_bindNeed_of_pending_done ℓ p.toComp ρ (p.denote Nat) b σ₀ L
+      hPending₀ hBr_L hPend_L hDone_L v
+  refine ⟨L, .need hD_body, hGt_L, fun r hr w hw => (hBr_L r hr w hw).1,
+    fun v => (hBind v).trans (NeedScopeComp.denoteNeedClosed_eq_bindNeed Nat (p.denote Nat) b v).symm,
+    hBind⟩
 
 /-- Compile an arbitrary $n$-cell telescope of dependent `NeedScopeComp .bool` producers
 `ps : List (NeedScopeComp .bool)` followed by a final body `b : NeedScopeComp G`:
@@ -2499,27 +2074,13 @@ theorem derives_needChainAux_adequacy {G : GroundTy}
       obtain ⟨L, hD, _, hBr, hPend, hDone⟩ :=
         derives_needScope_pending b P ℓ code_p ρ₀ w_c σ.cells hPending hProd
           0 σ ρ (fun _ _ => rfl) hEnv
-      refine ⟨L, hD, ?_, ?_⟩
-      · intro r hr w hw
-        exact (hBr r hr w hw).1
-      · intro v
-        have hDisj : ∀ r ∈ L, ∀ w, r.1 = .ok w →
-            r.2.cells[ℓ]? = some ⟨code_p, ρ₀, .pending⟩ ∨
-            ∃ a : Bool, r.2.cells[ℓ]? = some ⟨code_p, ρ₀, .done (GroundTy.encodeVal (G := .bool) a)⟩ := by
-          intro r hr w hw
-          rcases (hBr r hr w hw).2 with hEq | hDone_r
-          · left; rw [hEq]; exact hPending
-          · right; exact hDone_r
-        rw [values_count_eq_indPending_add_indDone ℓ code_p ρ₀ L v hDisj,
-            hPend v, hDone false v, hDone true v]
-        simp only [denoteNeedChain, bindNeed, Fintype.sum_bool]
-        omega
+      exact ⟨L, hD, fun r hr w hw => (hBr r hr w hw).1,
+        values_count_eq_bindNeed_of_pending_done ℓ code_p ρ₀ w_c b σ L hPending hBr hPend hDone⟩
   | cons p₁ ps' ih =>
       let ℓ₁ := σ.cells.length
       let σ₁ := σ.alloc p₁.toComp ρ
       let ρ₁ := Val.need ℓ₁ :: ρ
-      have hLen₁ : ℓ₁ < σ₁.cells.length := by
-        simp [ℓ₁, σ₁, Store.alloc]
+      have hLen₁ : ℓ₁ < σ₁.cells.length := by simp [ℓ₁, σ₁, Store.alloc]
       have hPending₁ : σ₁.cells[ℓ₁]? = some ⟨p₁.toComp, ρ, .pending⟩ :=
         cells_alloc_getElem?_length σ p₁.toComp ρ
       let w₁ : Bool → Nat := bindNeed w_c (p₁.denoteRel Nat)
@@ -2543,26 +2104,12 @@ theorem derives_needChainAux_adequacy {G : GroundTy}
         obtain ⟨L_prod, hD_p₁, hGt_p₁, hBr_p₁, hPend_p₁, hDone_p₁⟩ :=
           derives_needScope_pending p₁ P ℓ code_p ρ₀ w_c σ.cells hPending hProd
             0 σ_eval ρ hσ_eval_le₀ hEnv
-        refine ⟨L_prod, hD_p₁, ?_, ?_, ?_⟩
-        · intro r hr j hj
-          exact hGt_p₁ r hr j (Nat.lt_of_lt_of_le hLen hj)
-        · intro r hr w hw
-          obtain ⟨⟨b₀, hb₀⟩, _⟩ := hBr_p₁ r hr w hw
-          cases b₀
-          · exact Or.inl hb₀
-          · exact Or.inr hb₀
-        · intro a
-          have hDisj : ∀ r ∈ L_prod, ∀ w, r.1 = .ok w →
-              r.2.cells[ℓ]? = some ⟨code_p, ρ₀, .pending⟩ ∨
-              ∃ a₀ : Bool, r.2.cells[ℓ]? = some ⟨code_p, ρ₀, .done (GroundTy.encodeVal (G := .bool) a₀)⟩ := by
-            intro r hr w hw
-            rcases (hBr_p₁ r hr w hw).2 with hEq | hDone_r
-            · left; rw [hEq, hσ_eval_le₀ ℓ (Nat.le_refl ℓ)]; exact hPending
-            · right; exact hDone_r
-          rw [values_count_eq_indPending_add_indDone (G := .bool) ℓ code_p ρ₀ L_prod a hDisj,
-              hPend_p₁ a, hDone_p₁ false a, hDone_p₁ true a]
-          simp only [w₁, bindNeed, Fintype.sum_bool]
-          omega
+        have hPending_eval : σ_eval.cells[ℓ]? = some ⟨code_p, ρ₀, .pending⟩ := by
+          rw [hσ_eval_le₀ ℓ (Nat.le_refl ℓ)]; exact hPending
+        refine ⟨L_prod, hD_p₁, fun r hr j hj => hGt_p₁ r hr j (Nat.lt_of_lt_of_le hLen hj),
+          fun r hr w hw => by obtain ⟨⟨b₀, hb₀⟩, _⟩ := hBr_p₁ r hr w hw; cases b₀ <;> [exact Or.inl hb₀; exact Or.inr hb₀],
+          values_count_eq_bindNeed_of_pending_done (G := .bool) ℓ code_p ρ₀ w_c p₁ σ_eval L_prod
+            hPending_eval hBr_p₁ hPend_p₁ hDone_p₁⟩
       obtain ⟨L, hD, hEx, hCount⟩ :=
         ih ℓ₁ p₁.toComp ρ w₁ σ₁ ρ₁ hLen₁ hPending₁ rfl hProd₁
       exact ⟨L, .need hD, hEx, hCount⟩
@@ -2585,35 +2132,24 @@ theorem derives_needChain_adequacy {G : GroundTy}
           bindNeed (denoteNeedChain Nat (p₀.denote Nat) ps) (b.denoteRel Nat) v) := by
   let ℓ₀ := σ.cells.length
   let σ₀ := σ.alloc p₀.toComp ρ
-  let ρ₀ := Val.need ℓ₀ :: ρ
-  have hLen₀ : ℓ₀ < σ₀.cells.length := by
-    simp [ℓ₀, σ₀, Store.alloc]
-  have hPending₀ : σ₀.cells[ℓ₀]? = some ⟨p₀.toComp, ρ, .pending⟩ :=
-    cells_alloc_getElem?_length σ p₀.toComp ρ
-  have hProd₀ : ∀ σ_eval : Store,
-      (∀ j ≤ ℓ₀, σ_eval.cells[j]? = (σ₀.cells.modify ℓ₀ fun c => { c with memo := .evaluating })[j]?) →
-      ∃ L_prod : List Result,
-        Derives P (.eval σ_eval ρ p₀.toComp) L_prod ∧
-        (∀ r ∈ L_prod, ∀ j ≥ ℓ₀, r.2.cells[j]? = σ_eval.cells[j]?) ∧
-        (∀ r ∈ L_prod, ∀ w, r.1 = .ok w →
-          w = GroundTy.encodeVal (G := .bool) false ∨
-          w = GroundTy.encodeVal (G := .bool) true) ∧
-        (∀ a : Bool, (values L_prod).count (GroundTy.encodeVal (G := .bool) a) = p₀.denote Nat a) := by
-    intro σ_eval _
-    obtain ⟨L_prod, hD_prod, hCells_prod, hEx_prod, hCount_prod⟩ :=
-      GroundComp.derives_groundComp_adequacy p₀ P σ_eval ρ
-    refine ⟨L_prod, hD_prod, ?_, ?_, hCount_prod⟩
-    · intro r hr j _
-      rw [hCells_prod r hr]
-    · intro r hr w hw
-      obtain ⟨b₀, hb₀⟩ := hEx_prod r hr w hw
-      cases b₀
-      · exact Or.inl hb₀
-      · exact Or.inr hb₀
   obtain ⟨L, hD, hEx, hCount⟩ :=
-    derives_needChainAux_adequacy ps b P ℓ₀ p₀.toComp ρ (p₀.denote Nat) σ₀ ρ₀
-      hLen₀ hPending₀ rfl hProd₀
+    derives_needChainAux_adequacy ps b P ℓ₀ p₀.toComp ρ (p₀.denote Nat) σ₀ (Val.need ℓ₀ :: ρ)
+      (by simp [ℓ₀, σ₀, Store.alloc]) (cells_alloc_getElem?_length σ p₀.toComp ρ) rfl
+      (groundComp_prodObligation p₀ P ℓ₀ ρ σ₀.cells)
   exact ⟨L, .need hD, hEx, hCount⟩
+
+/-- **General Dependent Two-Cell Chain Adequacy Theorem (`derives_need_twoCell_chain_adequacy`, Task 5c):**
+Direct 1-step instantiation of `derives_needChain_adequacy` at `ps = [p₂]`. -/
+theorem derives_need_twoCell_chain_adequacy {G : GroundTy}
+    (p₁ : GroundComp .bool) (p₂ : NeedScopeComp .bool) (b₂ : NeedScopeComp G)
+    (P : Program) (σ : Store) (ρ : List (Val Nat)) :
+    ∃ L : List Result,
+      Derives P (.eval σ ρ (.need p₁.toComp (.need p₂.toComp b₂.toComp))) L ∧
+      (∀ r ∈ L, ∀ w, r.1 = .ok w → ∃ v₀ : G.Web, w = GroundTy.encodeVal v₀) ∧
+      (∀ v : G.Web,
+        (values L).count (GroundTy.encodeVal v) =
+          bindNeed (bindNeed (p₁.denote Nat) (p₂.denoteRel Nat)) (b₂.denoteRel Nat) v) :=
+  derives_needChain_adequacy p₁ [p₂] b₂ P σ ρ
 
 end GeneralNeedAdequacy
 

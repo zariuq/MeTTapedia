@@ -21,6 +21,7 @@ namespace RuntimeBranchInvariant
 
 open RuntimeTerm RuntimeQuery
 open RuntimeUnificationSoundness
+open Mettapedia.Machines
 
 variable {σ : LPSignature}
 variable {Instruction SourceClause : Type*}
@@ -67,7 +68,7 @@ structure NestedLiveBranchCheckpoint
 
 /-- A live soft-conditional else delimiter.  It shares the same heap
 checkpoint discipline as a branch but has a distinct stack constructor and
-therefore a distinct success rule: soft success removes the delimiter while
+therefore a distinct success rule: soft success disables else while
 retaining condition alternatives. -/
 structure SoftElseCheckpoint
     (anchor : Memory σ.scoped)
@@ -75,7 +76,7 @@ structure SoftElseCheckpoint
     (alternative : BranchChoiceCore σ Instruction)
     (newer older : List (ChoicePointCore σ Instruction SourceClause)) : Prop where
   saved : BranchCheckpoint anchor state alternative
-  occurrence : state.choices = newer ++ .softElse alternative :: older
+  occurrence : state.choices = newer ++ .softElse (some alternative) :: older
 
 /-- A checkpoint certificate follows any further certified heap evolution.
 This is the only way the local branch fact is carried between entry and
@@ -307,29 +308,12 @@ theorem NestedLiveBranchCheckpoint.backtrackStep
       certificate.outerLive.saved.wellShaped, by
         simp [after, certificate.outerLive.saved.floorZero]⟩
 
-/-- Keeping the oldest suffix of a newest-first stack removes a newer prefix
-exactly.  This is the list fact behind caller-survival for cut. -/
-private theorem retainBottom_suffix
-    (newer suffix : List α) :
-    retainBottom suffix.length (newer ++ suffix) = suffix := by
-  simp [retainBottom, List.length_append]
-
 /-- The one-extra-element form used when a cut consumes the branch at its
 boundary. -/
 private theorem retainBottom_after_branch
     (newer older : List α) (branch : α) :
     retainBottom older.length (newer ++ branch :: older) = older := by
-  induction newer with
-  | nil => simp [retainBottom]
-  | cons head newer ih =>
-      simp [retainBottom, List.length_append] at ih ⊢
-      have hIndex :
-          newer.length + (older.length + 1) + 1 - older.length =
-            (newer.length + (older.length + 1) - older.length) + 1 := by
-        omega
-      rw [hIndex]
-      simp
-      exact ih
+  simpa using ScopedCommit.retainBottom_append (newer ++ [branch]) older
 
 /-- A cut at the boundary immediately below a live branch discards every
 newer choice but retains that branch and its older caller suffix.  The exact
@@ -352,19 +336,12 @@ theorem LiveBranchCheckpoint.cutStep_preserves
     control := { state.control with current := rest }
     choices := .branch alternative :: older
   }
-  refine ⟨after, ?_, rfl, ?_⟩
-  · rw [cutStep]
-    have valid : state.control.cutDepth ≤ state.choices.length := by
-      rw [cutDepth, certificate.occurrence]
-      simp [List.length_append]
-    simp only [dif_pos valid]
-    congr 2
-    rw [certificate.occurrence, cutDepth]
-    exact retainBottom_suffix newer (.branch alternative :: older)
-  · rcases certificate with ⟨saved, occurrence⟩
-    refine ⟨?_, rfl⟩
-    exact ⟨saved.checkpoint, saved.history, saved.wellFormed,
-      saved.wellShaped, by simp [after, saved.floorZero]⟩
+  refine ⟨after, cutStep_retains_suffix state newer (.branch alternative :: older)
+    rest certificate.occurrence cutDepth, rfl, ?_⟩
+  rcases certificate with ⟨saved, _⟩
+  refine ⟨?_, rfl⟩
+  exact ⟨saved.checkpoint, saved.history, saved.wellFormed,
+    saved.wellShaped, by simp [after, saved.floorZero]⟩
 
 /-- At the boundary below a live branch, cut consumes that branch and every
 newer choice while retaining exactly the older caller suffix.  This is the
@@ -386,16 +363,9 @@ theorem LiveBranchCheckpoint.cutStep_prunes
     control := { state.control with current := rest }
     choices := older
   }
-  refine ⟨after, ?_, rfl⟩
-  rw [cutStep]
-  have valid : state.control.cutDepth ≤ state.choices.length := by
-    rw [cutDepth, certificate.occurrence]
-    simp [List.length_append]
-    omega
-  simp only [dif_pos valid]
-  congr 2
-  rw [certificate.occurrence, cutDepth]
-  exact retainBottom_after_branch newer older (.branch alternative)
+  refine ⟨after, cutStep_retains_suffix state (newer ++ [.branch alternative])
+    older rest ?_ cutDepth, rfl⟩
+  simpa using certificate.occurrence
 
 /-- Entering a hard conditional is ordinary branch ownership on the shared
 stack: its else continuation is a live branch, while the sole extra frame
@@ -514,7 +484,7 @@ theorem emptyCurrentStep_hardCommit_retains_suffix
     older.length frameStack noCollection noTransaction hardCommit valid
   have retained : retainBottom older.length state.choices = older := by
     rw [choices]
-    exact retainBottom_suffix newer older
+    exact ScopedCommit.retainBottom_append newer older
   rw [retained] at committed
   exact committed
 
@@ -559,14 +529,14 @@ theorem softIfThenElseStep_creates_checkpoint
       cutDepth := state.choices.length + 1
       frames := frame :: state.control.frames
     }
-    choices := .softElse alternative :: state.choices
+    choices := .softElse (some alternative) :: state.choices
   }
   refine ⟨alternative, after, rfl, rfl, rfl, rfl, rfl, ?_⟩
   exact ⟨⟨rfl, .refl state.memory, wellFormed, wellShaped, floorZero⟩, rfl⟩
 
-/-- A successful soft conditional removes only its own else delimiter.  In
-contrast to hard commitment, every newer condition alternative remains live
-for later answers, as do all older caller alternatives. -/
+/-- A successful soft conditional disables else while retaining the marker
+at its original depth. All newer condition and older caller alternatives
+remain available. -/
 theorem SoftElseCheckpoint.emptyCurrentStep_softCommit
     {anchor : Memory σ.scoped}
     {state : StateCore σ Instruction SourceClause}
@@ -581,7 +551,7 @@ theorem SoftElseCheckpoint.emptyCurrentStep_softCommit
     (softCommit : frame.commit = .soft older.length) :
     ∃ after,
       emptyCurrentStep state = .next after none ∧
-      after.choices = newer ++ older := by
+      after.choices = newer ++ .softElse none :: older := by
   let after : StateCore σ Instruction SourceClause := {
     state with
     control := {
@@ -589,11 +559,11 @@ theorem SoftElseCheckpoint.emptyCurrentStep_softCommit
       cutDepth := frame.callerCutDepth
       frames
     }
-    choices := newer ++ older
+    choices := newer ++ .softElse none :: older
   }
   refine ⟨after, ?_, rfl⟩
   simpa [after] using emptyCurrentStep_soft_of_marker state frame frames newer
-    older alternative frameStack noCollection noTransaction softCommit
+    older (some alternative) frameStack noCollection noTransaction softCommit
     certificate.occurrence
 
 /-- If a soft condition has no answer, popping its newest delimiter restores

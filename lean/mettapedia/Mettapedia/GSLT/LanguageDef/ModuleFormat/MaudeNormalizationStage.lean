@@ -34,12 +34,12 @@ def plan (prepared : Prepared) (freeTypes : List (String × TypeExpr) := []) : G
 
 theorem sorted_bindings_original (prepared : Prepared) (ambient : Maude.VariableContext)
     {declarations : List (String × TypeExpr)} {bindings : Bindings}
-    (sorted : SortedBindingsIn (language prepared) (freeContext ambient) declarations bindings) :
-    SortedBindingsIn prepared.language (freeContext ambient) declarations bindings := by
+    (sorted : SortedBindings (language prepared) (freeContext ambient) [] BinderScope.empty declarations bindings) :
+    SortedBindings prepared.language (freeContext ambient) [] BinderScope.empty declarations bindings := by
   intro name type member
-  obtain ⟨object, typed⟩ := sorted name type member
-  exact ⟨object, WellSorted.HasType.of_terms_subset (source := language prepared) (target := prepared.language)
-    (fun _ declared => declared) typed⟩
+  obtain ⟨typed, canonical, object, scopeSafe⟩ := sorted name type member
+  exact ⟨WellSorted.HasType.of_terms_subset (source := language prepared) (target := prepared.language)
+    (fun _ declared => declared) typed, canonical, object, scopeSafe⟩
 
 theorem root_is_original_equation (prepared : Prepared) (ambient : Maude.VariableContext)
     (base : BasePremiseEvaluator) {equation : Equation} {source target : Pattern} {bindings : Bindings}
@@ -47,7 +47,7 @@ theorem root_is_original_equation (prepared : Prepared) (ambient : Maude.Variabl
     (raw : readsRaw equation = true) (empty : equation.premises = [])
     (matched : bindings ∈ matchPattern (ScopedEquationExecution.orientedRule equation .forward).left source)
     (applied : applyBindings bindings (ScopedEquationExecution.orientedRule equation .forward).right = target)
-    (sorted : SortedBindingsIn (language prepared) (freeContext ambient) equation.typeContext bindings) :
+    (sorted : SortedBindings (language prepared) (freeContext ambient) [] BinderScope.empty equation.typeContext bindings) :
     OpenSortedEquationInstance (freeContext ambient) base prepared.language source target := by
   refine ⟨0, OpenSortedEquationInstanceAt.forward (initialBindings := bindings) (finalBindings := bindings)
     (List.mem_of_mem_take member) raw matched ?_ (sorted_bindings_original prepared ambient sorted) applied⟩

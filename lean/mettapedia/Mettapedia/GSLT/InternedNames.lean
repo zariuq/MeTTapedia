@@ -49,6 +49,26 @@ theorem internAux_miss {target name : String} (h : target ≠ name) (k : Key)
 theorem resolve?_empty (k : Key) : resolve? empty k = none := by
   cases k <;> rfl
 
+private theorem internAux_lookup {names : List String} {target : String} {start key : Key}
+    (h : internAux target start names = some key) :
+    ∃ offset, key = start + offset ∧ names[offset]? = some target := by
+  induction names generalizing start with
+  | nil => cases h
+  | cons name rest ih =>
+      by_cases same : target = name
+      · subst name
+        rw [internAux_hit] at h
+        exact ⟨0, (Option.some.inj h).symm, rfl⟩
+      · rw [internAux_miss same] at h
+        obtain ⟨offset, hkey, hread⟩ := ih h
+        exact ⟨offset + 1, hkey.trans (by rw [Nat.add_assoc, Nat.add_comm 1 offset]), hread⟩
+
+/-- A successful interning round trip resolves to the original boundary name. -/
+theorem resolve?_of_intern? {tab : Table} {name : String} {key : Key}
+    (h : tab.intern? name = some key) : tab.resolve? key = some name := by
+  obtain ⟨offset, hkey, hread⟩ := internAux_lookup h
+  simpa [resolve?, hkey] using hread
+
 def demo : Table := { names := ["prop", "nat", "z"] }
 
 theorem demo_intern_nat : intern? demo "nat" = some 1 := rfl
@@ -58,6 +78,10 @@ theorem demo_intern_missing : intern? demo "missing" = none := rfl
 theorem demo_resolve_nat : resolve? demo 1 = some "nat" := rfl
 
 theorem demo_resolve_out_of_range : resolve? demo 3 = none := rfl
+
+example : (Table.mk ["x", "x"]).intern? "x" = some 0 := rfl
+
+example : (Table.mk ["x", "x"]).intern? "x" ≠ some 1 := by decide
 
 end Table
 

@@ -481,10 +481,11 @@ theorem Intent.source_step {program : Program} (intent : Intent program) (stores
   | consReturn first remaining stack =>
       exact .consReturn (resultMap stores first) (remaining.map (resultMap stores)) (stack.map (Frame.decode stores))
 
-/-- Construct a local instruction instance in a source model. This does
-not run a subcomputation: it examines one root and the rows it will read.
-Physical rule admission remains independent of this witness constructor. -/
-def selectForModel (program : Program) (stores : Nat → Store) : Control Nat → Option (Intent program)
+/-- Select one instruction from the control, consulting only a snapshot
+header or one cell when the instruction needs one. Selection does not
+publish anything; the resulting rule still has to match its premises. -/
+def selectWithReads (program : Program) (metadata : Nat → Option (Nat × List Nat))
+    (cellAt : Nat → Nat → Option Suspension) : Control Nat → Option (Intent program)
   | .returned _ [] => none
   | .returned results (.sequence code env :: stack) => some (.sequenceReturn results code env stack)
   | .returned results (.commit cell :: stack) => some (.commitReturn results cell stack)
@@ -495,8 +496,10 @@ def selectForModel (program : Program) (stores : Nat → Store) : Control Nat �
   | .task (.eval source env code) stack => match code with
     | .ret value => some (.ret source env value stack)
     | .seq first rest => some (.seq source env first rest stack)
-    | .need producer body => some (.need source (stores source).cells.length (stores source).trace env producer body stack)
-    | .delay producer body => some (.delay source (stores source).cells.length (stores source).trace env producer body stack)
+    | .need producer body => (metadata source).map fun (count, trace) =>
+        .need source count trace env producer body stack
+    | .delay producer body => (metadata source).map fun (count, trace) =>
+        .delay source count trace env producer body stack
     | .force value => some (.force source env value stack)
     | .caseCon value name arity hit miss =>
         match matched : (value.eval env).matchCon name arity with
@@ -518,10 +521,10 @@ def selectForModel (program : Program) (stores : Nat → Store) : Control Nat �
     | .choose first second => some (.choose source env first second stack)
     | .fail => some (.fail source env stack)
     | .emit event rest => some (.emit source env event rest stack)
-    | .quote code => some (.quote source (stores source).cells.length (stores source).trace env code stack)
+    | .quote code => (metadata source).map fun (count, trace) => .quote source count trace env code stack
     | .run value =>
         match atValue : value.eval env with
-        | .code cell => match found : (stores source).cells[cell]? with
+        | .code cell => match cellAt source cell with
           | some record => some (.runCode source env value cell record atValue stack)
           | none => none
         | .sym name => some (.runOther source env value (by intro cell; simp [atValue]) stack)
@@ -536,13 +539,13 @@ def selectForModel (program : Program) (stores : Nat → Store) : Control Nat �
   | .task (.seqK code env ((.fail,source)::remaining)) stack => some (.seqKStop code env .fail source remaining rfl stack)
   | .task (.seqK code env ((.blackhole,source)::remaining)) stack => some (.seqKStop code env .blackhole source remaining rfl stack)
   | .task (.forceVal source value) stack => match value with
-    | .need cell => match found : (stores source).cells[cell]? with
+    | .need cell => match cellAt source cell with
       | none => none
       | some record => match atMemo : record.memo with
         | .done value => some (.forceDone source cell record value atMemo stack)
         | .evaluating => some (.forceBlackhole source cell record atMemo stack)
         | .pending => some (.forcePending source cell record atMemo stack)
-    | .thunk cell => match found : (stores source).cells[cell]? with
+    | .thunk cell => match cellAt source cell with
       | none => none
       | some record => some (.forceThunk source cell record stack)
     | .sym name => some (.forceWhnf source (.sym name) rfl stack)
@@ -557,11 +560,18 @@ def selectForModel (program : Program) (stores : Nat → Store) : Control Nat �
   | .task (.followK ((.fail,source)::remaining)) stack => some (.followStop .fail source remaining rfl stack)
   | .task (.followK ((.blackhole,source)::remaining)) stack => some (.followStop .blackhole source remaining rfl stack)
 
+/-- Interpret those same reads in a source model. This is used for comparison
+with the source, not by the physical rule selector. -/
+def selectForModel (program : Program) (stores : Nat → Store) (control : Control Nat) :
+    Option (Intent program) :=
+  selectWithReads program (fun name => some ((stores name).cells.length, (stores name).trace))
+    (fun name index => (stores name).cells[index]?) control
+
 set_option maxHeartbeats 1000000 in
 theorem selectForModel_spec {program : Program} {stores : Nat → Store} {control : Control Nat}
     {intent : Intent program} (selected : selectForModel program stores control = some intent) :
     intent.plan.input = control ∧ intent.plan.Supported stores := by
-  unfold selectForModel at selected
+  unfold selectForModel selectWithReads at selected
   repeat' first
     | split at selected
     | subst intent
@@ -572,7 +582,7 @@ set_option maxHeartbeats 1000000 in
 theorem no_selection_next_none {program : Program} {stores : Nat → Store} {control : Control Nat}
     (selected : selectForModel program stores control = none) :
     CallTimeChoiceInstructions.next program (control.decode stores) = none := by
-  unfold selectForModel at selected
+  unfold selectForModel selectWithReads at selected
   repeat' first
     | split at selected
     | cases selected

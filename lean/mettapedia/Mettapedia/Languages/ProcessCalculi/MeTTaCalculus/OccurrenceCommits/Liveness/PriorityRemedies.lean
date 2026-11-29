@@ -48,6 +48,17 @@ its weight (`OptimisticRetries.weight`) drops at each of its steps: it is decide
 
 So the fairness each strategy needs (with `OptimisticRetries`): no remedy needs strong fairness of
 the commit step; aging and a fixed order need only weak fairness of each transaction's steps.
+
+## References
+
+- H. T. Kung and J. T. Robinson, *On Optimistic Methods for Concurrency Control*,
+  ACM Transactions on Database Systems 6(2):213–226, 1981 (optimistic validation and retry).
+- D. J. Rosenkrantz, R. E. Stearns, and P. M. Lewis II, *System Level Concurrency Control for
+  Distributed Database Systems*, ACM TODS 3(2):178–198, 1978 (timestamp/elder priority).
+- A. Thomson et al., *Calvin: Fast Distributed Transactions for Partitioned Database Systems*,
+  ACM SIGMOD 2012 (sequencer-ordered deterministic execution).
+- N. Francez, *Fairness*, Springer, 1986; L. Lamport, *Specifying Systems*, Addison-Wesley, 2002
+  (weak vs. strong fairness).
 -/
 
 set_option autoImplicit false
@@ -92,33 +103,50 @@ section Steps
 variable {label : O → R} {mode : Finset Check} {prog : Program T O R}
   {refuse : OState T O R → T → Prop}
 
-/-- A finished transaction stays finished. -/
-theorem finished_next {σ : OState T O R} {a : OLabel T O R} (allowed : oAllowed label prog refuse σ a)
-    {x : T} (finished : Finished (σ.phase x)) : Finished ((oNext label mode prog σ a).phase x) := by
+omit [DecidableEq O] [DecidableEq T] in
+/-- A finished transaction cannot be the actor of an allowed step. -/
+private theorem actor_ne_of_finished {σ : OState T O R} {a : OLabel T O R}
+    (allowed : oAllowed label prog refuse σ a) {x : T} (finished : Finished (σ.phase x)) :
+    a.actor ≠ x := by
+  intro mine
   cases a with
   | begin t c =>
-      by_cases same : x = t
-      · subst same; rw [allowed.1] at finished; exact absurd finished id
-      · simpa [oNext, Function.update_of_ne same] using finished
+      have : t = x := mine; subst this; rw [allowed.1] at finished; exact finished
   | commit t =>
-      obtain ⟨⟨c, isActive⟩, _⟩ := allowed
-      by_cases same : x = t
-      · subst same; rw [isActive] at finished; exact absurd finished id
-      · simp only [oNext, isActive, same, if_false]
-        cases p : σ.phase x with
-        | committed => simp [invalidate, Finished]
-        | failed => simp [invalidate, Finished]
-        | idle => rw [p] at finished; exact absurd finished id
-        | active c v => rw [p] at finished; exact absurd finished id
+      have : t = x := mine; subst this; obtain ⟨⟨_, h⟩, _⟩ := allowed; rw [h] at finished; exact finished
   | abort t =>
-      obtain ⟨c, isActive⟩ := allowed
-      by_cases same : x = t
-      · subst same; rw [isActive] at finished; exact absurd finished id
-      · simpa [oNext, Function.update_of_ne same] using finished
+      have : t = x := mine; subst this; obtain ⟨_, h⟩ := allowed; rw [h] at finished; exact finished
   | fail t =>
-      by_cases same : x = t
-      · subst same; rw [allowed.1] at finished; exact absurd finished id
-      · simpa [oNext, Function.update_of_ne same] using finished
+      have : t = x := mine; subst this; rw [allowed.1] at finished; exact finished
+
+omit [DecidableEq O] [DecidableEq T] in
+/-- An allowed step by a transaction holding a valid active attempt must be its commit. -/
+private theorem allowed_eq_commit_of_active_true {σ : OState T O R} {a : OLabel T O R}
+    (allowed : oAllowed label prog refuse σ a) {x : T} {c : Commit O R}
+    (active : σ.phase x = .active c true) (mine : a.actor = x) : a = .commit x := by
+  cases a with
+  | begin t _ => have : t = x := mine; subst this; rw [allowed.1] at active; cases active
+  | commit t => have : t = x := mine; subst this; rfl
+  | abort t =>
+      have : t = x := mine; subst this
+      obtain ⟨_, isActive⟩ := allowed
+      rw [isActive] at active; exact absurd (Phase.active.inj active).2 Bool.false_ne_true
+  | fail t => have : t = x := mine; subst this; rw [allowed.1] at active; cases active
+
+omit [DecidableEq O] [DecidableEq T] in
+/-- An allowed step by an idle transaction is either a proposal or a failure. -/
+private theorem allowed_of_idle {σ : OState T O R} {a : OLabel T O R}
+    (allowed : oAllowed label prog refuse σ a) {x : T} (idle : σ.phase x = .idle)
+    (mine : a.actor = x) : (∃ c, a = .begin x c) ∨ a = .fail x := by
+  cases a with
+  | begin t c => have : t = x := mine; subst this; exact Or.inl ⟨c, rfl⟩
+  | commit t =>
+      have : t = x := mine; subst this; obtain ⟨⟨_, isActive⟩, _⟩ := allowed
+      rw [idle] at isActive; cases isActive
+  | abort t =>
+      have : t = x := mine; subst this; obtain ⟨_, isActive⟩ := allowed
+      rw [idle] at isActive; cases isActive
+  | fail t => have : t = x := mine; subst this; exact Or.inr rfl
 
 /-- A step by another transaction leaves a phase alone, unless it is a commit that invalidates a
 valid attempt. -/
@@ -128,10 +156,9 @@ theorem phase_next_of_ne {σ : OState T O R} {a : OLabel T O R} (allowed : oAllo
       ∃ u c d, a = .commit u ∧ σ.phase u = .active d true ∧ σ.phase x = .active c true ∧
         (oNext label mode prog σ a).phase x = .active c false ∧ Invalidates label mode d c := by
   cases a with
-  | begin t c =>
-      left
+  | begin t _ | abort t | fail t =>
       have ne : x ≠ t := fun h => other h.symm
-      simp [oNext, Function.update_of_ne ne]
+      left; simp [oNext, Function.update_of_ne ne]
   | commit t =>
       obtain ⟨⟨d, isActive⟩, _⟩ := allowed
       have ne : x ≠ t := fun h => other h.symm
@@ -143,17 +170,15 @@ theorem phase_next_of_ne {σ : OState T O R} {a : OLabel T O R} (allowed : oAllo
             | false => left; simp [invalidate]
             | true => exact Or.inr ⟨t, c, d, rfl, isActive, rfl, by simp [invalidate, invalid], invalid⟩
           · left; simp [invalidate, invalid]
-      | idle => left; rfl
-      | committed => left; rfl
-      | failed => left; rfl
-  | abort t =>
-      left
-      have ne : x ≠ t := fun h => other h.symm
-      simp [oNext, Function.update_of_ne ne]
-  | fail t =>
-      left
-      have ne : x ≠ t := fun h => other h.symm
-      simp [oNext, Function.update_of_ne ne]
+      | _ => left; rfl
+
+/-- A finished transaction stays finished. -/
+theorem finished_next {σ : OState T O R} {a : OLabel T O R} (allowed : oAllowed label prog refuse σ a)
+    {x : T} (finished : Finished (σ.phase x)) : Finished ((oNext label mode prog σ a).phase x) := by
+  rcases phase_next_of_ne (mode := mode) allowed (actor_ne_of_finished allowed finished) with
+    same | ⟨_, _, _, _, _, active, _, _⟩
+  · rw [same]; exact finished
+  · rw [active] at finished; exact False.elim finished
 
 /-- **What invalidates an attempt**: a commit of another transaction, valid at that moment. -/
 theorem invalidation_cause {σ : OState T O R} {a : OLabel T O R} (allowed : oAllowed label prog refuse σ a)
@@ -163,38 +188,15 @@ theorem invalidation_cause {σ : OState T O R} {a : OLabel T O R} (allowed : oAl
       ¬ refuse σ u := by
   by_cases mine : a.actor = x
   · exfalso
-    cases a with
-    | begin t c' =>
-        have same : t = x := mine
-        subst same
-        rw [allowed.1] at before
-        cases before
-    | commit t =>
-        have same : t = x := mine
-        subst same
-        obtain ⟨⟨d, isActive⟩, _⟩ := allowed
-        simp only [oNext, isActive, if_true] at after
-        split_ifs at after
-    | abort t =>
-        have same : t = x := mine
-        subst same
-        obtain ⟨d, isActive⟩ := allowed
-        rw [isActive] at before
-        simp only [Phase.active.injEq] at before
-        exact Bool.false_ne_true before.2
-    | fail t =>
-        have same : t = x := mine
-        subst same
-        rw [allowed.1] at before
-        cases before
+    obtain rfl := allowed_eq_commit_of_active_true allowed before mine
+    obtain ⟨⟨_, isActive⟩, _⟩ := allowed
+    simp only [oNext, isActive, if_true] at after
+    split_ifs at after
   · rcases phase_next_of_ne (mode := mode) allowed mine with same | ⟨u, c', d, rfl, activeU, activeX, _, invalid⟩
-    · rw [same, before] at after
-      simp at after
+    · rw [same, before] at after; simp at after
     · rw [before] at activeX
-      simp only [Phase.active.injEq, and_true] at activeX
-      subst activeX
-      have ne : u ≠ x := mine
-      exact ⟨u, d, rfl, ne, activeU, invalid, allowed.2⟩
+      obtain rfl := (Phase.active.inj activeX).1
+      exact ⟨u, d, rfl, mine, activeU, invalid, allowed.2⟩
 
 end Steps
 
@@ -218,27 +220,39 @@ theorem idle_or_step (r : Run (optimistic label mode prog refuse).withIdle) (n :
       rw [labelIs] at allowed
       exact Or.inr ⟨a, rfl, allowed, by rw [step, labelIs]; rfl⟩
 
-/-- The invariant holds along a run that starts in it. -/
-theorem idleRun_oInv (r : Run (optimistic label mode prog refuse).withIdle)
-    (init : OInv label mode prog (r.state 0)) : ∀ n, OInv label mode prog (r.state n) := by
-  intro n
-  induction n with
-  | zero => exact init
-  | succ n ih =>
-      rcases idle_or_step r n with ⟨_, same⟩ | ⟨a, _, allowed, next⟩
-      · rw [same]; exact ih
-      · rw [next]; exact oInv_next ih allowed
-
-/-- Finished stays finished along a run. -/
-theorem idleRun_finished (r : Run (optimistic label mode prog refuse).withIdle) {x : T} {n : ℕ}
-    (finished : Finished ((r.state n).phase x)) : ∀ m ≥ n, Finished ((r.state m).phase x) := by
+/-- Any state property preserved by allowed steps is preserved along an idling run. -/
+private theorem idleRun_preserve (r : Run (optimistic label mode prog refuse).withIdle)
+    {P : OState T O R → Prop}
+    (step : ∀ {σ a}, P σ → oAllowed label prog refuse σ a → P (oNext label mode prog σ a))
+    {n : ℕ} (init : P (r.state n)) : ∀ m ≥ n, P (r.state m) := by
   intro m le
   induction m, le using Nat.le_induction with
-  | base => exact finished
+  | base => exact init
   | succ m _ ih =>
       rcases idle_or_step r m with ⟨_, same⟩ | ⟨a, _, allowed, next⟩
       · rw [same]; exact ih
-      · rw [next]; exact finished_next allowed ih
+      · rw [next]; exact step ih allowed
+
+/-- A commit label in an idling run witnesses an active valid attempt and its successor state. -/
+private theorem commit_step_eq (r : Run (optimistic label mode prog refuse).withIdle) {m : ℕ} {g : T}
+    (isCommit : r.label m = some (.commit g)) :
+    ∃ c, (r.state m).phase g = .active c true ∧
+      r.state (m + 1) = oNext label mode prog (r.state m) (.commit g) := by
+  rcases idle_or_step r m with ⟨isIdle, _⟩ | ⟨a, isLabel, allowed, next⟩
+  · rw [isIdle] at isCommit; cases isCommit
+  · rw [isCommit] at isLabel; cases isLabel
+    obtain ⟨⟨c, isActive⟩, _⟩ := allowed
+    exact ⟨c, isActive, next⟩
+
+/-- The invariant holds along a run that starts in it. -/
+theorem idleRun_oInv (r : Run (optimistic label mode prog refuse).withIdle)
+    (init : OInv label mode prog (r.state 0)) : ∀ n, OInv label mode prog (r.state n) := fun n =>
+  idleRun_preserve r (fun ih allowed => oInv_next ih allowed) init n (Nat.zero_le n)
+
+/-- Finished stays finished along a run. -/
+theorem idleRun_finished (r : Run (optimistic label mode prog refuse).withIdle) {x : T} {n : ℕ}
+    (finished : Finished ((r.state n).phase x)) : ∀ m ≥ n, Finished ((r.state m).phase x) :=
+  idleRun_preserve r (fun ih allowed => finished_next allowed ih) finished
 
 /-- A transaction that can step makes its step task enabled. -/
 theorem stepTask_enabled_of_allowed {σ : OState T O R} {a : OLabel T O R}
@@ -374,28 +388,8 @@ theorem valid_elder_stays (hyps : ElderHyps key r t n₀ a) {N : ℕ} (leN : n�
     intro n le keyN validN step isLabel mine
     have allowed := r.allowed n
     rw [isLabel] at allowed
-    cases step with
-    | begin u c' =>
-        have same : u = g := mine
-        subst same
-        rw [allowed.1] at validN
-        cases validN
-    | commit u =>
-        have same : u = g := mine
-        subst same
-        exact stop n (by omega) ⟨u, isLabel, b, keyN, below⟩
-    | abort u =>
-        have same : u = g := mine
-        subst same
-        obtain ⟨c', isActive⟩ := allowed
-        rw [isActive] at validN
-        simp only [Phase.active.injEq] at validN
-        exact Bool.false_ne_true validN.2
-    | fail u =>
-        have same : u = g := mine
-        subst same
-        rw [allowed.1] at validN
-        cases validN
+    obtain rfl := allowed_eq_commit_of_active_true allowed validN mine
+    exact stop n (by omega) ⟨g, isLabel, b, keyN, below⟩
   have invariant : ∀ n ≥ m, key (r.state n) g = some b ∧ (r.state n).phase g = .active c true := by
     intro n le
     induction n, le using Nat.le_induction with
@@ -403,17 +397,14 @@ theorem valid_elder_stays (hyps : ElderHyps key r t n₀ a) {N : ℕ} (leN : n�
     | succ n le ih =>
         obtain ⟨keyN, validN⟩ := ih
         have notMine := stepFacts n le keyN validN
-        have keyNext : key (r.state (n + 1)) g = some b := by
-          rw [hyps.keyStable n (by omega) g notMine, keyN]
-        refine ⟨keyNext, ?_⟩
+        refine ⟨by rw [hyps.keyStable n (by omega) g notMine, keyN], ?_⟩
         rcases idle_or_step r n with ⟨_, same⟩ | ⟨step, isLabel, allowed, next⟩
         · rw [same]; exact validN
         · rcases phase_next_of_ne (mode := mode) allowed (notMine step isLabel) with
-            same | ⟨u, c', d, _, _, activeG, afterG, _⟩
+            same | ⟨_, _, _, _, _, activeG, afterG, _⟩
           · rw [next, same]; exact validN
           · rw [validN] at activeG
-            simp only [Phase.active.injEq, and_true] at activeG
-            subst activeG
+            obtain rfl := (Phase.active.inj activeG).1
             exact absurd (elderCommit_of_invalidation hyps (by omega) keyN below.le
               (fun eq => absurd eq (Nat.ne_of_lt below)) validN (by rw [next]; exact afterG))
               (stop n (by omega))
@@ -429,61 +420,50 @@ theorem no_valid_elder [Fintype T] (hyps : ElderHyps key r t n₀ a)
   classical
   by_contra existsValid
   push Not at existsValid
-  -- the elders that have a valid attempt at some time after `N`
   let Witness : T → Prop := fun g => ∃ m ≥ N, ElderAt key r a m g ∧ ∃ c, (r.state m).phase g = .active c true
   have chosen : ∀ g, Witness g → ∃ m b c, N ≤ m ∧ key (r.state m) g = some b ∧ b < a ∧
-      (r.state m).phase g = .active c true := by
-    rintro g ⟨m, le, ⟨b, keyG, below⟩, c, valid⟩
-    exact ⟨m, b, c, le, keyG, below, valid⟩
-  -- the key of a witnessed elder is the same at all its witnessing times
+      (r.state m).phase g = .active c true := fun _ ⟨m, le, ⟨b, keyG, below⟩, c, valid⟩ =>
+    ⟨m, b, c, le, keyG, below, valid⟩
   have keyAt : ∀ g m b c m' b' c', N ≤ m → key (r.state m) g = some b → b < a →
       (r.state m).phase g = .active c true → N ≤ m' → key (r.state m') g = some b' → b' < a →
       (r.state m').phase g = .active c' true → b = b' := by
     intro g m b c m' b' c' le keyG below valid le' keyG' below' valid'
     rcases le_total m m' with first | second
     · have := (valid_elder_stays hyps leN stop le keyG below valid m' first).1
-      rw [keyG'] at this
-      exact (Option.some.inj this).symm
+      rw [keyG'] at this; exact (Option.some.inj this).symm
     · have := (valid_elder_stays hyps leN stop le' keyG' below' valid' m second).1
-      rw [keyG] at this
-      exact Option.some.inj this
+      rw [keyG] at this; exact Option.some.inj this
   let V : Finset T := Finset.univ.filter Witness
   obtain ⟨n₁, le₁, g₁, elder₁, c₁, valid₁⟩ := existsValid
   have nonempty : V.Nonempty := ⟨g₁, by simp [V, Witness]; exact ⟨n₁, le₁, elder₁, c₁, valid₁⟩⟩
   let keyOf : T → ℕ := fun g =>
     if h : Witness g then Classical.choose (Classical.choose_spec (chosen g h)) else 0
-  obtain ⟨g, inV, least⟩ := Finset.exists_min_image V keyOf nonempty
-  have witness : Witness g := by simpa [V] using inV
-  obtain ⟨m, b, c, le, keyG, below, valid⟩ := chosen g witness
-  have keyOfG : keyOf g = b := by
-    have spec := Classical.choose_spec (Classical.choose_spec (chosen g witness))
-    obtain ⟨c', le', keyG', below', valid'⟩ := spec
-    simp only [keyOf, dif_pos witness]
+  have keyOf_eq : ∀ {g m b c}, N ≤ m → key (r.state m) g = some b → b < a →
+      (r.state m).phase g = .active c true → keyOf g = b := by
+    intro g m b c le keyG below valid
+    have w : Witness g := ⟨m, le, ⟨b, keyG, below⟩, c, valid⟩
+    obtain ⟨c', le', keyG', below', valid'⟩ := Classical.choose_spec (Classical.choose_spec (chosen g w))
+    simp only [keyOf, dif_pos w]
     exact keyAt g _ _ _ m b c le' keyG' below' valid' le keyG below valid
+  obtain ⟨g, inV, least⟩ := Finset.exists_min_image V keyOf nonempty
+  obtain ⟨m, b, c, le, keyG, below, valid⟩ := chosen g (by simpa [V] using inV)
+  have keyOfG : keyOf g = b := keyOf_eq le keyG below valid
   have stays := valid_elder_stays hyps leN stop le keyG below valid
-  -- from `m` on, the eldest witnessed elder is never refused
   have enabled : ∀ n ≥ m, (optimistic label mode prog (elderRefusal label mode key)).withIdle.TaskEnabled
       (LTS.liftTask (stepTask g)) (r.state n) := by
     intro n leN'
     obtain ⟨keyN, validN, _⟩ := stays n leN'
     refine stepTask_enabled_of_allowed (a := .commit g) ⟨⟨c, validN⟩, ?_⟩
-    rintro ⟨h, ne, ⟨bh, keyH, olderH⟩, ch, dg, validH, validG, _⟩
+    rintro ⟨h, _, ⟨bh, keyH, olderH⟩, ch, _, validH, _, _⟩
     have bhBelow : bh < b := olderH b keyN
-    have witnessH : Witness h := ⟨n, by omega, ⟨bh, keyH, by omega⟩, ch, validH⟩
-    have keyOfH : keyOf h = bh := by
-      have spec := Classical.choose_spec (Classical.choose_spec (chosen h witnessH))
-      obtain ⟨c', le', keyH', below', valid'⟩ := spec
-      simp only [keyOf, dif_pos witnessH]
-      exact keyAt h _ _ _ n bh ch le' keyH' below' valid' (by omega) keyH (by omega) validH
-    have := least h (by simp [V]; exact witnessH)
+    have keyOfH : keyOf h = bh := keyOf_eq (by omega) keyH (by omega) validH
+    have := least h (by simp [V, Witness]; exact ⟨n, by omega, ⟨bh, keyH, by omega⟩, ch, validH⟩)
     omega
   obtain ⟨n, leN', fires⟩ := (fair g) ⟨m, enabled⟩ m
   obtain ⟨_, _, notMine⟩ := stays n leN'
   cases labelIs : r.label n with
   | none => rw [labelIs] at fires; exact fires
-  | some step =>
-      rw [labelIs] at fires
-      exact notMine step labelIs fires
+  | some step => rw [labelIs] at fires; exact notMine step labelIs fires
 
 /-- **The elder-wins theorem.** Under the elder rule and weak fairness of every transaction's
 steps, a one-shot transaction whose key behaves as a priority of type at most ω is decided. -/
@@ -494,21 +474,17 @@ theorem decided_of_elder_rule [Fintype T] (hyps : ElderHyps key r t n₀ a)
   have noElder := no_valid_elder hyps fair leN stop
   by_contra never
   push Not at never
-  -- `t` is never invalidated after `N`
   have notInvalidated : ∀ n ≥ N, ∀ c, (r.state n).phase t = .active c true →
-      (r.state (n + 1)).phase t ≠ .active c false := by
-    intro n le c before after
-    exact stop n le (elderCommit_of_invalidation hyps (by omega) (hyps.keyed n (by omega)) le_rfl
+      (r.state (n + 1)).phase t ≠ .active c false := fun n le c before after =>
+    stop n le (elderCommit_of_invalidation hyps (by omega) (hyps.keyed n (by omega)) le_rfl
       (fun _ => rfl) before after)
-  -- `t` can always step after `N`
   have enabled : ∀ n ≥ N, (optimistic label mode prog (elderRefusal label mode key)).withIdle.TaskEnabled
       (LTS.liftTask (stepTask t)) (r.state n) := by
     intro n le
     cases phase : (r.state n).phase t with
     | idle =>
         obtain ⟨step, actor, allowed⟩ := idle_can_step (refuse := elderRefusal label mode key) phase oneShot
-        rw [← actor]
-        exact stepTask_enabled_of_allowed allowed
+        rw [← actor]; exact stepTask_enabled_of_allowed allowed
     | active c v =>
         cases v with
         | false => exact stepTask_enabled_of_allowed (a := .abort t) ⟨c, phase⟩
@@ -516,35 +492,28 @@ theorem decided_of_elder_rule [Fintype T] (hyps : ElderHyps key r t n₀ a)
             refine stepTask_enabled_of_allowed (a := .commit t) ⟨⟨c, phase⟩, ?_⟩
             rintro ⟨g, _, elder, cg, _, validG, _, _⟩
             exact noElder n le g ((elder_iff hyps (by omega)).1 elder) cg validG
-    | committed => exact absurd (by rw [phase]; trivial) (never n)
-    | failed => exact absurd (by rw [phase]; trivial) (never n)
+    | committed | failed => exact absurd (by rw [phase]; trivial) (never n)
   have often := (fair t) ⟨N, enabled⟩
-  -- the weight of `t` never grows after `N`, and drops at each of its steps
   have mono : ∀ n ≥ N, weight ((r.state (n + 1)).phase t) ≤ weight ((r.state n).phase t) ∧
       (LTS.liftTask (stepTask t) (r.label n) →
         weight ((r.state (n + 1)).phase t) < weight ((r.state n).phase t)) := by
     intro n le
     rcases idle_or_step r n with ⟨isIdle, same⟩ | ⟨step, isLabel, allowed, next⟩
-    · rw [same, isIdle]
-      exact ⟨le_rfl, fun h => h.elim⟩
+    · rw [same, isIdle]; exact ⟨le_rfl, fun h => h.elim⟩
     · rw [isLabel]
       by_cases mine : step.actor = t
       · have notCommit : ¬ step.IsCommit := by
           intro isCommit
           cases step with
           | commit u =>
-              have same : u = t := mine
-              subst same
-              obtain ⟨⟨c, isActive⟩, _⟩ := allowed
-              apply never (n + 1)
-              rw [next]
-              simp [oNext, isActive, oneShot, Finished]
+              have same : u = t := mine; subst same
+              obtain ⟨⟨_, isActive⟩, _⟩ := allowed
+              exact never (n + 1) (by rw [next]; simp [oNext, isActive, oneShot, Finished])
           | _ => exact isCommit
         have := weight_next_lt (mode := mode) allowed notCommit mine
-        rw [next]
-        exact ⟨by omega, fun _ => by omega⟩
+        rw [next]; exact ⟨by omega, fun _ => by omega⟩
       · refine ⟨?_, fun fires => absurd fires mine⟩
-        rcases phase_next_of_ne (mode := mode) allowed mine with same | ⟨u, c, d, _, _, before, after, _⟩
+        rcases phase_next_of_ne (mode := mode) allowed mine with same | ⟨_, c, _, _, _, before, after, _⟩
         · rw [next, same]
         · exact absurd (by rw [next]; exact after) (notInvalidated n le c before)
   exact not_infinitelyOften_of_descent (fun n => weight ((r.state n).phase t)) N
@@ -580,10 +549,8 @@ theorem ageInv_next {σ : OState T O R} (inv : AgeInv σ) {a : OLabel T O R}
         split_ifs at hg hh with fresh
         · by_cases sg : g = u <;> by_cases sh : h = u
           · rw [sg, sh]
-          · subst sg; simp at hg; rw [Function.update_of_ne sh] at hh
-            have := below h b hh; omega
-          · subst sh; simp at hh; rw [Function.update_of_ne sg] at hg
-            have := below g b hg; omega
+          · subst sg; simp at hg; rw [Function.update_of_ne sh] at hh; have := below h b hh; omega
+          · subst sh; simp at hh; rw [Function.update_of_ne sg] at hg; have := below g b hg; omega
           · rw [Function.update_of_ne sg] at hg; rw [Function.update_of_ne sh] at hh
             exact distinct g h b hg hh
         · exact distinct g h b hg hh
@@ -605,9 +572,7 @@ theorem ageInv_next {σ : OState T O R} (inv : AgeInv σ) {a : OLabel T O R}
             · rw [Function.update_of_ne sg] at hg; rw [Function.update_of_ne sh] at hh
               exact distinct g h b hg hh
         · exact distinct g h b hg hh
-  | abort u =>
-      exact ⟨⟨fun g b h => by have := below g b h; simp only [oNext]; omega, distinct⟩, rfl⟩
-  | fail u =>
+  | abort _ | fail _ =>
       exact ⟨⟨fun g b h => by have := below g b h; simp only [oNext]; omega, distinct⟩, rfl⟩
 
 /-- A step by another transaction leaves an age alone. -/
@@ -615,19 +580,11 @@ theorem age_next_of_ne {σ : OState T O R} {a : OLabel T O R} (allowed : oAllowe
     {g : T} (other : a.actor ≠ g) : (oNext label mode prog σ a).age g = σ.age g := by
   have ne : g ≠ a.actor := fun h => other h.symm
   cases a with
-  | begin u c =>
-      simp only [oNext]
-      split_ifs
-      · exact Function.update_of_ne ne _ _
-      · rfl
-  | commit u =>
-      obtain ⟨⟨c, isActive⟩, _⟩ := allowed
-      simp only [oNext, isActive]
-      split_ifs
-      · exact Function.update_of_ne ne _ _
-      · rfl
-  | abort u => rfl
-  | fail u => rfl
+  | begin _ _ => simp only [oNext]; split_ifs <;> [exact Function.update_of_ne ne _ _; rfl]
+  | commit _ =>
+      obtain ⟨⟨_, isActive⟩, _⟩ := allowed
+      simp only [oNext, isActive]; split_ifs <;> [exact Function.update_of_ne ne _ _; rfl]
+  | abort _ | fail _ => rfl
 
 /-- A one-shot transaction's age, once set, never changes. -/
 theorem age_next_of_some {σ : OState T O R} {a : OLabel T O R} (allowed : oAllowed label prog refuse σ a)
@@ -635,17 +592,11 @@ theorem age_next_of_some {σ : OState T O R} {a : OLabel T O R} (allowed : oAllo
     (oNext label mode prog σ a).age t = some b := by
   by_cases mine : a.actor = t
   · cases a with
-    | begin u c =>
-        have same : u = t := mine
-        subst same
-        simp [oNext, aged]
+    | begin u _ => have : u = t := mine; subst this; simp [oNext, aged]
     | commit u =>
-        have same : u = t := mine
-        subst same
-        obtain ⟨⟨c, isActive⟩, _⟩ := allowed
-        simp [oNext, isActive, oneShot, aged]
-    | abort u => exact aged
-    | fail u => exact aged
+        have : u = t := mine; subst this
+        obtain ⟨⟨_, isActive⟩, _⟩ := allowed; simp [oNext, isActive, oneShot, aged]
+    | abort _ | fail _ => exact aged
   · rw [age_next_of_ne allowed mine, aged]
 
 /-- **Aging decides every one-shot transaction**: with the key "time of the first proposal of the
@@ -658,29 +609,18 @@ theorem aging_decides [Fintype T]
     (oneShot : prog.persistent t = false) : ∃ n, Finished ((r.state n).phase t) := by
   by_contra never
   push Not at never
-  -- invariants: ages below the counter and distinct; the counter never goes back
-  have ageInv : ∀ n, AgeInv (r.state n) ∧ ∀ m ≥ n, (r.state n).clock ≤ (r.state m).clock := by
-    have inv : ∀ n, AgeInv (r.state n) := by
-      intro n
-      induction n with
-      | zero =>
-          refine ⟨fun g b h => ?_, fun g _ b h _ => ?_⟩
-          · rw [unaged g] at h; cases h
-          · rw [unaged g] at h; cases h
-      | succ n ih =>
-          rcases idle_or_step r n with ⟨_, same⟩ | ⟨a, _, allowed, next⟩
-          · rw [same]; exact ih
-          · rw [next]; exact (ageInv_next (mode := mode) ih allowed).1
-    have clockStep : ∀ n, (r.state n).clock ≤ (r.state (n + 1)).clock := by
-      intro n
-      rcases idle_or_step r n with ⟨_, same⟩ | ⟨a, _, allowed, next⟩
-      · rw [same]
-      · rw [next, (ageInv_next (mode := mode) (inv n) allowed).2]; omega
-    refine fun n => ⟨inv n, fun m le => ?_⟩
+  have inv : ∀ n, AgeInv (r.state n) := fun n =>
+    idleRun_preserve r (fun ih allowed => (ageInv_next (mode := mode) ih allowed).1)
+      ⟨fun g _ h => (by rw [unaged g] at h; cases h),
+       fun g _ _ h _ => (by rw [unaged g] at h; cases h)⟩
+      n (Nat.zero_le n)
+  have clockMono : ∀ n m, n ≤ m → (r.state n).clock ≤ (r.state m).clock := fun n m le => by
     induction m, le using Nat.le_induction with
     | base => exact le_rfl
-    | succ m _ ih => exact ih.trans (clockStep m)
-  -- the first step of `t` is a proposal
+    | succ m _ ih =>
+        rcases idle_or_step r m with ⟨_, same⟩ | ⟨a, _, allowed, next⟩
+        · rw [same]; exact ih
+        · rw [next, (ageInv_next (mode := mode) (inv m) allowed).2]; omega
   have idleUntil : ∀ n, (∀ m < n, ¬ LTS.liftTask (stepTask t) (r.label m)) →
       (r.state n).phase t = .idle := by
     intro n
@@ -691,17 +631,14 @@ theorem aging_decides [Fintype T]
         have idleN := ih fun m lt => notYet m (by omega)
         rcases idle_or_step r n with ⟨_, same⟩ | ⟨a, isLabel, allowed, next⟩
         · rw [same]; exact idleN
-        · have notMine : a.actor ≠ t := fun mine => notYet n (Nat.lt_succ_self n) (by
-            rw [isLabel]; exact mine)
+        · have notMine : a.actor ≠ t := fun mine => notYet n (Nat.lt_succ_self n) (by rw [isLabel]; exact mine)
           rcases phase_next_of_ne (mode := mode) allowed notMine with same | ⟨_, _, _, _, _, active, _⟩
           · rw [next, same]; exact idleN
           · rw [idleN] at active; cases active
   obtain ⟨n, -, fires⟩ := (fair t).fires 0 fun n _ notYet => by
     obtain ⟨a, actor, allowed⟩ := idle_can_step (refuse := elderRefusal label mode agingKey)
       (idleUntil n fun m lt => notYet m (Nat.zero_le m) lt) oneShot
-    rw [← actor]
-    exact stepTask_enabled_of_allowed allowed
-  -- take the first step of `t`
+    rw [← actor]; exact stepTask_enabled_of_allowed allowed
   classical
   have ex : ∃ m, LTS.liftTask (stepTask t) (r.label m) := ⟨n, fires⟩
   let first := Nat.find ex
@@ -710,88 +647,51 @@ theorem aging_decides [Fintype T]
   rcases idle_or_step r first with ⟨isIdle, _⟩ | ⟨a, isLabel, allowed, next⟩
   · rw [isIdle] at firstFires; exact firstFires
   · rw [isLabel] at firstFires
-    have actor : a.actor = t := firstFires
-    cases a with
-    | commit u =>
-        have same : u = t := actor; subst same
-        obtain ⟨⟨c, isActive⟩, _⟩ := allowed
-        rw [idleFirst] at isActive; cases isActive
-    | abort u =>
-        have same : u = t := actor; subst same
-        obtain ⟨c, isActive⟩ := allowed
-        rw [idleFirst] at isActive; cases isActive
-    | fail u =>
-        have same : u = t := actor; subst same
-        apply never (first + 1)
-        rw [next]
-        simp [oNext, Finished]
-    | begin u c =>
-        have same : u = t := actor; subst same
-        -- the age of `u` from `first + 1` on
-        obtain ⟨b, aged⟩ : ∃ b, (r.state (first + 1)).age u = some b := by
-          rw [next]
-          simp only [oNext]
-          split_ifs with fresh
-          · exact ⟨_, Function.update_self _ _ _⟩
-          · exact Option.ne_none_iff_exists'.mp fresh
-        have keyed : ∀ m ≥ first + 1, (r.state m).age u = some b := by
-          intro m le
-          induction m, le using Nat.le_induction with
-          | base => exact aged
-          | succ m _ ih =>
-              rcases idle_or_step r m with ⟨_, same⟩ | ⟨a', _, allowed', next'⟩
-              · rw [same]; exact ih
-              · rw [next']; exact age_next_of_some allowed' oneShot ih
-        have bBelow : b < (r.state (first + 1)).clock := (ageInv (first + 1)).1.1 u b aged
-        refine absurd (decided_of_elder_rule (key := agingKey) (t := u) (n₀ := first + 1) (a := b)
-          ⟨keyed, ?_, ?_, ?_, ?_⟩ fair oneShot) (fun ⟨m, done⟩ => never m done)
-        · -- keyStable
-          intro m _ g notMine
-          rcases idle_or_step r m with ⟨_, same⟩ | ⟨a', isLabel', allowed', next'⟩
-          · simp only [agingKey]; rw [same]
-          · simp only [agingKey]; rw [next']
-            exact age_next_of_ne allowed' (notMine a' isLabel')
-        · -- no new elders
-          intro m le g b' newKey below
-          simp only [agingKey] at newKey ⊢
-          rcases idle_or_step r m with ⟨_, same⟩ | ⟨a', isLabel', allowed', next'⟩
-          · rw [same] at newKey; exact newKey
-          · rw [next'] at newKey
-            by_cases mine : a'.actor = g
-            · cases a' with
-              | begin g' c' =>
-                  have same : g' = g := mine; subst same
-                  simp only [oNext] at newKey
-                  split_ifs at newKey with unagedG
-                  · simp only [Function.update_self, Option.some.injEq] at newKey
-                    have := (ageInv (first + 1)).2 m le
-                    omega
-                  · exact newKey
-              | commit g' =>
-                  have same : g' = g := mine; subst same
-                  obtain ⟨⟨c', isActive⟩, _⟩ := allowed'
-                  simp only [oNext, isActive] at newKey
-                  split_ifs at newKey
-                  · simp at newKey
-                  · exact newKey
-              | abort g' => exact newKey
-              | fail g' => exact newKey
-            · rw [age_next_of_ne allowed' mine] at newKey; exact newKey
-        · -- elder commits retire
-          intro m _ g b' isCommit keyG below
-          have allowed' := r.allowed m
-          rw [isCommit] at allowed'
-          obtain ⟨⟨c', isActive⟩, _⟩ := allowed'
-          rcases idle_or_step r m with ⟨isIdle, _⟩ | ⟨a', isLabel', _, next'⟩
-          · rw [isIdle] at isCommit; cases isCommit
-          · rw [isCommit] at isLabel'
-            cases isLabel'
-            cases persistent : prog.persistent g
-            · right; rw [next']; simp [oNext, isActive, persistent, Finished]
-            · left; simp only [agingKey]; rw [next']; simp [oNext, isActive, persistent]
-        · -- distinct
-          intro m _ g keyG
-          exact (ageInv m).1.2 g u b keyG (keyed m (by omega))
+    rcases allowed_of_idle allowed idleFirst firstFires with ⟨c, rfl⟩ | rfl
+    · obtain ⟨b, aged⟩ : ∃ b, (r.state (first + 1)).age t = some b := by
+        rw [next]; simp only [oNext]
+        split_ifs with fresh
+        · exact ⟨_, Function.update_self _ _ _⟩
+        · exact Option.ne_none_iff_exists'.mp fresh
+      have keyed : ∀ m ≥ first + 1, (r.state m).age t = some b :=
+        idleRun_preserve r (fun ih allowed' => age_next_of_some allowed' oneShot ih) aged
+      have bBelow : b < (r.state (first + 1)).clock := (inv (first + 1)).1 t b aged
+      refine absurd (decided_of_elder_rule (key := agingKey) (t := t) (n₀ := first + 1) (a := b)
+        ⟨keyed, ?_, ?_, ?_, fun m _ g keyG => (inv m).2 g t b keyG (keyed m (by omega))⟩ fair oneShot)
+        (fun ⟨m, done⟩ => never m done)
+      · intro m _ g notMine
+        rcases idle_or_step r m with ⟨_, same⟩ | ⟨a', isLabel', allowed', next'⟩
+        · simp only [agingKey]; rw [same]
+        · simp only [agingKey]; rw [next']; exact age_next_of_ne allowed' (notMine a' isLabel')
+      · intro m le g b' newKey below
+        simp only [agingKey] at newKey ⊢
+        rcases idle_or_step r m with ⟨_, same⟩ | ⟨a', _, allowed', next'⟩
+        · rw [same] at newKey; exact newKey
+        · rw [next'] at newKey
+          by_cases mine : a'.actor = g
+          · cases a' with
+            | begin g' _ =>
+                have : g' = g := mine; subst this
+                simp only [oNext] at newKey
+                split_ifs at newKey
+                · simp only [Function.update_self, Option.some.injEq] at newKey
+                  have := clockMono (first + 1) m le; omega
+                · exact newKey
+            | commit g' =>
+                have : g' = g := mine; subst this
+                obtain ⟨⟨_, isActive⟩, _⟩ := allowed'
+                simp only [oNext, isActive] at newKey
+                split_ifs at newKey
+                · simp at newKey
+                · exact newKey
+            | abort _ | fail _ => exact newKey
+          · rw [age_next_of_ne allowed' mine] at newKey; exact newKey
+      · intro m _ g _ isCommit _ _
+        obtain ⟨_, isActive, next'⟩ := commit_step_eq r isCommit
+        cases persistent : prog.persistent g
+        · right; rw [next']; simp [oNext, isActive, persistent, Finished]
+        · left; simp only [agingKey]; rw [next']; simp [oNext, isActive, persistent]
+    · exact never (first + 1) (by rw [next]; simp [oNext, Finished])
 
 /-- **A fixed order decides every transaction**: with keys fixed in advance and distinct, and every
 transaction one-shot, every transaction commits or fails under weak fairness of every
@@ -802,20 +702,12 @@ theorem sequenced_decides [Fintype T] (seq : T → ℕ) (injective : Function.In
     (fair : ∀ x, r.WeaklyFair (LTS.liftTask (stepTask x))) (t : T) :
     ∃ n, Finished ((r.state n).phase t) := by
   refine decided_of_elder_rule (key := sequenceKey seq) (n₀ := 0) (a := seq t)
-    ⟨fun _ _ => rfl, fun _ _ _ _ => rfl, fun _ _ g b newKey _ => newKey, ?_, ?_⟩ fair (allOneShot t)
-  · intro m _ g b isCommit _ _
-    right
-    have allowed := r.allowed m
-    rw [isCommit] at allowed
-    obtain ⟨⟨c, isActive⟩, _⟩ := allowed
-    rcases idle_or_step r m with ⟨isIdle, _⟩ | ⟨a, isLabel, _, next⟩
-    · rw [isIdle] at isCommit; cases isCommit
-    · rw [isCommit] at isLabel
-      cases isLabel
-      rw [next]
-      simp [oNext, isActive, allOneShot g, Finished]
-  · intro m _ g same
-    exact injective (Option.some.inj same)
+    ⟨fun _ _ => rfl, fun _ _ _ _ => rfl, fun _ _ _ _ newKey _ => newKey, ?_,
+      fun _ _ _ same => injective (Option.some.inj same)⟩ fair (allOneShot t)
+  intro m _ g _ isCommit _ _
+  right
+  obtain ⟨_, isActive, next⟩ := commit_step_eq r isCommit
+  rw [next]; simp [oNext, isActive, allOneShot g, Finished]
 
 end Instances
 
@@ -847,8 +739,7 @@ def staticRun (takes : Check.takes ∈ mode) :
       cases g
       · exact ne rfl
       · simp only [staticKey, if_true, Option.some.injEq] at keyG
-        have := older 0 (by simp [staticKey])
-        omega
+        have := older 0 (by simp [staticKey]); omega
     · rw [l3] at allowed ⊢; exact allowed
   step _ := rfl
 
@@ -866,46 +757,19 @@ theorem staticPriority_starves (takes : Check.takes ∈ mode) :
     refine ⟨n, le, ?_⟩
     change stepTask false (starveLabel n)
     change kindTask .commit false (starveLabel n) at commits
-    cases labelIs : starveLabel n with
-    | commit u =>
-        rw [labelIs] at commits
-        exact commits.2
-    | begin u c => rw [labelIs] at commits; exact absurd commits.1 (by decide)
-    | abort u => rw [labelIs] at commits; exact absurd commits.1 (by decide)
-    | fail u => rw [labelIs] at commits; exact absurd commits.1 (by decide)
+    cases h : starveLabel n <;> simp [h, kindTask, stepTask] at commits ⊢
+    exact commits
   · rintro ⟨N, always⟩
     exfalso
     obtain ⟨_, ⟨_, _, true₂, false₂⟩, _, _⟩ := starve_period takes N (starve_start takes N)
     obtain ⟨a, mine, allowed⟩ := always (4 * N + 2) (by omega)
     change oAllowed unitLabel starveProg (elderRefusal unitLabel mode staticKey)
       (starveState mode (4 * N + 2)) a at allowed
-    cases a with
-    | begin u c =>
-        have same : u = true := mine
-        subst same
-        have := allowed.1
-        rw [true₂] at this
-        cases this
-    | commit u =>
-        have same : u = true := mine
-        subst same
-        apply allowed.2
-        refine ⟨false, by decide, ⟨0, rfl, fun b' keyT => ?_⟩, bump N, takeTok N, false₂, true₂,
-          Or.inl ⟨takes, by simp [bump, takeTok]⟩⟩
-        simp only [staticKey, if_true, Option.some.injEq] at keyT
-        omega
-    | abort u =>
-        have same : u = true := mine
-        subst same
-        obtain ⟨c, isActive⟩ := allowed
-        rw [true₂] at isActive
-        simp at isActive
-    | fail u =>
-        have same : u = true := mine
-        subst same
-        have := allowed.1
-        rw [true₂] at this
-        cases this
+    obtain rfl := allowed_eq_commit_of_active_true allowed true₂ mine
+    apply allowed.2
+    refine ⟨false, by decide, ⟨0, rfl, fun b' keyT => ?_⟩, bump N, takeTok N, false₂, true₂,
+      Or.inl ⟨takes, by simp [bump, takeTok]⟩⟩
+    simp only [staticKey, if_true, Option.some.injEq] at keyT; omega
 
 /-- **Finished, positive**: a committed transaction is finished. -/
 theorem committed_finished : Finished (.committed : Phase ℕ Unit) := trivial

@@ -2804,7 +2804,7 @@ structure ConceptFormationDeFinettiPrefixBridgeProfile where
             (conceptFormationTypedWidthComplementITV S Γ σ A).midpoint = (1 / 2 : ℝ))
 
 /-- Public profile for the finite-prefix de Finetti concept-formation bridge. -/
-noncomputable def conceptFormationDeFinettiPrefixBridgeProfile :
+theorem conceptFormationDeFinettiPrefixBridgeProfile :
     ConceptFormationDeFinettiPrefixBridgeProfile where
   determinesIffMixtureAgreement :=
     conceptFormationDeFinettiPrefixProjectiveSpec_determinesGlobalGamble_iff_mixtureAgreement

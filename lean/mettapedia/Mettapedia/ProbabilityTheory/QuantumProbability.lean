@@ -1,4 +1,5 @@
 import Mettapedia.ProbabilityTheory.QuantumProbability.Basic
+import Mettapedia.ProbabilityTheory.QuantumProbability.BornRule
 
 /-!
 # Quantum Probability

@@ -2774,11 +2774,6 @@ private theorem function_types :
     StorageTypesRel annotatedContext (.symbol "function") [functionArrow] :=
   .symbolKnown (.hit .nil) (by simp)
 
-private theorem return_seven_type :
-    TypeOfRel annotatedContext returnSeven Atom.undefinedType := by
-  refine ⟨[Atom.undefinedType], .expressionUndefined ?_, by simp⟩
-  exact .skip (by intro type; simp) .nil
-
 
 private theorem no_host (atom : Atom) : ¬HostCall dispatch atom := by
   rintro ⟨_, _, _, executable⟩
@@ -2894,7 +2889,7 @@ theorem full_evaluation_returns_seven :
     · apply FunctionCandidateScanRel.functionSuccess (argumentTypes := [Atom.atomType])
         (returnType := Atom.atomType) rfl
       exact .success rfl (.success (.mk rfl rfl
-        (.cons return_seven_type (.atomLeft _ _) (.nil _)) (.undefinedLeft _ _)))
+        (.kind (.atom _) (.nil _)) (.undefinedLeft _ _)))
     · exact .historical _ _
     · simp [Atom.atomType, Atom.expressionType]
     · exact .success functionSeven functionArrow Atom.undefinedType (.symbol "function")

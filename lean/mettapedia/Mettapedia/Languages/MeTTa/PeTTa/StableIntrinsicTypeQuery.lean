@@ -7,8 +7,9 @@ This boundary reuses the existing ordered argument, structural-product,
 declaration and first-order matching operations. It distinguishes a fresh
 output variable from a structured incoming requirement. Undefined fallback
 requires absence of every intrinsic candidate; rejection of one requested
-type is not that absence. Literal unchecked domains are selected before any
-codomain or argument refinement.
+type is not that absence. The recursive application query skips only the
+literal `%Undefined%` domains, before codomain or argument refinement.
+The call translator's unchecked `_` is a different boundary.
 
 The older `IndependentTypeOutput.run` remains its own query-policy model.
 This module does not identify that model with the corrected boundary, and
@@ -26,7 +27,7 @@ open IndependentTypeOutput (Path Supply Result Query collect row elements litera
 
 def unchecked (formal : TypeTerm) : Bool :=
   match formal with
-  | .const (.symbol name) => name == "%Undefined%" || name == "_"
+  | .const (.symbol name) => name == "%Undefined%"
   | _ => false
 
 def isUndefined : TypeTerm → Bool

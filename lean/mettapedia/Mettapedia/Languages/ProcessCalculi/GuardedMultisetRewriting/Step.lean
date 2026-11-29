@@ -727,4 +727,437 @@ theorem fires_of_step [DecidableEq V] [DecidableEq T] {m : Matcher V T P}
 
 end Compiled
 
+/-! ## Generic store-backed refinement for guarded multiset rewriting
+
+Any canonical, monotonic hash-consed DAG store (whether shift-indexed DAGs,
+co-de-Bruijn thinned DAGs after McBride, "Everybody's Got To Be Somewhere",
+2018, or contextual-pattern stores; cf. Filliâtre & Conchon, "Type-Safe Modular
+Hash-Consing", ML 2006, and Meseguer, "Conditional Rewriting Logic as a Unified
+Model of Concurrency", TCS 1992) refines the two-line guarded multiset rewriting
+law `Step` by the same soundness and completeness proof once its single-step
+matching, check-region, and template-instantiation operations agree with the
+unfolded term layer `L`.
+-/
+
+namespace SharedStoreRefinement
+
+universe uS uR
+
+/-- Split a multiset whose image under `f` equals `a + b` into two sub-multisets
+mapping to `a` and `b`. -/
+theorem map_eq_add {α β : Type*} (f : α → β) :
+    ∀ (a : Multiset β) (s : Multiset α) (b : Multiset β), s.map f = a + b →
+      ∃ s₁ s₂, s = s₁ + s₂ ∧ s₁.map f = a ∧ s₂.map f = b := by
+  classical
+  intro a
+  induction a using Multiset.induction_on with
+  | empty => intro s b h; exact ⟨0, s, by simp, by simp, by simpa using h⟩
+  | cons x a ih =>
+      intro s b h
+      have mem : x ∈ s.map f := by rw [h]; simp
+      obtain ⟨y, ys, rfl⟩ := Multiset.mem_map.mp mem
+      have split : s = y ::ₘ s.erase y := (Multiset.cons_erase ys).symm
+      rw [split, Multiset.map_cons, Multiset.cons_add] at h
+      obtain ⟨s₁, s₂, e, h₁, h₂⟩ := ih (s.erase y) b (Multiset.cons_inj_right _ |>.mp h)
+      refine ⟨y ::ₘ s₁, s₂, ?_, by simp [h₁], h₂⟩
+      rw [split, e, Multiset.cons_add]
+
+/-- Lift a list ordering of `m.map f` back to a list of elements of `m`. -/
+theorem exists_list_of_map {α β : Type*} (f : α → β) :
+    ∀ (ts : List β) (m : Multiset α), m.map f = (ts : Multiset β) →
+      ∃ l : List α, (l : Multiset α) = m ∧ l.map f = ts := by
+  classical
+  intro ts
+  induction ts with
+  | nil => intro m h; simp at h; exact ⟨[], by simp [h], rfl⟩
+  | cons t ts ih =>
+      intro m h
+      have mem : t ∈ m.map f := by rw [h]; simp
+      obtain ⟨y, ym, rfl⟩ := Multiset.mem_map.mp mem
+      have split : m = y ::ₘ m.erase y := (Multiset.cons_erase ym).symm
+      rw [split, Multiset.map_cons, ← Multiset.cons_coe] at h
+      obtain ⟨l, hl, hmap⟩ := ih (m.erase y) (Multiset.cons_inj_right _ |>.mp h)
+      refine ⟨y :: l, ?_, by simp [hmap]⟩
+      rw [← Multiset.cons_coe, hl, ← split]
+
+/-- Split `List.Forall₂ R (a ++ b) (c ++ d)` along equal prefix lengths. -/
+theorem forall₂_split {α β : Type*} {R : α → β → Prop} :
+    ∀ {a b : List α} {c d : List β}, List.Forall₂ R (a ++ b) (c ++ d) → a.length = c.length →
+      List.Forall₂ R a c ∧ List.Forall₂ R b d
+  | [], _, [], _, h, _ => ⟨.nil, h⟩
+  | [], _, _ :: _, _, _, len => by simp at len
+  | _ :: _, _, [], _, _, len => by simp at len
+  | _ :: _, _, _ :: _, _, .cons head tail, len => by
+      obtain ⟨first, second⟩ := forall₂_split tail (by simpa using len)
+      exact ⟨.cons head first, second⟩
+
+/-- Read a substitution of store references as a substitution of unfolded terms. -/
+def unfoldSubst {V : Type uV} {T : Type uT} {St : Type uS} {Ref : Type uR}
+    (unfold : St → Ref → T) (st : St) (σ : Subst V Ref) : Subst V T :=
+  fun v => (σ v).map (unfold st)
+
+/-- Match a list of patterns against a list of terms, one after another. -/
+def matchListTWith {V : Type uV} {T : Type uT} {P : Type uP}
+    (matchOne : P → Subst V T → T → Option (Subst V T)) :
+    List P → Subst V T → List T → Option (Subst V T)
+  | [], σ, [] => some σ
+  | p :: ps, σ, t :: ts => (matchOne p σ t).bind fun σ' => matchListTWith matchOne ps σ' ts
+  | [], _, _ :: _ => none
+  | _ :: _, _, [] => none
+
+/-- Matching a list with `matchOne` agrees with `StepChain L` whenever `matchOne`
+agrees with single-step `L.Step`. -/
+theorem matchListTWith_iff_chain {V : Type uV} {T : Type uT} {P : Type uP}
+    (L : TermLayer V T P) (matchOne : P → Subst V T → T → Option (Subst V T))
+    (hOne : ∀ p σ τ t, matchOne p σ t = some τ ↔ L.Step σ p t τ) :
+    ∀ (ps : List P) (σ υ : Subst V T) (ts : List T),
+      matchListTWith matchOne ps σ ts = some υ ↔ StepChain L σ ps ts υ
+  | [], σ, υ, [] => by
+      simp only [matchListTWith, Option.some.injEq]
+      exact ⟨by rintro rfl; exact .nil σ, fun chain => by cases chain; rfl⟩
+  | [], _, _, _ :: _ => by simp only [matchListTWith, reduceCtorEq, false_iff]; intro c; cases c
+  | _ :: _, _, _, [] => by simp only [matchListTWith, reduceCtorEq, false_iff]; intro c; cases c
+  | p :: ps, σ, υ, t :: ts => by
+      simp only [matchListTWith]
+      constructor
+      · intro h
+        cases hm : matchOne p σ t with
+        | none => rw [hm] at h; cases h
+        | some τ =>
+            rw [hm, Option.bind_some] at h
+            exact .cons ((hOne p σ τ t).mp hm)
+              ((matchListTWith_iff_chain L matchOne hOne ps τ υ ts).mp h)
+      · intro chain
+        cases chain with
+        | cons step rest =>
+            rw [(hOne p σ _ t).mpr step, Option.bind_some]
+            exact (matchListTWith_iff_chain L matchOne hOne ps _ υ ts).mpr rest
+
+/-- Generic check-region transport from a reference matcher whose result option
+maps via `unfoldSubst` to a sound & complete single-pattern matcher. -/
+theorem matchesIn_of_refMatch {V : Type uV} {T : Type uT} {P : Type uP}
+    {St : Type uS} {Ref : Type uR}
+    (L : TermLayer V T P) (m : Matcher V T P) (hmSound : m.Sound L) (hmComp : m.Complete L)
+    (unfold : St → Ref → T) (matchOneT : P → Subst V T → T → Option (Subst V T))
+    (hmEq : ∀ q σ t, m q σ t = (matchOneT q σ t).toList)
+    (st : St) (σ : Subst V Ref) (q : P) (bag : Multiset Ref)
+    (refMatch : Ref → Option (Subst V Ref))
+    (hSpec : ∀ x ∈ bag, ∃ f : Subst V Ref → Subst V T,
+      (refMatch x).map f = matchOneT q (unfoldSubst unfold st σ) (unfold st x)) :
+    (bag.filter fun x => (refMatch x).isSome).map (unfold st) =
+      matchesIn L (unfoldSubst unfold st σ) q (bag.map (unfold st)) := by
+  rw [matchesIn, Multiset.filter_map]
+  congr 1
+  apply Multiset.filter_congr
+  intro x mem
+  obtain ⟨f, eq⟩ := hSpec x mem
+  simp only [Function.comp, semRegion_eq_true]
+  rw [← Matcher.region_eq_true_iff hmSound hmComp, Matcher.region_eq_true_iff_exists, hmEq]
+  simp only [Option.mem_toList]
+  constructor
+  · intro h
+    obtain ⟨τ, hτ⟩ := Option.isSome_iff_exists.mp h
+    rw [hτ, Option.map_some] at eq
+    exact ⟨_, eq.symm⟩
+  · rintro ⟨τ, hτ⟩
+    cases e : refMatch x with
+    | none => rw [e, Option.map_none, hτ] at eq; cases eq
+    | some _ => rfl
+
+/-- Build a list of templates in a monotonic store by iterating a single-template
+builder `instOne`. -/
+def instListWith {V : Type uV} {P : Type uP} {St : Type uS} {Ref : Type uR}
+    (instOne : P → St → Subst V Ref → St × Option Ref) :
+    List P → St → Subst V Ref → St × Option (List Ref)
+  | [], st, _ => (st, some [])
+  | p :: ps, st, σ =>
+      match instOne p st σ with
+      | (st₁, some r) =>
+          match instListWith instOne ps st₁ σ with
+          | (st₂, some rs) => (st₂, some (r :: rs))
+          | (st₂, none) => (st₂, none)
+      | (st₁, none) => (st₁, none)
+
+/-- Generic specification for `instListWith`: if `instOne` grows the store
+monotonically, preserves canonicality, produces valid references, and agrees
+with `L.inst`, then `instListWith instOne` agrees with `instTemplate L`. -/
+theorem instListWith_spec {V : Type uV} {T : Type uT} {P : Type uP}
+    {St : Type uS} {Ref : Type uR}
+    (L : TermLayer V T P)
+    (Grow : St → St → Prop) (grow_refl : ∀ st, Grow st st)
+    (grow_trans : ∀ {a b c}, Grow a b → Grow b c → Grow a c)
+    (Canon : St → Prop) (ValidRef : St → Ref → Prop) (ValidSubst : St → Subst V Ref → Prop)
+    (unfold : St → Ref → T)
+    (validRef_grow : ∀ {a b r}, Canon a → Grow a b → ValidRef a r → ValidRef b r)
+    (validSubst_grow : ∀ {a b σ}, Canon a → Grow a b → ValidSubst a σ → ValidSubst b σ)
+    (unfold_grow : ∀ {a b r}, Canon a → Grow a b → ValidRef a r → unfold b r = unfold a r)
+    (unfoldSubst_grow : ∀ {a b σ}, Canon a → Grow a b → ValidSubst a σ →
+      unfoldSubst unfold b σ = unfoldSubst unfold a σ)
+    (instOne : P → St → Subst V Ref → St × Option Ref)
+    (instOne_spec : ∀ p st σ, Canon st → ValidSubst st σ →
+      Grow st (instOne p st σ).1 ∧ Canon (instOne p st σ).1 ∧
+      (∀ r, (instOne p st σ).2 = some r → ValidRef (instOne p st σ).1 r) ∧
+      (instOne p st σ).2.map (unfold (instOne p st σ).1) = L.inst (unfoldSubst unfold st σ) p) :
+    ∀ (ps : List P) (st : St) (σ : Subst V Ref),
+      Canon st → ValidSubst st σ →
+      Grow st (instListWith instOne ps st σ).1 ∧ Canon (instListWith instOne ps st σ).1 ∧
+      (∀ rs, (instListWith instOne ps st σ).2 = some rs →
+        ∀ r ∈ rs, ValidRef (instListWith instOne ps st σ).1 r) ∧
+      (instListWith instOne ps st σ).2.map (List.map (unfold (instListWith instOne ps st σ).1)) =
+        instTemplate L (unfoldSubst unfold st σ) ps
+  | [], st, _, canon, _ =>
+      ⟨grow_refl st, canon, fun rs h => by simp only [instListWith, Option.some.injEq] at h; subst h; simp,
+        by simp [instListWith, instTemplate]⟩
+  | p :: ps, st, σ, canon, hσ => by
+      obtain ⟨grow₁, canon₁, cr₁, eq₁⟩ := instOne_spec p st σ canon hσ
+      have instCons : instTemplate L (unfoldSubst unfold st σ) (p :: ps) =
+          (L.inst (unfoldSubst unfold st σ) p).bind fun t =>
+            (instTemplate L (unfoldSubst unfold st σ) ps).map (t :: ·) := by
+        simp only [instTemplate, List.mapM_cons]
+        cases h₁ : L.inst (unfoldSubst unfold st σ) p <;>
+          cases h₂ : List.mapM (fun q => L.inst (unfoldSubst unfold st σ) q) ps <;> simp
+      have unfoldL : instListWith instOne (p :: ps) st σ =
+          (match instOne p st σ with
+            | (st₁, some r) => match instListWith instOne ps st₁ σ with
+                | (st₂, some rs) => (st₂, some (r :: rs))
+                | (st₂, none) => (st₂, none)
+            | (st₁, none) => (st₁, none)) := by
+        simp only [instListWith]
+      rw [unfoldL, instCons]
+      generalize instOne p st σ = res₁ at grow₁ canon₁ cr₁ eq₁ ⊢
+      obtain ⟨st₁, res₁⟩ := res₁
+      dsimp only at grow₁ canon₁ cr₁ eq₁ ⊢
+      cases res₁ with
+      | none =>
+          dsimp only; simp only [Option.map_none] at eq₁; rw [← eq₁]
+          exact ⟨grow₁, canon₁, fun rs h => (by cases h), rfl⟩
+      | some r =>
+          dsimp only; simp only [Option.map_some] at eq₁; rw [← eq₁, Option.bind_some]
+          have hσ₁ := validSubst_grow canon grow₁ hσ
+          obtain ⟨grow₂, canon₂, kids₂, eq₂⟩ :=
+            instListWith_spec L Grow grow_refl grow_trans Canon ValidRef ValidSubst unfold
+              validRef_grow validSubst_grow unfold_grow unfoldSubst_grow instOne instOne_spec
+              ps st₁ σ canon₁ hσ₁
+          rw [unfoldSubst_grow canon grow₁ hσ] at eq₂
+          generalize instListWith instOne ps st₁ σ = res₂ at grow₂ canon₂ kids₂ eq₂ ⊢
+          obtain ⟨st₂, res₂⟩ := res₂
+          dsimp only at grow₂ canon₂ kids₂ eq₂ ⊢
+          cases res₂ with
+          | none =>
+              dsimp only; simp only [Option.map_none] at eq₂; rw [← eq₂]
+              exact ⟨grow_trans grow₁ grow₂, canon₂, fun rs h => (by cases h), rfl⟩
+          | some rs =>
+              dsimp only; simp only [Option.map_some] at eq₂
+              refine ⟨grow_trans grow₁ grow₂, canon₂, fun rs' h => ?_, ?_⟩
+              · simp only [Option.some.injEq] at h; subst h
+                intro x m
+                rcases List.mem_cons.mp m with hx | m
+                · rw [hx]; exact validRef_grow canon₁ grow₂ (cr₁ r rfl)
+                · exact kids₂ rs rfl x m
+              · rw [← eq₂]; simp [unfold_grow canon₁ grow₂ (cr₁ r rfl)]
+
+/-- Abstract contract for a monotonic canonical reference store whose matching,
+check-filtering, and template-instantiation operations refine `Step L`. -/
+structure RefStoreSpec {V : Type uV} {T : Type uT} {P : Type uP} [DecidableEq V]
+    (L : TermLayer V T P) (St : Type uS) (Ref : Type uR) where
+  Grow : St → St → Prop
+  grow_trans : ∀ {a b c}, Grow a b → Grow b c → Grow a c
+  Canon : St → Prop
+  ValidRef : St → Ref → Prop
+  ValidSubst : St → Subst V Ref → Prop
+  unfold : St → Ref → T
+  defaultRef : Ref
+  validRef_grow : ∀ {a b r}, Canon a → Grow a b → ValidRef a r → ValidRef b r
+  unfold_grow : ∀ {a b r}, Canon a → Grow a b → ValidRef a r → unfold b r = unfold a r
+  matchListR : List P → St → Subst V Ref → List Ref → St × Option (Subst V Ref)
+  checkMatch : P → St → Subst V Ref → Ref → Bool
+  instListR : List P → St → Subst V Ref → St × Option (List Ref)
+  RuleOK : Rule V T P → Prop
+  matchListR_spec : ∀ (r : Rule V T P), RuleOK r → ∀ (st : St) (rs : List Ref),
+    Canon st → (∀ x ∈ rs, ValidRef st x) →
+    let res := matchListR (r.take ++ r.read) st (fun _ => none) rs
+    Grow st res.1 ∧ Canon res.1 ∧
+    (∀ σ, res.2 = some σ → ValidSubst res.1 σ) ∧
+    (∀ σ, res.2 = some σ →
+      StepChain L (fun _ => none) (r.take ++ r.read) (rs.map (unfold st))
+        (unfoldSubst unfold res.1 σ)) ∧
+    (∀ σT, StepChain L (fun _ => none) (r.take ++ r.read) (rs.map (unfold st)) σT →
+      ∃ σ, res.2 = some σ ∧ unfoldSubst unfold res.1 σ = σT)
+  checkMatch_spec : ∀ (r : Rule V T P), RuleOK r → ∀ c ∈ r.checks,
+    ∀ (st : St) (σ : Subst V Ref) (bag : Multiset Ref),
+      Canon st → ValidSubst st σ → (∀ x ∈ bag, ValidRef st x) →
+      (bag.filter fun x => checkMatch c.pattern st σ x).map (unfold st) =
+        matchesIn L (unfoldSubst unfold st σ) c.pattern (bag.map (unfold st))
+  instListR_spec : ∀ (ps : List P) (st : St) (σ : Subst V Ref),
+    Canon st → ValidSubst st σ →
+    let res := instListR ps st σ
+    Grow st res.1 ∧ Canon res.1 ∧
+    (∀ madeR, res.2 = some madeR → ∀ x ∈ madeR, ValidRef res.1 x) ∧
+    res.2.map (List.map (unfold res.1)) = instTemplate L (unfoldSubst unfold st σ) ps
+
+namespace RefStoreSpec
+
+variable {V : Type uV} {T : Type uT} {P : Type uP} [DecidableEq V]
+variable {L : TermLayer V T P} {St : Type uS} {Ref : Type uR}
+
+/-- Unfold a bag of store references to its multiset of terms. -/
+def trees (S : RefStoreSpec L St Ref) (st : St) (bag : Multiset Ref) : Multiset T :=
+  bag.map (S.unfold st)
+
+theorem trees_grow (S : RefStoreSpec L St Ref) {a b : St} (ca : S.Canon a) (g : S.Grow a b)
+    {bag : Multiset Ref} (hb : ∀ x ∈ bag, S.ValidRef a x) :
+    S.trees b bag = S.trees a bag :=
+  Multiset.map_congr rfl fun x m => S.unfold_grow ca g (hb x m)
+
+/-- Store-backed step induced by `S`. -/
+def SharedStep (S : RefStoreSpec L St Ref) (r : Rule V T P)
+    (st : St) (bag : Multiset Ref) (st' : St) (bag' : Multiset Ref) : Prop :=
+  ∃ (st₁ : St) (σ : Subst V Ref) (rest keptR : Multiset Ref) (takenR readR madeR : List Ref),
+    takenR.length = r.take.length ∧ bag = rest + takenR + keptR ∧
+    keptR ≤ (readR : Multiset Ref) ∧ (∀ x ∈ readR, x ∈ keptR) ∧
+    S.matchListR (r.take ++ r.read) st (fun _ => none) (takenR ++ readR) = (st₁, some σ) ∧
+    (∀ c ∈ r.checks, c.holds (unfoldSubst S.unfold st₁ σ)
+      ((bag.filter fun x => S.checkMatch c.pattern st₁ σ x).map (S.unfold st₁))) ∧
+    S.instListR r.produce st₁ σ = (st', some madeR) ∧
+    bag' = rest + keptR + madeR
+
+/-- **Soundness of store-backed guarded multiset rewriting**: every shared step
+grows the store monotonically, preserves canonicality and reference validity,
+and unfolds to a `Step L` on terms. -/
+theorem sharedStep_sound (S : RefStoreSpec L St Ref) {r : Rule V T P} (hRule : S.RuleOK r)
+    {st st' : St} {bag bag' : Multiset Ref}
+    (canon : S.Canon st) (hbag : ∀ x ∈ bag, S.ValidRef st x)
+    (step : S.SharedStep r st bag st' bag') :
+    S.Grow st st' ∧ S.Canon st' ∧ (∀ x ∈ bag', S.ValidRef st' x) ∧
+      Step L r (S.trees st bag) (S.trees st' bag') := by
+  obtain ⟨st₁, σ, rest, keptR, takenR, readR, madeR, lenT, hbagEq, keptLe, readIn,
+    hmatch, hchecks, hinst, rfl⟩ := step
+  have inRest : ∀ x ∈ rest, S.ValidRef st x := fun x m => hbag x (by rw [hbagEq]; simp [m])
+  have inKept : ∀ x ∈ keptR, S.ValidRef st x := fun x m => hbag x (by rw [hbagEq]; simp [m])
+  have inBag : ∀ x ∈ takenR ++ readR, S.ValidRef st x := fun x m => by
+    rcases List.mem_append.mp m with m | m
+    · exact hbag x (by rw [hbagEq]; simp [m])
+    · exact inKept x (readIn x m)
+  obtain ⟨grow₁, canon₁, hres₁, hchain₁, -⟩ :=
+    S.matchListR_spec r hRule st (takenR ++ readR) canon inBag
+  rw [hmatch] at grow₁ canon₁ hres₁ hchain₁
+  dsimp only at grow₁ canon₁ hres₁ hchain₁
+  have hσ : S.ValidSubst st₁ σ := hres₁ σ rfl
+  obtain ⟨grow₂, canon₂, kids₂, eq₂⟩ := S.instListR_spec r.produce st₁ σ canon₁ hσ
+  rw [hinst] at grow₂ canon₂ kids₂ eq₂
+  dsimp only at grow₂ canon₂ kids₂ eq₂
+  simp only [Option.map_some] at eq₂
+  obtain ⟨only, solves⟩ := (stepChain_empty_iff L _ _ _).mp (hchain₁ σ rfl)
+  rw [List.map_append] at solves
+  obtain ⟨solves₁, solves₂⟩ := forall₂_split solves (by simp [lenT])
+  have grow := S.grow_trans grow₁ grow₂
+  refine ⟨grow, canon₂, ?_, ?_⟩
+  · intro x m
+    simp only [Multiset.mem_add, Multiset.mem_coe] at m
+    rcases m with (m | m) | m
+    · exact S.validRef_grow canon grow (inRest x m)
+    · exact S.validRef_grow canon grow (inKept x m)
+    · exact kids₂ madeR rfl x m
+  · refine ⟨unfoldSubst S.unfold st₁ σ, S.trees st rest,
+      ((takenR.map (S.unfold st) : List _) : Multiset _),
+      keptR.map (S.unfold st), madeR.map (S.unfold st'), only, ⟨_, solves₁, rfl⟩,
+      ⟨_, solves₂, ?_, ?_⟩, ?_, ?_, eq₂.symm, ?_⟩
+    · rw [← Multiset.map_coe]; exact Multiset.map_le_map keptLe
+    · intro t m; obtain ⟨x, xm, rfl⟩ := List.mem_map.mp m
+      exact Multiset.mem_map_of_mem _ (readIn x xm)
+    · simp [trees, hbagEq, Multiset.map_add]
+    · intro c mem
+      have h := hchecks c mem
+      have hbag₁ : ∀ x ∈ bag, S.ValidRef st₁ x := fun x m => S.validRef_grow canon grow₁ (hbag x m)
+      have e : bag.map (S.unfold st₁) = S.trees st bag := S.trees_grow canon grow₁ hbag
+      rw [S.checkMatch_spec r hRule c mem st₁ σ bag canon₁ hσ hbag₁, e] at h
+      exact h
+    · simp only [trees, Multiset.map_add, Multiset.map_coe]
+      congr 2
+      · exact Multiset.map_congr rfl fun x m => S.unfold_grow canon grow (inRest x m)
+      · exact Multiset.map_congr rfl fun x m => S.unfold_grow canon grow (inKept x m)
+
+/-- **Completeness of store-backed guarded multiset rewriting**: every `Step L`
+on unfolded terms is realized by a store-backed shared step. -/
+theorem sharedStep_complete (S : RefStoreSpec L St Ref) {r : Rule V T P} (hRule : S.RuleOK r)
+    {st : St} {bag : Multiset Ref}
+    (canon : S.Canon st) (hbag : ∀ x ∈ bag, S.ValidRef st x)
+    {M' : Multiset T} (step : Step L r (S.trees st bag) M') :
+    ∃ st' bag', S.SharedStep r st bag st' bag' ∧ S.trees st' bag' = M' := by
+  classical
+  obtain ⟨σT, frameT, _, kept, made, only, ⟨ts₁, solves₁, rfl⟩, ⟨ts₂, solves₂, keptLe, support⟩,
+    hM, holds, inst, rfl⟩ := step
+  obtain ⟨s₁, keptS, e₁, h₁, h₂⟩ := map_eq_add (S.unfold st) _ bag _ hM
+  obtain ⟨rest, s₃, e₂, h₃, h₄⟩ := map_eq_add (S.unfold st) _ s₁ _ h₁
+  obtain ⟨takenR, ht, hmapT⟩ := exists_list_of_map (S.unfold st) ts₁ s₃ h₄
+  obtain ⟨extra, hts⟩ := Multiset.le_iff_exists_add.mp keptLe
+  have extraKept : ∀ t ∈ extra, t ∈ kept := fun t m =>
+    support t (by rw [← Multiset.mem_coe, hts]; exact Multiset.mem_add.mpr (Or.inr m))
+  let pick : T → Ref := fun t =>
+    if h : ∃ x ∈ keptS, S.unfold st x = t then h.choose else S.defaultRef
+  have pick_spec : ∀ t ∈ kept, pick t ∈ keptS ∧ S.unfold st (pick t) = t := by
+    intro t m
+    have h : ∃ x ∈ keptS, S.unfold st x = t := by rw [← h₂] at m; exact Multiset.mem_map.mp m
+    simp only [pick, dif_pos h]; exact h.choose_spec
+  have mapX : (keptS + extra.map pick).map (S.unfold st) = (ts₂ : Multiset T) := by
+    rw [Multiset.map_add, h₂, Multiset.map_map, hts]
+    congr 1
+    conv_rhs => rw [← Multiset.map_id extra]
+    exact Multiset.map_congr rfl fun t m => (pick_spec t (extraKept t m)).2
+  obtain ⟨readR, hr, hmapR⟩ := exists_list_of_map (S.unfold st) ts₂ _ mapX
+  have keptLeR : keptS ≤ (readR : Multiset Ref) := by rw [hr]; exact Multiset.le_add_right _ _
+  have readIn : ∀ x ∈ readR, x ∈ keptS := by
+    intro x m
+    rw [← Multiset.mem_coe, hr] at m
+    rcases Multiset.mem_add.mp m with m | m
+    · exact m
+    · obtain ⟨t, tm, rfl⟩ := Multiset.mem_map.mp m
+      exact (pick_spec t (extraKept t tm)).1
+  have hbagEq : bag = rest + takenR + keptS := by rw [e₁, e₂, ht]
+  have inRest : ∀ x ∈ rest, S.ValidRef st x := fun x m => hbag x (by rw [hbagEq]; simp [m])
+  have inKept : ∀ x ∈ keptS, S.ValidRef st x := fun x m => hbag x (by rw [hbagEq]; simp [m])
+  have inBag : ∀ x ∈ takenR ++ readR, S.ValidRef st x := fun x m => by
+    rcases List.mem_append.mp m with m | m
+    · exact hbag x (by rw [hbagEq]; simp [m])
+    · exact inKept x (readIn x m)
+  obtain ⟨grow₁, canon₁, hres₁, -, hcomp₁⟩ :=
+    S.matchListR_spec r hRule st (takenR ++ readR) canon inBag
+  have hchain : StepChain L (fun _ => none) (r.take ++ r.read)
+      ((takenR ++ readR).map (S.unfold st)) σT := by
+    rw [List.map_append, hmapT, hmapR]
+    exact (stepChain_empty_iff L _ _ _).mpr ⟨only, List.rel_append solves₁ solves₂⟩
+  obtain ⟨σ, hσeq, hσT⟩ := hcomp₁ σT hchain
+  generalize hres : S.matchListR (r.take ++ r.read) st (fun _ => none) (takenR ++ readR) = res at grow₁ canon₁ hres₁ hσeq hσT
+  obtain ⟨st₁, res⟩ := res
+  dsimp only at grow₁ canon₁ hres₁ hσeq hσT
+  subst hσeq
+  have hσ : S.ValidSubst st₁ σ := hres₁ σ rfl
+  obtain ⟨grow₂, canon₂, kids₂, eq₂⟩ := S.instListR_spec r.produce st₁ σ canon₁ hσ
+  rw [hσT, inst] at eq₂
+  generalize hinst : S.instListR r.produce st₁ σ = res₂ at grow₂ canon₂ kids₂ eq₂
+  obtain ⟨st', res₂⟩ := res₂
+  dsimp only at grow₂ canon₂ kids₂ eq₂
+  cases res₂ with
+  | none => simp at eq₂
+  | some madeR =>
+      simp only [Option.map_some, Option.some.injEq] at eq₂
+      have grow := S.grow_trans grow₁ grow₂
+      refine ⟨st', rest + keptS + madeR, ⟨st₁, σ, rest, keptS, takenR, readR, madeR, ?_, hbagEq,
+        keptLeR, readIn, hres, ?_, hinst, rfl⟩, ?_⟩
+      · rw [← List.length_map (S.unfold st), hmapT]; exact solves₁.length_eq.symm
+      · intro c mem
+        have hbag₁ : ∀ x ∈ bag, S.ValidRef st₁ x := fun x m => S.validRef_grow canon grow₁ (hbag x m)
+        have e : bag.map (S.unfold st₁) = S.trees st bag := S.trees_grow canon grow₁ hbag
+        rw [S.checkMatch_spec r hRule c mem st₁ σ bag canon₁ hσ hbag₁, hσT, e]
+        exact holds c mem
+      · simp only [trees, Multiset.map_add, Multiset.map_coe, eq₂]
+        rw [← h₃, ← h₂]
+        congr 2
+        · exact Multiset.map_congr rfl fun x m => S.unfold_grow canon grow (inRest x m)
+        · exact Multiset.map_congr rfl fun x m => S.unfold_grow canon grow (inKept x m)
+
+end RefStoreSpec
+
+end SharedStoreRefinement
+
 end Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting

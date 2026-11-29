@@ -447,10 +447,11 @@ theorem authored_premiseFree_target_not_argsHeaded
 /-! ## The premise-bearing case, and the condition it rests on
 
 A premise can introduce bindings the match never produced.  A `congruence`
-premise does it by taking a step, a `freshness`, `relationQuery` or `forAll`
-premise by consulting the base evaluator -- and a relation environment is ambient
-data, so what it may hand back is a condition on the presentation's surroundings
-rather than a theorem about its rules.
+premise does it by taking a step, a `freshness` or `relationQuery` premise by
+consulting the base evaluator -- and a relation environment is ambient data, so
+what it may hand back is a condition on the presentation's surroundings rather
+than a theorem about its rules.  A `forAll` premise passes its bindings on
+unchanged: what its body binds stays inside it.
 
 The condition is stated for what it is, and it forbids **one** label: the bundle
 former of the constructor in question.  Forbidding the whole administrative
@@ -502,7 +503,7 @@ theorem premisesAt_avoids {base : BasePremiseEvaluator} {lang : LanguageDef}
       cases headEvidence with
       | freshness member => exact confined _ _ _ _ member initialAvoids headClean
       | relationQuery member => exact confined _ _ _ _ member initialAvoids headClean
-      | forAll member => exact confined _ _ _ _ member initialAvoids headClean
+      | forAll _ _ => exact initialAvoids
       | congruence _ _ _ =>
           exact absurd trivial (noCongruence _ (List.mem_cons_self ..))
       | scopedRoot _ _ _ _ =>
@@ -555,7 +556,7 @@ theorem authored_target_not_argsHeaded
   · exact finalAvoids inBindings
 
 /-- **The condition reduces to the relation environment's own rows.**  Freshness
-returns the bindings it was given or nothing; congruence and `forAll` return
+and `forAll` return the bindings they were given or nothing; congruence returns
 nothing; and a relation query introduces only what its tuple carried, where the
 built-in rows echo the query's own arguments and so introduce nothing the premise
 and the bindings did not already have.  What is left to check of a presentation
@@ -568,7 +569,9 @@ theorem evaluatorAvoids_of_env {env : RelationEnv} {forbidden : String}
   cases premise with
   | congruence _ _ => simp [engineBasePremises] at member
   | scopedStep _ => simp [engineBasePremises, premiseStepWithEnv] at member
-  | forAll _ _ _ => simp [engineBasePremises, premiseStepWithEnv] at member
+  | forAll _ _ _ =>
+      simp only [engineBasePremises, premiseStepWithEnv] at member
+      exact (mem_forAllStep_iff.mp member).1 ▸ bindingsAvoid
   | freshness condition =>
       simp only [engineBasePremises, premiseStepWithEnv] at member
       split at member
@@ -661,8 +664,7 @@ theorem premiseAt_avoids {base : BasePremiseEvaluator} {lang : LanguageDef}
       confined _ _ _ _ member initialAvoids clean
   | _, _, _, _, .relationQuery member, clean, initialAvoids =>
       confined _ _ _ _ member initialAvoids clean
-  | _, _, _, _, .forAll member, clean, initialAvoids =>
-      confined _ _ _ _ member initialAvoids clean
+  | _, _, _, _, .forAll _ _, _, initialAvoids => initialAvoids
   | _, _, _, _, .congruence stepEvidence matchEvidence merged, clean, initialAvoids => by
       have candidateAvoids := stepAt_avoids confined rules stepEvidence
         (fun occurs => by

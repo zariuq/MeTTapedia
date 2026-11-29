@@ -91,6 +91,68 @@ theorem atom_demand_source {space : Space} {live : List Atom} {scope : List Stri
   | fallback entered => cases atom_demand_only entered
   | selectionFailed entered => cases atom_demand_only entered
 
+/-- A list of `Atom` requests fixed by the incoming frame has one completed
+argument packet. The packet retains the values in order and the frame itself. -/
+theorem argumentsRel_fixed_iff {space : Space} {dispatch : GroundedDispatch}
+    {lookup : CastLookup} {policy : Policy} {scope : List String} {frame : Frame}
+    (values : List Entry.Value) (fixed : ∀ value ∈ values, frame.read policy value = value)
+    {live : List Atom} {results : List Result} :
+    Completed.ArgumentsRel space dispatch lookup live scope
+      (values.map fun value => (value, Atom.atomType)) frame results (policy := policy) ↔
+    results = [(Entry.Value.argumentPacket values, frame)] := by
+  induction values generalizing live results with
+  | nil =>
+      constructor
+      · intro run
+        cases run
+        rfl
+      · rintro rfl
+        exact .nil
+  | cons value tail ih =>
+      have readHead := fixed value List.mem_cons_self
+      have readTail : ∀ child ∈ tail, frame.read policy child = child :=
+        fun child member => fixed child (List.mem_cons_of_mem _ member)
+      have active : ¬ Completed.ArgumentStopped value (value, frame) :=
+        fun stopped => stopped.2 rfl
+      constructor
+      · intro run
+        cases run with
+        | cons head steps =>
+            have delivered := atom_demand_source head
+            rw [delivered, readHead] at steps
+            cases steps with
+            | stopped stop _ => exact (active stop).elim
+            | continuing _ rest terminal =>
+                cases terminal
+                rw [(ih readTail).mp rest]
+                simp only [List.map_nil, List.map_cons, List.append_nil, Completed.argumentPrepend_packet]
+      · rintro rfl
+        have head : Completed.AtomRel space dispatch lookup
+            (Completed.argumentScope (tail.map fun child => (child, Atom.atomType)) ++ live)
+            scope value Atom.atomType frame [(value, frame)] (policy := policy) := by
+          have delivered : Completed.AtomRel space dispatch lookup
+              (Completed.argumentScope (tail.map fun child => (child, Atom.atomType)) ++ live)
+              scope value Atom.atomType frame [(frame.read policy value, frame)] (policy := policy) :=
+            .delivered (atom_demand_deliver _)
+          simpa only [readHead] using delivered
+        apply Completed.ArgumentsRel.cons head
+        have rest : Completed.ArgumentsRel space dispatch lookup (value.erase :: live) scope
+            (tail.map fun child => (child, Atom.atomType)) frame
+            [(Entry.Value.argumentPacket tail, frame)] (policy := policy) := (ih readTail).mpr rfl
+        simpa only [List.map_nil, List.map_cons, List.append_nil, Completed.argumentPrepend_packet] using
+          Completed.ArgumentBranchesRel.continuing active rest .nil
+
+/-- The two arguments after a selected condition read back as one ordered packet. -/
+theorem argumentsRel_pair_fixed {space : Space} {dispatch : GroundedDispatch}
+    {lookup : CastLookup} {policy : Policy} {live : List Atom} {scope : List String}
+    {frame : Frame} {left right : Entry.Value} {results : List Result}
+    (run : Completed.ArgumentsRel space dispatch lookup live scope
+      [(left, Atom.atomType), (right, Atom.atomType)] frame results (policy := policy))
+    (leftFixed : frame.read policy left = left) (rightFixed : frame.read policy right = right) :
+    results = [(Entry.Value.argumentPacket [left, right], frame)] :=
+  (argumentsRel_fixed_iff [left, right]
+    (by simpa [List.forall_mem_cons] using And.intro leftFixed rightFixed)).mp run
+
 /-! ## HE's machine -/
 
 /-- **Delivery is the only step of pending work under an `Atom` demand.** -/

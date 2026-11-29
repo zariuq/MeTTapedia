@@ -83,7 +83,8 @@ theorem held_capture_source {Context World : Type} (environment : WorldEnvironme
     rw [readAfter]
     exact held_entry policy reuse fields expected
   have delivered := Stateful.AtomRel.delivered (environment := environment) (label := label) (world0 := world)
-    (live := live) (scope := scope) (value := .var name) (expected := expected) (frame := after) (policy := policy) entered
+    (live := live) (scope := scope) (value := .var name) (expected := expected) (frame := after)
+    (policy := policy) (planning := none) entered
   exact ⟨after, bound, readAfter, by simpa only [readAfter] using delivered⟩
 
 /-- The source-ready input gate earns the status used by capture; parent

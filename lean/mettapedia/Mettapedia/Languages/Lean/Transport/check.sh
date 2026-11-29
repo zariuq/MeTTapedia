@@ -15,12 +15,11 @@
 # library         The lemmas worth having under the posterior of a Bayesian grammar of the proofs
 #                 (grammar.metta; the stored posterior grammar-library.metta beside proofs.metta):
 #                 each proof fragment's expected uses over the theorems, times the nodes a citation
-#                 saves, less the lemma's own size, must be positive.  Every proof is rewritten to
-#                 cite them by an exact dynamic program (library.metta), and judged the same way.  A
-#                 lemma Lean refuses is left out and the proofs are rewritten again, for at most
-#                 three rounds.
+#                 saves, less the lemma's own size, must be positive.  Each is stated by Lean from
+#                 its occurrences in the training theorems (Lemmas.lean), every theorem is
+#                 rewritten to cite them, and the kernel judges both; the sizes by class.
 # invariance      The library stage is a function of the corpus and the posterior: the proofs' atoms
-#                 loaded in reverse order give the same lemmas and the same rewritten proofs.
+#                 loaded in reverse order give the same lemmas and the same occurrences.
 # grammar         The stored posterior made again: the grammar's chain run from its seed on the
 #                 training theorems (one in six, chosen by a hash of the name; or, when the target
 #                 has a held-out.txt, every theorem it does not name), its samples averaged, the
@@ -28,8 +27,8 @@
 #                 candidates must equal the stored ones (WRITE=1 stores them instead).  Not in all:
 #                 it is a long run.
 # controls        The MeTTa controls (controls/): the matcher; the grammar's moves against the exact
-#                 posterior of a corpus small enough to enumerate; the library's matching, lemmas
-#                 and rewriting.
+#                 posterior of a corpus small enough to enumerate; the library's matching, its
+#                 decision and the occurrences it hands to Lean.
 #
 #   CETTA   the CeTTa binary                 (default: cetta on PATH)
 #   DATA    the target: its proofs.metta and modules.txt, as scripts/ExportLeanTransport.lean
@@ -91,7 +90,6 @@ write() {
   local name=$1 library=$2 commands=$3
   { cat "$data/proofs.metta" "$here/terms.metta"
     [ -n "$library" ] && cat "$here/$library"
-    [ -f "$work/$name.refused" ] && cat "$work/$name.refused"
     cat "$here/readback.metta"
     echo "(TransportOrderList ($order))"
     printf '%s\n' "$commands"
@@ -103,6 +101,7 @@ write() {
   { echo 'import Lean'
     grep -v -E '^(#|$)' "$data/modules.txt" | awk '{print "import " $2}'
     echo 'import Mettapedia.Languages.Lean.Transport.Readback'
+    echo 'import Mettapedia.Languages.Lean.Transport.Lemmas'
     echo
     echo 'open Mettapedia.Languages.Lean.Transport.Readback'
     echo 'set_option autoImplicit false'
@@ -110,7 +109,12 @@ write() {
     echo 'set_option maxHeartbeats 400000'
     echo 'set_option linter.all false'
     echo
-    grep -E '^"?back_(theorem|missing|lemma|accept|refuse) ' "$work/$name.metta.out" | sed -e 's/^"//; s/"$//' -e 's/\\"/"/g'
+    grep -E '^"?back_(theorem|missing|accept|refuse) ' "$work/$name.metta.out" | sed -e 's/^"//; s/"$//' -e 's/\\"/"/g'
+    # the lemmas, each stated from its occurrences, then every theorem rewritten to cite them
+    if grep -q -E '^"?back_lemma_of ' "$work/$name.metta.out"; then
+      grep -E '^"?back_lemma_of ' "$work/$name.metta.out" | sed -e 's/^"//; s/"$//' -e 's/\\"/"/g'
+      echo 'back_cite_all'
+    fi
     echo 'back_kernel_control'
     echo 'back_audit'
   } > "$work/$name.lean"
@@ -127,7 +131,7 @@ judge() {
 # then leanchecker on the module and the audit from the module alone
 verdict() {
   local name=$1 out=$work/$1.out
-  local written rebuilt borrowed closed leaves rests lemmas refused twins controls
+  local written rebuilt borrowed closed leaves rests lemmas cited refused twins controls
   written=$(grep -c -E '^back_(theorem|missing) ' "$work/$name.lean" || true)
   rebuilt=$(grep -c 'REBUILT ' "$out" || true)
   borrowed=$(grep -c 'BORROWED ' "$out" || true)
@@ -136,13 +140,14 @@ verdict() {
   rests=$(grep -c 'RESTS ' "$out" || true)
   lemmas=$(grep -c -E '(^|: )LEMMA ' "$out" || true)
   refused=$(grep -c 'LEMMA-REFUSED ' "$out" || true)
+  cited=$(grep -c -E '(^|: )CITED ' "$out" || true)
   twins=$(grep -c 'TWIN-OK ' "$out" || true)
   controls=$(grep -c 'CONTROL-OK ' "$out" || true)
-  echo "  $name: $written theorems: rebuilt $rebuilt, borrowed $borrowed; lemmas $lemmas (refused $refused); closed $closed, citing Lean's own $leaves, resting $rests; twins $twins, corruptions refused $controls"
+  echo "  $name: $written theorems: rebuilt $rebuilt, borrowed $borrowed; lemmas $lemmas (refused $refused), citing $cited; closed $closed, citing Lean's own $leaves, resting $rests; twins $twins, corruptions refused $controls"
   # complete accounting: every theorem of the order is written, so a partial run cannot pass
   [ "$written" = "$(wc -w <<< "$order")" ] || fail "$name: $written theorems written of the order's $(wc -w <<< "$order")"
   [ "$borrowed" = 0 ] && [ "$rebuilt" = "$written" ] || { grep -o 'BORROWED .*' "$out" | head -5 || true; fail "$name: a theorem was not rebuilt"; }
-  [ "$rests" = 0 ] && [ "$(( closed + leaves ))" = $(( rebuilt + lemmas )) ] || { grep -o 'RESTS .*' "$out" | head -5 || true; fail "$name: a rebuilt name rests on an original"; }
+  [ "$rests" = 0 ] && [ "$(( closed + leaves ))" = $(( rebuilt + lemmas + cited )) ] || { grep -o 'RESTS .*' "$out" | head -5 || true; fail "$name: a rebuilt name rests on an original"; }
   [ "$scope" = sources ] || [ "$leaves" = 0 ] || { grep -o 'LEAVES .*' "$out" | head -5 || true; fail "$name: a rebuilt name rests on an original the closure lacks"; }
   [ "$twins" -ge 3 ] && [ "$controls" -ge 4 ] || fail "$name: the controls did not run"
   local path prefix
@@ -153,7 +158,7 @@ verdict() {
   LEAN_PATH=$path "$prefix/bin/lean" "$work/$name-audit.lean" > "$work/$name-audit.out" 2>&1 || { tail -5 "$work/$name-audit.out"; fail "$name: the independent audit"; }
   local audit
   audit=$(grep -o 'INDEPENDENT.*' "$work/$name-audit.out")
-  [[ $audit == *"theorems=$(( rebuilt + lemmas )) originals-cited=0 "* ]] || fail "$name: independent audit: $audit"
+  [[ $audit == *"theorems=$(( rebuilt + lemmas + cited )) originals-cited=0 "* ]] || fail "$name: independent audit: $audit"
   [ "$scope" = sources ] || [[ $audit == *" leaves=0 "* ]] || fail "$name: independent audit: $audit"
   [[ $audit =~ axioms=\[((propext|Classical.choice|Quot.sound)(, )?)*\]$ ]] || fail "$name: an axiom beyond Lean's three: $audit"
   echo "  $name: leanchecker replayed the module; $audit"
@@ -181,86 +186,50 @@ invariance() {
   local variant art=$data/grammar-library.metta dump
   [ -s "$art" ] || fail "invariance: no stored posterior in $art"
   dump='!(let $ls (sort-atom (collapse (match &self (LibLemma $n $t) ($n $t)))) (println! (lemmas $ls)))'
-  dump="$dump"$'\n''!(let $rs (sort-atom (collapse (match &self (RewrittenProof $c $q) ($c $q)))) (println! (rewritten $rs)))'
   for variant in forward reversed; do
     { if [ $variant = forward ]; then cat "$data/proofs.metta"; else tac "$data/proofs.metta"; fi
-      cat "$here/terms.metta" "$here/grammar.metta" "$here/library.metta" "$art"
-      echo "!(lib:choose $(wc -w <<< "$order"))"; echo "!(lib:rewrite-all ($order))"; printf '%s\n' "$dump"
+      cat "$here/terms.metta" "$here/grammar.metta" "$here/library.metta" "$here/readback.metta" "$art"
+      echo "!(lib:choose $(wc -w <<< "$order"))"; printf '%s\n' "$dump"
+      echo "!(lib:occurrences $train)"; echo '!(lib:print-occurrences)'
     } > "$work/order-$variant.metta"
     "$cetta" --lang petta "$work/order-$variant.metta" > "$work/order-$variant.out" 2> "$work/order-$variant.err" \
       || { tail -3 "$work/order-$variant.err" || true; fail "invariance: the $variant run"; }
   done
   local k a b
-  for k in lemmas rewritten; do
-    grep -q "^($k " "$work/order-forward.out" || fail "invariance: no $k"
-    a=$(grep "^($k " "$work/order-forward.out" | md5sum | cut -c1-12)
-    b=$(grep "^($k " "$work/order-reversed.out" | md5sum | cut -c1-12)
-    [ "$a" = "$b" ] || fail "invariance: the $k depend on the order of the atoms"
+  for k in '\(lemmas ' '"?back_lemma_of '; do
+    grep -q -E "^$k" "$work/order-forward.out" || fail "invariance: no $k"
+    a=$(grep -E "^$k" "$work/order-forward.out" | md5sum | cut -c1-12)
+    b=$(grep -E "^$k" "$work/order-reversed.out" | md5sum | cut -c1-12)
+    [ "$a" = "$b" ] || fail "invariance: $k depends on the order of the atoms"
   done
-  echo "  invariance: the same lemmas and the same rewritten proofs from the atoms in either order"
+  echo "  invariance: the same lemmas and the same occurrences from the atoms in either order"
 }
 
-# judge_lemmas NAME COMMANDS: the chosen lemmas, after COMMANDS (and the refusals so far), judged by
-# Lean after the theorems rebuilt as read and before any proof cites them; the ones it refuses in
-# $work/NAME.refused
-judge_lemmas() {
-  local name=$1 commands=$2
-  { cat "$data/proofs.metta" "$here/terms.metta" "$here/grammar.metta" "$here/library.metta" "$here/readback.metta" "$art"
-    [ -f "$work/library.refused" ] && cat "$work/library.refused"
-    echo "(TransportOrderList ($order))"
-    echo "!(lib:choose $horizon)"
-    [ -n "$commands" ] && printf '%s\n' "$commands"
-    echo '!(lib:emit-all)'; echo '!(back:all (term:order))'; echo '!(back:lemmas (lib:lemma-names))'
-  } > "$work/$name.metta"
-  "$cetta" --lang petta "$work/$name.metta" > "$work/$name.metta.out" 2> "$work/$name.metta.err" \
-    || { tail -5 "$work/$name.metta.err" || true; fail "library: the lemmas' MeTTa run ($name)"; }
-  { echo 'import Lean'
-    grep -v -E '^(#|$)' "$data/modules.txt" | awk '{print "import " $2}'
-    echo 'import Mettapedia.Languages.Lean.Transport.Readback'
-    echo
-    echo 'open Mettapedia.Languages.Lean.Transport.Readback'
-    echo 'set_option autoImplicit false'
-    echo 'set_option maxRecDepth 100000'
-    echo 'set_option maxHeartbeats 400000'
-    echo 'set_option linter.all false'
-    echo
-    grep -E '^"?back_(theorem|missing|lemma) ' "$work/$name.metta.out" | sed -e 's/^"//; s/"$//' -e 's/\\"/"/g'
-  } > "$work/$name.lean"
-  judge "$name"
-  grep -o 'LEMMA-REFUSED [^ ]*' "$work/$name.out" | awk '{print "(MinedRefused " $2 ")"}' | sort -u > "$work/$name.refused" || true
-}
-
-# library: the lemmas the grammar's posterior makes worth having (grammar.metta, library.metta,
-# the stored posterior artifacts/lean-declarations/transport/grammar-library.metta), every proof
-# rewritten exactly to cite them, judged by Lean.  The chosen lemmas are judged first; each one Lean
-# refuses is stated again from its occurrences in the training theorems and judged again; what is
-# still refused is left out.  A lemma refused while the proofs cite it is left out and the proofs
-# are rewritten again, for at most three rounds.
+# library: the lemmas the grammar's posterior makes worth having (grammar.metta, library.metta, the
+# stored posterior artifacts/lean-declarations/transport/grammar-library.metta), each stated by Lean
+# from its occurrences in the training theorems (Lemmas.lean: generalized together, the statement
+# judged by the kernel), every theorem rewritten to cite them (Cited.«c», judged by the kernel under
+# the theorem's statement); the proofs' sizes, with what they share counted once, by class.
 library() {
-  local round new art=$data/grammar-library.metta horizon refine
+  local art=$data/grammar-library.metta horizon out=$work/library.out
   [ -s "$art" ] || fail "library: no stored posterior in $art (check.sh grammar makes it)"
   horizon=$(wc -w <<< "$order")
-  refine="!(lib:refine-refused $train)"
-  rm -f "$work/library.refused"
-  judge_lemmas lemmas ""
-  cp "$work/lemmas.refused" "$work/library.refused"
-  judge_lemmas lemmas2 "$refine"
-  cat "$work/lemmas2.refused" >> "$work/library.refused"
-  echo "  library: $(grep -c -E '^"?back_lemma ' "$work/lemmas.metta.out" || true) lemmas chosen; Lean refused $(grep -c . "$work/lemmas.refused" || true) of them alone"
-  echo "  library: $(grep -o '(lib-refined .*' "$work/lemmas2.metta.out" | head -1); Lean refused $(grep -c -E 'r$|r\)$' "$work/lemmas2.refused" || true) of those"
-  for round in 1 2 3; do
-    write library "" "$(cat "$here/grammar.metta" "$here/library.metta" "$art")"$'\n'"!(lib:choose $horizon)"$'\n'"$refine"$'\n'"!(lib:rewrite-all ($order))"$'\n'"!(lib:sizes-by-split $train $held)"
-    judge library
-    new=$(grep -o 'LEMMA-REFUSED [^ ]*' "$work/library.out" | awk '{print "(MinedRefused " $2 ")"}' | sort -u || true)
-    [ -z "$new" ] && break
-    echo "  round $round: Lean refused $(echo "$new" | wc -l) lemmas; rewriting without them"
-    printf '%s\n' "$new" >> "$work/library.refused"
-  done
-  [ -z "$new" ] || fail "library: Lean still refuses lemmas after three rounds"
-  grep -E '^\((lib-chosen|MinedSizes|MinedSizesByClass)' "$work/library.metta.out" | sed 's/^/  /'
+  write library "" "$(cat "$here/grammar.metta" "$here/library.metta" "$art")"$'\n'"!(lib:choose $horizon)"$'\n'"!(lib:occurrences $train)"$'\n''!(lib:print-occurrences)'$'\n'"!(lib:print-split $train $held)"
+  judge library
+  echo "  library: $(grep -o '(lib-chosen .*' "$work/library.metta.out" | head -1); $(grep -c -E '^"?back_lemma_of ' "$work/library.metta.out" || true) occur in the training theorems"
+  echo "  library: Lean stated $(grep -c -E '(^|: )LEMMA ' "$out" || true) from their occurrences and refused $(grep -c 'LEMMA-REFUSED ' "$out" || true)"
+  grep -o 'CITATIONS .*' "$out" | sed 's/^/  /'
+  # the sizes by class: (Split CLASS c) from the MeTTa run, SIZE c BEFORE AFTER from Lean
+  awk 'FNR == NR { if ($1 == "(Split") { c = $3; sub(/\)$/, "", c); cls[c] = $2 } ; next }
+       { i = index($0, "SIZE "); if (i == 0) next; split(substr($0, i), f, " ");
+         k = (f[2] in cls) ? cls[f[2]] : "other"; b[k] += f[3]; a[k] += f[4] }
+       END { for (k in b) printf "  sizes: %s %d -> %d (%.1f%%)\n", k, b[k], a[k], 100 * (b[k] - a[k]) / b[k] }' \
+    "$work/library.metta.out" "$out" | sort
+  [ "$(grep -c 'CITE-REFUSED ' "$out" || true)" = 0 ] || fail "library: the kernel refused a rewritten theorem"
+  [ "$(grep -c -E '(^|: )CITED ' "$out" || true)" -gt 0 ] || fail "library: no theorem cites a lemma"
+  grep -q 'CONTROL-OK cite-swap' "$out" || fail "library: the citation control did not run"
   verdict library
-  [ "$(grep -c -E '(^|: )LEMMA ' "$work/library.out" || true)" -gt 0 ] || fail "library: no lemma was cited"
-  grep -o -E '(^|: )LEMMA .*' "$work/library.out" | sed 's/^: //' | cut -c1-160 | sed 's/^/    /' || true
+  grep -o -E '(^|: )LEMMA .*' "$out" | sed 's/^: //' | cut -c1-160 | head -12 | sed 's/^/    /' || true
 }
 
 # grammar: the chain on the training theorems from its seed; the held-out theorems parsed with it;

@@ -2,6 +2,23 @@ import Mettapedia.GSLT.Dedukti.HOLHubRoundTrip
 
 /-!
 # Every normal form of a compiled proof is coded
+
+Compiled HOL proofs (`HOLHubProofs.compile`) and all of their STTfa reducts
+remain inside the `PreCoded` invariant (`compile_preCoded`, `PreCoded.step`,
+`PreCoded.reduces`), whose normal forms satisfy the `Coded` condition of
+`HOLHubAdequacyForall` (`PreCoded.toCoded`).  Combining this with type
+preservation (`HOLHubPreservation.sttfa_typePreservation`) yields the full
+compile–normalize–decode round trip (`sttfa_round_trip_normalForms`).
+
+## References
+
+- D. Cousineau and G. Dowek, *Embedding Pure Type Systems in the Lambda-Pi-Calculus Modulo*,
+  TLCA 2007, LNCS 4583, 102–117 (closure of coded proof terms under reduction).
+- A. Assaf, G. Burel, R. Cauderlier, D. Delahaye, G. Dowek, C. Dubois, F. Gilbert,
+  P. Halmagrand, O. Hermant, and R. Saillard, *Dedukti: a Logical Framework based on
+  the λΠ-Calculus Modulo Theory*, 2016.
+- F. Thiré, *Sharing a Library between Proof Assistants: Reaching out to the HOL Family*,
+  LFMTP 2018.
 -/
 
 set_option autoImplicit false
@@ -31,35 +48,31 @@ theorem reduces_subst_replacement {theory : Theory} (closed : theory.ClosedBodie
     Reduces theory (subst index a body) (subst index b body) := by
   induction reduces with
   | refl => exact .refl
-  | tail _ step ih =>
-      exact ih.trans ((Par.substTerm closed (Par.refl body) step.par index).reduces closed)
+  | tail _ step ih => exact ih.trans ((Par.substTerm closed (Par.refl body) step.par index).reduces closed)
 
 /-! ## The shape of the types of proofs under steps and substitution -/
 
 theorem ProofShape.subst {t : LF.Term} (shape : ProofShape t) :
     ∀ (index : Nat) (replacement : LF.Term), ProofShape (LFTyping.subst index replacement t) := by
   induction shape with
-  | eps proposition => intro index replacement; exact .eps _
-  | pi _ ih => intro index replacement; exact .pi (ih _ _)
+  | eps _ => intro _ _; exact .eps _
+  | pi _ ih => intro _ _; exact .pi (ih _ _)
 
 /-- **Types of proofs keep their shape along the steps of the hub.** -/
 theorem ProofShape.step {t u : LF.Term} (shape : ProofShape t) (step : Step STTfa.theory t u) :
     ProofShape u := by
   have headed := STTfa.orthogonal.leftAlgebraic.headed
   induction shape generalizing u with
-  | eps proposition =>
-      rcases step.app_inv with root | ⟨_, inner, rfl⟩ | ⟨_, inner, rfl⟩
-      · obtain ⟨rule, assignment, member, shape, rfl⟩ := rootStep_app_con_rule root
+  | eps _ =>
+      rcases step.app_inv with root | ⟨_, inner, rfl⟩ | ⟨_, _, rfl⟩
+      · obtain ⟨_, _, member, shape, rfl⟩ := rootStep_app_con_rule root
         rcases sttfa_rules member with rfl | rfl | rfl | rfl | rfl | rfl
         · simp [STTfa.etaDef] at shape
         · simp [STTfa.etapArrow, STTfa.etap] at shape
         · simp [STTfa.etapForall, STTfa.etap] at shape
-        · simp only [STTfa.epsForall, STTfa.eps, STTfa.eta, inst, Dedukti.instantiate]
-          exact .pi (.eps _)
-        · simp only [STTfa.epsImpl, STTfa.eps, inst, Dedukti.instantiate]
-          exact .pi (.eps _)
-        · simp only [STTfa.epsForallP, STTfa.eps, inst, Dedukti.instantiate]
-          exact .pi (.eps _)
+        · simp only [STTfa.epsForall, STTfa.eps, STTfa.eta, inst, Dedukti.instantiate]; exact .pi (.eps _)
+        · simp only [STTfa.epsImpl, STTfa.eps, inst, Dedukti.instantiate]; exact .pi (.eps _)
+        · simp only [STTfa.epsForallP, STTfa.eps, inst, Dedukti.instantiate]; exact .pi (.eps _)
       · exact absurd inner (sttfa_con_normal (by decide) _)
       · exact .eps _
   | pi _ ih =>
@@ -76,9 +89,8 @@ theorem ProofShape.reduces {t u : LF.Term} (shape : ProofShape t)
 
 /-- A type of the shape of proofs converts with no object type. -/
 theorem ProofShape.not_conv_objTree' {t C : LF.Term} (shape : ProofShape t) (tree : ObjTree C) :
-    ¬ Conv STTfa.theory t C := by
-  intro converted
-  obtain ⟨common, fromT, fromC⟩ := (conv_iff_joinable STTfa.confluent).mp converted
+    ¬ Conv STTfa.theory t C := fun converted => by
+  obtain ⟨_, fromT, fromC⟩ := (conv_iff_joinable STTfa.confluent).mp converted
   exact (shape.reduces fromT).not_objTree (tree.reduces fromC)
 
 /-! ## Translations of placed terms -/
@@ -87,6 +99,15 @@ section Translations
 
 variable {Base : Type u} {Const : Ty Base → Type v} (e : Encoding Base Const)
 
+private theorem lift_shiftAt {Γ Θ₁ Θ₂ : Ctx Base} {ρ₁ : HOL.Rename Base Γ Θ₁}
+    {ρ₂ : HOL.Rename Base Γ Θ₂} {k : Nat}
+    (index : ∀ {σ : Ty Base} (v : Var Γ σ), varIndex (ρ₂ v) = shiftAt k (varIndex (ρ₁ v)))
+    {σ₀ σ : Ty Base} (v : Var (σ₀ :: Γ) σ) :
+    varIndex (HOL.Rename.lift ρ₂ v) = shiftAt (k + 1) (varIndex (HOL.Rename.lift ρ₁ v)) := by
+  cases v with
+  | vz => simp [HOL.Rename.lift, varIndex, shiftAt]
+  | vs w => simp [HOL.Rename.lift, varIndex, index w, shiftAt_succ]
+
 /-- Placing a term one position further, at `k`, lifts its translation at `k`. -/
 theorem translate_rename_shift : ∀ {Γ : Ctx Base} {τ : Ty Base} (t : Term Const Γ τ)
     {Θ₁ Θ₂ : Ctx Base} (ρ₁ : HOL.Rename Base Γ Θ₁) (ρ₂ : HOL.Rename Base Γ Θ₂) (k : Nat),
@@ -94,62 +115,31 @@ theorem translate_rename_shift : ∀ {Γ : Ctx Base} {τ : Ty Base} (t : Term Co
     e.translate (HOL.rename ρ₂ t) = lift 1 k (e.translate (HOL.rename ρ₁ t)) := by
   intro Γ τ t
   induction t with
-  | var v =>
-      intro Θ₁ Θ₂ ρ₁ ρ₂ k index
-      simp only [HOL.rename, Encoding.translate, lift_var, index]
-  | const c => intro Θ₁ Θ₂ ρ₁ ρ₂ k _; rfl
-  | app f a ihf iha =>
-      intro Θ₁ Θ₂ ρ₁ ρ₂ k index
+  | var v => intro _ _ _ _ _ idx; simp only [HOL.rename, Encoding.translate, lift_var, idx]
+  | const _ | top | bot => intro _ _ _ _ _ _; rfl
+  | app _ _ ihf iha =>
+      intro _ _ ρ₁ ρ₂ k idx
+      simp only [HOL.rename, Encoding.translate, LFTyping.lift]; rw [ihf ρ₁ ρ₂ k idx, iha ρ₁ ρ₂ k idx]
+  | @lam σ _ _ _ ih =>
+      intro _ _ ρ₁ ρ₂ k idx
       simp only [HOL.rename, Encoding.translate, LFTyping.lift]
-      rw [ihf ρ₁ ρ₂ k index, iha ρ₁ ρ₂ k index]
-  | @lam σ Γ τ body ih =>
-      intro Θ₁ Θ₂ ρ₁ ρ₂ k index
-      simp only [HOL.rename, Encoding.translate, LFTyping.lift]
-      rw [(e.El_code_closed σ).lift, ih (HOL.Rename.lift ρ₁) (HOL.Rename.lift ρ₂) (k + 1) (by
-        intro ρ v
-        cases v with
-        | vz => simp [HOL.Rename.lift, varIndex, shiftAt]
-        | vs w => simp [HOL.Rename.lift, varIndex, index w, shiftAt_succ])]
-  | top => intro Θ₁ Θ₂ ρ₁ ρ₂ k _; rfl
-  | bot => intro Θ₁ Θ₂ ρ₁ ρ₂ k _; rfl
-  | and p q ihp ihq =>
-      intro Θ₁ Θ₂ ρ₁ ρ₂ k index
+      rw [(e.El_code_closed σ).lift, ih (HOL.Rename.lift ρ₁) (HOL.Rename.lift ρ₂) (k + 1) (lift_shiftAt idx)]
+  | and _ _ ih1 ih2 | or _ _ ih1 ih2 | imp _ _ ih1 ih2 =>
+      intro _ _ ρ₁ ρ₂ k idx
       simp only [HOL.rename, Encoding.translate, Encoding.binary, Encoding.sym, LFTyping.lift]
-      rw [ihp ρ₁ ρ₂ k index, ihq ρ₁ ρ₂ k index]
-  | or p q ihp ihq =>
-      intro Θ₁ Θ₂ ρ₁ ρ₂ k index
-      simp only [HOL.rename, Encoding.translate, Encoding.binary, Encoding.sym, LFTyping.lift]
-      rw [ihp ρ₁ ρ₂ k index, ihq ρ₁ ρ₂ k index]
-  | imp p q ihp ihq =>
-      intro Θ₁ Θ₂ ρ₁ ρ₂ k index
-      simp only [HOL.rename, Encoding.translate, Encoding.binary, Encoding.sym, LFTyping.lift]
-      rw [ihp ρ₁ ρ₂ k index, ihq ρ₁ ρ₂ k index]
-  | not p ih =>
-      intro Θ₁ Θ₂ ρ₁ ρ₂ k index
-      simp only [HOL.rename, Encoding.translate, Encoding.sym, LFTyping.lift]
-      rw [ih ρ₁ ρ₂ k index]
-  | @eq Γ τ l r ihl ihr =>
-      intro Θ₁ Θ₂ ρ₁ ρ₂ k index
+      rw [ih1 ρ₁ ρ₂ k idx, ih2 ρ₁ ρ₂ k idx]
+  | not _ ih =>
+      intro _ _ ρ₁ ρ₂ k idx
+      simp only [HOL.rename, Encoding.translate, Encoding.sym, LFTyping.lift]; rw [ih ρ₁ ρ₂ k idx]
+  | @eq _ τ _ _ ihl ihr =>
+      intro _ _ ρ₁ ρ₂ k idx
       simp only [HOL.rename, Encoding.translate, Encoding.equation, Encoding.sym, LFTyping.lift]
-      rw [(e.code_closed τ).lift, ihl ρ₁ ρ₂ k index, ihr ρ₁ ρ₂ k index]
-  | @all σ Γ body ih =>
-      intro Θ₁ Θ₂ ρ₁ ρ₂ k index
+      rw [(e.code_closed τ).lift, ihl ρ₁ ρ₂ k idx, ihr ρ₁ ρ₂ k idx]
+  | @all σ _ _ ih | @ex σ _ _ ih =>
+      intro _ _ ρ₁ ρ₂ k idx
       simp only [HOL.rename, Encoding.translate, Encoding.binder, Encoding.sym, LFTyping.lift]
       rw [(e.code_closed σ).lift, (e.El_code_closed σ).lift,
-        ih (HOL.Rename.lift ρ₁) (HOL.Rename.lift ρ₂) (k + 1) (by
-          intro ρ v
-          cases v with
-          | vz => simp [HOL.Rename.lift, varIndex, shiftAt]
-          | vs w => simp [HOL.Rename.lift, varIndex, index w, shiftAt_succ])]
-  | @ex σ Γ body ih =>
-      intro Θ₁ Θ₂ ρ₁ ρ₂ k index
-      simp only [HOL.rename, Encoding.translate, Encoding.binder, Encoding.sym, LFTyping.lift]
-      rw [(e.code_closed σ).lift, (e.El_code_closed σ).lift,
-        ih (HOL.Rename.lift ρ₁) (HOL.Rename.lift ρ₂) (k + 1) (by
-          intro ρ v
-          cases v with
-          | vz => simp [HOL.Rename.lift, varIndex, shiftAt]
-          | vs w => simp [HOL.Rename.lift, varIndex, index w, shiftAt_succ])]
+        ih (HOL.Rename.lift ρ₁) (HOL.Rename.lift ρ₂) (k + 1) (lift_shiftAt idx)]
 
 /-- Opening a variable one binder further in. -/
 theorem subst_succ_var (j index : Nat) (N : LF.Term) :
@@ -163,8 +153,7 @@ theorem image_vs_reduces {Γ Γ' Θ Θ' : Ctx Base} {σ : Ty Base} {θ : HOL.Sub
       (e.translate (HOL.rename ρ' (θ v))) (subst j N (.var (varIndex (ρ v))))) :
     ∀ {τ : Ty Base} (v : Var Γ τ), Reduces STTfa.theory
       (e.translate (HOL.rename (Δ := σ :: Θ') (fun w => .vs (ρ' w)) (θ v)))
-      (subst (j + 1) (lift 1 0 N) (.var (varIndex (ρ v) + 1))) := by
-  intro τ v
+      (subst (j + 1) (lift 1 0 N) (.var (varIndex (ρ v) + 1))) := fun v => by
   rw [translate_rename_vs e ρ' (θ v), subst_succ_var]
   exact (image v).liftTerm sttfa_closedBodies 1 0
 
@@ -184,11 +173,8 @@ theorem image_lift_reduces {Γ Γ' Θ Θ' : Ctx Base} {σ : Ty Base} {θ : HOL.S
   | vs w =>
       have composed : HOL.rename (HOL.Rename.lift (σ := σ) ρ') (HOL.Subst.lift (σ := σ) θ (.vs w)) =
           HOL.rename (Δ := σ :: Θ') (fun x => .vs (ρ' x)) (θ w) := by
-        show HOL.rename _ (HOL.rename HOL.Rename.weaken (θ w)) = _
-        rw [HOL.rename_comp]
-        rfl
-      rw [composed]
-      exact image_vs_reduces e image w
+        show HOL.rename _ (HOL.rename HOL.Rename.weaken (θ w)) = _; rw [HOL.rename_comp]; rfl
+      rw [composed]; exact image_vs_reduces e image w
 
 /-- **Translation commutes with substitution, up to reduction**: when every
 variable is sent to a term whose placed translation reduces to the substituted
@@ -203,58 +189,33 @@ theorem translate_subst_reduces : ∀ {Γ : Ctx Base} {τ : Ty Base} (t : Term C
       (subst j N (e.translate (HOL.rename ρ t))) := by
   intro Γ τ t
   induction t with
-  | var v => intro Γ' Θ Θ' θ ρ ρ' j N image; exact image v
-  | const c => intro Γ' Θ Θ' θ ρ ρ' j N _; exact .refl
-  | app f a ihf iha =>
-      intro Γ' Θ Θ' θ ρ ρ' j N image
-      exact Reduces.app (ihf θ ρ ρ' j N image) (iha θ ρ ρ' j N image)
-  | @lam σ Γ τ body ih =>
-      intro Γ' Θ Θ' θ ρ ρ' j N image
-      simp only [HOL.subst, HOL.rename, Encoding.translate, LFTyping.subst]
-      rw [(e.El_code_closed σ).subst]
+  | var v => intro _ _ _ _ _ _ _ _ img; exact img v
+  | const _ | top | bot => intro _ _ _ _ _ _ _ _ _; exact .refl
+  | app _ _ ihf iha => intro _ _ _ θ ρ ρ' j N img; exact Reduces.app (ihf θ ρ ρ' j N img) (iha θ ρ ρ' j N img)
+  | @lam σ _ _ _ ih =>
+      intro _ _ _ θ ρ ρ' j N img
+      simp only [HOL.subst, HOL.rename, Encoding.translate, LFTyping.subst]; rw [(e.El_code_closed σ).subst]
       exact Reduces.lam .refl (ih (HOL.Subst.lift θ) (HOL.Rename.lift ρ) (HOL.Rename.lift ρ') (j + 1)
-        (lift 1 0 N) (image_lift_reduces e image))
-  | top => intro Γ' Θ Θ' θ ρ ρ' j N _; exact .refl
-  | bot => intro Γ' Θ Θ' θ ρ ρ' j N _; exact .refl
-  | and p q ihp ihq =>
-      intro Γ' Θ Θ' θ ρ ρ' j N image
-      simp only [HOL.subst, HOL.rename, Encoding.translate, Encoding.binary, Encoding.sym,
-        LFTyping.subst]
-      exact Reduces.app (Reduces.app .refl (ihp θ ρ ρ' j N image)) (ihq θ ρ ρ' j N image)
-  | or p q ihp ihq =>
-      intro Γ' Θ Θ' θ ρ ρ' j N image
-      simp only [HOL.subst, HOL.rename, Encoding.translate, Encoding.binary, Encoding.sym,
-        LFTyping.subst]
-      exact Reduces.app (Reduces.app .refl (ihp θ ρ ρ' j N image)) (ihq θ ρ ρ' j N image)
-  | imp p q ihp ihq =>
-      intro Γ' Θ Θ' θ ρ ρ' j N image
-      simp only [HOL.subst, HOL.rename, Encoding.translate, Encoding.binary, Encoding.sym,
-        LFTyping.subst]
-      exact Reduces.app (Reduces.app .refl (ihp θ ρ ρ' j N image)) (ihq θ ρ ρ' j N image)
-  | not p ih =>
-      intro Γ' Θ Θ' θ ρ ρ' j N image
+        (lift 1 0 N) (image_lift_reduces e img))
+  | and _ _ ih1 ih2 | or _ _ ih1 ih2 | imp _ _ ih1 ih2 =>
+      intro _ _ _ θ ρ ρ' j N img
+      simp only [HOL.subst, HOL.rename, Encoding.translate, Encoding.binary, Encoding.sym, LFTyping.subst]
+      exact Reduces.app (Reduces.app .refl (ih1 θ ρ ρ' j N img)) (ih2 θ ρ ρ' j N img)
+  | not _ ih =>
+      intro _ _ _ θ ρ ρ' j N img
       simp only [HOL.subst, HOL.rename, Encoding.translate, Encoding.sym, LFTyping.subst]
-      exact Reduces.app .refl (ih θ ρ ρ' j N image)
-  | @eq Γ τ l r ihl ihr =>
-      intro Γ' Θ Θ' θ ρ ρ' j N image
-      simp only [HOL.subst, HOL.rename, Encoding.translate, Encoding.equation, Encoding.sym,
-        LFTyping.subst]
+      exact Reduces.app .refl (ih θ ρ ρ' j N img)
+  | @eq _ τ _ _ ihl ihr =>
+      intro _ _ _ θ ρ ρ' j N img
+      simp only [HOL.subst, HOL.rename, Encoding.translate, Encoding.equation, Encoding.sym, LFTyping.subst]
       rw [(e.code_closed τ).subst]
-      exact Reduces.app (Reduces.app .refl (ihl θ ρ ρ' j N image)) (ihr θ ρ ρ' j N image)
-  | @all σ Γ body ih =>
-      intro Γ' Θ Θ' θ ρ ρ' j N image
-      simp only [HOL.subst, HOL.rename, Encoding.translate, Encoding.binder, Encoding.sym,
-        LFTyping.subst]
+      exact Reduces.app (Reduces.app .refl (ihl θ ρ ρ' j N img)) (ihr θ ρ ρ' j N img)
+  | @all σ _ _ ih | @ex σ _ _ ih =>
+      intro _ _ _ θ ρ ρ' j N img
+      simp only [HOL.subst, HOL.rename, Encoding.translate, Encoding.binder, Encoding.sym, LFTyping.subst]
       rw [(e.code_closed σ).subst, (e.El_code_closed σ).subst]
       exact Reduces.app .refl (Reduces.lam .refl (ih (HOL.Subst.lift θ) (HOL.Rename.lift ρ)
-        (HOL.Rename.lift ρ') (j + 1) (lift 1 0 N) (image_lift_reduces e image)))
-  | @ex σ Γ body ih =>
-      intro Γ' Θ Θ' θ ρ ρ' j N image
-      simp only [HOL.subst, HOL.rename, Encoding.translate, Encoding.binder, Encoding.sym,
-        LFTyping.subst]
-      rw [(e.code_closed σ).subst, (e.El_code_closed σ).subst]
-      exact Reduces.app .refl (Reduces.lam .refl (ih (HOL.Subst.lift θ) (HOL.Rename.lift ρ)
-        (HOL.Rename.lift ρ') (j + 1) (lift 1 0 N) (image_lift_reduces e image)))
+        (HOL.Rename.lift ρ') (j + 1) (lift 1 0 N) (image_lift_reduces e img)))
 
 end Translations
 
@@ -293,11 +254,8 @@ variable {e : Encoding Base Const}
 theorem PreCoded.headConst_none {Γ Θ : Ctx Base} {ρ : HOL.Rename Base Γ Θ} {M : LF.Term}
     (coded : PreCoded e @ρ M) : headConst M = none := by
   induction coded with
-  | hyp _ => rfl
-  | lamHyp _ _ _ => rfl
-  | lamObj _ _ _ _ => rfl
-  | appProof _ _ ihFunction _ => exact ihFunction
-  | appObj _ _ _ _ ihFunction => exact ihFunction
+  | hyp _ | lamHyp _ _ _ | lamObj _ _ _ _ => rfl
+  | appProof _ _ ih _ | appObj _ _ _ _ ih => exact ih
 
 /-- **Weakening**: lifting a coded reduct at `k` codes it again, for any
 placement that skips `k` on the images of the old objects and sends the new
@@ -315,43 +273,30 @@ theorem PreCoded.weaken : ∀ {Γ Θ : Ctx Base} {ρ : HOL.Rename Base Γ Θ} {M
       rw [lift_var]
       refine .hyp fun {τ} w same => ?_
       by_cases inImage : ∃ v : Var Γ τ, r v = w
-      · obtain ⟨v, rfl⟩ := inImage
-        rw [image v] at same
-        exact notObject v (shiftAt_injective k same)
-      · push_neg at inImage
-        rw [fresh w inImage] at same
-        exact shiftAt_ne k index same.symm
+      · obtain ⟨v, rfl⟩ := inImage; rw [image v] at same; exact notObject v (shiftAt_injective k same)
+      · push Not at inImage; rw [fresh w inImage] at same; exact shiftAt_ne k index same.symm
   | @lamHyp Γ Θ ρ domain body shape _ ih =>
-      intro Γ' Θ' r ρ' k image fresh
+      intro _ Θ' r ρ' k image fresh
       simp only [LFTyping.lift]
-      refine .lamHyp (shape.lift 1 k) (ih r (Θ' := .prop :: Θ') (fun v => .vs (ρ' v)) (k + 1) ?_ ?_)
-      · intro τ v
-        simp only [varIndex, image v, shiftAt_succ]
-      · intro τ w notImage
-        simp only [varIndex, fresh w notImage]
-  | @lamObj Γ Θ ρ σ domain body reduces _ ih =>
-      intro Γ' Θ' r ρ' k image fresh
+      exact .lamHyp (shape.lift 1 k) (ih r (Θ' := .prop :: Θ') (fun v => .vs (ρ' v)) (k + 1)
+        (fun v => by simp only [varIndex, image v, shiftAt_succ])
+        (fun w h => by simp only [varIndex, fresh w h]))
+  | @lamObj Γ Θ ρ σ _ _ reduces _ ih =>
+      intro _ _ r ρ' k image fresh
       simp only [LFTyping.lift]
-      refine .lamObj σ ?_ (ih (HOL.Rename.lift r) (HOL.Rename.lift ρ') (k + 1) ?_ ?_)
-      · have lifted := reduces.liftTerm sttfa_closedBodies 1 k
-        rwa [(e.El_code_closed σ).lift] at lifted
-      · intro τ v
-        cases v with
-        | vz => simp [HOL.Rename.lift, varIndex, shiftAt]
-        | vs v => simp only [HOL.Rename.lift, varIndex, image v, shiftAt_succ]
-      · intro τ w notImage
-        cases w with
-        | vz => exact absurd rfl (notImage .vz)
-        | vs w =>
-            simp only [HOL.Rename.lift, varIndex]
-            rw [fresh w fun v same => notImage (.vs v) (by simp [HOL.Rename.lift, same])]
-  | appProof _ _ ihFunction ihArgument =>
-      intro Γ' Θ' r ρ' k image fresh
-      exact .appProof (ihFunction r ρ' k image fresh) (ihArgument r ρ' k image fresh)
-  | @appObj Γ Θ ρ function argument σ witness core _ reduces ihFunction =>
-      intro Γ' Θ' r ρ' k image fresh
-      refine .appObj (HOL.rename r witness) (by rw [HOL.Term.isCore_rename]; exact core)
-        (ihFunction r ρ' k image fresh) ?_
+      refine .lamObj σ (by have h := reduces.liftTerm sttfa_closedBodies 1 k; rwa [(e.El_code_closed σ).lift] at h)
+        (ih (HOL.Rename.lift r) (HOL.Rename.lift ρ') (k + 1)
+          (fun v => by cases v with | vz => simp [HOL.Rename.lift, varIndex, shiftAt] | vs v => simp only [HOL.Rename.lift, varIndex, image v, shiftAt_succ])
+          fun w notImage => by
+            cases w with
+            | vz => exact absurd rfl (notImage .vz)
+            | vs w =>
+                simp only [HOL.Rename.lift, varIndex]
+                rw [fresh w fun v same => notImage (.vs v) (by simp [HOL.Rename.lift, same])])
+  | appProof _ _ ihF ihA => intro _ _ r ρ' k img fr; exact .appProof (ihF r ρ' k img fr) (ihA r ρ' k img fr)
+  | @appObj Γ Θ ρ _ _ _ witness core _ reduces ihF =>
+      intro _ _ r ρ' k image fresh
+      refine .appObj (HOL.rename r witness) (by rw [HOL.Term.isCore_rename]; exact core) (ihF r ρ' k image fresh) ?_
       rw [HOL.rename_comp, translate_rename_shift e witness ρ (fun v => ρ' (r v)) k image]
       exact reduces.liftTerm sttfa_closedBodies 1 k
 
@@ -366,78 +311,57 @@ theorem PreCoded.substHyp : ∀ {Γ Θ : Ctx Base} {ρ : HOL.Rename Base Γ Θ} 
   intro Γ Θ ρ B coded
   induction coded with
   | @hyp Γ Θ ρ index notObject =>
-      intro Θ' ρ' j P codedP objects hyps
+      intro _ ρ' j P codedP _ hyps
       by_cases same : index = j
-      · subst same
-        simpa [LFTyping.subst] using codedP
-      · have result : subst j P (.var index) = .var (if j < index then index - 1 else index) := by
-          simp only [LFTyping.subst, same, if_false]
-          split_ifs <;> rfl
-        rw [result]
+      · subst same; simpa [LFTyping.subst] using codedP
+      · rw [show subst j P (.var index) = .var (if j < index then index - 1 else index) by
+          simp only [LFTyping.subst, same, if_false]; split_ifs <;> rfl]
         exact .hyp fun v => hyps index notObject same v
-  | @lamHyp Γ Θ ρ domain body shape _ ih =>
+  | @lamHyp Γ Θ ρ _ _ shape _ ih =>
       intro Θ' ρ' j P codedP objects hyps
       simp only [LFTyping.subst]
       refine .lamHyp (shape.subst j P)
-        (ih (Θ' := .prop :: Θ') (fun v => .vs (ρ' v)) (j + 1) (lift 1 0 P) ?_ ?_ ?_)
-      · exact codedP.weaken HOL.Rename.id (fun v => .vs (ρ' v)) 0
-          (fun v => by simp [HOL.Rename.id, varIndex, shiftAt_zero])
-          (fun w notImage => absurd rfl (notImage w))
-      · intro τ v
-        show subst (j + 1) (lift 1 0 P) (.var (varIndex (ρ v) + 1)) = .var (varIndex (ρ' v) + 1)
-        rw [subst_succ_var, objects v, lift_var, shiftAt_zero]
-      · intro index notObject differs τ v
-        cases index with
-        | zero => simp [varIndex]
-        | succ index =>
-            have notPrior : ∀ {τ : Ty Base} (v : Var Γ τ), varIndex (ρ v) ≠ index :=
-              fun v same => notObject v (by simp [varIndex, same])
-            have prior := hyps index notPrior (fun same => differs (by rw [same])) v
-            simp only [varIndex]
-            split_ifs at prior ⊢ <;> omega
-  | @lamObj Γ Θ ρ σ domain body reduces _ ih =>
-      intro Θ' ρ' j P codedP objects hyps
+        (ih (Θ' := .prop :: Θ') (fun v => .vs (ρ' v)) (j + 1) (lift 1 0 P)
+          (codedP.weaken HOL.Rename.id (fun v => .vs (ρ' v)) 0
+            (fun v => by simp [HOL.Rename.id, varIndex, shiftAt_zero]) (fun w h => absurd rfl (h w)))
+          (fun v => by
+            show subst (j + 1) (lift 1 0 P) (.var (varIndex (ρ v) + 1)) = .var (varIndex (ρ' v) + 1)
+            rw [subst_succ_var, objects v, lift_var, shiftAt_zero])
+          fun index notObject differs _ v => by
+            cases index with
+            | zero => simp [varIndex]
+            | succ index =>
+                have prior := hyps index (fun w h => notObject w (by simp [varIndex, h])) (fun h => differs (by rw [h])) v
+                simp only [varIndex]; split_ifs at prior ⊢ <;> omega)
+  | @lamObj Γ Θ ρ σ _ _ reduces _ ih =>
+      intro _ ρ' j P codedP objects hyps
       simp only [LFTyping.subst]
-      refine .lamObj σ ?_ (ih (HOL.Rename.lift ρ') (j + 1) (lift 1 0 P) ?_ ?_ ?_)
-      · have substituted := reduces_subst sttfa_closedBodies reduces j P
-        rwa [(e.El_code_closed σ).subst] at substituted
-      · exact codedP.weaken HOL.Rename.weaken (HOL.Rename.lift ρ') 0
-          (fun v => by simp [HOL.Rename.weaken, HOL.Rename.lift, varIndex, shiftAt_zero])
-          (fun w notImage => by
-            cases w with
-            | vz => rfl
-            | vs w => exact absurd rfl (notImage w))
-      · intro τ v
-        cases v with
-        | vz =>
-            show subst (j + 1) (lift 1 0 P) (.var 0) = .var 0
-            simp [LFTyping.subst]
-        | vs w =>
-            show subst (j + 1) (lift 1 0 P) (.var (varIndex (ρ w) + 1)) = .var (varIndex (ρ' w) + 1)
-            rw [subst_succ_var, objects w, lift_var, shiftAt_zero]
-      · intro index notObject differs τ v
-        cases index with
-        | zero => exact absurd rfl (notObject .vz)
-        | succ index =>
-            have notPrior : ∀ {τ : Ty Base} (v : Var Γ τ), varIndex (ρ v) ≠ index :=
-              fun v same => notObject (.vs v) (by simp [HOL.Rename.lift, varIndex, same])
+      refine .lamObj σ (by have h := reduces_subst sttfa_closedBodies reduces j P; rwa [(e.El_code_closed σ).subst] at h)
+        (ih (HOL.Rename.lift ρ') (j + 1) (lift 1 0 P)
+          (codedP.weaken HOL.Rename.weaken (HOL.Rename.lift ρ') 0
+            (fun v => by simp [HOL.Rename.weaken, HOL.Rename.lift, varIndex, shiftAt_zero])
+            (fun w h => by cases w with | vz => rfl | vs w => exact absurd rfl (h w)))
+          (fun v => by
             cases v with
-            | vz =>
-                simp only [HOL.Rename.lift, varIndex]
-                split_ifs <;> omega
+            | vz => show subst (j + 1) (lift 1 0 P) (.var 0) = .var 0; simp [LFTyping.subst]
             | vs w =>
-                have prior := hyps index notPrior (fun same => differs (by rw [same])) w
-                simp only [HOL.Rename.lift, varIndex]
-                split_ifs at prior ⊢ <;> omega
-  | appProof _ _ ihFunction ihArgument =>
-      intro Θ' ρ' j P codedP objects hyps
-      exact .appProof (ihFunction ρ' j P codedP objects hyps) (ihArgument ρ' j P codedP objects hyps)
-  | @appObj Γ Θ ρ function argument σ witness core _ reduces ihFunction =>
-      intro Θ' ρ' j P codedP objects hyps
-      refine .appObj witness core (ihFunction ρ' j P codedP objects hyps) ?_
-      have moved := translate_subst_reduces e witness HOL.Subst.id ρ ρ' j P (fun v => by
-        rw [objects v]
-        exact .refl)
+                show subst (j + 1) (lift 1 0 P) (.var (varIndex (ρ w) + 1)) = .var (varIndex (ρ' w) + 1)
+                rw [subst_succ_var, objects w, lift_var, shiftAt_zero])
+          fun index notObject differs _ v => by
+            cases index with
+            | zero => exact absurd rfl (notObject .vz)
+            | succ index =>
+                cases v with
+                | vz => simp only [HOL.Rename.lift, varIndex]; split_ifs <;> omega
+                | vs w =>
+                    have prior := hyps index (fun u h => notObject (.vs u) (by simp [HOL.Rename.lift, varIndex, h]))
+                      (fun h => differs (by rw [h])) w
+                    simp only [HOL.Rename.lift, varIndex]; split_ifs at prior ⊢ <;> omega)
+  | appProof _ _ ihF ihA => intro _ ρ' j P cP objs hyps; exact .appProof (ihF ρ' j P cP objs hyps) (ihA ρ' j P cP objs hyps)
+  | @appObj Γ Θ ρ _ _ _ witness core _ reduces ihF =>
+      intro _ ρ' j P cP objs hyps
+      refine .appObj witness core (ihF ρ' j P cP objs hyps) ?_
+      have moved := translate_subst_reduces e witness HOL.Subst.id ρ ρ' j P fun v => by rw [objs v]; exact .refl
       rw [HOL.subst_id] at moved
       exact moved.trans (reduces_subst sttfa_closedBodies reduces j P)
 
@@ -455,62 +379,42 @@ theorem PreCoded.substObj : ∀ {Γ Θ : Ctx Base} {ρ : HOL.Rename Base Γ Θ} 
   intro Γ Θ ρ B coded
   induction coded with
   | @hyp Γ Θ ρ index notObject =>
-      intro Γ' Θ' ρ' θ j N _ _ hyps
+      intro _ _ _ _ j N _ _ hyps
       obtain ⟨differs, avoid⟩ := hyps index notObject
-      have result : subst j N (.var index) = .var (if j < index then index - 1 else index) := by
-        simp only [LFTyping.subst, differs, if_false]
-        split_ifs <;> rfl
-      rw [result]
+      rw [show subst j N (.var index) = .var (if j < index then index - 1 else index) by
+        simp only [LFTyping.subst, differs, if_false]; split_ifs <;> rfl]
       exact .hyp fun v => avoid v
-  | @lamHyp Γ Θ ρ domain body shape _ ih =>
-      intro Γ' Θ' ρ' θ j N coreθ image hyps
+  | @lamHyp Γ Θ ρ _ _ shape _ ih =>
+      intro _ Θ' ρ' θ j N coreθ image hyps
       simp only [LFTyping.subst]
       refine .lamHyp (shape.subst j N)
-        (ih (Θ' := .prop :: Θ') (fun v => .vs (ρ' v)) θ (j + 1) (lift 1 0 N) coreθ
-          (image_vs_reduces e image) ?_)
-      intro index notObject
-      cases index with
-      | zero => exact ⟨by omega, fun v => by simp [varIndex]⟩
-      | succ index =>
-          have notPrior : ∀ {τ : Ty Base} (v : Var Γ τ), varIndex (ρ v) ≠ index :=
-            fun v same => notObject v (by simp [varIndex, same])
-          obtain ⟨differs, avoid⟩ := hyps index notPrior
-          refine ⟨by omega, fun {τ} v => ?_⟩
-          have prior := avoid v
-          simp only [varIndex]
-          split_ifs at prior ⊢ <;> omega
-  | @lamObj Γ Θ ρ σ domain body reduces _ ih =>
-      intro Γ' Θ' ρ' θ j N coreθ image hyps
+        (ih (Θ' := .prop :: Θ') (fun v => .vs (ρ' v)) θ (j + 1) (lift 1 0 N) coreθ (image_vs_reduces e image)
+          fun index notObject => by
+            cases index with
+            | zero => exact ⟨by omega, fun _ => by simp [varIndex]⟩
+            | succ index =>
+                obtain ⟨differs, avoid⟩ := hyps index (fun v h => notObject v (by simp [varIndex, h]))
+                refine ⟨by omega, fun v => ?_⟩
+                have prior := avoid v; simp only [varIndex]; split_ifs at prior ⊢ <;> omega)
+  | @lamObj Γ Θ ρ σ _ _ reduces _ ih =>
+      intro _ _ ρ' θ j N coreθ image hyps
       simp only [LFTyping.subst]
-      refine .lamObj σ ?_ (ih (HOL.Rename.lift ρ') (HOL.Subst.lift θ) (j + 1) (lift 1 0 N)
-        coreθ.lift (image_lift_reduces e image) ?_)
-      · have substituted := reduces_subst sttfa_closedBodies reduces j N
-        rwa [(e.El_code_closed σ).subst] at substituted
-      · intro index notObject
-        cases index with
-        | zero => exact absurd rfl (notObject .vz)
-        | succ index =>
-            have notPrior : ∀ {τ : Ty Base} (v : Var Γ τ), varIndex (ρ v) ≠ index :=
-              fun v same => notObject (.vs v) (by simp [HOL.Rename.lift, varIndex, same])
-            obtain ⟨differs, avoid⟩ := hyps index notPrior
-            refine ⟨by omega, fun {τ} v => ?_⟩
-            cases v with
-            | vz =>
-                simp only [HOL.Rename.lift, varIndex]
-                split_ifs <;> omega
-            | vs w =>
-                have prior := avoid w
-                simp only [HOL.Rename.lift, varIndex]
-                split_ifs at prior ⊢ <;> omega
-  | appProof _ _ ihFunction ihArgument =>
-      intro Γ' Θ' ρ' θ j N coreθ image hyps
-      exact .appProof (ihFunction ρ' θ j N coreθ image hyps) (ihArgument ρ' θ j N coreθ image hyps)
-  | @appObj Γ Θ ρ function argument σ witness core _ reduces ihFunction =>
-      intro Γ' Θ' ρ' θ j N coreθ image hyps
-      refine .appObj (HOL.subst θ witness) (HOL.Term.isCore_subst coreθ core)
-        (ihFunction ρ' θ j N coreθ image hyps) ?_
-      exact (translate_subst_reduces e witness θ ρ ρ' j N image).trans
-        (reduces_subst sttfa_closedBodies reduces j N)
+      refine .lamObj σ (by have h := reduces_subst sttfa_closedBodies reduces j N; rwa [(e.El_code_closed σ).subst] at h)
+        (ih (HOL.Rename.lift ρ') (HOL.Subst.lift θ) (j + 1) (lift 1 0 N) coreθ.lift (image_lift_reduces e image)
+          fun index notObject => by
+            cases index with
+            | zero => exact absurd rfl (notObject .vz)
+            | succ index =>
+                obtain ⟨differs, avoid⟩ := hyps index (fun v h => notObject (.vs v) (by simp [HOL.Rename.lift, varIndex, h]))
+                refine ⟨by omega, fun v => ?_⟩
+                cases v with
+                | vz => simp only [HOL.Rename.lift, varIndex]; split_ifs <;> omega
+                | vs w => have prior := avoid w; simp only [HOL.Rename.lift, varIndex]; split_ifs at prior ⊢ <;> omega)
+  | appProof _ _ ihF ihA => intro _ _ ρ' θ j N cθ img hyps; exact .appProof (ihF ρ' θ j N cθ img hyps) (ihA ρ' θ j N cθ img hyps)
+  | @appObj Γ Θ ρ _ _ _ witness core _ reduces ihF =>
+      intro _ _ ρ' θ j N cθ img hyps
+      exact .appObj (HOL.subst θ witness) (HOL.Term.isCore_subst cθ core) (ihF ρ' θ j N cθ img hyps)
+        ((translate_subst_reduces e witness θ ρ ρ' j N img).trans (reduces_subst sttfa_closedBodies reduces j N))
 
 end PreCoding
 
@@ -539,23 +443,22 @@ theorem ProofLike.subst {X : LF.Term} (like : ProofLike X) (index : Nat) (replac
 
 theorem ProofLike.pi_body {A B : LF.Term} (like : ProofLike (.pi A B)) : ProofLike B := by
   obtain ⟨P, shape, toP⟩ := like
-  obtain ⟨A', B', rfl, _, toB'⟩ := toP.pi_inv STTfa.orthogonal.leftAlgebraic.headed
-  cases shape with
-  | pi bodyShape => exact ⟨B', bodyShape, toB'⟩
+  obtain ⟨_, B', rfl, _, toB'⟩ := toP.pi_inv STTfa.orthogonal.leftAlgebraic.headed
+  cases shape with | pi bodyShape => exact ⟨B', bodyShape, toB'⟩
 
 /-- A type of the shape of proofs converts with no object type. -/
 theorem ProofLike.not_conv_objTree {X C : LF.Term} (like : ProofLike X) (tree : ObjTree C) :
     ¬ Conv STTfa.theory X C := by
-  obtain ⟨P, shape, toP⟩ := like
+  obtain ⟨_, shape, toP⟩ := like
   exact fun converted => shape.not_conv_objTree' tree (.trans _ _ _ (.symm _ _ toP.conv) converted)
 
 /-- Convertible products have convertible domains. -/
 theorem conv_pi_domain {A B A' B' : LF.Term} (converted : Conv STTfa.theory (.pi A B) (.pi A' B')) :
     Conv STTfa.theory A A' := by
   have headed := STTfa.orthogonal.leftAlgebraic.headed
-  obtain ⟨R, left, right⟩ := (conv_iff_joinable STTfa.confluent).mp converted
-  obtain ⟨D, E, rfl, toD, _⟩ := left.pi_inv headed
-  obtain ⟨D', E', same, toD', _⟩ := right.pi_inv headed
+  obtain ⟨_, left, right⟩ := (conv_iff_joinable STTfa.confluent).mp converted
+  obtain ⟨_, _, rfl, toD, _⟩ := left.pi_inv headed
+  obtain ⟨_, _, same, toD', _⟩ := right.pi_inv headed
   cases same
   exact .trans _ _ _ toD.conv (.symm _ _ toD'.conv)
 
@@ -564,12 +467,11 @@ theorem rootStep_headless {theory : Theory} (headed : theory.Headed) {source tar
     (root : RootStep theory source target) (headless : headConst source = none) :
     ∃ domain body argument, source = .app (.lam domain body) argument ∧
       target = subst0 argument body := by
-  rcases rootStep_cases root with beta | ⟨name, rfl, _⟩ | ⟨rule, assignment, member, rfl, _⟩
+  rcases rootStep_cases root with beta | ⟨_, rfl, _⟩ | ⟨_, assignment, member, rfl, _⟩
   · exact beta
   · simp [headConst] at headless
-  · obtain ⟨name, head⟩ := headed _ member
-    have instantiated := headConst_instantiate assignment 0 head
-    exact absurd (instantiated.symm.trans headless) (by simp)
+  · obtain ⟨_, head⟩ := headed _ member
+    exact absurd ((headConst_instantiate assignment 0 head).symm.trans headless) (by simp)
 
 /-! ## Contexts of hypotheses with objects, by shape -/
 
@@ -589,76 +491,60 @@ structure ShapedCtx (e : Encoding Base Const) {Γ Θ : Ctx Base} (ρ : HOL.Renam
 
 variable {e : Encoding Base Const}
 
+private theorem shaped_cons_object {context : LFTyping.Ctx} {domain : LF.Term} {i : Nat} {σ : Ty Base}
+    (h : ∃ X, LFTyping.ctxLookup context i = some X ∧ Conv STTfa.theory X (e.El (e.code σ))) :
+    ∃ X, LFTyping.ctxLookup (domain :: context) (i + 1) = some X ∧ Conv STTfa.theory X (e.El (e.code σ)) := by
+  obtain ⟨X, found, convX⟩ := h
+  refine ⟨lift 1 0 X, by rw [lookup_cons_succ, found]; rfl, ?_⟩
+  have lifted := convX.lift sttfa_closedBodies 1 0
+  rwa [(e.El_code_closed σ).lift] at lifted
+
 theorem ShapedCtx.extendHyp {Γ Θ : Ctx Base} {ρ : HOL.Rename Base Γ Θ} {context : LFTyping.Ctx}
     (shaped : ShapedCtx e ρ context) {domain : LF.Term} (like : ProofLike domain) :
     ShapedCtx e (Θ := .prop :: Θ) (fun v => .vs (ρ v)) (domain :: context) where
-  objects {σ} v := by
-    obtain ⟨X, found, convX⟩ := shaped.objects v
-    refine ⟨lift 1 0 X, ?_, ?_⟩
-    · show LFTyping.ctxLookup (domain :: context) (varIndex (ρ v) + 1) = _
-      rw [lookup_cons_succ, found]
-      rfl
-    · have lifted := convX.lift sttfa_closedBodies 1 0
-      rwa [(e.El_code_closed σ).lift] at lifted
-  hyps index X notObject found := by
+  objects v := shaped_cons_object (shaped.objects v)
+  hyps index _ notObject found := by
     cases index with
-    | zero =>
-        rw [lookup_cons_zero] at found
-        cases found
-        exact like.lift
+    | zero => rw [lookup_cons_zero] at found; cases found; exact like.lift
     | succ index =>
         rw [lookup_cons_succ] at found
         obtain ⟨prior, priorFound, rfl⟩ := Option.map_eq_some_iff.mp found
-        exact (shaped.hyps index prior (fun v same => notObject v (by simp [varIndex, same]))
-          priorFound).lift
+        exact (shaped.hyps index prior (fun v h => notObject v (by simp [varIndex, h])) priorFound).lift
 
 theorem ShapedCtx.extendObj {Γ Θ : Ctx Base} {ρ : HOL.Rename Base Γ Θ} {context : LFTyping.Ctx}
     (shaped : ShapedCtx e ρ context) {domain : LF.Term} {σ : Ty Base}
     (converted : Conv STTfa.theory domain (e.El (e.code σ))) :
     ShapedCtx e (HOL.Rename.lift (σ := σ) ρ) (domain :: context) where
-  objects {τ} v := by
+  objects v := by
     cases v with
     | vz =>
         refine ⟨lift 1 0 domain, lookup_cons_zero _ _, ?_⟩
         have lifted := converted.lift sttfa_closedBodies 1 0
         rwa [(e.El_code_closed σ).lift] at lifted
-    | vs w =>
-        obtain ⟨X, found, convX⟩ := shaped.objects w
-        refine ⟨lift 1 0 X, ?_, ?_⟩
-        · show LFTyping.ctxLookup (domain :: context) (varIndex (ρ w) + 1) = _
-          rw [lookup_cons_succ, found]
-          rfl
-        · have lifted := convX.lift sttfa_closedBodies 1 0
-          rwa [(e.El_code_closed τ).lift] at lifted
-  hyps index X notObject found := by
+    | vs w => exact shaped_cons_object (shaped.objects w)
+  hyps index _ notObject found := by
     cases index with
     | zero => exact absurd rfl (notObject .vz)
     | succ index =>
         rw [lookup_cons_succ] at found
         obtain ⟨prior, priorFound, rfl⟩ := Option.map_eq_some_iff.mp found
-        exact (shaped.hyps index prior
-          (fun v same => notObject (.vs v) (by simp [HOL.Rename.lift, varIndex, same]))
-          priorFound).lift
+        exact (shaped.hyps index prior (fun v h => notObject (.vs v) (by simp [HOL.Rename.lift, varIndex, h])) priorFound).lift
 
 /-- The empty context is a context of hypotheses with objects. -/
 theorem shapedCtx_nil : ShapedCtx e (HOL.Rename.id (Γ := [])) [] where
   objects v := nomatch v
-  hyps index X _ found := by
-    rw [ctxLookup_eq_getElem?] at found
-    simp at found
+  hyps _ _ _ found := by rw [ctxLookup_eq_getElem?] at found; simp at found
 
 /-- The decodings of the types of a HOL context form a context of objects. -/
 theorem shapedCtx_objects (Γ : Ctx Base) : ShapedCtx e (HOL.Rename.id (Γ := Γ)) (e.ctx Γ) where
   objects v := ⟨_, e.ctxLookup_var v, .refl _⟩
-  hyps index X notObject found := by
+  hyps index _ notObject found := by
     rw [ctxLookup_eq_getElem?] at found
     have bound : index < Γ.length := by
       cases lookup : (e.ctx Γ)[index]? with
       | none => rw [lookup] at found; cases found
-      | some _ =>
-          have := (List.getElem?_eq_some_iff.mp lookup).1
-          simpa [Encoding.ctx] using this
-    obtain ⟨σ, v, same⟩ := exists_var_of_lt bound
+      | some _ => simpa [Encoding.ctx] using (List.getElem?_eq_some_iff.mp lookup).1
+    obtain ⟨_, v, same⟩ := exists_var_of_lt bound
     exact absurd same (notObject v)
 
 /-- **The types of coded reducts have the shape of the types of proofs.** -/
@@ -667,33 +553,24 @@ theorem PreCoded.proofLike : ∀ {Γ Θ : Ctx Base} {ρ : HOL.Rename Base Γ Θ}
       LambdaPiModulo (sttfaProofTheory e) context M A → ProofLike A := by
   intro Γ Θ ρ M coded
   induction coded with
-  | @hyp Γ Θ ρ index notObject =>
-      intro context A shaped typed
+  | @hyp _ _ _ index notObject =>
+      intro _ _ shaped typed
       obtain ⟨declared, found, converted⟩ := typed.var_inv
-      exact ProofLike.of_conv (.symm _ _ (conv_proofTheory converted))
-        (shaped.hyps index declared notObject found)
-  | @lamHyp Γ Θ ρ domain body shape _ ih =>
-      intro context A shaped typed
-      obtain ⟨bodyType, _, _, _, _, _, _, bodyTyped, converted⟩ := typed.lam_inv
+      exact ProofLike.of_conv (.symm _ _ (conv_proofTheory converted)) (shaped.hyps index declared notObject found)
+  | @lamHyp _ _ _ domain _ shape _ ih =>
+      intro _ _ shaped typed
+      obtain ⟨_, _, _, _, _, _, _, bodyTyped, converted⟩ := typed.lam_inv
       obtain ⟨P, bodyShape, toP⟩ := ih (shaped.extendHyp (ProofLike.of_shape shape)) bodyTyped
-      exact ProofLike.of_conv (.symm _ _ (conv_proofTheory converted))
-        ⟨.pi domain P, .pi bodyShape, Reduces.pi .refl toP⟩
-  | @lamObj Γ Θ ρ σ domain body reduces _ ih =>
-      intro context A shaped typed
-      obtain ⟨bodyType, _, _, _, _, _, _, bodyTyped, converted⟩ := typed.lam_inv
+      exact ProofLike.of_conv (.symm _ _ (conv_proofTheory converted)) ⟨.pi domain P, .pi bodyShape, Reduces.pi .refl toP⟩
+  | @lamObj _ _ _ _ domain _ reduces _ ih =>
+      intro _ _ shaped typed
+      obtain ⟨_, _, _, _, _, _, _, bodyTyped, converted⟩ := typed.lam_inv
       obtain ⟨P, bodyShape, toP⟩ := ih (shaped.extendObj (.symm _ _ reduces.conv)) bodyTyped
-      exact ProofLike.of_conv (.symm _ _ (conv_proofTheory converted))
-        ⟨.pi domain P, .pi bodyShape, Reduces.pi .refl toP⟩
-  | @appProof Γ Θ ρ function argument _ _ ihFunction _ =>
-      intro context A shaped typed
-      obtain ⟨domain, bodyType, functionTyped, _, converted⟩ := typed.app_inv
-      exact ProofLike.of_conv (.symm _ _ (conv_proofTheory converted))
-        ((ihFunction shaped functionTyped).pi_body.subst 0 argument)
-  | @appObj Γ Θ ρ function argument σ witness _ _ _ ihFunction =>
-      intro context A shaped typed
-      obtain ⟨domain, bodyType, functionTyped, _, converted⟩ := typed.app_inv
-      exact ProofLike.of_conv (.symm _ _ (conv_proofTheory converted))
-        ((ihFunction shaped functionTyped).pi_body.subst 0 argument)
+      exact ProofLike.of_conv (.symm _ _ (conv_proofTheory converted)) ⟨.pi domain P, .pi bodyShape, Reduces.pi .refl toP⟩
+  | appProof _ _ ihF _ | appObj _ _ _ _ ihF =>
+      intro _ _ shaped typed
+      obtain ⟨_, _, functionTyped, _, converted⟩ := typed.app_inv
+      exact ProofLike.of_conv (.symm _ _ (conv_proofTheory converted)) ((ihF shaped functionTyped).pi_body.subst 0 _)
 
 end Shaped
 
@@ -715,44 +592,21 @@ theorem translate_typed_shaped : ∀ {Γ : Ctx Base} {σ : Ty Base} (t : Term Co
   intro Γ σ t
   induction t with
   | var v =>
-      intro Θ ρ context shaped
-      obtain ⟨X, found, convX⟩ := shaped.objects v
+      intro _ _ _ shaped
+      obtain ⟨_, found, convX⟩ := shaped.objects v
       exact .conv (.var found) (conv_toProofTheory convX) (declares.El_code_typed _)
-  | const c => intro Θ ρ context _; exact declares.sym_typed (.const c)
-  | app f a ihf iha =>
-      intro Θ ρ context shaped
-      exact declares.apply_typed (ihf shaped) (iha shaped)
-  | @lam σ Γ τ body ih =>
-      intro Θ ρ context shaped
-      exact declares.lam_typed (ih (shaped.extendObj (.refl _)))
-  | top => intro Θ ρ context _; exact declares.sym_typed .top
-  | bot => intro Θ ρ context _; exact declares.sym_typed .bot
-  | and p q ihp ihq =>
-      intro Θ ρ context shaped
-      exact declares.apply_typed (σ := .prop)
-        (declares.apply_typed (σ := .prop) (declares.sym_typed .and) (ihp shaped)) (ihq shaped)
-  | or p q ihp ihq =>
-      intro Θ ρ context shaped
-      exact declares.apply_typed (σ := .prop)
-        (declares.apply_typed (σ := .prop) (declares.sym_typed .or) (ihp shaped)) (ihq shaped)
-  | imp p q ihp ihq =>
-      intro Θ ρ context shaped
-      exact declares.apply_typed (σ := .prop)
-        (declares.apply_typed (σ := .prop) (declares.sym_typed .imp) (ihp shaped)) (ihq shaped)
-  | not p ih =>
-      intro Θ ρ context shaped
-      exact declares.apply_typed (σ := .prop) (declares.sym_typed .not) (ih shaped)
-  | @eq Γ τ l r ihl ihr =>
-      intro Θ ρ context shaped
-      exact declares.apply_typed (declares.apply_typed (declares.eq_typed τ) (ihl shaped)) (ihr shaped)
-  | @all σ Γ body ih =>
-      intro Θ ρ context shaped
-      exact declares.apply_typed (declares.quantifier_typed (s := .all) rfl σ)
-        (declares.lam_typed (ih (shaped.extendObj (.refl _))))
-  | @ex σ Γ body ih =>
-      intro Θ ρ context shaped
-      exact declares.apply_typed (declares.quantifier_typed (s := .ex) rfl σ)
-        (declares.lam_typed (ih (shaped.extendObj (.refl _))))
+  | const c => intro _ _ _ _; exact declares.sym_typed (.const c)
+  | app _ _ ihf iha => intro _ _ _ s; exact declares.apply_typed (ihf s) (iha s)
+  | @lam _ _ _ _ ih => intro _ _ _ s; exact declares.lam_typed (ih (s.extendObj (.refl _)))
+  | top => intro _ _ _ _; exact declares.sym_typed .top
+  | bot => intro _ _ _ _; exact declares.sym_typed .bot
+  | and _ _ ih1 ih2 => intro _ _ _ s; exact declares.apply_typed (σ := .prop) (declares.apply_typed (σ := .prop) (declares.sym_typed .and) (ih1 s)) (ih2 s)
+  | or _ _ ih1 ih2 => intro _ _ _ s; exact declares.apply_typed (σ := .prop) (declares.apply_typed (σ := .prop) (declares.sym_typed .or) (ih1 s)) (ih2 s)
+  | imp _ _ ih1 ih2 => intro _ _ _ s; exact declares.apply_typed (σ := .prop) (declares.apply_typed (σ := .prop) (declares.sym_typed .imp) (ih1 s)) (ih2 s)
+  | not _ ih => intro _ _ _ s; exact declares.apply_typed (σ := .prop) (declares.sym_typed .not) (ih s)
+  | @eq _ τ _ _ ihl ihr => intro _ _ _ s; exact declares.apply_typed (declares.apply_typed (declares.eq_typed τ) (ihl s)) (ihr s)
+  | @all σ _ _ ih => intro _ _ _ s; exact declares.apply_typed (declares.quantifier_typed (s := .all) rfl σ) (declares.lam_typed (ih (s.extendObj (.refl _))))
+  | @ex σ _ _ ih => intro _ _ _ s; exact declares.apply_typed (declares.quantifier_typed (s := .ex) rfl σ) (declares.lam_typed (ih (s.extendObj (.refl _))))
 
 /-- **One step keeps the coding**, for a term typed in a well-formed context of
 hypotheses with objects.  A β-step substitutes a proof for a hypothesis or the
@@ -765,93 +619,76 @@ theorem PreCoded.step : ∀ {Γ Θ : Ctx Base} {ρ : HOL.Rename Base Γ Θ} {M :
   have headed := STTfa.orthogonal.leftAlgebraic.headed
   intro Γ Θ ρ M coded
   induction coded with
-  | hyp _ =>
-      intro context A M' _ _ _ step
-      exact absurd step.var_inv (RootStep.not_var headed)
-  | @lamHyp Γ Θ ρ domain body shape bodyCoded ih =>
-      intro context A M' shaped wellFormed typed step
+  | hyp _ => intro _ _ _ _ _ _ step; exact absurd step.var_inv (RootStep.not_var headed)
+  | @lamHyp _ _ _ _ _ shape bodyCoded ih =>
+      intro _ _ _ shaped wellFormed typed step
       obtain ⟨_, _, _, _, domainTyped, _, _, bodyTyped, _⟩ := typed.lam_inv
-      rcases step.lam_inv with root | ⟨domain', inner, rfl⟩ | ⟨body', inner, rfl⟩
+      rcases step.lam_inv with root | ⟨_, inner, rfl⟩ | ⟨_, inner, rfl⟩
       · exact absurd root (RootStep.not_lam headed)
       · exact .lamHyp (shape.step inner) bodyCoded
-      · exact .lamHyp shape (ih (shaped.extendHyp (ProofLike.of_shape shape))
-          (.cons wellFormed domainTyped) bodyTyped inner)
-  | @lamObj Γ Θ ρ σ domain body reduces bodyCoded ih =>
-      intro context A M' shaped wellFormed typed step
+      · exact .lamHyp shape (ih (shaped.extendHyp (ProofLike.of_shape shape)) (.cons wellFormed domainTyped) bodyTyped inner)
+  | @lamObj _ _ _ σ _ _ reduces bodyCoded ih =>
+      intro _ _ _ shaped wellFormed typed step
       obtain ⟨_, _, _, _, domainTyped, _, _, bodyTyped, _⟩ := typed.lam_inv
-      rcases step.lam_inv with root | ⟨domain', inner, rfl⟩ | ⟨body', inner, rfl⟩
+      rcases step.lam_inv with root | ⟨_, inner, rfl⟩ | ⟨_, inner, rfl⟩
       · exact absurd root (RootStep.not_lam headed)
       · exact .lamObj σ (reduces.tail inner) bodyCoded
-      · exact .lamObj σ reduces (ih (shaped.extendObj (.symm _ _ reduces.conv))
-          (.cons wellFormed domainTyped) bodyTyped inner)
-  | @appProof Γ Θ ρ function argument functionCoded argumentCoded ihFunction ihArgument =>
-      intro context A M' shaped wellFormed typed step
-      obtain ⟨domain, bodyType, functionTyped, argumentTyped, _⟩ := typed.app_inv
-      rcases step.app_inv with root | ⟨function', inner, rfl⟩ | ⟨argument', inner, rfl⟩
-      · obtain ⟨D, body, arg, same, rfl⟩ :=
-          rootStep_headless headed root (by simp [headConst, functionCoded.headConst_none])
+      · exact .lamObj σ reduces (ih (shaped.extendObj (.symm _ _ reduces.conv)) (.cons wellFormed domainTyped) bodyTyped inner)
+  | @appProof _ _ ρ _ argument functionCoded argumentCoded ihF ihA =>
+      intro _ _ _ shaped wellFormed typed step
+      obtain ⟨_, _, functionTyped, argumentTyped, _⟩ := typed.app_inv
+      rcases step.app_inv with root | ⟨_, inner, rfl⟩ | ⟨_, inner, rfl⟩
+      · obtain ⟨_, _, _, same, rfl⟩ := rootStep_headless headed root (by simp [headConst, functionCoded.headConst_none])
         cases same
         obtain ⟨_, _, _, _, _, _, _, _, lamConv⟩ := functionTyped.lam_inv
         have lamDomain := conv_pi_domain (conv_proofTheory lamConv)
         cases functionCoded with
         | lamHyp _ bodyCoded =>
-            refine bodyCoded.substHyp ρ 0 argument argumentCoded (fun v => ?_) ?_
-            · show subst 0 argument (.var (varIndex (ρ v) + 1)) = .var (varIndex (ρ v))
-              simp [LFTyping.subst]
-            · intro index notObject differs τ v same
-              obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero differs
-              have : varIndex (ρ v) = i := by simpa using same
-              exact notObject v (by simp [varIndex, this])
-        | lamObj σ toD _ =>
+            refine bodyCoded.substHyp ρ 0 argument argumentCoded
+              (fun v => by show subst 0 argument (.var (varIndex (ρ v) + 1)) = .var (varIndex (ρ v)); simp [LFTyping.subst])
+              fun index notObject differs _ v same => by
+                obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero differs
+                have : varIndex (ρ v) = i := by simpa using same
+                exact notObject v (by simp [varIndex, this])
+        | lamObj _ toD _ =>
             exact absurd (.symm _ _ toD.conv)
-              (((argumentCoded.proofLike shaped argumentTyped).of_conv lamDomain).not_conv_objTree
-                (El_objTree names _))
-      · exact .appProof (ihFunction shaped wellFormed functionTyped inner) argumentCoded
-      · exact .appProof functionCoded (ihArgument shaped wellFormed argumentTyped inner)
-  | @appObj Γ Θ ρ function argument σ witness core functionCoded reduces ihFunction =>
-      intro context A M' shaped wellFormed typed step
-      obtain ⟨domain, bodyType, functionTyped, argumentTyped, _⟩ := typed.app_inv
+              (((argumentCoded.proofLike shaped argumentTyped).of_conv lamDomain).not_conv_objTree (El_objTree names _))
+      · exact .appProof (ihF shaped wellFormed functionTyped inner) argumentCoded
+      · exact .appProof functionCoded (ihA shaped wellFormed argumentTyped inner)
+  | @appObj _ _ ρ _ argument σ witness core functionCoded reduces ihF =>
+      intro context _ _ shaped wellFormed typed step
+      obtain ⟨domain, _, functionTyped, argumentTyped, _⟩ := typed.app_inv
       have argumentObject : LambdaPiModulo (sttfaProofTheory e) context argument (e.El (e.code σ)) :=
-        sttfa_typePreservation names wellFormed (translate_typed_shaped names witness shaped)
-          (reduces_toProofTheory reduces)
-      have domainConv : Conv STTfa.theory domain (e.El (e.code σ)) :=
-        proofTheory_unique argumentTyped argumentObject
-      rcases step.app_inv with root | ⟨function', inner, rfl⟩ | ⟨argument', inner, rfl⟩
-      · obtain ⟨D, body, arg, same, rfl⟩ :=
-          rootStep_headless headed root (by simp [headConst, functionCoded.headConst_none])
+        sttfa_typePreservation names wellFormed (translate_typed_shaped names witness shaped) (reduces_toProofTheory reduces)
+      have domainConv : Conv STTfa.theory domain (e.El (e.code σ)) := proofTheory_unique argumentTyped argumentObject
+      rcases step.app_inv with root | ⟨_, inner, rfl⟩ | ⟨_, inner, rfl⟩
+      · obtain ⟨_, _, _, same, rfl⟩ := rootStep_headless headed root (by simp [headConst, functionCoded.headConst_none])
         cases same
         obtain ⟨_, _, _, _, _, _, _, _, lamConv⟩ := functionTyped.lam_inv
         have lamDomain := conv_pi_domain (conv_proofTheory lamConv)
         cases functionCoded with
-        | lamHyp shape _ =>
-            exact absurd (.trans _ _ _ lamDomain domainConv) (shape.not_conv_objTree' (El_objTree names _))
+        | lamHyp shape _ => exact absurd (.trans _ _ _ lamDomain domainConv) (shape.not_conv_objTree' (El_objTree names _))
         | lamObj σ' toD bodyCoded =>
             have sameDecoding : Encoding.elNF names.base σ' = Encoding.elNF names.base σ :=
               sttfa_normal_conv_eq (names.hub.elNF_normal σ') (names.hub.elNF_normal σ)
                 (.trans _ _ _ (.symm _ _ (El_conv_elNF names σ'))
-                  (.trans _ _ _ toD.conv (.trans _ _ _ lamDomain
-                    (.trans _ _ _ domainConv (El_conv_elNF names σ)))))
-            obtain rfl := Encoding.elNF_injective names.base names.hub.elAt_injective
-              names.hub.elAt_not_pi sameDecoding
+                  (.trans _ _ _ toD.conv (.trans _ _ _ lamDomain (.trans _ _ _ domainConv (El_conv_elNF names σ)))))
+            obtain rfl := Encoding.elNF_injective names.base names.hub.elAt_injective names.hub.elAt_not_pi sameDecoding
             refine bodyCoded.substObj ρ (HOL.Subst.single witness) 0 argument (HOL.CoreSubst.single core)
-              (fun v => ?_) ?_
-            · cases v with
-              | vz =>
-                  show Reduces STTfa.theory (e.translate (HOL.rename ρ witness)) (subst 0 argument (.var 0))
-                  simpa [LFTyping.subst] using reduces
-              | vs w =>
-                  show Reduces STTfa.theory (.var (varIndex (ρ w)))
-                    (subst 0 argument (.var (varIndex (ρ w) + 1)))
-                  rw [show subst 0 argument (.var (varIndex (ρ w) + 1)) = .var (varIndex (ρ w)) by
-                    simp [LFTyping.subst]]
-            · intro index notObject
-              cases index with
-              | zero => exact absurd rfl (notObject .vz)
-              | succ index =>
-                  refine ⟨by omega, fun {τ} v same => ?_⟩
-                  have : varIndex (ρ v) = index := by simpa using same
-                  exact notObject (.vs v) (by simp [HOL.Rename.lift, varIndex, this])
-      · exact .appObj witness core (ihFunction shaped wellFormed functionTyped inner) reduces
+              (fun v => by
+                cases v with
+                | vz => show Reduces STTfa.theory (e.translate (HOL.rename ρ witness)) (subst 0 argument (.var 0)); simpa [LFTyping.subst] using reduces
+                | vs w =>
+                    show Reduces STTfa.theory (.var (varIndex (ρ w))) (subst 0 argument (.var (varIndex (ρ w) + 1)))
+                    rw [show subst 0 argument (.var (varIndex (ρ w) + 1)) = .var (varIndex (ρ w)) by simp [LFTyping.subst]])
+              fun index notObject => by
+                cases index with
+                | zero => exact absurd rfl (notObject .vz)
+                | succ index =>
+                    refine ⟨by omega, fun v same => ?_⟩
+                    have : varIndex (ρ v) = index := by simpa using same
+                    exact notObject (.vs v) (by simp [HOL.Rename.lift, varIndex, this])
+      · exact .appObj witness core (ihF shaped wellFormed functionTyped inner) reduces
       · exact .appObj witness core functionCoded (reduces.tail inner)
 
 /-- **Reduction keeps the coding**, for a term typed in a well-formed context of
@@ -875,17 +712,14 @@ theorem PreCoded.toCoded : ∀ {Γ Θ : Ctx Base} {ρ : HOL.Rename Base Γ Θ} {
   induction coded with
   | hyp notObject => intro _; exact .hyp notObject
   | lamHyp shape _ ih => intro normal; exact .lamHyp shape (ih (normal_lam_body normal))
-  | @lamObj Γ Θ ρ σ domain body reduces _ ih =>
+  | @lamObj _ _ _ σ domain _ reduces _ ih =>
       intro normal
       have same : domain = Encoding.elNF names.base σ :=
         sttfa_normal_conv_eq (normal_lam_domain normal) (names.hub.elNF_normal σ)
           (.trans _ _ _ (.symm _ _ reduces.conv) (El_conv_elNF names σ))
-      subst same
-      exact .lamObj σ (ih (normal_lam_body normal))
-  | appProof _ _ ihFunction ihArgument =>
-      intro normal
-      exact .appProof (ihFunction (normal_app_function normal)) (ihArgument (normal_app_argument normal))
-  | @appObj Γ Θ ρ function argument σ witness core _ reduces ihFunction =>
+      subst same; exact .lamObj σ (ih (normal_lam_body normal))
+  | appProof _ _ ihF ihA => intro n; exact .appProof (ihF (normal_app_function n)) (ihA (normal_app_argument n))
+  | @appObj _ _ ρ _ argument _ witness core _ reduces ihF =>
       intro normal
       have normalForm := names.hub.translate_normalForm
         (HOL.BetaNormalization.star_rename ρ (nf_reduces witness))
@@ -894,7 +728,7 @@ theorem PreCoded.toCoded : ∀ {Γ Θ : Ctx Base} {ρ : HOL.Rename Base Γ Θ} {
         normal_form_unique STTfa.confluent reduces (normal_app_argument normal) normalForm.1 normalForm.2
       subst same
       exact .appObj (nf witness) (HOL.Term.isCore_of_reducesStar (nf_reduces witness) core)
-        (ihFunction (normal_app_function normal))
+        (ihF (normal_app_function normal))
 
 end Closure
 
@@ -914,36 +748,24 @@ theorem compile_preCoded : ∀ {Γ : Ctx Base} {Δ : List (Formula Const Γ)} {�
       PreCoded e (@L.toRename) (compile e "eps" d L hypVar) := by
   intro Γ Δ φ d
   induction d with
-  | hyp occurrence =>
-      intro _ L hypVar avoid
-      exact .hyp fun v same => avoid occurrence v same
-  | @impI Γ Δ premise conclusion body ih =>
-      intro core L hypVar avoid
-      refine .lamHyp (.eps _) (ih core (L.hyp premise) _ ?_)
-      intro i σ v
-      refine Fin.cases ?_ (fun j => ?_) i
-      · simp [Layout.toRename, varIndex]
-      · simp only [Fin.cases_succ, Layout.toRename, varIndex]
-        exact fun same => avoid j v (Nat.succ_injective same)
-  | impE function argument ihFunction ihArgument =>
-      intro core L hypVar avoid
-      exact .appProof (ihFunction core.1 L hypVar avoid) (ihArgument core.2 L hypVar avoid)
-  | @allI Γ Δ σ body inner ih =>
-      intro core L hypVar avoid
-      refine .lamObj σ .refl (ih core (L.obj σ) _ ?_)
-      intro i τ v
+  | hyp occ => intro _ _ _ avoid; exact .hyp fun v h => avoid occ v h
+  | @impI _ _ premise _ _ ih =>
+      intro core L _ avoid
+      refine .lamHyp (.eps _) (ih core (L.hyp premise) _ fun i _ v => ?_)
+      refine Fin.cases (by simp [Layout.toRename, varIndex]) (fun j same => ?_) i
+      simp only [Fin.cases_succ, Layout.toRename, varIndex] at same
+      exact avoid j v (Nat.succ_injective same)
+  | impE _ _ ihF ihA => intro core L hV avoid; exact .appProof (ihF core.1 L hV avoid) (ihA core.2 L hV avoid)
+  | @allI _ _ σ _ _ ih =>
+      intro core L _ avoid
+      refine .lamObj σ .refl (ih core (L.obj σ) _ fun _ _ v => ?_)
       cases v with
       | vz => simp [Layout.toRename, HOL.Rename.lift, varIndex]
-      | vs w =>
-          simp only [Layout.toRename, HOL.Rename.lift, varIndex]
-          exact fun same => avoid _ w (Nat.succ_injective same)
-  | @allE Γ Δ σ body t function ih =>
-      intro core L hypVar avoid
-      refine .appObj t core.1 (ih core.2 L hypVar avoid) ?_
-      rw [Layout.place_translate e L t]
-  | convert _ inner ih =>
-      intro core L hypVar avoid
-      exact ih core L hypVar avoid
+      | vs w => simp only [Layout.toRename, HOL.Rename.lift, varIndex]; exact fun h => avoid _ w (Nat.succ_injective h)
+  | @allE _ _ _ _ t _ ih =>
+      intro core L hV avoid
+      refine .appObj t core.1 (ih core.2 L hV avoid) (by rw [Layout.place_translate e L t])
+  | convert _ _ ih => intro core L hV avoid; exact ih core L hV avoid
 
 end Compiled
 
@@ -955,11 +777,10 @@ include names
 
 theorem reduces_fromProofTheory {a b : LF.Term} (reduces : Reduces (sttfaProofTheory e) a b) :
     Reduces STTfa.theory a b := by
+  let _ := names
   induction reduces with
   | refl => exact .refl
-  | tail _ step ih =>
-      rw [step_proofTheory] at step
-      exact ih.tail step
+  | tail _ step ih => rw [step_proofTheory] at step; exact ih.tail step
 
 /-- **Every normal form of a compiled proof is coded**, when its ∀-witnesses are
 core: for proofs with free objects, in the context of the decodings of the
@@ -975,7 +796,7 @@ theorem compile_normalForms_coded_open {Γ : Ctx Base} {φ : Formula Const Γ}
     clear typed reduces normal core d φ
     induction Γ with
     | nil => exact .nil
-    | cons σ Γ ih => exact .cons ih (proofs.toDeclares.El_code_typed σ)
+    | cons σ _ ih => exact .cons ih (proofs.toDeclares.El_code_typed σ)
   have coded := (compile_preCoded (e := e) d core (.base Γ) Fin.elim0 (fun i => i.elim0)).reduces
     names (shapedCtx_objects Γ) wellFormed typed (reduces_fromProofTheory names reduces)
   rw [step_proofTheory] at normal
@@ -1004,8 +825,7 @@ theorem sttfa_round_trip_normalForms {φ : Formula Const []} (coreφ : φ.isCore
   have proofs := sttfaProofHub e names.el names.arrow names.imp names.all names.fresh names.typeFresh
   have typed := sttfa_typePreservation names .nil (proofs.theorem_typed d) reduces
   exact ⟨coded, typed,
-    sttfa_adequate_coded names (Δ := []) (fun _ member => absurd member List.not_mem_nil) coreφ
-      coded normal typed⟩
+    sttfa_adequate_coded names (Δ := []) (fun _ m => absurd m List.not_mem_nil) coreφ coded normal typed⟩
 
 end RoundTrip
 

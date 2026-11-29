@@ -4,17 +4,22 @@ import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
 /-!
 # The generated logic of a presentation whose instances read their type contexts
 
-`SortedEquationInstance` supplies the disciplined equation theory and the
-operational theory built on it.  This module carries that theory up to the OSLF
-layer: the frame of predicates it selects, the formula semantics read in that
-frame, and the bridges to the permissive reading.
+`SortedEquationInstance` supplies the disciplined equation theory -- instances
+read at the sorts of their places, closed over the typed steps of closed terms --
+and the operational theory built on it.  This module carries that theory up to
+the OSLF layer: the frame of predicates it selects, the formula semantics read
+in that frame, and the bridges to the permissive reading.
 
-The bridges run one way only, and that is the point.  A predicate invariant
-under the permissive theory is invariant under the disciplined one, because the
-disciplined equivalence is smaller; the converse fails, and a presentation whose
-equations are instantiated without regard to their declared sorts is where it
-fails.  So the disciplined frame is strictly larger, and the extra predicates
-are exactly the ones a sort distinction supplies.
+The bridges run one way only, and that is the point.  On a presentation whose
+equations move no value across a binder (`EquationsDepthAligned`), a predicate
+invariant under the permissive theory is invariant under the disciplined one,
+because the disciplined equivalence is smaller there; the converse fails, and a
+presentation whose equations are instantiated without regard to their declared
+sorts is where it fails.  So the disciplined frame is strictly larger, and the
+extra predicates are exactly the ones a sort distinction supplies.  An equation
+that moves a value across a binder is instantiated by the disciplined theory with
+the value lifted and by the permissive one without, so there the two theories
+are not nested.
 -/
 
 set_option autoImplicit false
@@ -39,31 +44,35 @@ def langSortedSemanticReducesUsing (relEnv : RelationEnv) (lang : LanguageDef)
     (source target : Pattern) : Prop :=
   (langSortedGSLTUsing relEnv lang).Step source target
 
-/-- Every disciplined step is a step of the permissive theory. -/
+/-- On equations that move no value across a binder, every disciplined step is
+a step of the permissive theory. -/
 theorem langSemanticReducesUsing_of_sorted
-    {relEnv : RelationEnv} {lang : LanguageDef} {source target : Pattern}
+    {relEnv : RelationEnv} {lang : LanguageDef} (aligned : EquationsDepthAligned lang)
+    {source target : Pattern}
     (step : langSortedSemanticReducesUsing relEnv lang source target) :
     langSemanticReducesUsing relEnv lang source target :=
-  stepModuloEquations_of_sorted step
+  stepModuloEquations_of_sorted aligned step
 
 /-- Atomic observations of the disciplined logic. -/
 abbrev SortedEquationAtomSemUsing (relEnv : RelationEnv) (lang : LanguageDef) :=
   String → EquationPredicate (langSortedGSLTUsing relEnv lang)
 
 /-- **A predicate of the permissive logic is a predicate of the disciplined
-one.**  The disciplined equivalence is smaller, so invariance under it is a
-weaker demand. -/
+one**, on equations that move no value across a binder.  The disciplined
+equivalence is smaller there, so invariance under it is a weaker demand. -/
 def sortedEquationPredicate (relEnv : RelationEnv) (lang : LanguageDef)
+    (aligned : EquationsDepthAligned lang)
     (predicate : EquationPredicate (langGSLTUsing relEnv lang)) :
     EquationPredicate (langSortedGSLTUsing relEnv lang) :=
   ⟨predicate.1, fun _ _ equivalent =>
-    predicate.2 (equationEquiv_of_sortedEquationEquiv equivalent)⟩
+    predicate.2 (equationEquiv_of_sortedEquationEquiv aligned equivalent)⟩
 
 /-- The same, at a whole family of atomic observations. -/
 def sortedEquationAtomSemUsing (relEnv : RelationEnv) (lang : LanguageDef)
+    (aligned : EquationsDepthAligned lang)
     (interpretation : EquationAtomSemUsing relEnv lang) :
     SortedEquationAtomSemUsing relEnv lang :=
-  fun atom => sortedEquationPredicate relEnv lang (interpretation atom)
+  fun atom => sortedEquationPredicate relEnv lang aligned (interpretation atom)
 
 /-- **The frame of the disciplined generated logic**: the predicates its
 equations cannot see past, closed under arbitrary intersection and carrying the
@@ -90,12 +99,13 @@ def sortedEquationFrameUsing (relEnv : RelationEnv) (lang : LanguageDef) :
     exact ⟨representative, equivalent, weaker representative holds⟩
 
 /-- **Every predicate of the permissive frame is a predicate of the disciplined
-one.** -/
+one**, on equations that move no value across a binder. -/
 theorem mem_sortedEquationFrame_of_mem_equationFrame
-    (relEnv : RelationEnv) (lang : LanguageDef) (predicate : Pattern → Prop)
+    (relEnv : RelationEnv) (lang : LanguageDef) (aligned : EquationsDepthAligned lang)
+    (predicate : Pattern → Prop)
     (member : (equationFrameUsing relEnv lang).Mem predicate) :
     (sortedEquationFrameUsing relEnv lang).Mem predicate :=
-  fun _ _ equivalent => member (equationEquiv_of_sortedEquationEquiv equivalent)
+  fun _ _ equivalent => member (equationEquiv_of_sortedEquationEquiv aligned equivalent)
 
 /-- Formula semantics read in the disciplined frame. -/
 def langSortedSemUsing (relEnv : RelationEnv) (lang : LanguageDef)

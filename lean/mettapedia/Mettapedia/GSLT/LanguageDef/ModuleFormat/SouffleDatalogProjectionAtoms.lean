@@ -54,7 +54,7 @@ theorem result_instantiated (sites name before after srcTerms : Pattern) (values
 theorem step (environment : Engine.RelationEnv) (name before after srcTerms : Pattern) (values : List Pattern)
     (projected : Reference.terms? srcTerms = some values) :
     ReferenceStep.Step environment language (call (source name before after srcTerms)) (result name values) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨26,rule,rule_at,initial name before after srcTerms,?_,extended name before after srcTerms values,?_,
     result_instantiated _ _ _ _ _ _⟩
   · rw [match_source]

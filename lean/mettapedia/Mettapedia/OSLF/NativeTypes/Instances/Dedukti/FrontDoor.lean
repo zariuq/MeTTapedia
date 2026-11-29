@@ -28,8 +28,8 @@ namespace Mettapedia.OSLF.NativeTypes.Instances.Dedukti
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.Match (captureDepth captureDepthList)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ruleAligned ReferenceProfile extraNotDeeper extraNotDeeperList
-  extraSites premiseAligned captureSites contextualStep_iff_step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ruleAligned readsByCapture ReferenceProfile extraNotDeeper
+  extraNotDeeperList extraSites premiseAligned captureSites contextualStep_iff_step)
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic
 open Mettapedia.GSLT.Dedukti
 open Mettapedia.GSLT.Dedukti.Language (dkLanguage fixedRules declaredRule Presents encode step_encode_iff nameRule)
@@ -75,11 +75,12 @@ theorem extraNotDeeperList_nil (lhs : Pattern) : ∀ (depth : ℕ) (patterns : L
       Bool.and_self]
 end
 
-/-- **A rule with no premise is aligned.** -/
-theorem ruleAligned_of_premises_nil {rule : Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule} (none : rule.premises = []) :
-    ruleAligned rule = true := by
+/-- **A rule with no premise and no binding declaration is aligned.** -/
+theorem ruleAligned_of_premises_nil {rule : Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule} (none : rule.premises = [])
+    (undeclared : rule.bindings = Option.none) : ruleAligned rule = true := by
   have sites : extraSites rule = [] := by simp [extraSites, none]
-  simp only [ruleAligned, none, List.all_nil, Bool.true_and, sites, extraNotDeeper_nil]
+  have reads : readsByCapture rule = true := by simp [readsByCapture, undeclared]
+  simp only [ruleAligned, reads, none, List.all_nil, Bool.true_and, sites, extraNotDeeper_nil]
 
 theorem fixedRules_aligned : fixedRules.all ruleAligned = true := by decide +kernel
 
@@ -89,7 +90,7 @@ theorem profile (names : List String) (rules : List DkRule) : ReferenceProfile (
   rcases List.mem_append.mp member with fixed | declared
   · exact List.all_eq_true.mp fixedRules_aligned rule fixed
   · obtain ⟨index, bound, rfl⟩ := List.mem_mapIdx.mp declared
-    exact ruleAligned_of_premises_nil rfl
+    exact ruleAligned_of_premises_nil rfl rfl
 
 theorem equationFree (names : List String) (rules : List DkRule) :
     (dkLanguage names rules).isEquationFree = true := by

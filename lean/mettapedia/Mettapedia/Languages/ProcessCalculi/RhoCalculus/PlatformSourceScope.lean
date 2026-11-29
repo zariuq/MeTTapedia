@@ -361,9 +361,8 @@ theorem coerced_in_formula (relEnv : RelationEnv) :
 `PlatformEquationDiscipline` records that the permissive equation theory of this
 presentation equates every term with a quote, so a bound stated up to those
 equations rules nothing out.  The disciplined theory does not, and the chain
-lives there too: the derived collection laws are generators of it unchanged, so
-the singleton law the recursive step consumes is available without a second
-argument. -/
+lives there too: the singleton law the recursive step consumes is a law of the
+algebra's category, and it is read at a closed place of that category. -/
 
 section Sorted
 
@@ -371,18 +370,26 @@ variable (relEnv : RelationEnv)
 
 /-- The same atoms, admitted to the disciplined logic. -/
 def sortedAtoms : SortedEquationAtomSemUsing relEnv platform :=
-  sortedEquationAtomSemUsing relEnv platform (atoms relEnv)
+  sortedEquationAtomSemUsing relEnv platform
+    Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformEquationDiscipline.platform_depthAligned (atoms relEnv)
+
+/-- A singleton bag of a process is a process, and the singleton law of the
+parallel algebra relates it to its element at a closed place of sort `Proc`. -/
+theorem sorted_singleton {element : Pattern}
+    (typed : HasSort platform FreeTypeContext.empty [] element "Proc") :
+    (langSortedGSLTUsing relEnv platform).Equiv
+      (.collection .hashBag [element] none) element :=
+  sortedDerivedInstance_equivalent
+    (SortedDerivedInstance.singleton (parDeclaration_isAlgebra [2]) rfl rfl typed)
+    (HasType.collectionConstructor (parDeclaration_mem [2]) rfl (.cons typed (.nil _ _)))
 
 /-- **The singleton law, in the disciplined theory**, at every link of the
-chain.  The derived laws carry their own sorting judgement, so the discipline
-leaves them alone. -/
+chain. -/
 theorem chain_sorted_singleton (step : Nat) :
     (langSortedGSLTUsing relEnv platform).Equiv
       (.collection .hashBag [.apply dropLabel [chain step]] none)
       (.apply dropLabel [chain step]) :=
-  sortedDerivedInstance_equivalent
-    (DerivedInstance.singleton (parDeclaration_isAlgebra [2]) rfl
-      (drop_chain_sortedParts [2] step))
+  sorted_singleton relEnv (drop_hasSort [2] (chain_sorted [2] step))
 
 /-- **And the whole chain is in the scope read in the disciplined frame.**  With
 `PlatformEquationDiscipline.stop_not_in_sortedScope`, one frame now carries both
@@ -431,21 +438,19 @@ theorem sorted_frame_separates (step : Nat) :
 /-- The part atoms, admitted to the disciplined logic. -/
 def sortedPartAtoms : SortedEquationAtomSemUsing relEnv platform :=
   sortedEquationAtomSemUsing relEnv platform
+    Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformEquationDiscipline.platform_depthAligned
     (Mettapedia.OSLF.Framework.ScopeComparison.equationPartAtoms
       relEnv platform leftPart rightPart)
 
 /-- **The disciplined singleton law at every name of the hand-written scope.**
 The sorting judgement is the induction on the grammar above; the law itself is
-the presentation's, and the discipline leaves the derived laws alone. -/
+the presentation's, read at a closed place of the algebra's category. -/
 theorem platform_sorted_singletonDrop :
     ∀ name, generatedScope leftPart rightPart name →
       (langSortedGSLTUsing relEnv platform).Equiv
         (Mettapedia.OSLF.Framework.ScopeComparison.part (drop name)) (drop name) :=
   fun name member =>
-    sortedDerivedInstance_equivalent
-      (DerivedInstance.singleton (parDeclaration_isAlgebra [2]) rfl
-        (bag_sortedParts [2]
-          (.cons (drop_hasSort [2] (generatedScope_hasSort name member)) (.nil _ _))))
+    sorted_singleton relEnv (drop_hasSort [2] (generatedScope_hasSort name member))
 
 /-- **And the hand-written fixed point is inside the formula's reading in the
 disciplined frame.**  The tree had this containment only in the frame whose

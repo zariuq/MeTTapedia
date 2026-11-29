@@ -44,10 +44,59 @@
 (= (write-facts $dir $out)
    (let* (($all (entries (fs:open-directory $dir) ()))
           ($names (sort-names (proof-names $all))) ($lemmas (sort-names (lemma-names $all))))
-     (fs:write $out (str:join "" (append-lists (fact-lines "TypingProof" $names) (fact-lines "LemmaProof" $lemmas))))))
+     (fs:write $out (str:join "" (append-lists (fact-lines "TypingProof" $names)
+                                   (append-lists (assumes-lines $dir $names) (fact-lines "LemmaProof" $lemmas)))))))
 (= (fact-lines $kind $ns)
    (if (== $ns ()) ()
        (cons-atom (format-args "({} {})\n" ($kind (car-atom $ns))) (fact-lines $kind (cdr-atom $ns)))))
+; The variables a typing proof introduces without assuming their membership: its opening
+; steps (let x. or let x y., and assume H: x :e A. or assume H: nat_p u.) in order, each
+; let's variables counted from 0; a variable no assume of the opening steps names is bare.
+; The statement states no premise for a proof argument whose variable is bare.
+(= (assumes-lines $dir $names)
+   (if (== $names ()) ()
+       (let* (($n (car-atom $names))
+              ($words (str:split-whitespace (fs:read-text (format-args "{}/{}_In.mgproof" ($dir $n)))))
+              ($intro (opening $words () ())))
+         (append-lists (bare-lines $n (car-atom $intro) (car-atom (cdr-atom $intro)) 0) (assumes-lines $dir (cdr-atom $names))))))
+; (LETS ASSUMED): the variables in order (last first) and the names assumed.
+(= (opening $ws $lets $assumed)
+   (if (== $ws ()) ($lets $assumed)
+       (if (== (car-atom $ws) "let") (opening-let (cdr-atom $ws) $lets $assumed)
+           (if (== (car-atom $ws) "assume") (opening-assume (cdr-atom $ws) $lets $assumed)
+               ($lets $assumed)))))
+(= (opening-let $ws $lets $assumed)
+   (if (== $ws ()) ($lets $assumed)
+       (let $w (car-atom $ws)
+         (case (str:find $w ":")
+           (((TextNotFound $_)
+             (if (str:ends-with $w ".")
+                 (opening (cdr-atom $ws) (cons-atom (str:byte-slice $w 0 (- (str:byte-length $w) 1)) $lets) $assumed)
+                 (opening-let (cdr-atom $ws) (cons-atom $w $lets) $assumed)))
+            ; a typed variable (let F:set -> set.): its name, its type to the full stop
+            ($at (opening (claim-end $ws) (cons-atom (str:byte-slice $w 0 (typed-name-end $at)) $lets) $assumed)))))))
+(= (typed-name-end $at) (case $at (((TextAt $i) $i) ($i $i))))
+(= (opening-assume $ws $lets $assumed)
+   (if (== $ws ()) ($lets $assumed)
+       (let* (($t1 (cdr-atom $ws)) ($x (if (== $t1 ()) None (assumed-name $t1))))
+         (opening (claim-end $ws) $lets (if (== $x None) $assumed (cons-atom $x $assumed))))))
+; "x :e A" or "nat_p u": the variable the claim is about.
+(= (assumed-name $t1)
+   (if (== (car-atom $t1) "nat_p") (if (== (cdr-atom $t1) ()) None (strip-dot (car-atom (cdr-atom $t1))))
+       (if (== (cdr-atom $t1) ()) None (if (== (car-atom (cdr-atom $t1)) ":e") (car-atom $t1) None))))
+(= (strip-dot $w) (if (str:ends-with $w ".") (str:byte-slice $w 0 (- (str:byte-length $w) 1)) $w))
+; The words after an assume's claim: past the word that ends it with a full stop.
+(= (claim-end $ws)
+   (if (== $ws ()) () (if (str:ends-with (car-atom $ws) ".") (cdr-atom $ws) (claim-end (cdr-atom $ws)))))
+(= (bare-lines $n $lets $assumed $i)
+   (bare-in $n (reverse-list $lets ()) $assumed 0))
+(= (bare-in $n $vs $assumed $i)
+   (if (== $vs ()) ()
+       (let $rest (bare-in $n (cdr-atom $vs) $assumed (+ $i 1))
+         (if (member-name (car-atom $vs) $assumed) $rest
+             (cons-atom (format-args "(TypingProofUnassumed {} {})\n" ($n $i)) $rest)))))
+(= (member-name $x $xs) (if (== $xs ()) False (if (== (car-atom $xs) $x) True (member-name $x (cdr-atom $xs)))))
+(= (reverse-list $xs $acc) (if (== $xs ()) $acc (reverse-list (cdr-atom $xs) (cons-atom (car-atom $xs) $acc))))
 
 ; Each marker line is replaced by its proof, without its final newlines.
 (= (strip-newlines $t)

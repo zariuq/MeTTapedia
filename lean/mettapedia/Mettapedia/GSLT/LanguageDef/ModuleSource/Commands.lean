@@ -10,14 +10,19 @@ scoped syntax categories, and a module written in a Lean file, or read from a `.
 to `ModuleSource.Module` data and to its `LanguageDef`. Rows inside blocks are the rows of
 `languageDef!`, written the same way.
 
-- `Module X { … }` in a Lean file defines `X.module`, `X.library` and `X.language`;
+- `Module X { … }` in a Lean file defines `X.module`, `X.library`, `X.language` and `X.relations`, the
+  signatures inferred for the relations its premises query;
 - `#module import "…" as u Module X { … }` does the same for a module with imports;
 - `#module_file "path/X.module"` reads a file, `import` lines included, and defines the same;
-- `import "UnivAlg.module" as u` makes `u.T` name the theory `T` of the module `UnivAlg`, which
-  must already be defined, in Lean or by `#module_file`.
+- `import "UnivAlg.module" as u` makes `u.T` name the theory `T` of the module read from a file
+  named `UnivAlg.module`, which must already be defined, by `#module_file` or `#module_tree`; a
+  module written in Lean, `Module X { … }`, counts as read from `X.module`.
 
 The words of the format (`Module`, `Theory`, `Types`, …) are not reserved, so names such as
-Mathlib's `Module` keep working in files that import this one.
+Mathlib's `Module` keep working in files that import this one. A `.module` file is read with the
+format's own tokens alone, as its grammar `metta/gslt/module/module_v1.cf` reads it: a word is a
+name unless the format reserves it, so words that only Lean reserves, such as `prefix` or `Type`,
+are names there.
 -/
 
 set_option autoImplicit false
@@ -46,7 +51,6 @@ declare_syntax_cat moduleInductiveConstructor
 declare_syntax_cat moduleInductiveFamily
 
 scoped syntax:max ident : moduleInductiveTerm
-scoped syntax:max "Type" : moduleInductiveTerm
 scoped syntax:max "(" moduleInductiveTerm ")" : moduleInductiveTerm
 scoped syntax:70 moduleInductiveTerm:70 moduleInductiveTerm:71 : moduleInductiveTerm
 scoped syntax:30 moduleInductiveTerm:31 "->" moduleInductiveTerm:30 : moduleInductiveTerm
@@ -128,13 +132,29 @@ private def fragment (termRows : Array (TSyntax `langDefTermDecl)) (equationRows
       rewrites { $rewriteRows:langDefRewriteDecl* }
     })
 
-/-- Equations are numbered within their theory. -/
-abbrev Expand := StateT (String × Nat) MacroM
+/-- At most this many rows of a block are written in one declaration. -/
+def rowsPerPart : Nat := 256
+
+/-- The declaration of the `index`-th part of the module `base`: `base.module.part0`, … -/
+def partName (base : Name) (index : Nat) : Name := base ++ `module ++ Name.mkSimple s!"part{index}"
+
+/-- The state of expanding a module. Equations are numbered within their theory (`owner`), `numbered`
+so far. With `split`, the rows of a block of more than `rowsPerPart` rows are set aside, in order, as
+`parts`: fragments declared on their own, so that each declaration of a large module stays small enough
+to compile. -/
+structure Expansion where
+  base : Name
+  split : Bool
+  owner : String
+  numbered : Nat := 0
+  parts : Array Term := #[]
+
+abbrev Expand := StateT Expansion MacroM
 
 private def nextEquation : Expand Ident := do
-  let (owner, count) ← get
-  set (owner, count + 1)
-  pure (mkIdent (Name.mkSimple s!"{owner}:equation:{count}"))
+  let state ← get
+  set { state with numbered := state.numbered + 1 }
+  pure (mkIdent (Name.mkSimple s!"{state.owner}:equation:{state.numbered}"))
 
 private def equationRow : TSyntax `moduleEquation → Expand (TSyntax `langDefEquationDecl)
   | `(moduleEquation| $left:langDefPattern == $right:langDefPattern ;) => do
@@ -186,7 +206,6 @@ private def replacementRow : TSyntax `moduleReplacement → MacroM Term
   | other => Macro.throwErrorAt other "unsupported replacement"
 
 private partial def inductiveTerm : TSyntax `moduleInductiveTerm → MacroM Term
-  | `(moduleInductiveTerm| Type) => `(InductiveSyntax.Term.name "Type")
   | `(moduleInductiveTerm| $label:ident) => `(InductiveSyntax.Term.name $(str label.getId.toString))
   | `(moduleInductiveTerm| ($inner:moduleInductiveTerm)) => inductiveTerm inner
   | `(moduleInductiveTerm| $domain:moduleInductiveTerm -> $codomain:moduleInductiveTerm) => do
@@ -216,6 +235,23 @@ private def inductiveFamily : TSyntax `moduleInductiveFamily → MacroM Term
         $(← listTerm (← constructors.mapM inductiveConstructor)))
   | other => Macro.throwErrorAt other "unsupported inductive family"
 
+/-- The fragments of a block's rows: one, written in place, or one part for each `rowsPerPart` rows. -/
+private def fragmentsOf {α : Type} (rows : Array α) (fragmentOf : Array α → MacroM Term) : Expand (List Term) := do
+  if !(← get).split || rows.size ≤ rowsPerPart then return [← fragmentOf rows]
+  let mut pieces := #[]
+  for index in List.range ((rows.size + rowsPerPart - 1) / rowsPerPart) do
+    let built ← fragmentOf (rows.extract (index * rowsPerPart) ((index + 1) * rowsPerPart))
+    let state ← get
+    pieces := pieces.push (mkIdent (partName state.base state.parts.size) : Term)
+    set { state with parts := state.parts.push built }
+  return pieces.toList
+
+/-- The rows of the given fragments, with `rows` selecting them from each, in order. -/
+private def rowsOf (rows : Ident) : List Term → MacroM Term
+  | [] => `([])
+  | [only] => `($rows $only)
+  | first :: rest => do `($rows $first ++ $(← rowsOf rows rest))
+
 private def blockTerm : TSyntax `moduleBlock → Expand Term
   | `(moduleBlock| Inductives { $families:moduleInductiveFamily* }) => do
       `(Block.inductives $(← listTerm (← families.mapM fun family => (inductiveFamily family : MacroM _))))
@@ -226,18 +262,20 @@ private def blockTerm : TSyntax `moduleBlock → Expand Term
       let rows ← listTerm (← rows.mapM fun row => (exportRow row : MacroM _))
       `(Block.exports $rows)
   | `(moduleBlock| Terms { $rows:langDefTermDecl* }) => do
-      let built ← fragment rows #[] #[]
+      let built ← rowsOf (mkCIdent ``LanguageDef.terms) (← fragmentsOf rows fun chunk => fragment chunk #[] #[])
       let bare ← listTerm ((rows.filterMap declaredBareLabel).map str)
-      `(Block.terms (LanguageDef.terms $built) $bare)
+      `(Block.terms ($built) $bare)
   | `(moduleBlock| Replacements { $rows:moduleReplacement* }) => do
       let rows ← listTerm (← rows.mapM fun row => (replacementRow row : MacroM _))
       `(Block.replacements $rows)
   | `(moduleBlock| Equations { $rows:moduleEquation* }) => do
-      let built ← fragment #[] (← rows.mapM equationRow) #[]
-      `(Block.equations (LanguageDef.equations $built))
+      let built ← rowsOf (mkCIdent ``LanguageDef.equations)
+        (← fragmentsOf (← rows.mapM equationRow) fun chunk => fragment #[] chunk #[])
+      `(Block.equations ($built))
   | `(moduleBlock| Rewrites { $rows:moduleRewrite* }) => do
-      let built ← fragment #[] #[] (← rows.mapM fun row => (rewriteRow row : MacroM _))
-      `(Block.rewrites (LanguageDef.rewrites $built))
+      let built ← rowsOf (mkCIdent ``LanguageDef.rewrites)
+        (← fragmentsOf (← rows.mapM fun row => (rewriteRow row : MacroM _)) fun chunk => fragment #[] #[] chunk)
+      `(Block.rewrites ($built))
   | other => Macro.throwErrorAt other "unsupported block"
 
 private partial def exprTerm : TSyntax `moduleExpr → Expand Term
@@ -262,19 +300,29 @@ private partial def exprTerm : TSyntax `moduleExpr → Expand Term
       `(Expr.letIn $(str bound.getId.toString) $(← exprTerm value) $(← exprTerm body))
   | other => Macro.throwErrorAt other "unsupported theory expression"
 
-private def theoryTerm : TSyntax `moduleTheory → MacroM Term
+/-- Expand `x` for the theory or entry `owner`, its equations numbered from zero. -/
+private def within {α : Type} (owner : String) (x : Expand α) : Expand α := do
+  let outer ← get
+  set { outer with owner, numbered := 0 }
+  let result ← x
+  set { (← get) with owner := outer.owner, numbered := outer.numbered }
+  pure result
+
+private def theoryTerm : TSyntax `moduleTheory → Expand Term
   | `(moduleTheory| Theory $theoryId:ident ( $params:moduleParam,* ) { $body:moduleExpr }) => do
       let params ← params.getElems.mapM fun param => match param with
         | `(moduleParam| $p:ident : $t:ident) => do
             `(ModuleSource.mkParam $(str p.getId.toString) $(← pathTerm t.getId))
         | other => Macro.throwErrorAt other "unsupported parameter"
       let paramList ← listTerm params
-      let (body, _) ← (exprTerm body).run (theoryId.getId.toString, 0)
+      let body ← within theoryId.getId.toString (exprTerm body)
       `(ModuleSource.mkTheory $(str theoryId.getId.toString) $paramList $body)
   | other => Macro.throwErrorAt other "unsupported theory"
 
-/-- A module file's data, and the modules it imports by file. -/
-private def moduleTerm (file : TSyntax `moduleFile) : MacroM (Name × Term × List (String × Name)) := do
+/-- A module file's data, the parts it sets aside when `split` (see `Expansion`), and the files of its
+imports. -/
+private def moduleTerm (split : Bool) (file : TSyntax `moduleFile) :
+    MacroM (Name × Term × Array Term × List String) := do
   match file with
   | `(moduleFile| $imports:moduleImport* Module $moduleId:ident { $theories:moduleTheory* $[$entry:moduleEntry]? }) =>
       let imported ← imports.toList.mapM fun item => match item with
@@ -283,33 +331,76 @@ private def moduleTerm (file : TSyntax `moduleFile) : MacroM (Name × Term × Li
         | other => Macro.throwErrorAt other "unsupported import"
       let importTerms ← listTerm (← imported.toArray.mapM fun (path, qualifier) =>
         `(ModuleSource.mkImport $(str path) $(str qualifier)))
-      let theoryTerms ← listTerm (← theories.mapM theoryTerm)
-      let entryTerm ← match entry with
-        | some stx => match stx with
-          | `(moduleEntry| theory $target:ident ( $args:moduleExpr,* )) => do
-              let (args, _) ← (args.getElems.mapM exprTerm).run ("entry", 0)
-              `(some ($(← pathTerm target.getId), $(← listTerm args)))
-          | other => Macro.throwErrorAt other "unsupported entry"
-        | none => `(none)
-      let data ← `(ModuleSource.mkModule $importTerms $(str moduleId.getId.toString) $theoryTerms $entryTerm)
-      let dependencies := imported.map fun (path, _) =>
-        (path, Name.mkSimple ((path.splitOn "/").getLast!.replace ".module" ""))
-      pure (moduleId.getId, data, dependencies)
+      let expand : Expand Term := do
+        let theoryTerms ← listTerm (← theories.mapM theoryTerm)
+        let entryTerm ← match entry with
+          | some stx => match stx with
+            | `(moduleEntry| theory $target:ident ( $args:moduleExpr,* )) => do
+                let args ← within "entry" (args.getElems.mapM exprTerm)
+                `(some ($(← pathTerm target.getId), $(← listTerm args)))
+            | other => Macro.throwErrorAt other "unsupported entry"
+          | none => `(none)
+        `(ModuleSource.mkModule $importTerms $(str moduleId.getId.toString) $theoryTerms $entryTerm)
+      let (data, state) ← expand.run { base := moduleId.getId, split, owner := "" }
+      pure (moduleId.getId, data, state.parts, imported.map (·.1))
   | other => Macro.throwErrorAt other "unsupported module file"
 
-/-- Define `X.module`, `X.library` and `X.language` for a parsed module file. -/
-def elabModuleFile (file : TSyntax `moduleFile) : CommandElabM Unit := do
-  let (base, data, dependencies) ← liftMacroM (moduleTerm file)
+/-- The modules defined so far, each under the name of the file it was read from, and the full
+name of its definitions: `(file, X)` for `X.module`, `X.library`, `X.language` and `X.relations`. The latest
+definition comes first. -/
+initialize moduleFiles : SimplePersistentEnvExtension (String × Name) (List (String × Name)) ←
+  registerSimplePersistentEnvExtension {
+    addEntryFn := fun defined entry => entry :: defined
+    addImportedFn := fun imported => imported.foldl (fun defined entries => entries.toList.reverse ++ defined) []
+  }
+
+/-- The module an import names: the latest one defined from a file with the import's file name. -/
+def importedModule (path : String) : CommandElabM Name := do
+  let file := (System.FilePath.mk path).fileName.getD path
+  match (moduleFiles.getState (← getEnv)).lookup file with
+  | some module => pure module
+  | none => throwError "import \"{path}\": no module read from a file named {file} is defined"
+
+/-- The nesting depth of a syntax tree. -/
+private partial def nesting : Syntax → Nat
+  | .node _ _ args => args.foldl (fun deepest arg => max deepest (nesting arg)) 0 + 1
+  | _ => 0
+
+/-- Run `x` with a recursion bound proportional to the nesting of `source`. The term elaborator
+recurses about twice for each level of a row's syntax, so a deeply nested row needs more than the
+default bound; this one allows four levels for each. -/
+def withNestingOf {α : Type} (source : Syntax) (x : CommandElabM α) : CommandElabM α := do
+  let previous := (← get).maxRecDepth
+  let needed := defaultMaxRecDepth + 4 * nesting source
+  if previous == 0 || needed ≤ previous then x else
+    withScope (fun scope => { scope with opts := maxRecDepth.set scope.opts needed }) do
+      modify fun state => { state with maxRecDepth := needed }
+      try x finally modify fun state => { state with maxRecDepth := previous }
+
+/-- Define `X.module`, `X.library`, `X.language` and `X.relations` for a parsed module, read from the file named
+`file`, and record them under that name for the modules that import it. The rows of a large block
+are declared in parts, `X.module.part0`, …, of at most `rowsPerPart` rows. -/
+def elabModuleFile (file : String) (source : TSyntax `moduleFile) : CommandElabM Unit := do
+  let (base, data, parts, imports) ← liftMacroM (moduleTerm true source)
   let moduleId := mkIdent (base ++ `module)
   let libraryId := mkIdent (base ++ `library)
   let languageId := mkIdent (base ++ `language)
-  let own ← dependencies.toArray.mapM fun (path, dependency) =>
-    `(term| [($(str path), $(mkIdent (dependency ++ `module)))] ++ $(mkIdent (dependency ++ `library)))
+  let relationsId := mkIdent (base ++ `relations)
+  let own ← imports.toArray.mapM fun path => do
+    let dependency ← importedModule path
+    `(term| [($(str path), $(mkCIdent (dependency ++ `module)))] ++ $(mkCIdent (dependency ++ `library)))
   let library ← own.foldlM (fun acc item => `(term| $acc ++ $item)) (← `(term| []))
-  elabCommand (← `(def $moduleId : ModuleSource.ModuleData := $data))
+  withNestingOf source do
+    for (part, index) in parts.toList.zipIdx do
+      elabCommand (← `(def $(mkIdent (partName base index)) : LanguageDef := $part))
+    elabCommand (← `(def $moduleId : ModuleSource.ModuleData := $data))
   elabCommand (← `(def $libraryId : List (String × ModuleSource.ModuleData) := $library))
   elabCommand (← `(def $languageId : Except ModuleSource.Error LanguageDef :=
     ModuleSource.elaborate $libraryId $moduleId))
+  elabCommand (← `(def $relationsId : Except ModuleSource.Error (List LogicRelationDecl) :=
+    (ModuleSource.elaborateWithLogic $libraryId $moduleId).map fun total => total.2.1.relationDeclarations))
+  let defined := (← getCurrNamespace) ++ base
+  modifyEnv (moduleFiles.addEntry · (file, defined))
 
 /-- `Module X { … }` directly in a Lean file. -/
 scoped syntax (name := moduleCommand) "Module" ident "{" moduleTheory* (moduleEntry)? "}" : command
@@ -317,7 +408,8 @@ scoped syntax (name := moduleCommand) "Module" ident "{" moduleTheory* (moduleEn
 @[command_elab moduleCommand] def elabModuleCommand : CommandElab := fun stx => do
   match stx with
   | `(Module $moduleId:ident { $theories:moduleTheory* $[$entry:moduleEntry]? }) =>
-      elabModuleFile (← `(moduleFile| Module $moduleId:ident { $theories:moduleTheory* $[$entry:moduleEntry]? }))
+      elabModuleFile s!"{moduleId.getId}.module"
+        (← `(moduleFile| Module $moduleId:ident { $theories:moduleTheory* $[$entry:moduleEntry]? }))
   | _ => throwUnsupportedSyntax
 
 /-- `#module <module file>`: a module with its `import` lines, directly in a Lean file. -/
@@ -325,7 +417,10 @@ scoped syntax (name := moduleTextCommand) "#module " moduleFile : command
 
 @[command_elab moduleTextCommand] def elabModuleTextCommand : CommandElab := fun stx => do
   match stx with
-  | `(#module $file:moduleFile) => elabModuleFile file
+  | `(#module $file:moduleFile) => match file with
+      | `(moduleFile| $_:moduleImport* Module $moduleId:ident { $_:moduleTheory* $[$_:moduleEntry]? }) =>
+          elabModuleFile s!"{moduleId.getId}.module" file
+      | _ => throwUnsupportedSyntax
   | _ => throwUnsupportedSyntax
 
 /-- Drop `{- … -}` comments, which the format uses and Lean does not. Nested comments nest. -/
@@ -338,9 +433,50 @@ partial def stripBlockComments (text : String) : String :=
     | c :: rest => if depth > 0 then go rest depth (if c == '\n' then c :: out else out) else go rest depth (c :: out)
   String.ofList (go text.toList 0 [])
 
+/-- The syntax categories of the format: its own, and those of the rows of `languageDef!` it uses. -/
+def formatCategories : List Name :=
+  [`moduleFile, `moduleImport, `moduleEntry, `moduleTheory, `moduleParam, `moduleExpr, `moduleBlock,
+    `moduleSortRow, `moduleExport, `moduleReplacement, `moduleEquation, `moduleRewrite,
+    `moduleInductiveFamily, `moduleInductiveConstructor, `moduleInductiveBinder, `moduleInductiveTerm,
+    `langDefTermDecl, `langDefTermParam, `langDefTypeExpr, `langDefTypeAtom, `langDefSyntaxAtom,
+    `langDefSyntaxOp, `langDefSyntaxOpSource, `langDefRuleItem, `langDefEvalPolicy,
+    `langDefEquationDecl, `langDefRewriteDecl, `langDefTypeBinding, `langDefPremise,
+    `langDefPattern, `langDefPatternOp, `langDefPatternOpSource, `langDefRestVar]
+
+/-- The tokens of the format: the atoms of the rules of its categories, as declared in `env`. -/
+def formatTokens (env : Environment) : Parser.TokenTable := Id.run do
+  let categories := (Parser.parserExtension.getState env).categories
+  let mut tokens : Parser.TokenTable := {}
+  for formatCategory in formatCategories do
+    if let some category := Parser.getCategory categories formatCategory then
+      let tables := category.tables
+      let mut rules := tables.leadingParsers ++ tables.trailingParsers
+      for (_, indexed) in tables.leadingTable do rules := indexed ++ rules
+      for (_, indexed) in tables.trailingTable do rules := indexed ++ rules
+      for (rule, _) in rules do
+        for token in rule.info.collectTokens [] do
+          tokens := tokens.insert token token
+  return tokens
+
+/-- **Read a `.module` text**, with the format's syntax and its tokens alone. Like `open`, it makes
+the format's syntax and the row syntax of `languageDef!` available in the rest of the file. -/
+def readModuleSyntax (text source : String) : CommandElabM (TSyntax `moduleFile) := do
+  activateScoped `Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+  activateScoped `Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+  let env ← getEnv
+  let input := stripBlockComments text
+  let context := Parser.mkInputContext input source
+  let reader := Parser.andthenFn Parser.whitespace (Parser.categoryParserFnImpl `moduleFile)
+  let state := reader.run context { env, options := {} } (formatTokens env) (Parser.mkParserState input)
+  if !state.allErrors.isEmpty then
+    throwError "{source}: {state.toErrorMsg context}"
+  else if !context.atEnd state.pos then
+    throwError "{source}: {(state.mkError "end of input").toErrorMsg context}"
+  else
+    pure ⟨state.stxStack.back⟩
+
 /-- `#module_file "path"`: read a `.module` file and define its module. The path is relative to
-the directory of the current Lean file. Like `open`, it makes the format's syntax and the row
-syntax of `languageDef!` available in the rest of the file. -/
+the directory of the current Lean file; the modules it imports must be defined before. -/
 scoped syntax (name := moduleFileCommand) "#module_file " str : command
 
 @[command_elab moduleFileCommand] def elabModuleFileCommand : CommandElab := fun stx => do
@@ -349,14 +485,8 @@ scoped syntax (name := moduleFileCommand) "#module_file " str : command
       let here := (← getFileName)
       let base := (System.FilePath.mk here).parent.getD "."
       let target := base / path.getString
-      let text ← IO.FS.readFile target
-      -- The format's syntax and the row syntax of `languageDef!`, as an `open` would.
-      activateScoped `Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
-      activateScoped `Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-      let env ← getEnv
-      match Parser.runParserCategory env `moduleFile (stripBlockComments text) target.toString with
-      | .ok parsed => elabModuleFile ⟨parsed⟩
-      | .error message => throwError "{target}: {message}"
+      let source ← readModuleSyntax (← IO.FS.readFile target) target.toString
+      elabModuleFile (target.fileName.getD path.getString) source
   | _ => throwUnsupportedSyntax
 
 /-- `#module_roundtrip X`: print `X.module`, read the text back with the same syntax, and check
@@ -365,17 +495,14 @@ scoped syntax (name := moduleRoundtripCommand) "#module_roundtrip " ident : comm
 
 /-- **The module a `.module` text reads as**, with the format's syntax, without its imports' modules. -/
 unsafe def readModuleText (text : String) (source : String := "<text>") : CommandElabM ModuleSource.ModuleData := do
-  activateScoped `Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
-  activateScoped `Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-  match Parser.runParserCategory (← getEnv) `moduleFile (stripBlockComments text) source with
-  | .error message => throwError "{source} does not read: {message}\n{text}"
-  | .ok parsed =>
-      let (_, data, _) ← liftMacroM (moduleTerm ⟨parsed⟩)
-      liftTermElabM do
-        let term ← elabTermEnsuringType data (some (Lean.mkConst ``ModuleSource.ModuleData))
-        synthesizeSyntheticMVarsNoPostponing
-        let term ← instantiateMVars term
-        Lean.Meta.evalExpr ModuleSource.ModuleData (Lean.mkConst ``ModuleSource.ModuleData) term
+  let parsed ← try readModuleSyntax text source
+    catch failure => throwError m!"{failure.toMessageData}\n{text}"
+  let (_, data, _, _) ← liftMacroM (moduleTerm false parsed)
+  withNestingOf parsed <| liftTermElabM do
+    let term ← elabTermEnsuringType data (some (Lean.mkConst ``ModuleSource.ModuleData))
+    synthesizeSyntheticMVarsNoPostponing
+    let term ← instantiateMVars term
+    Lean.Meta.evalExpr ModuleSource.ModuleData (Lean.mkConst ``ModuleSource.ModuleData) term
 
 @[command_elab moduleRoundtripCommand] unsafe def elabModuleRoundtrip : CommandElab := fun stx => do
   match stx with

@@ -1,3 +1,4 @@
+import Mettapedia.Languages.MeTTa.HE.Spec.ScopedArgumentPlans
 import Mettapedia.Languages.MeTTa.HE.Spec.CompletedInvocation
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TriangleFootprints.ScopedIf
 
@@ -40,7 +41,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.HE (Space Bindings isErrorAtom)
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps (EquationWork EquationFrontierRel)
-open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed (Policy Result CastLookup Frame)
+open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed (Policy Result CastLookup Frame NeutralArgument NeutralArguments)
 open Mettapedia.Languages.MeTTa.HE.Spec.Type (TypeMatchRel StorageTypesRel FunctionTypeRel)
 open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation (TypeSubst)
 open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation (specBindingVars)
@@ -147,37 +148,10 @@ theorem if_checks_c {atoms : List Atom} {P : List String} {c y n Tc Ty Tn : Atom
       (Completed.scopedLookup P (Space.ofList atoms)) policy (callC c y n) Atom.undefinedType
       signature frame frames errors) :
     ∃ after, frames = [after] ∧ after.bindings = frame.bindings := by
-  have projections := if_projections_v functionType
-  cases checks with
-  | wrongArity shaped arity =>
-      simp only [callC, app, Atom.expression.injEq, List.cons.injEq] at shaped
-      obtain ⟨_, rfl⟩ := shaped
-      rw [projections.1] at arity
-      exact absurd rfl arity
-  | checked shaped arguments returned =>
-      simp only [callC, app, Atom.expression.injEq, List.cons.injEq] at shaped
-      obtain ⟨_, rfl⟩ := shaped
-      rw [projections.1] at arguments
-      obtain ⟨f1, same1, rest1⟩ := accepted_step_scoped typesC (typed_closed shapeC)
-        (fun _ matched => typed_keeps shapeC matched) (typed_accepts shapeC _) arguments
-      obtain ⟨f2, same2, rest2⟩ := accepted_step_scoped typesY closedY (fun _ matched =>
-        Mettapedia.Languages.MeTTa.HE.Spec.Type.TypeMatchRel.wildcard_output matched
-          (Or.inr (Or.inl rfl))) (atom_demand_accepts _ _) rest1
-      obtain ⟨f3, same3, rest3⟩ := accepted_step_scoped typesN closedN (fun _ matched =>
-        Mettapedia.Languages.MeTTa.HE.Spec.Type.TypeMatchRel.wildcard_output matched
-          (Or.inr (Or.inl rfl))) (atom_demand_accepts _ _) rest2
-      cases rest3
-      obtain ⟨returnCheck, rest', returnChecked, nilReturn, rfl⟩ :=
-        List.forall₂_cons_left_iff.mp returned
-      obtain rfl := List.forall₂_nil_left_iff.mp nilReturn
-      cases returnChecked with
-      | accepted renewed =>
-          refine ⟨_, rfl, ?_⟩
-          rw [Mettapedia.Languages.MeTTa.HE.Spec.Type.TypeMatchRel.wildcard_output renewed.source
-            (Or.inl rfl), same3, same2, same1]
-      | rejected rejectedAll =>
-          obtain ⟨output, matched⟩ := undefined_accepts (policy := policy) _ f3
-          exact (rejectedAll output matched).elim
+  have condition : NeutralArgument Completed.scopedLookup (Space.ofList atoms) c (sym "Bool") Tc :=
+    ⟨Completed.scoped_lookup_singleton typesC (typed_closed shapeC), typed_matches shapeC, typed_keeps shapeC⟩
+  exact if_checks_of_arguments (if_arguments condition typesY closedY typesN closedN)
+    functionType checks
 
 /-- **Every admission of `(if c y n)` at any frame selects a fresh copy of the arrow.** -/
 theorem if_selection_c {atoms : List Atom} (program : IfProgram atoms) {c y n Tc Ty Tn : Atom}
@@ -191,27 +165,10 @@ theorem if_selection_c {atoms : List Atom} (program : IfProgram atoms) {c y n Tc
     ∃ (u : String) (signature : SelectedTypePolicy) (after : Frame),
       u ∉ specBindingVars frame.bindings ∧ signature.functionType = ifArrowV u ∧
       after.bindings = frame.bindings ∧ outcome = .selected signature [after] := by
-  obtain ⟨candidates, queried, scanned⟩ := chosenRel
-  obtain ⟨u, same, fresh⟩ := scoped_if_answers program queried
-  have freshFrame := (outside_scope fresh).2.2
-  cases scanned with
-  | nil => cases same
-  | nonFunction notArrow _ =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨rfl, rfl⟩ := same
-      exact absurd ⟨_, _, (ifPolicyV u).isFunction⟩ notArrow
-  | selected checks nonempty =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨functionType, rfl⟩ := same
-      obtain ⟨after, rfl, bindings⟩ := if_checks_c typesC shapeC typesY closedY typesN closedN
-        functionType checks
-      exact ⟨u, _, after, freshFrame, functionType, bindings, rfl⟩
-  | rejected checks rest =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨functionType, rfl⟩ := same
-      obtain ⟨after, impossible, _⟩ := if_checks_c typesC shapeC typesY closedY typesN closedN
-        functionType checks
-      cases impossible
+  have condition : NeutralArgument Completed.scopedLookup (Space.ofList atoms) c (sym "Bool") Tc :=
+    ⟨Completed.scoped_lookup_singleton typesC (typed_closed shapeC), typed_matches shapeC, typed_keeps shapeC⟩
+  exact if_selection_of_arguments program (if_arguments condition typesY closedY typesN closedN)
+    chosenRel
 
 /-- **Every fresh name is selected** for `(if c y n)`. -/
 theorem if_selection_succeeds_c (policy : Policy) {atoms : List Atom} (program : IfProgram atoms)
@@ -224,35 +181,10 @@ theorem if_selection_succeeds_c (policy : Policy) {atoms : List Atom} (program :
       Atom.undefinedType frame.bindings) [] (.symbol "if") Atom.undefinedType frame.bindings) :
     Completed.InvocationSelectionRel (Space.ofList atoms) Completed.scopedLookup policy live scope
       (callC c y n) (.symbol "if") Atom.undefinedType frame (.selected (ifPolicyV u) [frame]) := by
-  refine ⟨[ifArrowV u], ⟨[ifArrow], program.types,
-    .cons ⟨Equiv.swap "t" u, (Equiv.swap "t" u).injective, ?_, ?_⟩ (.nil _)⟩, ?_⟩
-  · rw [rename_ifArrow, Equiv.swap_apply_left]
-  · intro name member
-    rw [ifArrow_vars, List.mem_singleton] at member
-    subst member
-    rw [Equiv.swap_apply_left]
-    exact fresh
-  · have arguments : Completed.ApplicabilityArgumentsRel (Space.ofList atoms)
-        (Completed.scopedLookup (invocationTypeScope scope live (callC c y n) Atom.undefinedType
-          frame.bindings) (Space.ofList atoms)) policy (callC c y n) 1
-        [c, y, n] [sym "Bool", Atom.atomType, Atom.atomType] [frame] [frame] [] :=
-      .cons (.cons (scoped_closed_answers typesC (typed_closed shapeC))
-          (.cons (.accepted (.unchanged (Completed.Frame.preserved_type_match policy frame
-            (typed_matches shapeC _)))) .nil) .nil)
-        (.cons (.cons (scoped_closed_answers typesY closedY)
-            (.cons (.accepted (.unchanged (Completed.Frame.preserved_type_match policy frame
-              (.atomLeft _ _)))) .nil) .nil)
-          (.cons (.cons (scoped_closed_answers typesN closedN)
-              (.cons (.accepted (.unchanged (Completed.Frame.preserved_type_match policy frame
-                (.atomLeft _ _)))) .nil) .nil) .nil))
-    have checks := Completed.ApplicationChecksRel.checked (space := Space.ofList atoms)
-      (lookup := Completed.scopedLookup (invocationTypeScope scope live (callC c y n)
-        Atom.undefinedType frame.bindings) (Space.ofList atoms)) (policy := policy)
-      (expected := Atom.undefinedType) (selected := ifPolicyV u) (before := frame)
-      (operator := sym "if") (arguments := [c, y, n]) rfl arguments
-      (.cons (.accepted (.unchanged (Completed.Frame.preserved_type_match policy frame
-        (.undefinedLeft _ _)))) .nil)
-    exact .selected checks (List.cons_ne_nil _ _)
+  have condition : NeutralArgument Completed.scopedLookup (Space.ofList atoms) c (sym "Bool") Tc :=
+    ⟨Completed.scoped_lookup_singleton typesC (typed_closed shapeC), typed_matches shapeC, typed_keeps shapeC⟩
+  exact if_selection_succeeds_of_arguments policy program (if_arguments condition typesY closedY typesN closedN)
+    live scope frame fresh
 
 /-! ## Every derivation and every run of `(if c y n)` -/
 
@@ -338,46 +270,32 @@ theorem if_source_c {atoms : List Atom} (program : IfProgram atoms) {c : Atom} {
                 (Completed.ArgumentBranchesRel.singleton_continuing_iff (fun stop =>
                   (DataAtom.grounded (.bool b)).not_stopped (by
                     simpa only [Entry.Value.erase_ofAtom] using stop.1))).mp conditionBranches
-              cases yesArguments with
-              | cons yesRel yesBranches =>
-                  have yesDelivered := atom_demand_source yesRel
-                  subst yesDelivered
-                  rw [readY] at yesBranches
-                  obtain ⟨_, noArguments, rfl⟩ :=
-                    yesBranches.continuing_singleton (fun stop => stop.2 rfl)
-                  cases noArguments with
-                  | cons noRel noBranches =>
-                      have noDelivered := atom_demand_source noRel
-                      subst noDelivered
-                      rw [readN] at noBranches
-                      obtain ⟨_, packets, rfl⟩ :=
-                        noBranches.continuing_singleton (fun stop => stop.2 rfl)
-                      cases packets
-                      rw [returnType] at calls
-                      simp only [List.map_cons, List.map_nil,
-                        Completed.argumentPrepend_packet] at calls
-                      cases calls with
-                      | cons callRel restCalls =>
-                          cases restCalls
-                          have assembled : ∀ frame : Frame,
-                              (Completed.functionAssemble
-                                (Entry.Value.ofAtom (.symbol "if"))
-                                (Entry.Value.argumentPacket
-                                  [Entry.Value.ofAtom (.grounded (.bool b)),
-                                    Entry.Value.ofAtom y,
-                                    Entry.Value.ofAtom n], frame)).1.erase =
-                                callOf b y n := fun frame => by
-                            simp [Completed.functionAssemble, Entry.Value.erase,
-                              Entry.Value.erase_ofAtom, callOf, app]
-                          have answered := branch_call_source_scoped program
-                            plain (assembled _) callRel
-                          exact publish_answers
-                            (by simp only [List.append_nil]; exact answered)
-                            (fun a member => by
-                              rw [List.mem_singleton] at member
-                              subst member
-                              exact answerable_of_data plain.takenData)
-                            priority
+              rw [AtomDemands.argumentsRel_pair_fixed yesArguments (readY _) (readN _)] at calls
+              rw [returnType] at calls
+              simp only [List.map_cons, List.map_nil,
+                Completed.argumentPrepend_packet] at calls
+              cases calls with
+              | cons callRel restCalls =>
+                  cases restCalls
+                  have assembled : ∀ frame : Frame,
+                      (Completed.functionAssemble
+                        (Entry.Value.ofAtom (.symbol "if"))
+                        (Entry.Value.argumentPacket
+                          [Entry.Value.ofAtom (.grounded (.bool b)),
+                            Entry.Value.ofAtom y,
+                            Entry.Value.ofAtom n], frame)).1.erase =
+                        callOf b y n := fun frame => by
+                    simp [Completed.functionAssemble, Entry.Value.erase,
+                      Entry.Value.erase_ofAtom, callOf, app]
+                  have answered := branch_call_source_scoped program
+                    plain (assembled _) callRel
+                  exact publish_answers
+                    (by simp only [List.append_nil]; exact answered)
+                    (fun a member => by
+                      rw [List.mem_singleton] at member
+                      subst member
+                      exact answerable_of_data plain.takenData)
+                    priority
 
 /-- **Every run of the function application of `(if c y n)` finishes with the call value of the
 condition's Boolean**: the operator meets its own fresh copy, the condition is evaluated under
@@ -413,41 +331,13 @@ theorem fine_function_c {atoms : List Atom} (program : IfProgram atoms) {c : Ato
   have rValue : rv = Entry.Value.ofAtom (.grounded (.bool b)) :=
     value_of_data (.grounded (.bool b)) rErase
   subst rValue
-  apply fine_arguments_frame
-  refine fine_argumentBranches_continue ?_ ?_
+  refine fine_arguments_frame_singleton_closed [y, n] ?_ ?_ ?_
+  · simpa [List.forall_mem_cons] using And.intro closedY closedN
   · rintro ⟨stopped, _⟩
     exact (DataAtom.grounded (.bool b)).not_stopped (by simpa using stopped)
-  apply fine_argumentsCons
-  refine fine_deliver_closed closedY ?_
-  apply fine_arguments_frame
-  refine fine_argumentBranches_continue ?_ ?_
-  · rintro ⟨_, different⟩
-    exact different rfl
-  apply fine_argumentsCons
-  refine fine_deliver_closed closedN ?_
-  apply fine_arguments_frame
-  refine fine_argumentBranches_continue ?_ ?_
-  · rintro ⟨_, different⟩
-    exact different rfl
-  apply fine_argumentsNil
-  apply fine_argumentTail
-  apply fine_append
-  apply fine_argumentBranches_nil
-  apply fine_prepend
-  apply fine_argumentTail
-  apply fine_append
-  apply fine_argumentBranches_nil
-  apply fine_prepend
-  apply fine_argumentTail
-  apply fine_append
-  apply fine_argumentBranches_nil
-  apply fine_prepend
-  apply fine_functionAssemble
-  apply fine_append
-  apply fine_functionBranches_nil
-  apply fine_prepend
+  apply fine_functionAssemble_last
   apply cont
-  simp [Completed.functionAssemble, Completed.argumentPrepend, Entry.Value.erase,
+  simp [Completed.functionAssemble, Entry.Value.erase,
     Entry.Value.erase_ofAtom, callOf, app]
 
 /-- **Every run of `(if c y n)` under `%Undefined%` at every frame finishes with the taken branch**,
@@ -563,9 +453,7 @@ theorem fine_if_c (notHost : ¬ dispatch.executable (.symbol "if")) (policy : Po
           apply fine_append
           apply fine_calls_nil
           apply fine_prepend
-          apply fine_append
-          apply fine_invocations_nil
-          apply fine_prepend
+          apply fine_append_invocations_last
           refine fine_publish (clean _ (by simpa using eraseQ)) ?_
           apply cont
           rw [publish_erase]

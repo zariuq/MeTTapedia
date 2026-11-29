@@ -1,4 +1,5 @@
 import Mettapedia.Languages.MeTTa.HE.HOLContract.PrincipalNative
+import Mettapedia.Languages.MeTTa.OSLFCore.Subatoms
 import Mettapedia.Machines.ReadCertifiedQueryReuse
 
 /-!
@@ -24,40 +25,10 @@ namespace Mettapedia.Languages.MeTTa.HE.HOLContract.Principal
 
 open Mettapedia.Languages.MeTTa.HE
 open Mettapedia.Languages.MeTTa.HE.TypeGrounding
-open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)
+open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue subatomList self_mem_subatomList subatomList_subset_of_mem)
 open Spec.Type
 
 /-! ## What a type query reads -/
-
-mutual
-
-/-- The subatoms of an atom, the atom first. -/
-def subatomList : Atom → List Atom
-  | .symbol name => [.symbol name]
-  | .var name => [.var name]
-  | .grounded value => [.grounded value]
-  | .expression atoms => .expression atoms :: subatomLists atoms
-
-def subatomLists : List Atom → List Atom
-  | [] => []
-  | atom :: atoms => subatomList atom ++ subatomLists atoms
-
-end
-
-theorem self_mem_subatomList : ∀ atom : Atom, atom ∈ subatomList atom
-  | .symbol _ => by simp [subatomList]
-  | .var _ => by simp [subatomList]
-  | .grounded _ => by simp [subatomList]
-  | .expression _ => by simp [subatomList]
-
-theorem subatomList_subset_of_mem {atom : Atom} :
-    ∀ {atoms : List Atom}, atom ∈ atoms → ∀ sub ∈ subatomList atom, sub ∈ subatomLists atoms
-  | [], member => by simp at member
-  | first :: rest, member => by
-      intro sub inner
-      rcases List.mem_cons.mp member with rfl | inRest
-      · simp [subatomLists, inner]
-      · simp [subatomLists, subatomList_subset_of_mem inRest sub inner]
 
 theorem candidatesList_congr {space other : Space} :
     ∀ {atoms : List Atom},
@@ -103,7 +74,7 @@ theorem candidates_congr {space other : Space} :
       | cons head arguments =>
           have below : ∀ atom ∈ head :: arguments, ∀ sub ∈ subatomList atom,
               declarations space sub = declarations other sub := fun atom member sub inner =>
-            same sub (List.mem_cons_of_mem _ (subatomList_subset_of_mem member sub inner))
+            same sub (List.mem_cons_of_mem _ (subatomList_subset_of_mem member inner))
           have pointwise : ∀ atom ∈ head :: arguments, ∀ position,
               candidates space position atom = candidates other position atom :=
             fun atom member position => ih atom member position (below atom member)

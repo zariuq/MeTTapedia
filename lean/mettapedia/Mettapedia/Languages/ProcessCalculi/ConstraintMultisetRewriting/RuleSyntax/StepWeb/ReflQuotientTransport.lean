@@ -382,36 +382,11 @@ theorem dotted_reads_predot_bag {bs : Bindings} {keys vs : List String} (keysOf 
     {σ : PSubst} (agrees : ∀ x ∈ keys, ∀ v, bs.lookup x = some v → BagLaws (psubst σ (.fvar x)) v)
     (A : Pattern) (fo : firstOrder A = true) (sub : ∀ x ∈ vs, x ∈ keys)
     (reads : ∀ x ∈ pvars A, x ∈ keys → x ∈ vs) (kept : ∀ x ∈ keys, x ∉ binders A) :
-    BagLaws (psubst σ (dotted vs (predot A))) (psubst σ (predot (applyDot bs A))) := by
-  rw [applyDot_eq bs A fo]
-  have ground : GroundValued (fun x => (bs.lookup x).map nQuote) := by
-    intro x v found
-    change (bs.lookup x).map nQuote = some v at found
-    obtain ⟨w, look, rfl⟩ := Option.map_eq_some_iff.mp found
-    obtain ⟨w', look', closed⟩ := bound x (mem_keys_of_lookup keysOf look)
-    rw [look] at look'
-    obtain rfl := Option.some.inj look'
-    simp [nQuote, pvars, MeTTaOperationsComm.pvars.pvarsList, closed]
-  have untouched : ∀ x ∈ binders A, (fun x => (bs.lookup x).map nQuote) x = Option.none := by
-    intro x inside
-    have outside : x ∉ keys := fun inKeys => kept x inKeys inside
-    simp [lookup_eq_none_of_keys keysOf outside]
-  rw [predot_psubst ground A untouched]
-  unfold dotted
-  rw [psubst_comp, psubst_comp]
-  apply psubst_bagLaws_congr
-  intro x occurs
-  have inA := mem_pvars_predot occurs
-  by_cases inKeys : x ∈ keys
-  · have inVs := reads x inA inKeys
-    obtain ⟨v, found, closed⟩ := bound x inKeys
-    simp only [pcomp, quoteOn, if_pos inVs, Option.getD_some, psubst_nQuote, found, Option.map_some]
-    rw [psubst_of_pvars_nil σ v closed]
-    exact bagLaws_quote (agrees x inKeys v found)
-  · have notVs : x ∉ vs := fun inVs => inKeys (sub x inVs)
-    have look : bs.lookup x = none := lookup_eq_none_of_keys keysOf inKeys
-    simp only [pcomp, quoteOn, if_neg notVs, look, Option.map_none]
-    exact BagLaws.refl _
+    BagLaws (psubst σ (dotted vs (predot A))) (psubst σ (predot (applyDot bs A))) :=
+  FiniteProgram.dotted_reads_view keysOf bound A fo sub reads kept
+    (fun h => mem_pvars_predot h) (fun ground outside => predot_psubst ground A outside)
+    BagLaws.refl (fun agree => psubst_bagLaws_congr _ agree)
+    (fun x key v found => bagLaws_quote (agrees x key v found))
 
 /-! ## COMM at the quotient frame -/
 

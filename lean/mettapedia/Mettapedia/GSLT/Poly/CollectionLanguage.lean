@@ -160,7 +160,7 @@ theorem coll_abs_map {α β : Type} (f : α → β) (shape : collPolynomial α) 
       cases head with
       | atom name => rfl
       | length n =>
-          simp only [collAbs, Functor.map, Function.comp_def, Multiset.fmap_def]
+          simp only [collAbs, Functor.map, Function.comp_def]
           rw [List.ofFn_comp' positions f, ← Multiset.map_coe]
 
 noncomputable instance collQPF : QPF.{0, 0, 0} CollShape where

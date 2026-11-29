@@ -26,7 +26,8 @@ open Mettapedia.GSLT.IndexedOperational
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern GrammarRule)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
-  (engineBasePremises NoncontextualPremises not_step_of_matchPatternForRule_eq_nil)
+  (engineBasePremises engineBasePremises_language_independent NoncontextualPremises
+    not_step_of_matchPatternForRule_eq_nil)
 open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.GSLT.LanguageDef (ValidatedLanguageDef)
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationEquiv DerivedInstance derivedInstance_equivalent)
@@ -85,7 +86,8 @@ theorem agreement_of_noncontextual (relations : RelationEnv) (language : Languag
       language (withoutRewrites language) := by
   apply premisesAgree_of_noncontextual noncontextual
   intro _ _ premise _ bindings
-  cases premise <;> rfl
+  exact engineBasePremises_language_independent relations language (withoutRewrites language)
+    bindings premise
 
 /-- The canonical semantic reduct is represented by the erased LangDef
 for all noncontextual equation premises, including the premise-free case. -/

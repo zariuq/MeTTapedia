@@ -8,6 +8,93 @@ namespace Mettapedia.GSLT.LanguageDef.GuardedEvaluation
 
 open MeTTaIL
 
+/-- An ordered root reduct takes priority over every recursive argument step. -/
+theorem step_of_root_head {p : Presentation} {source target : AST}
+    (head : ∃ tail, baseReducts p source = target :: tail) :
+    oneStep p source = some target := by
+  obtain ⟨tail, ordered⟩ := head
+  cases source <;> simp only [oneStep, ordered]
+
+/-- Once root rewriting is ruled out, the exact recursive result is retained. -/
+theorem step_sexp_of_no_root {p : Presentation} {label : Label} {args : List AST}
+    (noRoot : baseReducts p (.sexp label args) = []) :
+    oneStep p (.sexp label args) = (oneStepList p args).map (.sexp label) := by
+  simp only [oneStep, noRoot]
+
+theorem stepList_none_iff (p : Presentation) (args : List AST) :
+    oneStepList p args = none ↔ ∀ arg ∈ args, IsNormal p arg := by
+  induction args with
+  | nil => simp [oneStepList]
+  | cons arg args ih =>
+      cases first : oneStep p arg <;>
+        simp [oneStepList, first, IsNormal, ih]
+
+/-- A compound is normal exactly when its root and every argument are silent. -/
+theorem normal_sexp_iff (p : Presentation) (label : Label) (args : List AST) :
+    IsNormal p (.sexp label args) ↔
+      baseReducts p (.sexp label args) = [] ∧ ∀ arg ∈ args, IsNormal p arg := by
+  cases root : baseReducts p (.sexp label args) with
+  | nil => simp [IsNormal, step_sexp_of_no_root root, stepList_none_iff]
+  | cons target tail =>
+      rw [IsNormal, step_of_root_head ⟨tail, root⟩]
+      simp
+
+theorem normal_sexp {p : Presentation} {label : Label} {args : List AST}
+    (noRoot : baseReducts p (.sexp label args) = [])
+    (normal : ∀ arg ∈ args, IsNormal p arg) : IsNormal p (.sexp label args) :=
+  (normal_sexp_iff p label args).2 ⟨noRoot, normal⟩
+
+/-- An exact leftmost-child step keeps the normal prefix and the whole suffix. -/
+theorem stepList_at_first {p : Presentation} {before after : AST}
+    (earlier later : List AST) (normal : ∀ arg ∈ earlier, IsNormal p arg)
+    (step : oneStep p before = some after) :
+    oneStepList p (earlier ++ before :: later) = some (earlier ++ after :: later) := by
+  induction earlier with
+  | nil => simp [oneStepList, step]
+  | cons arg earlier ih =>
+      have argNormal : oneStep p arg = none := normal arg (List.mem_cons_self ..)
+      have tailNormal (a : AST) (member : a ∈ earlier) : IsNormal p a :=
+        normal a (List.mem_cons_of_mem arg member)
+      simp [oneStepList, argNormal, ih tailNormal]
+
+/-- A compound steps at the first active argument after the root is ruled out. -/
+theorem step_sexp_at_first {p : Presentation} {label : Label} {before after : AST}
+    (earlier later : List AST)
+    (noRoot : baseReducts p (.sexp label (earlier ++ before :: later)) = [])
+    (normal : ∀ arg ∈ earlier, IsNormal p arg) (step : oneStep p before = some after) :
+    oneStep p (.sexp label (earlier ++ before :: later)) =
+      some (.sexp label (earlier ++ after :: later)) := by
+  simp only [step_sexp_of_no_root noRoot, stepList_at_first earlier later normal step,
+    Option.map_some]
+
+theorem stepList_some_iff (p : Presentation) (args result : List AST) :
+    oneStepList p args = some result ↔
+      ∃ (earlier : List AST) (before after : AST) (later : List AST),
+        args = earlier ++ before :: later ∧ result = earlier ++ after :: later ∧
+        (∀ arg ∈ earlier, IsNormal p arg) ∧ oneStep p before = some after := by
+  constructor
+  · induction args generalizing result with
+    | nil => simp [oneStepList]
+    | cons arg args ih =>
+        intro step
+        cases first : oneStep p arg with
+        | some after =>
+            simp only [oneStepList, first, Option.some.injEq] at step
+            exact ⟨[], arg, after, args, rfl, step.symm, by simp, first⟩
+        | none =>
+            cases rest : oneStepList p args with
+            | none => simp [oneStepList, first, rest] at step
+            | some next =>
+                simp only [oneStepList, first, rest, Option.map_some, Option.some.injEq] at step
+                obtain ⟨earlier, before, after, later, argsEq, resultEq, normal, moved⟩ :=
+                  ih next rest
+                refine ⟨arg :: earlier, before, after, later, ?_, ?_, ?_, moved⟩
+                · simp [argsEq]
+                · simp [← step, resultEq]
+                · exact List.forall_mem_cons.mpr ⟨first, normal⟩
+  · rintro ⟨earlier, before, after, later, rfl, rfl, normal, step⟩
+    exact stepList_at_first earlier later normal step
+
 /-- Simulate the prefix that takes actual steps. Its length is bounded by the
 source fuel. The target agrees at every index within that prefix. -/
 theorem eval_prefix

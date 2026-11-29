@@ -379,7 +379,8 @@ theorem premiseCanon_forAll {relEnv : RelationEnv} {collection parameter : Strin
       rw [BagForms.lookup_canonBindings, found]
       simp only [Option.map_some]
       rw [canon_collection]
-    obtain ⟨bodies', valid', steps'⟩ := forAllValid_of_each (relEnv := relEnv) (sites := sites)
+    obtain ⟨bodies', valid', steps'⟩ := forAllValid_of_each (relEnv := relEnv)
+      (sites := bodySites sites collection parameter)
       (bindings := BagForms.canonBindings initial) (parameter := parameter) (body := body)
       (elements := arrange kind (elements.map canon)) fun element' member => by
         obtain ⟨element, elementMember, rfl⟩ := List.mem_map.mp ((arrange_mem element').mp member)
@@ -399,6 +400,7 @@ structure CaptureSetLanguage (relEnv : RelationEnv) (language : LanguageDef) (ca
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, NestedElement language carrier.category bounds rule.left ∧
     (patternNames rule.left).Nodup ∧ PremisesCanon relEnv language rule.premises
+  byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
 
 variable {relEnv : RelationEnv} {carrier : GrammarRule} {bounds : List ℕ}
 
@@ -414,7 +416,10 @@ theorem capture_coherent (lang : CaptureSetLanguage relEnv language carrier boun
     (hereditary_iff _).mp (canonical.invariant admitted before)
   have redexCanon : BagForms.sortBags redex = state := ((canonical.same admitted before).symm).trans canonState
   cases valid with
-  | @rule _ index rule initial final witnesses found matched premises =>
+  | @rule _ _ index rule initial final witnesses found matched premises reduced =>
+    have reads := lang.byCapture rule (List.mem_of_getElem? found)
+    rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
+    subst reduced
     obtain ⟨element, distinct, holdsCanon⟩ := lang.rules rule (List.mem_of_getElem? found)
     rw [matchPatternForRule_eq_syntactic] at matched
     obtain ⟨partner, listed, bindings', matched', same, canonicalValues⟩ :=
@@ -427,6 +432,7 @@ theorem capture_coherent (lang : CaptureSetLanguage relEnv language carrier boun
       rw [matchPatternForRule_eq_syntactic]
       exact matchPattern_iff_matchRel.mpr matched'
     have fired := StepValid.rule (relEnv := relEnv) found matchedFinal premises'
+      (ruleReduct?_of_readsByCapture reads _)
     refine ⟨(.rule index bindings' witnesses',
       applyBindingsScoped (captureSites rule) (BagForms.canonBindings final) 0 rule.right),
       mem_listedAt.mpr ⟨_, listed, mem_stepsAt_of_enough (enoughAt_iff.mp complete _ listed) fired⟩,

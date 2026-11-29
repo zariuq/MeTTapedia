@@ -154,7 +154,16 @@ import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
 import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceAdmission
 import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceControls
 import Mettapedia.GSLT.LanguageDef.ClosedInhabitation
+import Mettapedia.GSLT.LanguageDef.ScopedSchemaTyping
+import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
 import Mettapedia.GSLT.LanguageDef.OpenSortedEquationInstance
+import Mettapedia.GSLT.LanguageDef.SortedStep
+import Mettapedia.GSLT.LanguageDef.SortedStepControls
+import Mettapedia.GSLT.LanguageDef.SortedStepCompleteness
+import Mettapedia.GSLT.LanguageDef.EquationSortInference
+import Mettapedia.GSLT.LanguageDef.SchemaSortInference
+import Mettapedia.GSLT.LanguageDef.LanguageSortInference
+import Mettapedia.GSLT.LanguageDef.SortedStepModuleControls
 import Mettapedia.GSLT.LanguageDef.MetaDependencyBoundary
 import Mettapedia.GSLT.LanguageDef.MetaDependencyBoundaryControls
 import Mettapedia.GSLT.LanguageDef.ScopedMatcherDependencyBoundary

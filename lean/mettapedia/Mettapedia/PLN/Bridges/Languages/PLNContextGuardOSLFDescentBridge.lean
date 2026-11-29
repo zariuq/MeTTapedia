@@ -105,7 +105,7 @@ theorem contextCompleteWM_coexistsWithOSLFSetDescentPolicyBoundary :
 
 /-- Public bridge profile: WM-PLN context provenance plus the OSLF
 canonical-vs-extension set-context descent comparison. -/
-def contextGuardOSLFDescentBridgeProfile :
+theorem contextGuardOSLFDescentBridgeProfile :
     ContextGuardOSLFDescentBridgeProfile where
   contextGuard := contextGuardBridgeProfile
   canonicalBlocksSetContextDescent :=

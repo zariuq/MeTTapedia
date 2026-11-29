@@ -1,3 +1,4 @@
+import Mettapedia.Languages.MeTTa.HE.Spec.ScopedArgumentPlans
 import Mettapedia.Languages.MeTTa.HE.Spec.CompletedInvocation
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TriangleFootprints.ScopedTransfer
 import Mettapedia.Languages.MeTTa.HE.EqualityClosure
@@ -47,7 +48,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.HE (Space Bindings isErrorAtom)
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps (EquationWork EquationFrontierRel)
-open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed (Policy Result CastLookup Frame)
+open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed (Policy Result CastLookup Frame NeutralArgument NeutralArguments)
 open Mettapedia.Languages.MeTTa.HE.Spec.Type (TypeMatchRel StorageTypesRel FunctionTypeRel)
 open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation (TypeSubst)
 open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact (ArgumentAlphaVariantsRel)
@@ -119,17 +120,12 @@ theorem scoped_closed_answer {protectedScope : List String} {space : Space} {bin
     (closed : TypeSubst.typeVars T = [])
     (queried : Completed.scopedLookup protectedScope space bindings a expected candidates) :
     candidates = [T] := by
-  obtain ⟨raw, storedRaw, variants⟩ := queried
-  have same := StorageTypesRel.unique storedRaw stored
-  subst same
-  exact (variants_closed_iff (fun T' member => by
-    rw [List.mem_singleton.mp member]; exact closed)).mp variants
+  exact Completed.scoped_closed_answer stored closed queried
 
 theorem scoped_closed_answers {protectedScope : List String} {space : Space} {bindings : Bindings}
     {a expected T : Atom} (stored : StorageTypesRel space a [T]) (closed : TypeSubst.typeVars T = []) :
-    Completed.scopedLookup protectedScope space bindings a expected [T] :=
-  ⟨[T], stored, (variants_closed_iff (fun T' member => by
-    rw [List.mem_singleton.mp member]; exact closed)).mpr rfl⟩
+    Completed.scopedLookup protectedScope space bindings a expected [T] := by
+  exact Completed.scoped_closed_answers stored closed
 
 /-! ## Names outside a frame's support -/
 
@@ -299,23 +295,73 @@ theorem accepted_step_scoped {space : Space} {P : List String} {expression : Ato
     ∃ frame', frame'.bindings = frame.bindings ∧
       Completed.ApplicabilityArgumentsRel space (Completed.scopedLookup P space) policy expression
         (position + 1) rest restT [frame'] after errors := by
-  cases checked with
-  | cons head later =>
-      cases head with
-      | cons queried paired nilChecks =>
-          cases nilChecks
-          have same := scoped_closed_answer stored closedA queried
-          subst same
-          obtain ⟨check, checks, checkedOne, nilPaired, rfl⟩ := List.forall₂_cons_left_iff.mp paired
-          obtain rfl := List.forall₂_nil_left_iff.mp nilPaired
-          cases checkedOne with
-          | accepted renewed =>
-              simp only [Completed.checkedFrames, Completed.checkedFailures, List.filterMap_cons,
-                List.filterMap_nil, List.map_nil, List.append_nil, List.nil_append] at later ⊢
-              exact ⟨_, keeps _ renewed.source, later⟩
-          | rejected rejectedAll =>
-              obtain ⟨output, matched⟩ := accepts
-              exact (rejectedAll output matched).elim
+  obtain ⟨after, renewed, later⟩ := Completed.argument_step
+    ((Completed.scoped_lookup_singleton stored closedA P frame.bindings _).mp) accepts checked
+  exact ⟨after, keeps _ renewed.source, later⟩
+
+/-- A literal, including either Boolean value, discharges the Boolean demand. -/
+theorem bool_admitted (atoms : List Atom) (b : Bool) :
+    NeutralArgument Completed.scopedLookup (Space.ofList atoms) (.grounded (.bool b)) (sym "Bool") (sym "Bool") :=
+  ⟨Completed.scoped_lookup_singleton (bool_types_in (Space.ofList atoms) b) rfl, bool_matches, bool_match_output⟩
+
+theorem if_arguments {space : Space} {c y n Tc Ty Tn : Atom}
+    (test : NeutralArgument Completed.scopedLookup space c (sym "Bool") Tc)
+    (typesY : StorageTypesRel space y [Ty]) (closedY : TypeSubst.typeVars Ty = [])
+    (typesN : StorageTypesRel space n [Tn]) (closedN : TypeSubst.typeVars Tn = []) :
+    NeutralArguments Completed.scopedLookup space [c, y, n] [sym "Bool", Atom.atomType, Atom.atomType] :=
+  .cons test (.cons (.wildcard (Completed.scoped_lookup_singleton typesY closedY) (.inr rfl))
+    (.cons (.wildcard (Completed.scoped_lookup_singleton typesN closedN) (.inr rfl)) .nil))
+
+/-- All checks of the fresh arrow keep exactly one activation with the input bindings. -/
+theorem if_checks_of_arguments {policy : Policy} {atoms : List Atom} {P : List String}
+    {c y n : Atom} (plan : NeutralArguments Completed.scopedLookup (Space.ofList atoms) [c, y, n]
+      [sym "Bool", Atom.atomType, Atom.atomType])
+    {frame : Frame} {signature : SelectedTypePolicy} {frames : List Frame} {errors : List Atom}
+    {u : String} (functionType : signature.functionType = ifArrowV u)
+    (checks : Completed.ApplicationChecksRel (Space.ofList atoms)
+      (Completed.scopedLookup P (Space.ofList atoms)) policy (app "if" [c, y, n]) Atom.undefinedType
+      signature frame frames errors) :
+    ∃ after, frames = [after] ∧ after.bindings = frame.bindings := by
+  have exactTypes := (if_projections_v functionType).1
+  have admitted : NeutralArguments Completed.scopedLookup (Space.ofList atoms) [c, y, n] signature.argumentTypes :=
+    exactTypes.symm ▸ plan
+  obtain ⟨after, shape, bindings, _, _⟩ := admitted.application_readout (.inl rfl) checks
+  exact ⟨after, shape, bindings⟩
+
+theorem if_selection_of_arguments {policy : Policy} {atoms : List Atom} (program : IfProgram atoms)
+    {c y n : Atom} (plan : NeutralArguments Completed.scopedLookup (Space.ofList atoms) [c, y, n]
+      [sym "Bool", Atom.atomType, Atom.atomType])
+    {live : List Atom} {scope : List String} {frame : Frame} {outcome : Completed.InvocationSelection}
+    (selected : Completed.InvocationSelectionRel (Space.ofList atoms) Completed.scopedLookup policy
+      live scope (app "if" [c, y, n]) (.symbol "if") Atom.undefinedType frame outcome) :
+    ∃ (u : String) (signature : SelectedTypePolicy) (after : Frame),
+      u ∉ specBindingVars frame.bindings ∧ signature.functionType = ifArrowV u ∧
+      after.bindings = frame.bindings ∧ outcome = .selected signature [after] := by
+  obtain ⟨candidates, queried, scanned⟩ := selected
+  obtain ⟨u, rfl, fresh⟩ := scoped_if_answers program queried
+  obtain ⟨signature, after, functionType, kept, chosen⟩ := scanned.singleton_selected
+    (observe := fun f => f.bindings = frame.bindings) ⟨_, _, (ifPolicyV u).isFunction⟩
+    (fun arrow checks => if_checks_of_arguments plan arrow checks)
+  exact ⟨u, signature, after, (outside_scope fresh).2.2, functionType, kept, chosen⟩
+
+theorem if_selection_succeeds_of_arguments (policy : Policy) {atoms : List Atom} (program : IfProgram atoms)
+    {c y n : Atom} (plan : NeutralArguments Completed.scopedLookup (Space.ofList atoms) [c, y, n]
+      [sym "Bool", Atom.atomType, Atom.atomType])
+    (live : List Atom) (scope : List String) (frame : Frame) {u : String}
+    (fresh : u ∉ invocationTypeScope (invocationTypeScope scope live (app "if" [c, y, n])
+      Atom.undefinedType frame.bindings) [] (.symbol "if") Atom.undefinedType frame.bindings) :
+    Completed.InvocationSelectionRel (Space.ofList atoms) Completed.scopedLookup policy live scope
+      (app "if" [c, y, n]) (.symbol "if") Atom.undefinedType frame (.selected (ifPolicyV u) [frame]) := by
+  refine ⟨[ifArrowV u], ⟨[ifArrow], program.types,
+    .cons ⟨Equiv.swap "t" u, (Equiv.swap "t" u).injective, ?_, ?_⟩ (.nil _)⟩, ?_⟩
+  · rw [rename_ifArrow, Equiv.swap_apply_left]
+  · intro name member
+    rw [ifArrow_vars, List.mem_singleton] at member
+    subst member
+    rw [Equiv.swap_apply_left]
+    exact fresh
+  · exact .selected (plan.application (signature := ifPolicyV u) (.inl rfl))
+      (List.cons_ne_nil _ _)
 
 /-- **Every application check of `(if b y n)` against a fresh copy of the arrow keeps exactly one
 activation, with the frame's bindings.** -/
@@ -328,37 +374,8 @@ theorem if_checks_scoped {atoms : List Atom} {P : List String} (b : Bool) {y n T
       (Completed.scopedLookup P (Space.ofList atoms)) policy (callOf b y n) Atom.undefinedType
       signature frame frames errors) :
     ∃ after, frames = [after] ∧ after.bindings = frame.bindings := by
-  have projections := if_projections_v functionType
-  cases checks with
-  | wrongArity shaped arity =>
-      simp only [callOf, app, Atom.expression.injEq, List.cons.injEq] at shaped
-      obtain ⟨_, rfl⟩ := shaped
-      rw [projections.1] at arity
-      exact absurd rfl arity
-  | checked shaped arguments returned =>
-      simp only [callOf, app, Atom.expression.injEq, List.cons.injEq] at shaped
-      obtain ⟨_, rfl⟩ := shaped
-      rw [projections.1] at arguments
-      obtain ⟨f1, same1, rest1⟩ := accepted_step_scoped (bool_types_in _ b) rfl (fun _ matched =>
-        bool_match_output matched) (bool_accepts _) arguments
-      obtain ⟨f2, same2, rest2⟩ := accepted_step_scoped typesY closedY (fun _ matched =>
-        Mettapedia.Languages.MeTTa.HE.Spec.Type.TypeMatchRel.wildcard_output matched
-          (Or.inr (Or.inl rfl))) (atom_demand_accepts _ _) rest1
-      obtain ⟨f3, same3, rest3⟩ := accepted_step_scoped typesN closedN (fun _ matched =>
-        Mettapedia.Languages.MeTTa.HE.Spec.Type.TypeMatchRel.wildcard_output matched
-          (Or.inr (Or.inl rfl))) (atom_demand_accepts _ _) rest2
-      cases rest3
-      obtain ⟨returnCheck, rest', returnChecked, nilReturn, rfl⟩ :=
-        List.forall₂_cons_left_iff.mp returned
-      obtain rfl := List.forall₂_nil_left_iff.mp nilReturn
-      cases returnChecked with
-      | accepted renewed =>
-          refine ⟨_, rfl, ?_⟩
-          rw [Mettapedia.Languages.MeTTa.HE.Spec.Type.TypeMatchRel.wildcard_output renewed.source
-            (Or.inl rfl), same3, same2, same1]
-      | rejected rejectedAll =>
-          obtain ⟨output, matched⟩ := undefined_accepts (policy := policy) _ f3
-          exact (rejectedAll output matched).elim
+  exact if_checks_of_arguments (if_arguments (bool_admitted atoms b) typesY closedY typesN closedN)
+    functionType checks
 
 /-- **Every admission of `(if b y n)` at any frame selects a fresh copy of the arrow**, outside the
 frame's names, with one activation keeping the frame's bindings. -/
@@ -372,27 +389,8 @@ theorem if_selection_scoped {atoms : List Atom} (program : IfProgram atoms) (b :
     ∃ (u : String) (signature : SelectedTypePolicy) (after : Frame),
       u ∉ specBindingVars frame.bindings ∧ signature.functionType = ifArrowV u ∧
       after.bindings = frame.bindings ∧ outcome = .selected signature [after] := by
-  obtain ⟨candidates, queried, scanned⟩ := chosenRel
-  obtain ⟨u, same, fresh⟩ := scoped_if_answers program queried
-  have freshFrame := (outside_scope fresh).2.2
-  cases scanned with
-  | nil => cases same
-  | nonFunction notArrow _ =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨rfl, rfl⟩ := same
-      exact absurd ⟨_, _, (ifPolicyV u).isFunction⟩ notArrow
-  | selected checks nonempty =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨functionType, rfl⟩ := same
-      obtain ⟨after, rfl, bindings⟩ := if_checks_scoped b typesY closedY typesN closedN functionType
-        checks
-      exact ⟨u, _, after, freshFrame, functionType, bindings, rfl⟩
-  | rejected checks rest =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨functionType, rfl⟩ := same
-      obtain ⟨after, impossible, _⟩ := if_checks_scoped b typesY closedY typesN closedN functionType
-        checks
-      cases impossible
+  exact if_selection_of_arguments program (if_arguments (bool_admitted atoms b) typesY closedY typesN closedN)
+    chosenRel
 
 /-- **Every fresh name is selected**: for a name outside the protected scope, HE's admission of
 `(if b y n)` at the frame selects the copy of the arrow with that name. -/
@@ -405,35 +403,8 @@ theorem if_selection_succeeds_scoped (policy : Policy) {atoms : List Atom} (prog
       Atom.undefinedType frame.bindings) [] (.symbol "if") Atom.undefinedType frame.bindings) :
     Completed.InvocationSelectionRel (Space.ofList atoms) Completed.scopedLookup policy live scope
       (callOf b y n) (.symbol "if") Atom.undefinedType frame (.selected (ifPolicyV u) [frame]) := by
-  refine ⟨[ifArrowV u], ⟨[ifArrow], program.types,
-    .cons ⟨Equiv.swap "t" u, (Equiv.swap "t" u).injective, ?_, ?_⟩ (.nil _)⟩, ?_⟩
-  · rw [rename_ifArrow, Equiv.swap_apply_left]
-  · intro name member
-    rw [ifArrow_vars, List.mem_singleton] at member
-    subst member
-    rw [Equiv.swap_apply_left]
-    exact fresh
-  · have arguments : Completed.ApplicabilityArgumentsRel (Space.ofList atoms)
-        (Completed.scopedLookup (invocationTypeScope scope live (callOf b y n) Atom.undefinedType
-          frame.bindings) (Space.ofList atoms)) policy (callOf b y n) 1
-        [.grounded (.bool b), y, n] [sym "Bool", Atom.atomType, Atom.atomType] [frame] [frame] [] :=
-      .cons (.cons (scoped_closed_answers (bool_types_in _ b) rfl)
-          (.cons (.accepted (.unchanged (Completed.Frame.preserved_type_match policy frame
-            (bool_matches _)))) .nil) .nil)
-        (.cons (.cons (scoped_closed_answers typesY closedY)
-            (.cons (.accepted (.unchanged (Completed.Frame.preserved_type_match policy frame
-              (.atomLeft _ _)))) .nil) .nil)
-          (.cons (.cons (scoped_closed_answers typesN closedN)
-              (.cons (.accepted (.unchanged (Completed.Frame.preserved_type_match policy frame
-                (.atomLeft _ _)))) .nil) .nil) .nil))
-    have checks := Completed.ApplicationChecksRel.checked (space := Space.ofList atoms)
-      (lookup := Completed.scopedLookup (invocationTypeScope scope live (callOf b y n)
-        Atom.undefinedType frame.bindings) (Space.ofList atoms)) (policy := policy)
-      (expected := Atom.undefinedType) (selected := ifPolicyV u) (before := frame)
-      (operator := sym "if") (arguments := [.grounded (.bool b), y, n]) rfl arguments
-      (.cons (.accepted (.unchanged (Completed.Frame.preserved_type_match policy frame
-        (.undefinedLeft _ _)))) .nil)
-    exact .selected checks (List.cons_ne_nil _ _)
+  exact if_selection_succeeds_of_arguments policy program (if_arguments (bool_admitted atoms b) typesY closedY typesN closedN)
+    live scope frame fresh
 
 /-! ## Casts under any lookup -/
 
@@ -670,46 +641,32 @@ theorem if_source_scoped {atoms : List Atom} (program : IfProgram atoms) {b : Bo
                 (Completed.ArgumentBranchesRel.singleton_continuing_iff (fun stop =>
                   (DataAtom.grounded (.bool b)).not_stopped (by
                     simpa only [Entry.Value.erase_ofAtom] using stop.1))).mp conditionBranches
-              cases yesArguments with
-              | cons yesRel yesBranches =>
-                  have yesDelivered := atom_demand_source yesRel
-                  subst yesDelivered
-                  rw [readY] at yesBranches
-                  obtain ⟨_, noArguments, rfl⟩ :=
-                    yesBranches.continuing_singleton (fun stop => stop.2 rfl)
-                  cases noArguments with
-                  | cons noRel noBranches =>
-                      have noDelivered := atom_demand_source noRel
-                      subst noDelivered
-                      rw [readN] at noBranches
-                      obtain ⟨_, packets, rfl⟩ :=
-                        noBranches.continuing_singleton (fun stop => stop.2 rfl)
-                      cases packets
-                      rw [returnType] at calls
-                      simp only [List.map_cons, List.map_nil,
-                        Completed.argumentPrepend_packet] at calls
-                      cases calls with
-                      | cons callRel restCalls =>
-                          cases restCalls
-                          have assembled : ∀ frame : Frame,
-                              (Completed.functionAssemble
-                                (Entry.Value.ofAtom (.symbol "if"))
-                                (Entry.Value.argumentPacket
-                                  [Entry.Value.ofAtom (.grounded (.bool b)),
-                                    Entry.Value.ofAtom y,
-                                    Entry.Value.ofAtom n], frame)).1.erase =
-                                callOf b y n := fun frame => by
-                            simp [Completed.functionAssemble, Entry.Value.erase,
-                              Entry.Value.erase_ofAtom, callOf, app]
-                          have answered := branch_call_source_scoped program
-                            plain (assembled _) callRel
-                          exact publish_answers
-                            (by simp only [List.append_nil]; exact answered)
-                            (fun a member => by
-                              rw [List.mem_singleton] at member
-                              subst member
-                              exact answerable_of_data plain.takenData)
-                            priority
+              rw [AtomDemands.argumentsRel_pair_fixed yesArguments (readY _) (readN _)] at calls
+              rw [returnType] at calls
+              simp only [List.map_cons, List.map_nil,
+                Completed.argumentPrepend_packet] at calls
+              cases calls with
+              | cons callRel restCalls =>
+                  cases restCalls
+                  have assembled : ∀ frame : Frame,
+                      (Completed.functionAssemble
+                        (Entry.Value.ofAtom (.symbol "if"))
+                        (Entry.Value.argumentPacket
+                          [Entry.Value.ofAtom (.grounded (.bool b)),
+                            Entry.Value.ofAtom y,
+                            Entry.Value.ofAtom n], frame)).1.erase =
+                        callOf b y n := fun frame => by
+                    simp [Completed.functionAssemble, Entry.Value.erase,
+                      Entry.Value.erase_ofAtom, callOf, app]
+                  have answered := branch_call_source_scoped program
+                    plain (assembled _) callRel
+                  exact publish_answers
+                    (by simp only [List.append_nil]; exact answered)
+                    (fun a member => by
+                      rw [List.mem_singleton] at member
+                      subst member
+                      exact answerable_of_data plain.takenData)
+                    priority
 
 /-! ## Every run of `if` at every frame finishes -/
 
@@ -963,41 +920,13 @@ theorem fine_function_scoped {atoms : List Atom} (program : IfProgram atoms) {b 
     (keeping_cast_step (bool_types_in _ b) rfl (bool_matches _))
     (closed_accepts (bool_types_in _ b) rfl (bool_accepts _)) ?_
   intro fr1
-  apply fine_arguments_frame
-  refine fine_argumentBranches_continue ?_ ?_
+  refine fine_arguments_frame_singleton_closed [y, n] ?_ ?_ ?_
+  · simpa [List.forall_mem_cons] using And.intro closedY closedN
   · rintro ⟨stopped, _⟩
     exact (DataAtom.grounded (.bool b)).not_stopped (by simpa using stopped)
-  apply fine_argumentsCons
-  refine fine_deliver_closed closedY ?_
-  apply fine_arguments_frame
-  refine fine_argumentBranches_continue ?_ ?_
-  · rintro ⟨_, different⟩
-    exact different rfl
-  apply fine_argumentsCons
-  refine fine_deliver_closed closedN ?_
-  apply fine_arguments_frame
-  refine fine_argumentBranches_continue ?_ ?_
-  · rintro ⟨_, different⟩
-    exact different rfl
-  apply fine_argumentsNil
-  apply fine_argumentTail
-  apply fine_append
-  apply fine_argumentBranches_nil
-  apply fine_prepend
-  apply fine_argumentTail
-  apply fine_append
-  apply fine_argumentBranches_nil
-  apply fine_prepend
-  apply fine_argumentTail
-  apply fine_append
-  apply fine_argumentBranches_nil
-  apply fine_prepend
-  apply fine_functionAssemble
-  apply fine_append
-  apply fine_functionBranches_nil
-  apply fine_prepend
+  apply fine_functionAssemble_last
   apply cont
-  simp [Completed.functionAssemble, Completed.argumentPrepend, Entry.Value.erase,
+  simp [Completed.functionAssemble, Entry.Value.erase,
     Entry.Value.erase_ofAtom, callOf, app]
 
 /-- **Every run of `(if b y n)` under `%Undefined%` at every frame finishes, with the taken branch**,
@@ -1112,9 +1041,7 @@ theorem fine_if_scoped (notHost : ¬ dispatch.executable (.symbol "if")) (policy
           apply fine_append
           apply fine_calls_nil
           apply fine_prepend
-          apply fine_append
-          apply fine_invocations_nil
-          apply fine_prepend
+          apply fine_append_invocations_last
           refine fine_publish (clean _ (by simpa using eraseQ)) ?_
           apply cont
           rw [publish_erase]

@@ -57,16 +57,16 @@ theorem step_rule_iff (source target : Pattern) :
         ∃ initial, initial ∈ matchPattern rule.left source ∧
           ∃ final, (∃ witnesses, PremisesValid environment language (captureSites rule)
             initial rule.premises witnesses final) ∧
-            applyBindingsScoped (captureSites rule) final 0 rule.right = target := by
+            ruleReduct? rule final = some target := by
   constructor
   · rintro ⟨witness, valid⟩
     cases valid with
-    | rule found matched premises =>
+    | rule found matched premises reduced =>
       exact ⟨_,_,found,_,by simpa only [matchPatternForRule_eq_syntactic] using matched,
-        _,⟨_,premises⟩,rfl⟩
-  · rintro ⟨index, rule, found, initial, matched, final, ⟨witnesses,premises⟩, rfl⟩
+        _,⟨_,premises⟩,reduced⟩
+  · rintro ⟨index, rule, found, initial, matched, final, ⟨witnesses,premises⟩, reduced⟩
     exact ⟨.rule index initial witnesses, .rule found
-      (by simpa only [matchPatternForRule_eq_syntactic] using matched) premises⟩
+      (by simpa only [matchPatternForRule_eq_syntactic] using matched) premises reduced⟩
 
 #print axioms premises_nil_iff
 #print axioms premises_cons_iff

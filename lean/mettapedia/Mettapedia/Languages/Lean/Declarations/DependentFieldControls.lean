@@ -71,6 +71,51 @@ example : InductiveMeTTaData.readTerm
 example : Profile.mentions "x" (.pi "x" (.name "A") (.name "x")) = false := by decide
 example : Profile.mentions "x" (.pi "x" (.name "x") (.name "x")) = true := by decide
 
+/-- A proof field that depends on an earlier field, referred to by a later field and by the
+result's index (as in a `below` family of structural recursion over a proposition). -/
+inductive Climb : (n : Nat) → n ≤ n + 1 → Prop where
+  | base : Climb 0 (Nat.le_succ 0)
+  | step (m : Nat) (h : m ≤ m + 1) (ih : Climb m h) : Climb (m + 1) (Nat.succ_le_succ h)
+
+/-- A data field and a proof field about it, both written `a`: the reader names them apart. -/
+inductive Hidden : Prop where
+  | mk (a : Nat) (a : a = a) : Hidden
+
+/-- Whether an index term refers to an erased proof field. -/
+def refersToProof {depth : Nat} : Profile.IndexTerm depth → Bool
+  | .proof => true
+  | .app function argument => refersToProof function || refersToProof argument
+  | _ => false
+
+run_meta do
+  let .ok reading ← read ``Climb
+    | throwError "the family with a dependent proof field was not read"
+  match Profile.lowerGuarded Profile.Model.syntactic reading.family reading.proofFields reading.keptFields with
+  | .ok [_, (⟨_, .data _ (.recursive [.var _, .proof] (.result [_, index]))⟩, [guard])] =>
+      unless refersToProof index do
+        throwError "the result's index lost its reference to the erased proof field"
+      unless guard.field == "h" do throwError "the dependent proof field is not the guard"
+  | .ok _ => throwError "a reference to the erased proof field was not read as a proof"
+  | .error reason => throwError "the family with a dependent proof field was refused: {repr reason}"
+
+run_meta do
+  let .ok reading ← read ``Hidden
+    | throwError "the family with a hiding proof field was not read"
+  let [constructor] := reading.family.constructors | throwError "expected one constructor"
+  let [first, second] := constructor.fields | throwError "expected two fields"
+  if first.name == second.name then throwError "the reader gave two fields one name"
+  match Profile.lowerGuarded Profile.Model.syntactic reading.family reading.proofFields reading.keptFields with
+  | .ok [(_, [_])] => pure ()
+  | _ => throwError "the proof field about the data field is not its guard"
+  -- Written with one name, a later reference could not tell the two apart: refused.
+  let hidden := { reading.family with
+    constructors := [{ constructor with fields := [first, { second with name := first.name }] }] }
+  match Profile.lowerGuarded Profile.Model.syntactic hidden reading.proofFields reading.keptFields with
+  | .error (.shadowingProofField _ name) =>
+      unless name == first.name do throwError "refused, naming another field: {name}"
+  | .error reason => throwError "refused for another reason: {repr reason}"
+  | .ok _ => throwError "a proof field hiding an earlier field was admitted"
+
 /-- Projection positions are natural numbers; a negative field is malformed. -/
 example : InductiveMeTTaData.readTerm (.expression [.symbol "Projection", .symbol "Parent",
     .grounded (.int (-1)), .symbol "record"]) = none := by

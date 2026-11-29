@@ -112,36 +112,6 @@ private theorem final_result_binding (base : BasePremiseEvaluator) (language : L
       simp [matchPattern, matchArgs, mergeBindings, List.foldlM, fresh, applyBindings]
     _ = _ := by simp
 
-/-- Enlarging only the recursive call answers preserves an existing premise
-derivation. This is a local proof about the established contextual engine. -/
-private theorem premises_mono (base : BasePremiseEvaluator) (language : LanguageDef)
-    (first second : Pattern → List Pattern) (more : ∀ input, first input ⊆ second input)
-    (premises : List Premise) (bindings : Bindings) :
-    premisesUsing base language first premises bindings ⊆
-      premisesUsing base language second premises bindings := by
-  induction premises generalizing bindings with
-  | nil => exact List.Subset.refl _
-  | cons premise rest ih =>
-      intro final member
-      obtain ⟨middle, headMember, tailMember⟩ := List.mem_flatMap.mp member
-      apply List.mem_flatMap.mpr
-      refine ⟨middle, ?_, ih middle tailMember⟩
-      cases premise with
-      | congruence source target =>
-          obtain ⟨candidate, produced, matched, bound, merged⟩ :=
-            (by simpa only [premiseStepUsing, List.mem_flatMap, List.mem_filterMap] using headMember)
-          simp only [premiseStepUsing, List.mem_flatMap, List.mem_filterMap]
-          exact ⟨candidate, more _ produced, matched, bound, merged⟩
-      | scopedStep step =>
-          by_cases empty : step.binders.isEmpty = true
-          · obtain ⟨candidate, produced, matched, bound, merged⟩ :=
-              (by simpa only [premiseStepUsing, empty, ↓reduceIte, List.mem_flatMap,
-                List.mem_filterMap] using headMember)
-            simp only [premiseStepUsing, empty, ↓reduceIte, List.mem_flatMap, List.mem_filterMap]
-            exact ⟨candidate, more _ produced, matched, bound, merged⟩
-          · simp [premiseStepUsing, empty] at headMember
-      | _ => exact headMember
-
 private theorem rule_mono (base : BasePremiseEvaluator) (language : LanguageDef)
     (first second : Pattern → List Pattern) (more : ∀ input, first input ⊆ second input)
     (rule : RewriteRule) (source : Pattern) :
@@ -151,7 +121,7 @@ private theorem rule_mono (base : BasePremiseEvaluator) (language : LanguageDef)
   obtain ⟨initial, matched, final, premises, rfl⟩ :=
     (by simpa only [applyRuleUsing, List.mem_flatMap, List.mem_map] using member)
   simp only [applyRuleUsing, List.mem_flatMap, List.mem_map]
-  exact ⟨initial, matched, final, premises_mono base language first second more _ _ premises, rfl⟩
+  exact ⟨initial, matched, final, premisesUsing_mono_reduction more _ _ premises, rfl⟩
 
 private theorem depth_succ (base : BasePremiseEvaluator) (language : LanguageDef)
     (fuel : Nat) (source : Pattern) :

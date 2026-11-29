@@ -70,7 +70,7 @@ theorem head_instantiated (sites head gap rest : Pattern) (tail afterTail : List
 
 theorem empty_step (environment : Engine.RelationEnv) (tail : List Pattern) :
     ReferenceStep.Step environment language (call empty tail) (program tail) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨3,rule 0,rule_at 0,emptyBindings tail,?_,emptyBindings tail,?_,empty_instantiated _ _⟩
   · rw [match_empty]
     exact List.mem_singleton_self _
@@ -81,7 +81,7 @@ theorem more_step (environment : Engine.RelationEnv) (head gap rest : Pattern) (
     (tailChild : ReferenceStep.Step environment language (call rest tail) (program afterTail))
     (headChild : ReferenceStep.Step environment language (Items.call head afterTail) (program result)) :
     ReferenceStep.Step environment language (call (more head gap rest) tail) (program result) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨4,rule 1,rule_at 1,initial head gap rest tail,?_,extended (initial head gap rest tail) afterTail result,?_,
     result_instantiated _ _ _ _⟩
   · rw [match_more]

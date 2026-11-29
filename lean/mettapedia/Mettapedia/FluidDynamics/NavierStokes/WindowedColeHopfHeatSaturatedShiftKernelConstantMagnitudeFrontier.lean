@@ -33,6 +33,36 @@ def saturatedConstantMagnitudeShiftKernel (X : Type*) [AddMonoid X] (a r : ℝ) 
     SeedLiveShiftKernel Unit X :=
   diagonalShiftKernel (X := X) 0 0 (a / (1 + r))
 
+private theorem constantMagnitudeShiftKernel_initialSlice
+    (T : UniformVorticityTendril (Time := NNReal) (X := X)) (a r : ℝ)
+    (habs : ∀ y, |T.vorticity 1 y| = r) :
+    T.seedLiveOperatorInitialSlice
+      (saturatedConstantMagnitudeShiftKernel X a r).toSampleKernel.toSeedLiveOperator =
+      T.saturatedInitialSlice a := by
+  funext y
+  calc
+    _ = (a / (1 + r)) * T.vorticity 1 y := by
+      simp [UniformVorticityTendril.seedLiveOperatorInitialSlice,
+        saturatedConstantMagnitudeShiftKernel, diagonalShiftKernel,
+        SeedLiveShiftKernel.toSampleKernel, SeedLiveSampleKernel.toSeedLiveOperator, add_zero]
+    _ = a * (T.vorticity 1 y / (1 + r)) := by ring
+    _ = T.saturatedInitialSlice a y := by
+      change _ = a * (T.vorticity 1 y / (1 + |T.vorticity 1 y|))
+      rw [habs y]
+
+private theorem constantMagnitudeShiftKernel_candidate
+    (T : UniformVorticityTendril (Time := NNReal) (X := X)) (a r : ℝ)
+    (habs : ∀ t y, |T.vorticity t y| = r) :
+    T.seedLiveOperatorCandidate
+      (saturatedConstantMagnitudeShiftKernel X a r).toSampleKernel.toSeedLiveOperator =
+      T.saturatedCandidate a := by
+  unfold UniformVorticityTendril.seedLiveOperatorCandidate UniformVorticityTendril.saturatedCandidate
+  congr
+  funext t y
+  simp [saturatedConstantMagnitudeShiftKernel, diagonalShiftKernel,
+    SeedLiveShiftKernel.toSampleKernel, SeedLiveSampleKernel.toSeedLiveOperator, add_zero, habs]
+  ring
+
 theorem WeightedObservable.windowedColeHopfHeatSaturatedConstantMagnitudeShiftKernelInitialSlice_eq_saturatedInitialSlice
     (L : WeightedObservable)
     (selector : ι → ℕ)
@@ -55,40 +85,11 @@ theorem WeightedObservable.windowedColeHopfHeatSaturatedConstantMagnitudeShiftKe
       curlFrame curlBound curlBound_nonneg hcurl x =
     (L.windowedColeHopfHeatUniformVorticityTendril
       (ι := ι) (X := X)
-      selector c ν hc hν curlFrame curlBound curlBound_nonneg hcurl x).saturatedInitialSlice a := by
-  let T :=
-    L.windowedColeHopfHeatUniformVorticityTendril
-      (ι := ι) (X := X)
-      selector c ν hc hν curlFrame curlBound curlBound_nonneg hcurl x
-  funext y
-  have hmag : |T.vorticity 1 y| = r := habs y
-  have hbase :
-      L.windowedColeHopfHeatShiftKernelInitialSlice
-          (ι := ι) (X := X)
-          selector (saturatedConstantMagnitudeShiftKernel X a r) c ν hc hν
-          curlFrame curlBound curlBound_nonneg hcurl x y
-        =
-      (a / (1 + r)) *
-        (L.windowedColeHopfHeatUniformVorticityTendril
-          (ι := ι) (X := X)
-          selector c ν hc hν curlFrame curlBound curlBound_nonneg hcurl x).vorticity 1 y := by
-    simp [WeightedObservable.windowedColeHopfHeatShiftKernelInitialSlice,
-      saturatedConstantMagnitudeShiftKernel, diagonalShiftKernel,
-      UniformVorticityTendril.seedLiveOperatorInitialSlice,
-      SeedLiveShiftKernel.toSampleKernel, SeedLiveSampleKernel.toSeedLiveOperator,
-      add_zero]
-  calc
-    L.windowedColeHopfHeatShiftKernelInitialSlice
-        (ι := ι) (X := X)
-        selector (saturatedConstantMagnitudeShiftKernel X a r) c ν hc hν
-        curlFrame curlBound curlBound_nonneg hcurl x y
-      = (a / (1 + r)) * T.vorticity 1 y := by
-          simpa [T] using hbase
-    _ = a * (T.vorticity 1 y / (1 + r)) := by
-          ring
-    _ = a * (T.vorticity 1 y / (1 + |T.vorticity 1 y|)) := by
-          rw [hmag]
-    _ = T.saturatedInitialSlice a y := rfl
+      selector c ν hc hν curlFrame curlBound curlBound_nonneg hcurl x).saturatedInitialSlice a :=
+  constantMagnitudeShiftKernel_initialSlice
+    (L.windowedColeHopfHeatUniformVorticityTendril selector c ν hc hν
+      curlFrame curlBound curlBound_nonneg hcurl x)
+    a r habs
 
 theorem WeightedObservable.windowedColeHopfHeatSaturatedConstantMagnitudeShiftKernelInitialSlice_eq_saturatedInitialSlice_of_componentwise_abs_le
     (L : WeightedObservable)
@@ -114,42 +115,11 @@ theorem WeightedObservable.windowedColeHopfHeatSaturatedConstantMagnitudeShiftKe
     (L.windowedColeHopfHeatUniformVorticityTendril_of_componentwise_abs_le
       (ι := ι) (X := X)
       selector c ν hc hν
-      curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x).saturatedInitialSlice a := by
-  let T :=
-    L.windowedColeHopfHeatUniformVorticityTendril_of_componentwise_abs_le
-      (ι := ι) (X := X)
-      selector c ν hc hν
-      curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x
-  funext y
-  have hmag : |T.vorticity 1 y| = r := habs y
-  have hbase :
-      L.windowedColeHopfHeatShiftKernelInitialSlice_of_componentwise_abs_le
-          (ι := ι) (X := X)
-          selector (saturatedConstantMagnitudeShiftKernel X a r) c ν hc hν
-          curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x y
-        =
-      (a / (1 + r)) *
-        (L.windowedColeHopfHeatUniformVorticityTendril_of_componentwise_abs_le
-          (ι := ι) (X := X)
-          selector c ν hc hν
-          curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x).vorticity 1 y := by
-    simp [WeightedObservable.windowedColeHopfHeatShiftKernelInitialSlice_of_componentwise_abs_le,
-      saturatedConstantMagnitudeShiftKernel, diagonalShiftKernel,
-      UniformVorticityTendril.seedLiveOperatorInitialSlice,
-      SeedLiveShiftKernel.toSampleKernel, SeedLiveSampleKernel.toSeedLiveOperator,
-      add_zero]
-  calc
-    L.windowedColeHopfHeatShiftKernelInitialSlice_of_componentwise_abs_le
-        (ι := ι) (X := X)
-        selector (saturatedConstantMagnitudeShiftKernel X a r) c ν hc hν
-        curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x y
-      = (a / (1 + r)) * T.vorticity 1 y := by
-          simpa [T] using hbase
-    _ = a * (T.vorticity 1 y / (1 + r)) := by
-          ring
-    _ = a * (T.vorticity 1 y / (1 + |T.vorticity 1 y|)) := by
-          rw [hmag]
-    _ = T.saturatedInitialSlice a y := rfl
+      curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x).saturatedInitialSlice a :=
+  constantMagnitudeShiftKernel_initialSlice
+    (L.windowedColeHopfHeatUniformVorticityTendril_of_componentwise_abs_le selector c ν hc hν
+      curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x)
+    a r habs
 
 theorem WeightedObservable.windowedColeHopfHeatSaturatedConstantMagnitudeShiftKernelCandidate_eq_saturatedCandidate
     (L : WeightedObservable)
@@ -174,25 +144,11 @@ theorem WeightedObservable.windowedColeHopfHeatSaturatedConstantMagnitudeShiftKe
     L.windowedColeHopfHeatSaturatedCandidate
       (ι := ι) (X := X)
       selector a c ν hc hν
-      curlFrame curlBound curlBound_nonneg hcurl x := by
-  let T :=
-    L.windowedColeHopfHeatUniformVorticityTendril
-      (ι := ι) (X := X)
-      selector c ν hc hν curlFrame curlBound curlBound_nonneg hcurl x
-  unfold WeightedObservable.windowedColeHopfHeatShiftKernelCandidate
-    WeightedObservable.windowedColeHopfHeatSaturatedCandidate
-    UniformVorticityTendril.seedLiveOperatorCandidate UniformVorticityTendril.saturatedCandidate
-  congr
-  funext t y
-  simp [saturatedConstantMagnitudeShiftKernel, diagonalShiftKernel,
-    SeedLiveShiftKernel.toSampleKernel, SeedLiveSampleKernel.toSeedLiveOperator,
-    add_zero]
-  have hmag : |T.vorticity t y| = r := habs t y
-  calc
-    (a / (1 + r)) * T.vorticity t y = a * (T.vorticity t y / (1 + r)) := by
-      ring
-    _ = a * (T.vorticity t y / (1 + |T.vorticity t y|)) := by
-      rw [hmag]
+      curlFrame curlBound curlBound_nonneg hcurl x :=
+  constantMagnitudeShiftKernel_candidate
+    (L.windowedColeHopfHeatUniformVorticityTendril selector c ν hc hν
+      curlFrame curlBound curlBound_nonneg hcurl x)
+    a r habs
 
 theorem WeightedObservable.windowedColeHopfHeatSaturatedConstantMagnitudeShiftKernelCandidate_eq_saturatedCandidate_of_componentwise_abs_le
     (L : WeightedObservable)
@@ -218,26 +174,11 @@ theorem WeightedObservable.windowedColeHopfHeatSaturatedConstantMagnitudeShiftKe
     L.windowedColeHopfHeatSaturatedCandidate_of_componentwise_abs_le
       (ι := ι) (X := X)
       selector a c ν hc hν
-      curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x := by
-  let T :=
-    L.windowedColeHopfHeatUniformVorticityTendril_of_componentwise_abs_le
-      (ι := ι) (X := X)
-      selector c ν hc hν
-      curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x
-  unfold WeightedObservable.windowedColeHopfHeatShiftKernelCandidate_of_componentwise_abs_le
-    WeightedObservable.windowedColeHopfHeatSaturatedCandidate_of_componentwise_abs_le
-    UniformVorticityTendril.seedLiveOperatorCandidate UniformVorticityTendril.saturatedCandidate
-  congr
-  funext t y
-  simp [saturatedConstantMagnitudeShiftKernel, diagonalShiftKernel,
-    SeedLiveShiftKernel.toSampleKernel, SeedLiveSampleKernel.toSeedLiveOperator,
-    add_zero]
-  have hmag : |T.vorticity t y| = r := habs t y
-  calc
-    (a / (1 + r)) * T.vorticity t y = a * (T.vorticity t y / (1 + r)) := by
-      ring
-    _ = a * (T.vorticity t y / (1 + |T.vorticity t y|)) := by
-      rw [hmag]
+      curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x :=
+  constantMagnitudeShiftKernel_candidate
+    (L.windowedColeHopfHeatUniformVorticityTendril_of_componentwise_abs_le selector c ν hc hν
+      curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x)
+    a r habs
 
 theorem WeightedObservable.windowedColeHopfHeat_realizes_saturated_pressure_seeded_clause_via_constantMagnitudeShiftKernel
     (L : WeightedObservable)
@@ -303,20 +244,13 @@ theorem WeightedObservable.windowedColeHopfHeat_realizes_saturated_pressure_seed
         (L.windowedColeHopfHeatSaturatedInitialSlice_of_componentwise_abs_le
           (ι := ι) (X := X)
           selector a c ν hc hν
-          curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x)) := by
-  simpa [WeightedObservable.windowedColeHopfHeatSaturatedInitialSlice_of_componentwise_abs_le,
-      L.windowedColeHopfHeatSaturatedConstantMagnitudeShiftKernelInitialSlice_eq_saturatedInitialSlice_of_componentwise_abs_le
-        (ι := ι) (X := X)
-        (selector := selector) (a := a) (r := r) (c := c) (ν := ν)
-        (hc := hc) (hν := hν) (curlFrame := curlFrame)
-        (curlComponentBound := curlComponentBound)
-        (hcurlComponentBound_nonneg := hcurlComponentBound_nonneg)
-        (hcurl := hcurl) (x := x) (habs := fun y => habs 1 y)]
-    using
-      (L.windowedColeHopfHeat_realizes_shiftKernel_pressure_seeded_clause_of_componentwise_abs_le
-        (ι := ι) (X := X)
-        selector (saturatedConstantMagnitudeShiftKernel X a r) c ν hc hν
-        curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x)
+          curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x)) :=
+  L.windowedColeHopfHeat_realizes_saturated_pressure_seeded_clause_via_constantMagnitudeShiftKernel (ι := ι) (X := X)
+    selector a r c ν hc hν
+    curlFrame ((Fintype.card ι : ℝ) * curlComponentBound ^ 2) (by positivity)
+    (fun y => gamma_le_card_mul_sq_of_abs_le (fun i => curlFrame i y)
+      (M := curlComponentBound) hcurlComponentBound_nonneg (hcurl y))
+    x habs
 
 theorem WeightedObservable.exists_windowedColeHopfHeatSaturatedConstantMagnitudeShiftKernelBridge
     (L : WeightedObservable)
@@ -395,16 +329,13 @@ theorem WeightedObservable.exists_windowedColeHopfHeatSaturatedConstantMagnitude
           L.windowedColeHopfHeatSaturatedCandidate_of_componentwise_abs_le
             (ι := ι) (X := X)
             selector a c ν hc hν
-            curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x := by
-  refine ⟨L.toWindowedColeHopfHeatShiftKernelBridge_of_componentwise_abs_le
-    (ι := ι) (X := X)
-    selector (saturatedConstantMagnitudeShiftKernel X a r) c ν hc hν
-    curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x, ?_⟩
-  exact
-    L.windowedColeHopfHeatSaturatedConstantMagnitudeShiftKernelCandidate_eq_saturatedCandidate_of_componentwise_abs_le
-      (ι := ι) (X := X)
-      selector a r c ν hc hν
-      curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x habs
+            curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x :=
+  L.exists_windowedColeHopfHeatSaturatedConstantMagnitudeShiftKernelBridge (ι := ι) (X := X)
+    selector a r c ν hc hν
+    curlFrame ((Fintype.card ι : ℝ) * curlComponentBound ^ 2) (by positivity)
+    (fun y => gamma_le_card_mul_sq_of_abs_le (fun i => curlFrame i y)
+      (M := curlComponentBound) hcurlComponentBound_nonneg (hcurl y))
+    x habs
 
 end WindowedColeHopfHeatSaturatedShiftKernelConstantMagnitudeFrontier
 

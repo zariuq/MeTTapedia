@@ -98,7 +98,7 @@ variable {σ : LPSignature.{u,u,p,u}} [DecidableEq σ.vars] [DecidableEq σ.cons
 def Answer (symbols : UnifierHeaders.Symbols σ) (d : Descriptor) (rootRegion : Region rc)
     (term : NativeTermArena.Layout nc ec) (map : Region mc)
     (agenda : NativeAgendaRecords.Layout ac) (trail : NativeAgendaRecords.Layout tc)
-    (original : List (Term σ)) (native : Native) : Option (Subst σ) → Prop
+    (original : List (Term σ)) (source : PackedTerms.Arena) (native : Native) : Option (Subst σ) → Prop
   | none => lookup native 0 = some 0
   | some ans =>
     lookup native 0 = some 1 ∧
@@ -108,7 +108,8 @@ def Answer (symbols : UnifierHeaders.Symbols σ) (d : Descriptor) (rootRegion : 
         lookup native 12 = some 0 ∧ lookup native 13 = some 1 ∧
         readWords binding (NativeBindingTrail.root binding) = some history ∧
         PackedWorklist.readTrail symbols graph history = some logical ∧ Derivation.FiniteUnifier.readTrail (Subst.id σ) logical = ans ∧
-        PackedRootedMeaning.roots symbols graph words = some (original.map ans.applyTerm)
+        PackedRootedMeaning.roots symbols graph words = some (original.map ans.applyTerm) ∧
+        NativeRemapSnapshot.Extension source graph
 
 private theorem merge_frame (a b c : Finset ℕ) :
     (a ∪ (b ∪ c)) ∪ ∅ ⊆ (a ∪ b) ∪ c := by
@@ -144,8 +145,9 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     letI : VectorOpcodeHandlers := vector
     ∃ after steps scratch rootWrites, (X86FuelPrefix.fetches steps).run before = .ok () after ∧
       X86StateFrame.Frame clobbers (scratch ∪ rootWrites) before after ∧ Writes term map d.solver agenda trail scratch ∧
+      NativeAgendaFloor.Keeps agenda stored.size (scratch ∪ rootWrites) ∧
       Covered rootRegion rootWrites ∧ NativeTermArena.Ready term terms after ∧
-      Answer symbols d rootRegion term map agenda trail original after solution ∧
+      Answer symbols d rootRegion term map agenda trail original terms after solution ∧
       executeInstructionWith (SymbolicExecution.profile facts).step state (.transform (.test .resolve level target)) =
         .ok (match solution with
           | none => state.write target 0
@@ -160,7 +162,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
   have used := NativeSolverResources.occupied_at_start fuel (stored.size + (newer.length + originalBase.length))
     oldTrail.size (.working work) needed plan
   have sizeFit : stored.size + (newer.length + originalBase.length) ≤ ac := (used.trans available).agenda
-  obtain ⟨a, steps, prepBytes, started, prepFrame, prepEffects, installed⟩ :=
+  obtain ⟨a, steps, prepBytes, started, prepFrame, prepEffects, prepKept, installed⟩ :=
     NativeResolvePrepare.fetched other extra vector code.prepare point controls space terms stored oldTrail localRoot baseRoot newer
       originalBase live basePointer localChain baseChain trailEmpty
   rw [if_pos sizeFit] at installed
@@ -179,7 +181,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
   have oldValid := PackedRootedMeaning.valid_of_read symbols terms old original readRoots
   have kept := NativeRootedSolverStep.held_after rootSpace retained prepFrame prepEffects
   obtain ⟨b, second, touched, rootBytes, _, _, result, words, _, rooted, terminal, solved, solveFrame, solveEffects,
-    rootEffects, preserved, _, resident, _, _, arrived⟩ :=
+    solveKept, rootEffects, preserved, extended, _, resident, _, _, arrived⟩ :=
     NativeRootedSolverRun.fetched other extra vector code.solver space rootSpace symbols fits solverEntry
       (controls.transport prepFrame NativeResolvePrepare.clobbers_data) old kept
       (fun _ seen => Option.some.inj seen ▸ oldValid)
@@ -187,7 +189,8 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     old words (Derivation.FiniteUnifier.start problem) typedRead
     (PackedRootedMeaning.entered symbols terms work.pending old original readRoots) wordBudget rooted
   have finish : ∃ after, (X86FuelPrefix.fetches 2).run b = .ok () after ∧
-      X86StateFrame.Frame (returnClobbers 0) ∅ b after ∧ Answer symbols d rootRegion term map agenda trail original after (unifyTotal problem) ∧
+      X86StateFrame.Frame (returnClobbers 0) ∅ b after ∧
+      Answer symbols d rootRegion term map agenda trail original terms after (unifyTotal problem) ∧
       Nonempty (At image after base next) := by
     cases result with
     | working _ => cases terminal
@@ -210,12 +213,18 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       rw [accepted]
       exact ⟨bit, graph, words, record, history, logical, graphReady.preserved frame, residents, trailReady.preserved frame,
         staged.preserved frame (by decide), aux.preserved frame, (frame.lookup 12 (by decide)).trans zero,
-        (frame.lookup 13 (by decide)).trans one, trace, traceRead, rfl, interpretation graph history logical rfl traceRead⟩
+        (frame.lookup 13 (by decide)).trans one, trace, traceRead, rfl, interpretation graph history logical rfl traceRead,
+        extended terms rfl graph rfl⟩
   obtain ⟨after, returned, returnFrame, answer, endpoint⟩ := finish
   have all := ((prepFrame.trans solveFrame).trans returnFrame).mono (Finset.Subset.refl _) (merge_frame prepBytes touched rootBytes)
   have ran := X86FuelPrefix.fetches_then (steps + second) 2 before b after
     (X86FuelPrefix.fetches_then steps second before a b started solved) returned
-  exact ⟨after, _, prepBytes ∪ touched, rootBytes, ran, all, .union prepEffects solveEffects, rootEffects,
+  have lo : stored.size ≤ seed.equations.size := by rw [size]; omega
+  have rootedKept : NativeAgendaFloor.Keeps agenda stored.size rootBytes := by
+    intro i _ j
+    exact Covered.separate rootSpace.rootSpace.agenda rootEffects (Covered.record agenda i j) |>.symm
+  exact ⟨after, _, prepBytes ∪ touched, rootBytes, ran, all, .union prepEffects solveEffects,
+    (prepKept.union (solveKept.weaken lo)).union rootedKept, rootEffects,
     (preserved terms rfl).preserved returnFrame, answer, NativeResolveTest.source_test state facts level target, endpoint⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedResolution

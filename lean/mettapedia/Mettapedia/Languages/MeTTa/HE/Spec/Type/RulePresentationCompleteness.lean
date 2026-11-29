@@ -155,8 +155,10 @@ theorem arguments_complete {arguments expected : List Atom} {before after : Bind
     Nonempty (Tree space lookup matching (.arguments arguments expected before after)) := by
   induction source with
   | nil => exact node0 (.argumentsNil _)
-  | cons selected matched _ ih =>
-      exact node3 (.argumentsCons _ _ _ _ _ _ _ _) (typeAt_complete selected) (matchTypes_complete matched) ih
+  | kind cut _ ih => exact node1 (.argumentsKind _ _ _ _ _ _ cut) ih
+  | cons notCut selected matched _ ih =>
+      exact node3 (.argumentsCons _ _ _ _ _ _ _ _ notCut) (typeAt_complete selected)
+        (matchTypes_complete matched) ih
 
 theorem application_complete {expression type expected : Atom} {before after : Bindings}
     (source : ApplicationSuccessRel space expression type expected before after lookup) :
@@ -176,9 +178,9 @@ theorem applicability_complete {expression type expected : Atom} {before : Bindi
   | wrongArity shape arrow different =>
       cases shape
       exact node1 (.wrongArity _ _ _ _ _ _ _ different) (functionType_complete arrow)
-  | badArgument shape arrow lengths arguments selected badMatch noSuccess =>
+  | badArgument shape arrow lengths arguments notCut selected badMatch noSuccess =>
       cases shape
-      exact node3 (.badArgument _ _ _ _ _ _ _ _ _ _ _ _ _ lengths badMatch noSuccess)
+      exact node3 (.badArgument _ _ _ _ _ _ _ _ _ _ _ _ _ lengths notCut badMatch noSuccess)
         (functionType_complete arrow) (arguments_complete arguments) (typeAt_complete selected)
   | badReturn shape arrow arguments badMatch noSuccess =>
       cases shape

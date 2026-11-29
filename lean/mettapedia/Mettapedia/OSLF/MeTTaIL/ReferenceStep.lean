@@ -1,4 +1,5 @@
 import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+import Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation
 
 /-!
 # The reference step relation
@@ -20,8 +21,12 @@ A witness records:
 
 **Scopes.** Every instantiation is scope-correct. A metavariable has a capture depth: the number of
 binders above its first binding site, in the rule's left side or in an earlier premise target
-(`captureSites`). A value is shifted from its capture depth to the depth where it is used
-(`applyBindingsScoped`). A step premise steps at depth `max k c` (`stepDepth`), where `k` is the
+(`captureSites`). A rule's reduct is its right side instantiated under the rule's binding declaration
+(`ruleReduct?`, `DeclaredInstantiation.instantiate?`): each occurrence receives the arguments the declaration
+states, so a declaration that permutes or selects binders is read as it states. A rule without a declaration has
+the capture convention's: a value is shifted from its capture depth to the depth where it is used
+(`applyBindingsScoped`), which is instantiation under `CaptureBindingSpec.captureBindingSpec`
+(`ruleReduct?_captureBindingSpec`). A step premise steps at depth `max k c` (`stepDepth`), where `k` is the
 number of its local binders and `c` the capture depth of its source metavariable:
 - when `c ≤ k`, the source moves under the local binders and is lifted by `k - c`;
 - when `c > k`, the source is stepped where it was captured, as an open term.
@@ -29,8 +34,11 @@ A congruence premise is the case `k = 0`, and so is a scoped premise without bin
 metavariables are captured at the step depth.
 
 **Quantified premises.** `forAll collection parameter body` holds when the metavariable `collection`
-is bound to a closed collection and, at each element, the body holds with `parameter` bound to it.
-What the body binds stays inside it: the premise passes its bindings on unchanged.
+is bound to a closed collection and, at each element, the body holds with `parameter` bound to it
+(`bindParameter`, which every evaluator of premises shares). What the body binds stays inside it: the
+premise passes its bindings on unchanged. The parameter denotes an element of the collection, and the
+element was captured where the collection was, so the body reads its binding sites with the parameter
+captured at the collection's depth (`bodySites`).
 -/
 
 set_option autoImplicit false
@@ -57,10 +65,6 @@ inductive Witness where
 def isBase : Premise → Bool
   | .freshness _ | .relationQuery _ _ => true
   | _ => false
-
-/-- Bind a quantified parameter to an element, shadowing any earlier binding of its name. -/
-def bindParameter (bindings : Bindings) (parameter : String) (element : Pattern) : Bindings :=
-  (parameter, element) :: bindings.filter (·.1 != parameter)
 
 /-! ## Scopes -/
 
@@ -93,6 +97,118 @@ def captureSitesOf (matched : Pattern) (premises : List Premise) : Pattern :=
 
 /-- Where a rule binds its metavariables. -/
 def captureSites (rule : RewriteRule) : Pattern := captureSitesOf rule.left rule.premises
+
+/-- **The reduct of a rule** at its final bindings: its right side instantiated under its binding declaration, at
+its binding sites (`DeclaredInstantiation.instantiate?`). A rule without a declaration is read by the capture
+convention, every value shifted from its capture depth to the depth of its use (`applyBindingsScoped`). A
+declaration whose binding occurrence a bound value is no instance of gives no reduct. -/
+def ruleReduct? (rule : RewriteRule) (bindings : Bindings) : Option Pattern :=
+  match rule.bindings with
+  | none => some (applyBindingsScoped (captureSites rule) bindings 0 rule.right)
+  | some spec => DeclaredInstantiation.instantiate? rule spec (captureSites rule) bindings .right [] 0 rule.right
+
+theorem ruleReduct?_of_undeclared {rule : RewriteRule} (undeclared : rule.bindings = none) (bindings : Bindings) :
+    ruleReduct? rule bindings = some (applyBindingsScoped (captureSites rule) bindings 0 rule.right) := by
+  simp [ruleReduct?, undeclared]
+
+/-- **A reduct reads a rule's sides, binding sites and declaration**, not its name, its variables' sorts or
+anything else of its premises. -/
+theorem ruleReduct?_congr {rule other : RewriteRule} (left : rule.left = other.left) (right : rule.right = other.right)
+    (sites : captureSites rule = captureSites other) (declared : rule.bindings = other.bindings) :
+    ruleReduct? rule = ruleReduct? other := by
+  funext bindings
+  simp only [ruleReduct?, declared, sites, right]
+  cases other.bindings with
+  | none => rfl
+  | some spec =>
+      exact DeclaredInstantiation.instantiate?_congr
+        (DeclaredInstantiation.occurrenceValue?_congr left right spec (captureSites other)) _ _ _
+
+/-- The binding sites of a schema begin with its matched side. -/
+theorem captureSitesOf_head (matched : Pattern) (premises : List Premise) :
+    ∃ rest, captureSitesOf matched premises = .apply "" (matched :: rest) := by
+  have grows : ∀ (premises : List Premise) (rest : List Pattern), ∃ rest',
+      premises.foldl (fun sites premise => sites ++ premiseSites sites premise) (matched :: rest) =
+        matched :: rest' := by
+    intro premises
+    induction premises with
+    | nil => intro rest; exact ⟨rest, rfl⟩
+    | cons premise premises inner =>
+        intro rest
+        exact inner (rest ++ premiseSites (matched :: rest) premise)
+  obtain ⟨rest, same⟩ := grows premises []
+  exact ⟨rest, by rw [captureSitesOf, same]⟩
+
+/-- **A metavariable of the matched side is captured at its first occurrence there.** -/
+theorem captureDepth_captureSitesOf {matched : Pattern} {premises : List Premise} {name : String}
+    {path : List Nat} (found : DeclaredInstantiation.firstOccurrence? name matched = some path) :
+    captureDepth name 0 (captureSitesOf matched premises) = captureDepth name 0 matched := by
+  obtain ⟨rest, same⟩ := captureSitesOf_head matched premises
+  obtain ⟨depth, captured⟩ :=
+    Option.isSome_iff_exists.mp (DeclaredInstantiation.captureDepth_of_firstOccurrence? (depth := 0) found)
+  rw [same]
+  simp [captureDepth, captureDepthList, captured]
+
+/-- The capture depth of a metavariable of a rule, at its binding sites. -/
+def captureOf (rule : RewriteRule) (name : String) : ℕ := (captureDepth name 0 (captureSites rule)).getD 0
+
+/-- **A rule read by the capture convention**: one without a declaration, or one whose declaration gives each
+occurrence of its right side the capture spine of its capture, and its metavariable all its capture binders, in
+order, at its binding occurrence, each used under at least as many binders as it was captured under. -/
+def readsByCapture (rule : RewriteRule) : Bool :=
+  match rule.bindings with
+  | none => true
+  | some spec =>
+      (CaptureBindingSpec.spineOccurrences (captureOf rule) .right [] 0 rule.right).all fun entry =>
+        RuleBinding.arguments? rule spec entry.occurrence.name .right entry.occurrence.path ==
+            some (CaptureBindingSpec.captureSpine (captureOf rule entry.occurrence.name) entry.depth) &&
+          DeclaredInstantiation.bindingArguments? rule spec (captureOf rule entry.occurrence.name)
+              entry.occurrence.name ==
+            some (CaptureBindingSpec.captureSpine (captureOf rule entry.occurrence.name)
+              (captureOf rule entry.occurrence.name)) &&
+          (captureDepth entry.occurrence.name 0 (captureSites rule)).isSome &&
+          decide (captureOf rule entry.occurrence.name ≤ entry.depth)
+
+/-- **A rule read by the capture convention has the capture convention's reduct.** -/
+theorem ruleReduct?_of_readsByCapture {rule : RewriteRule} (reads : readsByCapture rule = true)
+    (bindings : Bindings) :
+    ruleReduct? rule bindings = some (applyBindingsScoped (captureSites rule) bindings 0 rule.right) := by
+  cases declared : rule.bindings with
+  | none => exact ruleReduct?_of_undeclared declared bindings
+  | some spec =>
+      simp only [readsByCapture, declared, List.all_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
+        at reads
+      simp only [ruleReduct?, declared]
+      refine DeclaredInstantiation.instantiate?_eq_applyBindingsScoped (capture := captureOf rule) [] 0 rule.right
+        fun entry inside _ => ?_
+      obtain ⟨⟨⟨arguments, binding⟩, captured⟩, fits⟩ := reads entry inside
+      obtain ⟨depth, found⟩ := Option.isSome_iff_exists.mp captured
+      exact ⟨arguments, binding, by simp [captureOf, found], fits⟩
+
+/-- **Declaring the capture convention keeps a rule's meaning.** For a rule without a declaration, with distinct
+metavariable names, each bound metavariable of whose right side is declared, captured under as many binders as its
+sorts give it and used under at least as many, the reduct under `captureBindingSpec rule sorts` is the reduct the
+rule has without a declaration. -/
+theorem ruleReduct?_captureBindingSpec {rule : RewriteRule} {sorts : String → List TypeExpr} {bindings : Bindings}
+    (undeclared : rule.bindings = none) (distinct : (rule.typeContext.map Prod.fst).Nodup)
+    (reads : ∀ entry ∈ CaptureBindingSpec.spineOccurrences (fun name => (sorts name).length) .right [] 0 rule.right,
+      (bindings.find? (·.1 == entry.occurrence.name)).isSome →
+        entry.occurrence.name ∈ rule.typeContext.map Prod.fst ∧
+        captureDepth entry.occurrence.name 0 (captureSites rule) = some (sorts entry.occurrence.name).length ∧
+        (sorts entry.occurrence.name).length ≤ entry.depth) :
+    ruleReduct? { rule with bindings := some (CaptureBindingSpec.captureBindingSpec rule sorts) } bindings =
+      ruleReduct? rule bindings := by
+  rw [ruleReduct?_of_undeclared undeclared]
+  exact DeclaredInstantiation.instantiate?_captureBindingSpec
+    (rule := { rule with bindings := some (CaptureBindingSpec.captureBindingSpec rule sorts) }) distinct
+    (fun _ _ found => captureDepth_captureSitesOf found) reads
+
+/-- **The binding sites of a quantified body**: those of the premise, with the parameter captured where
+its collection is, ahead of every other site, so it shadows an earlier binding site of its name as
+`bindParameter` shadows its value. A collection with no binding site is read at the root, as
+`inPlaceDepth` reads a source. -/
+def bodySites (sites : Pattern) (collection parameter : String) : Pattern :=
+  .apply "" [.multiLambda ((captureDepth collection 0 sites).getD 0) [] (.fvar parameter), sites]
 
 /-- The source and target of a step premise. -/
 def stepEndpoints : Premise → Option (Pattern × Pattern)
@@ -160,7 +276,7 @@ inductive PremiseValid (relEnv : RelationEnv) (language : LanguageDef) :
   | forAll {sites : Pattern} {bindings : Bindings} {collection parameter : String} {body : Premise}
       {kind : CollType} {elements : List Pattern} {bodies : List Witness} :
       bindings.lookup collection = some (.collection kind elements none) →
-      ForAllValid relEnv language sites bindings parameter body elements bodies →
+      ForAllValid relEnv language (bodySites sites collection parameter) bindings parameter body elements bodies →
       PremiseValid relEnv language sites bindings (.forAll collection parameter body) (.forAll bodies) bindings
   | equationalFreshness {theory : Setoid Pattern} {sites : Pattern} {bindings result : Bindings}
       {condition : FreshnessCondition} :
@@ -186,7 +302,8 @@ inductive PremiseValid (relEnv : RelationEnv) (language : LanguageDef) :
       {collection parameter : String} {body : Premise} {kind : CollType} {elements : List Pattern}
       {bodies : List Witness} :
       bindings.lookup collection = some (.collection kind elements none) →
-      ForAllValid relEnv language sites bindings parameter body elements bodies (.equational theory) →
+      ForAllValid relEnv language (bodySites sites collection parameter) bindings parameter body elements bodies
+        (.equational theory) →
       PremiseValid relEnv language sites bindings (.forAll collection parameter body) (.forAll bodies) bindings
         (.equational theory)
   | presentedFreshness {present : Pattern → List Pattern} {sites : Pattern} {bindings result : Bindings}
@@ -212,12 +329,13 @@ inductive PremiseValid (relEnv : RelationEnv) (language : LanguageDef) :
       {collection parameter : String} {body : Premise} {kind : CollType} {elements : List Pattern}
       {bodies : List Witness} :
       bindings.lookup collection = some (.collection kind elements none) →
-      ForAllValid relEnv language sites bindings parameter body elements bodies (.presented present) →
+      ForAllValid relEnv language (bodySites sites collection parameter) bindings parameter body elements bodies
+        (.presented present) →
       PremiseValid relEnv language sites bindings (.forAll collection parameter body) (.forAll bodies) bindings
         (.presented present)
 
-/-- **Valid evidence for a quantified body at each element**: the body holds once the parameter is
-bound to the element. What the body binds stays inside it. -/
+/-- **Valid evidence for a quantified body at each element**, read at the body's binding sites: the body
+holds once the parameter is bound to the element. What the body binds stays inside it. -/
 inductive ForAllValid (relEnv : RelationEnv) (language : LanguageDef) :
     Pattern → Bindings → String → Premise → List Pattern → List Witness →
       optParam InternalBoundaryPolicy .presentation → Prop
@@ -279,32 +397,32 @@ inductive PremisesValid (relEnv : RelationEnv) (language : LanguageDef) :
         (.presented present)
 
 /-- **A valid step witness**: the rule at `index` matches the source, its premises hold, and the
-target is its right side under the final bindings, instantiated scope-correctly. -/
+target is its reduct at the final bindings (`ruleReduct?`). -/
 inductive StepValid (relEnv : RelationEnv) (language : LanguageDef) :
     Pattern → Witness → Pattern → optParam InternalBoundaryPolicy .presentation → Prop
-  | rule {source : Pattern} {index : ℕ} {rule : RewriteRule} {initial final : Bindings}
+  | rule {source target : Pattern} {index : ℕ} {rule : RewriteRule} {initial final : Bindings}
       {witnesses : List Witness} :
       language.rewrites[index]? = some rule →
       initial ∈ matchPatternForRule language rule source →
       PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final →
-      StepValid relEnv language source (.rule index initial witnesses)
-        (applyBindingsScoped (captureSites rule) final 0 rule.right)
-  | equationalRule {theory : Setoid Pattern} {source : Pattern} {index : ℕ} {rule : RewriteRule}
+      ruleReduct? rule final = some target →
+      StepValid relEnv language source (.rule index initial witnesses) target
+  | equationalRule {theory : Setoid Pattern} {source target : Pattern} {index : ℕ} {rule : RewriteRule}
       {initial final : Bindings} {witnesses : List Witness} :
       language.rewrites[index]? = some rule →
       initial ∈ matchPatternForRule language rule source →
       PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final
         (.equational theory) →
-      StepValid relEnv language source (.rule index initial witnesses)
-        (applyBindingsScoped (captureSites rule) final 0 rule.right) (.equational theory)
-  | presentedRule {present : Pattern → List Pattern} {source : Pattern} {index : ℕ} {rule : RewriteRule}
+      ruleReduct? rule final = some target →
+      StepValid relEnv language source (.rule index initial witnesses) target (.equational theory)
+  | presentedRule {present : Pattern → List Pattern} {source target : Pattern} {index : ℕ} {rule : RewriteRule}
       {initial final : Bindings} {witnesses : List Witness} :
       language.rewrites[index]? = some rule →
       initial ∈ matchPatternForRule language rule source →
       PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final
         (.presented present) →
-      StepValid relEnv language source (.rule index initial witnesses)
-        (applyBindingsScoped (captureSites rule) final 0 rule.right) (.presented present)
+      ruleReduct? rule final = some target →
+      StepValid relEnv language source (.rule index initial witnesses) target (.presented present)
 end
 
 /-- The same reference source family with an explicitly selected internal boundary policy. -/
@@ -331,8 +449,7 @@ def checkStep (source : Pattern) : Witness → Option Pattern
       | none => none
       | some rule =>
           if initial ∈ matchPatternForRule language rule source then
-            (checkPremises (captureSites rule) initial rule.premises witnesses).map
-              (fun final => applyBindingsScoped (captureSites rule) final 0 rule.right)
+            (checkPremises (captureSites rule) initial rule.premises witnesses).bind (ruleReduct? rule)
           else none
   | _ => none
 
@@ -361,7 +478,9 @@ def checkPremise (sites : Pattern) (bindings : Bindings) : Premise → Witness �
   | .forAll collection parameter body, .forAll bodies =>
       match bindings.lookup collection with
       | some (.collection _ elements none) =>
-          if checkForAll sites bindings parameter body elements bodies = true then some bindings else none
+          if checkForAll (bodySites sites collection parameter) bindings parameter body elements bodies = true then
+            some bindings
+          else none
       | _ => none
   | _, _ => none
 
@@ -389,14 +508,14 @@ theorem checkStep_eq_some_iff : ∀ (witness : Witness) {source target : Pattern
       · rename_i rule found
         split at checked
         · rename_i matched
-          obtain ⟨final, premisesChecked, rfl⟩ := Option.map_eq_some_iff.mp checked
-          exact .rule found matched ((checkPremises_eq_some_iff witnesses).mp premisesChecked)
+          obtain ⟨final, premisesChecked, reduced⟩ := Option.bind_eq_some_iff.mp checked
+          exact .rule found matched ((checkPremises_eq_some_iff witnesses).mp premisesChecked) reduced
         · cases checked
     · intro valid
       cases valid with
-      | rule found matched premises =>
+      | rule found matched premises reduced =>
         simp only [checkStep, found, matched, ↓reduceIte,
-          (checkPremises_eq_some_iff witnesses).mpr premises, Option.map_some]
+          (checkPremises_eq_some_iff witnesses).mpr premises, Option.bind_some, reduced]
   | .base _, _, _ => by
     simp only [checkStep, reduceCtorEq, false_iff]
     intro valid
@@ -617,8 +736,9 @@ theorem stepValid_equational_of_presentation (theory : Setoid Pattern) :
       StepValid relEnv language source witness target (.equational theory)
   | .rule _ _ witnesses, _, _, valid => by
       cases valid with
-      | rule found matched premises =>
+      | rule found matched premises reduced =>
           exact .equationalRule found matched (premisesValid_equational_of_presentation theory witnesses premises)
+            reduced
   | .base _, _, _, valid => by cases valid
   | .premiseStep _ _ _ _, _, _, valid => by cases valid
   | .forAll _, _, _, valid => by cases valid
@@ -685,8 +805,8 @@ theorem stepValid_presentation_of_equational {theory : Setoid Pattern}
       StepValid relEnv language source witness target
   | .rule _ _ witnesses, _, _, valid => by
       cases valid with
-      | equationalRule found matched premises =>
-          exact .rule found matched (premisesValid_presentation_of_equational literal witnesses premises)
+      | equationalRule found matched premises reduced =>
+          exact .rule found matched (premisesValid_presentation_of_equational literal witnesses premises) reduced
   | .base _, _, _, valid => by cases valid
   | .premiseStep _ _ _ _, _, _, valid => by cases valid
   | .forAll _, _, _, valid => by cases valid

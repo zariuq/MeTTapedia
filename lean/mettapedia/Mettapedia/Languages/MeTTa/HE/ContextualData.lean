@@ -17,7 +17,7 @@ namespace Mettapedia.Languages.MeTTa.HE.ContextualData
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Spec.Eval
-open Spec.Eval.Completed (ArgumentRequest Boundary Frame Result)
+open Spec.Eval.Completed (ArgumentRequest Boundary CallSite CallOffer Frame Result)
 open Spec.Eval.Steps (EquationWork)
 open RecursiveTasks.Contextual (Task Continuation)
 
@@ -203,6 +203,30 @@ theorem boundaryData_injective : Function.Injective boundaryData := by
   cases first <;> cases second <;> simp_all [boundaryData,
     valueData_injective.eq_iff, callerData_injective.eq_iff, provenanceData_injective.eq_iff]
 
+def callSiteData (site : CallSite) : Atom :=
+  .expression [.expression site.live, namesData site.scope, valueData site.operator,
+    valuesData site.arguments, site.expected, frameData site.caller]
+
+theorem callSiteData_injective : Function.Injective callSiteData := by
+  intro first second same
+  cases first
+  cases second
+  simp_all [callSiteData, namesData_injective.eq_iff, valueData_injective.eq_iff,
+    valuesData_injective.eq_iff, frameData_injective.eq_iff]
+
+def callOfferData : CallOffer Frame → Atom
+  | .tuple => .expression [.symbol "he-offer-tuple"]
+  | .invoke signature frame => .expression [.symbol "he-offer-invoke", signatureData signature, frameData frame]
+  | .diagnostic error frame => .expression [.symbol "he-offer-diagnostic", error, frameData frame]
+
+theorem callOfferData_injective : Function.Injective callOfferData := by
+  intro first second same
+  cases first <;> cases second <;>
+    simp_all [callOfferData, signatureData_injective.eq_iff, frameData_injective.eq_iff]
+
+theorem callOffersData_injective : Function.Injective (sequence callOfferData) :=
+  sequence_injective callOfferData_injective
+
 /-- Each task constructor has its own data form. In particular, a selected
 definition's work is retained, not reconstructed by another lookup. -/
 def taskData : Task → Atom
@@ -226,6 +250,8 @@ def taskData : Task → Atom
   | .invocations live scope expected signature head arguments frames =>
     .expression [.symbol "he-task-invocations", .expression live, namesData scope, expected,
       signatureData signature, valueData head, valuesData arguments, framesData frames]
+  | .offers site pending =>
+    .expression [.symbol "he-task-offers", callSiteData site, sequence callOfferData pending]
   | .minimal live scope caller value frame =>
     .expression [.symbol "he-task-minimal", .expression live, namesData scope, callerData caller,
       valueData value, frameData frame]
@@ -266,7 +292,8 @@ theorem taskData_injective : Function.Injective taskData := by
     namesData_injective.eq_iff, valueData_injective.eq_iff, valuesData_injective.eq_iff,
     callerData_injective.eq_iff, boundaryData_injective.eq_iff, resultsData_injective.eq_iff,
     requestsData_injective.eq_iff, frameData_injective.eq_iff, framesData_injective.eq_iff,
-    signatureData_injective.eq_iff, equationsData_injective.eq_iff]
+    signatureData_injective.eq_iff, equationsData_injective.eq_iff,
+    callSiteData_injective.eq_iff, callOffersData_injective.eq_iff]
 
 def continuationData : Continuation → Atom
   | .publish original => .expression [.symbol "he-continuation-publish", original]

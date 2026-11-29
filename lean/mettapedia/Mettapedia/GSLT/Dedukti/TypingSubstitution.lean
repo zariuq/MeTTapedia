@@ -18,13 +18,21 @@ and every theory whose definitions and declared types are closed.
 The conversion rule goes through because conversion is stable under lifting
 and under substitution (`Conv.lift`, `Conv.subst`), with no condition on the
 declared rules: an instance of a rule is lifted and substituted to an
-instance.  Closedness of the definitions and of the declared types is used
+instance. Closedness of the definitions and of the declared types is used
 for the constants only.
 
 With them and injectivity of products under confluence, a beta contraction
-at the root keeps the type (`HasType.beta_root`).  Preservation of types under
+at the root keeps the type (`HasType.beta_root`). Preservation of types under
 a step inside a term and under a declared rule is not derived here; it stays
 the hypothesis `SubjectReduction` of `Typing`.
+
+## References
+
+- Henk P. Barendregt, "Lambda Calculi with Types", in *Handbook of Logic in Computer Science*,
+  Vol. 2, Oxford University Press (1992), §5.2 (Pure Type Systems: Thinning and Substitution Lemmas).
+- Ali Assaf, Guillaume Burel, Raphaël Cauderlier, David Delahaye, Gilles Dowek, Catherine Dubois,
+  Frédéric Gilbert, Pierre Halmagrand, Olivier Hermant, and Ronan Saillard,
+  "Dedukti: a Logical Framework based on the λΠ-Calculus Modulo Theory" (2016).
 -/
 
 set_option autoImplicit false
@@ -48,43 +56,21 @@ theorem lift_subst_below (term : Term) :
   | var index =>
       intro amount cutoff target replacement ordered
       by_cases same : index = target
-      · have below : target < cutoff + 1 := by omega
-        simp [lift, subst, same, below]
+      · simp [lift, subst, same, show target < cutoff + 1 by omega]
       · by_cases above : target < index
         · by_cases belowCutoff : index < cutoff + 1
-          · have belowPred : index - 1 < cutoff := by omega
-            simp [lift, subst, same, above, belowCutoff, belowPred]
-          · have notBelowPred : ¬ index - 1 < cutoff := by omega
-            have notSame : index + amount ≠ target := by omega
-            have aboveShifted : target < index + amount := by omega
-            simp only [lift, subst, same, above, belowCutoff, notBelowPred, notSame, aboveShifted,
-              if_true, if_false]
-            congr 1
-            omega
-        · have belowCutoff : index < cutoff + 1 := by omega
-          have belowCutoff' : index < cutoff := by omega
-          simp [lift, subst, same, above, belowCutoff, belowCutoff']
-  | srt sort => intro amount cutoff target replacement _; rfl
-  | con name => intro amount cutoff target replacement _; rfl
-  | pi domain body ihDomain ihBody =>
+          · simp [lift, subst, same, above, belowCutoff, show index - 1 < cutoff by omega]
+          · simp only [lift, subst, same, above, belowCutoff, show ¬ index - 1 < cutoff by omega,
+              show index + amount ≠ target by omega, show target < index + amount by omega, if_true, if_false]
+            congr 1; omega
+        · simp [lift, subst, same, above, show index < cutoff + 1 by omega, show index < cutoff by omega]
+  | srt _ | con _ => intro _ _ _ _ _; rfl
+  | pi _ _ ihDomain ihBody | lam _ _ ihDomain ihBody =>
       intro amount cutoff target replacement ordered
-      have under := ihBody amount (cutoff + 1) (target + 1) (lift 1 0 replacement)
-        (Nat.succ_le_succ ordered)
-      have commute : lift amount (cutoff + 1) (lift 1 0 replacement) =
-          lift 1 0 (lift amount cutoff replacement) :=
-        (lift_lift replacement 1 amount 0 cutoff (Nat.zero_le _)).symm
-      rw [commute] at under
+      have under := ihBody amount (cutoff + 1) (target + 1) (lift 1 0 replacement) (Nat.succ_le_succ ordered)
+      rw [(lift_lift replacement 1 amount 0 cutoff (Nat.zero_le _)).symm] at under
       simp [lift, subst, ihDomain amount cutoff target replacement ordered, under]
-  | lam domain body ihDomain ihBody =>
-      intro amount cutoff target replacement ordered
-      have under := ihBody amount (cutoff + 1) (target + 1) (lift 1 0 replacement)
-        (Nat.succ_le_succ ordered)
-      have commute : lift amount (cutoff + 1) (lift 1 0 replacement) =
-          lift 1 0 (lift amount cutoff replacement) :=
-        (lift_lift replacement 1 amount 0 cutoff (Nat.zero_le _)).symm
-      rw [commute] at under
-      simp [lift, subst, ihDomain amount cutoff target replacement ordered, under]
-  | app function argument ihFunction ihArgument =>
+  | app _ _ ihFunction ihArgument =>
       intro amount cutoff target replacement ordered
       simp [lift, subst, ihFunction amount cutoff target replacement ordered,
         ihArgument amount cutoff target replacement ordered]
@@ -104,25 +90,16 @@ theorem lift_instantiate (assignment : Nat → Term) (pattern : Term) :
   | var index =>
       intro depth amount cutoff
       by_cases below : index < depth
-      · have belowCutoff : index < cutoff + depth := by omega
-        simp [instantiate, lift, below, belowCutoff]
+      · simp [instantiate, lift, below, show index < cutoff + depth by omega]
       · simp only [instantiate, below, if_false]
         exact (lift_lift (assignment (index - depth)) depth amount 0 cutoff (Nat.zero_le _)).symm
-  | srt sort => intro depth amount cutoff; rfl
-  | con name => intro depth amount cutoff; rfl
-  | pi domain body ihDomain ihBody =>
+  | srt _ | con _ => intro _ _ _; rfl
+  | pi _ _ ihDomain ihBody | lam _ _ ihDomain ihBody =>
       intro depth amount cutoff
       have under := ihBody (depth + 1) amount cutoff
-      have shifted : cutoff + (depth + 1) = cutoff + depth + 1 := by omega
-      rw [shifted] at under
+      rw [show cutoff + (depth + 1) = cutoff + depth + 1 by omega] at under
       simp [instantiate, lift, ihDomain depth amount cutoff, under]
-  | lam domain body ihDomain ihBody =>
-      intro depth amount cutoff
-      have under := ihBody (depth + 1) amount cutoff
-      have shifted : cutoff + (depth + 1) = cutoff + depth + 1 := by omega
-      rw [shifted] at under
-      simp [instantiate, lift, ihDomain depth amount cutoff, under]
-  | app function argument ihFunction ihArgument =>
+  | app _ _ ihFunction ihArgument =>
       intro depth amount cutoff
       simp [instantiate, lift, ihFunction depth amount cutoff, ihArgument depth amount cutoff]
 
@@ -139,32 +116,20 @@ theorem lift_lift_merge (term : Term) :
   | var index =>
       intro outer inner cutoff base ordered
       by_cases below : index < base
-      · have belowCutoff : index < cutoff + base := by omega
-        simp [lift, below, belowCutoff]
-      · have notBelow : ¬ index + inner < cutoff + base := by omega
-        simp only [lift, below, notBelow, if_false]
-        congr 1
-        omega
-  | srt sort => intro outer inner cutoff base _; rfl
-  | con name => intro outer inner cutoff base _; rfl
-  | pi domain body ihDomain ihBody =>
+      · simp [lift, below, show index < cutoff + base by omega]
+      · simp only [lift, below, show ¬ index + inner < cutoff + base by omega, if_false]
+        congr 1; omega
+  | srt _ | con _ => intro _ _ _ _ _; rfl
+  | pi _ _ ihDomain ihBody | lam _ _ ihDomain ihBody =>
       intro outer inner cutoff base ordered
       have under := ihBody outer inner cutoff (base + 1) ordered
-      have shifted : cutoff + (base + 1) = cutoff + base + 1 := by omega
-      rw [shifted] at under
+      rw [show cutoff + (base + 1) = cutoff + base + 1 by omega] at under
       simp [lift, ihDomain outer inner cutoff base ordered, under]
-  | lam domain body ihDomain ihBody =>
-      intro outer inner cutoff base ordered
-      have under := ihBody outer inner cutoff (base + 1) ordered
-      have shifted : cutoff + (base + 1) = cutoff + base + 1 := by omega
-      rw [shifted] at under
-      simp [lift, ihDomain outer inner cutoff base ordered, under]
-  | app function argument ihFunction ihArgument =>
+  | app _ _ ihFunction ihArgument =>
       intro outer inner cutoff base ordered
       simp [lift, ihFunction outer inner cutoff base ordered, ihArgument outer inner cutoff base ordered]
 
-/-- Substituting for a variable that a lift has skipped undoes one step of the
-lift. -/
+/-- Substituting for a variable that a lift has skipped undoes one step of the lift. -/
 theorem subst_lift_above (term : Term) :
     ∀ (target amount base : Nat) (replacement : Term), target < amount →
       subst (target + base) replacement (lift amount base term) = lift (amount - 1) base term := by
@@ -172,29 +137,17 @@ theorem subst_lift_above (term : Term) :
   | var index =>
       intro target amount base replacement ordered
       by_cases below : index < base
-      · have notSame : index ≠ target + base := by omega
-        have notAbove : ¬ target + base < index := by omega
-        simp [lift, subst, below, notSame, notAbove]
-      · have notSame : index + amount ≠ target + base := by omega
-        have above : target + base < index + amount := by omega
-        simp only [lift, subst, below, notSame, above, if_true, if_false]
-        congr 1
-        omega
-  | srt sort => intro target amount base replacement _; rfl
-  | con name => intro target amount base replacement _; rfl
-  | pi domain body ihDomain ihBody =>
+      · simp [lift, subst, below, show index ≠ target + base by omega, show ¬ target + base < index by omega]
+      · simp only [lift, subst, below, show index + amount ≠ target + base by omega,
+          show target + base < index + amount by omega, if_true, if_false]
+        congr 1; omega
+  | srt _ | con _ => intro _ _ _ _ _; rfl
+  | pi _ _ ihDomain ihBody | lam _ _ ihDomain ihBody =>
       intro target amount base replacement ordered
       have under := ihBody target amount (base + 1) (lift 1 0 replacement) ordered
-      have shifted : target + (base + 1) = target + base + 1 := by omega
-      rw [shifted] at under
+      rw [show target + (base + 1) = target + base + 1 by omega] at under
       simp [lift, subst, ihDomain target amount base replacement ordered, under]
-  | lam domain body ihDomain ihBody =>
-      intro target amount base replacement ordered
-      have under := ihBody target amount (base + 1) (lift 1 0 replacement) ordered
-      have shifted : target + (base + 1) = target + base + 1 := by omega
-      rw [shifted] at under
-      simp [lift, subst, ihDomain target amount base replacement ordered, under]
-  | app function argument ihFunction ihArgument =>
+  | app _ _ ihFunction ihArgument =>
       intro target amount base replacement ordered
       simp [lift, subst, ihFunction target amount base replacement ordered,
         ihArgument target amount base replacement ordered]
@@ -207,15 +160,9 @@ theorem RootStep.lift (closed : theory.ClosedBodies) {source target : Term}
     (step : RootStep theory source target) (amount cutoff : Nat) :
     RootStep theory (LFTyping.lift amount cutoff source) (LFTyping.lift amount cutoff target) := by
   cases step with
-  | beta domain body argument =>
-      rw [lift_subst0]
-      exact .beta _ _ _
-  | delta defined =>
-      rw [(closed _ _ defined).lift]
-      exact .delta defined
-  | rule assignment member =>
-      rw [lift_inst, lift_inst]
-      exact .rule _ member
+  | beta => rw [lift_subst0]; exact .beta _ _ _
+  | delta defined => rw [(closed _ _ defined).lift]; exact .delta defined
+  | rule _ member => rw [lift_inst, lift_inst]; exact .rule _ member
 
 /-- **A step is stable under lifting.** -/
 theorem Step.lift (closed : theory.ClosedBodies) {source target : Term}
@@ -223,15 +170,15 @@ theorem Step.lift (closed : theory.ClosedBodies) {source target : Term}
     ∀ cutoff : Nat,
       Step theory (LFTyping.lift amount cutoff source) (LFTyping.lift amount cutoff target) := by
   cases step with
-  | @inContext context redex contractum root =>
+  | @inContext context _ _ root =>
       induction context with
       | hole => intro cutoff; exact Step.root (root.lift closed amount cutoff)
-      | piDomain rest body ih => intro cutoff; exact (ih cutoff).plug (.piDomain .hole _)
-      | piBody domain rest ih => intro cutoff; exact (ih (cutoff + 1)).plug (.piBody _ .hole)
-      | lamDomain rest body ih => intro cutoff; exact (ih cutoff).plug (.lamDomain .hole _)
-      | lamBody domain rest ih => intro cutoff; exact (ih (cutoff + 1)).plug (.lamBody _ .hole)
-      | appFunction rest argument ih => intro cutoff; exact (ih cutoff).plug (.appFunction .hole _)
-      | appArgument function rest ih => intro cutoff; exact (ih cutoff).plug (.appArgument _ .hole)
+      | piDomain _ _ ih => intro cutoff; exact (ih cutoff).plug (.piDomain .hole _)
+      | piBody _ _ ih => intro cutoff; exact (ih (cutoff + 1)).plug (.piBody _ .hole)
+      | lamDomain _ _ ih => intro cutoff; exact (ih cutoff).plug (.lamDomain .hole _)
+      | lamBody _ _ ih => intro cutoff; exact (ih (cutoff + 1)).plug (.lamBody _ .hole)
+      | appFunction _ _ ih => intro cutoff; exact (ih cutoff).plug (.appFunction .hole _)
+      | appArgument _ _ ih => intro cutoff; exact (ih cutoff).plug (.appArgument _ .hole)
 
 /-- **Conversion is stable under lifting.** -/
 theorem Conv.lift (closed : theory.ClosedBodies) {source target : Term}
@@ -258,20 +205,18 @@ def liftCtx : Ctx → Ctx
 @[simp] theorem liftCtx_length (context : Ctx) : (liftCtx context).length = context.length := by
   induction context with
   | nil => rfl
-  | cons head tail ih => simp [liftCtx, ih]
+  | cons _ _ ih => simp [liftCtx, ih]
 
 theorem liftCtx_getElem? (context : Ctx) :
     ∀ index : Nat, (liftCtx context)[index]? =
       (context[index]?).map (lift 1 (context.length - 1 - index)) := by
   induction context with
-  | nil => intro index; rfl
-  | cons head tail ih =>
+  | nil => intro _; rfl
+  | cons _ tail ih =>
       intro index
       cases index with
       | zero => simp [liftCtx]
-      | succ index =>
-          have same : tail.length - (index + 1) = tail.length - 1 - index := by omega
-          simp [liftCtx, ih, same]
+      | succ index => simp [liftCtx, ih, show tail.length - (index + 1) = tail.length - 1 - index by omega]
 
 /-- The lookup of a variable after an insertion. -/
 theorem ctxLookup_insert (front back : Ctx) (inserted : Term) (index : Nat) :
@@ -279,32 +224,25 @@ theorem ctxLookup_insert (front back : Ctx) (inserted : Term) (index : Nat) :
       (ctxLookup (front ++ back) index).map (lift 1 front.length) := by
   rw [ctxLookup_eq_getElem?, ctxLookup_eq_getElem?]
   by_cases below : index < front.length
-  · have belowLifted : index < (liftCtx front).length := by simpa using below
-    simp only [below, if_true]
-    rw [List.getElem?_append_left belowLifted, List.getElem?_append_left below, liftCtx_getElem?]
+  · simp only [below, if_true]
+    rw [List.getElem?_append_left (by simpa using below), List.getElem?_append_left below, liftCtx_getElem?]
     cases front[index]? with
     | none => rfl
     | some value =>
         simp only [Option.map_some]
         have commute := lift_lift value (index + 1) 1 0 (front.length - 1 - index) (Nat.zero_le _)
-        have total : front.length - 1 - index + (index + 1) = front.length := by omega
-        rw [total] at commute
+        rw [show front.length - 1 - index + (index + 1) = front.length by omega] at commute
         rw [commute]
-  · have above : front.length ≤ index := by omega
-    have aboveLifted : (liftCtx front).length ≤ index + 1 := by simp; omega
-    simp only [below, if_false]
-    rw [List.getElem?_append_right aboveLifted, List.getElem?_append_right above]
-    have position : index + 1 - (liftCtx front).length = index - front.length + 1 := by simp; omega
-    rw [position, List.getElem?_cons_succ]
+  · simp only [below, if_false]
+    rw [List.getElem?_append_right (by simp; omega), List.getElem?_append_right (by omega),
+      show index + 1 - (liftCtx front).length = index - front.length + 1 by simp; omega, List.getElem?_cons_succ]
     cases back[index - front.length]? with
     | none => rfl
     | some value =>
         simp only [Option.map_some]
         have merge := lift_lift_merge value 1 (index + 1) front.length 0 (by omega)
         rw [Nat.add_zero] at merge
-        rw [merge]
-        congr 2
-        omega
+        rw [merge]; congr 2; omega
 
 /-- **Weakening**: a variable inserted anywhere in the context. -/
 theorem HasType.weaken_at {profile : Profile} (closedBodies : theory.ClosedBodies)
@@ -314,33 +252,23 @@ theorem HasType.weaken_at {profile : Profile} (closedBodies : theory.ClosedBodie
       HasType profile theory (liftCtx front ++ inserted :: back)
         (lift 1 front.length term) (lift 1 front.length type) := by
   induction typed with
-  | sort axiomHolds => intro front _; exact .sort axiomHolds
-  | @var context index type found =>
-      intro front same
-      subst same
+  | sort axiomHolds => intro _ _; exact .sort axiomHolds
+  | @var _ index _ found =>
+      intro front same; subst same
       have lookup := ctxLookup_insert front back inserted index
-      rw [found] at lookup
-      exact .var lookup
-  | @con context name type declared =>
+      rw [found] at lookup; exact .var lookup
+  | @con _ _ _ declared =>
       intro front _
-      have unchanged : lift 1 front.length type = type := (closedTypes _ _ declared).lift _ _
-      rw [unchanged]
-      exact .con declared
+      rw [(closedTypes _ _ declared).lift _ _]; exact .con declared
   | pi _ _ rule ihDomain ihBody =>
-      intro front same
-      exact .pi (ihDomain front same) (ihBody (_ :: front) (by rw [same]; rfl)) rule
+      intro front same; exact .pi (ihDomain front same) (ihBody (_ :: front) (same ▸ rfl)) rule
   | lam _ _ rule _ ihDomain ihBodyType ihBody =>
       intro front same
-      exact .lam (ihDomain front same) (ihBodyType (_ :: front) (by rw [same]; rfl)) rule
-        (ihBody (_ :: front) (by rw [same]; rfl))
+      exact .lam (ihDomain front same) (ihBodyType (_ :: front) (same ▸ rfl)) rule (ihBody (_ :: front) (same ▸ rfl))
   | app _ _ ihFunction ihArgument =>
-      intro front same
-      rw [lift_subst0]
-      exact .app (ihFunction front same) (ihArgument front same)
+      intro front same; rw [lift_subst0]; exact .app (ihFunction front same) (ihArgument front same)
   | conv _ convertible _ ihTerm ihTarget =>
-      intro front same
-      exact .conv (ihTerm front same) (convertible.lift closedBodies 1 front.length)
-        (ihTarget front same)
+      intro front same; exact .conv (ihTerm front same) (convertible.lift closedBodies 1 front.length) (ihTarget front same)
 
 /-- **Weakening at the front of the context.** -/
 theorem HasType.weaken {profile : Profile} (closedBodies : theory.ClosedBodies)
@@ -360,9 +288,7 @@ theorem HasType.weaken_many {profile : Profile} (closedBodies : theory.ClosedBod
   | nil => simpa [lift_zero] using typed
   | cons head tail ih =>
       have step := ih.weaken closedBodies closedTypes head
-      rw [lift_lift_same, lift_lift_same] at step
-      have length : 1 + tail.length = (head :: tail).length := by simp [Nat.add_comm]
-      rw [length] at step
+      rw [lift_lift_same, lift_lift_same, show 1 + tail.length = (head :: tail).length by simp [Nat.add_comm]] at step
       exact step
 
 /-! ## Substitution -/
@@ -380,10 +306,8 @@ theorem Interpretation.Typed.of_closed_constants {profile : Profile}
   constType := fun name type declared context => by
     have closedType : Closed (interpretation.apply type) :=
       interpretation.apply_wellScoped (sourceTypes name type declared)
-    have image := (constants name type declared).weaken_many targetBodies targetTypes
-      (context.map interpretation.apply)
-    rw [List.append_nil, (interpretation.closed name).lift, closedType.lift] at image
-    exact image
+    have image := (constants name type declared).weaken_many targetBodies targetTypes (context.map interpretation.apply)
+    rwa [List.append_nil, (interpretation.closed name).lift, closedType.lift] at image
 
 /-- Substitute for a variable in the entries in front of it: each under the
 entries behind it. -/
@@ -395,21 +319,19 @@ def substCtx (argument : Term) : Ctx → Ctx
     (substCtx argument context).length = context.length := by
   induction context with
   | nil => rfl
-  | cons head tail ih => simp [substCtx, ih]
+  | cons _ _ ih => simp [substCtx, ih]
 
 theorem substCtx_getElem? (argument : Term) (context : Ctx) :
     ∀ index : Nat, (substCtx argument context)[index]? =
       (context[index]?).map (subst (context.length - 1 - index)
         (lift (context.length - 1 - index) 0 argument)) := by
   induction context with
-  | nil => intro index; rfl
-  | cons head tail ih =>
+  | nil => intro _; rfl
+  | cons _ tail ih =>
       intro index
       cases index with
       | zero => simp [substCtx]
-      | succ index =>
-          have same : tail.length - (index + 1) = tail.length - 1 - index := by omega
-          simp [substCtx, ih, same]
+      | succ index => simp [substCtx, ih, show tail.length - (index + 1) = tail.length - 1 - index by omega]
 
 /-- The lookup of a variable in front of the substituted one. -/
 theorem ctxLookup_subst_below (front back : Ctx) (domain argument : Term) {index : Nat}
@@ -417,22 +339,17 @@ theorem ctxLookup_subst_below (front back : Ctx) (domain argument : Term) {index
     ctxLookup (substCtx argument front ++ back) index =
       (ctxLookup (front ++ domain :: back) index).map
         (subst front.length (lift front.length 0 argument)) := by
-  rw [ctxLookup_eq_getElem?, ctxLookup_eq_getElem?]
-  have belowSubst : index < (substCtx argument front).length := by simpa using below
-  rw [List.getElem?_append_left belowSubst, List.getElem?_append_left below, substCtx_getElem?]
+  rw [ctxLookup_eq_getElem?, ctxLookup_eq_getElem?,
+    List.getElem?_append_left (by simpa using below), List.getElem?_append_left below, substCtx_getElem?]
   cases front[index]? with
   | none => rfl
   | some value =>
       simp only [Option.map_some]
       have commute := lift_subst value (index + 1) 0 (front.length - 1 - index)
         (lift (front.length - 1 - index) 0 argument) (Nat.zero_le _)
-      have total : front.length - 1 - index + (index + 1) = front.length := by omega
-      have merged : lift (index + 1) 0 (lift (front.length - 1 - index) 0 argument) =
-          lift front.length 0 argument := by
-        rw [lift_lift_same]
-        congr 1
-        omega
-      rw [total, merged] at commute
+      have merged : lift (index + 1) 0 (lift (front.length - 1 - index) 0 argument) = lift front.length 0 argument := by
+        rw [lift_lift_same]; congr 1; omega
+      rw [show front.length - 1 - index + (index + 1) = front.length by omega, merged] at commute
       rw [commute]
 
 /-- The lookup of a variable behind the substituted one. -/
@@ -441,30 +358,22 @@ theorem ctxLookup_subst_above (front back : Ctx) (domain argument : Term) {index
     ctxLookup (substCtx argument front ++ back) (index - 1) =
       (ctxLookup (front ++ domain :: back) index).map
         (subst front.length (lift front.length 0 argument)) := by
-  rw [ctxLookup_eq_getElem?, ctxLookup_eq_getElem?]
-  have aboveSubst : (substCtx argument front).length ≤ index - 1 := by simp; omega
-  have aboveFront : front.length ≤ index := by omega
-  rw [List.getElem?_append_right aboveSubst, List.getElem?_append_right aboveFront]
-  have position : index - front.length = index - 1 - (substCtx argument front).length + 1 := by
-    simp
-    omega
-  rw [position, List.getElem?_cons_succ]
+  rw [ctxLookup_eq_getElem?, ctxLookup_eq_getElem?,
+    List.getElem?_append_right (by simp; omega), List.getElem?_append_right (by omega),
+    show index - front.length = index - 1 - (substCtx argument front).length + 1 by simp; omega,
+    List.getElem?_cons_succ]
   cases back[index - 1 - (substCtx argument front).length]? with
   | none => rfl
   | some value =>
       simp only [Option.map_some]
-      have cancel := subst_lift_above value front.length (index + 1) 0
-        (lift front.length 0 argument) (by omega)
+      have cancel := subst_lift_above value front.length (index + 1) 0 (lift front.length 0 argument) (by omega)
       rw [Nat.add_zero] at cancel
-      rw [cancel]
-      congr 2
-      omega
+      rw [cancel]; congr 2; omega
 
 /-- The lookup of the substituted variable. -/
 theorem ctxLookup_subst_same (front back : Ctx) (domain : Term) :
     ctxLookup (front ++ domain :: back) front.length = some (lift (front.length + 1) 0 domain) := by
-  rw [ctxLookup_eq_getElem?, List.getElem?_append_right (Nat.le_refl _)]
-  simp
+  rw [ctxLookup_eq_getElem?, List.getElem?_append_right (Nat.le_refl _)]; simp
 
 /-- **The substitution lemma**: a variable anywhere in the context is replaced
 by a term of its type. -/
@@ -477,62 +386,45 @@ theorem HasType.subst_at {profile : Profile} (closedBodies : theory.ClosedBodies
         (subst front.length (lift front.length 0 argument) term)
         (subst front.length (lift front.length 0 argument) type) := by
   induction typed with
-  | sort axiomHolds => intro front _; exact .sort axiomHolds
-  | @var context index type found =>
-      intro front same
-      subst same
+  | sort axiomHolds => intro _ _; exact .sort axiomHolds
+  | @var _ index _ found =>
+      intro front same; subst same
       by_cases below : index < front.length
-      · have notSame : index ≠ front.length := by omega
-        have notAbove : ¬ front.length < index := by omega
-        have lookup := ctxLookup_subst_below front back domain argument below
+      · have lookup := ctxLookup_subst_below front back domain argument below
         rw [found] at lookup
-        simp only [LFTyping.subst, notSame, notAbove, if_false]
+        simp only [LFTyping.subst, show index ≠ front.length by omega, show ¬ front.length < index by omega, if_false]
         exact .var lookup
       · by_cases isSame : index = front.length
         · subst isSame
-          have declared := ctxLookup_subst_same front back domain
-          have typeSame : type = lift (front.length + 1) 0 domain :=
-            Option.some.inj (found.symm.trans declared)
+          have typeSame := Option.some.inj (found.symm.trans (ctxLookup_subst_same front back domain))
           have cancel := subst_lift_above domain front.length (front.length + 1) 0
             (lift front.length 0 argument) (Nat.lt_succ_self _)
           rw [Nat.add_zero] at cancel
-          have weakened := argumentTyped.weaken_many closedBodies closedTypes
-            (substCtx argument front)
+          have weakened := argumentTyped.weaken_many closedBodies closedTypes (substCtx argument front)
           rw [substCtx_length] at weakened
-          simp only [LFTyping.subst, if_true]
-          rw [typeSame, cancel]
-          exact weakened
+          simp only [LFTyping.subst, if_true]; rwa [typeSame, cancel]
         · have above : front.length < index := by omega
           have lookup := ctxLookup_subst_above front back domain argument above
           rw [found] at lookup
           simp only [LFTyping.subst, isSame, above, if_true, if_false]
           exact .var lookup
-  | @con context name type declared =>
+  | @con _ _ _ declared =>
       intro front _
-      have unchanged : subst front.length (lift front.length 0 argument) type = type :=
-        (closedTypes _ _ declared).subst _ _
-      rw [unchanged]
-      exact .con declared
+      rw [(closedTypes _ _ declared).subst _ _]; exact .con declared
   | pi _ _ rule ihDomain ihBody =>
       intro front same
-      have key : lift 1 0 (lift front.length 0 argument) = lift (front.length + 1) 0 argument := by
-        rw [lift_lift_same, Nat.add_comm]
-      simp only [LFTyping.subst, key]
-      exact .pi (ihDomain front same) (ihBody (_ :: front) (by rw [same]; rfl)) rule
+      simp only [LFTyping.subst, show lift 1 0 (lift front.length 0 argument) = lift (front.length + 1) 0 argument by
+        rw [lift_lift_same, Nat.add_comm]]
+      exact .pi (ihDomain front same) (ihBody (_ :: front) (same ▸ rfl)) rule
   | lam _ _ rule _ ihDomain ihBodyType ihBody =>
       intro front same
-      have key : lift 1 0 (lift front.length 0 argument) = lift (front.length + 1) 0 argument := by
-        rw [lift_lift_same, Nat.add_comm]
-      simp only [LFTyping.subst, key]
-      exact .lam (ihDomain front same) (ihBodyType (_ :: front) (by rw [same]; rfl)) rule
-        (ihBody (_ :: front) (by rw [same]; rfl))
+      simp only [LFTyping.subst, show lift 1 0 (lift front.length 0 argument) = lift (front.length + 1) 0 argument by
+        rw [lift_lift_same, Nat.add_comm]]
+      exact .lam (ihDomain front same) (ihBodyType (_ :: front) (same ▸ rfl)) rule (ihBody (_ :: front) (same ▸ rfl))
   | app _ _ ihFunction ihArgument =>
-      intro front same
-      rw [subst_subst0]
-      exact .app (ihFunction front same) (ihArgument front same)
+      intro front same; rw [subst_subst0]; exact .app (ihFunction front same) (ihArgument front same)
   | conv _ convertible _ ihTerm ihTarget =>
-      intro front same
-      exact .conv (ihTerm front same) (convertible.subst closedBodies _ _) (ihTarget front same)
+      intro front same; exact .conv (ihTerm front same) (convertible.subst closedBodies _ _) (ihTarget front same)
 
 /-- **Substitution at the front of the context**: from `x : A ⊢ t : T` and
 `⊢ a : A`, `⊢ t[a] : T[a]`. -/
@@ -541,15 +433,15 @@ theorem HasType.subst0 {profile : Profile} (closedBodies : theory.ClosedBodies)
     (typed : HasType profile theory (domain :: context) term type)
     (argumentTyped : HasType profile theory context argument domain) :
     HasType profile theory context (LFTyping.subst0 argument term) (LFTyping.subst0 argument type) := by
-  have general := HasType.subst_at closedBodies closedTypes context argumentTyped typed [] rfl
-  simpa [substCtx, lift_zero, LFTyping.subst0] using general
+  simpa [substCtx, lift_zero, LFTyping.subst0] using
+    HasType.subst_at closedBodies closedTypes context argumentTyped typed [] rfl
 
 /-! ## A beta contraction at the root keeps the type -/
 
 /-- **A beta contraction at the root keeps the type**, for a type that is
-formed.  Confluence is used once, to pass from the two types of the
+formed. Confluence is used once, to pass from the two types of the
 abstraction to their domains and codomains; the substitution lemma does the
-rest.  Preservation under a step inside a term, and under a declared rule, is
+rest. Preservation under a step inside a term, and under a declared rule, is
 not derived here. -/
 theorem HasType.beta_root {profile : Profile}
     (confluent : Mettapedia.Logic.Relation.Confluent (Step theory)) (headed : theory.Headed)
@@ -558,14 +450,11 @@ theorem HasType.beta_root {profile : Profile}
     (typed : HasType profile theory context (.app (.lam annotation body) argument) type)
     (formed : HasType profile theory context type (.srt sort)) :
     HasType profile theory context (LFTyping.subst0 argument body) type := by
-  obtain ⟨domain, codomain, functionTyped, argumentTyped, resultConv⟩ := typed.app_inv
-  obtain ⟨bodyType, domainSort, _, _, annotationTyped, _, _, bodyTyped, productConv⟩ :=
-    functionTyped.lam_inv
+  obtain ⟨_, _, functionTyped, argumentTyped, resultConv⟩ := typed.app_inv
+  obtain ⟨_, _, _, _, annotationTyped, _, _, bodyTyped, productConv⟩ := functionTyped.lam_inv
   obtain ⟨domains, codomains⟩ := Conv.pi_injective confluent headed productConv
-  have argumentAtAnnotation : HasType profile theory context argument annotation :=
-    .conv argumentTyped (.symm _ _ domains) annotationTyped
-  have substituted := HasType.subst0 closedBodies closedTypes bodyTyped argumentAtAnnotation
-  exact .conv substituted
+  exact .conv
+    (HasType.subst0 closedBodies closedTypes bodyTyped (.conv argumentTyped (.symm _ _ domains) annotationTyped))
     (.trans _ _ _ (codomains.subst closedBodies 0 argument) resultConv) formed
 
 #print axioms lift_subst_below

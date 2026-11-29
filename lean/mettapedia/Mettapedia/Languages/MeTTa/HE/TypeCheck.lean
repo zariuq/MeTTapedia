@@ -172,11 +172,12 @@ open Mettapedia.Machines.ReadOnlyQuery
 open MatchDepth (Query typesQuery)
 
 def argumentQuery (space : Space) (arg expectedType : Atom) (b : Bindings)
-    (lookup : TypeLookup := rawTypeLookup space) :
+    (lookup : TypeLookup := rawTypeLookup space) (hold : Atom → Atom → Bool := fun _ _ => false) :
     Query (List (Sum Atom Bindings)) :=
-  flatTraverse (lookup b arg expectedType) fun t =>
-    map (fun matched => if matched.isEmpty then [Sum.inl t] else matched.map Sum.inr)
-      (typesQuery expectedType t b)
+  if hold arg expectedType then .pure [.inr b]
+  else flatTraverse (lookup b arg expectedType) fun t =>
+      map (fun matched => if matched.isEmpty then [Sum.inl t] else matched.map Sum.inr)
+        (typesQuery expectedType t b)
 
 theorem run_argumentQuery (depth : Nat) (space : Space)
     (arg expectedType : Atom) (b : Bindings) (lookup : TypeLookup := rawTypeLookup space) :
@@ -187,7 +188,7 @@ theorem run_argumentQuery (depth : Nat) (space : Space)
 
 def argumentsQuery (args argTypes : List Atom) (expr : Atom)
     (results : List Bindings) (errors : List Atom) (space : Space) (idx : Nat)
-    (lookup : TypeLookup := rawTypeLookup space) :
+    (lookup : TypeLookup := rawTypeLookup space) (hold : Atom → Atom → Bool := fun _ _ => false) :
     Query (List Atom × List Bindings) :=
   match args, argTypes with
   | [], [] => .pure (errors, results)
@@ -197,8 +198,8 @@ def argumentsQuery (args argTypes : List Atom) (expr : Atom)
           match c with
           | .inl t => (errs' ++ [mkError expr (.badArgType idx argTy t)], succs')
           | .inr b => (errs', succs' ++ [b])) (errs, succs))
-          (argumentQuery space arg argTy r lookup)) fun (newErrors, newResults) =>
-      argumentsQuery args' argTys' expr newResults newErrors space (idx + 1) lookup
+          (argumentQuery space arg argTy r lookup hold)) fun (newErrors, newResults) =>
+      argumentsQuery args' argTys' expr newResults newErrors space (idx + 1) lookup hold
   | _, _ => .pure (errors, results)
 
 theorem run_argumentsQuery (depth : Nat) (args argTypes : List Atom) (expr : Atom)
@@ -218,7 +219,7 @@ theorem run_argumentsQuery (depth : Nat) (args argTypes : List Atom) (expr : Ato
             checkIfFunctionTypeIsApplicable.checkArgLoop, ih]
 
 def functionQuery (expr funcType expectedType : Atom) (space : Space) (b : Bindings)
-    (lookup : TypeLookup := rawTypeLookup space) :
+    (lookup : TypeLookup := rawTypeLookup space) (hold : Atom → Atom → Bool := fun _ _ => false) :
     Query (Sum (List Atom) (List Bindings)) :=
   let exprArgs := match expr with | .expression (_ :: args) => args | _ => []
   let funcArgTypes := match getFunctionArgTypes funcType with | some ts => ts | none => []
@@ -226,7 +227,7 @@ def functionQuery (expr funcType expectedType : Atom) (space : Space) (b : Bindi
     | some t => t | none => Atom.undefinedType
   if exprArgs.length != funcArgTypes.length then
     .pure (.inl [mkError expr .incorrectNumberOfArguments])
-  else bind (argumentsQuery exprArgs funcArgTypes expr [b] [] space 1 lookup)
+  else bind (argumentsQuery exprArgs funcArgTypes expr [b] [] space 1 lookup hold)
     fun (errors, results) =>
     if results.isEmpty then .pure (.inl errors)
     else map (fun (retErrors, retResults) =>

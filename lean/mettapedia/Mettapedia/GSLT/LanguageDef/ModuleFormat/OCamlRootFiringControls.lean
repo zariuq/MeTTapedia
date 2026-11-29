@@ -2,8 +2,15 @@ import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnReadout
 import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootSearch
 
 /-! Executable controls use the actual authored O0 module, its selected
-occurrence-aware plan and the existing complete root search. The general
-root-search theorems establish soundness and coverage separately.
+plan and the existing complete root search. The general root-search theorems
+establish soundness and coverage separately.
+
+The elaborated rules declare every variable at the sort the principal sort
+inference gives it, and their left sides bind every metavariable at the root,
+so each selected rule is read by its root inputs
+(`GeneralRuleBindingInference.inferredSpec`): every metavariable depends on no
+binder, which is the capture convention at depth zero. The plan reads no other
+sort reading of the rule.
 -/
 
 set_option autoImplicit false
@@ -36,7 +43,7 @@ def request : Complete.DeepRoot.Request := ⟨caller, [], .base "MlConfig", inpu
 structure ControlResult where
   planAdmitted : Bool
   sourcePositionRetained : Bool
-  occurrenceMetadataRetained : Bool
+  rootInputsPlan : Bool
   searchComplete : Bool
   correctTargetPublished : Bool
   wrongTargetRefused : Bool
@@ -50,7 +57,9 @@ def control : ControlResult := Id.run do
     planAdmitted := compiled.complete
     sourcePositionRetained := compiled.rules.length == 1 &&
       (compiled.rules[0]?).any (fun row => row.declarationIndex == 1 && row.authored.name == "ReturnArgument")
-    occurrenceMetadataRetained := (compiled.rules[0]?).any (fun row => row.binding.spec.occurrences.length == 8)
+    rootInputsPlan := (compiled.rules[0]?).any fun row =>
+      row.binding.origin == .inferredRootInputs &&
+        row.binding.spec == GeneralRuleBindingInference.inferredSpec row.authored
     searchComplete := searched.complete
     correctTargetPublished := searched.publication.any (fun firing => firing.target == output)
     wrongTargetRefused := !(searched.publication.any (fun firing => firing.target == wrongOutput))
@@ -58,7 +67,7 @@ def control : ControlResult := Id.run do
     premiseHistoryEmpty := searched.publication.all (fun firing => firing.history.isEmpty) }
 
 def ControlResult.passed (result : ControlResult) : Bool :=
-  result.planAdmitted && result.sourcePositionRetained && result.occurrenceMetadataRetained &&
+  result.planAdmitted && result.sourcePositionRetained && result.rootInputsPlan &&
     result.searchComplete && result.correctTargetPublished && result.wrongTargetRefused &&
     result.capturedAssignmentRetained && result.premiseHistoryEmpty
 
@@ -80,7 +89,9 @@ def branchControl (choice : Bool) : ControlResult := Id.run do
     planAdmitted := branchPlan.complete
     sourcePositionRetained := branchPlan.rules.length == 1 &&
       (branchPlan.rules[0]?).any (fun row => row.declarationIndex == sourceIndex)
-    occurrenceMetadataRetained := (branchPlan.rules[0]?).any (fun row => row.binding.spec.occurrences.length == 7)
+    rootInputsPlan := (branchPlan.rules[0]?).any fun row =>
+      row.binding.origin == .inferredRootInputs &&
+        row.binding.spec == GeneralRuleBindingInference.inferredSpec row.authored
     searchComplete := searched.complete
     correctTargetPublished := searched.publication.any (fun firing => firing.target == expected)
     wrongTargetRefused := !(searched.publication.any (fun firing => firing.target == wrong))

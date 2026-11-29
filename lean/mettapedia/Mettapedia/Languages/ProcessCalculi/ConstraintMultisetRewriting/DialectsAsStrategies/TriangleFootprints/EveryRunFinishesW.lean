@@ -631,45 +631,14 @@ theorem fine_tupleW (atoms : List Atom) :
           intro R eraseR
           apply fine_singletonW
           apply cont
-          have clean := HENested.clean_of_erase eraseR here.2
-          have singled : ∀ r ∈ R, Completed.tupleSingleton r = (.expression .active [r.1], r.2) := by
-            intro r member
-            unfold Completed.tupleSingleton
-            rw [HENested.emptyOrError_false (clean r member)]
-            rfl
-          rw [List.map_map]
-          have mapped : R.map ((fun r : Result => r.1.erase) ∘ Completed.tupleSingleton) =
-              (R.map fun r => r.1.erase).map fun a => Atom.expression [a] := by
-            rw [List.map_map]
-            apply List.map_congr_left
-            intro r member
-            simp only [Function.comp_apply, singled r member, Entry.Value.erase, List.map_cons,
-              List.map_nil]
-          rw [mapped, eraseR, combos_singleton, List.map_map]
-          rfl
+          exact HENested.tupleSingleton_readout eraseR here.2
   | v :: v2 :: rest, Ls, _, related => by
       intro live scope activation stack emitted cont
       cases related with
       | cons here later =>
           rename_i L Ls'
           have tailFine := fine_tupleW atoms (v2 :: rest) Ls' (List.cons_ne_nil _ _) later
-          have tailClean : ∀ c ∈ combos Ls', ∃ c0 cs, c = c0 :: cs ∧ Answerable c0 := by
-            intro c member
-            have lengths := combos_length member
-            have positive : Ls'.length = (v2 :: rest).length := (List.Forall₂.length_eq later).symm
-            obtain ⟨c0, cs, rfl⟩ : ∃ c0 cs, c = c0 :: cs := by
-              cases c with
-              | nil =>
-                  simp only [List.length_nil] at lengths
-                  simp only [List.length_cons] at positive
-                  omega
-              | cons c0 cs => exact ⟨c0, cs, rfl⟩
-            refine ⟨c0, cs, rfl, ?_⟩
-            have allClean : ∀ L' ∈ Ls', ∀ a ∈ L', Answerable a := by
-              intro L' member' a inside
-              obtain ⟨t', both⟩ := forall₂_right_exists later L' member'
-              exact both.2 a inside
-            exact combos_answerable allClean _ member c0 List.mem_cons_self
+          have tailClean := combos_answerable_head later (List.cons_ne_nil _ _)
           apply fine_tuple_consW
           apply here.1 _ scope activation (.branches live scope (v2 :: rest) :: stack) emitted
           intro R eraseR
@@ -680,13 +649,7 @@ theorem fine_tupleW (atoms : List Atom) :
           intro R' eraseR'
           apply cont
           rw [eraseR']
-          have flat : R.flatMap (fun h => (combos Ls').map fun c => Atom.expression (h.1.erase :: c)) =
-              (R.map fun h => h.1.erase).flatMap
-                (fun a => (combos Ls').map fun c => Atom.expression (a :: c)) := by
-            rw [List.flatMap_map]
-          rw [flat, eraseR]
-          simp only [combos, List.map_flatMap, List.map_map]
-          rfl
+          exact HENested.tupleBranches_readout Ls' eraseR
 
 /-- **The calls continuation over rows**, for every successor. -/
 theorem fine_callsW (atoms : List Atom) {live : List Atom} {scope : List String} {f : String}

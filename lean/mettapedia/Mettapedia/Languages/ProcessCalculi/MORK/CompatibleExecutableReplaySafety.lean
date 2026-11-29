@@ -47,48 +47,6 @@ mutual
           compatibleExecutableTemplatesSafe allowed pattern atoms
 end
 
-private theorem rawExecFact_atom_eq_of_extract
-    {atom : Atom} {raw : RawExecFact}
-    (extracted : extractRawExecFact atom = some raw) :
-    raw.atom = atom := by
-  unfold extractRawExecFact at extracted
-  split at extracted <;> try contradiction
-  next equal =>
-    injection extracted with rawEqual
-    exact congrArg RawExecFact.atom rawEqual.symm
-
-private theorem executableSubtermsWithin_expression
-    {allowed : List RawExecFact} {children : List Atom}
-    (root : ∀ raw, extractRawExecFact (.expression children) = some raw →
-      raw ∈ allowed)
-    (below : ExecutableSubtermListWithin allowed children) :
-    ExecutableSubtermsWithin allowed (.expression children) := by
-  intro raw member
-  simp only [rawExecSubterms, List.mem_append, Option.mem_toList] at member
-  rcases member with rootMember | childMember
-  · exact root raw rootMember
-  · exact below raw childMember
-
-private theorem extractRawExecFact_applySubst_execHead_none
-    (substitution : Subst) (tail : List Atom)
-    (absent : extractRawExecFact (.expression (.symbol "exec" :: tail)) =
-      none) :
-    extractRawExecFact
-      (applySubst substitution (.expression (.symbol "exec" :: tail))) =
-        none := by
-  cases tail with
-  | nil => rfl
-  | cons first tail =>
-      cases tail with
-      | nil => rfl
-      | cons second tail =>
-          cases tail with
-          | nil => rfl
-          | cons third tail =>
-              cases tail with
-              | nil => simp [extractRawExecFact] at absent
-              | cons fourth tail => rfl
-
 /-! ## Replay transport -/
 
 mutual
@@ -115,158 +73,74 @@ mutual
             cases member
         | some value =>
             simpa [applySubst, found] using values.lookup found
-    | .symbol _, _ => by
-        intro raw member
-        simp only [applySubst, rawExecSubterms, Option.mem_toList] at member
-        cases member
-    | .grounded _, _ => by
+    | .symbol _, _ | .grounded _, _ => by
         intro raw member
         simp only [applySubst, rawExecSubterms, Option.mem_toList] at member
         cases member
     | .expression children, safe => by
         cases children with
         | nil =>
-            apply executableSubtermsWithin_expression
-            · intro raw extracted
-              simp only [extractRawExecFact] at extracted
-              cases extracted
-            · exact executableSubtermListWithin_nil allowed
+            exact rawExecSubterms_applySubst_expression_of_none substitution []
+              (fun _ _ h => by cases h) rfl (executableSubtermListWithin_nil allowed)
         | cons head tail =>
             cases head with
-            | var name =>
-                simp [compatibleExecutableTemplateSafe] at safe
+            | var _ => simp [compatibleExecutableTemplateSafe] at safe
             | symbol name =>
                 cases headEq : name == "exec" with
                 | false =>
-                    have listSafe :
-                        compatibleExecutableTemplatesSafe allowed pattern
-                          (.symbol name :: tail) = true := by
-                      simpa [compatibleExecutableTemplateSafe, headEq] using safe
                     have notName : name ≠ "exec" := by
-                      intro equal
-                      subst name
-                      simp at headEq
-                    have rootNone :
-                        extractRawExecFact
-                          (applySubst substitution
-                            (.expression (.symbol name :: tail))) = none := by
-                      simp [applySubst, applySubst.applySubstList,
-                        extractRawExecFact, notName]
-                    have rootNone' :
-                        extractRawExecFact (.expression
-                          (applySubst.applySubstList substitution
-                            (.symbol name :: tail))) = none := by
-                      simpa only [applySubst] using rootNone
-                    apply executableSubtermsWithin_expression
-                    · intro raw root
-                      rw [rootNone'] at root
-                      cases root
-                    · exact compatibleExecutableTemplatesSafe_applySubst
-                        allowed pattern space substitution fixed spaceWithin values
-                        replay (.symbol name :: tail) listSafe
+                      intro equal; subst name; simp at headEq
+                    exact rawExecSubterms_applySubst_expression_of_none substitution
+                      (.symbol name :: tail) (fun _ _ h => by cases h)
+                      (by simp [extractRawExecFact, notName])
+                      (compatibleExecutableTemplatesSafe_applySubst allowed pattern space
+                        substitution fixed spaceWithin values replay (.symbol name :: tail)
+                        (by simpa [compatibleExecutableTemplateSafe, headEq] using safe))
                 | true =>
                     have nameEq : name = "exec" := by simpa using headEq
                     subst name
-                    cases extracted :
-                        extractRawExecFact
-                          (.expression (.symbol "exec" :: tail)) with
+                    cases extracted : extractRawExecFact (.expression (.symbol "exec" :: tail)) with
                     | none =>
-                        have listSafe :
-                            compatibleExecutableTemplatesSafe allowed pattern
-                              (.symbol "exec" :: tail) = true := by
-                          simpa [compatibleExecutableTemplateSafe, extracted]
-                            using safe
-                        have rootNone :
-                            extractRawExecFact
-                              (applySubst substitution
-                                (.expression (.symbol "exec" :: tail))) =
-                                  none :=
-                          extractRawExecFact_applySubst_execHead_none
-                            substitution tail extracted
-                        have rootNone' :
-                            extractRawExecFact (.expression
-                              (applySubst.applySubstList substitution
-                                (.symbol "exec" :: tail))) = none := by
-                          simpa only [applySubst] using rootNone
-                        apply executableSubtermsWithin_expression
-                        · intro raw root
-                          rw [rootNone'] at root
-                          cases root
-                        · exact compatibleExecutableTemplatesSafe_applySubst
-                            allowed pattern space substitution fixed spaceWithin
-                            values replay (.symbol "exec" :: tail) listSafe
+                        exact rawExecSubterms_applySubst_expression_of_none substitution
+                          (.symbol "exec" :: tail) (fun _ _ h => by cases h) extracted
+                          (compatibleExecutableTemplatesSafe_applySubst allowed pattern space
+                            substitution fixed spaceWithin values replay (.symbol "exec" :: tail)
+                            (by simpa [compatibleExecutableTemplateSafe, extracted] using safe))
                     | some raw =>
                         have authorizedOrReplay :
-                            (((atomFreeVars
-                                (.expression (.symbol "exec" :: tail)) = []) &&
-                              raw ∈ allowed) ||
-                              (raw.atom ∈ pattern.atoms)) = true := by
-                          simpa [compatibleExecutableTemplateSafe, extracted]
-                            using safe
+                            (((atomFreeVars (.expression (.symbol "exec" :: tail)) = []) &&
+                              raw ∈ allowed) || (raw.atom ∈ pattern.atoms)) = true := by
+                          simpa [compatibleExecutableTemplateSafe, extracted] using safe
                         rw [Bool.or_eq_true] at authorizedOrReplay
+                        have rawAtom := rawExecFact_atom_eq_of_extract extracted
                         rcases authorizedOrReplay with fixedBranch | replayBranch
                         · have fixedParts :
-                              atomFreeVars
-                                  (.expression (.symbol "exec" :: tail)) = [] ∧
+                              atomFreeVars (.expression (.symbol "exec" :: tail)) = [] ∧
                                 raw ∈ allowed := by
-                              simpa [Bool.and_eq_true] using fixedBranch
+                            simpa [Bool.and_eq_true] using fixedBranch
                           change ExecutableSubtermsWithin allowed
-                            (applySubst substitution
-                              (.expression (.symbol "exec" :: tail)))
+                            (applySubst substitution (.expression (.symbol "exec" :: tail)))
                           rw [applySubst_eq_self_of_atomFreeVars_nil
-                            substitution (.expression (.symbol "exec" :: tail))
-                            fixedParts.1]
-                          have rawAtom := rawExecFact_atom_eq_of_extract extracted
-                          rw [← rawAtom]
+                            substitution (.expression (.symbol "exec" :: tail)) fixedParts.1, ← rawAtom]
                           exact fixed raw fixedParts.2
                         · have factorMember : raw.atom ∈ pattern.atoms := by
                             simpa [List.contains_iff_mem] using replayBranch
                           obtain ⟨carrier, carrierMember, replayEqual⟩ :=
                             replay raw.atom factorMember
-                          have rawAtom := rawExecFact_atom_eq_of_extract extracted
                           change ExecutableSubtermsWithin allowed
-                            (applySubst substitution
-                              (.expression (.symbol "exec" :: tail)))
+                            (applySubst substitution (.expression (.symbol "exec" :: tail)))
                           rw [← rawAtom, replayEqual]
                           exact spaceWithin carrier carrierMember
             | grounded value =>
-                have rootNone :
-                    extractRawExecFact
-                      (applySubst substitution
-                        (.expression (.grounded value :: tail))) = none := by
-                  simp [applySubst, applySubst.applySubstList,
-                    extractRawExecFact]
-                have rootNone' :
-                    extractRawExecFact (.expression
-                      (applySubst.applySubstList substitution
-                        (.grounded value :: tail))) = none := by
-                  simpa only [applySubst] using rootNone
-                apply executableSubtermsWithin_expression
-                · intro raw root
-                  rw [rootNone'] at root
-                  cases root
-                · exact compatibleExecutableTemplatesSafe_applySubst
-                    allowed pattern space substitution fixed spaceWithin values
-                    replay (.grounded value :: tail) safe
+                exact rawExecSubterms_applySubst_expression_of_none substitution
+                  (.grounded value :: tail) (fun _ _ h => by cases h) rfl
+                  (compatibleExecutableTemplatesSafe_applySubst allowed pattern space
+                    substitution fixed spaceWithin values replay (.grounded value :: tail) safe)
             | expression inner =>
-                have rootNone :
-                    extractRawExecFact
-                      (applySubst substitution
-                        (.expression (.expression inner :: tail))) = none := by
-                  simp [applySubst, applySubst.applySubstList,
-                    extractRawExecFact]
-                have rootNone' :
-                    extractRawExecFact (.expression
-                      (applySubst.applySubstList substitution
-                        (.expression inner :: tail))) = none := by
-                  simpa only [applySubst] using rootNone
-                apply executableSubtermsWithin_expression
-                · intro raw root
-                  rw [rootNone'] at root
-                  cases root
-                · exact compatibleExecutableTemplatesSafe_applySubst
-                    allowed pattern space substitution fixed spaceWithin values
-                    replay (.expression inner :: tail) safe
+                exact rawExecSubterms_applySubst_expression_of_none substitution
+                  (.expression inner :: tail) (fun _ _ h => by cases h) rfl
+                  (compatibleExecutableTemplatesSafe_applySubst allowed pattern space
+                    substitution fixed spaceWithin values replay (.expression inner :: tail) safe)
 
   /-- List companion of
   `compatibleExecutableTemplateSafe_applySubst`. -/
@@ -283,18 +157,15 @@ mutual
       compatibleExecutableTemplatesSafe allowed pattern templates = true →
         ExecutableSubtermListWithin allowed
           (applySubst.applySubstList substitution templates)
-    | [], _ => by exact executableSubtermListWithin_nil allowed
+    | [], _ => executableSubtermListWithin_nil allowed
     | template :: templates, safe => by
         simp only [compatibleExecutableTemplatesSafe, Bool.and_eq_true] at safe
         simp only [applySubst.applySubstList]
-        apply executableSubtermListWithin_cons.mpr
-        constructor
-        · exact compatibleExecutableTemplateSafe_applySubst
-            allowed pattern space substitution fixed spaceWithin values replay
-            template safe.1
-        · exact compatibleExecutableTemplatesSafe_applySubst
-            allowed pattern space substitution fixed spaceWithin values replay
-            templates safe.2
+        exact executableSubtermListWithin_cons.mpr
+          ⟨compatibleExecutableTemplateSafe_applySubst allowed pattern space substitution
+            fixed spaceWithin values replay template safe.1,
+           compatibleExecutableTemplatesSafe_applySubst allowed pattern space substitution
+            fixed spaceWithin values replay templates safe.2⟩
 end
 
 /-- A complete compatible match supplies both the inherited substitution

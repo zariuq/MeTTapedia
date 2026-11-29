@@ -1,5 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.CettaWireTerm
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+import Mettapedia.Languages.MeTTa.HE.ListManifestation
 import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologTermAlgebra
 import Mettapedia.Logic.Unification.ListSpliceTerms
 
@@ -39,53 +39,6 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.CoreList
 
-universe u
-
-/-- A dialect's manifestation of lists of its terms, with its own operations. -/
-structure Manifestation (T : Type u) where
-  write : List T → T
-  read : T → Option (List T)
-  length : T → Option ℕ
-  nth : T → ℕ → Option T
-  head : T → Option T
-  tail : T → Option T
-
-/-- The contract a manifestation and its operations implement. -/
-structure Contract {T : Type u} (M : Manifestation T) : Prop where
-  read_write : ∀ xs, M.read (M.write xs) = some xs
-  write_read : ∀ t xs, M.read t = some xs → M.write xs = t
-  length_write : ∀ xs, M.length (M.write xs) = some xs.length
-  nth_write : ∀ xs i, M.nth (M.write xs) i = xs[i]?
-  head_write : ∀ xs, M.head (M.write xs) = xs.head?
-  tail_write : ∀ x xs, M.tail (M.write (x :: xs)) = some (M.write xs)
-
-namespace Contract
-
-variable {T : Type u} {M : Manifestation T}
-
-theorem write_injective (contract : Contract M) : Function.Injective M.write := by
-  intro xs ys same
-  have := congrArg M.read same
-  rwa [contract.read_write, contract.read_write, Option.some.injEq] at this
-
-/-- **Manifestations agree on every observation.** Two dialects that write
-the same core list, each through its own translation of the elements, report
-the same length, the translated element at each index, the translated head,
-and tails that are again manifestations of the core tail. -/
-theorem agree {T₁ T₂ α : Type*} {M₁ : Manifestation T₁} {M₂ : Manifestation T₂}
-    (first : Contract M₁) (second : Contract M₂) (f : α → T₁) (g : α → T₂) (xs : List α) :
-    M₁.length (M₁.write (xs.map f)) = M₂.length (M₂.write (xs.map g)) ∧
-      (∀ i, (M₁.nth (M₁.write (xs.map f)) i) = (xs[i]?).map f ∧
-        (M₂.nth (M₂.write (xs.map g)) i) = (xs[i]?).map g) ∧
-      M₁.head (M₁.write (xs.map f)) = (xs.head?).map f ∧
-      M₂.head (M₂.write (xs.map g)) = (xs.head?).map g := by
-  refine ⟨by rw [first.length_write, second.length_write, List.length_map, List.length_map],
-    fun i => ⟨by rw [first.nth_write, List.getElem?_map], by rw [second.nth_write,
-      List.getElem?_map]⟩, by rw [first.head_write, List.head?_map],
-    by rw [second.head_write, List.head?_map]⟩
-
-end Contract
-
 /-! ## The wire: `LNil` and `LCons` -/
 
 section Wire
@@ -114,57 +67,6 @@ theorem wire_contract : Contract wire where
     simp [wire, decodeList_encodeList some id (fun _ => rfl) (x :: xs)]
 
 end Wire
-
-/-! ## HE: the expression of the elements -/
-
-section HE
-
-open Mettapedia.Languages.MeTTa.OSLFCore
-
-/-- HE's own sequence operations: `size-atom`, `index-atom`, `car-atom`,
-`cdr-atom`, on expressions. -/
-def he : Manifestation Atom where
-  write := .expression
-  read | .expression xs => some xs | _ => none
-  length | .expression xs => some xs.length | _ => none
-  nth | .expression xs, i => xs[i]? | _, _ => none
-  head | .expression (x :: _) => some x | _ => none
-  tail | .expression (_ :: xs) => some (.expression xs) | _ => none
-
-theorem he_contract : Contract he where
-  read_write _ := rfl
-  write_read t xs accepted := by
-    cases t <;> simp [he] at accepted
-    rw [accepted]; rfl
-  length_write _ := rfl
-  nth_write _ _ := rfl
-  head_write xs := by cases xs <;> rfl
-  tail_write _ _ := rfl
-
-mutual
-/-- HE's printed form, as tokens. -/
-def heTokens : Atom → List String
-  | .symbol s => [s]
-  | .var v => ["$" ++ v]
-  | .grounded g => [toString g]
-  | .expression xs => "(" :: heTokensList xs ++ [")"]
-
-def heTokensList : List Atom → List String
-  | [] => []
-  | x :: xs => heTokens x ++ heTokensList xs
-end
-
-theorem heTokensList_eq (xs : List Atom) : heTokensList xs = (xs.map heTokens).flatten := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih => simp [heTokensList, ih]
-
-/-- HE prints the elements in order, between parentheses. -/
-theorem he_print (xs : List Atom) :
-    heTokens (he.write xs) = "(" :: (xs.map heTokens).flatten ++ [")"] := by
-  simp [he, heTokens, heTokensList_eq]
-
-end HE
 
 /-! ## Plain PeTTa: cons cells -/
 

@@ -235,8 +235,10 @@ theorem hostStep_iff (relEnv : RelationEnv) (language : LanguageDef) {index : �
   constructor
   · rintro ⟨initial, witnesses, valid⟩
     cases valid with
-    | rule found' matched premises =>
+    | rule found' matched premises reduced =>
       obtain rfl := Option.some.inj (found'.symm.trans found)
+      rw [ruleReduct?_of_undeclared rfl] at reduced
+      cases reduced
       rw [matchPatternForRule, Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.matchPatternForRule_eq_syntactic_of_no_presentations rfl] at matched
       obtain ⟨arguments, rfl, lengths, names, nodup, pairs⟩ := matchPattern_hostRule matched
       have absent : resultName ∉ initial.map Prod.fst := by
@@ -285,7 +287,7 @@ theorem hostStep_iff (relEnv : RelationEnv) (language : LanguageDef) {index : �
           (fun pair member => lookup_of_mem nodup (pairs pair member)) _ _).mpr ⟨target, rfl, rfl⟩
       · simp [mergeBindings, find?_of_not_mem absent]
     have valid := StepValid.rule (relEnv := relEnv) found matchedRule
-      (PremisesValid.cons (PremiseValid.base rfl member) (PremisesValid.nil _))
+      (PremisesValid.cons (PremiseValid.base rfl member) (PremisesValid.nil _)) (ruleReduct?_of_undeclared rfl _)
     have reached : applyBindingsScoped (captureSites (hostRule rule)) ((resultName, target) :: initial) 0
         (hostRule rule).right = target := by
       simp [hostRule, applyBindings]

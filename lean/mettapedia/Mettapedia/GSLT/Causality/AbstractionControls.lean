@@ -3,6 +3,12 @@ import Mettapedia.GSLT.Causality.Abstraction
 /-!
 # Controls for the causal ladder and for causal abstraction
 
+Witnesses and counterexamples separating the three rungs of Pearl's causal
+hierarchy (*Causality*, 2nd ed., CUP 2009), causal abstractions (Rubenstein et
+al., UAI 2017; Beckers & Halpern, AAAI 2019, *Abstracting Causal Models*), and
+functional bisimulations on graded labelled systems (van Breugel & Worrell,
+TCS 2005):
+
 * **Gauge.**  A low-level process `ready → done` whose interventions change
   nothing, and a high-level copy carrying an unobservable gauge bit that
   interventions flip.  Embedding with the gauge off, and sending each
@@ -51,6 +57,39 @@ open Mettapedia.GSLT.Distinction
 open Mettapedia.GSLT.Causality.Hierarchy
 open Mettapedia.GSLT.Causality.Abstraction
 
+private abbrev eqGSLT (Term : Type) (rewrites : Term → Term → Prop) : GSLT where
+  Term := Term
+  equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
+  rewrites := rewrites
+  rewrites_resp_left := fun {_ _ target} eq step => ⟨target, eq ▸ step, rfl⟩
+  rewrites_resp_right := fun {_ _ _} step eq => eq ▸ step
+
+private abbrev boolSwitchRules {Term : Type} {rewrites : Term → Term → Prop}
+    (plug : Bool → Term → Term)
+    (hId : ∀ t, plug false t = t)
+    (hComp : ∀ a b t, plug (xor a b) t = plug a (plug b t)) :
+    ContextualRules (eqGSLT Term rewrites) where
+  Context := Bool
+  identity := false
+  compose := xor
+  plug := plug
+  plug_identity := hId
+  plug_compose := hComp
+  plug_resp := fun _ {_ _} eq => congrArg _ eq
+  Rule := Unit
+  fires _ := rewrites
+  fires_resp_left := fun _ {_ _ target} eq step => ⟨target, eq ▸ step, rfl⟩
+  fires_resp_right := fun _ {_ _ _} step eq => eq ▸ step
+  fires_step := id
+
+private abbrev indicatorReadings {Term : Type} {rewrites : Term → Term → Prop}
+    (pred : Term → Prop) [DecidablePred pred] : GradedObservations (eqGSLT Term rewrites) where
+  Atom := Unit
+  value _ t := if pred t then 1 else 0
+  value_nonneg _ _ := by split <;> norm_num
+  value_le_one _ _ := by split <;> norm_num
+  value_resp _ _ _ eq := by rw [show _ = _ from eq]
+
 /-! ## Gauge: a causal abstraction that is not a saturated map -/
 
 namespace Gauge
@@ -62,107 +101,33 @@ inductive Phase where
   deriving DecidableEq
 
 /-- The low level: a process that finishes. -/
-abbrev lowGSLT : GSLT where
-  Term := Phase
-  equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
-  rewrites source target := source = .ready ∧ target = .done
-  rewrites_resp_left := by
-    intro _ _ target equal step
-    subst equal
-    exact ⟨target, step, rfl⟩
-  rewrites_resp_right := by
-    intro _ _ _ step equal
-    subst equal
-    exact step
+abbrev lowGSLT : GSLT := eqGSLT Phase (fun s t => s = .ready ∧ t = .done)
 
 /-- The high level: the same process with a gauge bit, kept by the step. -/
-abbrev highGSLT : GSLT where
-  Term := Bool × Phase
-  equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
-  rewrites source target := source.2 = .ready ∧ target = (source.1, .done)
-  rewrites_resp_left := by
-    intro _ _ target equal step
-    subst equal
-    exact ⟨target, step, rfl⟩
-  rewrites_resp_right := by
-    intro _ _ _ step equal
-    subst equal
-    exact step
+abbrev highGSLT : GSLT := eqGSLT (Bool × Phase) (fun s t => s.2 = .ready ∧ t = (s.1, .done))
 
 /-- Low-level interventions: switches that act on nothing. -/
-abbrev lowRules : ContextualRules lowGSLT where
-  Context := Bool
-  identity := false
-  compose outer inner := xor outer inner
-  plug _ term := term
-  plug_identity _ := rfl
-  plug_compose _ _ _ := rfl
-  plug_resp _ := fun equal => equal
-  Rule := Unit
-  fires _ := lowGSLT.rewrites
-  fires_resp_left := by
-    intro _ _ _ target equal fires
-    subst equal
-    exact ⟨target, fires, rfl⟩
-  fires_resp_right := by
-    intro _ _ _ _ fires equal
-    subst equal
-    exact fires
-  fires_step := fun fires => fires
+abbrev lowRules : ContextualRules lowGSLT :=
+  boolSwitchRules (fun _ t => t) (fun _ => rfl) (fun _ _ _ => rfl)
 
 /-- High-level interventions: switches that flip the gauge. -/
-abbrev highRules : ContextualRules highGSLT where
-  Context := Bool
-  identity := false
-  compose outer inner := xor outer inner
-  plug context term := (xor context term.1, term.2)
-  plug_identity term := by
-    rcases term with ⟨gauge, phase⟩
-    cases gauge <;> rfl
-  plug_compose outer inner term := by
-    rcases term with ⟨gauge, phase⟩
-    cases outer <;> cases inner <;> cases gauge <;> rfl
-  plug_resp _ := by
-    intro _ _ equal
-    subst equal
-    rfl
-  Rule := Unit
-  fires _ := highGSLT.rewrites
-  fires_resp_left := by
-    intro _ _ _ target equal fires
-    subst equal
-    exact ⟨target, fires, rfl⟩
-  fires_resp_right := by
-    intro _ _ _ _ fires equal
-    subst equal
-    exact fires
-  fires_step := fun fires => fires
+abbrev highRules : ContextualRules highGSLT :=
+  boolSwitchRules (fun c t => (xor c t.1, t.2))
+    (fun ⟨g, _⟩ => by cases g <;> rfl)
+    (fun o i ⟨g, _⟩ => by cases o <;> cases i <;> cases g <;> rfl)
 
 /-- Whether the process is done, as a reading. -/
-def lowReadings : GradedObservations lowGSLT where
-  Atom := Unit
-  value _ phase := if phase = .done then 1 else 0
-  value_nonneg _ _ := by split <;> norm_num
-  value_le_one _ _ := by split <;> norm_num
-  value_resp _ _ _ equal := by rw [show _ = _ from equal]
+def lowReadings : GradedObservations lowGSLT := indicatorReadings (· = Phase.done)
 
 /-- Whether the process is done, ignoring the gauge. -/
-def highReadings : GradedObservations highGSLT where
-  Atom := Unit
-  value _ term := if term.2 = .done then 1 else 0
-  value_nonneg _ _ := by split <;> norm_num
-  value_le_one _ _ := by split <;> norm_num
-  value_resp _ _ _ equal := by rw [show _ = _ from equal]
+def highReadings : GradedObservations highGSLT := indicatorReadings (·.2 = Phase.done)
 
 variable (discount : ℝ) (discount_nonneg : 0 ≤ discount) (discount_le_one : discount ≤ 1)
 
 /-- Embed with the gauge off. -/
 def passiveMap : PassiveMap lowReadings highReadings discount discount_nonneg discount_le_one where
   mapTerm phase := (false, phase)
-  mapEquiv := fun equal => by
-    change _ = _ at equal
-    subst equal
-    rfl
+  mapEquiv := fun equal => by change _ = _ at equal; subst equal; rfl
   atom := id
   label := id
   discount_eq := rfl
@@ -180,27 +145,19 @@ bisimulation of the high-level saturated system. -/
 theorem samePhase_isGradedBisimulation :
     (saturatedGraded (⊤ : AdmissibleClass highRules) highReadings discount discount_nonneg
       discount_le_one).IsGradedBisimulation fun first second => first.2 = second.2 := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro first second same label first' step
-    change (xor label.1 first.1, first.2).2 = .ready ∧ first' = ((xor label.1 first.1, first.2).1, .done)
-      at step
-    refine ⟨((xor label.1 second.1, second.2).1, .done), ⟨?_, rfl⟩, ?_⟩
-    · change second.2 = .ready
-      rw [← same]
-      exact step.1
-    · rw [step.2]
-  · intro first second same label second' step
-    change (xor label.1 second.1, second.2).2 = .ready ∧
-      second' = ((xor label.1 second.1, second.2).1, .done) at step
-    refine ⟨((xor label.1 first.1, first.2).1, .done), ⟨?_, rfl⟩, ?_⟩
-    · change first.2 = .ready
-      rw [same]
-      exact step.1
-    · rw [step.2]
-  · intro first second same atom
-    change (if (xor atom.2.1 first.1, first.2).2 = Phase.done then (1 : ℝ) else 0) =
-      if (xor atom.2.1 second.1, second.2).2 = Phase.done then 1 else 0
-    simp only [same]
+  have matchStep : ∀ {a b : Bool × Phase}, a.2 = b.2 →
+      ∀ (label : {c : Bool // (⊤ : AdmissibleClass highRules).Admissible c}) a',
+        (xor label.1 a.1, a.2).2 = Phase.ready ∧ a' = ((xor label.1 a.1, a.2).1, Phase.done) →
+        ∃ b', ((xor label.1 b.1, b.2).2 = Phase.ready ∧ b' = ((xor label.1 b.1, b.2).1, Phase.done)) ∧ a'.2 = b'.2 := by
+    intro a b same label a' step
+    exact ⟨((xor label.1 b.1, b.2).1, Phase.done), ⟨same ▸ step.1, rfl⟩, by rw [step.2]⟩
+  refine ⟨fun _ _ same label _ step => matchStep same label _ step,
+    fun _ _ same label _ step =>
+      let ⟨a', hs, h2⟩ := matchStep same.symm label _ step; ⟨a', hs, h2.symm⟩,
+    fun first second same atom => ?_⟩
+  change (if (xor atom.2.1 first.1, first.2).2 = Phase.done then (1 : ℝ) else 0) =
+    if (xor atom.2.1 second.1, second.2).2 = Phase.done then 1 else 0
+  simp only [same]
 
 /-- **The square commutes up to counterfactual distance zero.** -/
 theorem commutes ⦃context : Bool⦄ (_admissible : (⊤ : AdmissibleClass lowRules).Admissible context)
@@ -237,11 +194,10 @@ theorem not_square :
       highGSLT.Equiv ((passiveMap discount discount_nonneg discount_le_one).mapTerm
           (lowRules.plug context term))
         (highRules.plug (sameSwitch.map context)
-          ((passiveMap discount discount_nonneg discount_le_one).mapTerm term)) := by
-  intro square
-  have equal : ((false, Phase.ready) : Bool × Phase) = (true, .ready) :=
-    square (AdmissibleClass.top_admissible (rules := lowRules) true) .ready
-  exact Bool.false_ne_true (congrArg Prod.fst equal)
+          ((passiveMap discount discount_nonneg discount_le_one).mapTerm term)) := fun square =>
+  Bool.false_ne_true (congrArg Prod.fst
+    (square (AdmissibleClass.top_admissible (rules := lowRules) true) .ready :
+      ((false, Phase.ready) : Bool × Phase) = (true, .ready)))
 
 /-- **No functional bisimulation of the saturated systems has the gauge
 embedding as its term map and the same switches as its labels.** -/
@@ -316,14 +272,9 @@ theorem eval_dia_individual (treatment : Option Bool)
   have steps : {target | Moves (.individual natural response (treatment.or imposed)) target} =
       {.record ((treatment.or imposed).getD natural)
         (response.outcome ((treatment.or imposed).getD natural))} := by
-    ext target
-    constructor
-    · intro step
-      cases step
-      exact Set.mem_singleton _
-    · intro member
-      rw [Set.mem_singleton_iff.mp member]
-      exact Moves.respond
+    ext target; constructor
+    · intro step; cases step; exact Set.mem_singleton _
+    · intro h; rw [Set.mem_singleton_iff.mp h]; exact Moves.respond
   change discount * sSup ((saturatedSystem discount discount_nonneg discount_le_one).eval inner ''
     {target | Moves (.individual natural response (treatment.or imposed)) target}) = _
   rw [steps, Set.image_singleton, csSup_singleton]
@@ -339,17 +290,10 @@ theorem eval_dia_single (treatment : Option Bool)
         (.individual natural response (treatment.or imposed)) := by
   have steps : {target | Moves (.population [(natural, response)] (treatment.or imposed)) target} =
       {.individual natural response (treatment.or imposed)} := by
-    ext target
-    constructor
-    · intro step
-      cases step with
-      | draw member =>
-          simp only [List.mem_singleton, Prod.mk.injEq] at member
-          obtain ⟨rfl, rfl⟩ := member
-          exact Set.mem_singleton _
-    · intro member
-      rw [Set.mem_singleton_iff.mp member]
-      exact Moves.draw (List.mem_singleton.mpr rfl)
+    ext target; constructor
+    · rintro ⟨⟩; rename_i m; simp only [List.mem_singleton, Prod.mk.injEq] at m
+      obtain ⟨rfl, rfl⟩ := m; exact Set.mem_singleton _
+    · intro h; rw [Set.mem_singleton_iff.mp h]; exact Moves.draw (List.mem_singleton.mpr rfl)
   change discount * sSup ((saturatedSystem discount discount_nonneg discount_le_one).eval inner ''
     {target | Moves (.population [(natural, response)] (treatment.or imposed)) target}) = _
   rw [steps, Set.image_singleton, csSup_singleton]
@@ -368,18 +312,10 @@ theorem eval_dia_pair (treatment : Option Bool)
   have steps : {target | Moves (.population [first, second] (treatment.or imposed)) target} =
       {.individual first.1 first.2 (treatment.or imposed),
         .individual second.1 second.2 (treatment.or imposed)} := by
-    ext target
-    constructor
-    · intro step
-      cases step with
-      | @draw _ _ natural response member =>
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-          rcases member with rfl | rfl
-          · exact Or.inl rfl
-          · exact Or.inr rfl
-    · rintro (rfl | rfl)
-      · exact Moves.draw (by simp)
-      · exact Moves.draw (by simp)
+    ext target; constructor
+    · rintro ⟨⟩; rename_i m; simp only [List.mem_cons, List.not_mem_nil, or_false] at m
+      rcases m with rfl | rfl <;> simp
+    · rintro (rfl | rfl) <;> exact Moves.draw (by simp)
   change discount * sSup ((saturatedSystem discount discount_nonneg discount_le_one).eval inner ''
     {target | Moves (.population [first, second] (treatment.or imposed)) target}) = _
   rw [steps, Set.image_pair, csSup_pair]
@@ -404,11 +340,7 @@ theorem passiveDistance_wouldHelp_inert :
     passiveDistance readings discount discount_nonneg discount_le_one wouldHelp inert = 0 :=
   passiveDistance_eq_zero_of_isReductionBisimulation discount discount_nonneg discount_le_one
     untreatedMatch_isReductionBisimulation
-    (by
-      rintro left right (rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) quantity
-      · rfl
-      · cases quantity <;> rfl
-      · cases quantity <;> rfl)
+    (by rintro _ _ (rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) quantity <;> first | rfl | (cases quantity <;> rfl))
     (Or.inr (Or.inl ⟨rfl, rfl⟩))
 
 /-- "After two passive steps the effect shows", in the saturated system. -/
@@ -428,25 +360,17 @@ theorem interventionalDistance_wouldHelp_inert :
       (some true)) wouldHelp inert)
   let probe : (GradedSystem.stepping responseGSLT readings discount discount_nonneg
       discount_le_one).Formula := .dia () (.dia () (.atom Quantity.effect))
-  have translated : (passiveEmbedding everyIntervention readings discount discount_nonneg
-      discount_le_one).translate probe = twoStepsEffect discount discount_nonneg discount_le_one :=
-    rfl
   have atHelped := (passiveEmbedding everyIntervention readings discount discount_nonneg
     discount_le_one).eval_translate probe (impose (some true) wouldHelp)
   have atInert := (passiveEmbedding everyIntervention readings discount discount_nonneg
     discount_le_one).eval_translate probe (impose (some true) inert)
-  rw [translated] at atHelped atInert
   change (saturatedSystem discount discount_nonneg discount_le_one).eval
-      (.dia (under discount discount_nonneg discount_le_one none)
-        (.dia (under discount discount_nonneg discount_le_one none)
-          (.atom (effectNow discount discount_nonneg discount_le_one))))
+      (twoStepsEffect discount discount_nonneg discount_le_one)
       (.population [(false, .helped)] (some true)) = _ at atHelped
   change (saturatedSystem discount discount_nonneg discount_le_one).eval
-      (.dia (under discount discount_nonneg discount_le_one none)
-        (.dia (under discount discount_nonneg discount_le_one none)
-          (.atom (effectNow discount discount_nonneg discount_le_one))))
+      (twoStepsEffect discount discount_nonneg discount_le_one)
       (.population [(false, .never)] (some true)) = _ at atInert
-  rw [eval_dia_single, eval_dia_individual] at atHelped atInert
+  rw [twoStepsEffect, eval_dia_single, eval_dia_individual] at atHelped atInert
   change discount * (discount * 1) = _ at atHelped
   change discount * (discount * 0) = _ at atInert
   have bound := GradedSystem.abs_eval_sub_le_logicalDistance
@@ -468,11 +392,8 @@ theorem interventionalDistance_mixed_fixed :
       passiveDistance_eq_zero_of_isReductionBisimulation discount discount_nonneg discount_le_one
         experimentMatch_isReductionBisimulation
         (by
-          rintro left right (rfl | ⟨imposed, rfl, rfl⟩ | ⟨imposed, response, response', rfl, rfl, -⟩)
-            quantity
-          · rfl
-          · cases quantity <;> rfl
-          · cases quantity <;> rfl)
+          rintro _ _ (rfl | ⟨_, rfl, rfl⟩ | ⟨_, _, _, rfl, rfl, -⟩) quantity <;>
+            first | rfl | (cases quantity <;> rfl))
         (Or.inr (Or.inl ⟨context.or none, rfl, rfl⟩))
 
 /-- The graded form of "some drawn individual would show the effect if
@@ -546,23 +467,19 @@ variable (discount : ℝ) (discount_nonneg : 0 ≤ discount) (discount_le_one : 
 /-- **Forgetting is a passive map on every term**, intervened or not. -/
 def passiveMap : PassiveMap readings readings discount discount_nonneg discount_le_one where
   mapTerm := forget
-  mapEquiv := fun equal => by
-    change _ = _ at equal
-    subst equal
-    rfl
+  mapEquiv := fun equal => by change _ = _ at equal; subst equal; rfl
   atom := id
   label := id
   discount_eq := rfl
   value_map quantity stage := by cases stage <;> cases quantity <;> rfl
   mapAct _ _ _ step := by
     cases moves_of_step step with
-    | @draw individuals imposed natural response member =>
+    | @draw _ _ natural response member =>
         exact Moves.draw (List.mem_map.mpr ⟨(natural, response), member, rfl⟩)
     | @respond natural response imposed =>
         have responds := Moves.respond (natural := natural)
           (response := fixedCounterpart (imposed.getD natural) response) (imposed := imposed)
-        rw [fixedCounterpart_outcome] at responds
-        exact responds
+        rwa [fixedCounterpart_outcome] at responds
   liftAct _ source _ step := by
     cases source with
     | population individuals imposed =>
@@ -577,7 +494,7 @@ def passiveMap : PassiveMap readings readings discount discount_nonneg discount_
         refine ⟨_, Moves.respond, ?_⟩
         change Stage.record _ _ = Stage.record _ _
         rw [fixedCounterpart_outcome]
-    | record treated effect => cases moves_of_step step
+    | record _ _ => cases moves_of_step step
 
 /-- **Forgetting is exact at rung one**: an isometry of the passive distance. -/
 theorem passive_isometry (left right : Stage) :
@@ -595,31 +512,23 @@ theorem population_perm_zero {first second : List (Bool × Response)} (perm : fi
     ∃ (individuals individuals' : List (Bool × Response)) (setting : Option Bool),
       individuals.Perm individuals' ∧ left = .population individuals setting ∧
         right = .population individuals' setting
-  have bisimulation :
-      (saturatedSystem discount discount_nonneg discount_le_one).IsGradedBisimulation related := by
-    refine ⟨?_, ?_, ?_⟩
-    · rintro left right (rfl | ⟨individuals, individuals', setting, perm', rfl, rfl⟩) label left'
-        step
-      · exact ⟨left', step, Or.inl rfl⟩
-      · change Moves (.population individuals (label.1.or setting)) left' at step
-        cases step with
-        | draw member =>
-            exact ⟨_, (Moves.draw (perm'.mem_iff.mp member) :
-              Moves (.population individuals' (label.1.or setting)) _), Or.inl rfl⟩
-    · rintro left right (rfl | ⟨individuals, individuals', setting, perm', rfl, rfl⟩) label right'
-        step
-      · exact ⟨right', step, Or.inl rfl⟩
-      · change Moves (.population individuals' (label.1.or setting)) right' at step
-        cases step with
-        | draw member =>
-            exact ⟨_, (Moves.draw (perm'.mem_iff.mpr member) :
-              Moves (.population individuals (label.1.or setting)) _), Or.inl rfl⟩
-    · rintro left right (rfl | ⟨individuals, individuals', setting, perm', rfl, rfl⟩) atom
-      · rfl
-      · obtain ⟨quantity, label⟩ := atom
-        cases quantity <;> rfl
+  have half : ∀ {l r}, related l r →
+      ∀ (label : {c : Option Bool // everyIntervention.Admissible c}) l',
+        Moves (impose label.1 l) l' → ∃ r', Moves (impose label.1 r) r' ∧ related l' r' := by
+    rintro l r (rfl | ⟨xs, ys, setting, p, rfl, rfl⟩) label l' step
+    · exact ⟨l', step, Or.inl rfl⟩
+    · cases step with
+      | draw member => exact ⟨_, Moves.draw (p.mem_iff.mp member), Or.inl rfl⟩
+  have symm : ∀ {l r}, related l r → related r l := by
+    rintro l r (rfl | ⟨xs, ys, s, p, rfl, rfl⟩)
+    · exact Or.inl rfl
+    · exact Or.inr ⟨ys, xs, s, p.symm, rfl, rfl⟩
   exact GradedSystem.logicalDistance_eq_zero_of_gradedBisimilar _
-    ⟨related, bisimulation, Or.inr ⟨first, second, imposed, perm, rfl, rfl⟩⟩
+    ⟨related, ⟨fun _ _ h label _ s => half h label _ s,
+      fun _ _ h label _ s => let ⟨a', hs, hr⟩ := half (symm h) label _ s; ⟨a', hs, symm hr⟩,
+      by rintro _ _ (rfl | ⟨_, _, _, _, rfl, rfl⟩) ⟨q, _⟩
+         · rfl
+         · cases q <;> rfl⟩, Or.inr ⟨first, second, imposed, perm, rfl, rfl⟩⟩
 
 /-- **At the mixed population forgetting commutes with every intervention**, up
 to counterfactual distance zero: an exact transformation of that population. -/
@@ -629,9 +538,7 @@ theorem commutes_at_mixed (context : Option Bool) :
   cases context with
   | none => exact population_perm_zero discount discount_nonneg discount_le_one (List.Perm.refl _) none
   | some treated =>
-      cases treated
-      · exact population_perm_zero discount discount_nonneg discount_le_one (by decide) (some false)
-      · exact population_perm_zero discount discount_nonneg discount_le_one (by decide) (some true)
+      cases treated <;> exact population_perm_zero discount discount_nonneg discount_le_one (by decide) _
 
 /-- An individual helped by treatment, untreated. -/
 abbrev helpedIndividual : Stage := .individual false .helped none

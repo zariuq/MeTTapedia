@@ -2,6 +2,7 @@ import Mettapedia.ProbabilityTheory.Basic
 import Mathlib.Data.Real.Basic
 import Mathlib.MeasureTheory.Measure.MeasureSpace
 import Mathlib.Probability.ConditionalProbability
+import Mettapedia.ProbabilityTheory.TermLogic.MiddleTerm
 
 /-!
 # PLN strength formulas derived from probability
@@ -198,95 +199,40 @@ structure PLNDeductionMeasureContext {Ω : Type*} [MeasurableSpace Ω]
   pos_indep : posIndep μ A B C
   neg_indep : negIndep μ A B C
 
-/-! ## Measure-Theoretic Helper Lemmas
+/-! ## The deduction formula in every probability space
 
-These lemmas establish the measure-theoretic foundations needed to prove
-that the PLN deduction formula follows from probability axioms.
+PLN's deduction strength is the middle-term identity of `Mettapedia.ProbabilityTheory.TermLogic` with its two
+departures from screening off set to zero and the base rate outside the middle term computed from the marginals
+(`condProb_compl_eq_of_marginals`). Keeping the departures gives the exact error of the formula in every
+probability space (`condProb_eq_plnDeductionStrength_add_departures`).
 -/
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-omit [MeasurableSpace Ω] in
-/-- Binary partition of a set: A = (A ∩ B) ∪ (A ∩ Bᶜ) -/
-lemma set_inter_union_compl (A B : Set Ω) : A = (A ∩ B) ∪ (A ∩ Bᶜ) := by
-  ext x
-  constructor
-  · intro hx
-    by_cases hB : x ∈ B
-    · left; exact ⟨hx, hB⟩
-    · right; exact ⟨hx, hB⟩
-  · intro hx
-    cases hx with
-    | inl h => exact h.1
-    | inr h => exact h.1
+open Mettapedia.ProbabilityTheory.TermLogic
 
-omit [MeasurableSpace Ω] in
-/-- The two parts of the binary partition are disjoint. -/
-lemma disjoint_inter_compl (A B : Set Ω) : Disjoint (A ∩ B) (A ∩ Bᶜ) := by
-  rw [Set.disjoint_iff]
-  intro x ⟨⟨_, hB⟩, ⟨_, hBc⟩⟩
-  exact hBc hB
+/-- **The exact error of PLN's deduction formula.** In every probability space, with `c = P(B | A)`:
+`P(C | A) = plnDeductionStrength c P(C | B) P(B) P(C) + c d₁ + (1 − c) d₂`, where `d₁`, `d₂` are the departures
+from screening off inside and outside the middle term. -/
+theorem condProb_eq_plnDeductionStrength_add_departures (μ : Measure Ω) [IsProbabilityMeasure μ]
+    {A B C : Set Ω} (hB : MeasurableSet B) (hA : μ.real A ≠ 0) :
+    condProb μ C A =
+      plnDeductionStrength (condProb μ B A) (condProb μ C B) (μ.real B) (μ.real C)
+        + condProb μ B A * departureInside μ A B C + (1 - condProb μ B A) * departureOutside μ A B C := by
+  rw [condProb_eq_rule_add_departures μ A C hB hA, condProb_compl_eq_of_marginals μ C hB]
+  unfold plnDeductionStrength
+  ring
 
-/-- Law of Total Probability (binary partition, real-valued measure).
-
-μ.real(C ∩ A) = μ.real(C ∩ A ∩ B) + μ.real(C ∩ A ∩ Bᶜ)
-
-This splits the probability of C ∩ A into contributions from when B holds
-and when B doesn't hold.
-
-Note: In Lean, `C ∩ A ∩ B` parses as `(C ∩ A) ∩ B` (left-associative). -/
-lemma total_prob_binary_split (μ : Measure Ω) [IsFiniteMeasure μ]
-    {A B C : Set Ω} (hA : MeasurableSet A) (hB : MeasurableSet B) (hC : MeasurableSet C) :
-    μ.real (C ∩ A) = μ.real (C ∩ A ∩ B) + μ.real (C ∩ A ∩ Bᶜ) := by
-  have hCA := hC.inter hA
-  -- (C ∩ A) = (C ∩ A) ∩ B ∪ (C ∩ A) ∩ Bᶜ
-  have heq : C ∩ A = (C ∩ A ∩ B) ∪ (C ∩ A ∩ Bᶜ) := (Set.inter_union_compl (C ∩ A) B).symm
-  have hdisj : Disjoint (C ∩ A ∩ B) (C ∩ A ∩ Bᶜ) := disjoint_inter_compl (C ∩ A) B
-  have hm2 : MeasurableSet (C ∩ A ∩ Bᶜ) := hCA.inter hB.compl
-  conv_lhs => rw [heq]
-  rw [Measure.real, measure_union hdisj hm2,
-      ENNReal.toReal_add (measure_ne_top μ _) (measure_ne_top μ _)]
-  rfl
-
-/-- Conditional probability of C given Bᶜ in terms of marginals.
-
-P(C|Bᶜ) = (P(C) - P(B)·P(C|B)) / P(Bᶜ)
-        = (P(C) - P(C ∩ B)) / (1 - P(B))
-
-This is derived from: P(C) = P(C|B)P(B) + P(C|Bᶜ)P(Bᶜ), solving for P(C|Bᶜ). -/
-lemma cond_prob_complement (μ : Measure Ω) [IsProbabilityMeasure μ]
-    {B C : Set Ω} (hB : MeasurableSet B) (hC : MeasurableSet C)
-    (_hB_pos : μ B ≠ 0) (_hBc_pos : μ Bᶜ ≠ 0) :
-    μ.real (C ∩ Bᶜ) / μ.real Bᶜ = (μ.real C - μ.real (C ∩ B)) / (1 - μ.real B) := by
-  -- From C = (C ∩ B) ∪ (C ∩ Bᶜ), we get μ C = μ(C ∩ B) + μ(C ∩ Bᶜ)
-  have hsplit : μ.real C = μ.real (C ∩ B) + μ.real (C ∩ Bᶜ) := by
-    have heq : C = (C ∩ B) ∪ (C ∩ Bᶜ) := (Set.inter_union_compl C B).symm
-    have hdisj : Disjoint (C ∩ B) (C ∩ Bᶜ) := disjoint_inter_compl C B
-    conv_lhs => rw [heq]
-    rw [Measure.real, measure_union hdisj (hC.inter hB.compl),
-        ENNReal.toReal_add (measure_ne_top μ _) (measure_ne_top μ _)]
-    rfl
-  -- μ.real Bᶜ = 1 - μ.real B (complement probability)
-  have hBc_eq : μ.real Bᶜ = 1 - μ.real B := by
-    have h := prob_compl_eq_one_sub hB (μ := μ)
-    simp only [Measure.real]
-    rw [h]
-    -- Need to show (1 - μ B).toReal = 1 - (μ B).toReal
-    have hle : μ B ≤ 1 := by
-      rw [← IsProbabilityMeasure.measure_univ (μ := μ)]
-      exact measure_mono (Set.subset_univ B)
-    have hne : (1 : ENNReal) ≠ ⊤ := ENNReal.one_ne_top
-    rw [ENNReal.toReal_sub_of_le hle hne]
-    simp only [ENNReal.toReal_one]
-  -- Now solve: μ.real (C ∩ Bᶜ) = μ.real C - μ.real (C ∩ B)
-  have hCBc : μ.real (C ∩ Bᶜ) = μ.real C - μ.real (C ∩ B) := by linarith [hsplit]
-  rw [hCBc, hBc_eq]
-
-/-- Conditional probability rewrite: P(C ∩ A ∩ B) = P(C|A∩B) · P(A ∩ B) -/
-lemma cond_prob_mul (μ : Measure Ω) [IsFiniteMeasure μ]
-    {X Y : Set Ω} (hY_pos : μ.real Y ≠ 0) :
-    μ.real (X ∩ Y) = (μ.real (X ∩ Y) / μ.real Y) * μ.real Y := by
-  field_simp [hY_pos]
+/-- PLN's deduction strength is `P(C | A)` whenever the middle term screens the subject off from the predicate,
+`P(C | A ∩ B) = P(C | B)` and `P(C | A ∩ Bᶜ) = P(C | Bᶜ)`. Only `μ A ≠ 0` and a measurable middle term are needed. -/
+theorem plnDeductionStrength_eq_condProb (μ : Measure Ω) [IsProbabilityMeasure μ] {A B C : Set Ω}
+    (hB : MeasurableSet B) (hA : μ.real A ≠ 0)
+    (hpos : condProb μ C (A ∩ B) = condProb μ C B) (hneg : condProb μ C (A ∩ Bᶜ) = condProb μ C Bᶜ) :
+    plnDeductionStrength (condProb μ B A) (condProb μ C B) (μ.real B) (μ.real C) = condProb μ C A := by
+  have h1 : departureInside μ A B C = 0 := sub_eq_zero.mpr hpos
+  have h2 : departureOutside μ A B C = 0 := sub_eq_zero.mpr hneg
+  rw [condProb_eq_plnDeductionStrength_add_departures μ (A := A) (B := B) (C := C) hB hA, h1, h2]
+  ring
 
 /-! ## The Formula as a Derivation
 
@@ -306,19 +252,15 @@ the correct conditional probability:
 
   P(C|A) = s_AB · s_BC + (1 - s_AB) · (s_C - s_B · s_BC) / (1 - s_B)
 
-The proof strategy is:
-1. Apply Law of Total Probability: P(C|A) = P(C|A,B)·P(B|A) + P(C|A,¬B)·P(¬B|A)
-2. Use positive independence: P(C|A,B) = P(C|B) = s_BC
-3. Use negative independence: P(C|A,¬B) = P(C|¬B)
-4. Compute P(C|¬B) from total probability: = (s_C - s_B · s_BC) / (1 - s_B)
-5. Substitute and simplify to get the formula.
+It is `plnDeductionStrength_eq_condProb`, which needs only `μ A ≠ 0` and a measurable middle term; the other
+non-degeneracy hypotheses of this statement are not used.
 -/
 theorem pln_deduction_from_total_probability
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
-    {A B C : Set Ω} (hA : MeasurableSet A) (hB : MeasurableSet B) (hC : MeasurableSet C)
-    (hA_pos : μ A ≠ 0) (hB_pos : μ B ≠ 0) (hB_lt1 : μ B < 1)
+    {A B C : Set Ω} (_hA : MeasurableSet A) (hB : MeasurableSet B) (_hC : MeasurableSet C)
+    (hA_pos : μ A ≠ 0) (_hB_pos : μ B ≠ 0) (_hB_lt1 : μ B < 1)
     -- Positivity for conditional probabilities to be defined
-    (hAB_pos : μ (A ∩ B) ≠ 0) (hABc_pos : μ (A ∩ Bᶜ) ≠ 0)
+    (_hAB_pos : μ (A ∩ B) ≠ 0) (_hABc_pos : μ (A ∩ Bᶜ) ≠ 0)
     -- Positive independence: P(C|A∩B) = P(C|B)
     (h_pos_indep : μ.real (C ∩ (A ∩ B)) / μ.real (A ∩ B) = μ.real (C ∩ B) / μ.real B)
     -- Negative independence: P(C|A∩Bᶜ) = P(C|Bᶜ)
@@ -327,213 +269,10 @@ theorem pln_deduction_from_total_probability
     μ.real (C ∩ A) / μ.real A =
       plnDeductionStrength (μ.real (B ∩ A) / μ.real A) (μ.real (C ∩ B) / μ.real B)
                            (μ.real B) (μ.real C) := by
-  -- Abbreviations for readability
-  let s_AB := μ.real (B ∩ A) / μ.real A  -- P(B|A)
-  let s_BC := μ.real (C ∩ B) / μ.real B  -- P(C|B)
-  let s_B := μ.real B                     -- P(B)
-  let s_C := μ.real C                     -- P(C)
-  let s_A := μ.real A                     -- P(A)
-
-  -- Step 1: Apply Law of Total Probability
-  -- P(C ∩ A) = P(C ∩ A ∩ B) + P(C ∩ A ∩ Bᶜ)
-  have h_total := total_prob_binary_split μ hA hB hC
-
-  -- Step 2: Express as conditional probabilities
-  -- P(C|A) = [P(C ∩ A ∩ B) + P(C ∩ A ∩ Bᶜ)] / P(A)
-  --        = P(C ∩ A ∩ B)/P(A) + P(C ∩ A ∩ Bᶜ)/P(A)
-
-  -- Key: P(C ∩ A ∩ B) = P(C|A∩B) · P(A ∩ B)
-  --                    = P(C|B) · P(A ∩ B)  [by positive independence]
-  --                    = s_BC · P(A ∩ B)
-
-  -- And: P(C ∩ A ∩ Bᶜ) = P(C|A∩Bᶜ) · P(A ∩ Bᶜ)
-  --                     = P(C|Bᶜ) · P(A ∩ Bᶜ)  [by negative independence]
-
-  -- Step 3: Need positivity conditions
-  have hA_real_pos : 0 < μ.real A := by
-    simp only [Measure.real, ENNReal.toReal_pos_iff]
-    exact ⟨pos_iff_ne_zero.mpr hA_pos, measure_lt_top μ A⟩
-
-  have hB_real_pos : 0 < μ.real B := by
-    simp only [Measure.real, ENNReal.toReal_pos_iff]
-    exact ⟨pos_iff_ne_zero.mpr hB_pos, measure_lt_top μ B⟩
-
-  -- P(Bᶜ) ≠ 0 because P(B) < 1
-  have hBc_pos : μ Bᶜ ≠ 0 := by
-    intro h
-    -- If μ Bᶜ = 0, then μ B = μ Set.univ = 1
-    have huniv := IsProbabilityMeasure.measure_univ (μ := μ)
-    -- B ∪ Bᶜ = Set.univ
-    have hBunion : B ∪ Bᶜ = Set.univ := Set.union_compl_self B
-    rw [← hBunion] at huniv
-    have hdisj : Disjoint B Bᶜ := disjoint_compl_right
-    rw [measure_union hdisj hB.compl, h, add_zero] at huniv
-    -- Now huniv : μ B = 1, which contradicts hB_lt1
-    rw [huniv] at hB_lt1
-    exact lt_irrefl 1 hB_lt1
-
-  have hBc_real_pos : 0 < μ.real Bᶜ := by
-    simp only [Measure.real, ENNReal.toReal_pos_iff]
-    exact ⟨pos_iff_ne_zero.mpr hBc_pos, measure_lt_top μ Bᶜ⟩
-
-  -- Step 4: Rewrite using independence assumptions
-
-  -- P(C|Bᶜ) = (P(C) - P(C ∩ B)) / (1 - P(B))
-  have h_cond_compl := cond_prob_complement μ hB hC hB_pos hBc_pos
-
-  -- Key: P(Bᶜ|A) = 1 - P(B|A) = 1 - s_AB
-  -- We need P(A ∩ Bᶜ) / P(A) = 1 - P(A ∩ B) / P(A)
-  have hABc_split : μ.real (A ∩ Bᶜ) / μ.real A = 1 - μ.real (A ∩ B) / μ.real A := by
-    have hAsplit : μ.real A = μ.real (A ∩ B) + μ.real (A ∩ Bᶜ) := by
-      have heq : A = (A ∩ B) ∪ (A ∩ Bᶜ) := (Set.inter_union_compl A B).symm
-      have hdisj : Disjoint (A ∩ B) (A ∩ Bᶜ) := disjoint_inter_compl A B
-      conv_lhs => rw [heq]
-      rw [Measure.real, measure_union hdisj (hA.inter hB.compl),
-          ENNReal.toReal_add (measure_ne_top μ _) (measure_ne_top μ _)]
-      rfl
-    have hA_ne : μ.real A ≠ 0 := ne_of_gt hA_real_pos
-    field_simp [hA_ne]
-    linarith [hAsplit]
-
-  -- Commutativity: A ∩ B = B ∩ A
-  have hAB_comm : μ.real (A ∩ B) = μ.real (B ∩ A) := by
-    congr 1; exact Set.inter_comm A B
-
-  -- Associativity: C ∩ A ∩ B = C ∩ (A ∩ B)
-  have hCAB_assoc : C ∩ A ∩ B = C ∩ (A ∩ B) := by
-    ext x; simp only [Set.mem_inter_iff]; tauto
-
-  have hCABc_assoc : C ∩ A ∩ Bᶜ = C ∩ (A ∩ Bᶜ) := by
-    ext x; simp only [Set.mem_inter_iff, Set.mem_compl_iff]; tauto
-
-  -- Step 5: The main algebraic derivation
-  -- P(C|A) = P(C ∩ A)/P(A) = [P(C ∩ A ∩ B) + P(C ∩ A ∩ Bᶜ)] / P(A)
-
-  -- Unfold the definition of plnDeductionStrength
-  unfold plnDeductionStrength
-
-  -- We need to show:
-  -- μ.real(C ∩ A) / μ.real(A) =
-  --   s_AB * s_BC + (1 - s_AB) * (s_C - s_B * s_BC) / (1 - s_B)
-
-  -- First, rewrite LHS using total probability
-  rw [h_total]
-
-  -- Now we have: [μ.real(C ∩ A ∩ B) + μ.real(C ∩ A ∩ Bᶜ)] / μ.real(A)
-
-  -- Use the independence assumptions to rewrite each term
-
-  -- For positivity of A ∩ B and A ∩ Bᶜ (needed for division)
-  -- We'll use field_simp to clear denominators
-
-  have hA_ne : μ.real A ≠ 0 := ne_of_gt hA_real_pos
-  have hB_ne : μ.real B ≠ 0 := ne_of_gt hB_real_pos
-  have hBc_ne : μ.real Bᶜ ≠ 0 := ne_of_gt hBc_real_pos
-
-  -- 1 - s_B ≠ 0 (since s_B < 1)
-  have h1B_ne : 1 - μ.real B ≠ 0 := by
-    intro h
-    have hB_eq_1 : μ.real B = 1 := by linarith
-    -- μ.real B = 1 means μ B = 1, contradicting hB_lt1
-    simp only [Measure.real] at hB_eq_1
-    have : μ B = 1 := by
-      rw [ENNReal.toReal_eq_one_iff] at hB_eq_1
-      exact hB_eq_1
-    rw [this] at hB_lt1
-    exact lt_irrefl 1 hB_lt1
-
-  -- The proof now requires careful algebraic manipulation.
-  -- The key insight is that:
-  -- Term 1: μ.real(C ∩ A ∩ B) / μ.real(A)
-  --       = μ.real(C ∩ (A ∩ B)) / μ.real(A)
-  --       = [μ.real(C ∩ (A ∩ B)) / μ.real(A ∩ B)] * [μ.real(A ∩ B) / μ.real(A)]
-  --       = P(C|A∩B) * P(A∩B|A)
-  --       = P(C|B) * P(B|A)  [by positive independence]
-  --       = s_BC * s_AB
-  --
-  -- Term 2: μ.real(C ∩ A ∩ Bᶜ) / μ.real(A)
-  --       = P(C|A∩Bᶜ) * P(A∩Bᶜ|A)
-  --       = P(C|Bᶜ) * (1 - P(B|A))  [by negative independence]
-  --       = P(C|Bᶜ) * (1 - s_AB)
-  --
-  -- And P(C|Bᶜ) = (s_C - s_B * s_BC) / (1 - s_B) by h_cond_compl
-
-  -- Positivity of A ∩ B and A ∩ Bᶜ (now given as hypotheses)
-  have hAB_real_pos : 0 < μ.real (A ∩ B) := by
-    simp only [Measure.real, ENNReal.toReal_pos_iff]
-    exact ⟨pos_iff_ne_zero.mpr hAB_pos, measure_lt_top μ _⟩
-
-  have hABc_real_pos : 0 < μ.real (A ∩ Bᶜ) := by
-    simp only [Measure.real, ENNReal.toReal_pos_iff]
-    exact ⟨pos_iff_ne_zero.mpr hABc_pos, measure_lt_top μ _⟩
-
-  have hAB_ne : μ.real (A ∩ B) ≠ 0 := ne_of_gt hAB_real_pos
-  have hABc_ne : μ.real (A ∩ Bᶜ) ≠ 0 := ne_of_gt hABc_real_pos
-
-  -- Step 6: Rewrite Term 1 using conditional probability product rule
-  -- P(C ∩ A ∩ B) / P(A) = P(C|A∩B) · P(A∩B) / P(A) = P(C|B) · P(B∩A) / P(A)
-  have hTerm1 : μ.real (C ∩ A ∩ B) / μ.real A =
-                (μ.real (C ∩ B) / μ.real B) * (μ.real (B ∩ A) / μ.real A) := by
-    -- Use: μ.real (C ∩ A ∩ B) = P(C|A∩B) · P(A∩B)
-    --    = P(C|B) · P(A∩B)  [by positive independence]
-    -- Rewrite using associativity: C ∩ A ∩ B = C ∩ (A ∩ B)
-    rw [show C ∩ A ∩ B = C ∩ (A ∩ B) from hCAB_assoc]
-    -- Use the conditional probability product rule:
-    -- μ.real (C ∩ (A ∩ B)) = P(C|A∩B) · P(A∩B)
-    have hprod : μ.real (C ∩ (A ∩ B)) =
-                 (μ.real (C ∩ (A ∩ B)) / μ.real (A ∩ B)) * μ.real (A ∩ B) := by
-      field_simp [hAB_ne]
-    rw [hprod, h_pos_indep]
-    -- Now we have: (P(C|B) · P(A∩B)) / P(A)
-    -- Need to show this equals P(C|B) · P(B∩A) / P(A)
-    rw [← hAB_comm]
-    ring
-
-  -- Step 7: Rewrite Term 2 using conditional probability product rule
-  -- P(C ∩ A ∩ Bᶜ) / P(A) = P(C|A∩Bᶜ) · P(A∩Bᶜ) / P(A) = P(C|Bᶜ) · P(A∩Bᶜ) / P(A)
-  have hTerm2 : μ.real (C ∩ A ∩ Bᶜ) / μ.real A =
-                (μ.real (C ∩ Bᶜ) / μ.real Bᶜ) * (μ.real (A ∩ Bᶜ) / μ.real A) := by
-    rw [show C ∩ A ∩ Bᶜ = C ∩ (A ∩ Bᶜ) from hCABc_assoc]
-    have hprod : μ.real (C ∩ (A ∩ Bᶜ)) =
-                 (μ.real (C ∩ (A ∩ Bᶜ)) / μ.real (A ∩ Bᶜ)) * μ.real (A ∩ Bᶜ) := by
-      field_simp [hABc_ne]
-    rw [hprod, h_neg_indep]
-    ring
-
-  -- Step 8: Combine using P(A∩Bᶜ)/P(A) = 1 - P(B∩A)/P(A)
-  -- The goal is now to show:
-  -- (Term1 + Term2) / 1 = s_AB * s_BC + (1 - s_AB) * (s_C - s_B * s_BC) / (1 - s_B)
-
-  -- Add fractions: (a + b) / c = a/c + b/c
-  have hsum : (μ.real (C ∩ A ∩ B) + μ.real (C ∩ A ∩ Bᶜ)) / μ.real A =
-              μ.real (C ∩ A ∩ B) / μ.real A + μ.real (C ∩ A ∩ Bᶜ) / μ.real A := by
-    field_simp [hA_ne]
-
-  rw [hsum, hTerm1, hTerm2]
-
-  -- Now we have:
-  -- s_BC * s_AB + P(C|Bᶜ) * P(A∩Bᶜ)/P(A)
-  -- Need to show this equals:
-  -- s_AB * s_BC + (1 - s_AB) * (s_C - s_B * s_BC) / (1 - s_B)
-
-  -- Use hABc_split: P(A∩Bᶜ)/P(A) = 1 - P(A∩B)/P(A) = 1 - P(B∩A)/P(A)
-  rw [hAB_comm] at hABc_split
-  rw [hABc_split]
-
-  -- Use h_cond_compl: P(C|Bᶜ) = (s_C - P(C∩B)) / (1 - s_B)
-  -- But h_cond_compl gives: P(C∩Bᶜ)/P(Bᶜ) = (s_C - P(C∩B)) / (1 - s_B)
-  -- We need to rewrite P(C∩B) = P(C|B) * P(B) = s_BC * s_B
-  have hCB_eq : μ.real (C ∩ B) = (μ.real (C ∩ B) / μ.real B) * μ.real B := by
-    field_simp [hB_ne]
-
-  -- Final algebra
-  rw [h_cond_compl]
-  -- Goal: s_BC * s_AB + (s_C - P(C∩B))/(1-s_B) * (1 - s_AB)
-  --     = s_AB * s_BC + (1 - s_AB) * (s_C - s_B * s_BC) / (1 - s_B)
-
-  -- Clear all denominators and prove algebraically
-  -- field_simp will clear denominators and ring will handle the polynomial equality
-  field_simp [hA_ne, hB_ne, hBc_ne, h1B_ne]
+  have hA' : μ.real A ≠ 0 := by
+    rw [Measure.real, ENNReal.toReal_ne_zero]
+    exact ⟨hA_pos, measure_ne_top μ A⟩
+  exact (plnDeductionStrength_eq_condProb μ hB hA' h_pos_indep h_neg_indep).symm
 
 /-! ### Packaged form
 
@@ -1001,5 +740,37 @@ theorem plnDeductionConfidence_bounded (c_AB c_BC : ℝ)
   constructor
   · nlinarith [h1.1, h2.1]
   · nlinarith [h1.1, h1.2, h2.1, h2.2]
+
+/-! ## Induction and abduction in every probability space -/
+
+/-- Bayes' rule, which turns PLN's induction and abduction premises into deduction's:
+`bayesInversion P(A | B) P(A) P(B) = P(B | A)`, in every finite measure space. -/
+theorem bayesInversion_condProb (μ : Measure Ω) [IsFiniteMeasure μ] (A B : Set Ω) :
+    bayesInversion (condProb μ A B) (μ.real A) (μ.real B) = condProb μ B A := by
+  unfold bayesInversion condProb
+  rw [inter_comm B A]
+  by_cases hB : μ.real B = 0
+  · have h0 : μ.real (A ∩ B) = 0 := measureReal_mono_null inter_subset_right hB
+    rw [h0, hB]
+    simp
+  · rw [div_mul_cancel₀ _ hB]
+
+/-- **PLN's induction strength is `P(C | A)`** when `B` screens `A` off from `C`, from the premises `P(A | B)` and
+`P(C | B)` and the term probabilities. -/
+theorem plnInductionStrength_eq_condProb (μ : Measure Ω) [IsProbabilityMeasure μ] {A B C : Set Ω}
+    (hB : MeasurableSet B) (hA : μ.real A ≠ 0)
+    (hpos : condProb μ C (A ∩ B) = condProb μ C B) (hneg : condProb μ C (A ∩ Bᶜ) = condProb μ C Bᶜ) :
+    plnInductionStrength (condProb μ A B) (condProb μ C B) (μ.real A) (μ.real B) (μ.real C) = condProb μ C A := by
+  rw [plnInduction_eq_bayes_deduction, bayesInversion_condProb]
+  exact plnDeductionStrength_eq_condProb μ hB hA hpos hneg
+
+/-- **PLN's abduction strength is `P(C | A)`** when `B` screens `A` off from `C`, from the premises `P(B | A)` and
+`P(B | C)` and the term probabilities. -/
+theorem plnAbductionStrength_eq_condProb (μ : Measure Ω) [IsProbabilityMeasure μ] {A B C : Set Ω}
+    (hB : MeasurableSet B) (hA : μ.real A ≠ 0)
+    (hpos : condProb μ C (A ∩ B) = condProb μ C B) (hneg : condProb μ C (A ∩ Bᶜ) = condProb μ C Bᶜ) :
+    plnAbductionStrength (condProb μ B A) (condProb μ B C) (μ.real A) (μ.real B) (μ.real C) = condProb μ C A := by
+  rw [plnAbduction_eq_bayes_deduction, bayesInversion_condProb]
+  exact plnDeductionStrength_eq_condProb μ hB hA hpos hneg
 
 end Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation

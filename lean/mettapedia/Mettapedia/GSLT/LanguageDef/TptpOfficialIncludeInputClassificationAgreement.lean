@@ -375,7 +375,7 @@ private theorem apply_inspectFormulaRule_family_exact (fuel : Nat)
         (inspectFormula origin input) =
       [decodeFormula origin sourceName input] := by
   simp only [inspectFormulaRule, mkRule, BaseSortDeclarations.rule,
-    BaseSortDeclarations.context, a, applyRuleUsing,
+    a, applyRuleUsing,
     matchPatternForRule_eq_syntactic]
   have initialMatch := inspect_match_exact family.wrapperLabel
     family.annotatedLabel origin sourceName role body annotations span

@@ -13,9 +13,9 @@ slots. Each vertex of the hypercube is a different probability theory!
 
 ## Core Axes
 
-1. **Commutativity**: Does A∧B = B∧A?
-   - Yes: Classical, Cox, K&S, D-S
-   - No: Quantum
+1. **Commutativity**: Does the designated combination operation commute?
+   - Classical event intersection and additive K&S scales do.
+   - Quantum projection multiplication can fail to commute. Lattice meet still commutes.
 
 2. **Distributivity**: Does ∧ distribute over ∨?
    - Yes (Boolean): Classical, Cox
@@ -70,10 +70,10 @@ Since several axes have 3–4 values, the total number of vertices is the produc
 the axis cardinalities (not `2^n`).
 -/
 
-/-- The commutativity axis: does the meet operation commute? -/
+/-- The commutativity axis records a requirement on the designated combination operation. -/
 inductive CommutativityAxis where
-  | commutative : CommutativityAxis    -- A ∧ B = B ∧ A
-  | noncommutative : CommutativityAxis -- [A, B] ≠ 0 possible
+  | commutative : CommutativityAxis    -- commutativity required
+  | noncommutative : CommutativityAxis -- commutativity may fail
   deriving DecidableEq, Repr
 
 /-- The distributivity axis: does meet distribute over join? -/
@@ -833,16 +833,16 @@ probability theories.
 Rather than enumerate all vertices, we classify based on logical constraints.
 -/
 
-/-- Classification of vertex validity -/
+/-- Flags for the combinatorial census. The semantic laws and model witnesses
+are stated separately from these labels. -/
 inductive VertexStatus where
   | inhabited : String → VertexStatus  -- Has a known theory with this name
-  | possible : VertexStatus            -- Logically coherent but no known theory
-  | impossible : String → VertexStatus -- Logically inconsistent (reason given)
+  | possible : VertexStatus            -- falls through the named cases and exclusion tests
+  | impossible : String → VertexStatus -- flagged by an exclusion or collapse test
   deriving Repr
 
-/-- Classify a vertex as inhabited, possible, or impossible.
-    Uses pattern matching on the first 5 axes for known theories,
-    with the remaining axes providing refinements. -/
+/-- Report a label for a tuple of axioms. The exclusion tests include both
+incompatible requirements and identified descriptions of a single case. -/
 def classifyVertex (v : ProbabilityVertex) : VertexStatus :=
   -- First check for impossible combinations
   if v.commutativity = .noncommutative ∧ v.distributivity = .boolean then

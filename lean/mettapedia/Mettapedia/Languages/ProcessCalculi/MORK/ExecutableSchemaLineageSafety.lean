@@ -95,28 +95,6 @@ private theorem rawExecFactFromSchemas_applySubst_execHead
                       _ = output.atom := rfl
               | cons extra tail => simp [extractRawExecFact] at extracted
 
-/-- A malformed fixed-head shell remains malformed under substitution because
-the `exec` head and its arity are syntax, not matched data. -/
-private theorem extractRawExecFact_applySubst_execHead_none
-    (substitution : Subst) (tail : List Atom)
-    (absent : extractRawExecFact (.expression (.symbol "exec" :: tail)) =
-      none) :
-    extractRawExecFact
-      (applySubst substitution (.expression (.symbol "exec" :: tail))) =
-        none := by
-  cases tail with
-  | nil => rfl
-  | cons first tail =>
-      cases tail with
-      | nil => rfl
-      | cons second tail =>
-          cases tail with
-          | nil => rfl
-          | cons third tail =>
-              cases tail with
-              | nil => simp [extractRawExecFact] at absent
-              | cons fourth tail => rfl
-
 mutual
   /-- Substituting lineage-authorized values preserves both fixed expression
 heads and every fixed-schema lineage. -/

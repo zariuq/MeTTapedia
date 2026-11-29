@@ -76,13 +76,13 @@ theorem matching_source_readback {left source : Maude.Term} {bindings : Bindings
 
 theorem readAssignment_typed (prepared : Prepared) (ambient declarations : Maude.VariableContext)
     {bindings : Bindings} (values : ∀ entry ∈ bindings, FirstOrder entry.2)
-    (sorted : SortedBindingsIn prepared.language (freeContext ambient)
+    (sorted : SortedBindings prepared.language (freeContext ambient) [] BinderScope.empty
       (declarations.map fun entry => (entry.1, TypeExpr.base entry.2)) bindings) :
     Maude.TypedValuation prepared.source.signature ambient declarations (readAssignment bindings) := by
   intro name sort found
   obtain ⟨before, after, shape, _⟩ := List.lookup_eq_some_iff.mp found
   have member : (name, sort) ∈ declarations := by simp [shape]
-  have typed := (sorted name (.base sort) (List.mem_map.mpr ⟨(name, sort), member, rfl⟩)).2
+  have typed := (sorted name (.base sort) (List.mem_map.mpr ⟨(name, sort), member, rfl⟩)).1
   rw [readAssignment_variable values name] at typed
   exact (prepared_typing_iff prepared ambient _ sort).mp typed
 
@@ -90,7 +90,7 @@ theorem sorted_row_instance_readback (prepared : Prepared) (ambient : Maude.Vari
     (row : Maude.Row) (source target : Maude.Term) {bindings : Bindings}
     (matched : bindings ∈ matchPattern (encode row.left) (encode source))
     (applied : applyBindings bindings (encode row.right) = encode target)
-    (sorted : SortedBindingsIn prepared.language (freeContext ambient) (context row) bindings) :
+    (sorted : SortedBindings prepared.language (freeContext ambient) [] BinderScope.empty (context row) bindings) :
     ∃ assignment, Maude.TypedValuation prepared.source.signature ambient row.usedContext assignment ∧
       row.left.substitute assignment = source ∧ row.right.substitute assignment = target := by
   have values := matched_values_decode matched
@@ -104,7 +104,7 @@ theorem sorted_row_matching_iff (prepared : Prepared) (ambient : Maude.VariableC
     (checked : row.check prepared.source.signature = true) (inputs : row.inputsBound = true) :
     (∃ bindings, bindings ∈ matchPattern (encode row.left) (encode source) ∧
       applyBindings bindings (encode row.right) = encode target ∧
-      SortedBindingsIn prepared.language (freeContext ambient) (context row) bindings) ↔
+      SortedBindings prepared.language (freeContext ambient) [] BinderScope.empty (context row) bindings) ↔
     ∃ assignment, Maude.TypedValuation prepared.source.signature ambient row.usedContext assignment ∧
       row.left.substitute assignment = source ∧ row.right.substitute assignment = target := by
   constructor
@@ -132,7 +132,7 @@ theorem source_equation_of_sorted_row_match (prepared : Prepared) (ambient : Mau
     (rightTyped : Maude.HasSort prepared.source.signature row.usedContext row.right sort)
     (matched : bindings ∈ matchPattern (encode row.left) (encode source))
     (applied : applyBindings bindings (encode row.right) = encode target)
-    (sorted : SortedBindingsIn prepared.language (freeContext ambient) (context row) bindings) :
+    (sorted : SortedBindings prepared.language (freeContext ambient) [] BinderScope.empty (context row) bindings) :
     Maude.Equivalent prepared.source ambient sort source target := by
   obtain ⟨assignment, typed, sourceExact, targetExact⟩ :=
     sorted_row_instance_readback prepared ambient row source target matched applied sorted

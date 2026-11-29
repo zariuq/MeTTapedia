@@ -107,7 +107,7 @@ theorem tail_source_more (sites source before after tail value : Pattern) :
 theorem one_step (environment : Engine.RelationEnv) (source trailing value : Pattern)
     (child : ReferenceStep.Step environment language (.apply "ProjectPositiveLiteral" [source]) value) :
     ReferenceStep.Step environment language (call (one source trailing)) (projectedBody [value]) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨22,rule 0,rule_at 0,oneBindings source trailing,?_,
     withValue (oneBindings source trailing) value,?_,rhs_one _ _ _ _⟩
   · rw [match_one]
@@ -130,7 +130,7 @@ theorem more_step (environment : Engine.RelationEnv)
     (headChild : ReferenceStep.Step environment language (.apply "ProjectPositiveLiteral" [source]) value)
     (tailChild : ReferenceStep.Step environment language (call tail) (projectedBody rest)) :
     ReferenceStep.Step environment language (call (more source before after tail)) (projectedBody (value :: rest)) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨23,rule 1,rule_at 1,moreBindings source before after tail,?_,
     withRest (withValue (moreBindings source before after tail) value) rest,?_,rhs_more _ _ _ _ _ _ _⟩
   · rw [match_more]

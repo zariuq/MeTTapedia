@@ -132,7 +132,7 @@ set_option maxHeartbeats 200000
 open Mettapedia.OSLF.MeTTaIL.Match
 
 @[local cbv_eval] private theorem origin_eq_fields (first second : Origin) :
-    (first = second) = (first.inst = second.inst ∧ first.name = second.name) := by
+    (first = second) = (first.inst = second.inst ∧ first.kind = second.kind ∧ first.name = second.name) := by
   cases first
   cases second
   simp
@@ -182,7 +182,7 @@ def zero : Pattern := .apply "PZero" []
 theorem selected_accepted : selected.isOk = true := by cbv
 theorem core_accepted : authored.toCore.isOk = true := by cbv
 theorem binary_origin_retained :
-    (selected.toOption.map (fun pair => pair.2.binaryCollections)) = some [⟨1,"Mult"⟩] := by cbv
+    (selected.toOption.map (fun pair => pair.2.binaryCollections)) = some [⟨1,.term,"Mult"⟩] := by cbv
 theorem actual_rows_retained : core.equations.length = 2 := by cbv
 
 theorem actual_equation_shapes : core.equations.map (fun row => (row.left,row.right,row.premises)) =
@@ -355,7 +355,7 @@ def source : LanguageDef := flattenRaw "OrientedRho.ParMonoid" before
 def target : LanguageDef := flattenRaw "OrientedRho.ParMonoid" after
 def sourceItem : Item :=
   (before.entries.find? (·.label == (.term,replacement.old))).getD
-    ⟨⟨0,"missing"⟩,(.term,"missing"),.sort "missing"⟩
+    ⟨⟨0,.term,"missing"⟩,(.term,"missing"),.sort "missing"⟩
 def sourceRule : GrammarRule :=
   match sourceItem.body with
   | .term rule => rule
@@ -372,7 +372,7 @@ theorem final_raw_agreement : target =
     flattenRaw "OrientedRho.ParMonoid" (selected.toOption.getD ("",{entries := []})).2 := by cbv
 
 theorem origins_retained : after.entries.map (·.origin) = before.entries.map (·.origin) := by cbv
-theorem binary_origin : after.binaryCollections = [⟨1,"Mult"⟩] := by cbv
+theorem binary_origin : after.binaryCollections = [⟨1,.term,"Mult"⟩] := by cbv
 
 theorem source_rows_eligible : ∀ row ∈ source.equations, row.premises = [] →
     FirstOrder row.left ∧ FirstOrder row.right ∧

@@ -168,7 +168,7 @@ private theorem impossible_target (query : Query) (tags : List Observation) (fit
   | absent => exact (wide (by decide)).elim
   | count target => exact count_false_of_fewer_occurrences tags target (fits.trans_le (Nat.le_of_not_gt wide))
 
-private theorem test_bit (base : SymbolicExecution.Equations σ) (state : SymbolicExecution.Frame σ) (level : ℕ)
+theorem test_bit (base : SymbolicExecution.Equations σ) (state : SymbolicExecution.Frame σ) (level : ℕ)
     (destination : P1Source.Reg) (query : Query) (pattern : Term σ) (answer : Subst σ)
     (resolved : (state.levels level).bindings.answer = some answer) :
     executeInstructionWith (SymbolicExecution.profile base).step state

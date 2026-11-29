@@ -223,7 +223,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     need ⟨nc, ec, mc, ac, tc⟩ plan available
   have input : Arrived term map frame agenda trail image base start (exits start exhausted malformed)
     seed.equations.size seed.bindings.size before (.working work) := ⟨seed, rfl, rfl, ⟨point⟩⟩
-  obtain ⟨mid, count, bytes, _, _, outcome, ran, terminal, native, framed, effects, retained, one, arrived⟩ :=
+  obtain ⟨mid, count, bytes, _, _, outcome, ran, terminal, native, framed, effects, _, retained, one, arrived⟩ :=
     NativeSolverRun.fetched other extra vector code.solver space symbols fits input controls
   obtain ⟨observed, reference, read⟩ := PackedWorklist.run_exact symbols fuel (.working work) _ decoded wordBudget
   obtain rfl := Option.some.inj (reference.symm.trans ran)

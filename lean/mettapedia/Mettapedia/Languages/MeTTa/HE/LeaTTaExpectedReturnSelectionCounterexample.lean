@@ -217,8 +217,9 @@ private theorem aType :
 private theorem argumentsApplicable :
     ArgumentsApplicableRel specSpace [.symbol "a"] [.symbol "A"]
       Bindings.empty Bindings.empty :=
-  ArgumentsApplicableRel.cons aType ATypeMatch
-    (ArgumentsApplicableRel.nil Bindings.empty)
+  ArgumentsApplicableRel.cons
+    (ArgumentKindCut.not_of_ne (by simp [Atom.atomType]) (by simp [getMetaType, Atom.symbolType]))
+    aType ATypeMatch (ArgumentsApplicableRel.nil Bindings.empty)
 
 private theorem firstCandidateCannotSucceed (output : Bindings) :
     ¬ApplicationSuccessRel specSpace specApplication specArrowA

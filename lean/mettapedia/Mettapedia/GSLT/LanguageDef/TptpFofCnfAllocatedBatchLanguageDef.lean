@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
 import Mettapedia.GSLT.LanguageDef.StructuralInclusion
 import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
 import Mettapedia.GSLT.LanguageDef.TptpFofClausificationBatchLanguageDef
@@ -55,29 +56,18 @@ def addedTypes : List TypeDecl := [
   "TptpFofCnfAllocated:AllocationResult",
   "TptpFofCnfAllocated:Output"]
 
-def addedTerms : List GrammarRule := [
-  ctor "tptp-fof-cnf-allocated:name" "TptpFofCnfAllocated:Name"
+declare_base_sort_operators addedTerms (a, ctor) [
+  grammar_entry ctor "tptp-fof-cnf-allocated:name" "TptpFofCnfAllocated:Name"
     [("index", "TptpResolvedFof:Index")],
-  ctor "tptp-fof-cnf-allocated:clause-entry"
-    "TptpFofCnfAllocated:ClauseEntry"
-    [("identity", "TptpFofBatch:ClauseId"),
-     ("name", "TptpFofCnfAllocated:Name"),
-     ("clause", "TptpFofCnf:Clause")],
-  ctor "tptp-fof-cnf-allocated:entries-nil"
-    "TptpFofCnfAllocated:ClauseEntries" [],
-  ctor "tptp-fof-cnf-allocated:entries-cons"
-    "TptpFofCnfAllocated:ClauseEntries"
-    [("head", "TptpFofCnfAllocated:ClauseEntry"),
-     ("tail", "TptpFofCnfAllocated:ClauseEntries")],
-  ctor "tptp-fof-cnf-allocated:allocation-result"
-    "TptpFofCnfAllocated:AllocationResult"
-    [("next", "TptpResolvedFof:Index"),
-     ("entries", "TptpFofCnfAllocated:ClauseEntries")],
-  ctor "tptp-fof-cnf-allocated:output" "TptpFofCnfAllocated:Output"
-    [("batch", "TptpFofBatch:Output"),
-     ("first-name", "TptpResolvedFof:Index"),
-     ("next-name", "TptpResolvedFof:Index"),
-     ("entries", "TptpFofCnfAllocated:ClauseEntries")]
+  grammar_entry ctor "tptp-fof-cnf-allocated:clause-entry" "TptpFofCnfAllocated:ClauseEntry"
+    [("identity", "TptpFofBatch:ClauseId"), ("name", "TptpFofCnfAllocated:Name"), ("clause", "TptpFofCnf:Clause")],
+  entriesNil "tptp-fof-cnf-allocated:entries-nil" "TptpFofCnfAllocated:ClauseEntries" [],
+  entriesCons "tptp-fof-cnf-allocated:entries-cons" "TptpFofCnfAllocated:ClauseEntries"
+    [(head : "TptpFofCnfAllocated:ClauseEntry"), (tail : "TptpFofCnfAllocated:ClauseEntries")],
+  allocationResult "tptp-fof-cnf-allocated:allocation-result" "TptpFofCnfAllocated:AllocationResult"
+    [(next : "TptpResolvedFof:Index"), (entries : "TptpFofCnfAllocated:ClauseEntries")],
+  allocatedOutput "tptp-fof-cnf-allocated:output" "TptpFofCnfAllocated:Output"
+    [(batch : "TptpFofBatch:Output"), (firstName as "first-name" : "TptpResolvedFof:Index"), (nextName as "next-name" : "TptpResolvedFof:Index"), (entries : "TptpFofCnfAllocated:ClauseEntries")]
 ]
 
 private def base : CalculusLanguageDef :=
@@ -250,19 +240,6 @@ def allocatedClauseEntry (identity : Pattern) (index : Nat)
     (clause : Pattern) : Pattern :=
   a "tptp-fof-cnf-allocated:clause-entry"
     [identity, allocatedName index, clause]
-
-def entriesNil : Pattern :=
-  a "tptp-fof-cnf-allocated:entries-nil"
-
-def entriesCons (head tail : Pattern) : Pattern :=
-  a "tptp-fof-cnf-allocated:entries-cons" [head, tail]
-
-def allocationResult (next entries : Pattern) : Pattern :=
-  a "tptp-fof-cnf-allocated:allocation-result" [next, entries]
-
-def allocatedOutput (batch firstName nextName entries : Pattern) : Pattern :=
-  a "tptp-fof-cnf-allocated:output"
-    [batch, firstName, nextName, entries]
 
 /-- Recover the exact source batch retained by an allocated output. -/
 def sourceBatch? : Pattern → Option Pattern

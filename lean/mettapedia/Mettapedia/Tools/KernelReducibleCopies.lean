@@ -291,22 +291,50 @@ def CopyM.run' {α : Type} (equations : Array Name) (action : CopyM α) (cache :
     | none => `_kernelCopy ++ mainModule
   (action.run { replacements, copyPrefix }).run cache
 
-/-- `kernel_reflexivity using [e₁, e₂, ...]` closes a closed equation by kernel
-reduction, after replacing each `original` of the equations `@replacement = @original`
-by its `replacement` in copies of the definitions that reach it. -/
-elab "kernel_reflexivity " "using " "[" equations:ident,+ "]" : tactic => do
+private def proveByKernelReflexivity
+    (profile : TacticM (Array Name × Option Name)) : TacticM Unit := do
   let goal ← getMainGoal
   let target ← instantiateMVars (← goal.getType)
   if target.hasFVar || target.hasMVar || target.hasLevelParam || target.hasSorry ||
       (← getEnv).hasUnsafe target then
     throwError "Expected a closed safe equality"
-  let names ← equations.getElems.mapM fun equation => realizeGlobalConstNoOverloadWithInfo equation
-  let ((copied, transport), _) ← CopyM.run' names (copyTerm target) (declaration? := ← Term.getDeclName?)
-  let some (_, _, right) := copied.eq? | throwError "Expected an equality"
-  let checked ← withOptions checkedOptions <| mkAuxLemma [] copied (← mkEqRefl right) (cache := false)
-  let proof ← mkEqMP transport (mkConst checked)
-  goal.assign (mkConst (← withOptions checkedOptions <| mkAuxLemma [] target proof (cache := false)))
-  replaceMainGoal []
+  let (names, owner) ← profile
+  let env ← getEnv
+  let privateOwner := owner.map (mkPrivateName env)
+  let auxiliaryOwner := mkPrivateName env (← getDeclNGen).namePrefix
+  withDeclNameForAuxNaming auxiliaryOwner do
+    let ((copied, transport), _) ← CopyM.run' names (copyTerm target) (declaration? := privateOwner)
+    let some (_, _, right) := copied.eq? | throwError "Expected an equality"
+    let checked ← withOptions checkedOptions <| mkAuxLemma [] copied (← mkEqRefl right) (cache := false)
+    let proof ← mkEqMP transport (mkConst checked)
+    goal.assign (mkConst (← withOptions checkedOptions <| mkAuxLemma [] target proof (cache := false)))
+    replaceMainGoal []
+
+/-- `kernel_reflexivity using [e₁, e₂, ...]` closes a closed equation by kernel
+reduction, after replacing each `original` of the equations `@replacement = @original`
+by its `replacement` in copies of the definitions that reach it. -/
+elab "kernel_reflexivity " "using " "[" equations:ident,+ "]" : tactic => do
+  proveByKernelReflexivity do
+    let names ← equations.getElems.mapM fun equation => realizeGlobalConstNoOverloadWithInfo equation
+    pure (names, ← Term.getDeclName?)
+
+private def appendProfileName (owner : Name) : Name → Name
+  | .anonymous => .str owner "name"
+  | .str parent key => .str (.str (appendProfileName owner parent) "string") key
+  | .num parent key => .num (.str (appendProfileName owner parent) "number") key
+
+private def profileOwner (moduleName : Name) (equations : Array Name) : Name :=
+  equations.foldl appendProfileName (moduleName ++ `sharedKernelProfile)
+
+/-- Check successive closed equations with the same replacement theorems and
+reuse the checked copies in the current module. -/
+elab "shared_kernel_reflexivity " "using " "[" equations:ident,+ "]" : tactic => do
+  proveByKernelReflexivity do
+    if Elab.async.get (← getOptions) then
+      throwError "Shared reduction needs a sequential elaboration scope"
+    let names ← equations.getElems.mapM fun equation => realizeGlobalConstNoOverloadWithInfo equation
+    let owner := profileOwner (← getMainModule) names
+    pure (names, some owner)
 
 /-! ## Example: a definition that reaches a well-founded function -/
 

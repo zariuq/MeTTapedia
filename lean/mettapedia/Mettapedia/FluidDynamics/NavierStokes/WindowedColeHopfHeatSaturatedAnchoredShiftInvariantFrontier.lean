@@ -267,46 +267,13 @@ theorem WeightedObservable.windowedColeHopfHeatAnchoredShiftCandidate_eq_saturat
     L.windowedColeHopfHeatSaturatedCandidate_of_componentwise_abs_le
       (ι := ι) (X := X)
       selector satCoeff c ν hc hν
-      curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x := by
-  have hcoeffK :
-      SeedLiveShiftKernel.totalCoeffSum
-        (anchoredTranslationShiftKernel (X := X) s baseCoeff seedCoeff shiftCoeff) =
-        satCoeff / (1 + r) := by
-    simpa [SeedLiveShiftKernel.totalCoeffSum, SeedLiveShiftKernel.seedCoeffSum,
-      SeedLiveShiftKernel.liveCoeffSum, anchoredTranslationShiftKernel,
-      Finset.sum_add_distrib, Fin.sum_univ_three, add_assoc, add_left_comm, add_comm]
-      using hcoeff
-  have hshiftK :
-      L.windowedColeHopfHeatShiftKernelCandidate_of_componentwise_abs_le
-        (ι := ι) (X := X)
-        selector (anchoredTranslationShiftKernel (X := X) s baseCoeff seedCoeff shiftCoeff)
-        c ν hc hν curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x =
-      L.windowedColeHopfHeatSaturatedCandidate_of_componentwise_abs_le
-        (ι := ι) (X := X)
-        selector satCoeff c ν hc hν
-        curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x := by
-    exact
-      L.windowedColeHopfHeatSaturatedShiftKernelCandidate_eq_saturatedCandidate_of_stationary_shiftInvariant_constantMagnitude_of_componentwise_abs_le
-        (ι := ι) (X := X)
-        selector (anchoredTranslationShiftKernel (X := X) s baseCoeff seedCoeff shiftCoeff)
-        satCoeff r c ν hc hν
-        curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x
-        hcoeffK
-        (by
-          intro i t y
-          fin_cases i <;> simp [anchoredTranslationShiftKernel, hshiftInv t y])
-        (by
-          intro i t y
-          fin_cases i <;> simp [anchoredTranslationShiftKernel, hshiftInv t y])
-        hstat habs
-  simpa [L.windowedColeHopfHeatAnchoredTranslationShiftKernelCandidate_eq_anchoredShiftCandidate_of_componentwise_abs_le
-      (ι := ι) (X := X)
-      (selector := selector) (s := s) (a := baseCoeff) (b := seedCoeff) (d := shiftCoeff)
-      (c := c) (ν := ν) (hc := hc) (hν := hν) (curlFrame := curlFrame)
-      (curlComponentBound := curlComponentBound)
-      (hcurlComponentBound_nonneg := hcurlComponentBound_nonneg)
-      (hcurl := hcurl) (x := x)]
-    using hshiftK
+      curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x :=
+  L.windowedColeHopfHeatAnchoredShiftCandidate_eq_saturatedCandidate_of_stationary_shiftInvariant_constantMagnitude (ι := ι) (X := X)
+    selector s baseCoeff seedCoeff shiftCoeff satCoeff r c ν hc hν
+    curlFrame ((Fintype.card ι : ℝ) * curlComponentBound ^ 2) (by positivity)
+    (fun y => gamma_le_card_mul_sq_of_abs_le (fun i => curlFrame i y)
+      (M := curlComponentBound) hcurlComponentBound_nonneg (hcurl y))
+    x hcoeff hshiftInv hstat habs
 
 theorem WeightedObservable.windowedColeHopfHeat_realizes_saturated_pressure_seeded_clause_via_anchoredShift_of_shiftInvariant_constantMagnitude_of_componentwise_abs_le
     (L : WeightedObservable)
@@ -340,29 +307,13 @@ theorem WeightedObservable.windowedColeHopfHeat_realizes_saturated_pressure_seed
         (L.windowedColeHopfHeatSaturatedInitialSlice_of_componentwise_abs_le
           (ι := ι) (X := X)
           selector satCoeff c ν hc hν
-          curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x)) := by
-  have hcoeffK :
-      SeedLiveShiftKernel.totalCoeffSum
-        (anchoredTranslationShiftKernel (X := X) s baseCoeff seedCoeff shiftCoeff) =
-        satCoeff / (1 + r) := by
-    simpa [SeedLiveShiftKernel.totalCoeffSum, SeedLiveShiftKernel.seedCoeffSum,
-      SeedLiveShiftKernel.liveCoeffSum, anchoredTranslationShiftKernel,
-      Finset.sum_add_distrib, Fin.sum_univ_three, add_assoc, add_left_comm, add_comm]
-      using hcoeff
-  exact
-    L.windowedColeHopfHeat_realizes_saturated_pressure_seeded_clause_via_shiftKernel_of_shiftInvariant_constantMagnitude_of_componentwise_abs_le
-      (ι := ι) (X := X)
-      selector (anchoredTranslationShiftKernel (X := X) s baseCoeff seedCoeff shiftCoeff)
-      satCoeff r c ν hc hν
-      curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x
-      hcoeffK
-      (by
-        intro i t y
-        fin_cases i <;> simp [anchoredTranslationShiftKernel, hshiftInv t y])
-      (by
-        intro i t y
-        fin_cases i <;> simp [anchoredTranslationShiftKernel, hshiftInv t y])
-      habs
+          curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x)) :=
+  L.windowedColeHopfHeat_realizes_saturated_pressure_seeded_clause_via_anchoredShift_of_shiftInvariant_constantMagnitude (ι := ι) (X := X)
+    selector s baseCoeff seedCoeff shiftCoeff satCoeff r c ν hc hν
+    curlFrame ((Fintype.card ι : ℝ) * curlComponentBound ^ 2) (by positivity)
+    (fun y => gamma_le_card_mul_sq_of_abs_le (fun i => curlFrame i y)
+      (M := curlComponentBound) hcurlComponentBound_nonneg (hcurl y))
+    x hcoeff hshiftInv habs
 
 theorem WeightedObservable.exists_windowedColeHopfHeatSaturatedAnchoredShiftKernelBridge_of_stationary_shiftInvariant_constantMagnitude_of_componentwise_abs_le
     (L : WeightedObservable)
@@ -412,29 +363,13 @@ theorem WeightedObservable.exists_windowedColeHopfHeatSaturatedAnchoredShiftKern
           L.windowedColeHopfHeatSaturatedCandidate_of_componentwise_abs_le
             (ι := ι) (X := X)
             selector satCoeff c ν hc hν
-            curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x := by
-  have hcoeffK :
-      SeedLiveShiftKernel.totalCoeffSum
-        (anchoredTranslationShiftKernel (X := X) s baseCoeff seedCoeff shiftCoeff) =
-        satCoeff / (1 + r) := by
-    simpa [SeedLiveShiftKernel.totalCoeffSum, SeedLiveShiftKernel.seedCoeffSum,
-      SeedLiveShiftKernel.liveCoeffSum, anchoredTranslationShiftKernel,
-      Finset.sum_add_distrib, Fin.sum_univ_three, add_assoc, add_left_comm, add_comm]
-      using hcoeff
-  exact
-    L.exists_windowedColeHopfHeatSaturatedShiftKernelBridge_of_stationary_shiftInvariant_constantMagnitude_of_componentwise_abs_le
-      (ι := ι) (X := X)
-      selector (anchoredTranslationShiftKernel (X := X) s baseCoeff seedCoeff shiftCoeff)
-      satCoeff r c ν hc hν
-      curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x
-      hcoeffK
-      (by
-        intro i t y
-        fin_cases i <;> simp [anchoredTranslationShiftKernel, hshiftInv t y])
-      (by
-        intro i t y
-        fin_cases i <;> simp [anchoredTranslationShiftKernel, hshiftInv t y])
-      hstat habs
+            curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x :=
+  L.exists_windowedColeHopfHeatSaturatedAnchoredShiftKernelBridge_of_stationary_shiftInvariant_constantMagnitude (ι := ι) (X := X)
+    selector s baseCoeff seedCoeff shiftCoeff satCoeff r c ν hc hν
+    curlFrame ((Fintype.card ι : ℝ) * curlComponentBound ^ 2) (by positivity)
+    (fun y => gamma_le_card_mul_sq_of_abs_le (fun i => curlFrame i y)
+      (M := curlComponentBound) hcurlComponentBound_nonneg (hcurl y))
+    x hcoeff hshiftInv hstat habs
 
 end WindowedColeHopfHeatSaturatedAnchoredShiftInvariantFrontier
 

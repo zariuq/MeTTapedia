@@ -1850,6 +1850,7 @@ theorem symbol_frontier (program : SpaceSemantics.Program)
     applyPremisesWithEnv, premiseStepWithEnv, relationQueryStep,
     builtinRelationTuples, relationEnv, symbol_grounded_rows_explicit, symbol_unheaded_rows_explicit]
 
+set_option maxHeartbeats 1000000 in
 theorem variable_frontier (program : SpaceSemantics.Program)
     (state frames input output : Pattern)
     (bindings : Mettapedia.Languages.ProcessCalculi.MORK.Subst) (name : String) :

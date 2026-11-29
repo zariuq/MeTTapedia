@@ -20,10 +20,31 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open PlainBnfIndexedCollectorSourceExecution (headedBy premiseClosed trieNames)
 
-/-- A relation-query inventory, not a provider of answers. -/
+/-- A relation-query inventory, not a provider of answers.  A quantified
+premise queries what its body queries. -/
 def queriesOnly (allowed : List String) : Premise → Bool
   | .relationQuery relation _ => allowed.contains relation
+  | .forAll _ _ body => queriesOnly allowed body
   | _ => true
+
+private theorem root_transport (allowed : List String) (left right : RelationEnv)
+    (agree : ∀ relation ∈ allowed, ∀ arguments,
+      left.tuples relation arguments = right.tuples relation arguments)
+    (lang : LanguageDef) (bindings : Bindings) (premise : Premise)
+    (licensed : queriesOnly allowed premise = true) :
+    premiseStepWithEnv left lang bindings premise = premiseStepWithEnv right lang bindings premise := by
+  induction premise generalizing bindings with
+  | congruence _ _ => rfl
+  | scopedStep _ => rfl
+  | freshness _ => rfl
+  | forAll _ _ _ bodyTransport =>
+    simp only [premiseStepWithEnv]
+    congr 1
+    funext inner
+    exact bodyTransport inner (by simpa only [queriesOnly] using licensed)
+  | relationQuery relation arguments =>
+    have member : relation ∈ allowed := by simpa [queriesOnly] using licensed
+    simp only [premiseStepWithEnv, relationQueryStep, agree relation member]
 
 theorem base_transport (allowed : List String) (left right : RelationEnv)
     (agree : ∀ relation ∈ allowed, ∀ arguments,
@@ -33,12 +54,29 @@ theorem base_transport (allowed : List String) (left right : RelationEnv)
     engineBasePremises left lang bindings premise = engineBasePremises right lang bindings premise := by
   cases premise with
   | congruence _ _ => rfl
-  | scopedStep _ => rfl
-  | freshness _ => rfl
-  | forAll _ _ _ => rfl
+  | _ => exact root_transport allowed left right agree lang bindings _ licensed
+
+private theorem premise_transport (allowed : List String) (left right : RelationEnv)
+    (agree : ∀ relation ∈ allowed, ∀ arguments,
+      left.tuples relation arguments = right.tuples relation arguments)
+    (lang : LanguageDef) (executeLeft executeRight : Pattern → List Pattern)
+    (recursive : ∀ source, executeLeft source = executeRight source)
+    (premise : Premise) (licensed : queriesOnly allowed premise = true) (bindings : Bindings) :
+    premiseStepUsing (engineBasePremises left) lang executeLeft bindings premise =
+      premiseStepUsing (engineBasePremises right) lang executeRight bindings premise := by
+  induction premise generalizing bindings with
+  | congruence source target => simp only [premiseStepUsing, recursive]
+  | scopedStep step => simp only [premiseStepUsing, recursive]
+  | freshness condition =>
+    exact base_transport allowed left right agree lang bindings (.freshness condition) licensed
   | relationQuery relation arguments =>
-    have member : relation ∈ allowed := by simpa [queriesOnly] using licensed
-    simp only [engineBasePremises, premiseStepWithEnv, relationQueryStep, agree relation member]
+    exact base_transport allowed left right agree lang bindings (.relationQuery relation arguments)
+      licensed
+  | forAll _ _ _ bodyTransport =>
+    simp only [premiseStepUsing]
+    congr 1
+    funext inner
+    exact bodyTransport (by simpa only [queriesOnly] using licensed) inner
 
 private theorem premises_transport (allowed : List String) (left right : RelationEnv)
     (agree : ∀ relation ∈ allowed, ∀ arguments,
@@ -52,20 +90,8 @@ private theorem premises_transport (allowed : List String) (left right : Relatio
   induction premises generalizing bindings with
   | nil => rfl
   | cons premise rest ih =>
-    have first : premiseStepUsing (engineBasePremises left) lang executeLeft bindings premise =
-        premiseStepUsing (engineBasePremises right) lang executeRight bindings premise := by
-      cases premise with
-      | congruence source target => simp only [premiseStepUsing, recursive]
-      | scopedStep step => simp only [premiseStepUsing, recursive]
-      | freshness condition =>
-        exact base_transport allowed left right agree lang bindings (.freshness condition)
-          (licensed _ (by simp))
-      | relationQuery relation arguments =>
-        exact base_transport allowed left right agree lang bindings (.relationQuery relation arguments)
-          (licensed _ (by simp))
-      | forAll collection parameter body =>
-        exact base_transport allowed left right agree lang bindings (.forAll collection parameter body)
-          (licensed _ (by simp))
+    have first := premise_transport allowed left right agree lang executeLeft executeRight recursive
+      premise (licensed _ (by simp)) bindings
     simp only [premisesUsing, first]
     apply List.flatMap_congr
     intro next _

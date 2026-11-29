@@ -98,8 +98,12 @@
 (= (egal:compute $term) (conv:run (egal:equality) (mg:empty-context) (egal:evaluator) $term))
 ; What a computation kept (answers, origins, typing facts, failures) is
 ; evidence, in a space of its own.  Forgetting it is taking a new space, so
-; that the next computation starts from the theory alone.
-(= (egal:forget-computation) (let $space (new-space) (conv:keep-evidence-in $space)))
+; that the next computation starts from the theory alone.  The row naming the
+; space kept so far is removed by its pattern: a row holding a space is not
+; found by that space's value.
+(= (egal:forget-computation)
+   (let* (($gone (remove-atom &self (ConvEvidence space $old))) ($space (new-space)))
+     (conv:keep-evidence-in $space)))
 ; The term computed with what stays open carried as hypotheses.  A premise
 ; of an equation that is neither proved nor refuted is an open goal; the
 ; computation is run again in a context that assumes it, and so on while a

@@ -17,8 +17,9 @@ offer tuples with no set (`TuplesSetFree`), as tables of first-order rows do.
 Such a premise reads the captures only through constructors and whole captured collections. At canonical captures it
 therefore asks the same judgments of canonical arguments (`applyBindingsScoped_canon_plain`,
 `applyBindingsScoped_canon_rest`), and a query binds the canonical forms of what it bound (`query_canon`). A quantified premise asks them once per
-element, in canonical order (`forAllValid_perm`). So a step of a rule whose premises are queries or judgment premises
-is matched by a step of the same rule from the canonical form of its source (`simulatesJudgments`), by recursion on
+element, in canonical order (`forAllValid_perm`). So a step of a rule read by the capture convention whose premises are
+queries or judgment premises is matched by a step of the same rule from the canonical form of its source
+(`simulatesJudgments`), by recursion on
 the steps inside its premises. Such languages are coherent with sorted bags (`coherentJudgments`). The labels of the
 two steps agree, since a label reads the steps among a rule's premises only through `any`, which is blind to their
 order (`StepsAlike`).
@@ -804,7 +805,7 @@ theorem premisesCanon (respects : RespectsCanon relEnv) (tuplesFree : TuplesSetF
 rule, with the same labels and a target with the same canonical form. The steps inside its premises are matched first,
 by the same theorem. -/
 theorem simulatesJudgments (respects : RespectsCanon relEnv) (tuplesFree : TuplesSetFree relEnv)
-    (admitted : language.rewrites.all (fun rule => rule.premises.all judgmentPremise) = true) :
+    (admitted : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all judgmentPremise) = true) :
     ∀ witness : Witness, Simulated relEnv language witness
   | .base _ => fun _ valid => by cases valid
   | .premiseStep _ _ _ _ => fun _ valid => by cases valid
@@ -813,17 +814,22 @@ theorem simulatesJudgments (respects : RespectsCanon relEnv) (tuplesFree : Tuple
     intro free valid
     rename_i redex contractum
     cases valid with
-    | rule found matched premises =>
+    | rule found matched premises reduced =>
       rename_i rule final
+      obtain ⟨reads, judged⟩ :=
+        Bool.and_eq_true_iff.mp (List.all_eq_true.mp admitted rule (List.mem_of_getElem? found))
+      rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
+      subst reduced
       have simulated : ∀ step ∈ premiseStepsList witnesses, Simulated relEnv language step :=
         fun step member => simulatesJudgments respects tuplesFree admitted step
       rw [matchPatternForRule_eq_syntactic, matchPattern_iff_matchRel] at matched
       obtain ⟨witnesses', canonValid, alike⟩ :=
-        premisesCanon respects tuplesFree rule.premises (List.all_eq_true.mp admitted rule (List.mem_of_getElem? found))
+        premisesCanon respects tuplesFree rule.premises judged
           (capturesFree_matchRel rule.left redex initial free matched) simulated premises
       refine ⟨.rule index (canonBindings initial) witnesses',
         applyBindingsScoped (captureSites rule) (canonBindings final) 0 rule.right,
-        .rule found ?_ canonValid, fun label => admits_alike label index _ _ alike, ?_⟩
+        .rule found ?_ canonValid (ruleReduct?_of_readsByCapture reads _),
+        fun label => admits_alike label index _ _ alike, ?_⟩
       · rw [matchPatternForRule_eq_syntactic, matchPattern_iff_matchRel]
         exact matchRel_canon rule.left redex initial free matched
       · exact applyBindingsScoped_same _ (bindingsSame_canon final) 0 rule.right
@@ -833,7 +839,8 @@ decreasing_by exact sizeOf_lt_rule member
 /-- **Languages whose premises are admitted are coherent with sorted bags.** -/
 theorem coherentJudgments (noEquations : language.equations = []) (noAlgebra : language.hasAlgebraDeclarations = false)
     (respects : RespectsCanon relEnv) (tuplesFree : TuplesSetFree relEnv)
-    (admitted : language.rewrites.all (fun rule => rule.premises.all judgmentPremise) = true) (fuel : ℕ) :
+    (admitted : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all judgmentPremise) = true)
+    (fuel : ℕ) :
     Coherent relEnv language fuel sortBags (domain language) List.singleton :=
   coherent_of_simulation (canonical noEquations noAlgebra) fun {redex _ _} _ inDomain valid => by
     simp only [domain, sortBags_eq_canon, Bool.and_eq_true] at inDomain
@@ -844,7 +851,8 @@ theorem coherentJudgments (noEquations : language.equations = []) (noAlgebra : l
 rules whose premises are guards, judgment steps, or judgment steps at each element of a captured collection. -/
 def formsJudgments (noEquations : language.equations = []) (noAlgebra : language.hasAlgebraDeclarations = false)
     (respects : RespectsCanon relEnv) (tuplesFree : TuplesSetFree relEnv)
-    (admitted : language.rewrites.all (fun rule => rule.premises.all judgmentPremise) = true) (fuel : ℕ) :
+    (admitted : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all judgmentPremise) = true)
+    (fuel : ℕ) :
     CanonicalForms relEnv language fuel :=
   .ofCoherent (canonical noEquations noAlgebra) (coherentJudgments noEquations noAlgebra respects tuplesFree admitted fuel)
 

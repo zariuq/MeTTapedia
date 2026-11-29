@@ -642,7 +642,8 @@ private theorem scope_rules_exact (code : Presentation Context World) (request :
       exact (HEContextOnTransform.enter_exact code environment.services policy request world scope stack parents
         emitted after).mpr ⟨handle, body, child, prepared, named, result⟩
 
-private theorem typed_outcome (code : Presentation Context World) (request : HEAtomEntry.Request)
+/-- The typed rule's reply encodes the same resumed focus as the source continuation. -/
+theorem typed_outcome (code : Presentation Context World) (request : HEAtomEntry.Request)
     (reply : HEAtomEntry.Reply) (world : World) (scope : Context) (stack : List Continuation)
     (parents : List (Parent Context)) (emitted : List Result) :
     HEAtomOnTransform.outcomeAtom code policy request reply world scope stack parents emitted =
@@ -694,7 +695,8 @@ private theorem typed_rules_exact (code : Presentation Context World) (request :
       emitted after).mpr ⟨reply, rfl, allowed, produced.trans (congrArg (fun term => ({term} : Multiset Expr))
         (typed_outcome policy code request reply world scope stack parents emitted).symm)⟩
 
-private theorem invocation_outcome (code : Presentation Context World) (world : World) (scope : Context)
+/-- The invocation rule installs the existing HE focus and its continuation. -/
+theorem invocation_outcome (code : Presentation Context World) (world : World) (scope : Context)
     (body : Leaf) (frames stack : List Continuation) (parents : List (Parent Context)) (emitted : List Result) :
     HEInvocationOnTransform.outcomeAtom code world scope body frames stack parents emitted =
       encodeFocus code ⟨world, scope, body, frames ++ stack, parents, emitted⟩ := by

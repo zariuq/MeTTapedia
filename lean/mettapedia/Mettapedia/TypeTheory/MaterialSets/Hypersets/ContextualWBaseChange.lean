@@ -10,6 +10,15 @@ supplied W comparison or selected inverse.
 
 This is a semantic presheaf comparison. It does not infer a host context
 decoder or compare arbitrarily chosen material graph labels by equality.
+
+## References
+
+- I. Moerdijk and E. Palmgren, *Wellfounded Trees in Categories*,
+  Annals of Pure and Applied Logic 104(1–3):189–218, 2000.
+- N. Gambino and M. Hyland, *Wellfounded Trees and Dependent Polynomial
+  Functors*, TYPES 2003, LNCS 3085:210–225, Springer, 2004.
+- S. Awodey, N. Gambino, and K. Sojakova, *Inductive Types in Homotopy Type
+  Theory*, LICS 2012 / JACM 2015.
 -/
 
 set_option autoImplicit false
@@ -49,14 +58,14 @@ def sigmaPullEquiv {I J : Type u} (forward : I → J) (backward : J → I)
 
 def branchEquiv (point : Q.Elements) (label : domain.obj ((elementMap change).obj point)) :
     TargetBranches change domain body point label ≃ SourceBranches change domain body point label :=
-  sigmaPullEquiv (Future.map (elementMap change) point).obj (PowerClassPresheafBaseChange.liftFuture change point).obj
-    (PowerClassPresheafBaseChange.future_backward_forward change point) (PowerClassPresheafBaseChange.future_forward_backward change point)
+  sigmaPullEquiv (Future.map (elementMap change) point).obj (liftFuture change point).obj
+    (future_backward_forward change point) (future_forward_backward change point)
     (fun future => Position domain body label future.2)
 
 theorem branch_target_image (point : Q.Elements) (label : domain.obj ((elementMap change).obj point))
     (branch : TargetBranches change domain body point label) :
     (elementMap change).obj (branchEquiv change domain body point label branch).1.1 = branch.1.1 :=
-  PowerClassPresheafBaseChange.liftTarget_image change point branch.1
+  liftTarget_image change point branch.1
 
 theorem branch_forward (point : Q.Elements) (label : (sourceDomain change domain).obj point)
     (branch : SourceBranches change domain body point label) :
@@ -109,8 +118,7 @@ theorem pullRawData_heq {first second : Q.Elements} {X Y : P.Elements}
     (atSecond : (elementMap change).obj second = Y) :
     HEq (pullRawData change domain body left first atFirst) (pullRawData change domain body right second atSecond) := by
   cases points
-  have targets : X = Y := atFirst.symm.trans atSecond
-  cases targets
+  cases atFirst.symm.trans atSecond
   cases eq_of_heq trees
   rfl
 
@@ -130,11 +138,11 @@ theorem pullRaw_restrict {X Y : Q.Elements} (arrow : X ⟶ Y)
   | sup label children =>
     apply RawTree.sup_eq_of_cast rfl
     intro Z later branch
-    apply congrArg (pullRaw change domain body Z)
-    exact RawTree.children_eq label children ((elementMap change).map_comp arrow later).symm
-      (ContextualWTypes.compositePosition domain body label ((elementMap change).map arrow) ((elementMap change).map later) branch)
-      (ContextualWTypes.compositePosition (sourceDomain change domain) (sourceBody change domain body) label arrow later branch)
-      ((cast_heq _ _).trans (cast_heq _ _).symm)
+    exact congrArg (pullRaw change domain body Z) <|
+      RawTree.children_eq label children ((elementMap change).map_comp arrow later).symm
+        (ContextualWTypes.compositePosition domain body label ((elementMap change).map arrow) ((elementMap change).map later) branch)
+        (ContextualWTypes.compositePosition (sourceDomain change domain) (sourceBody change domain body) label arrow later branch)
+        ((cast_heq _ _).trans (cast_heq _ _).symm)
 
 theorem pull_push {point : Q.Elements}
     (tree : RawTree (sourceDomain change domain) (sourceBody change domain body) point) :
@@ -142,16 +150,6 @@ theorem pull_push {point : Q.Elements}
   induction tree with
   | @sup point label children earlier =>
     rw [pushRaw_sup]
-    change RawTree.sup label (fun next arrow position => pullRaw change domain body next
-      (cast (congrArg (RawTree domain body) (branch_target_image change domain body point label
-        ⟨⟨(elementMap change).obj next, (elementMap change).map arrow⟩, position⟩))
-        (pushRaw change domain body
-          (children (branchEquiv change domain body point label
-            ⟨⟨(elementMap change).obj next, (elementMap change).map arrow⟩, position⟩).1.1
-            (branchEquiv change domain body point label
-              ⟨⟨(elementMap change).obj next, (elementMap change).map arrow⟩, position⟩).1.2
-            (branchEquiv change domain body point label
-              ⟨⟨(elementMap change).obj next, (elementMap change).map arrow⟩, position⟩).2)))) = .sup label children
     apply RawTree.sup_eq_of_cast rfl
     intro next arrow position
     let original : SourceBranches change domain body point label := ⟨⟨next, arrow⟩, position⟩
@@ -162,39 +160,33 @@ theorem pull_push {point : Q.Elements}
     let raised := cast (congrArg (RawTree domain body)
       (branch_target_image change domain body point label target)) (pushRaw change domain body child)
     change pullRaw change domain body next raised = children next arrow position
-    have transported := pullRawData_heq change domain body
-      (congrArg (fun branch : SourceBranches change domain body point label => branch.1.1) same.symm)
-      raised (pushRaw change domain body child) (cast_heq _ _) rfl rfl
-    have childSame := Cat.dependentValue_heq
-      (fun branch : SourceBranches change domain body point label => children branch.1.1 branch.1.2 branch.2) same
-    exact eq_of_heq (transported.trans ((heq_of_eq (earlier recovered.1.1 recovered.1.2 recovered.2)).trans childSame))
+    exact eq_of_heq <|
+      (pullRawData_heq change domain body
+        (congrArg (fun b : SourceBranches change domain body point label => b.1.1) same.symm)
+        raised (pushRaw change domain body child) (cast_heq _ _) rfl rfl).trans
+        ((heq_of_eq (earlier recovered.1.1 recovered.1.2 recovered.2)).trans
+          (Cat.dependentValue_heq
+            (fun b : SourceBranches change domain body point label => children b.1.1 b.1.2 b.2) same))
 
 theorem push_pull_data {target : P.Elements} (tree : RawTree domain body target) :
     ∀ point : Q.Elements, ∀ atPoint : (elementMap change).obj point = target,
       HEq (pushRaw change domain body (pullRawData change domain body tree point atPoint)) tree := by
   induction tree with
   | @sup target label children earlier =>
-    intro point atPoint
-    cases atPoint
+    intro point atPoint; cases atPoint
     apply heq_of_eq
     rw [show pullRawData change domain body (.sup label children) point rfl =
       pullRaw change domain body point (.sup label children) from rfl, pullRaw_sup]
-    change RawTree.sup label (fun next arrow position =>
-      let source := branchEquiv change domain body point label ⟨⟨next, arrow⟩, position⟩
-      cast (congrArg (RawTree domain body) (branch_target_image change domain body point label ⟨⟨next, arrow⟩, position⟩))
-        (pushRaw change domain body (pullRaw change domain body source.1.1
-          (children ((elementMap change).obj source.1.1) ((elementMap change).map source.1.2) source.2)))) =
-      .sup label children
     apply RawTree.sup_eq_of_cast rfl
     intro next arrow position
     let original : TargetBranches change domain body point label := ⟨⟨next, arrow⟩, position⟩
     let source := branchEquiv change domain body point label original
     let recovered := (branchEquiv change domain body point label).symm source
     have same : recovered = original := (branchEquiv change domain body point label).symm_apply_apply original
-    have childSame := Cat.dependentValue_heq
-      (fun branch : TargetBranches change domain body point label => children branch.1.1 branch.1.2 branch.2) same
     exact eq_of_heq ((cast_heq _ _).trans
-      ((earlier recovered.1.1 recovered.1.2 recovered.2 source.1.1 rfl).trans childSame))
+      ((earlier recovered.1.1 recovered.1.2 recovered.2 source.1.1 rfl).trans
+        (Cat.dependentValue_heq
+          (fun b : TargetBranches change domain body point label => children b.1.1 b.1.2 b.2) same)))
 
 theorem push_pull (point : Q.Elements) (tree : RawTree domain body ((elementMap change).obj point)) :
     pushRaw change domain body (pullRaw change domain body point tree) = tree :=
@@ -225,20 +217,18 @@ theorem pull_natural_data {target : P.Elements} (tree : RawTree domain body targ
           (pullRawData change domain body tree point atPoint) := by
   induction tree with
   | @sup target label children earlier =>
-    intro point atPoint natural
-    cases atPoint
-    constructor
-    · intro next arrow position
-      exact earlier _ _ _ next rfl (natural.1 ((elementMap change).obj next) ((elementMap change).map arrow) position)
-    · intro Y Z first later position
-      change ContextualWTypes.restrict (sourceDomain change domain) (sourceBody change domain body) later
-        (pullRaw change domain body Y (children ((elementMap change).obj Y) ((elementMap change).map first) position)) =
-        pullRaw change domain body Z
-          (children ((elementMap change).obj Z) ((elementMap change).map (first ≫ later))
-            (ContextualWTypes.positionAlong (sourceDomain change domain) (sourceBody change domain body) label first later position))
-      rw [← pullRaw_restrict]
-      apply congrArg (pullRaw change domain body Z)
-      exact (natural.2 _ _ ((elementMap change).map first) ((elementMap change).map later) position).trans
+    intro point atPoint natural; cases atPoint
+    refine ⟨fun next arrow position =>
+        earlier _ _ _ next rfl (natural.1 ((elementMap change).obj next) ((elementMap change).map arrow) position),
+      fun Y Z first later position => ?_⟩
+    change ContextualWTypes.restrict (sourceDomain change domain) (sourceBody change domain body) later
+      (pullRaw change domain body Y (children ((elementMap change).obj Y) ((elementMap change).map first) position)) =
+      pullRaw change domain body Z
+        (children ((elementMap change).obj Z) ((elementMap change).map (first ≫ later))
+          (ContextualWTypes.positionAlong (sourceDomain change domain) (sourceBody change domain body) label first later position))
+    rw [← pullRaw_restrict]
+    exact congrArg (pullRaw change domain body Z) <|
+      (natural.2 _ _ ((elementMap change).map first) ((elementMap change).map later) position).trans
         (RawTree.children_eq label children ((elementMap change).map_comp first later).symm
           (ContextualWTypes.positionAlong domain body label ((elementMap change).map first) ((elementMap change).map later) position)
           (ContextualWTypes.positionAlong (sourceDomain change domain) (sourceBody change domain body) label first later position)
@@ -255,19 +245,13 @@ theorem restrict_heq {D : Type u} [Category.{u} D] (shape : D ⥤ Type u)
     (arrows : HEq first second) (left : RawTree shape position X) (right : RawTree shape position X')
     (trees : HEq left right) :
     HEq (ContextualWTypes.restrict shape position first left) (ContextualWTypes.restrict shape position second right) := by
-  cases atSource
-  cases atTarget
-  cases eq_of_heq arrows
-  cases eq_of_heq trees
-  rfl
+  cases atSource; cases atTarget; cases eq_of_heq arrows; cases eq_of_heq trees; rfl
 
 theorem natural_heq {D : Type u} [Category.{u} D] (shape : D ⥤ Type u)
     (position : shape.Elements ⥤ Type u) {X Y : D} (worlds : X = Y)
     (first : RawTree shape position X) (second : RawTree shape position Y) (trees : HEq first second) :
     Natural shape position first ↔ Natural shape position second := by
-  cases worlds
-  cases eq_of_heq trees
-  rfl
+  cases worlds; cases eq_of_heq trees; rfl
 
 theorem positionAlong_worlds_heq {D : Type u} [Category.{u} D] (shape : D ⥤ Type u)
     (position : shape.Elements ⥤ Type u) {X Y Y' Z Z' : D} (label : shape.obj X)
@@ -277,18 +261,40 @@ theorem positionAlong_worlds_heq {D : Type u} [Category.{u} D] (shape : D ⥤ Ty
     (branches : HEq branch branch') :
     HEq (ContextualWTypes.positionAlong shape position label first later branch)
       (ContextualWTypes.positionAlong shape position label first' later' branch') := by
-  cases atFirst
-  cases atLast
-  cases eq_of_heq firstArrows
-  cases eq_of_heq laterArrows
-  cases eq_of_heq branches
-  rfl
+  cases atFirst; cases atLast; cases eq_of_heq firstArrows; cases eq_of_heq laterArrows; cases eq_of_heq branches; rfl
 
 theorem branch_arrow_image (point : Q.Elements) (label : domain.obj ((elementMap change).obj point))
     (branch : TargetBranches change domain body point label) :
     HEq ((elementMap change).map (branchEquiv change domain body point label branch).1.2) branch.1.2 :=
   Cat.dependentValue_heq (fun future : Future.Objects ((elementMap change).obj point) => future.2)
-    (PowerClassPresheafBaseChange.future_forward_backward change point branch.1)
+    (future_forward_backward change point branch.1)
+
+/-- Lifted naturality triangle data shared by `push_natural` and `pushBranches.naturality`. -/
+private theorem liftTargetStep_position_heq {point : Q.Elements}
+    (label : domain.obj ((elementMap change).obj point))
+    {Y Z : P.Elements} (first : (elementMap change).obj point ⟶ Y) (later : Y ⟶ Z)
+    (position : Position domain body label first) :
+    let original : TargetBranches change domain body point label := ⟨⟨Y, first⟩, position⟩
+    let last : TargetBranches change domain body point label :=
+      ⟨⟨Z, first ≫ later⟩, ContextualWTypes.positionAlong domain body label first later position⟩
+    let source := branchEquiv change domain body point label original
+    let ending := branchEquiv change domain body point label last
+    let step : original.1 ⟶ last.1 := ⟨later, rfl⟩
+    let sourceLater := ((liftFuture change point).map step).1
+    source.1.2 ≫ sourceLater = ending.1.2 ∧
+      HEq ((elementMap change).map sourceLater) later ∧
+      HEq (ContextualWTypes.positionAlong (sourceDomain change domain) (sourceBody change domain body)
+            label source.1.2 sourceLater source.2) ending.2 := by
+  intro original last source ending step sourceLater
+  have arrowImage : HEq ((elementMap change).map sourceLater) later := liftFuture_map_image change step
+  exact ⟨((liftFuture change point).map step).2, arrowImage,
+    ((positionAlong_reindex_heq change domain body label source.1.2 sourceLater source.2).trans
+      (positionAlong_worlds_heq domain body label
+        (branch_target_image change domain body point label original)
+        (branch_target_image change domain body point label last)
+        ((elementMap change).map source.1.2) first ((elementMap change).map sourceLater) later
+        (branch_arrow_image change domain body point label original) arrowImage source.2 position
+        (cast_heq _ _))).trans (cast_heq _ _).symm⟩
 
 theorem push_natural {point : Q.Elements}
     (tree : RawTree (sourceDomain change domain) (sourceBody change domain body) point)
@@ -296,35 +302,21 @@ theorem push_natural {point : Q.Elements}
     Natural domain body (pushRaw change domain body tree) := by
   induction tree with
   | @sup point label children earlier =>
-    constructor
-    · intro next arrow position
-      let original : TargetBranches change domain body point label := ⟨⟨next, arrow⟩, position⟩
+    refine ⟨fun next arrow position => ?_, fun Y Z first later position => ?_⟩
+    · let original : TargetBranches change domain body point label := ⟨⟨next, arrow⟩, position⟩
       let source := branchEquiv change domain body point label original
       exact (natural_heq domain body (branch_target_image change domain body point label original)
         (pushRaw change domain body (children source.1.1 source.1.2 source.2)) _ (cast_heq _ _).symm).mp
           (earlier source.1.1 source.1.2 source.2 (natural.1 _ _ _))
-    · intro Y Z first later position
-      let original : TargetBranches change domain body point label := ⟨⟨Y, first⟩, position⟩
+    · let original : TargetBranches change domain body point label := ⟨⟨Y, first⟩, position⟩
       let last : TargetBranches change domain body point label :=
         ⟨⟨Z, first ≫ later⟩, ContextualWTypes.positionAlong domain body label first later position⟩
       let source := branchEquiv change domain body point label original
       let ending := branchEquiv change domain body point label last
       let step : original.1 ⟶ last.1 := ⟨later, rfl⟩
-      let sourceLater := ((PowerClassPresheafBaseChange.liftFuture change point).map step).1
-      have sourceTriangle : source.1.2 ≫ sourceLater = ending.1.2 :=
-        ((PowerClassPresheafBaseChange.liftFuture change point).map step).2
-      have arrowImage : HEq ((elementMap change).map sourceLater) later :=
-        PowerClassPresheafBaseChange.liftFuture_map_image change step
-      have positionImage := (positionAlong_reindex_heq change domain body label source.1.2 sourceLater source.2).trans
-        (positionAlong_worlds_heq domain body label
-          (branch_target_image change domain body point label original)
-          (branch_target_image change domain body point label last)
-          ((elementMap change).map source.1.2) first ((elementMap change).map sourceLater) later
-          (branch_arrow_image change domain body point label original) arrowImage source.2 position (cast_heq _ _))
-      have positionsSame : HEq
-          (ContextualWTypes.positionAlong (sourceDomain change domain) (sourceBody change domain body)
-            label source.1.2 sourceLater source.2) ending.2 :=
-        positionImage.trans (cast_heq _ _).symm
+      let sourceLater := ((liftFuture change point).map step).1
+      obtain ⟨sourceTriangle, arrowImage, positionsSame⟩ :=
+        liftTargetStep_position_heq change domain body label first later position
       have childrenSame := RawTree.children_eq label children sourceTriangle
         (ContextualWTypes.positionAlong (sourceDomain change domain) (sourceBody change domain body)
           label source.1.2 sourceLater source.2) ending.2 positionsSame
@@ -352,10 +344,8 @@ noncomputable def wBaseChange :
     NatTrans (PowerClassPresheafProducts.reindex change (ContextualWTypes.family domain body))
       (ContextualWTypes.family (sourceDomain change domain) (sourceBody change domain body)) where
   app point := TypeCat.ofHom (naturalEquiv change domain body point)
-  naturality X Y arrow := by
-    apply ConcreteCategory.hom_ext
-    intro tree
-    exact Subtype.ext (pullRaw_restrict change domain body arrow tree.val)
+  naturality _ _ arrow := ConcreteCategory.hom_ext _ _ fun tree =>
+    Subtype.ext (pullRaw_restrict change domain body arrow tree.val)
 
 noncomputable def wBaseChangeInverse :
     NatTrans (ContextualWTypes.family (sourceDomain change domain) (sourceBody change domain body))
@@ -364,18 +354,14 @@ noncomputable def wBaseChangeInverse :
     (naturalEquiv change domain body) (fun _ _ => rfl)
 
 theorem wBaseChange_left :
-    Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.compose
-      (wBaseChange change domain body) (wBaseChangeInverse change domain body) =
-      Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.identity
-        (PowerClassPresheafProducts.reindex change (ContextualWTypes.family domain body)) :=
+    Dependent.compose (wBaseChange change domain body) (wBaseChangeInverse change domain body) =
+      Dependent.identity (PowerClassPresheafProducts.reindex change (ContextualWTypes.family domain body)) :=
   PowerClassPresheafBaseChange.Nat.inverse_left (wBaseChange change domain body)
     (naturalEquiv change domain body) (fun _ _ => rfl)
 
 theorem wBaseChange_right :
-    Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.compose
-      (wBaseChangeInverse change domain body) (wBaseChange change domain body) =
-      Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.identity
-        (ContextualWTypes.family (sourceDomain change domain) (sourceBody change domain body)) :=
+    Dependent.compose (wBaseChangeInverse change domain body) (wBaseChange change domain body) =
+      Dependent.identity (ContextualWTypes.family (sourceDomain change domain) (sourceBody change domain body)) :=
   PowerClassPresheafBaseChange.Nat.inverse_right (wBaseChange change domain body)
     (naturalEquiv change domain body) (fun _ _ => rfl)
 
@@ -398,11 +384,7 @@ theorem mapValue_heq {D : Type u} [Category.{u} D] (target : D ⥤ Type u)
     (first : X ⟶ Y) (second : X' ⟶ Y') (arrows : HEq first second)
     (left : target.obj X) (right : target.obj X') (values : HEq left right) :
     HEq (target.map first left) (target.map second right) := by
-  cases atSource
-  cases atTarget
-  cases eq_of_heq arrows
-  cases eq_of_heq values
-  rfl
+  cases atSource; cases atTarget; cases eq_of_heq arrows; cases eq_of_heq values; rfl
 
 def pushBranches (point : Q.Elements) (label : (sourceDomain change domain).obj point)
     (branches : ContextualWTypes.Branches (sourceDomain change domain) (sourceBody change domain body)
@@ -420,21 +402,9 @@ def pushBranches (point : Q.Elements) (label : (sourceDomain change domain).obj 
     let source := branchEquiv change domain body point label original
     let ending := branchEquiv change domain body point label last
     let step : original.1 ⟶ last.1 := ⟨later, rfl⟩
-    let sourceLater := ((PowerClassPresheafBaseChange.liftFuture change point).map step).1
-    have sourceTriangle : source.1.2 ≫ sourceLater = ending.1.2 :=
-      ((PowerClassPresheafBaseChange.liftFuture change point).map step).2
-    have arrowImage : HEq ((elementMap change).map sourceLater) later :=
-      PowerClassPresheafBaseChange.liftFuture_map_image change step
-    have positionImage := (positionAlong_reindex_heq change domain body label source.1.2 sourceLater source.2).trans
-      (positionAlong_worlds_heq domain body label
-        (branch_target_image change domain body point label original)
-        (branch_target_image change domain body point label last)
-        ((elementMap change).map source.1.2) first ((elementMap change).map sourceLater) later
-        (branch_arrow_image change domain body point label original) arrowImage source.2 position (cast_heq _ _))
-    have positionsSame : HEq
-        (ContextualWTypes.positionAlong (sourceDomain change domain) (sourceBody change domain body)
-          label source.1.2 sourceLater source.2) ending.2 :=
-      positionImage.trans (cast_heq _ _).symm
+    let sourceLater := ((liftFuture change point).map step).1
+    obtain ⟨sourceTriangle, arrowImage, positionsSame⟩ :=
+      liftTargetStep_position_heq change domain body label first later position
     have childrenSame := branches.app_eq sourceTriangle
       (ContextualWTypes.positionAlong (sourceDomain change domain) (sourceBody change domain body)
         label source.1.2 sourceLater source.2) ending.2 positionsSame
@@ -455,9 +425,9 @@ theorem pull_pushBranches (point : Q.Elements) (label : (sourceDomain change dom
   apply ContextualWTypes.Branches.ext
   intro next arrow position
   let original : SourceBranches change domain body point label := ⟨⟨next, arrow⟩, position⟩
-  have same := (branchEquiv change domain body point label).apply_symm_apply original
   exact eq_of_heq ((cast_heq _ _).trans (Cat.dependentValue_heq
-    (fun branch : SourceBranches change domain body point label => branches.app branch.1.1 branch.1.2 branch.2) same))
+    (fun b : SourceBranches change domain body point label => branches.app b.1.1 b.1.2 b.2)
+    ((branchEquiv change domain body point label).apply_symm_apply original)))
 
 theorem push_pullBranches (point : Q.Elements) (label : domain.obj ((elementMap change).obj point))
     (branches : ContextualWTypes.Branches domain body target label) :
@@ -465,9 +435,9 @@ theorem push_pullBranches (point : Q.Elements) (label : domain.obj ((elementMap 
   apply ContextualWTypes.Branches.ext
   intro next arrow position
   let original : TargetBranches change domain body point label := ⟨⟨next, arrow⟩, position⟩
-  have same := (branchEquiv change domain body point label).symm_apply_apply original
   exact eq_of_heq ((cast_heq _ _).trans (Cat.dependentValue_heq
-    (fun branch : TargetBranches change domain body point label => branches.app branch.1.1 branch.1.2 branch.2) same))
+    (fun b : TargetBranches change domain body point label => branches.app b.1.1 b.1.2 b.2)
+    ((branchEquiv change domain body point label).symm_apply_apply original)))
 
 def branchesEquiv (point : Q.Elements) (label : domain.obj ((elementMap change).obj point)) :
     ContextualWTypes.Branches domain body target label ≃
@@ -511,10 +481,10 @@ def pullAlgebra (algebra : ContextualWTypes.Algebra domain body target) :
       (PowerClassPresheafProducts.reindex change target) where
   make point label branches := algebra.make ((elementMap change).obj point) label
     (pushBranches change domain body target point label branches)
-  naturality X Y arrow label branches :=
+  naturality _ _ arrow label branches :=
     (algebra.naturality _ _ ((elementMap change).map arrow) label
-      (pushBranches change domain body target X label branches)).trans
-        (congrArg (algebra.make ((elementMap change).obj Y) ((sourceDomain change domain).map arrow label))
+      (pushBranches change domain body target _ label branches)).trans
+        (congrArg (algebra.make ((elementMap change).obj _) ((sourceDomain change domain).map arrow label))
           (pushBranches_restrict change domain body target arrow label branches).symm)
 
 theorem pull_evaluates_data (algebra : ContextualWTypes.Algebra domain body target)
@@ -526,23 +496,11 @@ theorem pull_evaluates_data (algebra : ContextualWTypes.Algebra domain body targ
           (cast (congrArg target.obj atPoint.symm) value) := by
   induction evaluates with
   | @sup X label children branches values earlier =>
-    intro point atPoint
-    cases atPoint
-    change ContextualWTypes.Evaluates (sourceDomain change domain) (sourceBody change domain body)
-      (pullAlgebra change domain body target algebra)
-      (.sup label (fun next arrow position => pullRaw change domain body next
-        (children ((elementMap change).obj next) ((elementMap change).map arrow) position)))
-      (algebra.make ((elementMap change).obj point) label branches)
-    have smaller : ∀ next arrow position,
-        ContextualWTypes.Evaluates (sourceDomain change domain) (sourceBody change domain body)
-          (pullAlgebra change domain body target algebra)
-          (pullRaw change domain body next (children ((elementMap change).obj next) ((elementMap change).map arrow) position))
-          ((pullBranches change domain body target point label branches).app next arrow position) := by
-      intro next arrow position
-      exact earlier _ _ _ next rfl
+    intro point atPoint; cases atPoint
     have constructed := ContextualWTypes.Evaluates.sup
       (algebra := pullAlgebra change domain body target algebra) label _
-      (pullBranches change domain body target point label branches) smaller
+      (pullBranches change domain body target point label branches)
+      (fun next arrow position => earlier _ _ _ next rfl)
     have computation : (pullAlgebra change domain body target algebra).make point label
         (pullBranches change domain body target point label branches) =
         algebra.make ((elementMap change).obj point) label branches :=
@@ -576,66 +534,62 @@ theorem constructor_baseChange (point : Q.Elements) (label : domain.obj ((elemen
       (pullTreeBranches change domain body point label branches) := Subtype.ext rfl
 
 theorem pullRaw_identity (point : P.Elements) (tree : RawTree domain body point) :
-    pullRaw (Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.identity P) domain body point tree = tree := by
+    pullRaw (Dependent.identity P) domain body point tree = tree := by
   induction tree with
   | @sup point label children earlier =>
     change RawTree.sup label (fun next arrow position =>
-      pullRaw (Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.identity P) domain body next (children next arrow position)) =
-      .sup label children
+      pullRaw (Dependent.identity P) domain body next (children next arrow position)) = .sup label children
     apply RawTree.sup_eq_of_cast rfl
     exact earlier
 
 theorem naturalEquiv_identity (point : P.Elements) (tree : NaturalTree domain body point) :
-    naturalEquiv (Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.identity P) domain body point tree = tree :=
+    naturalEquiv (Dependent.identity P) domain body point tree = tree :=
   Subtype.ext (pullRaw_identity domain body point tree.val)
 
 theorem wBaseChange_identity :
-    wBaseChange (Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.identity P) domain body =
-      Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.identity (ContextualWTypes.family domain body) := by
-  apply NatTrans.ext
-  funext point
-  apply ConcreteCategory.hom_ext
-  intro tree
-  exact naturalEquiv_identity domain body point tree
+    wBaseChange (Dependent.identity P) domain body =
+      Dependent.identity (ContextualWTypes.family domain body) := by
+  apply NatTrans.ext; funext point; apply ConcreteCategory.hom_ext
+  exact naturalEquiv_identity domain body point
 
 variable {R : Cᵒᵖ ⥤ Type u} (earlier : NatTrans R Q)
 
 theorem pullRaw_comp_data {X : P.Elements} (tree : RawTree domain body X) :
     ∀ point : R.Elements, ∀ atPoint :
-      (elementMap (Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.compose earlier change)).obj point = X,
-      pullRawData (Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.compose earlier change) domain body tree point atPoint =
+      (elementMap (Dependent.compose earlier change)).obj point = X,
+      pullRawData (Dependent.compose earlier change) domain body tree point atPoint =
         pullRaw earlier (sourceDomain change domain) (sourceBody change domain body) point
           (pullRawData change domain body tree ((elementMap earlier).obj point) atPoint) := by
   induction tree with
   | @sup X label children smaller =>
-    intro point atPoint
-    cases atPoint
-    change RawTree.sup (shape := sourceDomain
-      (Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.compose earlier change) domain)
-      (position := sourceBody (Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.compose earlier change) domain body) label (fun (next : R.Elements) arrow position =>
-      pullRaw (Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.compose earlier change) domain body next
-        (children ((elementMap change).obj ((elementMap earlier).obj next))
-          ((elementMap change).map ((elementMap earlier).map arrow)) position)) =
+    intro point atPoint; cases atPoint
+    change RawTree.sup (shape := sourceDomain (Dependent.compose earlier change) domain)
+      (position := sourceBody (Dependent.compose earlier change) domain body) label
+      (fun (next : R.Elements) arrow position =>
+        pullRaw (Dependent.compose earlier change) domain body next
+          (children ((elementMap change).obj ((elementMap earlier).obj next))
+            ((elementMap change).map ((elementMap earlier).map arrow)) position)) =
       RawTree.sup (shape := sourceDomain earlier (sourceDomain change domain))
-        (position := sourceBody earlier (sourceDomain change domain) (sourceBody change domain body)) label (fun (next : R.Elements) arrow position =>
-        pullRaw earlier (sourceDomain change domain) (sourceBody change domain body) next
-          (pullRaw change domain body ((elementMap earlier).obj next)
-            (children ((elementMap change).obj ((elementMap earlier).obj next))
-              ((elementMap change).map ((elementMap earlier).map arrow)) position)))
+        (position := sourceBody earlier (sourceDomain change domain) (sourceBody change domain body)) label
+        (fun (next : R.Elements) arrow position =>
+          pullRaw earlier (sourceDomain change domain) (sourceBody change domain body) next
+            (pullRaw change domain body ((elementMap earlier).obj next)
+              (children ((elementMap change).obj ((elementMap earlier).obj next))
+                ((elementMap change).map ((elementMap earlier).map arrow)) position)))
     apply RawTree.sup_eq_of_cast rfl
-    intro next arrow position
+    intro next _ _
     exact smaller _ _ _ next rfl
 
 theorem pullRaw_comp (point : R.Elements)
     (tree : RawTree domain body ((elementMap change).obj ((elementMap earlier).obj point))) :
-    pullRaw (Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.compose earlier change) domain body point tree =
+    pullRaw (Dependent.compose earlier change) domain body point tree =
       pullRaw earlier (sourceDomain change domain) (sourceBody change domain body) point
         (pullRaw change domain body ((elementMap earlier).obj point) tree) :=
   pullRaw_comp_data change domain body earlier tree point rfl
 
 theorem naturalEquiv_comp (point : R.Elements)
     (tree : NaturalTree domain body ((elementMap change).obj ((elementMap earlier).obj point))) :
-    naturalEquiv (Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.compose earlier change) domain body point tree =
+    naturalEquiv (Dependent.compose earlier change) domain body point tree =
       naturalEquiv earlier (sourceDomain change domain) (sourceBody change domain body) point
         (naturalEquiv change domain body ((elementMap earlier).obj point) tree) :=
   Subtype.ext (pullRaw_comp change domain body earlier point tree.val)
@@ -646,14 +600,11 @@ def reindexTransformation {first second : P.Elements ⥤ Type u} (operation : Na
   naturality _X _Y arrow := operation.naturality ((elementMap change).map arrow)
 
 theorem wBaseChange_comp :
-    wBaseChange (Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.compose earlier change) domain body =
-      Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.compose
+    wBaseChange (Dependent.compose earlier change) domain body =
+      Dependent.compose
         (reindexTransformation earlier (wBaseChange change domain body))
         (wBaseChange earlier (sourceDomain change domain) (sourceBody change domain body)) := by
-  apply NatTrans.ext
-  funext point
-  apply ConcreteCategory.hom_ext
-  intro tree
-  exact naturalEquiv_comp change domain body earlier point tree
+  apply NatTrans.ext; funext point; apply ConcreteCategory.hom_ext
+  exact naturalEquiv_comp change domain body earlier point
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWBaseChange

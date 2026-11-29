@@ -1,5 +1,6 @@
 import Mettapedia.Languages.Lean.Declarations.Terms
 import Mettapedia.Languages.Lean.Declarations.TargetEnvironment
+import Mettapedia.Languages.Lean.Declarations.EgalNames
 import Mettapedia.Languages.Lean.Recursion.FuelDerive
 
 /-!
@@ -241,6 +242,14 @@ def manifestAttributes (target : String) : TermElabM (Array String) := do
   return out
 
 def exportTerms (target : Option String) : TermElabM String := do
+  let env ← getEnv
+  let index ← match EgalNames.Index.build env with
+    | .ok index => pure index
+    | .error why => throwError why
+  -- the Egal name of a constant (`EgalNames.Index.name`)
+  let egal (c : Name) : TermElabM String := match index.name env c with
+    | .ok s => pure s
+    | .error why => throwError why
   let slip ← if target.isNone then receipts else pure []
   let mut out : Array String := #[]
   let mut roots : Array Name := #[]
@@ -260,14 +269,17 @@ def exportTerms (target : Option String) : TermElabM String := do
         unless (← generatedHelper c) && !requestedLemmas.contains c do
           match ← (readStatement {} info.type).run with
           | .ok stmt =>
-              out := out.push s!"(EgalName {c} {egalIdent c.toString})"
+              out := out.push s!"(EgalName {c} {← egal c})"
               out := out.push s!"(LeanTheorem {c} {stmt.atom})"
               out := out.push (← levelsRow c)
               for d in stmt.constants do
                 unless roots.contains d do roots := roots.push d
           | .error reason => out := out.push s!"(LeanTheoremRefused {c} {reasonText reason})"
         continue
-      if ← generatedHelper c then continue
+      -- A matcher named as a root (one a proof applies, `List.zipWith.match_1`) is read by
+      -- its definition, as a matcher a function's definition reaches is; other generated
+      -- helpers are not roots.
+      if (← generatedHelper c) && (← getMatcherInfo? c).isNone then continue
       unless roots.contains c do roots := roots.push c
   for (i, src) in ← testSources (target.getD "core") do
     let e ← elabClosed src
@@ -303,7 +315,7 @@ def exportTerms (target : Option String) : TermElabM String := do
           unless uses.isEmpty do
             out := out.push s!"(LeanFamilyUses {c} ({" ".intercalate (uses.toList.map toString)}))"
         continue
-      out := out.push s!"(EgalName {c} {egalIdent c.toString})"
+      out := out.push s!"(EgalName {c} {← egal c})"
       if let some kind ← QuotientProfile.kind? c then
         let (signature, levels) ← QuotientProfile.typeInstance c
         match ← (readSignature signature).run, ← (readTerm {} signature).run with
@@ -317,7 +329,7 @@ def exportTerms (target : Option String) : TermElabM String := do
               match ← (readEquation law specialize).run with
               | .ok equation =>
                   out := out.push s!"(LeanPrimitiveLaw {c} {law})"
-                  out := out.push s!"(EgalName {law} {egalIdent c.toString}_source_law)"
+                  out := out.push s!"(EgalName {law} {← egal c}_source_law)"
                   out := out.push equation.atom
               | .error reason => throwError "quotient primitive law is not readable: {law}: {reason}"
         | .error reason, _ | _, .error reason =>
@@ -384,7 +396,7 @@ def exportTerms (target : Option String) : TermElabM String := do
               | .error reason =>
                 out := out.push s!"(LeanSourceEquationRefused {c} {equationName} {reasonText reason})"
               | .ok equation =>
-                out := out.push s!"(EgalName {equationName} {egalIdent equationName.toString})"
+                out := out.push s!"(EgalName {equationName} {← egal equationName})"
                 out := out.push equation.atom
                 for proofs in proofTermsAtoms equation do out := out.push proofs
                 for d in equation.rhs.cited do
@@ -416,7 +428,7 @@ def exportTerms (target : Option String) : TermElabM String := do
               if let .ok ty ← (readTerm {} sourceType).run then
                 out := out.push s!"(LeanFunctionType {c} {ty.atom})"
               for eqn in read do
-                out := out.push s!"(EgalName {eqn.name} {egalIdent eqn.name.toString})"
+                out := out.push s!"(EgalName {eqn.name} {← egal eqn.name})"
                 out := out.push eqn.atom
                 for proofs in proofTermsAtoms eqn do out := out.push proofs
                 for d in eqn.rhs.cited do
@@ -436,7 +448,7 @@ def exportTerms (target : Option String) : TermElabM String := do
       j := j + 1
       let info ← getConstInfo c
       unless (out ++ lemmaRecords).any (·.startsWith s!"(EgalName {c} ") do
-        lemmaRecords := lemmaRecords.push s!"(EgalName {c} {egalIdent c.toString})"
+        lemmaRecords := lemmaRecords.push s!"(EgalName {c} {← egal c})"
       match ← (readLemma info.type).run with
       | .ok (binders, statement) =>
           lemmaRecords := lemmaRecords.push

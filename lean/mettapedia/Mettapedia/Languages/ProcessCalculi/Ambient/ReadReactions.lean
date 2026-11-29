@@ -7,6 +7,12 @@ A reaction of an unfolding of a process's root canonical block reads back as a s
 the presentation holds, along the path of ambients from the root down to the place of the reaction, the ambients the
 reaction's parts read as, and the step there leaves what the reacted block reads back as, the continuation's
 restrictions moved down that path.
+
+## References
+- L. Cardelli & A. D. Gordon (2000), *Mobile Ambients*, Theoretical Computer Science 240(1), 177–213
+  (ambient reduction rules `in`/`out`/`open`, structural congruence, and contextual closure).
+- A. D. Gordon & L. Cardelli (2003), *Equational Properties of Mobile Ambients*, Mathematical Structures in
+  Computer Science 13(3), 371–408 (equational reasoning over ambient contexts and parallel composition).
 -/
 
 set_option autoImplicit false
@@ -334,18 +340,12 @@ theorem bag_single_step {item result : Pattern} {tail : Option String}
     (step : AmbNuRawStep (.collection .hashBag [item] tail) result) :
     ∃ inner, AmbNuRawStep item inner ∧ result = .collection .hashBag [inner] none := by
   cases step with
-  | «open» i hi j hj name process content capability boundary =>
+  | «open» i hi _ hj _ _ _ _ _ | enter i hi _ hj _ _ _ _ _ _ _ _ _ =>
       have zero : i = 0 := by simpa using hi
-      subst zero
-      simp at hj
-  | enter i hi j hj name target process host k hk mover capability destination =>
-      have zero : i = 0 := by simpa using hi
-      subst zero
-      simp at hj
+      subst zero; simp at hj
   | par i hi inner =>
       have zero : i = 0 := by simpa using hi
-      subst zero
-      exact ⟨_, inner, rfl⟩
+      subst zero; exact ⟨_, inner, rfl⟩
 
 /-- **The padded reading of items steps as the bag of their padded forms does**, up to a bag of one around the
 result, for any step relation in which a bag of one steps only inside it. -/
@@ -361,11 +361,7 @@ theorem body_step_of {Step : Pattern → Pattern → Prop}
       obtain ⟨inner, innerStep, rfl⟩ := single step
       exact ⟨inner, innerStep, .inr rfl⟩
   | first :: second :: rest, _, step =>
-      have shape : padA (Prenex.body ambientBlock (first :: second :: rest)) =
-          .collection .hashBag ((first :: second :: rest).map padA) none := by
-        simp only [Prenex.body, padA, padAList_eq_map]
-      rw [shape]
-      exact ⟨result, step, .inl rfl⟩
+      exact ⟨result, by simpa only [asBag, Prenex.body, padA, padAList_eq_map] using step, .inl rfl⟩
 
 /-- **An ambient's padded content steps as the bag of its padded items does**, up to a bag of one around the
 result, for any step relation in which a bag of one steps only inside it. -/
@@ -386,50 +382,23 @@ theorem asBag_step_of {Step : Pattern → Pattern → Prop}
         exact ⟨inner, isBag ▸ innerStep, .inr rfl⟩
       · exact ⟨result, step, .inl rfl⟩
   | first :: second :: rest, _, step =>
-      have shape : padA (Prenex.body ambientBlock (first :: second :: rest)) =
-          .collection .hashBag ((first :: second :: rest).map padA) none := by
-        simp only [Prenex.body, padA, padAList_eq_map]
-      rw [shape]
-      exact ⟨result, step, .inl rfl⟩
+      exact ⟨result, by simpa only [asBag, Prenex.body, padA, padAList_eq_map] using step, .inl rfl⟩
 
 /-- **The padded reading of items steps as the bag of their padded forms does**, up to a bag of one around the
 result. -/
 theorem body_step {items : List Pattern} {result : Pattern} (nonempty : items ≠ [])
     (step : AmbNuRawStep (.collection .hashBag (items.map padA) none) result) :
     ∃ result', AmbNuRawStep (padA (Prenex.body ambientBlock items)) result' ∧
-      (result' = result ∨ result = .collection .hashBag [result'] none) := by
-  match items, nonempty, step with
-  | [item], _, step =>
-      obtain ⟨inner, innerStep, rfl⟩ := bag_single_step step
-      exact ⟨inner, innerStep, .inr rfl⟩
-  | first :: second :: rest, _, step =>
-      have shape : padA (Prenex.body ambientBlock (first :: second :: rest)) =
-          .collection .hashBag ((first :: second :: rest).map padA) none := by
-        simp only [Prenex.body, padA, padAList_eq_map]
-      rw [shape]
-      exact ⟨result, step, .inl rfl⟩
+      (result' = result ∨ result = .collection .hashBag [result'] none) :=
+  body_step_of bag_single_step nonempty step
 
 /-- **An ambient's padded content steps as the bag of its padded items does**, up to a bag of one around the
 result. -/
 theorem asBag_step {items : List Pattern} {result : Pattern} (nonempty : items ≠ [])
     (step : AmbNuRawStep (.collection .hashBag (items.map padA) none) result) :
     ∃ result', AmbNuRawStep (asBag (padA (Prenex.body ambientBlock items))) result' ∧
-      (result' = result ∨ result = .collection .hashBag [result'] none) := by
-  match items, nonempty, step with
-  | [item], _, step =>
-      simp only [Prenex.body]
-      unfold asBag
-      split
-      · rename_i elements isBag
-        obtain ⟨inner, innerStep, rfl⟩ := bag_single_step step
-        exact ⟨inner, isBag ▸ innerStep, .inr rfl⟩
-      · exact ⟨result, step, .inl rfl⟩
-  | first :: second :: rest, _, step =>
-      have shape : padA (Prenex.body ambientBlock (first :: second :: rest)) =
-          .collection .hashBag ((first :: second :: rest).map padA) none := by
-        simp only [Prenex.body, padA, padAList_eq_map]
-      rw [shape]
-      exact ⟨result, step, .inl rfl⟩
+      (result' = result ∨ result = .collection .hashBag [result'] none) :=
+  asBag_step_of bag_single_step nonempty step
 
 
 /-- What a reaction leaves comes from the components or is the marker's replacement. -/
@@ -458,6 +427,26 @@ open Mettapedia.Languages.ProcessCalculi.Ambient.Full (amb_fill amb_typed)
 open Mettapedia.Languages.ProcessCalculi.Ambient.Decoding (restricts_body_middle restricts_amb_equivalent decode_typed
   decode_object reaches_unique unkept_beside eq_of_filter_length_le_one size_add_elsewhere variable_typed
   placeAt_ofMarker triple_inv forall₂_middle)
+
+private theorem padA_equiv_symm {bound : List TypeExpr} {item : Pattern}
+    (typed : HasType ambientCoreCalc free bound item procType) (obj : isObjectPattern item = true) :
+    ProcEquiv ambientCoreCalc ambientBlock free bound (padA item) item :=
+  Relation.EqvGen.symm _ _ (padA_equivalent (size item + 1) (Nat.lt_succ_self _) typed obj)
+
+private theorem padA_forall₂ {bound : List TypeExpr} {items : List Pattern}
+    (itemsMembers : Members ambientCoreCalc ambientBlock free bound items)
+    (itemsObjects : ∀ item ∈ items, isObjectPattern item = true) :
+    List.Forall₂ (ProcEquiv ambientCoreCalc ambientBlock free bound) (items.map padA) items :=
+  List.forall₂_map_left_iff.mpr (List.forall₂_same.mpr fun item inItems =>
+    padA_equiv_symm (itemsMembers item inItems) (itemsObjects item inItems))
+
+private theorem padA_members {bound : List TypeExpr} {items : List Pattern}
+    (itemsMembers : Members ambientCoreCalc ambientBlock free bound items)
+    (itemsObjects : ∀ item ∈ items, isObjectPattern item = true) :
+    Members ambientCoreCalc ambientBlock free bound (items.map padA) := by
+  intro item inItems
+  obtain ⟨original, originalIn, rfl⟩ := List.mem_map.mp inItems
+  exact padA_typed (itemsMembers original originalIn) (itemsObjects original originalIn)
 
 /-- A place a reach starts from holds a component, when it holds one where the reach ends there. -/
 theorem Reaches.occupied {components : List Pattern} {place target : Pattern} (reached : Reaches components place target)
@@ -762,43 +751,25 @@ theorem path_step_of {bound : List TypeExpr} {count : Nat} {components : List Pa
         exact forall₂_middle (fun _ => .refl _) middleRelated _ _
       -- the source's result: the stepped item beside the other items, padded
       have restIs : ((readPlaced (g + 3) parent list).map padA).eraseIdx (beforeRead.map padA).length =
-          beforeRead.map padA ++ afterRead.map padA := by
-        rw [itemsSplit, List.eraseIdx_append_of_length_le (Nat.le_refl _), Nat.sub_self, List.eraseIdx_cons_zero]
+          (beforeRead ++ afterRead).map padA := by
+        rw [itemsSplit, List.eraseIdx_append_of_length_le (Nat.le_refl _), Nat.sub_self, List.eraseIdx_cons_zero,
+          List.map_append]
       rw [restIs]
-      have paddedRelated : ∀ items : List Pattern, Members ambientCoreCalc ambientBlock free bound items →
-          (∀ item ∈ items, isObjectPattern item = true) →
-          List.Forall₂ (ProcEquiv ambientCoreCalc ambientBlock free bound) (items.map padA) items := by
-        intro items itemsMembers itemsObjects
-        refine List.forall₂_map_left_iff.mpr (List.forall₂_same.mpr fun item inItems => ?_)
-        exact Relation.EqvGen.symm _ _ (padA_equivalent (size item + 1) (Nat.lt_succ_self _)
-          (itemsMembers item inItems) (itemsObjects item inItems))
-      have beforeObjects : ∀ item ∈ beforeRead, isObjectPattern item = true := fun item inBefore =>
-        sourceObjects item (by rw [sourceIs]; exact List.mem_append_left _ inBefore)
-      have afterObjects : ∀ item ∈ afterRead, isObjectPattern item = true := fun item inAfter =>
-        sourceObjects item (by rw [sourceIs]; exact List.mem_append_right _ (List.mem_cons_of_mem _ inAfter))
+      have aroundMembers := beforeMembers.append afterMembers
+      have aroundObjects : ∀ item ∈ beforeRead ++ afterRead, isObjectPattern item = true := fun item inItems =>
+        sourceObjects item (by
+          rw [sourceIs]
+          exact (List.mem_append.mp inItems).elim (List.mem_append_left _) (fun h => List.mem_append_right _ (List.mem_cons_of_mem _ h)))
       have paddedMembers : Members ambientCoreCalc ambientBlock free bound
-          (stepped :: (beforeRead.map padA ++ afterRead.map padA)) := by
-        intro item inItems
-        rcases List.mem_cons.mp inItems with rfl | inRest
-        · exact steppedTyped
-        · rcases List.mem_append.mp inRest with inBefore | inAfter
-          · obtain ⟨original, originalIn, rfl⟩ := List.mem_map.mp inBefore
-            exact padA_typed (beforeMembers original originalIn) (beforeObjects original originalIn)
-          · obtain ⟨original, originalIn, rfl⟩ := List.mem_map.mp inAfter
-            exact padA_typed (afterMembers original originalIn) (afterObjects original originalIn)
+          (stepped :: (beforeRead ++ afterRead).map padA) :=
+        Members.cons steppedTyped (padA_members aroundMembers aroundObjects)
       have sourceSide : ProcEquiv ambientCoreCalc ambientBlock free bound
-          (.collection .hashBag (stepped :: (beforeRead.map padA ++ afterRead.map padA)) none)
-          (Prenex.body ambientBlock (beforeRead ++ stepped :: afterRead)) := by
-        refine .trans _ _ _ (bag_body_equivalent (language := ambientCoreCalc) (block := ambientBlock) paddedMembers) ?_
-        refine .trans _ _ _ (body_congr (second := stepped :: (beforeRead ++ afterRead))
-          paddedMembers (.cons (.refl _) ?_)) ?_
-        · rw [← List.map_append]
-          exact paddedRelated _ (beforeMembers.append afterMembers) fun item inItems => by
-            rcases List.mem_append.mp inItems with inBefore | inAfter
-            · exact beforeObjects item inBefore
-            · exact afterObjects item inAfter
-        · exact body_perm_equivalent (Members.cons steppedTyped (beforeMembers.append afterMembers))
-            List.perm_middle.symm
+          (.collection .hashBag (stepped :: (beforeRead ++ afterRead).map padA) none)
+          (Prenex.body ambientBlock (beforeRead ++ stepped :: afterRead)) :=
+        .trans _ _ _ (bag_body_equivalent (language := ambientCoreCalc) (block := ambientBlock) paddedMembers)
+          (.trans _ _ _ (body_congr (second := stepped :: (beforeRead ++ afterRead)) paddedMembers
+            (.cons (.refl _) (padA_forall₂ aroundMembers aroundObjects)))
+            (body_perm_equivalent (Members.cons steppedTyped aroundMembers) List.perm_middle.symm))
       exact .trans _ _ _ sourceSide (Relation.EqvGen.symm _ _ targetSide)
 
 
@@ -1221,28 +1192,23 @@ theorem open_local {bound : List TypeExpr} {count : Nat} {components : List Patt
     exact .refl _
   have sourceMembers : Members ambientCoreCalc ambientBlock free bound
       (padA continuationRead :: asBag (padA content) :: others.map (padA ∘ readS)) := by
-    intro item inItems
-    simp only [List.mem_cons] at inItems
-    rcases inItems with rfl | rfl | inRest
-    · exact padA_typed continuationTyped continuationObject
-    · exact (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.SortedEquiv.typed_iff
-        (asBag_equivalent (padA_typed contentTyped contentObject))).mp (padA_typed contentTyped contentObject)
-    · obtain ⟨original, inOthers, rfl⟩ := List.mem_map.mp inRest
-      exact padA_typed (readSTyped original inOthers) (readSObject original)
+    have restPad : others.map (padA ∘ readS) = (others.map readS).map padA := (List.map_map).symm
+    rw [restPad]
+    exact Members.cons (padA_typed continuationTyped continuationObject)
+      (Members.cons ((Mettapedia.GSLT.LanguageDef.RestrictionBlocks.SortedEquiv.typed_iff
+        (asBag_equivalent (padA_typed contentTyped contentObject))).mp (padA_typed contentTyped contentObject))
+        (padA_members (fun item h => keptMembers item (List.mem_cons_of_mem _ h))
+          (fun item h => by obtain ⟨o, _, rfl⟩ := List.mem_map.mp h; exact readSObject o)))
   have sourceSide : ProcEquiv ambientCoreCalc ambientBlock free bound
       (.collection .hashBag (padA continuationRead :: asBag (padA content) :: others.map (padA ∘ readS)) none)
-      (Prenex.body ambientBlock (continuationRead :: content :: others.map readS)) := by
-    refine .trans _ _ _ (bag_body_equivalent (language := ambientCoreCalc) (block := ambientBlock) sourceMembers) ?_
-    refine body_congr sourceMembers (.cons ?_ (.cons ?_ ?_))
-    · exact Relation.EqvGen.symm _ _ (padA_equivalent (size continuationRead + 1) (Nat.lt_succ_self _)
-        continuationTyped continuationObject)
-    · exact Relation.EqvGen.symm _ _ (.trans _ _ _
-        (padA_equivalent (size content + 1) (Nat.lt_succ_self _) contentTyped contentObject)
-        (asBag_equivalent (padA_typed contentTyped contentObject)))
-    · refine List.forall₂_map_left_iff.mpr (List.forall₂_map_right_iff.mpr (List.forall₂_same.mpr fun component
-        inOthers => ?_))
-      exact Relation.EqvGen.symm _ _ (padA_equivalent (size (readS component) + 1) (Nat.lt_succ_self _)
-        (readSTyped component inOthers) (readSObject component))
+      (Prenex.body ambientBlock (continuationRead :: content :: others.map readS)) :=
+    .trans _ _ _ (bag_body_equivalent (language := ambientCoreCalc) (block := ambientBlock) sourceMembers)
+      (body_congr sourceMembers (.cons (padA_equiv_symm continuationTyped continuationObject)
+        (.cons (.trans _ _ _ (Relation.EqvGen.symm _ _ (asBag_equivalent (padA_typed contentTyped contentObject)))
+            (padA_equiv_symm contentTyped contentObject))
+          (by rw [show others.map (padA ∘ readS) = (others.map readS).map padA from (List.map_map).symm]
+              exact padA_forall₂ (fun item h => keptMembers item (List.mem_cons_of_mem _ h))
+                (fun item h => by obtain ⟨o, _, rfl⟩ := List.mem_map.mp h; exact readSObject o)))))
   exact .trans _ _ _ sourceSide (Relation.EqvGen.symm _ _ targetSide)
 
 

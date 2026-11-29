@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 import Mettapedia.OSLF.MeTTaIL.Engine
 import Mettapedia.GSLT.LanguageDef.CollectionReadRelation
 import Mettapedia.Languages.Micromath.Kernel
@@ -23,11 +24,21 @@ namespace Mettapedia.Languages.Micromath.ModuleControls
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 open Mettapedia.OSLF.MeTTaIL.Syntax
+open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 #module_file "../../../../../metta/gslt/module/MicromathKernel.module"
 #module_roundtrip MicromathKernel
 
-def authored : LanguageDef := MicromathKernel.language.toOption.get (by decide)
+private instance : DecidableEq LanguageDef := fun first second => by
+  cases first
+  cases second
+  exact decidable_of_iff' _ (Iff.of_eq (LanguageDef.mk.injEq _ _ _ _ _ _ _ _ _ _))
+
+/-- The authored module, elaborated: its computed data, checked against the elaboration by the kernel
+(`authored_loaded`), so that the executions below evaluate the rules and not the elaboration. -/
+def authored : LanguageDef := module_language_view% MicromathKernel.language.toOption
+
+theorem authored_loaded : MicromathKernel.language.toOption = some authored := by decide +kernel
 def sub1 : RewriteRule := authored.rewrites[3]'(by decide)
 #guard sub1.name == "Sub1"
 def sub2 : RewriteRule := authored.rewrites[4]'(by decide)
@@ -36,7 +47,9 @@ def sub2 : RewriteRule := authored.rewrites[4]'(by decide)
 def x : Pattern := .apply "X" []
 def y : Pattern := .apply "Y" []
 def eq (out f left right : Pattern) : Pattern := .apply "EQ" [out, f, left, right]
-def store (claims : List Pattern) : Pattern := .apply "Store" [.collection .hashSet claims none]
+/-- A store of claims, as a term of the language: `Store` is a bare constructor, so a store is the bare set of its
+claims. -/
+def store (claims : List Pattern) : Pattern := .collection .hashSet claims none
 
 def main : Claim := projectionSecond 1 0
 def side : Claim := projectionFirst 1 0
@@ -62,23 +75,23 @@ def fourDistinctRows : Pattern :=
 The rule retains the authored field equations but mutates reads into takes. -/
 def consumingMutation : RewriteRule := { sub1 with
   premises := []
-  left := .apply "Store" [.collection .hashSet
+  left := .collection .hashSet
     [eq (.fvar "x") (.fvar "t") (.fvar "u") (.fvar "w"),
      eq (.fvar "u1") (.fvar "u") (.fvar "a") (.fvar "b"),
      eq (.fvar "w1") (.fvar "w") (.fvar "a") (.fvar "b"),
-     eq (.fvar "x1") (.fvar "x") (.fvar "a") (.fvar "b")] (some "rest")]
-  right := .apply "Store" [.collection .hashSet
+     eq (.fvar "x1") (.fvar "x") (.fvar "a") (.fvar "b")] (some "rest")
+  right := .collection .hashSet
     [eq (.fvar "x") (.fvar "t") (.fvar "u") (.fvar "w"),
      eq (.fvar "u1") (.fvar "u") (.fvar "a") (.fvar "b"),
      eq (.fvar "w1") (.fvar "w") (.fvar "a") (.fvar "b"),
      eq (.fvar "x1") (.fvar "x") (.fvar "a") (.fvar "b"),
-     eq (.fvar "x1") (.fvar "t") (.fvar "u1") (.fvar "w1")] (some "rest")] }
+     eq (.fvar "x1") (.fvar "t") (.fvar "u1") (.fvar "w1")] (some "rest") }
 
 /-- Mutation of only the collection tag reconstructs the former bag/set
 mismatch while preserving the actual module's field patterns. -/
 def bagKindMutation : RewriteRule := { consumingMutation with
   left := match consumingMutation.left with
-    | .apply head [.collection _ claims rest] => .apply head [.collection .hashBag claims rest]
+    | .collection _ claims rest => .collection .hashBag claims rest
     | other => other }
 
 /-- The conclusion is genuinely new, so refusing this selected inference

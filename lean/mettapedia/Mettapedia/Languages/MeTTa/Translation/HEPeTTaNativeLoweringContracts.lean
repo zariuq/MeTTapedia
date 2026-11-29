@@ -15,16 +15,25 @@ open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 
 Contracts for the native-first HE to PeTTa lowering boundary. The decidable
 predicates identify when lowering may use native PeTTa directly and when it
-must keep the compatibility path. The constructor-matching bridge connects
-actual PeTTa selection to the HE query matcher and one complete pending-tuple
-readout. The complete clause-frontier comparison additionally preserves open
-caller constraints, fresh instances, source-copy multiplicity and pending
-caller work. Reached-store refinement laws preserve and reflect the next
-sibling match, and certified materialization preserves one joint observation
-of the entire pending packet after that refinement. Complete clause selection
-uses agreement on solutions, so the same law applies after a preceding child
-changes the constraint representation. These laws do not assert recursive
-whole-program adequacy.
+must keep the compatibility path.
+
+The constructor-matching and clause-frontier bridge is grounded in:
+- first-order equational solution theories and variable standardization apart
+  (Robinson 1965, *A Machine-Oriented Logic Based on the Resolution Principle*,
+  JACM 12(1), 23–41; Lassez, Maher & Marriott 1988, *Unification Revisited*,
+  LNCS 306),
+- clause selection and continuation constraint stores (Warren 1983, *An Abstract
+  Prolog Instruction Set*; Apt 1997, *From Logic Programming to Prolog*), and
+- observational equivalence of constraint stores modulo projection onto pending
+  observable packets (Jaffar & Maher 1994, *Constraint Logic Programming: A Survey*,
+  JLP 19–20, 503–581; Danvy 2004, *On Evaluation Contexts, Continuations, and the
+  Rest of the Computation*).
+
+The complete clause-frontier comparison preserves open caller constraints, fresh
+instances, source-copy multiplicity, and pending caller work. Reached-store
+refinement laws preserve and reflect the next sibling match, and certified
+materialization preserves one joint observation of the entire pending packet
+after that refinement. These laws do not assert recursive whole-program adequacy.
 -/
 
 namespace Mettapedia.Languages.MeTTa.Translation
@@ -196,39 +205,8 @@ def d4GuardedImplicationTruthRule : Atom :=
                               .expression [.symbol "=-he", .var "$cause", .symbol "T"]]]]],
               .expression [.symbol "empty"]]]]
 
-def guardedImplicationTruthRuleShape : Atom → Bool
-  | .expression
-      [.symbol "=", .expression [.symbol "=-he", .var "$type", .symbol "T"],
-        .expression
-          [.symbol "let", .var "$direct",
-            .expression
-              [.symbol "collapse",
-                .expression
-                  [.symbol "match", .symbol "&self",
-                    .expression [.symbol ":", .var "$witness", .var "$type"],
-                    .symbol "T"]],
-            .expression
-              [.symbol "if",
-                .expression [.symbol "==", .var "$direct", .expression []],
-                .expression
-                  [.symbol "let", .var "$cause",
-                    .expression
-                      [.symbol "match", .symbol "&self",
-                        .expression
-                          [.symbol ":", .var "$impl",
-                            .expression [.symbol "->", .var "$cause", .var "$type"]],
-                        .var "$cause"],
-                    .expression
-                      [.symbol "if",
-                        .expression [.symbol "==", .var "$cause", .var "$type"],
-                        .expression [.symbol "empty"],
-                        .expression
-                          [.symbol "call-or-inert",
-                            .expression
-                              [.symbol "quote",
-                                .expression [.symbol "=-he", .var "$cause", .symbol "T"]]]]],
-                .expression [.symbol "empty"]]]] => true
-  | _ => false
+def guardedImplicationTruthRuleShape (atom : Atom) : Bool :=
+  atom == d4GuardedImplicationTruthRule
 
 def intAtom (n : Int) : Atom := .grounded (.int n)
 
@@ -415,23 +393,53 @@ theorem petta_accepted_iff_he_candidate (incoming : HE.Bindings) (query pattern 
     obtain ⟨old,new⟩ := (solves_append_equation _ _ _ _).mp solved
     exact ⟨_,.accepted environment old new⟩
 
+private theorem read_eq_fun (environment : Environment) :
+    read environment =
+      HE.Spec.Type.RuntimeRefinement.applyTypeValuation (fun name => decode (environment name)) :=
+  funext (read_eq_applyTypeValuation environment)
+
+private theorem refinement_none_iff_not_some (eqs : Equations) (left right : Atom) :
+    Refinement eqs left right none ↔ ¬∃ after, Refinement eqs left right (some after) := by
+  constructor
+  · intro refused ⟨_, accepted⟩
+    cases refused with
+    | refused absent =>
+        cases accepted with
+        | accepted environment old new => exact absent ⟨environment, old, new⟩
+  · intro absent
+    exact Refinement.refused fun ⟨environment, old, new⟩ => absent ⟨_, .accepted environment old new⟩
+
+private theorem observedTuples_image {incoming : HE.Bindings} {before : Equations}
+    {xs ys xs' ys' : List Atom} (f : List Atom → List Atom)
+    (related : HE.Spec.Bindings.ScopeObservation.observedTuples incoming xs = solutionTuples before ys)
+    (hxs : ∀ v, xs'.map (HE.Spec.Type.RuntimeRefinement.applyTypeValuation v) =
+      f (xs.map (HE.Spec.Type.RuntimeRefinement.applyTypeValuation v)))
+    (hys : ∀ e, ys'.map (read e) = f (ys.map (read e))) :
+    HE.Spec.Bindings.ScopeObservation.observedTuples incoming xs' = solutionTuples before ys' := by
+  ext values; constructor
+  · rintro ⟨v, model, rfl⟩
+    have hmem : xs.map (HE.Spec.Type.RuntimeRefinement.applyTypeValuation v) ∈ solutionTuples before ys :=
+      related ▸ ⟨v, model, rfl⟩
+    obtain ⟨e, solved, hsame⟩ := hmem
+    exact ⟨e, solved, (hys e).trans ((congrArg f hsame).trans (hxs v).symm)⟩
+  · rintro ⟨e, model, rfl⟩
+    have hmem : ys.map (read e) ∈ HE.Spec.Bindings.ScopeObservation.observedTuples incoming xs :=
+      related.symm ▸ ⟨e, model, rfl⟩
+    obtain ⟨v, solved, hsame⟩ := hmem
+    exact ⟨v, solved, (hxs v).trans ((congrArg f hsame).trans (hys e).symm)⟩
+
+private theorem forall₂_map_eq {α β γ : Type*} {r : α → β → Prop} {f : α → γ} {g : β → γ}
+    (h : ∀ a b, r a b → f a = g b) : ∀ {xs ys}, List.Forall₂ r xs ys → xs.map f = ys.map g
+  | _, _, .nil => rfl
+  | _, _, .cons h1 h2 => congrArg₂ List.cons (h _ _ h1) (forall₂_map_eq h h2)
+
 /-- A refused PeTTa attempt is precisely absence of any satisfiable HE source
 candidate at that same fresh instance. Budget exhaustion is not involved. -/
 theorem petta_refused_iff_no_he_candidate (incoming : HE.Bindings) (query pattern : Atom) :
     Refinement (HE.Spec.Type.Presentation.BindingTheory.bindingAtomEquations incoming)
         query pattern none ↔
-      ¬∃ output, HE.Spec.Eval.Steps.UnifyCandidateRel query pattern incoming output := by
-  rw [← petta_accepted_iff_he_candidate]
-  constructor
-  · intro refused ⟨after,accepted⟩
-    cases refused with
-    | refused absent =>
-        cases accepted with
-        | accepted environment old new => exact absent ⟨environment,old,new⟩
-  · intro absent
-    apply Refinement.refused
-    rintro ⟨environment,old,new⟩
-    exact absent ⟨_,.accepted environment old new⟩
+      ¬∃ output, HE.Spec.Eval.Steps.UnifyCandidateRel query pattern incoming output :=
+  (refinement_none_iff_not_some _ _ _).trans (not_congr (petta_accepted_iff_he_candidate incoming query pattern))
 
 /-- A continuation starts in the theory reached by its head. The PeTTa
 equations need not be the literal encoding of the HE record: all aliases
@@ -460,17 +468,9 @@ theorem petta_reached_accepted_iff_he_candidate
     (∃ after, Refinement before query pattern (some after)) ↔
       ∃ output, HE.Spec.Eval.Steps.UnifyCandidateRel query pattern incoming output := by
   rw [← petta_accepted_iff_he_candidate]
-  constructor
-  · rintro ⟨_,accepted⟩
-    cases accepted with
-    | accepted environment old new =>
-        exact ⟨_,.accepted environment
-          ((solves_binding_equations environment incoming).mpr ((related environment).mpr old)) new⟩
-  · rintro ⟨_,accepted⟩
-    cases accepted with
-    | accepted environment old new =>
-        exact ⟨_,.accepted environment
-          ((related environment).mp ((solves_binding_equations environment incoming).mp old)) new⟩
+  constructor <;> rintro ⟨_, ⟨env, old, new⟩⟩
+  · exact ⟨_, .accepted env ((solves_binding_equations env incoming).mpr ((related env).mpr old)) new⟩
+  · exact ⟨_, .accepted env ((related env).mp ((solves_binding_equations env incoming).mp old)) new⟩
 
 /-- A successful source refinement constructs the next HE candidate and
 the full reached-store relation required by the following continuation.
@@ -497,18 +497,9 @@ theorem petta_reached_refused_iff_no_he_candidate
       (fun name => decode (environment name)) incoming ↔ Solves environment before)
     (query pattern : Atom) :
     Refinement before query pattern none ↔
-      ¬∃ output, HE.Spec.Eval.Steps.UnifyCandidateRel query pattern incoming output := by
-  rw [← petta_reached_accepted_iff_he_candidate related]
-  constructor
-  · intro refused ⟨_,accepted⟩
-    cases refused with
-    | refused absent =>
-        cases accepted with
-        | accepted environment old new => exact absent ⟨environment,old,new⟩
-  · intro absent
-    apply Refinement.refused
-    rintro ⟨environment,old,new⟩
-    exact absent ⟨_,.accepted environment old new⟩
+      ¬∃ output, HE.Spec.Eval.Steps.UnifyCandidateRel query pattern incoming output :=
+  (refinement_none_iff_not_some _ _ _).trans
+    (not_congr (petta_reached_accepted_iff_he_candidate related query pattern))
 
 /-- The whole pending packet is read in one model. It may include caller
 variables, already returned values and unevaluated siblings, with repeated
@@ -520,20 +511,15 @@ theorem reached_pending_observations
     (pending : List Atom) :
     HE.Spec.Bindings.ScopeObservation.observedTuples bindings pending =
       solutionTuples source pending := by
-  ext values
-  constructor
+  ext values; constructor
   · rintro ⟨valuation,model,returned⟩
     let environment : Environment := fun name => encode (valuation name)
-    have same : (fun name => decode (environment name)) = valuation := by
-      funext name
-      exact decode_encode (valuation name)
+    have same : (fun name => decode (environment name)) = valuation := funext fun n => decode_encode _
     refine ⟨environment,(related environment).mp (by simpa only [same] using model),?_⟩
-    rw [show read environment = _ from funext (read_eq_applyTypeValuation environment),same]
-    exact returned
+    rw [read_eq_fun, same]; exact returned
   · rintro ⟨environment,model,returned⟩
     exact ⟨fun name => decode (environment name),(related environment).mpr model,
-      by simpa only [show read environment = _ from
-        funext (read_eq_applyTypeValuation environment)] using returned⟩
+      by simpa only [read_eq_fun] using returned⟩
 
 /-- Assembling an evaluated prefix preserves its correlations with the
 remaining packet. The two prefixes may use different private names, but
@@ -546,36 +532,10 @@ theorem joint_packet_assemble_prefix
       solutionTuples before (sourcePrefix ++ sourcePending)) :
     HE.Spec.Bindings.ScopeObservation.observedTuples incoming (.expression prefixValues :: pending) =
       solutionTuples before (.expression sourcePrefix :: sourcePending) := by
-  have expressionRead (environment : Environment) (atoms : List Atom) :
-      read environment (.expression atoms) = .expression (atoms.map (read environment)) := by
-    simp only [read_eq_applyTypeValuation,HE.Spec.Type.RuntimeRefinement.applyTypeValuation]
-    exact congrArg Atom.expression (List.map_congr_left fun atom _ =>
-      (read_eq_applyTypeValuation environment atom).symm)
-  ext values
-  constructor
-  · rintro ⟨valuation,model,returned⟩
-    have packet : (prefixValues ++ pending).map
-        (HE.Spec.Type.RuntimeRefinement.applyTypeValuation valuation) ∈
-        solutionTuples before (sourcePrefix ++ sourcePending) := by
-      rw [← related]
-      exact ⟨valuation,model,rfl⟩
-    obtain ⟨environment,solved,same⟩ := packet
-    simp only [List.map_append] at same
-    obtain ⟨first,last⟩ := List.append_inj same (by simpa only [List.length_map] using lengths.symm)
-    refine ⟨environment,solved,?_⟩
-    simpa only [List.map_cons,expressionRead,
-      HE.Spec.Type.RuntimeRefinement.applyTypeValuation,first,last] using returned
-  · rintro ⟨environment,model,returned⟩
-    have packet : (sourcePrefix ++ sourcePending).map (read environment) ∈
-        HE.Spec.Bindings.ScopeObservation.observedTuples incoming (prefixValues ++ pending) := by
-      rw [related]
-      exact ⟨environment,model,rfl⟩
-    obtain ⟨valuation,solved,same⟩ := packet
-    simp only [List.map_append] at same
-    obtain ⟨first,last⟩ := List.append_inj same (by simpa only [List.length_map] using lengths)
-    refine ⟨valuation,solved,?_⟩
-    simpa only [List.map_cons,expressionRead,
-      HE.Spec.Type.RuntimeRefinement.applyTypeValuation,first,last] using returned
+  refine observedTuples_image (fun l => .expression (l.take prefixValues.length) :: l.drop prefixValues.length)
+    related ?_ ?_
+  · intro v; simp [HE.Spec.Type.RuntimeRefinement.applyTypeValuation]
+  · intro e; simp [read_eq_fun, HE.Spec.Type.RuntimeRefinement.applyTypeValuation, lengths]
 
 /-- A fresh destination may replace any coordinate after an evaluated prefix.
 The complete prefix, value and pending caller share one model throughout. -/
@@ -592,57 +552,35 @@ theorem private_destination_joint_prefix
       (sourcePrefix ++ sourceValue :: sourcePending)) :
     HE.Spec.Bindings.ScopeObservation.observedTuples incoming (prefixValues ++ value :: pending) =
       solutionTuples (before ++ [(sourceValue,.var name)]) (sourcePrefix ++ .var name :: sourcePending) := by
-  rw [related]
-  ext values
-  constructor
+  rw [related]; ext values; constructor
   · rintro ⟨environment,model,returned⟩
     let extended : Environment := Function.update environment name (encode (read environment sourceValue))
+    have updNe {k} (h : k ≠ name) : decode (extended k) = decode (environment k) :=
+      congrArg decode (Function.update_of_ne h _ environment)
     have keeps (atom : Atom) (absent : name ∉ HE.Spec.Type.Presentation.TypeSubst.typeVars atom) :
         read extended atom = read environment atom := by
-      rw [read_eq_applyTypeValuation extended atom,read_eq_applyTypeValuation environment atom]
-      apply HE.Spec.Bindings.ScopeObservation.applyTypeValuation_congr_of_typeVars
-      intro key present
-      have different : key ≠ name := by
-        intro same
-        exact absent (same ▸ present)
-      exact congrArg decode (Function.update_of_ne different
-        (encode (read environment sourceValue)) environment)
+      rw [read_eq_applyTypeValuation, read_eq_applyTypeValuation]
+      exact HE.Spec.Bindings.ScopeObservation.applyTypeValuation_congr_of_typeVars atom fun k hk =>
+        updNe fun h => absent (h ▸ hk)
     have samePacket : (sourcePrefix ++ sourceValue :: sourcePending).map (read extended) =
         (sourcePrefix ++ sourceValue :: sourcePending).map (read environment) := by
-      simp only [show read extended = _ from funext (read_eq_applyTypeValuation extended),
-        show read environment = _ from funext (read_eq_applyTypeValuation environment)]
-      apply HE.Spec.Bindings.ScopeObservation.applyTypeValuationList_congr_of_typeVars
-      intro key present
-      have different : key ≠ name := by
-        intro same
-        exact packetFresh (same ▸ present)
-      exact congrArg decode (Function.update_of_ne different
-        (encode (read environment sourceValue)) environment)
+      rw [read_eq_fun, read_eq_fun]
+      exact HE.Spec.Bindings.ScopeObservation.applyTypeValuationList_congr_of_typeVars _ fun k hk =>
+        updNe fun h => packetFresh (h ▸ hk)
     have destination : read extended (.var name) = read environment sourceValue := by
-      rw [read_eq_applyTypeValuation extended (.var name)]
-      simp only [HE.Spec.Type.RuntimeRefinement.applyTypeValuation]
-      change decode (Function.update environment name
-        (encode (read environment sourceValue)) name) = read environment sourceValue
-      exact (congrArg decode (Function.update_self name
-        (encode (read environment sourceValue)) environment)).trans (decode_encode _)
-    have valueFresh : name ∉ HE.Spec.Type.Presentation.TypeSubst.typeVars sourceValue := by
-      intro used
-      exact packetFresh (HE.Spec.Type.Presentation.Freshness.typeVars_mem_typeVarsList_of_mem
-        (List.mem_append_right sourcePrefix List.mem_cons_self) name used)
+      rw [read_eq_applyTypeValuation]
+      simp only [HE.Spec.Type.RuntimeRefinement.applyTypeValuation, extended]
+      exact (congrArg decode (Function.update_self name _ environment)).trans (decode_encode _)
     have equation : read extended sourceValue = read extended (.var name) :=
-      (keeps sourceValue valueFresh).trans destination.symm
-    refine ⟨extended,(solves_append_equation _ _ _ _).mpr ⟨?_,equation⟩,?_⟩
-    · intro pair member
-      rw [keeps pair.1 (storeFresh pair member).1,keeps pair.2 (storeFresh pair member).2]
-      exact model pair member
-    · have swapped : (sourcePrefix ++ .var name :: sourcePending).map (read extended) =
-          (sourcePrefix ++ sourceValue :: sourcePending).map (read extended) := by
-        simp only [List.map_append,List.map_cons,equation]
-      exact swapped.trans (samePacket.trans returned)
+      (keeps sourceValue fun used => packetFresh
+        (HE.Spec.Type.Presentation.Freshness.typeVars_mem_typeVarsList_of_mem
+          (List.mem_append_right sourcePrefix List.mem_cons_self) name used)).trans destination.symm
+    refine ⟨extended,(solves_append_equation _ _ _ _).mpr ⟨fun pair m => ?_,equation⟩,?_⟩
+    · rw [keeps pair.1 (storeFresh pair m).1, keeps pair.2 (storeFresh pair m).2]; exact model pair m
+    · simpa only [List.map_append, List.map_cons, equation] using samePacket.trans returned
   · rintro ⟨environment,model,returned⟩
     obtain ⟨previous,equation⟩ := (solves_append_equation _ _ _ _).mp model
-    refine ⟨environment,previous,?_⟩
-    simpa only [List.map_append,List.map_cons,equation] using returned
+    exact ⟨environment,previous,by simpa only [List.map_append,List.map_cons,equation] using returned⟩
 
 /-- Introducing a fresh destination preserves the joint returned-value and
 caller packet. Incoming stores may differ outside that packet. -/
@@ -675,53 +613,35 @@ theorem petta_joint_refinement
         solutionTuples after sourcePending := by
   cases accepted with
   | accepted environment old equation =>
-      have sourcePacket :
-          (sourceLeft :: sourceRight :: sourcePending).map (read environment) ∈
-            HE.Spec.Bindings.ScopeObservation.observedTuples incoming
-              (left :: right :: pending) := by
-        rw [related]
-        exact ⟨environment,old,rfl⟩
-      obtain ⟨valuation,model,packet⟩ := sourcePacket
+      obtain ⟨valuation,model,packet⟩ : (sourceLeft :: sourceRight :: sourcePending).map (read environment) ∈
+          HE.Spec.Bindings.ScopeObservation.observedTuples incoming (left :: right :: pending) :=
+        related.symm ▸ ⟨environment,old,rfl⟩
       simp only [List.map_cons,List.cons.injEq] at packet
-      have heEquation := packet.1.trans (equation.trans packet.2.1.symm)
       let heEnvironment : Environment := fun name => encode (valuation name)
-      have heOld : Solves heEnvironment
-          (HE.Spec.Type.Presentation.BindingTheory.bindingAtomEquations incoming) := by
-        apply (solves_binding_equations _ _).mpr
-        simpa only [heEnvironment,decode_encode] using model
-      have heNew : read heEnvironment left = read heEnvironment right := by
-        rw [read_eq_applyTypeValuation heEnvironment left,
-          read_eq_applyTypeValuation heEnvironment right]
-        simpa only [heEnvironment,decode_encode] using heEquation
       obtain ⟨output,candidate⟩ := (petta_accepted_iff_he_candidate incoming left right).mp
-        ⟨_,Refinement.accepted heEnvironment heOld heNew⟩
+        ⟨_,Refinement.accepted heEnvironment
+          ((solves_binding_equations _ _).mpr (by simpa only [heEnvironment,decode_encode] using model))
+          (by rw [read_eq_applyTypeValuation, read_eq_applyTypeValuation]
+              simpa only [heEnvironment,decode_encode] using packet.1.trans (equation.trans packet.2.1.symm))⟩
       refine ⟨output,candidate,?_⟩
-      ext values
-      constructor
+      ext values; constructor
       · rintro ⟨reached,reachedModel,returned⟩
         obtain ⟨matched,incomingModel⟩ := (candidate.solutions reached).mp reachedModel
-        have observed : (left :: right :: pending).map
+        obtain ⟨source,sourceModel,sp⟩ : (left :: right :: pending).map
             (HE.Spec.Type.RuntimeRefinement.applyTypeValuation reached) ∈
-            solutionTuples before (sourceLeft :: sourceRight :: sourcePending) := by
-          rw [← related]
-          exact ⟨reached,incomingModel,rfl⟩
-        obtain ⟨source,sourceModel,sourcePacket⟩ := observed
-        simp only [List.map_cons,List.cons.injEq] at sourcePacket
-        refine ⟨source,(solves_append_equation _ _ _ _).mpr
-          ⟨sourceModel,sourcePacket.1.trans (matched.trans sourcePacket.2.1.symm)⟩,
-          sourcePacket.2.2.trans returned⟩
+            solutionTuples before (sourceLeft :: sourceRight :: sourcePending) :=
+          related ▸ ⟨reached,incomingModel,rfl⟩
+        simp only [List.map_cons,List.cons.injEq] at sp
+        exact ⟨source,(solves_append_equation _ _ _ _).mpr
+          ⟨sourceModel,sp.1.trans (matched.trans sp.2.1.symm)⟩, sp.2.2.trans returned⟩
       · rintro ⟨source,sourceModel,returned⟩
         obtain ⟨incomingModel,matched⟩ := (solves_append_equation _ _ _ _).mp sourceModel
-        have observed : (sourceLeft :: sourceRight :: sourcePending).map (read source) ∈
-            HE.Spec.Bindings.ScopeObservation.observedTuples incoming
-              (left :: right :: pending) := by
-          rw [related]
-          exact ⟨source,incomingModel,rfl⟩
-        obtain ⟨reached,reachedModel,reachedPacket⟩ := observed
-        simp only [List.map_cons,List.cons.injEq] at reachedPacket
+        obtain ⟨reached,reachedModel,rp⟩ : (sourceLeft :: sourceRight :: sourcePending).map (read source) ∈
+            HE.Spec.Bindings.ScopeObservation.observedTuples incoming (left :: right :: pending) :=
+          related.symm ▸ ⟨source,incomingModel,rfl⟩
+        simp only [List.map_cons,List.cons.injEq] at rp
         exact ⟨reached,(candidate.solutions reached).mpr
-          ⟨reachedPacket.1.trans (matched.trans reachedPacket.2.1.symm),reachedModel⟩,
-          reachedPacket.2.2.trans returned⟩
+          ⟨rp.1.trans (matched.trans rp.2.1.symm),reachedModel⟩, rp.2.2.trans returned⟩
 
 /-- Joint packet agreement reflects matching success in both directions,
 even when the two source operands use different private representatives. -/
@@ -734,23 +654,16 @@ theorem petta_joint_accepted_iff_he_candidate
     (∃ after, Refinement before sourceLeft sourceRight (some after)) ↔
       ∃ output, HE.Spec.Eval.Steps.UnifyCandidateRel left right incoming output := by
   constructor
-  · rintro ⟨after,accepted⟩
-    obtain ⟨output,candidate,_⟩ := petta_joint_refinement related accepted
-    exact ⟨output,candidate⟩
-  · rintro ⟨output,candidate⟩
-    obtain ⟨matched,matching,merged⟩ := candidate
+  · rintro ⟨_,accepted⟩; obtain ⟨output,candidate,_⟩ := petta_joint_refinement related accepted; exact ⟨output,candidate⟩
+  · rintro ⟨output,⟨matched,matching,merged⟩⟩
     obtain ⟨valuation,model⟩ := merged.2
-    have reached := (HE.Spec.Eval.Steps.UnifyCandidateRel.solutions
-      ⟨matched,matching,merged⟩ valuation).mp model
-    have observed : (left :: right :: pending).map
+    have reached := (HE.Spec.Eval.Steps.UnifyCandidateRel.solutions ⟨matched,matching,merged⟩ valuation).mp model
+    obtain ⟨environment,old,packet⟩ : (left :: right :: pending).map
         (HE.Spec.Type.RuntimeRefinement.applyTypeValuation valuation) ∈
-        solutionTuples before (sourceLeft :: sourceRight :: sourcePending) := by
-      rw [← related]
-      exact ⟨valuation,reached.2,rfl⟩
-    obtain ⟨environment,old,packet⟩ := observed
+        solutionTuples before (sourceLeft :: sourceRight :: sourcePending) :=
+      related ▸ ⟨valuation,reached.2,rfl⟩
     simp only [List.map_cons,List.cons.injEq] at packet
-    exact ⟨_,Refinement.accepted environment old
-      (packet.1.trans (reached.1.trans packet.2.1.symm))⟩
+    exact ⟨_,Refinement.accepted environment old (packet.1.trans (reached.1.trans packet.2.1.symm))⟩
 
 /-- Refusal is exact absence of a matching model under the same joint
 boundary. It cannot be inferred from a merely unfinished execution. -/
@@ -761,18 +674,9 @@ theorem petta_joint_refused_iff_no_he_candidate
         (left :: right :: pending) =
       solutionTuples before (sourceLeft :: sourceRight :: sourcePending)) :
     Refinement before sourceLeft sourceRight none ↔
-      ¬∃ output, HE.Spec.Eval.Steps.UnifyCandidateRel left right incoming output := by
-  rw [← petta_joint_accepted_iff_he_candidate related]
-  constructor
-  · intro refused ⟨_,accepted⟩
-    cases refused with
-    | refused absent =>
-        cases accepted with
-        | accepted environment old new => exact absent ⟨environment,old,new⟩
-  · intro absent
-    apply Refinement.refused
-    rintro ⟨environment,old,new⟩
-    exact absent ⟨_,.accepted environment old new⟩
+      ¬∃ output, HE.Spec.Eval.Steps.UnifyCandidateRel left right incoming output :=
+  (refinement_none_iff_not_some _ _ _).trans
+    (not_congr (petta_joint_accepted_iff_he_candidate related))
 
 section
 
@@ -793,76 +697,44 @@ theorem joint_pending_prepend_fresh
         name ∉ TypeSubst.typeVarsList sourcePending) :
     observedTuples incoming (freshAtoms ++ pending) =
       solutionTuples before (freshAtoms ++ sourcePending) := by
-  ext values
-  constructor
+  ext values; constructor
   · rintro ⟨valuation,model,returned⟩
-    have packet : pending.map (applyTypeValuation valuation) ∈
-        solutionTuples before sourcePending := by
-      rw [← related]
-      exact ⟨valuation,model,rfl⟩
-    obtain ⟨environment,old,pendingSame⟩ := packet
+    obtain ⟨environment,old,pendingSame⟩ : pending.map (applyTypeValuation valuation) ∈
+        solutionTuples before sourcePending := related ▸ ⟨valuation,model,rfl⟩
     let extended : Environment := fun key =>
       if key ∈ TypeSubst.typeVarsList freshAtoms then PeTTa.EagerDFS.Destination.encode (valuation key)
       else environment key
-    have preserved (atom : Atom)
-        (disjoint : ∀ key ∈ TypeSubst.typeVars atom, key ∉ TypeSubst.typeVarsList freshAtoms) :
+    have preserved (atom : Atom) (disjoint : ∀ key ∈ TypeSubst.typeVars atom, key ∉ TypeSubst.typeVarsList freshAtoms) :
         read extended atom = read environment atom := by
-      rw [PeTTa.EagerDFS.Destination.read_eq_applyTypeValuation extended atom,
-        PeTTa.EagerDFS.Destination.read_eq_applyTypeValuation environment atom]
-      apply applyTypeValuation_congr_of_typeVars
-      intro key member
-      dsimp only [extended]
-      rw [if_neg (disjoint key member)]
-    have kept : Solves extended before := by
-      intro pair member
-      rw [preserved pair.1 (fun key occurs fresh => (sourceFresh key fresh).1 pair member |>.1 occurs),
-        preserved pair.2 (fun key occurs fresh => (sourceFresh key fresh).1 pair member |>.2 occurs)]
-      exact old pair member
+      rw [PeTTa.EagerDFS.Destination.read_eq_applyTypeValuation, PeTTa.EagerDFS.Destination.read_eq_applyTypeValuation]
+      exact applyTypeValuation_congr_of_typeVars atom fun k hk => by simp [extended, disjoint k hk]
+    have kept : Solves extended before := fun pair m => by
+      rw [preserved pair.1 (fun k hk hf => (sourceFresh k hf).1 pair m |>.1 hk),
+          preserved pair.2 (fun k hk hf => (sourceFresh k hf).1 pair m |>.2 hk)]
+      exact old pair m
     have front : freshAtoms.map (read extended) = freshAtoms.map (applyTypeValuation valuation) := by
-      simp only [show read extended = _ from funext (PeTTa.EagerDFS.Destination.read_eq_applyTypeValuation extended)]
-      apply applyTypeValuationList_congr_of_typeVars
-      intro key member
-      dsimp only [extended]
-      rw [if_pos member,PeTTa.EagerDFS.Destination.decode_encode]
+      rw [read_eq_fun]; exact applyTypeValuationList_congr_of_typeVars freshAtoms fun k hk => by
+        simp [extended, hk, PeTTa.EagerDFS.Destination.decode_encode]
     have tail : sourcePending.map (read extended) = sourcePending.map (read environment) := by
-      simp only [show read extended = _ from funext (PeTTa.EagerDFS.Destination.read_eq_applyTypeValuation extended),
-        show read environment = _ from funext (PeTTa.EagerDFS.Destination.read_eq_applyTypeValuation environment)]
-      apply applyTypeValuationList_congr_of_typeVars
-      intro key member
-      dsimp only [extended]
-      rw [if_neg (fun fresh => (sourceFresh key fresh).2 member)]
-    refine ⟨extended,kept,?_⟩
-    simp only [List.map_append] at returned ⊢
-    rw [front,tail,pendingSame]
-    exact returned
+      rw [read_eq_fun, read_eq_fun]
+      exact applyTypeValuationList_congr_of_typeVars sourcePending fun k hk => by
+        simp only [extended, if_neg fun hf => (sourceFresh k hf).2 hk]
+    exact ⟨extended,kept,by simpa only [List.map_append, front, tail, pendingSame] using returned⟩
   · rintro ⟨environment,model,returned⟩
-    have packet : sourcePending.map (read environment) ∈ observedTuples incoming pending := by
-      rw [related]
-      exact ⟨environment,model,rfl⟩
-    obtain ⟨valuation,old,pendingSame⟩ := packet
+    obtain ⟨valuation,old,pendingSame⟩ : sourcePending.map (read environment) ∈ observedTuples incoming pending :=
+      related.symm ▸ ⟨environment,model,rfl⟩
     let extended : String → Atom := fun key =>
       if key ∈ TypeSubst.typeVarsList freshAtoms then PeTTa.EagerDFS.Destination.decode (environment key)
       else valuation key
-    have kept : TypeBindingSatisfied extended incoming := by
-      apply (specTypeBindingSatisfied_congr_of_bindingVars (left := valuation) (right := extended) ?_).mp old
-      intro key member
-      dsimp only [extended]
-      rw [if_neg (fun fresh => (heFresh key fresh).1 member)]
+    have kept : TypeBindingSatisfied extended incoming :=
+      (specTypeBindingSatisfied_congr_of_bindingVars (left := valuation) (right := extended) fun k hk => by
+        simp only [extended, if_neg fun hf => (heFresh k hf).1 hk]).mp old
     have front : freshAtoms.map (applyTypeValuation extended) = freshAtoms.map (read environment) := by
-      simp only [show read environment = _ from funext (PeTTa.EagerDFS.Destination.read_eq_applyTypeValuation environment)]
-      apply applyTypeValuationList_congr_of_typeVars
-      intro key member
-      dsimp only [extended]
-      rw [if_pos member]
-    have tail : pending.map (applyTypeValuation extended) = pending.map (applyTypeValuation valuation) := by
-      apply applyTypeValuationList_congr_of_typeVars
-      intro key member
-      dsimp only [extended]
-      rw [if_neg (fun fresh => (heFresh key fresh).2 member)]
-    refine ⟨extended,kept,?_⟩
-    simp only [List.map_append] at returned ⊢
-    rw [front,tail,pendingSame]
-    exact returned
+      rw [read_eq_fun]; exact applyTypeValuationList_congr_of_typeVars freshAtoms fun k hk => by simp [extended, hk]
+    have tail : pending.map (applyTypeValuation extended) = pending.map (applyTypeValuation valuation) :=
+      applyTypeValuationList_congr_of_typeVars pending fun k hk => by
+        simp only [extended, if_neg fun hf => (heFresh k hf).2 hk]
+    exact ⟨extended,kept,by simpa only [List.map_append, front, tail, pendingSame] using returned⟩
 
 /-- The query, fresh pattern, fresh body and pending caller are one correlated
 packet. The same fresh variables interpret the pattern and body; no separate
@@ -878,29 +750,10 @@ theorem joint_query_fresh_clause_observations
       (∀ pair ∈ before, name ∉ TypeSubst.typeVars pair.1 ∧ name ∉ TypeSubst.typeVars pair.2) ∧
         name ∉ TypeSubst.typeVarsList (sourceQuery :: sourcePending)) :
     observedTuples incoming (query :: pattern :: body :: pending) =
-      solutionTuples before (sourceQuery :: pattern :: body :: sourcePending) := by
-  have expanded := joint_pending_prepend_fresh related [pattern,body] heFresh sourceFresh
-  ext values
-  constructor
-  · rintro ⟨valuation,model,rfl⟩
-    have packet : ([pattern,body] ++ query :: pending).map (applyTypeValuation valuation) ∈
-        observedTuples incoming ([pattern,body] ++ query :: pending) := ⟨valuation,model,rfl⟩
-    rw [expanded] at packet
-    obtain ⟨environment,other,same⟩ := packet
-    simp only [List.cons_append,List.nil_append,List.map_cons,List.cons.injEq] at same
-    refine ⟨environment,other,?_⟩
-    simp only [List.map_cons,List.cons.injEq]
-    exact ⟨same.2.2.1,same.1,same.2.1,same.2.2.2⟩
-  · rintro ⟨environment,model,rfl⟩
-    have packet : ([pattern,body] ++ sourceQuery :: sourcePending).map (read environment) ∈
-        observedTuples incoming ([pattern,body] ++ query :: pending) := by
-      rw [expanded]
-      exact ⟨environment,model,rfl⟩
-    obtain ⟨valuation,other,same⟩ := packet
-    simp only [List.cons_append,List.nil_append,List.map_cons,List.cons.injEq] at same
-    refine ⟨valuation,other,?_⟩
-    simp only [List.map_cons,List.cons.injEq]
-    exact ⟨same.2.2.1,same.1,same.2.1,same.2.2.2⟩
+      solutionTuples before (sourceQuery :: pattern :: body :: sourcePending) :=
+  observedTuples_image (fun | p :: b :: q :: r => q :: p :: b :: r | l => l)
+    (joint_pending_prepend_fresh related [pattern,body] heFresh sourceFresh)
+    (fun _ => rfl) (fun _ => rfl)
 
 /-- An accepted source match of a fresh clause constructs its HE counterpart
 under the scoped packet relation. Its body and caller retain their reached
@@ -991,69 +844,33 @@ private theorem protected_clause_freshness
         name ∉ TypeSubst.typeVarsList (.expression (.symbol head :: arguments) :: sourcePending)) ∧
     (∀ name, HE.Spec.Eval.Steps.QueryVisibleName live query incoming name → name ∈ guarded.support) := by
   intro sourceAtoms forbidden guarded pattern body
-  have avoids : ∀ name ∈ TypeSubst.typeVarsList [pattern,body], name ∉ guarded.support := by
-    intro name occurs
-    obtain ⟨atom,member,inside⟩ := Freshness.exists_mem_of_mem_typeVarsList occurs
-    have paired : ClauseChoice.freshen guarded position (ClauseChoice.clauseAtoms equation) = [pattern,body] := rfl
-    exact ClauseChoice.freshen_vars_avoid guarded position (ClauseChoice.clauseAtoms equation)
-      atom (paired ▸ member) name inside
   have noForbidden : ∀ name ∈ TypeSubst.typeVarsList [pattern,body], name ∉ forbidden := by
     intro name occurs member
-    apply avoids name occurs
-    rw [show guarded = protectControl control forbidden.toFinset from rfl,protectControl_support]
-    exact Finset.mem_union_right _ (List.mem_toFinset.mpr member)
-  have left : ∀ name ∈ TypeSubst.typeVarsList [pattern,body],
-      name ∉ specBindingVars incoming ∧ name ∉ TypeSubst.typeVarsList (query :: pending) := by
-    intro name occurs
-    constructor
-    · intro member
-      apply noForbidden name occurs
-      simp only [forbidden,List.mem_append]
-      tauto
-    · intro member
-      apply noForbidden name occurs
-      simp only [forbidden,List.mem_append]
-      tauto
-  have right : ∀ name ∈ TypeSubst.typeVarsList [pattern,body],
-      (∀ pair ∈ guarded.bindings, name ∉ TypeSubst.typeVars pair.1 ∧ name ∉ TypeSubst.typeVars pair.2) ∧
-        name ∉ TypeSubst.typeVarsList (.expression (.symbol head :: arguments) :: sourcePending) := by
-    intro name occurs
-    have noSource : name ∉ TypeSubst.typeVarsList sourceAtoms := by
-      intro member
-      apply noForbidden name occurs
-      simp only [forbidden,List.mem_append]
-      tauto
-    constructor
-    · intro pair member
-      constructor
-      · intro inside
-        apply noSource
-        apply Freshness.typeVars_mem_typeVarsList_of_mem (atom := pair.1) _ name inside
-        exact List.mem_append_left _ (List.mem_flatMap.mpr ⟨pair,member,by simp⟩)
-      · intro inside
-        apply noSource
-        apply Freshness.typeVars_mem_typeVarsList_of_mem (atom := pair.2) _ name inside
-        exact List.mem_append_left _ (List.mem_flatMap.mpr ⟨pair,member,by simp⟩)
-    · intro member
-      apply noSource
-      exact (TypeSubst.typeVarsList_append _ _ ▸ List.mem_append_right _ member)
-  have covered : ∀ name, HE.Spec.Eval.Steps.QueryVisibleName live query incoming name → name ∈ guarded.support := by
-    intro name visible
-    rw [show guarded = protectControl control forbidden.toFinset from rfl,protectControl_support]
-    apply Finset.mem_union_right
-    apply List.mem_toFinset.mpr
-    have included : name ∈ HE.EquationScope.visibleNames (pending ++ live) query incoming := by
+    obtain ⟨atom,hatom,inside⟩ := Freshness.exists_mem_of_mem_typeVarsList occurs
+    exact ClauseChoice.freshen_vars_avoid guarded position (ClauseChoice.clauseAtoms equation)
+      atom hatom name inside (by
+        rw [show guarded = protectControl control forbidden.toFinset from rfl, protectControl_support]
+        exact Finset.mem_union_right _ (List.mem_toFinset.mpr member))
+  refine ⟨fun name ho => ⟨fun m => noForbidden name ho (by simp [forbidden, m]),
+      fun m => noForbidden name ho (by simp [forbidden, m])⟩,
+    fun name ho => ?_, fun name visible => ?_⟩
+  · have noSource : name ∉ TypeSubst.typeVarsList sourceAtoms :=
+      fun m => noForbidden name ho (by simp [forbidden, m])
+    refine ⟨fun pair m => ⟨fun h => noSource (Freshness.typeVars_mem_typeVarsList_of_mem
+          (List.mem_append_left _ (List.mem_flatMap.mpr ⟨pair, m, by simp⟩)) name h),
+        fun h => noSource (Freshness.typeVars_mem_typeVarsList_of_mem
+          (List.mem_append_left _ (List.mem_flatMap.mpr ⟨pair, m, by simp⟩)) name h)⟩,
+      fun m => noSource (TypeSubst.typeVarsList_append _ _ ▸ List.mem_append_right _ m)⟩
+  · rw [show guarded = protectControl control forbidden.toFinset from rfl, protectControl_support]
+    refine Finset.mem_union_right _ (List.mem_toFinset.mpr (by
+      simp only [forbidden, List.mem_append]
+      left; left; left
       apply (HE.EquationScope.mem_visibleNames_iff _ _ _ _).mpr
-      exact (HE.EquationScope.queryVisible_support_iff _ _ _ _).mpr
-       (by
-        rcases (HE.EquationScope.queryVisible_support_iff _ _ _ _).mp visible with current | kept | bound
-        · exact Or.inl current
-        · obtain ⟨atom,member,occurs⟩ := kept
-          exact Or.inr (Or.inl ⟨atom,List.mem_append_right _ member,occurs⟩)
-        · exact Or.inr (Or.inr bound))
-    simp only [forbidden,List.mem_append]
-    tauto
-  exact ⟨left,right,covered⟩
+      apply (HE.EquationScope.queryVisible_support_iff _ _ _ _).mpr
+      rcases (HE.EquationScope.queryVisible_support_iff _ _ _ _).mp visible with c | ⟨a, ma, oa⟩ | b
+      · exact Or.inl c
+      · exact Or.inr (Or.inl ⟨a, List.mem_append_right _ ma, oa⟩)
+      · exact Or.inr (Or.inr b)))
 
 /-- Protecting the two source packets and the incoming binding support earns
 all fresh-variable premises from the existing source allocator. A selected
@@ -1373,24 +1190,8 @@ theorem ClausePendingAgreement.pending_observations
     (related : ClausePendingAgreement caller sourceQuery destination older pending sourcePending
       selected work) :
     HE.Spec.Bindings.ScopeObservation.observedTuples work.bindings pending =
-      solutionTuples selected.2.bindings sourcePending := by
-  ext values
-  constructor
-  · rintro ⟨valuation,model,returned⟩
-    have packet : (work.body :: pending).map
-        (HE.Spec.Type.RuntimeRefinement.applyTypeValuation valuation) ∈
-        solutionTuples selected.2.bindings (work.body :: sourcePending) := by
-      rw [← related.observations]
-      exact ⟨valuation,model,rfl⟩
-    obtain ⟨environment,solved,same⟩ := packet
-    exact ⟨environment,solved,(List.cons.inj same).2.trans returned⟩
-  · rintro ⟨environment,model,returned⟩
-    have packet : (work.body :: sourcePending).map (read environment) ∈
-        HE.Spec.Bindings.ScopeObservation.observedTuples work.bindings (work.body :: pending) := by
-      rw [related.observations]
-      exact ⟨environment,model,rfl⟩
-    obtain ⟨valuation,solved,same⟩ := packet
-    exact ⟨valuation,solved,(List.cons.inj same).2.trans returned⟩
+      solutionTuples selected.2.bindings sourcePending :=
+  observedTuples_image List.tail related.observations (fun _ => rfl) (fun _ => rfl)
 
 /-- Physical occurrences and reached caller observations survive the scoped
 frontier comparison with multiplicity. Traversal order is forgotten only by
@@ -1405,17 +1206,13 @@ theorem ClausePendingAgreement.pending_occurrences
     (works.map (fun work => (work.position,
       HE.Spec.Bindings.ScopeObservation.observedTuples work.bindings pending)) : Multiset (Nat × Set (List Atom))) =
       (choices.map (fun selected => (selected.1,
-        solutionTuples selected.2.bindings sourcePending)) : Multiset (Nat × Set (List Atom))) := by
-  have packets : works.map (fun work => (work.position,
-        HE.Spec.Bindings.ScopeObservation.observedTuples work.bindings pending)) =
-      choices.map (fun selected => (selected.1,
-        solutionTuples selected.2.bindings sourcePending)) := by
-    induction related with
-    | nil => rfl
-    | cons one _rest ih =>
-      simp only [List.map_cons,one.occurrence,one.pending_observations,ih]
-  exact congrArg (fun packets : List (Nat × Set (List Atom)) =>
-    (packets : Multiset (Nat × Set (List Atom)))) packets
+        solutionTuples selected.2.bindings sourcePending)) : Multiset (Nat × Set (List Atom))) :=
+  congrArg (Multiset.ofList : List (Nat × Set (List Atom)) → Multiset (Nat × Set (List Atom)))
+    (forall₂_map_eq
+      (f := fun selected : Nat × Control => (selected.1, solutionTuples selected.2.bindings sourcePending))
+      (g := fun work : HE.Spec.Eval.Steps.EquationWork =>
+        (work.position, HE.Spec.Bindings.ScopeObservation.observedTuples work.bindings pending))
+      (fun _ _ h => Prod.ext h.occurrence.symm h.pending_observations.symm) related).symm
 
 /-- Selecting a physical clause retains one common environment for every
 pending observation, including the caller and that clause's residual body. -/
@@ -1453,17 +1250,13 @@ theorem ClauseAgreement.pending_occurrences
       HE.Spec.Bindings.ScopeObservation.observedTuples work.bindings pending)) :
         Multiset (Nat × Set (List Atom))) =
       (choices.map (fun selected => (selected.1,
-        solutionTuples selected.2.bindings pending)) : Multiset (Nat × Set (List Atom))) := by
-  have packets : works.map (fun work => (work.position,
-        HE.Spec.Bindings.ScopeObservation.observedTuples work.bindings pending)) =
-      choices.map (fun selected => (selected.1,
-        solutionTuples selected.2.bindings pending)) := by
-    induction related with
-    | nil => rfl
-    | cons one _rest ih =>
-        simp only [List.map_cons,one.1,one.pending_observations pending,ih]
-  exact congrArg (fun packets : List (Nat × Set (List Atom)) =>
-    (packets : Multiset (Nat × Set (List Atom)))) packets
+        solutionTuples selected.2.bindings pending)) : Multiset (Nat × Set (List Atom))) :=
+  congrArg (Multiset.ofList : List (Nat × Set (List Atom)) → Multiset (Nat × Set (List Atom)))
+    (forall₂_map_eq
+      (f := fun selected : Nat × Control => (selected.1, solutionTuples selected.2.bindings pending))
+      (g := fun work : HE.Spec.Eval.Steps.EquationWork =>
+        (work.position, HE.Spec.Bindings.ScopeObservation.observedTuples work.bindings pending))
+      (fun _ _ h => Prod.ext h.1.symm (h.pending_observations pending).symm) related).symm
 
 /-- Refusal of one legal fresh instance rules out every other legal spelling.
 The resulting HE source row is completed, not merely unexplored. -/
@@ -1680,16 +1473,12 @@ theorem petta_frontier_he_frontier_of_decision
         query incoming works ∧ List.Forall₂ agreement answers works := by
   have aligned : List.Forall₂ (fun position row => row.2 = position ∧
       ∃ equation, row.1 = PeTTa.SpaceSemantics.Equation.toAtom equation ∧ program.equations[position]? = some equation)
-      (List.range program.equations.length) (program.equations.map PeTTa.SpaceSemantics.Equation.toAtom).zipIdx := by
-    apply List.forall₂_of_length_eq_of_get (by simp)
-    intro index before _after
-    have bound : index < program.equations.length := by simpa using before
-    refine ⟨?_,program.equations[index],?_,?_⟩
-    · simp
-    · simp
-    · simp
-  obtain ⟨blocks,completed,related⟩ := petta_frontier_he_rows agreement rowLaw source _ aligned
-  exact ⟨blocks.flatten,.completed completed,related⟩
+      (List.range program.equations.length) (program.equations.map PeTTa.SpaceSemantics.Equation.toAtom).zipIdx :=
+    List.forall₂_of_length_eq_of_get (by simp) fun index before _ =>
+      have : index < program.equations.length := by simpa using before
+      ⟨by simp, program.equations[index], by simp, by simp⟩
+  obtain ⟨blocks, completed, related⟩ := petta_frontier_he_rows agreement rowLaw source _ aligned
+  exact ⟨blocks.flatten, .completed completed, related⟩
 
 /-- A complete ordered PeTTa source scan constructs a complete HE source
 frontier of the same stored equation table. No rows, duplicate occurrences,
@@ -1816,10 +1605,8 @@ theorem protected_petta_choices_he_pending
 theorem ClauseAgreement.positions {caller : Control} {destination : Atom} {older : List Goal}
     {choices : List (Nat × Control)} {works : List HE.Spec.Eval.Steps.EquationWork}
     (related : List.Forall₂ (ClauseAgreement caller destination older) choices works) :
-    works.map HE.Spec.Eval.Steps.EquationWork.position = choices.map Prod.fst := by
-  induction related with
-  | nil => rfl
-  | cons one _rest ih => exact congrArg₂ List.cons one.1 ih
+    works.map HE.Spec.Eval.Steps.EquationWork.position = choices.map Prod.fst :=
+  (forall₂_map_eq (fun _ _ h => h.1.symm) related).symm
 
 /-- Every completed HE source frontier has precisely the actual PeTTa source
 occurrence bag, including duplicate stored equations. Alternate legal fresh
@@ -2172,28 +1959,12 @@ theorem private_destination_duplicate_frontier :
       List.Forall₂ (ClausePendingAgreement guarded query (.var "answer")
         FrontierControls.older pending pending) choices works := by
   intro program query pending caller sourceAtoms forbidden guarded choices
-  have initial := reached_pending_observations initial_agreement (.var "x" :: query :: pending)
-  have hidden := private_destination_pending_observations initial "private-result"
-    (by
-      simp [before,incoming,HE.Spec.Type.Presentation.BindingTheory.bindingAtomEquations,TypeSubst.typeVars])
+  have hidden := private_destination_pending_observations
+    (reached_pending_observations initial_agreement (.var "x" :: query :: pending)) "private-result"
+    (by simp [before,incoming,HE.Spec.Type.Presentation.BindingTheory.bindingAtomEquations,TypeSubst.typeVars])
     (by simp [query,pending,TypeSubst.typeVarsList,TypeSubst.typeVars])
-  have related : observedTuples incoming (query :: pending) =
-      solutionTuples caller.bindings (query :: pending) := by
-    ext values
-    constructor
-    · rintro ⟨valuation,model,returned⟩
-      have packet : (.var "x" :: query :: pending).map (applyTypeValuation valuation) ∈
-          observedTuples incoming (.var "x" :: query :: pending) := ⟨valuation,model,rfl⟩
-      rw [hidden] at packet
-      obtain ⟨environment,solved,same⟩ := packet
-      exact ⟨environment,solved,(List.cons.inj same).2.trans returned⟩
-    · rintro ⟨environment,model,returned⟩
-      have packet : (.var "private-result" :: query :: pending).map (read environment) ∈
-          observedTuples incoming (.var "x" :: query :: pending) := by
-        rw [hidden]
-        exact ⟨environment,model,rfl⟩
-      obtain ⟨valuation,solved,same⟩ := packet
-      exact ⟨valuation,solved,(List.cons.inj same).2.trans returned⟩
+  have related : observedTuples incoming (query :: pending) = solutionTuples caller.bindings (query :: pending) :=
+    observedTuples_image List.tail hidden (fun _ => rfl) (fun _ => rfl)
   obtain ⟨works,frontier,paired,_bag⟩ := protected_petta_joint_choices_he_frontier
     program caller "f" [.var "alias"] (.var "answer") FrontierControls.older
     FrontierControls.live query incoming pending pending related
@@ -2205,36 +1976,28 @@ theorem private_destination_duplicate_frontier :
     simp [Solves,guarded,protectControl,caller,before,incoming,
       HE.Spec.Type.Presentation.BindingTheory.bindingAtomEquations,
       read_eq_applyTypeValuation,constant,applyTypeValuation]
-  have localAccepted (position : Nat) :
-      Refinement guarded.bindings query (ClauseChoice.freshPattern guarded position FrontierControls.localRule)
-        (some (next position FrontierControls.localRule).bindings) := by
-    apply Refinement.accepted (constant (.symbol "A")) (oldSolved _)
-    simp [query,ClauseChoice.freshPattern,ClauseChoice.pattern,FrontierControls.localRule,
-      renameTypeVars,read_eq_applyTypeValuation,applyTypeValuation,constant,encode,decode]
-  have literalAccepted :
-      Refinement guarded.bindings query (ClauseChoice.freshPattern guarded 2 FrontierControls.literalRule)
-        (some (next 2 FrontierControls.literalRule).bindings) := by
-    apply Refinement.accepted (constant (.symbol "B")) (oldSolved _)
-    simp [query,ClauseChoice.freshPattern,ClauseChoice.pattern,FrontierControls.literalRule,
-      renameTypeVars,read_eq_applyTypeValuation,applyTypeValuation,constant,encode,decode]
+  have acceptAt (pos : Nat) (eq : PeTTa.SpaceSemantics.Equation) (v : Atom)
+      (h : read (constant v) query = read (constant v) (ClauseChoice.freshPattern guarded pos eq)) :
+      Refinement guarded.bindings query (ClauseChoice.freshPattern guarded pos eq) (some (next pos eq).bindings) :=
+    Refinement.accepted (constant v) (oldSolved v) h
   have choicesExact : choices =
       [(0,next 0 FrontierControls.localRule),(1,next 1 FrontierControls.localRule),
         (2,next 2 FrontierControls.literalRule)] := by
     apply (ClauseChoice.choices_iff_frontier _ _ _ _ _ _ _).mpr
-    exact .keep (.selected FrontierControls.localRule _ rfl rfl (localAccepted 0))
-      (.keep (.selected FrontierControls.localRule _ rfl rfl (localAccepted 1))
-        (.keep (.selected FrontierControls.literalRule _ rfl rfl literalAccepted)
+    have hL (pos : Nat) := acceptAt pos FrontierControls.localRule (.symbol "A") (by
+      simp [query,ClauseChoice.freshPattern,ClauseChoice.pattern,FrontierControls.localRule,
+        renameTypeVars,read_eq_applyTypeValuation,applyTypeValuation,constant,encode,decode])
+    have hLit := acceptAt 2 FrontierControls.literalRule (.symbol "B") (by
+      simp [query,ClauseChoice.freshPattern,ClauseChoice.pattern,FrontierControls.literalRule,
+        renameTypeVars,read_eq_applyTypeValuation,applyTypeValuation,constant,encode,decode])
+    exact .keep (.selected FrontierControls.localRule _ rfl rfl (hL 0))
+      (.keep (.selected FrontierControls.localRule _ rfl rfl (hL 1))
+        (.keep (.selected FrontierControls.literalRule _ rfl rfl hLit)
           (.skip (.other FrontierControls.otherRule rfl (by decide +kernel)) .nil)))
-  have mapping {chosen : List (Nat × Control)} {jobs : List HE.Spec.Eval.Steps.EquationWork}
-      (paired : List.Forall₂
-        (ClausePendingAgreement guarded query (.var "answer")
-          FrontierControls.older pending pending) chosen jobs) :
-      jobs.map HE.Spec.Eval.Steps.EquationWork.position = chosen.map Prod.fst := by
-    induction paired with
-    | nil => rfl
-    | cons one _rest ih => simp only [List.map_cons,one.occurrence,ih]
-  have selected : choices.map Prod.fst = [0,1,2] := by rw [choicesExact]; rfl
-  exact ⟨works,frontier,(mapping paired).trans selected,paired⟩
+  exact ⟨works,frontier,
+    ((forall₂_map_eq (f := Prod.fst) (g := HE.Spec.Eval.Steps.EquationWork.position)
+      (fun _ _ h => h.occurrence.symm) paired).symm).trans
+      (by change choices.map Prod.fst = [0, 1, 2]; rw [choicesExact]; rfl), paired⟩
 
 end ContinuationControls
 
@@ -2263,49 +2026,32 @@ theorem source_match_he_seed
   | @var_fresh before name value absent =>
       cases depth with
       | zero => simp at enough
-      | succ depth =>
+      | succ _ =>
           have fresh : seed.lookup name = none := (lookups name).trans absent
-          refine ⟨seed.assign name value, by simp [HE.simpleMatch, fresh], ?_⟩
-          intro other
+          refine ⟨seed.assign name value, by simp [HE.simpleMatch, fresh], fun other => ?_⟩
           by_cases same : other = name
-          · subst other
-            simp [HE.lookup_assign_of_lookup_none seed name value fresh, MORK.Subst.lookup]
+          · subst other; simp [HE.lookup_assign_of_lookup_none seed name value fresh, MORK.Subst.lookup]
           · rw [HE.assign_lookup_ne seed name value other same fresh]
             simpa [MORK.Subst.lookup, Ne.symm same] using lookups other
-  | @var_bound before name value present =>
+  | @var_bound _ name _ present =>
+      cases depth with
+      | zero => simp at enough
+      | succ _ => exact ⟨seed, by simp [HE.simpleMatch, (lookups name).trans present], lookups⟩
+  | symbol | grounded | expr_nil =>
+      cases depth with
+      | zero => simp at enough
+      | succ _ => exact ⟨seed, by simp [HE.simpleMatch, HE.simpleMatch.simpleMatchList], lookups⟩
+  | @expr_cons _ _ _ first _ patterns _ _ tail ihHead ihTail =>
       cases depth with
       | zero => simp at enough
       | succ depth =>
-          exact ⟨seed, by simp [HE.simpleMatch, (lookups name).trans present], lookups⟩
-  | symbol =>
-      cases depth with
-      | zero => simp at enough
-      | succ depth => exact ⟨seed, by simp [HE.simpleMatch], lookups⟩
-  | grounded =>
-      cases depth with
-      | zero => simp at enough
-      | succ depth => exact ⟨seed, by simp [HE.simpleMatch], lookups⟩
-  | expr_nil =>
-      cases depth with
-      | zero => simp at enough
-      | succ depth =>
-          exact ⟨seed, by simp [HE.simpleMatch, HE.simpleMatch.simpleMatchList], lookups⟩
-  | @expr_cons before middle after first value patterns values head tail ihHead ihTail =>
-      cases depth with
-      | zero => simp at enough
-      | succ depth =>
-          have headEnough : sizeOf first < depth := by
-            simp only [Atom.expression.sizeOf_spec, List.cons.sizeOf_spec] at enough
-            omega
-          have tailEnough : sizeOf (Atom.expression patterns) < depth + 1 := by
-            simp only [Atom.expression.sizeOf_spec, List.cons.sizeOf_spec] at enough ⊢
-            omega
-          obtain ⟨next, headMatch, nextLookups⟩ := ihHead seed lookups depth headEnough
+          simp only [Atom.expression.sizeOf_spec, List.cons.sizeOf_spec] at enough
+          obtain ⟨next, headMatch, nextLookups⟩ := ihHead seed lookups depth (by omega)
           obtain ⟨result, tailMatch, resultLookups⟩ :=
-            ihTail next nextLookups (depth + 1) tailEnough
-          have length := matched_expression_lengths tail
-          refine ⟨result, ?_, resultLookups⟩
-          simpa [HE.simpleMatch, HE.simpleMatch.simpleMatchList, length, headMatch] using tailMatch
+            ihTail next nextLookups (depth + 1) (by simp only [Atom.expression.sizeOf_spec]; omega)
+          exact ⟨result, by
+            simpa [HE.simpleMatch, HE.simpleMatch.simpleMatchList, matched_expression_lengths tail, headMatch]
+              using tailMatch, resultLookups⟩
 
 /-- Successful structural selection on ground data earns an actual HE query
 match. This is a binding/matcher bridge, not whole-program adequacy. The same
@@ -2400,9 +2146,8 @@ theorem ground_readout (bindings : HE.Bindings) (substitution : MORK.Subst)
     (depth : Nat) (value : Atom) (enough : sizeOf value + 2 ≤ depth) :
     bindings.applyFull value depth = MORK.applySubst substitution value := by
   rw [HE.Bindings.applyFull_no_equalities ground.2]
-  have independent : HE.BindingComposition.AssignmentValuesIndependent bindings := by
-    intro name value found
-    exact hasAssignedVar_false_of_ground (lookup_ground ground found) bindings
+  have independent : HE.BindingComposition.AssignmentValuesIndependent bindings :=
+    fun _ _ found => hasAssignedVar_false_of_ground (lookup_ground ground found) bindings
   induction depth generalizing value with
   | zero => omega
   | succ depth ih =>
@@ -2410,8 +2155,7 @@ theorem ground_readout (bindings : HE.Bindings) (substitution : MORK.Subst)
       | zero => omega
       | succ depth =>
           cases value with
-          | symbol name => rfl
-          | grounded value => rfl
+          | symbol _ | grounded _ => rfl
           | var name =>
               simp only [HE.Bindings.apply,
                 HE.BindingComposition.resolve_eq_lookup_of_assignmentValuesIndependent independent,
@@ -2419,26 +2163,16 @@ theorem ground_readout (bindings : HE.Bindings) (substitution : MORK.Subst)
               cases substitution.lookup name <;> rfl
           | expression children =>
               simp only [HE.Bindings.apply, MORK.applySubst]
-              have each : ∀ children : List Atom,
-                  sizeOf children + 3 ≤ depth + 2 →
+              have each : ∀ children : List Atom, sizeOf children + 3 ≤ depth + 2 →
                   children.map (fun child => bindings.apply child (depth + 1)) =
                     MORK.applySubst.applySubstList substitution children := by
-                intro children
-                induction children with
+                intro children; induction children with
                 | nil => intro _; rfl
                 | cons child rest ihRest =>
-                    intro bound
-                    have headBound : sizeOf child + 2 ≤ depth + 1 := by
-                      simp only [List.cons.sizeOf_spec] at bound
-                      omega
-                    have tailBound : sizeOf rest + 3 ≤ depth + 2 := by
-                      simp only [List.cons.sizeOf_spec] at bound
-                      omega
+                    intro bound; simp only [List.cons.sizeOf_spec] at bound
                     simp only [List.map_cons, MORK.applySubst.applySubstList,
-                      ih child headBound, ihRest tailBound]
-              exact congrArg Atom.expression (each children (by
-                simp only [Atom.expression.sizeOf_spec] at enough
-                omega))
+                      ih child (by omega), ihRest (by omega)]
+              exact congrArg Atom.expression (each children (by simp only [Atom.expression.sizeOf_spec] at enough; omega))
 
 /-- One actual clause match yields one HE record serving the whole future-use
 tuple. Each operand is materialized with its earned structural depth; repeated
@@ -2470,8 +2204,8 @@ private theorem flatMap_length_le {α β : Type} (items : List α) (next : α �
   | nil => simp
   | cons first rest ih =>
       simp only [List.flatMap_cons, List.length_append, List.length_cons]
-      have tail := ih (fun item member => bound item (List.mem_cons_of_mem _ member))
-      have head := bound first (List.mem_cons_self)
+      have tail := ih fun _ m => bound _ (List.mem_cons_of_mem _ m)
+      have head := bound first List.mem_cons_self
       omega
 
 private theorem ground_merge_length (left right : HE.Bindings) (depth : Nat)
@@ -2507,81 +2241,58 @@ private theorem ground_match_lengths (depth : Nat) :
   | zero => exact ⟨by simp [HE.matchAtoms], by simp [HE.matchAtomsList]⟩
   | succ depth ih =>
       obtain ⟨atoms, lists⟩ := ih
-      refine ⟨?_, ?_⟩
-      · intro value pattern ground
-        have singleton (bindings : HE.Bindings) :
-            ([bindings].filter (fun binding => !binding.hasLoop)).length ≤ 1 := by
-          exact List.length_filter_le _ _
+      refine ⟨fun value pattern ground => ?_, fun values patterns incoming valuesGround incomingGround => ?_⟩
+      · have singleton (b : HE.Bindings) : ([b].filter (fun x => !x.hasLoop)).length ≤ 1 := List.length_filter_le _ _
         cases value with
-        | var name => exact HE.GroundAtom.not_var ground |>.elim
+        | var _ => exact (HE.GroundAtom.not_var ground).elim
         | symbol name =>
             cases pattern with
-            | var key =>
-                simpa [HE.matchAtoms, HE.getMetaType, Atom.symbolType, Atom.variableType] using
-                  singleton (HE.Bindings.empty.assign key (.symbol name))
+            | var key => simpa [HE.matchAtoms, HE.getMetaType, Atom.symbolType, Atom.variableType] using singleton _
             | symbol other =>
                 by_cases same : name = other
-                · simpa [HE.matchAtoms, HE.getMetaType, Atom.symbolType, same] using
-                    singleton HE.Bindings.empty
+                · simpa [HE.matchAtoms, HE.getMetaType, Atom.symbolType, same] using singleton _
                 · simp [HE.matchAtoms, HE.getMetaType, Atom.symbolType, same]
-            | grounded value => simp [HE.matchAtoms, HE.getMetaType, Atom.symbolType, Atom.groundedType]
-            | expression values => simp [HE.matchAtoms, HE.getMetaType, Atom.symbolType, Atom.expressionType]
-        | grounded value =>
+            | grounded _ | expression _ =>
+                simp [HE.matchAtoms, HE.getMetaType, Atom.symbolType, Atom.groundedType, Atom.expressionType]
+        | grounded val =>
             cases pattern with
-            | var key =>
-                simpa [HE.matchAtoms, HE.getMetaType, Atom.groundedType, Atom.variableType] using
-                  singleton (HE.Bindings.empty.assign key (.grounded value))
+            | var key => simpa [HE.matchAtoms, HE.getMetaType, Atom.groundedType, Atom.variableType] using singleton _
             | grounded other =>
-                by_cases same : value = other
-                · simpa [HE.matchAtoms, HE.getMetaType, Atom.groundedType, same] using
-                    singleton HE.Bindings.empty
+                by_cases same : val = other
+                · simpa [HE.matchAtoms, HE.getMetaType, Atom.groundedType, same] using singleton _
                 · simp [HE.matchAtoms, HE.getMetaType, Atom.groundedType, same]
-            | symbol name => simp [HE.matchAtoms, HE.getMetaType, Atom.symbolType, Atom.groundedType]
-            | expression values => simp [HE.matchAtoms, HE.getMetaType, Atom.groundedType, Atom.expressionType]
+            | symbol _ | expression _ =>
+                simp [HE.matchAtoms, HE.getMetaType, Atom.symbolType, Atom.groundedType, Atom.expressionType]
         | expression values =>
             cases pattern with
             | expression patterns =>
-                rw [HE.matchAtoms_ground_expr_filter_free values patterns depth
-                  (fun value member => ground.elem member)]
+                rw [HE.matchAtoms_ground_expr_filter_free values patterns depth (fun _ m => ground.elem m)]
                 split
-                · exact lists values patterns [HE.Bindings.empty]
-                    (fun value member => ground.elem member)
-                    (by intro bindings member; obtain rfl := List.mem_singleton.mp member
-                        exact HE.GroundBindings.empty)
+                · exact lists values patterns [HE.Bindings.empty] (fun _ m => ground.elem m)
+                    (fun _ m => List.mem_singleton.mp m ▸ HE.GroundBindings.empty)
                 · simp
-            | var name =>
-                simpa [HE.matchAtoms, HE.getMetaType, Atom.expressionType, Atom.variableType]
-                  using singleton (HE.Bindings.empty.assign name (.expression values))
-            | symbol name | grounded value =>
-                simp [HE.matchAtoms, HE.getMetaType, Atom.symbolType, Atom.groundedType,
-                  Atom.expressionType]
-      · intro values patterns incoming valuesGround incomingGround
-        cases values with
+            | var _ => simpa [HE.matchAtoms, HE.getMetaType, Atom.expressionType, Atom.variableType] using singleton _
+            | symbol _ | grounded _ =>
+                simp [HE.matchAtoms, HE.getMetaType, Atom.symbolType, Atom.groundedType, Atom.expressionType]
+      · cases values with
         | nil => cases patterns <;> simp [HE.matchAtomsList]
         | cons value values =>
             cases patterns with
             | nil => simp [HE.matchAtomsList]
             | cons pattern patterns =>
                 let next := incoming.flatMap fun before =>
-                  (HE.matchAtoms value pattern depth).flatMap fun matched =>
-                    HE.mergeBindings before matched depth
+                  (HE.matchAtoms value pattern depth).flatMap fun matched => HE.mergeBindings before matched depth
                 have headGround : HE.GroundAtom value := valuesGround value (by simp)
-                have nextGround : ∀ bindings ∈ next, HE.GroundBindings bindings := by
-                  intro bindings member
-                  obtain ⟨before, beforeMember, inside⟩ := List.mem_flatMap.mp member
-                  obtain ⟨matched, matchedMember, merged⟩ := List.mem_flatMap.mp inside
-                  exact (HE.matcher_ground depth).2.2.1 _ _ _
-                    (incomingGround before beforeMember)
-                    (HE.matchAtoms_ground_bindings headGround matchedMember) merged
-                have nextLength : next.length ≤ incoming.length := by
-                  apply flatMap_length_le
-                  intro before member
-                  exact (flatMap_length_le _ _ (fun matched matchedMember =>
-                    ground_merge_length before matched depth (incomingGround before member)
-                      (HE.matchAtoms_ground_bindings headGround matchedMember))).trans
-                    (atoms value pattern headGround)
-                exact (lists values patterns next
-                  (fun item member => valuesGround item (by simp [member])) nextGround).trans nextLength
+                have nextGround : ∀ b ∈ next, HE.GroundBindings b := fun b m => by
+                  obtain ⟨before, bm, inside⟩ := List.mem_flatMap.mp m
+                  obtain ⟨matched, mm, merged⟩ := List.mem_flatMap.mp inside
+                  exact (HE.matcher_ground depth).2.2.1 _ _ _ (incomingGround before bm)
+                    (HE.matchAtoms_ground_bindings headGround mm) merged
+                have nextLength : next.length ≤ incoming.length := flatMap_length_le _ _ fun before bm =>
+                  (flatMap_length_le _ _ fun matched mm =>
+                    ground_merge_length before matched depth (incomingGround before bm)
+                      (HE.matchAtoms_ground_bindings headGround mm)).trans (atoms value pattern headGround)
+                exact (lists values patterns next (fun _ m => valuesGround _ (by simp [m])) nextGround).trans nextLength
 
 /-- The equality-grounded HE matcher has at most one occurrence per clause
 on a ground query. This list bound does not identify equal occurrences from
@@ -2608,17 +2319,13 @@ theorem petta_match_he_pending_exact
           pending.map (MORK.applySubst after) := by
   obtain ⟨result, depth, member, enough, lookups, pending⟩ :=
     petta_match_he_pending ordinary ground matched
-  refine ⟨result, depth, ?_, enough, lookups, pending⟩
-  intro extra
+  refine ⟨result, depth, fun extra => ?_, enough, lookups, pending⟩
   have present := matchAtoms_mono_add value pattern depth extra result member
   have bound := ground_match_length_le_one value pattern (depth + extra) ground
   cases found : HE.matchAtoms value pattern (depth + extra) with
   | nil => simp [found] at present
   | cons first rest =>
-      have restEmpty : rest = [] := by
-        apply List.length_eq_zero_iff.mp
-        simp only [found, List.length_cons] at bound
-        omega
+      have restEmpty : rest = [] := List.length_eq_zero_iff.mp (by simp only [found, List.length_cons] at bound; omega)
       have same : result = first := by simpa [found, restEmpty] using present
       simp [restEmpty, same]
 
@@ -2627,14 +2334,11 @@ private theorem lookup_entries (entries : MORK.Subst) (name : String) :
   induction entries with
   | nil => rfl
   | cons entry rest ih =>
-      obtain ⟨key, value⟩ := entry
+      rcases entry with ⟨key, value⟩
       by_cases same : key = name
-      · subst key
-        simp [HE.Bindings.lookup, MORK.Subst.lookup]
-      · have different : (name == key) = false :=
-          Bool.eq_false_iff.mpr (fun equal => (Ne.symm same) (eq_of_beq equal))
-        simpa [HE.Bindings.lookup, List.lookup_cons, MORK.Subst.lookup, same, different]
-          using ih
+      · subst key; simp [HE.Bindings.lookup, MORK.Subst.lookup]
+      · have diff : (name == key) = false := beq_false_of_ne (Ne.symm same)
+        simpa [HE.Bindings.lookup, List.lookup_cons, MORK.Subst.lookup, same, diff] using ih
 
 private theorem lookup_member_unique {entries : MORK.Subst}
     (unique : (entries.map Prod.fst).Nodup) {name : String} {value : Atom}
@@ -2643,17 +2347,12 @@ private theorem lookup_member_unique {entries : MORK.Subst}
   induction entries with
   | nil => simp at member
   | cons entry rest ih =>
-      obtain ⟨key,stored⟩ := entry
+      rcases entry with ⟨key, stored⟩
       simp only [List.map_cons, List.nodup_cons] at unique
       rcases List.mem_cons.mp member with same | tail
-      · cases same
-        simp [HE.Bindings.lookup]
-      · have different : name ≠ key := by
-          intro same
-          apply unique.1
-          exact List.mem_map.mpr ⟨(name,value),tail,same⟩
-        have unequal : (name == key) = false :=
-          Bool.eq_false_iff.mpr (fun equal => different (eq_of_beq equal))
+      · cases same; simp [HE.Bindings.lookup]
+      · have unequal : (name == key) = false :=
+          beq_false_of_ne fun same => unique.1 (List.mem_map.mpr ⟨(name, value), tail, same⟩)
         simpa [HE.Bindings.lookup, List.lookup_cons, unequal] using ih unique.2 tail
 
 private theorem encoded_read (substitution : MORK.Subst) (atom : Atom) :
@@ -2861,37 +2560,24 @@ private theorem decoded_model_read (valuation : String → Metta.Atom) (atom : A
           HE.Spec.Match.SolutionTheory.decodeModelAtoms
             ((HE.Spec.Match.SolutionTheory.encodeModelAtoms atoms).map
               (HE.Spec.Match.SolutionTheory.applyClassSolution valuation))) with
-  | symbol name =>
-      intro substitution _
-      simp only [MORK.applySubst, HE.Spec.Match.SolutionTheory.encodeModelAtom,
-        HE.Spec.Match.SolutionTheory.applyClassSolution, HE.Spec.Match.SolutionTheory.decodeModelAtom]
-  | grounded value =>
-      intro substitution _
-      simp only [MORK.applySubst, HE.Spec.Match.SolutionTheory.encodeModelAtom,
+  | symbol _ | grounded _ =>
+      intro _ _; simp only [MORK.applySubst, HE.Spec.Match.SolutionTheory.encodeModelAtom,
         HE.Spec.Match.SolutionTheory.applyClassSolution, HE.Spec.Match.SolutionTheory.decodeModelAtom,
         HE.Spec.Match.SolutionTheory.decodeModelGround_encodeModelGround]
   | var name =>
-      intro substitution reads
-      simp only [MORK.applySubst, HE.Spec.Match.SolutionTheory.encodeModelAtom,
-        HE.Spec.Match.SolutionTheory.applyClassSolution, reads name (by simp [MORK.atomFreeVars]),
-        Option.getD_some]
-  | expression atoms ih =>
-      intro substitution reads
-      simpa only [MORK.applySubst, HE.Spec.Match.SolutionTheory.encodeModelAtom,
+      intro _ reads; simp only [MORK.applySubst, HE.Spec.Match.SolutionTheory.encodeModelAtom,
+        HE.Spec.Match.SolutionTheory.applyClassSolution, reads name (by simp [MORK.atomFreeVars]), Option.getD_some]
+  | expression _ ih =>
+      intro sub reads; simpa only [MORK.applySubst, HE.Spec.Match.SolutionTheory.encodeModelAtom,
         HE.Spec.Match.SolutionTheory.applyClassSolution, HE.Spec.Match.SolutionTheory.decodeModelAtom] using
-        congrArg Atom.expression (ih substitution reads)
-  | nil =>
-      simp only [MORK.applySubst.applySubstList, HE.Spec.Match.SolutionTheory.encodeModelAtoms,
-        List.map_nil, HE.Spec.Match.SolutionTheory.decodeModelAtoms]
-  | cons atom atoms head tail =>
-      rename_i substitution reads
-      have first := head substitution (fun name member =>
-        reads name (List.mem_append_left _ member))
-      have rest := tail substitution (fun name member =>
-        reads name (List.mem_append_right _ member))
+        congrArg Atom.expression (ih sub reads)
+  | nil => rfl
+  | cons _ _ head tail =>
+      rename_i sub reads
       simpa only [MORK.applySubst.applySubstList, HE.Spec.Match.SolutionTheory.encodeModelAtoms,
         List.map_cons, HE.Spec.Match.SolutionTheory.decodeModelAtoms] using
-        congrArg₂ List.cons first rest
+        congrArg₂ List.cons (head sub fun n m => reads n (List.mem_append_left _ m))
+          (tail sub fun n m => reads n (List.mem_append_right _ m))
 
 private theorem ground_model_read (valuation : String → Metta.Atom) {value : Atom}
     (ground : HE.GroundAtom value) :
@@ -2949,46 +2635,28 @@ private theorem source_match_of_image (substitution : MORK.Subst) (pattern : Ato
         ∃ after, MORK.matchAtom.matchAtomList seed patterns values = some after ∧
           ∀ name stored, after.lookup name = some stored →
             MORK.applySubst substitution (.var name) = stored) with
-  | symbol name =>
-      intro seed value compatible image
-      cases image
-      exact ⟨seed, by simp [MORK.applySubst, MORK.matchAtom], compatible⟩
-  | grounded payload =>
-      intro seed value compatible image
-      cases image
+  | symbol _ | grounded _ =>
+      intro seed _ compatible image; cases image
       exact ⟨seed, by simp [MORK.applySubst, MORK.matchAtom], compatible⟩
   | var name =>
       intro seed value compatible image
       cases selected : seed.lookup name with
       | some stored =>
-          have same : value = stored := image.symm.trans (compatible name stored selected)
-          exact ⟨seed, by simp [MORK.matchAtom, selected, same], compatible⟩
+          exact ⟨seed, by simp [MORK.matchAtom, selected, image.symm.trans (compatible name stored selected)], compatible⟩
       | none =>
-          refine ⟨(name,value)::seed, by simp [MORK.matchAtom, selected], ?_⟩
-          intro other stored found
+          refine ⟨(name,value)::seed, by simp [MORK.matchAtom, selected], fun other stored found => ?_⟩
           by_cases same : other = name
-          · subst other
-            have equal : value = stored := by simpa [MORK.Subst.lookup] using found
-            exact image.trans equal
-          · apply compatible other stored
-            simpa [MORK.Subst.lookup, Ne.symm same] using found
-  | expression patterns ih =>
-      intro seed value compatible image
-      cases image
-      obtain ⟨after, selected, preserved⟩ := ih seed _ compatible rfl
-      exact ⟨after, selected, preserved⟩
+          · subst other; exact image.trans (by simpa [MORK.Subst.lookup] using found)
+          · exact compatible other stored (by simpa [MORK.Subst.lookup, Ne.symm same] using found)
+  | expression _ ih =>
+      intro seed _ compatible image; cases image; exact ih seed _ compatible rfl
   | nil =>
-      rename_i seed values compatible image
-      cases image
-      exact ⟨seed, rfl, compatible⟩
-  | cons pattern patterns head tail =>
-      rename_i seed values compatible image
-      cases image
+      rename_i seed _ compatible image; cases image; exact ⟨seed, rfl, compatible⟩
+  | cons _ _ head tail =>
+      rename_i seed _ compatible image; cases image
       obtain ⟨middle, first, nextCompatible⟩ := head seed _ compatible rfl
       obtain ⟨after, rest, preserved⟩ := tail middle _ nextCompatible rfl
-      refine ⟨after, ?_, preserved⟩
-      simp only [MORK.applySubst.applySubstList, MORK.matchAtom.matchAtomList, first]
-      exact rest
+      exact ⟨after, by simp only [MORK.applySubst.applySubstList, MORK.matchAtom.matchAtomList, first]; exact rest, preserved⟩
 
 /-- A structural pattern instance determines an actual source match. The
 finite substitution is constructed from the model on the pattern's support. -/
@@ -3169,17 +2837,8 @@ theorem petta_mismatch_iff_no_solution {pattern value : Atom}
     (ground : HE.GroundAtom value) :
     PeTTa.SpaceSemantics.matchValue [] pattern value = none ↔
       ¬∃ valuation, HE.Spec.Match.SolutionTheory.HEAtomEquationSatisfied valuation value pattern := by
-  constructor
-  · intro refused model
-    obtain ⟨after, selected⟩ := solution_petta_match ordinary ground model
-    rw [refused] at selected
-    contradiction
-  · intro unsatisfiable
-    cases selected : PeTTa.SpaceSemantics.matchValue [] pattern value with
-    | none => rfl
-    | some after =>
-        exact (unsatisfiable ((petta_match_iff_solution ordinary ground).mp
-          ⟨after, selected⟩)).elim
+  rw [← petta_match_iff_solution ordinary ground, Option.eq_none_iff_forall_ne_some]
+  simp only [not_exists, ne_eq]
 
 /-- Every actual equality-grounded HE match on a ground query reflects to
 PeTTa's constructor matcher. Its own solution theory earns the source image;
@@ -3224,17 +2883,14 @@ theorem petta_mismatch_iff_he_empty (pattern value : Atom)
       ∀ depth, HE.matchAtoms value pattern depth = [] := by
   constructor
   · intro refused depth
-    apply List.eq_nil_iff_forall_not_mem.mpr
-    intro result member
-    obtain ⟨after, selected⟩ := he_match_petta ordinary ground member
-    rw [refused] at selected
-    contradiction
+    exact List.eq_nil_iff_forall_not_mem.mpr fun _ m => by
+      obtain ⟨_, selected⟩ := he_match_petta ordinary ground m; simp [refused] at selected
   · intro empty
     cases selected : PeTTa.SpaceSemantics.matchValue [] pattern value with
     | none => rfl
-    | some after =>
-        obtain ⟨result,depth,member,_,_⟩ := petta_match_he_query ordinary ground selected
-        simp [empty depth] at member
+    | some _ =>
+        obtain ⟨_, depth, m, _, _⟩ := petta_match_he_query ordinary ground selected
+        simp [empty depth] at m
 
 namespace Controls
 
@@ -3244,16 +2900,15 @@ theorem raw_match_does_not_override_caller :
     MORK.MatchAtomRel [] (.var "x") (.symbol "A") [("x",.symbol "A")] ∧
       ¬∃ output, HE.Spec.Eval.Steps.UnifyCandidateRel (.symbol "A") (.var "x")
         (⟨[("x",.symbol "B")],[]⟩ : HE.Bindings) output := by
-  refine ⟨.var_fresh rfl,?_⟩
-  rintro ⟨output,candidate⟩
+  refine ⟨.var_fresh rfl, ?_⟩
+  rintro ⟨_, candidate⟩
   have theory := candidate.solutions
-  obtain ⟨_matched,_matching,merged⟩ := candidate
-  obtain ⟨valuation,satisfied⟩ := merged.2
-  obtain ⟨equation,caller⟩ := (theory valuation).mp satisfied
+  obtain ⟨_, _, merged⟩ := candidate
+  obtain ⟨valuation, satisfied⟩ := merged.2
+  obtain ⟨equation, caller⟩ := (theory valuation).mp satisfied
   have assigned := caller.1 "x" (.symbol "B") (by simp)
   simp only [HE.Spec.Type.RuntimeRefinement.applyTypeValuation] at equation assigned
-  have impossible := equation.trans assigned
-  simp at impossible
+  exact absurd (Atom.symbol.inj (equation.trans assigned)) (by decide +kernel)
 
 /-- Assigning an open public query variable can change its observer. The
 closed-query condition in private-extension preservation is substantive. -/
@@ -3261,11 +2916,9 @@ theorem open_assignment_changes_caller_observer :
     ¬HE.Spec.Bindings.ScopeObservation.BindingTheoryEquivAt ["q"] HE.Bindings.empty
       (⟨[("q",.symbol "A")],[]⟩ : HE.Bindings) := by
   intro equivalent
-  obtain ⟨reached,satisfied,agrees⟩ := equivalent.leftToRight (fun _ => .symbol "B")
+  obtain ⟨_, satisfied, agrees⟩ := equivalent.leftToRight (fun _ => .symbol "B")
     (by constructor <;> simp [HE.Bindings.empty])
-  have assigned := satisfied.1 "q" (.symbol "A") (by simp)
-  have same := agrees "q" List.mem_cons_self
-  have impossible := same.trans assigned
+  have impossible := (agrees "q" List.mem_cons_self).trans (satisfied.1 "q" (.symbol "A") (by simp))
   simp [HE.Spec.Type.RuntimeRefinement.applyTypeValuation] at impossible
 
 /-- Repeated occurrences receive one common value in the source model. -/
@@ -3352,11 +3005,10 @@ theorem nonlinear_mismatch_rejected :
       (.expression [.symbol "Pair", .symbol "A", .symbol "B"]) = none := by
   decide +kernel
 
-private theorem value_ground : HE.GroundAtom value := by
-  apply HE.GroundAtom.expression
-  intro child member
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl <;> exact .symbol _
+private theorem ground_symbols (ss : List String) : HE.GroundAtom (.expression (ss.map .symbol)) :=
+  .expression fun _ m => by rcases List.mem_map.mp m with ⟨s, _, rfl⟩; exact .symbol s
+
+private theorem value_ground : HE.GroundAtom value := ground_symbols ["Pair", "A", "A"]
 
 theorem nonlinear_match_is_exactly_one :
     ∃ result depth,
@@ -3398,13 +3050,9 @@ theorem nonempty_binding_materializes_saved_tuple :
 depth, rather than a result of choosing too small an execution allowance. -/
 theorem nonlinear_mismatch_is_complete :
     ∀ depth, HE.matchAtoms (.expression [.symbol "Pair", .symbol "A", .symbol "B"])
-      pattern depth = [] := by
-  apply (petta_mismatch_iff_he_empty pattern _ (by decide +kernel) ?_).mp
+      pattern depth = [] :=
+  (petta_mismatch_iff_he_empty pattern _ (by decide +kernel) (ground_symbols ["Pair", "A", "B"])).mp
     nonlinear_mismatch_rejected
-  apply HE.GroundAtom.expression
-  intro child member
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl <;> exact .symbol _
 
 /-- A truncated matcher is not rejection evidence even when its list is empty. -/
 theorem empty_prefix_is_not_a_complete_mismatch :

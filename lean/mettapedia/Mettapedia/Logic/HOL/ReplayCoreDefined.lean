@@ -77,6 +77,22 @@ substitution, and type ascriptions put one side of every junction in normal
 form.  The substitution laws behind them (`subst_subst`, `subst_after_rename`,
 `subst_vars`, …) are proved here by structural recursion with congruence
 alone, so the object derivations depend on no axiom of the metalogic.
+
+## References
+
+- A. Church (1940), *"A Formulation of the Simple Theory of Types"*, J. Symbolic
+  Logic 5(2), 56–68 (simple type theory with λ-abstraction and `prop` equality).
+- L. Henkin (1950), *"Completeness in the Theory of Types"*, J. Symbolic Logic
+  15(2), 81–91 (standard and general models of higher-order logic).
+- D. Prawitz (1965), *Natural Deduction: A Proof-Theoretical Study*, Almqvist &
+  Wiksell (impredicative higher-order definitions of inductive predicates).
+- P. Aczel (1977), *"An Introduction to Inductive Definitions"*, in *Handbook of
+  Mathematical Logic*, North-Holland (least fixed points and inversion clauses).
+- S. Kripke (1965), *"Semantical Analysis of Intuitionistic Logic I"*,
+  North-Holland (intuitionistic Kripke validity).
+- S. Schäfer, T. Tebbi & G. Smolka (2015), *"Autosubst: Reasoning with de Bruijn
+  Terms and Parallel Substitutions"*, ITP 2015, LNCS 9236, 359–374 (simultaneous
+  de Bruijn substitution laws).
 -/
 
 set_option autoImplicit false
@@ -129,49 +145,47 @@ The general laws of renaming and substitution, proved by structural recursion
 with congruence alone, so that the derivations below use no axiom of the
 metalogic. -/
 
+private theorem lift_rename_congr {Γ₁ Γ₂ : Ctx BaseSort} {ρ ρ' : Rename BaseSort Γ₁ Γ₂}
+    (h : ∀ {τ} (v : Var Γ₁ τ), ρ v = ρ' v) {σ τ : Ty BaseSort} :
+    ∀ (v : Var (σ :: Γ₁) τ), Rename.lift ρ v = Rename.lift ρ' v
+  | .vz => rfl
+  | .vs v => congrArg Var.vs (h v)
+
+private theorem lift_subst_congr {Γ₁ Γ₂ : Ctx BaseSort} {σs τs : Subst Const Γ₁ Γ₂}
+    (h : ∀ {τ} (v : Var Γ₁ τ), σs v = τs v) {σ τ : Ty BaseSort} :
+    ∀ (v : Var (σ :: Γ₁) τ), Subst.lift σs v = Subst.lift τs v
+  | .vz => rfl
+  | .vs v => congrArg (rename Rename.weaken) (h v)
+
 /-- Renamings that agree pointwise rename alike. -/
 theorem rename_congr {Γ₁ Γ₂ : Ctx BaseSort} {ρ ρ' : Rename BaseSort Γ₁ Γ₂}
     (h : ∀ {τ} (v : Var Γ₁ τ), ρ v = ρ' v) :
     ∀ {τ} (t : Term Const Γ₁ τ), rename ρ t = rename ρ' t
   | _, .var v => congrArg Term.var (h v)
-  | _, .const _ => rfl
+  | _, .const _ | _, .top | _, .bot => rfl
   | _, .app f t => congrArg₂ Term.app (rename_congr h f) (rename_congr h t)
-  | _, .lam t => congrArg Term.lam (rename_congr (fun v => by
-      cases v with
-      | vz => rfl
-      | vs v => exact congrArg Var.vs (h v)) t)
-  | _, .top => rfl
-  | _, .bot => rfl
   | _, .and φ ψ => congrArg₂ Term.and (rename_congr h φ) (rename_congr h ψ)
   | _, .or φ ψ => congrArg₂ Term.or (rename_congr h φ) (rename_congr h ψ)
   | _, .imp φ ψ => congrArg₂ Term.imp (rename_congr h φ) (rename_congr h ψ)
   | _, .not φ => congrArg Term.not (rename_congr h φ)
   | _, .eq t u => congrArg₂ Term.eq (rename_congr h t) (rename_congr h u)
-  | _, .all φ => congrArg Term.all (rename_congr (fun v => by
-      cases v with
-      | vz => rfl
-      | vs v => exact congrArg Var.vs (h v)) φ)
-  | _, .ex φ => congrArg Term.ex (rename_congr (fun v => by
-      cases v with
-      | vz => rfl
-      | vs v => exact congrArg Var.vs (h v)) φ)
+  | _, .lam t => congrArg Term.lam (rename_congr (lift_rename_congr h) t)
+  | _, .all φ => congrArg Term.all (rename_congr (lift_rename_congr h) φ)
+  | _, .ex φ => congrArg Term.ex (rename_congr (lift_rename_congr h) φ)
 
 /-- Two renamings in a row are one renaming. -/
 theorem rename_rename {Γ₁ Γ₂ Γ₃ : Ctx BaseSort} (ρ₂ : Rename BaseSort Γ₂ Γ₃)
     (ρ₁ : Rename BaseSort Γ₁ Γ₂) :
     ∀ {τ} (t : Term Const Γ₁ τ), rename ρ₂ (rename ρ₁ t) = rename (fun v => ρ₂ (ρ₁ v)) t
-  | _, .var _ => rfl
-  | _, .const _ => rfl
+  | _, .var _ | _, .const _ | _, .top | _, .bot => rfl
   | _, .app f t => congrArg₂ Term.app (rename_rename ρ₂ ρ₁ f) (rename_rename ρ₂ ρ₁ t)
-  | _, .lam t => congrArg Term.lam ((rename_rename (Rename.lift ρ₂) (Rename.lift ρ₁) t).trans
-      (rename_congr (fun v => by cases v <;> rfl) t))
-  | _, .top => rfl
-  | _, .bot => rfl
   | _, .and φ ψ => congrArg₂ Term.and (rename_rename ρ₂ ρ₁ φ) (rename_rename ρ₂ ρ₁ ψ)
   | _, .or φ ψ => congrArg₂ Term.or (rename_rename ρ₂ ρ₁ φ) (rename_rename ρ₂ ρ₁ ψ)
   | _, .imp φ ψ => congrArg₂ Term.imp (rename_rename ρ₂ ρ₁ φ) (rename_rename ρ₂ ρ₁ ψ)
   | _, .not φ => congrArg Term.not (rename_rename ρ₂ ρ₁ φ)
   | _, .eq t u => congrArg₂ Term.eq (rename_rename ρ₂ ρ₁ t) (rename_rename ρ₂ ρ₁ u)
+  | _, .lam t => congrArg Term.lam ((rename_rename (Rename.lift ρ₂) (Rename.lift ρ₁) t).trans
+      (rename_congr (fun v => by cases v <;> rfl) t))
   | _, .all φ => congrArg Term.all ((rename_rename (Rename.lift ρ₂) (Rename.lift ρ₁) φ).trans
       (rename_congr (fun v => by cases v <;> rfl) φ))
   | _, .ex φ => congrArg Term.ex ((rename_rename (Rename.lift ρ₂) (Rename.lift ρ₁) φ).trans
@@ -182,44 +196,30 @@ theorem subst_congr {Γ₁ Γ₂ : Ctx BaseSort} {σs τs : Subst Const Γ₁ Γ
     (h : ∀ {τ} (v : Var Γ₁ τ), σs v = τs v) :
     ∀ {τ} (t : Term Const Γ₁ τ), subst σs t = subst τs t
   | _, .var v => h v
-  | _, .const _ => rfl
+  | _, .const _ | _, .top | _, .bot => rfl
   | _, .app f t => congrArg₂ Term.app (subst_congr h f) (subst_congr h t)
-  | _, .lam t => congrArg Term.lam (subst_congr (fun v => by
-      cases v with
-      | vz => rfl
-      | vs v => exact congrArg (rename Rename.weaken) (h v)) t)
-  | _, .top => rfl
-  | _, .bot => rfl
   | _, .and φ ψ => congrArg₂ Term.and (subst_congr h φ) (subst_congr h ψ)
   | _, .or φ ψ => congrArg₂ Term.or (subst_congr h φ) (subst_congr h ψ)
   | _, .imp φ ψ => congrArg₂ Term.imp (subst_congr h φ) (subst_congr h ψ)
   | _, .not φ => congrArg Term.not (subst_congr h φ)
   | _, .eq t u => congrArg₂ Term.eq (subst_congr h t) (subst_congr h u)
-  | _, .all φ => congrArg Term.all (subst_congr (fun v => by
-      cases v with
-      | vz => rfl
-      | vs v => exact congrArg (rename Rename.weaken) (h v)) φ)
-  | _, .ex φ => congrArg Term.ex (subst_congr (fun v => by
-      cases v with
-      | vz => rfl
-      | vs v => exact congrArg (rename Rename.weaken) (h v)) φ)
+  | _, .lam t => congrArg Term.lam (subst_congr (lift_subst_congr h) t)
+  | _, .all φ => congrArg Term.all (subst_congr (lift_subst_congr h) φ)
+  | _, .ex φ => congrArg Term.ex (subst_congr (lift_subst_congr h) φ)
 
 /-- A substitution after a renaming is one substitution. -/
 theorem subst_after_rename {Γ₁ Γ₂ Γ₃ : Ctx BaseSort} (σs : Subst Const Γ₂ Γ₃)
     (ρ : Rename BaseSort Γ₁ Γ₂) :
     ∀ {τ} (t : Term Const Γ₁ τ), subst σs (rename ρ t) = subst (fun v => σs (ρ v)) t
-  | _, .var _ => rfl
-  | _, .const _ => rfl
+  | _, .var _ | _, .const _ | _, .top | _, .bot => rfl
   | _, .app f t => congrArg₂ Term.app (subst_after_rename σs ρ f) (subst_after_rename σs ρ t)
-  | _, .lam t => congrArg Term.lam ((subst_after_rename (Subst.lift σs) (Rename.lift ρ) t).trans
-      (subst_congr (fun v => by cases v <;> rfl) t))
-  | _, .top => rfl
-  | _, .bot => rfl
   | _, .and φ ψ => congrArg₂ Term.and (subst_after_rename σs ρ φ) (subst_after_rename σs ρ ψ)
   | _, .or φ ψ => congrArg₂ Term.or (subst_after_rename σs ρ φ) (subst_after_rename σs ρ ψ)
   | _, .imp φ ψ => congrArg₂ Term.imp (subst_after_rename σs ρ φ) (subst_after_rename σs ρ ψ)
   | _, .not φ => congrArg Term.not (subst_after_rename σs ρ φ)
   | _, .eq t u => congrArg₂ Term.eq (subst_after_rename σs ρ t) (subst_after_rename σs ρ u)
+  | _, .lam t => congrArg Term.lam ((subst_after_rename (Subst.lift σs) (Rename.lift ρ) t).trans
+      (subst_congr (fun v => by cases v <;> rfl) t))
   | _, .all φ => congrArg Term.all ((subst_after_rename (Subst.lift σs) (Rename.lift ρ) φ).trans
       (subst_congr (fun v => by cases v <;> rfl) φ))
   | _, .ex φ => congrArg Term.ex ((subst_after_rename (Subst.lift σs) (Rename.lift ρ) φ).trans
@@ -228,31 +228,27 @@ theorem subst_after_rename {Γ₁ Γ₂ Γ₃ : Ctx BaseSort} (σs : Subst Const
 /-- Under one binder, a renaming after a substitution agrees pointwise with
 the lifted composite. -/
 theorem rename_lift_after_lift {Γ₁ Γ₂ Γ₃ : Ctx BaseSort} (ρ : Rename BaseSort Γ₂ Γ₃)
-    (σs : Subst Const Γ₁ Γ₂) {σ τ : Ty BaseSort} (v : Var (σ :: Γ₁) τ) :
-    rename (Rename.lift ρ) (Subst.lift σs v) = Subst.lift (fun w => rename ρ (σs w)) v := by
-  cases v with
-  | vz => rfl
-  | vs v =>
-      exact (rename_rename (Rename.lift ρ) Rename.weaken (σs v)).trans
-        ((rename_congr (fun _ => rfl) (σs v)).trans
-          (rename_rename Rename.weaken ρ (σs v)).symm)
+    (σs : Subst Const Γ₁ Γ₂) {σ τ : Ty BaseSort} :
+    ∀ (v : Var (σ :: Γ₁) τ),
+      rename (Rename.lift ρ) (Subst.lift σs v) = Subst.lift (fun w => rename ρ (σs w)) v
+  | .vz => rfl
+  | .vs v =>
+      (rename_rename (Rename.lift ρ) Rename.weaken (σs v)).trans
+        ((rename_congr (fun _ => rfl) (σs v)).trans (rename_rename Rename.weaken ρ (σs v)).symm)
 
 /-- A renaming after a substitution is one substitution. -/
 theorem rename_after_subst {Γ₁ Γ₂ Γ₃ : Ctx BaseSort} (ρ : Rename BaseSort Γ₂ Γ₃)
     (σs : Subst Const Γ₁ Γ₂) :
     ∀ {τ} (t : Term Const Γ₁ τ), rename ρ (subst σs t) = subst (fun v => rename ρ (σs v)) t
-  | _, .var _ => rfl
-  | _, .const _ => rfl
+  | _, .var _ | _, .const _ | _, .top | _, .bot => rfl
   | _, .app f t => congrArg₂ Term.app (rename_after_subst ρ σs f) (rename_after_subst ρ σs t)
-  | _, .lam t => congrArg Term.lam ((rename_after_subst (Rename.lift ρ) (Subst.lift σs) t).trans
-      (subst_congr (fun v => rename_lift_after_lift ρ σs v) t))
-  | _, .top => rfl
-  | _, .bot => rfl
   | _, .and φ ψ => congrArg₂ Term.and (rename_after_subst ρ σs φ) (rename_after_subst ρ σs ψ)
   | _, .or φ ψ => congrArg₂ Term.or (rename_after_subst ρ σs φ) (rename_after_subst ρ σs ψ)
   | _, .imp φ ψ => congrArg₂ Term.imp (rename_after_subst ρ σs φ) (rename_after_subst ρ σs ψ)
   | _, .not φ => congrArg Term.not (rename_after_subst ρ σs φ)
   | _, .eq t u => congrArg₂ Term.eq (rename_after_subst ρ σs t) (rename_after_subst ρ σs u)
+  | _, .lam t => congrArg Term.lam ((rename_after_subst (Rename.lift ρ) (Subst.lift σs) t).trans
+      (subst_congr (fun v => rename_lift_after_lift ρ σs v) t))
   | _, .all φ => congrArg Term.all ((rename_after_subst (Rename.lift ρ) (Subst.lift σs) φ).trans
       (subst_congr (fun v => rename_lift_after_lift ρ σs v) φ))
   | _, .ex φ => congrArg Term.ex ((rename_after_subst (Rename.lift ρ) (Subst.lift σs) φ).trans
@@ -266,55 +262,44 @@ theorem subst_lift_weaken {Γ₁ Γ₂ : Ctx BaseSort} {σ : Ty BaseSort} (σs :
   (subst_after_rename _ _ t).trans ((subst_congr (fun _ => rfl) t).trans
     (rename_after_subst _ _ t).symm)
 
+private theorem lift_subst_subst {Γ₁ Γ₂ Γ₃ : Ctx BaseSort} (τs : Subst Const Γ₂ Γ₃)
+    (σs : Subst Const Γ₁ Γ₂) {σ τ : Ty BaseSort} :
+    ∀ (v : Var (σ :: Γ₁) τ),
+      subst (Subst.lift τs) (Subst.lift σs v) = Subst.lift (fun w => subst τs (σs w)) v
+  | .vz => rfl
+  | .vs v => subst_lift_weaken τs (σs v)
+
 /-- Two substitutions in a row are one substitution. -/
 theorem subst_subst {Γ₁ Γ₂ Γ₃ : Ctx BaseSort} (τs : Subst Const Γ₂ Γ₃)
     (σs : Subst Const Γ₁ Γ₂) :
     ∀ {τ} (t : Term Const Γ₁ τ), subst τs (subst σs t) = subst (fun v => subst τs (σs v)) t
-  | _, .var _ => rfl
-  | _, .const _ => rfl
+  | _, .var _ | _, .const _ | _, .top | _, .bot => rfl
   | _, .app f t => congrArg₂ Term.app (subst_subst τs σs f) (subst_subst τs σs t)
-  | _, .lam t => congrArg Term.lam ((subst_subst (Subst.lift τs) (Subst.lift σs) t).trans
-      (subst_congr (fun v => by
-        cases v with
-        | vz => rfl
-        | vs v => exact subst_lift_weaken τs (σs v)) t))
-  | _, .top => rfl
-  | _, .bot => rfl
   | _, .and φ ψ => congrArg₂ Term.and (subst_subst τs σs φ) (subst_subst τs σs ψ)
   | _, .or φ ψ => congrArg₂ Term.or (subst_subst τs σs φ) (subst_subst τs σs ψ)
   | _, .imp φ ψ => congrArg₂ Term.imp (subst_subst τs σs φ) (subst_subst τs σs ψ)
   | _, .not φ => congrArg Term.not (subst_subst τs σs φ)
   | _, .eq t u => congrArg₂ Term.eq (subst_subst τs σs t) (subst_subst τs σs u)
+  | _, .lam t => congrArg Term.lam ((subst_subst (Subst.lift τs) (Subst.lift σs) t).trans
+      (subst_congr (lift_subst_subst τs σs) t))
   | _, .all φ => congrArg Term.all ((subst_subst (Subst.lift τs) (Subst.lift σs) φ).trans
-      (subst_congr (fun v => by
-        cases v with
-        | vz => rfl
-        | vs v => exact subst_lift_weaken τs (σs v)) φ))
+      (subst_congr (lift_subst_subst τs σs) φ))
   | _, .ex φ => congrArg Term.ex ((subst_subst (Subst.lift τs) (Subst.lift σs) φ).trans
-      (subst_congr (fun v => by
-        cases v with
-        | vz => rfl
-        | vs v => exact subst_lift_weaken τs (σs v)) φ))
+      (subst_congr (lift_subst_subst τs σs) φ))
 
 /-- Substituting every variable by itself changes nothing. -/
 theorem subst_vars {Γ₁ : Ctx BaseSort} :
     ∀ {τ} (t : Term Const Γ₁ τ), subst (fun v => .var v) t = t
-  | _, .var _ => rfl
-  | _, .const _ => rfl
+  | _, .var _ | _, .const _ | _, .top | _, .bot => rfl
   | _, .app f t => congrArg₂ Term.app (subst_vars f) (subst_vars t)
-  | _, .lam t => congrArg Term.lam ((subst_congr (fun v => by cases v <;> rfl) t).trans
-      (subst_vars t))
-  | _, .top => rfl
-  | _, .bot => rfl
   | _, .and φ ψ => congrArg₂ Term.and (subst_vars φ) (subst_vars ψ)
   | _, .or φ ψ => congrArg₂ Term.or (subst_vars φ) (subst_vars ψ)
   | _, .imp φ ψ => congrArg₂ Term.imp (subst_vars φ) (subst_vars ψ)
   | _, .not φ => congrArg Term.not (subst_vars φ)
   | _, .eq t u => congrArg₂ Term.eq (subst_vars t) (subst_vars u)
-  | _, .all φ => congrArg Term.all ((subst_congr (fun v => by cases v <;> rfl) φ).trans
-      (subst_vars φ))
-  | _, .ex φ => congrArg Term.ex ((subst_congr (fun v => by cases v <;> rfl) φ).trans
-      (subst_vars φ))
+  | _, .lam t => congrArg Term.lam ((subst_congr (fun v => by cases v <;> rfl) t).trans (subst_vars t))
+  | _, .all φ => congrArg Term.all ((subst_congr (fun v => by cases v <;> rfl) φ).trans (subst_vars φ))
+  | _, .ex φ => congrArg Term.ex ((subst_congr (fun v => by cases v <;> rfl) φ).trans (subst_vars φ))
 
 /-- Instantiating a weakened term gives it back. -/
 theorem instantiate_weakened {σ τ : Ty BaseSort} (a : Term Const Γ σ) (t : Term Const Γ τ) :
@@ -361,29 +346,20 @@ theorem subst_inst3_weaken3 {σ τ υ ρ : Ty BaseSort} (a : Term Const Γ σ)
 /-- Two single instantiations make one simultaneous instantiation. -/
 theorem instantiate_lift_single {σ τ ρ : Ty BaseSort} (a : Term Const Γ σ)
     (b : Term Const Γ τ) (φ : Term Const (τ :: σ :: Γ) ρ) :
-    instantiate b (subst (Subst.lift (Subst.single a)) φ) = subst (inst2 a b) φ := by
-  refine (subst_subst _ _ φ).trans (subst_congr (fun x => ?_) φ)
-  cases x with
-  | vz => rfl
-  | vs x =>
-      cases x with
-      | vz => exact instantiate_weakened b a
-      | vs x => rfl
+    instantiate b (subst (Subst.lift (Subst.single a)) φ) = subst (inst2 a b) φ :=
+  (subst_subst _ _ φ).trans (subst_congr (fun x => by
+    cases x with | vz => rfl | vs x => cases x with | vz => exact instantiate_weakened b a | vs _ => rfl) φ)
 
 theorem subst_inst2_lift_lift_single {σ τ υ ρ : Ty BaseSort} (a : Term Const Γ σ)
     (b : Term Const Γ τ) (c : Term Const Γ υ) (φ : Term Const (υ :: τ :: σ :: Γ) ρ) :
     subst (inst2 b c) (subst (Subst.lift (Subst.lift (Subst.single a))) φ) =
-      subst (inst3 a b c) φ := by
-  refine (subst_subst _ _ φ).trans (subst_congr (fun x => ?_) φ)
-  cases x with
-  | vz => rfl
-  | vs x =>
-      cases x with
+      subst (inst3 a b c) φ :=
+  (subst_subst _ _ φ).trans (subst_congr (fun x => by
+    cases x with
+    | vz => rfl
+    | vs x => cases x with
       | vz => rfl
-      | vs x =>
-          cases x with
-          | vz => exact subst_inst2_weaken_weaken b c a
-          | vs x => rfl
+      | vs x => cases x with | vz => exact subst_inst2_weaken_weaken b c a | vs _ => rfl) φ)
 
 theorem subst_inst2_lift_lift_inst2 {σ τ υ ω ρ : Ty BaseSort} (a : Term Const Γ σ)
     (b : Term Const Γ τ) (c : Term Const Γ υ) (d : Term Const Γ ω)
@@ -393,36 +369,25 @@ theorem subst_inst2_lift_lift_inst2 {σ τ υ ω ρ : Ty BaseSort} (a : Term Con
   refine (subst_subst _ _ φ).trans (subst_congr (fun x => ?_) φ)
   cases x with
   | vz => rfl
-  | vs x =>
-      cases x with
-      | vz => rfl
-      | vs x =>
-          refine (subst_inst2_weaken_weaken c d (inst2 a b x)).trans ?_
-          cases x with
-          | vz => rfl
-          | vs x =>
-              cases x with
-              | vz => rfl
-              | vs x => rfl
+  | vs x => cases x with
+    | vz => rfl
+    | vs x =>
+        refine (subst_inst2_weaken_weaken c d (inst2 a b x)).trans ?_
+        cases x with | vz => rfl | vs x => cases x <;> rfl
 
 theorem subst_inst3_lift3_single {σ τ υ ω ρ : Ty BaseSort} (a : Term Const Γ σ)
     (b : Term Const Γ τ) (c : Term Const Γ υ) (d : Term Const Γ ω)
     (φ : Term Const (ω :: υ :: τ :: σ :: Γ) ρ) :
     subst (inst3 b c d) (subst (Subst.lift (Subst.lift (Subst.lift (Subst.single a)))) φ) =
-      subst (inst4 a b c d) φ := by
-  refine (subst_subst _ _ φ).trans (subst_congr (fun x => ?_) φ)
-  cases x with
-  | vz => rfl
-  | vs x =>
-      cases x with
+      subst (inst4 a b c d) φ :=
+  (subst_subst _ _ φ).trans (subst_congr (fun x => by
+    cases x with
+    | vz => rfl
+    | vs x => cases x with
       | vz => rfl
-      | vs x =>
-          cases x with
-          | vz => rfl
-          | vs x =>
-              cases x with
-              | vz => exact subst_inst3_weaken3 b c d a
-              | vs x => rfl
+      | vs x => cases x with
+        | vz => rfl
+        | vs x => cases x with | vz => exact subst_inst3_weaken3 b c d a | vs _ => rfl) φ)
 
 theorem instantiate_lift_inst2 {σ τ υ ρ : Ty BaseSort} (a : Term Const Γ σ)
     (b : Term Const Γ τ) (c : Term Const Γ υ) (φ : Term Const (υ :: τ :: σ :: Γ) ρ) :
@@ -432,12 +397,7 @@ theorem instantiate_lift_inst2 {σ τ υ ρ : Ty BaseSort} (a : Term Const Γ σ
   | vz => rfl
   | vs x =>
       refine (instantiate_weakened c (inst2 a b x)).trans ?_
-      cases x with
-      | vz => rfl
-      | vs x =>
-          cases x with
-          | vz => rfl
-          | vs x => rfl
+      cases x with | vz => rfl | vs x => cases x <;> rfl
 
 theorem instantiate_app_app_weaken {σ τ : Ty BaseSort} (F : Term Const Γ (σ ⇒ τ ⇒ .prop))
     (a : Term Const Γ σ) (t : Term Const Γ τ) :
@@ -611,6 +571,22 @@ theorem hyp4 : ExtDerivation Symbol (ψ₀ :: ψ₁ :: ψ₂ :: ψ₃ :: φ :: �
   .hyp (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _
     (List.mem_cons_of_mem _ List.mem_cons_self))))
 
+private abbrev h0 (φ : Sentence Γ) : ExtDerivation Symbol (φ :: Δ) φ := hyp0
+private abbrev h1 (φ : Sentence Γ) : ExtDerivation Symbol (ψ₀ :: φ :: Δ) φ := hyp1
+private abbrev h2 (φ : Sentence Γ) : ExtDerivation Symbol (ψ₀ :: ψ₁ :: φ :: Δ) φ := hyp2
+private abbrev h3 (φ : Sentence Γ) : ExtDerivation Symbol (ψ₀ :: ψ₁ :: ψ₂ :: φ :: Δ) φ := hyp3
+private abbrev h4 (φ : Sentence Γ) : ExtDerivation Symbol (ψ₀ :: ψ₁ :: ψ₂ :: ψ₃ :: φ :: Δ) φ := hyp4
+
+private theorem impE2 {α β γ : Sentence Γ} (h : ExtDerivation Symbol Δ (.imp α (.imp β γ)))
+    (ha : ExtDerivation Symbol Δ α) (hb : ExtDerivation Symbol Δ β) : ExtDerivation Symbol Δ γ :=
+  .impE (.impE h ha) hb
+
+private theorem impE3 {α β γ δ : Sentence Γ}
+    (h : ExtDerivation Symbol Δ (.imp α (.imp β (.imp γ δ))))
+    (ha : ExtDerivation Symbol Δ α) (hb : ExtDerivation Symbol Δ β)
+    (hc : ExtDerivation Symbol Δ γ) : ExtDerivation Symbol Δ δ :=
+  .impE (.impE (.impE h ha) hb) hc
+
 end Hypotheses
 
 /-! ## Derivability: the least predicates closed under the rule clauses -/
@@ -683,19 +659,12 @@ def dersCons : Sentence Γ :=
 /-- The rule clause, derived: unfold `der g`, take a closed pair `(D, E)`,
 unfold `ders ps` at the same pair, and apply the rule clause of `(D, E)`. -/
 theorem derRule_derivation {Δ : List (Sentence Γ)} : ExtDerivation Symbol Δ derRule := by
-  refine .allI (.allI (.allI (.impI (.impI ?_))))
-  refine lam_intro (.allI (.allI (.impI (.impI (.impI ?_)))))
+  refine .allI (.allI (.allI (.impI (.impI (lam_intro (.allI (.allI (.impI (.impI (.impI ?_))))))))))
   change ExtDerivation Symbol
     (derConsClosed v1 v0 :: derNilClosed v0 :: derRuleClosed v1 v0 ::
-      ders v3 :: rule v4 v3 v2 ::
-        weakenHyps (weakenHyps (weakenHyps (weakenHyps (weakenHyps Δ)))))
-    (.app v1 v2)
-  exact .impE (.impE (allE3 v4 v3 v2 (hyp2
-      (Γ := goalsPredicate :: goalPredicate :: goal :: goals :: label :: Γ)
-      (φ := derRuleClosed v1 v0))) hyp4)
-    (.impE (.impE (.impE (ders_elim v1 v0 (hyp3
-      (Γ := goalsPredicate :: goalPredicate :: goal :: goals :: label :: Γ)
-      (φ := ders v3))) hyp2) hyp1) hyp0)
+      ders v3 :: rule v4 v3 v2 :: _) (.app v1 v2)
+  exact impE2 (allE3 v4 v3 v2 (h2 (derRuleClosed v1 v0))) hyp4
+    (impE3 (ders_elim v1 v0 (h3 (ders v3))) hyp2 hyp1 hyp0)
 
 /-- The empty-list clause, derived. -/
 theorem dersNil_derivation {Δ : List (Sentence Γ)} : ExtDerivation Symbol Δ dersNil :=
@@ -703,21 +672,13 @@ theorem dersNil_derivation {Δ : List (Sentence Γ)} : ExtDerivation Symbol Δ d
 
 /-- The nonempty-list clause, derived. -/
 theorem dersCons_derivation {Δ : List (Sentence Γ)} : ExtDerivation Symbol Δ dersCons := by
-  refine .allI (.allI (.impI (.impI ?_)))
-  refine lam_intro (.allI (.allI (.impI (.impI (.impI ?_)))))
+  refine .allI (.allI (.impI (.impI (lam_intro (.allI (.allI (.impI (.impI (.impI ?_)))))))))
   change ExtDerivation Symbol
-    (derConsClosed v1 v0 :: derNilClosed v0 :: derRuleClosed v1 v0 ::
-      ders v2 :: der v3 :: weakenHyps (weakenHyps (weakenHyps (weakenHyps Δ))))
+    (derConsClosed v1 v0 :: derNilClosed v0 :: derRuleClosed v1 v0 :: ders v2 :: der v3 :: _)
     (.app v0 (goalsCons v3 v2))
-  exact .impE (.impE (allE2 v3 v2 (hyp0
-      (Γ := goalsPredicate :: goalPredicate :: goals :: goal :: Γ)
-      (φ := derConsClosed v1 v0)))
-    (.impE (.impE (.impE (der_elim v1 v0 (hyp4
-      (Γ := goalsPredicate :: goalPredicate :: goals :: goal :: Γ)
-      (φ := der v3))) hyp2) hyp1) hyp0))
-    (.impE (.impE (.impE (ders_elim v1 v0 (hyp3
-      (Γ := goalsPredicate :: goalPredicate :: goals :: goal :: Γ)
-      (φ := ders v2))) hyp2) hyp1) hyp0)
+  exact impE2 (allE2 v3 v2 (h0 (derConsClosed v1 v0)))
+    (impE3 (der_elim v1 v0 (h4 (der v3))) hyp2 hyp1 hyp0)
+    (impE3 (ders_elim v1 v0 (h3 (ders v2))) hyp2 hyp1 hyp0)
 
 /-! ## Acceptance: the least relations closed under the replay clauses -/
 
@@ -741,14 +702,12 @@ def accConsClosed (A : Expr Γ acceptance) (B : Expr Γ listAcceptance) : Senten
 /-- The matrix of acceptance, with `B = v0`, `A = v1`, the certificate `v2`
 and the goal `v3`. -/
 def accInner : Sentence (listAcceptance :: acceptance :: cert :: goal :: Γ) :=
-  .imp (accNodeClosed v1 v0) (.imp (accNilClosed v0)
-    (.imp (accConsClosed v1 v0) (app2 v1 v3 v2)))
+  .imp (accNodeClosed v1 v0) (.imp (accNilClosed v0) (.imp (accConsClosed v1 v0) (app2 v1 v3 v2)))
 
 /-- The matrix of list acceptance, with `B = v0`, `A = v1`, the certificate
 list `v2` and the premise list `v3`. -/
 def accsInner : Sentence (listAcceptance :: acceptance :: certs :: goals :: Γ) :=
-  .imp (accNodeClosed v1 v0) (.imp (accNilClosed v0)
-    (.imp (accConsClosed v1 v0) (app2 v0 v3 v2)))
+  .imp (accNodeClosed v1 v0) (.imp (accNilClosed v0) (.imp (accConsClosed v1 v0) (app2 v0 v3 v2)))
 
 /-- Acceptance of a certificate for a goal, by the impredicative definition:
 `λg c. ∀ A B. accNodeClosed A B → B goalsNil nil → accConsClosed A B → A g c`. -/
@@ -795,19 +754,13 @@ def accsConsIntro : Sentence Γ :=
 
 theorem accNodeIntro_derivation {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ accNodeIntro := by
-  refine .allI (.allI (.allI (.allI (.impI (.impI ?_)))))
-  refine lam2_intro (.allI (.allI (.impI (.impI (.impI ?_)))))
+  refine .allI (.allI (.allI (.allI (.impI (.impI
+    (lam2_intro (.allI (.allI (.impI (.impI (.impI ?_)))))))))))
   change ExtDerivation Symbol
-    (accConsClosed v1 v0 :: accNilClosed v0 :: accNodeClosed v1 v0 ::
-      accs v4 v2 :: rule v5 v4 v3 ::
-        weakenHyps (weakenHyps (weakenHyps (weakenHyps (weakenHyps (weakenHyps Δ))))))
+    (accConsClosed v1 v0 :: accNilClosed v0 :: accNodeClosed v1 v0 :: accs v4 v2 :: rule v5 v4 v3 :: _)
     (app2 v1 v3 (node v5 v2))
-  exact .impE (.impE (allE4 v5 v4 v3 v2 (hyp2
-      (Γ := listAcceptance :: acceptance :: certs :: goal :: goals :: label :: Γ)
-      (φ := accNodeClosed v1 v0))) hyp4)
-    (.impE (.impE (.impE (accs_elim v1 v0 (hyp3
-      (Γ := listAcceptance :: acceptance :: certs :: goal :: goals :: label :: Γ)
-      (φ := accs v4 v2))) hyp2) hyp1) hyp0)
+  exact impE2 (allE4 v5 v4 v3 v2 (h2 (accNodeClosed v1 v0))) hyp4
+    (impE3 (accs_elim v1 v0 (h3 (accs v4 v2))) hyp2 hyp1 hyp0)
 
 theorem accsNilIntro_derivation {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ accsNilIntro :=
@@ -815,22 +768,14 @@ theorem accsNilIntro_derivation {Δ : List (Sentence Γ)} :
 
 theorem accsConsIntro_derivation {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ accsConsIntro := by
-  refine .allI (.allI (.allI (.allI (.impI (.impI ?_)))))
-  refine lam2_intro (.allI (.allI (.impI (.impI (.impI ?_)))))
+  refine .allI (.allI (.allI (.allI (.impI (.impI
+    (lam2_intro (.allI (.allI (.impI (.impI (.impI ?_)))))))))))
   change ExtDerivation Symbol
-    (accConsClosed v1 v0 :: accNilClosed v0 :: accNodeClosed v1 v0 ::
-      accs v3 v2 :: acc v5 v4 ::
-        weakenHyps (weakenHyps (weakenHyps (weakenHyps (weakenHyps (weakenHyps Δ))))))
+    (accConsClosed v1 v0 :: accNilClosed v0 :: accNodeClosed v1 v0 :: accs v3 v2 :: acc v5 v4 :: _)
     (app2 v0 (goalsCons v5 v3) (cons v4 v2))
-  exact .impE (.impE (allE4 v5 v4 v3 v2 (hyp0
-      (Γ := listAcceptance :: acceptance :: certs :: goals :: cert :: goal :: Γ)
-      (φ := accConsClosed v1 v0)))
-    (.impE (.impE (.impE (acc_elim v1 v0 (hyp4
-      (Γ := listAcceptance :: acceptance :: certs :: goals :: cert :: goal :: Γ)
-      (φ := acc v5 v4))) hyp2) hyp1) hyp0))
-    (.impE (.impE (.impE (accs_elim v1 v0 (hyp3
-      (Γ := listAcceptance :: acceptance :: certs :: goals :: cert :: goal :: Γ)
-      (φ := accs v3 v2))) hyp2) hyp1) hyp0)
+  exact impE2 (allE4 v5 v4 v3 v2 (h0 (accConsClosed v1 v0)))
+    (impE3 (acc_elim v1 v0 (h4 (acc v5 v4))) hyp2 hyp1 hyp0)
+    (impE3 (accs_elim v1 v0 (h3 (accs v3 v2))) hyp2 hyp1 hyp0)
 
 /-! ## Soundness and completeness of the least acceptance -/
 
@@ -868,11 +813,8 @@ theorem derived_nodeClosed {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ (accNodeClosed derivedGoal derivedGoals) := by
   refine .allI (.allI (.allI (.allI (.impI (.impI ?_)))))
   dsimp only [weaken_derivedGoal, weaken_derivedGoals]
-  refine lam2_intro ?_
-  exact .impE (.impE (allE3 v3 v2 v1
-      (derRule_derivation (Γ := certs :: goal :: goals :: label :: Γ))) hyp1)
-    (lam2_elim (hyp0 (Γ := certs :: goal :: goals :: label :: Γ)
-      (φ := app2 derivedGoals v2 v0)) :)
+  exact lam2_intro (impE2 (allE3 v3 v2 v1 derRule_derivation) hyp1
+    (lam2_elim (h0 (app2 derivedGoals v2 v0)) :))
 
 /-- Derivability is closed under the empty-list clause of acceptance. -/
 theorem derived_nilClosed {Δ : List (Sentence Γ)} :
@@ -884,22 +826,17 @@ theorem derived_consClosed {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ (accConsClosed derivedGoal derivedGoals) := by
   refine .allI (.allI (.allI (.allI (.impI (.impI ?_)))))
   dsimp only [weaken_derivedGoal, weaken_derivedGoals]
-  refine lam2_intro ?_
-  exact .impE (.impE (allE2 v3 v1
-      (dersCons_derivation (Γ := certs :: goals :: cert :: goal :: Γ)))
-      (lam2_elim (hyp1 (Γ := certs :: goals :: cert :: goal :: Γ)
-        (φ := app2 derivedGoal v3 v2)) :))
-    (lam2_elim (hyp0 (Γ := certs :: goals :: cert :: goal :: Γ)
-      (φ := app2 derivedGoals v1 v0)) :)
+  exact lam2_intro (impE2 (allE2 v3 v1 dersCons_derivation)
+    (lam2_elim (h1 (app2 derivedGoal v3 v2)) :)
+    (lam2_elim (h0 (app2 derivedGoals v1 v0)) :))
 
 /-- **Soundness of the least acceptance, a theorem of pure higher-order
 logic.**  Derivability is closed under the clauses of acceptance, so the
 least acceptance is contained in it.  No assumption is used. -/
 theorem soundness_derivation {Δ : List (Sentence Γ)} : ExtDerivation Symbol Δ soundness := by
   refine .allI (.allI (.impI ?_))
-  exact lam2_elim (.impE (.impE (.impE (acc_elim derivedGoal derivedGoals
-    (hyp0 (Γ := goal :: cert :: Γ) (φ := acc v0 v1))) derived_nodeClosed) derived_nilClosed)
-    derived_consClosed)
+  exact lam2_elim (.impE (.impE (.impE (acc_elim (Γ := goal :: cert :: Γ) derivedGoal derivedGoals
+    (h0 (acc v0 v1))) derived_nodeClosed) derived_nilClosed) derived_consClosed)
 
 /-- Acceptance is closed under the rule clause of derivability. -/
 theorem accepted_ruleClosed {Δ : List (Sentence Γ)} :
@@ -908,12 +845,9 @@ theorem accepted_ruleClosed {Δ : List (Sentence Γ)} :
   dsimp only [weaken_acceptedGoal, weaken_acceptedGoals]
   refine lam_intro ?_
   show ExtDerivation Symbol _ (.ex (σ := cert) (acc v1 v0))
-  refine .exE (lam_elim (hyp0 (Γ := goal :: goals :: label :: Γ)
-    (φ := .app acceptedGoals v1))) ?_
+  refine .exE (lam_elim (h0 (.app acceptedGoals v1))) ?_
   show ExtDerivation Symbol (accs v2 v0 :: _) (.ex (σ := cert) (acc v2 v0))
-  refine .exI (node v3 v0) ?_
-  exact .impE (.impE (allE4 v3 v2 v1 v0
-    (accNodeIntro_derivation (Γ := certs :: goal :: goals :: label :: Γ))) hyp2) hyp0
+  exact .exI (node v3 v0) (impE2 (allE4 v3 v2 v1 v0 accNodeIntro_derivation) hyp2 hyp0)
 
 /-- Acceptance is closed under the empty-list clause of derivability. -/
 theorem accepted_nilClosed {Δ : List (Sentence Γ)} :
@@ -927,16 +861,12 @@ theorem accepted_consClosed {Δ : List (Sentence Γ)} :
   dsimp only [weaken_acceptedGoal, weaken_acceptedGoals]
   refine lam_intro ?_
   show ExtDerivation Symbol _ (.ex (σ := certs) (accs (goalsCons v2 v1) v0))
-  refine .exE (lam_elim (hyp1 (Γ := goals :: goal :: Γ)
-    (φ := .app acceptedGoal v1))) ?_
+  refine .exE (lam_elim (h1 (.app acceptedGoal v1))) ?_
   show ExtDerivation Symbol (acc v2 v0 :: _) (.ex (σ := certs) (accs (goalsCons v3 v2) v0))
-  refine .exE (lam_elim (hyp1 (Γ := cert :: goals :: goal :: Γ)
-    (φ := .app acceptedGoals v1))) ?_
+  refine .exE (lam_elim (h1 (.app acceptedGoals v1))) ?_
   show ExtDerivation Symbol (accs v2 v0 :: acc v3 v1 :: _)
     (.ex (σ := certs) (accs (goalsCons v4 v3) v0))
-  refine .exI (cons v1 v0) ?_
-  exact .impE (.impE (allE4 v3 v1 v2 v0
-    (accsConsIntro_derivation (Γ := certs :: cert :: goals :: goal :: Γ))) hyp1) hyp0
+  exact .exI (cons v1 v0) (impE2 (allE4 v3 v1 v2 v0 accsConsIntro_derivation) hyp1 hyp0)
 
 /-- **Completeness of the least acceptance, a theorem of pure higher-order
 logic.**  Having an accepted certificate is closed under the rule clauses, so
@@ -945,9 +875,8 @@ used. -/
 theorem completeness_derivation {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ completeness := by
   refine .allI (.impI ?_)
-  exact lam_elim (.impE (.impE (.impE (der_elim acceptedGoal acceptedGoals
-    (hyp0 (Γ := goal :: Γ) (φ := der v0))) accepted_ruleClosed) accepted_nilClosed)
-    accepted_consClosed)
+  exact lam_elim (.impE (.impE (.impE (der_elim (Γ := goal :: Γ) acceptedGoal acceptedGoals
+    (h0 (der v0))) accepted_ruleClosed) accepted_nilClosed) accepted_consClosed)
 
 /-! ## Leibniz rewriting at the atomic formulas -/
 
@@ -1047,29 +976,22 @@ theorem nodeInvertible_nodeClosed {Δ : List (Sentence Γ)} :
   refine lam2_intro ?_
   show ExtDerivation Symbol (accs v2 v0 :: rule v3 v2 v1 :: _)
     (.and (acc v1 (node v3 v0)) (nodeInversion v1 (node v3 v0)))
-  refine .andI (.impE (.impE (allE4 v3 v2 v1 v0
-    (accNodeIntro_derivation (Γ := certs :: goal :: goals :: label :: Γ))) hyp1) hyp0) ?_
-  refine .allI (.allI (.impI ?_))
+  refine .andI (impE2 (allE4 v3 v2 v1 v0 accNodeIntro_derivation) hyp1 hyp0) (.allI (.allI (.impI ?_)))
   show ExtDerivation Symbol
     (.eq (node v5 v2) (node v1 v0) :: accs v4 v2 :: rule v5 v4 v3 :: nodeInjective :: _)
     (.ex (σ := goals) (.and (rule v2 v0 v4) (accs v0 v1)))
-  exact .exI v4 (.andI
-    (rule_congr_label (.andEL (.impE (allE4 v5 v2 v1 v0 (hyp3
-      (Γ := certs :: label :: certs :: goal :: goals :: label :: Γ)
-      (φ := nodeInjective))) hyp0)) hyp2)
-    (app2_congr_right (.andER (.impE (allE4 v5 v2 v1 v0 (hyp3
-      (Γ := certs :: label :: certs :: goal :: goals :: label :: Γ)
-      (φ := nodeInjective))) hyp0)) hyp1))
+  exact (fun hInj => .exI v4 (.andI (rule_congr_label (.andEL hInj) hyp2)
+      (app2_congr_right (.andER hInj) hyp1)))
+    (.impE (allE4 (Γ := certs :: label :: certs :: goal :: goals :: label :: Γ)
+      v5 v2 v1 v0 (h3 nodeInjective)) hyp0)
 
 /-- `nodeInvertible` is closed under the nonempty-list clause. -/
 theorem nodeInvertible_consClosed {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ (accConsClosed nodeInvertible accsDef) := by
   refine .allI (.allI (.allI (.allI (.impI (.impI ?_)))))
   dsimp only [weaken_nodeInvertible, weaken_accsDef]
-  exact .impE (.impE (allE4 v3 v2 v1 v0
-      (accsConsIntro_derivation (Γ := certs :: goals :: cert :: goal :: Γ)))
-    (.andEL (lam2_elim (hyp1 (Γ := certs :: goals :: cert :: goal :: Γ)
-      (φ := app2 nodeInvertible v3 v2)) :))) hyp0
+  exact impE2 (allE4 v3 v2 v1 v0 accsConsIntro_derivation)
+    (.andEL (lam2_elim (h1 (app2 nodeInvertible v3 v2)) :)) hyp0
 
 /-- `∀ l cs g. acc g (node l cs) → ∃ ps. rule l ps g ∧ accs ps cs`. -/
 def accNodeInversion : Sentence Γ :=
@@ -1080,22 +1002,18 @@ def accNodeInversion : Sentence Γ :=
 theorem accNodeInversion_derivation {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ (.imp nodeInjective accNodeInversion) := by
   refine .impI (.allI (.allI (.allI (.impI ?_))))
-  exact .impE (allE2 v2 v1 (.andER (lam2_elim (ExtDerivation.impE (ExtDerivation.impE
-    (ExtDerivation.impE (acc_elim nodeInvertible accsDef
-      (hyp0 (Γ := goal :: certs :: label :: Γ) (φ := acc v0 (node v2 v1))))
-      (ExtDerivation.impE (nodeInvertible_nodeClosed (Γ := goal :: certs :: label :: Γ))
-        (hyp1 (Γ := goal :: certs :: label :: Γ) (φ := nodeInjective))))
-    accsNilIntro_derivation) nodeInvertible_consClosed) :))) (.eqRefl (node v2 v1))
+  exact .impE (allE2 v2 v1 (.andER (lam2_elim
+    (.impE (.impE (.impE (acc_elim (Γ := goal :: certs :: label :: Γ) nodeInvertible accsDef
+      (h0 (acc v0 (node v2 v1)))) (.impE nodeInvertible_nodeClosed (h1 nodeInjective)))
+      accsNilIntro_derivation) nodeInvertible_consClosed) :))) (.eqRefl (node v2 v1))
 
 /-- `nilInvertible` is closed under the node clause. -/
 theorem nilInvertible_nodeClosed {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ (accNodeClosed accDef nilInvertible) := by
   refine .allI (.allI (.allI (.allI (.impI (.impI ?_)))))
   dsimp only [weaken_accDef, weaken_nilInvertible]
-  exact .impE (.impE (allE4 v3 v2 v1 v0
-      (accNodeIntro_derivation (Γ := certs :: goal :: goals :: label :: Γ))) hyp1)
-    (.andEL (lam2_elim (hyp0 (Γ := certs :: goal :: goals :: label :: Γ)
-      (φ := app2 nilInvertible v2 v0)) :))
+  exact impE2 (allE4 v3 v2 v1 v0 accNodeIntro_derivation) hyp1
+    (.andEL (lam2_elim (h0 (app2 nilInvertible v2 v0)) :))
 
 /-- `nilInvertible` holds of the empty lists. -/
 theorem nilInvertible_nilClosed {Δ : List (Sentence Γ)} :
@@ -1111,12 +1029,10 @@ theorem nilInvertible_consClosed {Δ : List (Sentence Γ)} :
   refine lam2_intro ?_
   show ExtDerivation Symbol (app2 nilInvertible v1 v0 :: acc v3 v2 :: consNotNil :: _)
     (.and (accs (goalsCons v3 v1) (cons v2 v0)) (nilInversion (goalsCons v3 v1) (cons v2 v0)))
-  refine .andI (.impE (.impE (allE4 v3 v2 v1 v0
-      (accsConsIntro_derivation (Γ := certs :: goals :: cert :: goal :: Γ))) hyp1)
-    (.andEL (lam2_elim (hyp0 (Γ := certs :: goals :: cert :: goal :: Γ)
-      (φ := app2 nilInvertible v1 v0)) :))) ?_
-  exact .impI (.botE (.notE (allE2 v2 v0 (hyp3 (Γ := certs :: goals :: cert :: goal :: Γ)
-    (φ := consNotNil))) hyp0))
+  exact .andI
+    (impE2 (allE4 v3 v2 v1 v0 accsConsIntro_derivation) hyp1
+      (.andEL (lam2_elim (h0 (app2 nilInvertible v1 v0)) :)))
+    (.impI (.botE (.notE (allE2 v2 v0 (h3 consNotNil)) hyp0)))
 
 /-- `∀ ps. accs ps nil → ps = goalsNil`. -/
 def accsNilInversion : Sentence Γ :=
@@ -1126,31 +1042,25 @@ def accsNilInversion : Sentence Γ :=
 theorem accsNilInversion_derivation {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ (.imp consNotNil accsNilInversion) := by
   refine .impI (.allI (.impI ?_))
-  exact .impE (.andER (lam2_elim (ExtDerivation.impE (ExtDerivation.impE
-    (ExtDerivation.impE (accs_elim accDef nilInvertible
-      (hyp0 (Γ := goals :: Γ) (φ := accs v0 nil))) nilInvertible_nodeClosed)
-      nilInvertible_nilClosed)
-    (ExtDerivation.impE (nilInvertible_consClosed (Γ := goals :: Γ))
-      (hyp1 (Γ := goals :: Γ) (φ := consNotNil)))) :)) (.eqRefl nil)
+  exact .impE (.andER (lam2_elim (.impE (.impE (.impE
+    (accs_elim (Γ := goals :: Γ) accDef nilInvertible (h0 (accs v0 nil)))
+    nilInvertible_nodeClosed) nilInvertible_nilClosed)
+    (.impE nilInvertible_consClosed (h1 consNotNil))) :)) (.eqRefl nil)
 
 /-- `consInvertible` is closed under the node clause. -/
 theorem consInvertible_nodeClosed {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ (accNodeClosed accDef consInvertible) := by
   refine .allI (.allI (.allI (.allI (.impI (.impI ?_)))))
   dsimp only [weaken_accDef, weaken_consInvertible]
-  exact .impE (.impE (allE4 v3 v2 v1 v0
-      (accNodeIntro_derivation (Γ := certs :: goal :: goals :: label :: Γ))) hyp1)
-    (.andEL (lam2_elim (hyp0 (Γ := certs :: goal :: goals :: label :: Γ)
-      (φ := app2 consInvertible v2 v0)) :))
+  exact impE2 (allE4 v3 v2 v1 v0 accNodeIntro_derivation) hyp1
+    (.andEL (lam2_elim (h0 (app2 consInvertible v2 v0)) :))
 
 /-- With `cons c cs ≠ nil`, `consInvertible` holds of the empty lists. -/
 theorem consInvertible_nilClosed {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ (.imp consNotNil (accNilClosed consInvertible)) := by
-  refine .impI (lam2_intro (.andI accsNilIntro_derivation ?_))
-  refine .allI (.allI (.impI ?_))
+  refine .impI (lam2_intro (.andI accsNilIntro_derivation (.allI (.allI (.impI ?_)))))
   show ExtDerivation Symbol (.eq nil (cons v1 v0) :: consNotNil :: _) _
-  exact .botE (.notE (allE2 v1 v0 (hyp1 (Γ := certs :: cert :: Γ) (φ := consNotNil)))
-    (.eqSymm hyp0))
+  exact .botE (.notE (allE2 v1 v0 (h1 consNotNil)) (.eqSymm hyp0))
 
 /-- With an injective cons constructor, `consInvertible` is closed under the
 nonempty-list clause. -/
@@ -1161,25 +1071,19 @@ theorem consInvertible_consClosed {Δ : List (Sentence Γ)} :
   refine lam2_intro ?_
   show ExtDerivation Symbol (app2 consInvertible v1 v0 :: acc v3 v2 :: consInjective :: _)
     (.and (accs (goalsCons v3 v1) (cons v2 v0)) (consInversion (goalsCons v3 v1) (cons v2 v0)))
-  refine .andI (.impE (.impE (allE4 v3 v2 v1 v0
-      (accsConsIntro_derivation (Γ := certs :: goals :: cert :: goal :: Γ))) hyp1)
-    (.andEL (lam2_elim (hyp0 (Γ := certs :: goals :: cert :: goal :: Γ)
-      (φ := app2 consInvertible v1 v0)) :))) ?_
-  refine .allI (.allI (.impI ?_))
+  refine .andI
+    (impE2 (allE4 v3 v2 v1 v0 accsConsIntro_derivation) hyp1
+      (.andEL (lam2_elim (h0 (app2 consInvertible v1 v0)) :)))
+    (.allI (.allI (.impI ?_)))
   show ExtDerivation Symbol
-    (.eq (cons v4 v2) (cons v1 v0) :: app2 consInvertible v3 v2 :: acc v5 v4 ::
-      consInjective :: _)
+    (.eq (cons v4 v2) (cons v1 v0) :: app2 consInvertible v3 v2 :: acc v5 v4 :: consInjective :: _)
     (.ex (σ := goal) (.ex (σ := goals)
       (.and (.eq (goalsCons v7 v5) (goalsCons v1 v0)) (.and (acc v1 v3) (accs v0 v2)))))
-  refine exI2 v5 v3 (.andI (.eqRefl _) (.andI ?_ ?_))
-  · exact app2_congr_right (.andEL (.impE (allE4 v4 v2 v1 v0 (hyp3
-      (Γ := certs :: cert :: certs :: goals :: cert :: goal :: Γ)
-      (φ := consInjective))) hyp0)) hyp2
-  · exact app2_congr_right (.andER (.impE (allE4 v4 v2 v1 v0 (hyp3
-      (Γ := certs :: cert :: certs :: goals :: cert :: goal :: Γ)
-      (φ := consInjective))) hyp0))
-      (.andEL (lam2_elim (hyp1 (Γ := certs :: cert :: certs :: goals :: cert :: goal :: Γ)
-        (φ := app2 consInvertible v3 v2)) :))
+  exact (fun hInj => exI2 v5 v3 (.andI (.eqRefl _) (.andI
+      (app2_congr_right (.andEL hInj) hyp2)
+      (app2_congr_right (.andER hInj) (.andEL (lam2_elim (h1 (app2 consInvertible v3 v2)) :))))))
+    (.impE (allE4 (Γ := certs :: cert :: certs :: goals :: cert :: goal :: Γ)
+      v4 v2 v1 v0 (h3 consInjective)) hyp0)
 
 /-- `∀ c cs ps. accs ps (cons c cs) → ∃ g gs. ps = goalsCons g gs ∧ acc g c ∧ accs gs cs`. -/
 def accsConsInversion : Sentence Γ :=
@@ -1192,15 +1096,11 @@ def accsConsInversion : Sentence Γ :=
 theorem accsConsInversion_derivation {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ (.imp consInjective (.imp consNotNil accsConsInversion)) := by
   refine .impI (.impI (.allI (.allI (.allI (.impI ?_)))))
-  exact .impE (allE2 v2 v1 (.andER (lam2_elim (ExtDerivation.impE (ExtDerivation.impE
-    (ExtDerivation.impE (accs_elim accDef consInvertible
-      (hyp0 (Γ := goals :: certs :: cert :: Γ) (φ := accs v0 (cons v2 v1))))
-      consInvertible_nodeClosed)
-      (ExtDerivation.impE (consInvertible_nilClosed (Γ := goals :: certs :: cert :: Γ))
-        (hyp1 (Γ := goals :: certs :: cert :: Γ) (φ := consNotNil))))
-    (ExtDerivation.impE (consInvertible_consClosed (Γ := goals :: certs :: cert :: Γ))
-      (hyp2 (Γ := goals :: certs :: cert :: Γ) (φ := consInjective)))) :)))
-    (.eqRefl (cons v2 v1))
+  exact .impE (allE2 v2 v1 (.andER (lam2_elim
+    (.impE (.impE (.impE (accs_elim (Γ := goals :: certs :: cert :: Γ) accDef consInvertible
+      (h0 (accs v0 (cons v2 v1)))) consInvertible_nodeClosed)
+      (.impE consInvertible_nilClosed (h1 consNotNil)))
+      (.impE consInvertible_consClosed (h2 consInjective))) :))) (.eqRefl (cons v2 v1))
 
 /-! ## The replay equations
 
@@ -1241,50 +1141,37 @@ theorem accNode_derivation {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ (.imp nodeInjective accNode) := by
   refine .impI (.allI (.allI (.allI ?_)))
   dsimp only [weaken_accDef, weaken_accsDef]
-  refine .eqPropI (.impI ?_) (.impI ?_)
-  · exact .impE (allE3 v2 v1 v0 (.impE (accNodeInversion_derivation
-      (Γ := goal :: certs :: label :: Γ)) (hyp1 (Γ := goal :: certs :: label :: Γ)
-        (φ := nodeInjective)))) hyp0
-  · refine .exE (hyp0 (Γ := goal :: certs :: label :: Γ)
-      (φ := .ex (σ := goals) (.and (rule v3 v0 v1) (accs v0 v2)))) ?_
-    show ExtDerivation Symbol (.and (rule v3 v0 v1) (accs v0 v2) :: _) (acc v1 (node v3 v2))
-    exact .impE (.impE (allE4 v3 v0 v1 v2
-      (accNodeIntro_derivation (Γ := goals :: goal :: certs :: label :: Γ))) (.andEL hyp0))
-      (.andER hyp0)
+  refine .eqPropI
+    (.impI (.impE (allE3 v2 v1 v0 (.impE accNodeInversion_derivation (h1 nodeInjective))) hyp0))
+    (.impI (.exE (h0 (.ex (σ := goals) (.and (rule v3 v0 v1) (accs v0 v2)))) ?_))
+  show ExtDerivation Symbol (.and (rule v3 v0 v1) (accs v0 v2) :: _) (acc v1 (node v3 v2))
+  exact impE2 (allE4 v3 v0 v1 v2 accNodeIntro_derivation) (.andEL hyp0) (.andER hyp0)
 
 /-- The empty-list equation, from `cons c cs ≠ nil`. -/
 theorem accsNil_derivation {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ (.imp consNotNil accsNil) := by
   refine .impI (.allI ?_)
   dsimp only [weaken_accsDef]
-  refine .eqPropI (.impI ?_) (.impI ?_)
-  · exact .impE (.allE v0 (.impE (accsNilInversion_derivation (Γ := goals :: Γ))
-      (hyp1 (Γ := goals :: Γ) (φ := consNotNil)))) hyp0
-  · exact app2_congr_left (.eqSymm (hyp0 (Γ := goals :: Γ) (φ := .eq v0 goalsNil)))
-      (accsNilIntro_derivation (Γ := goals :: Γ))
+  exact .eqPropI
+    (.impI (.impE (.allE v0 (.impE accsNilInversion_derivation (h1 consNotNil))) hyp0))
+    (.impI (app2_congr_left (.eqSymm (h0 (.eq v0 goalsNil))) accsNilIntro_derivation))
 
 /-- The nonempty-list equation, from freeness of the list constructors. -/
 theorem accsCons_derivation {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ (.imp consInjective (.imp consNotNil accsCons)) := by
   refine .impI (.impI (.allI (.allI (.allI ?_))))
   dsimp only [weaken_accDef, weaken_accsDef]
-  refine .eqPropI (.impI ?_) (.impI ?_)
-  · exact .impE (allE3 v2 v1 v0 (.impE (.impE (accsConsInversion_derivation
-      (Γ := goals :: certs :: cert :: Γ))
-      (hyp2 (Γ := goals :: certs :: cert :: Γ) (φ := consInjective)))
-      (hyp1 (Γ := goals :: certs :: cert :: Γ) (φ := consNotNil)))) hyp0
-  · refine .exE (hyp0 (Γ := goals :: certs :: cert :: Γ)
-      (φ := .ex (σ := goal) (.ex (σ := goals)
-        (.and (.eq v2 (goalsCons v1 v0)) (.and (acc v1 v4) (accs v0 v3)))))) ?_
-    refine .exE (hyp0 (Γ := goal :: goals :: certs :: cert :: Γ)
-      (φ := .ex (σ := goals)
-        (.and (.eq v2 (goalsCons v1 v0)) (.and (acc v1 v4) (accs v0 v3))))) ?_
-    show ExtDerivation Symbol
-      (.and (.eq v2 (goalsCons v1 v0)) (.and (acc v1 v4) (accs v0 v3)) :: _)
-      (accs v2 (cons v4 v3))
-    exact app2_congr_left (.eqSymm (.andEL hyp0)) (.impE (.impE (allE4 v1 v4 v0 v3
-      (accsConsIntro_derivation (Γ := goals :: goal :: goals :: certs :: cert :: Γ)))
-      (.andEL (.andER hyp0))) (.andER (.andER hyp0)))
+  refine .eqPropI
+    (.impI (.impE (allE3 v2 v1 v0
+      (impE2 accsConsInversion_derivation (h2 consInjective) (h1 consNotNil))) hyp0))
+    (.impI (.exE (h0 (.ex (σ := goal) (.ex (σ := goals)
+      (.and (.eq v2 (goalsCons v1 v0)) (.and (acc v1 v4) (accs v0 v3))))))
+      (.exE (h0 (.ex (σ := goals)
+        (.and (.eq v2 (goalsCons v1 v0)) (.and (acc v1 v4) (accs v0 v3))))) ?_)))
+  show ExtDerivation Symbol
+    (.and (.eq v2 (goalsCons v1 v0)) (.and (acc v1 v4) (accs v0 v3)) :: _) (accs v2 (cons v4 v3))
+  exact app2_congr_left (.eqSymm (.andEL hyp0))
+    (impE2 (allE4 v1 v4 v0 v3 accsConsIntro_derivation) (.andEL (.andER hyp0)) (.andER (.andER hyp0)))
 
 /-! ## Induction on certificates, and the theory -/
 
@@ -1388,25 +1275,18 @@ theorem nodeEquationClosed_derivation {Δ : List (Sentence Γ)} :
   refine .allI (.allI (.impI (.allI (.allI (.allI (.allI (.impI (.impI ?_))))))))
   show ExtDerivation Symbol (app2 v4 v2 v0 :: rule v3 v2 v1 :: nodeEquation v5 v4 :: _)
     (app2 v5 v1 (node v3 v0))
-  exact .impE (.eqPropER (allE3 v3 v0 v1 (hyp2
-      (Γ := certs :: goal :: goals :: label :: listAcceptance :: acceptance :: Γ)
-      (φ := nodeEquation v5 v4))))
-    (.exI v2 (.andI hyp1 hyp0))
+  exact .impE (.eqPropER (allE3 v3 v0 v1 (h2 (nodeEquation v5 v4)))) (.exI v2 (.andI hyp1 hyp0))
 
 theorem nilEquationClosed_derivation {Δ : List (Sentence Γ)} :
-    ExtDerivation Symbol Δ nilEquationClosed := by
-  refine .allI (.impI ?_)
-  exact .impE (.eqPropER (.allE goalsNil (hyp0 (Γ := listAcceptance :: Γ)
-    (φ := nilEquation v0)))) (.eqRefl goalsNil)
+    ExtDerivation Symbol Δ nilEquationClosed :=
+  .allI (.impI (.impE (.eqPropER (.allE goalsNil (h0 (nilEquation v0)))) (.eqRefl goalsNil)))
 
 theorem consEquationClosed_derivation {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ consEquationClosed := by
   refine .allI (.allI (.impI (.allI (.allI (.allI (.allI (.impI (.impI ?_))))))))
   show ExtDerivation Symbol (app2 v4 v1 v0 :: app2 v5 v3 v2 :: consEquation v5 v4 :: _)
     (app2 v4 (goalsCons v3 v1) (cons v2 v0))
-  exact .impE (.eqPropER (allE3 v2 v0 (goalsCons v3 v1) (hyp2
-      (Γ := certs :: goals :: cert :: goal :: listAcceptance :: acceptance :: Γ)
-      (φ := consEquation v5 v4))))
+  exact .impE (.eqPropER (allE3 v2 v0 (goalsCons v3 v1) (h2 (consEquation v5 v4))))
     (exI2 v3 v1 (.andI (.eqRefl _) (.andI hyp1 hyp0)))
 
 /-- **Every solution contains the least acceptance**, by leastness alone. -/
@@ -1416,14 +1296,10 @@ theorem leastBelowSolutions_derivation {Δ : List (Sentence Γ)} :
   show ExtDerivation Symbol
     (acc v0 v1 :: consEquation v3 v2 :: nilEquation v2 :: nodeEquation v3 v2 :: _)
     (app2 v3 v0 v1)
-  exact .impE (.impE (.impE (acc_elim v3 v2 (hyp0
-        (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ) (φ := acc v0 v1)))
-      (.impE (allE2 v3 v2 (nodeEquationClosed_derivation
-        (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ))) hyp3))
-      (.impE (.allE v2 (nilEquationClosed_derivation
-        (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ))) hyp2))
-    (.impE (allE2 v3 v2 (consEquationClosed_derivation
-      (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ))) hyp1)
+  exact impE3 (acc_elim v3 v2 (h0 (acc v0 v1)))
+    (.impE (allE2 v3 v2 nodeEquationClosed_derivation) hyp3)
+    (.impE (.allE v2 nilEquationClosed_derivation) hyp2)
+    (.impE (allE2 v3 v2 consEquationClosed_derivation) hyp1)
 
 /-- The certificate claim `λA c. ∀g. A g c → acc g c`. -/
 def belowCert : Expr Γ (acceptance ⇒ cert ⇒ .prop) :=
@@ -1448,29 +1324,21 @@ theorem solutionsBelow_nodeCase :
   show ExtDerivation Symbol
     (app2 v4 v0 (node v2 v1) :: app2 belowCerts v3 v1 :: nodeEquation v4 v3 :: _)
     (acc v0 (node v2 v1))
-  refine .exE (.impE (.eqPropEL (allE3 v2 v1 v0 (hyp2
-    (Γ := goal :: certs :: label :: listAcceptance :: acceptance :: Γ)
-    (φ := nodeEquation v4 v3)))) hyp0) ?_
+  refine .exE (.impE (.eqPropEL (allE3 v2 v1 v0 (h2 (nodeEquation v4 v3)))) hyp0) ?_
   show ExtDerivation Symbol
     (.and (rule v3 v0 v1) (app2 v4 v0 v2) :: app2 v5 v1 (node v3 v2) ::
-      app2 belowCerts v4 v2 :: _)
-    (acc v1 (node v3 v2))
-  exact .impE (.impE (allE4 v3 v0 v1 v2 (accNodeIntro_derivation
-      (Γ := goals :: goal :: certs :: label :: listAcceptance :: acceptance :: Γ)))
-      (.andEL hyp0))
-    (.impE ((allE_inst2 v4 v2 v0 (lam2_elim (hyp2
-      (Γ := goals :: goal :: certs :: label :: listAcceptance :: acceptance :: Γ)
-      (φ := app2 belowCerts v4 v2))) :) : ExtDerivation Symbol _
-        (.imp (app2 v4 v0 v2) (accs v0 v2))) (.andER hyp0))
+      app2 belowCerts v4 v2 :: _) (acc v1 (node v3 v2))
+  exact impE2 (allE4 v3 v0 v1 v2 accNodeIntro_derivation) (.andEL hyp0)
+    (.impE ((allE_inst2 v4 v2 v0 (lam2_elim (h2 (app2 belowCerts v4 v2))) :) :
+      ExtDerivation Symbol _ (.imp (app2 v4 v0 v2) (accs v0 v2))) (.andER hyp0))
 
 /-- Empty-list case of the induction for `solutionsBelowLeast`. -/
 theorem solutionsBelow_nilCase :
     ExtDerivation Symbol Δ (.imp (nilEquation v0) (.app (.app belowCerts v0) nil)) := by
   refine .impI (lam2_intro (.allI (.impI ?_)))
   show ExtDerivation Symbol (app2 v1 v0 nil :: nilEquation v1 :: _) (accs v0 nil)
-  exact app2_congr_left (.eqSymm (.impE (.eqPropEL (.allE v0 (hyp1
-      (Γ := goals :: listAcceptance :: acceptance :: Γ) (φ := nilEquation v1)))) hyp0))
-    (accsNilIntro_derivation (Γ := goals :: listAcceptance :: acceptance :: Γ))
+  exact app2_congr_left (.eqSymm (.impE (.eqPropEL (.allE v0 (h1 (nilEquation v1)))) hyp0))
+    accsNilIntro_derivation
 
 /-- The step of the nonempty-list case: from the claims for the head and the
 tail, and a decomposition of the premise list, acceptance of the list. -/
@@ -1482,12 +1350,11 @@ theorem solutionsBelow_consStep
     (headAccepted : ExtDerivation Symbol Δ' (app2 v6 v1 v4))
     (tailAccepted : ExtDerivation Symbol Δ' (app2 v5 v0 v3)) :
     ExtDerivation Symbol Δ' (accs (goalsCons v1 v0) (cons v4 v3)) :=
-  .impE (.impE (allE4 v1 v4 v0 v3 (accsConsIntro_derivation
-      (Γ := goals :: goal :: goals :: certs :: cert :: listAcceptance :: acceptance :: Γ)))
-      (.impE ((allE_inst2 v6 v4 v1 (lam2_elim head) :) : ExtDerivation Symbol _
-        (.imp (app2 v6 v1 v4) (acc v1 v4))) headAccepted))
-    (.impE ((allE_inst2 v5 v3 v0 (lam2_elim tail) :) : ExtDerivation Symbol _
-      (.imp (app2 v5 v0 v3) (accs v0 v3))) tailAccepted)
+  impE2 (allE4 v1 v4 v0 v3 accsConsIntro_derivation)
+    (.impE ((allE_inst2 v6 v4 v1 (lam2_elim head) :) :
+      ExtDerivation Symbol _ (.imp (app2 v6 v1 v4) (acc v1 v4))) headAccepted)
+    (.impE ((allE_inst2 v5 v3 v0 (lam2_elim tail) :) :
+      ExtDerivation Symbol _ (.imp (app2 v5 v0 v3) (accs v0 v3))) tailAccepted)
 
 /-- Nonempty-list case of the induction for `solutionsBelowLeast`. -/
 theorem solutionsBelow_consCase :
@@ -1500,14 +1367,10 @@ theorem solutionsBelow_consCase :
   refine lam2_intro (.allI (.impI ?_))
   show ExtDerivation Symbol
     (app2 v3 v0 (cons v2 v1) :: app2 belowCerts v3 v1 :: app2 belowCert v4 v2 ::
-      consEquation v4 v3 :: _)
-    (accs v0 (cons v2 v1))
-  refine .exE (.impE (.eqPropEL (allE3 v2 v1 v0 (hyp3
-    (Γ := goals :: certs :: cert :: listAcceptance :: acceptance :: Γ)
-    (φ := consEquation v4 v3)))) hyp0) ?_
-  refine .exE (hyp0 (Γ := goal :: goals :: certs :: cert :: listAcceptance :: acceptance :: Γ)
-    (φ := .ex (σ := goals)
-      (.and (.eq v2 (goalsCons v1 v0)) (.and (app2 v6 v1 v4) (app2 v5 v0 v3))))) ?_
+      consEquation v4 v3 :: _) (accs v0 (cons v2 v1))
+  refine .exE (.impE (.eqPropEL (allE3 v2 v1 v0 (h3 (consEquation v4 v3)))) hyp0)
+    (.exE (h0 (.ex (σ := goals)
+      (.and (.eq v2 (goalsCons v1 v0)) (.and (app2 v6 v1 v4) (app2 v5 v0 v3))))) ?_)
   show ExtDerivation Symbol
     (.and (.eq v2 (goalsCons v1 v0)) (.and (app2 v6 v1 v4) (app2 v5 v0 v3)) :: _ ::
       app2 v5 v2 (cons v4 v3) :: app2 belowCerts v5 v3 :: app2 belowCert v6 v4 :: _)
@@ -1521,16 +1384,12 @@ end Below
 One application of the induction axiom, to the claims `belowCert A` and
 `belowCerts B`. -/
 theorem solutionsBelowLeast_derivation {Δ : List (Sentence Γ)} :
-    ExtDerivation Symbol Δ (.imp certInduction solutionsBelowLeast) := by
-  refine .impI (.allI (.allI (.impI (.impI (.impI ?_)))))
-  refine .impE (φ := .all (σ := cert) (app2 belowCert v2 v0)) (.impI (.allI ?_)) ?_
-  · exact lam2_elim (allE_app2 belowCert v2 v0 (hyp0
-      (Γ := cert :: listAcceptance :: acceptance :: Γ)
-      (φ := .all (σ := cert) (app2 belowCert v3 v0))))
-  · exact .impE (.impE (.impE (allE2 (.app belowCert v1) (.app belowCerts v0) (hyp3
-        (Γ := listAcceptance :: acceptance :: Γ) (φ := certInduction)))
-        (.impE solutionsBelow_nodeCase hyp2)) (.impE solutionsBelow_nilCase hyp1))
-      (.impE solutionsBelow_consCase hyp0)
+    ExtDerivation Symbol Δ (.imp certInduction solutionsBelowLeast) :=
+  .impI (.allI (.allI (.impI (.impI (.impI (.impE (φ := .all (σ := cert) (app2 belowCert v2 v0))
+    (.impI (.allI (lam2_elim (allE_app2 belowCert v2 v0 (h0 (.all (σ := cert) (app2 belowCert v3 v0)))))))
+    (impE3 (allE2 (.app belowCert v1) (.app belowCerts v0) (h3 certInduction))
+      (.impE solutionsBelow_nodeCase hyp2) (.impE solutionsBelow_nilCase hyp1)
+      (.impE solutionsBelow_consCase hyp0))))))))
 
 /-- **Soundness of every solution of the replay equations, from induction.** -/
 theorem solutionSoundness_derivation {Δ : List (Sentence Γ)} :
@@ -1538,13 +1397,12 @@ theorem solutionSoundness_derivation {Δ : List (Sentence Γ)} :
   refine .impI (.allI (.allI (.impI (.impI (.impI (.allI (.allI (.impI ?_))))))))
   show ExtDerivation Symbol
     (app2 v3 v0 v1 :: consEquation v3 v2 :: nilEquation v2 :: nodeEquation v3 v2 ::
-      certInduction :: _)
-    (der v0)
-  exact .impE (allE2 v1 v0 (soundness_derivation
-      (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ)))
-    (.impE (allE2_inst2 v3 v2 v1 v0 (.impE (.impE (.impE (allE2 v3 v2 (.impE
-      (solutionsBelowLeast_derivation (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ))
-      hyp4)) hyp3) hyp2) hyp1)) hyp0)
+      certInduction :: _) (der v0)
+  exact .impE (allE2 v1 v0 soundness_derivation)
+    (.impE (allE2_inst2 v3 v2 v1 v0
+      (.impE (.impE (.impE (allE2 v3 v2 (.impE
+        (solutionsBelowLeast_derivation (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ))
+        hyp4)) hyp3) hyp2) hyp1)) hyp0)
 
 /-- **Completeness of every solution of the replay equations**, with no
 assumption: completeness of the least acceptance and leastness. -/
@@ -1554,14 +1412,14 @@ theorem solutionCompleteness_derivation {Δ : List (Sentence Γ)} :
   show ExtDerivation Symbol
     (der v0 :: consEquation v2 v1 :: nilEquation v1 :: nodeEquation v2 v1 :: _)
     (.ex (σ := cert) (app2 v3 v1 v0))
-  refine .exE (.impE (.allE v0 (completeness_derivation
-    (Γ := goal :: listAcceptance :: acceptance :: Γ))) hyp0) ?_
+  refine .exE (.impE (.allE v0 completeness_derivation) hyp0) ?_
   show ExtDerivation Symbol
     (acc v1 v0 :: der v1 :: consEquation v3 v2 :: nilEquation v2 :: nodeEquation v3 v2 :: _)
     (.ex (σ := cert) (app2 v4 v2 v0))
-  exact .exI v0 (.impE (allE2_inst2 v3 v2 v0 v1 (.impE (.impE (.impE (allE2 v3 v2
-    (leastBelowSolutions_derivation
-      (Γ := cert :: goal :: listAcceptance :: acceptance :: Γ))) hyp4) hyp3) hyp2)) hyp0)
+  exact .exI v0 (.impE (allE2_inst2 v3 v2 v0 v1
+    (.impE (.impE (.impE (allE2 v3 v2
+      (leastBelowSolutions_derivation (Γ := cert :: goal :: listAcceptance :: acceptance :: Γ)))
+      hyp4) hyp3) hyp2)) hyp0)
 
 /-- **With induction, every solution of the replay equations is the least
 acceptance.** -/
@@ -1569,22 +1427,13 @@ theorem solutionUnique_derivation {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ (.imp certInduction solutionUnique) := by
   refine .impI (.allI (.allI (.impI (.impI (.impI (.allI (.allI ?_)))))))
   exact .eqPropI
-    (allE2_inst2 v3 v2 v1 v0 (.impE (.impE (.impE (allE2 v3 v2 (.impE
-      (solutionsBelowLeast_derivation (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ))
-      (hyp3 (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ) (φ := certInduction))))
-      (hyp2 (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ)
-        (φ := nodeEquation v3 v2)))
-      (hyp1 (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ) (φ := nilEquation v2)))
-      (hyp0 (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ)
-        (φ := consEquation v3 v2))))
     (allE2_inst2 v3 v2 v1 v0 (.impE (.impE (.impE (allE2 v3 v2
-      (leastBelowSolutions_derivation
-        (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ)))
-      (hyp2 (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ)
-        (φ := nodeEquation v3 v2)))
-      (hyp1 (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ) (φ := nilEquation v2)))
-      (hyp0 (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ)
-        (φ := consEquation v3 v2))))
+      (.impE (solutionsBelowLeast_derivation (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ))
+        (h3 certInduction)))
+      (h2 (nodeEquation v3 v2))) (h1 (nilEquation v2))) (h0 (consEquation v3 v2))))
+    (allE2_inst2 v3 v2 v1 v0 (.impE (.impE (.impE (allE2 v3 v2
+      (leastBelowSolutions_derivation (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ)))
+      (h2 (nodeEquation v3 v2))) (h1 (nilEquation v2))) (h0 (consEquation v3 v2))))
 
 /-! ## Consequences in the theory -/
 
@@ -1749,12 +1598,9 @@ def genuineInduction : Sentence Γ :=
 /-- **Induction on genuine certificates is a theorem**, read off the
 definition of genuineness. -/
 theorem genuineInduction_derivation {Δ : List (Sentence Γ)} :
-    ExtDerivation Symbol Δ genuineInduction := by
-  refine .allI (.allI (.impI (.impI (.impI (.allI (.impI ?_))))))
-  show ExtDerivation Symbol
-    (isCert v0 :: consClosed v2 v1 :: .app v1 nil :: nodeClosed v2 v1 :: _) (.app v2 v0)
-  exact .impE (.impE (.impE (cert_elim v2 v1 (hyp0
-    (Γ := cert :: certsPredicate :: certPredicate :: Γ) (φ := isCert v0))) hyp3) hyp2) hyp1
+    ExtDerivation Symbol Δ genuineInduction :=
+  .allI (.allI (.impI (.impI (.impI (.allI (.impI
+    (impE3 (cert_elim v2 v1 (h0 (isCert v0))) hyp3 hyp2 hyp1)))))))
 
 /-- `∀ l cs. isCerts cs → isCert (node l cs)`. -/
 def genuineNode : Sentence Γ :=
@@ -1770,16 +1616,11 @@ def genuineCons : Sentence Γ :=
 
 theorem genuineNode_derivation {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ genuineNode := by
-  refine .allI (.allI (.impI ?_))
-  refine lam_intro (.allI (.allI (.impI (.impI (.impI ?_)))))
+  refine .allI (.allI (.impI (lam_intro (.allI (.allI (.impI (.impI (.impI ?_))))))))
   show ExtDerivation Symbol
-    (consClosed v1 v0 :: .app v0 nil :: nodeClosed v1 v0 :: isCerts v2 :: _)
-    (.app v1 (node v3 v2))
-  exact .impE (allE2 v3 v2 (hyp2
-      (Γ := certsPredicate :: certPredicate :: certs :: label :: Γ) (φ := nodeClosed v1 v0)))
-    (.impE (.impE (.impE (certs_elim v1 v0 (hyp3
-      (Γ := certsPredicate :: certPredicate :: certs :: label :: Γ) (φ := isCerts v2)))
-      hyp2) hyp1) hyp0)
+    (consClosed v1 v0 :: .app v0 nil :: nodeClosed v1 v0 :: isCerts v2 :: _) (.app v1 (node v3 v2))
+  exact .impE (allE2 v3 v2 (h2 (nodeClosed v1 v0)))
+    (impE3 (certs_elim v1 v0 (h3 (isCerts v2))) hyp2 hyp1 hyp0)
 
 theorem genuineNil_derivation {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ genuineNil :=
@@ -1787,19 +1628,13 @@ theorem genuineNil_derivation {Δ : List (Sentence Γ)} :
 
 theorem genuineCons_derivation {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ genuineCons := by
-  refine .allI (.allI (.impI (.impI ?_)))
-  refine lam_intro (.allI (.allI (.impI (.impI (.impI ?_)))))
+  refine .allI (.allI (.impI (.impI (lam_intro (.allI (.allI (.impI (.impI (.impI ?_)))))))))
   show ExtDerivation Symbol
     (consClosed v1 v0 :: .app v0 nil :: nodeClosed v1 v0 :: isCerts v2 :: isCert v3 :: _)
     (.app v0 (cons v3 v2))
-  exact .impE (.impE (allE2 v3 v2 (hyp0
-      (Γ := certsPredicate :: certPredicate :: certs :: cert :: Γ) (φ := consClosed v1 v0)))
-      (.impE (.impE (.impE (cert_elim v1 v0 (hyp4
-        (Γ := certsPredicate :: certPredicate :: certs :: cert :: Γ) (φ := isCert v3)))
-        hyp2) hyp1) hyp0))
-    (.impE (.impE (.impE (certs_elim v1 v0 (hyp3
-      (Γ := certsPredicate :: certPredicate :: certs :: cert :: Γ) (φ := isCerts v2)))
-      hyp2) hyp1) hyp0)
+  exact impE2 (allE2 v3 v2 (h0 (consClosed v1 v0)))
+    (impE3 (cert_elim v1 v0 (h4 (isCert v3))) hyp2 hyp1 hyp0)
+    (impE3 (certs_elim v1 v0 (h3 (isCerts v2))) hyp2 hyp1 hyp0)
 
 /-- The relation `λg c. isCert c`. -/
 def genuineCertOf : Expr Γ acceptance := .lam (.lam (isCert v0))
@@ -1823,9 +1658,8 @@ theorem genuine_nodeClosed {Δ : List (Sentence Γ)} :
   dsimp only [weaken_genuineCertOf, weaken_genuineCertsOf]
   refine lam2_intro ?_
   show ExtDerivation Symbol (app2 genuineCertsOf v2 v0 :: _) (isCert (node v3 v0))
-  exact .impE (allE2 v3 v0 (genuineNode_derivation (Γ := certs :: goal :: goals :: label :: Γ)))
-    ((lam2_elim (hyp0 (Γ := certs :: goal :: goals :: label :: Γ)
-      (φ := app2 genuineCertsOf v2 v0)) :) : ExtDerivation Symbol _ (isCerts v0))
+  exact .impE (allE2 v3 v0 genuineNode_derivation)
+    ((lam2_elim (h0 (app2 genuineCertsOf v2 v0)) :) : ExtDerivation Symbol _ (isCerts v0))
 
 /-- Genuineness holds of the empty lists. -/
 theorem genuine_nilClosed {Δ : List (Sentence Γ)} :
@@ -1840,19 +1674,15 @@ theorem genuine_consClosed {Δ : List (Sentence Γ)} :
   refine lam2_intro ?_
   show ExtDerivation Symbol (app2 genuineCertsOf v1 v0 :: app2 genuineCertOf v3 v2 :: _)
     (isCerts (cons v2 v0))
-  exact .impE (.impE (allE2 v2 v0 (genuineCons_derivation
-      (Γ := certs :: goals :: cert :: goal :: Γ)))
-      ((lam2_elim (hyp1 (Γ := certs :: goals :: cert :: goal :: Γ)
-        (φ := app2 genuineCertOf v3 v2)) :) : ExtDerivation Symbol _ (isCert v2)))
-    ((lam2_elim (hyp0 (Γ := certs :: goals :: cert :: goal :: Γ)
-      (φ := app2 genuineCertsOf v1 v0)) :) : ExtDerivation Symbol _ (isCerts v0))
+  exact impE2 (allE2 v2 v0 genuineCons_derivation)
+    ((lam2_elim (h1 (app2 genuineCertOf v3 v2)) :) : ExtDerivation Symbol _ (isCert v2))
+    ((lam2_elim (h0 (app2 genuineCertsOf v1 v0)) :) : ExtDerivation Symbol _ (isCerts v0))
 
 theorem acceptedGenuine_derivation {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ acceptedGenuine := by
   refine .allI (.allI (.impI ?_))
-  exact ((lam2_elim (ExtDerivation.impE (ExtDerivation.impE (ExtDerivation.impE
-    (acc_elim genuineCertOf genuineCertsOf (hyp0 (Γ := goal :: cert :: Γ) (φ := acc v0 v1)))
-    genuine_nodeClosed) genuine_nilClosed) genuine_consClosed) :) :
+  exact ((lam2_elim (.impE (.impE (.impE (acc_elim (Γ := goal :: cert :: Γ) genuineCertOf
+    genuineCertsOf (h0 (acc v0 v1))) genuine_nodeClosed) genuine_nilClosed) genuine_consClosed) :) :
       ExtDerivation Symbol _ (isCert v1))
 
 /-- Soundness of every solution of the replay equations on genuine
@@ -1866,27 +1696,21 @@ sound, with no assumption.**  The induction it needs is induction on the
 inductive subset, which is a theorem. -/
 theorem genuineSolutionSoundness_derivation {Δ : List (Sentence Γ)} :
     ExtDerivation Symbol Δ genuineSolutionSoundness := by
-  refine .allI (.allI (.impI (.impI (.impI ?_))))
-  refine .impE (φ := .all (σ := cert) (.imp (isCert v0) (app2 belowCert v2 v0)))
-    (.impI (.allI (.impI (.allI (.impI ?_))))) ?_
-  · show ExtDerivation Symbol
-      (app2 v3 v0 v1 :: isCert v1 ::
-        .all (σ := cert) (.imp (isCert v0) (app2 belowCert v4 v0)) :: _)
-      (der v0)
-    exact .impE (allE2 v1 v0 (soundness_derivation
-      (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ)))
-      ((ExtDerivation.impE (allE_inst2 v3 v1 v0 (lam2_elim
-        ((ExtDerivation.impE (ExtDerivation.allE v1 (hyp2
-          (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ)
-          (φ := .all (σ := cert) (.imp (isCert v0) (app2 belowCert v4 v0)))))
-          (hyp1 (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ)
-            (φ := isCert v1)) :) : ExtDerivation Symbol _ (app2 belowCert v3 v1))))
-        (hyp0 (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ)
-          (φ := app2 v3 v0 v1)) :) : ExtDerivation Symbol _ (acc v0 v1))
-  · exact .impE (.impE (.impE (allE2 (.app belowCert v1) (.app belowCerts v0)
-        (genuineInduction_derivation (Γ := listAcceptance :: acceptance :: Γ)))
-        (.impE solutionsBelow_nodeCase hyp2)) (.impE solutionsBelow_nilCase hyp1))
-      (.impE solutionsBelow_consCase hyp0)
+  refine .allI (.allI (.impI (.impI (.impI (.impE
+    (φ := .all (σ := cert) (.imp (isCert v0) (app2 belowCert v2 v0)))
+    (.impI (.allI (.impI (.allI (.impI ?_)))))
+    (impE3 (allE2 (.app belowCert v1) (.app belowCerts v0) genuineInduction_derivation)
+      (.impE solutionsBelow_nodeCase hyp2) (.impE solutionsBelow_nilCase hyp1)
+      (.impE solutionsBelow_consCase hyp0)))))))
+  show ExtDerivation Symbol
+    (app2 v3 v0 v1 :: isCert v1 ::
+      .all (σ := cert) (.imp (isCert v0) (app2 belowCert v4 v0)) :: _) (der v0)
+  exact .impE (allE2 v1 v0 soundness_derivation)
+    ((ExtDerivation.impE (allE_inst2 v3 v1 v0 (lam2_elim
+      ((ExtDerivation.impE (.allE v1 (h2 (Γ := goal :: cert :: listAcceptance :: acceptance :: Γ)
+        (.all (σ := cert) (.imp (isCert v0) (app2 belowCert v4 v0)))))
+        (h1 (isCert v1)) :) : ExtDerivation Symbol _ (app2 belowCert v3 v1))))
+      (h0 (app2 v3 v0 v1)) :) : ExtDerivation Symbol _ (acc v0 v1))
 
 /-! ## Semantics in standard models
 
@@ -1986,60 +1810,54 @@ variable {Γ : Ctx BaseSort}
 
 theorem denote_accDef (g : Ty.denote carrier goal) (c : Ty.denote carrier cert) :
     (((HenkinModel.standard carrier constant).denote (accDef (Γ := Γ)) ρ) g c).down ↔
-      LeastAcc constant g c := by
-  constructor
-  · intro h A B closed
-    exact h A trivial B trivial (fun l _ ps _ g _ cs _ => closed.1 l ps g cs) closed.2.1
-      (fun g _ c _ gs _ cs _ => closed.2.2 g c gs cs)
-  · intro h A _ B _ nodeCase nilCase consCase
-    exact h A B ⟨fun l ps g cs => nodeCase l trivial ps trivial g trivial cs trivial, nilCase,
-      fun g c gs cs => consCase g trivial c trivial gs trivial cs trivial⟩
+      LeastAcc constant g c :=
+  ⟨fun h A B closed => h A trivial B trivial (fun l _ ps _ g _ cs _ => closed.1 l ps g cs)
+      closed.2.1 (fun g _ c _ gs _ cs _ => closed.2.2 g c gs cs),
+   fun h A _ B _ nC zC cC => h A B ⟨fun l ps g cs => nC l trivial ps trivial g trivial cs trivial,
+      zC, fun g c gs cs => cC g trivial c trivial gs trivial cs trivial⟩⟩
 
 theorem denote_accsDef (ps : Ty.denote carrier goals) (cs : Ty.denote carrier certs) :
     (((HenkinModel.standard carrier constant).denote (accsDef (Γ := Γ)) ρ) ps cs).down ↔
-      LeastAccs constant ps cs := by
-  constructor
-  · intro h A B closed
-    exact h A trivial B trivial (fun l _ ps _ g _ cs _ => closed.1 l ps g cs) closed.2.1
-      (fun g _ c _ gs _ cs _ => closed.2.2 g c gs cs)
-  · intro h A _ B _ nodeCase nilCase consCase
-    exact h A B ⟨fun l ps g cs => nodeCase l trivial ps trivial g trivial cs trivial, nilCase,
-      fun g c gs cs => consCase g trivial c trivial gs trivial cs trivial⟩
+      LeastAccs constant ps cs :=
+  ⟨fun h A B closed => h A trivial B trivial (fun l _ ps _ g _ cs _ => closed.1 l ps g cs)
+      closed.2.1 (fun g _ c _ gs _ cs _ => closed.2.2 g c gs cs),
+   fun h A _ B _ nC zC cC => h A B ⟨fun l ps g cs => nC l trivial ps trivial g trivial cs trivial,
+      zC, fun g c gs cs => cC g trivial c trivial gs trivial cs trivial⟩⟩
 
 theorem denote_derDef (g : Ty.denote carrier goal) :
     (((HenkinModel.standard carrier constant).denote (derDef (Γ := Γ)) ρ) g).down ↔
-      LeastDer constant g := by
-  constructor
-  · intro h D E closed
-    exact h D trivial E trivial (fun l _ ps _ g _ => closed.1 l ps g) closed.2.1
-      (fun g _ gs _ => closed.2.2 g gs)
-  · intro h D _ E _ ruleCase nilCase consCase
-    exact h D E ⟨fun l ps g => ruleCase l trivial ps trivial g trivial, nilCase,
-      fun g gs => consCase g trivial gs trivial⟩
+      LeastDer constant g :=
+  ⟨fun h D E closed => h D trivial E trivial (fun l _ ps _ g _ => closed.1 l ps g) closed.2.1
+      (fun g _ gs _ => closed.2.2 g gs),
+   fun h D _ E _ rC zC cC => h D E ⟨fun l ps g => rC l trivial ps trivial g trivial, zC,
+      fun g gs => cC g trivial gs trivial⟩⟩
 
 theorem denote_dersDef (ps : Ty.denote carrier goals) :
     (((HenkinModel.standard carrier constant).denote (dersDef (Γ := Γ)) ρ) ps).down ↔
-      LeastDers constant ps := by
-  constructor
-  · intro h D E closed
-    exact h D trivial E trivial (fun l _ ps _ g _ => closed.1 l ps g) closed.2.1
-      (fun g _ gs _ => closed.2.2 g gs)
-  · intro h D _ E _ ruleCase nilCase consCase
-    exact h D E ⟨fun l ps g => ruleCase l trivial ps trivial g trivial, nilCase,
-      fun g gs => consCase g trivial gs trivial⟩
+      LeastDers constant ps :=
+  ⟨fun h D E closed => h D trivial E trivial (fun l _ ps _ g _ => closed.1 l ps g) closed.2.1
+      (fun g _ gs _ => closed.2.2 g gs),
+   fun h D _ E _ rC zC cC => h D E ⟨fun l ps g => rC l trivial ps trivial g trivial, zC,
+      fun g gs => cC g trivial gs trivial⟩⟩
 
 theorem denote_certDef (c : Ty.denote carrier cert) :
     (((HenkinModel.standard carrier constant).denote (certDef (Γ := Γ)) ρ) c).down ↔
-      LeastCert constant c := by
-  constructor
-  · intro h P Q closed
-    exact h P trivial Q trivial (fun l _ cs _ => closed.1 l cs) closed.2.1
-      (fun c _ cs _ => closed.2.2 c cs)
-  · intro h P _ Q _ nodeCase nilCase consCase
-    exact h P Q ⟨fun l cs => nodeCase l trivial cs trivial, nilCase,
-      fun c cs => consCase c trivial cs trivial⟩
+      LeastCert constant c :=
+  ⟨fun h P Q closed => h P trivial Q trivial (fun l _ cs _ => closed.1 l cs) closed.2.1
+      (fun c _ cs _ => closed.2.2 c cs),
+   fun h P _ Q _ nC zC cC => h P Q ⟨fun l cs => nC l trivial cs trivial, zC,
+      fun c cs => cC c trivial cs trivial⟩⟩
 
 end StandardSemantics
+
+private theorem models_triple {M : HenkinModel.{0, 0, w} BaseSort Symbol} {a b c : Sentence []}
+    (ha : M.models a) (hb : M.models b) (hc : M.models c) : ∀ φ ∈ [a, b, c], M.models φ := by
+  intro φ h
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at h
+  rcases h with rfl | rfl | rfl
+  · exact ha
+  · exact hb
+  · exact hc
 
 /-! ## A junk model with free constructors and a loop
 
@@ -2066,26 +1884,18 @@ def attach : List Tree → Tree
 theorem attach_eq_loop_iff : ∀ children : List Tree, attach children = .loop ↔ children = [.loop]
   | [] => ⟨fun h => (nomatch h), fun h => (nomatch h)⟩
   | [.loop] => ⟨fun _ => rfl, fun _ => rfl⟩
-  | [.tree _] => ⟨fun h => (nomatch h), fun h => (nomatch List.head_eq_of_cons_eq h)⟩
-  | .loop :: _ :: _ =>
-      ⟨fun h => (nomatch h), fun h => (nomatch List.tail_eq_of_cons_eq h)⟩
-  | .tree _ :: _ :: _ =>
+  | [.tree _] | .tree _ :: _ :: _ =>
       ⟨fun h => (nomatch h), fun h => (nomatch List.head_eq_of_cons_eq h)⟩
+  | .loop :: _ :: _ => ⟨fun h => (nomatch h), fun h => (nomatch List.tail_eq_of_cons_eq h)⟩
 
 theorem attach_of_ne : ∀ children : List Tree, children ≠ [.loop] → attach children = .tree children
-  | [], _ => rfl
   | [.loop], h => absurd rfl h
-  | [.tree _], _ => rfl
-  | .loop :: _ :: _, _ => rfl
-  | .tree _ :: _ :: _, _ => rfl
+  | [], _ | [.tree _], _ | .loop :: _ :: _, _ | .tree _ :: _ :: _, _ => rfl
 
 theorem attach_eq_tree : ∀ {children result : List Tree}, attach children = .tree result →
     children = result
-  | [], _, h => Tree.tree.inj h
   | [.loop], _, h => nomatch h
-  | [.tree _], _, h => Tree.tree.inj h
-  | .loop :: _ :: _, _, h => Tree.tree.inj h
-  | .tree _ :: _ :: _, _, h => Tree.tree.inj h
+  | [], _, h | [.tree _], _, h | .loop :: _ :: _, _, h | .tree _ :: _ :: _, _, h => Tree.tree.inj h
 
 /-- The node operation is injective; by cases on its value, without a
 decision procedure for equality of trees. -/
@@ -2093,18 +1903,15 @@ theorem attach_injective {first second : List Tree} (h : attach first = attach s
     first = second := by
   match hfirst : attach first with
   | .loop =>
-      have hsecond : attach second = .loop := h.symm.trans hfirst
-      rw [(attach_eq_loop_iff first).mp hfirst, (attach_eq_loop_iff second).mp hsecond]
+      rw [(attach_eq_loop_iff first).mp hfirst, (attach_eq_loop_iff second).mp (h.symm.trans hfirst)]
   | .tree result =>
-      have hsecond : attach second = .tree result := h.symm.trans hfirst
-      rw [attach_eq_tree hfirst, attach_eq_tree hsecond]
+      rw [attach_eq_tree hfirst, attach_eq_tree (h.symm.trans hfirst)]
 
 abbrev Lifted (α : Type) := ULift.{1, 0} α
 
 /-- Carriers of the model. -/
 def carrier : BaseSort → Type 1
-  | .goal => Lifted Unit
-  | .label => Lifted Unit
+  | .goal | .label => Lifted Unit
   | .cert => Lifted Tree
   | .certs => Lifted (List Tree)
   | .goals => Lifted (List Unit)
@@ -2122,56 +1929,30 @@ def constant : {τ : Ty BaseSort} → Symbol τ → Ty.denote.{0, 0} carrier τ
 def model : HenkinModel.{0, 0, 0} BaseSort Symbol := HenkinModel.standard carrier constant
 
 /-- The loop is the node of the one label whose only child is the loop. -/
-theorem loop_eq_node : constant Symbol.node ⟨()⟩ ⟨[Tree.loop]⟩ = (⟨Tree.loop⟩ : Lifted Tree) :=
-  rfl
+theorem loop_eq_node : constant Symbol.node ⟨()⟩ ⟨[Tree.loop]⟩ = (⟨Tree.loop⟩ : Lifted Tree) := rfl
 
-theorem nodeInjective_valid : model.models nodeInjective := by
-  intro l _ children _ l' _ children' _ h
-  change (⟨attach children.down⟩ : Lifted Tree) = ⟨attach children'.down⟩ at h
-  obtain ⟨⟨⟩⟩ := l
-  obtain ⟨⟨⟩⟩ := l'
-  exact ⟨rfl, congrArg ULift.up (attach_injective (congrArg ULift.down h))⟩
+theorem nodeInjective_valid : model.models nodeInjective := fun ⟨⟨⟩⟩ _ _ _ ⟨⟨⟩⟩ _ _ _ h =>
+  ⟨rfl, congrArg ULift.up (attach_injective (congrArg ULift.down h))⟩
 
-theorem consInjective_valid : model.models consInjective := by
-  intro child _ children _ child' _ children' _ h
-  change (⟨child.down :: children.down⟩ : Lifted (List Tree)) =
-    ⟨child'.down :: children'.down⟩ at h
-  have h' := List.cons.inj (congrArg ULift.down h)
-  exact ⟨congrArg ULift.up h'.1, congrArg ULift.up h'.2⟩
+theorem consInjective_valid : model.models consInjective := fun _ _ _ _ _ _ _ _ h =>
+  let h' := List.cons.inj (congrArg ULift.down h)
+  ⟨congrArg ULift.up h'.1, congrArg ULift.up h'.2⟩
 
-theorem consNotNil_valid : model.models consNotNil := by
-  intro child _ children _ h
-  change (⟨child.down :: children.down⟩ : Lifted (List Tree)) = ⟨[]⟩ at h
-  exact nomatch congrArg ULift.down h
+theorem consNotNil_valid : model.models consNotNil := fun _ _ _ _ h =>
+  nomatch congrArg ULift.down h
 
-theorem freeness_valid : ∀ φ ∈ freeness (Γ := []), model.models φ := by
-  intro φ membership
-  simp only [freeness, List.mem_cons, List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl | rfl
-  · exact nodeInjective_valid
-  · exact consInjective_valid
-  · exact consNotNil_valid
+theorem freeness_valid : ∀ φ ∈ freeness (Γ := []), model.models φ :=
+  models_triple nodeInjective_valid consInjective_valid consNotNil_valid
 
 /-- "Not the loop" is closed under the constructors but excludes the loop. -/
-theorem certInduction_invalid : ¬ model.models certInduction := by
-  intro h
-  have everyCertificate := h (fun certificate => ⟨certificate.down ≠ .loop⟩) trivial
-    (fun children => ⟨∀ child ∈ children.down, child ≠ .loop⟩) trivial
-    (by
-      intro _ _ children _ notLoops hloop
-      change ∀ child ∈ children.down, child ≠ .loop at notLoops
-      change attach children.down = .loop at hloop
-      have single := (attach_eq_loop_iff children.down).mp hloop
-      exact notLoops .loop (by rw [single]; exact List.mem_cons_self) rfl)
-    (by
-      intro child member
-      exact absurd member List.not_mem_nil)
-    (by
-      intro child _ children _ hchild hchildren member hmember
-      rcases List.mem_cons.mp hmember with rfl | hmember
-      · exact hchild
-      · exact hchildren member hmember)
-  exact everyCertificate ⟨.loop⟩ trivial rfl
+theorem certInduction_invalid : ¬ model.models certInduction := fun h =>
+  h (fun c => ⟨c.down ≠ .loop⟩) trivial (fun cs => ⟨∀ c ∈ cs.down, c ≠ .loop⟩) trivial
+    (fun _ _ cs _ notLoops hloop =>
+      notLoops .loop ((attach_eq_loop_iff cs.down).mp hloop ▸ List.mem_cons_self) rfl)
+    (fun _ mem => absurd mem List.not_mem_nil)
+    (fun _ _ _ _ hc hcs _ hmem =>
+      (List.mem_cons.mp hmem).elim (fun e => e ▸ hc) (hcs _))
+    ⟨.loop⟩ trivial rfl
 
 /-- Children accepted for premises: equal lengths, every child the loop. -/
 def loops : List Unit → List Tree → Prop
@@ -2180,96 +1961,48 @@ def loops : List Unit → List Tree → Prop
   | _, _ => False
 
 theorem loops_single (children : List Tree) : loops [()] children ↔ children = [.loop] := by
-  rcases children with _ | ⟨child, _ | ⟨next, rest⟩⟩
-  · exact ⟨fun h => False.elim h, fun h => nomatch h⟩
-  · constructor
-    · rintro ⟨rfl, -⟩
-      rfl
-    · intro h
-      cases h
-      exact ⟨rfl, trivial⟩
-  · constructor
-    · rintro ⟨-, h⟩
-      exact False.elim h
-    · intro h
-      cases h
+  rcases children with _ | ⟨child, _ | ⟨_, _⟩⟩
+  · exact ⟨False.elim, fun h => (nomatch h)⟩
+  · exact ⟨fun ⟨h, _⟩ => h ▸ rfl, fun h => ⟨List.head_eq_of_cons_eq h, trivial⟩⟩
+  · exact ⟨fun ⟨_, h⟩ => False.elim h, fun h => by cases h⟩
 
 /-- The junk solution: accept exactly the loop. -/
-def loopAcc : Ty.denote.{0, 0} carrier acceptance :=
-  fun _ certificate => ⟨certificate.down = .loop⟩
+def loopAcc : Ty.denote.{0, 0} carrier acceptance := fun _ c => ⟨c.down = .loop⟩
 
 /-- The junk solution on lists. -/
-def loopAccs : Ty.denote.{0, 0} carrier listAcceptance :=
-  fun premises children => ⟨loops premises.down children.down⟩
+def loopAccs : Ty.denote.{0, 0} carrier listAcceptance := fun ps cs => ⟨loops ps.down cs.down⟩
 
 /-- Nothing is derivable in the model. -/
 theorem not_leastDer (g : Ty.denote.{0, 0} carrier goal) :
-    ¬ StandardSemantics.LeastDer constant g := by
-  intro derivable
-  refine derivable (fun _ => ⟨False⟩) (fun premises => ⟨premises.down = []⟩)
-    ⟨?_, rfl, fun _ _ falsity _ => False.elim falsity⟩
-  intro _ premises _ ruleHolds premisesHold
-  change premises.down = [()] at ruleHolds
-  change premises.down = [] at premisesHold
-  rw [ruleHolds] at premisesHold
-  exact nomatch premisesHold
+    ¬ StandardSemantics.LeastDer constant g := fun derivable =>
+  derivable (fun _ => ⟨False⟩) (fun ps => ⟨ps.down = []⟩)
+    ⟨fun _ _ _ rH pH => (nomatch rH.symm.trans pH), rfl, fun _ _ f _ => False.elim f⟩
 
 /-- The least acceptance rejects the loop. -/
 theorem not_leastAcc_loop (g : Ty.denote.{0, 0} carrier goal) :
-    ¬ StandardSemantics.LeastAcc constant g ⟨.loop⟩ := by
-  intro accepted
-  refine accepted (fun _ _ => ⟨False⟩)
-    (fun premises children => ⟨premises.down = [] ∧ children.down = []⟩)
-    ⟨?_, ⟨rfl, rfl⟩, fun _ _ _ _ falsity _ => False.elim falsity⟩
-  intro _ premises _ _ ruleHolds premisesHold
-  change premises.down = [()] at ruleHolds
-  change premises.down = [] ∧ _ at premisesHold
-  rw [ruleHolds] at premisesHold
-  exact nomatch premisesHold.1
+    ¬ StandardSemantics.LeastAcc constant g ⟨.loop⟩ := fun accepted =>
+  accepted (fun _ _ => ⟨False⟩) (fun ps cs => ⟨ps.down = [] ∧ cs.down = []⟩)
+    ⟨fun _ _ _ _ rH pH => (nomatch rH.symm.trans pH.1), ⟨rfl, rfl⟩,
+     fun _ _ _ _ f _ => False.elim f⟩
 
 /-- **A solution of the replay equations is unsound without induction.** -/
 theorem solutionSoundness_invalid : ¬ model.models solutionSoundness := by
   intro h
-  have derivable := h loopAcc trivial loopAccs trivial
-    (by
-      intro _ _ children _ _ _
-      change attach children.down = .loop ↔
-        ∃ premises : Lifted (List Unit), True ∧
-          (premises.down = [()] ∧ loops premises.down children.down)
-      rw [attach_eq_loop_iff]
-      constructor
-      · intro single
-        exact ⟨⟨[()]⟩, trivial, rfl, (loops_single _).mpr single⟩
-      · rintro ⟨⟨premises⟩, -, hpremises, hloops⟩
-        change premises = [()] at hpremises
-        subst hpremises
-        exact (loops_single _).mp hloops)
-    (by
-      intro premises _
-      change loops premises.down [] ↔ premises = ⟨[]⟩
-      rcases premises with ⟨_ | ⟨premise, rest⟩⟩
-      · exact ⟨fun _ => rfl, fun _ => trivial⟩
-      · exact ⟨fun h => False.elim h, fun h => by cases h⟩)
-    (by
-      intro child _ children _ premises _
-      change loops premises.down (child.down :: children.down) ↔
-        ∃ g : Lifted Unit, True ∧ ∃ gs : Lifted (List Unit), True ∧
-          (premises = ⟨g.down :: gs.down⟩ ∧ child.down = .loop ∧ loops gs.down children.down)
-      rcases premises with ⟨_ | ⟨premise, rest⟩⟩
-      · constructor
-        · intro h
-          exact False.elim h
-        · rintro ⟨g, -, gs, -, h, -⟩
-          exact nomatch (congrArg ULift.down h : ([] : List Unit) = g.down :: gs.down)
-      · constructor
-        · rintro ⟨hchild, hrest⟩
-          exact ⟨⟨premise⟩, trivial, ⟨rest⟩, trivial, rfl, hchild, hrest⟩
-        · rintro ⟨g, -, gs, -, h, hchild, hrest⟩
-          have hrest' : rest = gs.down := (List.cons.inj (congrArg ULift.down h)).2
-          rw [hrest']
-          exact ⟨hchild, hrest⟩)
-    ⟨.loop⟩ trivial ⟨()⟩ trivial rfl
-  exact not_leastDer ⟨()⟩ ((StandardSemantics.denote_derDef constant _ ⟨()⟩).mp derivable)
+  refine not_leastDer ⟨()⟩ ((StandardSemantics.denote_derDef constant _ ⟨()⟩).mp
+    (h loopAcc trivial loopAccs trivial ?_ ?_ ?_ ⟨.loop⟩ trivial ⟨()⟩ trivial rfl))
+  · intro _ _ cs _ _ _
+    change attach cs.down = .loop ↔ ∃ ps : Lifted (List Unit), True ∧ ps.down = [()] ∧ loops ps.down cs.down
+    rw [attach_eq_loop_iff]
+    exact ⟨fun s => ⟨⟨[()]⟩, trivial, rfl, (loops_single _).mpr s⟩,
+      fun ⟨⟨_⟩, _, hp, hl⟩ => (loops_single _).mp (hp ▸ hl)⟩
+  · rintro ⟨_ | ⟨_, _⟩⟩ _
+    · exact ⟨fun _ => rfl, fun _ => trivial⟩
+    · exact ⟨False.elim, fun h => by cases h⟩
+  · rintro c _ cs _ ⟨_ | ⟨p, rest⟩⟩ _
+    · exact ⟨False.elim, fun ⟨g, _, gs, _, eq, _⟩ =>
+        nomatch (congrArg ULift.down eq : ([] : List Unit) = g.down :: gs.down)⟩
+    · exact ⟨fun ⟨hc, hr⟩ => ⟨⟨p⟩, trivial, ⟨rest⟩, trivial, rfl, hc, hr⟩,
+        fun ⟨_, _, _, _, eq, hc, hr⟩ => (List.cons.inj (congrArg ULift.down eq)).2 ▸ ⟨hc, hr⟩⟩
 
 end FreeJunkModel
 
@@ -2298,64 +2031,45 @@ abbrev Lifted (α : Type) := ULift.{1, 0} α
 
 /-- Two labels, one certificate: the node operation forgets its label. -/
 def carrier : BaseSort → Type 1
-  | .goal => Lifted Unit
+  | .goal | .cert => Lifted Unit
   | .label => Lifted Bool
-  | .cert => Lifted Unit
-  | .certs => Lifted (List Unit)
-  | .goals => Lifted (List Unit)
+  | .certs | .goals => Lifted (List Unit)
 
 /-- Only the label `true`, with no premises, is a rule. -/
 def constant : {τ : Ty BaseSort} → Symbol τ → Ty.denote.{0, 0} carrier τ
   | _, .node => fun _ _ => ⟨()⟩
-  | _, .nil => ⟨[]⟩
-  | _, .cons => fun child children => ⟨child.down :: children.down⟩
-  | _, .goalsNil => ⟨[]⟩
-  | _, .goalsCons => fun premise premises => ⟨premise.down :: premises.down⟩
+  | _, .nil | _, .goalsNil => ⟨[]⟩
+  | _, .cons | _, .goalsCons => fun x xs => ⟨x.down :: xs.down⟩
   | _, .rule => fun l premises _ => ⟨l.down = true ∧ premises.down = []⟩
 
 def model : HenkinModel.{0, 0, 0} BaseSort Symbol := HenkinModel.standard carrier constant
 
-theorem certInduction_valid : model.models certInduction := by
-  intro P _ Q _ nodeCase nilCase _ certificate _
-  obtain ⟨⟨⟩⟩ := certificate
-  exact nodeCase ⟨true⟩ trivial ⟨[]⟩ trivial nilCase
+theorem certInduction_valid : model.models certInduction := fun _ _ _ _ nC zC _ ⟨⟨⟩⟩ _ =>
+  nC ⟨true⟩ trivial ⟨[]⟩ trivial zC
 
-theorem consInjective_valid : model.models consInjective := by
-  intro child _ children _ child' _ children' _ h
-  change (⟨child.down :: children.down⟩ : Lifted (List Unit)) =
-    ⟨child'.down :: children'.down⟩ at h
-  have h' := List.cons.inj (congrArg ULift.down h)
-  exact ⟨congrArg ULift.up h'.1, congrArg ULift.up h'.2⟩
+theorem consInjective_valid : model.models consInjective := fun _ _ _ _ _ _ _ _ h =>
+  let h' := List.cons.inj (congrArg ULift.down h)
+  ⟨congrArg ULift.up h'.1, congrArg ULift.up h'.2⟩
 
-theorem consNotNil_valid : model.models consNotNil := by
-  intro child _ children _ h
-  change (⟨child.down :: children.down⟩ : Lifted (List Unit)) = ⟨[]⟩ at h
-  exact nomatch congrArg ULift.down h
+theorem consNotNil_valid : model.models consNotNil := fun _ _ _ _ h =>
+  nomatch congrArg ULift.down h
 
-theorem nodeInjective_invalid : ¬ model.models nodeInjective := by
-  intro h
-  have labels := (h ⟨true⟩ trivial ⟨[]⟩ trivial ⟨false⟩ trivial ⟨[]⟩ trivial rfl).1
-  exact nomatch congrArg ULift.down labels
+theorem nodeInjective_invalid : ¬ model.models nodeInjective := fun h =>
+  nomatch congrArg ULift.down (h ⟨true⟩ trivial ⟨[]⟩ trivial ⟨false⟩ trivial ⟨[]⟩ trivial rfl).1
 
 /-- The one goal is accepted for the one certificate. -/
 theorem leastAcc_unit : StandardSemantics.LeastAcc constant ⟨()⟩ ⟨()⟩ := fun _ _ closed =>
   closed.1 ⟨true⟩ ⟨[]⟩ ⟨()⟩ ⟨[]⟩ ⟨rfl, rfl⟩ closed.2.1
 
 /-- The node equation fails at the label `false`. -/
-theorem accNode_invalid : ¬ model.models accNode := by
-  intro h
-  obtain ⟨premises, -, rulesHold, -⟩ := (h ⟨false⟩ trivial ⟨[]⟩ trivial ⟨()⟩ trivial).mp
+theorem accNode_invalid : ¬ model.models accNode := fun h =>
+  let ⟨_, _, rulesHold, _⟩ := (h ⟨false⟩ trivial ⟨[]⟩ trivial ⟨()⟩ trivial).mp
     ((StandardSemantics.denote_accDef constant _ ⟨()⟩ ⟨()⟩).mpr leastAcc_unit)
-  exact nomatch rulesHold.1
+  nomatch rulesHold.1
 
 theorem hypotheses_valid :
-    ∀ φ ∈ [certInduction, consInjective, consNotNil (Γ := [])], model.models φ := by
-  intro φ membership
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl | rfl
-  · exact certInduction_valid
-  · exact consInjective_valid
-  · exact consNotNil_valid
+    ∀ φ ∈ [certInduction, consInjective, consNotNil (Γ := [])], model.models φ :=
+  models_triple certInduction_valid consInjective_valid consNotNil_valid
 
 end CollapsedNodeModel
 
@@ -2371,43 +2085,27 @@ abbrev Lifted (α : Type) := ULift.{1, 0} α
 
 /-- One certificate and one certificate list: `cons c cs = nil`. -/
 def carrier : BaseSort → Type 1
-  | .goal => Lifted Unit
-  | .label => Lifted Unit
-  | .cert => Lifted Unit
-  | .certs => Lifted Unit
+  | .goal | .label | .cert | .certs => Lifted Unit
   | .goals => Lifted (List Unit)
 
 /-- The one label is a rule with no premises. -/
 def constant : {τ : Ty BaseSort} → Symbol τ → Ty.denote.{0, 0} carrier τ
-  | _, .node => fun _ _ => ⟨()⟩
+  | _, .node | _, .cons => fun _ _ => ⟨()⟩
   | _, .nil => ⟨()⟩
-  | _, .cons => fun _ _ => ⟨()⟩
   | _, .goalsNil => ⟨[]⟩
-  | _, .goalsCons => fun premise premises => ⟨premise.down :: premises.down⟩
-  | _, .rule => fun _ premises _ => ⟨premises.down = []⟩
+  | _, .goalsCons => fun p ps => ⟨p.down :: ps.down⟩
+  | _, .rule => fun _ ps _ => ⟨ps.down = []⟩
 
 def model : HenkinModel.{0, 0, 0} BaseSort Symbol := HenkinModel.standard carrier constant
 
-theorem certInduction_valid : model.models certInduction := by
-  intro P _ Q _ nodeCase nilCase _ certificate _
-  obtain ⟨⟨⟩⟩ := certificate
-  exact nodeCase ⟨()⟩ trivial ⟨()⟩ trivial nilCase
+theorem certInduction_valid : model.models certInduction := fun _ _ _ _ nC zC _ ⟨⟨⟩⟩ _ =>
+  nC ⟨()⟩ trivial ⟨()⟩ trivial zC
 
-theorem nodeInjective_valid : model.models nodeInjective := by
-  intro l _ children _ l' _ children' _ _
-  obtain ⟨⟨⟩⟩ := l
-  obtain ⟨⟨⟩⟩ := l'
-  obtain ⟨⟨⟩⟩ := children
-  obtain ⟨⟨⟩⟩ := children'
-  exact ⟨rfl, rfl⟩
+theorem nodeInjective_valid : model.models nodeInjective :=
+  fun ⟨⟨⟩⟩ _ ⟨⟨⟩⟩ _ ⟨⟨⟩⟩ _ ⟨⟨⟩⟩ _ _ => ⟨rfl, rfl⟩
 
-theorem consInjective_valid : model.models consInjective := by
-  intro child _ children _ child' _ children' _ _
-  obtain ⟨⟨⟩⟩ := child
-  obtain ⟨⟨⟩⟩ := child'
-  obtain ⟨⟨⟩⟩ := children
-  obtain ⟨⟨⟩⟩ := children'
-  exact ⟨rfl, rfl⟩
+theorem consInjective_valid : model.models consInjective :=
+  fun ⟨⟨⟩⟩ _ ⟨⟨⟩⟩ _ ⟨⟨⟩⟩ _ ⟨⟨⟩⟩ _ _ => ⟨rfl, rfl⟩
 
 theorem consNotNil_invalid : ¬ model.models consNotNil := fun h =>
   h ⟨()⟩ trivial ⟨()⟩ trivial rfl
@@ -2417,20 +2115,13 @@ theorem leastAccs_single : StandardSemantics.LeastAccs constant ⟨[()]⟩ ⟨()
   closed.2.2 ⟨()⟩ ⟨()⟩ ⟨[]⟩ ⟨()⟩ (closed.1 ⟨()⟩ ⟨[]⟩ ⟨()⟩ ⟨()⟩ rfl closed.2.1) closed.2.1
 
 /-- The empty-list equation fails at the one-premise list. -/
-theorem accsNil_invalid : ¬ model.models accsNil := by
-  intro h
-  have emptied := (h ⟨[()]⟩ trivial).mp
-    ((StandardSemantics.denote_accsDef constant _ ⟨[()]⟩ ⟨()⟩).mpr leastAccs_single)
-  exact nomatch congrArg ULift.down emptied
+theorem accsNil_invalid : ¬ model.models accsNil := fun h =>
+  nomatch congrArg ULift.down ((h ⟨[()]⟩ trivial).mp
+    ((StandardSemantics.denote_accsDef constant _ ⟨[()]⟩ ⟨()⟩).mpr leastAccs_single))
 
 theorem hypotheses_valid :
-    ∀ φ ∈ [certInduction, nodeInjective, consInjective (Γ := [])], model.models φ := by
-  intro φ membership
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl | rfl
-  · exact certInduction_valid
-  · exact nodeInjective_valid
-  · exact consInjective_valid
+    ∀ φ ∈ [certInduction, nodeInjective, consInjective (Γ := [])], model.models φ :=
+  models_triple certInduction_valid nodeInjective_valid consInjective_valid
 
 end CollapsedListModel
 
@@ -2447,47 +2138,33 @@ abbrev Lifted (α : Type) := ULift.{1, 0} α
 /-- Boolean certificates and lists: `nil = false`, every `cons` is `true`,
 and the node operation returns its children. -/
 def carrier : BaseSort → Type 1
-  | .goal => Lifted Unit
-  | .label => Lifted Unit
-  | .cert => Lifted Bool
-  | .certs => Lifted Bool
+  | .goal | .label => Lifted Unit
+  | .cert | .certs => Lifted Bool
   | .goals => Lifted (List Unit)
 
 def constant : {τ : Ty BaseSort} → Symbol τ → Ty.denote.{0, 0} carrier τ
-  | _, .node => fun _ children => ⟨children.down⟩
+  | _, .node => fun _ cs => ⟨cs.down⟩
   | _, .nil => ⟨false⟩
   | _, .cons => fun _ _ => ⟨true⟩
   | _, .goalsNil => ⟨[]⟩
-  | _, .goalsCons => fun premise premises => ⟨premise.down :: premises.down⟩
-  | _, .rule => fun _ premises _ => ⟨premises.down = []⟩
+  | _, .goalsCons => fun p ps => ⟨p.down :: ps.down⟩
+  | _, .rule => fun _ ps _ => ⟨ps.down = []⟩
 
 def model : HenkinModel.{0, 0, 0} BaseSort Symbol := HenkinModel.standard carrier constant
 
-theorem certInduction_valid : model.models certInduction := by
-  intro P _ Q _ nodeCase nilCase consCase certificate _
-  have atFalse : (P ⟨false⟩).down := nodeCase ⟨()⟩ trivial ⟨false⟩ trivial nilCase
-  have listTrue : (Q ⟨true⟩).down := consCase ⟨false⟩ trivial ⟨false⟩ trivial atFalse nilCase
-  have atTrue : (P ⟨true⟩).down := nodeCase ⟨()⟩ trivial ⟨true⟩ trivial listTrue
-  obtain ⟨b⟩ := certificate
-  cases b
-  · exact atFalse
-  · exact atTrue
+theorem certInduction_valid : model.models certInduction := fun _ _ _ _ nC zC cC ⟨b⟩ _ =>
+  let atFalse := nC ⟨()⟩ trivial ⟨false⟩ trivial zC
+  match b with
+  | false => atFalse
+  | true => nC ⟨()⟩ trivial ⟨true⟩ trivial (cC ⟨false⟩ trivial ⟨false⟩ trivial atFalse zC)
 
-theorem nodeInjective_valid : model.models nodeInjective := by
-  intro l _ children _ l' _ children' _ h
-  obtain ⟨⟨⟩⟩ := l
-  obtain ⟨⟨⟩⟩ := l'
-  exact ⟨rfl, h⟩
+theorem nodeInjective_valid : model.models nodeInjective := fun ⟨⟨⟩⟩ _ _ _ ⟨⟨⟩⟩ _ _ _ h => ⟨rfl, h⟩
 
-theorem consNotNil_valid : model.models consNotNil := by
-  intro _ _ _ _ h
-  change (⟨true⟩ : Lifted Bool) = ⟨false⟩ at h
-  exact nomatch congrArg ULift.down h
+theorem consNotNil_valid : model.models consNotNil := fun _ _ _ _ h =>
+  nomatch congrArg ULift.down h
 
-theorem consInjective_invalid : ¬ model.models consInjective := by
-  intro h
-  have heads := (h ⟨false⟩ trivial ⟨false⟩ trivial ⟨true⟩ trivial ⟨false⟩ trivial rfl).1
-  exact nomatch congrArg ULift.down heads
+theorem consInjective_invalid : ¬ model.models consInjective := fun h =>
+  nomatch congrArg ULift.down (h ⟨false⟩ trivial ⟨false⟩ trivial ⟨true⟩ trivial ⟨false⟩ trivial rfl).1
 
 /-- The one-premise list is accepted for the list `true`. -/
 theorem leastAccs_single : StandardSemantics.LeastAccs constant ⟨[()]⟩ ⟨true⟩ :=
@@ -2501,32 +2178,21 @@ def listShape : List Unit → Bool → Prop
 
 /-- The certificate `true` is accepted for no goal. -/
 theorem not_leastAcc_true (g : Ty.denote.{0, 0} carrier goal) :
-    ¬ StandardSemantics.LeastAcc constant g ⟨true⟩ := by
-  intro accepted
-  refine nomatch (accepted (fun _ certificate => ⟨certificate.down = false⟩)
-    (fun premises children => ⟨listShape premises.down children.down⟩)
-    ⟨?_, rfl, fun _ _ _ _ _ _ => rfl⟩ : true = false)
-  intro _ premises _ children ruleHolds childrenHold
-  change premises.down = [] at ruleHolds
-  change listShape premises.down children.down at childrenHold
-  rw [ruleHolds] at childrenHold
-  exact childrenHold
+    ¬ StandardSemantics.LeastAcc constant g ⟨true⟩ := fun accepted =>
+  nomatch (accepted (fun _ c => ⟨c.down = false⟩) (fun ps cs => ⟨listShape ps.down cs.down⟩)
+    ⟨fun _ _ _ _ rH cH => by
+      change _ = [] at rH; change listShape _ _ at cH; rw [rH] at cH; exact cH,
+     rfl, fun _ _ _ _ _ _ => rfl⟩ : true = false)
 
 /-- The nonempty-list equation fails at `cons true false`. -/
-theorem accsCons_invalid : ¬ model.models accsCons := by
-  intro h
-  obtain ⟨g, -, _, -, -, headAccepted, -⟩ := (h ⟨true⟩ trivial ⟨false⟩ trivial ⟨[()]⟩ trivial).mp
+theorem accsCons_invalid : ¬ model.models accsCons := fun h =>
+  let ⟨g, _, _, _, _, headAccepted, _⟩ := (h ⟨true⟩ trivial ⟨false⟩ trivial ⟨[()]⟩ trivial).mp
     ((StandardSemantics.denote_accsDef constant _ ⟨[()]⟩ ⟨true⟩).mpr leastAccs_single)
-  exact not_leastAcc_true g ((StandardSemantics.denote_accDef constant _ g ⟨true⟩).mp headAccepted)
+  not_leastAcc_true g ((StandardSemantics.denote_accDef constant _ g ⟨true⟩).mp headAccepted)
 
 theorem hypotheses_valid :
-    ∀ φ ∈ [certInduction, nodeInjective, consNotNil (Γ := [])], model.models φ := by
-  intro φ membership
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl | rfl
-  · exact certInduction_valid
-  · exact nodeInjective_valid
-  · exact consNotNil_valid
+    ∀ φ ∈ [certInduction, nodeInjective, consNotNil (Γ := [])], model.models φ :=
+  models_triple certInduction_valid nodeInjective_valid consNotNil_valid
 
 end CollapsedConsModel
 
@@ -2555,24 +2221,18 @@ namespace OldTopModel
 abbrev Lifted (α : Type) := ULift.{1, 0} α
 
 def carrier : BaseSort → Type 1
-  | .goal => Lifted Unit
-  | .label => Lifted Unit
-  | .cert => Lifted Unit
-  | .certs => Lifted (List Unit)
-  | .goals => Lifted (List Unit)
+  | .goal | .label | .cert => Lifted Unit
+  | .certs | .goals => Lifted (List Unit)
 
 /-- No rules, no accepted certificate, and every goal "derivable". -/
 def constant : {τ : Ty BaseSort} → ReplayCore.Symbol τ → Ty.denote.{0, 0} carrier τ
   | _, .node => fun _ _ => ⟨()⟩
-  | _, .nil => ⟨[]⟩
-  | _, .cons => fun child children => ⟨child.down :: children.down⟩
-  | _, .goalsNil => ⟨[]⟩
-  | _, .goalsCons => fun premise premises => ⟨premise.down :: premises.down⟩
+  | _, .nil | _, .goalsNil => ⟨[]⟩
+  | _, .cons | _, .goalsCons => fun x xs => ⟨x.down :: xs.down⟩
   | _, .rule => fun _ _ _ => ⟨False⟩
   | _, .acc => fun _ _ => ⟨False⟩
-  | _, .accs => fun premises children => ⟨premises.down = [] ∧ children.down = []⟩
-  | _, .der => fun _ => ⟨True⟩
-  | _, .ders => fun _ => ⟨True⟩
+  | _, .accs => fun ps cs => ⟨ps.down = [] ∧ cs.down = []⟩
+  | _, .der | _, .ders => fun _ => ⟨True⟩
 
 def model : HenkinModel.{0, 0, 0} BaseSort ReplayCore.Symbol :=
   HenkinModel.standard carrier constant
@@ -2582,26 +2242,17 @@ theorem theory_valid : ∀ φ ∈ ReplayCore.theory (Γ := []), model.models φ 
   simp only [ReplayCore.theory, ReplayCore.clauses, List.mem_cons, List.mem_nil_iff,
     or_false] at membership
   rcases membership with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · intro P _ Q _ nodeCase nilCase _ certificate _
-    obtain ⟨⟨⟩⟩ := certificate
-    exact nodeCase ⟨()⟩ trivial ⟨[]⟩ trivial nilCase
-  · intro _ _ _ _ _ _
-    exact ⟨False.elim, fun ⟨_, _, ruleHolds, _⟩ => ruleHolds⟩
-  · intro premises _
-    change premises.down = [] ∧ ([] : List Unit) = [] ↔ premises = ⟨[]⟩
-    exact ⟨fun h => congrArg ULift.up h.1, fun h => ⟨congrArg ULift.down h, rfl⟩⟩
-  · intro _ _ _ _ _ _
-    exact ⟨fun h => (nomatch h.2), fun ⟨_, _, _, _, _, accepted, _⟩ => False.elim accepted⟩
-  · intro _ _ _ _ _ _ _ _
-    trivial
-  · trivial
-  · intro _ _ _ _ _ _
-    trivial
+  · exact fun _ _ _ _ nC zC _ ⟨⟨⟩⟩ _ => nC ⟨()⟩ trivial ⟨[]⟩ trivial zC
+  · exact fun _ _ _ _ _ _ => ⟨False.elim, fun ⟨_, _, rH, _⟩ => rH⟩
+  · exact fun _ _ => ⟨fun h => congrArg ULift.up h.1, fun h => ⟨congrArg ULift.down h, rfl⟩⟩
+  · exact fun _ _ _ _ _ _ => ⟨fun h => (nomatch h.2), fun ⟨_, _, _, _, _, acc, _⟩ => False.elim acc⟩
+  · exact fun _ _ _ _ _ _ _ _ => trivial
+  · exact trivial
+  · exact fun _ _ _ _ _ _ => trivial
 
-theorem oldCompleteness_invalid : ¬ model.models oldCompleteness := by
-  intro h
-  obtain ⟨_, _, accepted⟩ := h ⟨()⟩ trivial trivial
-  exact accepted
+theorem oldCompleteness_invalid : ¬ model.models oldCompleteness := fun h =>
+  let ⟨_, _, accepted⟩ := h ⟨()⟩ trivial trivial
+  accepted
 
 end OldTopModel
 

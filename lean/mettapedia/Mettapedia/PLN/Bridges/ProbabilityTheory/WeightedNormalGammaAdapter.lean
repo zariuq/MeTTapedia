@@ -98,7 +98,7 @@ theorem weightedGaussianStatistic_queryObservationCount
       genAdditiveExtension
         (Ev := ℝ≥0∞)
         (fun o q => (responsibility o q : ℝ≥0∞)) σ q := by
-  letI : AdditiveWorldModel (Multiset Obs) Query WeightedNormalGammaEvidence :=
+  let : AdditiveWorldModel (Multiset Obs) Query WeightedNormalGammaEvidence :=
     (weightedGaussianStatistic responsibility value).inducedWorldModel
   rw [queryObservationCount_inducedWorldModel_eq_aggregate_observationCount
       (S := weightedGaussianStatistic responsibility value)]
@@ -117,7 +117,7 @@ theorem weightedGaussianStatistic_queryObservationConfidence
         (State := Multiset Obs) (Query := Query) (Ev := WeightedNormalGammaEvidence) κ σ q =
       observationConfidence κ
         (aggregate (weightedGaussianStatistic responsibility value) σ q) := by
-  letI : AdditiveWorldModel (Multiset Obs) Query WeightedNormalGammaEvidence :=
+  let : AdditiveWorldModel (Multiset Obs) Query WeightedNormalGammaEvidence :=
     (weightedGaussianStatistic responsibility value).inducedWorldModel
   exact
     queryObservationConfidence_inducedWorldModel_eq_aggregate_observationConfidence

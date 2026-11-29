@@ -1,4 +1,4 @@
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+import Mettapedia.OSLF.MeTTaIL.BinderReading
 
 /-!
 # The core of a row reads the signature only
@@ -18,6 +18,7 @@ set_option autoImplicit false
 namespace Mettapedia.OSLF.MeTTaIL.CoreReduction
 
 open Syntax
+open Mettapedia.GSLT.LanguageDef.SchemaSortInference (inferRuleTypeContext inferEquationTypeContext)
 
 /-- A language with the given equations and rewrites in place of its own. -/
 def withRows (language : LanguageDef) (equations : List Equation) (rewrites : List RewriteRule) : LanguageDef :=
@@ -31,222 +32,220 @@ variable (language : LanguageDef) (equations : List Equation) (rewrites : List R
 
 /-! ## Metavariables in abstraction slots -/
 
-mutual
-  theorem slotDepths_withRows : ∀ pattern : Pattern,
-      slotDepths (withRows language equations rewrites) pattern = slotDepths language pattern
-    | .bvar _ => by simp only [slotDepths]
-    | .fvar _ => by simp only [slotDepths]
-    | .apply label arguments => by
-        simp only [slotDepths, paramsOf_withRows]
-        exact slotArguments_withRows _ arguments
-    | .lambda _ body => by simp only [slotDepths]; exact slotDepths_withRows body
-    | .multiLambda _ _ body => by simp only [slotDepths]; exact slotDepths_withRows body
-    | .subst body replacement => by
-        simp only [slotDepths]
-        rw [slotDepths_withRows body, slotDepths_withRows replacement]
-    | .collection _ elements _ => by simp only [slotDepths]; exact slotList_withRows elements
-  termination_by pattern => (sizeOf pattern, 0)
-  decreasing_by all_goals sizeOf_pattern_dec
+/-- Finding the metavariables filling slots reads the grammar only (`BinderReading.slotDepths_congr`). -/
+@[simp] theorem slotDepths_withRows (depth : Nat) (pattern : Pattern) :
+    slotDepths (withRows language equations rewrites) depth pattern = slotDepths language depth pattern :=
+  BinderReading.slotDepths_congr (first := withRows language equations rewrites) (second := language) rfl pattern depth
 
-  theorem slotArguments_withRows : ∀ (params : List TermParam) (patterns : List Pattern),
-      slotArguments (withRows language equations rewrites) params patterns = slotArguments language params patterns
-    | param :: params, pattern :: rest => by
-        simp only [slotArguments]
-        rw [slotIn_withRows (slotDepth param) pattern, slotArguments_withRows params rest]
-    | [], patterns => by simp only [slotArguments]; exact slotList_withRows patterns
-    | _ :: _, [] => by simp only [slotArguments]
-  termination_by _ patterns => (sizeOf patterns, 1)
-  decreasing_by all_goals sizeOf_pattern_dec
+/-- Eta-expansion reads the grammar only (`BinderReading.etaLong_congr`). -/
+@[simp] theorem etaLong_withRows (expanded : List (String × Nat)) (depth : Nat) (pattern : Pattern) :
+    etaLong (withRows language equations rewrites) expanded depth pattern = etaLong language expanded depth pattern :=
+  BinderReading.etaLong_congr (first := withRows language equations rewrites) (second := language) rfl expanded pattern
+    depth
 
-  theorem slotIn_withRows : ∀ (depth : Nat) (pattern : Pattern),
-      slotIn (withRows language equations rewrites) depth pattern = slotIn language depth pattern
-    | depth + 1, .lambda _ body => by simp only [slotIn]; exact slotIn_withRows depth body
-    | depth, .multiLambda arity binders body => by
-        simp only [slotIn]
-        split
-        · exact slotIn_withRows (depth - arity) body
-        · exact slotDepths_withRows body
-    | depth + 1, .fvar _ => by simp only [slotIn]
-    | 0, .lambda binder body => by simp only [slotIn]; exact slotDepths_withRows (.lambda binder body)
-    | 0, .fvar name => by simp only [slotIn]; exact slotDepths_withRows (.fvar name)
-    | _, .bvar index => by simp only [slotIn]; exact slotDepths_withRows (.bvar index)
-    | _, .apply label arguments => by simp only [slotIn]; exact slotDepths_withRows (.apply label arguments)
-    | _, .subst body replacement => by simp only [slotIn]; exact slotDepths_withRows (.subst body replacement)
-    | _, .collection kind elements rest => by
-        simp only [slotIn]; exact slotDepths_withRows (.collection kind elements rest)
-  termination_by _ pattern => (sizeOf pattern, 1)
-  decreasing_by all_goals sizeOf_pattern_dec
+/-! ## The sort inference -/
 
-  theorem slotList_withRows : ∀ patterns : List Pattern,
-      slotList (withRows language equations rewrites) patterns = slotList language patterns
-    | [] => by simp only [slotList]
-    | pattern :: patterns => by
-        simp only [slotList]
-        rw [slotDepths_withRows pattern, slotList_withRows patterns]
-  termination_by patterns => (sizeOf patterns, 0)
-  decreasing_by all_goals sizeOf_pattern_dec
-end
+section Sorts
 
-/-! ## Eta-long abstractions -/
+open Mettapedia.GSLT.LanguageDef.EquationSortInference (constructorRule? collectionSort? rootSorts occurrences
+  argumentOccurrences elementOccurrences occurrenceAt? candidates RelationArgument Occurrence)
+open Mettapedia.GSLT.LanguageDef.SchemaSortInference
+
+@[simp] theorem constructorRule?_withRows :
+    constructorRule? (withRows language equations rewrites) = constructorRule? language := rfl
+
+@[simp] theorem collectionSort?_withRows :
+    collectionSort? (withRows language equations rewrites) = collectionSort? language := rfl
+
+@[simp] theorem rootSorts_withRows (context : List (String × TypeExpr)) : ∀ pattern : Pattern,
+    rootSorts (withRows language equations rewrites) context pattern = rootSorts language context pattern
+  | .apply _ _ | .fvar _ | .bvar _ | .lambda _ _ | .multiLambda _ _ _ | .subst _ _ => rfl
+  | .collection kind elements rest => by
+      cases rest with
+      | some _ => rfl
+      | none =>
+          cases elements with
+          | nil => rfl
+          | cons element _ =>
+              simp only [rootSorts, rootSorts_withRows context element]
+              rfl
 
 mutual
-  theorem etaLong_withRows (expanded : List (String × Nat)) : ∀ pattern : Pattern,
-      etaLong (withRows language equations rewrites) expanded pattern = etaLong language expanded pattern
-    | .bvar _ => by simp only [etaLong]
-    | .fvar _ => by simp only [etaLong]
-    | .apply label arguments => by
-        simp only [etaLong, paramsOf_withRows]
-        rw [etaScope_withRows expanded arguments, etaArguments_withRows expanded _ arguments]
-    | .lambda _ body => by simp only [etaLong]; rw [etaLong_withRows expanded body]
-    | .multiLambda _ _ body => by simp only [etaLong]; rw [etaLong_withRows expanded body]
-    | .subst body replacement => by
-        simp only [etaLong]
-        rw [etaLong_withRows expanded body, etaLong_withRows expanded replacement]
-    | .collection _ elements _ => by simp only [etaLong]; rw [etaList_withRows expanded elements]
-  termination_by pattern => (sizeOf pattern, 0)
-  decreasing_by all_goals sizeOf_pattern_dec
-
-  theorem etaArguments_withRows (expanded : List (String × Nat)) : ∀ (params : List TermParam)
-      (patterns : List Pattern),
-      etaArguments (withRows language equations rewrites) expanded params patterns =
-        etaArguments language expanded params patterns
-    | .simple _ (.collection _ _) :: params, .collection _ elements _ :: rest => by
-        simp only [etaArguments]
-        rw [etaList_withRows expanded elements, etaArguments_withRows expanded params rest]
-    | .simple name (.collection kind type) :: params, (.bvar index) :: rest => by
-        simp only [etaArguments]
-        rw [etaIn_withRows expanded _ (.bvar index), etaArguments_withRows expanded params rest]
-    | .simple name (.collection kind type) :: params, (.fvar var) :: rest => by
-        simp only [etaArguments]
-        rw [etaIn_withRows expanded _ (.fvar var), etaArguments_withRows expanded params rest]
-    | .simple name (.collection kind type) :: params, (.apply label arguments) :: rest => by
-        simp only [etaArguments]
-        rw [etaIn_withRows expanded _ (.apply label arguments), etaArguments_withRows expanded params rest]
-    | .simple name (.collection kind type) :: params, (.lambda binder body) :: rest => by
-        simp only [etaArguments]
-        rw [etaIn_withRows expanded _ (.lambda binder body), etaArguments_withRows expanded params rest]
-    | .simple name (.collection kind type) :: params, (.multiLambda arity binders body) :: rest => by
-        simp only [etaArguments]
-        rw [etaIn_withRows expanded _ (.multiLambda arity binders body), etaArguments_withRows expanded params rest]
-    | .simple name (.collection kind type) :: params, (.subst body replacement) :: rest => by
-        simp only [etaArguments]
-        rw [etaIn_withRows expanded _ (.subst body replacement), etaArguments_withRows expanded params rest]
-    | .simple name (.base sort) :: params, pattern :: rest => by
-        simp only [etaArguments]
-        rw [etaIn_withRows expanded _ pattern, etaArguments_withRows expanded params rest]
-    | .simple name (.arrow domain codomain) :: params, pattern :: rest => by
-        simp only [etaArguments]
-        rw [etaIn_withRows expanded _ pattern, etaArguments_withRows expanded params rest]
-    | .simple name (.multiBinder domain) :: params, pattern :: rest => by
-        simp only [etaArguments]
-        rw [etaIn_withRows expanded _ pattern, etaArguments_withRows expanded params rest]
-    | .abstractionNamed binder name type :: params, pattern :: rest => by
-        simp only [etaArguments]
-        rw [etaIn_withRows expanded _ pattern, etaArguments_withRows expanded params rest]
-    | .multiAbstractionNamed binders name type :: params, pattern :: rest => by
-        simp only [etaArguments]
-        rw [etaIn_withRows expanded _ pattern, etaArguments_withRows expanded params rest]
-    | [], patterns => by simp only [etaArguments]; exact etaList_withRows expanded patterns
-    | _ :: _, [] => by simp only [etaArguments]
-  termination_by _ patterns => (sizeOf patterns, 1)
-  decreasing_by all_goals sizeOf_pattern_dec
-
-  theorem etaIn_withRows (expanded : List (String × Nat)) : ∀ (depth : Nat) (pattern : Pattern),
-      etaIn (withRows language equations rewrites) expanded depth pattern = etaIn language expanded depth pattern
-    | depth + 1, .lambda _ body => by simp only [etaIn]; rw [etaIn_withRows expanded depth body]
-    | depth, .multiLambda arity binders body => by
-        simp only [etaIn]
+  @[simp] theorem occurrences_withRows : ∀ (bound : List TypeExpr) (expected : TypeExpr) (pattern : Pattern),
+      occurrences (withRows language equations rewrites) bound expected pattern =
+        occurrences language bound expected pattern
+    | _, _, .bvar _ | _, _, .fvar _ | _, _, .subst _ _ => rfl
+    | bound, _, .apply label arguments => by
+        simp only [occurrences, constructorRule?_withRows]
         split
-        · rw [etaIn_withRows expanded (depth - arity) body]
-        · rw [etaLong_withRows expanded body]
-    | depth + 1, .fvar _ => by simp only [etaIn]
-    | 0, .lambda binder body => by simp only [etaIn]; exact etaLong_withRows expanded (.lambda binder body)
-    | 0, .fvar name => by simp only [etaIn]; exact etaLong_withRows expanded (.fvar name)
-    | _, .bvar index => by simp only [etaIn]; exact etaLong_withRows expanded (.bvar index)
-    | _, .apply label arguments => by simp only [etaIn]; exact etaLong_withRows expanded (.apply label arguments)
-    | _, .subst body replacement => by
-        simp only [etaIn]; exact etaLong_withRows expanded (.subst body replacement)
-    | _, .collection kind elements rest => by
-        simp only [etaIn]; exact etaLong_withRows expanded (.collection kind elements rest)
-  termination_by _ pattern => (sizeOf pattern, 1)
-  decreasing_by all_goals sizeOf_pattern_dec
+        · exact argumentOccurrences_withRows bound arguments _
+        · rfl
+    | bound, expected, .lambda _ body => by
+        simp only [occurrences]
+        split
+        · exact occurrences_withRows _ _ body
+        · rfl
+    | bound, expected, .multiLambda _ _ body => by
+        simp only [occurrences]
+        split
+        · exact occurrences_withRows _ _ body
+        · rfl
+    | bound, expected, .collection kind elements rest => by
+        simp only [occurrences, collectionSort?_withRows]
+        split
+        · rw [elementOccurrences_withRows bound _ elements]
+        · rfl
 
-  theorem etaScope_withRows (expanded : List (String × Nat)) : ∀ patterns : List Pattern,
-      etaScope (withRows language equations rewrites) expanded patterns = etaScope language expanded patterns
-    | .fvar _ :: rest => by simp only [etaScope]; rw [etaList_withRows expanded rest]
-    | .apply label arguments :: rest => by
-        simp only [etaScope]
-        rw [etaScope_withRows expanded arguments, etaLong_withRows expanded (.apply label arguments),
-          etaList_withRows expanded rest]
-    | [] => by simp only [etaScope]; exact etaList_withRows expanded []
-    | .bvar index :: rest => by simp only [etaScope]; exact etaList_withRows expanded (.bvar index :: rest)
-    | .lambda binder body :: rest => by
-        simp only [etaScope]; exact etaList_withRows expanded (.lambda binder body :: rest)
-    | .multiLambda arity binders body :: rest => by
-        simp only [etaScope]; exact etaList_withRows expanded (.multiLambda arity binders body :: rest)
-    | .subst body replacement :: rest => by
-        simp only [etaScope]; exact etaList_withRows expanded (.subst body replacement :: rest)
-    | .collection kind elements tail :: rest => by
-        simp only [etaScope]; exact etaList_withRows expanded (.collection kind elements tail :: rest)
-  termination_by patterns => (sizeOf patterns, 1)
-  decreasing_by all_goals sizeOf_pattern_dec
+  @[simp] theorem argumentOccurrences_withRows : ∀ (bound : List TypeExpr) (arguments : List Pattern)
+      (parameters : List TermParam),
+      argumentOccurrences (withRows language equations rewrites) bound arguments parameters =
+        argumentOccurrences language bound arguments parameters
+    | _, [], _ | _, _ :: _, [] => rfl
+    | bound, argument :: arguments, parameter :: parameters => by
+        simp only [argumentOccurrences, argumentOccurrences_withRows bound arguments parameters]
+        split
+        · rw [occurrences_withRows bound _ argument]
+        · rfl
 
-  theorem etaList_withRows (expanded : List (String × Nat)) : ∀ patterns : List Pattern,
-      etaList (withRows language equations rewrites) expanded patterns = etaList language expanded patterns
-    | [] => by simp only [etaList]
-    | pattern :: patterns => by
-        simp only [etaList]
-        rw [etaLong_withRows expanded pattern, etaList_withRows expanded patterns]
-  termination_by patterns => (sizeOf patterns, 0)
-  decreasing_by all_goals sizeOf_pattern_dec
+  @[simp] theorem elementOccurrences_withRows : ∀ (bound : List TypeExpr) (element : TypeExpr)
+      (elements : List Pattern),
+      elementOccurrences (withRows language equations rewrites) bound element elements =
+        elementOccurrences language bound element elements
+    | _, _, [] => rfl
+    | bound, element, first :: others => by
+        simp only [elementOccurrences, occurrences_withRows bound element first,
+          elementOccurrences_withRows bound element others]
 end
 
-/-! ## Sorts at an address -/
+@[simp] theorem occurrenceAt?_withRows : ∀ (path : List Nat) (bound : List TypeExpr) (expected : TypeExpr)
+    (pattern : Pattern),
+    occurrenceAt? (withRows language equations rewrites) bound expected pattern path =
+      occurrenceAt? language bound expected pattern path
+  | [], _, _, pattern => by cases pattern <;> rfl
+  | index :: path, bound, expected, pattern => by
+      cases pattern with
+      | apply label arguments =>
+          simp only [occurrenceAt?, constructorRule?_withRows, occurrenceAt?_withRows path]
+      | lambda _ body =>
+          cases index with
+          | zero => cases expected <;> simp only [occurrenceAt?, occurrenceAt?_withRows path]
+          | succ _ => rfl
+      | multiLambda _ _ body =>
+          cases index with
+          | zero =>
+              cases expected with
+              | arrow domain _ => cases domain <;> simp only [occurrenceAt?, occurrenceAt?_withRows path]
+              | _ => rfl
+          | succ _ => rfl
+      | collection kind elements rest =>
+          simp only [occurrenceAt?, collectionSort?_withRows, occurrenceAt?_withRows path]
+      | bvar _ | fvar _ | subst _ _ => rfl
 
-theorem headType?_withRows (context : List (String × TypeExpr)) : ∀ (bound : List TypeExpr) (pattern : Pattern),
-    GeneralRuleBindingGrammar.headType? (withRows language equations rewrites) context bound pattern =
-      GeneralRuleBindingGrammar.headType? language context bound pattern
-  | _, .fvar _ => rfl
-  | _, .bvar _ => rfl
-  | _, .apply _ _ => rfl
-  | _, .collection _ _ _ => rfl
-  | _, .lambda _ _ => rfl
-  | _, .multiLambda _ _ _ => rfl
-  | bound, .subst body replacement => by
-      have inner : ∀ outer : List TypeExpr,
-          GeneralRuleBindingGrammar.headType? (withRows language equations rewrites) context outer body =
-            GeneralRuleBindingGrammar.headType? language context outer body :=
-        fun outer => headType?_withRows context outer body
-      simp only [GeneralRuleBindingGrammar.headType?, headType?_withRows context bound replacement, inner]
+@[simp] theorem pairOccurrences_withRows (first second : Pattern) (type : TypeExpr) :
+    pairOccurrences (withRows language equations rewrites) first second type = pairOccurrences language first second type := by
+  simp only [pairOccurrences, occurrences_withRows]
 
-theorem contextAt?_withRows (context : List (String × TypeExpr)) (address : List Nat) :
-    ∀ (bound : List TypeExpr) (expected : TypeExpr) (pattern : Pattern),
-      GeneralRuleBindingGrammar.contextAt? (withRows language equations rewrites) context bound expected pattern
-          address =
-        GeneralRuleBindingGrammar.contextAt? language context bound expected pattern address := by
-  induction address with
-  | nil =>
-      intro bound expected pattern
-      rw [GeneralRuleBindingGrammar.contextAt?.eq_def, GeneralRuleBindingGrammar.contextAt?.eq_def]
-      cases pattern <;> rfl
-  | cons index rest ih =>
-      intro bound expected pattern
-      rw [GeneralRuleBindingGrammar.contextAt?.eq_def, GeneralRuleBindingGrammar.contextAt?.eq_def]
-      cases pattern <;> rcases index with _ | _ | index <;> (try simp only [headType?_withRows, ih]) <;> rfl
+@[simp] theorem rootCandidates_withRows (context : List (String × TypeExpr)) (pattern : Pattern) :
+    rootCandidates (withRows language equations rewrites) context pattern = rootCandidates language context pattern := by
+  simp only [rootCandidates, rootSorts_withRows]
 
-theorem typesAt_withRows (context : List (String × TypeExpr)) (pattern : Pattern) (path : List Nat) :
-    typesAt (withRows language equations rewrites) context pattern path = typesAt language context pattern path := by
-  simp only [typesAt, headType?_withRows, contextAt?_withRows]
+@[simp] theorem stepReadings_withRows (context : List (String × TypeExpr)) (source target : Pattern) :
+    stepReadings (withRows language equations rewrites) context source target = stepReadings language context source target := by
+  simp only [stepReadings, stepCandidates, rootCandidates_withRows, pairOccurrences_withRows]
 
-theorem bindingAt_withRows (context : List (String × TypeExpr)) (bound : List String) (premises : List Premise)
+@[simp] theorem argumentReading_withRows (context : List (String × TypeExpr)) (argument : RelationArgument)
+    (known : Option TypeExpr) (pattern : Pattern) :
+    argumentReading (withRows language equations rewrites) context argument known pattern =
+      argumentReading language context argument known pattern := by
+  simp only [argumentReading, rootCandidates_withRows, occurrences_withRows]
+
+@[simp] theorem argumentReadings_withRows (relationSorts : RelationArgument → Option TypeExpr)
+    (context : List (String × TypeExpr)) (relation : String) (arity : Nat) :
+    ∀ (index : Nat) (patterns : List Pattern),
+      argumentReadings (withRows language equations rewrites) relationSorts context relation arity index patterns =
+        argumentReadings language relationSorts context relation arity index patterns
+  | _, [] => rfl
+  | index, pattern :: patterns => by
+      simp only [argumentReadings, argumentReading_withRows, argumentReadings_withRows relationSorts context relation
+        arity (index + 1) patterns]
+
+@[simp] theorem premiseReadings_withRows (relationSorts : RelationArgument → Option TypeExpr) :
+    ∀ (context : List (String × TypeExpr)) (premise : Premise),
+      premiseReadings (withRows language equations rewrites) relationSorts context premise =
+        premiseReadings language relationSorts context premise
+  | _, .freshness _ => rfl
+  | context, .congruence source target => by simp only [premiseReadings, stepReadings_withRows]
+  | context, .scopedStep step => by simp only [premiseReadings, stepReadings_withRows]
+  | context, .relationQuery relation arguments => by simp only [premiseReadings, argumentReadings_withRows]
+  | context, .forAll collection parameter body => by
+      simp only [premiseReadings]
+      split
+      · rw [premiseReadings_withRows relationSorts _ body]
+      · rfl
+
+@[simp] theorem premisesReadings_withRows (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema) :
+    ∀ (found : List Occurrence) (premises : List Premise),
+      premisesReadings (withRows language equations rewrites) relationSorts schema found premises =
+        premisesReadings language relationSorts schema found premises
+  | _, [] => rfl
+  | found, premise :: premises => by
+      simp only [premisesReadings, premiseReadings_withRows]
+      congr 1
+      funext attempt
+      cases attempt with
+      | ok more => exact premisesReadings_withRows relationSorts schema (found ++ more) premises
+      | error _ => rfl
+
+@[simp] theorem readingsAt_withRows (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema) :
+    readingsAt (withRows language equations rewrites) relationSorts schema = readingsAt language relationSorts schema := by
+  funext type
+  simp only [readingsAt, premisesReadings_withRows, pairOccurrences_withRows]
+
+@[simp] theorem inferTypeContext_withRows (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema)
+    (sorts : List TypeExpr) :
+    inferTypeContext (withRows language equations rewrites) relationSorts schema sorts =
+      inferTypeContext language relationSorts schema sorts := by
+  simp only [inferTypeContext, readings, attempts, readingsAt_withRows]
+
+@[simp] theorem inferRuleTypeContext_withRows (signatures : List LogicRelationDecl) :
+    inferRuleTypeContext (withRows language equations rewrites) signatures =
+      inferRuleTypeContext language signatures := by
+  funext rule
+  simp only [inferRuleTypeContext, ruleCandidates, rootSorts_withRows, inferTypeContext_withRows]
+
+@[simp] theorem inferEquationTypeContext_withRows (signatures : List LogicRelationDecl) :
+    inferEquationTypeContext (withRows language equations rewrites) signatures =
+      inferEquationTypeContext language signatures := by
+  funext equation
+  simp only [inferEquationTypeContext, candidates, rootSorts_withRows, inferTypeContext_withRows]
+
+end Sorts
+
+@[simp] theorem coreSpelling_withRows (expanded : List (String × Nat)) :
+    coreSpelling (withRows language equations rewrites) expanded = coreSpelling language expanded := by
+  funext pattern
+  simp only [coreSpelling, bareLabels_withRows, etaLong_withRows]
+
+theorem corePremise_withRows_at (expanded : List (String × Nat)) : ∀ premise : Premise,
+    corePremise (withRows language equations rewrites) expanded premise = corePremise language expanded premise
+  | .freshness _ | .scopedStep _ => rfl
+  | .congruence source target => by simp only [corePremise, coreSpelling_withRows]
+  | .relationQuery relation patterns => by simp only [corePremise, coreSpelling_withRows]
+  | .forAll collection parameter body => by simp only [corePremise, corePremise_withRows_at expanded body]
+
+@[simp] theorem corePremise_withRows (expanded : List (String × Nat)) :
+    corePremise (withRows language equations rewrites) expanded = corePremise language expanded :=
+  funext (corePremise_withRows_at language equations rewrites expanded)
+
+@[simp] theorem coreRow_withRows (rule : AuthoredRule) :
+    coreRow (withRows language equations rewrites) rule = coreRow language rule := by
+  simp only [coreRow, bareLabels_withRows, slotDepths_withRows, coreSpelling_withRows, corePremise_withRows]
+
+theorem bindingAt_withRows (sorts : List (String × TypeExpr)) (bound : List String) (premises : List Premise)
     (pattern : Pattern) (site : Site) :
-    bindingAt (withRows language equations rewrites) context bound premises pattern site =
-      bindingAt language context bound premises pattern site := by
-  simp only [bindingAt, typesAt_withRows]
-
-@[simp] theorem collectionElement?_withRows :
-    GeneralRuleBindingGrammar.collectionElement? (withRows language equations rewrites) =
-      GeneralRuleBindingGrammar.collectionElement? language := rfl
+    bindingAt (withRows language equations rewrites) sorts bound premises pattern site =
+      bindingAt language sorts bound premises pattern site := by
+  simp only [bindingAt, rootSorts_withRows, occurrenceAt?_withRows]
 
 @[simp] theorem dependencySortsDeclared_withRows :
     RuleBinding.dependencySortsDeclared (withRows language equations rewrites) =
@@ -254,54 +253,63 @@ theorem bindingAt_withRows (context : List (String × TypeExpr)) (bound : List S
 
 /-! ## Rows -/
 
-theorem lowerPremise_withRows (rule : AuthoredRule) (bare : List (String × CollType))
-    (expanded : List (String × Nat)) (authoredPremises : List Premise) (bound : List String) (index : Nat)
-    (premise : Premise) : ∀ (depth : Nat) (known : List Binding),
-      reduceRule.lowerPremise (withRows language equations rewrites) rule bare expanded authoredPremises bound index
+theorem lowerPremise_withRows (rule : AuthoredRule) (expanded : List (String × Nat)) (authoredPremises : List Premise)
+    (bound : List String) (sorts : List (String × TypeExpr)) (index : Nat) (premise : Premise) :
+    ∀ (depth : Nat) (known : List Binding),
+      coreAt.lowerPremise (withRows language equations rewrites) rule sorts expanded authoredPremises bound index
           depth known premise =
-        reduceRule.lowerPremise language rule bare expanded authoredPremises bound index depth known premise := by
+        coreAt.lowerPremise language rule sorts expanded authoredPremises bound index depth known premise := by
   induction premise with
-  | freshness condition => intro depth known; simp only [reduceRule.lowerPremise]
+  | freshness condition => intro depth known; simp only [coreAt.lowerPremise]
   | congruence source target =>
       intro depth known
       cases source <;> cases target <;>
-        simp only [reduceRule.lowerPremise, etaLong_withRows, bindingAt_withRows]
-  | scopedStep step => intro depth known; simp only [reduceRule.lowerPremise]
+        simp only [coreAt.lowerPremise, coreSpelling_withRows, bindingAt_withRows]
+  | scopedStep step => intro depth known; simp only [coreAt.lowerPremise]
   | relationQuery relation patterns =>
       intro depth known
-      simp only [reduceRule.lowerPremise, etaLong_withRows, bindingAt_withRows]
+      simp only [coreAt.lowerPremise, coreSpelling_withRows, bindingAt_withRows]
   | forAll collection parameter body inner =>
       intro depth known
-      simp only [reduceRule.lowerPremise, inner, collectionElement?_withRows]
+      simp only [coreAt.lowerPremise, inner]
 
-theorem lowerPremises_withRows (rule : AuthoredRule) (bare : List (String × CollType))
-    (expanded : List (String × Nat)) (authoredPremises : List Premise) (bound : List String)
+theorem lowerPremises_withRows (rule : AuthoredRule) (expanded : List (String × Nat))
+    (authoredPremises : List Premise) (bound : List String) (sorts : List (String × TypeExpr))
     (premises : List Premise) : ∀ (index : Nat) (known : List Binding),
-      reduceRule.lowerPremises (withRows language equations rewrites) rule bare expanded authoredPremises bound index
+      coreAt.lowerPremises (withRows language equations rewrites) rule sorts expanded authoredPremises bound index
           known premises =
-        reduceRule.lowerPremises language rule bare expanded authoredPremises bound index known premises := by
+        coreAt.lowerPremises language rule sorts expanded authoredPremises bound index known premises := by
   induction premises with
-  | nil => intro index known; simp only [reduceRule.lowerPremises]
+  | nil => intro index known; simp only [coreAt.lowerPremises]
   | cons premise premises inner =>
       intro index known
-      simp only [reduceRule.lowerPremises, lowerPremise_withRows, inner]
+      simp only [coreAt.lowerPremises, lowerPremise_withRows, inner]
 
 /-- **The core of a row reads the language's signature only.** -/
-theorem reduceRule_withRows (rule : AuthoredRule) :
-    reduceRule (withRows language equations rewrites) rule = reduceRule language rule := by
-  simp only [reduceRule, bareLabels_withRows, slotDepths_withRows, etaLong_withRows, bindingAt_withRows,
+theorem coreAt_withRows (rule : AuthoredRule) (sorts : List (String × TypeExpr)) :
+    coreAt (withRows language equations rewrites) rule sorts = coreAt language rule sorts := by
+  simp only [coreAt, bareLabels_withRows, slotDepths_withRows, coreSpelling_withRows, bindingAt_withRows,
     lowerPremises_withRows]
+
+theorem reduceRule_withRows
+    (sortsOf : RewriteRule →
+      Except Mettapedia.GSLT.LanguageDef.EquationSortInference.SortInferenceError (List (String × TypeExpr)))
+    (rule : AuthoredRule) :
+    reduceRule (withRows language equations rewrites) sortsOf rule = reduceRule language sortsOf rule := by
+  simp only [reduceRule, coreRow_withRows, coreAt_withRows]
 
 theorem reduceRewrite_withRows :
     reduceRewrite (withRows language equations rewrites) = reduceRewrite language := by
   funext rule
-  simp only [reduceRewrite, reduceRule_withRows, dependencySortsDeclared_withRows]
+  simp only [reduceRewrite, inferRuleTypeContext_withRows,
+    reduceRule_withRows, dependencySortsDeclared_withRows]
   rfl
 
 theorem reduceEquation_withRows :
     reduceEquation (withRows language equations rewrites) = reduceEquation language := by
   funext equation
-  simp only [reduceEquation, reduceRule_withRows, dependencySortsDeclared_withRows]
+  simp only [reduceEquation, inferEquationTypeContext_withRows,
+    reduceRule_withRows, dependencySortsDeclared_withRows]
   rfl
 
 /-- The constructor declarations of a language with other rows are its own. -/
@@ -322,40 +330,6 @@ theorem reduce_withRows :
 
 /-! ## The core of a core -/
 
-mutual
-  theorem mentionsAny_nil : ∀ items : List SyntaxItem, mentionsAny [] items = false
-    | [] => by simp only [mentionsAny]
-    | .nonTerminal _ :: rest => by simp only [mentionsAny, List.contains_nil, Bool.false_or]; exact mentionsAny_nil rest
-    | .op (.var _) :: rest => by simp only [mentionsAny, List.contains_nil, Bool.false_or]; exact mentionsAny_nil rest
-    | .op (.opt inner) :: rest => by
-        simp only [mentionsAny, mentionsAny_nil inner, mentionsAny_nil rest, Bool.or_self]
-    | .terminal _ :: rest => by simp only [mentionsAny]; exact mentionsAny_nil rest
-    | .separator _ :: rest => by simp only [mentionsAny]; exact mentionsAny_nil rest
-    | .delimiter _ _ :: rest => by simp only [mentionsAny]; exact mentionsAny_nil rest
-    | .op (.sep _ _ _) :: rest => by simp only [mentionsAny]; exact mentionsAny_nil rest
-    | .op (.zip _ _) :: rest => by simp only [mentionsAny]; exact mentionsAny_nil rest
-    | .op (.map _ _ _) :: rest => by simp only [mentionsAny]; exact mentionsAny_nil rest
-end
-
-/-- Syntax prunes nothing when no binder name is dropped. -/
-theorem pruneItems_nil : ∀ items : List SyntaxItem, pruneItems [] items = items
-  | [] => by simp only [pruneItems]
-  | .nonTerminal _ :: rest => by
-      simp only [pruneItems, List.contains_nil, Bool.false_eq_true, if_false, List.singleton_append,
-        pruneItems_nil rest]
-  | .op (.var _) :: rest => by
-      simp only [pruneItems, List.contains_nil, Bool.false_eq_true, if_false, List.singleton_append,
-        pruneItems_nil rest]
-  | .op (.opt inner) :: rest => by
-      simp only [pruneItems, mentionsAny_nil, Bool.false_and, Bool.false_eq_true, if_false, List.singleton_append,
-        pruneItems_nil inner, pruneItems_nil rest]
-  | .terminal _ :: rest => by simp only [pruneItems, pruneItems_nil rest]
-  | .separator _ :: rest => by simp only [pruneItems, pruneItems_nil rest]
-  | .delimiter _ _ :: rest => by simp only [pruneItems, pruneItems_nil rest]
-  | .op (.sep _ _ _) :: rest => by simp only [pruneItems, pruneItems_nil rest]
-  | .op (.zip _ _) :: rest => by simp only [pruneItems, pruneItems_nil rest]
-  | .op (.map _ _ _) :: rest => by simp only [pruneItems, pruneItems_nil rest]
-
 /-- A core parameter is its own core and drops no binder name. -/
 theorem canonicalParam_canonicalParam (param : TermParam) :
     canonicalParam (canonicalParam param).1 = ((canonicalParam param).1, []) := by
@@ -372,7 +346,7 @@ theorem canonicalGrammarRule_canonicalGrammarRule (rule : GrammarRule) :
   have dropped : ∀ params : List TermParam,
       (params.map fun param => ((canonicalParam param).1, ([] : List String))).flatMap (·.2) = [] := by
     simp
-  simp [canonicalGrammarRule, canonicalParam_canonicalParam, Function.comp_def, dropped, pruneItems_nil]
+  simp [canonicalGrammarRule_eq, canonicalParam_canonicalParam, Function.comp_def, dropped, pruneItems_nil]
 
 /-- **The constructor declarations of a core are their own core.** -/
 theorem canonicalGrammar_canonicalGrammar (language : LanguageDef) :
@@ -404,7 +378,8 @@ theorem reduceRewrite_declared {rule result : RewriteRule} (reduced : reduceRewr
       simp [declared]
   | none =>
       simp only [declared] at reduced
-      cases lowered : reduceRule language ⟨rule.name, rule.typeContext, rule.premises, rule.left, rule.right⟩ with
+      cases lowered : reduceRule language (inferRuleTypeContext language [])
+          ⟨rule.name, rule.typeContext, rule.premises, rule.left, rule.right⟩ with
       | error problem => simp only [lowered, bind, Except.bind] at reduced; cases reduced
       | ok parts =>
           simp only [lowered, bind, Except.bind] at reduced
@@ -423,8 +398,10 @@ theorem reduceEquation_declared {equation result : Equation}
       simp [declared]
   | none =>
       simp only [declared] at reduced
-      cases lowered :
-          reduceRule language ⟨equation.name, equation.typeContext, equation.premises, equation.left, equation.right⟩ with
+      cases lowered : reduceRule language
+          (fun row => inferEquationTypeContext language [] ⟨row.name, row.typeContext, row.premises, row.left,
+            row.right, row.bindings⟩)
+          ⟨equation.name, equation.typeContext, equation.premises, equation.left, equation.right⟩ with
       | error problem => simp only [lowered, bind, Except.bind] at reduced; cases reduced
       | ok parts =>
           simp only [lowered, bind, Except.bind] at reduced

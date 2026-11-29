@@ -16,6 +16,7 @@ private structure ImportRequest where
   searchPath : String
   sourceOnly : List String
   sources : List String
+  objectOverrides : Option (List (String × String)) := none
   deriving FromJson
 
 private def readJsonValue {α : Type} [FromJson α] (encoded : String) : IO α :=
@@ -27,14 +28,16 @@ private def readRequest : List String → IO ImportRequest
   | ["--request", path] => do
     readJsonValue (← IO.FS.readFile path)
   | searchPath :: "--from-source" :: encoded :: sources => do
-    pure ⟨searchPath, ← readJsonValue encoded, sources⟩
-  | searchPath :: sources => pure ⟨searchPath, [], sources⟩
+    pure ⟨searchPath, ← readJsonValue encoded, sources, none⟩
+  | searchPath :: sources => pure ⟨searchPath, [], sources, none⟩
   | [] => throw (IO.userError "expected an import search path and Lean source files")
 
 /-- Read the same import headers and compiled import names that Lean uses. -/
 def main (args : List String) : IO Unit := do
   let request ← readRequest args
   let sourceOnly := request.sourceOnly.foldl (fun (names : NameSet) name => names.insert name.toName) {}
+  let objects := (request.objectOverrides.getD []).foldl (fun (paths : NameMap FilePath) (name, path) =>
+    paths.insert name.toName ⟨path⟩) {}
   let roots := if request.searchPath.isEmpty then [] else SearchPath.parse request.searchPath
   searchPathRef.set (roots ++ (← getBuiltinSearchPath (← findSysroot)))
   let mut pending : List (Name × String) := []
@@ -52,7 +55,9 @@ def main (args : List String) : IO Unit := do
     visited := visited.insert name
 
     let (path, data) ← try
-      let path ← findOLean name
+      let path ← match objects.find? name with
+        | some object => pure object
+        | none => findOLean name
       let (data, _) ← readModuleData path
       pure (path, data)
     catch error =>

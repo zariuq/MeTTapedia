@@ -1,5 +1,6 @@
 import Mettapedia.Languages.MM0.MeTTa.Session.FrontendBindings
 import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
+import Mettapedia.Languages.MeTTa.PeTTa.CheckedSnapshotBlocks
 
 /-!
 # The retained parsed-request stream
@@ -62,7 +63,7 @@ private theorem stream_unique :
 private theorem stream_formals : streamEquation.arguments = [] := by decide +kernel
 private theorem stream_clauses : clauses program "mm0:stream" [] = [.evaluate [] streamBody] := by
   rw [clauses_use_only_the_named_equations, stream_unique]
-  simp [stream_formals, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues, streamBody]
+  simp [stream_formals, SpaceSemantics.matchValue.matchValues, streamBody]
 
 private theorem stream_call_returns (bindings : Subst) (before after : State)
     (input output remaining printed : List Atom)
@@ -149,22 +150,28 @@ private theorem symbol_safe (name : String) : codeSafe excluded (.symbol name) =
 private theorem natural_safe (index : Nat) : codeSafe excluded (Store.natural index) = true := by simp [Store.natural, codeSafe, SpaceSemantics.patternHeads]
 private theorem boolean_safe (value : Bool) : codeSafe excluded (boolean value) = true := by simp [boolean, codeSafe, SpaceSemantics.patternHeads]
 
+private theorem constructor_safe_iff (head : String) (items : List Atom) :
+    codeSafe excluded (.expression (.symbol head :: items)) = true ↔
+      blocked excluded head = false ∧ items.all (codeSafe excluded) = true := by
+  rw [expression_safe, List.all_cons, symbol_safe, Bool.true_and, Bool.and_eq_true]
+  change ((!blocked excluded head) = true ∧ _) ↔ _
+  cases blocked excluded head <;> simp
+
 private theorem constructor_safe (head : String) (items : List Atom)
-    (allowed : blocked excluded head = false) (safe : ∀ item ∈ items, codeSafe excluded item = true) :
-    codeSafe excluded (.expression (.symbol head :: items)) = true := by
-  rw [expression_safe]
-  simp only [allowed, Bool.not_false, List.all_cons, symbol_safe, Bool.true_and]
-  exact List.all_eq_true.mpr safe
+    (allowed : blocked excluded head = false) (safe : items.all (codeSafe excluded) = true) :
+    codeSafe excluded (.expression (.symbol head :: items)) = true :=
+  (constructor_safe_iff head items).mpr ⟨allowed, safe⟩
+
+private theorem singleton_field_safe {item : Atom} (safe : codeSafe excluded item = true) :
+    [item].all (codeSafe excluded) = true := by
+  simp only [List.all_cons, List.all_nil, Bool.and_true, safe]
 
 private theorem container_safe (items : List Atom) (safe : codeSafe excluded (.expression items) = true) :
-    codeSafe excluded (ListAccess.listValue items) = true := by
-  apply constructor_safe "MM0:L" [.expression items] (by decide)
-  intro item member
-  obtain rfl := List.mem_singleton.mp member
-  exact safe
+    codeSafe excluded (ListAccess.listValue items) = true :=
+  constructor_safe "MM0:L" _ (by decide) (singleton_field_safe safe)
 
 private theorem tagged_safe (head : String) (items : List Atom)
-    (allowed : blocked excluded head = false) (safe : ∀ item ∈ items, codeSafe excluded item = true) :
+    (allowed : blocked excluded head = false) (safe : items.all (codeSafe excluded) = true) :
     codeSafe excluded (ListAccess.listValue (.symbol head :: items)) = true :=
   container_safe _ (constructor_safe head items allowed safe)
 
@@ -190,15 +197,12 @@ private theorem mapped_safe {Value : Type} (encode : Value → Atom) (values : L
 
 private theorem preterm_safe (value : Kernel.Preterm) : codeSafe excluded (Data.preterm value) = true := by
   induction value with
-  | var index => exact constructor_safe "MM0:Var" _ (by decide) (by simpa using natural_safe index)
-  | term index => exact constructor_safe "MM0:Term" _ (by decide) (by simpa using natural_safe index)
+  | var index => exact constructor_safe "MM0:Var" _ (by decide) (singleton_field_safe (natural_safe index))
+  | term index => exact constructor_safe "MM0:Term" _ (by decide) (singleton_field_safe (natural_safe index))
   | app function argument first second =>
-      apply constructor_safe "MM0:App" _ (by decide)
-      intro item member
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl
-      · exact first
-      · exact second
+      refine constructor_safe "MM0:App" _ (by decide) ?_
+      simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+      exact ⟨first, second⟩
 
 private theorem indices_safe (values : List Nat) : codeSafe excluded (Support.indicesValue values) = true :=
   mapped_safe Store.natural values (fun index _ => natural_safe index) (by intro index name; simp [Store.natural])
@@ -209,14 +213,11 @@ private theorem dependencies_safe (values : Finset Nat) : codeSafe excluded (Dat
 private theorem binder_safe (value : Kernel.Binder) : codeSafe excluded (Data.binder value) = true := by
   cases value with
   | bound sort =>
-      exact tagged_safe "MM0:Bound" _ (by decide) (by simpa using natural_safe sort)
+      exact tagged_safe "MM0:Bound" _ (by decide) (singleton_field_safe (natural_safe sort))
   | regular sort values =>
-      apply tagged_safe "MM0:Regular" _ (by decide)
-      intro item member
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl
-      · exact natural_safe sort
-      · exact dependencies_safe values
+      refine tagged_safe "MM0:Regular" _ (by decide) ?_
+      simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+      exact ⟨natural_safe sort, dependencies_safe values⟩
 
 private theorem context_safe (values : Kernel.Context) : codeSafe excluded (Data.context values) = true :=
   mapped_safe Data.binder values (fun value _ => binder_safe value) (by intro value name; cases value <;> simp [Data.binder, ListAccess.listValue])
@@ -226,104 +227,78 @@ private theorem expressions_safe (values : List Kernel.Preterm) :
   mapped_safe Data.preterm values (fun value _ => preterm_safe value) (by intro value name; cases value <;> simp [Data.preterm])
 
 private theorem term_declaration_safe (value : Kernel.TermDecl) : codeSafe excluded (Data.declaration value) = true := by
-  apply tagged_safe "MM0:TermDecl" _ (by decide)
-  intro item member
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl
-  · exact context_safe value.arguments
-  · exact natural_safe value.resultSort
-  · exact dependencies_safe value.dependencies
+  refine tagged_safe "MM0:TermDecl" _ (by decide) ?_
+  simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨context_safe value.arguments, natural_safe value.resultSort, dependencies_safe value.dependencies⟩
 
 private theorem theorem_declaration_safe (value : Kernel.TheoremDecl) :
     codeSafe excluded (TheoremInstantiation.declarationValue value) = true := by
-  apply tagged_safe "MM0:Theorem" _ (by decide)
-  intro item member
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl
-  · exact context_safe value.arguments
-  · exact expressions_safe value.hypotheses
-  · exact preterm_safe value.conclusion
+  refine tagged_safe "MM0:Theorem" _ (by decide) ?_
+  simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨context_safe value.arguments, expressions_safe value.hypotheses, preterm_safe value.conclusion⟩
 
 private theorem body_safe (value : Kernel.Definition.Body) : codeSafe excluded (Unfolding.bodyValue value) = true := by
-  apply tagged_safe "MM0:Definition" _ (by decide)
-  intro item member
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl
-  · exact indices_safe value.dummies
-  · exact preterm_safe value.expression
+  refine tagged_safe "MM0:Definition" _ (by decide) ?_
+  simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨indices_safe value.dummies, preterm_safe value.expression⟩
 
 private theorem sort_safe (value : Kernel.SortInfo) : codeSafe excluded (SortFormation.sortValue value) = true := by
-  apply tagged_safe "MM0:Sort" _ (by decide)
-  intro item member
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl | rfl <;> exact boolean_safe _
+  refine tagged_safe "MM0:Sort" _ (by decide) ?_
+  simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨boolean_safe _, boolean_safe _, boolean_safe _, boolean_safe _⟩
 
 private theorem option_safe (value : Option Atom) (safe : ∀ item, value = some item → codeSafe excluded item = true) :
     codeSafe excluded (ListAccess.optionValue value) = true := by
   cases value with
   | none => exact symbol_safe "None"
-  | some item => exact constructor_safe "Some" _ (by decide) (by simpa using safe item rfl)
+  | some item => exact constructor_safe "Some" _ (by decide) (singleton_field_safe (safe item rfl))
 
 private theorem conversion_safe (witness : Kernel.ConvWitness) :
     codeSafe excluded (Conversion.witnessValue witness) = true := by
   cases witness with
   | refl expression =>
       simp only [Conversion.witnessValue]
-      exact tagged_safe "MM0:ConvRefl" _ (by decide) (by simpa using preterm_safe expression)
+      exact tagged_safe "MM0:ConvRefl" _ (by decide) (singleton_field_safe (preterm_safe expression))
   | symm child =>
       simp only [Conversion.witnessValue]
-      exact tagged_safe "MM0:ConvSymm" _ (by decide) (by simpa using conversion_safe child)
+      exact tagged_safe "MM0:ConvSymm" _ (by decide) (singleton_field_safe (conversion_safe child))
   | trans first second =>
       simp only [Conversion.witnessValue]
-      apply tagged_safe "MM0:ConvTrans" _ (by decide)
-      intro item member
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl
-      · exact conversion_safe first
-      · exact conversion_safe second
+      refine tagged_safe "MM0:ConvTrans" _ (by decide) ?_
+      simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+      exact ⟨conversion_safe first, conversion_safe second⟩
   | congruence index children =>
       simp only [Conversion.witnessValue]
-      apply tagged_safe "MM0:ConvCongruence" _ (by decide)
-      intro item member
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl
-      · exact natural_safe index
-      · exact mapped_safe Conversion.witnessValue children (fun child _ => conversion_safe child)
-          (by intro child name; cases child <;> simp [Conversion.witnessValue, ListAccess.listValue])
+      refine tagged_safe "MM0:ConvCongruence" _ (by decide) ?_
+      simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+      exact ⟨natural_safe index,
+        mapped_safe Conversion.witnessValue children (fun child _ => conversion_safe child)
+          (by intro child name; cases child <;> simp [Conversion.witnessValue, ListAccess.listValue])⟩
   | unfold index arguments images =>
       simp only [Conversion.witnessValue]
-      apply tagged_safe "MM0:ConvUnfold" _ (by decide)
-      intro item member
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl | rfl
-      · exact natural_safe index
-      · exact expressions_safe arguments
-      · exact indices_safe images
+      refine tagged_safe "MM0:ConvUnfold" _ (by decide) ?_
+      simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+      exact ⟨natural_safe index, expressions_safe arguments, indices_safe images⟩
 termination_by sizeOf witness
 
 private theorem proof_safe (witness : Kernel.ProofWitness) : codeSafe excluded (Proof.witnessValue witness) = true := by
   cases witness with
   | hyp index =>
       simp only [Proof.witnessValue, Hypothesis.witness]
-      exact tagged_safe "MM0:Hyp" _ (by decide) (by simpa using natural_safe index)
+      exact tagged_safe "MM0:Hyp" _ (by decide) (singleton_field_safe (natural_safe index))
   | theoremApp index arguments children =>
       simp only [Proof.witnessValue]
-      apply tagged_safe "MM0:TheoremApp" _ (by decide)
-      intro item member
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl | rfl
-      · exact natural_safe index
-      · exact expressions_safe arguments
-      · exact mapped_safe Proof.witnessValue children (fun child _ => proof_safe child)
-          (by intro child name; cases child <;> simp [Proof.witnessValue, Hypothesis.witness, ListAccess.listValue])
+      refine tagged_safe "MM0:TheoremApp" _ (by decide) ?_
+      simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+      exact ⟨natural_safe index,
+        expressions_safe arguments,
+        mapped_safe Proof.witnessValue children (fun child _ => proof_safe child)
+          (by intro child name; cases child <;> simp [Proof.witnessValue, Hypothesis.witness, ListAccess.listValue])⟩
   | conversion witness child =>
       simp only [Proof.witnessValue]
-      apply tagged_safe "MM0:Conversion" _ (by decide)
-      intro item member
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl
-      · exact conversion_safe witness
-      · exact proof_safe child
+      refine tagged_safe "MM0:Conversion" _ (by decide) ?_
+      simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+      exact ⟨conversion_safe witness, proof_safe child⟩
 termination_by sizeOf witness
 
 private theorem option_preterm_safe (value : Option Kernel.Preterm) :
@@ -344,41 +319,25 @@ private theorem entry_safe (value : Kernel.SpecificationEntry) :
     codeSafe excluded (SpecificationMatching.entryValue value) = true := by
   cases value with
   | sort index info =>
-      apply tagged_safe "MM0:SpecSort" _ (by decide)
-      intro item member
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl
-      · exact natural_safe index
-      · exact sort_safe info
+      refine tagged_safe "MM0:SpecSort" _ (by decide) ?_
+      simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+      exact ⟨natural_safe index, sort_safe info⟩
   | term index declaration =>
-      apply tagged_safe "MM0:SpecTerm" _ (by decide)
-      intro item member
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl
-      · exact natural_safe index
-      · exact term_declaration_safe declaration
+      refine tagged_safe "MM0:SpecTerm" _ (by decide) ?_
+      simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+      exact ⟨natural_safe index, term_declaration_safe declaration⟩
   | definition index declaration body =>
-      apply tagged_safe "MM0:SpecDefinition" _ (by decide)
-      intro item member
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl | rfl
-      · exact natural_safe index
-      · exact term_declaration_safe declaration
-      · exact option_body_safe body
+      refine tagged_safe "MM0:SpecDefinition" _ (by decide) ?_
+      simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+      exact ⟨natural_safe index, term_declaration_safe declaration, option_body_safe body⟩
   | axiomDecl index declaration =>
-      apply tagged_safe "MM0:SpecAxiom" _ (by decide)
-      intro item member
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl
-      · exact natural_safe index
-      · exact theorem_declaration_safe declaration
+      refine tagged_safe "MM0:SpecAxiom" _ (by decide) ?_
+      simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+      exact ⟨natural_safe index, theorem_declaration_safe declaration⟩
   | theoremDecl index declaration =>
-      apply tagged_safe "MM0:SpecTheorem" _ (by decide)
-      intro item member
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl
-      · exact natural_safe index
-      · exact theorem_declaration_safe declaration
+      refine tagged_safe "MM0:SpecTheorem" _ (by decide) ?_
+      simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+      exact ⟨natural_safe index, theorem_declaration_safe declaration⟩
 
 theorem pending_code_safe (entries : List Kernel.SpecificationEntry) :
     codeSafe excluded (SpecificationMatching.pendingValue entries) = true :=
@@ -388,74 +347,48 @@ theorem pending_code_safe (entries : List Kernel.SpecificationEntry) :
 private theorem admission_safe (value : Kernel.Admission) : codeSafe excluded (AdmissionChecks.admissionValue value) = true := by
   cases value with
   | sort index info =>
-      apply tagged_safe "MM0:AdmitSort" _ (by decide)
-      intro item member
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl
-      · exact natural_safe index
-      · exact sort_safe info
+      refine tagged_safe "MM0:AdmitSort" _ (by decide) ?_
+      simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+      exact ⟨natural_safe index, sort_safe info⟩
   | term index declaration =>
-      apply tagged_safe "MM0:AdmitTerm" _ (by decide)
-      intro item member
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl
-      · exact natural_safe index
-      · exact term_declaration_safe declaration
+      refine tagged_safe "MM0:AdmitTerm" _ (by decide) ?_
+      simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+      exact ⟨natural_safe index, term_declaration_safe declaration⟩
   | definition index declaration body =>
-      apply tagged_safe "MM0:AdmitDefinition" _ (by decide)
-      intro item member
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl | rfl
-      · exact natural_safe index
-      · exact term_declaration_safe declaration
-      · exact body_safe body
+      refine tagged_safe "MM0:AdmitDefinition" _ (by decide) ?_
+      simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+      exact ⟨natural_safe index, term_declaration_safe declaration, body_safe body⟩
   | axiomDecl index declaration =>
-      apply tagged_safe "MM0:AdmitAxiom" _ (by decide)
-      intro item member
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl
-      · exact natural_safe index
-      · exact theorem_declaration_safe declaration
+      refine tagged_safe "MM0:AdmitAxiom" _ (by decide) ?_
+      simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+      exact ⟨natural_safe index, theorem_declaration_safe declaration⟩
   | theoremDecl index declaration dummies proof =>
-      apply tagged_safe "MM0:AdmitTheorem" _ (by decide)
-      intro item member
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl | rfl | rfl
-      · exact natural_safe index
-      · exact theorem_declaration_safe declaration
-      · exact indices_safe dummies
-      · exact proof_safe proof
+      refine tagged_safe "MM0:AdmitTheorem" _ (by decide) ?_
+      simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+      exact ⟨natural_safe index, theorem_declaration_safe declaration, indices_safe dummies, proof_safe proof⟩
 
 private theorem declaration_safe (value : Kernel.ProofDeclaration) :
     codeSafe excluded (SpecificationMatching.declarationValue value) = true := by
-  apply tagged_safe "MM0:ProofDeclaration" _ (by decide)
-  intro item member
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl
-  · exact boolean_safe value.isLocal
-  · exact admission_safe value.admission
+  refine tagged_safe "MM0:ProofDeclaration" _ (by decide) ?_
+  simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨boolean_safe value.isLocal, admission_safe value.admission⟩
 
 private theorem saved_safe (value : Sharing.Entry) : codeSafe excluded (Sharing.entryValue value) = true := by
-  apply constructor_safe "MM0:Saved" _ (by decide)
-  intro item member
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl
-  · exact option_preterm_safe value.expected
-  · exact proof_safe value.witness
+  refine constructor_safe "MM0:Saved" _ (by decide) ?_
+  simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨option_preterm_safe value.expected, proof_safe value.witness⟩
 
 private theorem shared_command_safe (value : SharedService.Command) :
     codeSafe excluded (SharedService.commandValue value) = true := by
-  apply constructor_safe "MM0:SharedTheorem" _ (by decide)
-  intro item member
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact boolean_safe value.isLocal
-  · exact natural_safe value.index
-  · exact theorem_declaration_safe value.declaration
-  · exact indices_safe value.dummies
-  · exact mapped_safe Sharing.entryValue value.saved (fun entry _ => saved_safe entry)
-      (by intro entry name; simp [Sharing.entryValue])
-  · exact proof_safe value.root
+  refine constructor_safe "MM0:SharedTheorem" _ (by decide) ?_
+  simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨boolean_safe value.isLocal,
+    natural_safe value.index,
+    theorem_declaration_safe value.declaration,
+    indices_safe value.dummies,
+    mapped_safe Sharing.entryValue value.saved (fun entry _ => saved_safe entry)
+      (by intro entry name; simp [Sharing.entryValue]),
+    proof_safe value.root⟩
 
 theorem command_code_safe (value : SessionProtocol.Command) : codeSafe excluded (SessionProtocol.commandValue value) = true := by
   cases value with
@@ -476,7 +409,7 @@ def configuration (before : State) (start : FrontendBindings.Request)
 theorem retained_initializer : program.initializers = [call] := by decide +kernel
 
 private theorem finish_safe : codeSafe excluded finishRequest = true :=
-  constructor_safe "mm0:finish" [] (by decide) (by simp)
+  constructor_safe "mm0:finish" [] (by decide) rfl
 
 private theorem body_not_end (request : FrontendBindings.Request) (head : String) :
     request.body head ≠ .symbol "end_of_file" := by
@@ -766,6 +699,16 @@ namespace Controls
 
 open FrontendBindings
 
+example : codeSafe excluded (.expression [.symbol "MM0:Saved", .symbol "mm0:stream"]) = true :=
+  constructor_safe "MM0:Saved" _ (by decide) (singleton_field_safe (symbol_safe "mm0:stream"))
+
+example : codeSafe excluded (.expression [.symbol "MM0:Saved", call]) = false := by
+  have rejected : codeSafe excluded call = false := by
+    rw [call, expression_safe]
+    rfl
+  rw [expression_safe]
+  simp only [List.all_cons, List.all_nil, Bool.and_true, symbol_safe, rejected, Bool.and_false]
+
 private def resolved (value : Atom) : Request := ⟨[], [], value⟩
 
 private def info : Kernel.SortInfo := { provable := true }
@@ -793,18 +736,32 @@ private def observation : Outcome → Option (List Atom × List Atom × List Ato
   | .complete _ result unread output => some (result, unread, output)
   | _ => none
 
+private def retainedInput (submissions : List Request) : ProgramReplay.Snapshot :=
+  ProgramReplay.snapshot [] (configuration (Effects.loaded program) fixtureStart submissions)
+
+private theorem retainedInput_decode (submissions : List Request) :
+    (retainedInput submissions).decode =
+      configuration (Effects.loaded program) fixtureStart submissions :=
+  ProgramReplay.snapshot_decode [] _ (by intros; rfl) (Effects.loaded_empty_tail program)
+
 /-- A finite constructor-wrapped stream admits real declarations and a
 nonempty saved proof, then prints six true responses before returning EOF. -/
 theorem nonempty_shared_stream_accepts :
     observation (run program 20000 (configuration (Effects.loaded program) fixtureStart (prefixRequests ++ [validRequest]))) =
-      some ([endMarker], [], List.replicate 6 (boolean true)) := by decide +kernel
+      some ([endMarker], [], List.replicate 6 (boolean true)) := by
+  rw [← retainedInput_decode,
+    retained_run% program, (retainedInput (prefixRequests ++ [validRequest])), 20000, 192]
+  kernel_reflexivity
 
 /-- An available valid proof cannot rescue the original submitted bad root;
 the repaired request and finish both retain the failed session. -/
 theorem bad_root_stream_stays_refused :
     observation (run program 20000 (configuration (Effects.loaded program) fixtureStart
       (prefixRequests ++ [theoremRequest [initializer] (.hyp 1), validRequest]))) =
-      some ([endMarker], [], List.replicate 4 (boolean true) ++ List.replicate 3 (boolean false)) := by decide +kernel
+      some ([endMarker], [], List.replicate 4 (boolean true) ++ List.replicate 3 (boolean false)) := by
+  rw [← retainedInput_decode,
+    retained_run% program, (retainedInput (prefixRequests ++ [theoremRequest [initializer] (.hyp 1), validRequest])), 20000, 192]
+  kernel_reflexivity
 
 /-- A future saved slot is checked even without an expected conclusion.
 The valid ordinary root cannot bypass that failed initializer. -/
@@ -812,12 +769,20 @@ theorem future_initializer_stream_stays_refused :
     observation (run program 20000 (configuration (Effects.loaded program) fixtureStart
       (prefixRequests ++ [theoremRequest [.expression [.symbol "MM0:Saved", .symbol "None", Proof.witnessValue (.hyp 0)]]
         (.theoremApp 10 [] []), validRequest]))) =
-      some ([endMarker], [], List.replicate 4 (boolean true) ++ List.replicate 3 (boolean false)) := by decide +kernel
+      some ([endMarker], [], List.replicate 4 (boolean true) ++ List.replicate 3 (boolean false)) := by
+  rw [← retainedInput_decode,
+    retained_run% program, (retainedInput (prefixRequests ++ [theoremRequest [.expression
+        [.symbol "MM0:Saved", .symbol "None", Proof.witnessValue (.hyp 0)]]
+          (.theoremApp 10 [] []), validRequest])), 20000, 192]
+  kernel_reflexivity
 
 /-- EOF with an unfinished specification is an observation, not acceptance. -/
 theorem unfinished_specification_prints_false :
     observation (run program 2000 (configuration (Effects.loaded program) fixtureStart [])) =
-      some ([endMarker], [], [boolean true, boolean false]) := by decide +kernel
+      some ([endMarker], [], [boolean true, boolean false]) := by
+  rw [← retainedInput_decode,
+    retained_run% program, (retainedInput ([])), 2000, 192]
+  kernel_reflexivity
 
 /-- Empty input returns the marker without any successful checker response. -/
 theorem marker_alone_has_no_responses (state : State) :

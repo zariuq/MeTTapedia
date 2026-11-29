@@ -12,59 +12,43 @@ source.
 
 **Source.**  The intrinsically typed terms of higher-order logic
 (`Logic.HOL.Term`): many sorts, the type of propositions, the constants of a
-signature, the connectives `⊤ ⊥ ∧ ∨ ⇒ ¬`, equality at every type and the two
-quantifiers, with β-reduction at every position
-(`ContextualTrinity.BetaStep`), which strongly normalizes and is confluent in
-the tree (`BetaNormalization.stronglyNormalizing`,
+signature, the connectives `⊤ ⊥ ∧ ∨ ⇒ ¬`, equality at every type, and the two
+quantifiers, with β-reduction at every position (`ContextualTrinity.BetaStep`),
+which strongly normalizes and is confluent (`BetaNormalization.stronglyNormalizing`,
 `BetaNormalization.confluent`).
 
-**Encoding** (`Encoding`).  The sorts, the constants, `prop`, the arrow and the
-connectives are named injectively.  A simple type becomes a closed code, and a
-term becomes the shallow embedding: an application is an application, an
-abstraction is an abstraction whose domain is the decoding `El` of its type's
-code, a connective is its constant applied to its operands, equality at `τ` is
-its constant applied to the code of `τ` and the two sides, and a quantifier over
-`σ` is its constant applied to the code of `σ` and an abstraction.  A theory of
-the encoding (`HubTheory`) has rules headed by constants, is confluent and
-defines none of the named symbols; the decoding of a named code reduces to a
-normal form (`elAt`: closed, injective, not a product), and the decoding of a
-function code reduces to the product of the decodings.
+**Encoding** (`Encoding`).  The sorts, constants, `prop`, arrow, and connectives
+are named injectively.  A simple type becomes a closed code, and a term becomes
+the shallow embedding: applications, abstractions annotated by `El (code σ)`,
+connectives, typed equality, and typed quantifiers.  A `HubTheory` has
+constant-headed rules, is confluent, defines none of the named symbols, normalizes
+every named decoding `El (sym s)` to `elAt s` (closed, injective, non-product),
+and reduces `El (code (σ ⇒ τ))` to `El (code σ) → El (code τ)`.
 
 **Results.**
 
 * Every β-step of the source is a step of the target (`translate_betaStep`),
   through the substitution law `translate_instantiate`.
-* Decodings of codes compute (`reduces_El_code`) to normal terms
-  (`elNF_normal`), products of the normal decodings of named codes.  The translation of a source normal form, with its domains
-  computed, is normal (`translateNF_normal`), and the translation with
-  computed domains is injective, recovering types and terms
-  (`translateNF_injective`).
-* So every translated term has a normal form, the image of a source normal
-  form (`translate_normalForm`), and the target decides conversion by normal
-  forms on all translated terms (`decidedOn_translations`).
-* **The end-to-end theorem** (`translate_conv_iff`): two source terms are
-  β-convertible exactly when their translations are convertible in the
-  target, and (`betaConv_iff_normalForm_eq`) exactly when the normal forms the
-  checker computes for the translations are equal.  The second is also the
-  instance of the general transport `DecidedOn.transport`
-  (`betaConv_iff_normalForm_eq_by_transport`).
+* Decodings of codes compute (`reduces_El_code`) to normal forms (`elNF_normal`).
+  The translation of a source normal form with computed domains is normal
+  (`translateNF_normal`) and injective (`translateNF_injective`).
+* Hence every translated term normalizes (`translate_normalForm`), conversion is
+  decided on translations (`decidedOn_translations`), and β-conversion coincides
+  with target conversion (`translate_conv_iff`) and equality of checker normal
+  forms (`betaConv_iff_normalForm_eq`, `betaConv_iff_normalForm_eq_by_transport`).
+* **Instances:** Holide (`holideHub`) and Logipedia's STTfa hub (`sttfaHub`).
 
-**Instances.**  Holide's encoding (`TwoRoutes.holTheory`, decoding `term`,
-arrow `arr`) and the STTfa hub (`TranslationTransport.STTfa.theory`, decoding
-`eta`, arrow `arrow`) are theories of every encoding that uses these two names
-and names nothing else after a rule head of the theory (`holideHub`,
-`sttfaHub`).  In Holide's theory the decoding `term c` of a named code is
-normal and one rule takes `term (arr a b)` to `term a → term b`.  The STTfa hub
-is transcribed from Logipedia's theory file (`TranslationTransport.STTfa.rules`):
-there `eta` is defined as `λ t. etap (p t)`, so `eta c` unfolds to the normal
-`etap (p c)` (`sttfa_eta_unfold`, `sttfa_etap_normal`), and `eta (arrow a b)`
-reaches `eta a → eta b` through `etap` (`sttfa_eta_arrow`).
+## References
 
-**Scope.**  Normalization is used only where it is proved: the source's.  The
-target is shown to normalize on translated terms, not on every term it types.
-The connectives and the constants of the signature are constants of the target
-without rules: the STTfa rules for `impl` and `forall` act on proofs (`eps`),
-which translated terms do not contain.
+- D. Cousineau and G. Dowek, *Embedding Pure Type Systems in the Lambda-Pi-Calculus
+  Modulo*, TLCA 2007, LNCS 4583, pp. 102–117.
+- A. Assaf and G. Burel, *Translating HOL to Dedukti*, PxTP 2015, EPTCS 186,
+  pp. 74–88.
+- A. Assaf, G. Burel, R. Cauderlier, D. Delahaye, G. Dowek, C. Dubois, F. Gilbert,
+  P. Halmagrand, O. Hermant, and R. Saillard, *Dedukti: a Logical Framework based
+  on the λΠ-Calculus Modulo Theory*, 2016.
+- F. Thiré, *Sharing a library between proof assistants: Reaching out to the HOL
+  family*, LFMTP 2018, EPTCS 274, pp. 57–71.
 -/
 
 set_option autoImplicit false
@@ -225,13 +209,8 @@ theorem shift_lift {Γ Δ : Ctx Base} {k : Nat} {r : HOL.Rename Base Γ Δ} {σ 
       if varIndex v < k + 1 then varIndex v else varIndex v + 1
   | _, .vz => by simp [HOL.Rename.lift, varIndex]
   | _, .vs prior => by
-      simp only [HOL.Rename.lift, varIndex]
-      rw [shift prior]
-      by_cases below : varIndex prior < k
-      · have below' : varIndex prior + 1 < k + 1 := by omega
-        simp [below, below']
-      · have notBelow : ¬ varIndex prior + 1 < k + 1 := by omega
-        simp [below, notBelow]
+      simp only [HOL.Rename.lift, varIndex, shift prior]
+      by_cases h : varIndex prior < k <;> simp [h]
 
 theorem translate_rename : ∀ {Γ : Ctx Base} {τ : Ty Base} (t : Term Const Γ τ) {Δ : Ctx Base}
     (k : Nat) (r : HOL.Rename Base Γ Δ),
@@ -240,50 +219,27 @@ theorem translate_rename : ∀ {Γ : Ctx Base} {τ : Ty Base} (t : Term Const Γ
     e.translate (HOL.rename r t) = lift 1 k (e.translate t) := by
   intro Γ τ t
   induction t with
-  | var v =>
-      intro Δ k r shift
-      simp only [HOL.rename, translate, LFTyping.lift, shift]
-  | const c => intro Δ k r _; rfl
-  | app f a ihf iha =>
-      intro Δ k r shift
-      simp only [HOL.rename, translate, LFTyping.lift]
-      rw [ihf k r shift, iha k r shift]
-  | @lam σ Γ τ body ih =>
-      intro Δ k r shift
-      simp only [HOL.rename, translate, LFTyping.lift]
-      rw [(e.El_code_closed σ).lift, ih (k + 1) (HOL.Rename.lift r) (shift_lift shift)]
-  | top => intro Δ k r _; rfl
-  | bot => intro Δ k r _; rfl
-  | and p q ihp ihq =>
-      intro Δ k r shift
-      simp only [HOL.rename, translate, binary, sym, LFTyping.lift]
-      rw [ihp k r shift, ihq k r shift]
-  | or p q ihp ihq =>
-      intro Δ k r shift
-      simp only [HOL.rename, translate, binary, sym, LFTyping.lift]
-      rw [ihp k r shift, ihq k r shift]
-  | imp p q ihp ihq =>
-      intro Δ k r shift
-      simp only [HOL.rename, translate, binary, sym, LFTyping.lift]
-      rw [ihp k r shift, ihq k r shift]
-  | not p ih =>
-      intro Δ k r shift
-      simp only [HOL.rename, translate, sym, LFTyping.lift]
-      rw [ih k r shift]
-  | @eq Γ τ l r' ihl ihr =>
-      intro Δ k r shift
-      simp only [HOL.rename, translate, equation, sym, LFTyping.lift]
-      rw [(e.code_closed τ).lift, ihl k r shift, ihr k r shift]
-  | @all σ Γ body ih =>
-      intro Δ k r shift
-      simp only [HOL.rename, translate, binder, sym, LFTyping.lift]
-      rw [(e.code_closed σ).lift, (e.El_code_closed σ).lift,
+  | var v => intro _ k r shift; simp only [HOL.rename, translate, LFTyping.lift, shift]
+  | const _ | top | bot => intro _ _ _ _; rfl
+  | app _ _ ihf iha =>
+      intro _ k r shift; simp only [HOL.rename, translate, LFTyping.lift, ihf k r shift, iha k r shift]
+  | @lam σ _ _ _ ih =>
+      intro _ k r shift
+      simp only [HOL.rename, translate, LFTyping.lift, (e.El_code_closed σ).lift,
         ih (k + 1) (HOL.Rename.lift r) (shift_lift shift)]
-  | @ex σ Γ body ih =>
-      intro Δ k r shift
-      simp only [HOL.rename, translate, binder, sym, LFTyping.lift]
-      rw [(e.code_closed σ).lift, (e.El_code_closed σ).lift,
-        ih (k + 1) (HOL.Rename.lift r) (shift_lift shift)]
+  | and _ _ ihp ihq | or _ _ ihp ihq | imp _ _ ihp ihq =>
+      intro _ k r shift
+      simp only [HOL.rename, translate, binary, sym, LFTyping.lift, ihp k r shift, ihq k r shift]
+  | not _ ih =>
+      intro _ k r shift; simp only [HOL.rename, translate, sym, LFTyping.lift, ih k r shift]
+  | @eq _ τ _ _ ihl ihr =>
+      intro _ k r shift
+      simp only [HOL.rename, translate, equation, sym, LFTyping.lift,
+        (e.code_closed τ).lift, ihl k r shift, ihr k r shift]
+  | @all σ _ _ ih | @ex σ _ _ ih =>
+      intro _ k r shift
+      simp only [HOL.rename, translate, binder, sym, LFTyping.lift, (e.code_closed σ).lift,
+        (e.El_code_closed σ).lift, ih (k + 1) (HOL.Rename.lift r) (shift_lift shift)]
 
 theorem translate_weaken {Γ : Ctx Base} {τ σ : Ty Base} (t : Term Const Γ τ) :
     e.translate (HOL.rename (HOL.Rename.weaken (σ := σ)) t) = lift 1 0 (e.translate t) :=
@@ -303,18 +259,15 @@ theorem image_lift {Γ Δ : Ctx Base} {k : Nat} {σs : HOL.Subst Const Γ Δ} {r
   | _, .vs prior => by
       simp only [HOL.Subst.lift, varIndex]
       rw [e.translate_weaken, image prior]
-      by_cases below : varIndex prior < k
-      · have below' : varIndex prior + 1 < k + 1 := by omega
-        simp only [below, below', if_true, LFTyping.lift, Nat.not_lt_zero, if_false]
-      · by_cases same : varIndex prior = k
-        · subst same
-          simp only [lt_irrefl, if_false, if_true]
-          rw [lift_lift_same, Nat.add_comm 1]
-        · have notBelow : ¬ varIndex prior + 1 < k + 1 := by omega
-          have notSame : ¬ varIndex prior + 1 = k + 1 := by omega
-          simp only [below, same, notBelow, notSame, if_false, LFTyping.lift, Nat.not_lt_zero]
-          congr 1
-          omega
+      by_cases h1 : varIndex prior < k
+      · have h1' : varIndex prior + 1 < k + 1 := by omega
+        simp [h1, h1', LFTyping.lift]
+      · by_cases h2 : varIndex prior = k
+        · subst h2; simp [lift_lift_same, Nat.add_comm 1]
+        · have h1' : ¬ varIndex prior + 1 < k + 1 := by omega
+          have h2' : varIndex prior + 1 ≠ k + 1 := by omega
+          simp only [h1, h2, h1', h2', ↓reduceIte, LFTyping.lift, Nat.not_lt_zero]
+          congr 1; omega
 
 theorem translate_substitute : ∀ {Γ : Ctx Base} {τ : Ty Base} (t : Term Const Γ τ)
     {Δ : Ctx Base} (k : Nat) (σs : HOL.Subst Const Γ Δ) (replacement : LF.Term),
@@ -325,58 +278,34 @@ theorem translate_substitute : ∀ {Γ : Ctx Base} {τ : Ty Base} (t : Term Cons
   intro Γ τ t
   induction t with
   | var v =>
-      intro Δ k σs replacement image
+      intro _ k σs replacement image
       simp only [HOL.subst, translate, LFTyping.subst, image]
-      by_cases below : varIndex v < k
-      · have notSame : varIndex v ≠ k := by omega
-        have notAbove : ¬ k < varIndex v := by omega
-        simp [below, notSame, notAbove]
-      · by_cases same : varIndex v = k
-        · simp [same]
-        · have above : k < varIndex v := by omega
-          simp [below, same, above]
-  | const c => intro Δ k σs replacement _; rfl
-  | app f a ihf iha =>
-      intro Δ k σs replacement image
-      simp only [HOL.subst, translate, LFTyping.subst]
-      rw [ihf k σs replacement image, iha k σs replacement image]
-  | @lam σ Γ τ body ih =>
-      intro Δ k σs replacement image
+      split_ifs <;> first | rfl | omega
+  | const _ | top | bot => intro _ _ _ _ _; rfl
+  | app _ _ ihf iha =>
+      intro _ k σs rep image
+      simp only [HOL.subst, translate, LFTyping.subst, ihf k σs rep image, iha k σs rep image]
+  | @lam σ _ _ _ ih =>
+      intro _ k σs rep image
       simp only [HOL.subst, translate, LFTyping.subst]
       rw [(e.El_code_closed σ).subst, lift_lift_same, Nat.add_comm 1 k,
-        ih (k + 1) (HOL.Subst.lift σs) replacement (e.image_lift image)]
-  | top => intro Δ k σs replacement _; rfl
-  | bot => intro Δ k σs replacement _; rfl
-  | and p q ihp ihq =>
-      intro Δ k σs replacement image
-      simp only [HOL.subst, translate, binary, sym, LFTyping.subst]
-      rw [ihp k σs replacement image, ihq k σs replacement image]
-  | or p q ihp ihq =>
-      intro Δ k σs replacement image
-      simp only [HOL.subst, translate, binary, sym, LFTyping.subst]
-      rw [ihp k σs replacement image, ihq k σs replacement image]
-  | imp p q ihp ihq =>
-      intro Δ k σs replacement image
-      simp only [HOL.subst, translate, binary, sym, LFTyping.subst]
-      rw [ihp k σs replacement image, ihq k σs replacement image]
-  | not p ih =>
-      intro Δ k σs replacement image
-      simp only [HOL.subst, translate, sym, LFTyping.subst]
-      rw [ih k σs replacement image]
-  | @eq Γ τ l r ihl ihr =>
-      intro Δ k σs replacement image
-      simp only [HOL.subst, translate, equation, sym, LFTyping.subst]
-      rw [(e.code_closed τ).subst, ihl k σs replacement image, ihr k σs replacement image]
-  | @all σ Γ body ih =>
-      intro Δ k σs replacement image
+        ih (k + 1) (HOL.Subst.lift σs) rep (e.image_lift image)]
+  | and _ _ ihp ihq | or _ _ ihp ihq | imp _ _ ihp ihq =>
+      intro _ k σs rep image
+      simp only [HOL.subst, translate, binary, sym, LFTyping.subst,
+        ihp k σs rep image, ihq k σs rep image]
+  | not _ ih =>
+      intro _ k σs rep image
+      simp only [HOL.subst, translate, sym, LFTyping.subst, ih k σs rep image]
+  | @eq _ τ _ _ ihl ihr =>
+      intro _ k σs rep image
+      simp only [HOL.subst, translate, equation, sym, LFTyping.subst,
+        (e.code_closed τ).subst, ihl k σs rep image, ihr k σs rep image]
+  | @all σ _ _ ih | @ex σ _ _ ih =>
+      intro _ k σs rep image
       simp only [HOL.subst, translate, binder, sym, LFTyping.subst]
       rw [(e.code_closed σ).subst, (e.El_code_closed σ).subst, lift_lift_same, Nat.add_comm 1 k,
-        ih (k + 1) (HOL.Subst.lift σs) replacement (e.image_lift image)]
-  | @ex σ Γ body ih =>
-      intro Δ k σs replacement image
-      simp only [HOL.subst, translate, binder, sym, LFTyping.subst]
-      rw [(e.code_closed σ).subst, (e.El_code_closed σ).subst, lift_lift_same, Nat.add_comm 1 k,
-        ih (k + 1) (HOL.Subst.lift σs) replacement (e.image_lift image)]
+        ih (k + 1) (HOL.Subst.lift σs) rep (e.image_lift image)]
 
 /-- **Translation commutes with opening the newest variable.** -/
 theorem translate_instantiate {Γ : Ctx Base} {σ τ : Ty Base} (body : Term Const (σ :: Γ) τ)
@@ -384,13 +313,9 @@ theorem translate_instantiate {Γ : Ctx Base} {σ τ : Ty Base} (body : Term Con
     e.translate (HOL.instantiate argument body) =
       subst0 (e.translate argument) (e.translate body) := by
   have general := e.translate_substitute body 0 (HOL.Subst.single argument) (e.translate argument)
-    (by
-      intro τ v
-      cases v with
-      | vz => simp [HOL.Subst.single, varIndex, Mettapedia.GSLT.Dedukti.lift_zero]
-      | vs prior => simp [HOL.Subst.single, varIndex, translate])
-  rw [Mettapedia.GSLT.Dedukti.lift_zero] at general
-  exact general
+    fun v => by
+      cases v <;> simp [HOL.Subst.single, varIndex, translate, Mettapedia.GSLT.Dedukti.lift_zero]
+  rwa [Mettapedia.GSLT.Dedukti.lift_zero] at general
 
 /-! ### Steps -/
 
@@ -400,23 +325,14 @@ variable {e}
 theorem translate_betaStep {theory : Theory} {Γ : Ctx Base} {τ : Ty Base} {s t : Term Const Γ τ}
     (step : BetaStep s t) : Step theory (e.translate s) (e.translate t) := by
   induction step with
-  | beta body argument =>
-      rw [e.translate_instantiate]
-      exact Step.root (.beta _ _ _)
+  | beta => rw [e.translate_instantiate]; exact Step.root (.beta _ _ _)
   | appFun _ _ ih => exact ih.plug (.appFunction .hole _)
-  | appArg _ _ ih => exact ih.plug (.appArgument _ .hole)
+  | appArg _ _ ih | andRight _ _ ih | orRight _ _ ih | impRight _ _ ih
+    | not _ ih | eqRight _ _ ih => exact ih.plug (.appArgument _ .hole)
   | lam _ ih => exact ih.plug (.lamBody _ .hole)
-  | andLeft _ _ ih => exact ih.plug (.appFunction (.appArgument _ .hole) _)
-  | andRight _ _ ih => exact ih.plug (.appArgument _ .hole)
-  | orLeft _ _ ih => exact ih.plug (.appFunction (.appArgument _ .hole) _)
-  | orRight _ _ ih => exact ih.plug (.appArgument _ .hole)
-  | impLeft _ _ ih => exact ih.plug (.appFunction (.appArgument _ .hole) _)
-  | impRight _ _ ih => exact ih.plug (.appArgument _ .hole)
-  | not _ ih => exact ih.plug (.appArgument _ .hole)
-  | eqLeft _ _ ih => exact ih.plug (.appFunction (.appArgument _ .hole) _)
-  | eqRight _ _ ih => exact ih.plug (.appArgument _ .hole)
-  | all _ ih => exact ih.plug (.appArgument _ (.lamBody _ .hole))
-  | ex _ ih => exact ih.plug (.appArgument _ (.lamBody _ .hole))
+  | andLeft _ _ ih | orLeft _ _ ih | impLeft _ _ ih | eqLeft _ _ ih =>
+      exact ih.plug (.appFunction (.appArgument _ .hole) _)
+  | all _ ih | ex _ ih => exact ih.plug (.appArgument _ (.lamBody _ .hole))
 
 theorem translate_reduces {theory : Theory} {Γ : Ctx Base} {τ : Ty Base} {s t : Term Const Γ τ}
     (steps : HOL.BetaNormalization.ReducesStar s t) :
@@ -530,19 +446,13 @@ theorem reduces_translateNF : ∀ {Γ : Ctx Base} {τ : Ty Base} (t : Term Const
     Reduces h.theory (e.translate t) (e.translateNF h.elAt t) := by
   intro Γ τ t
   induction t with
-  | var v => exact .refl
-  | const c => exact .refl
-  | app f a ihf iha => exact Reduces.app ihf iha
-  | @lam σ Γ τ body ih => exact Reduces.lam (h.reduces_El_code σ) ih
-  | top => exact .refl
-  | bot => exact .refl
-  | and p q ihp ihq => exact Reduces.app (Reduces.app .refl ihp) ihq
-  | or p q ihp ihq => exact Reduces.app (Reduces.app .refl ihp) ihq
-  | imp p q ihp ihq => exact Reduces.app (Reduces.app .refl ihp) ihq
-  | not p ih => exact Reduces.app .refl ih
-  | eq l r ihl ihr => exact Reduces.app (Reduces.app .refl ihl) ihr
-  | @all σ Γ body ih => exact Reduces.app .refl (Reduces.lam (h.reduces_El_code σ) ih)
-  | @ex σ Γ body ih => exact Reduces.app .refl (Reduces.lam (h.reduces_El_code σ) ih)
+  | var | const | top | bot => exact .refl
+  | app _ _ ihf iha => exact Reduces.app ihf iha
+  | @lam σ _ _ _ ih => exact Reduces.lam (h.reduces_El_code σ) ih
+  | and _ _ ihp ihq | or _ _ ihp ihq | imp _ _ ihp ihq | eq _ _ ihp ihq =>
+      exact Reduces.app (Reduces.app .refl ihp) ihq
+  | not _ ih => exact Reduces.app .refl ih
+  | @all σ _ _ ih | @ex σ _ _ ih => exact Reduces.app .refl (Reduces.lam (h.reduces_El_code σ) ih)
 
 /-! ### Normality -/
 
@@ -579,8 +489,7 @@ theorem code_normal : ∀ τ : Ty Base, IsNormal (Step h.theory) (e.code τ)
 theorem elNF_normal : ∀ τ : Ty Base, IsNormal (Step h.theory) (Encoding.elNF h.elAt τ)
   | .prop => h.elAt_normal _
   | .base _ => h.elAt_normal _
-  | .arr σ τ => by
-      intro target step
+  | .arr σ τ => fun _ step => by
       rcases step.pi_inv with root | ⟨_, inner, _⟩ | ⟨_, inner, _⟩
       · exact RootStep.not_pi h.headed root
       · exact elNF_normal σ _ inner
@@ -593,88 +502,80 @@ theorem headConst_translateNF : ∀ {Γ : Ctx Base} {τ : Ty Base} (t : Term Con
       ∃ s, headConst (e.translateNF h.elAt t) = some (e.name s) := by
   intro Γ τ t
   induction t with
-  | var v => exact Or.inl rfl
+  | var | lam => exact Or.inl rfl
   | const c => exact Or.inr ⟨.const c, rfl⟩
-  | app f a ihf _ => simpa [Encoding.translateNF, headConst] using ihf
-  | lam body _ => exact Or.inl rfl
+  | app _ _ ihf _ => simpa [Encoding.translateNF, headConst] using ihf
   | top => exact Or.inr ⟨.top, rfl⟩
   | bot => exact Or.inr ⟨.bot, rfl⟩
-  | and p q _ _ => exact Or.inr ⟨.and, rfl⟩
-  | or p q _ _ => exact Or.inr ⟨.or, rfl⟩
-  | imp p q _ _ => exact Or.inr ⟨.imp, rfl⟩
-  | not p _ => exact Or.inr ⟨.not, rfl⟩
-  | eq l r _ _ => exact Or.inr ⟨.eq, rfl⟩
-  | all body _ => exact Or.inr ⟨.all, rfl⟩
-  | ex body _ => exact Or.inr ⟨.ex, rfl⟩
+  | and => exact Or.inr ⟨.and, rfl⟩
+  | or => exact Or.inr ⟨.or, rfl⟩
+  | imp => exact Or.inr ⟨.imp, rfl⟩
+  | not => exact Or.inr ⟨.not, rfl⟩
+  | eq => exact Or.inr ⟨.eq, rfl⟩
+  | all => exact Or.inr ⟨.all, rfl⟩
+  | ex => exact Or.inr ⟨.ex, rfl⟩
 
 /-- **The translation of a source normal form, with computed domains, is
 normal.** -/
 theorem translateNF_normal : ∀ {Γ : Ctx Base} {τ : Ty Base} (t : Term Const Γ τ),
     HOL.BetaNormalization.Normal t → IsNormal (Step h.theory) (e.translateNF h.elAt t) := by
+  have binNormal : ∀ (s : Symbol Base Const) {l r : LF.Term},
+      IsNormal (Step h.theory) l → IsNormal (Step h.theory) r →
+      IsNormal (Step h.theory) (e.binary s l r) := fun s _ _ hl hr =>
+    h.app_normal (s := s) rfl (h.app_normal (s := s) rfl (h.sym_normal s) hl) hr
+  have quantNormal : ∀ (s : Symbol Base Const) (σ : Ty Base) {b : LF.Term},
+      IsNormal (Step h.theory) b →
+      IsNormal (Step h.theory) (e.binder s σ (Encoding.elNF h.elAt σ) b) := fun s σ _ hb =>
+    h.app_normal (s := s) rfl (h.app_normal (s := s) rfl (h.sym_normal s) (h.code_normal σ))
+      (h.lam_normal (h.elNF_normal σ) hb)
   intro Γ τ t
   induction t with
-  | var v => intro _; exact var_normal h.headed _
-  | const c => intro _; exact h.sym_normal _
-  | @app Γ σ τ f a ihf iha =>
-      intro sourceNormal target step
+  | var => intro _; exact var_normal h.headed _
+  | const | top | bot => intro _; exact h.sym_normal _
+  | @app _ _ _ f a ihf iha =>
+      intro sourceNormal _ step
       rcases step.app_inv with root | ⟨_, inner, _⟩ | ⟨_, inner, _⟩
-      · rcases root.defines h.headed with ⟨domain, body, argument, same⟩ | ⟨name, head, defines⟩
+      · rcases root.defines h.headed with ⟨_, _, _, same⟩ | ⟨name, head, defines⟩
         · cases f with
-          | var v => simp [Encoding.translateNF] at same
-          | const c => simp [Encoding.translateNF, Encoding.sym] at same
-          | app g b => simp [Encoding.translateNF] at same
           | lam body' => exact sourceNormal _ ⟨.beta body' a⟩
+          | _ => simp [Encoding.translateNF, Encoding.sym] at same
         · change headConst (e.translateNF h.elAt (.app f a)) = some name at head
           rcases h.headConst_translateNF (.app f a) with none | ⟨s, some⟩
           · rw [none] at head; cases head
-          · rw [some] at head
-            cases head
-            exact h.rigid s defines
-      · exact ihf (normal_of_congr (fun x => Term.app x a) (fun one => .appFun a one) sourceNormal)
-          _ inner
-      · exact iha (normal_of_congr (fun x => Term.app f x) (fun one => .appArg f one) sourceNormal)
-          _ inner
-  | lam body ih =>
+          · rw [some] at head; cases head; exact h.rigid s defines
+      · exact ihf (normal_of_congr (fun x => .app x a) (.appFun a) sourceNormal) _ inner
+      · exact iha (normal_of_congr (fun x => .app f x) (.appArg f) sourceNormal) _ inner
+  | lam _ ih =>
       intro sourceNormal
-      exact h.lam_normal (h.elNF_normal _)
-        (ih (normal_of_congr Term.lam (fun one => .lam one) sourceNormal))
-  | top => intro _; exact h.sym_normal _
-  | bot => intro _; exact h.sym_normal _
+      exact h.lam_normal (h.elNF_normal _) (ih (normal_of_congr Term.lam .lam sourceNormal))
   | and p q ihp ihq =>
-      intro sourceNormal
-      exact h.app_normal (s := .and) rfl (h.app_normal (s := .and) rfl (h.sym_normal _)
-        (ihp (normal_of_congr (fun x => Term.and x q) (fun one => .andLeft q one) sourceNormal)))
-        (ihq (normal_of_congr (fun x => Term.and p x) (fun one => .andRight p one) sourceNormal))
+      intro hn
+      exact binNormal .and
+        (ihp (normal_of_congr (fun x => .and x q) (.andLeft q) hn))
+        (ihq (normal_of_congr (fun x => .and p x) (.andRight p) hn))
   | or p q ihp ihq =>
-      intro sourceNormal
-      exact h.app_normal (s := .or) rfl (h.app_normal (s := .or) rfl (h.sym_normal _)
-        (ihp (normal_of_congr (fun x => Term.or x q) (fun one => .orLeft q one) sourceNormal)))
-        (ihq (normal_of_congr (fun x => Term.or p x) (fun one => .orRight p one) sourceNormal))
+      intro hn
+      exact binNormal .or
+        (ihp (normal_of_congr (fun x => .or x q) (.orLeft q) hn))
+        (ihq (normal_of_congr (fun x => .or p x) (.orRight p) hn))
   | imp p q ihp ihq =>
-      intro sourceNormal
-      exact h.app_normal (s := .imp) rfl (h.app_normal (s := .imp) rfl (h.sym_normal _)
-        (ihp (normal_of_congr (fun x => Term.imp x q) (fun one => .impLeft q one) sourceNormal)))
-        (ihq (normal_of_congr (fun x => Term.imp p x) (fun one => .impRight p one) sourceNormal))
-  | not p ih =>
-      intro sourceNormal
-      exact h.app_normal (s := .not) rfl (h.sym_normal _)
-        (ih (normal_of_congr Term.not (fun one => .not one) sourceNormal))
-  | @eq Γ τ l r ihl ihr =>
-      intro sourceNormal
+      intro hn
+      exact binNormal .imp
+        (ihp (normal_of_congr (fun x => .imp x q) (.impLeft q) hn))
+        (ihq (normal_of_congr (fun x => .imp p x) (.impRight p) hn))
+  | not _ ih =>
+      intro hn
+      exact h.app_normal (s := .not) rfl (h.sym_normal _) (ih (normal_of_congr Term.not .not hn))
+  | @eq _ τ l r ihl ihr =>
+      intro hn
       exact h.app_normal (s := .eq) rfl (h.app_normal (s := .eq) rfl
         (h.app_normal (s := .eq) rfl (h.sym_normal _) (h.code_normal τ))
-        (ihl (normal_of_congr (fun x => Term.eq x r) (fun one => .eqLeft r one) sourceNormal)))
-        (ihr (normal_of_congr (fun x => Term.eq l x) (fun one => .eqRight l one) sourceNormal))
-  | @all σ Γ body ih =>
-      intro sourceNormal
-      exact h.app_normal (s := .all) rfl (h.app_normal (s := .all) rfl (h.sym_normal _)
-        (h.code_normal σ)) (h.lam_normal (h.elNF_normal σ)
-          (ih (normal_of_congr Term.all (fun one => .all one) sourceNormal)))
-  | @ex σ Γ body ih =>
-      intro sourceNormal
-      exact h.app_normal (s := .ex) rfl (h.app_normal (s := .ex) rfl (h.sym_normal _)
-        (h.code_normal σ)) (h.lam_normal (h.elNF_normal σ)
-          (ih (normal_of_congr Term.ex (fun one => .ex one) sourceNormal)))
+        (ihl (normal_of_congr (fun x => .eq x r) (.eqLeft r) hn)))
+        (ihr (normal_of_congr (fun x => .eq l x) (.eqRight l) hn))
+  | @all σ _ _ ih =>
+      intro hn; exact quantNormal .all σ (ih (normal_of_congr Term.all .all hn))
+  | @ex σ _ _ ih =>
+      intro hn; exact quantNormal .ex σ (ih (normal_of_congr Term.ex .ex hn))
 
 end HubTheory
 
@@ -689,16 +590,13 @@ theorem name_eq_iff {s s' : Symbol Base Const} : e.name s = e.name s' ↔ s = s'
 
 theorem code_injective : ∀ {σ τ : Ty Base}, e.code σ = e.code τ → σ = τ
   | .prop, .prop, _ => rfl
-  | .prop, .base _, same => by simp [code, sym, e.name_eq_iff] at same
-  | .prop, .arr _ _, same => by simp [code, sym, arr] at same
-  | .base _, .prop, same => by simp [code, sym, e.name_eq_iff] at same
   | .base _, .base _, same => by simpa [code, sym, e.name_eq_iff] using same
-  | .base _, .arr _ _, same => by simp [code, sym, arr] at same
-  | .arr _ _, .prop, same => by simp [code, sym, arr] at same
-  | .arr _ _, .base _, same => by simp [code, sym, arr] at same
   | .arr σ₁ σ₂, .arr τ₁ τ₂, same => by
       simp only [code, arr, LF.Term.app.injEq] at same
       rw [code_injective same.1.2, code_injective same.2]
+  | .prop, .base _, same | .prop, .arr _ _, same | .base _, .prop, same
+    | .base _, .arr _ _, same | .arr _ _, .prop, same | .arr _ _, .base _, same => by
+      simp [code, sym, arr, e.name_eq_iff] at same
 
 section Base
 
@@ -711,21 +609,17 @@ theorem elNF_injective {σ τ : Ty Base} (same : Encoding.elNF base σ = Encodin
   | prop =>
       cases τ with
       | prop => rfl
-      | base b => exact nomatch inj same
+      | base _ => exact nomatch inj same
       | arr _ _ => exact absurd same (notPi _ _ _)
-  | base b =>
+  | base _ =>
       cases τ with
       | prop => exact nomatch inj same
-      | base b' =>
-          have named := inj same
-          cases named
-          rfl
+      | base _ => cases inj same; rfl
       | arr _ _ => exact absurd same (notPi _ _ _)
-  | arr σ₁ σ₂ ih₁ ih₂ =>
+  | arr _ _ ih₁ ih₂ =>
       cases τ with
-      | prop => exact absurd same.symm (notPi _ _ _)
-      | base _ => exact absurd same.symm (notPi _ _ _)
-      | arr τ₁ τ₂ =>
+      | prop | base _ => exact absurd same.symm (notPi _ _ _)
+      | arr _ _ =>
           simp only [elNF, LF.Term.pi.injEq] at same
           rw [ih₁ same.1, ih₂ same.2]
 
@@ -735,14 +629,13 @@ theorem varIndex_injective {Γ : Ctx Base} {σ τ : Ty Base} (v : Var Γ σ) (w 
   | vz =>
       cases w with
       | vz => exact ⟨rfl, HEq.rfl⟩
-      | vs w => simp [varIndex] at same
-  | vs v ih =>
+      | vs _ => simp [varIndex] at same
+  | vs _ ih =>
       cases w with
       | vz => simp [varIndex] at same
       | vs w =>
           obtain ⟨rfl, equal⟩ := ih w (by simpa [varIndex] using same)
-          cases equal
-          exact ⟨rfl, HEq.rfl⟩
+          cases equal; exact ⟨rfl, HEq.rfl⟩
 
 /-- A term of a function type translates to a named symbol only when it is a
 constant of the signature. -/
@@ -750,10 +643,8 @@ theorem translateNF_arrow_con {Γ : Ctx Base} {σ τ : Ty Base} (f : Term Const 
     (s : Symbol Base Const) (same : e.translateNF base f = .con (e.name s)) :
     ∃ (τ' : Ty Base) (c : Const τ'), s = .const c := by
   cases f with
-  | var v => simp [translateNF] at same
   | const c => exact ⟨_, c, (e.injective (by simpa [translateNF, sym] using same)).symm⟩
-  | app g a => simp [translateNF] at same
-  | lam b => simp [translateNF] at same
+  | _ => simp [translateNF] at same
 
 /-- A term of a function type translates to a named symbol applied to one
 argument only when the symbol is a constant of the signature. -/
@@ -762,12 +653,10 @@ theorem translateNF_arrow_app_con {Γ : Ctx Base} {σ τ : Ty Base} (f : Term Co
     (same : e.translateNF base f = .app (.con (e.name s)) x) :
     ∃ (τ' : Ty Base) (c : Const τ'), s = .const c := by
   cases f with
-  | var v => simp [translateNF] at same
-  | const c => simp [translateNF, sym] at same
-  | app g a =>
+  | app g _ =>
       simp only [translateNF, LF.Term.app.injEq] at same
       exact e.translateNF_arrow_con base g s same.1
-  | lam b => simp [translateNF] at same
+  | _ => simp [translateNF, sym] at same
 
 /-- A term of a function type translates to a named symbol applied to two
 arguments only when the symbol is a constant of the signature. -/
@@ -776,12 +665,10 @@ theorem translateNF_arrow_app_app_con {Γ : Ctx Base} {σ τ : Ty Base} (f : Ter
     (same : e.translateNF base f = .app (.app (.con (e.name s)) x) y) :
     ∃ (τ' : Ty Base) (c : Const τ'), s = .const c := by
   cases f with
-  | var v => simp [translateNF] at same
-  | const c => simp [translateNF, sym] at same
-  | app g a =>
+  | app g _ =>
       simp only [translateNF, LF.Term.app.injEq] at same
       exact e.translateNF_arrow_app_con base g s x same.1
-  | lam b => simp [translateNF] at same
+  | _ => simp [translateNF, sym] at same
 
 include inj notPi in
 /-- **The translation with computed domains is injective**, recovering the
@@ -791,185 +678,98 @@ theorem translateNF_injective : ∀ {Γ : Ctx Base} {τ : Ty Base} (s : Term Con
   intro Γ τ s
   induction s with
   | var v =>
-      intro τ' t same
-      cases t
+      intro _ t same; cases t
       case var w =>
         obtain ⟨rfl, equal⟩ := varIndex_injective v w (by simpa [translateNF] using same)
-        cases equal
-        exact ⟨rfl, HEq.rfl⟩
+        cases equal; exact ⟨rfl, HEq.rfl⟩
       all_goals simp [translateNF, sym, binary, equation, binder] at same
   | const c =>
-      intro τ' t same
-      cases t
+      intro _ t same; cases t
       case const c' =>
         have equal := e.injective (by simpa [translateNF, sym] using same)
         simp only [Symbol.const.injEq] at equal
-        obtain ⟨rfl, equal⟩ := equal
-        cases equal
-        exact ⟨rfl, HEq.rfl⟩
+        obtain ⟨rfl, equal⟩ := equal; cases equal; exact ⟨rfl, HEq.rfl⟩
       all_goals simp [translateNF, sym, binary, equation, binder, e.name_eq_iff] at same
-  | @app Γ σ τ f a ihf iha =>
-      intro τ' t same
-      cases t
+  | @app _ _ _ f _ ihf iha =>
+      intro _ t same; cases t
       case app =>
         simp only [translateNF, LF.Term.app.injEq] at same
         obtain ⟨types, equalF⟩ := ihf _ same.1
         simp only [Ty.arr.injEq] at types
-        obtain ⟨rfl, rfl⟩ := types
-        cases equalF
-        obtain ⟨_, equalA⟩ := iha _ same.2
-        cases equalA
+        obtain ⟨rfl, rfl⟩ := types; cases equalF
+        obtain ⟨_, equalA⟩ := iha _ same.2; cases equalA
         exact ⟨rfl, HEq.rfl⟩
-      case and p q =>
-        simp only [translateNF, binary, sym, LF.Term.app.injEq] at same
-        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_app_con base f _ _ same.1
-        cases bad
-      case or p q =>
-        simp only [translateNF, binary, sym, LF.Term.app.injEq] at same
-        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_app_con base f _ _ same.1
-        cases bad
-      case imp p q =>
-        simp only [translateNF, binary, sym, LF.Term.app.injEq] at same
-        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_app_con base f _ _ same.1
-        cases bad
-      case not p =>
+      case and | or | imp | all | ex =>
+        simp only [translateNF, binary, binder, sym, LF.Term.app.injEq] at same
+        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_app_con base f _ _ same.1; cases bad
+      case not =>
         simp only [translateNF, sym, LF.Term.app.injEq] at same
-        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_con base f _ same.1
-        cases bad
-      case eq τ'' l r =>
+        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_con base f _ same.1; cases bad
+      case eq =>
         simp only [translateNF, equation, sym, LF.Term.app.injEq] at same
-        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_app_app_con base f _ _ _ same.1
-        cases bad
-      case all σ' body =>
-        simp only [translateNF, binder, sym, LF.Term.app.injEq] at same
-        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_app_con base f _ _ same.1
-        cases bad
-      case ex σ' body =>
-        simp only [translateNF, binder, sym, LF.Term.app.injEq] at same
-        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_app_con base f _ _ same.1
-        cases bad
+        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_app_app_con base f _ _ _ same.1; cases bad
       all_goals simp [translateNF, sym] at same
-  | @lam σ Γ τ body ih =>
-      intro τ' t same
-      cases t
-      case lam σ' τ'' body' =>
+  | @lam _ _ _ _ ih =>
+      intro _ t same; cases t
+      case lam _ _ body' =>
         simp only [translateNF, LF.Term.lam.injEq] at same
         obtain rfl := Encoding.elNF_injective base inj notPi same.1
-        obtain ⟨rfl, equal⟩ := ih body' same.2
-        cases equal
-        exact ⟨rfl, HEq.rfl⟩
+        obtain ⟨rfl, equal⟩ := ih body' same.2; cases equal; exact ⟨rfl, HEq.rfl⟩
       all_goals simp [translateNF, sym, binary, equation, binder] at same
   | top =>
-      intro τ' t same
-      cases t
+      intro _ t same; cases t
       case top => exact ⟨rfl, HEq.rfl⟩
       all_goals simp [translateNF, sym, binary, equation, binder, e.name_eq_iff] at same
   | bot =>
-      intro τ' t same
-      cases t
+      intro _ t same; cases t
       case bot => exact ⟨rfl, HEq.rfl⟩
       all_goals simp [translateNF, sym, binary, equation, binder, e.name_eq_iff] at same
-  | and p q ihp ihq =>
-      intro τ' t same
-      cases t
-      case and p' q' =>
-        simp only [translateNF, binary, LF.Term.app.injEq] at same
-        obtain ⟨_, equalP⟩ := ihp p' same.1.2
-        obtain ⟨_, equalQ⟩ := ihq q' same.2
-        cases equalP
-        cases equalQ
-        exact ⟨rfl, HEq.rfl⟩
+  | and _ _ ihp ihq | or _ _ ihp ihq | imp _ _ ihp ihq =>
+      intro _ t same; cases t
+      case and p' q' | or p' q' | imp p' q' =>
+        simp only [translateNF, binary, sym, LF.Term.app.injEq, LF.Term.con.injEq, e.name_eq_iff] at same
+        first
+        | (obtain ⟨_, equalP⟩ := ihp p' same.1.2
+           obtain ⟨_, equalQ⟩ := ihq q' same.2
+           cases equalP; cases equalQ; exact ⟨rfl, HEq.rfl⟩)
+        | cases same.1.1
       case app =>
         simp only [translateNF, binary, sym, LF.Term.app.injEq] at same
-        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_app_con base _ _ _ same.1.symm
-        cases bad
+        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_app_con base _ _ _ same.1.symm; cases bad
       all_goals simp [translateNF, sym, binary, equation, binder, e.name_eq_iff] at same
-  | or p q ihp ihq =>
-      intro τ' t same
-      cases t
-      case or p' q' =>
-        simp only [translateNF, binary, LF.Term.app.injEq] at same
-        obtain ⟨_, equalP⟩ := ihp p' same.1.2
-        obtain ⟨_, equalQ⟩ := ihq q' same.2
-        cases equalP
-        cases equalQ
-        exact ⟨rfl, HEq.rfl⟩
-      case app =>
-        simp only [translateNF, binary, sym, LF.Term.app.injEq] at same
-        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_app_con base _ _ _ same.1.symm
-        cases bad
-      all_goals simp [translateNF, sym, binary, equation, binder, e.name_eq_iff] at same
-  | imp p q ihp ihq =>
-      intro τ' t same
-      cases t
-      case imp p' q' =>
-        simp only [translateNF, binary, LF.Term.app.injEq] at same
-        obtain ⟨_, equalP⟩ := ihp p' same.1.2
-        obtain ⟨_, equalQ⟩ := ihq q' same.2
-        cases equalP
-        cases equalQ
-        exact ⟨rfl, HEq.rfl⟩
-      case app =>
-        simp only [translateNF, binary, sym, LF.Term.app.injEq] at same
-        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_app_con base _ _ _ same.1.symm
-        cases bad
-      all_goals simp [translateNF, sym, binary, equation, binder, e.name_eq_iff] at same
-  | not p ih =>
-      intro τ' t same
-      cases t
+  | not _ ih =>
+      intro _ t same; cases t
       case not p' =>
         simp only [translateNF, LF.Term.app.injEq] at same
-        obtain ⟨_, equal⟩ := ih p' same.2
-        cases equal
-        exact ⟨rfl, HEq.rfl⟩
+        obtain ⟨_, equal⟩ := ih p' same.2; cases equal; exact ⟨rfl, HEq.rfl⟩
       case app =>
         simp only [translateNF, sym, LF.Term.app.injEq] at same
-        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_con base _ _ same.1.symm
-        cases bad
+        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_con base _ _ same.1.symm; cases bad
       all_goals simp [translateNF, sym, binary, equation, binder] at same
-  | @eq Γ τ l r ihl ihr =>
-      intro τ' t same
-      cases t
-      case eq τ'' l' r' =>
+  | @eq _ _ _ _ ihl ihr =>
+      intro _ t same; cases t
+      case eq _ l' r' =>
         simp only [translateNF, equation, LF.Term.app.injEq] at same
         obtain rfl := e.code_injective same.1.1.2
         obtain ⟨_, equalL⟩ := ihl l' same.1.2
         obtain ⟨_, equalR⟩ := ihr r' same.2
-        cases equalL
-        cases equalR
-        exact ⟨rfl, HEq.rfl⟩
+        cases equalL; cases equalR; exact ⟨rfl, HEq.rfl⟩
       case app =>
         simp only [translateNF, equation, sym, LF.Term.app.injEq] at same
-        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_app_app_con base _ _ _ _ same.1.symm
-        cases bad
+        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_app_app_con base _ _ _ _ same.1.symm; cases bad
       all_goals simp [translateNF, sym, binary, equation, binder] at same
-  | @all σ Γ body ih =>
-      intro τ' t same
-      cases t
-      case all σ' body' =>
-        simp only [translateNF, binder, LF.Term.app.injEq, LF.Term.lam.injEq] at same
-        obtain rfl := Encoding.elNF_injective base inj notPi same.2.1
-        obtain ⟨_, equal⟩ := ih body' same.2.2
-        cases equal
-        exact ⟨rfl, HEq.rfl⟩
+  | all _ ih | ex _ ih =>
+      intro _ t same; cases t
+      case all _ body' | ex _ body' =>
+        simp only [translateNF, binder, sym, LF.Term.app.injEq, LF.Term.lam.injEq,
+          LF.Term.con.injEq, e.name_eq_iff] at same
+        first
+        | (obtain rfl := Encoding.elNF_injective base inj notPi same.2.1
+           obtain ⟨_, equal⟩ := ih body' same.2.2; cases equal; exact ⟨rfl, HEq.rfl⟩)
+        | cases same.1.1
       case app =>
         simp only [translateNF, binder, sym, LF.Term.app.injEq] at same
-        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_app_con base _ _ _ same.1.symm
-        cases bad
-      all_goals simp [translateNF, sym, binary, equation, binder, e.name_eq_iff] at same
-  | @ex σ Γ body ih =>
-      intro τ' t same
-      cases t
-      case ex σ' body' =>
-        simp only [translateNF, binder, LF.Term.app.injEq, LF.Term.lam.injEq] at same
-        obtain rfl := Encoding.elNF_injective base inj notPi same.2.1
-        obtain ⟨_, equal⟩ := ih body' same.2.2
-        cases equal
-        exact ⟨rfl, HEq.rfl⟩
-      case app =>
-        simp only [translateNF, binder, sym, LF.Term.app.injEq] at same
-        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_app_con base _ _ _ same.1.symm
-        cases bad
+        obtain ⟨_, _, bad⟩ := e.translateNF_arrow_app_con base _ _ _ same.1.symm; cases bad
       all_goals simp [translateNF, sym, binary, equation, binder, e.name_eq_iff] at same
 
 end Base
@@ -992,10 +792,10 @@ theorem translate_normalForm {Γ : Ctx Base} {τ : Ty Base} {t n : Term Const Γ
 /-- **The checker decides conversion by normal forms on all translated terms.** -/
 theorem decidedOn_translations (Γ : Ctx Base) (τ : Ty Base) :
     DecidedOn (Step h.theory) (Set.range (e.translate (Γ := Γ) (τ := τ))) :=
-  Mettapedia.Logic.Relation.decidedOn_of_confluent h.confluent (by
+  Mettapedia.Logic.Relation.decidedOn_of_confluent h.confluent <| by
     rintro _ ⟨t, rfl⟩
     obtain ⟨n, reduces, normal⟩ := exists_normalForm t
-    exact ⟨_, h.translate_normalForm reduces normal⟩)
+    exact ⟨_, h.translate_normalForm reduces normal⟩
 
 /-- **Convertible translations come from one source normal form.** -/
 theorem normalForm_eq_of_conv {Γ : Ctx Base} {τ : Ty Base} {s t ns nt : Term Const Γ τ}
@@ -1005,8 +805,7 @@ theorem normalForm_eq_of_conv {Γ : Ctx Base} {τ : Ty Base} {s t ns nt : Term C
     ns = nt := by
   have same := (Mettapedia.Logic.Relation.conv_iff_normalForm_eq_of_confluent h.confluent
     (h.translate_normalForm toNs normalNs) (h.translate_normalForm toNt normalNt)).mp converted
-  obtain ⟨_, equal⟩ := e.translateNF_injective h.elAt h.elAt_injective h.elAt_not_pi ns nt same
-  exact eq_of_heq equal
+  exact eq_of_heq (e.translateNF_injective h.elAt h.elAt_injective h.elAt_not_pi ns nt same).2
 
 /-- **End to end**: two source terms are β-convertible exactly when their
 translations are convertible in the theory of the encoding. -/
@@ -1047,11 +846,9 @@ theorem betaConv_iff_normalForm_eq_by_transport {Γ : Ctx Base} {τ : Ty Base} (
 are not convertible. -/
 theorem eta_not_conv (σ τ : Ty Base) :
     ¬ Conv h.theory (e.translate (etaExpanded (Const := Const) σ τ))
-      (e.translate (etaContracted (Const := Const) σ τ)) := by
-  intro converted
-  have same := h.normalForm_eq_of_conv converted .refl (etaExpanded_normal σ τ) .refl
+      (e.translate (etaContracted (Const := Const) σ τ)) := fun converted =>
+  nomatch h.normalForm_eq_of_conv converted .refl (etaExpanded_normal σ τ) .refl
     (fun target => HOL.BetaNormalization.var_irreducible _ target)
-  cases same
 
 end HubTheory
 
@@ -1061,21 +858,21 @@ end HubTheory
 theorem rootStep_app_con {theory : Theory} {name : String} {argument target : LF.Term}
     (root : RootStep theory (.app (.con name) argument) target) :
     ∃ rule assignment, theory.rule rule ∧ inst assignment rule.lhs = .app (.con name) argument := by
-  generalize sourceEq : LF.Term.app (.con name) argument = source at root
-  cases root with
-  | beta domain body argument' => cases sourceEq
-  | delta defined => cases sourceEq
-  | rule assignment member =>
-      first
-        | exact ⟨_, assignment, member, sourceEq.symm⟩
-        | exact ⟨_, assignment, member, rfl⟩
+  have go : ∀ {source : LF.Term}, RootStep theory source target →
+      source = .app (.con name) argument →
+      ∃ rule assignment, theory.rule rule ∧ inst assignment rule.lhs = .app (.con name) argument := by
+    intro source h eq
+    cases h with
+    | beta | delta => cases eq
+    | rule assignment member => exact ⟨_, assignment, member, eq⟩
+  exact go root rfl
 
 /-- A constant without a definition, which is no instance of a rule's left
 side, has no step. -/
 theorem con_normal_of {theory : Theory} {name : String} (undefined : theory.body name = none)
     (unmatched : ∀ rule assignment, theory.rule rule → inst assignment rule.lhs ≠ .con name) :
     IsNormal (Step theory) (.con name) := by
-  intro target step
+  intro _ step
   rcases RootStep.con_inv step.con_inv with defined | ⟨rule, assignment, member, shape, _⟩
   · rw [undefined] at defined; cases defined
   · exact unmatched rule assignment member shape
@@ -1094,7 +891,7 @@ theorem holide_undefined (name : String) : TwoRoutes.holTheory.body name = none 
 /-- In Holide's theory only `term` is defined. -/
 theorem holide_defines {name : String} (defines : TwoRoutes.holTheory.Defines name) :
     name = "term" := by
-  rcases defines with defined | ⟨rule, member, head⟩
+  rcases defines with defined | ⟨_, member, head⟩
   · exact absurd (holide_undefined name) defined
   · rw [holide_rules member] at head
     simp [TwoRoutes.termArrow, TwoRoutes.termOf, headConst] at head
@@ -1104,13 +901,11 @@ theorem holide_defines {name : String} (defines : TwoRoutes.holTheory.Defines na
 theorem holide_El_con_normal (name : String) :
     IsNormal (Step TwoRoutes.holTheory) (.app (.con "term") (.con name)) := by
   have unmatched : ∀ other rule assignment, TwoRoutes.holTheory.rule rule →
-      inst assignment rule.lhs ≠ .con other := by
-    intro other rule assignment member
-    rw [holide_rules member]
-    simp [TwoRoutes.termArrow, TwoRoutes.termOf]
-  intro target step
+      inst assignment rule.lhs ≠ .con other := fun _ _ _ member => by
+    rw [holide_rules member]; simp [TwoRoutes.termArrow, TwoRoutes.termOf]
+  intro _ step
   rcases step.app_inv with root | ⟨_, inner, _⟩ | ⟨_, inner, _⟩
-  · obtain ⟨rule, assignment, member, shape⟩ := rootStep_app_con root
+  · obtain ⟨_, _, member, shape⟩ := rootStep_app_con root
     rw [holide_rules member] at shape
     simp [TwoRoutes.termArrow, TwoRoutes.termOf, TwoRoutes.arr] at shape
   · exact con_normal_of (holide_undefined _) (unmatched _) _ inner
@@ -1134,113 +929,99 @@ def holideHub (e : Encoding Base Const) (el : e.el = "term") (arrow : e.name .ar
   theory := TwoRoutes.holTheory
   headed := TranslationTransport.holTheory_orthogonal.leftAlgebraic.headed
   confluent := TranslationTransport.holTheory_confluent
-  rigid := fun s defines => fresh s (holide_defines defines)
+  rigid s defines := fresh s (holide_defines defines)
   elAt s := e.El (e.sym s)
   elAt_reduces _ := .refl
   elAt_normal s := by
     simpa [Encoding.El, Encoding.sym, el] using holide_El_con_normal (e.name s)
   elAt_closed _ := .app .con .con
-  elAt_injective s s' same := e.injective (by simpa [Encoding.El, Encoding.sym] using same)
+  elAt_injective _ _ same := e.injective (by simpa [Encoding.El, Encoding.sym] using same)
   elAt_not_pi _ _ _ := by simp [Encoding.El]
   arrow_reduces σ τ := .single (e.step_El_code_arr (holide_arrowRule e el arrow) σ τ)
 
-theorem sttfa_rules {rule : RewriteRule} (member : TranslationTransport.STTfa.theory.rule rule) :
-    rule = TranslationTransport.STTfa.etaDef ∨ rule = TranslationTransport.STTfa.etapArrow ∨
-      rule = TranslationTransport.STTfa.etapForall ∨ rule = TranslationTransport.STTfa.epsForall ∨
-      rule = TranslationTransport.STTfa.epsImpl ∨ rule = TranslationTransport.STTfa.epsForallP := by
-  simpa [TranslationTransport.STTfa.theory, Theory.ofSig, TranslationTransport.STTfa.rules]
-    using member
+open TranslationTransport
 
-theorem sttfa_undefined (name : String) : TranslationTransport.STTfa.theory.body name = none := by
-  simp [TranslationTransport.STTfa.theory, Theory.ofSig, lookupBody]
+theorem sttfa_rules {rule : RewriteRule} (member : STTfa.theory.rule rule) :
+    rule = STTfa.etaDef ∨ rule = STTfa.etapArrow ∨
+      rule = STTfa.etapForall ∨ rule = STTfa.epsForall ∨
+      rule = STTfa.epsImpl ∨ rule = STTfa.epsForallP := by
+  simpa [STTfa.theory, Theory.ofSig, STTfa.rules] using member
+
+theorem sttfa_undefined (name : String) : STTfa.theory.body name = none := by
+  simp [STTfa.theory, Theory.ofSig, lookupBody]
 
 /-- In the STTfa hub only `eta`, `etap` and `eps` are defined. -/
-theorem sttfa_defines {name : String} (defines : TranslationTransport.STTfa.theory.Defines name) :
+theorem sttfa_defines {name : String} (defines : STTfa.theory.Defines name) :
     name = "eta" ∨ name = "etap" ∨ name = "eps" := by
-  rcases defines with defined | ⟨rule, member, head⟩
+  rcases defines with defined | ⟨_, member, head⟩
   · exact absurd (sttfa_undefined name) defined
   · rcases sttfa_rules member with rfl | rfl | rfl | rfl | rfl | rfl <;>
-      simp [TranslationTransport.STTfa.etaDef, TranslationTransport.STTfa.etapArrow,
-        TranslationTransport.STTfa.etapForall, TranslationTransport.STTfa.epsImpl,
-        TranslationTransport.STTfa.epsForall, TranslationTransport.STTfa.epsForallP,
-        TranslationTransport.STTfa.eta, TranslationTransport.STTfa.etap,
-        TranslationTransport.STTfa.eps, headConst] at head <;>
+      simp [STTfa.etaDef, STTfa.etapArrow, STTfa.etapForall, STTfa.epsImpl,
+        STTfa.epsForall, STTfa.epsForallP, STTfa.eta, STTfa.etap, STTfa.eps, headConst] at head <;>
       simp [head]
 
 /-- In the STTfa hub every constant other than `eta` is normal. -/
 theorem sttfa_con_normal {name : String} (notEta : name ≠ "eta") :
-    IsNormal (Step TranslationTransport.STTfa.theory) (.con name) :=
-  con_normal_of (sttfa_undefined _) fun rule assignment member => by
+    IsNormal (Step STTfa.theory) (.con name) :=
+  con_normal_of (sttfa_undefined _) fun _ _ member => by
     rcases sttfa_rules member with rfl | rfl | rfl | rfl | rfl | rfl <;>
-      simp [TranslationTransport.STTfa.etaDef, TranslationTransport.STTfa.etapArrow,
-        TranslationTransport.STTfa.etapForall, TranslationTransport.STTfa.epsImpl,
-        TranslationTransport.STTfa.epsForall, TranslationTransport.STTfa.epsForallP,
-        TranslationTransport.STTfa.eta, TranslationTransport.STTfa.etap,
-        TranslationTransport.STTfa.eps, Ne.symm notEta]
+      simp [STTfa.etaDef, STTfa.etapArrow, STTfa.etapForall, STTfa.epsImpl,
+        STTfa.epsForall, STTfa.epsForallP, STTfa.eta, STTfa.etap, STTfa.eps, Ne.symm notEta]
 
 /-- **In the STTfa hub `etap (p c)` is normal** for every constant `c` other
 than `eta`. -/
 theorem sttfa_etap_normal {name : String} (notEta : name ≠ "eta") :
-    IsNormal (Step TranslationTransport.STTfa.theory)
-      (.app (.con "etap") (.app (.con "p") (.con name))) := by
-  intro target step
+    IsNormal (Step STTfa.theory) (.app (.con "etap") (.app (.con "p") (.con name))) := by
+  have noRoot : ∀ {hd : String} {arg target : LF.Term},
+      (hd = "p" ∨ (hd = "etap" ∧ arg = .app (.con "p") (.con name))) →
+      ¬ RootStep STTfa.theory (.app (.con hd) arg) target := fun h root => by
+    obtain ⟨_, _, member, shape⟩ := rootStep_app_con root
+    rcases h with rfl | ⟨rfl, rfl⟩ <;>
+      (rcases sttfa_rules member with rfl | rfl | rfl | rfl | rfl | rfl <;>
+        simp [STTfa.etaDef, STTfa.etapArrow, STTfa.etapForall, STTfa.epsImpl,
+          STTfa.epsForall, STTfa.epsForallP, STTfa.eta, STTfa.etap, STTfa.eps, STTfa.binary] at shape)
+  intro _ step
   rcases step.app_inv with root | ⟨_, inner, _⟩ | ⟨_, inner, _⟩
-  · obtain ⟨rule, assignment, member, shape⟩ := rootStep_app_con root
-    rcases sttfa_rules member with rfl | rfl | rfl | rfl | rfl | rfl <;>
-      simp [TranslationTransport.STTfa.etaDef, TranslationTransport.STTfa.etapArrow,
-        TranslationTransport.STTfa.etapForall, TranslationTransport.STTfa.epsImpl,
-        TranslationTransport.STTfa.epsForall, TranslationTransport.STTfa.epsForallP,
-        TranslationTransport.STTfa.eta, TranslationTransport.STTfa.etap,
-        TranslationTransport.STTfa.eps, TranslationTransport.STTfa.binary] at shape
+  · exact noRoot (.inr ⟨rfl, rfl⟩) root
   · exact sttfa_con_normal (by decide) _ inner
   · rcases inner.app_inv with root | ⟨_, inner', _⟩ | ⟨_, inner', _⟩
-    · obtain ⟨rule, assignment, member, shape⟩ := rootStep_app_con root
-      rcases sttfa_rules member with rfl | rfl | rfl | rfl | rfl | rfl <;>
-        simp [TranslationTransport.STTfa.etaDef, TranslationTransport.STTfa.etapArrow,
-          TranslationTransport.STTfa.etapForall, TranslationTransport.STTfa.epsImpl,
-          TranslationTransport.STTfa.epsForall, TranslationTransport.STTfa.epsForallP,
-          TranslationTransport.STTfa.eta, TranslationTransport.STTfa.etap,
-          TranslationTransport.STTfa.eps, TranslationTransport.STTfa.binary] at shape
+    · exact noRoot (.inl rfl) root
     · exact sttfa_con_normal (by decide) _ inner'
     · exact sttfa_con_normal notEta _ inner'
 
 /-- **`eta a` unfolds to `etap (p a)`**: the definition of `eta`, then β. -/
 theorem sttfa_eta_unfold (argument : LF.Term) :
-    Reduces TranslationTransport.STTfa.theory (.app (.con "eta") argument)
+    Reduces STTfa.theory (.app (.con "eta") argument)
       (.app (.con "etap") (.app (.con "p") argument)) := by
-  have member : TranslationTransport.STTfa.theory.rule TranslationTransport.STTfa.etaDef := by
-    simp [TranslationTransport.STTfa.theory, Theory.ofSig, TranslationTransport.STTfa.rules]
-  have unfold : Step TranslationTransport.STTfa.theory (.app (.con "eta") argument)
+  have member : STTfa.theory.rule STTfa.etaDef := by
+    simp [STTfa.theory, Theory.ofSig, STTfa.rules]
+  have unfold : Step STTfa.theory (.app (.con "eta") argument)
       (.app (.lam (.con "type") (.app (.con "etap") (.app (.con "p") (.var 0)))) argument) := by
-    have root := Step.root (RootStep.rule (theory := TranslationTransport.STTfa.theory)
-      (fun _ => .con "type") member)
-    simpa [TranslationTransport.STTfa.etaDef, TranslationTransport.STTfa.etap, inst,
-      Dedukti.instantiate, LFContextualBetaEta.Context.plug] using
-      root.plug (.appFunction .hole argument)
-  have beta : Step TranslationTransport.STTfa.theory
+    simpa [STTfa.etaDef, STTfa.etap, inst, Dedukti.instantiate, LFContextualBetaEta.Context.plug] using
+      (Step.root (RootStep.rule (theory := STTfa.theory) (fun _ => .con "type") member)).plug
+        (.appFunction .hole argument)
+  have beta : Step STTfa.theory
       (.app (.lam (.con "type") (.app (.con "etap") (.app (.con "p") (.var 0)))) argument)
       (.app (.con "etap") (.app (.con "p") argument)) := by
     simpa [subst0, LFTyping.subst] using
-      Step.root (theory := TranslationTransport.STTfa.theory)
+      Step.root (theory := STTfa.theory)
         (.beta (.con "type") (.app (.con "etap") (.app (.con "p") (.var 0))) argument)
   exact (Relation.ReflTransGen.single unfold).tail beta
 
 /-- **`eta (arrow a b)` reduces to `eta a → eta b`**: the definition of `eta`,
 β, and the rule of `etap` at a function code. -/
 theorem sttfa_eta_arrow (a b : LF.Term) :
-    Reduces TranslationTransport.STTfa.theory
+    Reduces STTfa.theory
       (.app (.con "eta") (.app (.app (.con "arrow") a) b))
       (.pi (.app (.con "eta") a) (.app (.con "eta") (lift 1 0 b))) := by
-  have member : TranslationTransport.STTfa.theory.rule TranslationTransport.STTfa.etapArrow := by
-    simp [TranslationTransport.STTfa.theory, Theory.ofSig, TranslationTransport.STTfa.rules]
-  have root := Step.root (RootStep.rule (theory := TranslationTransport.STTfa.theory)
-    (fun index => if index = 0 then b else a) member)
-  have arrowStep : Step TranslationTransport.STTfa.theory
+  have member : STTfa.theory.rule STTfa.etapArrow := by
+    simp [STTfa.theory, Theory.ofSig, STTfa.rules]
+  have arrowStep : Step STTfa.theory
       (.app (.con "etap") (.app (.con "p") (.app (.app (.con "arrow") a) b)))
       (.pi (.app (.con "eta") a) (.app (.con "eta") (lift 1 0 b))) := by
-    simpa [TranslationTransport.STTfa.etapArrow, TranslationTransport.STTfa.etap,
-      TranslationTransport.STTfa.eta, TranslationTransport.STTfa.binary, inst,
-      Dedukti.instantiate, Mettapedia.GSLT.Dedukti.lift_zero] using root
+    simpa [STTfa.etapArrow, STTfa.etap, STTfa.eta, STTfa.binary, inst,
+      Dedukti.instantiate, Mettapedia.GSLT.Dedukti.lift_zero] using
+      Step.root (RootStep.rule (theory := STTfa.theory) (fun i => if i = 0 then b else a) member)
   exact (sttfa_eta_unfold _).tail arrowStep
 
 /-- **The STTfa hub hosts every encoding** that decodes with `eta`, codes
@@ -1249,21 +1030,21 @@ decoding `eta c` of a named code is not normal: it unfolds to the normal
 `etap (p c)`. -/
 def sttfaHub (e : Encoding Base Const) (el : e.el = "eta") (arrow : e.name .arrow = "arrow")
     (fresh : ∀ s, e.name s ≠ "eta" ∧ e.name s ≠ "etap" ∧ e.name s ≠ "eps") : HubTheory e where
-  theory := TranslationTransport.STTfa.theory
-  headed := TranslationTransport.STTfa.orthogonal.leftAlgebraic.headed
-  confluent := TranslationTransport.STTfa.confluent
-  rigid := fun s defines => by
+  theory := STTfa.theory
+  headed := STTfa.orthogonal.leftAlgebraic.headed
+  confluent := STTfa.confluent
+  rigid s defines := by
     obtain ⟨notEta, notEtap, notEps⟩ := fresh s
-    rcases sttfa_defines defines with same | same | same
-    · exact notEta same
-    · exact notEtap same
-    · exact notEps same
+    rcases sttfa_defines defines with h | h | h
+    · exact notEta h
+    · exact notEtap h
+    · exact notEps h
   elAt s := .app (.con "etap") (.app (.con "p") (e.sym s))
   elAt_reduces s := by
     simpa [Encoding.El, Encoding.sym, el] using sttfa_eta_unfold (e.sym s)
   elAt_normal s := sttfa_etap_normal (fresh s).1
   elAt_closed _ := .app .con (.app .con .con)
-  elAt_injective s s' same := e.injective (by simpa [Encoding.sym] using same)
+  elAt_injective _ _ same := e.injective (by simpa [Encoding.sym] using same)
   elAt_not_pi _ _ _ := by simp
   arrow_reduces σ τ := by
     have reduces := sttfa_eta_arrow (e.code σ) (e.code τ)

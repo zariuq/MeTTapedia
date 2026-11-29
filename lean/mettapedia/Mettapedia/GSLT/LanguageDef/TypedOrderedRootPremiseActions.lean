@@ -3,8 +3,8 @@ import Mettapedia.GSLT.LanguageDef.TypedOrderedPremiseExecution
 /-!
 # Root premise actions in ordered scoped execution
 
-The existing root premise machine supplies freshness and relation-query
-results. Its output typing contract is enough to make either premise an
+The existing root premise machine supplies freshness, relation-query and
+quantified-premise results. Its output typing contract is enough to make either premise an
 action on typed contextual assignments. This connects the root adapter to
 the same ordered fold used by binder-local step premises. The oracle contract
 is indexed by the current assignment: later root premises may consume values
@@ -105,28 +105,29 @@ theorem relationQuery_then_scopedStep_preserves_types {Evidence : Type}
       ambient.length index [.relationQuery relation arguments, .scopedStep step]
       initial final history selected
 
-/-- The base executor does not yet implement collection quantification.
-Its empty result is a negative control: a vacuous type action for this case
-would not establish support for quantified premises. -/
-theorem quantified_premise_has_no_results {Evidence : Type}
-    (oracle : StepOracle Evidence) (relEnv : RelationEnv)
-    (language : LanguageDef) (rule : RewriteRule)
-    (spec : RuleBindingSpec) (ambient index : Nat)
-    (collection parameter : String) (body : Premise)
-    (initial : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment) :
-    premiseResults oracle relEnv language rule spec ambient index
-      (.forAll collection parameter body) initial = [] := by
-  by_cases occurrence : hasOccurrenceAt spec index = true
-  · simp [premiseResults, rootResults, occurrence]
-  · cases projected : projectRoot? ambient initial with
-    | none => simp [premiseResults, rootResults, occurrence, projected]
-    | some root =>
-        simp [premiseResults, rootResults, occurrence, projected,
-          premiseStepWithEnv]
+/-- A quantified premise is read by the root evaluator: at each element of the
+collection its body is evaluated with the parameter bound, and its output is
+the projected root itself (`mem_forAllStep_iff`).  Under the same output
+contract as the other root premises it is an action on typed assignments. -/
+theorem forAll_typeAction {Evidence : Type}
+    (language : LanguageDef) (free : FreeTypeContext)
+    (rule : RewriteRule) (spec : RuleBindingSpec)
+    (ambient : List TypeExpr) (oracle : StepOracle Evidence)
+    (relEnv : RelationEnv) (index : Nat) (collection parameter : String) (body : Premise)
+    (outputs : RootPremiseOutputAction language free spec ambient
+      relEnv (.forAll collection parameter body)) :
+    PremiseTypeAction language free rule spec ambient oracle relEnv
+      index (.forAll collection parameter body) := by
+  intro initial final event before selected
+  exact rootResults_preserves_types language free spec ambient relEnv
+    index (.forAll collection parameter body) initial final event before
+    (fun root raw projected found =>
+      outputs initial root raw before projected found)
+    selected
 
 #print axioms freshness_typeAction
 #print axioms relationQuery_typeAction
 #print axioms relationQuery_then_scopedStep_preserves_types
-#print axioms quantified_premise_has_no_results
+#print axioms forAll_typeAction
 
 end Mettapedia.GSLT.LanguageDef.RestAwareTyping

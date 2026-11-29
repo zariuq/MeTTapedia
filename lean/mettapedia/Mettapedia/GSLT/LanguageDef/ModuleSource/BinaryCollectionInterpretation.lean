@@ -97,7 +97,7 @@ mutual
         (translated target old new kind pattern) = some value := by
     cases typed with
     | fvar found => simpa only [AlgebraInterpretation.read?, translated, renameConstructor,
-        CoreReduction.unwrap, read?] using computed
+        CoreReduction.unwrap, CoreReduction.unwrapList_eq_map, read?] using computed
     | @constructor bound rule arguments member ordinary argumentsTyped =>
       cases values : arguments.mapM (AlgebraInterpretation.read? operations assignment) with
       | none => simp only [AlgebraInterpretation.read?, values, Option.map_none] at computed; cases computed
@@ -119,17 +119,17 @@ mutual
             have lookup : (CoreReduction.bareLabels target).lookup new.label = some kind := by
               simpa [mode] using representation.selected
             simp only [translated, renameConstructor, ↓reduceIte, packing, List.map_cons,
-              List.map_nil, CoreReduction.unwrap, lookup, List.map_map, Function.comp_def,
+              List.map_nil, CoreReduction.unwrap, CoreReduction.unwrapList_eq_map, lookup, List.map_map, Function.comp_def,
               read?, mapped, Option.map_some, folded, ↓reduceIte]
           | wrapped =>
             have lookup : (CoreReduction.bareLabels target).lookup new.label = none := by
               simpa [mode] using representation.selected
             simp only [translated, renameConstructor, ↓reduceIte, packing, List.map_cons,
-              List.map_nil, CoreReduction.unwrap, lookup, List.map_map, Function.comp_def,
+              List.map_nil, CoreReduction.unwrap, CoreReduction.unwrapList_eq_map, lookup, List.map_map, Function.comp_def,
               read?, mapped, Option.map_some, folded, ↓reduceIte, List.mapM_cons, List.mapM_nil, bind, pure,
               Option.bind]
         · have different := freshLabel_of_check fresh member selected
-          simp only [translated, renameConstructor, if_neg selected, CoreReduction.unwrap,
+          simp only [translated, renameConstructor, if_neg selected, CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,
             representation.retained rule member selected ordinary, List.map_map, Function.comp_def,
             read?, mapped, if_neg different, valueEq, bind, Option.bind]
     | bvar | lambda | multiLambda | subst | collection | collectionConstructor =>
@@ -863,9 +863,9 @@ def projectBinary (label : String) (pattern : Pattern) : Pattern :=
       else .apply head (arguments.map (projectBinary label)) := by
   by_cases selected : head = label
   · subst head
-    simp [projectBinary,renameConstructor,packing,CoreReduction.unwrap,List.lookup]
+    simp [projectBinary,renameConstructor,packing,CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,List.lookup]
   · have test : (head == label) = false := by simp [selected]
-    simp [projectBinary,renameConstructor,selected,CoreReduction.unwrap,List.lookup,test,Function.comp_def]
+    simp [projectBinary,renameConstructor,selected,CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,List.lookup,test,Function.comp_def]
 
 @[simp] theorem projectBinary_lambda (label : String) (binder : Option String) (body : Pattern) :
     projectBinary label (.lambda binder body) = .lambda binder (projectBinary label body) := by
@@ -881,7 +881,7 @@ def projectBinary (label : String) (pattern : Pattern) : Pattern :=
     (elements : List Pattern) (rest : Option String) :
     projectBinary label (.collection kind elements rest) =
       .collection kind (elements.map (projectBinary label)) rest := by
-  simp only [projectBinary,renameConstructor,CoreReduction.unwrap,List.map_map,Function.comp_def]
+  simp only [projectBinary,renameConstructor,CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,List.map_map,Function.comp_def]
   rfl
 
 open DerivedContexts in
@@ -945,11 +945,11 @@ mutual
             by_cases selected : rule.label = old.label
             · have lookup : (CoreReduction.bareLabels target).lookup new.label = some .hashBag := by
                 simpa only [bare,↓reduceIte] using representation.selected
-              simpa only [translated,renameConstructor,selected,↓reduceIte,packing,CoreReduction.unwrap,
+              simpa only [translated,renameConstructor,selected,↓reduceIte,packing,CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,
                 lookup,List.map_cons,List.map_nil,List.map_map,Function.comp_def,projectBinary_apply,↓reduceIte] using
                 congrArg (fun elements => Pattern.collection .hashBag elements none) mapped
             · have lookup := representation.retained rule member selected ordinary
-              simpa only [translated,renameConstructor,if_neg selected,CoreReduction.unwrap,lookup,
+              simpa only [translated,renameConstructor,if_neg selected,CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,lookup,
                 List.map_map,Function.comp_def,projectBinary_apply,if_neg selected] using
                 congrArg (Pattern.apply rule.label) mapped
     | bvar | lambda | multiLambda | subst | collection | collectionConstructor => cases shape

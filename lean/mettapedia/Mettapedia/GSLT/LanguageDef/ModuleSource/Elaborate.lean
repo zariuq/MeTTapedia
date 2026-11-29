@@ -3,6 +3,10 @@ import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Presentation
 import Mettapedia.OSLF.MeTTaIL.Substitution
 import Mettapedia.OSLF.MeTTaIL.CollectionLaws
 import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import Mettapedia.GSLT.LanguageDef.LanguageSortInference
+import Mettapedia.GSLT.LanguageDef.LogicExtension
+import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionLiteralKinds
 
 /-!
 # Elaborating `.module` into `LanguageDef`
@@ -21,6 +25,21 @@ resolved where they are written, so a later replacement of `One` reaches them.
 Equations are anonymous in the format: each instance's equations are its own declarations, so
 an equation's label and name carry its instance.
 
+The variables of equations and rewrite rules are sorted as many-sorted logic sorts them: by their
+positions. So are the arguments of the relations their premises query: a module declares no relation
+signatures, and a relation's argument sorts are those its arguments' positions give, across every
+premise that queries it (`LanguageSortInference.inferLanguageSignatures`); an argument at two sorts, at
+no position that determines a sort, or read two ways is refused (`Error.relationSort`). Once the grammar
+is final and the rows are in the representation of its terms, each equation's and each rule's context
+is inferred from the positions of its variables, on its sides and in its premises, its queries read at
+the inferred signatures (`SchemaSortInference.inferEquationTypeContext`,
+`SchemaSortInference.inferRuleTypeContext`): a declared sort is kept and checked against the positions,
+an undeclared variable gets the sort its positions give it, and a row with a variable at positions of
+two sorts, at no position that determines a sort, or read two ways is refused (`Error.equationSort`,
+`Error.ruleSort`). The elaborated language carries the inferred contexts, and its logic layer
+(`LogicExtension.layer`) the inferred signatures as its relation declarations (`inferSorts`,
+`elaborateWithLogic`).
+
 `Replacements` replace a constructor and `Exports` may rename a sort; both keep the origin, so a
 replaced constructor stays the same declaration for every later join. References follow: a
 replaced constructor is rewritten in every equation and rewrite, with its arguments matched by
@@ -32,13 +51,38 @@ when it commutes, and a set only when it is also idempotent (`checkFaithful`). T
 state a collection constructor's algebra, those of the operation it replaced or its own, become its
 declaration, flattening with a unit when one holds (`declareAlgebras`).
 
+A bare collection constructor, `PPar . ps:HashBag(Proc)`, has no application node in the terms of the
+language: its terms are bare collections. Rows may spell one as an application to its collection,
+`(PPar {P, ...rest})`, as a replacement of a binary operation by a collection constructor does. Once the
+representation of every constructor is decided, the rules and equations denote terms in that
+representation: each such application is the bare collection (`CoreReduction.unwrapLanguage`), so the
+reference step, the sorted theory and the compiler read one representation. An application of a bare
+constructor matches no term of the language (`BareCollectionSpelling`).
+
+The rows denote what the core reading of a language reads them as (`represent`). An abstraction slot is eta-long:
+`(Lam fn)` at a parameter `^body:[Term -> Term]` is `(Lam ^.fn)`, `fn` a metavariable of sort `Term` under the
+slot's binder, and an application `(subst fn arg)` of it applies `^.fn` (`CoreReduction.etaLongLanguage`). A
+binder's name used in its body is the binder, its de Bruijn index: in `(PiNu ^x0.(PiOut x0 z))` the first argument
+of `PiOut` is `#0`, and `z` is the only metavariable (`CoreReduction.bindNamesLanguage`). Scoping is lexical, as the
+module grammar's reader reads it (`LbnfDecode.pattern`): the innermost binder of a name binds it, and a metavariable
+declared with the name of an enclosing binder is shadowed in the binder's body, its declaration kept. An application
+of an abstraction, `(subst ^x.p (NQuote q))`, is the substitution it denotes, `[(NQuote q)/#0]p`, and a chain
+`(subst (subst ^X.^d.P Q) D)` is nested substitutions (`CoreReduction.explicitSubstLanguage`). A collection
+literal is read at the kind of the position it fills: `{(A), (B)}` at a parameter `nodes:HashSet(Node)` is the
+set `#{A, B}` (`CollectionLiteralKinds.rekindLanguage`). Sort inference reads the rows so.
+
 Facts:
 - `joinValues_isSome_iff`: a join succeeds exactly when the two fragments are compatible;
 - `joinEntries_presentation`: a computed join is `Presentation.join`, a pushout over the shared
   entries; `evalExpr_join`: elaborating a join joins the elaborations;
 - `joinEntries_self`: a fragment joined with itself is itself, so sharing never duplicates;
 - `replace_origins`, `renameSort_origins`: replacing and renaming keep every origin;
-- `fresh_lt`: every application gets an instance id larger than every earlier one.
+- `fresh_lt`: every application gets an instance id larger than every earlier one;
+- `inferEquationSorts_spec`, `inferRuleSorts_spec`: an elaborated equation or rule carries the
+  context inferred for it, over the same grammar and signatures;
+- `inferSorts_spec`: an elaborated language's logic layer declares the signatures inferred for it;
+- `ElaboratedRows`: an elaborated language's abstraction slots are eta-long, its binder names used in their bodies
+  are the binders, its applications are explicit substitutions and its literals are at the kinds of their positions.
 -/
 
 set_option autoImplicit false
@@ -76,15 +120,17 @@ def singleRule : List GrammarRule → GrammarRule
 
 /-! ## Declarations and values -/
 
-/-- The instance that introduced a declaration, and the declaration's name there. -/
-structure Origin where
-  inst : Nat
-  name : String
-  deriving DecidableEq, Repr
-
 /-- Sorts, constructors, equations and rewrites have separate name spaces. -/
 inductive Kind where
   | sort | term | equation | rewrite
+  deriving DecidableEq, Repr
+
+/-- The instance that introduced a declaration, and the declaration's kind and name there. A sort and a
+constructor of one name are two declarations, as in `FoundLayout . FoundLayout ::= …`. -/
+structure Origin where
+  inst : Nat
+  kind : Kind
+  name : String
   deriving DecidableEq, Repr
 
 abbrev Label := Kind × String
@@ -127,6 +173,24 @@ inductive Error where
   | replaceAddsLaws (old new law : String)
   | replaceCollectionBasis (old new : String)
   | requiresIndexedAdmission
+  | equationSort (equation : String) (reason : EquationSortInference.SortInferenceError)
+  | ruleSort (rule : String) (reason : EquationSortInference.SortInferenceError)
+  | relationSort (reason : EquationSortInference.SortInferenceError)
+  | relationsNotAdmitted
+
+/-- What a refusal of the sorts of variables or relation arguments says. -/
+def sortRefusalText : EquationSortInference.SortInferenceError → String
+  | .relationIllSorted argument first second =>
+      s!"argument {argument.index} of {argument.relation} at arity {argument.arity} stands at positions of two " ++
+        s!"sorts, {repr first} and {repr second}"
+  | .relationUndetermined argument =>
+      s!"no query determines the sort of argument {argument.index} of {argument.relation} at arity {argument.arity}"
+  | .relationAmbiguous argument first second =>
+      s!"two readings give argument {argument.index} of {argument.relation} at arity {argument.arity} the sorts " ++
+        s!"{repr first} and {repr second}"
+  | .illSorted name first second => s!"{name} stands at positions of two sorts, {repr first} and {repr second}"
+  | .undetermined name => s!"no position of {name} determines its sort"
+  | .ambiguous first second => s!"its positions read two ways give its variables {repr first} and {repr second}"
 
 instance : Repr Error where
   reprPrec
@@ -149,6 +213,23 @@ instance : Repr Error where
     | .replaceCollectionBasis old new, _ =>
         s!"replacing {old} by {new} requires a binary associative operation and a declared unit"
     | .requiresIndexedAdmission, _ => "inductive declarations require the indexed admission route"
+    | .equationSort equation (.illSorted name first second), _ =>
+        s!"equation {equation}: {name} stands at positions of two sorts, {repr first} and {repr second}"
+    | .equationSort equation (.undetermined name), _ =>
+        s!"equation {equation}: no position of {name} determines its sort"
+    | .equationSort equation (.ambiguous first second), _ =>
+        s!"equation {equation}: its sides read at two sorts give its variables {repr first} and {repr second}"
+    | .ruleSort rule (.illSorted name first second), _ =>
+        s!"rule {rule}: {name} stands at positions of two sorts, {repr first} and {repr second}"
+    | .ruleSort rule (.undetermined name), _ =>
+        s!"rule {rule}: no position of {name} determines its sort"
+    | .ruleSort rule (.ambiguous first second), _ =>
+        s!"rule {rule}: its positions read two ways give its variables {repr first} and {repr second}"
+    | .equationSort equation reason, _ => s!"equation {equation}: {sortRefusalText reason}"
+    | .ruleSort rule reason, _ => s!"rule {rule}: {sortRefusalText reason}"
+    | .relationSort reason, _ => sortRefusalText reason
+    | .relationsNotAdmitted, _ =>
+        "the inferred relation signatures are not an admissible logic program of the language"
 
 /-- Elaboration threads the next instance id. -/
 abbrev M := StateT Nat (Except Error)
@@ -540,7 +621,7 @@ def recheck (items : List Item) : Except Error (List Item) :=
   | some checked => .ok checked
   | none => .error (.collision (firstCollision items))
 
-def newItem (inst : Nat) (kind : Kind) (name : String) (body : Decl) : Item := ⟨⟨inst, name⟩, (kind, name), body⟩
+def newItem (inst : Nat) (kind : Kind) (name : String) (body : Decl) : Item := ⟨⟨inst, kind, name⟩, (kind, name), body⟩
 
 /-- An export row. A theory's exports are the sorts of the language it exports: a sort it has not declared is declared
 by its export, as the module algebra's `Exports` builder declares the exported categories. Renaming on export needs
@@ -586,7 +667,7 @@ def applyBlock (inst : Nat) (value : Value) : Block → Except Error Value
       pure { value with declaredBare := value.declaredBare ++ bare }
   | .equations rows => add (rows.map fun row =>
       let label := s!"{row.name}@{inst}"
-      ⟨⟨inst, row.name⟩, (.equation, label), .equation (Equation.resolveNullary (nullaries value) { row with name := label })⟩)
+      ⟨⟨inst, .equation, row.name⟩, (.equation, label), .equation (Equation.resolveNullary (nullaries value) { row with name := label })⟩)
   | .rewrites rows => add (rows.map fun row =>
       newItem inst .rewrite row.name (.rewrite (RewriteRule.resolveNullary (nullaries value) row)))
   | .exports rows => rows.foldlM (exportRow inst) value
@@ -903,14 +984,189 @@ def keepDeclaredBare (declared : List String) (language : LanguageDef) : Languag
       if declared.contains rule.label then { rule with collectionRepresentation := .bare } else rule }
 
 /-- A value as a `LanguageDef`, its declarations in order, with collection
-algebras declared only after carrier representations have been protected, and the sorts its constructors use and
+algebras declared only after carrier representations have been protected, its rules and equations in the
+representation of its terms (`CoreReduction.unwrapLanguage`), and the sorts its constructors use and
 nothing declares declared after the declared ones. -/
 def flatten (name : String) (value : Value) : LanguageDef :=
   let binaryLabels := binaryCollectionLabels value
-  let language := declareAlgebras
+  let language := Mettapedia.OSLF.MeTTaIL.CoreReduction.unwrapLanguage (declareAlgebras
     (keepDeclaredBare value.declaredBare (retainSharedCollectionLabels (flattenRaw name value) binaryLabels))
-    binaryLabels
+    binaryLabels)
   { language with «types» := language.types ++ implicitSorts language }
+
+/-- **A module value as the language its rows denote**: `flatten`, its constructors declared as the core declares them
+(`CoreReduction.canonicalGrammar`: a binder over a curried type is a single-name abstraction), with every abstraction
+slot eta-long, a metavariable filling one whole the body metavariable under the slot's binders
+(`CoreReduction.etaLongLanguage`), then every binder's name used in its body the binder
+(`CoreReduction.bindNamesLanguage`), then every application of an abstraction the substitution it denotes
+(`CoreReduction.explicitSubstLanguage`), then every collection literal at the kind of the position it fills
+(`CollectionLiteralKinds.rekindLanguage`). Sort inference reads this language, and the core reads its grammar as it
+stands. -/
+def represent (name : String) (value : Value) : LanguageDef :=
+  CollectionLiteralKinds.rekindLanguage
+    (Mettapedia.OSLF.MeTTaIL.CoreReduction.explicitSubstLanguage
+      (Mettapedia.OSLF.MeTTaIL.CoreReduction.bindNamesLanguage
+        (Mettapedia.OSLF.MeTTaIL.CoreReduction.etaLongLanguage
+          (Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammar (flatten name value)))))
+
+/-- **One equation with the sorts of its variables**, inferred from their positions, its queries read at the
+relation signatures (`SchemaSortInference.inferEquationTypeContext`): a declared sort is kept and checked, an
+undeclared variable gets the sort its positions give it, and an equation whose variables have no unique sort is
+refused by its name. -/
+def inferEquationSort (language : LanguageDef) (signatures : List LogicRelationDecl) (equation : Equation) :
+    Except Error Equation :=
+  match SchemaSortInference.inferEquationTypeContext language signatures equation with
+  | .ok context => .ok { equation with typeContext := context }
+  | .error reason => .error (.equationSort equation.name reason)
+
+/-- **The sorts of the equations' variables**, inferred in the final grammar, each equation's by
+`inferEquationSort`. -/
+def inferEquationSorts (language : LanguageDef) (signatures : List LogicRelationDecl) : Except Error LanguageDef := do
+  let equations ← language.equations.mapM (inferEquationSort language signatures)
+  pure { language with equations }
+
+theorem mapM_inferEquationSort {language : LanguageDef} {signatures : List LogicRelationDecl} :
+    ∀ {equations sorted : List Equation},
+    equations.mapM (inferEquationSort language signatures) = .ok sorted →
+      List.Forall₂ (fun equation sortedEquation => ∃ context,
+        SchemaSortInference.inferEquationTypeContext language signatures equation = .ok context ∧
+          sortedEquation = { equation with typeContext := context }) equations sorted
+  | [], sorted, computed => by
+      simp only [List.mapM_nil, pure, Except.pure, Except.ok.injEq] at computed
+      subst computed
+      exact .nil
+  | equation :: equations, sorted, computed => by
+      simp only [List.mapM_cons, bind, Except.bind, pure, Except.pure] at computed
+      cases inferred : SchemaSortInference.inferEquationTypeContext language signatures equation with
+      | error reason => simp [inferEquationSort, inferred] at computed
+      | ok context =>
+          simp only [inferEquationSort, inferred] at computed
+          cases later : equations.mapM (inferEquationSort language signatures) with
+          | error reason => simp [later] at computed
+          | ok rest =>
+              simp only [later, Except.ok.injEq] at computed
+              subst computed
+              exact .cons ⟨context, inferred, rfl⟩ (mapM_inferEquationSort later)
+
+/-- **An elaborated equation carries its inferred context**: elaborating the sorts keeps the grammar and every
+equation, in order, each with the context inferred for it. -/
+theorem inferEquationSorts_spec {language sorted : LanguageDef} {signatures : List LogicRelationDecl}
+    (computed : inferEquationSorts language signatures = .ok sorted) :
+    sorted = { language with equations := sorted.equations } ∧
+      List.Forall₂ (fun equation sortedEquation => ∃ context,
+        SchemaSortInference.inferEquationTypeContext language signatures equation = .ok context ∧
+          sortedEquation = { equation with typeContext := context }) language.equations sorted.equations := by
+  unfold inferEquationSorts at computed
+  simp only [bind, Except.bind, pure, Except.pure] at computed
+  cases equations : language.equations.mapM (inferEquationSort language signatures) with
+  | error reason => simp [equations] at computed
+  | ok sortedEquations =>
+      simp only [equations, Except.ok.injEq] at computed
+      subst computed
+      exact ⟨rfl, mapM_inferEquationSort equations⟩
+
+/-- **One rewrite rule with the sorts of its variables**, inferred from their positions, its queries read at the
+relation signatures (`SchemaSortInference.inferRuleTypeContext`): a declared sort is kept and checked, an undeclared
+variable gets the sort its positions give it, and a rule whose variables have no unique sort is refused by its
+name. -/
+def inferRuleSort (language : LanguageDef) (signatures : List LogicRelationDecl) (rule : RewriteRule) :
+    Except Error RewriteRule :=
+  match SchemaSortInference.inferRuleTypeContext language signatures rule with
+  | .ok context => .ok { rule with typeContext := context }
+  | .error reason => .error (.ruleSort rule.name reason)
+
+/-- **The sorts of the rules' variables**, inferred in the final grammar, each rule's by
+`inferRuleSort`. -/
+def inferRuleSorts (language : LanguageDef) (signatures : List LogicRelationDecl) : Except Error LanguageDef := do
+  let rewrites ← language.rewrites.mapM (inferRuleSort language signatures)
+  pure { language with «rewrites» := rewrites }
+
+/-- **The sorts of a language**: the signatures of the relations its premises query, inferred with the sorts of
+its variables (`LanguageSortInference.inferLanguageSignatures`), then the sorts of the variables of every equation
+and rule, read with those signatures. The language carries the inferred contexts, and its logic layer the
+signatures, as an admissible logic program of it (`LogicExtension.layer`). -/
+def inferSorts (language : LanguageDef) : Except Error LogicExtension.layer.Total :=
+  match LanguageSortInference.inferLanguageSignatures language [] with
+  | .error reason => .error (.relationSort reason)
+  | .ok signatures =>
+      match inferEquationSorts language signatures with
+      | .error reason => .error reason
+      | .ok equationsSorted =>
+          match inferRuleSorts equationsSorted signatures with
+          | .error reason => .error reason
+          | .ok sorted =>
+              if admitted : LogicExtension.LogicProgram.AdmissibleFor (signatures.map .relation) sorted = true then
+                .ok ⟨sorted, ⟨signatures.map .relation, admitted⟩⟩
+              else .error .relationsNotAdmitted
+
+theorem mapM_inferRuleSort {language : LanguageDef} {signatures : List LogicRelationDecl} :
+    ∀ {rules sorted : List RewriteRule},
+    rules.mapM (inferRuleSort language signatures) = .ok sorted →
+      List.Forall₂ (fun rule sortedRule => ∃ context,
+        SchemaSortInference.inferRuleTypeContext language signatures rule = .ok context ∧
+          sortedRule = { rule with typeContext := context }) rules sorted
+  | [], sorted, computed => by
+      simp only [List.mapM_nil, pure, Except.pure, Except.ok.injEq] at computed
+      subst computed
+      exact .nil
+  | rule :: rules, sorted, computed => by
+      simp only [List.mapM_cons, bind, Except.bind, pure, Except.pure] at computed
+      cases inferred : SchemaSortInference.inferRuleTypeContext language signatures rule with
+      | error reason => simp [inferRuleSort, inferred] at computed
+      | ok context =>
+          simp only [inferRuleSort, inferred] at computed
+          cases later : rules.mapM (inferRuleSort language signatures) with
+          | error reason => simp [later] at computed
+          | ok rest =>
+              simp only [later, Except.ok.injEq] at computed
+              subst computed
+              exact .cons ⟨context, inferred, rfl⟩ (mapM_inferRuleSort later)
+
+/-- **An elaborated rule carries its inferred context**: elaborating the sorts keeps the grammar, the equations and
+every rule, in order, each with the context inferred for it. -/
+theorem inferRuleSorts_spec {language sorted : LanguageDef} {signatures : List LogicRelationDecl}
+    (computed : inferRuleSorts language signatures = .ok sorted) :
+    sorted = { language with «rewrites» := sorted.rewrites } ∧
+      List.Forall₂ (fun rule sortedRule => ∃ context,
+        SchemaSortInference.inferRuleTypeContext language signatures rule = .ok context ∧
+          sortedRule = { rule with typeContext := context }) language.rewrites sorted.rewrites := by
+  unfold inferRuleSorts at computed
+  simp only [bind, Except.bind, pure, Except.pure] at computed
+  cases rules : language.rewrites.mapM (inferRuleSort language signatures) with
+  | error reason => simp [rules] at computed
+  | ok sortedRules =>
+      simp only [rules, Except.ok.injEq] at computed
+      subst computed
+      exact ⟨rfl, mapM_inferRuleSort rules⟩
+
+/-- **Inferring the sorts** infers the relation signatures, then the sorts of the equations' variables, then those
+of the rules', all read with the signatures, which the logic layer declares. -/
+theorem inferSorts_spec {language : LanguageDef} {total : LogicExtension.layer.Total}
+    (computed : inferSorts language = .ok total) :
+    ∃ signatures equationsSorted,
+      LanguageSortInference.inferLanguageSignatures language [] = .ok signatures ∧
+      inferEquationSorts language signatures = .ok equationsSorted ∧
+      inferRuleSorts equationsSorted signatures = .ok total.1 ∧
+      total.2.1.relationDeclarations = signatures := by
+  unfold inferSorts at computed
+  cases inferred : LanguageSortInference.inferLanguageSignatures language [] with
+  | error reason => simp [inferred] at computed
+  | ok signatures =>
+      simp only [inferred] at computed
+      cases equations : inferEquationSorts language signatures with
+      | error reason => simp [equations] at computed
+      | ok equationsSorted =>
+          simp only [equations] at computed
+          cases rules : inferRuleSorts equationsSorted signatures with
+          | error reason => simp [rules] at computed
+          | ok sorted =>
+              simp only [rules] at computed
+              split at computed
+              · simp only [Except.ok.injEq] at computed
+                subst computed
+                refine ⟨signatures, equationsSorted, rfl, equations, rules, ?_⟩
+                simp [LogicExtension.LogicProgram.relationDeclarations, List.filterMap_map]
+              · cases computed
 
 /-- The value of applying a theory to arguments, within a module. -/
 def applyTheory (library : List (String × Module)) (module : Module) (path : Path) (args : List Expr) :
@@ -920,17 +1176,23 @@ def applyTheory (library : List (String × Module)) (module : Module) (path : Pa
   let value ← (evalExpr { theories } 0 (.apply path args)).run' 0
   pure (made.name, value)
 
-/-- **A module's `LanguageDef`**: its entry theory, elaborated. -/
-def elaborate (library : List (String × Module)) (module : Module) : Except Error LanguageDef := do
+/-- **A module's `LanguageDef` with its logic layer**: its entry theory, elaborated, and the signatures inferred for
+the relations its premises query, declared by the layer. -/
+def elaborateWithLogic (library : List (String × Module)) (module : Module) :
+    Except Error LogicExtension.layer.Total := do
   let some (path, args) := module.entry | throw .noEntry
   let (name, value) ← applyTheory library module path args
-  pure (flatten name value)
+  inferSorts (represent name value)
+
+/-- **A module's `LanguageDef`**: its entry theory, elaborated, without its logic layer. -/
+def elaborate (library : List (String × Module)) (module : Module) : Except Error LanguageDef :=
+  (elaborateWithLogic library module).map Sigma.fst
 
 /-- **The language of one theory of a module**, applied to no arguments: how a module that declares theories and no
 entry is read, as CeTTa's core modules are. -/
 def elaborateTheory (library : List (String × Module)) (module : Module) (path : Path) : Except Error LanguageDef := do
   let (name, value) ← applyTheory library module path []
-  pure (flatten name value)
+  (inferSorts (represent name value)).map Sigma.fst
 
 /-! ## Authored names
 
@@ -950,14 +1212,14 @@ def authoredNames (value : Value) : Value :=
 def elaborateAuthored (library : List (String × Module)) (module : Module) : Except Error LanguageDef := do
   let some (path, args) := module.entry | throw .noEntry
   let (_, value) ← applyTheory library module path args
-  pure (flatten (path.foldl (fun name part => if name.isEmpty then part else name ++ "." ++ part) "")
-    (authoredNames value))
+  (inferSorts (represent (path.foldl (fun name part => if name.isEmpty then part else name ++ "." ++ part) "")
+    (authoredNames value))).map Sigma.fst
 
 /-- **The language of one theory of a module under its authored names**: `elaborateTheory`, named as written. -/
 def elaborateTheoryAuthored (library : List (String × Module)) (module : Module) (path : Path) :
     Except Error LanguageDef := do
   let (_, value) ← applyTheory library module path []
-  pure (flatten (path.foldl (fun name part => if name.isEmpty then part else name ++ "." ++ part) "")
-    (authoredNames value))
+  (inferSorts (represent (path.foldl (fun name part => if name.isEmpty then part else name ++ "." ++ part) "")
+    (authoredNames value))).map Sigma.fst
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource

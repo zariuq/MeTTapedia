@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.StructuralCoproduct
+import Mettapedia.GSLT.LanguageDef.SymbolMapSimulation
 import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
@@ -22,6 +23,7 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
 open Mettapedia.GSLT.LanguageDef.StructuralCoproduct
+open Mettapedia.GSLT.LanguageDef.SymbolMapSimulation (lookup_mapBindings mapBindings_bindParameter)
 
 /-- Exact change-of-base law for non-contextual premise evidence.  This is
 the semantic datum that a structural presentation map alone cannot invent. -/
@@ -45,14 +47,15 @@ def PremiseEvaluatorCommutesAt
         (mapPremise symbols premise) =
       (sourceBase source bindings premise).map (mapBindings symbols)
 
-/-- The primitive semantic square is needed precisely on premises that occur
-in source rewrite rules.  This avoids imposing behavior on premise forms that
-the operational theory never authors. -/
+/-- The primitive semantic square is needed precisely on the premises that
+source rewrite rules ask the base evaluator about (`baseQueries`), under
+quantifiers included.  This avoids imposing behavior on premise forms that the
+operational theory never authors or never asks. -/
 def RulePremiseEvaluatorsCommute
     (symbols : LanguageDefSymbolMap)
     (source target : LanguageDef)
     (sourceBase targetBase : BasePremiseEvaluator) : Prop :=
-  ∀ rule ∈ source.rewrites, ∀ premise ∈ rule.premises,
+  ∀ rule ∈ source.rewrites, ∀ premise ∈ rule.premises.flatMap baseQueries,
     PremiseEvaluatorCommutesAt symbols source target sourceBase targetBase
       premise
 
@@ -62,8 +65,8 @@ private theorem premiseStepUsing_equivariance
     (source target : LanguageDef)
     (sourceBase targetBase : BasePremiseEvaluator)
     (premise : Premise)
-    (baseCommutes : PremiseEvaluatorCommutesAt symbols source target
-      sourceBase targetBase premise)
+    (baseCommutes : ∀ query ∈ baseQueries premise, PremiseEvaluatorCommutesAt symbols source target
+      sourceBase targetBase query)
     (sourceRecursive targetRecursive : Pattern → List Pattern)
     (recursiveCommutes : ∀ term,
       targetRecursive (mapPattern symbols term) =
@@ -73,13 +76,49 @@ private theorem premiseStepUsing_equivariance
         (mapBindings symbols bindings) (mapPremise symbols premise) =
       (premiseStepUsing sourceBase source sourceRecursive bindings premise).map
         (mapBindings symbols) := by
-  cases premise with
+  induction premise generalizing bindings with
   | freshness condition =>
-      simpa [mapPremise, premiseStepUsing] using baseCommutes bindings
+      simpa [mapPremise, premiseStepUsing] using
+        baseCommutes (.freshness condition) (by simp [baseQueries]) bindings
   | relationQuery relation arguments =>
-      simpa [mapPremise, premiseStepUsing] using baseCommutes bindings
-  | forAll collection parameter body =>
-      simpa [mapPremise, premiseStepUsing] using baseCommutes bindings
+      simpa [mapPremise, premiseStepUsing] using
+        baseCommutes (.relationQuery relation arguments) (by simp [baseQueries]) bindings
+  | forAll collection parameter body bodyCommutes =>
+      have same : ∀ inner,
+          premiseStepUsing targetBase target targetRecursive (mapBindings symbols inner)
+              (mapPremise symbols body) =
+            (premiseStepUsing sourceBase source sourceRecursive inner body).map
+              (mapBindings symbols) :=
+        fun inner => bodyCommutes baseCommutes inner
+      simp only [mapPremise, premiseStepUsing]
+      unfold Mettapedia.OSLF.MeTTaIL.Engine.forAllStep
+      rw [lookup_mapBindings]
+      cases bindings.lookup collection with
+      | none => rfl
+      | some value =>
+          cases value with
+          | collection kind elements rest =>
+              cases rest with
+              | none =>
+                  have allSame :
+                      ((elements.map (mapPattern symbols)).all fun element =>
+                        !(premiseStepUsing targetBase target targetRecursive
+                          (Mettapedia.OSLF.MeTTaIL.ReferenceStep.bindParameter
+                            (mapBindings symbols bindings) parameter element)
+                          (mapPremise symbols body)).isEmpty) =
+                        elements.all fun element =>
+                          !(premiseStepUsing sourceBase source sourceRecursive
+                            (Mettapedia.OSLF.MeTTaIL.ReferenceStep.bindParameter bindings parameter
+                              element) body).isEmpty := by
+                    rw [List.all_map]
+                    congr 1
+                    funext element
+                    simp only [Function.comp_apply, ← mapBindings_bindParameter, same,
+                      List.isEmpty_map]
+                  simp only [Option.map_some, mapPattern, mapPatternList_eq_map, allSame]
+                  split <;> rfl
+              | some _ => simp [mapPattern]
+          | _ => simp [mapPattern]
   | congruence sourcePattern targetPattern =>
       simp only [mapPremise, premiseStepUsing,
         applyBindings_mapPattern, recursiveCommutes,
@@ -117,7 +156,7 @@ private theorem premisesUsing_equivariance
       targetRecursive (mapPattern symbols term) =
         (sourceRecursive term).map (mapPattern symbols)) :
     ∀ (premises : List Premise),
-      (∀ premise ∈ premises,
+      (∀ premise ∈ premises.flatMap baseQueries,
         PremiseEvaluatorCommutesAt symbols source target sourceBase targetBase
           premise) →
       ∀ bindings,
@@ -130,7 +169,8 @@ private theorem premisesUsing_equivariance
       simp only [List.map_cons, premisesUsing]
       rw [premiseStepUsing_equivariance symbols constructorInjective
         source target sourceBase targetBase premise
-        (baseCommutes premise (by simp))
+        (fun query inside => baseCommutes query
+          (List.mem_flatMap.mpr ⟨premise, List.mem_cons_self, inside⟩))
         sourceRecursive targetRecursive recursiveCommutes bindings]
       simp only [List.flatMap_map]
       rw [List.map_flatMap]
@@ -141,7 +181,10 @@ private theorem premisesUsing_equivariance
           source target sourceBase targetBase sourceRecursive targetRecursive
           recursiveCommutes premises
           (fun later laterMembership =>
-            baseCommutes later (by simp [laterMembership])) nextBindings
+            baseCommutes later (by
+              obtain ⟨owner, ownerMember, inside⟩ := List.mem_flatMap.mp laterMembership
+              exact List.mem_flatMap.mpr ⟨owner, List.mem_cons_of_mem _ ownerMember, inside⟩))
+          nextBindings
 
 private theorem applyRuleUsing_equivariance
     (symbols : LanguageDefSymbolMap)
@@ -149,7 +192,7 @@ private theorem applyRuleUsing_equivariance
     (source target : LanguageDef)
     (sourceBase targetBase : BasePremiseEvaluator)
     (rule : RewriteRule)
-    (baseCommutes : ∀ premise ∈ rule.premises,
+    (baseCommutes : ∀ premise ∈ rule.premises.flatMap baseQueries,
       PremiseEvaluatorCommutesAt symbols source target sourceBase targetBase
         premise)
     (sourceRecursive targetRecursive : Pattern → List Pattern)
@@ -191,7 +234,7 @@ private theorem mappedRules_apply_exact
       targetRecursive (mapPattern symbols term) =
         (sourceRecursive term).map (mapPattern symbols))
     : ∀ (rules : List RewriteRule),
-      (∀ rule ∈ rules, ∀ premise ∈ rule.premises,
+      (∀ rule ∈ rules, ∀ premise ∈ rule.premises.flatMap baseQueries,
         PremiseEvaluatorCommutesAt symbols source target sourceBase targetBase
           premise) →
       ∀ (term : Pattern),

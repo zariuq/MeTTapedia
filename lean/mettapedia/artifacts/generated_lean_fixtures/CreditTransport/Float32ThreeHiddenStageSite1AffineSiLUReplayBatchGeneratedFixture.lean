@@ -1,3 +1,4 @@
+import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32FixtureWords
 import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32AffineSiLUReplayCertificate
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
@@ -19,21 +20,9 @@ noncomputable section
 -- Sidecar hashes are provenance metadata; the kernel checks the payload below.
 -- Hidden affine-SiLU site: 1 (error_dependent_hidden_transition)
 
-def word0 : FiniteFloat32Word where
-  word := 0
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def word1 : FiniteFloat32Word where
-  word := 1055788564
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def word2 : FiniteFloat32Word where
-  word := 2147483648
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word word0 := 0
+finite_float32_word word1 := 1055788564
+finite_float32_word word2 := 2147483648
 def sharedWeight : Fin (1 * 1) → FiniteFloat32Word :=
   ![word0]
 

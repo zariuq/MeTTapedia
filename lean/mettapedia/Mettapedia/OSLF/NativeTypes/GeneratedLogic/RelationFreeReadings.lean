@@ -248,12 +248,14 @@ theorem stepValid_transfer (free : PremiseFree language) {source target : Patter
     {policy : InternalBoundaryPolicy} (valid : StepValid relEnv language source witness target policy) :
     StepValid relEnv' language source witness target policy := by
   cases valid with
-  | rule found matched premises =>
-    exact .rule found matched (premisesValid_transfer (free.rules _ (List.mem_of_getElem? found)) premises)
-  | equationalRule found matched premises =>
+  | rule found matched premises reduced =>
+    exact .rule found matched (premisesValid_transfer (free.rules _ (List.mem_of_getElem? found)) premises) reduced
+  | equationalRule found matched premises reduced =>
     exact .equationalRule found matched (premisesValid_transfer (free.rules _ (List.mem_of_getElem? found)) premises)
-  | presentedRule found matched premises =>
+      reduced
+  | presentedRule found matched premises reduced =>
     exact .presentedRule found matched (premisesValid_transfer (free.rules _ (List.mem_of_getElem? found)) premises)
+      reduced
 
 theorem authoredEquation_transfer (free : PremiseFree language) {source target : Pattern}
     (step : AuthoredEquation relEnv language source target) : AuthoredEquation relEnv' language source target := by

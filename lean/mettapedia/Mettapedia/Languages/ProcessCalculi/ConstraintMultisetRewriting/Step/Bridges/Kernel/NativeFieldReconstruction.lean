@@ -55,4 +55,79 @@ def Syntax.sourceClause {ops : Operations} (spec : Syntax ops) : (signature ops)
             (HOL.rename appendRightVar (pack ops spec.after)))
           (HOL.rename appendRightVar spec.guard))))
 
+open Lean Mettapedia.Logic Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
+open NativeClauseData
+
+declare_syntax_cat nativeSchemaWrite
+syntax ident " := " term : nativeSchemaWrite
+syntax "native_record_literal%" term:max "[" term,* "]" "[" nativeSchemaWrite,* "]"
+    term:max term:max : term
+
+/-- Expand the fixed typed field layout and write table before checking the
+native clause. The record's field eliminator remains part of the result. -/
+macro_rules
+  | `(native_record_literal% $ops [$introduced,*] [$updates,*] $record $guard) => do
+      let fields := #[`context, `names, `typeRows, `termRows, `dbRows, `theoremRows,
+        `nameMap, `typeMap, `drops, `policy]
+      let mut values : NameMap Term := {}
+      let mut writes : Array Term := #[]
+      for update in updates.getElems do
+        match update with
+        | `(nativeSchemaWrite| $name:ident := $value) =>
+          let key := name.getId
+          unless fields.contains key do
+            Macro.throwErrorAt name "unknown native record field"
+          if values.contains key then
+            Macro.throwErrorAt name "duplicate native record write"
+          values := values.insert key value
+          writes := writes.push ⟨mkIdent (``Field ++ key)⟩
+        | _ => Macro.throwUnsupported
+      let mut before : Array Term := #[]
+      let mut after : Array Term := #[]
+      for key in fields do
+        let position := before.size
+        let mut index ← `(.vz)
+        for _ in [:introduced.getElems.size + fields.size - 1 - position] do
+          index ← `(.vs $index)
+        let value ← `(.var $index)
+        before := before.push value
+        after := after.push ((values.find? key).getD value)
+      let #[b0,b1,b2,b3,b4,b5,b6,b7,b8,b9] := before | Macro.throwUnsupported
+      let #[a0,a1,a2,a3,a4,a5,a6,a7,a8,a9] := after | Macro.throwUnsupported
+      let suffix ← `([t5 $ops, t12 $ops, t13 $ops, t13 $ops, t12 $ops,
+        t8 $ops, t11 $ops, t8 $ops, t4 $ops, t1 $ops])
+      let `([$locals,*]) := suffix | Macro.throwUnsupported
+      let locals := introduced.getElems ++ locals.getElems
+      `(({
+          locals := [$locals,*],
+          before := fun
+            | .context => $b0
+            | .names => $b1
+            | .typeRows => $b2
+            | .termRows => $b3
+            | .dbRows => $b4
+            | .theoremRows => $b5
+            | .nameMap => $b6
+            | .typeMap => $b7
+            | .drops => $b8
+            | .policy => $b9,
+          after := fun
+            | .context => $a0
+            | .names => $a1
+            | .typeRows => $a2
+            | .termRows => $a3
+            | .dbRows => $a4
+            | .theoremRows => $a5
+            | .nameMap => $a6
+            | .typeMap => $a7
+            | .drops => $a8
+            | .policy => $a9,
+          record := $record,
+          guard := $guard,
+          writes := [$writes,*],
+          writes_distinct := by decide,
+          unchanged := by
+            intro field absent
+            cases field <;> simp_all } : Syntax $ops))
+
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Kernel.NativeFieldSchema

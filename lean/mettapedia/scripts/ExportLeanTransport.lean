@@ -1,5 +1,6 @@
 import Mettapedia.Languages.Lean.Declarations.Terms
 import Mettapedia.Languages.Lean.Declarations.TargetEnvironment
+import Mettapedia.Languages.Lean.Declarations.EgalNames
 
 /-!
 Export Lean's proofs of chosen theorems, and of every theorem those proofs
@@ -308,6 +309,13 @@ def exportTransport (scope : String) (inScope : Name → Bool) : TermElabM (Stri
   let mut out : Array String := #[]
   -- a root that is not a theorem of the target's environment is refused, with what it is
   let env ← getEnv
+  let index ← match EgalNames.Index.build env with
+    | .ok index => pure index
+    | .error why => throwError why
+  -- the Egal name of a constant (`EgalNames.Index.name`)
+  let egal (c : Name) : TermElabM String := match index.name env c with
+    | .ok s => pure s
+    | .error why => throwError why
   for r in roots do
     match env.find? r with
     | none => out := out.push s!"(TransportRefused {r} {(Json.str "root: not in the target's environment").compress})"
@@ -326,7 +334,7 @@ def exportTransport (scope : String) (inScope : Name → Bool) : TermElabM (Stri
   let mut recursors : NameSet := {}
   let mut named : List Name := []
   for c in order do
-    out := out.push s!"(EgalName {c} {egalIdent c.toString})"
+    out := out.push s!"(EgalName {c} {← egal c})"
     let info ← getConstInfo c
     match ← budgeted (try (readLemma info.type).run catch ex => do pure (.error s!"not readable: {← ex.toMessageData.toString}")) with
     | .ok (binders, statement) =>
@@ -352,19 +360,19 @@ def exportTransport (scope : String) (inScope : Name → Bool) : TermElabM (Stri
       | .error reason => out := out.push s!"(TransportRefused {c} {(Json.str ("proof: " ++ reason)).compress})"
   -- each recursor a proof applies, under the Egal name of its family's recursor
   for r in recursors.toList do
-    out := out.push s!"(EgalName {r} {egalIdent r.toString})"
+    out := out.push s!"(EgalName {r} {← egal r})"
   -- and each family's below a proof names (F's hypothesis in F.brecOn), under the name the
   -- reading defines it by
   let env ← getEnv
   for n in named.eraseDups do
-    if isBelowRecursor env n then out := out.push s!"(EgalName {n} {egalIdent n.toString})"
+    if isBelowRecursor env n then out := out.push s!"(EgalName {n} {← egal n})"
     -- a case analysis, with its family (as the terms export writes it)
     if isCasesOnRecursor env n then out := out.push s!"(LeanCasesOn {n} {n.getPrefix})"
     -- a recursor, with its family (as the terms export writes it): where it stands in a
     -- term, the reading gives it the parameters, the minor premises and the major
     if let some (.recInfo info) := env.find? n then
       out := out.push s!"(LeanRecursor {n} {info.getMajorInduct})"
-      unless recursors.contains n do out := out.push s!"(EgalName {n} {egalIdent n.toString})"
+      unless recursors.contains n do out := out.push s!"(EgalName {n} {← egal n})"
   out := out.push s!"(TransportOrder {" ".intercalate (order.toList.map toString)})"
   out := out.push s!"(TransportScope {scope})"
   -- what the target must read: families and functions the theorems name

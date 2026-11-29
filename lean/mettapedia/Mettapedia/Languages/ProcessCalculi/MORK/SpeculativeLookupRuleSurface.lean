@@ -17,6 +17,12 @@ filename, digest, or fixture identity.
 This module proves presentation transformation only.  A caller must separately
 prove that scheduler exhaustion of the direct probes realizes semantic absence
 and that the retained cursor machine has the required terminal observation.
+
+## References
+
+- N. D. Jones, C. K. Gomard, and P. Sestoft, *Partial Evaluation and Automatic
+  Program Generation*, Prentice Hall, 1993 (fail-closed binding-time and
+  rule-specialization passes).
 -/
 
 set_option autoImplicit false
@@ -330,40 +336,82 @@ def build? (profile : Profile) (sourceRules : List Atom)
     else none
   else none
 
+/-- Monadic inversion for `buildSelected?`: exposes the selected source rules,
+derived probe rules, and retained rule list in one place. -/
+private theorem buildSelected?_inv {profile : Profile} {selection : Selection}
+    {sourceRules : List Atom} {artifact : SelectedArtifact}
+    (built : buildSelected? profile selection sourceRules = some artifact) :
+    ∃ sourceTerminalRule sourceProofRule sourceOpaqueRule
+        directProofRule directOpaqueRule targetTerminalRule retainedRules,
+      sourceRules[selection.terminalPosition]? = some sourceTerminalRule ∧
+      sourceRules[selection.proofPosition]? = some sourceProofRule ∧
+      sourceRules[selection.opaquePosition]? = some sourceOpaqueRule ∧
+      deriveRules? profile sourceTerminalRule sourceProofRule sourceOpaqueRule =
+        some (directProofRule, directOpaqueRule, targetTerminalRule) ∧
+      replaceAt? selection.terminalPosition targetTerminalRule sourceRules =
+        some retainedRules ∧
+      artifact =
+        { selection
+          artifact :=
+            { profile, sourceRules, sourceTerminalRule, sourceProofRule, sourceOpaqueRule,
+              directProofRule, directOpaqueRule, targetTerminalRule,
+              targetRules := retainedRules ++ [directProofRule, directOpaqueRule] } } := by
+  unfold buildSelected? at built
+  simp only [bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at built
+  rcases built with ⟨st, hst, sp, hsp, so, hso, ⟨dp, do_, tt⟩, hder, rr, hrr, rfl⟩
+  exact ⟨st, sp, so, dp, do_, tt, rr, hst, hsp, hso, hder, hrr, rfl⟩
+
+/-- A successful strict build comes from a successful positional build. -/
+private theorem buildSelectedStrict?_to_buildSelected? {profile : Profile}
+    {selection : Selection} {sourceRules : List Atom} {artifact : SelectedArtifact}
+    (built : buildSelectedStrict? profile selection sourceRules = some artifact) :
+    buildSelected? profile selection sourceRules = some artifact := by
+  unfold buildSelectedStrict? at built
+  split at built
+  · obtain ⟨candidate, candidateBuilt, built⟩ := Option.bind_eq_some_iff.mp built
+    split at built
+    · cases built; exact candidateBuilt
+    · simp at built
+  · simp at built
+
+/-- Monadic inversion for `build?`. -/
+private theorem build?_inv {profile : Profile} {sourceRules : List Atom}
+    {sourceTerminalRule sourceProofRule sourceOpaqueRule : Atom} {artifact : Artifact}
+    (built : build? profile sourceRules sourceTerminalRule sourceProofRule sourceOpaqueRule =
+      some artifact) :
+    ∃ directProofRule directOpaqueRule targetTerminalRule retainedRules,
+      sourceProofRule ∈ sourceRules ∧
+      sourceOpaqueRule ∈ sourceRules ∧
+      deriveRules? profile sourceTerminalRule sourceProofRule sourceOpaqueRule =
+        some (directProofRule, directOpaqueRule, targetTerminalRule) ∧
+      replaceExactlyOne? sourceTerminalRule targetTerminalRule sourceRules =
+        some retainedRules ∧
+      artifact =
+        { profile, sourceRules, sourceTerminalRule, sourceProofRule, sourceOpaqueRule,
+          directProofRule, directOpaqueRule, targetTerminalRule,
+          targetRules := retainedRules ++ [directProofRule, directOpaqueRule] } := by
+  unfold build? at built
+  split at built; swap; · simp at built
+  split at built; swap; · simp at built
+  cases hder : deriveRules? profile sourceTerminalRule sourceProofRule sourceOpaqueRule with
+  | none => simp [hder] at built
+  | some derived =>
+    rcases derived with ⟨dp, do_, tt⟩
+    simp only [hder] at built
+    cases hrr : replaceExactlyOne? sourceTerminalRule tt sourceRules with
+    | none => simp [hrr] at built
+    | some rr =>
+      simp only [hrr, Option.some.injEq] at built
+      exact ⟨dp, do_, tt, rr, ‹_›, ‹_›, rfl, hrr, built.symm⟩
+
 /-- A successful positional build retains the exact caller-supplied
 presentation as its source. -/
 theorem buildSelected?_sourceRules (profile : Profile) (selection : Selection)
     (sourceRules : List Atom) (artifact : SelectedArtifact)
     (built : buildSelected? profile selection sourceRules = some artifact) :
     artifact.artifact.sourceRules = sourceRules := by
-  unfold buildSelected? at built
-  cases terminalExact : sourceRules[selection.terminalPosition]? with
-  | none => simp [terminalExact] at built
-  | some sourceTerminalRule =>
-      simp only [terminalExact] at built
-      cases proofExact : sourceRules[selection.proofPosition]? with
-      | none => simp [proofExact] at built
-      | some sourceProofRule =>
-          simp only [proofExact] at built
-          cases opaqueExact : sourceRules[selection.opaquePosition]? with
-          | none => simp [opaqueExact] at built
-          | some sourceOpaqueRule =>
-              simp only [opaqueExact] at built
-              simp only [bind, Option.bind] at built
-              cases derivedExact : deriveRules? profile sourceTerminalRule
-                  sourceProofRule sourceOpaqueRule with
-              | none => simp [derivedExact] at built
-              | some derivedRules =>
-                  rcases derivedRules with
-                    ⟨directProofRule, directOpaqueRule, targetTerminalRule⟩
-                  rw [derivedExact] at built
-                  cases retainedExact : replaceAt? selection.terminalPosition
-                      targetTerminalRule sourceRules with
-                  | none => simp [retainedExact] at built
-                  | some retainedRules =>
-                      simp only [retainedExact] at built
-                      cases built
-                      rfl
+  rcases buildSelected?_inv built with ⟨_, _, _, _, _, _, _, _, _, _, _, _, rfl⟩
+  rfl
 
 /-- A successful positional build retains the exact selected opaque-rule
 occurrence.  This is stronger than whole-list retention at the use site: the
@@ -374,34 +422,8 @@ theorem buildSelected?_sourceOpaqueRule (profile : Profile)
     (built : buildSelected? profile selection sourceRules = some artifact) :
     sourceRules[selection.opaquePosition]? =
       some artifact.artifact.sourceOpaqueRule := by
-  unfold buildSelected? at built
-  cases terminalExact : sourceRules[selection.terminalPosition]? with
-  | none => simp [terminalExact] at built
-  | some sourceTerminalRule =>
-      simp only [terminalExact] at built
-      cases proofExact : sourceRules[selection.proofPosition]? with
-      | none => simp [proofExact] at built
-      | some sourceProofRule =>
-          simp only [proofExact] at built
-          cases opaqueExact : sourceRules[selection.opaquePosition]? with
-          | none => simp [opaqueExact] at built
-          | some sourceOpaqueRule =>
-              simp only [opaqueExact] at built
-              simp only [bind, Option.bind] at built
-              cases derivedExact : deriveRules? profile sourceTerminalRule
-                  sourceProofRule sourceOpaqueRule with
-              | none => simp [derivedExact] at built
-              | some derivedRules =>
-                  rcases derivedRules with
-                    ⟨directProofRule, directOpaqueRule, targetTerminalRule⟩
-                  rw [derivedExact] at built
-                  cases retainedExact : replaceAt? selection.terminalPosition
-                      targetTerminalRule sourceRules with
-                  | none => simp [retainedExact] at built
-                  | some retainedRules =>
-                      simp only [retainedExact] at built
-                      cases built
-                      rfl
+  rcases buildSelected?_inv built with ⟨_, _, _, _, _, _, _, _, _, hso, _, _, rfl⟩
+  exact hso
 
 /-- A successful occurrence-sensitive build preserves every source rule
 occurrence and appends exactly the two derived direct handlers. -/
@@ -410,34 +432,8 @@ theorem buildSelected?_targetRules_length (profile : Profile)
     (artifact : SelectedArtifact)
     (built : buildSelected? profile selection sourceRules = some artifact) :
     artifact.artifact.targetRules.length = sourceRules.length + 2 := by
-  unfold buildSelected? at built
-  cases terminalExact : sourceRules[selection.terminalPosition]? with
-  | none => simp [terminalExact] at built
-  | some sourceTerminalRule =>
-      simp only [terminalExact] at built
-      cases proofExact : sourceRules[selection.proofPosition]? with
-      | none => simp [proofExact] at built
-      | some sourceProofRule =>
-          simp only [proofExact] at built
-          cases opaqueExact : sourceRules[selection.opaquePosition]? with
-          | none => simp [opaqueExact] at built
-          | some sourceOpaqueRule =>
-              simp only [opaqueExact] at built
-              simp only [bind, Option.bind] at built
-              cases derivedExact : deriveRules? profile sourceTerminalRule
-                  sourceProofRule sourceOpaqueRule with
-              | none => simp [derivedExact] at built
-              | some derivedRules =>
-                  rcases derivedRules with
-                    ⟨directProofRule, directOpaqueRule, targetTerminalRule⟩
-                  rw [derivedExact] at built
-                  cases retainedExact : replaceAt? selection.terminalPosition
-                      targetTerminalRule sourceRules with
-                  | none => simp [retainedExact] at built
-                  | some retainedRules =>
-                      simp only [retainedExact] at built
-                      cases built
-                      simp [replaceAt?_length retainedExact]
+  rcases buildSelected?_inv built with ⟨_, _, _, _, _, _, _, _, _, _, _, hrr, rfl⟩
+  simp [replaceAt?_length hrr]
 
 /-- The strict physical-inventory boundary preserves the same exact source
 presentation as the occurrence-aware compiler beneath it. -/
@@ -445,17 +441,9 @@ theorem buildSelectedStrict?_sourceRules (profile : Profile)
     (selection : Selection) (sourceRules : List Atom)
     (artifact : SelectedArtifact)
     (built : buildSelectedStrict? profile selection sourceRules = some artifact) :
-    artifact.artifact.sourceRules = sourceRules := by
-  unfold buildSelectedStrict? at built
-  split at built
-  · obtain ⟨candidate, candidateBuilt, built⟩ :=
-      Option.bind_eq_some_iff.mp built
-    split at built
-    · cases built
-      exact buildSelected?_sourceRules profile selection sourceRules artifact
-        candidateBuilt
-    · simp at built
-  · simp at built
+    artifact.artifact.sourceRules = sourceRules :=
+  buildSelected?_sourceRules profile selection sourceRules artifact
+    (buildSelectedStrict?_to_buildSelected? built)
 
 /-- The strict inventory check preserves the same position-bound opaque-rule
 identity as the positional compiler beneath it. -/
@@ -465,33 +453,17 @@ theorem buildSelectedStrict?_sourceOpaqueRule (profile : Profile)
     (built : buildSelectedStrict? profile selection sourceRules =
       some artifact) :
     sourceRules[selection.opaquePosition]? =
-      some artifact.artifact.sourceOpaqueRule := by
-  unfold buildSelectedStrict? at built
-  split at built
-  · obtain ⟨candidate, candidateBuilt, built⟩ :=
-      Option.bind_eq_some_iff.mp built
-    split at built
-    · cases built
-      exact buildSelected?_sourceOpaqueRule profile selection sourceRules
-        artifact candidateBuilt
-    · simp at built
-  · simp at built
+      some artifact.artifact.sourceOpaqueRule :=
+  buildSelected?_sourceOpaqueRule profile selection sourceRules artifact
+    (buildSelectedStrict?_to_buildSelected? built)
 
 theorem buildSelectedStrict?_targetRules_length (profile : Profile)
     (selection : Selection) (sourceRules : List Atom)
     (artifact : SelectedArtifact)
     (built : buildSelectedStrict? profile selection sourceRules = some artifact) :
-    artifact.artifact.targetRules.length = sourceRules.length + 2 := by
-  unfold buildSelectedStrict? at built
-  split at built
-  · obtain ⟨candidate, candidateBuilt, built⟩ :=
-      Option.bind_eq_some_iff.mp built
-    split at built
-    · cases built
-      exact buildSelected?_targetRules_length profile selection sourceRules
-        artifact candidateBuilt
-    · simp at built
-  · simp at built
+    artifact.artifact.targetRules.length = sourceRules.length + 2 :=
+  buildSelected?_targetRules_length profile selection sourceRules artifact
+    (buildSelectedStrict?_to_buildSelected? built)
 
 /-- A successful build retains the exact caller-supplied presentation as its
 source.  This is an input-retention law; the derived-rule laws below carry the
@@ -502,27 +474,8 @@ theorem build?_sourceRules (profile : Profile) (sourceRules : List Atom)
     (built : build? profile sourceRules sourceTerminalRule sourceProofRule
       sourceOpaqueRule = some artifact) :
     artifact.sourceRules = sourceRules := by
-  unfold build? at built
-  by_cases proofMember : sourceProofRule ∈ sourceRules
-  · simp only [if_pos proofMember] at built
-    by_cases opaqueMember : sourceOpaqueRule ∈ sourceRules
-    · simp only [if_pos opaqueMember] at built
-      cases directExact : deriveRules? profile sourceTerminalRule
-          sourceProofRule sourceOpaqueRule with
-      | none => simp [directExact] at built
-      | some directRules =>
-          simp only [directExact] at built
-          rcases directRules with ⟨directProofRule, directOpaqueRule,
-            targetTerminalRule⟩
-          cases retainedExact : replaceExactlyOne? sourceTerminalRule
-              targetTerminalRule sourceRules with
-          | none => simp [retainedExact] at built
-          | some retainedRules =>
-              simp only [retainedExact, Option.some.injEq] at built
-              subst artifact
-              rfl
-    · simp [opaqueMember] at built
-  · simp [proofMember] at built
+  rcases build?_inv built with ⟨_, _, _, _, _, _, _, _, rfl⟩
+  rfl
 
 /-- Successful derivation preserves the complete source occurrence inventory
 and adds exactly the two direct-handler occurrences. -/
@@ -533,27 +486,8 @@ theorem build?_targetRules_length (profile : Profile)
     (built : build? profile sourceRules sourceTerminalRule sourceProofRule
       sourceOpaqueRule = some artifact) :
     artifact.targetRules.length = sourceRules.length + 2 := by
-  unfold build? at built
-  by_cases proofMember : sourceProofRule ∈ sourceRules
-  · simp only [if_pos proofMember] at built
-    by_cases opaqueMember : sourceOpaqueRule ∈ sourceRules
-    · simp only [if_pos opaqueMember] at built
-      cases directExact : deriveRules? profile sourceTerminalRule
-          sourceProofRule sourceOpaqueRule with
-      | none => simp [directExact] at built
-      | some directRules =>
-          simp only [directExact] at built
-          rcases directRules with ⟨directProofRule, directOpaqueRule,
-            targetTerminalRule⟩
-          cases retainedExact : replaceExactlyOne? sourceTerminalRule
-              targetTerminalRule sourceRules with
-          | none => simp [retainedExact] at built
-          | some retainedRules =>
-              simp only [retainedExact, Option.some.injEq] at built
-              subst artifact
-              simp [replaceExactlyOne?_length retainedExact]
-    · simp [opaqueMember] at built
-  · simp [proofMember] at built
+  rcases build?_inv built with ⟨_, _, _, _, _, _, _, hrr, rfl⟩
+  simp [replaceExactlyOne?_length hrr]
 
 /-! ## Runtime-inventory controls -/
 

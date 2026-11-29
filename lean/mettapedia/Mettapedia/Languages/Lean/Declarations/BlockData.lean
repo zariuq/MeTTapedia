@@ -32,6 +32,7 @@ def sourceData : STerm → Atom
 def expressionData (positions : List Nat) : {depth : Nat} → IndexTerm depth → Atom
   | _, .var position => node "field" [number (positions.getD position.val 0)]
   | _, .name name => node "const" [.symbol name]
+  | _, .proof => node "proof" []
   | _, .app function argument => node "app" [expressionData positions function, expressionData positions argument]
 
 def indexData (positions : List Nat) {depth : Nat} (index : Nat × List (IndexTerm depth)) : Atom :=

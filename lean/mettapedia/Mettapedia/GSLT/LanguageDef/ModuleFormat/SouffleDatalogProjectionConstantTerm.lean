@@ -39,6 +39,12 @@ theorem result_instantiated (sites source value : Pattern) :
   rw [rule_right]
   simp [result, extended, applyBindingsScoped_apply, applyBindingsScoped_fvar_zero, applyBindings]
 
+theorem rule_byCapture : ReferenceStep.readsByCapture rule = true := by decide +kernel
+
+theorem rule_reduct (source value : Pattern) :
+    ReferenceStep.ruleReduct? rule (extended source value) = some (result value) := by
+  rw [ReferenceStep.ruleReduct?_of_readsByCapture rule_byCapture, result_instantiated]
+
 theorem step (environment : Engine.RelationEnv) {source value : Pattern}
     (projected : Reference.constant? source = some value) :
     ReferenceStep.Step environment language (call source) (result value) := by
@@ -61,9 +67,7 @@ theorem step (environment : Engine.RelationEnv) {source value : Pattern}
   have matched : initial source ∈ ReflectiveCanonical.matchPatternForRule language rule (call source) := by
     simp only [ReflectiveCanonical.matchPatternForRule_eq_syntactic, match_call]
     exact List.mem_singleton_self _
-  have valid := ReferenceStep.StepValid.rule rule_at matched premises
-  rw [result_instantiated] at valid
-  exact ⟨_, valid⟩
+  exact ⟨_, ReferenceStep.StepValid.rule rule_at matched premises (rule_reduct source value)⟩
 
 private theorem variable_rule_left :
     (language.rewrites[34]'(by rw [authored_rule_count]; decide)).left =
@@ -78,7 +82,7 @@ theorem step_readback (environment : Engine.RelationEnv) {source target : Patter
     ∃ value, Reference.constant? source = some value ∧ target = result value := by
   obtain ⟨witness, valid⟩ := stepped
   cases valid with
-  | @rule _ ruleIndex selected start final witnesses found matched premises =>
+  | @rule _ _ ruleIndex selected start final witnesses found matched premises reduced =>
     have candidate := candidate_of_match found
       (by simpa only [ReflectiveCanonical.matchPatternForRule_eq_syntactic, call] using matched)
     rw [term_candidates] at candidate
@@ -119,7 +123,9 @@ theorem step_readback (environment : Engine.RelationEnv) {source target : Patter
           simp [initial, mergeBindings] at merged
           cases merged
           cases tail
-          exact ⟨_, projected, result_instantiated _ _ _⟩
+          rw [show ReferenceStep.ruleReduct? rule [("value", candidate), ("source", source)] = some (result candidate)
+            from rule_reduct source candidate] at reduced
+          exact ⟨_, projected, (Option.some.inj reduced).symm⟩
 
 theorem reference_exact (environment : Engine.RelationEnv) (source target : Pattern) :
     ReferenceStep.Step environment language (call source) target ↔

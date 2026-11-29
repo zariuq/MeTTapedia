@@ -416,28 +416,23 @@ theorem copy_execution_lifts {job source : Nat} {events : List (SnapshotCopy.Eve
       exact ⟨after,(Relation.ReflTransGen.single ⟨event,step⟩).trans path,
         projectedAfter,consistentAfter,waitingAfter⟩
 
-/-- The exact requested operation has an admitted fused commit. The source
-store is used only to prove that the required physical rows are available. -/
-theorem commit_exists (before : World) (job : Nat) (input : NeedControl.Control Nat)
-    (reads : List (SnapshotCopy.Row Suspension)) (source : Nat)
-    (operation : NeedStoreOperations.Operation) (resume : NeedControl.Resume)
-    (store : Mettapedia.Machines.BranchLocalNeed.CallTimeChoice.Store)
+/-- An edit event matching the available storage has an admitted fused
+commit. Waiting consumes the same specified operation, not another edit. -/
+theorem commit_exists_of_event (before : World) (job : Nat) (input : NeedControl.Control Nat)
+    (reads : List (SnapshotCopy.Row Suspension)) (source : Nat) (resume : NeedControl.Resume)
+    {store : Mettapedia.Machines.BranchLocalNeed.CallTimeChoice.Store}
+    (event : NeedStoreOperations.Event) (matched : event.Matches store)
     (consistent : action.Consistent before.equations)
     (represented : NeedStoreOperations.Editable (heapWorld before).present job job store)
-    (waiting : Has before.present (.waiting job ⟨input,reads,.edit source operation resume⟩)) :
-    ∃ event : NeedStoreOperations.Event, ∃ after, event.operation = operation ∧
-      Step action label (commitRule job input reads source resume event) before after := by
-  let event := operation.eventFor store
-  have matched := operation.eventFor_matches store
-  have atOperation := operation.eventFor_operation store
-  change event.operation = operation at atOperation
+    (waiting : Has before.present (.waiting job ⟨input,reads,.edit source event.operation resume⟩)) :
+    ∃ after, Step action label (commitRule job input reads source resume event) before after := by
   obtain ⟨heapAfter,heapStep⟩ := NeedStoreOperations.step_exists represented event matched (heap_consistent consistent)
   obtain ⟨heapPicked,heapValid,_⟩ := heapStep
   have takeAvailable : ∀ row ∈ (commitRule job input reads source resume event).take, Has before.present row := by
     intro row member
     simp only [commitRule,List.mem_cons] at member
     rcases member with rfl | heapMember
-    · simpa only [atOperation] using waiting
+    · exact waiting
     · obtain ⟨heap,selected,rfl⟩ := List.mem_map.mp heapMember
       exact (has_heap_iff before.present heap).mpr (NeedStoreOperations.Ground.taken_rows heapValid heap selected)
   have readAvailable : ∀ row ∈ (commitRule job input reads source resume event).read, Has before.present row := by
@@ -459,7 +454,22 @@ theorem commit_exists (before : World) (job : Nat) (input : NeedControl.Control 
                         rw [← takeLabels]
                         exact List.mem_map.mpr ⟨occurrence,takenHere,rfl⟩
                       exact apart _ valueTaken read)
-  exact ⟨event,picked.result label _ before,atOperation,⟨picked,valid,rfl⟩⟩
+  exact ⟨picked.result label _ before,⟨picked,valid,rfl⟩⟩
+
+theorem commit_exists (before : World) (job : Nat) (input : NeedControl.Control Nat)
+    (reads : List (SnapshotCopy.Row Suspension)) (source : Nat)
+    (operation : NeedStoreOperations.Operation) (resume : NeedControl.Resume)
+    (store : Mettapedia.Machines.BranchLocalNeed.CallTimeChoice.Store)
+    (consistent : action.Consistent before.equations)
+    (represented : NeedStoreOperations.Editable (heapWorld before).present job job store)
+    (waiting : Has before.present (.waiting job ⟨input,reads,.edit source operation resume⟩)) :
+    ∃ event : NeedStoreOperations.Event, ∃ after, event.operation = operation ∧
+      Step action label (commitRule job input reads source resume event) before after := by
+  let event := operation.eventFor store
+  have atOperation : event.operation = operation := operation.eventFor_operation store
+  obtain ⟨after, step⟩ := commit_exists_of_event before job input reads source resume event
+    (operation.eventFor_matches store) consistent represented (by simpa only [atOperation] using waiting)
+  exact ⟨event, after, atOperation, step⟩
 
 def StorageAt (name : Nat) : SnapshotCopy.Row Suspension → Prop
   | .allocated snapshot | .ready snapshot | .metadata snapshot _ _ | .cell snapshot _ _ => snapshot = name

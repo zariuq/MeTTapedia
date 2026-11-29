@@ -297,9 +297,7 @@ theorem elimUnder_typed : ∀ {n : Nat} (locals : List (Tm Head n)) (annotation 
         obtain ⟨⟨u, hu, tD⟩, _⟩ := IsType.pi_parts (Typed.isType tl formed)
         have below := elimUnder_typed _ T l r (formed.snoc ⟨u, hu, tD⟩) (types.under D) computed
           (Typed.lam_inv facts tl formed) (Typed.lam_inv facts tr formed)
-        intro piece member
-        obtain ⟨original, inside, rfl⟩ := List.mem_map.mp member
-        exact Piece.typed_under formed ⟨u, hu, tD⟩ (below original inside)
+        exact Piece.map_under_typed formed ⟨u, hu, tD⟩ below
       · exact elimBase_typed facts formed types base tl tr
   | _, locals, .var _, left, right, Γ, pieces, formed, types, found, tl, tr
   | _, locals, .const _, left, right, Γ, pieces, formed, types, found, tl, tr
@@ -335,16 +333,8 @@ theorem elimUnder_exact : ∀ {n : Nat} (locals : List (Tm Head n)) (annotation 
         have tr' := Typed.lam_inv facts tr formed
         have below := elimUnder_exact _ T l r formedD (types.under D) computed tl' tr'
         have typed := elimUnder_typed facts _ T l r formedD (types.under D) computed tl' tr'
-        obtain ⟨w, hw, tPi⟩ := Typed.isType tl formed
-        constructor
-        · intro same piece member
-          obtain ⟨original, inside, rfl⟩ := List.mem_map.mp member
-          exact (Piece.holds_under facts formed isD (typed original inside)).mpr
-            (below.mp (lam_equal_inv facts formed same) original inside)
-        · intro held
-          exact .lamCong tPi hw (below.mpr fun original inside =>
-            (Piece.holds_under facts formed isD (typed original inside)).mp
-              (held _ (List.mem_map.mpr ⟨original, inside, rfl⟩)))
+        exact ContextualDependentSpinesMany.equal_lambdas_iff_pieces_under
+          facts formed isD tl typed below
       · exact elimBase_exact facts roots heads algebra complete formed types base tl tr
   | _, locals, .var _, left, right, Γ, pieces, formed, types, found, tl, tr
   | _, locals, .const _, left, right, Γ, pieces, formed, types, found, tl, tr

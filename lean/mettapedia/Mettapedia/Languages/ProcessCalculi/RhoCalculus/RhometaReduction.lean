@@ -4694,19 +4694,8 @@ theorem rhometaReduces_iff_reduces_of_evalFree
 
 theorem ioCount_pos_of_core_reduces {p q : Pattern}
     (hred : Reduction.Reduces p q) :
-    0 < ioCount p := by
-  induction hred with
-  | comm =>
-      simp [ioCount, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
-  | @equiv p p' q q' hsc _ _ ih =>
-      have hw : ioCount p = ioCount p' := ioCount_SC hsc
-      omega
-  | par _ ih =>
-      simp [ioCount, List.map_cons, List.sum_cons]
-      omega
-  | par_any _ ih =>
-      simp [ioCount, List.map_append, List.sum_append, List.map_cons, List.sum_cons]
-      omega
+    0 < ioCount p :=
+  Reduction.ioCount_pos_of_reduces hred
 
 theorem ioCount_pos_of_rhometa_reduces
     {space : Space} {dispatch : GroundedDispatch} {p q : Pattern}
@@ -7397,22 +7386,6 @@ private theorem nfAtom_elem_classify {elems : List Pattern} {e : Pattern}
 
 /-! ### Bag-assembly congruences (pure structural congruence). -/
 
-/-- A leading `PZero` can be dropped from a parallel bag. -/
-private theorem bag_pzero_cons_sc (rest : List Pattern) :
-    StructuralCongruence
-      (.collection .hashBag (.apply "PZero" [] :: rest) none)
-      (.collection .hashBag rest none) := by
-  have h1 : StructuralCongruence
-      (.collection .hashBag ([.apply "PZero" []] ++ [.collection .hashBag rest none]) none)
-      (.collection .hashBag ([.apply "PZero" []] ++ rest) none) :=
-    StructuralCongruence.par_flatten _ _
-  have h2 : StructuralCongruence
-      (.collection .hashBag [.apply "PZero" [], .collection .hashBag rest none] none)
-      (.collection .hashBag rest none) :=
-    StructuralCongruence.par_nil_left _
-  exact StructuralCongruence.trans _ _ _
-    (StructuralCongruence.symm _ _ (by simpa using h1)) h2
-
 /-- A parallel bag whose tail is all-`PZero` collapses to its head. -/
 private theorem bag_head_pzeros_sc (p : Pattern) :
     ∀ {qs : List Pattern}, (∀ q ∈ qs, q = .apply "PZero" []) →
@@ -7428,7 +7401,7 @@ private theorem bag_head_pzeros_sc (p : Pattern) :
       have hdrop : StructuralCongruence
           (.collection .hashBag (.apply "PZero" [] :: p :: qs) none)
           (.collection .hashBag (p :: qs) none) :=
-        bag_pzero_cons_sc _
+        scParRemoveLeadingPZero _
       exact StructuralCongruence.trans _ _ _ hperm
         (StructuralCongruence.trans _ _ _ hdrop
           (bag_head_pzeros_sc p (fun q hq' => hq q (by simp [hq']))))
@@ -7769,7 +7742,7 @@ private theorem subst_drop_bag {p : Pattern} :
               | 0 => exact hSCe
               | (k+1) => exact StructuralCongruence.refl _)
         refine StructuralCongruence.trans _ _ _ hcong ?_
-        exact StructuralCongruence.trans _ _ _ (bag_pzero_cons_sc _) hSCrest
+        exact StructuralCongruence.trans _ _ _ (scParRemoveLeadingPZero _) hSCrest
 termination_by elems => sizeOf elems
 
 /-- **Bag keystone (PZero)**: a strict-core hygienic bag whose canonical list is
@@ -7824,7 +7797,7 @@ private theorem subst_pzero_bag {p : Pattern} :
             | 0 => exact hSCe
             | (k+1) => exact StructuralCongruence.refl _)
       refine StructuralCongruence.trans _ _ _ hcong ?_
-      exact StructuralCongruence.trans _ _ _ (bag_pzero_cons_sc _) hSCrest
+      exact StructuralCongruence.trans _ _ _ (scParRemoveLeadingPZero _) hSCrest
 termination_by elems => sizeOf elems
 
 end
@@ -10399,11 +10372,18 @@ theorem self_mem_runOutcomes (sys : EventSystem R Δ Ω S) (pol) (n : ℕ)
     (c : Config R Δ Ω S) : c ∈ runOutcomes sys pol n c := by
   cases n <;> simp [runOutcomes]
 
+/-- A reachable configuration is either the start or reached after a permitted first round. -/
+theorem mem_runOutcomes_succ (sys : EventSystem R Δ Ω S) {pol} {n : ℕ}
+    {c d : Config R Δ Ω S} :
+    d ∈ runOutcomes sys pol (n + 1) c ↔
+      d = c ∨ ∃ next, RoundStep sys pol c next ∧ d ∈ runOutcomes sys pol n next := by
+  simp only [runOutcomes, Set.mem_union, Set.mem_iUnion, Set.mem_ofPred_eq,
+    Set.mem_singleton_iff, exists_prop]
+
 theorem runOutcomes_succ_of_step (sys : EventSystem R Δ Ω S) {pol} {n : ℕ}
     {c d c' : Config R Δ Ω S} (hstep : RoundStep sys pol c d)
     (h : c' ∈ runOutcomes sys pol n d) : c' ∈ runOutcomes sys pol (n + 1) c := by
-  simp only [runOutcomes, Set.mem_union, Set.mem_iUnion, Set.mem_ofPred_eq]
-  exact Or.inr ⟨d, hstep, h⟩
+  exact (mem_runOutcomes_succ sys).mpr (Or.inr ⟨d, hstep, h⟩)
 
 theorem runOutcomes_mono_fuel (sys : EventSystem R Δ Ω S) (pol) :
     ∀ {n : ℕ} {c c' : Config R Δ Ω S},
@@ -10416,9 +10396,8 @@ theorem runOutcomes_mono_fuel (sys : EventSystem R Δ Ω S) (pol) :
       exact self_mem_runOutcomes sys pol 1 c
   | succ n ih =>
       intro c c' h
-      simp only [runOutcomes, Set.mem_union, Set.mem_iUnion, Set.mem_ofPred_eq] at h
-      rcases h with h | ⟨d, hd, hrest⟩
-      · rw [Set.mem_singleton_iff.mp h]
+      rcases (mem_runOutcomes_succ sys).mp h with heq | ⟨d, hd, hrest⟩
+      · rw [heq]
         exact self_mem_runOutcomes sys pol (n + 2) c
       · exact runOutcomes_succ_of_step sys hd (ih hrest)
 
@@ -10441,10 +10420,8 @@ theorem runOutcomes_trans (sys : EventSystem R Δ Ω S) (pol) :
       exact runOutcomes_le sys pol (by omega) h'
   | succ n ih =>
       intro m c c' c'' h h'
-      simp only [runOutcomes, Set.mem_union, Set.mem_iUnion, Set.mem_ofPred_eq] at h
-      rcases h with h | ⟨d, hd, hrest⟩
-      · rw [Set.mem_singleton_iff.mp h] at h'
-        exact runOutcomes_le sys pol (by omega) h'
+      rcases (mem_runOutcomes_succ sys).mp h with rfl | ⟨d, hd, hrest⟩
+      · exact runOutcomes_le sys pol (by omega) h'
       · have heq : n + 1 + m = (n + m) + 1 := by omega
         rw [heq]
         exact runOutcomes_succ_of_step sys hd (ih hrest h')
@@ -10458,9 +10435,8 @@ theorem runOutcomes_mono_pol (sys : EventSystem R Δ Ω S)
   | zero => intro c c' h; exact h
   | succ n ih =>
       intro c c' h
-      simp only [runOutcomes, Set.mem_union, Set.mem_iUnion, Set.mem_ofPred_eq] at h
-      rcases h with h | ⟨d, hd, hrest⟩
-      · rw [Set.mem_singleton_iff.mp h]
+      rcases (mem_runOutcomes_succ sys).mp h with heq | ⟨d, hd, hrest⟩
+      · rw [heq]
         exact self_mem_runOutcomes sys pol₂ (n + 1) c
       · refine runOutcomes_succ_of_step sys ?_ (ih hrest)
         cases hd with
@@ -10519,9 +10495,8 @@ theorem round_granularity_independence (sys : EventSystem R Δ Ω S) (c : Config
     induction n generalizing c with
     | zero => exact ⟨0, hn⟩
     | succ n ih =>
-        simp only [runOutcomes, Set.mem_union, Set.mem_iUnion, Set.mem_ofPred_eq] at hn
-        rcases hn with h | ⟨d, hd, hrest⟩
-        · exact ⟨0, h⟩
+        rcases (mem_runOutcomes_succ sys).mp hn with heq | ⟨d, hd, hrest⟩
+        · exact ⟨0, Set.mem_singleton_iff.mpr heq⟩
         · obtain ⟨m₁, h₁⟩ := roundStep_decomposes sys hd
           obtain ⟨m₂, h₂⟩ := ih d hrest
           exact ⟨m₁ + m₂, runOutcomes_trans sys singletonPol h₁ h₂⟩
@@ -10537,6 +10512,57 @@ theorem quiescent_granularity_independence (sys : EventSystem R Δ Ω S)
   ext c'
   simp only [Set.mem_ofPred_eq] at h ⊢
   exact ⟨fun ⟨a, b⟩ => ⟨(h c').mp a, b⟩, fun ⟨a, b⟩ => ⟨(h c').mpr a, b⟩⟩
+
+/-- A quiescent state admits only empty rounds, which leave the configuration fixed. -/
+theorem RoundStep.eq_of_enabled_eq_empty {sys : EventSystem R Δ Ω S} {pol}
+    {c d : Config R Δ Ω S} (h : RoundStep sys pol c d)
+    (hq : sys.enabled c.1 = ∅) : d = c := by
+  cases h with
+  | @fire s acc M _ hM ρ =>
+      have hnil : M = [] := List.eq_nil_iff_forall_not_mem.mpr fun e he => by
+        have henabled := hM.1 e he
+        rw [hq] at henabled
+        exact Set.notMem_empty e henabled
+      subst M
+      cases ρ
+      simp [EventSystem.fireMany]
+
+theorem runOutcomes_eq_singleton_of_enabled_eq_empty {sys : EventSystem R Δ Ω S}
+    {pol} {c : Config R Δ Ω S} (hq : sys.enabled c.1 = ∅) (n : ℕ) :
+    runOutcomes sys pol n c = {c} := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      ext d
+      rw [mem_runOutcomes_succ, Set.mem_singleton_iff]
+      refine ⟨?_, Or.inl⟩
+      rintro (rfl | ⟨next, hstep, hrun⟩)
+      · rfl
+      · rw [hstep.eq_of_enabled_eq_empty hq, ih] at hrun
+        exact Set.mem_singleton_iff.mp hrun
+
+/-- The accumulated observations of all reachable quiescent configurations. -/
+abbrev EventSystem.quiescentAccumulators (sys : EventSystem R Δ Ω S)
+    (pol : List (EventSkeleton R Δ Ω) → Prop) (start : Config R Δ Ω S) :
+    Set (Multiset R × (Δ × ExportBag Ω)) :=
+  {acc | ∃ s, (∃ n, (s, acc) ∈ runOutcomes sys pol n start) ∧ sys.enabled s = ∅}
+
+theorem mem_quiescentAccumulators_of_enabled_eq_empty {sys : EventSystem R Δ Ω S}
+    {pol} {c : Config R Δ Ω S} (hq : sys.enabled c.1 = ∅) :
+    c.2 ∈ sys.quiescentAccumulators pol c :=
+  ⟨c.1, ⟨0, self_mem_runOutcomes sys pol 0 c⟩, hq⟩
+
+theorem quiescentAccumulators_eq_singleton_of_enabled_eq_empty
+    {sys : EventSystem R Δ Ω S} {pol} {c : Config R Δ Ω S} (hq : sys.enabled c.1 = ∅) :
+    sys.quiescentAccumulators pol c = {c.2} := by
+  ext acc
+  constructor
+  · rintro ⟨s, ⟨n, hrun⟩, _⟩
+    rw [runOutcomes_eq_singleton_of_enabled_eq_empty hq n] at hrun
+    exact Set.mem_singleton_iff.mpr (congrArg Prod.snd (Set.mem_singleton_iff.mp hrun))
+  · intro ha
+    rw [Set.mem_singleton_iff.mp ha]
+    exact mem_quiescentAccumulators_of_enabled_eq_empty hq
 
 /-- **The engine macro side conditions, as explicit model hypotheses.**  Each field corresponds
 to a C-side check (correspondence table, docs/plans 2026-06-11): `matching` ↔ keywise at-most-one
@@ -10579,10 +10605,8 @@ theorem QuietFrontier.singleton_run_shape {sys : EventSystem R Δ Ω S} {s : S}
       exact ⟨L, ρ, hnd, hsub, rfl, rfl⟩
   | succ n ih =>
       rintro L ρ c' hnd hsub hc'
-      simp only [runOutcomes, Set.mem_union, Set.mem_iUnion, Set.mem_ofPred_eq] at hc'
-      rcases hc' with hc' | ⟨d, hd, hrest⟩
-      · rw [Set.mem_singleton_iff.mp hc']
-        exact ⟨L, ρ, hnd, hsub, rfl, rfl⟩
+      rcases (mem_runOutcomes_succ sys).mp hc' with rfl | ⟨d, hd, hrest⟩
+      · exact ⟨L, ρ, hnd, hsub, rfl, rfl⟩
       · cases hd with
         | @fire _ _ M₀ hpol hM ρ₀ =>
           obtain ⟨e, rfl⟩ : ∃ a, M₀ = [a] := by
@@ -10642,8 +10666,7 @@ the model fact, this corollary supplies the instance-hood under the named condit
 theorem macro_collapse_corollary (sys : EventSystem R Δ Ω S) {s : S}
     {M : List (EventSkeleton R Δ Ω)} (h : QuietFrontier sys s M)
     (acc : Multiset R × (Δ × ExportBag Ω)) :
-    {acc' | ∃ s', (∃ n, (s', acc') ∈ runOutcomes sys allPol n (s, acc)) ∧
-        sys.enabled s' = ∅} =
+    sys.quiescentAccumulators allPol (s, acc) =
     {acc' | ∃ x ∈ foldOutcomesΩ (matchingPayloads M), acc' = accMul acc x} := by
   ext acc'
   simp only [Set.mem_ofPred_eq]
@@ -10828,73 +10851,11 @@ theorem evalDropEvent_mem_enabled_source_of_certified
       (space := space) (dispatch := dispatch) (payload := payload)).2
       ⟨value, hcert⟩)
 
-private theorem matchOf_empty_nil
-    {R Δ Ω : Type*} {M : List (EventSkeleton R Δ Ω)}
-    (hM : M ∈ MatchOf (∅ : Set (EventSkeleton R Δ Ω))) :
-    M = [] := by
-  cases M with
-  | nil =>
-      rfl
-  | cons e rest =>
-      exfalso
-      have : e ∈ (∅ : Set (EventSkeleton R Δ Ω)) := hM.1 e (by simp)
-      simp at this
-
-private theorem evalDropSystem_roundStep_source_eq_self_of_empty
-    {space : Space} {dispatch : GroundedDispatch}
-    {chan : Pattern} {payload : Atom}
-    {acc : Multiset Atom × (Unit × ExportBag Empty)}
-    {d : Config Atom Unit Empty Pattern}
-    (hempty : ¬ (certifiedPayloadReified space dispatch payload).Nonempty)
-    (hstep :
-      RoundStep (evalDropSystem space dispatch chan payload) allPol
-        (evalDropSource chan payload, acc) d) :
-    d = (evalDropSource chan payload, acc) := by
-  cases hstep with
-  | @fire s acc M hpol hM ρ =>
-      have henabled :
-          (evalDropSystem space dispatch chan payload).enabled
-            (evalDropSource chan payload) = ∅ := by
-        simp [evalDropSystem, evalDropEnabled, hempty]
-      have hnil : M = [] := by
-        apply matchOf_empty_nil
-        simpa [henabled] using hM
-      subst hnil
-      cases ρ
-      simp [EventSystem.fireMany, MatchingRealization.aggregate, accMul]
-
-private theorem evalDropSystem_runOutcomes_source_eq_self_of_empty
-    {space : Space} {dispatch : GroundedDispatch}
-    {chan : Pattern} {payload : Atom}
-    {acc : Multiset Atom × (Unit × ExportBag Empty)}
-    (hempty : ¬ (certifiedPayloadReified space dispatch payload).Nonempty) :
-    ∀ n,
-      runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-        (evalDropSource chan payload, acc) =
-      {(evalDropSource chan payload, acc)} := by
-  intro n
-  induction n with
-  | zero =>
-      simp [runOutcomes]
-  | succ n ih =>
-      ext d
-      constructor
-      · intro hd
-        simp only [runOutcomes, Set.mem_union, Set.mem_singleton_iff,
-          Set.mem_iUnion, Set.mem_ofPred_eq] at hd
-        rcases hd with hd | ⟨d', hstep, hd'⟩
-        · simpa using hd
-        · have hdself : d' = (evalDropSource chan payload, acc) :=
-              evalDropSystem_roundStep_source_eq_self_of_empty hempty hstep
-          subst hdself
-          simpa [ih] using hd'
-      · intro hd
-        have hdself : d = (evalDropSource chan payload, acc) :=
-          Set.mem_singleton_iff.mp hd
-        subst hdself
-        exact self_mem_runOutcomes
-          (evalDropSystem space dispatch chan payload) allPol (n + 1)
-          (evalDropSource chan payload, acc)
+/-- The observations of a quiescent eval-drop run from the empty accumulator. -/
+abbrev evalDropQuiescentAccumulators (space : Space) (dispatch : GroundedDispatch)
+    (chan : Pattern) (payload : Atom) : Set (Multiset Atom × (Unit × ExportBag Empty)) :=
+  (evalDropSystem space dispatch chan payload).quiescentAccumulators allPol
+    (evalDropSource chan payload, (0, 1))
 
 @[simp] theorem evalDropSystem_enabled_residual_empty
     {space : Space} {dispatch : GroundedDispatch}
@@ -11025,12 +10986,8 @@ theorem evalDropSystem_macro_collapse
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty)
     (acc : Multiset Atom × (Unit × ExportBag Empty)) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload, acc)) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    (evalDropSystem space dispatch chan payload).quiescentAccumulators allPol
+      (evalDropSource chan payload, acc) =
     {acc' | ∃ x ∈ foldOutcomesΩ [certifiedPayloadReified space dispatch payload],
         acc' = accMul acc x} := by
   simpa [evalDropSystem, evalDropEvent, matchingPayloads] using
@@ -11049,22 +11006,10 @@ theorem evalDrop_quiescent_run_eq_reified_fold
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
       foldOutcomesΩ [certifiedPayloadReified space dispatch payload] := by
   calc
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅}
+    evalDropQuiescentAccumulators space dispatch chan payload
         =
       {acc' | ∃ x ∈ foldOutcomesΩ [certifiedPayloadReified space dispatch payload],
         acc' = accMul ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)) x} := by
@@ -11088,13 +11033,8 @@ theorem evalDropSystem_quiescent_mem_of_certified
     {chan : Pattern} {payload value : Atom}
     (hcert : CertifiedPayloadResult space dispatch payload value) :
     (({value} : Multiset Atom), ((), (1 : ExportBag Empty))) ∈
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} := by
+      evalDropQuiescentAccumulators space dispatch chan payload := by
+  unfold evalDropQuiescentAccumulators
   rw [evalDropSystem_macro_collapse
     (space := space) (dispatch := dispatch)
     (chan := chan) (payload := payload)
@@ -11114,51 +11054,22 @@ theorem evalDropSystem_quiescent_self_mem_of_empty
     {chan : Pattern} {payload : Atom}
     (hempty : ¬ (certifiedPayloadReified space dispatch payload).Nonempty) :
     ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)) ∈
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} := by
-  refine ⟨evalDropSource chan payload, ⟨0, ?_⟩, ?_⟩
-  · simpa using self_mem_runOutcomes
-      (evalDropSystem space dispatch chan payload) allPol 0
-      (evalDropSource chan payload,
-        ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))
-  · simp [evalDropSystem, evalDropEnabled, hempty]
+      evalDropQuiescentAccumulators space dispatch chan payload :=
+  mem_quiescentAccumulators_of_enabled_eq_empty
+    (sys := evalDropSystem space dispatch chan payload) (pol := allPol)
+    (c := (evalDropSource chan payload, (0, 1)))
+    (evalDropEnabled_source_of_empty space dispatch chan payload hempty)
 
 theorem evalDropSystem_quiescent_eq_self_of_empty
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hempty : ¬ (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
-    {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))} := by
-  ext acc'
-  constructor
-  · rintro ⟨s', ⟨n, hrun⟩, hq⟩
-    have hsingleton :=
-      evalDropSystem_runOutcomes_source_eq_self_of_empty
-        (space := space) (dispatch := dispatch)
-        (chan := chan) (payload := payload)
-        (acc := ((0 : Multiset Atom), (1 : Unit × ExportBag Empty))) hempty n
-    rw [hsingleton] at hrun
-    have hpair : (s', acc') = (evalDropSource chan payload,
-        ((0 : Multiset Atom), (1 : Unit × ExportBag Empty))) :=
-      Set.mem_singleton_iff.mp hrun
-    cases hpair
-    rfl
-  · intro hacc
-    rw [Set.mem_singleton_iff.mp hacc]
-    exact evalDropSystem_quiescent_self_mem_of_empty
-      (space := space) (dispatch := dispatch)
-      (chan := chan) (payload := payload) hempty
+    evalDropQuiescentAccumulators space dispatch chan payload =
+    {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))} :=
+  quiescentAccumulators_eq_singleton_of_enabled_eq_empty
+    (sys := evalDropSystem space dispatch chan payload) (pol := allPol)
+    (c := (evalDropSource chan payload, (0, 1)))
+    (evalDropEnabled_source_of_empty space dispatch chan payload hempty)
 
 /-- Concrete completeness slice for the drop-shell abstract run layer: every quiescent abstract
 observable already comes from some certified payload result. -/
@@ -11169,16 +11080,11 @@ theorem evalDropSystem_certified_of_quiescent_mem
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty)
     (hmem :
       acc' ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅}) :
+        evalDropQuiescentAccumulators space dispatch chan payload) :
     ∃ value,
       CertifiedPayloadResult space dispatch payload value ∧
       acc' = (({value} : Multiset Atom), ((), (1 : ExportBag Empty))) := by
+  unfold evalDropQuiescentAccumulators at hmem
   rw [evalDropSystem_macro_collapse
     (space := space) (dispatch := dispatch)
     (chan := chan) (payload := payload)
@@ -11211,13 +11117,7 @@ theorem evalDrop_quiescent_run_subset_scObservedOutcomes
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} ⊆
+    evalDropQuiescentAccumulators space dispatch chan payload ⊆
       RhometaSCObservedOutcomes space dispatch (evalDropSource chan payload) := by
   intro acc' hmem
   obtain ⟨value, hcert, hacc⟩ :=
@@ -11235,13 +11135,7 @@ theorem evalDrop_certified_image_subset_quiescent_run
     {acc' | ∃ value,
         CertifiedPayloadResult space dispatch payload value ∧
         acc' = (({value} : Multiset Atom), ((), (1 : ExportBag Empty)))} ⊆
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} := by
+    evalDropQuiescentAccumulators space dispatch chan payload := by
   rintro acc' ⟨value, hcert, rfl⟩
   exact evalDropSystem_quiescent_mem_of_certified
     (space := space) (dispatch := dispatch)
@@ -11251,13 +11145,7 @@ theorem evalDrop_quiescent_run_eq_certified_decoded_image
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
     {obs |
       obs ∈ RhometaDecodedOutcomes space dispatch (evalDropSource chan payload) ∧
       ∃ value,
@@ -11290,13 +11178,7 @@ theorem rhometta_bridge_certified_decoded
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
     {obs |
       obs ∈ RhometaDecodedOutcomes space dispatch (evalDropSource chan payload) ∧
       ∃ value,
@@ -11312,13 +11194,7 @@ theorem evalDrop_quiescent_run_eq_certified_scObserved_image
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
     {obs |
       obs ∈ RhometaSCObservedOutcomes space dispatch (evalDropSource chan payload) ∧
       ∃ value,
@@ -11348,13 +11224,7 @@ theorem evalDrop_quiescent_run_eq_certified_scObserved_branch_split
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom} :
     ((certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {obs |
           obs ∈ RhometaSCObservedOutcomes space dispatch (evalDropSource chan payload) ∧
           ∃ value,
@@ -11363,13 +11233,7 @@ theorem evalDrop_quiescent_run_eq_certified_scObserved_branch_split
               (({value} : Multiset Atom),
                 ((), (1 : Multiplicative (Multiset Empty))))}) ∧
     (¬ (certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))}) := by
   constructor
   · intro hready
@@ -11387,13 +11251,7 @@ theorem evalDrop_quiescent_run_mem_iff_certified_scObserved
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty)
     {obs : Multiset Atom × (Unit × ExportBag Empty)} :
     obs ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅} ↔
+        evalDropQuiescentAccumulators space dispatch chan payload ↔
       obs ∈ RhometaSCObservedOutcomes space dispatch (evalDropSource chan payload) ∧
         ∃ value,
           CertifiedPayloadResult space dispatch payload value ∧
@@ -11413,13 +11271,7 @@ theorem rhometta_bridge_certified_scObserved
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
     {obs |
       obs ∈ RhometaSCObservedOutcomes space dispatch (evalDropSource chan payload) ∧
       ∃ value,
@@ -11443,13 +11295,7 @@ theorem rhometta_bridge_scObserved
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty)
     (hchan : NoHashSet chan) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
     RhometaSCObservedOutcomes space dispatch (evalDropSource chan payload) := by
   rw [rhometta_bridge_certified_scObserved
     (space := space) (dispatch := dispatch)
@@ -11468,26 +11314,14 @@ theorem rhometta_bridge_certified
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
     {obs | ∃ value,
       CertifiedPayloadResult space dispatch payload value ∧
       obs =
         (({value} : Multiset Atom),
           ((), (1 : Multiplicative (Multiset Empty))))} := by
   calc
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅}
+    evalDropQuiescentAccumulators space dispatch chan payload
         =
       {obs |
         obs ∈ RhometaSCObservedOutcomes space dispatch (evalDropSource chan payload) ∧
@@ -11515,13 +11349,7 @@ theorem rhometta_bridge_certified_mem_iff
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty)
     {obs : Multiset Atom × (Unit × ExportBag Empty)} :
     obs ∈
-        {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} ↔
+        evalDropQuiescentAccumulators space dispatch chan payload ↔
       ∃ value,
         CertifiedPayloadResult space dispatch payload value ∧
         obs =
@@ -11539,26 +11367,14 @@ theorem rhometta_bridge_certified_branch_split
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom} :
     ((certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {obs | ∃ value,
           CertifiedPayloadResult space dispatch payload value ∧
           obs =
             (({value} : Multiset Atom),
               ((), (1 : Multiplicative (Multiset Empty))))}) ∧
     (¬ (certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))}) := by
   constructor
   · intro hready
@@ -11577,13 +11393,7 @@ theorem rhometta_bridge_certified_scObserved_branch_split
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom} :
     ((certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {obs |
           obs ∈ RhometaSCObservedOutcomes space dispatch (evalDropSource chan payload) ∧
           ∃ value,
@@ -11592,13 +11402,7 @@ theorem rhometta_bridge_certified_scObserved_branch_split
               (({value} : Multiset Atom),
                 ((), (1 : Multiplicative (Multiset Empty))))}) ∧
     (¬ (certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))}) := by
   exact evalDrop_quiescent_run_eq_certified_scObserved_branch_split
     (space := space) (dispatch := dispatch)
@@ -11616,13 +11420,7 @@ theorem evalDrop_certified_branch_matches_quiescent_run
       reifiedOutcomeOf? (evalDropResidual value) =
         some (({value} : Multiset Atom), ((), (1 : ExportBag Empty))) ∧
       (({value} : Multiset Atom), ((), (1 : ExportBag Empty))) ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅} := by
+        evalDropQuiescentAccumulators space dispatch chan payload := by
   exact ⟨evalDrop_certified_branch hcert,
     reifiedOutcomeOf?_evalDropResidual value,
     evalDropSystem_quiescent_mem_of_certified hcert⟩
@@ -11638,13 +11436,7 @@ theorem evalDrop_certified_branch_matches_sc_quiescent_run
       scReifiedOutcomeOf? (evalDropResidual value) =
         some (({value} : Multiset Atom), ((), (1 : Multiplicative (Multiset Empty)))) ∧
       (({value} : Multiset Atom), ((), (1 : ExportBag Empty))) ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅} := by
+        evalDropQuiescentAccumulators space dispatch chan payload := by
   exact ⟨evalDrop_certified_branch hcert,
     scReifiedOutcomeOf?_evalDropResidual value,
     evalDropSystem_quiescent_mem_of_certified hcert⟩
@@ -11662,13 +11454,7 @@ theorem evalDrop_certified_outcome_matches_sc_quiescent_run
       scReifiedOutcomeOf? q =
         some (({value} : Multiset Atom), ((), (1 : Multiplicative (Multiset Empty)))) ∧
       (({value} : Multiset Atom), ((), (1 : ExportBag Empty))) ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅} := by
+        evalDropQuiescentAccumulators space dispatch chan payload := by
   refine ⟨evalDropResidual value, ?_, ?_, ?_⟩
   · exact evalDrop_certified_value_outcome
       (space := space) (dispatch := dispatch)
@@ -11690,13 +11476,7 @@ theorem evalDrop_certified_star_matches_sc_quiescent_run
       scReifiedOutcomeOf? (evalDropResidual value) =
         some (({value} : Multiset Atom), ((), (1 : Multiplicative (Multiset Empty)))) ∧
       (({value} : Multiset Atom), ((), (1 : ExportBag Empty))) ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅} := by
+        evalDropQuiescentAccumulators space dispatch chan payload := by
   refine ⟨?_, scReifiedOutcomeOf?_evalDropResidual value,
     evalDropSystem_quiescent_mem_of_certified hcert⟩
   refine ⟨RhometaReducesStar.step ?_ (RhometaReducesStar.refl _)⟩
@@ -11712,13 +11492,7 @@ theorem evalDrop_quiescent_run_matches_certified_star
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty)
     (hmem :
       acc' ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅}) :
+        evalDropQuiescentAccumulators space dispatch chan payload) :
     ∃ value,
       CertifiedPayloadResult space dispatch payload value ∧
       Nonempty (RhometaReducesStar space dispatch
@@ -11744,13 +11518,7 @@ theorem evalDrop_quiescent_run_matches_certified_outcome
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty)
     (hmem :
       acc' ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅}) :
+        evalDropQuiescentAccumulators space dispatch chan payload) :
     ∃ q value,
       CertifiedPayloadResult space dispatch payload value ∧
       q ∈ RhometaOutcomes space dispatch (evalDropSource chan payload) ∧
@@ -11774,26 +11542,11 @@ theorem evalDrop_quiescent_run_eq_certified_image
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
     {acc' | ∃ value,
         CertifiedPayloadResult space dispatch payload value ∧
-        acc' = (({value} : Multiset Atom), ((), (1 : ExportBag Empty)))} := by
-  ext acc'
-  constructor
-  · intro hmem
-    exact evalDropSystem_certified_of_quiescent_mem
-      (space := space) (dispatch := dispatch)
-      (chan := chan) (payload := payload) hready hmem
-  · rintro ⟨value, hcert, rfl⟩
-    exact evalDropSystem_quiescent_mem_of_certified
-      (space := space) (dispatch := dispatch)
-      (chan := chan) (payload := payload) hcert
+        acc' = (({value} : Multiset Atom), ((), (1 : ExportBag Empty)))} :=
+  rhometta_bridge_certified hready
 
 /-- Operational-image variant of the drop-shell bridge equality: the abstract quiescent may-set
 is exactly the image of certified operational star branches together with their SC-aware decoded
@@ -11803,13 +11556,7 @@ theorem evalDrop_quiescent_run_eq_certified_star_image
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
     {acc' | ∃ value,
         CertifiedPayloadResult space dispatch payload value ∧
         Nonempty (RhometaReducesStar space dispatch
@@ -11838,13 +11585,7 @@ theorem evalDrop_quiescent_run_mem_iff_certified_star
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty)
     {acc' : Multiset Atom × (Unit × ExportBag Empty)} :
     acc' ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅} ↔
+        evalDropQuiescentAccumulators space dispatch chan payload ↔
       ∃ value,
         CertifiedPayloadResult space dispatch payload value ∧
         Nonempty (RhometaReducesStar space dispatch
@@ -11865,13 +11606,7 @@ theorem evalDrop_quiescent_run_eq_certified_outcome_image
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom}
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty) :
-    {acc' | ∃ s',
-        (∃ n,
-          (s', acc') ∈
-            runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-              (evalDropSource chan payload,
-                ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-        (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+    evalDropQuiescentAccumulators space dispatch chan payload =
     {acc' | ∃ q value,
         CertifiedPayloadResult space dispatch payload value ∧
         q ∈ RhometaOutcomes space dispatch (evalDropSource chan payload) ∧
@@ -11900,13 +11635,7 @@ theorem evalDrop_quiescent_run_mem_iff_certified_outcome
     (hready : (certifiedPayloadReified space dispatch payload).Nonempty)
     {acc' : Multiset Atom × (Unit × ExportBag Empty)} :
     acc' ∈
-        {acc' | ∃ s',
-            (∃ n,
-              (s', acc') ∈
-                runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                  (evalDropSource chan payload,
-                    ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-            (evalDropSystem space dispatch chan payload).enabled s' = ∅} ↔
+        evalDropQuiescentAccumulators space dispatch chan payload ↔
       ∃ q value,
         CertifiedPayloadResult space dispatch payload value ∧
         q ∈ RhometaOutcomes space dispatch (evalDropSource chan payload) ∧
@@ -11926,13 +11655,7 @@ theorem evalDrop_quiescent_run_eq_certified_star_branch_split
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom} :
     ((certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {acc' | ∃ value,
             CertifiedPayloadResult space dispatch payload value ∧
             Nonempty (RhometaReducesStar space dispatch
@@ -11941,13 +11664,7 @@ theorem evalDrop_quiescent_run_eq_certified_star_branch_split
               some (({value} : Multiset Atom), ((), (1 : Multiplicative (Multiset Empty)))) ∧
             acc' = (({value} : Multiset Atom), ((), (1 : ExportBag Empty)))}) ∧
     (¬ (certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))}) := by
   constructor
   · intro hready
@@ -11967,13 +11684,7 @@ theorem evalDrop_quiescent_run_eq_certified_outcome_branch_split
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom} :
     ((certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {acc' | ∃ q value,
             CertifiedPayloadResult space dispatch payload value ∧
             q ∈ RhometaOutcomes space dispatch (evalDropSource chan payload) ∧
@@ -11981,13 +11692,7 @@ theorem evalDrop_quiescent_run_eq_certified_outcome_branch_split
               some (({value} : Multiset Atom), ((), (1 : Multiplicative (Multiset Empty)))) ∧
             acc' = (({value} : Multiset Atom), ((), (1 : ExportBag Empty)))}) ∧
     (¬ (certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))}) := by
   constructor
   · intro hready
@@ -12007,34 +11712,14 @@ theorem evalDrop_quiescent_run_eq_branch_split
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom} :
     ((certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {acc' | ∃ value,
             CertifiedPayloadResult space dispatch payload value ∧
             acc' = (({value} : Multiset Atom), ((), (1 : ExportBag Empty)))}) ∧
     (¬ (certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
-        {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))}) := by
-  constructor
-  · intro hready
-    exact evalDrop_quiescent_run_eq_certified_image
-      (space := space) (dispatch := dispatch)
-      (chan := chan) (payload := payload) hready
-  · intro hready
-    exact evalDropSystem_quiescent_eq_self_of_empty
-      (space := space) (dispatch := dispatch)
-      (chan := chan) (payload := payload) hready
+      evalDropQuiescentAccumulators space dispatch chan payload =
+        {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))}) :=
+  rhometta_bridge_certified_branch_split
 
 /-- Witness-free branch split for the drop-shell bridge: the ready branch is the
 folded reified payload frontier, while the empty-frontier branch keeps the
@@ -12043,22 +11728,10 @@ theorem evalDrop_quiescent_run_eq_reified_fold_branch_split
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom} :
     ((certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         foldOutcomesΩ [certifiedPayloadReified space dispatch payload]) ∧
     (¬ (certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))}) := by
   constructor
   · intro hready
@@ -12077,22 +11750,10 @@ theorem rhometta_bridge
     {space : Space} {dispatch : GroundedDispatch}
     {chan : Pattern} {payload : Atom} :
     ((certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         foldOutcomesΩ [certifiedPayloadReified space dispatch payload]) ∧
     (¬ (certifiedPayloadReified space dispatch payload).Nonempty →
-      {acc' | ∃ s',
-          (∃ n,
-            (s', acc') ∈
-              runOutcomes (evalDropSystem space dispatch chan payload) allPol n
-                (evalDropSource chan payload,
-                  ((0 : Multiset Atom), (1 : Unit × ExportBag Empty)))) ∧
-          (evalDropSystem space dispatch chan payload).enabled s' = ∅} =
+      evalDropQuiescentAccumulators space dispatch chan payload =
         {((0 : Multiset Atom), (1 : Unit × ExportBag Empty))}) :=
   evalDrop_quiescent_run_eq_reified_fold_branch_split
 

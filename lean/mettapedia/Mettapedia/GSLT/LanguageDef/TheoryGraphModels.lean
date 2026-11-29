@@ -39,6 +39,8 @@ universe uSignature uSignatureHom uSentence uModel uModelHom
 
 /-! ## Theory nodes over model-valued institutions -/
 
+-- The component categories use these universes separately, while the object type uses their maximum.
+set_option linter.checkUnivs false in
 /-- The theory graph over model-valued institutions: closed theories of the
 consequence images, as a Grothendieck construction.  The projection to the
 consequence-level theory graph is `Grothendieck.pre`. -/
@@ -258,6 +260,8 @@ abbrev modelsPseudofunctor :
       Cat.{uModelHom, uModel} :=
   modelsOf.{uSignature, uSignatureHom, uSentence, uModel, uModelHom}.toPseudofunctor'
 
+-- The base and model fibers use separate universes inside this total category.
+set_option linter.checkUnivs false in
 /-- Satisfying models over the theory graph: the contravariant Grothendieck
 construction of `modelsOf`.  Objects are a node with a satisfying model;
 an arrow over `f : X ⟶ Y` is a model morphism into the reduct along `f`. -/

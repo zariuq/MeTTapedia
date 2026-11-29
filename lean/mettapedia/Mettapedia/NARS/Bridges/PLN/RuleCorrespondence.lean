@@ -1,4 +1,5 @@
 import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+import Mettapedia.ProbabilityTheory.TermLogic.MiddleTerm
 import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
 import Mettapedia.NARS.TruthFunctions
 import Mettapedia.NARS.Bridges.PLN.EvidenceTranslation
@@ -213,41 +214,64 @@ theorem plnNarsRuleBridgeBundle : PLNNARSRuleBridgeBundle := by
   refine ⟨weightTransformBundle, ruleCorrespondenceBundle,
     revisionCoherenceBundle, informativenessAdjunctionBundle⟩
 
-/-! ## The strength × confidence comparison of arXiv:2412.19524
+/-! ## NAL as the middle-term identity with defaulted term probabilities
 
-Goertzel, *PLN and NARS often yield similar strength × confidence*
-(arXiv:2412.19524), compares the two systems by the product of strength and
-confidence.  The frequency and confidence formulas below are the ones of that
-comparison; they differ from the deduction of `Mettapedia.NARS.TruthFunctions`
-(`truthDeduction`, frequency `f₁ f₂`), which follows the NARS library.
+Each first-order rule computes `P(C | A) = c f + (1 − c) q`
+(`Mettapedia.ProbabilityTheory.TermLogic.condProb_eq_rule_of_condIndep`); for induction `c = s / (s + κ)` with
+`s = P(A | B)` and `κ` the size ratio (`condProb_eq_odds_form`). NAL's induction puts its evidential horizon `k`
+where `κ` stands and `1/2` where the base rate `q` stands, and reports the expectation `c f + (1 − c) / 2`. Hence
+its expectation differs from PLN's strength by exactly `(c_κ − c_k)(f − q) + (1 − c_k)(q − 1/2)`
+(`ruleValue_sub_nalExpectation`), and equals `P(C | A)` in every context where the size ratio is `k` and the base
+rate outside the middle term is `1/2` (`condProb_eq_nalInductionExpectation`).
+
+A NAL truth value `⟨f, c⟩` stands for the frequency interval `[f c, 1 − c (1 − f)]`; its product `f c` ("power")
+is the interval's lower end, not its expectation. The deduction of Wang (1995),
+`⟨f₁ f₂ / (f₁ + f₂ − f₁ f₂), c₁ c₂ (f₁ + f₂ − f₁ f₂)⟩`, has power `f₁ f₂ c₁ c₂` by construction
+(`wang1995DeductionPower_eq`); the current NAL deduction is `⟨f₁ f₂, f₁ f₂ c₁ c₂⟩` (`Mettapedia.NARS.TruthFunctions`).
+
+References: Goertzel, *The Mathematical Relationship Between PLN and NARS* (2026), Theorem 4.3 and Appendix A;
+Wang, *Non-Axiomatic Reasoning System* (1995); Wang, *Non-Axiomatic Logic* (2013).
 -/
 
-/-- Deduction frequency of the arXiv:2412.19524 comparison. -/
-noncomputable def narsDeductionFrequency (f1 f2 : ℝ) : ℝ :=
+open Mettapedia.ProbabilityTheory Mettapedia.ProbabilityTheory.TermLogic MeasureTheory
+
+/-- NAL's expectation of a truth value `⟨f, c⟩`: `c f + (1 − c) / 2`. -/
+noncomputable def nalExpectation (f c : ℝ) : ℝ := c * f + (1 - c) / 2
+
+/-- The confidence of NAL's induction from the premise frequency `s` about the subject, horizon `k`: `s / (s + k)`. -/
+noncomputable def nalInductionConfidence (s k : ℝ) : ℝ := s / (s + k)
+
+/-- **The exact gap between PLN's rule and NAL's expectation.** With the rule's weight `c_κ` and base rate `q`, and
+NAL's confidence `c_k`: `(c_κ f + (1 − c_κ) q) − (c_k f + (1 − c_k)/2) = (c_κ − c_k)(f − q) + (1 − c_k)(q − 1/2)`. -/
+theorem ruleValue_sub_nalExpectation (cκ ck f q : ℝ) :
+    ruleValue cκ f q - nalExpectation f ck = (cκ - ck) * (f - q) + (1 - ck) * (q - 1 / 2) := by
+  unfold ruleValue nalExpectation
+  ring
+
+/-- **NAL's induction is exact where its defaults are true.** If the middle term screens the subject off from the
+predicate, the size ratio `μ(A \ B) / μ(B)` equals the horizon `k`, and the base rate outside the middle term is
+`1/2`, then NAL's induction expectation from the premises `P(A | B)` and `P(C | B)` is `P(C | A)`. -/
+theorem condProb_eq_nalInductionExpectation {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] {A B C : Set Ω} (hB : MeasurableSet B) (hBpos : μ.real B ≠ 0) (hA : μ.real A ≠ 0)
+    (hin : CondIndepGiven μ A C B) (hout : CondIndepGiven μ A C Bᶜ) {k : ℝ} (hk : sizeRatio μ A B = k)
+    (hq : condProb μ C Bᶜ = 1 / 2) :
+    condProb μ C A = nalExpectation (condProb μ C B) (nalInductionConfidence (condProb μ A B) k) := by
+  rw [condProb_eq_rule_of_condIndep μ hB hA hin hout, condProb_eq_odds_form μ A hB hBpos, hk, hq]
+  unfold nalExpectation nalInductionConfidence
+  ring
+
+/-- The deduction frequency of Wang (1995). -/
+noncomputable def wang1995DeductionFrequency (f1 f2 : ℝ) : ℝ :=
   f1 * f2 / (f1 + f2 - f1 * f2)
 
-/-- Deduction confidence of the arXiv:2412.19524 comparison. -/
-noncomputable def narsDeductionConfidence (f1 f2 c1 c2 : ℝ) : ℝ :=
+/-- The deduction confidence of Wang (1995). -/
+noncomputable def wang1995DeductionConfidence (f1 f2 c1 c2 : ℝ) : ℝ :=
   c1 * c2 * (f1 + f2 - f1 * f2)
 
-/-- Strength × confidence ("power") of that deduction. -/
-noncomputable def narsDeductionPower (f1 f2 c1 c2 : ℝ) : ℝ :=
-  narsDeductionFrequency f1 f2 * narsDeductionConfidence f1 f2 c1 c2
-
-/-- The power simplifies to `f₁ f₂ c₁ c₂`, the product form of PLN's simplified
-    deduction. -/
-theorem nars_power_eq (f1 f2 c1 c2 : ℝ) (h : f1 + f2 - f1 * f2 ≠ 0) :
-    narsDeductionPower f1 f2 c1 c2 = f1 * f2 * c1 * c2 := by
-  unfold narsDeductionPower narsDeductionFrequency narsDeductionConfidence
+/-- The power (frequency × confidence) of Wang's 1995 deduction is `f₁ f₂ c₁ c₂`, by construction. -/
+theorem wang1995DeductionPower_eq (f1 f2 c1 c2 : ℝ) (h : f1 + f2 - f1 * f2 ≠ 0) :
+    wang1995DeductionFrequency f1 f2 * wang1995DeductionConfidence f1 f2 c1 c2 = f1 * f2 * c1 * c2 := by
+  unfold wang1995DeductionFrequency wang1995DeductionConfidence
   field_simp [h]
-
-/-- Under equal strength/frequency and confidence, PLN and NARS give the same power. -/
-theorem pln_nars_power_agreement (s c : ℝ) (h : s + s - s*s ≠ 0) :
-    -- PLN power (simplified): s * s * c * c
-    Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation.plnDeductionSimplified s s * c * c =
-    -- NARS power: also s * s * c * c
-    narsDeductionPower s s c c := by
-  unfold Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation.plnDeductionSimplified
-  rw [nars_power_eq s s c c h]
 
 end Mettapedia.NARS.Bridges.PLN.RuleCorrespondence

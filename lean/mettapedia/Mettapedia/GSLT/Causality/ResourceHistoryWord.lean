@@ -6,14 +6,21 @@ import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 /-!
 # Complete resource histories are determined by their firing words
 
-For a fixed resource system and initial marking, an ordered word of actual
-instances determines every intermediate marking and the complete occurrence
-path. No endpoint-only observation has this property in general.
+For a fixed resource system (multiset rewriting / contextual Petri net with read
+arcs: Meseguer & Montanari 1990, *Petri nets are monoids*, Information and
+Computation 88(2), 105–155; Montanari & Rossi 1995 / Baldan, Corradini &
+Montanari 2001, *Contextual Petri Nets, Asymmetric Event Structures, and
+Processes*, Information and Computation 171(1), 1–49) and initial marking, an
+ordered word of actual instances determines every intermediate marking and the
+complete occurrence path (Winskel & Nielsen 1995, *Models for Concurrency*,
+Handbook of Logic in Computer Science, Vol. 4). No endpoint-only observation
+has this property in general.
 
 `System.replayWord` checks one supplied word from a supplied marking. The
 marking is replay data, not native authority and not a WorldStep realization.
-The causal observation of a recovered path is `Trace.mk` on
-`System.concurrency.tiles`.
+The causal observation of a recovered path is the Mazurkiewicz trace `Trace.mk`
+on `System.concurrency.tiles` (Mazurkiewicz 1977, *Concurrent program schemes
+and their interpretations*; Mazurkiewicz 1987, *Trace theory*, LNCS 255).
 -/
 
 set_option autoImplicit false
@@ -168,30 +175,34 @@ theorem replayWord_cons_enabled (entry : S.Entry) (rest : List S.Entry) (source 
   · next flag => exact nomatch (flag.symm.trans enabled)
   · cases S.replayWord rest (S.fire source entry.2) <;> rfl
 
+private theorem replayWord_cons_eq_some (entry : S.Entry) (rest : List S.Entry) (source : Multiset R)
+    (recovered : Σ target : Multiset R, OccurrencePath S.presentation source target)
+    (replayed : S.replayWord (entry :: rest) source = some recovered) :
+    ∃ (enabled : S.Enables source entry.2)
+      (tail : Σ target : Multiset R, OccurrencePath S.presentation (S.fire source entry.2) target),
+      S.replayWord rest (S.fire source entry.2) = some tail ∧
+      recovered = ⟨tail.1, .cons ⟨entry.1, ⟨entry.2, enabled, rfl⟩⟩ tail.2⟩ := by
+  cases flag : S.enabledB source entry with
+  | false =>
+      rw [S.replayWord_cons_disabled entry rest source flag] at replayed
+      cases replayed
+  | true =>
+      rw [S.replayWord_cons_enabled entry rest source flag] at replayed
+      cases continued : S.replayWord rest (S.fire source entry.2) with
+      | none => rw [continued] at replayed; cases replayed
+      | some tail =>
+          rw [continued] at replayed
+          cases Option.some.inj replayed
+          exact ⟨(S.enabledB_iff source entry).mp flag, tail, rfl, rfl⟩
+
 /-- A successful replay returns the supplied word, duplicates included. -/
 theorem replayWord_entries : ∀ (word : List S.Entry) (source : Multiset R)
     (recovered : Σ target : Multiset R, OccurrencePath S.presentation source target),
     S.replayWord word source = some recovered → S.pathEntries recovered.2 = word
-  | [], source, recovered, replayed => by
-      rw [replayWord_nil] at replayed
-      cases replayed
-      rfl
+  | [], _, _, replayed => by cases Option.some.inj replayed; rfl
   | entry :: rest, source, recovered, replayed => by
-      cases flag : S.enabledB source entry with
-      | false =>
-          rw [S.replayWord_cons_disabled entry rest source flag] at replayed
-          cases replayed
-      | true =>
-          rw [S.replayWord_cons_enabled entry rest source flag] at replayed
-          cases continued : S.replayWord rest (S.fire source entry.2) with
-          | none =>
-              rw [continued] at replayed
-              cases replayed
-          | some tail =>
-              rw [continued] at replayed
-              cases replayed
-              exact congrArg (entry :: ·)
-                (replayWord_entries rest (S.fire source entry.2) tail continued)
+      obtain ⟨_, tail, continued, rfl⟩ := S.replayWord_cons_eq_some entry rest source recovered replayed
+      exact congrArg (entry :: ·) (replayWord_entries rest (S.fire source entry.2) tail continued)
 
 /-- A successful replay is a firing from the supplied marking. -/
 theorem replayWord_sound (word : List S.Entry) (source : Multiset R)
@@ -352,6 +363,46 @@ theorem causalReadout_suffix_tile {source target : Multiset R}
       EventConcurrency.Trace.append_mk (T := S.concurrency.tiles)
         (pair.swapped S.concurrency) post
 
+private theorem replayWord_append_some {earlier later : List S.Entry} {source middle target : Multiset R}
+    {leftPath : OccurrencePath S.presentation source middle}
+    {rightPath : OccurrencePath S.presentation middle target}
+    (hleft : S.replayWord earlier source = some ⟨middle, leftPath⟩)
+    (hright : S.replayWord later middle = some ⟨target, rightPath⟩) :
+    S.replayWord (earlier ++ later) source = some ⟨target, leftPath.append rightPath⟩ := by
+  rw [S.replayWord_append, hleft]
+  change (S.replayWord later middle).map (fun r => (⟨r.1, leftPath.append r.2⟩ :
+    Σ t : Multiset R, OccurrencePath S.presentation source t)) = _
+  rw [hright]; rfl
+
+private theorem pathEntries_swapped {source : Multiset R} (pair : S.concurrency.Pair source) :
+    S.pathEntries (pair.swapped S.concurrency) =
+      [⟨pair.second.site, S.inst pair.second⟩, ⟨pair.first.site, S.inst pair.first⟩] :=
+  (S.pathEntries_cast (S.concurrency.close pair.independent).symm
+    (.cons (EventConcurrency.Concurrency.occ pair.second)
+      (.cons (EventConcurrency.Concurrency.occ (S.concurrency.residual
+          (S.concurrency.symm pair.independent)))
+        (.refl (P := S.presentation) _)))).trans rfl
+
+private theorem replayWord_pair_conflict (source : Multiset R) (first second : S.Entry)
+    (h1 : S.Enables source first.2) (h2 : S.Enables source second.2)
+    (h12 : ¬ S.Enables (S.fire source first.2) second.2)
+    (h21 : ¬ S.Enables (S.fire source second.2) first.2) :
+    (S.replayWord [first] source).isSome = true ∧
+      (S.replayWord [second] source).isSome = true ∧
+      S.replayWord [first, second] source = none ∧
+      S.replayWord [second, first] source = none := by
+  have f1 : S.enabledB source first = true := (S.enabledB_iff source first).mpr h1
+  have f2 : S.enabledB source second = true := (S.enabledB_iff source second).mpr h2
+  have d12 : S.enabledB (S.fire source first.2) second = false :=
+    Bool.eq_false_iff.mpr fun h => h12 ((S.enabledB_iff _ _).mp h)
+  have d21 : S.enabledB (S.fire source second.2) first = false :=
+    Bool.eq_false_iff.mpr fun h => h21 ((S.enabledB_iff _ _).mp h)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [S.replayWord_cons_enabled _ _ _ f1, S.replayWord_nil]; rfl
+  · rw [S.replayWord_cons_enabled _ _ _ f2, S.replayWord_nil]; rfl
+  · rw [S.replayWord_cons_enabled _ _ _ f1, S.replayWord_cons_disabled _ _ _ d12]; rfl
+  · rw [S.replayWord_cons_enabled _ _ _ f2, S.replayWord_cons_disabled _ _ _ d21]; rfl
+
 end System
 
 end Mettapedia.GSLT.Causality.ResourceInteraction
@@ -387,14 +438,7 @@ theorem persistent_forward_entries :
 theorem persistent_reverse_entries :
     persistentReceiver.pathEntries (persistentPair.swapped persistentReceiver.concurrency) =
       persistentReverse :=
-  Eq.trans
-    (persistentReceiver.pathEntries_cast
-      (persistentReceiver.concurrency.close persistentPair.independent).symm
-      (.cons (Concurrency.occ persistentPair.second)
-        (.cons (Concurrency.occ (persistentReceiver.concurrency.residual
-            (persistentReceiver.concurrency.symm persistentPair.independent)))
-          (.refl (P := persistentReceiver.presentation) _))))
-    rfl
+  persistentReceiver.pathEntries_swapped persistentPair
 
 /-- The two message orders are different words, both replay, and one observation. -/
 theorem persistent_receiver_orders :
@@ -410,51 +454,20 @@ theorem persistent_receiver_orders :
       EventConcurrency.Trace.mk_sound (.tile (T := persistentReceiver.concurrency.tiles) persistentPair)⟩
   · intro same
     obtain ⟨head, _⟩ := List.cons.inj same
-    obtain ⟨_, instances⟩ := Sigma.mk.inj_iff.mp head
-    exact absurd (eq_of_heq instances) (by decide : (1 : ℕ) ≠ 2)
-  · rw [← persistent_forward_entries]
-    exact persistentReceiver.replayWord_of_path _
-  · rw [← persistent_reverse_entries]
-    exact persistentReceiver.replayWord_of_path _
+    exact absurd (eq_of_heq (Sigma.mk.inj_iff.mp head).2) (by decide : (1 : ℕ) ≠ 2)
+  · rw [← persistent_forward_entries]; exact persistentReceiver.replayWord_of_path _
+  · rw [← persistent_reverse_entries]; exact persistentReceiver.replayWord_of_path _
 
 /-- One linear receiver can take either message, and cannot take the other afterwards. -/
 theorem linear_conflict_refuses_second :
     (linearReceiver.replayWord [⟨(), take 1⟩] twoMessages).isSome = true ∧
       (linearReceiver.replayWord [⟨(), take 2⟩] twoMessages).isSome = true ∧
       linearReceiver.replayWord [⟨(), take 1⟩, ⟨(), take 2⟩] twoMessages = none ∧
-      linearReceiver.replayWord [⟨(), take 2⟩, ⟨(), take 1⟩] twoMessages = none := by
-  have firstFlag : linearReceiver.enabledB twoMessages ⟨(), take 1⟩ = true :=
-    (linearReceiver.enabledB_iff twoMessages ⟨(), take 1⟩).mpr linear_receiver_takes_one.1
-  have secondFlag : linearReceiver.enabledB twoMessages ⟨(), take 2⟩ = true :=
-    (linearReceiver.enabledB_iff twoMessages ⟨(), take 2⟩).mpr (by
-      unfold System.Enables
-      decide)
-  have secondDisabled : linearReceiver.enabledB
-      (linearReceiver.fire twoMessages (take 1)) ⟨(), take 2⟩ = false := by
-    cases flag : linearReceiver.enabledB (linearReceiver.fire twoMessages (take 1)) ⟨(), take 2⟩ with
-    | false => rfl
-    | true =>
-        exact (linear_receiver_takes_one.2
-          ((linearReceiver.enabledB_iff _ _).mp flag)).elim
-  have firstDisabled : linearReceiver.enabledB
-      (linearReceiver.fire twoMessages (take 2)) ⟨(), take 1⟩ = false := by
-    cases flag : linearReceiver.enabledB (linearReceiver.fire twoMessages (take 2)) ⟨(), take 1⟩ with
-    | false => rfl
-    | true =>
-        exact (linearReceiver.disabled_after twoMessages (take 2) (take 1) Res.receiver
-          (by decide) (by decide) (by decide) (by decide)
-          ((linearReceiver.enabledB_iff _ _).mp flag)).elim
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [linearReceiver.replayWord_cons_enabled _ _ _ firstFlag, linearReceiver.replayWord_nil]
-    rfl
-  · rw [linearReceiver.replayWord_cons_enabled _ _ _ secondFlag, linearReceiver.replayWord_nil]
-    rfl
-  · rw [linearReceiver.replayWord_cons_enabled _ _ _ firstFlag,
-      linearReceiver.replayWord_cons_disabled _ _ _ secondDisabled]
-    rfl
-  · rw [linearReceiver.replayWord_cons_enabled _ _ _ secondFlag,
-      linearReceiver.replayWord_cons_disabled _ _ _ firstDisabled]
-    rfl
+      linearReceiver.replayWord [⟨(), take 2⟩, ⟨(), take 1⟩] twoMessages = none :=
+  linearReceiver.replayWord_pair_conflict twoMessages ⟨(), take 1⟩ ⟨(), take 2⟩
+    linear_receiver_takes_one.1 (by unfold System.Enables; decide) linear_receiver_takes_one.2
+    (linearReceiver.disabled_after twoMessages (take 2) (take 1) Res.receiver
+      (by decide) (by decide) (by decide) (by decide))
 
 /-- Each equation answers the one call. The two-step word is refused. The site
 lists agree, and the descended instance grade keeps the answers apart. -/
@@ -474,63 +487,18 @@ theorem equation_alternatives_stay_distinct :
                   recovered1.2 = 1 ∧
                 (space.instanceValuation (fun {_site} (i : space.Instance _site) => (i : ℕ))).onPath
                     recovered2.2 = 2 := by
-  have enabled1 : space.enabledB oneCallTwoEquations (ExplorationControls.spaceEntry 1) = true :=
-    (space.enabledB_iff oneCallTwoEquations (ExplorationControls.spaceEntry 1)).mpr (by
-      unfold System.Enables
-      decide)
-  have enabled2 : space.enabledB oneCallTwoEquations (ExplorationControls.spaceEntry 2) = true :=
-    (space.enabledB_iff oneCallTwoEquations (ExplorationControls.spaceEntry 2)).mpr (by
-      unfold System.Enables
-      decide)
-  have secondDisabled : space.enabledB
-      (space.fire oneCallTwoEquations (ExplorationControls.spaceEntry 1).2)
-      (ExplorationControls.spaceEntry 2) = false := by
-    cases flag : space.enabledB
-        (space.fire oneCallTwoEquations (ExplorationControls.spaceEntry 1).2)
-        (ExplorationControls.spaceEntry 2) with
-    | false => rfl
-    | true =>
-        exact (equations_are_alternatives.2 ((space.enabledB_iff _ _).mp flag)).elim
-  have firstDisabled : space.enabledB
-      (space.fire oneCallTwoEquations (ExplorationControls.spaceEntry 2).2)
-      (ExplorationControls.spaceEntry 1) = false := by
-    cases flag : space.enabledB
-        (space.fire oneCallTwoEquations (ExplorationControls.spaceEntry 2).2)
-        (ExplorationControls.spaceEntry 1) with
-    | false => rfl
-    | true =>
-        exact (space.disabled_after oneCallTwoEquations (answerBy 2) (answerBy 1) SpaceRes.call
-          (by decide) (by decide) (by decide) (by decide)
-          ((space.enabledB_iff _ _).mp flag)).elim
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [space.replayWord_cons_enabled _ _ _ enabled1, space.replayWord_nil]
-    rfl
-  · rw [space.replayWord_cons_enabled _ _ _ enabled2, space.replayWord_nil]
-    rfl
-  · rw [space.replayWord_cons_enabled _ _ _ enabled1,
-      space.replayWord_cons_disabled _ _ _ secondDisabled]
-    rfl
-  · rw [space.replayWord_cons_enabled _ _ _ enabled2,
-      space.replayWord_cons_disabled _ _ _ firstDisabled]
-    rfl
-  · intro recovered1 recovered2 replay1 replay2
-    have entries1 := space.replayWord_entries _ _ recovered1 replay1
-    have entries2 := space.replayWord_entries _ _ recovered2 replay2
-    have sites1 : OccurrencePath.sites recovered1.2 = [()] := by
-      rw [space.sites_eq_entries, entries1]
-      rfl
-    have sites2 : OccurrencePath.sites recovered2.2 = [()] := by
-      rw [space.sites_eq_entries, entries2]
-      rfl
-    have grade1 :
-        (space.instanceValuation (fun {_site} (i : space.Instance _site) => (i : ℕ))).onPath
-            recovered1.2 = 1 :=
-      Eq.trans (space.instanceValuation_onPath _ recovered1.2) (by rw [entries1]; rfl)
-    have grade2 :
-        (space.instanceValuation (fun {_site} (i : space.Instance _site) => (i : ℕ))).onPath
-            recovered2.2 = 2 :=
-      Eq.trans (space.instanceValuation_onPath _ recovered2.2) (by rw [entries2]; rfl)
-    exact ⟨sites1.trans sites2.symm, grade1, grade2⟩
+  obtain ⟨h1, h2, h12, h21⟩ := space.replayWord_pair_conflict oneCallTwoEquations
+    (ExplorationControls.spaceEntry 1) (ExplorationControls.spaceEntry 2)
+    (by unfold System.Enables; decide) (by unfold System.Enables; decide)
+    equations_are_alternatives.2
+    (space.disabled_after oneCallTwoEquations (answerBy 2) (answerBy 1) SpaceRes.call
+      (by decide) (by decide) (by decide) (by decide))
+  refine ⟨h1, h2, h12, h21, fun recovered1 recovered2 replay1 replay2 => ?_⟩
+  have entries1 := space.replayWord_entries _ _ recovered1 replay1
+  have entries2 := space.replayWord_entries _ _ recovered2 replay2
+  refine ⟨by rw [space.sites_eq_entries, space.sites_eq_entries, entries1, entries2]; rfl,
+    (space.instanceValuation_onPath _ recovered1.2).trans (by rw [entries1]; rfl),
+    (space.instanceValuation_onPath _ recovered2.2).trans (by rw [entries2]; rfl)⟩
 
 /-- Two calls fire the same equation twice. The recovered word keeps both occurrences. -/
 theorem duplicate_answer_occurrences :
@@ -620,21 +588,13 @@ def leftKey : Key := [1]
 def rightKey : Key := [2]
 def threeRows : Multiset Key := {token, leftKey, rightKey}
 
-def leftRead : Footprint leftKey where
-  takes := []
-  reads := [token]
-  outputs := 1
-  own_once := by decide
-  not_read := by decide
-  takes_apart := by intro _ member; cases member
+private def mkFootprint (site : Key) (takes reads : List Key) (outputs : ℕ)
+    (own_once : site ∉ takes := by decide) (not_read : site ∉ reads := by decide)
+    (takes_apart : ∀ taken ∈ takes, taken ∉ reads := by decide) : Footprint site :=
+  ⟨takes, reads, outputs, own_once, not_read, takes_apart⟩
 
-def rightRead : Footprint rightKey where
-  takes := []
-  reads := [token]
-  outputs := 1
-  own_once := by decide
-  not_read := by decide
-  takes_apart := by intro _ member; cases member
+def leftRead : Footprint leftKey := mkFootprint leftKey [] [token] 1
+def rightRead : Footprint rightKey := mkFootprint rightKey [] [token] 1
 
 def readForward : List ground.Entry := [step leftRead, step rightRead]
 def readReverse : List ground.Entry := [step rightRead, step leftRead]
@@ -650,13 +610,7 @@ theorem read_forward_entries :
 
 theorem read_reverse_entries :
     ground.pathEntries (readPair.swapped ground.concurrency) = readReverse :=
-  Eq.trans
-    (ground.pathEntries_cast (ground.concurrency.close readPair.independent).symm
-      (.cons (Concurrency.occ readPair.second)
-        (.cons (Concurrency.occ (ground.concurrency.residual
-            (ground.concurrency.symm readPair.independent)))
-          (.refl (P := ground.presentation) _))))
-    rfl
+  ground.pathEntries_swapped readPair
 
 /-- The residual of the right read keeps the right selected-row key. -/
 theorem read_residual_keeps_key :
@@ -674,108 +628,37 @@ theorem shared_reads_one_trace :
         some ⟨_, readPair.swapped ground.concurrency⟩ ∧
       ground.causalReadout (readPair.route ground.concurrency) =
         ground.causalReadout (readPair.swapped ground.concurrency) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_,
-      EventConcurrency.Trace.mk_sound (.tile (T := ground.concurrency.tiles) readPair)⟩
-  · exact (ground.sites_eq_entries _).trans
-      ((congrArg (fun entries => entries.map Sigma.fst) read_forward_entries).trans rfl)
-  · exact (ground.sites_eq_entries _).trans
-      ((congrArg (fun entries => entries.map Sigma.fst) read_reverse_entries).trans rfl)
-  · intro same
-    obtain ⟨head, _⟩ := List.cons.inj same
-    obtain ⟨sites, _⟩ := Sigma.mk.inj_iff.mp head
-    change ([1] : List ℕ) = [2] at sites
-    exact absurd sites (by decide)
-  · rw [← read_forward_entries]
-    exact ground.replayWord_of_path _
-  · rw [← read_reverse_entries]
-    exact ground.replayWord_of_path _
+  refine ⟨(ground.sites_eq_entries _).trans (by rw [read_forward_entries]; rfl),
+    (ground.sites_eq_entries _).trans (by rw [read_reverse_entries]; rfl), ?_,
+    by rw [← read_forward_entries]; exact ground.replayWord_of_path _,
+    by rw [← read_reverse_entries]; exact ground.replayWord_of_path _,
+    EventConcurrency.Trace.mk_sound (.tile (T := ground.concurrency.tiles) readPair)⟩
+  intro same
+  obtain ⟨sites, _⟩ := Sigma.mk.inj_iff.mp (List.cons.inj same).1
+  change ([1] : List ℕ) = [2] at sites
+  exact absurd sites (by decide)
 
-def leftTake : Footprint leftKey where
-  takes := [token]
-  reads := []
-  outputs := 1
-  own_once := by decide
-  not_read := by decide
-  takes_apart := by
-    intro taken member
-    simp at member
-    subst member
-    decide
-
-def rightTake : Footprint rightKey where
-  takes := [token]
-  reads := []
-  outputs := 1
-  own_once := by decide
-  not_read := by decide
-  takes_apart := by
-    intro taken member
-    simp at member
-    subst member
-    decide
+def leftTake : Footprint leftKey := mkFootprint leftKey [token] [] 1
+def rightTake : Footprint rightKey := mkFootprint rightKey [token] [] 1
 
 /-- Each take can fire. The shared row is then gone, so the other take is refused. -/
 theorem competing_takes_refuse_second :
     (ground.replayWord [step leftTake] threeRows).isSome = true ∧
       (ground.replayWord [step rightTake] threeRows).isSome = true ∧
       ground.replayWord [step leftTake, step rightTake] threeRows = none ∧
-      ground.replayWord [step rightTake, step leftTake] threeRows = none := by
-  have leftFlag : ground.enabledB threeRows (step leftTake) = true :=
-    (ground.enabledB_iff threeRows (step leftTake)).mpr (by unfold System.Enables; decide)
-  have rightFlag : ground.enabledB threeRows (step rightTake) = true :=
-    (ground.enabledB_iff threeRows (step rightTake)).mpr (by unfold System.Enables; decide)
-  have rightDisabled : ground.enabledB
-      (ground.fire threeRows (step leftTake).2) (step rightTake) = false := by
-    cases flag : ground.enabledB (ground.fire threeRows (step leftTake).2) (step rightTake) with
-    | false => rfl
-    | true =>
-        exact (ground.disabled_after threeRows (step leftTake).2 rightTake token
-          (by decide) (by decide) (by decide) (by decide)
-          ((ground.enabledB_iff _ _).mp flag)).elim
-  have leftDisabled : ground.enabledB
-      (ground.fire threeRows (step rightTake).2) (step leftTake) = false := by
-    cases flag : ground.enabledB (ground.fire threeRows (step rightTake).2) (step leftTake) with
-    | false => rfl
-    | true =>
-        exact (ground.disabled_after threeRows (step rightTake).2 leftTake token
-          (by decide) (by decide) (by decide) (by decide)
-          ((ground.enabledB_iff _ _).mp flag)).elim
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [ground.replayWord_cons_enabled _ _ _ leftFlag, ground.replayWord_nil]
-    rfl
-  · rw [ground.replayWord_cons_enabled _ _ _ rightFlag, ground.replayWord_nil]
-    rfl
-  · rw [ground.replayWord_cons_enabled _ _ _ leftFlag,
-      ground.replayWord_cons_disabled _ _ _ rightDisabled]
-    rfl
-  · rw [ground.replayWord_cons_enabled _ _ _ rightFlag,
-      ground.replayWord_cons_disabled _ _ _ leftDisabled]
-    rfl
+      ground.replayWord [step rightTake, step leftTake] threeRows = none :=
+  ground.replayWord_pair_conflict threeRows (step leftTake) (step rightTake)
+    (by unfold System.Enables; decide) (by unfold System.Enables; decide)
+    (ground.disabled_after threeRows leftTake rightTake token (by decide) (by decide) (by decide) (by decide))
+    (ground.disabled_after threeRows rightTake leftTake token (by decide) (by decide) (by decide) (by decide))
 
 def startKey : Key := [0]
 def madeToken : Key := [0, 0]
 def madeExec : Key := [0, 1]
 def startRows : Multiset Key := {startKey}
 
-def startFiring : Footprint startKey where
-  takes := []
-  reads := []
-  outputs := 2
-  own_once := by decide
-  not_read := by decide
-  takes_apart := by intro _ member; cases member
-
-def nextFiring : Footprint madeExec where
-  takes := [madeToken]
-  reads := []
-  outputs := 1
-  own_once := by decide
-  not_read := by decide
-  takes_apart := by
-    intro taken member
-    simp at member
-    subst member
-    decide
+def startFiring : Footprint startKey := mkFootprint startKey [] [] 2
+def nextFiring : Footprint madeExec := mkFootprint madeExec [madeToken] [] 1
 
 /-- The created execution's site is its output-slot key. It is absent from the
 initial bag and enabled only on the producer's residual. -/
@@ -786,57 +669,24 @@ theorem created_exec_needs_its_producer :
         ground.replayWord [step startFiring, step nextFiring] startRows = some recovered ∧
           OccurrencePath.sites recovered.2 = [startKey, madeExec] ∧
           nextFiring.takes = [madeToken] := by
-  have startEnabled : ground.Enables startRows startFiring := by
-    unfold System.Enables
-    decide
-  have nextDisabled : ground.enabledB startRows (step nextFiring) = false := by
-    cases flag : ground.enabledB startRows (step nextFiring) with
-    | false => rfl
-    | true =>
-        exact absurd ((ground.enabledB_iff startRows (step nextFiring)).mp flag) (by
-          unfold System.Enables
-          decide)
-  have nextEnabled : ground.Enables (ground.fire startRows startFiring) nextFiring := by
-    unfold System.Enables
-    decide
+  have nextDisabled : ground.enabledB startRows (step nextFiring) = false :=
+    Bool.eq_false_iff.mpr fun h =>
+      absurd ((ground.enabledB_iff _ _).mp h) (by unfold System.Enables; decide)
   have fires : ground.Fires [step startFiring, step nextFiring] startRows
       (ground.fire (ground.fire startRows startFiring) nextFiring) :=
-    ⟨startEnabled, ⟨nextEnabled, rfl⟩⟩
+    ⟨by unfold System.Enables; decide, ⟨by unfold System.Enables; decide, rfl⟩⟩
   obtain ⟨path, replayed, entries⟩ := ground.replayWord_complete _ fires
-  refine ⟨ground.replayWord_cons_disabled (step nextFiring) [] startRows nextDisabled,
-    ⟨_, path⟩, replayed,
-    (ground.sites_eq_entries path).trans
-      ((congrArg (fun word => word.map Sigma.fst) entries).trans rfl),
-    rfl⟩
+  exact ⟨ground.replayWord_cons_disabled (step nextFiring) [] startRows nextDisabled,
+    ⟨_, path⟩, replayed, by rw [ground.sites_eq_entries, entries]; rfl, rfl⟩
 
 def branchToken : Key := [0, 0]
 def leftMade : Key := [0, 1]
 def rightMade : Key := [0, 2]
 def parentRows : Multiset Key := {startKey}
 
-def parentFiring : Footprint startKey where
-  takes := []
-  reads := []
-  outputs := 3
-  own_once := by decide
-  not_read := by decide
-  takes_apart := by intro _ member; cases member
-
-def leftChild : Footprint leftMade where
-  takes := []
-  reads := [branchToken]
-  outputs := 1
-  own_once := by decide
-  not_read := by decide
-  takes_apart := by intro _ member; cases member
-
-def rightChild : Footprint rightMade where
-  takes := []
-  reads := [branchToken]
-  outputs := 1
-  own_once := by decide
-  not_read := by decide
-  takes_apart := by intro _ member; cases member
+def parentFiring : Footprint startKey := mkFootprint startKey [] [] 3
+def leftChild : Footprint leftMade := mkFootprint leftMade [] [branchToken] 1
+def rightChild : Footprint rightMade := mkFootprint rightMade [] [branchToken] 1
 
 theorem parent_enabled : ground.Enables parentRows parentFiring := by
   unfold System.Enables
@@ -868,60 +718,22 @@ theorem created_reads_keep_the_prefix :
         some ⟨_, childPair.swapped ground.concurrency⟩ ∧
       ground.causalReadout (parentPath.append (childPair.route ground.concurrency)) =
         ground.causalReadout (parentPath.append (childPair.swapped ground.concurrency)) := by
+  have forward : ground.pathEntries (childPair.route ground.concurrency) = [step leftChild, step rightChild] := rfl
+  have reverse : ground.pathEntries (childPair.swapped ground.concurrency) = [step rightChild, step leftChild] :=
+    ground.pathEntries_swapped childPair
   refine ⟨ground.concurrency.residual_site childPair.independent, ?_, ?_, ?_, ?_,
       ground.causalReadout_prefix_tile parentPath childPair⟩
-  · have parentEntries : ground.pathEntries parentPath = [step parentFiring] := rfl
-    have forward : ground.pathEntries (childPair.route ground.concurrency) =
-        [step leftChild, step rightChild] := rfl
-    have listed :=
-      (congrArg (fun earlier => earlier ++ ground.pathEntries (childPair.route ground.concurrency))
-          parentEntries).trans
-        ((congrArg (fun later => [step parentFiring] ++ later) forward).trans rfl)
-    exact (ground.sites_eq_entries _).trans
-      ((congrArg (fun word => word.map Sigma.fst)
-          ((ground.pathEntries_append parentPath (childPair.route ground.concurrency)).trans
-            listed)).trans rfl)
-  · have parentEntries : ground.pathEntries parentPath = [step parentFiring] := rfl
-    have reverse : ground.pathEntries (childPair.swapped ground.concurrency) =
-        [step rightChild, step leftChild] :=
-      Eq.trans
-        (ground.pathEntries_cast (ground.concurrency.close childPair.independent).symm
-          (.cons (Concurrency.occ childPair.second)
-            (.cons (Concurrency.occ (ground.concurrency.residual
-                (ground.concurrency.symm childPair.independent)))
-              (.refl (P := ground.presentation) _))))
-        rfl
-    have listed :=
-      (congrArg (fun earlier => earlier ++ ground.pathEntries (childPair.swapped ground.concurrency))
-          parentEntries).trans
-        ((congrArg (fun later => [step parentFiring] ++ later) reverse).trans rfl)
-    exact (ground.sites_eq_entries _).trans
-      ((congrArg (fun word => word.map Sigma.fst)
-          ((ground.pathEntries_append parentPath (childPair.swapped ground.concurrency)).trans
-            listed)).trans rfl)
-  · rw [← show ground.pathEntries (childPair.route ground.concurrency) =
-        [step leftChild, step rightChild] from rfl]
-    exact ground.replayWord_of_path _
-  · have reverse : ground.pathEntries (childPair.swapped ground.concurrency) =
-        [step rightChild, step leftChild] :=
-      Eq.trans
-        (ground.pathEntries_cast (ground.concurrency.close childPair.independent).symm
-          (.cons (Concurrency.occ childPair.second)
-            (.cons (Concurrency.occ (ground.concurrency.residual
-                (ground.concurrency.symm childPair.independent)))
-              (.refl (P := ground.presentation) _))))
-        rfl
-    rw [← reverse]
-    exact ground.replayWord_of_path _
+  · exact (ground.sites_eq_entries _).trans <|
+      (congrArg (List.map Sigma.fst) <| (ground.pathEntries_append parentPath (childPair.route ground.concurrency)).trans
+        (congrArg (ground.pathEntries parentPath ++ ·) forward)).trans rfl
+  · exact (ground.sites_eq_entries _).trans <|
+      (congrArg (List.map Sigma.fst) <| (ground.pathEntries_append parentPath (childPair.swapped ground.concurrency)).trans
+        (congrArg (ground.pathEntries parentPath ++ ·) reverse)).trans rfl
+  · rw [← forward]; exact ground.replayWord_of_path _
+  · rw [← reverse]; exact ground.replayWord_of_path _
 
 /-- One physical token requested twice. The raw requests stay repeated. -/
-def doubleRead : Footprint leftKey where
-  takes := []
-  reads := [token, token]
-  outputs := 1
-  own_once := by decide
-  not_read := by decide
-  takes_apart := by intro _ member; cases member
+def doubleRead : Footprint leftKey := mkFootprint leftKey [] [token, token] 1
 
 theorem repeated_read_one_resource :
     doubleRead.reads = [token, token] ∧
@@ -1050,28 +862,20 @@ def ledger_roots (roots : List Key) (distinct : roots.Nodup)
     intro _ member
     cases member
 
+private theorem mem_slots_iff {site key : Key} {outputs : ℕ} :
+    key ∈ slots site outputs ↔ ∃ i < outputs, key = site ++ [i] := by
+  simp only [slots, List.mem_map, List.mem_range, eq_comm]
+
 theorem allocated_extension_fresh (ledger : Ledger) {site : Key}
     (site_live : site ∈ ledger.live) (i : ℕ) :
     site ++ [i] ∉ ledger.live ∧ site ++ [i] ∉ ledger.taken := by
-  refine ⟨?_, ?_⟩
-  · intro member
-    rcases ledger.live_origin _ member with root | ⟨parent, parentTaken, _, eq⟩
-    · have short := ledger.roots_idx _ root
-      have long := ledger.live_long site site_live
-      have lengthEq : (site ++ [i]).length = site.length + 1 := by
-        simp [List.length_append]
-      omega
-    · obtain ⟨rfl, _⟩ := extension_eq.mp eq
-      exact ledger.apart site site_live parentTaken
-  · intro member
-    rcases ledger.taken_origin _ member with root | ⟨parent, parentTaken, _, eq⟩
-    · have short := ledger.roots_idx _ root
-      have long := ledger.live_long site site_live
-      have lengthEq : (site ++ [i]).length = site.length + 1 := by
-        simp [List.length_append]
-      omega
-    · obtain ⟨rfl, _⟩ := extension_eq.mp eq
-      exact ledger.apart site site_live parentTaken
+  have noOrigin : ∀ {k : Key}, k = site ++ [i] →
+      (k ∈ ledger.roots ∨ ∃ parent ∈ ledger.taken, ∃ slot : ℕ, k = parent ++ [slot]) → False := by
+    rintro _ rfl (root | ⟨parent, parentTaken, _, eq⟩)
+    · have h1 := ledger.roots_idx _ root; have h2 := ledger.live_long site site_live
+      simp only [List.length_append, List.length_singleton] at h1; omega
+    · obtain ⟨rfl, _⟩ := extension_eq.mp eq; exact ledger.apart site site_live parentTaken
+  exact ⟨fun m => noOrigin rfl (ledger.live_origin _ m), fun m => noOrigin rfl (ledger.taken_origin _ m)⟩
 
 def step_ledger (ledger : Ledger) {site : Key} (outputs : ℕ)
     (site_live : site ∈ ledger.live) :
@@ -1080,69 +884,40 @@ def step_ledger (ledger : Ledger) {site : Key} (outputs : ℕ)
   live := nextLive ledger.live site outputs
   taken := nextTaken ledger.taken site
   roots_idx := ledger.roots_idx
-  live_nodup := by
-    refine List.Nodup.append (without_nodup site ledger.live_nodup) (slots_nodup site outputs) ?_
-    intro key inWithout inSlots
-    obtain ⟨inLive, _⟩ := mem_without.mp inWithout
-    unfold slots at inSlots
-    obtain ⟨i, _, rfl⟩ := List.mem_map.mp inSlots
-    exact (allocated_extension_fresh ledger site_live i).1 inLive
-  taken_nodup := by
-    unfold nextTaken
-    rw [List.nodup_cons]
-    exact ⟨ledger.apart site site_live, ledger.taken_nodup⟩
-  apart := by
-    intro key member inTaken
-    unfold nextLive at member
-    unfold nextTaken at inTaken
+  live_nodup := List.Nodup.append (without_nodup site ledger.live_nodup) (slots_nodup site outputs) fun _ hW hS => by
+    obtain ⟨i, _, rfl⟩ := mem_slots_iff.mp hS
+    exact (allocated_extension_fresh ledger site_live i).1 (mem_without.mp hW).1
+  taken_nodup := List.nodup_cons.mpr ⟨ledger.apart site site_live, ledger.taken_nodup⟩
+  apart := fun key member inTaken => by
     rcases List.mem_append.mp member with inWithout | inSlots
     · obtain ⟨inLive, different⟩ := mem_without.mp inWithout
-      rcases List.mem_cons.mp inTaken with same | prior
-      · exact different same
+      rcases List.mem_cons.mp inTaken with rfl | prior
+      · exact different rfl
       · exact ledger.apart key inLive prior
-    · unfold slots at inSlots
-      obtain ⟨i, _, rfl⟩ := List.mem_map.mp inSlots
+    · obtain ⟨i, _, rfl⟩ := mem_slots_iff.mp inSlots
       rcases List.mem_cons.mp inTaken with same | prior
       · exact slot_ne_site site i same
       · exact (allocated_extension_fresh ledger site_live i).2 prior
-  live_long := by
-    intro key member
-    unfold nextLive at member
+  live_long := fun key member => by
     rcases List.mem_append.mp member with inWithout | inSlots
     · exact ledger.live_long key (mem_without.mp inWithout).1
-    · unfold slots at inSlots
-      obtain ⟨i, _, rfl⟩ := List.mem_map.mp inSlots
-      have long := ledger.live_long site site_live
-      simp [List.length_append]
-  taken_long := by
-    intro key member
-    unfold nextTaken at member
-    rcases List.mem_cons.mp member with same | prior
-    · rw [same]
-      exact ledger.live_long site site_live
+    · obtain ⟨i, _, rfl⟩ := mem_slots_iff.mp inSlots; simp
+  taken_long := fun key member => by
+    rcases List.mem_cons.mp member with rfl | prior
+    · exact ledger.live_long key site_live
     · exact ledger.taken_long key prior
-  live_origin := by
-    intro key member
-    unfold nextLive at member
+  live_origin := fun key member => by
     rcases List.mem_append.mp member with inWithout | inSlots
-    · rcases ledger.live_origin key (mem_without.mp inWithout).1 with
-        root | ⟨parent, parentTaken, slot, eq⟩
-      · exact Or.inl root
-      · exact Or.inr ⟨parent, List.mem_cons_of_mem _ parentTaken, slot, eq⟩
-    · unfold slots at inSlots
-      obtain ⟨i, _, rfl⟩ := List.mem_map.mp inSlots
+    · exact (ledger.live_origin key (mem_without.mp inWithout).1).imp_right fun ⟨p, hp, s, eq⟩ =>
+        ⟨p, List.mem_cons_of_mem _ hp, s, eq⟩
+    · obtain ⟨i, _, rfl⟩ := mem_slots_iff.mp inSlots
       exact Or.inr ⟨site, List.mem_cons_self, i, rfl⟩
-  taken_origin := by
-    intro key member
-    unfold nextTaken at member
-    rcases List.mem_cons.mp member with same | prior
-    · rw [same]
-      rcases ledger.live_origin site site_live with root | ⟨parent, parentTaken, slot, eq⟩
-      · exact Or.inl root
-      · exact Or.inr ⟨parent, List.mem_cons_of_mem _ parentTaken, slot, eq⟩
-    · rcases ledger.taken_origin key prior with root | ⟨parent, parentTaken, slot, eq⟩
-      · exact Or.inl root
-      · exact Or.inr ⟨parent, List.mem_cons_of_mem _ parentTaken, slot, eq⟩
+  taken_origin := fun key member => by
+    rcases List.mem_cons.mp member with rfl | prior
+    · exact (ledger.live_origin key site_live).imp_right fun ⟨p, hp, s, eq⟩ =>
+        ⟨p, List.mem_cons_of_mem _ hp, s, eq⟩
+    · exact (ledger.taken_origin key prior).imp_right fun ⟨p, hp, s, eq⟩ =>
+        ⟨p, List.mem_cons_of_mem _ hp, s, eq⟩
 
 def Allocated (live : List Key) : List ground.Entry → Prop
   | [] => True
@@ -1241,6 +1016,12 @@ theorem fired_preserves (ledger : Ledger) {site : Key} (footprint : Footprint si
       obtain ⟨i, _, rfl⟩ := List.mem_map.mp inSlots
       exact (allocated_extension_fresh ledger site_live i).1 (covered _ inBag)
 
+private theorem enabled_site_live (ledger : Ledger) {bag : Multiset Key}
+    (covered : ∀ key ∈ bag, key ∈ ledger.live) {entry : ground.Entry}
+    (enabled : ground.Enables bag entry.2) : firingKey entry ∈ ledger.live :=
+  covered _ (Multiset.mem_of_le (le_trans (Multiset.le_add_right _ _) enabled)
+    (Multiset.mem_add.mpr (Or.inl <| Multiset.mem_singleton.mpr rfl)))
+
 /-- A successful replay selects only live rows. Each selected row is present in
 the bag that enabled it, and that bag stays inside the live allocation. -/
 theorem replay_allocated (ledger : Ledger) (bag : Multiset Key)
@@ -1249,37 +1030,20 @@ theorem replay_allocated (ledger : Ledger) (bag : Multiset Key)
       Allocated ledger.live word
   | [], _ => trivial
   | entry :: rest, replayed => by
-      cases flag : ground.enabledB bag entry with
-      | false =>
-          rw [ground.replayWord_cons_disabled entry rest bag flag] at replayed
-          simp at replayed
-      | true =>
-          have enabled : ground.Enables bag entry.2 :=
-            (ground.enabledB_iff bag entry).mp flag
-          have site_live : entry.1 ∈ ledger.live := by
-            have enabledK :
-                ({entry.1} + Multiset.ofList entry.2.takes) +
-                  (Multiset.ofList entry.2.reads).dedup ≤ bag := by
-              change ground.consume entry.2 + ground.read entry.2 ≤ bag
-              exact enabled
-            have consume_le :
-                ({entry.1} + Multiset.ofList entry.2.takes) ≤ bag :=
-              le_trans (Multiset.le_add_right _ _) enabledK
-            exact covered _
-              (Multiset.mem_of_le consume_le
-                (Multiset.mem_add.mpr (Or.inl <| Multiset.mem_singleton.mpr rfl)))
-          rw [ground.replayWord_cons_enabled entry rest bag flag] at replayed
-          cases continued : ground.replayWord rest (ground.fire bag entry.2) with
-          | none =>
-              rw [continued] at replayed
-              simp at replayed
-          | some _ =>
-              let laterLedger := step_ledger ledger entry.2.outputs site_live
-              have preserved :=
-                fired_preserves ledger entry.2 site_live bag covered distinct
-              refine ⟨site_live,
-                replay_allocated laterLedger (ground.fire bag entry.2)
-                  preserved.1 preserved.2 rest (by rw [continued]; rfl)⟩
+      obtain ⟨recovered, hrec⟩ := Option.isSome_iff_exists.mp replayed
+      obtain ⟨enabled, tail, continued, _⟩ := ground.replayWord_cons_eq_some entry rest bag recovered hrec
+      have site_live : entry.1 ∈ ledger.live := enabled_site_live ledger covered enabled
+      have preserved := fired_preserves ledger entry.2 site_live bag covered distinct
+      exact ⟨site_live, replay_allocated (step_ledger ledger entry.2.outputs site_live)
+        (ground.fire bag entry.2) preserved.1 preserved.2 rest (by rw [continued]; rfl)⟩
+
+private theorem replay_sites_nodup {roots : List Key} {word : List ground.Entry}
+    (distinct : roots.Nodup) (idx : ∀ key ∈ roots, key.length = 1)
+    (replayed : (ground.replayWord word (Multiset.ofList roots)).isSome) :
+    (word.map firingKey).Nodup :=
+  legitimate_sites_nodup ⟨distinct, idx,
+    replay_allocated (ledger_roots roots distinct idx) (Multiset.ofList roots)
+      (fun _ m => Multiset.mem_coe.mp m) (Multiset.coe_nodup.mpr distinct) word replayed⟩
 
 /-- Initial root indices plus a successful replay determine the frontier receipt.
 The allocation of selected rows is derived from that replay. -/
@@ -1288,14 +1052,8 @@ theorem project_of_replay {roots : List Key} {word : List ground.Entry}
     (replayed : (ground.replayWord word (Multiset.ofList roots)).isSome) :
     project word =
       some (Mettapedia.Machines.CausalReceipt.ResourceFrontier.receipt
-        firingKey firingConsume firingReads firingSlots word) := by
-  let rootsLedger := ledger_roots roots distinct idx
-  have covered : ∀ key ∈ Multiset.ofList roots, key ∈ rootsLedger.live := by
-    intro key member
-    exact Multiset.mem_coe.mp member
-  have allocated := replay_allocated rootsLedger (Multiset.ofList roots) covered
-    (Multiset.coe_nodup.mpr distinct) word replayed
-  exact project_of_legitimate ⟨distinct, idx, allocated⟩
+        firingKey firingConsume firingReads firingSlots word) :=
+  if_pos (replay_sites_nodup distinct idx replayed)
 
 /-! ## Concurrency is not frontier independence
 
@@ -1307,21 +1065,8 @@ selected row's output slots are fresh. -/
 /-- One firing produces a key that is already in the bag and read by the other.
 The bag is duplicate-free and both firings are concurrent. Their frontier
 accesses still meet. -/
-def overlapProducer : Footprint [0] where
-  takes := []
-  reads := []
-  outputs := 1
-  own_once := by decide
-  not_read := by decide
-  takes_apart := by intro _ member; cases member
-
-def overlapReader : Footprint [1] where
-  takes := []
-  reads := [[0, 0]]
-  outputs := 0
-  own_once := by decide
-  not_read := by decide
-  takes_apart := by intro _ member; cases member
+def overlapProducer : Footprint [0] := mkFootprint [0] [] [] 1
+def overlapReader : Footprint [1] := mkFootprint [1] [] [[0, 0]] 0
 
 theorem concurrent_not_frontierIndependent :
     let bag : Multiset Key := Multiset.ofList [[0], [1], [0, 0]]
@@ -1332,24 +1077,15 @@ theorem concurrent_not_frontierIndependent :
             (slots [0] overlapProducer.outputs)
           ([1] :: overlapReader.takes) overlapReader.reads
             (slots [1] overlapReader.outputs) := by
-  refine ⟨Multiset.coe_nodup.mpr (by decide), ?_, ?_⟩
-  · unfold System.Concurrent
-    decide
-  · intro separate
-    exact (List.disjoint_left.mp separate.1)
+  refine ⟨Multiset.coe_nodup.mpr (by decide), by unfold System.Concurrent; decide, fun separate =>
+    (List.disjoint_left.mp separate.1)
       (by decide : [0, 0] ∈ [0] :: overlapProducer.takes ++ slots [0] overlapProducer.outputs)
       (by decide : [0, 0] ∈ [1] :: overlapReader.takes ++ overlapReader.reads ++
-        slots [1] overlapReader.outputs)
+        slots [1] overlapReader.outputs)⟩
 
 /-- The same selected row occurs twice in the bag. Both copies can fire, and
 both frontier records use that one key. -/
-def duplicateRow : Footprint [0] where
-  takes := []
-  reads := []
-  outputs := 0
-  own_once := by decide
-  not_read := by decide
-  takes_apart := by intro _ member; cases member
+def duplicateRow : Footprint [0] := mkFootprint [0] [] [] 0
 
 theorem duplicated_site_not_frontierIndependent :
     let bag : Multiset Key := Multiset.ofList [[0], [0]]
@@ -1358,16 +1094,12 @@ theorem duplicated_site_not_frontierIndependent :
       ¬ Mettapedia.Machines.CausalReceipt.ResourceFrontier.Independent
           ([0] :: duplicateRow.takes) duplicateRow.reads (slots [0] duplicateRow.outputs)
           ([0] :: duplicateRow.takes) duplicateRow.reads (slots [0] duplicateRow.outputs) := by
-  refine ⟨?_, ?_, ?_⟩
-  · unfold System.Concurrent
-    decide
-  · intro nodupBag
-    exact absurd (Multiset.coe_nodup.mp nodupBag) (by decide)
-  · intro separate
-    exact (List.disjoint_left.mp separate.1)
+  refine ⟨by unfold System.Concurrent; decide,
+    fun nodupBag => absurd (Multiset.coe_nodup.mp nodupBag) (by decide),
+    fun separate => (List.disjoint_left.mp separate.1)
       (by decide : [0] ∈ [0] :: duplicateRow.takes ++ slots [0] duplicateRow.outputs)
       (by decide : [0] ∈ [0] :: duplicateRow.takes ++ duplicateRow.reads ++
-        slots [0] duplicateRow.outputs)
+        slots [0] duplicateRow.outputs)⟩
 
 private theorem count_clash {bag demand other seen : Multiset Key}
     (distinct : bag.Nodup) (fits : demand + other + seen ≤ bag) {key : Key}
@@ -1537,67 +1269,23 @@ theorem replay_reachable (ledger : Ledger) (bag : Multiset Key)
       ground.replayWord word bag = some result →
         ∃ later : Ledger, ledgerAfter ledger word = some later ∧
           (∀ key ∈ result.1, key ∈ later.live) ∧ result.1.Nodup
-  | [], result, replayed => by
-      rw [ground.replayWord_nil] at replayed
-      cases replayed
-      exact ⟨ledger, rfl, covered, distinct⟩
+  | [], _, replayed => by cases Option.some.inj replayed; exact ⟨ledger, rfl, covered, distinct⟩
   | entry :: rest, result, replayed => by
-      cases flag : ground.enabledB bag entry with
-      | false =>
-          rw [ground.replayWord_cons_disabled entry rest bag flag] at replayed
-          cases replayed
-      | true =>
-          have enabled : ground.Enables bag entry.2 :=
-            (ground.enabledB_iff bag entry).mp flag
-          have site_live : firingKey entry ∈ ledger.live := by
-            have enabledK :
-                ({firingKey entry} + Multiset.ofList entry.2.takes) +
-                  (Multiset.ofList entry.2.reads).dedup ≤ bag := by
-              change ground.consume entry.2 + ground.read entry.2 ≤ bag
-              exact enabled
-            have consume_le :
-                ({firingKey entry} + Multiset.ofList entry.2.takes) ≤ bag :=
-              le_trans (Multiset.le_add_right _ _) enabledK
-            exact covered _
-              (Multiset.mem_of_le consume_le
-                (Multiset.mem_add.mpr (Or.inl <| Multiset.mem_singleton.mpr rfl)))
-          rw [ground.replayWord_cons_enabled entry rest bag flag] at replayed
-          cases continued : ground.replayWord rest (ground.fire bag entry.2) with
-          | none =>
-              rw [continued] at replayed
-              cases replayed
-          | some tail =>
-              rw [continued] at replayed
-              cases replayed
-              let laterLedger := step_ledger ledger entry.2.outputs site_live
-              have preserved :=
-                fired_preserves ledger entry.2 site_live bag covered distinct
-              obtain ⟨later, after, coveredLater, distinctLater⟩ :=
-                replay_reachable laterLedger (ground.fire bag entry.2)
-                  preserved.1 preserved.2 rest tail continued
-              refine ⟨later, ?_, coveredLater, distinctLater⟩
-              have afterStep :
-                  ledgerAfter ledger (entry :: rest) =
-                    ledgerAfter laterLedger rest := by
-                conv =>
-                  lhs
-                  unfold ledgerAfter
-                exact dif_pos site_live
-              exact afterStep.trans after
+      obtain ⟨enabled, tail, continued, rfl⟩ := ground.replayWord_cons_eq_some entry rest bag result replayed
+      have site_live := enabled_site_live ledger covered enabled
+      have preserved := fired_preserves ledger entry.2 site_live bag covered distinct
+      obtain ⟨later, after, coveredLater, distinctLater⟩ :=
+        replay_reachable (step_ledger ledger entry.2.outputs site_live)
+          (ground.fire bag entry.2) preserved.1 preserved.2 rest tail continued
+      exact ⟨later, by rw [ledgerAfter, dif_pos site_live]; exact after, coveredLater, distinctLater⟩
 
 /-- The tile's two routes are the two ordered firing words. -/
 theorem tile_ordered_words {bag : Multiset Key} (pair : ground.concurrency.Pair bag) :
     ground.pathEntries (pair.route ground.concurrency) =
       [tileEntry pair.first, tileEntry pair.second] ∧
     ground.pathEntries (pair.swapped ground.concurrency) =
-      [tileEntry pair.second, tileEntry pair.first] := by
-  refine ⟨rfl, Eq.trans
-    (ground.pathEntries_cast (ground.concurrency.close pair.independent).symm
-      (.cons (Concurrency.occ pair.second)
-        (.cons (Concurrency.occ (ground.concurrency.residual
-            (ground.concurrency.symm pair.independent)))
-          (.refl (P := ground.presentation) _))))
-    rfl⟩
+      [tileEntry pair.second, tileEntry pair.first] :=
+  ⟨rfl, ground.pathEntries_swapped pair⟩
 
 /-- Frontier separation of two firing entries. This is the swap condition
 `CausalGluing.resourceFrontier_dependencyView_invariant` reads. -/
@@ -1620,28 +1308,14 @@ theorem replay_tile_swap
     Mettapedia.GSLT.Distinction.CausalGluing.TraceEquiv frontierSeparate
       (earlier ++ ground.pathEntries (pair.route ground.concurrency) ++ suffix)
       (earlier ++ ground.pathEntries (pair.swapped ground.concurrency) ++ suffix) := by
-  let rootsLedger := ledger_roots roots distinct idx
-  have coveredRoots : ∀ key ∈ Multiset.ofList roots, key ∈ rootsLedger.live := by
-    intro key member
-    exact Multiset.mem_coe.mp member
   obtain ⟨atBag, _, covered, nodup⟩ :=
-    replay_reachable rootsLedger (Multiset.ofList roots) coveredRoots
-      (Multiset.coe_nodup.mpr distinct) earlier ⟨bag, prefixPath⟩ prefixReplay
+    replay_reachable (ledger_roots roots distinct idx) (Multiset.ofList roots)
+      (fun _ m => Multiset.mem_coe.mp m) (Multiset.coe_nodup.mpr distinct)
+      earlier ⟨bag, prefixPath⟩ prefixReplay
   have words := tile_ordered_words pair
-  have separate := frontierIndependent_of_tile atBag covered nodup pair
-  have forward :
-      earlier ++ ground.pathEntries (pair.route ground.concurrency) ++ suffix =
-        earlier ++ tileEntry pair.first :: tileEntry pair.second :: suffix := by
-    rw [words.1, List.append_assoc]
-    rfl
-  have backward :
-      earlier ++ ground.pathEntries (pair.swapped ground.concurrency) ++ suffix =
-        earlier ++ tileEntry pair.second :: tileEntry pair.first :: suffix := by
-    rw [words.2, List.append_assoc]
-    rfl
-  rw [forward, backward]
-  exact Relation.EqvGen.rel _ _
-    (Mettapedia.GSLT.Distinction.CausalGluing.Swap.swap earlier suffix separate)
+  rw [words.1, words.2, List.append_assoc, List.append_assoc]
+  exact Relation.EqvGen.rel _ _ (Mettapedia.GSLT.Distinction.CausalGluing.Swap.swap earlier suffix
+    (frontierIndependent_of_tile atBag covered nodup pair))
 
 /-- The forward ordered word replays: the prefix, then the tile route, then
 the suffix from the route's target. -/
@@ -1663,47 +1337,10 @@ theorem replay_tile_forward
     (ground.replayWord
       (earlier ++ ground.pathEntries (pair.route ground.concurrency) ++ suffix)
       (Multiset.ofList roots)).isSome := by
-  let packed {source target : Multiset Key}
-      (path : OccurrencePath ground.presentation source target) :
-      Σ finished : Multiset Key, OccurrencePath ground.presentation source finished :=
-    ⟨target, path⟩
-  have joined :
-      ground.replayWord
-        (earlier ++ ground.pathEntries (pair.route ground.concurrency))
-        (Multiset.ofList roots) =
-      some (packed (prefixPath.append (pair.route ground.concurrency))) := by
-    rw [ground.replayWord_append, prefixReplay]
-    change
-      (ground.replayWord (ground.pathEntries (pair.route ground.concurrency)) bag).map
-          (fun rightPath => packed (prefixPath.append rightPath.2)) =
-        some (packed (prefixPath.append (pair.route ground.concurrency)))
-    exact
-      (congrArg
-          (Option.map fun rightPath => packed (prefixPath.append rightPath.2))
-          (ground.replayWord_of_path (pair.route ground.concurrency))).trans
-        rfl
-  have forwardReplay :
-      ground.replayWord
-        (earlier ++ ground.pathEntries (pair.route ground.concurrency) ++ suffix)
-        (Multiset.ofList roots) =
-      some (packed
-        ((prefixPath.append (pair.route ground.concurrency)).append suffixPath)) := by
-    rw [ground.replayWord_append, joined]
-    change
-      (ground.replayWord suffix (ground.concurrency.residual pair.independent).target).map
-          (fun rightPath =>
-            packed
-              ((prefixPath.append (pair.route ground.concurrency)).append rightPath.2)) =
-        some (packed
-          ((prefixPath.append (pair.route ground.concurrency)).append suffixPath))
-    exact
-      (congrArg
-          (Option.map fun rightPath =>
-            packed
-              ((prefixPath.append (pair.route ground.concurrency)).append rightPath.2))
-          suffixReplay).trans
-        rfl
-  exact forwardReplay ▸ rfl
+  have h1 := ground.replayWord_append_some prefixReplay
+    (ground.replayWord_of_path (pair.route ground.concurrency))
+  have h2 := ground.replayWord_append_some h1 suffixReplay
+  rw [h2]; rfl
 
 /-- The two ordered words have one dependency view. Both checked projections
 are the frontier receipt of that word. Freshness of the forward word comes
@@ -1743,30 +1380,17 @@ theorem replay_tile_project
         firingKey firingConsume firingReads firingSlots backward) := by
   intro forward backward
   have swap := replay_tile_swap distinct idx earlier suffix prefixReplay pair
-  have replayed :=
-    replay_tile_forward earlier suffix prefixReplay pair suffixReplay
-  let rootsLedger := ledger_roots roots distinct idx
-  have coveredRoots : ∀ key ∈ Multiset.ofList roots, key ∈ rootsLedger.live := by
-    intro key member
-    exact Multiset.mem_coe.mp member
-  have freshForward : (forward.map firingKey).Nodup := by
-    have allocated :=
-      replay_allocated rootsLedger (Multiset.ofList roots) coveredRoots
-        (Multiset.coe_nodup.mpr distinct) forward replayed
-    exact legitimate_sites_nodup ⟨distinct, idx, allocated⟩
+  have replayed := replay_tile_forward earlier suffix prefixReplay pair suffixReplay
   have freshBackward : (backward.map firingKey).Nodup :=
-    (List.Perm.nodup_iff
-      ((Mettapedia.GSLT.Distinction.CausalGluing.TraceEquiv.perm swap).map firingKey)).mp
-      freshForward
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · exact Mettapedia.GSLT.Distinction.CausalGluing.resourceFrontier_dependencyView_invariant
-      firingKey firingConsume firingReads firingSlots swap
-  · exact Mettapedia.GSLT.Distinction.CausalGluing.resourceFrontier_checkedView_invariant
-      firingKey firingConsume firingReads firingSlots swap
-  · exact project_of_replay distinct idx replayed
-  · unfold project
-    unfold Mettapedia.Machines.CausalReceipt.ResourceFrontier.receipt?
-    exact if_pos freshBackward
+    (List.Perm.nodup_iff ((Mettapedia.GSLT.Distinction.CausalGluing.TraceEquiv.perm swap).map firingKey)).mp
+      (replay_sites_nodup distinct idx replayed)
+  exact ⟨
+    Mettapedia.GSLT.Distinction.CausalGluing.resourceFrontier_dependencyView_invariant
+      firingKey firingConsume firingReads firingSlots swap,
+    Mettapedia.GSLT.Distinction.CausalGluing.resourceFrontier_checkedView_invariant
+      firingKey firingConsume firingReads firingSlots swap,
+    project_of_replay distinct idx replayed,
+    if_pos freshBackward⟩
 
 /-- Declared work and dependency span agree on those two words. The cost is
 read from the shared dependency view. -/
@@ -1794,21 +1418,10 @@ theorem replay_tile_readout
     (Mettapedia.Machines.CausalReceipt.ResourceFrontier.receipt
         firingKey firingConsume firingReads firingSlots
         (earlier ++ ground.pathEntries (pair.swapped ground.concurrency) ++ suffix)).dependencyReadout
-      cost := by
-  have replayed :=
-    replay_tile_forward earlier suffix prefixReplay pair suffixReplay
-  let rootsLedger := ledger_roots roots distinct idx
-  have coveredRoots : ∀ key ∈ Multiset.ofList roots, key ∈ rootsLedger.live := by
-    intro key member
-    exact Multiset.mem_coe.mp member
-  have fresh :=
-    legitimate_sites_nodup ⟨distinct, idx,
-      replay_allocated rootsLedger (Multiset.ofList roots) coveredRoots
-        (Multiset.coe_nodup.mpr distinct)
-        (earlier ++ ground.pathEntries (pair.route ground.concurrency) ++ suffix)
-        replayed⟩
-  exact Mettapedia.GSLT.Distinction.CausalGluing.resourceFrontier_dependencyReadout_invariant
-    firingKey firingConsume firingReads firingSlots cost fresh
+      cost :=
+  Mettapedia.GSLT.Distinction.CausalGluing.resourceFrontier_dependencyReadout_invariant
+    firingKey firingConsume firingReads firingSlots cost
+    (replay_sites_nodup distinct idx (replay_tile_forward earlier suffix prefixReplay pair suffixReplay))
     (replay_tile_swap distinct idx earlier suffix prefixReplay pair)
 
 /-! ## Payload admission
@@ -2010,24 +1623,21 @@ theorem admitFiring_facts (rows : List PayloadRow) (entry : ground.Entry)
       · tauto
       · exact parts.2.symm
 
-private theorem zipWith_left_projection {A B : Type} (keys : List A) (values : List B)
-    (enough : keys.length ≤ values.length) :
-    List.zipWith (fun key _ => key) keys values = keys := by
-  induction keys generalizing values with
-  | nil => rfl
-  | cons key keys ih =>
-    cases values with
-    | nil => simp at enough
-    | cons value values =>
+private theorem zipWith_map_left {α β γ : Type} (f : α → γ) :
+    ∀ (keys : List α) (values : List β), keys.length ≤ values.length →
+      List.zipWith (fun key _ => f key) keys values = keys.map f
+  | [], _, _ => rfl
+  | _ :: _, [], enough => by simp at enough
+  | key :: keys, _ :: values, enough => by
       simp only [List.length_cons, Nat.add_le_add_iff_right] at enough
-      simpa only [List.zipWith_cons_cons, List.cons.injEq, true_and] using ih values enough
+      rw [List.zipWith_cons_cons, List.map_cons, zipWith_map_left f keys values enough]
 
 theorem derivedProduces_keys (site : Key)
     (values : List Mettapedia.Languages.MeTTa.OSLFCore.Atom) :
     (derivedProduces site values).map PayloadRow.key = slots site values.length := by
   unfold derivedProduces
   rw [List.map_zipWith]
-  exact zipWith_left_projection _ _ (by simp [slots])
+  simpa using zipWith_map_left id (slots site values.length) values (by simp [slots])
 
 theorem admitFiring_keys (rows : List PayloadRow) (entry : ground.Entry)
     (claim : PayloadClaim) (next : List PayloadRow)
@@ -2128,17 +1738,6 @@ physical keys. A successful `admitWord` from `initialRows` and a successful
 and duplicate-freedom start from the indexed roots and are maintained by
 `fired_preserves`. -/
 
-private theorem zipWith_map_left {α β γ : Type} (f : α → γ) :
-    ∀ (keys : List α) (values : List β), keys.length ≤ values.length →
-      List.zipWith (fun key _ => f key) keys values = keys.map f
-  | [], _, _ => rfl
-  | _ :: _, [], enough => by
-      rw [List.length_cons] at enough
-      exact absurd enough (Nat.not_succ_le_zero _)
-  | key :: keys, _ :: values, enough => by
-      rw [List.length_cons, List.length_cons, Nat.succ_le_succ_iff] at enough
-      rw [List.zipWith_cons_cons, List.map_cons, zipWith_map_left f keys values enough]
-
 theorem initialRows_keys (values : List Atom) :
     (initialRows values).map PayloadRow.key =
       (List.range values.length).map (fun index => [index]) := by
@@ -2176,66 +1775,22 @@ theorem admitWord_tracks_replay
         OccurrencePath ground.presentation bag target,
         ground.replayWord entries bag = some result →
           Multiset.ofList (final.map PayloadRow.key) = result.1
-  | [], [], final, admitted, result, replayed => by
-      unfold admitWord at admitted
-      cases admitted
-      rw [ground.replayWord_nil] at replayed
-      cases replayed
-      exact aligned
-  | [], _ :: _, _, admitted, _, _ => by
-      unfold admitWord at admitted
-      cases admitted
-  | _ :: _, [], _, admitted, _, _ => by
-      unfold admitWord at admitted
-      cases admitted
-  | entry :: entries, claim :: claims, final, admitted, result, replayed => by
-      unfold admitWord at admitted
+  | [], [], _, admitted, _, replayed => by
+      cases Option.some.inj admitted; cases Option.some.inj replayed; exact aligned
+  | [], _ :: _, _, admitted, _, _ => by cases admitted
+  | _ :: _, [], _, admitted, _, _ => by cases admitted
+  | entry :: entries, claim :: claims, _, admitted, result, replayed => by
       cases first : admitFiring rows entry claim with
-      | none =>
-          rw [first] at admitted
-          dsimp only at admitted
-          cases admitted
+      | none => simp [admitWord, first] at admitted
       | some next =>
-          rw [first] at admitted
-          dsimp only at admitted
-          cases flag : ground.enabledB bag entry with
-          | false =>
-              rw [ground.replayWord_cons_disabled entry entries bag flag] at replayed
-              cases replayed
-          | true =>
-              have enabled : ground.Enables bag entry.2 :=
-                (ground.enabledB_iff bag entry).mp flag
-              have site_live : firingKey entry ∈ ledger.live := by
-                have enabledK :
-                    ({firingKey entry} + Multiset.ofList entry.2.takes) +
-                      (Multiset.ofList entry.2.reads).dedup ≤ bag := by
-                  change ground.consume entry.2 + ground.read entry.2 ≤ bag
-                  exact enabled
-                have consume_le :
-                    ({firingKey entry} + Multiset.ofList entry.2.takes) ≤ bag :=
-                  le_trans (Multiset.le_add_right _ _) enabledK
-                exact covered _
-                  (Multiset.mem_of_le consume_le
-                    (Multiset.mem_add.mpr (Or.inl <| Multiset.mem_singleton.mpr rfl)))
-              rw [ground.replayWord_cons_enabled entry entries bag flag] at replayed
-              cases continued :
-                  ground.replayWord entries (ground.fire bag entry.2) with
-              | none =>
-                  rw [continued] at replayed
-                  cases replayed
-              | some tail =>
-                  rw [continued] at replayed
-                  cases replayed
-                  have rowNodup : (rows.map PayloadRow.key).Nodup :=
-                    Multiset.coe_nodup.mp (aligned ▸ distinct)
-                  have keyEq :=
-                    admitFiring_keys rows entry claim next rowNodup first
-                  rw [aligned] at keyEq
-                  let laterLedger := step_ledger ledger entry.2.outputs site_live
-                  have preserved :=
-                    fired_preserves ledger entry.2 site_live bag covered distinct
-                  exact admitWord_tracks_replay laterLedger preserved.1 preserved.2
-                    keyEq entries claims admitted tail continued
+          simp only [admitWord, first] at admitted
+          obtain ⟨enabled, tail, continued, rfl⟩ := ground.replayWord_cons_eq_some entry entries bag result replayed
+          have site_live := enabled_site_live ledger covered enabled
+          have keyEq := admitFiring_keys rows entry claim next (Multiset.coe_nodup.mp (aligned ▸ distinct)) first
+          rw [aligned] at keyEq
+          have preserved := fired_preserves ledger entry.2 site_live bag covered distinct
+          exact admitWord_tracks_replay (step_ledger ledger entry.2.outputs site_live)
+            preserved.1 preserved.2 keyEq entries claims admitted tail continued
 
 /-- Initial singleton rows and a resource replay of the same entries finish
 with the same physical key bag. -/
@@ -2248,15 +1803,10 @@ theorem initialRows_replay_keys (values : List Atom)
         (Multiset.ofList ((initialRows values).map PayloadRow.key)) target}
     (replayed : ground.replayWord entries
         (Multiset.ofList ((initialRows values).map PayloadRow.key)) = some result) :
-    Multiset.ofList (final.map PayloadRow.key) = result.1 := by
-  let roots := (initialRows values).map PayloadRow.key
-  have distinctRoots : roots.Nodup := initialRows_key_nodup values
-  have indexed : ∀ key ∈ roots, key.length = 1 := initialRows_key_length values
-  let rootsLedger := ledger_roots roots distinctRoots indexed
-  have covered : ∀ key ∈ Multiset.ofList roots, key ∈ rootsLedger.live := by
-    intro key member
-    exact Multiset.mem_coe.mp member
-  exact admitWord_tracks_replay rootsLedger covered
-    (Multiset.coe_nodup.mpr distinctRoots) rfl entries claims admitted result replayed
+    Multiset.ofList (final.map PayloadRow.key) = result.1 :=
+  admitWord_tracks_replay
+    (ledger_roots ((initialRows values).map PayloadRow.key) (initialRows_key_nodup values) (initialRows_key_length values))
+    (fun _ m => Multiset.mem_coe.mp m) (Multiset.coe_nodup.mpr (initialRows_key_nodup values))
+    rfl entries claims admitted result replayed
 
 end Mettapedia.GSLT.Causality.ResourceInteraction.GroundBag

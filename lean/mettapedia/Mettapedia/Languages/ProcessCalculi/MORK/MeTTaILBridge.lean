@@ -18,19 +18,13 @@ This bridge is proved only for rules where:
   4. This theorem concerns a matched root rule. Contextual execution is handled
      separately by translating authored congruence evidence through a zipper.
 
-## LLM Notes
-- `revert h_mt` before `induction rhs using Pattern.inductionOn` is REQUIRED so the
-  motive is `fun rhs => morkTranslatable rhs = true → ...`. Without it, the IH
-  would not carry `morkTranslatable a = true →` for sub-terms in happly/hcollection.
-- `List.not_mem_nil` is ALL-implicit in 4.27: use `exact List.not_mem_nil ha` (applies
-  the proof of `¬(a ∈ [])` to `ha : a ∈ []`) or just `simp at ha`.
-- The `mutual` definition of `morkTranslatable`/`morkTranslatableList` avoids `where`
-  clauses whose generated names are environment-dependent.
-- `matchPattern` has a `let rec go` inside — unfold with
-  `simp only [matchPattern, matchPattern.go]`. If `matchPattern.go` fails, try
-  `delta matchPattern` then `simp only [matchPattern.go]`.
-- CRITICAL: Do NOT open `MeTTaIL.Syntax`, `MeTTaIL.Match`, or `MeTTaIL.Substitution`.
-  They conflict with MORK's own `Pattern`, `matchPattern`, `applySubst`.
+### References
+- J. Meseguer, *Conditional rewriting logic as a unified model of concurrency*,
+  Theoretical Computer Science 96(1):73–155, 1992 (rewriting logic operational semantics).
+- M. J. Gabbay and A. M. Pitts, *A new approach to abstract syntax with variable binding*,
+  Formal Aspects of Computing 13(3–5):341–363, 2002 (freshness predicates and nominal binding).
+- L. G. Meredith and M. Stay, *Operational semantics in logical form*, 2020
+  (MeTTaIL declarative rewrite systems and GSLT semantics).
 -/
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
@@ -635,46 +629,17 @@ theorem mergeBindings_matchAtomList_correspond (bs : ILBind)
       some (bindingsToSubst result) := by
   induction newBindings generalizing bs with
   | nil =>
-    simp [ilMergeBindings, Mettapedia.OSLF.MeTTaIL.Match.mergeBindings] at hmerge
+    simp only [ilMergeBindings, Mettapedia.OSLF.MeTTaIL.Match.mergeBindings,
+      List.foldlM_nil, pure, Option.some.injEq] at hmerge
     simp [matchAtom.matchAtomList, hmerge]
   | cons entry rest ih =>
     obtain ⟨name, val⟩ := entry
-    -- foldlM (a :: rest) = step >>= foldlM rest
     simp only [ilMergeBindings, Mettapedia.OSLF.MeTTaIL.Match.mergeBindings,
-      List.foldlM_cons] at hmerge
-    -- Extract the single step result
-    simp only [List.map_cons, matchAtom.matchAtomList]
-    cases hf : bs.find? (·.1 == name) with
-    | none =>
-      -- New binding: matchAtom produces ((name, atom) :: σ)
-      rw [matchAtom_var_bindingsToSubst_new bs name val hf]
-      -- mergeBindings step: some ((name, val) :: bs)
-      simp only [hf] at hmerge
-      exact ih ((name, val) :: bs) hmerge
-    | some pair =>
-      obtain ⟨k, existing⟩ := pair
-      simp only [hf] at hmerge
-      split at hmerge
-      · -- existing == val: matchAtom returns some (bindingsToSubst bs)
-        rename_i heq
-        have heq' : existing = val := by rwa [beq_iff_eq] at heq
-        subst heq'
-        have hk : k = name := by
-          have := List.find?_some hf; simp [BEq.beq] at this; exact this
-        subst hk
-        rw [matchAtom_var_bindingsToSubst_existing bs k existing hf]
-        -- match some σ with | some σ' => f σ' | none => g  reduces to  f σ
-        change matchAtom.matchAtomList (bindingsToSubst bs)
-          (List.map (fun p => Atom.var p.1) rest)
-          (List.map (fun p => morkPatternToAtom p.2) rest) = some (bindingsToSubst result)
-        -- hmerge: do { let init ← some bs; foldlM ... init rest } = some result
-        -- which simplifies to ilMergeBindings bs rest = some result
-        have hmerge' : ilMergeBindings bs rest = some result := by
-          simp only [ilMergeBindings, Mettapedia.OSLF.MeTTaIL.Match.mergeBindings] at hmerge ⊢
-          exact hmerge
-        exact ih bs hmerge'
-      · -- existing ≠ val: contradiction
-        simp at hmerge
+      List.foldlM_cons, bind, Option.bind_eq_some_iff] at hmerge
+    obtain ⟨bs', hstep, hrest⟩ := hmerge
+    simp only [List.map_cons, matchAtom.matchAtomList,
+      mergeBindings_step_matchAtom_correspond bs name val bs' hstep]
+    exact ih bs' hrest
 
 /-! ## Freshness correspondence
 
@@ -684,6 +649,19 @@ MeTTaIL checks `isFresh x (applyBindings bs term)` while MORK checks
 
 private abbrev ilFreeVars := Mettapedia.OSLF.MeTTaIL.Substitution.freeVars
 private abbrev ilIsFresh := Mettapedia.OSLF.MeTTaIL.Substitution.isFresh
+
+private lemma morkPatternToAtomList_freeVars :
+    ∀ (elems : List ILP), morkTranslatableList elems = true →
+      (∀ q ∈ elems, morkTranslatable q = true → atomFreeVars (morkPatternToAtom q) = ilFreeVars q) →
+      atomFreeVars.atomFreeVarsList (morkPatternToAtom.morkPatternToAtomList elems) =
+        elems.flatMap ilFreeVars
+  | [], _, _ => rfl
+  | a :: as, h, ih => by
+    simp only [morkPatternToAtom.morkPatternToAtomList, atomFreeVars.atomFreeVarsList,
+      List.flatMap_cons]
+    rw [ih a List.mem_cons_self (morkTranslatableList_head h),
+      morkPatternToAtomList_freeVars as (morkTranslatableList_tail h)
+        (fun q hq => ih q (List.mem_cons_of_mem a hq))]
 
 /-- Free variables are preserved by `morkPatternToAtom` (for translatable patterns).
     MeTTaIL `freeVars p` = MORK `atomFreeVars (morkPatternToAtom p)`. -/
@@ -700,38 +678,16 @@ theorem morkPatternToAtom_freeVars (p : ILP) (h : morkTranslatable p = true) :
   | happly c args ih =>
     intro h
     simp only [morkTranslatable] at h
-    simp only [morkPatternToAtom, ilFreeVars,
-      Mettapedia.OSLF.MeTTaIL.Substitution.freeVars]
-    simp only [atomFreeVars, atomFreeVars.atomFreeVarsList]
-    induction args with
-    | nil => rfl
-    | cons a as ih_as =>
-      simp only [morkTranslatableList] at h
-      have ⟨ha, has⟩ : morkTranslatable a = true ∧ morkTranslatableList as = true := by
-        revert h; cases morkTranslatable a <;> cases morkTranslatableList as <;> simp
-      simp only [morkPatternToAtom.morkPatternToAtomList,
-        atomFreeVars.atomFreeVarsList, List.flatMap_cons]
-      have ha_mem : a ∈ a :: as := by simp
-      rw [ih a ha_mem ha]
-      simp only [List.nil_append]
-      simpa using ih_as (fun q hq => ih q (List.mem_cons.mpr (.inr hq))) has
-  | hlambda _ body ih =>
+    simp only [morkPatternToAtom, ilFreeVars, Mettapedia.OSLF.MeTTaIL.Substitution.freeVars,
+      atomFreeVars, atomFreeVars.atomFreeVarsList, List.nil_append]
+    exact morkPatternToAtomList_freeVars args h ih
+  | hlambda _ body ih | hmultiLambda _ _ body ih =>
     intro h
     simp only [morkTranslatable] at h
-    simp only [morkPatternToAtom, ilFreeVars,
-      Mettapedia.OSLF.MeTTaIL.Substitution.freeVars]
-    simp only [atomFreeVars, atomFreeVars.atomFreeVarsList]
-    simp only [List.append_nil]
+    simp only [morkPatternToAtom, ilFreeVars, Mettapedia.OSLF.MeTTaIL.Substitution.freeVars,
+      atomFreeVars, atomFreeVars.atomFreeVarsList, List.nil_append, List.append_nil]
     exact ih h
-  | hmultiLambda n _ body ih =>
-    intro h
-    simp only [morkTranslatable] at h
-    simp only [morkPatternToAtom, ilFreeVars,
-      Mettapedia.OSLF.MeTTaIL.Substitution.freeVars]
-    simp only [atomFreeVars, atomFreeVars.atomFreeVarsList]
-    simp only [List.append_nil]
-    exact ih h
-  | hsubst body repl _ _ =>
+  | hsubst _ _ _ _ =>
     intro h; simp [morkTranslatable] at h
   | hcollection ct elems rest ih =>
     intro h
@@ -739,21 +695,9 @@ theorem morkPatternToAtom_freeVars (p : ILP) (h : morkTranslatable p = true) :
     | some _ => simp [morkTranslatable] at h
     | none =>
       simp only [morkTranslatable] at h
-      simp only [morkPatternToAtom, ilFreeVars,
-        Mettapedia.OSLF.MeTTaIL.Substitution.freeVars]
-      simp only [atomFreeVars, atomFreeVars.atomFreeVarsList]
-      induction elems with
-      | nil => rfl
-      | cons a as ih_as =>
-        simp only [morkTranslatableList] at h
-        have ⟨ha, has⟩ : morkTranslatable a = true ∧ morkTranslatableList as = true := by
-          revert h; cases morkTranslatable a <;> cases morkTranslatableList as <;> simp
-        simp only [morkPatternToAtom.morkPatternToAtomList,
-          atomFreeVars.atomFreeVarsList, List.flatMap_cons]
-        have ha_mem : a ∈ a :: as := by simp
-        rw [ih a ha_mem ha]
-        simp only [List.nil_append]
-        simpa using ih_as (fun q hq => ih q (List.mem_cons_of_mem _ hq)) has
+      simp only [morkPatternToAtom, ilFreeVars, Mettapedia.OSLF.MeTTaIL.Substitution.freeVars,
+        atomFreeVars, atomFreeVars.atomFreeVarsList, List.nil_append]
+      exact morkPatternToAtomList_freeVars elems h ih
 
 /-- Freshness is preserved by `morkPatternToAtom`:
     `isFresh x p ↔ isAtomFresh x (morkPatternToAtom p)` for translatable `p`. -/
@@ -778,14 +722,11 @@ theorem freshness_premise_correspond
     (htrans_applied : morkTranslatable (ilApplyBindings bs fc.term) = true) :
     matchSourceGuard (bindingsToSubst bs)
       (.freshness fc.varName (morkPatternToAtom fc.term)) = true := by
-  -- Extract resolution result and freshness check from MeTTaIL
   have ⟨x, hresolved, hfreshCheck⟩ :=
     Mettapedia.OSLF.MeTTaIL.Engine.premiseStepWithEnv_freshness_check hfresh
-  -- applySubst ↔ applyBindings correspondence
   have happly : applySubst (bindingsToSubst bs) (morkPatternToAtom fc.term) =
       morkPatternToAtom (ilApplyBindings bs fc.term) := by
     rw [← translateBindings_eq_bindingsToSubst]; exact applySubst_commutes bs fc.term htrans
-  -- isFresh ↔ isAtomFresh on applied term
   have hfreshCorr : ilIsFresh x (ilApplyBindings bs fc.term) =
       isAtomFresh x (morkPatternToAtom (ilApplyBindings bs fc.term)) :=
     isFresh_iff_isAtomFresh x (ilApplyBindings bs fc.term) htrans_applied
@@ -799,9 +740,7 @@ theorem freshness_premise_correspond
   | none =>
     have hlu : (bindingsToSubst bs).lookup fc.varName = none := by
       simpa [hlookup] using hlookupSubst
-    have hx : x = fc.varName := by
-      symm
-      simpa [hlookup] using hresolved
+    have hx : x = fc.varName := by symm; simpa [hlookup] using hresolved
     rw [matchSourceGuard, hlu, happly]
     simpa [hx] using (hfreshCorr.symm.trans hfreshCheck)
   | some p =>
@@ -809,35 +748,10 @@ theorem freshness_premise_correspond
     | fvar y =>
       have hlu : (bindingsToSubst bs).lookup fc.varName = some (.var y) := by
         simpa [hlookup, morkPatternToAtom] using hlookupSubst
-      have hx : x = y := by
-        symm
-        simpa [hlookup] using hresolved
+      have hx : x = y := by symm; simpa [hlookup] using hresolved
       rw [matchSourceGuard, hlu, happly]
       simpa [hx] using (hfreshCorr.symm.trans hfreshCheck)
-    | bvar n =>
-      have : False := by
-        simp [hlookup] at hresolved
-      cases this
-    | apply f args =>
-      have : False := by
-        simp [hlookup] at hresolved
-      cases this
-    | lambda _ body =>
-      have : False := by
-        simp [hlookup] at hresolved
-      cases this
-    | multiLambda n _ body =>
-      have : False := by
-        simp [hlookup] at hresolved
-      cases this
-    | subst body repl =>
-      have : False := by
-        simp [hlookup] at hresolved
-      cases this
-    | collection ct elems rest =>
-      have : False := by
-        simp [hlookup] at hresolved
-      cases this
+    | _ => simp [hlookup] at hresolved
 
 /-! ## Workspace representation
 
@@ -963,66 +877,6 @@ theorem premisesToSourceFactors_cons_translatable (prem : ILPremise)
     premisesToSourceFactors (prem :: rest) = f :: premisesToSourceFactors rest := by
   simp [premisesToSourceFactors, List.filterMap, hf]
 
-/-- Core lemma (auxiliary): `PremiseChain` implies membership in `matchSourceFactors.go`
-    with an arbitrary initial consumed set. -/
-private theorem premiseChain_matchSourceFactors_go_aux {relEnv : ILRelEnv} {lang : ILDL}
-    {s : Space} {bs0 bs : ILBind} {prems : List ILPremise} {witnesses : List Atom}
-    (hchain : PremiseChain relEnv lang s bs0 prems witnesses bs)
-    (htrans : allPremisesTranslatable prems = true)
-    (hnodup : witnesses.Nodup)
-    (consumed : Finset Atom)
-    (hwit_not_consumed : ∀ a ∈ witnesses, a ∉ consumed) :
-    ∃ consumed', (bindingsToSubst bs, consumed') ∈
-        matchSourceFactors.go s (premisesToSourceFactors prems)
-          (bindingsToSubst bs0) consumed := by
-  induction hchain generalizing consumed with
-  | nil =>
-    exact ⟨consumed, by simp [premisesToSourceFactors, matchSourceFactors.go]⟩
-  | @cons bs0' bs_mid' bs_final' prems' witnesses' prem a ha_in ha_match hstep htail ih =>
-    rw [List.nodup_cons] at hnodup
-    obtain ⟨ha_notin, hnodup_rest⟩ := hnodup
-    have htrans_head : (premiseToSourceFactor prem).isSome = true := by
-      simp [allPremisesTranslatable, List.all_cons] at htrans; exact htrans.1
-    have htrans_rest : allPremisesTranslatable prems' = true := by
-      simp [allPremisesTranslatable, List.all_cons] at htrans
-      exact List.all_eq_true.mpr htrans.2
-    obtain ⟨f, hf⟩ := Option.isSome_iff_exists.mp htrans_head
-    rw [premisesToSourceFactors_cons_translatable prem prems' f hf]
-    simp only [matchSourceFactors.go]
-    -- Factors form a relational product, so witness a is matched in the full support.
-    have hmatch_factor : (bindingsToSubst bs_mid', a) ∈
-        matchSourceFactor (bindingsToSubst bs0') s f := by
-      cases prem with
-      | relationQuery rel args =>
-        simp [premiseToSourceFactor] at hf; rw [← hf]
-        simp only [matchSourceFactor, matchOneInSpace, List.mem_filterMap]
-        exact ⟨a, Finset.mem_toList.mpr ha_in,
-          by simp [premiseToAtomTotal] at ha_match; simp [ha_match]⟩
-      | _ => simp [premiseToSourceFactor] at hf
-    -- Recurse with consumed ∪ {a}
-    have ⟨c', hc'⟩ := ih htrans_rest hnodup_rest (consumed ∪ {a}) fun a' ha' => by
-      simp only [Finset.mem_union, Finset.mem_singleton, not_or]
-      exact ⟨hwit_not_consumed a' (List.mem_cons_of_mem a ha'),
-             fun h => ha_notin (h ▸ ha')⟩
-    exact ⟨c', List.mem_flatMap.mpr ⟨(bindingsToSubst bs_mid', a), hmatch_factor, hc'⟩⟩
-  | guard prem hnotfactor _hstep _htail ih =>
-    exfalso
-    have hhead : (premiseToSourceFactor prem).isSome = true := by
-      simp [allPremisesTranslatable, List.all_cons] at htrans
-      exact htrans.1
-    rw [hnotfactor] at hhead; simp at hhead
-
-/-- Core lemma: `PremiseChain` implies membership in `matchSourceFactors`. -/
-theorem premiseChain_matchSourceFactors {relEnv : ILRelEnv} {lang : ILDL}
-    {s : Space} {bs0 bs : ILBind} {prems : List ILPremise} {witnesses : List Atom}
-    (hchain : PremiseChain relEnv lang s bs0 prems witnesses bs)
-    (htrans : allPremisesTranslatable prems = true)
-    (hnodup : witnesses.Nodup) :
-    ∃ consumed, (bindingsToSubst bs, consumed) ∈
-        matchSourceFactors (bindingsToSubst bs0) s (premisesToSourceFactors prems) := by
-  have ⟨c', hc'⟩ := premiseChain_matchSourceFactors_go_aux hchain htrans hnodup ∅ (by simp)
-  exact ⟨c', by simp [matchSourceFactors]; exact hc'⟩
-
 /-! ### Guarded PremiseChain → matchSourceFactors + matchSourceGuards
 
 The extended version handles premise lists containing both `relationQuery` (source
@@ -1036,23 +890,19 @@ private theorem premisesToSourceFactorsExt_cons_relationQuery (rel : String)
       .btm (morkPatternToAtom (.apply rel args)) :: premisesToSourceFactorsExt rest := by
   simp [premisesToSourceFactorsExt, premiseToFactorOrGuard]
 
-private theorem premisesToSourceGuards_cons_relationQuery (rel : String)
-    (args : List ILP) (rest : List ILPremise) :
-    premisesToSourceGuards (.relationQuery rel args :: rest) =
-      premisesToSourceGuards rest := by
-  simp [premisesToSourceGuards, premiseToFactorOrGuard]
-
 private theorem premisesToSourceFactorsExt_cons_freshness
     (fc : Mettapedia.OSLF.MeTTaIL.Syntax.FreshnessCondition) (rest : List ILPremise) :
     premisesToSourceFactorsExt (.freshness fc :: rest) =
       premisesToSourceFactorsExt rest := by
   simp [premisesToSourceFactorsExt, premiseToFactorOrGuard]
 
-private theorem premisesToSourceGuards_cons_freshness
-    (fc : Mettapedia.OSLF.MeTTaIL.Syntax.FreshnessCondition) (rest : List ILPremise) :
-    premisesToSourceGuards (.freshness fc :: rest) =
-      .freshness fc.varName (morkPatternToAtom fc.term) :: premisesToSourceGuards rest := by
-  simp [premisesToSourceGuards, premiseToFactorOrGuard]
+private theorem allPremisesTranslatableExt_of_translatable (prems : List ILPremise)
+    (h : allPremisesTranslatable prems = true) :
+    allPremisesTranslatableExt prems = true := by
+  simp only [allPremisesTranslatable, allPremisesTranslatableExt, List.all_eq_true] at h ⊢
+  intro p hp
+  have := h p hp
+  cases p <;> simp [premiseToSourceFactor, premiseToFactorOrGuard] at this ⊢
 
 /-- Core lemma (ext): `PremiseChain` implies membership in
     `matchSourceFactors.go` for the extended factor list.
@@ -1075,11 +925,10 @@ private theorem premiseChain_matchSourceFactorsExt_go_aux {relEnv : ILRelEnv} {l
   | nil =>
     exact ⟨consumed, by simp [premisesToSourceFactorsExt, matchSourceFactors.go]⟩
   | @cons bs0' bs_mid' bs_final' prems' witnesses' prem a ha_in ha_match hstep htail ih =>
-    rw [List.nodup_cons] at hnodup
-    obtain ⟨ha_notin, hnodup_rest⟩ := hnodup
+    obtain ⟨ha_notin, hnodup_rest⟩ := List.nodup_cons.mp hnodup
     have htrans_rest : allPremisesTranslatableExt prems' = true := by
       simp only [allPremisesTranslatableExt, List.all_eq_true] at htrans ⊢
-      exact fun q hq => htrans q (List.mem_cons.mpr (.inr hq))
+      exact fun q hq => htrans q (List.mem_cons_of_mem _ hq)
     cases prem with
     | relationQuery rel args =>
       rw [premisesToSourceFactorsExt_cons_relationQuery]
@@ -1090,42 +939,52 @@ private theorem premiseChain_matchSourceFactorsExt_go_aux {relEnv : ILRelEnv} {l
         simp only [matchSourceFactor, matchOneInSpace, List.mem_filterMap]
         exact ⟨a, Finset.mem_toList.mpr ha_in,
           by simp [premiseToAtomTotal] at ha_match; simp [ha_match]⟩
-      have ⟨c', hc'⟩ := ih htrans_rest hnodup_rest (consumed ∪ {a})
-        (fun a' ha' => by
-          simp only [Finset.mem_union, Finset.mem_singleton, not_or]
-          exact ⟨hwit_not_consumed a' (List.mem_cons_of_mem a ha'),
-                 fun h => ha_notin (h ▸ ha')⟩)
+      have ⟨c', hc'⟩ := ih htrans_rest hnodup_rest (consumed ∪ {a}) fun a' ha' => by
+        simp only [Finset.mem_union, Finset.mem_singleton, not_or]
+        exact ⟨hwit_not_consumed a' (List.mem_cons_of_mem a ha'), fun h => ha_notin (h ▸ ha')⟩
       exact ⟨c', List.mem_flatMap.mpr ⟨(bindingsToSubst bs_mid', a), hmatch_factor, hc'⟩⟩
     | freshness fc =>
-      -- Freshness in cons: bindings unchanged, factor list skips this premise
       rw [premisesToSourceFactorsExt_cons_freshness]
       have hbs_eq : bs_mid' = bs0' :=
         Mettapedia.OSLF.MeTTaIL.Engine.premiseStepWithEnv_freshness_mem hstep
       rw [hbs_eq] at ih htail
       exact ih htrans_rest hnodup_rest consumed
         (fun a' ha' => hwit_not_consumed a' (List.mem_cons_of_mem a ha'))
-    | congruence _ _ =>
-      simp [allPremisesTranslatableExt, List.all_cons, premiseToFactorOrGuard] at htrans
-    | scopedStep _ =>
-      simp [allPremisesTranslatableExt, List.all_cons, premiseToFactorOrGuard] at htrans
-    | forAll _ _ _ =>
-      simp [allPremisesTranslatableExt, List.all_cons, premiseToFactorOrGuard] at htrans
+    | _ => simp [allPremisesTranslatableExt, List.all_cons, premiseToFactorOrGuard] at htrans
   | @guard bs0' bs_final' prems' witnesses' prem hnotfactor hstep htail ih =>
     have htrans_rest : allPremisesTranslatableExt prems' = true := by
       simp only [allPremisesTranslatableExt, List.all_eq_true] at htrans ⊢
-      exact fun q hq => htrans q (List.mem_cons.mpr (.inr hq))
+      exact fun q hq => htrans q (List.mem_cons_of_mem _ hq)
     cases prem with
-    | relationQuery rel args =>
-      simp [premiseToSourceFactor] at hnotfactor
-    | congruence _ _ =>
-      simp [allPremisesTranslatableExt, List.all_cons, premiseToFactorOrGuard] at htrans
-    | freshness fc =>
+    | relationQuery _ _ => simp [premiseToSourceFactor] at hnotfactor
+    | freshness _ =>
       rw [premisesToSourceFactorsExt_cons_freshness]
       exact ih htrans_rest hnodup consumed hwit_not_consumed
-    | scopedStep _ =>
-      simp [allPremisesTranslatableExt, List.all_cons, premiseToFactorOrGuard] at htrans
-    | forAll _ _ _ =>
-      simp [allPremisesTranslatableExt, List.all_cons, premiseToFactorOrGuard] at htrans
+    | _ => simp [allPremisesTranslatableExt, List.all_cons, premiseToFactorOrGuard] at htrans
+
+private theorem premiseChain_matchSourceFactors_go_aux {relEnv : ILRelEnv} {lang : ILDL}
+    {s : Space} {bs0 bs : ILBind} {prems : List ILPremise} {witnesses : List Atom}
+    (hchain : PremiseChain relEnv lang s bs0 prems witnesses bs)
+    (htrans : allPremisesTranslatable prems = true)
+    (hnodup : witnesses.Nodup)
+    (consumed : Finset Atom)
+    (hwit_not_consumed : ∀ a ∈ witnesses, a ∉ consumed) :
+    ∃ consumed', (bindingsToSubst bs, consumed') ∈
+        matchSourceFactors.go s (premisesToSourceFactors prems)
+          (bindingsToSubst bs0) consumed := by
+  rw [← premisesToSourceFactorsExt_compat prems htrans]
+  exact premiseChain_matchSourceFactorsExt_go_aux hchain
+    (allPremisesTranslatableExt_of_translatable prems htrans) hnodup consumed hwit_not_consumed
+
+/-- Core lemma: `PremiseChain` implies membership in `matchSourceFactors`. -/
+theorem premiseChain_matchSourceFactors {relEnv : ILRelEnv} {lang : ILDL}
+    {s : Space} {bs0 bs : ILBind} {prems : List ILPremise} {witnesses : List Atom}
+    (hchain : PremiseChain relEnv lang s bs0 prems witnesses bs)
+    (htrans : allPremisesTranslatable prems = true)
+    (hnodup : witnesses.Nodup) :
+    ∃ consumed, (bindingsToSubst bs, consumed) ∈
+        matchSourceFactors (bindingsToSubst bs0) s (premisesToSourceFactors prems) :=
+  premiseChain_matchSourceFactors_go_aux hchain htrans hnodup ∅ (by simp)
 
 /-- Core lemma (ext): `PremiseChain` implies membership in `matchSourceFactors`
     for the extended factor list. -/
@@ -1135,12 +994,20 @@ theorem premiseChain_matchSourceFactorsExt {relEnv : ILRelEnv} {lang : ILDL}
     (htrans : allPremisesTranslatableExt prems = true)
     (hnodup : witnesses.Nodup) :
     ∃ consumed, (bindingsToSubst bs, consumed) ∈
-        matchSourceFactors (bindingsToSubst bs0) s (premisesToSourceFactorsExt prems) := by
-  have ⟨c', hc'⟩ := premiseChain_matchSourceFactorsExt_go_aux
-    hchain htrans hnodup ∅ (by simp)
-  exact ⟨c', by simp [matchSourceFactors]; exact hc'⟩
+        matchSourceFactors (bindingsToSubst bs0) s (premisesToSourceFactorsExt prems) :=
+  premiseChain_matchSourceFactorsExt_go_aux hchain htrans hnodup ∅ (by simp)
 
 /-! ## Per-rule source bridge theorems -/
+
+private theorem matchSourceFactors_go_fvar_lhs {s : Space} {x : String} {p : ILP}
+    {rest : List SourceFactor} {σ : Subst} {c : Finset Atom}
+    (hp_in : morkPatternToAtom p ∈ s)
+    (hrest : (σ, c) ∈ matchSourceFactors.go s rest (bindingsToSubst [(x, p)]) {morkPatternToAtom p}) :
+    (σ, c) ∈ matchSourceFactors [] s (.btm (.var x) :: rest) := by
+  simp only [matchSourceFactors, matchSourceFactors.go, matchSourceFactor, matchOneInSpace]
+  exact List.mem_flatMap.mpr ⟨([(x, morkPatternToAtom p)], morkPatternToAtom p),
+    List.mem_filterMap.mpr ⟨morkPatternToAtom p, Finset.mem_toList.mpr hp_in, by simp [matchAtom_var_fresh]⟩,
+    by simpa [bindingsToSubst] using hrest⟩
 
 /-- Bridge for rules with `fvar` LHS and zero premises — connects
     a matched premise-free rule to `fireSourceRule`.
@@ -1160,32 +1027,13 @@ theorem matchedRule_noPremise_fvar_mork_fireSourceRule
     (hp_in : morkPatternToAtom p ∈ s) :
     applySinks s (bindingsToSubst bs) (rewriteRuleToSourceExecRule r).tmpl ∈
         fireSourceRule s (rewriteRuleToSourceExecRule r) := by
-  -- bs = [(x, p)]
   rw [hlhs] at hbs
-  have hbs_eq := ilMatchPattern_fvar_unique x p bs hbs
-  -- fireSourceRule with no guards reduces to matchInputSpec → applySinks
+  obtain rfl := ilMatchPattern_fvar_unique x p bs hbs
   rw [fireSourceRule_no_guards _ _ (rewriteRuleToSourceExecRule_guards r)]
   simp only [rewriteRuleToSourceExecRule, matchInputSpec, hnoprem,
-    premisesToSourceFactors, List.filterMap]
-  -- matchSourceFactors with just the LHS factor
-  rw [List.mem_map]
-  -- Witness: σ = [(x, morkPatternToAtom p)], consumed = {morkPatternToAtom p}
-  refine ⟨(bindingsToSubst bs, {morkPatternToAtom p}), ?_, ?_⟩
-  · -- Show (σ, consumed) ∈ matchSourceFactors [] s [btm (.var x)]
-    simp only [matchSourceFactors, hlhs, morkPatternToAtom]
-    simp only [matchSourceFactors.go, matchSourceFactor, matchOneInSpace]
-    apply List.mem_flatMap.mpr
-    refine ⟨([(x, morkPatternToAtom p)], morkPatternToAtom p), ?_, ?_⟩
-    · -- matchAtom [] (.var x) (morkPatternToAtom p) = some [...]
-      simp only [List.mem_filterMap]
-      refine ⟨morkPatternToAtom p, ?_, ?_⟩
-      · exact Finset.mem_toList.mpr (by simp [hp_in])
-      · simp [matchAtom_var_fresh]
-    · -- go [] σ₁ consumed = [(σ₁, consumed)]
-      simp only [List.mem_singleton]
-      rw [hbs_eq]; simp [bindingsToSubst]
-  · -- Show applySinks s σ tmpl = applySinks s (bindingsToSubst bs) tmpl
-    rfl
+    premisesToSourceFactors, List.filterMap, hlhs, morkPatternToAtom, List.mem_map]
+  exact ⟨(bindingsToSubst [(x, p)], {morkPatternToAtom p}),
+    matchSourceFactors_go_fvar_lhs hp_in (by simp [matchSourceFactors.go]), rfl⟩
 
 /-- Bridge for rules with `fvar` LHS and exactly one `relationQuery` premise.
     This is the core single-premise semantic bridge.
@@ -1211,7 +1059,6 @@ theorem matchedRule_singlePremise_fvar_mork_fireSourceRule
     (_hground : isGroundAtom (morkPatternToAtom q) = true)
     (s : Space)
     (hp_in : morkPatternToAtom p ∈ s)
-    -- Workspace faithfulness: there exists a matching atom for the premise
     (a_prem : Atom)
     (ha_in : a_prem ∈ s)
     (_ha_ne : a_prem ≠ morkPatternToAtom p)
@@ -1219,39 +1066,18 @@ theorem matchedRule_singlePremise_fvar_mork_fireSourceRule
         (morkPatternToAtom (.apply rel args)) a_prem = some (bindingsToSubst bs)) :
     applySinks s (bindingsToSubst bs) (rewriteRuleToSourceExecRule r).tmpl ∈
         fireSourceRule s (rewriteRuleToSourceExecRule r) := by
-  -- bs0 = [(x, p)]
   rw [hlhs] at hbs0
-  have hbs0_eq := ilMatchPattern_fvar_unique x p bs0 hbs0
-  -- Unfold fireSourceRule (no guards)
+  obtain rfl := ilMatchPattern_fvar_unique x p bs0 hbs0
   rw [fireSourceRule_no_guards _ _ (rewriteRuleToSourceExecRule_guards r)]
   simp only [rewriteRuleToSourceExecRule, matchInputSpec, hprem,
-    premisesToSourceFactors, List.filterMap, premiseToSourceFactor]
-  rw [List.mem_map]
-  -- We need (bindingsToSubst bs, consumed) ∈ matchSourceFactors [] s [btm (.var x), btm premAtom]
-  refine ⟨(bindingsToSubst bs, {morkPatternToAtom p, a_prem}), ?_, ?_⟩
-  · -- Show the pair is in matchSourceFactors
-    simp only [matchSourceFactors, hlhs, morkPatternToAtom]
-    simp only [matchSourceFactors.go, matchSourceFactor, matchOneInSpace]
-    -- First factor: btm (.var x) → match against morkPatternToAtom p
-    apply List.mem_flatMap.mpr
-    refine ⟨([(x, morkPatternToAtom p)], morkPatternToAtom p), ?_, ?_⟩
-    · simp only [List.mem_filterMap]
-      refine ⟨morkPatternToAtom p, ?_, ?_⟩
-      · exact Finset.mem_toList.mpr (by simp [hp_in])
-      · simp [matchAtom_var_fresh]
-    · -- Second factor: btm premAtom may reuse any atom in the full support.
-      apply List.mem_flatMap.mpr
-      refine ⟨(bindingsToSubst bs, a_prem), ?_, ?_⟩
-      · simp only [List.mem_filterMap]
-        refine ⟨a_prem, ?_, ?_⟩
-        · exact Finset.mem_toList.mpr ha_in
-        · -- matchAtom succeeds
-          rw [hbs0_eq, bindingsToSubst_singleton] at ha_match
-          simpa [morkPatternToAtom] using ha_match
-      · -- go [] σ_final consumed = [(σ_final, consumed)]
-        simp only [List.mem_singleton, Prod.mk.injEq]
-        exact ⟨trivial, by ext a; simp [Finset.mem_insert, Finset.mem_singleton]⟩
-  · rfl
+    premisesToSourceFactors, List.filterMap, premiseToSourceFactor, hlhs, morkPatternToAtom, List.mem_map]
+  refine ⟨(bindingsToSubst bs, {morkPatternToAtom p, a_prem}),
+    matchSourceFactors_go_fvar_lhs hp_in ?_, rfl⟩
+  simp only [matchSourceFactors.go, matchSourceFactor, matchOneInSpace, List.mem_flatMap,
+    List.mem_filterMap, List.mem_singleton, Prod.mk.injEq]
+  exact ⟨(bindingsToSubst bs, a_prem),
+    ⟨a_prem, Finset.mem_toList.mpr ha_in, by simpa [morkPatternToAtom] using ha_match⟩,
+    ⟨rfl, by ext a; simp [Finset.mem_insert, Finset.mem_singleton]⟩⟩
 
 /-! ## Multi-premise bridge
 
@@ -1275,42 +1101,19 @@ theorem matchedRule_multiPremise_fvar_mork_fireSourceRule
     (_hrhs : ilApplyBindings bs r.right = q)
     (_hground : isGroundAtom (morkPatternToAtom q) = true)
     (s : Space) (hp_in : morkPatternToAtom p ∈ s)
-    -- PremiseChain witness
     (witnesses : List Atom)
     (hchain : PremiseChain relEnv lang s bs0 r.premises witnesses bs)
     (hnodup : witnesses.Nodup)
     (hwit_ne_p : ∀ a ∈ witnesses, a ≠ morkPatternToAtom p) :
     applySinks s (bindingsToSubst bs) (rewriteRuleToSourceExecRule r).tmpl ∈
         fireSourceRule s (rewriteRuleToSourceExecRule r) := by
-  -- bs0 = [(x, p)]
   rw [hlhs] at hbs0
-  have hbs0_eq := ilMatchPattern_fvar_unique x p bs0 hbs0
-  -- fireSourceRule with no guards = (matchInputSpec []).map (fun (σ, _) => applySinks ...)
+  obtain rfl := ilMatchPattern_fvar_unique x p bs0 hbs0
   rw [fireSourceRule_no_guards _ _ (rewriteRuleToSourceExecRule_guards r)]
-  simp only [rewriteRuleToSourceExecRule, matchInputSpec]
-  rw [List.mem_map]
-  -- matchSourceFactors [] s (lhsFactor :: premiseFactors)
-  -- = go (btm (.var x) :: premisesToSourceFactors r.premises) [] ∅
-  -- Step 1: btm (.var x) matches morkPatternToAtom p → σ₁ = [(x, morkPatternToAtom p)]
-  -- Step 2: premiseFactors matched by PremiseChain from σ₁ with consumed = {morkPatternToAtom p}
-  -- Use premiseChain_matchSourceFactors_go_aux for step 2
-  have hchain' : PremiseChain relEnv lang s [(x, p)] r.premises witnesses bs := by
-    rw [hbs0_eq] at hchain; exact hchain
-  have ⟨c_prem, hc_prem⟩ := premiseChain_matchSourceFactors_go_aux
-    hchain' htrans_prem hnodup {morkPatternToAtom p}
-    (fun a ha => by simp [hwit_ne_p a ha])
-  -- Now compose with the LHS factor match
-  -- go (btm (.var x) :: premFactors) [] ∅ flatMaps through the LHS match first
-  refine ⟨(bindingsToSubst bs, c_prem), ?_, rfl⟩
-  simp only [matchSourceFactors, hlhs, morkPatternToAtom, matchSourceFactors.go,
-    matchSourceFactor, matchOneInSpace]
-  apply List.mem_flatMap.mpr
-  refine ⟨([(x, morkPatternToAtom p)], morkPatternToAtom p), ?_, ?_⟩
-  · simp only [List.mem_filterMap]
-    exact ⟨morkPatternToAtom p, Finset.mem_toList.mpr (by simp [hp_in]),
-           by simp [matchAtom_var_fresh]⟩
-  · -- Need: (bindingsToSubst bs, c_prem) ∈ go premFactors [(x, morkPatternToAtom p)] {morkPatternToAtom p}
-    convert hc_prem using 2 <;> simp [bindingsToSubst]
+  simp only [rewriteRuleToSourceExecRule, matchInputSpec, hlhs, morkPatternToAtom, List.mem_map]
+  obtain ⟨c_prem, hc_prem⟩ := premiseChain_matchSourceFactors_go_aux
+    hchain htrans_prem hnodup {morkPatternToAtom p} (fun a ha => by simp [hwit_ne_p a ha])
+  exact ⟨(bindingsToSubst bs, c_prem), matchSourceFactors_go_fvar_lhs hp_in hc_prem, rfl⟩
 
 /-! ## Multi-step closure -/
 
@@ -1370,38 +1173,39 @@ theorem matchedRule_multiPremise_fvar_mork_fireSourceRuleExt
     (hchain : PremiseChain relEnv lang s bs0 r.premises witnesses bs)
     (hnodup : witnesses.Nodup)
     (hwit_ne_p : ∀ a ∈ witnesses, a ≠ morkPatternToAtom p)
-    -- Guard satisfaction at the final substitution
     (hguards : matchSourceGuards (bindingsToSubst bs)
         (premisesToSourceGuards r.premises) = true) :
     applySinks s (bindingsToSubst bs) (rewriteRuleToSourceExecRuleExt r).tmpl ∈
         fireSourceRule s (rewriteRuleToSourceExecRuleExt r) := by
   rw [hlhs] at hbs0
-  have hbs0_eq := ilMatchPattern_fvar_unique x p bs0 hbs0
-  simp only [fireSourceRule, rewriteRuleToSourceExecRuleExt, matchInputSpec]
-  rw [List.mem_map]
-  -- Show (bindingsToSubst bs, consumed) passes filter and produces the result
-  have hchain' : PremiseChain relEnv lang s [(x, p)] r.premises witnesses bs := by
-    rw [hbs0_eq] at hchain; exact hchain
-  have ⟨c_prem, hc_prem⟩ := premiseChain_matchSourceFactorsExt_go_aux
-    hchain' htrans_prem hnodup {morkPatternToAtom p}
-    (fun a ha => by simp [hwit_ne_p a ha])
-  -- The pair (σ, consumed) passes the guard filter
-  refine ⟨(bindingsToSubst bs, c_prem), ?_, rfl⟩
-  simp only [List.mem_filter]
-  constructor
-  · -- Membership in matchInputSpec
-    simp only [matchSourceFactors, hlhs, morkPatternToAtom, matchSourceFactors.go,
-      matchSourceFactor, matchOneInSpace]
-    apply List.mem_flatMap.mpr
-    refine ⟨([(x, morkPatternToAtom p)], morkPatternToAtom p), ?_, ?_⟩
-    · simp only [List.mem_filterMap]
-      exact ⟨morkPatternToAtom p, Finset.mem_toList.mpr (by simp [hp_in]),
-             by simp [matchAtom_var_fresh]⟩
-    · convert hc_prem using 2 <;> simp [bindingsToSubst]
-  · -- Guards pass
-    exact hguards
+  obtain rfl := ilMatchPattern_fvar_unique x p bs0 hbs0
+  simp only [fireSourceRule, rewriteRuleToSourceExecRuleExt, matchInputSpec, hlhs,
+    morkPatternToAtom, List.mem_map, List.mem_filter]
+  obtain ⟨c_prem, hc_prem⟩ := premiseChain_matchSourceFactorsExt_go_aux
+    hchain htrans_prem hnodup {morkPatternToAtom p} (fun a ha => by simp [hwit_ne_p a ha])
+  exact ⟨(bindingsToSubst bs, c_prem), ⟨matchSourceFactors_go_fvar_lhs hp_in hc_prem, hguards⟩, rfl⟩
 
 /-! ## Whole-language bridges for non-contextual authored rules -/
+
+private theorem extract_noncontextual_root
+    {relEnv : ILRelEnv} {lang : ILDL} {p q : ILP}
+    (step : Mettapedia.OSLF.MeTTaIL.ContextualStep.Step
+      (Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises relEnv) lang p q)
+    (noncontextual : ∀ rule, rule ∈ lang.rewrites →
+      Mettapedia.OSLF.MeTTaIL.ContextualStep.NoncontextualPremises rule.premises)
+    (haligned : ∀ rule ∈ lang.rewrites,
+      Mettapedia.OSLF.MeTTaIL.Match.ruleDepthAligned rule = true) :
+    ∃ rule ∈ lang.rewrites, ∃ initial ∈ ilMatchPattern rule.left p,
+      ∃ final ∈ ilApplyPremisesWithEnv relEnv lang rule.premises initial,
+        ilApplyBindings final rule.right = q := by
+  obtain ⟨rule, ruleMember, initial, matched, final, premises, targetEq⟩ :=
+    (Mettapedia.OSLF.MeTTaIL.ContextualStep.step_iff_rootStep_of_noncontextualRules
+      noncontextual).mp step
+  refine ⟨rule, ruleMember, initial, by simpa using matched, final, premises, ?_⟩
+  rw [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule_eq_syntactic,
+    Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings_eq_applyBindings rule final
+      (haligned rule ruleMember)] at targetEq
+  simpa using targetEq
 
 /-- A step of a language whose authored rules have only base premises is
 implemented by one of the source rules compiled from that same language.
@@ -1432,27 +1236,17 @@ theorem languageStep_implies_mork_fireSourceRule
       ∃ substitution : Subst,
         applySinks workspace substitution sourceRule.tmpl ∈
           fireSourceRule workspace sourceRule := by
-  have root :=
-    (Mettapedia.OSLF.MeTTaIL.ContextualStep.step_iff_rootStep_of_noncontextualRules
-      noncontextual).mp step
-  obtain ⟨rule, ruleMember, initial, matched, final, premises, targetEq⟩ := root
-  have matched' : initial ∈ ilMatchPattern rule.left p := by
-    simpa using matched
-  have targetEq' : ilApplyBindings final rule.right = q := by
-    rw [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule_eq_syntactic,
-      Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings_eq_applyBindings rule final
-        (haligned rule ruleMember)] at targetEq
-    simpa using targetEq
+  obtain ⟨rule, ruleMember, initial, matched', final, premises, targetEq'⟩ :=
+    extract_noncontextual_root step noncontextual haligned
   obtain ⟨name, leftEq⟩ := hlhs rule ruleMember
   obtain ⟨witnesses, chain, nodup, disjoint⟩ :=
     hchain rule ruleMember initial matched' final premises
-  refine ⟨rewriteRuleToSourceExecRule rule, ?_, bindingsToSubst final, ?_⟩
-  · simp only [languageDefToSourceExecRules, List.mem_filterMap]
-    exact ⟨rule, ruleMember, by simp [htransPremises rule ruleMember]⟩
-  · exact matchedRule_multiPremise_fvar_mork_fireSourceRule
-      p q name rule relEnv lang leftEq (htrans rule ruleMember)
-      (htransPremises rule ruleMember) initial matched' final targetEq' hground
-      workspace hp witnesses chain nodup disjoint
+  exact ⟨rewriteRuleToSourceExecRule rule,
+    List.mem_filterMap.mpr ⟨rule, ruleMember, by simp [htransPremises rule ruleMember]⟩,
+    bindingsToSubst final,
+    matchedRule_multiPremise_fvar_mork_fireSourceRule p q name rule relEnv lang leftEq
+      (htrans rule ruleMember) (htransPremises rule ruleMember) initial matched' final targetEq'
+      hground workspace hp witnesses chain nodup disjoint⟩
 
 /-- Extended source-rule bridge for non-contextual authored rules containing
 both relation-query factors and freshness guards. -/
@@ -1484,27 +1278,17 @@ theorem languageStep_implies_mork_fireSourceRuleExt
       ∃ substitution : Subst,
         applySinks workspace substitution sourceRule.tmpl ∈
           fireSourceRule workspace sourceRule := by
-  have root :=
-    (Mettapedia.OSLF.MeTTaIL.ContextualStep.step_iff_rootStep_of_noncontextualRules
-      noncontextual).mp step
-  obtain ⟨rule, ruleMember, initial, matched, final, premises, targetEq⟩ := root
-  have matched' : initial ∈ ilMatchPattern rule.left p := by
-    simpa using matched
-  have targetEq' : ilApplyBindings final rule.right = q := by
-    rw [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule_eq_syntactic,
-      Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings_eq_applyBindings rule final
-        (haligned rule ruleMember)] at targetEq
-    simpa using targetEq
+  obtain ⟨rule, ruleMember, initial, matched', final, premises, targetEq'⟩ :=
+    extract_noncontextual_root step noncontextual haligned
   obtain ⟨name, leftEq⟩ := hlhs rule ruleMember
   obtain ⟨witnesses, chain, nodup, disjoint, guards⟩ :=
     hchain rule ruleMember initial matched' final premises
-  refine ⟨rewriteRuleToSourceExecRuleExt rule, ?_, bindingsToSubst final, ?_⟩
-  · simp only [languageDefToSourceExecRulesExt, List.mem_filterMap]
-    exact ⟨rule, ruleMember, by simp [htransPremises rule ruleMember]⟩
-  · exact matchedRule_multiPremise_fvar_mork_fireSourceRuleExt
-      p q name rule relEnv lang leftEq (htrans rule ruleMember)
-      (htransPremises rule ruleMember) initial matched' final targetEq' hground
-      workspace hp witnesses chain nodup disjoint guards
+  exact ⟨rewriteRuleToSourceExecRuleExt rule,
+    List.mem_filterMap.mpr ⟨rule, ruleMember, by simp [htransPremises rule ruleMember]⟩,
+    bindingsToSubst final,
+    matchedRule_multiPremise_fvar_mork_fireSourceRuleExt p q name rule relEnv lang leftEq
+      (htrans rule ruleMember) (htransPremises rule ruleMember) initial matched' final targetEq'
+      hground workspace hp witnesses chain nodup disjoint guards⟩
 
 /-! ## Canary -/
 

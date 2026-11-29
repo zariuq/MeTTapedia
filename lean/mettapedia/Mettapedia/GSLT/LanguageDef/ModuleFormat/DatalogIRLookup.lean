@@ -76,10 +76,18 @@ theorem later_instantiated (sites fact result : Pattern) (rest : List Pattern) :
   rw [later_right]
   simp [extended,applyBindingsScoped_fvar_zero,applyBindings]
 
+theorem here_reduct (fact : Pattern) (rest : List Pattern) :
+    ReferenceStep.ruleReduct? here (initial fact rest) = some fact := by
+  rw [ReferenceStep.ruleReduct?_of_readsByCapture (by decide +kernel), here_instantiated]
+
+theorem later_reduct (fact result : Pattern) (rest : List Pattern) :
+    ReferenceStep.ruleReduct? later (extended fact rest result) = some result := by
+  rw [ReferenceStep.ruleReduct?_of_readsByCapture (by decide +kernel), later_instantiated]
+
 theorem here_step (environment : Engine.RelationEnv) (fact : Pattern) (rest : List Pattern) :
     ReferenceStep.Step environment language (call (fact :: rest)) fact := by
   apply (ReferenceStep.step_rule_iff environment language _ _).mpr
-  refine ⟨0,here,here_at,initial fact rest,?_,initial fact rest,?_,here_instantiated _ _ _⟩
+  refine ⟨0,here,here_at,initial fact rest,?_,initial fact rest,?_,here_reduct _ _⟩
   · rw [match_here]; exact List.mem_singleton_self _
   · rw [here_premises]; exact ⟨[],.nil _⟩
 
@@ -87,7 +95,7 @@ theorem later_step (environment : Engine.RelationEnv) (fact result : Pattern) (r
     (child : ReferenceStep.Step environment language (call rest) result) :
     ReferenceStep.Step environment language (call (fact :: rest)) result := by
   apply (ReferenceStep.step_rule_iff environment language _ _).mpr
-  refine ⟨1,later,later_at,initial fact rest,?_,extended fact rest result,?_,later_instantiated _ _ _ _⟩
+  refine ⟨1,later,later_at,initial fact rest,?_,extended fact rest result,?_,later_reduct _ _ _⟩
   · rw [match_later]; exact List.mem_singleton_self _
   · rw [later_premises,ReferenceStep.premises_cons_iff]
     refine ⟨extended fact rest result,?_,⟨[],.nil _⟩⟩
@@ -138,8 +146,8 @@ theorem step_member (environment : Engine.RelationEnv) (facts : List Pattern) (r
       rw [here_premises] at holds
       have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp holds
       subst final
-      rw [here_instantiated] at output
-      rw [← output]
+      rw [here_reduct] at output
+      cases output
       exact List.mem_cons_self
     · rw [later_at] at found
       cases Option.some.inj found
@@ -160,9 +168,10 @@ theorem step_member (environment : Engine.RelationEnv) (facts : List Pattern) (r
       subst extension
       simp [initial,mergeBindings] at merged
       cases merged
-      change applyBindingsScoped _ (extended fact rest candidate) 0 later.right = result at output
-      rw [later_instantiated] at output
-      rw [← output]
+      have reduct : ReferenceStep.ruleReduct? later [("result", candidate), ("rest", vector rest), ("fact", fact)] =
+          some candidate := later_reduct fact candidate rest
+      rw [reduct] at output
+      cases output
       exact List.mem_cons_of_mem _ present
 
 theorem reference_exact (environment : Engine.RelationEnv) (facts : List Pattern) (result : Pattern) :

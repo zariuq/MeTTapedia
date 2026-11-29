@@ -74,12 +74,12 @@ namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Dialec
 
 open Mettapedia.Languages.MeTTa.HE (Space)
 open Mettapedia.Languages.MeTTa.HE.RecursiveMachine.Contextual (LocalStepWith LocalStep
-  WorldLocalStepWith WorldLocalStep WorldStep WorldSteps observe observe_eq_some)
+  WorldLocalStepWith WorldLocalStep WorldStep WorldSteps SharedEntry observe observe_eq_some)
 open Mettapedia.Languages.MeTTa.HE.RecursiveTasks.Contextual (Control Continuation WorldConfiguration
   UnscopedControl managedContextControl)
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval (GroundedDispatch)
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed (Policy Result WorldServices ArgumentService
-  CastLookup WorldEnvironment)
+  CastLookup WorldEnvironment CallPlanner)
 open FragmentsOfTheStep.TransitionMaps
 
 /-- HE's read-only configurations. -/
@@ -193,24 +193,42 @@ theorem core_framed {admission : ArgumentService} {Context World : Type}
     (unscoped : UnscopedControl before flatBefore) (managed : managedContextControl before = false)
     (step : LocalStep (admission := admission) (view w label) dispatch lookup policy
       (flatBefore, stack) (flatAfter, remaining))
-    (unscoped' : UnscopedControl after flatAfter) :
+    (unscoped' : UnscopedControl after flatAfter)
+    {planning : Option (CallPlanner Context World)}
+    (entry : ∀ planner, planning = some planner → SharedEntry policy flatBefore := by
+      intro planner active
+      exact (nomatch active)) :
     ∃ pop push base, stack = pop ++ base ∧ remaining = push ++ base ∧
       ∀ base', WorldLocalStepWith admission view services dispatch lookup policy w label
-        (before, pop ++ base') w (after, push ++ base') := by
+        (before, pop ++ base') w (after, push ++ base') (planning := planning) := by
   obtain ⟨pop, push, base, hs, hr, framed⟩ := localStep_framed step
-  exact ⟨pop, push, base, hs, hr, fun base' => .core unscoped managed (framed base') unscoped'⟩
+  refine ⟨pop, push, base, hs, hr, fun base' => ?_⟩
+  cases planning with
+  | none => exact .core unscoped managed (framed base') unscoped'
+  | some planner => exact .plannedCore unscoped managed (entry planner rfl) (framed base') unscoped'
 
 /-- **Every transition of HE's world machine is local.** -/
 theorem worldLocalStep_framed {admission : ArgumentService} {Context World : Type}
     {view : World → Context → Space} {services : WorldServices Context World}
     {dispatch : GroundedDispatch} {lookup : CastLookup} {policy : Policy}
     {w w' : World} {label : Context} {c c' : Control Context} {s s' : List Continuation}
-    (step : WorldLocalStepWith admission view services dispatch lookup policy w label (c, s) w' (c', s')) :
+    {planning : Option (CallPlanner Context World)}
+    (step : WorldLocalStepWith admission view services dispatch lookup policy w label
+      (c, s) w' (c', s') (planning := planning)) :
     ∃ pop push base, s = pop ++ base ∧ s' = push ++ base ∧
       ∀ base', WorldLocalStepWith admission view services dispatch lookup policy w label
-        (c, pop ++ base') w' (c', push ++ base') := by
+        (c, pop ++ base') w' (c', push ++ base') (planning := planning) := by
   cases step
   case core => exact core_framed (by assumption) (by assumption) (by assumption) (by assumption)
+  case plannedCore =>
+    exact core_framed (by assumption) (by assumption) (by assumption) (by assumption)
+      (fun _ _ => by assumption)
+  case plan => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply WorldLocalStepWith.plan <;> assumption⟩
+  case plannedCast => exact ⟨[], [], _, rfl, rfl, fun _ => by apply WorldLocalStepWith.plannedCast <;> assumption⟩
+  case offersNil => exact ⟨[], [], _, rfl, rfl, fun _ => .offersNil⟩
+  case offersDiagnostic => exact ⟨[], [_], _, rfl, rfl, fun _ => .offersDiagnostic⟩
+  case offersInvoke => exact ⟨[], [_], _, rfl, rfl, fun _ => .offersInvoke⟩
+  case offersTuple => exact ⟨[], [_,_], _, rfl, rfl, fun _ => .offersTuple⟩
   case context => exact ⟨[], [], _, rfl, rfl, fun _ => by apply WorldLocalStepWith.context; all_goals assumption⟩
   case contextReturn => exact ⟨[], [], _, rfl, rfl, fun _ => by apply WorldLocalStepWith.contextReturn⟩
   case evalc => exact ⟨[], [], _, rfl, rfl, fun _ => by apply WorldLocalStepWith.evalc⟩
@@ -364,10 +382,11 @@ variable {Context World : Type} {view : World → Context → Space}
 /-- **HE's world machine as a framed machine**, at the root context. -/
 def heWorldMachine (view : World → Context → Space) (services : WorldServices Context World)
     (dispatch : GroundedDispatch) (lookup : CastLookup) (policy : Policy) (label : Context)
-    (admission : ArgumentService := .historical) :
+    (admission : ArgumentService := .historical)
+    (planning : Option (CallPlanner Context World) := none) :
     FramedMachine World (Control Context) Continuation Result where
   transition w before w' after :=
-    WorldLocalStep (admission := admission) view services dispatch lookup policy w label before w' after
+    WorldLocalStep (admission := admission) (planning := planning) view services dispatch lookup policy w label before w' after
   publish := hePublish
 
 /-- HE's world configurations at a context, as framed configurations. -/
@@ -377,10 +396,11 @@ def toWorldConfig (x : WorldConfiguration Context World) :
 
 /-- **HE's world machine is the framed machine**, step for step; the context never changes. -/
 theorem he_world_step_iff (x y : WorldConfiguration Context World)
-    (admission : ArgumentService := .historical) :
-    WorldStep (admission := admission) view services dispatch lookup policy x y ↔
+    (admission : ArgumentService := .historical)
+    (planning : Option (CallPlanner Context World) := none) :
+    WorldStep (admission := admission) (planning := planning) view services dispatch lookup policy x y ↔
       y.context = x.context ∧
-        (heWorldMachine view services dispatch lookup policy x.context admission).Step (toWorldConfig x)
+        (heWorldMachine view services dispatch lookup policy x.context admission planning).Step (toWorldConfig x)
           (toWorldConfig y) := by
   obtain ⟨w, label, c, s, e⟩ := x
   obtain ⟨w', label', c', s', e'⟩ := y
@@ -400,17 +420,18 @@ theorem he_world_step_iff (x y : WorldConfiguration Context World)
 
 /-- The same fixed-root interpretation throughout an arbitrary finite
 source path. This is the path map shared by bag and ordered readback. -/
-theorem he_world_framed_path_iff (x y : WorldConfiguration Context World) (admission : ArgumentService) :
-    WorldSteps (admission := admission) view services dispatch lookup policy x y ↔
+theorem he_world_framed_path_iff (x y : WorldConfiguration Context World) (admission : ArgumentService)
+    (planning : Option (CallPlanner Context World) := none) :
+    WorldSteps (admission := admission) (planning := planning) view services dispatch lookup policy x y ↔
       y.context = x.context ∧ Relation.ReflTransGen
-        (heWorldMachine view services dispatch lookup policy x.context admission).Step
+        (heWorldMachine view services dispatch lookup policy x.context admission planning).Step
         (toWorldConfig x) (toWorldConfig y) := by
   constructor
   · intro path
     induction path with
     | refl => exact ⟨rfl, .refl⟩
     | tail _ edge ih =>
-      have ⟨same, step⟩ := (he_world_step_iff _ _ admission).mp edge
+      have ⟨same, step⟩ := (he_world_step_iff _ _ admission planning).mp edge
       rw [ih.1] at step
       exact ⟨same.trans ih.1, ih.2.tail step⟩
   · rintro ⟨context, path⟩
@@ -423,23 +444,27 @@ theorem he_world_framed_path_iff (x y : WorldConfiguration Context World) (admis
         change label = x.context at context
         subst label
         rfl
-    have source := Relation.ReflTransGen.lift read
-      (fun a b step => (he_world_step_iff (read a) (read b) admission).2 ⟨rfl, step⟩) _ _ path
+    have source : WorldSteps (admission := admission) (planning := planning)
+        view services dispatch lookup policy (read (toWorldConfig x)) (read (toWorldConfig y)) :=
+      Relation.ReflTransGen.lift read
+        (fun a b step => (he_world_step_iff (read a) (read b) admission planning).2 ⟨rfl, step⟩) _ _ path
     simpa only [Function.onFun, atStart, atEnd] using source
 
 /-- **Locality of HE's world machine.** -/
-theorem he_world_local (label : Context) (admission : ArgumentService := .historical) :
-    (heWorldMachine view services dispatch lookup policy label admission).Local := by
+theorem he_world_local (label : Context) (admission : ArgumentService := .historical)
+    (planning : Option (CallPlanner Context World) := none) :
+    (heWorldMachine view services dispatch lookup policy label admission planning).Local := by
   intro w w' c c' s s' transition
   exact worldLocalStep_framed transition
 
 /-- **HE with a shared world on the step.** A transition that keeps the world reads its occurrence;
 one that changes it (a native call, a grounded operation with an effect, a captured snapshot) takes
 it and makes the new world. -/
-theorem he_world_on_the_step (label : Context) (admission : ArgumentService := .historical) :
-    IsBisimulation (StoreStep (heWorldMachine view services dispatch lookup policy label admission))
-      (heWorldMachine view services dispatch lookup policy label admission).Step Represents :=
-  bisimulation (he_world_local label admission)
+theorem he_world_on_the_step (label : Context) (admission : ArgumentService := .historical)
+    (planning : Option (CallPlanner Context World) := none) :
+    IsBisimulation (StoreStep (heWorldMachine view services dispatch lookup policy label admission planning))
+      (heWorldMachine view services dispatch lookup policy label admission planning).Step Represents :=
+  bisimulation (he_world_local label admission planning)
 
 /-- **The world observations agree**: the possible outcomes on the step (answer bag, world reached)
 are those of HE's world machine. -/
@@ -464,48 +489,48 @@ theorem he_world_divergence_iff (label : Context) (admission : ArgumentService :
 
 /-- Every finite prefix of admitted firings reads back to an actual HE world path. The root
 context is retained, including when pending work addresses a different context. -/
-theorem he_world_target_prefix (admission : ArgumentService)
+theorem he_world_target_prefix (admission : ArgumentService) {planning : Option (CallPlanner Context World)}
     {x : WorldConfiguration Context World} {S S' : Store World (Control Context) Continuation Result}
     (represented : Represents S (toWorldConfig x))
     (path : Relation.ReflTransGen
-      (StoreStep (heWorldMachine view services dispatch lookup policy x.context admission)) S S') :
-    ∃ y, WorldSteps (admission := admission) view services dispatch lookup policy x y ∧
+      (StoreStep (heWorldMachine view services dispatch lookup policy x.context admission planning)) S S') :
+    ∃ y, WorldSteps (admission := admission) (planning := planning) view services dispatch lookup policy x y ∧
       y.context = x.context ∧ Represents S' (toWorldConfig y) := by
   obtain ⟨final, advanced, here⟩ := store_path_to_machine represented path
   let read (state : Config World (Control Context) Continuation Result) :
       WorldConfiguration Context World :=
     ⟨state.world, x.context, state.control, state.stack, state.emitted⟩
-  exact ⟨read final, (he_world_framed_path_iff x (read final) admission).mpr ⟨rfl, advanced⟩, rfl, here⟩
+  exact ⟨read final, (he_world_framed_path_iff x (read final) admission planning).mpr ⟨rfl, advanced⟩, rfl, here⟩
 
 /-- A finite HE world path from a represented configuration lifts to admitted firings and
 retains the reached world, pending continuation, and multiplicity of published answers. -/
-theorem he_world_source_prefix (admission : ArgumentService)
+theorem he_world_source_prefix (admission : ArgumentService) {planning : Option (CallPlanner Context World)}
     {x y : WorldConfiguration Context World}
     {S : Store World (Control Context) Continuation Result}
     (represented : Represents S (toWorldConfig x))
-    (path : WorldSteps (admission := admission) view services dispatch lookup policy x y) :
+    (path : WorldSteps (admission := admission) (planning := planning) view services dispatch lookup policy x y) :
     ∃ S', Relation.ReflTransGen
-      (StoreStep (heWorldMachine view services dispatch lookup policy x.context admission)) S S' ∧
+      (StoreStep (heWorldMachine view services dispatch lookup policy x.context admission planning)) S S' ∧
       Represents S' (toWorldConfig y) :=
-  machine_path_to_store (he_world_local x.context admission) represented
-    ((he_world_framed_path_iff x y admission).mp path).2
+  machine_path_to_store (he_world_local x.context admission planning) represented
+    ((he_world_framed_path_iff x y admission planning).mp path).2
 
 open Mettapedia.Machines.ProgressObservation (observePath)
 
 /-- The supplied firing path determines the exact newly published
 answer word. The already published prefix comes from the starting HE
 configuration, never from trying to order an endpoint bag. -/
-theorem he_world_firing_path_reads_ordered (admission : ArgumentService)
+theorem he_world_firing_path_reads_ordered (admission : ArgumentService) {planning : Option (CallPlanner Context World)}
     {x : WorldConfiguration Context World}
-    {S S' : Fired (heWorldMachine view services dispatch lookup policy x.context admission)}
+    {S S' : Fired (heWorldMachine view services dispatch lookup policy x.context admission planning)}
     (represented : Represents S (toWorldConfig x)) (path : Quiver.Path S S') :
-    ∃ y, WorldSteps (admission := admission) view services dispatch lookup policy x y ∧
+    ∃ y, WorldSteps (admission := admission) (planning := planning) view services dispatch lookup policy x y ∧
       y.context = x.context ∧ Represents S' (toWorldConfig y) ∧
       y.emitted = x.emitted ++ observePath (publication
-        (heWorldMachine view services dispatch lookup policy x.context admission)) path := by
+        (heWorldMachine view services dispatch lookup policy x.context admission planning)) path := by
   obtain ⟨z, exactTrace, here⟩ := firing_path_reads_answers represented path
   let y : WorldConfiguration Context World := ⟨z.world, x.context, z.control, z.stack, z.emitted⟩
-  exact ⟨y, (he_world_framed_path_iff x y admission).mpr ⟨rfl, FramedMachine.answerTrace_path exactTrace⟩,
+  exact ⟨y, (he_world_framed_path_iff x y admission planning).mpr ⟨rfl, FramedMachine.answerTrace_path exactTrace⟩,
     rfl, here, FramedMachine.answerTrace_emitted exactTrace⟩
 
 /-- Lift an actual HE path with a declared world projection. An
@@ -557,18 +582,19 @@ world and answer bag. The final control cell is required: a waiting continuation
 published answers does not certify an empty result. The store does not observe publication order. -/
 theorem he_world_completed_source_iff (environment : WorldEnvironment Context World)
     {x : WorldConfiguration Context World} {S : Store World (Control Context) Continuation Result}
-    (represented : Represents S (toWorldConfig x)) (answers : Multiset Result) (world : World) :
-    (∃ ordered : List Result, x.SourceRel environment policy ordered world ∧
+    (represented : Represents S (toWorldConfig x)) (answers : Multiset Result) (world : World)
+    (planning : Option (CallPlanner Context World) := none) :
+    (∃ ordered : List Result, x.SourceRel environment policy ordered world (planning := planning) ∧
       (ordered : Multiset Result) = answers) ↔
     ∃ S', Relation.ReflTransGen (StoreStep (heWorldMachine environment.view environment.services
-        environment.dispatch environment.lookup policy x.context environment.arguments)) S S' ∧
+        environment.dispatch environment.lookup policy x.context environment.arguments planning)) S S' ∧
       Cell.control (.returning []) 0 ∈ labels Prod.fst S'.present ∧
       answersOf (labels Prod.fst S'.present) = answers ∧
       worldsOf (labels Prod.fst S'.present) = {world} := by
   constructor
   · rintro ⟨ordered, evaluated, rfl⟩
     obtain ⟨S', path, here⟩ :=
-      he_world_source_prefix environment.arguments represented (source_to_finished evaluated)
+      he_world_source_prefix environment.arguments represented (source_to_finished evaluated) (planning := planning)
     refine ⟨S', path, ?_, ?_, ?_⟩
     · rw [here.2]
       exact Multiset.mem_cons_of_mem (Multiset.mem_cons_self ..)
@@ -578,7 +604,7 @@ theorem he_world_completed_source_iff (environment : WorldEnvironment Context Wo
       rfl
   · rintro ⟨S', path, complete, published, reached⟩
     obtain ⟨y, source, context, here⟩ :=
-      he_world_target_prefix environment.arguments represented path
+      he_world_target_prefix environment.arguments represented path (planning := planning)
     rw [here.2] at complete published reached
     have ⟨control, depth⟩ := control_mem_encode complete
     rw [answersOf_encode] at published
@@ -594,10 +620,11 @@ for the real sequence of firings, not only the final store. A prefix with
 no packets is still not enough: the terminal control is required. -/
 theorem he_world_completed_ordered_iff (environment : WorldEnvironment Context World)
     {x : WorldConfiguration Context World} {S : Store World (Control Context) Continuation Result}
-    (represented : Represents S (toWorldConfig x)) (answers : List Result) (world : World) :
+    (represented : Represents S (toWorldConfig x)) (answers : List Result) (world : World)
+    (planning : Option (CallPlanner Context World) := none) :
     let machine := heWorldMachine environment.view environment.services environment.dispatch environment.lookup
-      policy x.context environment.arguments
-    x.SourceRel environment policy answers world ↔
+      policy x.context environment.arguments planning
+    x.SourceRel environment policy answers world (planning := planning) ↔
       ∃ (last : Fired machine) (path : Quiver.Path (show Fired machine from S) last),
         Cell.control (.returning []) 0 ∈ labels Prod.fst last.present ∧
         x.emitted ++ observePath (publication machine) path = answers ∧
@@ -606,10 +633,10 @@ theorem he_world_completed_ordered_iff (environment : WorldEnvironment Context W
   constructor
   · intro source
     let final : WorldConfiguration Context World := ⟨world, x.context, .returning [], [], answers⟩
-    have framed := ((he_world_framed_path_iff x final environment.arguments).mp (source_to_finished source)).2
+    have framed := ((he_world_framed_path_iff x final environment.arguments planning).mp (source_to_finished source)).2
     obtain ⟨_, word, trace⟩ := FramedMachine.path_has_answerTrace framed
     obtain ⟨last, path, reached, _, observed⟩ :=
-      answerTrace_fires (he_world_local x.context environment.arguments) represented trace
+      answerTrace_fires (he_world_local x.context environment.arguments planning) represented trace
     refine ⟨last, path, ?_, ?_, ?_⟩
     · rw [reached.2]
       exact Multiset.mem_cons_of_mem (Multiset.mem_cons_self ..)
@@ -619,7 +646,7 @@ theorem he_world_completed_ordered_iff (environment : WorldEnvironment Context W
       rfl
   · rintro ⟨last, path, terminal, observed, worldAt⟩
     obtain ⟨y, source, context, here, emitted⟩ :=
-      he_world_firing_path_reads_ordered environment.arguments represented path
+      he_world_firing_path_reads_ordered environment.arguments represented path (planning := planning)
     rw [here.2] at terminal worldAt
     obtain ⟨control, depth⟩ := control_mem_encode terminal
     rw [worldsOf_encode, Multiset.singleton_inj] at worldAt

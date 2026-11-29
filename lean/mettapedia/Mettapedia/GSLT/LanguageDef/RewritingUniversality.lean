@@ -1131,14 +1131,15 @@ theorem sourceAligned_of_binderFree (sites : Pattern) (source : Pattern) (free :
   | fvar _ => rfl
   | _ => exact notDeeper_of_binderFree sites _ free
 
-/-- **A rule of binder-free congruence premises is aligned.** -/
+/-- **A rule read by the capture convention, of binder-free congruence premises, is aligned.** -/
 theorem ruleAligned_of_binderFree (rule : RewriteRule)
+    (byCapture : Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsByCapture rule = true)
     (premises : ∀ premise ∈ rule.premises, ∃ source target, premise = .congruence source target ∧
       binderFree source = true)
     (right : binderFree rule.right = true) : ruleAligned rule = true := by
   unfold ruleAligned
-  rw [Bool.and_eq_true, List.all_eq_true]
-  refine ⟨fun premise inside => ?_, extraNotDeeper_of_binderFree _ _ _ right⟩
+  rw [Bool.and_eq_true, Bool.and_eq_true, List.all_eq_true]
+  refine ⟨⟨byCapture, fun premise inside => ?_⟩, extraNotDeeper_of_binderFree _ _ _ right⟩
   obtain ⟨source, target, rfl, free⟩ := premises premise inside
   exact sourceAligned_of_binderFree _ source free
 
@@ -1161,12 +1162,12 @@ theorem profile : ReferenceProfile (universal c) := by
   · simp only [generatorRules, List.mem_cons, List.not_mem_nil, or_false] at generator
     rcases generator with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
   · obtain ⟨_, premiseSchemas, _⟩ := rules_schemas inference inRules
-    refine ruleAligned_of_binderFree _ (fun premise inside => ?_) rfl
+    refine ruleAligned_of_binderFree _ rfl (fun premise inside => ?_) rfl
     simp only [judgmentRule, valuePremises, List.mem_append, List.mem_map] at inside
     rcases inside with ⟨entry, _, rfl⟩ | ⟨pattern, inPremises, rfl⟩
     · exact ⟨_, _, rfl, binderFree_valuesP _⟩
     · exact ⟨_, _, rfl, Schema.binderFree (Schemas.member premiseSchemas inPremises)⟩
-  · refine ruleAligned_of_binderFree _ (fun premise inside => ?_) rfl
+  · refine ruleAligned_of_binderFree _ rfl (fun premise inside => ?_) rfl
     simp only [relationRule, List.mem_cons, List.not_mem_nil, or_false] at inside
     rcases inside with rfl | rfl | rfl | rfl | rfl
     · exact ⟨_, _, rfl, rfl⟩

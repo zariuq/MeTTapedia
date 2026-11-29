@@ -11,11 +11,11 @@ and bag and set rests to closed collections of their kind (`Settled`, `BagSettle
 * a match binds each name once (`match_functional`);
 * a match of data binds data (`match_data`).
 
-The plain instance of a pattern (`applyBindings`) evaluates an explicit substitution, so its facts are for patterns
-without one (`noExplicitSubst`):
+An instance of a pattern depends only on the values of its names (`instance_agree`), and an instance under data whose
+rests are settled is data (`instance_data`): the plain instance (`applyBindings`) evaluates an explicit substitution,
+and instantiating keeps data (`isData_instantiateBVarAt`). The plain instance's other facts are for patterns without an
+explicit substitution (`noExplicitSubst`):
 
-* an instance depends only on the values of the names (`instance_agree`);
-* an instance under data whose rests are settled is data (`instance_data`);
 * an instance is matched, by bindings the instantiation values (`match_complete`): each element of a bag or a set
   is picked first, from where the instance put it.
 -/
@@ -30,7 +30,8 @@ open Mettapedia.OSLF.MeTTaIL.MatchSpec
 open Mettapedia.OSLF.Framework.PredFiniteSufficient
 open OrderedMatching (names namesList Covers covers_extends Settled isData isDataList isDataList_iff DataOn
   dataOn_single extends_trans find_named)
-open Mettapedia.OSLF.MeTTaIL.Substitution (noExplicitSubst allNoExplicitSubst)
+open Mettapedia.OSLF.MeTTaIL.Substitution (noExplicitSubst allNoExplicitSubst liftBVars liftBVarsList_eq_map
+  instantiateBVarAt instantiateBVar)
 
 mutual
   /-- The rest names of a pattern's vectors. -/
@@ -619,22 +620,19 @@ end
 
 mutual
   /-- **An instance depends on the names alone.** -/
-  theorem instance_agree {first second : Bindings} : ∀ (pattern : Pattern), noExplicitSubst pattern = true →
+  theorem instance_agree {first second : Bindings} : ∀ (pattern : Pattern),
       (∀ name ∈ names pattern, lookupOrFvar first name = lookupOrFvar second name) →
       applyBindings first pattern = applyBindings second pattern
-    | .fvar name, _, agree => agree name (by simp [names])
-    | .bvar _, _, _ => by simp [applyBindings]
-    | .apply _ arguments, shape, agree => by
-        simp only [noExplicitSubst] at shape
+    | .fvar name, agree => agree name (by simp [names])
+    | .bvar _, _ => by simp [applyBindings]
+    | .apply _ arguments, agree => by
         simp only [names] at agree
-        simp [applyBindings, instanceList_agree arguments shape agree]
-    | .collection kind elements none, shape, agree => by
-        simp only [noExplicitSubst] at shape
+        simp [applyBindings, instanceList_agree arguments agree]
+    | .collection kind elements none, agree => by
         simp only [names, Option.toList_none, List.append_nil] at agree
-        simp [applyBindings, instanceList_agree elements shape agree]
-    | .collection kind elements (some rest), shape, agree => by
-        simp only [noExplicitSubst] at shape
-        have front := instanceList_agree (first := first) (second := second) elements shape
+        simp [applyBindings, instanceList_agree elements agree]
+    | .collection kind elements (some rest), agree => by
+        have front := instanceList_agree (first := first) (second := second) elements
           fun name member => agree name (by simp [names, member])
         have last := agree rest (by simp [names])
         simp only [lookupOrFvar, applyBindings] at last
@@ -662,25 +660,26 @@ mutual
             cases value with
             | collection _ _ openRest => cases openRest <;> simp
             | _ => simp
-    | .lambda _ body, shape, agree => by
-        simp only [noExplicitSubst] at shape
+    | .lambda _ body, agree => by
         simp only [names] at agree
-        simp [applyBindings, instance_agree body shape agree]
-    | .multiLambda _ _ body, shape, agree => by
-        simp only [noExplicitSubst] at shape
+        simp [applyBindings, instance_agree body agree]
+    | .multiLambda _ _ body, agree => by
         simp only [names] at agree
-        simp [applyBindings, instance_agree body shape agree]
-    | .subst _ _, shape, _ => by simp [noExplicitSubst] at shape
+        simp [applyBindings, instance_agree body agree]
+    | .subst body value, agree => by
+        simp only [names] at agree
+        simp only [applyBindings]
+        rw [instance_agree body fun name member => agree name (List.mem_append_left _ member),
+          instance_agree value fun name member => agree name (List.mem_append_right _ member)]
 
-  theorem instanceList_agree {first second : Bindings} : ∀ (patterns : List Pattern), allNoExplicitSubst patterns = true →
+  theorem instanceList_agree {first second : Bindings} : ∀ (patterns : List Pattern),
       (∀ name ∈ namesList patterns, lookupOrFvar first name = lookupOrFvar second name) →
       patterns.map (applyBindings first) = patterns.map (applyBindings second)
-    | [], _, _ => rfl
-    | pattern :: patterns, shape, agree => by
-        simp only [allNoExplicitSubst, Bool.and_eq_true] at shape
+    | [], _ => rfl
+    | pattern :: patterns, agree => by
         rw [List.map_cons, List.map_cons,
-          instance_agree pattern shape.1 fun name member => agree name (by simp [namesList, member]),
-          instanceList_agree patterns shape.2 fun name member => agree name (by simp [namesList, member])]
+          instance_agree pattern fun name member => agree name (by simp [namesList, member]),
+          instanceList_agree patterns fun name member => agree name (by simp [namesList, member])]
 end
 
 /-- A rest settled for its kind is spliced into the instance of its collection. -/
@@ -690,37 +689,104 @@ theorem applyBindings_collection_rest {bindings : Bindings} {kind : CollType} {e
       .collection kind (elements.map (applyBindings bindings) ++ tail) none := by
   simp [applyBindings, bound]
 
+/-! ## Lifting and instantiating keep data -/
+
+mutual
+  theorem isData_liftBVars (cutoff shift : ℕ) : ∀ p : Pattern, isData (liftBVars cutoff shift p) = isData p
+    | .bvar index => by
+        simp only [liftBVars]
+        split <;> rfl
+    | .fvar _ => rfl
+    | .apply _ arguments => by
+        simp only [liftBVars, liftBVarsList_eq_map, isData]
+        exact isDataList_liftBVars cutoff shift arguments
+    | .lambda _ body => by simp only [liftBVars, isData, isData_liftBVars (cutoff + 1) shift body]
+    | .multiLambda arity _ body => by simp only [liftBVars, isData, isData_liftBVars (cutoff + arity) shift body]
+    | .subst body value => by
+        simp only [liftBVars, isData, isData_liftBVars (cutoff + 1) shift body, isData_liftBVars cutoff shift value]
+    | .collection _ elements _ => by
+        simp only [liftBVars, liftBVarsList_eq_map, isData]
+        rw [isDataList_liftBVars cutoff shift elements]
+
+  theorem isDataList_liftBVars (cutoff shift : ℕ) :
+      ∀ ps : List Pattern, isDataList (ps.map (liftBVars cutoff shift)) = isDataList ps
+    | [] => rfl
+    | p :: ps => by
+        simp only [List.map_cons, isDataList, isData_liftBVars cutoff shift p, isDataList_liftBVars cutoff shift ps]
+end
+
+mutual
+  theorem isData_instantiateBVarAt {replacement : Pattern} (data : isData replacement = true) :
+      ∀ (depth : ℕ) (p : Pattern), isData p = true → isData (instantiateBVarAt depth replacement p) = true
+    | depth, .bvar index, _ => by
+        rw [instantiateBVarAt]
+        split
+        · rfl
+        · split
+          · rw [isData_liftBVars]
+            exact data
+          · rfl
+    | _, .fvar _, _ => by
+        rw [instantiateBVarAt]
+        rfl
+    | depth, .apply _ arguments, pData => by
+        rw [instantiateBVarAt]
+        simp only [isData] at pData ⊢
+        exact isDataList_instantiateBVarAt data depth arguments pData
+    | depth, .lambda _ body, pData => by
+        rw [instantiateBVarAt]
+        simp only [isData, Bool.and_eq_true] at pData ⊢
+        exact ⟨pData.1, isData_instantiateBVarAt data (depth + 1) body pData.2⟩
+    | depth, .multiLambda arity _ body, pData => by
+        rw [instantiateBVarAt]
+        simp only [isData, Bool.and_eq_true] at pData ⊢
+        exact ⟨pData.1, isData_instantiateBVarAt data (depth + arity) body pData.2⟩
+    | depth, .subst body value, pData => by
+        rw [instantiateBVarAt]
+        simp only [isData, Bool.and_eq_true] at pData ⊢
+        exact ⟨isData_instantiateBVarAt data (depth + 1) body pData.1, isData_instantiateBVarAt data depth value pData.2⟩
+    | depth, .collection _ elements _, pData => by
+        rw [instantiateBVarAt]
+        simp only [isData, Bool.and_eq_true] at pData ⊢
+        exact ⟨pData.1, isDataList_instantiateBVarAt data depth elements pData.2⟩
+
+  theorem isDataList_instantiateBVarAt {replacement : Pattern} (data : isData replacement = true) :
+      ∀ (depth : ℕ) (ps : List Pattern), isDataList ps = true →
+        isDataList (ps.map (instantiateBVarAt depth replacement)) = true
+    | _, [], _ => rfl
+    | depth, p :: ps, psData => by
+        simp only [isDataList, Bool.and_eq_true, List.map_cons] at psData ⊢
+        exact ⟨isData_instantiateBVarAt data depth p psData.1, isDataList_instantiateBVarAt data depth ps psData.2⟩
+end
+
 mutual
   /-- **An instance under data whose rests are settled is data**, when the pattern's own binders carry no names. -/
   theorem instance_data {bindings : Bindings} (values : DataOn bindings) : ∀ (pattern : Pattern),
-      noExplicitSubst pattern = true → pattern.hasCanonicalBinderMetadata = true →
+      pattern.hasCanonicalBinderMetadata = true →
       Settled bindings (vectorRests pattern) → BagSettled bindings (bagRests pattern) →
       isData (applyBindings bindings pattern) = true
-    | .fvar name, _, _, _, _ => by
+    | .fvar name, _, _, _ => by
         cases found : bindings.find? (·.1 == name) with
         | none => simp [applyBindings, found, OrderedMatching.isData]
         | some entry =>
           rw [find_named found] at found
           simpa [applyBindings, found] using values name _ found
-    | .bvar _, _, _, _, _ => by simp [applyBindings, OrderedMatching.isData]
-    | .apply _ arguments, shape, canonical, settled, bags => by
-        simp only [noExplicitSubst] at shape
+    | .bvar _, _, _, _ => by simp [applyBindings, OrderedMatching.isData]
+    | .apply _ arguments, canonical, settled, bags => by
         simp only [Pattern.hasCanonicalBinderMetadata] at canonical
         simp only [vectorRests] at settled
         simp only [bagRests] at bags
         simpa [applyBindings, OrderedMatching.isData] using
-          instanceList_data values arguments shape canonical settled bags
-    | .collection kind elements none, shape, canonical, settled, bags => by
-        simp only [noExplicitSubst] at shape
+          instanceList_data values arguments canonical settled bags
+    | .collection kind elements none, canonical, settled, bags => by
         simp only [Pattern.hasCanonicalBinderMetadata] at canonical
-        have front := instanceList_data values elements shape canonical
+        have front := instanceList_data values elements canonical
           (fun name member => settled name (by cases kind <;> simp [vectorRests, member]))
           (fun pair member => bags pair (by cases kind <;> simp [bagRests, member]))
         simpa [applyBindings, OrderedMatching.isData] using front
-    | .collection kind elements (some rest), shape, canonical, settled, bags => by
-        simp only [noExplicitSubst] at shape
+    | .collection kind elements (some rest), canonical, settled, bags => by
         simp only [Pattern.hasCanonicalBinderMetadata] at canonical
-        have front := isDataList_iff.mp (instanceList_data values elements shape canonical
+        have front := isDataList_iff.mp (instanceList_data values elements canonical
           (fun name member => settled name (by cases kind <;> simp [vectorRests, member]))
           (fun pair member => bags pair (by cases kind <;> simp [bagRests, member])))
         obtain ⟨tail, bound⟩ : ∃ tail, bindings.find? (·.1 == rest) = some (rest, .collection kind tail none) := by
@@ -736,35 +802,40 @@ mutual
         · obtain ⟨element, inElements, rfl⟩ := List.mem_map.mp inFront
           exact front _ (List.mem_map_of_mem inElements)
         · exact isDataList_iff.mp back term inBack
-    | .lambda _ body, shape, canonical, settled, bags => by
-        simp only [noExplicitSubst] at shape
+    | .lambda _ body, canonical, settled, bags => by
         simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true, Option.isNone_iff_eq_none] at canonical
         obtain ⟨rfl, canonical⟩ := canonical
         simp only [vectorRests] at settled
         simp only [bagRests] at bags
-        simpa [applyBindings, OrderedMatching.isData] using instance_data values body shape canonical settled bags
-    | .multiLambda _ _ body, shape, canonical, settled, bags => by
-        simp only [noExplicitSubst] at shape
+        simpa [applyBindings, OrderedMatching.isData] using instance_data values body canonical settled bags
+    | .multiLambda _ _ body, canonical, settled, bags => by
         simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true, List.isEmpty_iff] at canonical
         obtain ⟨rfl, canonical⟩ := canonical
         simp only [vectorRests] at settled
         simp only [bagRests] at bags
-        simpa [applyBindings, OrderedMatching.isData] using instance_data values body shape canonical settled bags
-    | .subst _ _, shape, _, _, _ => by simp [noExplicitSubst] at shape
+        simpa [applyBindings, OrderedMatching.isData] using instance_data values body canonical settled bags
+    | .subst body value, canonical, settled, bags => by
+        simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true] at canonical
+        simp only [applyBindings, instantiateBVar]
+        exact isData_instantiateBVarAt (instance_data values value canonical.2
+            (fun name member => settled name (by simp [vectorRests, member]))
+            (fun pair member => bags pair (by simp [bagRests, member]))) 0 _
+          (instance_data values body canonical.1
+            (fun name member => settled name (by simp [vectorRests, member]))
+            (fun pair member => bags pair (by simp [bagRests, member])))
 
   theorem instanceList_data {bindings : Bindings} (values : DataOn bindings) : ∀ (patterns : List Pattern),
-      allNoExplicitSubst patterns = true → Pattern.hasCanonicalBinderMetadataList patterns = true →
+      Pattern.hasCanonicalBinderMetadataList patterns = true →
       Settled bindings (vectorRestsList patterns) →
       BagSettled bindings (bagRestsList patterns) → isDataList (patterns.map (applyBindings bindings)) = true
-    | [], _, _, _, _ => by simp [OrderedMatching.isDataList]
-    | pattern :: patterns, shape, canonical, settled, bags => by
-        simp only [allNoExplicitSubst, Bool.and_eq_true] at shape
+    | [], _, _, _ => by simp [OrderedMatching.isDataList]
+    | pattern :: patterns, canonical, settled, bags => by
         simp only [Pattern.hasCanonicalBinderMetadataList, Bool.and_eq_true] at canonical
         simp only [List.map_cons, OrderedMatching.isDataList, Bool.and_eq_true]
-        exact ⟨instance_data values pattern shape.1 canonical.1
+        exact ⟨instance_data values pattern canonical.1
             (fun name member => settled name (by simp [vectorRestsList, member]))
             (fun pair member => bags pair (by simp [bagRestsList, member])),
-          instanceList_data values patterns shape.2 canonical.2
+          instanceList_data values patterns canonical.2
             (fun name member => settled name (by simp [vectorRestsList, member]))
             (fun pair member => bags pair (by simp [bagRestsList, member]))⟩
 end

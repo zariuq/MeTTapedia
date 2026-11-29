@@ -1,3 +1,4 @@
+import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32FixtureWords
 import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32AffineReplayCertificate
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
@@ -9,26 +10,10 @@ open Float32AffineReplayCertificate
 -- Source probe SHA-256: 68a5a3a1aa70540ec9b2f9f2cbe892b52c7c8e579eb2b8a0adb1aba9db262167
 -- Hidden affine site: 0 (base_hidden_transition)
 
-def word0 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def word1 : FiniteFloat32Word where
-  word := 0
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def word2 : FiniteFloat32Word where
-  word := 1058157655
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def word3 : FiniteFloat32Word where
-  word := 3205641303
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word word0 := 1065353216
+finite_float32_word word1 := 0
+finite_float32_word word2 := 1058157655
+finite_float32_word word3 := 3205641303
 def sharedWeight : Fin (1 * 1) → FiniteFloat32Word :=
   ![word0]
 

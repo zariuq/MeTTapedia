@@ -37,7 +37,8 @@ theorem bindingsExtends_of_merge_right {first second result : Bindings}
   fun _ _ found => mergeBindings_subsumed_right merged found
 
 /-- The engine's nonrecursive boundary preserves seed bindings. Its rejected
-premise forms have no outputs and cannot grant an extension or an overwrite. -/
+premise forms have no outputs and cannot grant an extension or an overwrite,
+and a quantified premise passes its bindings on unchanged. -/
 theorem engineBasePremises_bindingsExtends
     {env : RelationEnv} {language : LanguageDef} {initial final : Bindings} {premise : Premise}
     (member : final ∈ engineBasePremises env language initial premise) :
@@ -52,7 +53,10 @@ theorem engineBasePremises_bindingsExtends
       exact bindingsExtends_of_merge merged
   | congruence source target => simp [engineBasePremises] at member
   | scopedStep step => simp [engineBasePremises, premiseStepWithEnv] at member
-  | forAll collection parameter body => simp [engineBasePremises, premiseStepWithEnv] at member
+  | forAll collection parameter body =>
+      simp only [engineBasePremises, premiseStepWithEnv] at member
+      rw [(mem_forAllStep_iff.mp member).1]
+      exact bindingsExtends_refl initial
 
 theorem PremiseAt.bindingsExtends
     {env : RelationEnv} {language : LanguageDef} {fuel : Nat}
@@ -62,7 +66,7 @@ theorem PremiseAt.bindingsExtends
   cases event with
   | freshness member => exact engineBasePremises_bindingsExtends member
   | relationQuery member => exact engineBasePremises_bindingsExtends member
-  | forAll member => exact engineBasePremises_bindingsExtends member
+  | forAll _ _ => exact bindingsExtends_refl _
   | congruence _ _ merged => exact bindingsExtends_of_merge merged
   | scopedRoot _ _ _ merged => exact bindingsExtends_of_merge merged
 

@@ -61,7 +61,7 @@ instance : DecidablePred memberLabel := fun label => by
 theorem witness_of_valid {source target : Pattern} {witness : Witness}
     (valid : StepValid relEnv membership source witness target) : ∃ initial, witness = .rule 0 initial [] := by
   cases valid with
-  | @rule _ index rule initial final witnesses found matched premises =>
+  | @rule _ _ index rule initial final witnesses found matched premises _ =>
     match index, found with
     | 0, found =>
       have isMember : rule = memberRule := (Option.some.inj found).symm

@@ -602,11 +602,11 @@ theorem protected_fold_unchanged :
 
 theorem protected_target_equations_retained :
     protectedTarget.equations = (flattenRaw "DataBagTarget" result).equations := by
-  change (declareAlgebras
+  change (unwrapLanguage (declareAlgebras
     (retainSharedCollectionLabels (flattenRaw "DataBagTarget" result) (binaryCollectionLabels result))
-    (binaryCollectionLabels result)).equations = _
+    (binaryCollectionLabels result))).equations = _
   rw [protected_fold_unchanged]
-  rfl
+  cbv
 
 theorem protected_target_equation_count : protectedTarget.equations.length = 4 := by cbv
 
@@ -978,12 +978,13 @@ theorem binary_without_rows_replacement_refused :
 /-- A manually supplied origin list is not a source-origin certificate. Even
 this raw value cannot make the extraction pass invent missing algebra laws. -/
 def syntheticMissingRowsCandidate : Value :=
+  let tokens := newItem 0 .term "Tokens" (.term {carrier with algebra? := none})
   {metadataValue with
     entries := [newItem 0 .sort "Term" (.sort "Term"),
     newItem 0 .term "A" (.term Mettapedia.OSLF.MeTTaIL.CanonicalBags.LawRepresentationControls.KindOnly.atom),newItem 0 .term "Zero" (.term Representation.zero),
-    newItem 0 .term "Tokens" (.term {carrier with algebra? := none}),
+    tokens,
     newItem 0 .term "Nest" (.term Representation.dataNest)]
-    binaryCollections := [⟨0,"Tokens"⟩]}
+    binaryCollections := [tokens.origin]}
 
 theorem synthetic_origin_does_not_supply_laws :
     let result := flatten "MissingRows" syntheticMissingRowsCandidate

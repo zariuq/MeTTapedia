@@ -17,19 +17,6 @@ open Mettapedia.OSLF.MeTTaIL Syntax Match MatchSpec GeneralFirstOrderProjection
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 
-theorem encode_canonical (term : Maude.Term) : (encode term).hasCanonicalBinderMetadata = true := by
-  refine Maude.Term.rec
-    (motive_1 := fun term => (encode term).hasCanonicalBinderMetadata = true)
-    (motive_2 := fun terms => Pattern.hasCanonicalBinderMetadataList (terms.map encode) = true)
-    ?_ ?_ ?_ ?_ term
-  · intro name
-    rw [encode, Pattern.hasCanonicalBinderMetadata]
-  · intro id arguments ih
-    simpa only [encode, Pattern.hasCanonicalBinderMetadata] using ih
-  · rfl
-  · intro first rest firstIH restIH
-    simp only [List.map_cons, Pattern.hasCanonicalBinderMetadataList, firstIH, restIH, Bool.and_self]
-
 theorem schema_freeContext (declarations : Maude.VariableContext) :
     FreeTypeContext.ofList (declarations.map fun entry => (entry.1, TypeExpr.base entry.2)) =
       freeContext declarations := by
@@ -52,7 +39,7 @@ theorem matched_row_sorted (prepared : Prepared) (ambient : Maude.VariableContex
     (schemaTyped : Maude.HasSort prepared.source.signature row.usedContext row.left sort)
     (sourceTyped : Maude.HasSort prepared.source.signature ambient source sort)
     (matched : bindings ∈ matchPattern (encode row.left) (encode source)) :
-    SortedBindingsIn prepared.language (freeContext ambient) (context row) bindings := by
+    SortedBindings prepared.language (freeContext ambient) [] BinderScope.empty (context row) bindings := by
   have schema : HasType prepared.language (FreeTypeContext.ofList (context row)) [] (encode row.left) (.base sort) := by
     change HasType prepared.language
       (FreeTypeContext.ofList (row.usedContext.map fun entry => (entry.1, TypeExpr.base entry.2))) [] _ _
@@ -77,6 +64,6 @@ theorem matched_row_sorted (prepared : Prepared) (ambient : Maude.VariableContex
   obtain ⟨expected, declared, typed⟩ := captured (key, value) (raw_lookup_member found)
   have sameType : expected = .base valueSort := Option.some.inj (declared.symm.trans mappedLookup)
   subst expected
-  simpa only [apply_variable, found, Option.getD_some] using And.intro typed.2.2.1 typed.1
+  simpa only [apply_variable, found, Option.getD_some, BinderScope.empty_apply, List.append_nil] using typed
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation

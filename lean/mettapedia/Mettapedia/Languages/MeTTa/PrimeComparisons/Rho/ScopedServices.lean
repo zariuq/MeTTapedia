@@ -6,19 +6,24 @@ import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
 /-!
 # Services for the declared scoped rho profile
 
-The declaration package, source context and source sort fix each request
+The declaration package, source context, and source sort fix each request
 interface. Admission reads actual native constructor syntax and compares its
-literal context, type and re-encoding. It is a decision of this selected
-source image, rather than a decision of arbitrary native type inhabitation.
+literal context, type, and re-encoding; it decides membership in this selected
+source image rather than arbitrary native type inhabitation.
 
-The intensional face is the existing declaration-backed native judgment.
-The operational face selects directed COMM/Drop steps in parallel contexts.
-The extensional observations are the independently stated structural
-relation and scoped source events. The existing embedding theorems compare
-these faces. No ambient set foundation or global conversion policy is chosen.
+The intensional face is the declaration-backed native judgment. The operational
+face selects directed COMM/Drop steps in parallel contexts. The extensional
+observations are the independently stated structural relation and scoped source
+events, compared via the existing embedding theorems. Equation certificates and
+native execution use distinct service faces.
 
-Equation packets and native execution use distinct existing service faces.
-This module has no external byte parser or executed resource bound.
+## References
+
+- L. G. Meredith and M. Radestock, *A Reflective Higher-Order Calculus*, ENTCS
+  141(5), 2005, pp. 49–67.
+- M. Fiore, G. Plotkin, and D. Turi, *Abstract Syntax and Variable Binding*,
+  Proc. 14th IEEE LICS, 1999, pp. 193–202.
+- G. C. Necula, *Proof-Carrying Code*, Proc. 24th ACM POPL, 1997, pp. 106–119.
 -/
 
 set_option autoImplicit false
@@ -33,6 +38,11 @@ open SemanticService
 open SemanticEvidence KernelAuthority
 open ScopedRepresentation ScopedRepresentation.DeclarationProfile
 open ScopedRepresentation.Operations (NativeTerm)
+open Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServices (SourceStep)
+
+private theorem if_bool_some_iff {α : Type _} (b : Bool) (x : α) :
+    (if b then some x else none) = some x ↔ b = true := by
+  cases b <;> simp
 
 /-- A request retains the actual native telescope and proposed native type. -/
 structure TermRequest (n : Nat) where
@@ -104,11 +114,8 @@ theorem admit?_exact {context : Mettapedia.OSLF.Binding.Ctx sig} {sort : Srt}
           · cases accepted
     · cases accepted
   · rintro ⟨contextEqual, typeEqual, literal⟩
-    have metadata : contextMatches context request.context = true :=
-      (contextMatches_exact _ _).mpr contextEqual
-    simp only [admit?, metadata, typeEqual, and_self, ↓reduceIte]
-    rw [← literal, readback_encode]
-    simp
+    simp only [admit?, (contextMatches_exact _ _).mpr contextEqual, typeEqual, and_self,
+      ↓reduceIte, ← literal, readback_encode]
 
 def checkAdmission (context : Mettapedia.OSLF.Binding.Ctx sig) (sort : Srt)
     (request : TermRequest context.length) : Bool :=
@@ -118,11 +125,7 @@ theorem checkAdmission_exact {context : Mettapedia.OSLF.Binding.Ctx sig} {sort :
     (request : TermRequest context.length) :
     checkAdmission context sort request = true ↔ Admitted context sort request := by
   simp only [checkAdmission, Option.isSome_iff_exists, admit?_exact, Admitted]
-  constructor
-  · rintro ⟨source, contextEqual, typeEqual, literal⟩
-    exact ⟨contextEqual, typeEqual, source, literal⟩
-  · rintro ⟨contextEqual, typeEqual, source, literal⟩
-    exact ⟨source, contextEqual, typeEqual, literal⟩
+  exact ⟨fun ⟨s, c, t, l⟩ => ⟨c, t, s, l⟩, fun ⟨c, t, s, l⟩ => ⟨s, c, t, l⟩⟩
 
 theorem sourceRequest_admitted {context : Mettapedia.OSLF.Binding.Ctx sig} {sort : Srt}
     (source : Term sig context sort) : Admitted context sort (sourceRequest source) :=
@@ -156,12 +159,8 @@ def admissionRequest {context : Mettapedia.OSLF.Binding.Ctx sig} {sort : Srt}
 theorem admission_invocation_exact {context : Mettapedia.OSLF.Binding.Ctx sig} {sort : Srt}
     (request : TermRequest context.length) :
     (SemanticServiceInvocation.invoke (admissionRequest (context := context) (sort := sort) request)).acceptedValue =
-      some request ↔ Admitted context sort request := by
-  change (if checkAdmission context sort request then some request else none) =
-    some request ↔ _
-  rw [← checkAdmission_exact (sort := sort) request]
-  cases checkAdmission context sort request <;> simp
-
+      some request ↔ Admitted context sort request :=
+  (if_bool_some_iff _ request).trans (checkAdmission_exact request)
 
 /-! ## Native operation selection without source decoding -/
 
@@ -207,7 +206,7 @@ theorem rootEndpoints_sound {n : Nat} (code : RootCode n) :
   | reflection payload => exact .reflection payload
 
 /-- COMM computes native capture-avoiding `inst0`; Drop returns its native
-payload. No source term, certificate or proposed result is an input. -/
+payload. No source term, certificate, or proposed result is an input. -/
 def executeRoot? {n : Nat} (term : NativeTerm n) : Option (NativeTerm n) :=
   match rootCandidate? term with
   | none => none
@@ -224,9 +223,7 @@ theorem executeRoot_sound {n : Nat} {first second : NativeTerm n}
       simp only [candidate] at executed
       split at executed
       · rename_i same
-        have target := Option.some.inj executed
-        have root := rootEndpoints_sound code
-        simpa only [same, target] using root
+        simpa only [same, Option.some.inj executed] using rootEndpoints_sound code
       · cases executed
 
 theorem executeRoot_complete {n : Nat} {first second : NativeTerm n}
@@ -270,24 +267,12 @@ theorem executeAt_sound {n : Nat} (path : Address) (first second : NativeTerm n)
       | some endpoints =>
           obtain ⟨left, right⟩ := endpoints
           have source := (parallelView_exact first left right).mp view
-          cases side with
-          | false =>
-              cases next : executeAt? path left with
-              | none => simp [executeAt?, view, next] at executed
-              | some target =>
-                  simp only [executeAt?, view, Bool.false_eq_true, ↓reduceIte,
-                    next, Option.map_some] at executed
-                  have targetEqual := Option.some.inj executed
-                  rw [← targetEqual, source]
-                  exact .left right (ih left target next)
-          | true =>
-              cases next : executeAt? path right with
-              | none => simp [executeAt?, view, next] at executed
-              | some target =>
-                  simp only [executeAt?, view, ↓reduceIte, next, Option.map_some] at executed
-                  have targetEqual := Option.some.inj executed
-                  rw [← targetEqual, source]
-                  exact .right left (ih right target next)
+          cases side <;>
+            simp only [executeAt?, view, Bool.false_eq_true, ↓reduceIte, Option.map_eq_some_iff] at executed
+          · obtain ⟨target, next, rfl⟩ := executed
+            rw [source]; exact .left right (ih left target next)
+          · obtain ⟨target, next, rfl⟩ := executed
+            rw [source]; exact .right left (ih right target next)
 
 theorem executeAt_complete {n : Nat} {path : Address} {first second : NativeTerm n}
     (step : Step path first second) : executeAt? path first = some second := by
@@ -318,7 +303,6 @@ theorem parallel_iff_execution {n : Nat} (first second : NativeTerm n) :
     exact (executeAt_sound path first second executed).parallel
 
 end Selection
-
 
 /-! ## Equation evidence retains both admitted native endpoints -/
 
@@ -365,10 +349,9 @@ theorem equationChecker_complete {context : Mettapedia.OSLF.Binding.Ctx sig} {so
   obtain ⟨_, _, second, secondLiteral⟩ := secondAdmission
   rw [← firstLiteral, ← secondLiteral] at equation
   obtain ⟨proof, accepted⟩ := (Conversion.structural_iff_native_evidence first second).mp equation
-  refine ⟨proof, ?_⟩
-  simp only [checkEquation, firstCheck, secondCheck, Bool.and_self, Bool.true_and]
-  rw [← firstLiteral, ← secondLiteral]
-  exact accepted
+  exact ⟨proof, by
+    simp only [checkEquation, firstCheck, secondCheck, Bool.and_self, Bool.true_and]
+    rwa [← firstLiteral, ← secondLiteral]⟩
 
 theorem equationAuthority (context : Mettapedia.OSLF.Binding.Ctx sig) (sort : Srt) :
     (equationChecker context sort).Authority (EquationMeaning context sort) where
@@ -388,9 +371,8 @@ def equationRequest {context : Mettapedia.OSLF.Binding.Ctx sig} {sort : Srt}
 theorem equation_invocation_exact {context : Mettapedia.OSLF.Binding.Ctx sig} {sort : Srt}
     (request : EquationRequest context.length) (proof : EquationEvidence context sort) :
     (SemanticServiceInvocation.invoke (equationRequest request proof)).acceptedValue = some request ↔
-      checkEquation context sort request proof = true := by
-  change (if checkEquation context sort request proof then some request else none) = some request ↔ _
-  cases checkEquation context sort request proof <;> simp
+      checkEquation context sort request proof = true :=
+  if_bool_some_iff _ request
 
 /-- Evidence existence agrees with the original complete scoped source
 relation. A supplied packet is still checked at both literal endpoints. -/
@@ -459,9 +441,8 @@ source admission is a proved property, rather than a correctness callback. -/
 def operationArrow (context : Mettapedia.OSLF.Binding.Ctx sig) :
     AdmissionHom (operationSource context) (operationTarget context) where
   run := runOperation
-  preserves request admitted := by
-    obtain ⟨sourceAdmitted, target, step⟩ := admitted
-    exact ⟨sourceAdmitted, target, Selection.executeAt_complete step, step⟩
+  preserves _ := fun ⟨sourceAdmitted, target, step⟩ =>
+    ⟨sourceAdmitted, target, Selection.executeAt_complete step, step⟩
 
 def operationService (context : Mettapedia.OSLF.Binding.Ctx sig) :
     SemanticService.Service (operationTarget context) :=
@@ -486,10 +467,8 @@ def admitOperationRequest? {context : Mettapedia.OSLF.Binding.Ctx sig}
 
 theorem admitOperationRequest_exact {context : Mettapedia.OSLF.Binding.Ctx sig}
     (request : OperationRequest context) :
-    admitOperationRequest? request = some (operationRequest request) ↔ OperationAdmitted request := by
-  simp only [admitOperationRequest?]
-  rw [← checkOperation_exact request]
-  cases checkOperation request <;> simp
+    admitOperationRequest? request = some (operationRequest request) ↔ OperationAdmitted request :=
+  (if_bool_some_iff _ _).trans (checkOperation_exact request)
 
 theorem admitted_operation_preserves {context : Mettapedia.OSLF.Binding.Ctx sig}
     (request : OperationRequest context) (admitted : OperationAdmitted request) :
@@ -502,16 +481,14 @@ theorem operation_reply_reflects_source {context : Mettapedia.OSLF.Binding.Ctx s
     (reply : OperationReply context) (meaning : OperationMeaning reply) :
     ∃ first second : Term sig context Srt.pr,
       Inversion.E first = reply.1.argument.term ∧ reply.2 = some (Inversion.E second) ∧
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServices.SourceStep first second ∧
+      SourceStep first second ∧
       FormationSensitive.Judgment rules reply.1.argument.context (Inversion.E second) reply.1.argument.type := by
-  obtain ⟨admitted, result, literal, selected⟩ := meaning
-  obtain ⟨contextEqual, typeEqual, source, sourceLiteral⟩ := admitted
+  obtain ⟨⟨contextEqual, typeEqual, source, sourceLiteral⟩, _, literal, selected⟩ := meaning
   obtain ⟨target, targetLiteral, reflected⟩ :=
     Operations.parallel_reflects source selected.parallel sourceLiteral
-  refine ⟨source, target, sourceLiteral, ?_, reflected, ?_⟩
-  · exact literal.trans (congrArg some targetLiteral)
-  · rw [contextEqual, typeEqual]
-    exact source_judgment target
+  refine ⟨source, target, sourceLiteral, literal.trans (congrArg some targetLiteral), reflected, ?_⟩
+  rw [contextEqual, typeEqual]
+  exact source_judgment target
 
 /-- A proposed reply is checked against the selected computation, rather
 than being trusted as the operation's result. -/
@@ -526,16 +503,14 @@ theorem proposed_result_sound {context : Mettapedia.OSLF.Binding.Ctx sig}
     Admitted context .pr request.argument ∧
       Operations.ParallelStep request.argument.term proposed := by
   simp only [checkProposedResult, Bool.and_eq_true] at accepted
-  obtain ⟨admitted, executed⟩ := accepted
-  exact ⟨((checkOperation_exact request).mp admitted).1,
-    (Selection.executeAt_sound _ _ _ (of_decide_eq_true executed)).parallel⟩
+  exact ⟨((checkOperation_exact request).mp accepted.1).1,
+    (Selection.executeAt_sound _ _ _ (of_decide_eq_true accepted.2)).parallel⟩
 
 theorem forged_result_refused {context : Mettapedia.OSLF.Binding.Ctx sig}
     (request : OperationRequest context) (actual forged : NativeTerm context.length)
     (executed : Selection.executeAt? request.address request.argument.term = some actual)
     (different : actual ≠ forged) : checkProposedResult request forged = false := by
   simp [checkProposedResult, executed, different]
-
 
 /-! ## Whole source steps through the three concrete services -/
 
@@ -548,12 +523,41 @@ theorem operation_invocation_value {context : Mettapedia.OSLF.Binding.Ctx sig}
     some (request, some result) ↔ _
   simp
 
+private theorem source_step_iff_of_eq_service {context : Mettapedia.OSLF.Binding.Ctx sig}
+    {Proof : Type} (eqAccepted : Term sig context Srt.pr → Term sig context Srt.pr → Proof → Prop)
+    (eqIff : ∀ a b, EqClosure rhoSourceE a b ↔ ∃ p, eqAccepted a b p)
+    (first second : Term sig context Srt.pr) :
+    SourceStep first second ↔
+      ∃ (before after : Term sig context Srt.pr)
+          (prior later : Proof) (address : Selection.Address),
+        eqAccepted first before prior ∧
+        SemanticServiceInvocation.InputAdmission
+          (operationRequest ⟨sourceRequest before, address⟩) ∧
+        (SemanticServiceInvocation.invoke
+          (operationRequest ⟨sourceRequest before, address⟩)).acceptedValue =
+            some (⟨sourceRequest before, address⟩, some (Inversion.E after)) ∧
+        eqAccepted after second later := by
+  rw [Operations.source_step_iff_native_modulo]
+  constructor
+  · rintro ⟨before, after, priorEquation, execution, laterEquation⟩
+    obtain ⟨prior, priorAccepted⟩ := (eqIff first before).mp priorEquation
+    obtain ⟨later, laterAccepted⟩ := (eqIff after second).mp laterEquation
+    obtain ⟨address, executed⟩ := (Selection.parallel_iff_execution _ _).mp execution
+    exact ⟨before, after, prior, later, address, priorAccepted,
+      (operation_input_admission_exact _).mpr
+        ⟨sourceRequest_admitted before, Inversion.E after, (Selection.executeAt_exact _ _ _).mp executed⟩,
+      (operation_invocation_value _ _).mpr executed, laterAccepted⟩
+  · rintro ⟨before, after, prior, later, address, priorAccepted, _, executed, laterAccepted⟩
+    exact ⟨before, after, (eqIff first before).mpr ⟨prior, priorAccepted⟩,
+      (Selection.parallel_iff_execution _ _).mpr ⟨address, (operation_invocation_value _ _).mp executed⟩,
+      (eqIff after second).mpr ⟨later, laterAccepted⟩⟩
+
 /-- A full original scoped source event is exactly two endpoint-bound
 structural proof invocations around one admitted direct native operation.
 The intermediate source terms are witnesses, not inputs to execution. -/
 theorem source_step_iff_service_invocations {context : Mettapedia.OSLF.Binding.Ctx sig}
     (first second : Term sig context Srt.pr) :
-    Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServices.SourceStep first second ↔
+    SourceStep first second ↔
       ∃ (before after : Term sig context Srt.pr)
           (prior later : EquationEvidence context Srt.pr) (address : Selection.Address),
         (SemanticServiceInvocation.invoke
@@ -566,23 +570,12 @@ theorem source_step_iff_service_invocations {context : Mettapedia.OSLF.Binding.C
             some (⟨sourceRequest before, address⟩, some (Inversion.E after)) ∧
         (SemanticServiceInvocation.invoke
           (equationRequest (sourceRequest after, sourceRequest second) later)).acceptedValue =
-            some (sourceRequest after, sourceRequest second) := by
-  rw [Operations.source_step_iff_native_modulo]
-  constructor
-  · rintro ⟨before, after, priorEquation, execution, laterEquation⟩
-    obtain ⟨prior, priorAccepted⟩ := (source_equation_iff_service first before).mp priorEquation
-    obtain ⟨later, laterAccepted⟩ := (source_equation_iff_service after second).mp laterEquation
-    obtain ⟨address, executed⟩ := (Selection.parallel_iff_execution _ _).mp execution
-    refine ⟨before, after, prior, later, address, priorAccepted, ?_, ?_, laterAccepted⟩
-    · exact (operation_input_admission_exact _).mpr
-        ⟨sourceRequest_admitted before, Inversion.E after,
-          (Selection.executeAt_exact _ _ _).mp executed⟩
-    · exact (operation_invocation_value _ _).mpr executed
-  · rintro ⟨before, after, prior, later, address, priorAccepted, _, executed, laterAccepted⟩
-    refine ⟨before, after, (source_equation_iff_service first before).mpr ⟨prior, priorAccepted⟩,
-      ?_, (source_equation_iff_service after second).mpr ⟨later, laterAccepted⟩⟩
-    exact (Selection.parallel_iff_execution _ _).mpr
-      ⟨address, (operation_invocation_value _ _).mp executed⟩
+            some (sourceRequest after, sourceRequest second) :=
+  source_step_iff_of_eq_service
+    (fun a b p => (SemanticServiceInvocation.invoke
+      (equationRequest (sourceRequest a, sourceRequest b) p)).acceptedValue =
+        some (sourceRequest a, sourceRequest b))
+    source_equation_iff_service first second
 
 /-! ## Native explicit structural proofs and compact-proof expansion -/
 
@@ -619,8 +612,7 @@ def kernel (context : Mettapedia.OSLF.Binding.Ctx sig) (sort : Srt) :
       Admitted context sort input.1 ∧ Admitted context sort input.2 ∧
         ∃ derivation : Conversion.Explicit.Derivation (claim sort input),
           Tree.erase derivation = proof
-    simp only [check, Bool.and_eq_true, checkAdmission_exact,
-      Conversion.Explicit.check_exact]
+    simp only [check, Bool.and_eq_true, checkAdmission_exact, Conversion.Explicit.check_exact]
     exact and_assoc
 
 theorem meaning_exact (context : Mettapedia.OSLF.Binding.Ctx sig) (sort : Srt)
@@ -630,7 +622,7 @@ theorem meaning_exact (context : Mettapedia.OSLF.Binding.Ctx sig) (sort : Srt)
   · rintro ⟨firstAdmission, secondAdmission, equation⟩
     obtain ⟨derivation⟩ := Conversion.Explicit.derivation_complete equation
     exact ⟨⟨Tree.erase derivation, firstAdmission, secondAdmission, derivation, rfl⟩⟩
-  · rintro ⟨⟨proof, firstAdmission, secondAdmission, derivation, erased⟩⟩
+  · rintro ⟨⟨_, firstAdmission, secondAdmission, derivation, _⟩⟩
     exact ⟨firstAdmission, secondAdmission, Conversion.Explicit.derivation_sound derivation⟩
 
 def service (context : Mettapedia.OSLF.Binding.Ctx sig) (sort : Srt) :
@@ -644,34 +636,29 @@ def request {context : Mettapedia.OSLF.Binding.Ctx sig} {sort : Srt}
 theorem invocation_exact {context : Mettapedia.OSLF.Binding.Ctx sig} {sort : Srt}
     (input : EquationRequest context.length) (proof : Proof) :
     (SemanticServiceInvocation.invoke (request (sort := sort) input proof)).acceptedValue = some input ↔
-      check context sort input proof = true := by
-  change (if check context sort input proof then some input else none) = some input ↔ _
-  cases check context sort input proof <;> simp
+      check context sort input proof = true :=
+  if_bool_some_iff _ input
 
 /-- The already admitted compact request computes an explicit proof at its
-unchanged context, sort, metadata and native endpoint fields. -/
+unchanged context, sort, metadata, and native endpoint fields. -/
 theorem compact_expansion_accepted
     {context : Mettapedia.OSLF.Binding.Ctx sig} {sort : Srt}
     (input : EquationRequest context.length) (proof : EquationEvidence context sort)
     (accepted : checkEquation context sort input proof = true) :
     ∃ output : Proof, Conversion.Explicit.expand? proof = some output ∧
       check context sort input output = true := by
-  have qualified := (equationChecker_sound input proof accepted)
+  have qualified := equationChecker_sound input proof accepted
   obtain ⟨_, _, first, firstLiteral⟩ := qualified.1
   obtain ⟨_, _, second, secondLiteral⟩ := qualified.2.1
   have compactChecked : EqualityCertificates.check proof first second = true := by
     have acceptedProof := (Bool.and_eq_true_iff.mp accepted).2
-    rw [← firstLiteral, ← secondLiteral, checkNativeEquation_on_source] at acceptedProof
-    exact acceptedProof
-  obtain ⟨output, computed, explicitChecked⟩ := Conversion.Explicit.expand_checked
-    proof first second compactChecked
+    rwa [← firstLiteral, ← secondLiteral, checkNativeEquation_on_source] at acceptedProof
+  obtain ⟨output, computed, explicitChecked⟩ :=
+    Conversion.Explicit.expand_checked proof first second compactChecked
   refine ⟨output, computed, ?_⟩
-  have before := (checkAdmission_exact input.1).mpr qualified.1
-  have after := (checkAdmission_exact input.2).mpr qualified.2.1
-  simp only [check, before, after, Bool.and_self, Bool.true_and]
-  unfold claim
-  rw [← firstLiteral, ← secondLiteral]
-  exact explicitChecked
+  simp only [check, (checkAdmission_exact input.1).mpr qualified.1,
+    (checkAdmission_exact input.2).mpr qualified.2.1, Bool.and_self, Bool.true_and, claim]
+  rwa [← firstLiteral, ← secondLiteral]
 
 /-- Source equation derivability agrees with native explicit-proof service
 acceptance, independently of the separate compact replay service. -/
@@ -685,21 +672,19 @@ theorem source_equation_iff_service {context : Mettapedia.OSLF.Binding.Ctx sig} 
   rw [Conversion.source_equation_iff_structural]
   constructor
   · intro equation
-    have native := Conversion.Explicit.derivation_complete equation
-    obtain ⟨derivation⟩ := native
+    obtain ⟨derivation⟩ := Conversion.Explicit.derivation_complete equation
     refine ⟨Tree.erase derivation, (invocation_exact (sort := sort) _ _).mpr ?_⟩
-    have before := (checkAdmission_exact (sourceRequest first)).mpr (sourceRequest_admitted first)
-    have after := (checkAdmission_exact (sourceRequest second)).mpr (sourceRequest_admitted second)
-    simp only [check, before, after, Bool.and_self, Bool.true_and]
+    simp only [check, (checkAdmission_exact (sourceRequest first)).mpr (sourceRequest_admitted first),
+      (checkAdmission_exact (sourceRequest second)).mpr (sourceRequest_admitted second),
+      Bool.and_self, Bool.true_and]
     exact Tree.check_erase derivation
   · rintro ⟨proof, accepted⟩
-    have checked := (invocation_exact (sort := sort) _ _).mp accepted
-    have clauses := (Bool.and_eq_true_iff.mp checked).2
-    exact Conversion.Explicit.check_sound _ proof clauses
+    exact Conversion.Explicit.check_sound _ proof
+      (Bool.and_eq_true_iff.mp ((invocation_exact (sort := sort) _ _).mp accepted)).2
 
 theorem source_step_iff_service_invocations {context : Mettapedia.OSLF.Binding.Ctx sig}
     (first second : Term sig context Srt.pr) :
-    Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServices.SourceStep first second ↔
+    SourceStep first second ↔
       ∃ (before after : Term sig context Srt.pr)
           (prior later : Proof) (address : Selection.Address),
         (SemanticServiceInvocation.invoke
@@ -712,23 +697,12 @@ theorem source_step_iff_service_invocations {context : Mettapedia.OSLF.Binding.C
             some (⟨sourceRequest before, address⟩, some (Inversion.E after)) ∧
         (SemanticServiceInvocation.invoke
           (request (sort := .pr) (sourceRequest after, sourceRequest second) later)).acceptedValue =
-            some (sourceRequest after, sourceRequest second) := by
-  rw [Operations.source_step_iff_native_modulo]
-  constructor
-  · rintro ⟨before, after, priorEquation, execution, laterEquation⟩
-    obtain ⟨prior, priorAccepted⟩ := (source_equation_iff_service first before).mp priorEquation
-    obtain ⟨later, laterAccepted⟩ := (source_equation_iff_service after second).mp laterEquation
-    obtain ⟨address, executed⟩ := (Selection.parallel_iff_execution _ _).mp execution
-    refine ⟨before, after, prior, later, address, priorAccepted, ?_, ?_, laterAccepted⟩
-    · exact (operation_input_admission_exact _).mpr
-        ⟨sourceRequest_admitted before, Inversion.E after,
-          (Selection.executeAt_exact _ _ _).mp executed⟩
-    · exact (operation_invocation_value _ _).mpr executed
-  · rintro ⟨before, after, prior, later, address, priorAccepted, _, executed, laterAccepted⟩
-    refine ⟨before, after, (source_equation_iff_service first before).mpr ⟨prior, priorAccepted⟩,
-      ?_, (source_equation_iff_service after second).mpr ⟨later, laterAccepted⟩⟩
-    exact (Selection.parallel_iff_execution _ _).mpr
-      ⟨address, (operation_invocation_value _ _).mp executed⟩
+            some (sourceRequest after, sourceRequest second) :=
+  source_step_iff_of_eq_service
+    (fun a b p => (SemanticServiceInvocation.invoke
+      (request (sort := .pr) (sourceRequest a, sourceRequest b) p)).acceptedValue =
+        some (sourceRequest a, sourceRequest b))
+    source_equation_iff_service first second
 
 end ExplicitEquations
 
@@ -781,9 +755,9 @@ not merely the name of a service face. -/
 theorem service_interface_matches (context : Mettapedia.OSLF.Binding.Ctx sig) (role : ServiceRole) :
     InterfaceMatches (RawService.erase (service context role)) (requiredInterface context role) := by
   cases role with
-  | admission sort => exact .directDecision _
-  | equation sort => exact .certificateBoundary _ _
-  | nativeEquation sort => exact .nativeProof _ _
+  | admission _ => exact .directDecision _
+  | equation _ => exact .certificateBoundary _ _
+  | nativeEquation _ => exact .nativeProof _ _
   | execution => exact .nativeOperation _ _
 
 /-- The existing invocation retains its concrete target and request input
@@ -818,7 +792,7 @@ theorem routed_native_equation_exact {context : Mettapedia.OSLF.Binding.Ctx sig}
 roles around the registered direct operation, retaining all request fields. -/
 theorem source_step_iff_routed_invocations {context : Mettapedia.OSLF.Binding.Ctx sig}
     (first second : Term sig context Srt.pr) :
-    Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServices.SourceStep first second ↔
+    SourceStep first second ↔
       ∃ (before after : Term sig context Srt.pr)
           (prior later : ExplicitEquations.Proof) (address : Selection.Address),
         (invokeRouted (nativeEquationRequest (sort := .pr)
@@ -839,18 +813,14 @@ theorem source_step_iff_routed_invocations {context : Mettapedia.OSLF.Binding.Ct
 theorem wrong_context_refused {context : Mettapedia.OSLF.Binding.Ctx sig} {sort : Srt}
     (request : TermRequest context.length)
     (different : request.context ≠ BindingSignatureEmbedding.context names context) :
-    checkAdmission context sort request = false := by
-  cases checked : checkAdmission context sort request with
-  | false => rfl
-  | true => exact False.elim (different ((checkAdmission_exact (sort := sort) request).mp checked).1)
+    checkAdmission context sort request = false :=
+  Bool.eq_false_iff.mpr fun h => different ((checkAdmission_exact (sort := sort) request).mp h).1
 
 theorem wrong_type_refused {context : Mettapedia.OSLF.Binding.Ctx sig} {sort : Srt}
     (request : TermRequest context.length)
     (different : request.type ≠ BindingSignatureEmbedding.sortType names sort) :
-    checkAdmission context sort request = false := by
-  cases checked : checkAdmission context sort request with
-  | false => rfl
-  | true => exact False.elim (different ((checkAdmission_exact (sort := sort) request).mp checked).2.1)
+    checkAdmission context sort request = false :=
+  Bool.eq_false_iff.mpr fun h => different ((checkAdmission_exact (sort := sort) request).mp h).2.1
 
 theorem unknown_head_refused {context : Mettapedia.OSLF.Binding.Ctx sig} {sort : Srt}
     (request : TermRequest context.length) (unknown : request.term = .const `rho.unknown) :
@@ -864,9 +834,8 @@ theorem quoted_redex_refused {n : Nat} (address : Selection.Address) (term : Nat
   cases executed : Selection.executeAt? address (Operations.quote term) with
   | none => rfl
   | some target =>
-      exact False.elim (Operations.quoted_redex_cannot_step term target
-        (Selection.executeAt_sound _ _ _ executed).parallel)
-
+      exact (Operations.quoted_redex_cannot_step term target
+        (Selection.executeAt_sound _ _ _ executed).parallel).elim
 
 /-- Admit metadata and literal source syntax before invoking the original
 native operation. A failed selected address returns no admitted reply. -/
@@ -887,8 +856,7 @@ theorem invokeOperation_some_iff {context : Mettapedia.OSLF.Binding.Ctx sig}
     if (Selection.executeAt? request.address request.argument.term).isSome then
       some (request, Selection.executeAt? request.address request.argument.term) else none
     else none) = some (request, some result) ↔ _
-  rw [← checkAdmission_exact (sort := Srt.pr) request.argument,
-    ← Selection.executeAt_exact]
+  rw [← checkAdmission_exact (sort := Srt.pr) request.argument, ← Selection.executeAt_exact]
   cases checkAdmission context .pr request.argument <;>
     cases Selection.executeAt? request.address request.argument.term <;> simp
 
@@ -915,15 +883,13 @@ theorem invokeOperation_context_refused {context : Mettapedia.OSLF.Binding.Ctx s
     (request : OperationRequest context)
     (different : request.argument.context ≠ BindingSignatureEmbedding.context names context) :
     invokeOperation? request = none := by
-  have refused := wrong_context_refused (sort := Srt.pr) request.argument different
-  simp [invokeOperation?, refused]
+  simp [invokeOperation?, wrong_context_refused (sort := Srt.pr) request.argument different]
 
 theorem invokeOperation_type_refused {context : Mettapedia.OSLF.Binding.Ctx sig}
     (request : OperationRequest context)
     (different : request.argument.type ≠ BindingSignatureEmbedding.sortType names Srt.pr) :
     invokeOperation? request = none := by
-  have refused := wrong_type_refused (sort := Srt.pr) request.argument different
-  simp [invokeOperation?, refused]
+  simp [invokeOperation?, wrong_type_refused (sort := Srt.pr) request.argument different]
 
 /-- Safe invocation returns a source-event witness and the actual native
 result judgment. This theorem applies to arbitrary submitted requests. -/
@@ -932,7 +898,7 @@ theorem invokeOperation_reflects_source {context : Mettapedia.OSLF.Binding.Ctx s
     (accepted : invokeOperation? request = some reply) :
     ∃ first second : Term sig context Srt.pr,
       Inversion.E first = request.argument.term ∧ reply.2 = some (Inversion.E second) ∧
-      Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServices.SourceStep first second ∧
+      SourceStep first second ∧
       FormationSensitive.Judgment rules request.argument.context (Inversion.E second) request.argument.type := by
   obtain ⟨sameRequest, meaning⟩ := invokeOperation_sound request reply accepted
   simpa only [sameRequest] using operation_reply_reflects_source reply meaning
@@ -982,7 +948,6 @@ theorem service_faces_distinct :
     (admissionService [] .pr).face = .directDecision := by decide
 
 end Controls
-
 
 /-! ## Guarded authored communication and the two declared observers -/
 
@@ -1052,7 +1017,7 @@ theorem execute_exact (arguments : Arguments) :
     execute? arguments = some (request arguments, some (Inversion.E (result arguments))) ↔
       quoteSafe arguments = true := by
   simp only [execute?, request, result, communication_executes]
-  cases quoteSafe arguments <;> simp
+  exact if_bool_some_iff _ _
 
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
@@ -1119,7 +1084,7 @@ theorem payload_readout_step (arguments : Arguments) (safe : quoteSafe arguments
   have comparison := guarded_comparison arguments safe
   have sourceAdmission := (rhoClosedTermWellSorted_process_iff _).mp comparison.2.1
   obtain ⟨first, translated⟩ := RhoPayloadPresentation.closed_admitted_translates
-    (fun name => by simp [Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax.FreeSortContext.empty])
+    (fun _ => by simp [Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax.FreeSortContext.empty])
     sourceAdmission.1 sourceAdmission.2
   obtain ⟨second, translatedResult, step⟩ :=
     RhoPayloadPresentation.rhoStep_simulation sourceAdmission.1 comparison.2.2.1 translated
@@ -1133,9 +1098,9 @@ theorem unquote_keeps_observer_boundary :
       some (request ⟨RhoSchema.chan, RhoSchema.nilP, .op Op.drp (.cons (.var .zero) .nil)⟩,
         some (Inversion.E RhoSchema.commTarget)) ∧
     ProcResidualEquiv authoredCommReduct (encodeTerm RhoSchema.commTarget) ∧
-    ¬ StructuralCongruence authoredCommReduct (encodeTerm RhoSchema.commTarget) := by
-  refine ⟨?_, RhoQuoteSafeCommComparison.unquote_result_residual_but_not_structural⟩
-  exact (execute_exact _).mpr (by decide +kernel)
+    ¬ StructuralCongruence authoredCommReduct (encodeTerm RhoSchema.commTarget) :=
+  ⟨(execute_exact _).mpr (by decide +kernel),
+    RhoQuoteSafeCommComparison.unquote_result_residual_but_not_structural⟩
 
 /-- Quote-unsafe intrinsic terms are still handled by the full native
 profile. Only the authored adapter refuses its unsupported comparison. -/
@@ -1157,12 +1122,9 @@ theorem open_native_target_boundary :
       some (communicationRequest openCommAmbientName openCommPayload openCommContinuation,
         some (Inversion.E openCommTarget)) ∧
     intrinsicQuoteSafe 1 openCommSource = true ∧
-    intrinsicQuoteSafe 1 openCommTarget = false := by
-  exact ⟨communication_executes _ _ _, openComm_not_closed_on_literal_source⟩
+    intrinsicQuoteSafe 1 openCommTarget = false :=
+  ⟨communication_executes _ _ _, openComm_not_closed_on_literal_source⟩
 
 end AuthoredAdapter
-
-
-
 
 end Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.ScopedServices

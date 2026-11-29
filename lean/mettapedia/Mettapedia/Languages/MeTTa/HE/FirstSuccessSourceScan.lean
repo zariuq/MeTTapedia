@@ -25,7 +25,8 @@ theorem applicable_lengths {space : Space} {arguments domains : List Atom}
     arguments.length = domains.length := by
   induction applicable with
   | nil => rfl
-  | cons _ _ _ ih => simp only [List.length_cons, ih]
+  | kind _ _ ih => simp only [List.length_cons, ih]
+  | cons _ _ _ _ ih => simp only [List.length_cons, ih]
 
 theorem wrong_arity_excludes_success (space : Space) (operator returned expected : Atom)
     (arguments domains : List Atom) (incoming outgoing : Bindings)

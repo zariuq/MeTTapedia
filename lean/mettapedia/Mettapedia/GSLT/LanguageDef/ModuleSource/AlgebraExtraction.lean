@@ -1096,15 +1096,18 @@ theorem kept_labels_unique (declared : List String) (language : LanguageDef)
   exact congrArg keep originals
 
 /-- The authoring pipeline's shared-constructor protection, with declared-bare constructors kept bare, precedes
-algebra extraction. Successful entry checking and entry/body label coherence provide
-the finite signature condition for that exact pipeline. -/
+algebra extraction, and the equations extraction keeps are then written in the representation of the terms: an
+equation extraction deletes is one whose unwrapping the elaborated language lacks. Successful entry checking and
+entry/body label coherence provide the finite signature condition for that exact pipeline. -/
 theorem flatten_deleted_instances (sourceName : String) (value : Value)
     (checked : List Item) (row : Equation) (bindings : Bindings)
     (coherent : ∀ item ∈ value.entries, ∀ rule,
       item.body = .term rule → item.label = (.term, rule.label))
     (accepted : recheck value.entries = .ok checked)
     (member : row ∈ (flattenRaw sourceName value).equations)
-    (deleted : row ∉ (flatten sourceName value).equations) :
+    (deleted : unwrapEquation (bareLabels (keepDeclaredBare value.declaredBare
+        (retainSharedCollectionLabels (flattenRaw sourceName value) (binaryCollectionLabels value)))) row ∉
+      (flatten sourceName value).equations) :
     Relation.EqvGen (LawStep (CollectionLaws.declared (flatten sourceName value)))
       (unwrap (bareLabels (keepDeclaredBare value.declaredBare
           (retainSharedCollectionLabels (flattenRaw sourceName value) (binaryCollectionLabels value))))
@@ -1115,10 +1118,13 @@ theorem flatten_deleted_instances (sourceName : String) (value : Value)
   have labels := kept_labels_unique value.declaredBare _
     (retained_labels_unique (flattenRaw sourceName value) (binaryCollectionLabels value)
       (flattenRaw_labels_unique sourceName value coherent (recheck_input_valid accepted)))
-  exact declareAlgebras_deleted_instances
+  refine declareAlgebras_deleted_instances
     (keepDeclaredBare value.declaredBare
       (retainSharedCollectionLabels (flattenRaw sourceName value) (binaryCollectionLabels value)))
-    _ row bindings labels member deleted
+    _ row bindings labels member fun kept => deleted ?_
+  change _ ∈ (declareAlgebras _ _).equations.map (unwrapEquation (bareLabels (declareAlgebras _ _)))
+  rw [declareAlgebras_bareLabels]
+  exact List.mem_map_of_mem kept
 
 theorem recheck_refuses_label_collision (first second : Item)
     (sameLabel : first.label = second.label) (different : first ≠ second) :

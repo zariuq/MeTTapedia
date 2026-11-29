@@ -13,6 +13,14 @@ capability and a prefix by a capability term are one component, its continuation
 component, its body read at its place under its binder; an output is one component; a replication is its replicated
 molecules (`decode_replicatedOf`); a bag joins its members' blocks side by side. Every block normalized on the way
 reads back as before normalizing (`decode_normal`).
+
+## Literature context
+
+The ambient calculus syntax, structural congruence, and capability/communication primitives follow
+Cardelli & Gordon (2000), *Mobile Ambients*, Theoretical Computer Science 240(1), 177–213.
+Located normal-form compilation and compositional read-back into prenex restriction blocks parallel
+standard mobile-process normal-form presentations (Milner 1999, *Communicating and Mobile Systems*;
+Sangiorgi & Walker 2001, *The π-calculus*).
 -/
 
 set_option autoImplicit false
@@ -32,6 +40,16 @@ open Mettapedia.Languages.ProcessCalculi.Ambient.Located (locatedCalc locatedBlo
 open Mettapedia.Languages.ProcessCalculi.Ambient.Encoding (nameType procType encode shiftName LocatedFrame)
 
 variable {free : FreeTypeContext}
+
+private theorem isVariable_object {pattern : Pattern} (isVar : isVariable pattern = true) :
+    isObjectPattern pattern = true := by
+  cases pattern <;> simp_all [isVariable, isObjectPattern]
+
+private theorem insideLoc_zero_imp {isLoc : Pattern → Prop} {components : List Pattern} {pattern : Pattern}
+    (inside : insideLoc isLoc 0 components pattern) : isLoc pattern := by
+  cases pattern with
+  | bvar _ | fvar _ => simpa [insideLoc] using inside
+  | _ => simp [insideLoc] at inside
 
 /-- **The empty block is well-located** at any location. -/
 theorem WellLocated.nil {isLoc : Pattern → Prop} {place : Pattern} (placeLoc : isLoc place) :
@@ -54,8 +72,8 @@ theorem canonP_triple {label : String} (notRestrict : label ≠ "LNu") {first se
     intro argument member
     simp only [List.mem_cons, List.not_mem_nil, or_false] at member
     rcases member with rfl | rfl | rfl
-    · cases argument <;> simp_all [isVariable, isObjectPattern]
-    · cases argument <;> simp_all [isVariable, isObjectPattern]
+    · exact isVariable_object firstVar
+    · exact isVariable_object secondVar
     · exact thirdObject
   rw [canonP_atomCase (block := locatedRepBlock) objects notRestrict (by simp) (by simp) (by simp)]
   simp [objectArgument, canonP_variable firstVar, canonP_variable secondVar, Prenex.atom, Prenex.toPattern,
@@ -122,7 +140,7 @@ theorem canonP_cap {first message third : Pattern} (firstVar : isVariable first 
     intro argument member
     simp only [List.mem_cons, List.not_mem_nil, or_false] at member
     rcases member with rfl | rfl | rfl
-    · cases argument <;> simp_all [isVariable, isObjectPattern]
+    · exact isVariable_object firstVar
     · exact message_object messageIs
     · exact thirdObject
   rw [canonP_atomCase (block := locatedRepBlock) objects (by decide) (by simp) (by simp) (by simp)]
@@ -138,7 +156,7 @@ theorem canonP_input {label : String} (listed : label ∈ inputs) {first body : 
     intro argument member
     simp only [List.mem_cons, List.not_mem_nil, or_false] at member
     rcases member with rfl | rfl
-    · cases argument <;> simp_all [isVariable, isObjectPattern]
+    · exact isVariable_object firstVar
     · simpa [isObjectPattern] using bodyObject
   simp only [inputs, List.mem_cons, List.not_mem_nil, or_false] at listed
   rw [canonP_atomCase (block := locatedRepBlock) objects (by rcases listed with rfl | rfl <;> decide) (by simp)
@@ -154,7 +172,7 @@ theorem canonP_output {label : String} (listed : label ∈ outputs) {first messa
     intro argument member
     simp only [List.mem_cons, List.not_mem_nil, or_false] at member
     rcases member with rfl | rfl
-    · cases argument <;> simp_all [isVariable, isObjectPattern]
+    · exact isVariable_object firstVar
     · exact message_object messageIs
   simp only [outputs, List.mem_cons, List.not_mem_nil, or_false] at listed
   rw [canonP_atomCase (block := locatedRepBlock) objects (by rcases listed with rfl | rfl <;> decide) (by simp)
@@ -280,12 +298,13 @@ open Mettapedia.Languages.ProcessCalculi.Ambient.Encoding (marker_typed markerOf
 theorem shiftName_bvar (here : Nat) : shiftName (.bvar here) = .bvar (here + 1) := by
   simp [shiftName, rename_bvar]
 
+local instance : Mettapedia.GSLT.LanguageDef.RestrictionBlocks.BlockSignature locatedCalc locatedBlock :=
+  Mettapedia.Languages.ProcessCalculi.Ambient.Located.locatedLanguage.toBlockSignature
+
 /-- **A restriction closes its body's block, which reads back as the restriction of the body's reading.** -/
 theorem encodeFacts_close {isLoc : Pattern → Prop} {here : Nat} {bound : List TypeExpr} {inner : Prenex}
     {reading : Pattern} (facts : EncodeFacts free (underName isLoc) (here + 1) (nameType :: bound) inner reading) :
     EncodeFacts free isLoc here bound inner.close (.apply "ANu" [.lambda none reading]) := by
-  have signature : Mettapedia.GSLT.LanguageDef.RestrictionBlocks.BlockSignature locatedCalc locatedBlock :=
-    Mettapedia.Languages.ProcessCalculi.Ambient.Located.locatedLanguage.toBlockSignature
   obtain ⟨innerWell, innerMembers, least, reads⟩ := facts
   have closeWell : WellLocated isLoc (.bvar here) inner.close :=
     WellLocated.close_name (by rw [shiftName_bvar]; exact innerWell)
@@ -311,15 +330,12 @@ theorem encodeFacts_marker {isLoc : Pattern → Prop} {here : Nat} {bound : List
     EncodeFacts free isLoc here bound
       ((Prenex.atom (.apply label [shiftName (.bvar here), .bvar 0, liftBVars 0 1 name])).par inner).close
       (wrapContent label name content) := by
-  have signature : Mettapedia.GSLT.LanguageDef.RestrictionBlocks.BlockSignature locatedCalc locatedBlock :=
-    Mettapedia.Languages.ProcessCalculi.Ambient.Located.locatedLanguage.toBlockSignature
   obtain ⟨innerWell, innerMembers, least, reads⟩ := facts
   have liftedVar : isVariable (liftBVars 0 1 name) = true := by rw [isVariable_lift]; exact nameVar
   have closeWell := WellLocated.close_marker isMarker hereLoc liftedVar nameApart innerWell
   have liftedNameTyped : HasType locatedCalc free (nameType :: bound) (liftBVars 0 1 name) nameType := by
     simpa using lift_typed (language := locatedCalc) (inner := []) (inserted := [nameType]) (outer := bound) nameTyped
-  have ambientName : HasType ambientCoreCalc free bound name nameType :=
-    variable_typed nameTyped nameVar
+  have ambientName : HasType ambientCoreCalc free bound name nameType := variable_typed nameTyped nameVar
   have ambientLiftedName : HasType ambientCoreCalc free (nameType :: bound) (liftBVars 0 1 name)
       nameType := variable_typed liftedNameTyped liftedVar
   have markerTyped : HasType locatedCalc free (nameType :: bound)
@@ -340,7 +356,6 @@ theorem encodeFacts_marker {isLoc : Pattern → Prop} {here : Nat} {bound : List
   obtain ⟨step, rfl⟩ : ∃ step, fuel = step + 4 := ⟨fuel - 4, by omega⟩
   refine .trans _ _ _ (decode_close (step + 3) (.bvar here) _ membersAround) ?_
   rw [decode_marker isMarker (step + 1) (.bvar here) (liftBVars 0 1 name) liftedVar innerWell.rooted]
-  -- the ambient around its content's reading, under the content's restrictions
   have contentDecoded := (decode_typed (free := free) (step + 2)).1 (.bvar 0) inner innerMembers
   have contentBody : HasType ambientCoreCalc free (List.replicate inner.count nameType ++ (nameType :: bound))
       (Prenex.body ambientBlock (readPlaced (step + 1) (.bvar inner.count) inner.components)) procType := by
@@ -357,14 +372,66 @@ theorem encodeFacts_marker {isLoc : Pattern → Prop} {here : Nat} {bound : List
       liftBVars 0 1 (wrapContent label name content) := by
     simp only [Mettapedia.GSLT.LanguageDef.RestrictionBlocks.liftBVars_eq_rename, wrapContent_rename]
   rw [liftedAmbient] at filled
-  have inside : ProcEquiv ambientCoreCalc ambientBlock free (nameType :: bound)
-      (Prenex.toPattern ambientBlock ⟨inner.count, [wrapContent label (liftBVars 0 inner.count (liftBVars 0 1 name))
-        (Prenex.body ambientBlock (readPlaced (step + 1) (.bvar inner.count) inner.components))]⟩)
-      (liftBVars 0 1 (wrapContent label name content)) :=
-    .trans _ _ _ aroundAmbient filled
-  exact .trans _ _ _ (restrict_fill (language := ambientCoreCalc) (block := ambientBlock) inside)
+  exact .trans _ _ _ (restrict_fill (language := ambientCoreCalc) (block := ambientBlock)
+      (.trans _ _ _ aroundAmbient filled))
     (garbage_equivalent (language := ambientCoreCalc) (block := ambientBlock)
       (wrapContent_typed label ambientName contentTyped))
+
+/-- Decoding a single component placed at `here` reduces directly to `readComponent`. -/
+private theorem decodeForm_atom_placed (step here : Nat) {component : Pattern}
+    (placed : placeAt component = some (.bvar here)) :
+    Prenex.toPattern ambientBlock (decodeForm (step + 3) (.bvar here) (Prenex.atom component)) =
+      readComponent (step + 1) (.bvar here) component [] := by
+  have placedHere : placedAt (.bvar here) component = true := by simp [placedAt, placed]
+  have lifted : liftBVars 0 0 (Pattern.bvar here) = .bvar here := by simp [liftBVars]
+  simp only [decodeForm, Prenex.atom, readPlaced_succ, lifted, List.filter_cons, placedHere,
+    Bool.not_true, Bool.false_eq_true, if_true, if_false, List.filter_nil, List.map_cons,
+    List.map_nil, Prenex.toPattern, Prenex.restricts, Prenex.body]
+
+/-- Uniform `EncodeFacts` constructor for a single non-marker, non-replication located component
+placed at `.bvar here`. -/
+private theorem encodeFacts_atom_placed {isLoc : Pattern → Prop} {here : Nat} {bound : List TypeExpr}
+    {component reading : Pattern} (least : Nat)
+    (hereLoc : isLoc (.bvar here))
+    (kind : ComponentKind 0 component)
+    (placed : placeAt component = some (.bvar here))
+    (typed : HasType locatedCalc free bound component procType)
+    (notRep : ∀ argument, component ≠ .apply "LRep" [argument])
+    (notChild : ∀ child : Nat, childOf component ≠ some (.bvar child))
+    (hName : ∀ found, nameOf component = some found →
+      isVariable found = true ∧ ¬ insideLoc isLoc 0 [component] found)
+    (hCap : ∀ label' at' name' continuation, component = .apply label' [at', name', continuation] →
+      label' ∈ capabilities →
+        WellLocated (insideLoc isLoc 0 [component]) at' (decompose locatedBlock continuation))
+    (hMsg : ∀ message, messageOf component = some message →
+      isMessage message = true ∧ ∀ name ∈ messageVariables message, ¬ insideLoc isLoc 0 [component] name)
+    (hLCap : ∀ at' message continuation, component = .apply "LCap" [at', message, continuation] →
+      WellLocated (insideLoc isLoc 0 [component]) at' (decompose locatedBlock continuation))
+    (hInput : ∀ label' at' binder body, component = .apply label' [at', .lambda binder body] →
+      label' ∈ inputs →
+        WellLocated (underName (insideLoc isLoc 0 [component])) (liftBVars 0 1 at')
+          (decompose locatedBlock body))
+    (hRead : ∀ step, least ≤ step →
+      ProcEquiv ambientCoreCalc ambientBlock free bound
+        (readComponent (step + 1) (.bvar here) component []) reading) :
+    EncodeFacts free isLoc here bound (Prenex.atom component) reading := by
+  refine ⟨.intro hereLoc ?_ ?_ ?_ ?_ ?_ ?_ ?_ ⟨id, ?_⟩ ?_ ?_ ?_, ?_, least + 3, fun fuel enough => ?_⟩
+  · intro _ h; rw [List.mem_singleton.mp h]; exact kind
+  · intro _ h at' hp; rw [List.mem_singleton.mp h, placed, Option.some.injEq] at hp
+    exact .inl (by rw [← hp]; simp [liftBVars])
+  · intro _; exact (List.length_filter_le _ _).trans (by simp)
+  · intro _ h found hn; rw [List.mem_singleton.mp h] at hn; exact hName found hn
+  · intro _ h l a n c hc hl; rw [List.mem_singleton.mp h] at hc; exact hCap l a n c hc hl
+  · intro _ h arg _ hr; rw [List.mem_singleton.mp h] at hr; exact absurd hr (notRep arg)
+  · intro _ h arg hr; rw [List.mem_singleton.mp h] at hr; exact absurd hr (notRep arg)
+  · intro _ h _ child _ _ _ hc; rw [List.mem_singleton.mp h] at hc; exact absurd hc (notChild child)
+  · intro _ h msg hm; rw [List.mem_singleton.mp h] at hm; exact hMsg msg hm
+  · intro _ h a m c hc; rw [List.mem_singleton.mp h] at hc; exact hLCap a m c hc
+  · intro _ h l a b body hi hl; rw [List.mem_singleton.mp h] at hi; exact hInput l a b body hi hl
+  · intro _ h; simp only [Prenex.atom, List.mem_singleton] at h; subst h; simpa [Prenex.atom] using typed
+  · obtain ⟨step, rfl⟩ : ∃ step, fuel = step + 3 := ⟨fuel - 3, by omega⟩
+    rw [decodeForm_atom_placed step here placed]
+    exact hRead step (by omega)
 
 /-- **A capability's located form is one component, its continuation read canonically at its place**, which reads
 back as the capability on the continuation's reading. -/
@@ -378,91 +445,29 @@ theorem encodeFacts_capability {isLoc : Pattern → Prop} {here : Nat} {bound : 
     EncodeFacts free isLoc here bound
       (Prenex.atom (.apply label [.bvar here, name, Prenex.toPattern locatedBlock inner]))
       (.apply (ambientCapability label) [name, reading]) := by
-  have signature : Mettapedia.GSLT.LanguageDef.RestrictionBlocks.BlockSignature locatedCalc locatedBlock :=
-    Mettapedia.Languages.ProcessCalculi.Ambient.Located.locatedLanguage.toBlockSignature
   obtain ⟨innerWell, innerMembers, least, reads⟩ := facts
   have notMarker := not_marker_of_capability listed
-  have notRep : label ≠ "LRep" := by rintro rfl; simp at listed
-  set component : Pattern := .apply label [.bvar here, name, Prenex.toPattern locatedBlock inner] with componentIs
-  have componentPlace : placeAt component = some (.bvar here) := placeAt_capability listed _ _ _
-  have insideIs : ∀ pattern, insideLoc isLoc 0 [component] pattern → isLoc pattern := by
-    intro pattern inside
-    cases pattern with
-    | bvar index => simpa [insideLoc] using inside
-    | fvar name => simpa [insideLoc] using inside
-    | _ => simp [insideLoc] at inside
-  have hereInside : insideLoc isLoc 0 [component] (.bvar here) := by simpa [insideLoc] using hereLoc
+  have notCap : label ≠ "LCap" := by rintro rfl; simp at listed
   have continuationTyped : HasType locatedCalc free bound (Prenex.toPattern locatedBlock inner) procType :=
     restricts_typed (language := locatedCalc) (block := locatedBlock) _ (body_typed innerMembers)
-  have componentTyped : HasType locatedCalc free bound component procType :=
-    capability_typed listed (.bvar hereTyped) nameTyped continuationTyped
-  have notCap : label ≠ "LCap" := by rintro rfl; simp at listed
-  refine ⟨.intro hereLoc ?_ ?_ ?_ ?_ ?_ ?_ ?_ ⟨id, ?_⟩ ?_ ?_ ?_, ?_, least + 3, fun fuel enough => ?_⟩
-  · intro other member
-    simp only [List.mem_singleton] at member
-    subst member
-    exact .capability listed
-  · intro other member at' isPlaced
-    simp only [List.mem_singleton] at member
-    subst member
-    rw [componentPlace, Option.some.injEq] at isPlaced
-    exact .inl (by rw [← isPlaced]; simp [liftBVars])
-  · intro index
-    exact (List.length_filter_le _ _).trans (by simp)
-  · intro other member found isName
-    simp only [List.mem_singleton] at member
-    subst member
-    simp only [componentIs, nameOf, if_neg notMarker, if_pos listed, Option.some.injEq] at isName
-    subst isName
-    exact ⟨nameVar, fun inside => nameApart (insideIs _ inside)⟩
-  · intro other member label' at' name' continuation isCap listed'
-    simp only [List.mem_singleton] at member
-    subst member
-    simp only [componentIs, Pattern.apply.injEq, List.cons.injEq, and_true] at isCap
-    obtain ⟨rfl, rfl, rfl, rfl⟩ := isCap
-    rw [decomposed]
-    exact innerWell.mono locVariables insideIs hereInside
-  · intro other member argument at' isRep
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs] at isRep
-  · intro other member argument isRep
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs] at isRep
-  · intro other member index child below childBelow isPlaced isChild
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs, childOf, notMarker] at isChild
-  · intro other member message isMsgOf
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs, messageOf, notCap] at isMsgOf
-  · intro other member at' message continuation isCapComponent
-    simp only [List.mem_singleton] at member
-    subst member
-    simp only [componentIs, Pattern.apply.injEq] at isCapComponent
-    exact absurd isCapComponent.1 notCap
-  · intro other member label' at' binder body isInput listed'
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs] at isInput
-  · intro other member
-    simp only [Prenex.atom, List.mem_singleton] at member
-    subst member
-    simpa [Prenex.atom] using componentTyped
-  · obtain ⟨step, rfl⟩ : ∃ step, fuel = step + 3 := ⟨fuel - 3, by omega⟩
-    have placedHere : placedAt (.bvar here) component = true := by simp [placedAt, componentPlace]
-    have lifted : liftBVars 0 0 (Pattern.bvar here) = .bvar here := by simp [liftBVars]
-    have read : Prenex.toPattern ambientBlock (decodeForm (step + 3) (.bvar here) (Prenex.atom component)) =
-        .apply (ambientCapability label) [name, Prenex.toPattern ambientBlock (decodeForm step (.bvar here) inner)] := by
-      simp only [decodeForm, Prenex.atom, readPlaced_succ, lifted, List.filter_cons, placedHere, Bool.not_true,
-        Bool.false_eq_true, if_true, if_false, List.filter_nil, List.map_cons, List.map_nil, Prenex.toPattern,
-        Prenex.restricts, Prenex.body]
-      simp only [readComponent, componentIs, if_neg notMarker, if_pos listed, if_pos nameVar, decomposed]
-      simp only [Prenex.toPattern, Prenex.body]
-    rw [read]
-    exact prefix_fill (ambientCapability_mem listed) (variable_typed nameTyped nameVar) (reads step (by omega))
+  refine encodeFacts_atom_placed least hereLoc (.capability listed) (placeAt_capability listed _ _ _)
+    (capability_typed listed (.bvar hereTyped) nameTyped continuationTyped)
+    (fun _ h => by simp at h)
+    (fun _ h => by simp [childOf, notMarker] at h)
+    (fun found hn => by
+      simp only [nameOf, if_neg notMarker, if_pos listed, Option.some.injEq] at hn
+      subst hn; exact ⟨nameVar, fun inside => nameApart (insideLoc_zero_imp inside)⟩)
+    (fun _ _ _ _ hc _ => by
+      simp only [Pattern.apply.injEq, List.cons.injEq, and_true] at hc
+      obtain ⟨rfl, rfl, rfl, rfl⟩ := hc
+      rw [decomposed]
+      exact innerWell.mono locVariables (fun _ => insideLoc_zero_imp) (by simpa [insideLoc] using hereLoc))
+    (fun _ hm => by simp [messageOf, notCap] at hm)
+    (fun _ _ _ hc => by simp only [Pattern.apply.injEq] at hc; exact absurd hc.1 notCap)
+    (fun _ _ _ _ hi _ => by simp at hi)
+    (fun step enough => by
+      simp only [readComponent, if_neg notMarker, if_pos listed, if_pos nameVar, decomposed]
+      exact prefix_fill (ambientCapability_mem listed) (variable_typed nameTyped nameVar) (reads step enough))
 
 /-- **A prefix by a capability term's located form is one component, its continuation read canonically at its
 place**, which reads back as the prefix on the continuation's reading. -/
@@ -476,91 +481,30 @@ theorem encodeFacts_cap {isLoc : Pattern → Prop} {here : Nat} {bound : List Ty
     EncodeFacts free isLoc here bound
       (Prenex.atom (.apply "LCap" [.bvar here, message, Prenex.toPattern locatedBlock inner]))
       (.apply "ACap" [message, reading]) := by
-  have signature : Mettapedia.GSLT.LanguageDef.RestrictionBlocks.BlockSignature locatedCalc locatedBlock :=
-    Mettapedia.Languages.ProcessCalculi.Ambient.Located.locatedLanguage.toBlockSignature
   obtain ⟨innerWell, innerMembers, least, reads⟩ := facts
-  set component : Pattern := .apply "LCap" [.bvar here, message, Prenex.toPattern locatedBlock inner] with componentIs
-  have componentPlace : placeAt component = some (.bvar here) := placeAt_cap _ _ _
-  have insideIs : ∀ pattern, insideLoc isLoc 0 [component] pattern → isLoc pattern := by
-    intro pattern inside
-    cases pattern with
-    | bvar index => simpa [insideLoc] using inside
-    | fvar name => simpa [insideLoc] using inside
-    | _ => simp [insideLoc] at inside
-  have hereInside : insideLoc isLoc 0 [component] (.bvar here) := by simpa [insideLoc] using hereLoc
   have continuationTyped : HasType locatedCalc free bound (Prenex.toPattern locatedBlock inner) procType :=
     restricts_typed (language := locatedCalc) (block := locatedBlock) _ (body_typed innerMembers)
-  have componentTyped : HasType locatedCalc free bound component procType :=
-    lcap_typed (.bvar hereTyped) messageTyped continuationTyped
-  refine ⟨.intro hereLoc ?_ ?_ ?_ ?_ ?_ ?_ ?_ ⟨id, ?_⟩ ?_ ?_ ?_, ?_, least + 3, fun fuel enough => ?_⟩
-  · intro other member
-    simp only [List.mem_singleton] at member
-    subst member
-    exact .cap
-  · intro other member at' isPlaced
-    simp only [List.mem_singleton] at member
-    subst member
-    rw [componentPlace, Option.some.injEq] at isPlaced
-    exact .inl (by rw [← isPlaced]; simp [liftBVars])
-  · intro index
-    exact (List.length_filter_le _ _).trans (by simp)
-  · intro other member found isName
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs, nameOf, markers, capabilities] at isName
-  · intro other member label' at' name' continuation isCap listed'
-    simp only [List.mem_singleton] at member
-    subst member
-    simp only [componentIs, Pattern.apply.injEq] at isCap
-    obtain ⟨rfl, -⟩ := isCap
-    simp [capabilities] at listed'
-  · intro other member argument at' isRep
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs] at isRep
-  · intro other member argument isRep
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs] at isRep
-  · intro other member index child below childBelow isPlaced isChild
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs, childOf, markers] at isChild
-  · intro other member message' isMsgOf
-    simp only [List.mem_singleton] at member
-    subst member
-    simp only [componentIs, messageOf, if_true, Option.some.injEq] at isMsgOf
-    subst isMsgOf
-    exact ⟨messageIs, fun name inVariables inside => messageApart name inVariables (insideIs _ inside)⟩
-  · intro other member at' message' continuation isCapComponent
-    simp only [List.mem_singleton] at member
-    subst member
-    simp only [componentIs, Pattern.apply.injEq, List.cons.injEq, and_true, true_and] at isCapComponent
-    obtain ⟨rfl, rfl, rfl⟩ := isCapComponent
-    rw [decomposed]
-    exact innerWell.mono locVariables insideIs hereInside
-  · intro other member label' at' binder body isInput listed'
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs] at isInput
-  · intro other member
-    simp only [Prenex.atom, List.mem_singleton] at member
-    subst member
-    simpa [Prenex.atom] using componentTyped
-  · obtain ⟨step, rfl⟩ : ∃ step, fuel = step + 3 := ⟨fuel - 3, by omega⟩
-    have placedHere : placedAt (.bvar here) component = true := by simp [placedAt, componentPlace]
-    have lifted : liftBVars 0 0 (Pattern.bvar here) = .bvar here := by simp [liftBVars]
-    have read : Prenex.toPattern ambientBlock (decodeForm (step + 3) (.bvar here) (Prenex.atom component)) =
-        .apply "ACap" [message, Prenex.toPattern ambientBlock (decodeForm step (.bvar here) inner)] := by
-      simp only [decodeForm, Prenex.atom, readPlaced_succ, lifted, List.filter_cons, placedHere, Bool.not_true,
-        Bool.false_eq_true, if_true, if_false, List.filter_nil, List.map_cons, List.map_nil, Prenex.toPattern,
-        Prenex.restricts, Prenex.body]
-      rw [componentIs, readComponent_cap, if_pos messageIs]
+  refine encodeFacts_atom_placed least hereLoc .cap (placeAt_cap _ _ _)
+    (lcap_typed (.bvar hereTyped) messageTyped continuationTyped)
+    (fun _ h => by simp at h)
+    (fun _ h => by simp [childOf, markers] at h)
+    (fun _ hn => by simp [nameOf, markers, capabilities] at hn)
+    (fun _ _ _ _ hc hl => by
+      simp only [Pattern.apply.injEq] at hc; obtain ⟨rfl, -⟩ := hc; simp [capabilities] at hl)
+    (fun msg hm => by
+      simp only [messageOf, if_true, Option.some.injEq] at hm
+      subst hm; exact ⟨messageIs, fun n hn inside => messageApart n hn (insideLoc_zero_imp inside)⟩)
+    (fun _ _ _ hc => by
+      simp only [Pattern.apply.injEq, List.cons.injEq, and_true, true_and] at hc
+      obtain ⟨rfl, rfl, rfl⟩ := hc
+      rw [decomposed]
+      exact innerWell.mono locVariables (fun _ => insideLoc_zero_imp) (by simpa [insideLoc] using hereLoc))
+    (fun _ _ _ _ hi _ => by simp at hi)
+    (fun step enough => by
+      rw [readComponent_cap, if_pos messageIs]
       simp only [decodeAt]
       rw [decomposed]
-      simp only [Prenex.toPattern, Prenex.body]
-    rw [read]
-    exact acap_fill (message_typed messageTyped messageIs) (reads step (by omega))
+      exact acap_fill (message_typed messageTyped messageIs) (reads step enough))
 
 /-- **An input's located form is one component, its body read canonically at its place under the binder**, which
 reads back as the input over the body's reading. -/
@@ -572,94 +516,35 @@ theorem encodeFacts_input {isLoc : Pattern → Prop} {here : Nat} {bound : List 
     EncodeFacts free isLoc here bound
       (Prenex.atom (.apply label [.bvar here, .lambda none (Prenex.toPattern locatedBlock inner)]))
       (.apply (ambientInput label) [.lambda none reading]) := by
-  have signature : Mettapedia.GSLT.LanguageDef.RestrictionBlocks.BlockSignature locatedCalc locatedBlock :=
-    Mettapedia.Languages.ProcessCalculi.Ambient.Located.locatedLanguage.toBlockSignature
   obtain ⟨innerWell, innerMembers, least, reads⟩ := facts
   have isInput : label ∈ inputs := by
     simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed
     rcases listed with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
-  set component : Pattern := .apply label [.bvar here, .lambda none (Prenex.toPattern locatedBlock inner)]
-    with componentIs
-  have componentPlace : placeAt component = some (.bvar here) := placeAt_input isInput _ _
-  have insideIs : ∀ pattern, insideLoc isLoc 0 [component] pattern → isLoc pattern := by
-    intro pattern inside
-    cases pattern with
-    | bvar index => simpa [insideLoc] using inside
-    | fvar name => simpa [insideLoc] using inside
-    | _ => simp [insideLoc] at inside
-  have hereInside : insideLoc isLoc 0 [component] (.bvar here) := by simpa [insideLoc] using hereLoc
   have bodyTyped : HasType locatedCalc free (.base sort :: bound) (Prenex.toPattern locatedBlock inner) procType :=
     restricts_typed (language := locatedCalc) (block := locatedBlock) _ (body_typed innerMembers)
-  have componentTyped : HasType locatedCalc free bound component procType :=
+  have componentTyped : HasType locatedCalc free bound
+      (.apply label [.bvar here, .lambda none (Prenex.toPattern locatedBlock inner)]) procType :=
     linput_typed (by
       simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed ⊢
       rcases listed with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp) (.bvar hereTyped) bodyTyped
-  refine ⟨.intro hereLoc ?_ ?_ ?_ ?_ ?_ ?_ ?_ ⟨id, ?_⟩ ?_ ?_ ?_, ?_, least + 3, fun fuel enough => ?_⟩
-  · intro other member
-    simp only [List.mem_singleton] at member
-    subst member
-    exact .input isInput
-  · intro other member at' isPlaced
-    simp only [List.mem_singleton] at member
-    subst member
-    rw [componentPlace, Option.some.injEq] at isPlaced
-    exact .inl (by rw [← isPlaced]; simp [liftBVars])
-  · intro index
-    exact (List.length_filter_le _ _).trans (by simp)
-  · intro other member found isName
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs, nameOf] at isName
-  · intro other member label' at' name' continuation isCap listed'
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs] at isCap
-  · intro other member argument at' isRep
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs] at isRep
-  · intro other member argument isRep
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs] at isRep
-  · intro other member index child below childBelow isPlaced isChild
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs, childOf] at isChild
-  · intro other member message isMsgOf
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs, messageOf, not_output_of_input isInput] at isMsgOf
-  · intro other member at' message continuation isCapComponent
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs] at isCapComponent
-  · intro other member label' at' binder body isInput' listed'
-    simp only [List.mem_singleton] at member
-    subst member
-    simp only [componentIs, Pattern.apply.injEq, List.cons.injEq, Pattern.lambda.injEq, and_true] at isInput'
-    obtain ⟨rfl, rfl, rfl, rfl⟩ := isInput'
-    rw [decomposed, show liftBVars 0 1 (Pattern.bvar here) = .bvar (here + 1) by simp [liftBVars]]
-    exact innerWell.mono (underName_locVariables _) (underName_mono insideIs) (by simpa [underName] using hereInside)
-  · intro other member
-    simp only [Prenex.atom, List.mem_singleton] at member
-    subst member
-    simpa [Prenex.atom] using componentTyped
-  · obtain ⟨step, rfl⟩ : ∃ step, fuel = step + 3 := ⟨fuel - 3, by omega⟩
-    have placedHere : placedAt (.bvar here) component = true := by simp [placedAt, componentPlace]
-    have lifted : liftBVars 0 0 (Pattern.bvar here) = .bvar here := by simp [liftBVars]
-    have read : Prenex.toPattern ambientBlock (decodeForm (step + 3) (.bvar here) (Prenex.atom component)) =
-        .apply (ambientInput label)
-          [.lambda none (Prenex.toPattern ambientBlock (decodeForm step (.bvar (here + 1)) inner))] := by
-      simp only [decodeForm, Prenex.atom, readPlaced_succ, lifted, List.filter_cons, placedHere, Bool.not_true,
-        Bool.false_eq_true, if_true, if_false, List.filter_nil, List.map_cons, List.map_nil, Prenex.toPattern,
-        Prenex.restricts, Prenex.body]
-      rw [componentIs, readComponent_input isInput]
+  refine encodeFacts_atom_placed least hereLoc (.input isInput) (placeAt_input isInput _ _) componentTyped
+    (fun _ h => by simp at h)
+    (fun _ h => by simp [childOf] at h)
+    (fun _ hn => by simp [nameOf] at hn)
+    (fun _ _ _ _ hc _ => by simp at hc)
+    (fun _ hm => by simp [messageOf, not_output_of_input isInput] at hm)
+    (fun _ _ _ hc => by simp at hc)
+    (fun _ _ _ _ hi _ => by
+      simp only [Pattern.apply.injEq, List.cons.injEq, Pattern.lambda.injEq, and_true] at hi
+      obtain ⟨rfl, rfl, rfl, rfl⟩ := hi
+      rw [decomposed, show liftBVars 0 1 (Pattern.bvar here) = .bvar (here + 1) by simp [liftBVars]]
+      exact innerWell.mono (underName_locVariables _) (underName_mono (fun _ => insideLoc_zero_imp))
+        (by simpa [underName, insideLoc] using hereLoc))
+    (fun step enough => by
+      rw [readComponent_input isInput]
       simp only [decodeAt]
       rw [decomposed, show liftBVars 0 1 (Pattern.bvar here) = .bvar (here + 1) by simp [liftBVars]]
-      simp only [Prenex.toPattern, Prenex.body]
-    rw [read]
-    exact input_fill (ambientInput_listed listed) (reads step (by omega))
+      exact input_fill (ambientInput_listed listed) (reads step enough))
 
 /-- **An output's located form is one component**, which reads back as the output. -/
 theorem encodeFacts_output {isLoc : Pattern → Prop} {here : Nat} {bound : List TypeExpr} {label sort : String}
@@ -672,81 +557,23 @@ theorem encodeFacts_output {isLoc : Pattern → Prop} {here : Nat} {bound : List
   have isOutput : label ∈ outputs := by
     simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed
     rcases listed with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
-  set component : Pattern := .apply label [.bvar here, message] with componentIs
-  have componentPlace : placeAt component = some (.bvar here) := placeAt_output isOutput _ _
-  have insideIs : ∀ pattern, insideLoc isLoc 0 [component] pattern → isLoc pattern := by
-    intro pattern inside
-    cases pattern with
-    | bvar index => simpa [insideLoc] using inside
-    | fvar name => simpa [insideLoc] using inside
-    | _ => simp [insideLoc] at inside
-  have componentTyped : HasType locatedCalc free bound component procType :=
+  have componentTyped : HasType locatedCalc free bound (.apply label [.bvar here, message]) procType :=
     loutput_typed (by
       simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed ⊢
       rcases listed with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp) (.bvar hereTyped) messageTyped
-  refine ⟨.intro hereLoc ?_ ?_ ?_ ?_ ?_ ?_ ?_ ⟨id, ?_⟩ ?_ ?_ ?_, ?_, 3, fun fuel enough => ?_⟩
-  · intro other member
-    simp only [List.mem_singleton] at member
-    subst member
-    exact .output isOutput
-  · intro other member at' isPlaced
-    simp only [List.mem_singleton] at member
-    subst member
-    rw [componentPlace, Option.some.injEq] at isPlaced
-    exact .inl (by rw [← isPlaced]; simp [liftBVars])
-  · intro index
-    exact (List.length_filter_le _ _).trans (by simp)
-  · intro other member found isName
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs, nameOf] at isName
-  · intro other member label' at' name' continuation isCap listed'
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs] at isCap
-  · intro other member argument at' isRep
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs] at isRep
-  · intro other member argument isRep
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs] at isRep
-  · intro other member index child below childBelow isPlaced isChild
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs, childOf] at isChild
-  · intro other member message' isMsgOf
-    simp only [List.mem_singleton] at member
-    subst member
-    simp only [componentIs, messageOf, if_pos isOutput, Option.some.injEq] at isMsgOf
-    subst isMsgOf
-    exact ⟨messageIs, fun name inVariables inside => messageApart name inVariables (insideIs _ inside)⟩
-  · intro other member at' message' continuation isCapComponent
-    simp only [List.mem_singleton] at member
-    subst member
-    simp [componentIs] at isCapComponent
-  · intro other member label' at' binder body isInput listed'
-    simp only [List.mem_singleton] at member
-    subst member
-    simp only [componentIs, Pattern.apply.injEq] at isInput
-    obtain ⟨rfl, -⟩ := isInput
-    exact absurd isOutput (not_output_of_input listed')
-  · intro other member
-    simp only [Prenex.atom, List.mem_singleton] at member
-    subst member
-    simpa [Prenex.atom] using componentTyped
-  · obtain ⟨step, rfl⟩ : ∃ step, fuel = step + 3 := ⟨fuel - 3, by omega⟩
-    have placedHere : placedAt (.bvar here) component = true := by simp [placedAt, componentPlace]
-    have lifted : liftBVars 0 0 (Pattern.bvar here) = .bvar here := by simp [liftBVars]
-    have read : Prenex.toPattern ambientBlock (decodeForm (step + 3) (.bvar here) (Prenex.atom component)) =
-        .apply (ambientOutput label) [message] := by
-      simp only [decodeForm, Prenex.atom, readPlaced_succ, lifted, List.filter_cons, placedHere, Bool.not_true,
-        Bool.false_eq_true, if_true, if_false, List.filter_nil, List.map_cons, List.map_nil, Prenex.toPattern,
-        Prenex.restricts, Prenex.body]
-      rw [componentIs, readComponent_output isOutput, if_pos messageIs]
-    rw [read]
-    exact .refl _
+  refine encodeFacts_atom_placed 0 hereLoc (.output isOutput) (placeAt_output isOutput _ _) componentTyped
+    (fun _ h => by simp at h)
+    (fun _ h => by simp [childOf] at h)
+    (fun _ hn => by simp [nameOf] at hn)
+    (fun _ _ _ _ hc _ => by simp at hc)
+    (fun msg hm => by
+      simp only [messageOf, if_pos isOutput, Option.some.injEq] at hm
+      subst hm; exact ⟨messageIs, fun n hn inside => messageApart n hn (insideLoc_zero_imp inside)⟩)
+    (fun _ _ _ hc => by simp at hc)
+    (fun _ _ _ _ hi hl => by
+      simp only [Pattern.apply.injEq] at hi; obtain ⟨rfl, -⟩ := hi
+      exact absurd isOutput (not_output_of_input hl))
+    (fun _ _ => by rw [readComponent_output isOutput, if_pos messageIs]; exact .refl _)
 
 /-- **A replication's located form, its replicated molecules, reads back as the replication of its argument's
 reading.** -/
@@ -873,7 +700,6 @@ theorem decode_encode_sorted (names : NameContext free) :
       have restrictFresh : locatedRepBlock.replicate ≠ locatedRepBlock.restrict := by decide
       have context := sorted_base names sorted'
       have hereLocated : HasType locatedCalc free bound' (.bvar here) nameType := .bvar hereTyped
-      -- the facts of a located form's canonical block
       have facts : ∀ {bound₀ bound₁ : List TypeExpr} {relabel' : Nat → Nat} {here' part : Pattern},
           LocatedFrame bound₀ bound₁ relabel' → HasType locatedCalc free bound₁ here' nameType →
           isObjectPattern here' = true → HasType ambientCoreCalc free bound₀ part procType →
@@ -883,7 +709,6 @@ theorem decode_encode_sorted (names : NameContext free) :
         exact canonFacts fresh restrictFresh (encode_object (size part + 1) (Nat.lt_succ_self _) hereObject'
           partObject) (restrictionsBind_of_typed (block := locatedRepBlock) _
             (encode_typed_frame names frame' hereTyped' hereObject' partTyped partObject))
-      -- under a binder of a name or a capability
       have liftedApart : ∀ sort : TypeExpr, ∀ index < (sort :: bound).length,
           ¬ underName isLoc (.bvar (liftIndex 1 relabel index)) := by
         intro sort index below
@@ -906,9 +731,9 @@ theorem decode_encode_sorted (names : NameContext free) :
       | fvar name =>
           cases typed with
           | fvar found => exact absurd (names.free _ _ found) (by decide)
-      | lambda binder body => cases typed
-      | multiLambda arity binders body => cases typed
-      | subst body replacement => simp [isObjectPattern] at object
+      | lambda _ _ => cases typed
+      | multiLambda _ _ _ => cases typed
+      | subst _ _ => simp [isObjectPattern] at object
       | collection kind elements rest =>
           rcases hasType_collection_inversion typed with ⟨_, typeIs, _⟩ |
             ⟨rule, parameterName, elementType, member, shape, typeIs, elementsTyped⟩
@@ -916,8 +741,7 @@ theorem decode_encode_sorted (names : NameContext free) :
           · simp only [ambientCoreCalc, terms, commTerms, prefixRule, capRule, List.cons_append,
               List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at member
             rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-              rfl | rfl | rfl <;>
-              simp [GrammarRule.bareParams] at shape
+              rfl | rfl | rfl <;> simp [GrammarRule.bareParams] at shape
             obtain ⟨rfl, rfl, rfl⟩ := shape
             have tailNone : rest = none := by
               simpa [isObjectPattern] using (Bool.and_eq_true _ _).mp object |>.1
@@ -929,8 +753,7 @@ theorem decode_encode_sorted (names : NameContext free) :
             have elementSmall : ∀ element ∈ elements, size element < fuel := by
               intro element member
               have := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.size_lt_of_mem member
-              simp only [size] at small
-              omega
+              simp only [size] at small; omega
             rw [encode_bag, canonP_bag, canonsP_eq_map, List.map_map, rename_collection]
             exact (encodeFacts_bag hereLoc elements
               (fun element member => decode_encode_sorted names fuel (elementSmall element member) frame sorted'
@@ -945,10 +768,7 @@ theorem decode_encode_sorted (names : NameContext free) :
           have argumentSmall : ∀ argument ∈ arguments, size argument < fuel := by
             intro argument inArguments
             have := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.size_lt_of_mem inArguments
-            simp only [size] at small
-            omega
-          -- a name renamed as the located form renames it is a variable, neither the location nor, lifted, under
-          -- a new location
+            simp only [size] at small; omega
           have nameFacts : ∀ {name : Pattern}, HasType ambientCoreCalc free bound name nameType →
               isObjectPattern name = true →
               isVariable (rename relabel name) = true ∧ ¬ isLoc (rename relabel name) ∧
@@ -959,6 +779,32 @@ theorem decode_encode_sorted (names : NameContext free) :
               refine ⟨rfl, namesApart index below, ?_⟩
               simpa [rename_bvar, liftBVars, underLocation] using namesApart index below
             · exact ⟨rfl, fvarsApart name, fvarsApart name⟩
+          have handleInput : ∀ (lLabel sort : String),
+              (lLabel, sort) ∈ [("LInName", "Name"), ("LInCap", "Cap")] →
+              (.base sort : TypeExpr) = nameType ∨ (.base sort : TypeExpr) = capType →
+              ∀ {body : Pattern}, size body < fuel → isObjectPattern body = true →
+              HasType ambientCoreCalc free (.base sort :: bound) body procType →
+              EncodeFacts free isLoc here bound'
+                (canonP locatedRepBlock (.apply lLabel
+                  [shiftName (.bvar here) |> fun _ => .bvar here,
+                    .lambda none (encode (liftIndex 1 relabel) (.bvar (here + 1)) body)]))
+                (.apply (ambientInput lLabel) [.lambda none (rename (liftIndex 1 relabel) body)]) := by
+            intro lLabel sort listed sortIs body bodySmall bodyObject bodyTyped
+            have isIn : lLabel ∈ inputs := by
+              simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed
+              rcases listed with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
+            have lifted := frame.lift (sort := .base sort) sortIs
+            have inner := decode_encode_sorted names fuel (here := here + 1) (isLoc := underName isLoc)
+              bodySmall lifted (sortedCons (.base sort) sortIs) (by simpa using hereTyped)
+              (underName_locVariables isLoc) (by simpa [underName] using hereLoc) (liftedApart (.base sort))
+              (fun name => by simpa [underName] using fvarsApart name) bodyTyped bodyObject
+            have bodyFacts := facts (here' := .bvar (here + 1)) lifted (.bvar (by simpa using hereTyped)) rfl
+              bodyTyped bodyObject
+            have encodedObject : isObjectPattern (encode (liftIndex 1 relabel) (.bvar (here + 1)) body) =
+                true := encode_object (size body + 1) (Nat.lt_succ_self _) rfl bodyObject
+            rw [canonP_input isIn rfl encodedObject]
+            exact encodeFacts_input listed hereLoc hereTyped
+              (decompose_toPattern bodyFacts.atomic bodyFacts.used) inner
           simp only [ambientCoreCalc, terms, commTerms, prefixRule, capRule, List.cons_append,
             List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at member
           rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
@@ -981,9 +827,7 @@ theorem decode_encode_sorted (names : NameContext free) :
                 cases argumentTyped with
                 | lambda bodyTyped =>
                     have bodySmall : size body < fuel := by
-                      have := argumentSmall _ List.mem_cons_self
-                      simp only [size] at this
-                      omega
+                      have := argumentSmall _ List.mem_cons_self; simp only [size] at this; omega
                     have bodyObject : isObjectPattern body = true := by
                       simpa [isObjectPattern] using objects _ List.mem_cons_self
                     have inner := decode_encode_sorted names fuel (here := here + 1) (isLoc := underName isLoc)
@@ -1025,32 +869,26 @@ theorem decode_encode_sorted (names : NameContext free) :
                     have inner := decode_encode_sorted names fuel (relabel := Nat.succ ∘ relabel) (here := 0)
                       (isLoc := underLocation isLoc) contentSmall frame.location (sortedCons nameType (.inl rfl))
                       (by simp) (underLocation_locVariables isLoc) (by simp [underLocation])
-                      (fun index below => by
-                        simpa [underLocation, Function.comp] using namesApart index below)
+                      (fun index below => by simpa [underLocation, Function.comp] using namesApart index below)
                       (fun name => by simpa [underLocation] using fvarsApart name) contentTyped contentObject
                     rw [rename_succ_comp] at inner
                     have contentFacts := facts (here' := .bvar 0) frame.location (.bvar (by simp)) rfl
                       contentTyped contentObject
                     have renamedObject : isObjectPattern (rename (Nat.succ ∘ relabel) name) = true := by
-                      rw [Mettapedia.GSLT.LanguageDef.RestrictionBlocks.isObjectPattern_rename]
-                      exact nameObject
+                      rw [Mettapedia.GSLT.LanguageDef.RestrictionBlocks.isObjectPattern_rename]; exact nameObject
                     have renamedVar : isVariable (rename (Nat.succ ∘ relabel) name) = true := by
-                      rw [isVariable_rename, ← isVariable_rename relabel name]
-                      exact nameVar
+                      rw [isVariable_rename, ← isVariable_rename relabel name]; exact nameVar
                     have markerCanon : canonP locatedRepBlock
                         (.apply "LAmb" [shiftName (.bvar here), .bvar 0, rename (Nat.succ ∘ relabel) name]) =
                         Prenex.atom (.apply "LAmb" [shiftName (.bvar here), .bvar 0,
                           liftBVars 0 1 (rename relabel name)]) := by
                       rw [shiftName_bvar, canonP_triple (by decide) rfl rfl renamedObject,
-                        canonP_variable renamedVar, rename_succ_comp]
-                      rfl
+                        canonP_variable renamedVar, rename_succ_comp]; rfl
                     have markerAtomic : (Prenex.atom (.apply "LAmb" [shiftName (.bvar here), .bvar 0,
                         liftBVars 0 1 (rename relabel name)])).Atomic locatedRepBlock.toBlock := by
                       intro component member
-                      simp only [Prenex.atom, List.mem_singleton] at member
-                      subst member
-                      rw [shiftName_bvar]
-                      exact decompose_atom (by simp) (by simp) (by simp) (by simp)
+                      simp only [Prenex.atom, List.mem_singleton] at member; subst member
+                      rw [shiftName_bvar]; exact decompose_atom (by simp) (by simp) (by simp) (by simp)
                     rw [encode_amb, canonP_located_restrict, canonP_bag, canonsP_eq_map, List.map_cons,
                       List.map_cons, List.map_nil, List.foldr_cons, List.foldr_cons, List.foldr_nil, par_nil,
                       markerCanon, normal_close_normal fresh restrictFresh (par_atomic markerAtomic contentFacts.atomic),
@@ -1088,109 +926,69 @@ theorem decode_encode_sorted (names : NameContext free) :
                       (rename_cap_typed names (size capability + 1) (Nat.lt_succ_self _) frame.sorts capabilityTyped
                         capabilityObject)
                       (decompose_toPattern contentFacts.atomic contentFacts.used) inner
-          · -- an input of a name: its body under the binder of a name
+          · -- an input of a name
             cases argumentsTyped with
             | cons representation parameterType argumentTyped rest =>
                 cases rest
                 obtain ⟨body, rfl⟩ :=
                   (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
-                simp only [parameterType?, Option.some.injEq] at parameterType
-                subst parameterType
+                simp only [parameterType?, Option.some.injEq] at parameterType; subst parameterType
                 cases argumentTyped with
                 | lambda bodyTyped =>
                     have bodySmall : size body < fuel := by
-                      have := argumentSmall _ List.mem_cons_self
-                      simp only [size] at this
-                      omega
+                      have := argumentSmall _ List.mem_cons_self; simp only [size] at this; omega
                     have bodyObject : isObjectPattern body = true := by
                       simpa [isObjectPattern] using objects _ List.mem_cons_self
-                    have lifted := frame.lift (sort := nameType) (.inl rfl)
-                    have inner := decode_encode_sorted names fuel (here := here + 1) (isLoc := underName isLoc)
-                      bodySmall lifted (sortedCons nameType (.inl rfl)) (by simpa using hereTyped)
-                      (underName_locVariables isLoc) (by simpa [underName] using hereLoc) (liftedApart nameType)
-                      (fun name => by simpa [underName] using fvarsApart name) bodyTyped bodyObject
-                    have bodyFacts := facts (here' := .bvar (here + 1)) lifted (.bvar (by simpa using hereTyped)) rfl
-                      bodyTyped bodyObject
-                    have encodedObject : isObjectPattern (encode (liftIndex 1 relabel) (.bvar (here + 1)) body) =
-                        true := encode_object (size body + 1) (Nat.lt_succ_self _) rfl bodyObject
-                    rw [encode_inName, shiftName_bvar, canonP_input (label := "LInName") (by simp) rfl encodedObject,
-                      rename_apply, List.map_cons, List.map_nil, rename_lambda]
-                    have input := encodeFacts_input (label := "LInName") (sort := "Name") (by simp) hereLoc
-                      hereTyped (decompose_toPattern bodyFacts.atomic bodyFacts.used) inner
-                    rw [show ambientInput "LInName" = "AInName" by decide] at input
-                    exact input
+                    rw [encode_inName, shiftName_bvar, rename_apply, List.map_cons, List.map_nil, rename_lambda]
+                    simpa [ambientInput] using handleInput "LInName" "Name" (by simp) (.inl rfl)
+                      bodySmall bodyObject bodyTyped
           · -- an output of a name
             cases argumentsTyped with
             | @cons _ message _ _ _ _ representation parameterType messageTyped rest =>
                 cases rest
-                simp only [parameterType?, Option.some.injEq] at parameterType
-                subst parameterType
+                simp only [parameterType?, Option.some.injEq] at parameterType; subst parameterType
                 have messageObject : isObjectPattern message = true := objects _ List.mem_cons_self
                 obtain ⟨messageVar, -, -⟩ := nameFacts messageTyped messageObject
-                have notLambda : ∀ binder body, message ≠ .lambda binder body := by
-                  rintro binder body rfl
-                  cases messageTyped
                 have renamedMessage := message_of_variable messageVar
-                rw [encode_outName _ _ notLambda, canonP_output (label := "LOutName") (by simp) rfl renamedMessage,
+                rw [encode_outName _ _ (fun _ _ h => by subst h; cases messageTyped),
+                  canonP_output (label := "LOutName") (by simp) rfl renamedMessage,
                   rename_apply, List.map_cons, List.map_nil]
-                have output := encodeFacts_output (label := "LOutName") (sort := "Name") (by simp) hereLoc hereTyped
-                  renamedMessage
+                simpa [ambientOutput] using encodeFacts_output (label := "LOutName") (sort := "Name") (by simp)
+                  hereLoc hereTyped renamedMessage
                   (messageVariables_apart namesApart fvarsApart messageTyped.isWellScopedAt)
                   (rename_name_sorted frame.sorts messageTyped messageObject)
-                rw [show ambientOutput "LOutName" = "AOutName" by decide] at output
-                exact output
-          · -- an input of a capability: its body under the binder of a capability
+          · -- an input of a capability
             cases argumentsTyped with
             | cons representation parameterType argumentTyped rest =>
                 cases rest
                 obtain ⟨body, rfl⟩ :=
                   (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
-                simp only [parameterType?, Option.some.injEq] at parameterType
-                subst parameterType
+                simp only [parameterType?, Option.some.injEq] at parameterType; subst parameterType
                 cases argumentTyped with
                 | lambda bodyTyped =>
                     have bodySmall : size body < fuel := by
-                      have := argumentSmall _ List.mem_cons_self
-                      simp only [size] at this
-                      omega
+                      have := argumentSmall _ List.mem_cons_self; simp only [size] at this; omega
                     have bodyObject : isObjectPattern body = true := by
                       simpa [isObjectPattern] using objects _ List.mem_cons_self
-                    have lifted := frame.lift (sort := capType) (.inr rfl)
-                    have inner := decode_encode_sorted names fuel (here := here + 1) (isLoc := underName isLoc)
-                      bodySmall lifted (sortedCons capType (.inr rfl)) (by simpa using hereTyped)
-                      (underName_locVariables isLoc) (by simpa [underName] using hereLoc) (liftedApart capType)
-                      (fun name => by simpa [underName] using fvarsApart name) bodyTyped bodyObject
-                    have bodyFacts := facts (here' := .bvar (here + 1)) lifted (.bvar (by simpa using hereTyped)) rfl
-                      bodyTyped bodyObject
-                    have encodedObject : isObjectPattern (encode (liftIndex 1 relabel) (.bvar (here + 1)) body) =
-                        true := encode_object (size body + 1) (Nat.lt_succ_self _) rfl bodyObject
-                    rw [encode_inCap, shiftName_bvar, canonP_input (label := "LInCap") (by simp) rfl encodedObject,
-                      rename_apply, List.map_cons, List.map_nil, rename_lambda]
-                    have input := encodeFacts_input (label := "LInCap") (sort := "Cap") (by simp) hereLoc
-                      hereTyped (decompose_toPattern bodyFacts.atomic bodyFacts.used) inner
-                    rw [show ambientInput "LInCap" = "AInCap" by decide] at input
-                    exact input
+                    rw [encode_inCap, shiftName_bvar, rename_apply, List.map_cons, List.map_nil, rename_lambda]
+                    simpa [ambientInput] using handleInput "LInCap" "Cap" (by simp) (.inr rfl)
+                      bodySmall bodyObject bodyTyped
           · -- an output of a capability
             cases argumentsTyped with
             | @cons _ message _ _ _ _ representation parameterType messageTyped rest =>
                 cases rest
-                simp only [parameterType?, Option.some.injEq] at parameterType
-                subst parameterType
+                simp only [parameterType?, Option.some.injEq] at parameterType; subst parameterType
                 have messageObject : isObjectPattern message = true := objects _ List.mem_cons_self
-                have notLambda : ∀ binder body, message ≠ .lambda binder body := by
-                  rintro binder body rfl
-                  cases messageTyped
                 have renamedMessage : isMessage (rename relabel message) = true := by
                   rw [isMessage_rename]; exact cap_isMessage messageTyped messageObject
-                rw [encode_outCap _ _ notLambda, canonP_output (label := "LOutCap") (by simp) rfl renamedMessage,
+                rw [encode_outCap _ _ (fun _ _ h => by subst h; cases messageTyped),
+                  canonP_output (label := "LOutCap") (by simp) rfl renamedMessage,
                   rename_apply, List.map_cons, List.map_nil]
-                have output := encodeFacts_output (label := "LOutCap") (sort := "Cap") (by simp) hereLoc hereTyped
-                  renamedMessage
+                simpa [ambientOutput] using encodeFacts_output (label := "LOutCap") (sort := "Cap") (by simp)
+                  hereLoc hereTyped renamedMessage
                   (messageVariables_apart namesApart fvarsApart messageTyped.isWellScopedAt)
                   (rename_cap_typed names (size message + 1) (Nat.lt_succ_self _) frame.sorts messageTyped
                     messageObject)
-                rw [show ambientOutput "LOutCap" = "AOutCap" by decide] at output
-                exact output
           -- `in n.P`, `out n.P`, `open n.P`
           all_goals
             cases argumentsTyped with
@@ -1221,19 +1019,13 @@ theorem decode_encode_sorted (names : NameContext free) :
                     first
                       | rw [encode_in, canonP_triple (by decide) rfl nameVar encodedObject, rename_apply,
                           List.map_cons, List.map_cons, List.map_nil]
-                        have capability := capabilityOf "LIn" (by simp)
-                        rw [show ambientCapability "LIn" = "AIn" by decide] at capability
-                        exact capability
+                        simpa [ambientCapability] using capabilityOf "LIn" (by simp)
                       | rw [encode_out, canonP_triple (by decide) rfl nameVar encodedObject, rename_apply,
                           List.map_cons, List.map_cons, List.map_nil]
-                        have capability := capabilityOf "LOut" (by simp)
-                        rw [show ambientCapability "LOut" = "AOut" by decide] at capability
-                        exact capability
+                        simpa [ambientCapability] using capabilityOf "LOut" (by simp)
                       | rw [encode_open, canonP_triple (by decide) rfl nameVar encodedObject, rename_apply,
                           List.map_cons, List.map_cons, List.map_nil]
-                        have capability := capabilityOf "LOpen" (by simp)
-                        rw [show ambientCapability "LOpen" = "AOpen" by decide] at capability
-                        exact capability
+                        simpa [ambientCapability] using capabilityOf "LOpen" (by simp)
 
 /-- **The located canonical form of an ambient process reads back as the process**, in a context of names, its free
 variables renamed as the located form renames them, and is well-located at the process's location. -/

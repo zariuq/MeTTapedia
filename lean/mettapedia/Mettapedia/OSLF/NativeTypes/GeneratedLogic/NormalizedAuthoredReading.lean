@@ -194,22 +194,23 @@ theorem objectEquivalent_iff {first second : Pattern} (firstAdmitted : Admitted 
 theorem stepValid_cases {redex contractum : Pattern} {witness : Witness}
     (valid : StepValid providerEnv language redex witness contractum) : redex = two ∧ contractum = done := by
   cases valid with
-  | rule found matched premises =>
+  | rule found matched premises reduced =>
     rename_i index rule initial final witnesses
-    have shape : rule.left = two ∧ rule.right = done ∧ rule.premises = [] := by
+    have shape : rule.left = two ∧ rule.right = done ∧ rule.premises = [] ∧ rule.bindings = none := by
       simp only [language] at found
       rcases index with _ | _ | index
       · simp only [List.getElem?_cons_zero, Option.some.injEq] at found
         subst found
-        exact ⟨rfl, rfl, rfl⟩
+        exact ⟨rfl, rfl, rfl, rfl⟩
       · simp only [List.getElem?_cons_succ, List.getElem?_cons_zero, Option.some.injEq] at found
         subst found
-        exact ⟨rfl, rfl, rfl⟩
+        exact ⟨rfl, rfl, rfl, rfl⟩
       · simp at found
-    obtain ⟨left, right, premiseFree⟩ := shape
+    obtain ⟨left, right, premiseFree, undeclared⟩ := shape
     rw [ReflectiveCanonical.matchPatternForRule_eq_syntactic, left] at matched
     refine ⟨matchPattern_atom matched, ?_⟩
-    rw [right]
+    rw [ruleReduct?_of_undeclared undeclared, right, Option.some.injEq] at reduced
+    rw [← reduced]
     rfl
 
 theorem isState_atom {pattern : Pattern} (admitted : Admitted pattern) : IsState pattern := by
@@ -239,7 +240,7 @@ theorem reference_step_iff {source target : Pattern} (admitted : Admitted source
       · exact one_equivalent_two
       · exact .refl _
     · show StepValid providerEnv language two (.rule 0 [] []) done
-      exact .rule (rule := consume "consume-first") rfl (by decide +kernel) (.nil [])
+      exact .rule (rule := consume "consume-first") rfl (by decide +kernel) (.nil []) (by decide +kernel)
 
 theorem normal_eq_iff_eqvGen (first second : Pattern) :
     Relation.EqvGen (GeneralOccurrenceSemantics.Equation generated.plan [] term) first second ↔

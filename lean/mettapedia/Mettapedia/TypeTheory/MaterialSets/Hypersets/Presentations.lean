@@ -463,44 +463,38 @@ noncomputable def decorateLabelled (r : α → β → α → Prop) (ℓ : β →
     HSet.{u} :=
   decorate (labelEdge r ℓ) (LabelCarrier.atom a)
 
+private theorem decorate_labelGraph_point (ℓ : β → HSet.{u}) (b : β) :
+    decorate (labelGraph ℓ b).edge (labelGraph ℓ b).point = ℓ b := by
+  rw [← mk_eq_decorate, labelGraph, Presentation.choice.mk_graph]
+
 /-- A node of a label's graph pictures the same hyperset in the pair graph. -/
 theorem decorate_label (r : α → β → α → Prop) (ℓ : β → HSet.{u}) (b : β)
     (n : (labelGraph ℓ b).Node) :
-    decorate (labelEdge r ℓ) (LabelCarrier.label b n) = decorate (labelGraph ℓ b).edge n := by
-  exact (decorate_eq_of_bisimilar (bisimilar_apply
-    (r := (labelGraph ℓ b).edge)
-    (s := labelEdge r ℓ)
+    decorate (labelEdge r ℓ) (LabelCarrier.label b n) = decorate (labelGraph ℓ b).edge n :=
+  (decorate_eq_of_bisimilar (bisimilar_apply
+    (r := (labelGraph ℓ b).edge) (s := labelEdge r ℓ)
     (f := fun m : (labelGraph ℓ b).Node => LabelCarrier.label b m)
-    (fun _n m hedge => ⟨rfl, hedge⟩)
-    (fun _n t ht => by
+    (fun _ m hedge => ⟨rfl, hedge⟩)
+    (fun _ t ht => by
       cases t with
-      | label b' m =>
-        rcases ht with ⟨rfl, hedge⟩
-        exact ⟨m, hedge, rfl⟩
-      | atom _ => cases ht
-      | paired _ _ => cases ht
-      | single _ => cases ht
-      | couple _ _ => cases ht)
+      | label _ m => rcases ht with ⟨rfl, hedge⟩; exact ⟨m, hedge, rfl⟩
+      | _ => cases ht)
     n)).symm
+
+private theorem decorate_label_point (r : α → β → α → Prop) (ℓ : β → HSet.{u}) (b : β) :
+    decorate (labelEdge r ℓ) (LabelCarrier.label b (labelGraph ℓ b).point) = ℓ b :=
+  (decorate_label r ℓ b _).trans (decorate_labelGraph_point ℓ b)
 
 /-- The singleton node of a label pictures the singleton of the label. -/
 theorem decorate_single (r : α → β → α → Prop) (ℓ : β → HSet.{u}) (b : β) :
     decorate (labelEdge r ℓ) (LabelCarrier.single b) = {ℓ b} := by
   ext y
   rw [mem_decorate, mem_singleton]
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    cases t with
-    | label b' n =>
-      rcases ht with ⟨rfl, hn⟩
-      rw [decorate_label, ← hn, ← mk_eq_decorate, labelGraph, Presentation.choice.mk_graph]
-    | atom _ => cases ht
-    | paired _ _ => cases ht
-    | single _ => cases ht
-    | couple _ _ => cases ht
-  · intro rfl
-    refine ⟨LabelCarrier.label b (labelGraph ℓ b).point, ⟨rfl, rfl⟩, ?_⟩
-    rw [decorate_label, ← mk_eq_decorate, labelGraph, Presentation.choice.mk_graph]
+  refine ⟨?_, fun h => h ▸ ⟨.label b (labelGraph ℓ b).point, ⟨rfl, rfl⟩, decorate_label_point r ℓ b⟩⟩
+  rintro ⟨t, ht, rfl⟩
+  cases t with
+  | label _ _ => rcases ht with ⟨rfl, rfl⟩; exact decorate_label_point r ℓ b
+  | _ => cases ht
 
 /-- The unordered-pair node pictures the label together with the decoration of the target. -/
 theorem decorate_couple (r : α → β → α → Prop) (ℓ : β → HSet.{u}) (b : β) (a' : α) :
@@ -511,19 +505,12 @@ theorem decorate_couple (r : α → β → α → Prop) (ℓ : β → HSet.{u}) 
   constructor
   · rintro ⟨t, ht, rfl⟩
     cases t with
-    | label b' n =>
-      rcases ht with ⟨rfl, hn⟩
-      exact Or.inl (by rw [decorate_label, ← hn, ← mk_eq_decorate, labelGraph, Presentation.choice.mk_graph])
-    | atom a'' =>
-      cases ht
-      exact Or.inr rfl
-    | paired _ _ => cases ht
-    | single _ => cases ht
-    | couple _ _ => cases ht
+    | label _ _ => rcases ht with ⟨rfl, rfl⟩; exact Or.inl (decorate_label_point r ℓ b)
+    | atom _ => cases ht; exact Or.inr rfl
+    | _ => cases ht
   · rintro (rfl | rfl)
-    · refine ⟨LabelCarrier.label b (labelGraph ℓ b).point, ⟨rfl, rfl⟩, ?_⟩
-      rw [decorate_label, ← mk_eq_decorate, labelGraph, Presentation.choice.mk_graph]
-    · exact ⟨LabelCarrier.atom a', rfl, rfl⟩
+    · exact ⟨.label b (labelGraph ℓ b).point, ⟨rfl, rfl⟩, decorate_label_point r ℓ b⟩
+    · exact ⟨.atom a', rfl, rfl⟩
 
 /-- The pair node pictures the Kuratowski pair of the label and the target. -/
 theorem decorate_paired (r : α → β → α → Prop) (ℓ : β → HSet.{u}) (b : β) (a' : α) :
@@ -534,18 +521,12 @@ theorem decorate_paired (r : α → β → α → Prop) (ℓ : β → HSet.{u}) 
   constructor
   · rintro ⟨t, ht, rfl⟩
     cases t with
-    | single b' =>
-      cases ht
-      exact Or.inl (decorate_single r ℓ b)
-    | couple b' a'' =>
-      rcases ht with ⟨rfl, rfl⟩
-      exact Or.inr (decorate_couple r ℓ b a')
-    | atom _ => cases ht
-    | paired _ _ => cases ht
-    | label _ _ => cases ht
+    | single _ => cases ht; exact Or.inl (decorate_single r ℓ b)
+    | couple _ _ => rcases ht with ⟨rfl, rfl⟩; exact Or.inr (decorate_couple r ℓ b a')
+    | _ => cases ht
   · rintro (rfl | rfl)
-    · exact ⟨LabelCarrier.single b, rfl, decorate_single r ℓ b⟩
-    · exact ⟨LabelCarrier.couple b a', ⟨rfl, rfl⟩, decorate_couple r ℓ b a'⟩
+    · exact ⟨.single b, rfl, decorate_single r ℓ b⟩
+    · exact ⟨.couple b a', ⟨rfl, rfl⟩, decorate_couple r ℓ b a'⟩
 
 /-- The members at a node are the pairs of a label and the decoration of a child. -/
 theorem mem_decorateLabelled {r : α → β → α → Prop} {ℓ : β → HSet.{u}} {a : α} {y : HSet.{u}} :
@@ -555,14 +536,10 @@ theorem mem_decorateLabelled {r : α → β → α → Prop} {ℓ : β → HSet.
   constructor
   · rintro ⟨t, ht, rfl⟩
     cases t with
-    | paired b a' =>
-      exact ⟨b, a', ht, decorate_paired r ℓ b a'⟩
-    | atom _ => cases ht
-    | single _ => cases ht
-    | couple _ _ => cases ht
-    | label _ _ => cases ht
+    | paired b a' => exact ⟨b, a', ht, decorate_paired r ℓ b a'⟩
+    | _ => cases ht
   · rintro ⟨b, a', hr, rfl⟩
-    exact ⟨LabelCarrier.paired b a', hr, decorate_paired r ℓ b a'⟩
+    exact ⟨.paired b a', hr, decorate_paired r ℓ b a'⟩
 
 /-- A decoration of a labelled graph: the members at `a` are the pairs along the edges from `a`. -/
 def IsLabelledDecoration (r : α → β → α → Prop) (ℓ : β → HSet.{u}) (d : α → HSet.{u}) : Prop :=
@@ -590,80 +567,43 @@ theorem extendLabel_isDecoration {r : α → β → α → Prop} {ℓ : β → H
   cases n with
   | atom a =>
     rw [extendLabel, hd a y]
-    constructor
-    · rintro ⟨b, a', hr, rfl⟩
-      exact ⟨LabelCarrier.paired b a', hr, rfl⟩
-    · rintro ⟨t, ht, he⟩
+    exact ⟨fun ⟨b, a', hr, h⟩ => h ▸ ⟨.paired b a', hr, rfl⟩, fun ⟨t, ht, he⟩ => by
       cases t with
       | paired b a' => exact ⟨b, a', ht, he.symm⟩
-      | atom _ => cases ht
-      | single _ => cases ht
-      | couple _ _ => cases ht
-      | label _ _ => cases ht
+      | _ => cases ht⟩
   | paired b a' =>
     rw [extendLabel, mem_kpair]
-    constructor
-    · rintro (rfl | rfl)
-      · exact ⟨LabelCarrier.single b, rfl, rfl⟩
-      · exact ⟨LabelCarrier.couple b a', ⟨rfl, rfl⟩, rfl⟩
-    · rintro ⟨t, ht, he⟩
-      cases t with
-      | single b' =>
-        cases ht
-        exact Or.inl he.symm
-      | couple b' a'' =>
-        rcases ht with ⟨rfl, rfl⟩
-        exact Or.inr he.symm
-      | atom _ => cases ht
-      | paired _ _ => cases ht
-      | label _ _ => cases ht
+    exact ⟨fun h => h.elim (fun h => h ▸ ⟨.single b, rfl, rfl⟩)
+        (fun h => h ▸ ⟨.couple b a', ⟨rfl, rfl⟩, rfl⟩),
+      fun ⟨t, ht, he⟩ => by
+        cases t with
+        | single _ => cases ht; exact Or.inl he.symm
+        | couple _ _ => rcases ht with ⟨rfl, rfl⟩; exact Or.inr he.symm
+        | _ => cases ht⟩
   | single b =>
     rw [extendLabel, mem_singleton]
-    constructor
-    · rintro rfl
-      refine ⟨LabelCarrier.label b (labelGraph ℓ b).point, ⟨rfl, rfl⟩, ?_⟩
-      rw [extendLabel, ← mk_eq_decorate, labelGraph, Presentation.choice.mk_graph]
-    · rintro ⟨t, ht, he⟩
-      cases t with
-      | label b' n =>
-        rcases ht with ⟨rfl, hn⟩
-        rw [← he, extendLabel, ← hn, ← mk_eq_decorate, labelGraph, Presentation.choice.mk_graph]
-      | atom _ => cases ht
-      | paired _ _ => cases ht
-      | single _ => cases ht
-      | couple _ _ => cases ht
+    exact ⟨fun h => h ▸ ⟨.label b (labelGraph ℓ b).point, ⟨rfl, rfl⟩, decorate_labelGraph_point ℓ b⟩,
+      fun ⟨t, ht, he⟩ => by
+        cases t with
+        | label _ _ => rcases ht with ⟨rfl, rfl⟩; exact he.symm.trans (decorate_labelGraph_point ℓ b)
+        | _ => cases ht⟩
   | couple b a' =>
     rw [extendLabel, mem_pair]
-    constructor
-    · rintro (rfl | rfl)
-      · refine ⟨LabelCarrier.label b (labelGraph ℓ b).point, ⟨rfl, rfl⟩, ?_⟩
-        rw [extendLabel, ← mk_eq_decorate, labelGraph, Presentation.choice.mk_graph]
-      · exact ⟨LabelCarrier.atom a', rfl, rfl⟩
-    · rintro ⟨t, ht, he⟩
-      cases t with
-      | label b' n =>
-        rcases ht with ⟨rfl, hn⟩
-        exact Or.inl (by rw [← he, extendLabel, ← hn, ← mk_eq_decorate, labelGraph, Presentation.choice.mk_graph])
-      | atom a'' =>
-        cases ht
-        exact Or.inr he.symm
-      | paired _ _ => cases ht
-      | single _ => cases ht
-      | couple _ _ => cases ht
+    exact ⟨fun h => h.elim
+        (fun h => h ▸ ⟨.label b (labelGraph ℓ b).point, ⟨rfl, rfl⟩, decorate_labelGraph_point ℓ b⟩)
+        (fun h => h ▸ ⟨.atom a', rfl, rfl⟩),
+      fun ⟨t, ht, he⟩ => by
+        cases t with
+        | label _ _ =>
+          rcases ht with ⟨rfl, rfl⟩; exact Or.inl (he.symm.trans (decorate_labelGraph_point ℓ b))
+        | atom _ => cases ht; exact Or.inr he.symm
+        | _ => cases ht⟩
   | label b n =>
     rw [extendLabel, mem_decorate]
-    constructor
-    · rintro ⟨m, hm, rfl⟩
-      exact ⟨LabelCarrier.label b m, ⟨rfl, hm⟩, rfl⟩
-    · rintro ⟨t, ht, he⟩
+    exact ⟨fun ⟨m, hm, h⟩ => h ▸ ⟨.label b m, ⟨rfl, hm⟩, rfl⟩, fun ⟨t, ht, he⟩ => by
       cases t with
-      | label b' m =>
-        rcases ht with ⟨rfl, hm⟩
-        exact ⟨m, hm, he⟩
-      | atom _ => cases ht
-      | paired _ _ => cases ht
-      | single _ => cases ht
-      | couple _ _ => cases ht
+      | label _ m => rcases ht with ⟨rfl, hm⟩; exact ⟨m, hm, he⟩
+      | _ => cases ht⟩
 
 /-- A labelled graph has only one decoration. -/
 theorem IsLabelledDecoration.eq_decorateLabelled {r : α → β → α → Prop} {ℓ : β → HSet.{u}}
@@ -768,88 +708,47 @@ def alternateRel (a lab a' : ULift.{u} Bool) : Prop :=
 noncomputable def alternating (b c : HSet.{u}) : ULift.{u} Bool → HSet.{u} :=
   decorateLabelled alternateRel (fun lab => if lab.down then b else c)
 
-/-- The first node is the pair of the first label with the second node. -/
-theorem alternating_left (b c : HSet.{u}) :
-    alternating b c ⟨true⟩ = {kpair b (alternating b c ⟨false⟩)} := by
+private theorem alternating_eq (b c : HSet.{u}) (flag : Bool) :
+    alternating b c ⟨flag⟩ = {kpair (if flag then b else c) (alternating b c ⟨!flag⟩)} := by
   ext y
   rw [alternating, mem_decorateLabelled, mem_singleton]
   constructor
-  · rintro ⟨lab, a', hr, rfl⟩
-    rcases hr with ⟨_, hlab, ha'⟩ | ⟨ha, _, _⟩
-    · cases lab with
-      | up dl =>
-        cases dl with
-        | false => cases hlab
-        | true =>
-          cases a' with
-          | up da =>
-            cases da with
-            | false => rfl
-            | true => cases ha'
-    · cases ha
+  · rintro ⟨⟨dl⟩, ⟨da⟩, hr, rfl⟩
+    cases flag <;> cases dl <;> cases da <;> simp [alternateRel] at hr ⊢
   · rintro rfl
-    exact ⟨⟨true⟩, ⟨false⟩, Or.inl ⟨rfl, rfl, rfl⟩, rfl⟩
+    cases flag
+    · exact ⟨⟨false⟩, ⟨true⟩, Or.inr ⟨rfl, rfl, rfl⟩, rfl⟩
+    · exact ⟨⟨true⟩, ⟨false⟩, Or.inl ⟨rfl, rfl, rfl⟩, rfl⟩
+
+/-- The first node is the pair of the first label with the second node. -/
+theorem alternating_left (b c : HSet.{u}) :
+    alternating b c ⟨true⟩ = {kpair b (alternating b c ⟨false⟩)} :=
+  alternating_eq b c true
 
 /-- The second node is the pair of the second label with the first node. -/
 theorem alternating_right (b c : HSet.{u}) :
-    alternating b c ⟨false⟩ = {kpair c (alternating b c ⟨true⟩)} := by
-  ext y
-  rw [alternating, mem_decorateLabelled, mem_singleton]
-  constructor
-  · rintro ⟨lab, a', hr, rfl⟩
-    rcases hr with ⟨ha, _, _⟩ | ⟨_, hlab, ha'⟩
-    · cases ha
-    · cases lab with
-      | up dl =>
-        cases dl with
-        | true => cases hlab
-        | false =>
-          cases a' with
-          | up da =>
-            cases da with
-            | true => rfl
-            | false => cases ha'
-  · rintro rfl
-    exact ⟨⟨false⟩, ⟨true⟩, Or.inr ⟨rfl, rfl, rfl⟩, rfl⟩
+    alternating b c ⟨false⟩ = {kpair c (alternating b c ⟨true⟩)} :=
+  alternating_eq b c false
 
 /-- Distinct labels give two hypersets. -/
 theorem alternating_ne_of_ne {b c : HSet.{u}} (h : b ≠ c) :
-    alternating b c ⟨true⟩ ≠ alternating b c ⟨false⟩ := by
-  intro same
-  have hsing : ({kpair b (alternating b c ⟨false⟩)} : HSet.{u}) =
-      {kpair c (alternating b c ⟨true⟩)} := by
-    rw [← alternating_left, ← alternating_right]
-    exact same
-  exact h (kpair_inj.mp (singleton_inj.mp hsing)).1
+    alternating b c ⟨true⟩ ≠ alternating b c ⟨false⟩ := fun same =>
+  h (kpair_inj.mp (singleton_inj.mp (by rwa [← alternating_left, ← alternating_right]))).1
 
 /-- Equal labels are one hyperset: the cycle length is forgotten. -/
 theorem alternating_eq_of_eq (b : HSet.{u}) :
     alternating b b ⟨true⟩ = alternating b b ⟨false⟩ := by
-  have hmem : ∀ y, y ∈ repeatStream b ↔ y = kpair b (repeatStream b) := by
-    intro y
-    constructor
-    · intro hy
-      rw [repeatStream_spec, mem_singleton] at hy
-      exact hy
-    · intro hy
-      rw [repeatStream_spec, hy]
-      exact mem_singleton_self _
+  have hmem : ∀ y, y ∈ repeatStream b ↔ y = kpair b (repeatStream b) := fun y => by
+    conv_lhs => rw [repeatStream_spec]
+    exact mem_singleton
   have hd : IsLabelledDecoration alternateRel (fun lab => if lab.down then b else b)
-      (fun _ : ULift.{u} Bool => repeatStream b) := by
-    intro a y
-    constructor
-    · intro hy
+      (fun _ : ULift.{u} Bool => repeatStream b) := fun ⟨d⟩ y =>
+    ⟨fun hy => by
       cases (hmem y).mp hy
-      cases a with
-      | up d =>
-        cases d with
-        | false => exact ⟨⟨false⟩, ⟨true⟩, Or.inr ⟨rfl, rfl, rfl⟩, rfl⟩
-        | true => exact ⟨⟨true⟩, ⟨false⟩, Or.inl ⟨rfl, rfl, rfl⟩, rfl⟩
-    · rintro ⟨lab, _, _, rfl⟩
-      apply (hmem _).mpr
-      cases lab with
-      | up d =>
-        cases d <;> rfl
+      cases d
+      · exact ⟨⟨false⟩, ⟨true⟩, Or.inr ⟨rfl, rfl, rfl⟩, rfl⟩
+      · exact ⟨⟨true⟩, ⟨false⟩, Or.inl ⟨rfl, rfl, rfl⟩, rfl⟩,
+     fun ⟨⟨dl⟩, _, _, he⟩ => he ▸ (hmem _).mpr (by cases dl <;> rfl)⟩
   have h := hd.eq_decorateLabelled
   exact (congrFun h.symm ⟨true⟩).trans (congrFun h.symm ⟨false⟩).symm
 

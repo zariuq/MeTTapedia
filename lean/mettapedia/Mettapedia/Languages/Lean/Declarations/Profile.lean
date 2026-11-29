@@ -42,10 +42,12 @@ open Mettapedia.TypeTheory.IndexedPolynomial.Description
 open Mettapedia.GSLT.LanguageDef
 
 /-- An index term over a data scope of `depth` fields; `var 0` is the nearest
-data field.  Parameters and global constants are names. -/
+data field.  Parameters and global constants are names.  A field that is an
+erased proof is `proof`, the one value every proof of its proposition has. -/
 inductive IndexTerm (depth : Nat) where
   | var (position : Fin depth)
   | name (identifier : String)
+  | proof
   | app (function argument : IndexTerm depth)
   deriving DecidableEq, Repr
 
@@ -65,6 +67,8 @@ structure Model where
   Domain : Type
   inject : (sort : STerm) → Value sort → Domain
   constant : String → Domain
+  /-- The value of a proof: a proposition's proofs are one value. -/
+  proof : Domain
   apply : Domain → Domain → Domain
 
 namespace Model
@@ -83,6 +87,7 @@ def eval {context : List DataSort} (environment : Env M.SortValue context) :
     IndexTerm context.length → M.Domain
   | .var position => M.lookup position environment
   | .name identifier => M.constant identifier
+  | .proof => M.proof
   | .app function argument => M.apply (eval environment function) (eval environment argument)
 
 /-- The interface of Lean declarations under this meaning. -/
@@ -99,6 +104,7 @@ def syntactic : Model where
   Domain := PUnit
   inject := fun _ _ => PUnit.unit
   constant := fun _ => PUnit.unit
+  proof := PUnit.unit
   apply := fun _ _ => PUnit.unit
 
 end Model
@@ -113,6 +119,8 @@ inductive Refusal where
   | nestedOccurrence (constructor field : String)
   | functionField (constructor field : String)
   | unsupportedIndex (constructor : String)
+  /-- A proof field named as an earlier field it would hide. -/
+  | shadowingProofField (constructor field : String)
   | duplicateConstructors
   deriving DecidableEq, Repr
 
@@ -157,8 +165,9 @@ structure Header where
   parameters : List String
   indexCount : Nat
 
-/-- An index term over the named data scope, nearest field first. -/
-def resolve (header : Header) (owner : String) (depth : Nat) (scope recursive : List String) :
+/-- An index term over the named data scope, nearest field first; a name in
+`erased` is a field that is an erased proof. -/
+def resolve (header : Header) (owner : String) (depth : Nat) (scope erased recursive : List String) :
     STerm → Except Refusal (IndexTerm depth)
   | .name identifier =>
       match scope.idxOf? identifier with
@@ -166,12 +175,13 @@ def resolve (header : Header) (owner : String) (depth : Nat) (scope recursive : 
           if bound : position < depth then .ok (.var ⟨position, bound⟩)
           else .error (.unsupportedIndex owner)
       | none =>
-          if recursive.contains identifier then .error (.indexMentionsRecursive owner identifier)
+          if erased.contains identifier then .ok .proof
+          else if recursive.contains identifier then .error (.indexMentionsRecursive owner identifier)
           else if identifier == header.family then .error (.unsupportedIndex owner)
           else .ok (.name identifier)
   | .app function argument => do
-      return .app (← resolve header owner depth scope recursive function)
-        (← resolve header owner depth scope recursive argument)
+      return .app (← resolve header owner depth scope erased recursive function)
+        (← resolve header owner depth scope erased recursive argument)
   | .arrow _ _ => .error (.unsupportedIndex owner)
   | .pi _ _ _ => .error (.unsupportedIndex owner)
   | .project _ _ _ => .error (.unsupportedIndex owner)
@@ -180,24 +190,25 @@ def resolve (header : Header) (owner : String) (depth : Nat) (scope recursive : 
 def guardOfIndex {depth : Nat} : IndexTerm depth → GuardSyntax.Term depth
   | .var position => .var position
   | .name identifier => .name identifier
+  | .proof => .proof
   | .app function argument => .app (guardOfIndex function) (guardOfIndex argument)
 
 /-- Quantified proof fields retain bound variables separately from their free
 field references. Nondependent arrows weaken the body under the new binder. -/
 def resolveGuard (header : Header) (owner : String) (depth : Nat)
-    (scope recursive : List String) : STerm → Except Refusal (GuardSyntax.Term depth)
-  | term@(.name _) => guardOfIndex <$> resolve header owner depth scope recursive term
+    (scope erased recursive : List String) : STerm → Except Refusal (GuardSyntax.Term depth)
+  | term@(.name _) => guardOfIndex <$> resolve header owner depth scope erased recursive term
   | .app function argument => do
-      return .app (← resolveGuard header owner depth scope recursive function)
-        (← resolveGuard header owner depth scope recursive argument)
+      return .app (← resolveGuard header owner depth scope erased recursive function)
+        (← resolveGuard header owner depth scope erased recursive argument)
   | .arrow domain codomain => do
-      return .pi (← resolveGuard header owner depth scope recursive domain)
-        ((← resolveGuard header owner depth scope recursive codomain).rename Fin.succ)
+      return .pi (← resolveGuard header owner depth scope erased recursive domain)
+        ((← resolveGuard header owner depth scope erased recursive codomain).rename Fin.succ)
   | .pi binder domain codomain => do
-      return .pi (← resolveGuard header owner depth scope recursive domain)
-        (← resolveGuard header owner (depth + 1) (binder :: scope) recursive codomain)
+      return .pi (← resolveGuard header owner depth scope erased recursive domain)
+        (← resolveGuard header owner (depth + 1) (binder :: scope) (erased.erase binder) recursive codomain)
   | .project structureName field record => do
-      return .project structureName field (← resolveGuard header owner depth scope recursive record)
+      return .project structureName field (← resolveGuard header owner depth scope erased recursive record)
 
 /-- The index arguments of an occurrence of the family with its own parameters. -/
 def familyIndices (header : Header) (owner : String) (term : STerm) :
@@ -214,58 +225,63 @@ def familyIndices (header : Header) (owner : String) (term : STerm) :
 variable (M : Model)
 
 /-- A field type under a function arrow, kept for explicit refusal. -/
-def fieldType (header : Header) (owner : String) (context : List DataSort) (scope recursive : List String) :
+def fieldType (header : Header) (owner : String) (context : List DataSort) (scope erased recursive : List String) :
     STerm → Except Refusal (IndexedInductive.FieldType (M.interface) context)
   | .arrow domain codomain => do
-      return .arrow (← fieldType header owner context scope recursive domain)
-        (← fieldType header owner context scope recursive codomain)
+      return .arrow (← fieldType header owner context scope erased recursive domain)
+        (← fieldType header owner context scope erased recursive codomain)
   | term => do
       match ← familyIndices header owner term with
       | some indices =>
-          return .family (← indices.mapM (resolve header owner context.length scope recursive))
+          return .family (← indices.mapM (resolve header owner context.length scope erased recursive))
       | none =>
           if mentions header.family term then throw (.nestedOccurrence owner header.family)
           else return .ground ⟨term, true⟩
 
 /-- Lower the fields of one constructor, then its result; `proofs` gives the
 proposition of each proof field, `kept` whether Lean keeps each field at run
-time, `position` counts the fields. -/
+time, `position` counts the fields.  A proof field that depends on earlier
+fields is a guard, and a later reference to it is `proof` (`erased` holds
+the guards' names). -/
 def lowerFields (header : Header) (owner : String) (result : STerm) :
-    (context : List DataSort) → (scope recursive : List String) → (position : Nat) →
+    (context : List DataSort) → (scope erased recursive : List String) → (position : Nat) →
       List SBinder → List (Option STerm) → List Bool →
       Except Refusal (IndexedInductive.RawCode (M.interface) context × List Guard)
-  | context, scope, recursive, _, [], _, _ => do
+  | context, scope, erased, recursive, _, [], _, _ => do
       match ← familyIndices header owner result with
       | some indices =>
-          return (.result (← indices.mapM (resolve header owner context.length scope recursive)), [])
+          return (.result (← indices.mapM (resolve header owner context.length scope erased recursive)), [])
       | none => throw (.notFamilyResult owner)
-  | context, scope, recursive, position, field :: rest, proofs, kept => do
+  | context, scope, erased, recursive, position, field :: rest, proofs, kept => do
       let proof := proofs.head?.join
       match ← familyIndices header owner field.type with
       | some indices =>
-          let index ← indices.mapM (resolve header owner context.length scope recursive)
-          let (body, guards) ← lowerFields header owner result context scope
+          let index ← indices.mapM (resolve header owner context.length scope erased recursive)
+          let (body, guards) ← lowerFields header owner result context scope erased
             (recursive ++ [field.name]) (position + 1) rest proofs.tail kept.tail
           return (.recursive index body, guards)
       | none =>
           if mentions header.family field.type then
             match field.type with
             | .arrow domain codomain =>
-                let (body, guards) ← lowerFields header owner result context scope recursive
+                let (body, guards) ← lowerFields header owner result context scope erased recursive
                   (position + 1) rest proofs.tail kept.tail
                 return (.functionField
-                  (← fieldType M header owner context scope recursive domain)
-                  (← fieldType M header owner context scope recursive codomain) body, guards)
+                  (← fieldType M header owner context scope erased recursive domain)
+                  (← fieldType M header owner context scope erased recursive codomain) body, guards)
             | _ => throw (.nestedOccurrence owner field.name)
           else if recursive.any (mentions · field.type) then
             throw (.dependentDataSort owner field.name)
-          else if scope.any (mentions · field.type) || proof.any hasDependentProduct then
+          else if scope.any (mentions · field.type) || erased.any (mentions · field.type) ||
+              proof.any hasDependentProduct then
             match proof with
             | some proposition =>
+                if scope.contains field.name || erased.contains field.name then
+                  throw (.shadowingProofField owner field.name)
                 let guard : Guard := ⟨field.name, position, context.length,
-                  ← resolveGuard header owner context.length scope recursive proposition⟩
-                let (body, guards) ← lowerFields header owner result context scope recursive
-                  (position + 1) rest proofs.tail kept.tail
+                  ← resolveGuard header owner context.length scope erased recursive proposition⟩
+                let (body, guards) ← lowerFields header owner result context scope
+                  (field.name :: erased) recursive (position + 1) rest proofs.tail kept.tail
                 return (body, guard :: guards)
             | none => throw (.dependentDataSort owner field.name)
           else
@@ -273,7 +289,7 @@ def lowerFields (header : Header) (owner : String) (result : STerm) :
             -- (`¬p` is `p → False`), as the Reader records it.
             let sort : DataSort := ⟨proof.getD field.type, kept.head?.getD true⟩
             let (body, guards) ← lowerFields header owner result (sort :: context)
-              (field.name :: scope) recursive (position + 1) rest proofs.tail kept.tail
+              (field.name :: scope) (erased.erase field.name) recursive (position + 1) rest proofs.tail kept.tail
             return (.data sort body, guards)
 
 def header (family : SFamily) : Header :=
@@ -286,7 +302,7 @@ def lowerGuarded (family : SFamily) (proofs : List (List (Option STerm)) := [])
   (family.constructors.zip (family.constructors.mapIdx fun i _ => (proofs.getD i [], kept.getD i []))).mapM
     fun (constructor, fieldProofs, fieldsKept) => do
       let (body, guards) ← lowerFields M (header family) constructor.name constructor.result
-        [] [] [] 0 constructor.fields fieldProofs fieldsKept
+        [] [] [] [] 0 constructor.fields fieldProofs fieldsKept
       return (⟨constructor.name, body⟩, guards)
 
 /-- Every constructor of a read family, as admission source. -/

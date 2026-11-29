@@ -366,7 +366,7 @@ theorem compile_rfc8259_parser_pack_exact :
 
 /-- The executable plan remains tied to the exact profile, literal resolver,
 and ordered structural rules used to compile it. -/
-def rfc8259ParserPackAgreement :
+theorem rfc8259ParserPackAgreement :
     ParserPackPlanAgreement jsonTerminalScalars? rfc8259ParserProfile
       compiledSyntaxRules rfc8259ParserPackPlan :=
   ParserPackPlanAgreement.of_compilation compile_rfc8259_parser_pack_exact
@@ -377,7 +377,7 @@ theorem rfc8259_parser_pack_start_sort_agrees :
   rfc8259ParserPackAgreement.startSort_eq
 
 /-- All 45 ordered structural occurrences have pointwise compiler evidence. -/
-def rfc8259StructuralCompilation :
+theorem rfc8259StructuralCompilation :
     StructuralRulesCompile jsonTerminalScalars?
       rfc8259ParserProfile.startSort compiledSyntaxRules
       rfc8259ParserPackPlan.structural :=

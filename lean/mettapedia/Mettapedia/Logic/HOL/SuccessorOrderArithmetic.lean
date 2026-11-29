@@ -6,6 +6,14 @@ import Mettapedia.Logic.HOL.SuccessorOrderTransforms
 The result stays universally quantified inside the induction motive. This
 allows the successor step to use the predecessor result supplied by closure
 elimination. Separation, injectivity and induction remain explicit inputs.
+
+## References
+
+- G. Peano, *Arithmetices principia, nova methodo exposita*, Fratres Bocca, 1889.
+- A. Church, *A Formulation of the Simple Theory of Types*, Journal of Symbolic
+  Logic 5(2):56–68, 1940.
+- P. B. Andrews, *An Introduction to Mathematical Logic and Type Theory: To
+  Truth Through Proof* (2nd ed.), Kluwer, 2002.
 -/
 
 set_option autoImplicit false
@@ -16,6 +24,55 @@ namespace Mettapedia.Logic.HOL.SuccessorOrder
 universe u v
 variable {Base : Type u} {Const : Ty Base → Type v} {Γ Ξ : Ctx Base} {number : Ty Base}
     (successor : ClosedTerm Const (number ⇒ number)) (zero : ClosedTerm Const number)
+
+/-- Cast a weakened-and-prepended proof to a target formula while preserving
+function-extensionality freedom. -/
+private def weakenPrepend1 {assumptions : List (Formula Const Γ)} {φ₀ : Formula Const Γ}
+    {φ : Formula Const (number :: Γ)} (head : Formula Const (number :: Γ))
+    (hφ : HOL.rename Rename.weaken φ₀ = φ) (proof : ProofSyntax Const assumptions φ₀) :
+    ProofSyntax Const (head :: weakenHyps assumptions) φ :=
+  ProofSyntax.castIndices rfl hφ ((ProofSyntax.rename Rename.weaken proof).prepend head)
+
+private theorem weakenPrepend1_free {assumptions : List (Formula Const Γ)} {φ₀ : Formula Const Γ}
+    {φ : Formula Const (number :: Γ)} (head : Formula Const (number :: Γ))
+    (hφ : HOL.rename Rename.weaken φ₀ = φ) {proof : ProofSyntax Const assumptions φ₀}
+    (free : proof.FunctionExtensionalityFree) :
+    (weakenPrepend1 head hφ proof).FunctionExtensionalityFree :=
+  (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr <|
+    (ProofSyntax.functionExtensionalityFree_mono _ _).mpr <|
+      (ProofSyntax.functionExtensionalityFree_rename _ _).mpr free
+
+private def weakenPrepend2 {assumptions : List (Formula Const Γ)} {φ₀ : Formula Const Γ}
+    {φ : Formula Const (number :: Γ)} (h₁ h₂ : Formula Const (number :: Γ))
+    (hφ : HOL.rename Rename.weaken φ₀ = φ) (proof : ProofSyntax Const assumptions φ₀) :
+    ProofSyntax Const (h₂ :: h₁ :: weakenHyps assumptions) φ :=
+  ProofSyntax.castIndices rfl hφ (((ProofSyntax.rename Rename.weaken proof).prepend h₁).prepend h₂)
+
+private theorem weakenPrepend2_free {assumptions : List (Formula Const Γ)} {φ₀ : Formula Const Γ}
+    {φ : Formula Const (number :: Γ)} (h₁ h₂ : Formula Const (number :: Γ))
+    (hφ : HOL.rename Rename.weaken φ₀ = φ) {proof : ProofSyntax Const assumptions φ₀}
+    (free : proof.FunctionExtensionalityFree) :
+    (weakenPrepend2 h₁ h₂ hφ proof).FunctionExtensionalityFree :=
+  (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr <|
+    (ProofSyntax.functionExtensionalityFree_mono _ _).mpr <|
+      (ProofSyntax.functionExtensionalityFree_mono _ _).mpr <|
+        (ProofSyntax.functionExtensionalityFree_rename _ _).mpr free
+
+private theorem separation_rename (images : Rename Base Γ Ξ) :
+    HOL.rename images (NaturalNumeralProofs.separation (weakenCtx Γ zero) (weakenCtx Γ successor)) =
+      NaturalNumeralProofs.separation (weakenCtx Ξ zero) (weakenCtx Ξ successor) := by
+  simp only [NaturalNumeralProofs.separation, HOL.rename, Rename.lift, ExtDerivation.rename_weaken, rename_weakenCtx]
+
+private theorem injectivity_rename (images : Rename Base Γ Ξ) :
+    HOL.rename images (NaturalNumeralProofs.injectivity (weakenCtx Γ successor)) =
+      NaturalNumeralProofs.injectivity (weakenCtx Ξ successor) := by
+  simp only [NaturalNumeralProofs.injectivity, HOL.rename, Rename.lift, ExtDerivation.rename_weaken, rename_weakenCtx]
+
+private theorem induction_rename (images : Rename Base Γ Ξ) :
+    HOL.rename images (NaturalRecursionProofs.inductionPrinciple (weakenCtx Γ zero) (weakenCtx Γ successor)) =
+      NaturalRecursionProofs.inductionPrinciple (weakenCtx Ξ zero) (weakenCtx Ξ successor) := by
+  simp only [NaturalRecursionProofs.inductionPrinciple, HOL.rename, Rename.lift,
+    ExtDerivation.rename_weaken, rename_weakenCtx]
 
 def inductionAt {assumptions : List (Formula Const Γ)}
     (predicate : Term Const Γ (number ⇒ .prop)) (point : Term Const Γ number)
@@ -40,11 +97,81 @@ theorem inductionAt_free {assumptions : List (Formula Const Γ)}
     (inductionAt successor zero predicate point principle start step).FunctionExtensionalityFree := by
   unfold inductionAt
   apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-  constructor
-  · unfold NaturalRecursionProofs.inductionInstance
-    apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-    exact principleFree
-  · exact ⟨startFree, stepFree⟩
+  exact ⟨(ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr principleFree,
+    startFree, stepFree⟩
+
+/-- Generic induction wrapper over a lambda-abstracted motive `predicate` whose
+beta-reductions at `Γ` and `number :: Γ` are supplied, factoring the common
+base/step beta-conversion scaffold of `sumBound` and `sumUnique`. -/
+private def inductionOverProgram {assumptions : List (Formula Const Γ)}
+    (predicate : Term Const Γ (number ⇒ .prop))
+    (predicate' : Term Const (number :: Γ) (number ⇒ .prop))
+    (hpred : weaken predicate = predicate')
+    (body : Term Const Γ number → Formula Const Γ)
+    (body' : Term Const (number :: Γ) number → Formula Const (number :: Γ))
+    (beta : ∀ (x : Term Const Γ number),
+      ProofSyntax Const assumptions (.eq (.app predicate x) (body x)))
+    (beta' : ∀ (hyps : List (Formula Const (number :: Γ))) (x : Term Const (number :: Γ) number),
+      ProofSyntax Const hyps (.eq (.app predicate' x) (body' x)))
+    (point : Term Const Γ number)
+    (principle : ProofSyntax Const assumptions
+      (NaturalRecursionProofs.inductionPrinciple (weakenCtx Γ zero) (weakenCtx Γ successor)))
+    (baseProof : ProofSyntax Const assumptions (body (weakenCtx Γ zero)))
+    (stepProof : ∀ (hyps : List (Formula Const (number :: Γ))),
+      hyps = Term.app (weaken predicate) (.var .vz) :: weakenHyps assumptions →
+      ProofSyntax Const hyps (body' (.var .vz)) →
+      ProofSyntax Const hyps (body' (.app (weakenCtx _ successor) (.var .vz)))) :
+    ProofSyntax Const assumptions (body point) :=
+  let start : ProofSyntax Const assumptions (.app predicate (weakenCtx Γ zero)) :=
+    .impE (.eqPropER (beta (weakenCtx Γ zero))) baseProof
+  let closed : ProofSyntax Const assumptions (successorClosed successor predicate) :=
+    ProofSyntax.allI <| ProofSyntax.impI <| by
+      let antecedent := Term.app (weaken predicate) (.var .vz)
+      let hyps := antecedent :: weakenHyps assumptions
+      have given : ProofSyntax Const hyps (.app predicate' (.var .vz)) :=
+        ProofSyntax.castIndices rfl (congrArg (Term.app · (.var .vz)) hpred) (.hyp (Δ := hyps) 0)
+      have prev : ProofSyntax Const hyps (body' (.var .vz)) :=
+        .impE (.eqPropEL (beta' hyps (.var .vz))) given
+      have next : ProofSyntax Const hyps (body' (.app (weakenCtx _ successor) (.var .vz))) :=
+        stepProof hyps rfl prev
+      exact ProofSyntax.castIndices rfl
+        (congrArg (Term.app · (.app (weakenCtx _ successor) (.var .vz))) hpred.symm)
+        (.impE (.eqPropER (beta' hyps (.app (weakenCtx _ successor) (.var .vz)))) next)
+  .impE (.eqPropEL (beta point)) (inductionAt successor zero predicate point principle start closed)
+
+private theorem inductionOverProgram_free {assumptions : List (Formula Const Γ)}
+    (predicate : Term Const Γ (number ⇒ .prop))
+    (predicate' : Term Const (number :: Γ) (number ⇒ .prop))
+    (hpred : weaken predicate = predicate')
+    (body : Term Const Γ number → Formula Const Γ)
+    (body' : Term Const (number :: Γ) number → Formula Const (number :: Γ))
+    (beta : ∀ (x : Term Const Γ number),
+      ProofSyntax Const assumptions (.eq (.app predicate x) (body x)))
+    (beta' : ∀ (hyps : List (Formula Const (number :: Γ))) (x : Term Const (number :: Γ) number),
+      ProofSyntax Const hyps (.eq (.app predicate' x) (body' x)))
+    (point : Term Const Γ number)
+    (principle : ProofSyntax Const assumptions
+      (NaturalRecursionProofs.inductionPrinciple (weakenCtx Γ zero) (weakenCtx Γ successor)))
+    (baseProof : ProofSyntax Const assumptions (body (weakenCtx Γ zero)))
+    (stepProof : ∀ (hyps : List (Formula Const (number :: Γ))),
+      hyps = Term.app (weaken predicate) (.var .vz) :: weakenHyps assumptions →
+      ProofSyntax Const hyps (body' (.var .vz)) →
+      ProofSyntax Const hyps (body' (.app (weakenCtx _ successor) (.var .vz))))
+    (betaFree : ∀ x, (beta x).FunctionExtensionalityFree)
+    (beta'Free : ∀ hyps x, (beta' hyps x).FunctionExtensionalityFree)
+    (principleFree : principle.FunctionExtensionalityFree)
+    (baseFree : baseProof.FunctionExtensionalityFree)
+    (stepFree : ∀ hyps hhyps prev, prev.FunctionExtensionalityFree →
+      (stepProof hyps hhyps prev).FunctionExtensionalityFree) :
+    (inductionOverProgram successor zero predicate predicate' hpred body body' beta beta' point
+      principle baseProof stepProof).FunctionExtensionalityFree := by
+  unfold inductionOverProgram
+  refine ⟨betaFree point, inductionAt_free _ _ _ _ _ _ _ principleFree ⟨betaFree _, baseFree⟩ ?_⟩
+  apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
+  refine ⟨beta'Free _ _, stepFree _ rfl _ ⟨beta'Free _ _,
+    (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr trivial⟩⟩
+
+/-! ## Lower bound on successor sums (`sumBound`) -/
 
 def sumBoundBody (first offset : Term Const Γ number) : Formula Const Γ :=
   .all (.imp (.app (.app (.app (weakenCtx _ (sum zero successor)) (weaken first)) (weaken offset)) (.var .vz))
@@ -77,10 +204,8 @@ def sumBoundProgram_beta {assumptions : List (Formula Const Γ)} (first offset :
   rfl
 
 theorem sumBoundProgram_beta_free {assumptions : List (Formula Const Γ)} (first offset : Term Const Γ number) :
-    (sumBoundProgram_beta successor zero (assumptions := assumptions) first offset).FunctionExtensionalityFree := by
-  unfold sumBoundProgram_beta
-  apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-  trivial
+    (sumBoundProgram_beta successor zero (assumptions := assumptions) first offset).FunctionExtensionalityFree :=
+  (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr trivial
 
 def sumBoundAt {assumptions : List (Formula Const Γ)} (first offset result : Term Const Γ number)
     (bound : ProofSyntax Const assumptions (sumBoundBody successor zero first offset)) :
@@ -93,40 +218,23 @@ def sumBoundAt {assumptions : List (Formula Const Γ)} (first offset result : Te
 theorem sumBoundAt_free {assumptions : List (Formula Const Γ)} (first offset result : Term Const Γ number)
     (bound : ProofSyntax Const assumptions (sumBoundBody successor zero first offset))
     (free : bound.FunctionExtensionalityFree) :
-    (sumBoundAt successor zero first offset result bound).FunctionExtensionalityFree := by
-  unfold sumBoundAt
-  exact (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr free
+    (sumBoundAt successor zero first offset result bound).FunctionExtensionalityFree :=
+  (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr free
 
 def sumBoundBase {assumptions : List (Formula Const Γ)} (offset : Term Const Γ number)
     (separate : ProofSyntax Const assumptions
       (NaturalNumeralProofs.separation (weakenCtx Γ zero) (weakenCtx Γ successor))) :
-    ProofSyntax Const assumptions (sumBoundBody successor zero (weakenCtx Γ zero) offset) := by
-  apply ProofSyntax.allI
-  apply ProofSyntax.impI
-  apply ProofSyntax.notI
-  let result : Term Const (number :: Γ) number := .var .vz
-  let sumClaim := Term.app (.app (.app (weakenCtx _ (sum zero successor)) (weakenCtx _ zero)) (weaken offset)) result
-  let lessClaim := Term.app (.app (weakenCtx _ (less successor)) result) (weakenCtx _ zero)
-  let hypotheses := lessClaim :: sumClaim :: weakenHyps assumptions
-  have law : ProofSyntax Const hypotheses
-      (NaturalNumeralProofs.separation (weakenCtx (number :: Γ) zero) (weakenCtx (number :: Γ) successor)) := by
-    apply ProofSyntax.castIndices rfl ?_
-      (((ProofSyntax.rename Rename.weaken separate).prepend sumClaim).prepend lessClaim)
-    simp only [NaturalNumeralProofs.separation, HOL.rename, Rename.lift, weaken, rename_weakenCtx]
-  exact lessZeroRefute successor zero result law (.hyp 0)
+    ProofSyntax Const assumptions (sumBoundBody successor zero (weakenCtx Γ zero) offset) :=
+  ProofSyntax.allI <| ProofSyntax.impI <| ProofSyntax.notI <|
+    lessZeroRefute successor zero (.var .vz)
+      (weakenPrepend2 _ _ (separation_rename successor zero Rename.weaken) separate) (.hyp 0)
 
 theorem sumBoundBase_free {assumptions : List (Formula Const Γ)} (offset : Term Const Γ number)
     (separate : ProofSyntax Const assumptions
       (NaturalNumeralProofs.separation (weakenCtx Γ zero) (weakenCtx Γ successor)))
     (free : separate.FunctionExtensionalityFree) :
-    (sumBoundBase successor zero offset separate).FunctionExtensionalityFree := by
-  unfold sumBoundBase
-  apply lessZeroRefute_free
-  · apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-    apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-    apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-    exact (ProofSyntax.functionExtensionalityFree_rename _ _).mpr free
-  · trivial
+    (sumBoundBase successor zero offset separate).FunctionExtensionalityFree :=
+  lessZeroRefute_free _ _ _ _ _ (weakenPrepend2_free _ _ _ free) trivial
 
 def sumBoundSuccessorRefute {assumptions : List (Formula Const Γ)} (first offset result : Term Const Γ number)
     (bound : ProofSyntax Const assumptions (sumBoundBody successor zero first offset))
@@ -136,29 +244,25 @@ def sumBoundSuccessorRefute {assumptions : List (Formula Const Γ)} (first offse
     (smaller : ProofSyntax Const assumptions
       (.app (.app (weakenCtx Γ (less successor)) result) (.app (weakenCtx Γ successor) first))) :
     ProofSyntax Const assumptions .bot := by
-  have witness := sumLeftSuccessor successor zero first offset result present
-  apply ProofSyntax.exE witness
+  apply ProofSyntax.exE (sumLeftSuccessor successor zero first offset result present)
   let body : Formula Const (number :: Γ) :=
     .and (.eq (weaken result) (.app (weakenCtx _ successor) (.var .vz)))
       (.app (.app (.app (weakenCtx _ (sum zero successor)) (weaken first)) (weaken offset)) (.var .vz))
-  let hypotheses := body :: weakenHyps assumptions
-  have given : ProofSyntax Const hypotheses body := .hyp 0
-  have bound' : ProofSyntax Const hypotheses (sumBoundBody successor zero (weaken first) (weaken offset)) := by
-    apply ProofSyntax.castIndices rfl ?_ ((ProofSyntax.rename Rename.weaken bound).prepend body)
-    exact sumBoundBody_rename successor zero Rename.weaken first offset
-  have injective' : ProofSyntax Const hypotheses (NaturalNumeralProofs.injectivity (weakenCtx (number :: Γ) successor)) := by
-    apply ProofSyntax.castIndices rfl ?_ ((ProofSyntax.rename Rename.weaken injective).prepend body)
-    simp only [NaturalNumeralProofs.injectivity, HOL.rename, Rename.lift, weaken, rename_weakenCtx]
-  have smaller' : ProofSyntax Const hypotheses
-      (.app (.app (weakenCtx _ (less successor)) (weaken result)) (.app (weakenCtx _ successor) (weaken first))) := by
-    apply ProofSyntax.castIndices rfl ?_ ((ProofSyntax.rename Rename.weaken smaller).prepend body)
-    simp only [HOL.rename, weaken, rename_weakenCtx]
-  have atSuccessor : ProofSyntax Const hypotheses (.app (.app (weakenCtx _ (less successor))
+  let hyps := body :: weakenHyps assumptions
+  have given : ProofSyntax Const hyps body := .hyp 0
+  have bound' : ProofSyntax Const hyps (sumBoundBody successor zero (weaken first) (weaken offset)) :=
+    weakenPrepend1 body (sumBoundBody_rename successor zero Rename.weaken first offset) bound
+  have injective' : ProofSyntax Const hyps (NaturalNumeralProofs.injectivity (weakenCtx (number :: Γ) successor)) :=
+    weakenPrepend1 body (injectivity_rename successor Rename.weaken) injective
+  have smaller' : ProofSyntax Const hyps
+      (.app (.app (weakenCtx _ (less successor)) (weaken result)) (.app (weakenCtx _ successor) (weaken first))) :=
+    weakenPrepend1 body (by simp only [HOL.rename, weaken, rename_weakenCtx]) smaller
+  have atSuccessor : ProofSyntax Const hyps (.app (.app (weakenCtx _ (less successor))
       (.app (weakenCtx _ successor) (.var .vz))) (.app (weakenCtx _ successor) (weaken first))) :=
     .impE (.eqPropEL (.eqApp (.app (weakenCtx _ successor) (weaken first))
       (.eqAppArg (weakenCtx _ (less successor)) (.andEL given)))) smaller'
-  have previousLess := lessSuccessorCancel successor (.var .vz) (weaken first) injective' atSuccessor
-  exact .notE (.impE (sumBoundAt successor zero (weaken first) (weaken offset) (.var .vz) bound') (.andER given)) previousLess
+  exact .notE (.impE (sumBoundAt successor zero (weaken first) (weaken offset) (.var .vz) bound') (.andER given))
+    (lessSuccessorCancel successor (.var .vz) (weaken first) injective' atSuccessor)
 
 theorem sumBoundSuccessorRefute_free {assumptions : List (Formula Const Γ)} (first offset result : Term Const Γ number)
     (bound : ProofSyntax Const assumptions (sumBoundBody successor zero first offset))
@@ -169,70 +273,39 @@ theorem sumBoundSuccessorRefute_free {assumptions : List (Formula Const Γ)} (fi
       (.app (.app (weakenCtx Γ (less successor)) result) (.app (weakenCtx Γ successor) first)))
     (boundFree : bound.FunctionExtensionalityFree) (injectiveFree : injective.FunctionExtensionalityFree)
     (presentFree : present.FunctionExtensionalityFree) (smallerFree : smaller.FunctionExtensionalityFree) :
-    (sumBoundSuccessorRefute successor zero first offset result bound injective present smaller).FunctionExtensionalityFree := by
-  unfold sumBoundSuccessorRefute
-  refine ⟨sumLeftSuccessor_free _ _ _ _ _ _ presentFree, ?_⟩
-  constructor
-  · constructor
-    · apply sumBoundAt_free
-      apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-      apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-      exact (ProofSyntax.functionExtensionalityFree_rename _ _).mpr boundFree
-    · trivial
-  · apply lessSuccessorCancel_free
-    · apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-      apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-      exact (ProofSyntax.functionExtensionalityFree_rename _ _).mpr injectiveFree
-    · constructor
-      · trivial
-      · apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-        apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-        exact (ProofSyntax.functionExtensionalityFree_rename _ _).mpr smallerFree
+    (sumBoundSuccessorRefute successor zero first offset result bound injective present smaller).FunctionExtensionalityFree :=
+  ⟨sumLeftSuccessor_free _ _ _ _ _ _ presentFree,
+    ⟨sumBoundAt_free _ _ _ _ _ _ (weakenPrepend1_free _ _ boundFree), trivial⟩,
+    lessSuccessorCancel_free _ _ _ _ _ (weakenPrepend1_free _ _ injectiveFree)
+      ⟨trivial, weakenPrepend1_free _ _ smallerFree⟩⟩
 
 def sumBoundStep {assumptions : List (Formula Const Γ)} (first offset : Term Const Γ number)
     (bound : ProofSyntax Const assumptions (sumBoundBody successor zero first offset))
     (injective : ProofSyntax Const assumptions (NaturalNumeralProofs.injectivity (weakenCtx Γ successor))) :
-    ProofSyntax Const assumptions (sumBoundBody successor zero (.app (weakenCtx Γ successor) first) offset) := by
-  apply ProofSyntax.allI
-  apply ProofSyntax.impI
-  apply ProofSyntax.notI
-  let result : Term Const (number :: Γ) number := .var .vz
-  let first' : Term Const (number :: Γ) number := weaken first
-  let offset' : Term Const (number :: Γ) number := weaken offset
-  let sumClaim := Term.app (.app (.app (weakenCtx _ (sum zero successor))
-    (.app (weakenCtx _ successor) first')) offset') result
-  let lessClaim := Term.app (.app (weakenCtx _ (less successor)) result) (.app (weakenCtx _ successor) first')
-  let hypotheses := lessClaim :: sumClaim :: weakenHyps assumptions
-  have bound' : ProofSyntax Const hypotheses (sumBoundBody successor zero first' offset') := by
-    apply ProofSyntax.castIndices rfl ?_
-      (((ProofSyntax.rename Rename.weaken bound).prepend sumClaim).prepend lessClaim)
-    exact sumBoundBody_rename successor zero Rename.weaken first offset
-  have injective' : ProofSyntax Const hypotheses (NaturalNumeralProofs.injectivity (weakenCtx (number :: Γ) successor)) := by
-    apply ProofSyntax.castIndices rfl ?_
-      (((ProofSyntax.rename Rename.weaken injective).prepend sumClaim).prepend lessClaim)
-    simp only [NaturalNumeralProofs.injectivity, HOL.rename, Rename.lift, weaken, rename_weakenCtx]
-  apply ProofSyntax.castIndices ?_ rfl
-    (sumBoundSuccessorRefute successor zero first' offset' result bound' injective' (.hyp 1) (.hyp 0))
-  simp only [hypotheses, sumClaim, lessClaim, first', offset', result, weaken, HOL.rename, rename_weakenCtx]
+    ProofSyntax Const assumptions (sumBoundBody successor zero (.app (weakenCtx Γ successor) first) offset) :=
+  ProofSyntax.allI <| ProofSyntax.impI <| ProofSyntax.notI <| by
+    let first' : Term Const (number :: Γ) number := weaken first
+    let offset' : Term Const (number :: Γ) number := weaken offset
+    let sumClaim := Term.app (.app (.app (weakenCtx _ (sum zero successor))
+      (.app (weakenCtx _ successor) first')) offset') (.var .vz)
+    let lessClaim := Term.app (.app (weakenCtx _ (less successor)) (.var .vz)) (.app (weakenCtx _ successor) first')
+    let hyps := lessClaim :: sumClaim :: weakenHyps assumptions
+    have bound' : ProofSyntax Const hyps (sumBoundBody successor zero first' offset') :=
+      weakenPrepend2 sumClaim lessClaim (sumBoundBody_rename successor zero Rename.weaken first offset) bound
+    have injective' : ProofSyntax Const hyps (NaturalNumeralProofs.injectivity (weakenCtx (number :: Γ) successor)) :=
+      weakenPrepend2 sumClaim lessClaim (injectivity_rename successor Rename.weaken) injective
+    apply ProofSyntax.castIndices ?_ rfl
+      (sumBoundSuccessorRefute successor zero first' offset' (.var .vz) bound' injective' (.hyp 1) (.hyp 0))
+    simp only [hyps, sumClaim, lessClaim, first', offset', weaken, HOL.rename, rename_weakenCtx]
 
 theorem sumBoundStep_free {assumptions : List (Formula Const Γ)} (first offset : Term Const Γ number)
     (bound : ProofSyntax Const assumptions (sumBoundBody successor zero first offset))
     (injective : ProofSyntax Const assumptions (NaturalNumeralProofs.injectivity (weakenCtx Γ successor)))
     (boundFree : bound.FunctionExtensionalityFree) (injectiveFree : injective.FunctionExtensionalityFree) :
-    (sumBoundStep successor zero first offset bound injective).FunctionExtensionalityFree := by
-  unfold sumBoundStep
-  apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-  apply sumBoundSuccessorRefute_free
-  · apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-    apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-    apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-    exact (ProofSyntax.functionExtensionalityFree_rename _ _).mpr boundFree
-  · apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-    apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-    apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-    exact (ProofSyntax.functionExtensionalityFree_rename _ _).mpr injectiveFree
-  · trivial
-  · trivial
+    (sumBoundStep successor zero first offset bound injective).FunctionExtensionalityFree :=
+  (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr <|
+    sumBoundSuccessorRefute_free _ _ _ _ _ _ _ _ _
+      (weakenPrepend2_free _ _ _ boundFree) (weakenPrepend2_free _ _ _ injectiveFree) trivial trivial
 
 def sumBound {assumptions : List (Formula Const Γ)} (first offset : Term Const Γ number)
     (separate : ProofSyntax Const assumptions
@@ -240,33 +313,18 @@ def sumBound {assumptions : List (Formula Const Γ)} (first offset : Term Const 
     (injective : ProofSyntax Const assumptions (NaturalNumeralProofs.injectivity (weakenCtx Γ successor)))
     (principle : ProofSyntax Const assumptions
       (NaturalRecursionProofs.inductionPrinciple (weakenCtx Γ zero) (weakenCtx Γ successor))) :
-    ProofSyntax Const assumptions (sumBoundBody successor zero first offset) := by
-  let predicate := sumBoundProgram successor zero offset
-  have start : ProofSyntax Const assumptions (.app predicate (weakenCtx Γ zero)) :=
-    .impE (.eqPropER (sumBoundProgram_beta successor zero (weakenCtx Γ zero) offset))
-      (sumBoundBase successor zero offset separate)
-  have closed : ProofSyntax Const assumptions (successorClosed successor predicate) := by
-    apply ProofSyntax.allI
-    apply ProofSyntax.impI
-    let first' : Term Const (number :: Γ) number := .var .vz
-    let antecedent := Term.app (weaken predicate) first'
-    let hypotheses := antecedent :: weakenHyps assumptions
-    have given : ProofSyntax Const hypotheses (.app (sumBoundProgram successor zero (weaken offset)) first') := by
-      apply ProofSyntax.castIndices rfl ?_ (.hyp (Δ := hypotheses) 0)
-      change antecedent = _
-      simp only [antecedent, predicate, weaken, sumBoundProgram_rename]
-    have previous := ProofSyntax.impE (.eqPropEL (sumBoundProgram_beta successor zero first' (weaken offset))) given
-    have law : ProofSyntax Const hypotheses (NaturalNumeralProofs.injectivity (weakenCtx (number :: Γ) successor)) := by
-      apply ProofSyntax.castIndices rfl ?_ ((ProofSyntax.rename Rename.weaken injective).prepend antecedent)
-      simp only [NaturalNumeralProofs.injectivity, HOL.rename, Rename.lift, weaken, rename_weakenCtx]
-    have next := sumBoundStep successor zero first' (weaken offset) previous law
-    apply ProofSyntax.castIndices rfl ?_
-      (ProofSyntax.impE (.eqPropER (sumBoundProgram_beta successor zero
-        (.app (weakenCtx _ successor) first') (weaken offset))) next)
-    simp only [predicate, weaken, sumBoundProgram_rename]
-    rfl
-  exact .impE (.eqPropEL (sumBoundProgram_beta successor zero first offset))
-    (inductionAt successor zero predicate first principle start closed)
+    ProofSyntax Const assumptions (sumBoundBody successor zero first offset) :=
+  inductionOverProgram successor zero
+    (sumBoundProgram successor zero offset) (sumBoundProgram successor zero (weaken offset))
+    (sumBoundProgram_rename successor zero Rename.weaken offset)
+    (fun x => sumBoundBody successor zero x offset)
+    (fun x => sumBoundBody successor zero x (weaken offset))
+    (fun x => sumBoundProgram_beta successor zero x offset)
+    (fun _ x => sumBoundProgram_beta successor zero x (weaken offset))
+    first principle (sumBoundBase successor zero offset separate)
+    (fun _ hhyps prev =>
+      sumBoundStep successor zero (.var .vz) (weaken offset) prev
+        (hhyps ▸ weakenPrepend1 _ (injectivity_rename successor Rename.weaken) injective))
 
 theorem sumBound_free {assumptions : List (Formula Const Γ)} (first offset : Term Const Γ number)
     (separate : ProofSyntax Const assumptions
@@ -276,23 +334,14 @@ theorem sumBound_free {assumptions : List (Formula Const Γ)} (first offset : Te
       (NaturalRecursionProofs.inductionPrinciple (weakenCtx Γ zero) (weakenCtx Γ successor)))
     (separateFree : separate.FunctionExtensionalityFree) (injectiveFree : injective.FunctionExtensionalityFree)
     (principleFree : principle.FunctionExtensionalityFree) :
-    (sumBound successor zero first offset separate injective principle).FunctionExtensionalityFree := by
-  unfold sumBound
-  refine ⟨sumBoundProgram_beta_free _ _ _ _, ?_⟩
-  apply inductionAt_free
-  · exact principleFree
-  · exact ⟨sumBoundProgram_beta_free _ _ _ _, sumBoundBase_free _ _ _ _ separateFree⟩
-  · apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-    constructor
-    · exact sumBoundProgram_beta_free _ _ _ _
-    · apply sumBoundStep_free
-      · constructor
-        · exact sumBoundProgram_beta_free _ _ _ _
-        · apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-          trivial
-      · apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-        apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-        exact (ProofSyntax.functionExtensionalityFree_rename _ _).mpr injectiveFree
+    (sumBound successor zero first offset separate injective principle).FunctionExtensionalityFree :=
+  inductionOverProgram_free _ _ _ _ _ _ _ _ _ _ _ _ _
+    (fun _ => sumBoundProgram_beta_free _ _ _ _)
+    (fun _ _ => sumBoundProgram_beta_free _ _ _ _)
+    principleFree (sumBoundBase_free _ _ _ _ separateFree)
+    (fun _ hhyps _ hprev => by
+      cases hhyps
+      exact sumBoundStep_free _ _ _ _ _ _ hprev (weakenPrepend1_free _ _ injectiveFree))
 
 #print axioms inductionAt_free
 #print axioms sumBoundBase
@@ -301,6 +350,8 @@ theorem sumBound_free {assumptions : List (Formula Const Γ)} (first offset : Te
 #print axioms sumBoundStep_free
 #print axioms sumBound
 #print axioms sumBound_free
+
+/-! ## Offset uniqueness for successor sums (`sumUnique`) -/
 
 def sumUniqueBody (first leftOffset rightOffset : Term Const Γ number) : Formula Const Γ :=
   .all (.imp (.app (.app (.app (weakenCtx _ (sum zero successor)) (weaken first)) (weaken leftOffset)) (.var .vz))
@@ -334,10 +385,8 @@ def sumUniqueProgram_beta {assumptions : List (Formula Const Γ)} (first leftOff
   rfl
 
 theorem sumUniqueProgram_beta_free {assumptions : List (Formula Const Γ)} (first leftOffset rightOffset : Term Const Γ number) :
-    (sumUniqueProgram_beta successor zero (assumptions := assumptions) first leftOffset rightOffset).FunctionExtensionalityFree := by
-  unfold sumUniqueProgram_beta
-  apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-  trivial
+    (sumUniqueProgram_beta successor zero (assumptions := assumptions) first leftOffset rightOffset).FunctionExtensionalityFree :=
+  (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr trivial
 
 def sumUniqueAt {assumptions : List (Formula Const Γ)} (first leftOffset rightOffset result : Term Const Γ number)
     (unique : ProofSyntax Const assumptions (sumUniqueBody successor zero first leftOffset rightOffset)) :
@@ -351,31 +400,18 @@ def sumUniqueAt {assumptions : List (Formula Const Γ)} (first leftOffset rightO
 theorem sumUniqueAt_free {assumptions : List (Formula Const Γ)} (first leftOffset rightOffset result : Term Const Γ number)
     (unique : ProofSyntax Const assumptions (sumUniqueBody successor zero first leftOffset rightOffset))
     (free : unique.FunctionExtensionalityFree) :
-    (sumUniqueAt successor zero first leftOffset rightOffset result unique).FunctionExtensionalityFree := by
-  unfold sumUniqueAt
-  exact (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr free
+    (sumUniqueAt successor zero first leftOffset rightOffset result unique).FunctionExtensionalityFree :=
+  (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr free
 
 def sumUniqueBase {assumptions : List (Formula Const Γ)} (leftOffset rightOffset : Term Const Γ number) :
-    ProofSyntax Const assumptions (sumUniqueBody successor zero (weakenCtx Γ zero) leftOffset rightOffset) := by
-  apply ProofSyntax.allI
-  apply ProofSyntax.impI
-  apply ProofSyntax.impI
-  let result : Term Const (number :: Γ) number := .var .vz
-  let leftClaim := Term.app (.app (.app (weakenCtx _ (sum zero successor)) (weakenCtx _ zero)) (weaken leftOffset)) result
-  let rightClaim := Term.app (.app (.app (weakenCtx _ (sum zero successor)) (weakenCtx _ zero)) (weaken rightOffset)) result
-  have left : ProofSyntax Const (rightClaim :: leftClaim :: weakenHyps assumptions) leftClaim := .hyp 1
-  have right : ProofSyntax Const (rightClaim :: leftClaim :: weakenHyps assumptions) rightClaim := .hyp 0
-  exact .eqTrans (sumZeroReflect successor zero (weaken leftOffset) result left)
-    (.eqSymm (sumZeroReflect successor zero (weaken rightOffset) result right))
+    ProofSyntax Const assumptions (sumUniqueBody successor zero (weakenCtx Γ zero) leftOffset rightOffset) :=
+  ProofSyntax.allI <| ProofSyntax.impI <| ProofSyntax.impI <|
+    .eqTrans (sumZeroReflect successor zero (weaken leftOffset) (.var .vz) (.hyp 1))
+      (.eqSymm (sumZeroReflect successor zero (weaken rightOffset) (.var .vz) (.hyp 0)))
 
 theorem sumUniqueBase_free {assumptions : List (Formula Const Γ)} (leftOffset rightOffset : Term Const Γ number) :
-    (sumUniqueBase successor zero (assumptions := assumptions) leftOffset rightOffset).FunctionExtensionalityFree := by
-  unfold sumUniqueBase
-  constructor
-  · apply sumZeroReflect_free
-    trivial
-  · apply sumZeroReflect_free
-    trivial
+    (sumUniqueBase successor zero (assumptions := assumptions) leftOffset rightOffset).FunctionExtensionalityFree :=
+  ⟨sumZeroReflect_free _ _ _ _ _ trivial, sumZeroReflect_free _ _ _ _ _ trivial⟩
 
 #print axioms sumUniqueBase_free
 
@@ -388,53 +424,45 @@ def sumUniqueSuccessorPoint {assumptions : List (Formula Const Γ)}
     (right : ProofSyntax Const assumptions (.app (.app (.app (weakenCtx Γ (sum zero successor))
       (.app (weakenCtx Γ successor) first)) rightOffset) result)) :
     ProofSyntax Const assumptions (.eq leftOffset rightOffset) := by
-  have leftWitness := sumLeftSuccessor successor zero first leftOffset result left
-  apply ProofSyntax.exE leftWitness
+  apply ProofSyntax.exE (sumLeftSuccessor successor zero first leftOffset result left)
   let leftBody : Formula Const (number :: Γ) :=
     .and (.eq (weaken result) (.app (weakenCtx _ successor) (.var .vz)))
       (.app (.app (.app (weakenCtx _ (sum zero successor)) (weaken first)) (weaken leftOffset)) (.var .vz))
-  let leftHypotheses := leftBody :: weakenHyps assumptions
-  have leftGiven : ProofSyntax Const leftHypotheses leftBody := .hyp 0
-  have right' : ProofSyntax Const leftHypotheses (.app (.app (.app (weakenCtx _ (sum zero successor))
-      (.app (weakenCtx _ successor) (weaken first))) (weaken rightOffset)) (weaken result)) := by
-    apply ProofSyntax.castIndices rfl ?_ ((ProofSyntax.rename Rename.weaken right).prepend leftBody)
-    simp only [HOL.rename, weaken, rename_weakenCtx]
-  have unique' : ProofSyntax Const leftHypotheses
-      (sumUniqueBody successor zero (weaken first) (weaken leftOffset) (weaken rightOffset)) := by
-    apply ProofSyntax.castIndices rfl ?_ ((ProofSyntax.rename Rename.weaken unique).prepend leftBody)
-    exact sumUniqueBody_rename successor zero Rename.weaken first leftOffset rightOffset
-  have injective' : ProofSyntax Const leftHypotheses
-      (NaturalNumeralProofs.injectivity (weakenCtx (number :: Γ) successor)) := by
-    apply ProofSyntax.castIndices rfl ?_ ((ProofSyntax.rename Rename.weaken injective).prepend leftBody)
-    simp only [NaturalNumeralProofs.injectivity, HOL.rename, Rename.lift, weaken, rename_weakenCtx]
-  have rightWitness := sumLeftSuccessor successor zero (weaken first) (weaken rightOffset) (weaken result) right'
-  apply ProofSyntax.exE rightWitness
+  let leftHyps := leftBody :: weakenHyps assumptions
+  have leftGiven : ProofSyntax Const leftHyps leftBody := .hyp 0
+  have right' : ProofSyntax Const leftHyps (.app (.app (.app (weakenCtx _ (sum zero successor))
+      (.app (weakenCtx _ successor) (weaken first))) (weaken rightOffset)) (weaken result)) :=
+    weakenPrepend1 leftBody (by simp only [HOL.rename, weaken, rename_weakenCtx]) right
+  have unique' : ProofSyntax Const leftHyps
+      (sumUniqueBody successor zero (weaken first) (weaken leftOffset) (weaken rightOffset)) :=
+    weakenPrepend1 leftBody (sumUniqueBody_rename successor zero Rename.weaken first leftOffset rightOffset) unique
+  have injective' : ProofSyntax Const leftHyps
+      (NaturalNumeralProofs.injectivity (weakenCtx (number :: Γ) successor)) :=
+    weakenPrepend1 leftBody (injectivity_rename successor Rename.weaken) injective
+  apply ProofSyntax.exE (sumLeftSuccessor successor zero (weaken first) (weaken rightOffset) (weaken result) right')
   let rightBody : Formula Const (number :: number :: Γ) :=
     .and (.eq (weaken (weaken result)) (.app (weakenCtx _ successor) (.var .vz)))
       (.app (.app (.app (weakenCtx _ (sum zero successor)) (weaken (weaken first)))
         (weaken (weaken rightOffset))) (.var .vz))
-  let hypotheses := rightBody :: weakenHyps leftHypotheses
-  have rightGiven : ProofSyntax Const hypotheses rightBody := .hyp 0
-  have leftGiven' : ProofSyntax Const hypotheses
+  let hyps := rightBody :: weakenHyps leftHyps
+  have rightGiven : ProofSyntax Const hyps rightBody := .hyp 0
+  have leftGiven' : ProofSyntax Const hyps
       (.and (.eq (weaken (weaken result)) (.app (weakenCtx _ successor) (.var (.vs .vz))))
         (.app (.app (.app (weakenCtx _ (sum zero successor)) (weaken (weaken first)))
-          (weaken (weaken leftOffset))) (.var (.vs .vz)))) := by
-    apply ProofSyntax.castIndices rfl ?_ ((ProofSyntax.rename Rename.weaken leftGiven).prepend rightBody)
-    simp only [leftBody, HOL.rename, rename_weakenCtx, Rename.weaken, weaken]
-  have unique'' : ProofSyntax Const hypotheses
+          (weaken (weaken leftOffset))) (.var (.vs .vz)))) :=
+    weakenPrepend1 rightBody (by simp only [leftBody, HOL.rename, rename_weakenCtx, Rename.weaken, weaken]) leftGiven
+  have unique'' : ProofSyntax Const hyps
       (sumUniqueBody successor zero (weaken (weaken first)) (weaken (weaken leftOffset))
-        (weaken (weaken rightOffset))) := by
-    apply ProofSyntax.castIndices rfl ?_ ((ProofSyntax.rename Rename.weaken unique').prepend rightBody)
-    exact sumUniqueBody_rename successor zero Rename.weaken (weaken first) (weaken leftOffset) (weaken rightOffset)
-  have injective'' : ProofSyntax Const hypotheses
-      (NaturalNumeralProofs.injectivity (weakenCtx (number :: number :: Γ) successor)) := by
-    apply ProofSyntax.castIndices rfl ?_ ((ProofSyntax.rename Rename.weaken injective').prepend rightBody)
-    simp only [NaturalNumeralProofs.injectivity, HOL.rename, Rename.lift, weaken, rename_weakenCtx]
-  have samePredecessor : ProofSyntax Const hypotheses (.eq (.var (.vs .vz)) (.var .vz)) :=
+        (weaken (weaken rightOffset))) :=
+    weakenPrepend1 rightBody (sumUniqueBody_rename successor zero Rename.weaken (weaken first) (weaken leftOffset) (weaken rightOffset)) unique'
+  have injective'' : ProofSyntax Const hyps
+      (NaturalNumeralProofs.injectivity (weakenCtx (number :: number :: Γ) successor)) :=
+    weakenPrepend1 rightBody (injectivity_rename successor Rename.weaken) injective'
+  have samePredecessor : ProofSyntax Const hyps (.eq (.var (.vs .vz)) (.var .vz)) :=
     .impE (.eqPropEL (NaturalNumeralProofs.successorEquality (weakenCtx _ successor)
       (.var (.vs .vz)) (.var .vz) injective''))
       (.eqTrans (.eqSymm (.andEL leftGiven')) (.andEL rightGiven))
-  have rightAtLeft : ProofSyntax Const hypotheses
+  have rightAtLeft : ProofSyntax Const hyps
       (.app (.app (.app (weakenCtx _ (sum zero successor)) (weaken (weaken first)))
         (weaken (weaken rightOffset))) (.var (.vs .vz))) :=
     .impE (.eqPropER (.eqAppArg (.app (.app (weakenCtx _ (sum zero successor)) (weaken (weaken first)))
@@ -452,41 +480,14 @@ theorem sumUniqueSuccessorPoint_free {assumptions : List (Formula Const Γ)}
       (.app (weakenCtx Γ successor) first)) rightOffset) result))
     (uniqueFree : unique.FunctionExtensionalityFree) (injectiveFree : injective.FunctionExtensionalityFree)
     (leftFree : left.FunctionExtensionalityFree) (rightFree : right.FunctionExtensionalityFree) :
-    (sumUniqueSuccessorPoint successor zero first leftOffset rightOffset result unique injective left right).FunctionExtensionalityFree := by
-  unfold sumUniqueSuccessorPoint
-  refine ⟨sumLeftSuccessor_free _ _ _ _ _ _ leftFree, ?_⟩
-  constructor
-  · apply sumLeftSuccessor_free
-    apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-    apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-    exact (ProofSyntax.functionExtensionalityFree_rename _ _).mpr rightFree
-  · constructor
-    · constructor
-      · apply sumUniqueAt_free
-        apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-        apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-        apply (ProofSyntax.functionExtensionalityFree_rename _ _).mpr
-        apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-        apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-        exact (ProofSyntax.functionExtensionalityFree_rename _ _).mpr uniqueFree
-      · apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-        apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-        exact (ProofSyntax.functionExtensionalityFree_rename _ _).mpr True.intro
-    · constructor
-      · constructor
-        · apply NaturalNumeralProofs.successorEquality_free
-          apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-          apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-          apply (ProofSyntax.functionExtensionalityFree_rename _ _).mpr
-          apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-          apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-          exact (ProofSyntax.functionExtensionalityFree_rename _ _).mpr injectiveFree
-        · constructor
-          · apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-            apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-            exact (ProofSyntax.functionExtensionalityFree_rename _ _).mpr True.intro
-          · trivial
-      · trivial
+    (sumUniqueSuccessorPoint successor zero first leftOffset rightOffset result unique injective left right).FunctionExtensionalityFree :=
+  ⟨sumLeftSuccessor_free _ _ _ _ _ _ leftFree,
+    sumLeftSuccessor_free _ _ _ _ _ _ (weakenPrepend1_free _ _ rightFree),
+    ⟨⟨sumUniqueAt_free _ _ _ _ _ _ _ (weakenPrepend1_free _ _ (weakenPrepend1_free _ _ uniqueFree)),
+      weakenPrepend1_free _ _ trivial⟩,
+     ⟨NaturalNumeralProofs.successorEquality_free _ _ _ _ (weakenPrepend1_free _ _ (weakenPrepend1_free _ _ injectiveFree)),
+      ⟨weakenPrepend1_free _ _ trivial, trivial⟩⟩,
+     trivial⟩⟩
 
 #print axioms sumUniqueSuccessorPoint
 #print axioms sumUniqueSuccessorPoint_free
@@ -495,108 +496,65 @@ def sumUniqueStep {assumptions : List (Formula Const Γ)} (first leftOffset righ
     (unique : ProofSyntax Const assumptions (sumUniqueBody successor zero first leftOffset rightOffset))
     (injective : ProofSyntax Const assumptions (NaturalNumeralProofs.injectivity (weakenCtx Γ successor))) :
     ProofSyntax Const assumptions (sumUniqueBody successor zero (.app (weakenCtx Γ successor) first)
-      leftOffset rightOffset) := by
-  apply ProofSyntax.allI
-  apply ProofSyntax.impI
-  apply ProofSyntax.impI
-  let result : Term Const (number :: Γ) number := .var .vz
-  let first' : Term Const (number :: Γ) number := weaken first
-  let leftOffset' : Term Const (number :: Γ) number := weaken leftOffset
-  let rightOffset' : Term Const (number :: Γ) number := weaken rightOffset
-  let leftClaim := Term.app (.app (.app (weakenCtx _ (sum zero successor))
-    (.app (weakenCtx _ successor) first')) leftOffset') result
-  let rightClaim := Term.app (.app (.app (weakenCtx _ (sum zero successor))
-    (.app (weakenCtx _ successor) first')) rightOffset') result
-  let hypotheses := rightClaim :: leftClaim :: weakenHyps assumptions
-  have unique' : ProofSyntax Const hypotheses (sumUniqueBody successor zero first' leftOffset' rightOffset') := by
-    apply ProofSyntax.castIndices rfl ?_
-      (((ProofSyntax.rename Rename.weaken unique).prepend leftClaim).prepend rightClaim)
-    exact sumUniqueBody_rename successor zero Rename.weaken first leftOffset rightOffset
-  have injective' : ProofSyntax Const hypotheses
-      (NaturalNumeralProofs.injectivity (weakenCtx (number :: Γ) successor)) := by
-    apply ProofSyntax.castIndices rfl ?_
-      (((ProofSyntax.rename Rename.weaken injective).prepend leftClaim).prepend rightClaim)
-    simp only [NaturalNumeralProofs.injectivity, HOL.rename, Rename.lift, weaken, rename_weakenCtx]
-  apply ProofSyntax.castIndices ?_ rfl
-    (sumUniqueSuccessorPoint successor zero first' leftOffset' rightOffset' result unique' injective' (.hyp 1) (.hyp 0))
-  simp only [hypotheses, leftClaim, rightClaim, first', leftOffset', rightOffset', result,
-    weaken, HOL.rename, rename_weakenCtx]
+      leftOffset rightOffset) :=
+  ProofSyntax.allI <| ProofSyntax.impI <| ProofSyntax.impI <| by
+    let first' : Term Const (number :: Γ) number := weaken first
+    let leftOffset' : Term Const (number :: Γ) number := weaken leftOffset
+    let rightOffset' : Term Const (number :: Γ) number := weaken rightOffset
+    let leftClaim := Term.app (.app (.app (weakenCtx _ (sum zero successor))
+      (.app (weakenCtx _ successor) first')) leftOffset') (.var .vz)
+    let rightClaim := Term.app (.app (.app (weakenCtx _ (sum zero successor))
+      (.app (weakenCtx _ successor) first')) rightOffset') (.var .vz)
+    let hyps := rightClaim :: leftClaim :: weakenHyps assumptions
+    have unique' : ProofSyntax Const hyps (sumUniqueBody successor zero first' leftOffset' rightOffset') :=
+      weakenPrepend2 leftClaim rightClaim (sumUniqueBody_rename successor zero Rename.weaken first leftOffset rightOffset) unique
+    have injective' : ProofSyntax Const hyps
+        (NaturalNumeralProofs.injectivity (weakenCtx (number :: Γ) successor)) :=
+      weakenPrepend2 leftClaim rightClaim (injectivity_rename successor Rename.weaken) injective
+    apply ProofSyntax.castIndices ?_ rfl
+      (sumUniqueSuccessorPoint successor zero first' leftOffset' rightOffset' (.var .vz) unique' injective' (.hyp 1) (.hyp 0))
+    simp only [hyps, leftClaim, rightClaim, first', leftOffset', rightOffset', weaken, HOL.rename, rename_weakenCtx]
 
 theorem sumUniqueStep_free {assumptions : List (Formula Const Γ)} (first leftOffset rightOffset : Term Const Γ number)
     (unique : ProofSyntax Const assumptions (sumUniqueBody successor zero first leftOffset rightOffset))
     (injective : ProofSyntax Const assumptions (NaturalNumeralProofs.injectivity (weakenCtx Γ successor)))
     (uniqueFree : unique.FunctionExtensionalityFree) (injectiveFree : injective.FunctionExtensionalityFree) :
-    (sumUniqueStep successor zero first leftOffset rightOffset unique injective).FunctionExtensionalityFree := by
-  unfold sumUniqueStep
-  apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-  apply sumUniqueSuccessorPoint_free
-  · apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-    apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-    apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-    exact (ProofSyntax.functionExtensionalityFree_rename _ _).mpr uniqueFree
-  · apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-    apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-    apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-    exact (ProofSyntax.functionExtensionalityFree_rename _ _).mpr injectiveFree
-  · trivial
-  · trivial
+    (sumUniqueStep successor zero first leftOffset rightOffset unique injective).FunctionExtensionalityFree :=
+  (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr <|
+    sumUniqueSuccessorPoint_free _ _ _ _ _ _ _ _ _ _
+      (weakenPrepend2_free _ _ _ uniqueFree) (weakenPrepend2_free _ _ _ injectiveFree) trivial trivial
 
 def sumUnique {assumptions : List (Formula Const Γ)} (first leftOffset rightOffset : Term Const Γ number)
     (injective : ProofSyntax Const assumptions (NaturalNumeralProofs.injectivity (weakenCtx Γ successor)))
     (principle : ProofSyntax Const assumptions
       (NaturalRecursionProofs.inductionPrinciple (weakenCtx Γ zero) (weakenCtx Γ successor))) :
-    ProofSyntax Const assumptions (sumUniqueBody successor zero first leftOffset rightOffset) := by
-  let predicate := sumUniqueProgram successor zero leftOffset rightOffset
-  have start : ProofSyntax Const assumptions (.app predicate (weakenCtx Γ zero)) :=
-    .impE (.eqPropER (sumUniqueProgram_beta successor zero (weakenCtx Γ zero) leftOffset rightOffset))
-      (sumUniqueBase successor zero leftOffset rightOffset)
-  have closed : ProofSyntax Const assumptions (successorClosed successor predicate) := by
-    apply ProofSyntax.allI
-    apply ProofSyntax.impI
-    let first' : Term Const (number :: Γ) number := .var .vz
-    let antecedent := Term.app (weaken predicate) first'
-    let hypotheses := antecedent :: weakenHyps assumptions
-    have given : ProofSyntax Const hypotheses
-        (.app (sumUniqueProgram successor zero (weaken leftOffset) (weaken rightOffset)) first') := by
-      apply ProofSyntax.castIndices rfl ?_ (.hyp (Δ := hypotheses) 0)
-      change antecedent = _
-      simp only [antecedent, predicate, weaken, sumUniqueProgram_rename]
-    have previous := ProofSyntax.impE
-      (.eqPropEL (sumUniqueProgram_beta successor zero first' (weaken leftOffset) (weaken rightOffset))) given
-    have law : ProofSyntax Const hypotheses (NaturalNumeralProofs.injectivity (weakenCtx (number :: Γ) successor)) := by
-      apply ProofSyntax.castIndices rfl ?_ ((ProofSyntax.rename Rename.weaken injective).prepend antecedent)
-      simp only [NaturalNumeralProofs.injectivity, HOL.rename, Rename.lift, weaken, rename_weakenCtx]
-    have next := sumUniqueStep successor zero first' (weaken leftOffset) (weaken rightOffset) previous law
-    apply ProofSyntax.castIndices rfl ?_
-      (ProofSyntax.impE (.eqPropER (sumUniqueProgram_beta successor zero
-        (.app (weakenCtx _ successor) first') (weaken leftOffset) (weaken rightOffset))) next)
-    simp only [predicate, weaken, sumUniqueProgram_rename]
-    rfl
-  exact .impE (.eqPropEL (sumUniqueProgram_beta successor zero first leftOffset rightOffset))
-    (inductionAt successor zero predicate first principle start closed)
+    ProofSyntax Const assumptions (sumUniqueBody successor zero first leftOffset rightOffset) :=
+  inductionOverProgram successor zero
+    (sumUniqueProgram successor zero leftOffset rightOffset)
+    (sumUniqueProgram successor zero (weaken leftOffset) (weaken rightOffset))
+    (sumUniqueProgram_rename successor zero Rename.weaken leftOffset rightOffset)
+    (fun x => sumUniqueBody successor zero x leftOffset rightOffset)
+    (fun x => sumUniqueBody successor zero x (weaken leftOffset) (weaken rightOffset))
+    (fun x => sumUniqueProgram_beta successor zero x leftOffset rightOffset)
+    (fun _ x => sumUniqueProgram_beta successor zero x (weaken leftOffset) (weaken rightOffset))
+    first principle (sumUniqueBase successor zero leftOffset rightOffset)
+    (fun _ hhyps prev =>
+      sumUniqueStep successor zero (.var .vz) (weaken leftOffset) (weaken rightOffset) prev
+        (hhyps ▸ weakenPrepend1 _ (injectivity_rename successor Rename.weaken) injective))
 
 theorem sumUnique_free {assumptions : List (Formula Const Γ)} (first leftOffset rightOffset : Term Const Γ number)
     (injective : ProofSyntax Const assumptions (NaturalNumeralProofs.injectivity (weakenCtx Γ successor)))
     (principle : ProofSyntax Const assumptions
       (NaturalRecursionProofs.inductionPrinciple (weakenCtx Γ zero) (weakenCtx Γ successor)))
     (injectiveFree : injective.FunctionExtensionalityFree) (principleFree : principle.FunctionExtensionalityFree) :
-    (sumUnique successor zero first leftOffset rightOffset injective principle).FunctionExtensionalityFree := by
-  unfold sumUnique
-  refine ⟨sumUniqueProgram_beta_free _ _ _ _ _, ?_⟩
-  apply inductionAt_free
-  · exact principleFree
-  · exact ⟨sumUniqueProgram_beta_free _ _ _ _ _, sumUniqueBase_free _ _ _ _⟩
-  · apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-    constructor
-    · exact sumUniqueProgram_beta_free _ _ _ _ _
-    · apply sumUniqueStep_free
-      · constructor
-        · exact sumUniqueProgram_beta_free _ _ _ _ _
-        · apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-          trivial
-      · apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-        apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr
-        exact (ProofSyntax.functionExtensionalityFree_rename _ _).mpr injectiveFree
+    (sumUnique successor zero first leftOffset rightOffset injective principle).FunctionExtensionalityFree :=
+  inductionOverProgram_free _ _ _ _ _ _ _ _ _ _ _ _ _
+    (fun _ => sumUniqueProgram_beta_free _ _ _ _ _)
+    (fun _ _ => sumUniqueProgram_beta_free _ _ _ _ _)
+    principleFree (sumUniqueBase_free _ _ _ _)
+    (fun _ hhyps _ hprev => by
+      cases hhyps
+      exact sumUniqueStep_free _ _ _ _ _ _ _ hprev (weakenPrepend1_free _ _ injectiveFree))
 
 def sumExcludesLeft {assumptions : List (Formula Const Γ)} (first offset result : Term Const Γ number)
     (separate : ProofSyntax Const assumptions
@@ -619,11 +577,8 @@ theorem sumExcludesLeft_free {assumptions : List (Formula Const Γ)} (first offs
       (.app (.app (.app (weakenCtx Γ (sum zero successor)) first) offset) result))
     (separateFree : separate.FunctionExtensionalityFree) (injectiveFree : injective.FunctionExtensionalityFree)
     (principleFree : principle.FunctionExtensionalityFree) (presentFree : present.FunctionExtensionalityFree) :
-    (sumExcludesLeft successor zero first offset result separate injective principle present).FunctionExtensionalityFree := by
-  constructor
-  · apply sumBoundAt_free
-    exact sumBound_free _ _ _ _ _ _ _ separateFree injectiveFree principleFree
-  · exact presentFree
+    (sumExcludesLeft successor zero first offset result separate injective principle present).FunctionExtensionalityFree :=
+  ⟨sumBoundAt_free _ _ _ _ _ _ (sumBound_free _ _ _ _ _ _ _ separateFree injectiveFree principleFree), presentFree⟩
 
 def sumOffsetUnique {assumptions : List (Formula Const Γ)} (first leftOffset rightOffset result : Term Const Γ number)
     (injective : ProofSyntax Const assumptions (NaturalNumeralProofs.injectivity (weakenCtx Γ successor)))
@@ -643,10 +598,8 @@ theorem sumOffsetUnique_free {assumptions : List (Formula Const Γ)} (first left
     (right : ProofSyntax Const assumptions (.app (.app (.app (weakenCtx Γ (sum zero successor)) first) rightOffset) result))
     (injectiveFree : injective.FunctionExtensionalityFree) (principleFree : principle.FunctionExtensionalityFree)
     (leftFree : left.FunctionExtensionalityFree) (rightFree : right.FunctionExtensionalityFree) :
-    (sumOffsetUnique successor zero first leftOffset rightOffset result injective principle left right).FunctionExtensionalityFree := by
-  refine ⟨⟨?_, leftFree⟩, rightFree⟩
-  apply sumUniqueAt_free
-  exact sumUnique_free _ _ _ _ _ _ _ injectiveFree principleFree
+    (sumOffsetUnique successor zero first leftOffset rightOffset result injective principle left right).FunctionExtensionalityFree :=
+  ⟨⟨sumUniqueAt_free _ _ _ _ _ _ _ (sumUnique_free _ _ _ _ _ _ _ injectiveFree principleFree), leftFree⟩, rightFree⟩
 
 #print axioms sumUnique
 #print axioms sumUnique_free
@@ -677,22 +630,19 @@ def prepend (evidence : PeanoEvidence successor zero assumptions) (formula : For
   induction := evidence.induction.prepend formula
 
 theorem prepend_free (evidence : PeanoEvidence successor zero assumptions) (formula : Formula Const Γ)
-    (free : evidence.Free) : (evidence.prepend formula).Free := by
-  exact ⟨(ProofSyntax.functionExtensionalityFree_mono _ _).mpr free.1,
+    (free : evidence.Free) : (evidence.prepend formula).Free :=
+  ⟨(ProofSyntax.functionExtensionalityFree_mono _ _).mpr free.1,
     (ProofSyntax.functionExtensionalityFree_mono _ _).mpr free.2.1,
     (ProofSyntax.functionExtensionalityFree_mono _ _).mpr free.2.2⟩
 
 def rename (evidence : PeanoEvidence successor zero assumptions) (images : Rename Base Γ Ξ) :
     PeanoEvidence successor zero (assumptions.map (HOL.rename images)) where
-  separation := ProofSyntax.castIndices rfl (by
-    simp only [NaturalNumeralProofs.separation, HOL.rename, Rename.lift, ExtDerivation.rename_weaken, rename_weakenCtx])
-      (ProofSyntax.rename images evidence.separation)
-  injectivity := ProofSyntax.castIndices rfl (by
-    simp only [NaturalNumeralProofs.injectivity, HOL.rename, Rename.lift, ExtDerivation.rename_weaken, rename_weakenCtx])
-      (ProofSyntax.rename images evidence.injectivity)
-  induction := ProofSyntax.castIndices rfl (by
-    simp only [NaturalRecursionProofs.inductionPrinciple, HOL.rename, Rename.lift,
-      ExtDerivation.rename_weaken, rename_weakenCtx]) (ProofSyntax.rename images evidence.induction)
+  separation := ProofSyntax.castIndices rfl (separation_rename successor zero images)
+    (ProofSyntax.rename images evidence.separation)
+  injectivity := ProofSyntax.castIndices rfl (injectivity_rename successor images)
+    (ProofSyntax.rename images evidence.injectivity)
+  induction := ProofSyntax.castIndices rfl (induction_rename successor zero images)
+    (ProofSyntax.rename images evidence.induction)
 
 theorem rename_free (evidence : PeanoEvidence successor zero assumptions) (images : Rename Base Γ Ξ)
     (free : evidence.Free) : (evidence.rename images).Free := by

@@ -192,13 +192,18 @@ theorem match_normalForm {unit : Option String} {pattern subject : Pattern} {bin
       simp only [applyBindings, normalForm_bag, List.append_nil]
       exact (normalizeBag_perm unit (permutation.map (normalForm unit))).symm
 
+/-- Each authored equation is premise-free, has reconstructible sides, and
+preserves the normal form under every binding. -/
+abbrev NormalizingEquationRows (language : LanguageDef) (unit : Option String) : Prop :=
+  ∀ row ∈ language.equations,
+    row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
+      ∀ bindings, normalForm unit (applyBindings bindings row.left) =
+        normalForm unit (applyBindings bindings row.right)
+
 /-- Concrete premise-free rows are checked both for matching reconstruction
 and for their substitution-level normal-form equation. -/
 theorem equationInstance_normalForm {language : LanguageDef} {unit : Option String}
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm unit (applyBindings bindings row.left) =
-          normalForm unit (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language unit)
     {base : BasePremiseEvaluator} {source target : Pattern}
     (object : isObjectPattern source = true) (step : EquationInstance base language source target) :
     normalForm unit source = normalForm unit target := by
@@ -248,10 +253,7 @@ private theorem object_of_fill (context : Mettapedia.OSLF.MeTTaIL.DerivedContext
 sources. No reconstruction property is asserted for raw open-tail subjects. -/
 theorem source_step_normalForm {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory {language with equations := []} bag unit)
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm unit (applyBindings bindings row.left) =
-          normalForm unit (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language unit)
     {base : BasePremiseEvaluator} {left right : Pattern}
     (step : EquationContextStep base language left right) (object : isObjectPattern left = true) :
     normalForm unit left = normalForm unit right := by
@@ -315,10 +317,7 @@ its actual admissible fibre. The relation is the source's own contextual
 step, restricted to that fibre; no raw/fibre equivalence is asserted. -/
 theorem sourceNormalizer {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory {language with equations := []} bag unit)
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm unit (applyBindings bindings row.left) =
-          normalForm unit (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language unit)
     (base : BasePremiseEvaluator) (free : FreeTypeContext) (bound : List TypeExpr)
     (type : TypeExpr) (collectionless : collectionFree type = true) :
     Mettapedia.OSLF.MeTTaIL.Complete.Coherence.Normalizer
@@ -338,10 +337,7 @@ theorem sourceNormalizer {language : LanguageDef} {bag : GrammarRule} {unit : Op
 source steps within the admissible fibre. -/
 theorem source_fibre_equiv_iff_normalForm_eq {language : LanguageDef} {bag : GrammarRule}
     {unit : Option String} (laws : BareBagTheory {language with equations := []} bag unit)
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm unit (applyBindings bindings row.left) =
-          normalForm unit (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language unit)
     (base : BasePremiseEvaluator) (free : FreeTypeContext) (bound : List TypeExpr)
     (type : TypeExpr) (collectionless : collectionFree type = true)
     (left right : {pattern // Admissible language free bound type pattern}) :
@@ -608,10 +604,7 @@ private theorem match_tailInvariant {unit : Option String} {pattern subject : Pa
         (normalizeBag_perm unit (permutation.map (fun pattern => normalForm unit (eraseTails pattern)))).symm
 
 private theorem equationInstance_tailInvariant {language : LanguageDef} {unit : Option String}
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm unit (applyBindings bindings row.left) =
-          normalForm unit (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language unit)
     {base : BasePremiseEvaluator} {source target : Pattern}
     (step : EquationInstance base language source target) :
     normalForm unit (eraseTails source) = normalForm unit (eraseTails target) := by
@@ -642,10 +635,7 @@ object endpoints. The proof uses an internal invariant on all intermediates;
 it does not alter the matcher or install tail erasure operationally. -/
 theorem source_normalForm_eq_of_equationEquiv {language : LanguageDef} {bag : GrammarRule}
     {unit : Option String} (laws : BagTheory {language with equations := []} bag unit)
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm unit (applyBindings bindings row.left) =
-          normalForm unit (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language unit)
     {base : BasePremiseEvaluator} {left right : Pattern}
     (leftObject : isObjectPattern left = true) (rightObject : isObjectPattern right = true)
     (related : EquationEquiv base language left right) :
@@ -666,10 +656,7 @@ theorem source_normalForm_eq_of_equationEquiv {language : LanguageDef} {bag : Gr
 relation, for admissible endpoints of a collection-free result type. -/
 theorem source_equationEquiv_iff_normalForm_eq {language : LanguageDef} {bag : GrammarRule}
     {unit : Option String} (laws : BareBagTheory {language with equations := []} bag unit)
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm unit (applyBindings bindings row.left) =
-          normalForm unit (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language unit)
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr}
     {type : TypeExpr} {left right : Pattern}
     (leftGood : Admissible language free bound type left)
@@ -1404,10 +1391,7 @@ reference-equation hub on the same admissible fibre. Directed rule premises
 need no additional restriction when equation rows are unconditional. -/
 theorem reference_sourceNormalizer {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory {language with equations := []} bag unit)
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm unit (applyBindings bindings row.left) =
-          normalForm unit (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language unit)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     (free : FreeTypeContext) (bound : List TypeExpr) (type : TypeExpr)
     (collectionless : collectionFree type = true) :
@@ -1430,10 +1414,7 @@ theorem reference_sourceNormalizer {language : LanguageDef} {bag : GrammarRule} 
 Equivalence at admissible endpoints, retaining the authored equation rows. -/
 theorem reference_equivalent_iff_normalForm_eq {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory {language with equations := []} bag unit)
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm unit (applyBindings bindings row.left) =
-          normalForm unit (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language unit)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr} {left right : Pattern}
     (leftGood : Admissible language free bound type left) (rightGood : Admissible language free bound type right)
@@ -2101,10 +2082,7 @@ allocates a finite group of the original source's tagged components. The
 converse uses the existing source equation normalizer, not a matching oracle. -/
 theorem source_selection_covered {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings,normalForm (some unitLabel) (applyBindings bindings row.left) =
-          normalForm (some unitLabel) (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {bound : List TypeExpr} {source : Pattern} {elements : List Pattern}
     (sourceGood : Admissible language free bound (.base bag.category) source)
@@ -2183,10 +2161,7 @@ equivalence for both captures and a typed residual data boundary. This does
 not transport arbitrary literal provider predicates or rule conclusions. -/
 theorem source_capture_covered {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings,normalForm (some unitLabel) (applyBindings bindings row.left) =
-          normalForm (some unitLabel) (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {bound : List TypeExpr} {source : Pattern} {elements : List Pattern}
     (sourceGood : Admissible language free bound (.base bag.category) source)
@@ -2701,10 +2676,7 @@ physical group per selected source member and the exact source residual.
 Nested member schemas retain their independent ordinary matching witnesses. -/
 theorem source_groups_covered {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings,normalForm (some unitLabel) (applyBindings bindings row.left) =
-          normalForm (some unitLabel) (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {bound : List TypeExpr} {source : Pattern} {elements schemas : List Pattern}
     (sourceGood : Admissible language free bound (.base bag.category) source)
@@ -2944,10 +2916,7 @@ on its admissible role, derived from the existing normalizer certificate.
 This is a primitive body law, not a premise or whole-firing equivalence field. -/
 theorem normalBodyComparison_iff_source {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings,normalForm (some unitLabel) (Match.applyBindings bindings row.left) =
-          normalForm (some unitLabel) (Match.applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {bound : List TypeExpr} {expected : TypeExpr} {first second : Pattern}
     (firstGood : Admissible language free bound expected first)
@@ -2965,10 +2934,7 @@ first raw contextual value remains stored on every successful repeat. -/
 theorem assignWith_normal_repeat_iff_source
     {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unitLabel) (Match.applyBindings bindings row.left) =
-          normalForm (some unitLabel) (Match.applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {dependencies ambient : List TypeExpr} {expected : TypeExpr}
     {initial : ScopedRuleMatching.Assignment} {identifier : String} {prior recovered : ContextualValue}
@@ -3000,10 +2966,7 @@ comparison. This primitive does not assume matching or firing coherence. -/
 theorem captureWith_normal_repeat_iff_source
     {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unitLabel) (Match.applyBindings bindings row.left) =
-          normalForm (some unitLabel) (Match.applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {dependencies ambient locals : List TypeExpr} {expected : TypeExpr}
     {rule : RewriteRule} {spec : RuleBindingSpec} {site : RulePatternSite} {path : List Nat}
@@ -3078,10 +3041,7 @@ first stored value, with the existing declared-equation authority. -/
 theorem captureWith_normal_typed_repeat_iff_source
     {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unitLabel) (Match.applyBindings bindings row.left) =
-          normalForm (some unitLabel) (Match.applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {dependencies ambient locals : List TypeExpr} {expected : TypeExpr}
     {rule : RewriteRule} {spec : RuleBindingSpec} {site : RulePatternSite} {path : List Nat}
@@ -3410,10 +3370,7 @@ including dependency arguments and ambient-to-local rebasing under binders. -/
 theorem source_equivalent_instantiated_values
     {language : LanguageDef} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unit) (Match.applyBindings bindings row.left) =
-          normalForm (some unit) (Match.applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {dependencies ambient locals : List TypeExpr} {expected : TypeExpr}
     {first second : RuleBinding.ContextualValue} {arguments : List Pattern}
@@ -3615,10 +3572,7 @@ normalization section: both original outer containers remain unchanged. -/
 theorem reference_equivalent_iff_normalForm_eq_data
     {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory {language with equations := []} bag unit)
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm unit (Match.applyBindings bindings row.left) =
-          normalForm unit (Match.applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language unit)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {bound : List TypeExpr} {first second : Pattern}
     (firstGood : Admissible language free bound (.collection .hashBag (.base bag.category)) first)
@@ -3648,10 +3602,7 @@ is justified on those original typed endpoints without replacing either body. -/
 theorem normalBodyComparison_iff_source_data
     {language : LanguageDef} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unit) (Match.applyBindings bindings row.left) =
-          normalForm (some unit) (Match.applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {bound : List TypeExpr} {first second : Pattern}
     (firstGood : Admissible language free bound (.collection .hashBag (.base bag.category)) first)
@@ -3667,10 +3618,7 @@ stored headers and actual source equality of its original data endpoints. -/
 theorem assignWith_normal_data_repeat_iff_source
     {language : LanguageDef} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unit) (Match.applyBindings bindings row.left) =
-          normalForm (some unit) (Match.applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {bound : List TypeExpr}
     {initial : ScopedRuleMatching.Assignment} {identifier : String} {prior recovered : ContextualValue}
@@ -3699,10 +3647,7 @@ context; comparison never replaces it by an assumed scalar capture. -/
 theorem captureWith_normal_typed_data_repeat_iff_source
     {language : LanguageDef} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unit) (Match.applyBindings bindings row.left) =
-          normalForm (some unit) (Match.applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {dependencies ambient locals : List TypeExpr}
     {rule : RewriteRule} {spec : RuleBindingSpec} {site : RulePatternSite} {path : List Nat}
@@ -3877,10 +3822,7 @@ values and both returned data containers retain their declared roles. -/
 theorem source_equivalent_instantiated_data_values
     {language : LanguageDef} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unit) (Match.applyBindings bindings row.left) =
-          normalForm (some unit) (Match.applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {dependencies ambient locals : List TypeExpr}
     {first second : ContextualValue} {arguments : List Pattern}
@@ -3932,10 +3874,7 @@ contextual value and its exact headers are retained. -/
 theorem captureWith_normal_repeat_source_presentation
     {language : LanguageDef} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unit) (Match.applyBindings bindings row.left) =
-          normalForm (some unit) (Match.applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {dependencies ambient locals : List TypeExpr} {expected : TypeExpr}
     {rule : RewriteRule} {spec : RuleBindingSpec} {site : RulePatternSite} {path : List Nat}
@@ -4109,7 +4048,8 @@ private theorem reference_redex (relEnv : Engine.RelationEnv) :
     ReferenceStep.Step relEnv language redex result := by
   have matched : [("R", bag [.bvar 0])] ∈
       ReflectiveCanonical.matchPatternForRule language rule redex := by decide +kernel
-  exact ⟨_, ReferenceStep.StepValid.rule (index := 0) (rule := rule) rfl matched (.nil _)⟩
+  have reduced : ReferenceStep.ruleReduct? rule [("R", bag [.bvar 0])] = some result := by decide +kernel
+  exact ⟨_, ReferenceStep.StepValid.rule (index := 0) (rule := rule) rfl matched (.nil _) reduced⟩
 
 /-- Actual raw StepModulo fires through an ill-typed representative even
 though both endpoints and the authored rest rule are typed. The literal
@@ -4248,10 +4188,7 @@ that all raw source-equivalent intermediates keep the caller's type. -/
 theorem reference_equivalent_data_bag_shape
     {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
     (laws : BareBagTheory {language with equations := []} bag unit)
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm unit (Match.applyBindings bindings row.left) =
-          normalForm unit (Match.applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language unit)
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {bound : List TypeExpr} {first : Pattern} {elements : List Pattern}
     (firstGood : Admissible language free bound (.collection .hashBag (.base bag.category)) first)
@@ -4298,10 +4235,7 @@ the spine itself earns the forward argument typing used in reconstruction. -/
 theorem captureRestWith_normal_repeat_source_presentation
     {language : LanguageDef} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unit) (Match.applyBindings bindings row.left) =
-          normalForm (some unit) (Match.applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {dependencies ambient locals : List TypeExpr}
     {rule : RewriteRule} {spec : RuleBindingSpec} {site : RulePatternSite} {path : List Nat} {index : Nat}
@@ -4489,10 +4423,7 @@ differ; their source equality and exact contextual headers are retained. -/
 theorem recoverValue?_source_transport
     {language : LanguageDef} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unit) (Match.applyBindings bindings row.left) =
-          normalForm (some unit) (Match.applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {dependencies ambient locals : List TypeExpr} {expected : TypeExpr}
     {arguments : List Pattern} {indices : List Nat} {first second : Pattern} {firstValue : ContextualValue}
@@ -4578,10 +4509,7 @@ actual source-equivalent values. Repeated captures retain the incoming list. -/
 theorem capture?_source_transport
     {language : LanguageDef} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unit) (Match.applyBindings bindings row.left) =
-          normalForm (some unit) (Match.applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {dependencies ambient locals : List TypeExpr} {expected : TypeExpr}
     {rule : RewriteRule} {spec : RuleBindingSpec} {site : RulePatternSite} {path : List Nat}
@@ -5498,10 +5426,7 @@ theorem assignWith_normal_source_transport
     {identifier : String} {firstValue secondValue : ContextualValue}
     (initialNormal : mapAssignment (normalForm (some unit)) firstInitial =
       mapAssignment (normalForm (some unit)) secondInitial)
-    (initialSource : List.Forall₂ (fun (first second : String × ContextualValue) =>
-      first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-        first.2.ambient = second.2.ambient ∧
-          ReferenceStep.Equivalent relEnv language first.2.body second.2.body)
+    (initialSource : AssignmentSourceRel relEnv language
       firstInitial secondInitial)
     (valueHeaders : firstValue.dependencies = secondValue.dependencies ∧
       firstValue.ambient = secondValue.ambient)
@@ -5512,10 +5437,7 @@ theorem assignWith_normal_source_transport
       assignWith (normalBodyComparison unit) secondInitial identifier secondValue = some secondFinal ∧
       mapAssignment (normalForm (some unit)) firstFinal =
         mapAssignment (normalForm (some unit)) secondFinal ∧
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body)
+      AssignmentSourceRel relEnv language
         firstFinal secondFinal := by
   have mappedValues : mapValue (normalForm (some unit)) firstValue =
       mapValue (normalForm (some unit)) secondValue := by
@@ -5579,10 +5501,7 @@ body account survive, so later children need not share literal captures. -/
 theorem capture?_source_transport_assignments
     {language : LanguageDef} {bag : GrammarRule} {unit : String}
     (laws : BareBagTheory {language with equations := []} bag (some unit))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unit) (Match.applyBindings bindings row.left) =
-          normalForm (some unit) (Match.applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unit))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {dependencies ambient locals : List TypeExpr} {expected : TypeExpr}
     {rule : RewriteRule} {spec : RuleBindingSpec} {site : RulePatternSite} {path : List Nat}
@@ -5672,10 +5591,7 @@ Equal-valued original records remain separate in the global permutation. -/
 theorem scoped_source_groups_covered
     {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unitLabel) (applyBindings bindings row.left) =
-          normalForm (some unitLabel) (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {bound : List TypeExpr} {source : Pattern} {elements schemas : List Pattern}
     (sourceGood : Admissible language free bound (.base bag.category) source)
@@ -7143,10 +7059,7 @@ alignment are explicit; normal-form equality alone is not source authority. -/
 theorem presentAt_source_equivalent
     {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unitLabel) (Match.applyBindings bindings row.left) =
-          normalForm (some unitLabel) (Match.applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free schemaFree : FreeTypeContext} {schemaBound : List TypeExpr} {path : List Nat}
     {schema : Pattern} {focus : Focus}
@@ -7314,10 +7227,7 @@ matching judgments and complete assignment flow. -/
 theorem Focus.scoped_source_groups
     {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unitLabel) (applyBindings bindings row.left) =
-          normalForm (some unitLabel) (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {focus : Focus} {elements schemas : List Pattern}
     (good : focus.Valid language free bag.category unitLabel)
@@ -7615,10 +7525,7 @@ equivalence and physical origin evidence before recursive matching. -/
 theorem Focus.scalar_source_readback
     {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unitLabel) (applyBindings bindings row.left) =
-          normalForm (some unitLabel) (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {focus : Focus} {representative : Pattern}
     (good : focus.Valid language free bag.category unitLabel) (physical : focus.Physical)
@@ -7675,10 +7582,7 @@ private theorem presentGroups_source_arguments_of
       GeneralScopedMatch.Matches rule spec ambient.length site localPath locals.length old schema source completed →
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) old =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) current →
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body) old current →
+      AssignmentSourceRel relEnv language old current →
       ∃ spelling next,
         spelling ∈ presentAt language free schemaFree category unitLabel locals localPath schema
           (.grouped (locals ++ ambient) group) ∧
@@ -7686,18 +7590,12 @@ private theorem presentGroups_source_arguments_of
           locals.length current schema spelling.target ∧
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) completed =
           CanonicalBags.mapAssignment (normalForm (some unitLabel)) next ∧
-        List.Forall₂ (fun (first second : String × ContextualValue) =>
-          first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-            first.2.ambient = second.2.ambient ∧
-              ReferenceStep.Equivalent relEnv language first.2.body second.2.body) completed next)
+        AssignmentSourceRel relEnv language completed next)
     (matched : GeneralScopedMatch.Arguments rule spec ambient.length site path locals.length
       firstInitial index schemas sources firstFinal)
     (initialNormal : CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstInitial =
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondInitial)
-    (initialSource : List.Forall₂ (fun (first second : String × ContextualValue) =>
-      first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-        first.2.ambient = second.2.ambient ∧
-          ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstInitial secondInitial) :
+    (initialSource : AssignmentSourceRel relEnv language firstInitial secondInitial) :
     ∃ children secondFinal,
       children ∈ presentGroups language free schemaFree category unitLabel locals path
         (locals ++ ambient) index schemas groups ∧
@@ -7705,10 +7603,7 @@ private theorem presentGroups_source_arguments_of
         locals.length secondInitial index schemas children.1 ∧
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstFinal =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondFinal ∧
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstFinal secondFinal := by
+      AssignmentSourceRel relEnv language firstFinal secondFinal := by
   induction schemas generalizing sources groups index firstInitial secondInitial firstFinal with
   | nil =>
     cases matched
@@ -7751,10 +7646,7 @@ ordered sort check, and comparison happens after recovering both bodies. -/
 theorem presentAt_capture_covered
     {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unitLabel) (applyBindings bindings row.left) =
-          normalForm (some unitLabel) (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free schemaFree : FreeTypeContext} {focus : Focus} {representative : Pattern}
     {locals ambient dependencies : List TypeExpr} {arguments : List Pattern} {indices : List Nat}
@@ -7773,20 +7665,14 @@ theorem presentAt_capture_covered
       firstInitial (.fvar identifier) representative firstFinal)
     (initialNormal : CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstInitial =
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondInitial)
-    (initialSource : List.Forall₂ (fun (first second : String × ContextualValue) =>
-      first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-        first.2.ambient = second.2.ambient ∧
-          ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstInitial secondInitial) :
+    (initialSource : AssignmentSourceRel relEnv language firstInitial secondInitial) :
     ∃ spelling secondFinal,
       spelling ∈ presentAt language free schemaFree bag.category unitLabel locals path (.fvar identifier) focus ∧
       secondFinal ∈ matchAtWith (normalBodyComparison unitLabel) rule spec ambient.length site path
         locals.length secondInitial (.fvar identifier) spelling.target ∧
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstFinal =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondFinal ∧
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstFinal secondFinal := by
+      AssignmentSourceRel relEnv language firstFinal secondFinal := by
   let base := ContextualStep.engineBasePremises relEnv
   have sourceGood := Focus.valid_value laws base good
   have collectionless := Focus.valid_collectionFree good
@@ -7825,10 +7711,7 @@ source class. It cannot invent a leaf by erasing an unaccounted bag wrapper. -/
 theorem presentAt_bound_covered
     {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unitLabel) (applyBindings bindings row.left) =
-          normalForm (some unitLabel) (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free schemaFree : FreeTypeContext} {focus : Focus} {index : Nat}
     (locals : List TypeExpr) (path : List Nat)
@@ -7857,10 +7740,7 @@ equation decision theorem on those two typed data endpoints. -/
 theorem Focus.residual_source_readback
     {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unitLabel) (applyBindings bindings row.left) =
-          normalForm (some unitLabel) (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free : FreeTypeContext} {focus : Focus} {count : Nat}
     {groups : List (List SourceOccurrence)} {residual : List SourceOccurrence} {originals : List Pattern}
@@ -7962,10 +7842,7 @@ and the full ordered assignment account are preserved together. -/
 private theorem presentAt_bag_covered_of
     {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unitLabel) (applyBindings bindings row.left) =
-          normalForm (some unitLabel) (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free schemaFree : FreeTypeContext} {focus : Focus} {locals ambient : List TypeExpr}
     {rule : RewriteRule} {spec : RuleBindingSpec} {site : RulePatternSite} {path : List Nat}
@@ -7996,10 +7873,7 @@ private theorem presentAt_bag_covered_of
       GeneralScopedMatch.Matches rule spec ambient.length site localPath locals.length old schema source completed →
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) old =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) current →
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body) old current →
+      AssignmentSourceRel relEnv language old current →
       ∃ spelling next,
         spelling ∈ presentAt language free schemaFree bag.category unitLabel locals localPath schema
           (.grouped (locals ++ ambient) group) ∧
@@ -8007,18 +7881,12 @@ private theorem presentAt_bag_covered_of
           locals.length current schema spelling.target ∧
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) completed =
           CanonicalBags.mapAssignment (normalForm (some unitLabel)) next ∧
-        List.Forall₂ (fun (first second : String × ContextualValue) =>
-          first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-            first.2.ambient = second.2.ambient ∧
-              ReferenceStep.Equivalent relEnv language first.2.body second.2.body) completed next)
+        AssignmentSourceRel relEnv language completed next)
     (matched : GeneralScopedMatch.Bag rule spec ambient.length site path locals.length firstInitial 0
       schemas rest .hashBag elements firstFinal)
     (initialNormal : CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstInitial =
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondInitial)
-    (initialSource : List.Forall₂ (fun (first second : String × ContextualValue) =>
-      first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-        first.2.ambient = second.2.ambient ∧
-          ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstInitial secondInitial) :
+    (initialSource : AssignmentSourceRel relEnv language firstInitial secondInitial) :
     ∃ spelling secondFinal,
       spelling ∈ presentAt language free schemaFree bag.category unitLabel locals path
         (.collection .hashBag schemas rest) focus ∧
@@ -8026,10 +7894,7 @@ private theorem presentAt_bag_covered_of
         locals.length secondInitial (.collection .hashBag schemas rest) spelling.target ∧
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstFinal =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondFinal ∧
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstFinal secondFinal := by
+      AssignmentSourceRel relEnv language firstFinal secondFinal := by
   have representativeGoodAtFocus : Admissible language free focus.bound (.base bag.category)
       (.collection .hashBag elements none) := by simpa only [context] using representativeGood
   obtain ⟨groups, residual, selected, originalResidual, middle, allocation, selectedMatches,
@@ -8064,10 +7929,7 @@ private theorem presentAt_bag_covered_of
           ((sortOccurrences residual).map SourceOccurrence.value) ∧
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstFinal =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondFinal ∧
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstFinal secondFinal := by
+      AssignmentSourceRel relEnv language firstFinal secondFinal := by
     cases restRead with
     | nil =>
       have emptyValues : residual.map SourceOccurrence.value = [] := by
@@ -8117,10 +7979,7 @@ hypothesis is used; no binder-free or dependency-count restriction is added. -/
 private theorem presentAt_binder_covered_of
     {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unitLabel) (applyBindings bindings row.left) =
-          normalForm (some unitLabel) (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free schemaFree : FreeTypeContext} {focus : Focus} {locals ambient : List TypeExpr}
     {domain codomain : TypeExpr} {schemaBody representativeBody : Pattern}
@@ -8145,28 +8004,19 @@ private theorem presentAt_binder_covered_of
       RestAwareTyping.HasType language schemaFree (domain :: locals) schemaBody codomain →
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstInitial =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondInitial →
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstInitial secondInitial →
+      AssignmentSourceRel relEnv language firstInitial secondInitial →
       ∃ spelling next,
         spelling ∈ presentAt language free schemaFree bag.category unitLabel (domain :: locals) (path ++ [0]) schemaBody child ∧
         next ∈ matchAtWith (normalBodyComparison unitLabel) rule spec ambient.length site (path ++ [0])
           (domain :: locals).length secondInitial schemaBody spelling.target ∧
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstFinal =
           CanonicalBags.mapAssignment (normalForm (some unitLabel)) next ∧
-        List.Forall₂ (fun (first second : String × ContextualValue) =>
-          first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-            first.2.ambient = second.2.ambient ∧
-              ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstFinal next)
+        AssignmentSourceRel relEnv language firstFinal next)
     (matched : GeneralScopedMatch.Matches rule spec ambient.length site path locals.length firstInitial
       (.lambda schemaBinder schemaBody) (.lambda actualBinder representativeBody) firstFinal)
     (initialNormal : CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstInitial =
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondInitial)
-    (initialSource : List.Forall₂ (fun (first second : String × ContextualValue) =>
-      first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-        first.2.ambient = second.2.ambient ∧
-          ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstInitial secondInitial) :
+    (initialSource : AssignmentSourceRel relEnv language firstInitial secondInitial) :
     ∃ spelling secondFinal,
       spelling ∈ presentAt language free schemaFree bag.category unitLabel locals path
         (.lambda schemaBinder schemaBody) focus ∧
@@ -8174,10 +8024,7 @@ private theorem presentAt_binder_covered_of
         locals.length secondInitial (.lambda schemaBinder schemaBody) spelling.target ∧
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstFinal =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondFinal ∧
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstFinal secondFinal := by
+      AssignmentSourceRel relEnv language firstFinal secondFinal := by
   have representativeGoodAtFocus : Admissible language free focus.bound (focus.expected bag.category)
       (.lambda actualBinder representativeBody) := by simpa only [context, role] using representativeGood
   obtain ⟨head, found, headGood, nonbag, image, _⟩ := Focus.scalar_source_readback laws rows aligned relEnv
@@ -8241,10 +8088,7 @@ original source context and capture account through the strict body step. -/
 private theorem presentAt_binders_covered_of
     {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unitLabel) (applyBindings bindings row.left) =
-          normalForm (some unitLabel) (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free schemaFree : FreeTypeContext} {focus : Focus} {locals ambient : List TypeExpr}
     {domain codomain : TypeExpr} {arity : Nat} {schemaBody representativeBody : Pattern}
@@ -8269,28 +8113,19 @@ private theorem presentAt_binders_covered_of
       RestAwareTyping.HasType language schemaFree (List.replicate arity domain ++ locals) schemaBody codomain →
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstInitial =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondInitial →
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstInitial secondInitial →
+      AssignmentSourceRel relEnv language firstInitial secondInitial →
       ∃ spelling next,
         spelling ∈ presentAt language free schemaFree bag.category unitLabel (List.replicate arity domain ++ locals) (path ++ [0]) schemaBody child ∧
         next ∈ matchAtWith (normalBodyComparison unitLabel) rule spec ambient.length site (path ++ [0])
           (List.replicate arity domain ++ locals).length secondInitial schemaBody spelling.target ∧
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstFinal =
           CanonicalBags.mapAssignment (normalForm (some unitLabel)) next ∧
-        List.Forall₂ (fun (first second : String × ContextualValue) =>
-          first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-            first.2.ambient = second.2.ambient ∧
-              ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstFinal next)
+        AssignmentSourceRel relEnv language firstFinal next)
     (matched : GeneralScopedMatch.Matches rule spec ambient.length site path locals.length firstInitial
       (.multiLambda arity schemaBinders schemaBody) (.multiLambda arity actualBinders representativeBody) firstFinal)
     (initialNormal : CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstInitial =
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondInitial)
-    (initialSource : List.Forall₂ (fun (first second : String × ContextualValue) =>
-      first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-        first.2.ambient = second.2.ambient ∧
-          ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstInitial secondInitial) :
+    (initialSource : AssignmentSourceRel relEnv language firstInitial secondInitial) :
     ∃ spelling secondFinal,
       spelling ∈ presentAt language free schemaFree bag.category unitLabel locals path
         (.multiLambda arity schemaBinders schemaBody) focus ∧
@@ -8298,10 +8133,7 @@ private theorem presentAt_binders_covered_of
         locals.length secondInitial (.multiLambda arity schemaBinders schemaBody) spelling.target ∧
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstFinal =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondFinal ∧
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstFinal secondFinal := by
+      AssignmentSourceRel relEnv language firstFinal secondFinal := by
   have representativeGoodAtFocus : Admissible language free focus.bound (focus.expected bag.category)
       (.multiLambda arity actualBinders representativeBody) := by simpa only [context, role] using representativeGood
   obtain ⟨head, found, headGood, nonbag, image, _⟩ := Focus.scalar_source_readback laws rows aligned relEnv
@@ -8366,10 +8198,7 @@ original constructor zipper and its actual declared parameter role. -/
 private theorem presentArguments_source_arguments_of
     {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unitLabel) (applyBindings bindings row.left) =
-          normalForm (some unitLabel) (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (relEnv : Engine.RelationEnv)
     {free schemaFree : FreeTypeContext} {locals ambient : List TypeExpr} {path : List Nat}
     {label : String} {outer : Option DerivedContexts.OneHoleContext} (originals : List Pattern)
@@ -8398,10 +8227,7 @@ private theorem presentArguments_source_arguments_of
       GeneralScopedMatch.Matches rule spec ambient.length site localPath locals.length old schema representative completed →
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) old =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) current →
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body) old current →
+      AssignmentSourceRel relEnv language old current →
       ∃ spelling next,
         spelling ∈ presentAt language free schemaFree bag.category unitLabel locals localPath schema
           (.original (locals ++ ambient) expected source sourceContext) ∧
@@ -8409,18 +8235,12 @@ private theorem presentArguments_source_arguments_of
           locals.length current schema spelling.target ∧
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) completed =
           CanonicalBags.mapAssignment (normalForm (some unitLabel)) next ∧
-        List.Forall₂ (fun (first second : String × ContextualValue) =>
-          first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-            first.2.ambient = second.2.ambient ∧
-              ReferenceStep.Equivalent relEnv language first.2.body second.2.body) completed next)
+        AssignmentSourceRel relEnv language completed next)
     (matched : GeneralScopedMatch.Arguments rule spec ambient.length site path locals.length
       firstInitial index schemas representatives firstFinal)
     (initialNormal : CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstInitial =
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondInitial)
-    (initialSource : List.Forall₂ (fun (first second : String × ContextualValue) =>
-      first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-        first.2.ambient = second.2.ambient ∧
-          ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstInitial secondInitial) :
+    (initialSource : AssignmentSourceRel relEnv language firstInitial secondInitial) :
     ∃ children secondFinal,
       children ∈ presentArguments language free schemaFree bag.category unitLabel locals path
         (locals ++ ambient) label outer originals index schemas sources parameters ∧
@@ -8428,10 +8248,7 @@ private theorem presentArguments_source_arguments_of
         locals.length secondInitial index schemas children.1 ∧
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstFinal =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondFinal ∧
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstFinal secondFinal := by
+      AssignmentSourceRel relEnv language firstFinal secondFinal := by
   induction schemas generalizing sources representatives parameters index firstInitial secondInitial firstFinal with
   | nil =>
     cases matched
@@ -8525,10 +8342,7 @@ the original declaration index and preserves every child source zipper. -/
 private theorem presentAt_constructor_covered_of
     {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unitLabel) (applyBindings bindings row.left) =
-          normalForm (some unitLabel) (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (valid : language.validate = [])
     (relEnv : Engine.RelationEnv)
     {free schemaFree : FreeTypeContext} {focus : Focus} {locals ambient : List TypeExpr}
@@ -8557,10 +8371,7 @@ private theorem presentAt_constructor_covered_of
       GeneralScopedMatch.Matches rule spec ambient.length site localPath locals.length old schema representative completed →
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) old =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) current →
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body) old current →
+      AssignmentSourceRel relEnv language old current →
       ∃ spelling next,
         spelling ∈ presentAt language free schemaFree bag.category unitLabel locals localPath schema
           (.original (locals ++ ambient) expected source sourceContext) ∧
@@ -8568,28 +8379,19 @@ private theorem presentAt_constructor_covered_of
           locals.length current schema spelling.target ∧
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) completed =
           CanonicalBags.mapAssignment (normalForm (some unitLabel)) next ∧
-        List.Forall₂ (fun (first second : String × ContextualValue) =>
-          first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-            first.2.ambient = second.2.ambient ∧
-              ReferenceStep.Equivalent relEnv language first.2.body second.2.body) completed next)
+        AssignmentSourceRel relEnv language completed next)
     (matched : GeneralScopedMatch.Matches rule spec ambient.length site path locals.length
       firstInitial (.apply label schemas) (.apply label representatives) firstFinal)
     (initialNormal : CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstInitial =
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondInitial)
-    (initialSource : List.Forall₂ (fun (first second : String × ContextualValue) =>
-      first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-        first.2.ambient = second.2.ambient ∧
-          ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstInitial secondInitial) :
+    (initialSource : AssignmentSourceRel relEnv language firstInitial secondInitial) :
     ∃ spelling secondFinal,
       spelling ∈ presentAt language free schemaFree bag.category unitLabel locals path (.apply label schemas) focus ∧
       secondFinal ∈ matchAtWith (normalBodyComparison unitLabel) rule spec ambient.length site path
         locals.length secondInitial (.apply label schemas) spelling.target ∧
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstFinal =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondFinal ∧
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstFinal secondFinal := by
+      AssignmentSourceRel relEnv language firstFinal secondFinal := by
   have representativeGoodAtFocus : Admissible language free focus.bound (focus.expected bag.category)
       (.apply label representatives) := by simpa only [context] using representativeGood
   obtain ⟨head, found, headGood, nonbag, image, _⟩ := Focus.scalar_source_readback laws rows aligned relEnv
@@ -8954,15 +8756,43 @@ theorem start_meaning_iff (parameters : Parameters) (schemaBound : List TypeExpr
   simp [startAt,Task.meaning,results,readContinuation]
 
 
+/-- Reading a head followed by a tail accounts for the same mapped replies
+as the materialized list of combined results. -/
+private theorem pairedChildRead {α β γ δ : Type}
+    (heads : List α) (tails : List β) (join : α → β → γ)
+    (read : γ → List δ) (wanted : δ) :
+    (∃ pair ∈ heads.flatMap (fun head => tails.map (join head)), wanted ∈ read pair) ↔
+      ∃ head ∈ heads, wanted ∈ tails.flatMap (fun tail => read (join head tail)) := by
+  constructor
+  · rintro ⟨reply, membership, accepted⟩
+    obtain ⟨head, headIn, mapped⟩ := List.mem_flatMap.mp membership
+    obtain ⟨tail, tailIn, rfl⟩ := List.mem_map.mp mapped
+    exact ⟨head, headIn, List.mem_flatMap.mpr ⟨tail, tailIn, accepted⟩⟩
+  · rintro ⟨head, headIn, membership⟩
+    obtain ⟨tail, tailIn, accepted⟩ := List.mem_flatMap.mp membership
+    exact ⟨join head tail,
+      List.mem_flatMap.mpr ⟨head, headIn, List.mem_map.mpr ⟨tail, tailIn, rfl⟩⟩, accepted⟩
+
+/-- If both stages have no candidates, neither readout can contain the result. -/
+private theorem emptyReadout {α β γ : Type} (wanted : γ) (read : α → List γ)
+    (meaning : β → Prop) :
+    (∃ value ∈ ([] : List α), wanted ∈ read value) ↔
+      wanted ∈ ([] : List γ) ∨ ∃ pending ∈ ([] : List β), meaning pending := by
+  simp
+
 theorem children_account (parameters : Parameters) (query : Query .children)
     (next : Continuation .children) (wanted : Spelling) :
     Task.meaning parameters (.request query next) wanted ↔
       wanted ∈ (expand parameters (.request query next)).2 ∨
         ∃ child ∈ (expand parameters (.request query next)).1, child.meaning parameters wanted := by
+  have empty := emptyReadout wanted (readContinuation parameters next)
+    (fun child : Task => child.meaning parameters wanted)
   cases query with
   | arguments schemaBound path bound label outer originals index schemas sources arguments =>
       cases schemas <;> cases sources <;> cases arguments
-      all_goals try (solve | simp [Task.meaning,results,presentArguments,expand])
+      all_goals try (first
+        | exact empty
+        | (solve | simp [Task.meaning,results,presentArguments,expand]))
       rename_i schema laterSchemas source laterSources parameter laterParameters
       cases outer with
       | none => simp [Task.meaning,results,presentArguments,expand]
@@ -8970,14 +8800,19 @@ theorem children_account (parameters : Parameters) (query : Query .children)
           cases found : parameterType? parameter with
           | none => simp [Task.meaning,results,presentArguments,expand,found]
           | some expected =>
-              simp [Task.meaning,results,presentArguments,expand,found,readContinuation,
-                List.mem_flatMap,List.mem_map]
-              grind only
+              simp only [Task.meaning,results,expand,found,readContinuation,
+                List.not_mem_nil,false_or,List.mem_singleton,exists_eq_left]
+              rw [presentArguments]
+              · exact pairedChildRead _ _ _ _ _
+              · exact found
   | groups schemaBound path bound index schemas groups =>
       cases schemas <;> cases groups
-      all_goals try (solve | simp [Task.meaning,results,presentGroups,expand])
-      simp [Task.meaning,results,presentGroups,expand,readContinuation,List.mem_flatMap,List.mem_map]
-      grind only
+      all_goals try (first
+        | exact empty
+        | (solve | simp [Task.meaning,results,presentGroups,expand]))
+      simp only [Task.meaning,results,presentGroups,expand,readContinuation,
+        List.not_mem_nil,false_or,List.mem_singleton,exists_eq_left]
+      exact pairedChildRead _ _ _ _ _
 
 
 theorem constructors_account (parameters : Parameters) (schemaBound : List TypeExpr)
@@ -9016,33 +8851,52 @@ theorem at_account (parameters : Parameters) (schemaBound : List TypeExpr) (path
       wanted ∈ (expand parameters (.request (.at schemaBound path schema focus) next)).2 ∨
         ∃ child ∈ (expand parameters (.request (.at schemaBound path schema focus) next)).1,
           child.meaning parameters wanted := by
+  have empty := emptyReadout wanted (readContinuation parameters next)
+    (fun child : Task => child.meaning parameters wanted)
   cases schema with
-  | fvar name => simp [Task.meaning,results,presentAt,expand,frame]
-  | subst body replacement => simp [Task.meaning,results,presentAt,expand]
+  | fvar name =>
+      simp only [Task.meaning,results,presentAt,expand,frame,List.mem_cons,List.not_mem_nil,or_false,
+        exists_eq_left,Prod.exists,false_or]
+  | subst body replacement =>
+      simp only [Task.meaning,results,presentAt,expand,List.not_mem_nil,false_and,exists_false,
+        Prod.exists,or_self]
   | collection kind schemas rest =>
-      cases kind <;> try (solve | simp [Task.meaning,results,presentAt,expand])
+      cases kind <;> try (first
+        | exact empty
+        | (solve | simp only [Task.meaning,results,presentAt,expand,List.not_mem_nil,false_and,
+            exists_false,Prod.exists,or_self]))
       by_cases role : focus.expected parameters.category == .base parameters.category
-      · simp [Task.meaning,results,presentAt,expand,role,allocationResults,cursor_available_start,
-          List.mem_flatMap,List.mem_map]
-        aesop
-      · simp [Task.meaning,results,presentAt,expand,role]
+      · simp only [Task.meaning,results,presentAt,expand,role,↓reduceIte,Bool.and_eq_true,
+          Option.isNone_iff_eq_none,Bool.not_eq_eq_eq_not,Bool.not_true,List.isEmpty_eq_false_iff,
+          ne_eq,List.mem_flatMap,List.mem_ite_nil_left,not_and,Decidable.not_not,List.mem_map,
+          Prod.exists,↓existsAndEq,and_true,List.not_mem_nil,List.mem_cons,or_false,allocationResults,
+          exists_eq_left,cursor_available_start,false_or]
+        constructor
+        · rintro ⟨groups, residual, children, frames, ⟨chosen, accepted, read⟩, observed⟩
+          exact ⟨groups, residual, chosen, accepted, children, frames, read, observed⟩
+        · rintro ⟨groups, residual, chosen, accepted, children, frames, read, observed⟩
+          exact ⟨groups, residual, children, frames, ⟨chosen, accepted, read⟩, observed⟩
+      · simp only [Task.meaning,results,presentAt,expand,if_neg role,List.not_mem_nil,false_and,
+          exists_false,Prod.exists,or_self]
   | bvar expected =>
       simp only [Task.meaning,results,presentAt,expand]
       cases picked : focus.scalar? parameters.unitLabel parameters.category with
-      | none => simp
+      | none => exact empty
       | some head =>
           cases shape : head.original parameters.unitLabel <;>
-            try (solve | simp [shape])
+            try (first | exact empty | (solve | simp only [shape,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]))
           rename_i actual
-          by_cases equal : expected == actual <;>
-            simp [shape,frame,equal]
+          by_cases equal : expected == actual
+          · simp only [shape,if_pos equal,frame,List.mem_cons,List.not_mem_nil,or_false,
+              exists_eq_left,Prod.exists,false_or]
+          · simp only [shape,if_neg equal,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]
   | apply label schemas =>
       simp only [Task.meaning,results,presentAt,expand]
       cases picked : focus.scalar? parameters.unitLabel parameters.category with
-      | none => simp
+      | none => exact empty
       | some head =>
           cases shape : head.original parameters.unitLabel <;>
-            try (solve | simp [shape])
+            try (first | exact empty | (solve | simp only [shape,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]))
           rename_i actual sources
           by_cases equal : label == actual
           · simp only [shape,equal,if_pos,
@@ -9054,38 +8908,39 @@ theorem at_account (parameters : Parameters) (schemaBound : List TypeExpr) (path
               exact ⟨row,index,declared,ready,children,frames,member,accepted⟩
             · rintro ⟨row,index,declared,ready,children,frames,member,accepted⟩
               exact ⟨_,⟨row,index,⟨declared,ready⟩,children,frames,member,rfl⟩,accepted⟩
-          · simp [shape,equal]
+          · simp only [shape,if_neg equal,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]
   | lambda binder body =>
       simp only [Task.meaning,results,presentAt,expand]
       cases picked : focus.scalar? parameters.unitLabel parameters.category with
-      | none => simp
+      | none => exact empty
       | some head =>
           cases role : focus.expected parameters.category <;>
-            try (solve | simp)
+            try (first | exact empty | (solve | simp only [Prod.exists]))
           cases shape : head.original parameters.unitLabel <;>
-            try (solve | simp [shape])
+            try (first | exact empty | (solve | simp only [shape,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]))
           cases context : headContext? head <;>
-            try (solve | simp [shape,context])
-          simp [shape,context,
-            readContinuation,frame,List.mem_map]
+            try (first | exact empty | (solve | simp only [shape,context,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]))
+          simp only [shape,context,readContinuation,frame,List.mem_map,exists_exists_and_eq_and,
+            List.not_mem_nil,List.mem_cons,or_false,Prod.exists,exists_eq_left,false_or]
   | multiLambda arity binders body =>
       simp only [Task.meaning,results,presentAt,expand]
       cases picked : focus.scalar? parameters.unitLabel parameters.category with
-      | none => simp
+      | none => exact empty
       | some head =>
           cases role : focus.expected parameters.category <;>
-            try (solve | simp)
+            try (first | exact empty | (solve | simp only [Prod.exists]))
           rename_i domain codomain
-          cases domain <;> try (solve | simp)
+          cases domain <;> try (first | exact empty | (solve | simp only [Prod.exists]))
           cases shape : head.original parameters.unitLabel <;>
-            try (solve | simp [shape])
+            try (first | exact empty | (solve | simp only [shape,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]))
           rename_i actual sourceBinders sourceBody
           cases context : headContext? head <;>
-            try (solve | simp [shape,context])
+            try (first | exact empty | (solve | simp only [shape,context,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]))
           by_cases equal : arity == actual
-          · simp [shape,context,equal,
-              readContinuation,frame,List.mem_map]
-          · simp [shape,context,equal]
+          · simp only [shape,context,if_pos equal,readContinuation,frame,List.mem_map,
+              exists_exists_and_eq_and,List.not_mem_nil,List.mem_cons,or_false,Prod.exists,
+              exists_eq_left,false_or]
+          · simp only [shape,context,if_neg equal,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]
 
 private theorem group_pending_before_selection {slots index : Nat}
     {closed : List (List SourceOccurrence)} {selected remaining : List SourceOccurrence}
@@ -9980,10 +9835,7 @@ zippers determine row addresses and complete binder-sort prefixes. -/
 theorem presentAt_source_match_covered
     {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unitLabel) (applyBindings bindings row.left) =
-          normalForm (some unitLabel) (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (valid : language.validate = [])
     (relEnv : Engine.RelationEnv)
     {free schemaFree : FreeTypeContext} {schemaBound ambient : List TypeExpr}
@@ -10012,22 +9864,18 @@ theorem presentAt_source_match_covered
       firstInitial schema representative firstFinal)
     (initialNormal : CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstInitial =
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondInitial)
-    (initialSource : List.Forall₂ (fun (first second : String × ContextualValue) =>
-      first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-        first.2.ambient = second.2.ambient ∧
-          ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstInitial secondInitial) :
+    (initialSource : AssignmentSourceRel relEnv language firstInitial secondInitial) :
     ∃ spelling secondFinal,
       spelling ∈ presentAt language free schemaFree bag.category unitLabel locals path schema focus ∧
       secondFinal ∈ matchAtWith (normalBodyComparison unitLabel) rule spec ambient.length site path
         locals.length secondInitial schema spelling.target ∧
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstFinal =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondFinal ∧
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstFinal secondFinal := by
-  cases schema with
-  | fvar identifier =>
+      AssignmentSourceRel relEnv language firstFinal secondFinal := by
+  induction schema using Pattern.inductionOn
+      generalizing schemaContext locals expected path focus representative
+        firstInitial secondInitial firstFinal with
+  | hfvar identifier =>
     cases matched with
     | capture captured =>
       obtain ⟨dependencies, arguments, indices, declared, atSite, spineChecked⟩ :=
@@ -10041,7 +9889,7 @@ theorem presentAt_source_match_covered
       exact presentAt_capture_covered laws rows aligned relEnv good context
         (by simpa only [role] using representativeGood) equivalent declared atSite spineChecked
         sortsChecked (.capture captured) initialNormal initialSource
-  | bvar index =>
+  | hbvar index =>
     cases matched with
     | bound =>
       obtain ⟨spelling, produced, targetEq⟩ := presentAt_bound_covered laws rows aligned relEnv locals path
@@ -10049,7 +9897,7 @@ theorem presentAt_source_match_covered
       refine ⟨spelling, secondInitial, produced, ?_, initialNormal, initialSource⟩
       rw [targetEq]
       simp only [matchAtWith, beq_self_eq_true, if_true, List.mem_singleton]
-  | apply label schemas =>
+  | happly label schemas childrenCovered =>
     cases matched with
     | constructor childrenMatched =>
       refine presentAt_constructor_covered_of laws rows aligned valid relEnv good physical context
@@ -10076,11 +9924,10 @@ theorem presentAt_source_match_covered
         have within := (List.getElem?_eq_some_iff.mp atIndex).1
         simpa only [contextAddress_comp, inner, contextAddress, List.length_take,
           Nat.min_eq_left (Nat.le_of_lt within), ← address] using pathEq
-      have smaller := List.sizeOf_lt_of_mem inside
-      exact presentAt_source_match_covered laws rows aligned valid relEnv siteSchema rowChecks child
+      exact childrenCovered child inside
         childAt childAddress childSelected childTyped ⟨sourceGood, childFree⟩ trivial rfl rfl
         childGood childEquivalent childMatched oldNormal oldSource
-  | lambda binder body =>
+  | hlambda binder body bodyCovered =>
     cases schemaTyped with
     | @lambda _ _ _ domain codomain bodyTyped =>
       cases matched with
@@ -10098,10 +9945,10 @@ theorem presentAt_source_match_covered
           simpa only [inner, OneHoleContext.fill_comp, OneHoleContext.fill] using schemaAt
         have childAddress : path ++ [0] = contextAddress (schemaContext.comp inner) := by
           simp only [contextAddress_comp, inner, contextAddress, ← address]
-        exact presentAt_source_match_covered laws rows aligned valid relEnv siteSchema rowChecks body
+        exact bodyCovered
           childAt childAddress childSelected childTyped childValid childPhysical childContext childRole
           bodyGood childEquivalent childMatched oldNormal oldSource
-  | multiLambda arity binders body =>
+  | hmultiLambda arity binders body bodyCovered =>
     cases schemaTyped with
     | @multiLambda _ _ _ _ domain codomain bodyTyped =>
       cases matched with
@@ -10119,16 +9966,16 @@ theorem presentAt_source_match_covered
           simpa only [inner, OneHoleContext.fill_comp, OneHoleContext.fill] using schemaAt
         have childAddress : path ++ [0] = contextAddress (schemaContext.comp inner) := by
           simp only [contextAddress_comp, inner, contextAddress, ← address]
-        exact presentAt_source_match_covered laws rows aligned valid relEnv siteSchema rowChecks body
+        exact bodyCovered
           childAt childAddress childSelected childTyped childValid childPhysical childContext childRole
           bodyGood childEquivalent childMatched oldNormal oldSource
-  | subst body replacement =>
+  | hsubst body replacement _ _ =>
     cases matched with
     | substitution bodyMatched replacementMatched =>
       have object := representativeGood.object
       simp only [isObjectPattern] at object
       cases object
-  | collection kind schemas rest =>
+  | hcollection kind schemas rest childrenCovered =>
     have freeRole : collectionFree expected = true := by
       simpa only [role] using Focus.valid_collectionFree good
     obtain ⟨kindEq, typeEq, schemasTyped⟩ := schema_bag_typing laws schemaTyped freeRole
@@ -10177,12 +10024,9 @@ theorem presentAt_source_match_covered
           have within := (List.getElem?_eq_some_iff.mp atIndex).1
           simpa only [contextAddress_comp, inner, contextAddress, List.length_take,
             Nat.min_eq_left (Nat.le_of_lt within), ← address] using pathEq
-        have smaller := List.sizeOf_lt_of_mem inside
-        exact presentAt_source_match_covered laws rows aligned valid relEnv siteSchema rowChecks child
+        exact childrenCovered child inside
           childAt childAddress childSelected childTyped groupGood groupPhysical rfl rfl
           sourceGood (.symm _ _ childEquivalent) childMatched oldNormal oldSource
-termination_by sizeOf schema
-decreasing_by all_goals sizeOf_pattern_dec
 
 
 /-- At the actual left endpoint, the root schema context is empty and the
@@ -10191,10 +10035,7 @@ earned from an initially empty ordinary source match. -/
 theorem presentAt_rule_left_source_match_covered
     {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unitLabel) (applyBindings bindings row.left) =
-          normalForm (some unitLabel) (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (valid : language.validate = [])
     (relEnv : Engine.RelationEnv) {rule : RewriteRule} {spec : RuleBindingSpec}
     {free : FreeTypeContext} {ambient : List TypeExpr} {rootType : TypeExpr}
@@ -10220,10 +10061,7 @@ theorem presentAt_rule_left_source_match_covered
         [] rule.left spelling.target ∧
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) sourceFinal =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) final ∧
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body) sourceFinal final := by
+      AssignmentSourceRel relEnv language sourceFinal final := by
   exact presentAt_source_match_covered laws rows aligned valid relEnv rfl
     (by
       intro binderPrefix row member atLeft typed
@@ -10240,10 +10078,7 @@ account. Completion follows from its own finite expansion tree. -/
 theorem retained_completes_with_source_match
     {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
-    (rows : ∀ row ∈ language.equations,
-      row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
-        ∀ bindings, normalForm (some unitLabel) (applyBindings bindings row.left) =
-          normalForm (some unitLabel) (applyBindings bindings row.right))
+    (rows : NormalizingEquationRows language (some unitLabel))
     (aligned : ReferenceStep.EquationsAligned language) (valid : language.validate = [])
     (relEnv : Engine.RelationEnv)
     {free schemaFree : FreeTypeContext} {schemaBound ambient : List TypeExpr}
@@ -10272,10 +10107,7 @@ theorem retained_completes_with_source_match
       firstInitial schema representative firstFinal)
     (initialNormal : CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstInitial =
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondInitial)
-    (initialSource : List.Forall₂ (fun (first second : String × ContextualValue) =>
-      first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-        first.2.ambient = second.2.ambient ∧
-          ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstInitial secondInitial) :
+    (initialSource : AssignmentSourceRel relEnv language firstInitial secondInitial) :
     let parameters : Retained.Parameters :=
       {language, free, schemaFree, category := bag.category, unitLabel}
     ∀ interrupted, ∃ more spelling secondFinal,
@@ -10288,10 +10120,7 @@ theorem retained_completes_with_source_match
         locals.length secondInitial schema spelling.target ∧
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstFinal =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondFinal ∧
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstFinal secondFinal := by
+      AssignmentSourceRel relEnv language firstFinal secondFinal := by
   let parameters : Retained.Parameters :=
     {language, free, schemaFree, category := bag.category, unitLabel}
   change ∀ interrupted, ∃ more spelling secondFinal,
@@ -10304,10 +10133,7 @@ theorem retained_completes_with_source_match
       locals.length secondInitial schema spelling.target ∧
     CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstFinal =
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) secondFinal ∧
-    List.Forall₂ (fun (first second : String × ContextualValue) =>
-      first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-        first.2.ambient = second.2.ambient ∧
-          ReferenceStep.Equivalent relEnv language first.2.body second.2.body) firstFinal secondFinal
+    AssignmentSourceRel relEnv language firstFinal secondFinal
   obtain ⟨spelling, secondFinal, produced, compared, finalNormal, finalSource⟩ :=
     presentAt_source_match_covered laws rows aligned valid relEnv siteSchema rowChecks schema
       schemaAt address selected schemaTyped good physical context role representativeGood equivalent matched
@@ -10352,10 +10178,7 @@ theorem collapsed_repeated_rest_retained_coverage (relEnv : Engine.RelationEnv) 
       final ∈ matchAtWith compare rule specification 0 .left [] 0 [] schema spelling.target ∧
       CanonicalBags.mapAssignment (normalForm (some "Z")) captured =
         CanonicalBags.mapAssignment (normalForm (some "Z")) final ∧
-      List.Forall₂ (fun (first second : String × ContextualValue) =>
-        first.1 = second.1 ∧ first.2.dependencies = second.2.dependencies ∧
-          first.2.ambient = second.2.ambient ∧
-            ReferenceStep.Equivalent relEnv language first.2.body second.2.body) captured final := by
+      AssignmentSourceRel relEnv language captured final := by
   have subjectGood : Admissible language FreeTypeContext.empty [] proc subject :=
     ⟨checkHasType_sound (by decide +kernel), by decide +kernel, by decide +kernel⟩
   let base := ContextualStep.engineBasePremises relEnv
@@ -14351,11 +14174,92 @@ def readOutput (language : LanguageDef) (bound : List TypeExpr) (expected : Type
   let (entries,remaining) ← readAt language bound expected trace.target trace.survivors
   if remaining.isEmpty then some entries else none
 
+/-- Induct on an accepted application read, with the parameter guards and
+ordered prefix and suffix at each child available to the motive. -/
+@[elab_as_elim]
+private theorem readArguments_induct (language : LanguageDef) (bound : List TypeExpr)
+    (declaration : Nat) (label : String) (allArguments : List Pattern)
+    (P : (start : Nat) → List Pattern → List TermParam → List TypedOrigin →
+      List OutputOrigin → List TypedOrigin → Prop)
+    (empty : ∀ start origins, P start [] [] origins [] origins)
+    (step : ∀ start argument arguments parameter parameters expected origins first afterFirst later suffix,
+      matchesParameterRepresentation? parameter argument = true → parameterType? parameter = some expected →
+      readAt language bound expected argument origins = some (first,afterFirst) →
+      P (start + 1) arguments parameters afterFirst later suffix →
+      P start (argument :: arguments) (parameter :: parameters) origins
+        (first.map (fun entry =>
+          {entry with site := entry.site.wrapApplication declaration label allArguments start}) ++ later) suffix)
+    (start : Nat) (arguments : List Pattern) (parameters : List TermParam) (origins : List TypedOrigin)
+    (entries : List OutputOrigin) (suffix : List TypedOrigin)
+    (accepted : readArguments language bound declaration label allArguments start arguments parameters origins =
+      some (entries,suffix)) : P start arguments parameters origins entries suffix := by
+  induction arguments generalizing parameters start origins entries suffix with
+  | nil =>
+      cases parameters with
+      | nil =>
+          simp only [readArguments,Option.some.injEq,Prod.mk.injEq] at accepted
+          obtain ⟨rfl,rfl⟩ := accepted
+          exact empty _ _
+      | cons parameter parameters => simp only [readArguments] at accepted; cases accepted
+  | cons argument arguments recurse =>
+      cases parameters with
+      | nil => simp only [readArguments] at accepted; cases accepted
+      | cons parameter parameters =>
+          cases representation : matchesParameterRepresentation? parameter argument with
+          | false => simp only [readArguments,representation] at accepted; cases accepted
+          | true =>
+              simp only [readArguments,representation,↓reduceIte] at accepted
+              cases expectedRead : parameterType? parameter with
+              | none => simp only [expectedRead,Option.bind_eq_bind,Option.bind_none] at accepted; cases accepted
+              | some expected =>
+                  simp only [expectedRead,Option.bind_eq_bind,Option.bind_some,
+                    Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
+                  obtain ⟨⟨first,afterFirst⟩,firstRead,⟨⟨later,last⟩,laterRead,finished⟩⟩ := accepted
+                  obtain ⟨rfl,rfl⟩ := Prod.mk.inj finished
+                  exact step _ _ _ _ _ _ _ _ _ _ _ representation expectedRead firstRead
+                    (recurse _ _ _ _ _ laterRead)
+
+/-- Collection rows have a fixed element type. The motive receives their
+exact ordered output sites and remaining source occurrences. -/
+@[elab_as_elim]
+private theorem readElements_induct (language : LanguageDef) (bound : List TypeExpr)
+    (element : TypeExpr) (frame : TypingFrame) (kind : CollType) (allElements : List Pattern)
+    (P : (start : Nat) → List Pattern → List TypedOrigin → List OutputOrigin → List TypedOrigin → Prop)
+    (empty : ∀ start origins, P start [] origins [] origins)
+    (step : ∀ start item elements origins first afterFirst later suffix,
+      readAt language bound element item origins = some (first,afterFirst) →
+      P (start + 1) elements afterFirst later suffix →
+      P start (item :: elements) origins
+        (first.map (fun entry =>
+          {entry with site := entry.site.wrapCollection frame kind allElements start}) ++ later) suffix)
+    (start : Nat) (elements : List Pattern) (origins : List TypedOrigin)
+    (entries : List OutputOrigin) (suffix : List TypedOrigin)
+    (accepted : readElements language bound element frame kind allElements start elements origins =
+      some (entries,suffix)) : P start elements origins entries suffix := by
+  induction elements generalizing start origins entries suffix with
+  | nil =>
+      simp only [readElements,Option.some.injEq,Prod.mk.injEq] at accepted
+      obtain ⟨rfl,rfl⟩ := accepted
+      exact empty _ _
+  | cons item elements recurse =>
+      simp only [readElements,Option.bind_eq_bind,Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
+      obtain ⟨⟨first,afterFirst⟩,firstRead,⟨⟨later,last⟩,laterRead,finished⟩⟩ := accepted
+      obtain ⟨rfl,rfl⟩ := Prod.mk.inj finished
+      exact step _ _ _ _ _ _ _ _ firstRead (recurse _ _ _ _ laterRead)
+
 private theorem wrapped_origins (wrap : SiteData → SiteData) (entries : List OutputOrigin) :
     (entries.map (fun entry => {entry with site := wrap entry.site})).map OutputOrigin.origin =
       entries.map OutputOrigin.origin := by
   simp only [List.map_map]
   rfl
+
+private theorem wrapped_append_account (wrap : SiteData → SiteData)
+    {first later : List OutputOrigin} {origins afterFirst suffix : List TypedOrigin}
+    (head : first.map OutputOrigin.origin ++ afterFirst = origins)
+    (tail : later.map OutputOrigin.origin ++ suffix = afterFirst) :
+    ((first.map (fun entry : OutputOrigin => {entry with site := wrap entry.site}) ++ later).map OutputOrigin.origin) ++
+      suffix = origins := by
+  rw [List.map_append,wrapped_origins,List.append_assoc,tail,head]
 
 private theorem readArguments_account_of (language : LanguageDef) (bound : List TypeExpr)
     (declaration : Nat) (label : String) (allArguments : List Pattern) (arguments : List Pattern) :
@@ -14366,42 +14270,15 @@ private theorem readArguments_account_of (language : LanguageDef) (bound : List 
           entries.map OutputOrigin.origin ++ suffix = origins) →
       readArguments language bound declaration label allArguments start arguments parameterRows origins = some (entries,suffix) →
       entries.map OutputOrigin.origin ++ suffix = origins := by
-  induction arguments with
-  | nil =>
-      intro parameterRows start origins entries suffix each accepted
-      cases parameterRows with
-      | nil =>
-          simp only [readArguments,Option.some.injEq] at accepted
-          have entriesEq := congrArg Prod.fst accepted
-          have suffixEq := congrArg Prod.snd accepted
-          change [] = entries at entriesEq
-          change origins = suffix at suffixEq
-          rw [← entriesEq,← suffixEq]
-          rfl
-      | cons parameter parameterRows => simp only [readArguments] at accepted; cases accepted
-  | cons argument arguments recurse =>
-      intro parameterRows start origins entries suffix each accepted
-      cases parameterRows with
-      | nil => simp only [readArguments] at accepted; cases accepted
-      | cons parameter parameterRows =>
-          cases representationRead : matchesParameterRepresentation? parameter argument with
-          | false => simp only [readArguments,representationRead] at accepted; cases accepted
-          | true =>
-            simp only [readArguments,representationRead,↓reduceIte] at accepted
-            cases parameterRead : parameterType? parameter with
-            | none => simp only [parameterRead,Option.bind_eq_bind,Option.bind_none] at accepted; cases accepted
-            | some expected =>
-                simp only [parameterRead,Option.bind_eq_bind,Option.bind_some,
-                  Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
-                obtain ⟨⟨first,afterFirst⟩,firstRead,⟨⟨later,last⟩,laterRead,finished⟩⟩ := accepted
-                have firstAccount := each argument (.head _) expected origins first afterFirst firstRead
-                have laterAccount := recurse parameterRows (start + 1) afterFirst later last
-                  (fun item member => each item (.tail _ member)) laterRead
-                have entriesEq := congrArg Prod.fst finished
-                have suffixEq := congrArg Prod.snd finished
-                change first.map (fun entry => {entry with site := entry.site.wrapApplication declaration label allArguments start}) ++ later = entries at entriesEq
-                change last = suffix at suffixEq
-                rw [← entriesEq,← suffixEq,List.map_append,wrapped_origins,List.append_assoc,laterAccount,firstAccount]
+  intro parameters start origins entries suffix each accepted
+  revert each
+  refine readArguments_induct language bound declaration label allArguments _ ?_ ?_
+    start arguments parameters origins entries suffix accepted
+  · intro _ _ _
+    rfl
+  · intro _ argument _ _ _ expected origins first afterFirst _ _ _ _ firstRead recurse each
+    exact wrapped_append_account _ (each argument (.head _) expected origins first afterFirst firstRead)
+      (recurse (fun item member => each item (.tail _ member)))
 
 private theorem readElements_account_of (language : LanguageDef) (bound : List TypeExpr)
     (element : TypeExpr) (frame : TypingFrame) (kind : CollType) (allElements : List Pattern) (elements : List Pattern) :
@@ -14411,28 +14288,15 @@ private theorem readElements_account_of (language : LanguageDef) (bound : List T
           entries.map OutputOrigin.origin ++ suffix = origins) →
       readElements language bound element frame kind allElements start elements origins = some (entries,suffix) →
       entries.map OutputOrigin.origin ++ suffix = origins := by
-  induction elements with
-  | nil =>
-      intro start origins entries suffix each accepted
-      simp only [readElements,Option.some.injEq] at accepted
-      have entriesEq := congrArg Prod.fst accepted
-      have suffixEq := congrArg Prod.snd accepted
-      change [] = entries at entriesEq
-      change origins = suffix at suffixEq
-      rw [← entriesEq,← suffixEq]
-      rfl
-  | cons item elements recurse =>
-      intro start origins entries suffix each accepted
-      simp only [readElements,Option.bind_eq_bind,Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
-      obtain ⟨⟨first,afterFirst⟩,firstRead,⟨⟨later,last⟩,laterRead,finished⟩⟩ := accepted
-      have firstAccount := each item (.head _) origins first afterFirst firstRead
-      have laterAccount := recurse (start + 1) afterFirst later last
-        (fun value member => each value (.tail _ member)) laterRead
-      have entriesEq := congrArg Prod.fst finished
-      have suffixEq := congrArg Prod.snd finished
-      change first.map (fun entry => {entry with site := entry.site.wrapCollection frame kind allElements start}) ++ later = entries at entriesEq
-      change last = suffix at suffixEq
-      rw [← entriesEq,← suffixEq,List.map_append,wrapped_origins,List.append_assoc,laterAccount,firstAccount]
+  intro start origins entries suffix each accepted
+  revert each
+  refine readElements_induct language bound element frame kind allElements _ ?_ ?_
+    start elements origins entries suffix accepted
+  · intro _ _ _
+    rfl
+  · intro _ item _ origins first afterFirst _ _ firstRead recurse each
+    exact wrapped_append_account _ (each item (.head _) origins first afterFirst firstRead)
+      (recurse (fun value member => each value (.tail _ member)))
 
 private theorem after_root_account {root : OutputOrigin} {head : TypedOrigin}
     {children entries : List OutputOrigin} {remaining suffix last : List TypedOrigin}
@@ -14445,185 +14309,93 @@ private theorem after_root_account {root : OutputOrigin} {head : TypedOrigin}
   change last = suffix at suffixEq
   rw [← entriesEq,← suffixEq,List.map_cons,List.cons_append,headRead,bodyAccount]
 
-/-- Every successful subtree read consumes exactly its original prefix.
-Neither missing entries nor equal values allow a source visit to be reused. -/
-theorem readAt_account (language : LanguageDef) (target : Pattern) :
-    ∀ (bound : List TypeExpr) (expected : TypeExpr) (origins : List TypedOrigin)
-      (entries : List OutputOrigin) (suffix : List TypedOrigin),
-      readAt language bound expected target origins = some (entries,suffix) →
-        entries.map OutputOrigin.origin ++ suffix = origins := by
-  induction target using Pattern.inductionOn with
-  | hbvar index =>
-      intro bound expected origins entries suffix accepted
-      cases origins with
-      | nil => simp only [readAt] at accepted; cases accepted
-      | cons origin remaining =>
-          simp only [readAt] at accepted
-          split at accepted
-          · exact after_root_account rfl (Option.some.inj accepted) rfl
-          · cases accepted
-  | hfvar identifier =>
-      intro bound expected origins entries suffix accepted
-      cases origins with
-      | nil => simp only [readAt] at accepted; cases accepted
-      | cons origin remaining =>
-          simp only [readAt] at accepted
-          split at accepted
-          · exact after_root_account rfl (Option.some.inj accepted) rfl
-          · cases accepted
-  | happly label arguments recurse =>
-      intro bound expected origins entries suffix accepted
-      cases origins with
-      | nil => simp only [readAt] at accepted; cases accepted
-      | cons origin remaining =>
-          simp only [readAt] at accepted
-          split at accepted
-          · cases declarationRead : origin.declaration with
-            | none => simp only [declarationRead] at accepted; cases accepted
-            | some pair =>
-                obtain ⟨declaration,rule⟩ := pair
-                simp only [declarationRead] at accepted
-                split at accepted
-                · simp only [Option.bind_eq_bind,Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
-                  obtain ⟨⟨children,last⟩,childRead,finished⟩ := accepted
-                  have account := readArguments_account_of language bound declaration label arguments arguments
-                    rule.params 0 remaining children last (fun child member expected => recurse child member bound expected) childRead
-                  exact after_root_account rfl finished account
-                · cases accepted
-          · cases accepted
-  | hlambda display body recurse =>
-      intro bound expected origins entries suffix accepted
-      cases origins with
-      | nil => simp only [readAt] at accepted; cases accepted
-      | cons origin remaining =>
-          simp only [readAt] at accepted
-          split at accepted
-          · cases expected with
-            | base category => cases accepted
-            | collection kind element => cases accepted
-            | multiBinder domain => cases accepted
-            | arrow domain codomain =>
-                simp only [Option.bind_eq_bind,Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
-                obtain ⟨⟨children,last⟩,childRead,finished⟩ := accepted
-                have account := recurse (domain :: bound) codomain remaining children last childRead
-                exact after_root_account rfl finished (by rw [wrapped_origins]; exact account)
-          · cases accepted
-  | hmultiLambda arity displays body recurse =>
-      intro bound expected origins entries suffix accepted
-      cases origins with
-      | nil => simp only [readAt] at accepted; cases accepted
-      | cons origin remaining =>
-          simp only [readAt] at accepted
-          split at accepted
-          · cases expected with
-            | base category => cases accepted
-            | collection kind element => cases accepted
-            | multiBinder domain => cases accepted
-            | arrow domain codomain =>
-                cases domain with
-                | base category => cases accepted
-                | arrow first second => cases accepted
-                | collection kind element => cases accepted
-                | multiBinder inner =>
-                    simp only [Option.bind_eq_bind,Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
-                    obtain ⟨⟨children,last⟩,childRead,finished⟩ := accepted
-                    have account := recurse (List.replicate arity inner ++ bound) codomain remaining children last childRead
-                    exact after_root_account rfl finished (by rw [wrapped_origins]; exact account)
-          · cases accepted
-  | hsubst body replacement bodyIH replacementIH =>
-      intro bound expected origins entries suffix accepted
-      cases origins with
-      | nil => simp only [readAt] at accepted; cases accepted
-      | cons origin remaining =>
-          simp only [readAt] at accepted
-          split at accepted <;> cases accepted
-  | hcollection kind elements rest recurse =>
-      intro bound expected origins entries suffix accepted
-      cases origins with
-      | nil => simp only [readAt] at accepted; cases accepted
-      | cons origin remaining =>
-          simp only [readAt] at accepted
-          split at accepted
-          · split at accepted
-            · cases expected with
-              | collection actual element =>
-                  cases same : (actual == kind) with
-                  | true =>
-                    simp only [same,↓reduceIte,Option.bind_eq_bind,Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
-                    obtain ⟨⟨children,last⟩,childRead,finished⟩ := accepted
-                    have account := readElements_account_of language bound element (.directCollection kind) kind elements elements
-                      0 remaining children last (fun child member => recurse child member bound element) childRead
-                    exact after_root_account rfl finished account
-                  | false => simp only [same] at accepted; cases accepted
-              | base category =>
-                  cases declarationRead : origin.declaration with
-                  | none => simp only [declarationRead] at accepted; cases accepted
-                  | some pair =>
-                      obtain ⟨declaration,rule⟩ := pair
-                      simp only [declarationRead] at accepted
-                      split at accepted
-                      · cases elementRead : bareCollectionElementType? rule kind (.base category) with
-                        | none => simp only [elementRead] at accepted; cases accepted
-                        | some element =>
-                            simp only [elementRead,Option.bind_eq_bind,Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
-                            obtain ⟨⟨children,last⟩,childRead,finished⟩ := accepted
-                            have account := readElements_account_of language bound element (.authoredCollection declaration) kind elements elements
-                              0 remaining children last (fun child member => recurse child member bound element) childRead
-                            exact after_root_account rfl finished account
-                      · cases accepted
-              | arrow domain codomain =>
-                  cases declarationRead : origin.declaration with
-                  | none => simp only [declarationRead] at accepted; cases accepted
-                  | some pair =>
-                      obtain ⟨declaration,rule⟩ := pair
-                      simp only [declarationRead] at accepted
-                      split at accepted
-                      · cases elementRead : bareCollectionElementType? rule kind (.arrow domain codomain) with
-                        | none => simp only [elementRead] at accepted; cases accepted
-                        | some element =>
-                            simp only [elementRead,Option.bind_eq_bind,Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
-                            obtain ⟨⟨children,last⟩,childRead,finished⟩ := accepted
-                            have account := readElements_account_of language bound element (.authoredCollection declaration) kind elements elements
-                              0 remaining children last (fun child member => recurse child member bound element) childRead
-                            exact after_root_account rfl finished account
-                      · cases accepted
-              | multiBinder domain =>
-                  cases declarationRead : origin.declaration with
-                  | none => simp only [declarationRead] at accepted; cases accepted
-                  | some pair =>
-                      obtain ⟨declaration,rule⟩ := pair
-                      simp only [declarationRead] at accepted
-                      split at accepted
-                      · cases elementRead : bareCollectionElementType? rule kind (.multiBinder domain) with
-                        | none => simp only [elementRead] at accepted; cases accepted
-                        | some element =>
-                            simp only [elementRead,Option.bind_eq_bind,Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
-                            obtain ⟨⟨children,last⟩,childRead,finished⟩ := accepted
-                            have account := readElements_account_of language bound element (.authoredCollection declaration) kind elements elements
-                              0 remaining children last (fun child member => recurse child member bound element) childRead
-                            exact after_root_account rfl finished account
-                      · cases accepted
-            · cases accepted
-          · cases accepted
+/-- A collection read keeps the type and declaration of the actual output frame. -/
+private inductive CollectionReadFrame (language : LanguageDef) (kind : CollType) (origin : TypedOrigin) :
+    TypeExpr → TypingFrame → TypeExpr → Prop where
+  | direct (element : TypeExpr) : CollectionReadFrame language kind origin
+      (.collection kind element) (.directCollection kind) element
+  | authored {declaration : Nat} {rule : GrammarRule} {parameter : String} {element : TypeExpr} :
+      origin.declaration = some (declaration,rule) → language.terms[declaration]? = some rule →
+      rule.bareParams = [.simple parameter (.collection kind element)] →
+      CollectionReadFrame language kind origin (.base rule.category) (.authoredCollection declaration) element
 
-/-- A complete readout accounts for the entire supplied survivor stream,
-with no hidden suffix and no origin reconstructed from equal output values. -/
-theorem readOutput_account (language : LanguageDef) (bound : List TypeExpr) (expected : TypeExpr)
-    (trace : TaggedReduction) (entries : List OutputOrigin)
-    (accepted : readOutput language bound expected trace = some entries) :
-    entries.map OutputOrigin.origin = trace.survivors := by
-  simp only [readOutput,Option.bind_eq_bind,Option.bind_eq_some_iff] at accepted
-  obtain ⟨⟨actual,suffix⟩,read,finished⟩ := accepted
-  have account := readAt_account language trace.target bound expected trace.survivors actual suffix read
-  cases suffix with
-  | nil =>
-      simp only [List.isEmpty_nil,↓reduceIte,Option.some.injEq] at finished
-      subst entries
-      simpa only [List.append_nil] using account
-  | cons head tail => simp only [List.isEmpty_cons] at finished; cases finished
-
-
-
+/-- Exact success for a collection read, including the root, its selected
+typing frame, and the ordered child read and remainder. -/
+private theorem readAt_collection_eq_some_iff (language : LanguageDef) (bound : List TypeExpr)
+    (expected : TypeExpr) (kind : CollType) (elements : List Pattern) (rest : Option String)
+    (origin : TypedOrigin) (remaining : List TypedOrigin) (entries : List OutputOrigin)
+    (suffix : List TypedOrigin) :
+    readAt language bound expected (.collection kind elements rest) (origin :: remaining) = some (entries,suffix) ↔
+      rest = none ∧ origin.bound = bound ∧ origin.expected = some expected ∧
+      origin.source.value = .collection kind elements none ∧
+      ∃ frame element children, CollectionReadFrame language kind origin expected frame element ∧
+        readElements language bound element frame kind elements 0 elements remaining = some (children,suffix) ∧
+        entries = ⟨origin,SiteData.here bound expected (.collection kind elements none)⟩ :: children := by
+  constructor
+  · intro accepted
+    cases rest with
+    | some restName =>
+        simp only [readAt,Option.isNone_some, Bool.false_eq_true, ↓reduceIte, ite_self] at accepted
+        cases accepted
+    | none =>
+        simp only [readAt,Option.isNone_none,↓reduceIte] at accepted
+        split at accepted
+        · rename_i header
+          simp only [Bool.and_eq_true,beq_iff_eq] at header
+          obtain ⟨⟨sameBound,sameRole⟩,sameValue⟩ := header
+          refine ⟨rfl,sameBound,sameRole,sameValue,?_⟩
+          cases expected with
+          | collection actual element =>
+              cases same : (actual == kind) with
+              | false => simp only [same] at accepted; cases accepted
+              | true =>
+                  have equality : actual = kind := beq_iff_eq.mp same
+                  subst actual
+                  simp only [same,↓reduceIte,Option.bind_eq_bind,Option.bind_eq_some_iff,
+                    Option.pure_def,Option.some.injEq] at accepted
+                  obtain ⟨⟨children,last⟩,read,finished⟩ := accepted
+                  obtain ⟨rfl,rfl⟩ := Prod.mk.inj finished
+                  exact ⟨_,_,children,.direct element,read,rfl⟩
+          | base category =>
+              cases atOrigin : origin.declaration with
+              | none => simp only [atOrigin] at accepted; cases accepted
+              | some pair =>
+                  obtain ⟨declaration,rule⟩ := pair
+                  simp only [atOrigin] at accepted
+                  split at accepted
+                  · rename_i found
+                    cases readType : bareCollectionElementType? rule kind (.base category) with
+                    | none => simp only [readType] at accepted; cases accepted
+                    | some element =>
+                        obtain ⟨resultType,parameter,bare⟩ :=
+                          (bareCollectionElementType?_eq_some_iff rule kind (.base category) element).mp readType
+                        have equality := TypeExpr.base.inj resultType
+                        subst category
+                        simp only [readType,Option.bind_eq_bind,Option.bind_eq_some_iff,
+                          Option.pure_def,Option.some.injEq] at accepted
+                        obtain ⟨⟨children,last⟩,read,finished⟩ := accepted
+                        obtain ⟨rfl,rfl⟩ := Prod.mk.inj finished
+                        exact ⟨_,_,children,.authored atOrigin (beq_iff_eq.mp found) bare,read,rfl⟩
+                  · cases accepted
+          | arrow _ _ | multiBinder _ =>
+              cases declared : origin.declaration with
+              | none => simp only [declared] at accepted; cases accepted
+              | some pair =>
+                  obtain ⟨declaration,rule⟩ := pair
+                  simp only [declared,bareCollectionElementType?,ite_self] at accepted
+                  cases accepted
+        · cases accepted
+  · rintro ⟨rfl,sameBound,sameRole,sameValue,frame,element,children,admitted,read,rfl⟩
+    cases admitted with
+    | direct =>
+        simp only [readAt,sameBound,sameRole,sameValue,beq_self_eq_true,Bool.and_self,
+          ↓reduceIte,Option.isNone_none,Option.bind_eq_bind,read,Option.bind_some,Option.pure_def]
+    | @authored declaration rule parameter element atOrigin declared bare =>
+        have readType : bareCollectionElementType? rule kind (.base rule.category) = some element :=
+          (bareCollectionElementType?_eq_some_iff rule kind (.base rule.category) element).mpr ⟨rfl,parameter,bare⟩
+        simp only [readAt,sameBound,sameRole,sameValue,beq_self_eq_true,Bool.and_self,
+          ↓reduceIte,Option.isNone_none,atOrigin,declared,readType,Option.bind_eq_bind,
+          read,Option.bind_some,Option.pure_def]
 
 /-- Local value typing is indexed by the role and complete bound context
 stored at the actual original visit. It supplies no output zipper. -/
@@ -14668,57 +14440,54 @@ theorem readAt_target_typed (language : LanguageDef) (free : FreeTypeContext)
   rw [boundRead,valueRead] at localTyping
   exact localTyping
 
+/-- Every successful read of this child consumes an ordered prefix of origins. -/
+private abbrev ReadAtAccounts (language : LanguageDef) (bound : List TypeExpr)
+    (target : Pattern) : Prop :=
+  ∀ expected origins entries suffix,
+    readAt language bound expected target origins = some (entries,suffix) →
+    entries.map OutputOrigin.origin ++ suffix = origins
+
 private theorem readArguments_target_typed
     (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
     (declaration : Nat) (label : String) (allArguments : List Pattern) (arguments : List Pattern) :
     ∀ (parameterRows : List TermParam) (start : Nat) (origins : List TypedOrigin)
       (entries : List OutputOrigin) (suffix : List TypedOrigin),
+      (∀ argument ∈ arguments, ReadAtAccounts language bound argument) →
       LocallyTyped language free origins →
       readArguments language bound declaration label allArguments start arguments parameterRows origins = some (entries,suffix) →
       ArgumentsHaveTypes language free bound arguments parameterRows := by
-  induction arguments with
-  | nil =>
-      intro parameterRows start origins entries suffix typed accepted
-      cases parameterRows with
-      | nil => exact .nil
-      | cons parameter parameterRows => simp only [readArguments] at accepted; cases accepted
-  | cons argument arguments recurse =>
-      intro parameterRows start origins entries suffix typed accepted
-      cases parameterRows with
-      | nil => simp only [readArguments] at accepted; cases accepted
-      | cons parameter parameterRows =>
-          cases representationRead : matchesParameterRepresentation? parameter argument with
-          | false => simp only [readArguments,representationRead] at accepted; cases accepted
-          | true =>
-              simp only [readArguments,representationRead,↓reduceIte] at accepted
-              cases parameterRead : parameterType? parameter with
-              | none => simp only [parameterRead,Option.bind_eq_bind,Option.bind_none] at accepted; cases accepted
-              | some expected =>
-                  simp only [parameterRead,Option.bind_eq_bind,Option.bind_some,
-                    Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
-                  obtain ⟨⟨first,afterFirst⟩,firstRead,⟨⟨later,last⟩,laterRead,finished⟩⟩ := accepted
-                  have firstAccount := readAt_account language argument bound expected origins first afterFirst firstRead
-                  exact .cons ((matchesParameterRepresentation?_eq_true_iff parameter argument).mp representationRead)
-                    parameterRead (readAt_target_typed language free bound expected argument typed firstRead)
-                    (recurse parameterRows (start + 1) afterFirst later last
-                      (locallyTyped_suffix firstAccount typed) laterRead)
+  intro parameters start origins entries suffix childAccount typed accepted
+  revert childAccount typed
+  refine readArguments_induct language bound declaration label allArguments _ ?_ ?_
+    start arguments parameters origins entries suffix accepted
+  · intro _ _ _ _
+    exact .nil
+  · intro _ argument _ parameter _ expected origins first afterFirst _ _ representation parameterRead firstRead recurse childAccount typed
+    have consumed := childAccount argument (.head _) expected origins first afterFirst firstRead
+    exact .cons ((matchesParameterRepresentation?_eq_true_iff parameter argument).mp representation)
+      parameterRead (readAt_target_typed language free bound expected argument typed firstRead)
+      (recurse (fun other member => childAccount other (.tail _ member))
+        (locallyTyped_suffix consumed typed))
 
 private theorem readElements_target_typed
     (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
     (element : TypeExpr) (frame : TypingFrame) (kind : CollType) (allElements : List Pattern) (elements : List Pattern) :
     ∀ (start : Nat) (origins : List TypedOrigin) (entries : List OutputOrigin) (suffix : List TypedOrigin),
+      (∀ item ∈ elements, ReadAtAccounts language bound item) →
       LocallyTyped language free origins →
       readElements language bound element frame kind allElements start elements origins = some (entries,suffix) →
       ElementsHaveType language free bound elements element := by
-  induction elements with
-  | nil => intro start origins entries suffix typed accepted; exact .nil bound element
-  | cons item elements recurse =>
-      intro start origins entries suffix typed accepted
-      simp only [readElements,Option.bind_eq_bind,Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
-      obtain ⟨⟨first,afterFirst⟩,firstRead,⟨⟨later,last⟩,laterRead,finished⟩⟩ := accepted
-      have firstAccount := readAt_account language item bound element origins first afterFirst firstRead
-      exact .cons (readAt_target_typed language free bound element item typed firstRead)
-        (recurse (start + 1) afterFirst later last (locallyTyped_suffix firstAccount typed) laterRead)
+  intro start origins entries suffix childAccount typed accepted
+  revert childAccount typed
+  refine readElements_induct language bound element frame kind allElements _ ?_ ?_
+    start elements origins entries suffix accepted
+  · intro _ _ _ _
+    exact .nil bound element
+  · intro _ item _ origins first afterFirst _ _ firstRead recurse childAccount typed
+    have consumed := childAccount item (.head _) element origins first afterFirst firstRead
+    exact .cons (readAt_target_typed language free bound element item typed firstRead)
+      (recurse (fun other member => childAccount other (.tail _ member))
+        (locallyTyped_suffix consumed typed))
 
 /-- The actual normalization trace supplies local typing for every survivor
 from its independently typed original visit and the checked role reducer. -/
@@ -14742,37 +14511,6 @@ theorem reduceAtTagged_survivors_locallyTyped
   have normalized := reduceAt_hasType checked domains origin.source.original originalTyped.focus_typed
   rw [← valueRead] at normalized
   exact normalized
-
-/-- The finite completed readout carries the complete original survivor
-account, and the removed units/carriers remain separate administrations. -/
-theorem readOutput_original_account
-    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
-    (free : FreeTypeContext) (source : Pattern) (bound : List TypeExpr) (expected : TypeExpr)
-    (entries : List OutputOrigin)
-    (accepted : readOutput language bound expected
-      (reduceAtTagged laws domains language free bound source expected) = some entries) :
-    let trace := reduceAtTagged laws domains language free bound source expected
-    trace.visited.Perm
-      (entries.map OutputOrigin.origin ++ trace.unitRemovals.map AlgebraAdministration.origin ++
-        trace.carrierRemovals.map AlgebraAdministration.origin) ∧
-    ((entries.map OutputOrigin.origin ++ trace.unitRemovals.map AlgebraAdministration.origin ++
-      trace.carrierRemovals.map AlgebraAdministration.origin).map
-        (fun origin => origin.source.address)).Nodup ∧
-    (∀ entry ∈ entries, TypedOrigin.Rooted source entry.origin) := by
-  dsimp only
-  have readAccount := readOutput_account language bound expected _ entries accepted
-  obtain ⟨partition,distinct,rooted⟩ := reduceAtTagged_original_partition laws domains language free source bound expected
-  refine ⟨?_,?_,?_⟩
-  · simpa only [TaggedReduction.partition,← readAccount] using partition
-  · simpa only [TaggedReduction.partition,← readAccount] using distinct
-  · intro entry member
-    apply rooted entry.origin
-    apply List.mem_append_left
-    apply List.mem_append_left
-    rw [← readAccount]
-    exact List.mem_map.mpr ⟨entry,member,rfl⟩
-
-
 
 open Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
 
@@ -14799,6 +14537,12 @@ private theorem suffix_tail {α : Type} {all : List α} {start : Nat} {head : α
   have afterHead := congrArg (List.drop 1) remaining
   simpa only [List.drop_drop,List.drop_succ_cons,List.drop_zero] using afterHead
 
+private theorem object_at_row {rows : List Pattern} {index : Nat} {item : Pattern}
+    (objects : isObjectPatternList rows = true) (atIndex : rows[index]? = some item) :
+    isObjectPattern item = true := by
+  simp only [CanonicalBags.isObjectPatternList_eq_all,List.all_eq_true] at objects
+  exact objects item (List.mem_of_getElem? atIndex)
+
 private theorem readArguments_supported_of
     (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
     (declaration : Nat) (label : String) (allArguments : List Pattern) (allParameters : List TermParam)
@@ -14814,6 +14558,7 @@ private theorem readArguments_supported_of
     ∀ (parameterRows : List TermParam) (start : Nat) (origins : List TypedOrigin)
       (entries : List OutputOrigin) (suffix : List TypedOrigin),
       allArguments.drop start = arguments → allParameters.drop start = parameterRows →
+      (∀ argument ∈ arguments, ReadAtAccounts language bound argument) →
       (∀ argument ∈ arguments, ∀ expected origins entries suffix,
         isObjectPattern argument = true → LocallyTyped language free origins →
         readAt language bound expected argument origins = some (entries,suffix) →
@@ -14821,50 +14566,26 @@ private theorem readArguments_supported_of
       LocallyTyped language free origins →
       readArguments language bound declaration label allArguments start arguments parameterRows origins = some (entries,suffix) →
       ∀ entry ∈ entries, Supported language free bound parentType parent entry := by
-  induction arguments with
-  | nil =>
-      intro parameterRows start origins entries suffix argumentSuffix parameterSuffix each typed accepted entry member
-      cases parameterRows with
-      | nil =>
-          simp only [readArguments,Option.some.injEq] at accepted
-          have empty := congrArg Prod.fst accepted
-          change [] = entries at empty
-          rw [← empty] at member
-          cases member
-      | cons parameter parameterRows => simp only [readArguments] at accepted; cases accepted
-  | cons argument arguments recurse =>
-      intro parameterRows start origins entries suffix argumentSuffix parameterSuffix each typed accepted entry member
-      cases parameterRows with
-      | nil => simp only [readArguments] at accepted; cases accepted
-      | cons parameter parameterRows =>
-          cases representationRead : matchesParameterRepresentation? parameter argument with
-          | false => simp only [readArguments,representationRead] at accepted; cases accepted
-          | true =>
-              simp only [readArguments,representationRead,↓reduceIte] at accepted
-              cases parameterRead : parameterType? parameter with
-              | none => simp only [parameterRead,Option.bind_eq_bind,Option.bind_none] at accepted; cases accepted
-              | some expected =>
-                  simp only [parameterRead,Option.bind_eq_bind,Option.bind_some,
-                    Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
-                  obtain ⟨⟨first,afterFirst⟩,firstRead,⟨⟨later,last⟩,laterRead,finished⟩⟩ := accepted
-                  have entriesEq := congrArg Prod.fst finished
-                  change first.map (fun entry => {entry with site := entry.site.wrapApplication declaration label allArguments start}) ++ later = entries at entriesEq
-                  rw [← entriesEq] at member
-                  rcases List.mem_append.mp member with inFirst | inLater
-                  · obtain ⟨child,childMember,rfl⟩ := List.mem_map.mp inFirst
-                    have atArgument := suffix_head argumentSuffix
-                    have atParameter := suffix_head parameterSuffix
-                    have childObject : isObjectPattern argument = true := by
-                      have all := objects
-                      simp only [CanonicalBags.isObjectPatternList_eq_all,List.all_eq_true] at all
-                      exact all argument (List.mem_of_getElem? atArgument)
-                    obtain ⟨licensed,metadata⟩ := each argument (.head _) expected origins first afterFirst childObject typed firstRead child childMember
-                    exact ⟨outer start argument parameter expected child.site atArgument atParameter parameterRead licensed,metadata⟩
-                  · have firstAccount := readAt_account language argument bound expected origins first afterFirst firstRead
-                    exact recurse parameterRows (start + 1) afterFirst later last
-                      (suffix_tail argumentSuffix) (suffix_tail parameterSuffix)
-                      (fun item itemMember => each item (.tail _ itemMember))
-                      (locallyTyped_suffix firstAccount typed) laterRead entry inLater
+  intro parameters start origins entries suffix argumentSuffix parameterSuffix childAccount each typed accepted
+  revert argumentSuffix parameterSuffix childAccount each typed
+  refine readArguments_induct language bound declaration label allArguments _ ?_ ?_
+    start arguments parameters origins entries suffix accepted
+  · intro _ _ _ _ _ _ _ entry member
+    cases member
+  · intro start argument _ parameter _ expected origins first afterFirst _ _ _ parameterRead firstRead recurse
+      argumentSuffix parameterSuffix childAccount each typed entry member
+    rcases List.mem_append.mp member with inFirst | inLater
+    · obtain ⟨child,childMember,rfl⟩ := List.mem_map.mp inFirst
+      have atArgument := suffix_head argumentSuffix
+      have atParameter := suffix_head parameterSuffix
+      obtain ⟨licensed,metadata⟩ := each argument (.head _) expected origins first afterFirst
+        (object_at_row objects atArgument) typed firstRead child childMember
+      exact ⟨outer start argument parameter expected child.site atArgument atParameter parameterRead licensed,metadata⟩
+    · have consumed := childAccount argument (.head _) expected origins first afterFirst firstRead
+      exact recurse (suffix_tail argumentSuffix) (suffix_tail parameterSuffix)
+        (fun other member => childAccount other (.tail _ member))
+        (fun item itemMember => each item (.tail _ itemMember))
+        (locallyTyped_suffix consumed typed) entry inLater
 
 private theorem readElements_supported_of
     (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
@@ -14878,6 +14599,7 @@ private theorem readElements_supported_of
     (elements : List Pattern) :
     ∀ (start : Nat) (origins : List TypedOrigin) (entries : List OutputOrigin) (suffix : List TypedOrigin),
       allElements.drop start = elements →
+      (∀ item ∈ elements, ReadAtAccounts language bound item) →
       (∀ item ∈ elements, ∀ origins entries suffix,
         isObjectPattern item = true → LocallyTyped language free origins →
         readAt language bound element item origins = some (entries,suffix) →
@@ -14885,34 +14607,24 @@ private theorem readElements_supported_of
       LocallyTyped language free origins →
       readElements language bound element frame kind allElements start elements origins = some (entries,suffix) →
       ∀ entry ∈ entries, Supported language free bound parentType parent entry := by
-  induction elements with
-  | nil =>
-      intro start origins entries suffix elementSuffix each typed accepted entry member
-      simp only [readElements,Option.some.injEq] at accepted
-      have empty := congrArg Prod.fst accepted
-      change [] = entries at empty
-      rw [← empty] at member
-      cases member
-  | cons item elements recurse =>
-      intro start origins entries suffix elementSuffix each typed accepted entry member
-      simp only [readElements,Option.bind_eq_bind,Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
-      obtain ⟨⟨first,afterFirst⟩,firstRead,⟨⟨later,last⟩,laterRead,finished⟩⟩ := accepted
-      have entriesEq := congrArg Prod.fst finished
-      change first.map (fun entry => {entry with site := entry.site.wrapCollection frame kind allElements start}) ++ later = entries at entriesEq
-      rw [← entriesEq] at member
-      rcases List.mem_append.mp member with inFirst | inLater
-      · obtain ⟨child,childMember,rfl⟩ := List.mem_map.mp inFirst
-        have atItem := suffix_head elementSuffix
-        have childObject : isObjectPattern item = true := by
-          have all := objects
-          simp only [CanonicalBags.isObjectPatternList_eq_all,List.all_eq_true] at all
-          exact all item (List.mem_of_getElem? atItem)
-        obtain ⟨licensed,metadata⟩ := each item (.head _) origins first afterFirst childObject typed firstRead child childMember
-        exact ⟨outer start item child.site atItem licensed,metadata⟩
-      · have firstAccount := readAt_account language item bound element origins first afterFirst firstRead
-        exact recurse (start + 1) afterFirst later last (suffix_tail elementSuffix)
-          (fun value valueMember => each value (.tail _ valueMember))
-          (locallyTyped_suffix firstAccount typed) laterRead entry inLater
+  intro start origins entries suffix elementSuffix childAccount each typed accepted
+  revert elementSuffix childAccount each typed
+  refine readElements_induct language bound element frame kind allElements _ ?_ ?_
+    start elements origins entries suffix accepted
+  · intro _ _ _ _ _ _ entry member
+    cases member
+  · intro start item _ origins first afterFirst _ _ firstRead recurse elementSuffix childAccount each typed entry member
+    rcases List.mem_append.mp member with inFirst | inLater
+    · obtain ⟨child,childMember,rfl⟩ := List.mem_map.mp inFirst
+      have atItem := suffix_head elementSuffix
+      obtain ⟨licensed,metadata⟩ := each item (.head _) origins first afterFirst
+        (object_at_row objects atItem) typed firstRead child childMember
+      exact ⟨outer start item child.site atItem licensed,metadata⟩
+    · have consumed := childAccount item (.head _) element origins first afterFirst firstRead
+      exact recurse (suffix_tail elementSuffix)
+        (fun other member => childAccount other (.tail _ member))
+        (fun item member => each item (.tail _ member))
+        (locallyTyped_suffix consumed typed) entry inLater
 
 private theorem after_root_supported
     {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
@@ -14943,49 +14655,60 @@ private theorem readAt_head_supported
   obtain ⟨head,tail,heads,boundRead,roleRead,valueRead⟩ := readAt_header language bound expected target accepted
   have headEq := (List.cons.inj heads).1
   subst head
-  exact ⟨.here rfl object (readAt_target_typed language free bound expected target typed accepted),
-    valueRead.symm,boundRead.symm,roleRead⟩
+  have localTyping := typed origin (.head _) expected roleRead
+  rw [boundRead,valueRead] at localTyping
+  exact ⟨.here rfl object localTyping,valueRead.symm,boundRead.symm,roleRead⟩
 
-/-- The finite reader constructs existing licensed output sites from exact
-recorded roles. Its declaration checks and representation checks are used
-in the proof; no arbitrary typing derivation is identified with a stored row. -/
-theorem readAt_supported (language : LanguageDef) (free : FreeTypeContext) (target : Pattern) :
+private theorem CollectionReadFrame.license_child {language : LanguageDef} {kind : CollType}
+    {origin : TypedOrigin} {expected element : TypeExpr} {frame : TypingFrame}
+    (admitted : CollectionReadFrame language kind origin expected frame element)
+    (free : FreeTypeContext) (bound : List TypeExpr) (elements : List Pattern)
+    (typed : ElementsHaveType language free bound elements element)
+    (objects : isObjectPatternList elements = true) :
+    ∀ index item inner, elements[index]? = some item →
+      Licensed language free OperationalPermissions.all bound element item inner →
+      Licensed language free OperationalPermissions.all bound expected (.collection kind elements none)
+        (inner.wrapCollection frame kind elements index) := by
+  intro index item inner selected licensed
+  have permitted : kind ∈ OperationalPermissions.all.collectionKinds := by
+    cases kind <;> simp [OperationalPermissions.all]
+  cases admitted with
+  | direct => exact .directCollection permitted typed objects selected licensed
+  | authored _ declared bare =>
+      exact .authoredCollection (List.mk_mem_zipIdx_iff_getElem?.mpr declared)
+        bare permitted typed objects selected licensed
+
+/-- One induction gives both the ordered account and the licensed output sites.
+The account holds for every accepted read. Licensing also needs an object
+pattern and independently typed original visits. -/
+private theorem readAt_observations (language : LanguageDef) (target : Pattern) :
     ∀ (bound : List TypeExpr) (expected : TypeExpr) (origins : List TypedOrigin)
       (entries : List OutputOrigin) (suffix : List TypedOrigin),
-      isObjectPattern target = true → LocallyTyped language free origins →
       readAt language bound expected target origins = some (entries,suffix) →
-      ∀ entry ∈ entries, Supported language free bound expected target entry := by
+      (entries.map OutputOrigin.origin ++ suffix = origins) ∧
+      ∀ (free : FreeTypeContext), isObjectPattern target = true → LocallyTyped language free origins →
+        ∀ entry ∈ entries, Supported language free bound expected target entry := by
   induction target using Pattern.inductionOn with
-  | hbvar index =>
-      intro bound expected origins entries suffix object typed accepted
+  | hbvar index | hfvar identifier =>
+      intro bound expected origins entries suffix accepted
       cases origins with
       | nil => simp only [readAt] at accepted; cases accepted
       | cons origin remaining =>
-          have rootSupported := readAt_head_supported language free bound expected (.bvar index) origin remaining object typed accepted
+          have rootSupported := fun free object typed =>
+            readAt_head_supported language free bound expected _ origin remaining object typed accepted
           simp only [readAt] at accepted
           split at accepted
-          · simp only [Option.some.injEq] at accepted
-            exact after_root_supported accepted rootSupported (by intro entry member; cases member)
-          · cases accepted
-  | hfvar identifier =>
-      intro bound expected origins entries suffix object typed accepted
-      cases origins with
-      | nil => simp only [readAt] at accepted; cases accepted
-      | cons origin remaining =>
-          have rootSupported := readAt_head_supported language free bound expected (.fvar identifier) origin remaining object typed accepted
-          simp only [readAt] at accepted
-          split at accepted
-          · simp only [Option.some.injEq] at accepted
-            exact after_root_supported accepted rootSupported (by intro entry member; cases member)
+          · have returned := Option.some.inj accepted
+            exact ⟨after_root_account rfl returned rfl, fun free object typed =>
+              after_root_supported returned (rootSupported free object typed) (by intro _ member; cases member)⟩
           · cases accepted
   | happly label arguments recurse =>
-      intro bound expected origins entries suffix object typed accepted
+      intro bound expected origins entries suffix accepted
       cases origins with
       | nil => simp only [readAt] at accepted; cases accepted
       | cons origin remaining =>
-          have rootSupported := readAt_head_supported language free bound expected (.apply label arguments) origin remaining object typed accepted
-          have remainingTyped := locallyTyped_suffix (first := [origin]) rfl typed
-          simp only [isObjectPattern] at object
+          have rootSupported := fun free object typed =>
+            readAt_head_supported language free bound expected _ origin remaining object typed accepted
           simp only [readAt] at accepted
           split at accepted
           · cases declarationRead : origin.declaration with
@@ -14997,60 +14720,69 @@ theorem readAt_supported (language : LanguageDef) (free : FreeTypeContext) (targ
                 · rename_i rowChecked
                   simp only [Bool.and_eq_true,beq_iff_eq,Bool.not_eq_true'] at rowChecked
                   obtain ⟨⟨⟨declared,labelEq⟩,expectedEq⟩,notBare⟩ := rowChecked
-                  have ordinary : ¬ UsesBareCollection rule := by
-                    intro bare
-                    have yes := (usesBareCollection?_eq_true_iff rule).mpr bare
-                    rw [notBare] at yes
-                    cases yes
                   subst label
                   subst expected
                   simp only [Option.bind_eq_bind,Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
-                  obtain ⟨⟨children,last⟩,childRead,finished⟩ := accepted
+                  obtain ⟨⟨children,last⟩,childRead,returned⟩ := accepted
+                  have childAccount : ∀ argument ∈ arguments, ReadAtAccounts language bound argument :=
+                    fun argument member expected origins entries suffix read =>
+                      (recurse argument member bound expected origins entries suffix read).1
+                  have account := readArguments_account_of language bound declaration rule.label arguments arguments
+                    rule.params 0 remaining children last childAccount childRead
+                  refine ⟨after_root_account rfl returned account, ?_⟩
+                  intro free object typed
+                  have remainingTyped := locallyTyped_suffix (first := [origin]) rfl typed
+                  have ordinary : ¬ UsesBareCollection rule :=
+                    fun bare => Bool.false_ne_true (notBare.symm.trans ((usesBareCollection?_eq_true_iff rule).mpr bare))
                   have argumentsTyped := readArguments_target_typed language free bound declaration rule.label
-                    arguments arguments rule.params 0 remaining children last remainingTyped childRead
+                    arguments arguments rule.params 0 remaining children last childAccount remainingTyped childRead
                   have childrenSupported := readArguments_supported_of language free bound declaration rule.label
-                    arguments rule.params (.base rule.category) (.apply rule.label arguments) object
+                    arguments rule.params (.base rule.category) (.apply rule.label arguments)
+                    (by simpa only [isObjectPattern] using object)
                     (fun index argument parameter parameterType inner selected selectedParameter parameterRead licensed =>
-                      .application (List.mk_mem_zipIdx_iff_getElem?.mpr declared) ordinary argumentsTyped object
+                      .application (List.mk_mem_zipIdx_iff_getElem?.mpr declared) ordinary argumentsTyped
+                        (by simpa only [isObjectPattern] using object)
                         selected selectedParameter parameterRead (.inl rfl) licensed)
-                    arguments rule.params 0 remaining children last rfl rfl
+                    arguments rule.params 0 remaining children last rfl rfl childAccount
                     (fun argument member expected origins entries suffix object typed read =>
-                      recurse argument member bound expected origins entries suffix object typed read)
+                      (recurse argument member bound expected origins entries suffix read).2 free object typed)
                     remainingTyped childRead
-                  exact after_root_supported finished rootSupported childrenSupported
+                  exact after_root_supported returned (rootSupported free object typed) childrenSupported
                 · cases accepted
           · cases accepted
   | hlambda display body recurse =>
-      intro bound expected origins entries suffix object typed accepted
+      intro bound expected origins entries suffix accepted
       cases origins with
       | nil => simp only [readAt] at accepted; cases accepted
       | cons origin remaining =>
-          have rootSupported := readAt_head_supported language free bound expected (.lambda display body) origin remaining object typed accepted
-          have remainingTyped := locallyTyped_suffix (first := [origin]) rfl typed
-          simp only [isObjectPattern] at object
+          have rootSupported := fun free object typed =>
+            readAt_head_supported language free bound expected _ origin remaining object typed accepted
           simp only [readAt] at accepted
           split at accepted
           · cases expected with
             | arrow domain codomain =>
                 simp only [Option.bind_eq_bind,Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
-                obtain ⟨⟨children,last⟩,childRead,finished⟩ := accepted
-                apply after_root_supported finished rootSupported
+                obtain ⟨⟨children,last⟩,childRead,returned⟩ := accepted
+                have observed := recurse (domain :: bound) codomain remaining children last childRead
+                refine ⟨after_root_account rfl returned (by rw [wrapped_origins]; exact observed.1), ?_⟩
+                intro free object typed
+                apply after_root_supported returned (rootSupported free object typed)
                 intro entry member
                 obtain ⟨child,childMember,rfl⟩ := List.mem_map.mp member
-                obtain ⟨licensed,metadata⟩ := recurse (domain :: bound) codomain remaining children last object remainingTyped childRead child childMember
+                obtain ⟨licensed,metadata⟩ := observed.2 free (by simpa only [isObjectPattern] using object)
+                  (locallyTyped_suffix (first := [origin]) rfl typed) child childMember
                 exact ⟨.lambda rfl licensed,metadata⟩
             | base category => cases accepted
             | collection kind element => cases accepted
             | multiBinder domain => cases accepted
           · cases accepted
   | hmultiLambda arity displays body recurse =>
-      intro bound expected origins entries suffix object typed accepted
+      intro bound expected origins entries suffix accepted
       cases origins with
       | nil => simp only [readAt] at accepted; cases accepted
       | cons origin remaining =>
-          have rootSupported := readAt_head_supported language free bound expected (.multiLambda arity displays body) origin remaining object typed accepted
-          have remainingTyped := locallyTyped_suffix (first := [origin]) rfl typed
-          simp only [isObjectPattern] at object
+          have rootSupported := fun free object typed =>
+            readAt_head_supported language free bound expected _ origin remaining object typed accepted
           simp only [readAt] at accepted
           split at accepted
           · cases expected with
@@ -15058,11 +14790,15 @@ theorem readAt_supported (language : LanguageDef) (free : FreeTypeContext) (targ
                 cases domain with
                 | multiBinder domain =>
                     simp only [Option.bind_eq_bind,Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
-                    obtain ⟨⟨children,last⟩,childRead,finished⟩ := accepted
-                    apply after_root_supported finished rootSupported
+                    obtain ⟨⟨children,last⟩,childRead,returned⟩ := accepted
+                    have observed := recurse (List.replicate arity domain ++ bound) codomain remaining children last childRead
+                    refine ⟨after_root_account rfl returned (by rw [wrapped_origins]; exact observed.1), ?_⟩
+                    intro free object typed
+                    apply after_root_supported returned (rootSupported free object typed)
                     intro entry member
                     obtain ⟨child,childMember,rfl⟩ := List.mem_map.mp member
-                    obtain ⟨licensed,metadata⟩ := recurse (List.replicate arity domain ++ bound) codomain remaining children last object remainingTyped childRead child childMember
+                    obtain ⟨licensed,metadata⟩ := observed.2 free (by simpa only [isObjectPattern] using object)
+                      (locallyTyped_suffix (first := [origin]) rfl typed) child childMember
                     exact ⟨.multiLambda rfl licensed,metadata⟩
                 | base category => cases accepted
                 | collection kind element => cases accepted
@@ -15072,108 +14808,116 @@ theorem readAt_supported (language : LanguageDef) (free : FreeTypeContext) (targ
             | multiBinder domain => cases accepted
           · cases accepted
   | hsubst body replacement bodyIH replacementIH =>
-      intro bound expected origins entries suffix object typed accepted
-      simp only [isObjectPattern,Bool.false_eq_true] at object
+      intro bound expected origins entries suffix accepted
+      cases origins <;> simp only [readAt,ite_self] at accepted <;> cases accepted
   | hcollection kind elements rest recurse =>
-      intro bound expected origins entries suffix object typed accepted
-      have shape := object
-      simp only [isObjectPattern,Bool.and_eq_true] at shape
-      have noTail := Option.isNone_iff_eq_none.mp shape.1
-      subst rest
+      intro bound expected origins entries suffix accepted
       cases origins with
       | nil => simp only [readAt] at accepted; cases accepted
       | cons origin remaining =>
-          have rootSupported := readAt_head_supported language free bound expected (.collection kind elements none) origin remaining object typed accepted
+          obtain ⟨rfl,_,_,_,frame,element,children,admitted,childRead,rfl⟩ :=
+            (readAt_collection_eq_some_iff language bound expected kind elements rest
+              origin remaining entries suffix).mp accepted
+          have childAccount : ∀ item ∈ elements, ReadAtAccounts language bound item :=
+            fun item member expected origins entries suffix read =>
+              (recurse item member bound expected origins entries suffix read).1
+          have account := readElements_account_of language bound element frame kind elements elements
+            0 remaining children suffix (fun item member => childAccount item member element) childRead
+          refine ⟨after_root_account rfl rfl account, ?_⟩
+          intro free object typed
+          have rootSupported := readAt_head_supported language free bound expected
+            (.collection kind elements none) origin remaining object typed accepted
           have remainingTyped := locallyTyped_suffix (first := [origin]) rfl typed
-          simp only [readAt] at accepted
-          split at accepted
-          · simp only [Option.isNone_none,↓reduceIte] at accepted
-            cases expected with
-            | collection actual element =>
-                cases same : (actual == kind) with
-                | false => simp only [same] at accepted; cases accepted
-                | true =>
-                    have sameKind : actual = kind := (beq_iff_eq.mp same)
-                    subst actual
-                    simp only [same,↓reduceIte,Option.bind_eq_bind,Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
-                    obtain ⟨⟨children,last⟩,childRead,finished⟩ := accepted
-                    have elementsTyped := readElements_target_typed language free bound element (.directCollection kind)
-                      kind elements elements 0 remaining children last remainingTyped childRead
-                    have childrenSupported := readElements_supported_of language free bound element (.directCollection kind)
-                      kind elements (.collection kind element) (.collection kind elements none) shape.2
-                      (fun index item inner selected licensed => .directCollection
-                        (by cases kind <;> simp [OperationalPermissions.all]) elementsTyped shape.2 selected licensed)
-                      elements 0 remaining children last rfl
-                      (fun item member origins entries suffix object typed read =>
-                        recurse item member bound element origins entries suffix object typed read)
-                      remainingTyped childRead
-                    exact after_root_supported finished rootSupported childrenSupported
-            | base category =>
-                cases declarationRead : origin.declaration with
-                | none => simp only [declarationRead] at accepted; cases accepted
-                | some pair =>
-                    obtain ⟨declaration,rule⟩ := pair
-                    simp only [declarationRead] at accepted
-                    split at accepted
-                    · rename_i rowChecked
-                      have declared : language.terms[declaration]? = some rule := beq_iff_eq.mp rowChecked
-                      cases elementRead : bareCollectionElementType? rule kind (.base category) with
-                      | none => simp only [elementRead] at accepted; cases accepted
-                      | some element =>
-                          obtain ⟨expectedEq,parameter,parametersEq⟩ :=
-                            (bareCollectionElementType?_eq_some_iff rule kind (.base category) element).mp elementRead
-                          have categoryEq : category = rule.category := TypeExpr.base.inj expectedEq
-                          subst category
-                          simp only [elementRead,Option.bind_eq_bind,Option.bind_eq_some_iff,Option.pure_def,Option.some.injEq] at accepted
-                          obtain ⟨⟨children,last⟩,childRead,finished⟩ := accepted
-                          have elementsTyped := readElements_target_typed language free bound element (.authoredCollection declaration)
-                            kind elements elements 0 remaining children last remainingTyped childRead
-                          have childrenSupported := readElements_supported_of language free bound element (.authoredCollection declaration)
-                            kind elements (.base rule.category) (.collection kind elements none) shape.2
-                            (fun index item inner selected licensed => .authoredCollection
-                              (List.mk_mem_zipIdx_iff_getElem?.mpr declared) parametersEq
-                              (by cases kind <;> simp [OperationalPermissions.all]) elementsTyped shape.2 selected licensed)
-                            elements 0 remaining children last rfl
-                            (fun item member origins entries suffix object typed read =>
-                              recurse item member bound element origins entries suffix object typed read)
-                            remainingTyped childRead
-                          exact after_root_supported finished rootSupported childrenSupported
-                    · cases accepted
-            | arrow domain codomain =>
-                cases declarationRead : origin.declaration with
-                | none => simp only [declarationRead] at accepted; cases accepted
-                | some pair =>
-                    obtain ⟨declaration,rule⟩ := pair
-                    simp only [declarationRead] at accepted
-                    split at accepted
-                    · have impossible : bareCollectionElementType? rule kind (.arrow domain codomain) = none := by
-                        cases actual : bareCollectionElementType? rule kind (.arrow domain codomain) with
-                        | none => rfl
-                        | some element =>
-                            have wrong := (bareCollectionElementType?_eq_some_iff rule kind (.arrow domain codomain) element).mp actual
-                            cases wrong.1
-                      simp only [impossible] at accepted
-                      cases accepted
-                    · cases accepted
-            | multiBinder domain =>
-                cases declarationRead : origin.declaration with
-                | none => simp only [declarationRead] at accepted; cases accepted
-                | some pair =>
-                    obtain ⟨declaration,rule⟩ := pair
-                    simp only [declarationRead] at accepted
-                    split at accepted
-                    · have impossible : bareCollectionElementType? rule kind (.multiBinder domain) = none := by
-                        cases actual : bareCollectionElementType? rule kind (.multiBinder domain) with
-                        | none => rfl
-                        | some element =>
-                            have wrong := (bareCollectionElementType?_eq_some_iff rule kind (.multiBinder domain) element).mp actual
-                            cases wrong.1
-                      simp only [impossible] at accepted
-                      cases accepted
-                    · cases accepted
-          · cases accepted
+          have objects : isObjectPatternList elements = true := by
+            simpa only [isObjectPattern,Option.isNone_none,Bool.true_and] using object
+          have childrenTyped := readElements_target_typed language free bound element frame
+            kind elements elements 0 remaining children suffix childAccount remainingTyped childRead
+          have liftChild := admitted.license_child free bound elements childrenTyped objects
+          exact after_root_supported (suffix := suffix) rfl rootSupported
+            (readElements_supported_of language free bound element frame kind elements expected
+              (.collection kind elements none) objects liftChild elements 0 remaining children suffix rfl childAccount
+              (fun item member origins entries suffix object typed read =>
+                (recurse item member bound element origins entries suffix read).2 free object typed)
+              remainingTyped childRead)
 
+/-- Every successful subtree read consumes exactly its original prefix.
+Neither missing entries nor equal values allow a source visit to be reused. -/
+theorem readAt_account (language : LanguageDef) (target : Pattern) :
+    ∀ (bound : List TypeExpr) (expected : TypeExpr) (origins : List TypedOrigin)
+      (entries : List OutputOrigin) (suffix : List TypedOrigin),
+      readAt language bound expected target origins = some (entries,suffix) →
+        entries.map OutputOrigin.origin ++ suffix = origins := by
+  intro bound expected origins entries suffix accepted
+  exact (readAt_observations language target bound expected origins entries suffix accepted).1
 
+/-- A complete read returns exactly the entries of a subtree read with no suffix. -/
+private theorem readOutput_eq_some_iff (language : LanguageDef) (bound : List TypeExpr)
+    (expected : TypeExpr) (trace : TaggedReduction) (entries : List OutputOrigin) :
+    readOutput language bound expected trace = some entries ↔
+      readAt language bound expected trace.target trace.survivors = some (entries,[]) := by
+  constructor
+  · intro accepted
+    simp only [readOutput,Option.bind_eq_bind,Option.bind_eq_some_iff] at accepted
+    obtain ⟨⟨actual,suffix⟩,read,finished⟩ := accepted
+    cases suffix with
+    | nil =>
+        simp only [List.isEmpty_nil,↓reduceIte,Option.some.injEq] at finished
+        subst entries
+        exact read
+    | cons head tail => simp only [List.isEmpty_cons] at finished; cases finished
+  · intro read
+    simp only [readOutput,read,Option.bind_eq_bind,Option.bind_some,List.isEmpty_nil,↓reduceIte]
+
+/-- A complete readout accounts for the entire supplied survivor stream,
+with no hidden suffix and no origin reconstructed from equal output values. -/
+theorem readOutput_account (language : LanguageDef) (bound : List TypeExpr) (expected : TypeExpr)
+    (trace : TaggedReduction) (entries : List OutputOrigin)
+    (accepted : readOutput language bound expected trace = some entries) :
+    entries.map OutputOrigin.origin = trace.survivors := by
+  have read := (readOutput_eq_some_iff language bound expected trace entries).mp accepted
+  simpa only [List.append_nil] using
+    readAt_account language trace.target bound expected trace.survivors entries [] read
+
+/-- The finite completed readout carries the complete original survivor
+account, and the removed units/carriers remain separate administrations. -/
+theorem readOutput_original_account
+    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+    (free : FreeTypeContext) (source : Pattern) (bound : List TypeExpr) (expected : TypeExpr)
+    (entries : List OutputOrigin)
+    (accepted : readOutput language bound expected
+      (reduceAtTagged laws domains language free bound source expected) = some entries) :
+    let trace := reduceAtTagged laws domains language free bound source expected
+    trace.visited.Perm
+      (entries.map OutputOrigin.origin ++ trace.unitRemovals.map AlgebraAdministration.origin ++
+        trace.carrierRemovals.map AlgebraAdministration.origin) ∧
+    ((entries.map OutputOrigin.origin ++ trace.unitRemovals.map AlgebraAdministration.origin ++
+      trace.carrierRemovals.map AlgebraAdministration.origin).map
+        (fun origin => origin.source.address)).Nodup ∧
+    (∀ entry ∈ entries, TypedOrigin.Rooted source entry.origin) := by
+  dsimp only
+  have readAccount := readOutput_account language bound expected _ entries accepted
+  obtain ⟨partition,distinct,rooted⟩ := reduceAtTagged_original_partition laws domains language free source bound expected
+  refine ⟨?_,?_,?_⟩
+  · simpa only [TaggedReduction.partition,← readAccount] using partition
+  · simpa only [TaggedReduction.partition,← readAccount] using distinct
+  · intro entry member
+    apply rooted entry.origin
+    apply List.mem_append_left
+    apply List.mem_append_left
+    rw [← readAccount]
+    exact List.mem_map.mpr ⟨entry,member,rfl⟩
+
+/-- The finite reader constructs existing licensed output sites from exact
+recorded roles. Its declaration checks and representation checks are used
+in the proof; no arbitrary typing derivation is identified with a stored row. -/
+theorem readAt_supported (language : LanguageDef) (free : FreeTypeContext) (target : Pattern) :
+    ∀ (bound : List TypeExpr) (expected : TypeExpr) (origins : List TypedOrigin)
+      (entries : List OutputOrigin) (suffix : List TypedOrigin),
+      isObjectPattern target = true → LocallyTyped language free origins →
+      readAt language bound expected target origins = some (entries,suffix) →
+      ∀ entry ∈ entries, Supported language free bound expected target entry := by
+  intro bound expected origins entries suffix object typed accepted
+  exact (readAt_observations language target bound expected origins entries suffix accepted).2 free object typed
 
 /-- Successful complete readout yields actual licensed output occurrences,
 not just endpoint typings. Structural permission remains independently
@@ -15184,14 +14928,8 @@ theorem readOutput_supported (language : LanguageDef) (free : FreeTypeContext)
     (typed : LocallyTyped language free trace.survivors)
     (accepted : readOutput language bound expected trace = some entries) :
     ∀ entry ∈ entries, Supported language free bound expected trace.target entry := by
-  simp only [readOutput,Option.bind_eq_bind,Option.bind_eq_some_iff] at accepted
-  obtain ⟨⟨actual,suffix⟩,read,finished⟩ := accepted
-  cases suffix with
-  | nil =>
-      simp only [List.isEmpty_nil,↓reduceIte,Option.some.injEq] at finished
-      subst entries
-      exact readAt_supported language free trace.target bound expected trace.survivors actual [] object typed read
-  | cons head tail => simp only [List.isEmpty_cons] at finished; cases finished
+  have read := (readOutput_eq_some_iff language bound expected trace entries).mp accepted
+  exact readAt_supported language free trace.target bound expected trace.survivors entries [] object typed read
 
 /-- The source-normalization path earns object formation and the original
 visits earn local value typing. The reader then transports every returned

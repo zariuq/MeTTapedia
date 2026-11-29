@@ -28,7 +28,11 @@ spaceMatch), we use a **pairs witness**:
 `PrologEval` appears in the *conclusion* of `h_each` — a positive position — so Lean's
 strict positivity checker accepts this without a `mutual` block.
 
-## Cut semantics
+## Cut signals in the pattern-level evaluator
+
+These rules characterize the PeTTa translation fixtures. In the typed
+Prolog runtime, predicate and meta-call entry capture the cut delimiter
+and disjunction is transparent. See `Logic.LP.RuntimeScopedCommit`.
 
 | Context | Cut behavior |
 |---------|-------------|

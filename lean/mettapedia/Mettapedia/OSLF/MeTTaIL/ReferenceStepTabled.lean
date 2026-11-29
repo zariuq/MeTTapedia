@@ -54,15 +54,16 @@ def tableStepsAt (table : List Entry) (redex : Pattern) : List (Witness × Patte
     | some rule =>
         (matchPatternForRule language rule redex).flatMap fun initial =>
           (presentedPremisesAt relEnv language present (tableStepper table) (captureSites rule) initial
-            rule.premises).map fun entry =>
-              (.rule index initial entry.1, applyBindingsScoped (captureSites rule) entry.2 0 rule.right)
+            rule.premises).filterMap fun entry =>
+              (ruleReduct? rule entry.2).map fun target => (.rule index initial entry.1, target)
 
 /-- The children a premise asks about: the listed presentations of a step premise's child. -/
 def premiseRequests (sites : Pattern) : Bindings → Premise → List Pattern
   | bindings, .forAll collection parameter body =>
       match bindings.lookup collection with
       | some (.collection _ elements none) =>
-          elements.flatMap fun element => premiseRequests sites (bindParameter bindings parameter element) body
+          elements.flatMap fun element =>
+            premiseRequests (bodySites sites collection parameter) (bindParameter bindings parameter element) body
       | _ => []
   | bindings, premise =>
       if isBase premise = true then []
@@ -184,9 +185,9 @@ theorem tableStepsAt_sound {table : List Entry}
   split at rest
   · simp at rest
   · rename_i rule found
-    simp only [List.mem_flatMap, List.mem_map, Prod.mk.injEq] at rest
-    obtain ⟨initial, matched, ⟨witnesses, final⟩, premisesMember, rfl, rfl⟩ := rest
-    exact .presentedRule found matched (presentedPremisesValid_of_mem (tableStepper_sound valid) premisesMember)
+    simp only [List.mem_flatMap, List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq] at rest
+    obtain ⟨initial, matched, ⟨witnesses, final⟩, premisesMember, reduct, reduced, rfl, rfl⟩ := rest
+    exact .presentedRule found matched (presentedPremisesValid_of_mem (tableStepper_sound valid) premisesMember) reduced
 
 theorem tableRound_sound {table : List Entry}
     (valid : TableValid (relEnv := relEnv) (language := language) (present := present) table) (todo : List Pattern) :
@@ -305,11 +306,11 @@ theorem premise_tabled {table : List Entry} {todo : List Pattern} {size : ℕ}
     | @presentedForAll _ _ _ _ _ _ kind elements bodies found bodiesValid =>
       simp only [premiseRequests, found, List.mem_flatMap] at asked
       have each : ∀ {elements' : List Pattern} {bodies' : List Witness},
-          ForAllValid relEnv language sites bindings parameter body elements' bodies' (.presented present) →
+          ForAllValid relEnv language (bodySites sites collection parameter) bindings parameter body elements' bodies' (.presented present) →
           (∀ witness ∈ bodies', sizeOf witness < size) → (∀ element ∈ elements', element ∈ elements) →
           ∃ chosen, List.Forall₂ (fun element choice => ∃ other, (choice, other) ∈
-            presentedPremiseAt relEnv language present (tableStepper table) sites (bindParameter bindings parameter element)
-              body) elements' chosen := by
+            presentedPremiseAt relEnv language present (tableStepper table) (bodySites sites collection parameter)
+              (bindParameter bindings parameter element) body) elements' chosen := by
         intro elements' bodies' bodiesValid' small' inside
         induction elements' generalizing bodies' with
         | nil => exact ⟨[], .nil⟩
@@ -419,7 +420,7 @@ theorem table_complete {table : List Entry} {todo : List Pattern}
     simp only [Stable, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at stable
     obtain ⟨closed, kept⟩ := stable
     cases valid with
-    | @presentedRule _ _ index rule initial final witnesses found matched premises =>
+    | @presentedRule _ _ _ index rule initial final witnesses found matched premises reduct =>
       have children : ∀ (witness : Witness), sizeOf witness < size → ∀ {redex target : Pattern}, redex ∈ todo →
           StepValid relEnv language redex witness target (.presented present) →
             ∃ witness', (witness', target) ∈ tableStepper table redex := by
@@ -445,12 +446,12 @@ theorem table_complete {table : List Entry} {todo : List Pattern}
         by_contra outside
         rw [List.getElem?_eq_none (by omega)] at found
         cases found
-      have stepMember : (Witness.rule index initial witnesses', applyBindingsScoped (captureSites rule) final 0 rule.right) ∈
+      have stepMember : (Witness.rule index initial witnesses', target) ∈
           tableStepsAt relEnv language present table redex := by
         simp only [tableStepsAt, List.mem_flatMap, List.mem_range]
         refine ⟨index, indexBound, ?_⟩
-        simp only [found, List.mem_flatMap, List.mem_map, Prod.mk.injEq]
-        exact ⟨initial, matched, (witnesses', final), listed, rfl, rfl⟩
+        simp only [found, List.mem_flatMap, List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq]
+        exact ⟨initial, matched, (witnesses', final), listed, target, reduct, rfl, rfl⟩
       obtain ⟨entry, inside, sameKey⟩ := List.any_eq_true.mp (kept _ (mem_tableRound visited stepMember))
       simp only [Entry.key, beq_iff_eq, Prod.mk.injEq] at sameKey
       obtain ⟨sameRedex, sameRule, sameTarget⟩ := sameKey

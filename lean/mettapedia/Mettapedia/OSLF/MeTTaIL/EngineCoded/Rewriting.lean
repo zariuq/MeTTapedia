@@ -4,14 +4,22 @@ import Mettapedia.OSLF.MeTTaIL.EngineCoded.Premises
 # The executable rule engine computed on codes
 
 `rewriteAt base language fuel term` lists the reducts of a term justified within a
-contextual depth. A premise that asks the step itself reduces a source built from
-the bindings of the earlier premises, so the reducts at depth `fuel + 1` are a
-dialogue with depth `fuel`: in round `r` every rule instance still running asks
-for the reducts of its `r`-th premise's source, and the answers extend its
-bindings (`processRound`). After as many rounds as the longest premise list, the
-instances are the complete premise derivations, and their reducts are the
-reducts of the term (`rewriteAt_succ_eq`). With a base evaluator computable on
-codes, the engine is computable on codes (`rewriteAt_computable`).
+contextual depth. A premise that asks the step itself asks about terms built from
+the bindings it extends (`contextualQuestions`): a step premise asks about its
+instantiated source, and a quantified premise asks what its body asks at each
+element of its collection. A premise evaluated against any stepper that agrees
+with another on these questions gives the same result (`premiseStepUsing_congr`).
+
+So the reducts at depth `fuel + 1` are a dialogue with depth `fuel`: in round `r`
+every rule instance still running asks what the `r`-th premise of its rule asks,
+all the questions of the round are answered together, and every instance passes
+its premise reading its answers from the round's table (`advance`). When every
+instance depends on its stepper only through its questions, the instances after
+`r` rounds are the ones the stepper itself leads to (`instancesAfter_rounds`).
+After as many rounds as the longest premise list, the instances are the complete
+premise derivations, and their reducts are the reducts of the term
+(`rewriteAt_succ_eq`). With a base evaluator computable on codes, the engine is
+computable on codes (`rewriteAt_computable`).
 -/
 
 set_option autoImplicit false
@@ -23,44 +31,13 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (bindParameter)
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule)
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution (applyBindingsForRule)
 open Mettapedia.OSLF.MeTTaIL.PatternCode
 open CodeComputable
 
-/-! ## One premise -/
-
-/-- The source and target of a premise that asks the step itself. -/
-def recursiveOf : Premise → Option (Pattern × Pattern)
-  | .congruence source target => some (source, target)
-  | .scopedStep step => if step.binders.isEmpty then some (step.source, step.target) else none
-  | _ => none
-
-/-- A premise answered without the step. -/
-def directOf (base : BasePremiseEvaluator) (language : LanguageDef) (premise : Premise) (bindings : Bindings) :
-    List Bindings :=
-  match premise with
-  | .congruence _ _ => []
-  | .scopedStep _ => []
-  | other => base language bindings other
-
-/-- Bindings extended by the reducts of a premise's source that match its target. -/
-def extendBy (bindings : Bindings) (target : Pattern) (candidates : List Pattern) : List Bindings :=
-  candidates.flatMap fun candidate => (matchPattern target candidate).filterMap (mergeBindings bindings)
-
-theorem premiseStepUsing_eq (base : BasePremiseEvaluator) (language : LanguageDef)
-    (recursive : Pattern → List Pattern) (bindings : Bindings) (premise : Premise) :
-    premiseStepUsing base language recursive bindings premise =
-      Option.casesOn (motive := fun _ => List Bindings) (recursiveOf premise)
-        (directOf base language premise bindings)
-        fun step => extendBy bindings step.2 (recursive (Match.applyBindings bindings step.1)) := by
-  cases premise with
-  | scopedStep step =>
-      by_cases empty : step.binders.isEmpty
-      · simp [premiseStepUsing, recursiveOf, extendBy, empty]
-      · simp [premiseStepUsing, recursiveOf, directOf, empty]
-  | congruence source target => simp [premiseStepUsing, recursiveOf, extendBy]
-  | _ => rfl
+/-! ## Premise lists -/
 
 theorem premisesUsing_append (base : BasePremiseEvaluator) (language : LanguageDef)
     (recursive : Pattern → List Pattern) : ∀ (first second : List Premise) (bindings : Bindings),
@@ -103,110 +80,43 @@ theorem countAt_computable (language : LanguageDef) : CodeComputable (countAt la
     simp only [countAt, ruleAt, List.getD_eq_getElem?_getD, List.getElem?_map]
     cases language.rewrites[index]? <;> rfl
 
-theorem recAt_computable (language : LanguageDef) :
-    CodeComputable fun input : ℕ × ℕ => recursiveOf (premiseAt language input.1 input.2) :=
-  (list_getD none (list_getD [] (const (language.rewrites.map fun rule => rule.premises.map recursiveOf)) fst)
-    snd).of_eq fun input => by
-      simp only [premiseAt, ruleAt, List.getD_eq_getElem?_getD, List.getElem?_map]
-      cases language.rewrites[input.1]? with
-      | none => rfl
-      | some rule =>
-          simp only [Option.map_some, Option.getD_some, List.getElem?_map]
-          cases rule.premises[input.2]? <;> rfl
+/-- **Evaluating the rule at a position is computable on codes** when evaluating every rule is. -/
+theorem atRule_computable {γ δ : Type} [Coded γ] [Coded δ] (language : LanguageDef)
+    {evaluate : RewriteRule → γ → δ} (computable : ∀ rule, CodeComputable (evaluate rule)) :
+    CodeComputable fun input : ℕ × γ => evaluate (ruleAt language input.1) input.2 := by
+  refine (tableOr_computable (computable noRule) (language.rewrites.map evaluate) (fun f member => ?_)).of_eq
+    fun input => ?_
+  · obtain ⟨rule, _, rfl⟩ := List.mem_map.mp member
+    exact computable rule
+  · simp only [ruleAt, List.getD_eq_getElem?_getD, List.getElem?_map]
+    cases language.rewrites[input.1]? <;> rfl
 
-theorem directAt_computable (base : BasePremiseEvaluator) (language : LanguageDef)
-    (hBase : ∀ premise, CodeComputable fun bindings : Bindings => base language bindings premise) :
-    CodeComputable fun input : ℕ × ℕ × Bindings =>
-      directOf base language (premiseAt language input.1 input.2.1) input.2.2 := by
-  have direct : ∀ premise, CodeComputable (directOf base language premise) := by
-    intro premise
-    cases premise with
-    | congruence => exact (const []).of_eq fun _ => rfl
-    | scopedStep => exact (const []).of_eq fun _ => rfl
-    | freshness condition => exact hBase _
-    | relationQuery relation arguments => exact hBase _
-    | forAll collection parameter body => exact hBase _
-  have perRule : ∀ rule : RewriteRule, CodeComputable fun input : ℕ × Bindings =>
-      directOf base language (rule.premises.getD input.1 noPremise) input.2 := by
+/-- **Evaluating the premise at a position is computable on codes** when evaluating every premise of every rule
+is. -/
+theorem atPremise_computable {γ δ : Type} [Coded γ] [Coded δ] (language : LanguageDef)
+    {evaluate : RewriteRule → Premise → γ → δ} (computable : ∀ rule premise, CodeComputable (evaluate rule premise)) :
+    CodeComputable fun input : ℕ × ℕ × γ =>
+      evaluate (ruleAt language input.1) (premiseAt language input.1 input.2.1) input.2.2 := by
+  have perRule : ∀ rule : RewriteRule, CodeComputable fun input : ℕ × γ =>
+      evaluate rule (rule.premises.getD input.1 noPremise) input.2 := by
     intro rule
-    refine (tableOr_computable (direct noPremise) (rule.premises.map (directOf base language))
+    refine (tableOr_computable (computable rule noPremise) (rule.premises.map (evaluate rule))
       (fun f member => ?_)).of_eq fun input => ?_
     · obtain ⟨premise, _, rfl⟩ := List.mem_map.mp member
-      exact direct premise
+      exact computable rule premise
     · simp only [List.getD_eq_getElem?_getD, List.getElem?_map]
       cases rule.premises[input.1]? <;> rfl
-  refine (tableOr_computable (perRule noRule) (language.rewrites.map fun rule input =>
-    directOf base language (rule.premises.getD input.1 noPremise) input.2) (fun f member => ?_)).of_eq
-    fun input => ?_
-  · obtain ⟨rule, _, rfl⟩ := List.mem_map.mp member
-    exact perRule rule
-  · simp only [premiseAt, ruleAt, List.getD_eq_getElem?_getD, List.getElem?_map]
-    cases language.rewrites[input.1]? <;> rfl
+  exact (atRule_computable language perRule).of_eq fun _ => rfl
 
 theorem matchAt_computable (language : LanguageDef) :
-    CodeComputable fun input : ℕ × Pattern => matchPatternForRule language (ruleAt language input.1) input.2 := by
-  refine (tableOr_computable (matchPatternForRule_computable language noRule)
-    (language.rewrites.map fun rule term => matchPatternForRule language rule term) (fun f member => ?_)).of_eq
-    fun input => ?_
-  · obtain ⟨rule, _, rfl⟩ := List.mem_map.mp member
-    exact matchPatternForRule_computable language rule
-  · simp only [ruleAt, List.getD_eq_getElem?_getD, List.getElem?_map]
-    cases language.rewrites[input.1]? <;> rfl
+    CodeComputable fun input : ℕ × Pattern => matchPatternForRule language (ruleAt language input.1) input.2 :=
+  atRule_computable language (evaluate := fun rule term => matchPatternForRule language rule term)
+    (matchPatternForRule_computable language)
 
 theorem reductAt_computable (language : LanguageDef) :
-    CodeComputable fun input : ℕ × Bindings => applyBindingsForRule language (ruleAt language input.1) input.2 := by
-  refine (tableOr_computable (applyBindingsForRule_computable language noRule)
-    (language.rewrites.map fun rule bindings => applyBindingsForRule language rule bindings)
-    (fun f member => ?_)).of_eq fun input => ?_
-  · obtain ⟨rule, _, rfl⟩ := List.mem_map.mp member
-    exact applyBindingsForRule_computable language rule
-  · simp only [ruleAt, List.getD_eq_getElem?_getD, List.getElem?_map]
-    cases language.rewrites[input.1]? <;> rfl
-
-/-! ## One depth as rounds of questions -/
-
-/-- The rule instances that match a term: the position of each rule with the bindings of its left side. -/
-def matchesOf (language : LanguageDef) (term : Pattern) : List (ℕ × Bindings) :=
-  (List.range language.rewrites.length).flatMap fun index =>
-    (matchPatternForRule language (ruleAt language index) term).map fun bindings => (index, bindings)
-
-/-- What a rule instance asks in a round: the source of its premise there, with its bindings applied, when that
-premise asks the step itself. Any other premise asks a placeholder whose answer is not used. -/
-def questionOf (language : LanguageDef) (round : ℕ) (item : ℕ × Bindings) : Pattern :=
-  Option.casesOn (motive := fun _ => Pattern) (recursiveOf (premiseAt language item.1 round)) (.bvar 0)
-    fun step => Match.applyBindings item.2 step.1
-
-/-- A rule instance passes its premise of a round, given the answer to its question; an instance whose premises
-are all passed stays as it is. -/
-def passOf (base : BasePremiseEvaluator) (language : LanguageDef) (round : ℕ) (item : ℕ × Bindings)
-    (answer : List Pattern) : List (ℕ × Bindings) :=
-  if round < countAt language item.1 then
-    (Option.casesOn (motive := fun _ => List Bindings) (recursiveOf (premiseAt language item.1 round))
-      (directOf base language (premiseAt language item.1 round) item.2)
-      fun step => extendBy item.2 step.2 answer).map fun bindings => (item.1, bindings)
-  else [item]
-
-/-- One round: every rule instance passes its premise with the answer to its own question. -/
-def advance (base : BasePremiseEvaluator) (language : LanguageDef) (round : ℕ) (items : List (ℕ × Bindings))
-    (answers : List (List Pattern)) : List (ℕ × Bindings) :=
-  (List.zipWith (passOf base language round) items answers).flatten
-
-/-- The rule instances after the rounds answered so far. -/
-def instancesAfter (base : BasePremiseEvaluator) (language : LanguageDef) (term : Pattern)
-    (answers : List (List (List Pattern))) : List (ℕ × Bindings) :=
-  (answers.foldl (fun progress round => (progress.1 + 1, advance base language progress.1 progress.2 round))
-    (0, matchesOf language term)).2
-
-/-- The questions of the next round. -/
-def askOf (base : BasePremiseEvaluator) (language : LanguageDef) (term : Pattern)
-    (answers : List (List (List Pattern))) : List Pattern :=
-  (instancesAfter base language term answers).map (questionOf language answers.length)
-
-/-- The reducts of the rule instances after the last round. -/
-def finishOf (base : BasePremiseEvaluator) (language : LanguageDef) (term : Pattern)
-    (answers : List (List (List Pattern))) : List Pattern :=
-  (instancesAfter base language term answers).map fun item =>
-    applyBindingsForRule language (ruleAt language item.1) item.2
+    CodeComputable fun input : ℕ × Bindings => applyBindingsForRule language (ruleAt language input.1) input.2 :=
+  atRule_computable language (evaluate := fun rule bindings => applyBindingsForRule language rule bindings)
+    (applyBindingsForRule_computable language)
 
 /-- The length of the longest premise list of a language. -/
 def roundsOf (language : LanguageDef) : ℕ := (language.rewrites.map fun rule => rule.premises.length).foldr max 0
@@ -226,6 +136,36 @@ theorem countAt_le_roundsOf (language : LanguageDef) (index : ℕ) : countAt lan
   | some rule =>
       exact le_foldr_max _ _ (List.mem_map.mpr ⟨rule, List.mem_of_getElem? found, rfl⟩)
 
+/-! ## Rounds of questions answered together -/
+
+section Dialogue
+
+variable {ι β : Type}
+
+/-- **One round of a dialogue**: the questions of every instance are answered together, and every instance
+proceeds reading its answers from the round's table. -/
+def advance (questions : ι → List Pattern) (proceed : (Pattern → List β) → ι → List ι) (items : List ι)
+    (answers : List (List β)) : List ι :=
+  items.flatMap (proceed (lookupTable ((items.flatMap questions).zip answers)))
+
+/-- The instances after the rounds answered so far, round `r` asking `questions r` and proceeding by
+`proceed r`. -/
+def instancesAfter (questions : ℕ → ι → List Pattern) (proceed : ℕ → (Pattern → List β) → ι → List ι)
+    (start : List ι) (answers : List (List (List β))) : List ι :=
+  (answers.foldl (fun progress round =>
+      (progress.1 + 1, advance (questions progress.1) (proceed progress.1) progress.2 round)) (0, start)).2
+
+/-- The questions of the next round. -/
+def nextQuestions (questions : ℕ → ι → List Pattern) (proceed : ℕ → (Pattern → List β) → ι → List ι)
+    (start : List ι) (answers : List (List (List β))) : List Pattern :=
+  (instancesAfter questions proceed start answers).flatMap (questions answers.length)
+
+/-- The instances after `r` rounds in which a stepper answers every question. -/
+def proceedFor (proceed : ℕ → (Pattern → List β) → ι → List ι) (stepper : Pattern → List β) (start : List ι) :
+    ℕ → List ι
+  | 0 => start
+  | r + 1 => (proceedFor proceed stepper start r).flatMap (proceed r stepper)
+
 theorem foldl_counts {σ τ : Type} (f : ℕ → σ → τ → σ) : ∀ (items : List τ) (start : ℕ) (state : σ),
     (items.foldl (fun progress item => (progress.1 + 1, f progress.1 progress.2 item)) (start, state)).1 =
       start + items.length
@@ -236,72 +176,250 @@ theorem foldl_counts {σ τ : Type} (f : ℕ → σ → τ → σ) : ∀ (items 
       rw [later]
       omega
 
-theorem instancesAfter_append (base : BasePremiseEvaluator) (language : LanguageDef) (term : Pattern)
-    (answers : List (List (List Pattern))) (round : List (List Pattern)) :
-    instancesAfter base language term (answers ++ [round]) =
-      advance base language answers.length (instancesAfter base language term answers) round := by
+theorem instancesAfter_append (questions : ℕ → ι → List Pattern) (proceed : ℕ → (Pattern → List β) → ι → List ι)
+    (start : List ι) (answers : List (List (List β))) (round : List (List β)) :
+    instancesAfter questions proceed start (answers ++ [round]) =
+      advance (questions answers.length) (proceed answers.length) (instancesAfter questions proceed start answers)
+        round := by
   unfold instancesAfter
   rw [List.foldl_append, List.foldl_cons, List.foldl_nil]
   dsimp only
-  rw [foldl_counts (advance base language), Nat.zero_add]
+  rw [foldl_counts (fun r items round => advance (questions r) (proceed r) items round), Nat.zero_add]
 
-theorem conversation_eq {α β : Type} (ask : ℕ → α → List (List β) → List α)
-    (finish : ℕ → α → List (List β) → β) (value : α → β) (k : ℕ) (argument : α) :
-    ∀ (r : ℕ) (answers : List (List β)), conversation ask finish value k argument r answers =
+theorem conversation_eq {α γ : Type} (ask : ℕ → α → List (List γ) → List α)
+    (finish : ℕ → α → List (List γ) → γ) (value : α → γ) (k : ℕ) (argument : α) :
+    ∀ (r : ℕ) (answers : List (List γ)), conversation ask finish value k argument r answers =
       finish k argument ((fun answers => answers ++ [(ask k argument answers).map value])^[r] answers)
   | 0, _ => rfl
   | r + 1, answers => by
       rw [Function.iterate_succ_apply, ← conversation_eq ask finish value k argument r]
       rfl
 
-theorem iterate_length {β : Type} (grow : List β → List β) (grows : ∀ answers, (grow answers).length =
-    answers.length + 1) : ∀ (r : ℕ) (answers : List β), (grow^[r] answers).length = answers.length + r
+theorem iterate_length {γ : Type} (grow : List γ → List γ) (grows : ∀ answers, (grow answers).length =
+    answers.length + 1) : ∀ (r : ℕ) (answers : List γ), (grow^[r] answers).length = answers.length + r
   | 0, _ => rfl
   | r + 1, answers => by
       rw [Function.iterate_succ_apply, iterate_length grow grows r, grows]
       omega
 
-/-- A rule instance, asked its question, passes its premise of the round as the premise list does. -/
-theorem passOf_question (base : BasePremiseEvaluator) (language : LanguageDef) (recursive : Pattern → List Pattern)
+/-- **After `r` rounds answered by a stepper, the instances are the ones the stepper itself leads to**, when
+every instance depends on its stepper only through its questions. -/
+theorem instancesAfter_rounds {questions : ℕ → ι → List Pattern} {proceed : ℕ → (Pattern → List β) → ι → List ι}
+    (stepper : Pattern → List β) (start : List ι)
+    (locality : ∀ r item (other : Pattern → List β), (∀ question ∈ questions r item, other question = stepper question) →
+      proceed r other item = proceed r stepper item) :
+    ∀ r : ℕ, instancesAfter questions proceed start
+        ((fun answers => answers ++ [(nextQuestions questions proceed start answers).map stepper])^[r] []) =
+      proceedFor proceed stepper start r
+  | 0 => rfl
+  | r + 1 => by
+      have counted := iterate_length (fun answers => answers ++
+        [(nextQuestions questions proceed start answers).map stepper]) (fun _ => by simp) r []
+      rw [List.length_nil, Nat.zero_add] at counted
+      rw [Function.iterate_succ_apply', instancesAfter_append, counted, nextQuestions, counted,
+        instancesAfter_rounds stepper start locality r]
+      show (proceedFor proceed stepper start r).flatMap _ = (proceedFor proceed stepper start r).flatMap _
+      refine List.flatMap_congr fun item started => locality r item _ fun question asked => lookupTable_zip _ _ ?_
+      exact List.mem_flatMap.mpr ⟨item, started, asked⟩
+
+theorem advance_computable [Coded ι] [Coded β] {questions : ℕ → ι → List Pattern}
+    {proceed : ℕ → (Pattern → List β) → ι → List ι}
+    (hQuestions : CodeComputable fun input : ℕ × ι => questions input.1 input.2)
+    (hProceed : CodeComputable fun input : ℕ × Table β × ι => proceed input.1 (lookupTable input.2.1) input.2.2) :
+    CodeComputable fun input : ℕ × List ι × List (List β) =>
+      advance (questions input.1) (proceed input.1) input.2.1 input.2.2 := by
+  have asked : CodeComputable fun input : ℕ × List ι × List (List β) => input.2.1.flatMap (questions input.1) :=
+    list_flatMap (fst.comp snd) (hQuestions.comp (pair (fst.comp fst) snd))
+  have table : CodeComputable fun input : ℕ × List ι × List (List β) =>
+      (input.2.1.flatMap (questions input.1)).zip input.2.2 :=
+    (list_zipWith (combine := fun _ (question : Pattern) (answer : List β) => (question, answer))
+      (Pattern.bvar 0) [] asked (snd.comp snd) (pair (fst.comp snd) (snd.comp snd))).of_eq fun _ => rfl
+  exact (list_flatMap (fst.comp snd) (hProceed.comp (pair (fst.comp fst) (pair (table.comp fst) snd)))).of_eq
+    fun _ => rfl
+
+theorem instancesAfter_computable [Coded ι] [Coded β] {α : Type} [Coded α] {questions : ℕ → ι → List Pattern}
+    {proceed : ℕ → (Pattern → List β) → ι → List ι} {start : α → List ι}
+    (hQuestions : CodeComputable fun input : ℕ × ι => questions input.1 input.2)
+    (hProceed : CodeComputable fun input : ℕ × Table β × ι => proceed input.1 (lookupTable input.2.1) input.2.2)
+    (hStart : CodeComputable start) :
+    CodeComputable fun input : α × List (List (List β)) => instancesAfter questions proceed (start input.1) input.2 := by
+  have stepped : CodeComputable fun y : (α × List (List (List β))) × (ℕ × List ι) × List (List β) =>
+      (y.2.1.1 + 1, advance (questions y.2.1.1) (proceed y.2.1.1) y.2.1.2 y.2.2) :=
+    pair (nat_add (fst.comp (fst.comp snd)) (const 1))
+      ((advance_computable hQuestions hProceed).comp (pair (fst.comp (fst.comp snd))
+        (pair (snd.comp (fst.comp snd)) (snd.comp snd))))
+  exact (snd.comp (list_foldl snd (pair (const 0) (hStart.comp fst)) stepped)).of_eq fun _ => rfl
+
+theorem nextQuestions_computable [Coded ι] [Coded β] {α : Type} [Coded α] {questions : ℕ → ι → List Pattern}
+    {proceed : ℕ → (Pattern → List β) → ι → List ι} {start : α → List ι}
+    (hQuestions : CodeComputable fun input : ℕ × ι => questions input.1 input.2)
+    (hProceed : CodeComputable fun input : ℕ × Table β × ι => proceed input.1 (lookupTable input.2.1) input.2.2)
+    (hStart : CodeComputable start) :
+    CodeComputable fun input : α × List (List (List β)) => nextQuestions questions proceed (start input.1) input.2 :=
+  (list_flatMap (instancesAfter_computable hQuestions hProceed hStart)
+    (hQuestions.comp (pair (list_length (snd.comp fst)) snd))).of_eq fun _ => rfl
+
+end Dialogue
+
+/-! ## What a premise asks the step -/
+
+/-- **What a premise asks the step**: the instantiated source of a step premise, and what a quantified
+premise's body asks at each element of its collection. -/
+def contextualQuestions : Bindings → Premise → List Pattern
+  | bindings, .forAll collection parameter body =>
+      match collectionElements (bindings.lookup collection) with
+      | none => []
+      | some elements => elements.flatMap fun element =>
+          contextualQuestions (bindParameter bindings parameter element) body
+  | bindings, .congruence source _ => [Match.applyBindings bindings source]
+  | bindings, .scopedStep step => if step.binders.isEmpty then [Match.applyBindings bindings step.source] else []
+  | _, .freshness _ => []
+  | _, .relationQuery _ _ => []
+
+/-- **A premise depends on its stepper only through its questions.** -/
+theorem premiseStepUsing_congr (base : BasePremiseEvaluator) (language : LanguageDef)
+    {recursive other : Pattern → List Pattern} :
+    ∀ (premise : Premise) (bindings : Bindings),
+      (∀ question ∈ contextualQuestions bindings premise, recursive question = other question) →
+        premiseStepUsing base language recursive bindings premise =
+          premiseStepUsing base language other bindings premise
+  | .freshness _, _, _ => rfl
+  | .relationQuery _ _, _, _ => rfl
+  | .congruence source target, bindings, agree => by
+      simp only [premiseStepUsing]
+      rw [agree _ (List.mem_singleton_self _)]
+  | .scopedStep step, bindings, agree => by
+      by_cases empty : step.binders.isEmpty
+      · have asked := agree (Match.applyBindings bindings step.source) (by simp [contextualQuestions, empty])
+        simp only [premiseStepUsing, empty, ↓reduceIte, asked]
+      · simp [premiseStepUsing, empty]
+  | .forAll collection parameter body, bindings, agree => by
+      simp only [premiseStepUsing]
+      refine forAllStep_congr fun elements found element member =>
+        premiseStepUsing_congr base language body _ fun question asked => agree question ?_
+      simp only [contextualQuestions, found, List.mem_flatMap]
+      exact ⟨element, member, asked⟩
+
+theorem contextualQuestions_computable :
+    ∀ premise : Premise, CodeComputable fun bindings : Bindings => contextualQuestions bindings premise
+  | .freshness _ => (const []).of_eq fun _ => rfl
+  | .relationQuery _ _ => (const []).of_eq fun _ => rfl
+  | .congruence source _ =>
+      (list_cons (applyBindings_computable.comp (pair id (const source))) (const [])).of_eq fun _ => rfl
+  | .scopedStep step => by
+      by_cases empty : step.binders.isEmpty
+      · exact (list_cons (applyBindings_computable.comp (pair id (const step.source))) (const [])).of_eq
+          fun _ => by simp [contextualQuestions, empty]
+      · exact (const []).of_eq fun _ => by simp [contextualQuestions, empty]
+  | .forAll collection parameter body => by
+      have inner := contextualQuestions_computable body
+      have each : CodeComputable₂ fun (bindings : Bindings) (elements : List Pattern) =>
+          elements.flatMap fun element => contextualQuestions (bindParameter bindings parameter element) body :=
+        list_flatMap snd (inner.comp ((bindParameter_computable parameter).comp (pair (fst.comp fst) snd)))
+      refine (option_casesOn (collectionElements_computable.comp (lookup_computable.comp (pair id (const collection))))
+        (const []) each).of_eq fun bindings => ?_
+      simp only [contextualQuestions]
+      cases collectionElements (bindings.lookup collection) <;> rfl
+
+/-- A step premise against a table: the bindings extended by the listed reducts of its instantiated source
+that match its target. -/
+theorem stepPremiseTable_computable (source target : Pattern) :
+    CodeComputable fun input : Table Pattern × Bindings =>
+      (lookupTable input.1 (Match.applyBindings input.2 source)).flatMap fun candidate =>
+        (matchPattern target candidate).filterMap fun premiseBindings => mergeBindings input.2 premiseBindings :=
+  list_flatMap (lookupTable_computable.comp (pair fst (applyBindings_computable.comp (pair snd (const source)))))
+    (list_filterMap (matchPattern_computable.comp (pair (const target) snd))
+      (mergeBindings_computable.comp (pair (snd.comp (fst.comp fst)) snd)))
+
+/-- **A fixed premise against a table is computable on codes** in the table and the bindings, when the base
+premises are. -/
+theorem premiseStepUsingTable_computable (base : BasePremiseEvaluator) (language : LanguageDef)
+    (hBase : ∀ premise, CodeComputable fun bindings : Bindings => base language bindings premise) :
+    ∀ premise : Premise, CodeComputable fun input : Table Pattern × Bindings =>
+      premiseStepUsing base language (lookupTable input.1) input.2 premise
+  | .freshness _ => ((hBase _).comp snd).of_eq fun _ => rfl
+  | .relationQuery _ _ => ((hBase _).comp snd).of_eq fun _ => rfl
+  | .congruence source target => (stepPremiseTable_computable source target).of_eq fun _ => rfl
+  | .scopedStep step => by
+      by_cases empty : step.binders.isEmpty
+      · exact (stepPremiseTable_computable step.source step.target).of_eq fun _ => by
+          simp [premiseStepUsing, empty]
+      · exact (const []).of_eq fun _ => by simp [premiseStepUsing, empty]
+  | .forAll collection parameter body =>
+      (forAllStep_computable (body := fun input inner => premiseStepUsing base language (lookupTable input.1) inner body)
+        ((premiseStepUsingTable_computable base language hBase body).comp (pair (fst.comp fst) snd)) snd collection
+        parameter).of_eq fun _ => rfl
+
+/-! ## One depth as a dialogue -/
+
+/-- The rule instances that match a term: the position of each rule with the bindings of its left side. -/
+def matchesOf (language : LanguageDef) (term : Pattern) : List (ℕ × Bindings) :=
+  (List.range language.rewrites.length).flatMap fun index =>
+    (matchPatternForRule language (ruleAt language index) term).map fun bindings => (index, bindings)
+
+/-- What a rule instance asks in a round: what the premise of its rule there asks. -/
+def instanceQuestions (language : LanguageDef) (round : ℕ) (item : ℕ × Bindings) : List Pattern :=
+  contextualQuestions item.2 (premiseAt language item.1 round)
+
+/-- A rule instance passes its premise of a round with a stepper; an instance whose premises are all passed
+stays as it is. -/
+def passOf (base : BasePremiseEvaluator) (language : LanguageDef) (round : ℕ) (recursive : Pattern → List Pattern)
+    (item : ℕ × Bindings) : List (ℕ × Bindings) :=
+  if round < countAt language item.1 then
+    (premiseStepUsing base language recursive item.2 (premiseAt language item.1 round)).map fun bindings =>
+      (item.1, bindings)
+  else [item]
+
+/-- The questions of the next round. -/
+def askOf (base : BasePremiseEvaluator) (language : LanguageDef) (term : Pattern)
+    (answers : List (List (List Pattern))) : List Pattern :=
+  nextQuestions (instanceQuestions language) (passOf base language) (matchesOf language term) answers
+
+/-- The reducts of the rule instances after the last round. -/
+def finishOf (base : BasePremiseEvaluator) (language : LanguageDef) (term : Pattern)
+    (answers : List (List (List Pattern))) : List Pattern :=
+  (instancesAfter (instanceQuestions language) (passOf base language) (matchesOf language term) answers).map
+    fun item => applyBindingsForRule language (ruleAt language item.1) item.2
+
+/-- A rule instance depends on its stepper only through its questions. -/
+theorem passOf_congr (base : BasePremiseEvaluator) (language : LanguageDef) (round : ℕ) (item : ℕ × Bindings)
+    {recursive other : Pattern → List Pattern}
+    (agree : ∀ question ∈ instanceQuestions language round item, other question = recursive question) :
+    passOf base language round other item = passOf base language round recursive item := by
+  unfold passOf
+  rw [premiseStepUsing_congr base language (premiseAt language item.1 round) item.2 agree]
+
+/-- A rule instance passes its premise of a round as the premise list does. -/
+theorem passOf_eq (base : BasePremiseEvaluator) (language : LanguageDef) (recursive : Pattern → List Pattern)
     (round : ℕ) (item : ℕ × Bindings) :
-    passOf base language round item (recursive (questionOf language round item)) =
+    passOf base language round recursive item =
       (premisesUsing base language recursive ((ruleAt language item.1).premises[round]?.toList) item.2).map
         fun bindings => (item.1, bindings) := by
   unfold passOf countAt
   by_cases within : round < (ruleAt language item.1).premises.length
-  · rw [if_pos within, List.getElem?_eq_getElem within, Option.toList_some, premisesUsing_single,
-      premiseStepUsing_eq]
+  · rw [if_pos within, List.getElem?_eq_getElem within, Option.toList_some, premisesUsing_single]
     have same : premiseAt language item.1 round = (ruleAt language item.1).premises[round] := by
       unfold premiseAt
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem within, Option.getD_some]
-    unfold questionOf
     rw [same]
-    cases recursiveOf (ruleAt language item.1).premises[round] <;> rfl
   · rw [if_neg within, List.getElem?_eq_none (Nat.le_of_not_lt within), Option.toList_none]
     simp [premisesUsing]
 
 /-- **After `r` rounds, the rule instances are the derivations of the first `r` premises of each rule.** -/
-theorem instancesAfter_rounds (base : BasePremiseEvaluator) (language : LanguageDef) (k : ℕ) (term : Pattern) :
-    ∀ r : ℕ, instancesAfter base language term
-        ((fun answers => answers ++ [(askOf base language term answers).map (rewriteAt base language k)])^[r] []) =
+theorem proceedFor_passOf (base : BasePremiseEvaluator) (language : LanguageDef) (recursive : Pattern → List Pattern)
+    (term : Pattern) :
+    ∀ r : ℕ, proceedFor (passOf base language) recursive (matchesOf language term) r =
       (matchesOf language term).flatMap fun item =>
-        (premisesUsing base language (rewriteAt base language k) ((ruleAt language item.1).premises.take r)
-          item.2).map fun bindings => (item.1, bindings)
-  | 0 => by simp [instancesAfter, premisesUsing]
+        (premisesUsing base language recursive ((ruleAt language item.1).premises.take r) item.2).map
+          fun bindings => (item.1, bindings)
+  | 0 => by simp [proceedFor, premisesUsing]
   | r + 1 => by
-      have counted := iterate_length (fun answers => answers ++
-        [(askOf base language term answers).map (rewriteAt base language k)]) (fun _ => by simp) r []
-      rw [List.length_nil, Nat.zero_add] at counted
-      rw [Function.iterate_succ_apply', instancesAfter_append, counted, askOf, counted,
-        instancesAfter_rounds base language k term r]
-      unfold advance
-      rw [List.map_map, List.zipWith_map_right, List.zipWith_self, ← List.flatMap_def, List.flatMap_assoc]
-      congr 1
-      funext item
+      show (proceedFor (passOf base language) recursive (matchesOf language term) r).flatMap _ = _
+      rw [proceedFor_passOf base language recursive term r, List.flatMap_assoc]
+      refine List.flatMap_congr fun item _ => ?_
       rw [List.take_add_one, premisesUsing_append, List.map_flatMap, List.flatMap_map]
-      congr 1
-      funext bindings
-      exact passOf_question base language (rewriteAt base language k) r (item.1, bindings)
+      refine List.flatMap_congr fun bindings _ => ?_
+      exact passOf_eq base language recursive r (item.1, bindings)
 
 /-- **One more depth is a dialogue with the depth before**: as many rounds as the longest premise list. -/
 theorem rewriteAt_succ_eq (base : BasePremiseEvaluator) (language : LanguageDef) (k : ℕ) (term : Pattern) :
@@ -310,8 +428,10 @@ theorem rewriteAt_succ_eq (base : BasePremiseEvaluator) (language : LanguageDef)
         (fun _ term answers => finishOf base language term answers) (rewriteAt base language k) k term
         (roundsOf language) [] := by
   rw [conversation_eq]
-  unfold finishOf
-  rw [instancesAfter_rounds base language k term (roundsOf language)]
+  unfold askOf finishOf
+  rw [instancesAfter_rounds (rewriteAt base language k) (matchesOf language term)
+      (fun r item _ agree => passOf_congr base language r item agree) (roundsOf language),
+    proceedFor_passOf base language (rewriteAt base language k) term (roundsOf language)]
   unfold matchesOf
   rw [rewriteAt, ← map_getD_range language.rewrites noRule, List.flatMap_map, List.length_map,
     List.length_range, List.flatMap_assoc, List.map_flatMap]
@@ -334,81 +454,45 @@ theorem matchesOf_computable (language : LanguageDef) : CodeComputable (matchesO
     list_map ((matchAt_computable language).comp (pair snd fst)) (pair (snd.comp fst) snd)
   exact (list_flatMap (list_range (const language.rewrites.length)) image).of_eq fun _ => rfl
 
-theorem questionOf_computable (language : LanguageDef) :
-    CodeComputable fun input : ℕ × (ℕ × Bindings) => questionOf language input.1 input.2 := by
-  have recursive : CodeComputable fun input : ℕ × (ℕ × Bindings) =>
-      recursiveOf (premiseAt language input.2.1 input.1) :=
-    (recAt_computable language).comp (pair (fst.comp snd) fst)
-  have source : CodeComputable₂ fun (input : ℕ × (ℕ × Bindings)) (step : Pattern × Pattern) =>
-      Match.applyBindings input.2.2 step.1 :=
-    applyBindings_computable.comp (pair (snd.comp (snd.comp fst)) (fst.comp snd))
-  exact (option_casesOn recursive (const (Pattern.bvar 0)) source).of_eq fun _ => rfl
-
-theorem extendBy_computable :
-    CodeComputable fun input : (Bindings × Pattern) × List Pattern => extendBy input.1.1 input.1.2 input.2 := by
-  have matched : CodeComputable₂ fun (input : (Bindings × Pattern) × List Pattern) (candidate : Pattern) =>
-      matchPattern input.1.2 candidate :=
-    matchPattern_computable.comp (pair (snd.comp (fst.comp fst)) snd)
-  have merged : CodeComputable₂ fun (y : ((Bindings × Pattern) × List Pattern) × Pattern) (found : Bindings) =>
-      mergeBindings y.1.1.1 found :=
-    mergeBindings_computable.comp (pair (fst.comp (fst.comp (fst.comp fst))) snd)
-  exact (list_flatMap snd (list_filterMap matched merged)).of_eq fun _ => rfl
+theorem instanceQuestions_computable (language : LanguageDef) :
+    CodeComputable fun input : ℕ × (ℕ × Bindings) => instanceQuestions language input.1 input.2 :=
+  ((atPremise_computable language (evaluate := fun _ premise bindings => contextualQuestions bindings premise)
+    fun _ premise => contextualQuestions_computable premise).comp
+      (pair (fst.comp snd) (pair fst (snd.comp snd)))).of_eq fun _ => rfl
 
 theorem passOf_computable (base : BasePremiseEvaluator) (language : LanguageDef)
     (hBase : ∀ premise, CodeComputable fun bindings : Bindings => base language bindings premise) :
-    CodeComputable fun input : ℕ × (ℕ × Bindings) × List Pattern =>
-      passOf base language input.1 input.2.1 input.2.2 := by
-  have recursive : CodeComputable fun input : ℕ × (ℕ × Bindings) × List Pattern =>
-      recursiveOf (premiseAt language input.2.1.1 input.1) :=
-    (recAt_computable language).comp (pair (fst.comp (fst.comp snd)) fst)
-  have direct : CodeComputable fun input : ℕ × (ℕ × Bindings) × List Pattern =>
-      directOf base language (premiseAt language input.2.1.1 input.1) input.2.1.2 :=
-    (directAt_computable base language hBase).comp (pair (fst.comp (fst.comp snd)) (pair fst (snd.comp (fst.comp snd))))
-  have extended : CodeComputable₂ fun (input : ℕ × (ℕ × Bindings) × List Pattern) (step : Pattern × Pattern) =>
-      extendBy input.2.1.2 step.2 input.2.2 :=
-    extendBy_computable.comp (pair (pair (snd.comp (fst.comp (snd.comp fst))) (snd.comp snd)) (snd.comp (snd.comp fst)))
-  have passed : CodeComputable fun input : ℕ × (ℕ × Bindings) × List Pattern =>
-      (Option.casesOn (motive := fun _ => List Bindings) (recursiveOf (premiseAt language input.2.1.1 input.1))
-        (directOf base language (premiseAt language input.2.1.1 input.1) input.2.1.2)
-        fun step => extendBy input.2.1.2 step.2 input.2.2).map fun bindings => (input.2.1.1, bindings) :=
-    list_map (option_casesOn recursive direct extended) (pair (fst.comp (fst.comp (snd.comp fst))) snd)
-  refine (CodeComputable.ite (nat_lt fst ((countAt_computable language).comp (fst.comp (fst.comp snd)))) passed
-    (list_cons (fst.comp snd) (const []))).of_eq fun input => ?_
+    CodeComputable fun input : ℕ × Table Pattern × (ℕ × Bindings) =>
+      passOf base language input.1 (lookupTable input.2.1) input.2.2 := by
+  have evaluated : CodeComputable fun input : ℕ × Table Pattern × (ℕ × Bindings) =>
+      premiseStepUsing base language (lookupTable input.2.1) input.2.2.2 (premiseAt language input.2.2.1 input.1) :=
+    ((atPremise_computable language (evaluate := fun _ premise (input : Table Pattern × Bindings) =>
+      premiseStepUsing base language (lookupTable input.1) input.2 premise)
+      fun _ premise => premiseStepUsingTable_computable base language hBase premise).comp
+        (pair (fst.comp (snd.comp snd)) (pair fst (pair (fst.comp snd) (snd.comp (snd.comp snd)))))).of_eq
+      fun _ => rfl
+  have passed : CodeComputable fun input : ℕ × Table Pattern × (ℕ × Bindings) =>
+      (premiseStepUsing base language (lookupTable input.2.1) input.2.2.2 (premiseAt language input.2.2.1 input.1)).map
+        fun bindings => (input.2.2.1, bindings) :=
+    list_map evaluated (pair (fst.comp (snd.comp (snd.comp fst))) snd)
+  have stays : CodeComputable fun input : ℕ × Table Pattern × (ℕ × Bindings) => [input.2.2] :=
+    list_cons (snd.comp snd) (const [])
+  refine (CodeComputable.ite (nat_lt fst ((countAt_computable language).comp (fst.comp (snd.comp snd)))) passed
+    stays).of_eq fun input => ?_
   unfold passOf
-  by_cases within : input.1 < countAt language input.2.1.1 <;> simp [within]
-
-theorem advance_computable (base : BasePremiseEvaluator) (language : LanguageDef)
-    (hBase : ∀ premise, CodeComputable fun bindings : Bindings => base language bindings premise) :
-    CodeComputable fun input : ℕ × List (ℕ × Bindings) × List (List Pattern) =>
-      advance base language input.1 input.2.1 input.2.2 := by
-  have passed : CodeComputable fun y : (ℕ × List (ℕ × Bindings) × List (List Pattern)) × (ℕ × Bindings) ×
-      List Pattern => passOf base language y.1.1 y.2.1 y.2.2 :=
-    (passOf_computable base language hBase).comp (pair (fst.comp fst) snd)
-  exact (list_flatten (list_zipWith (0, []) [] (fst.comp snd) (snd.comp snd) passed)).of_eq fun _ => rfl
-
-theorem instancesAfter_computable (base : BasePremiseEvaluator) (language : LanguageDef)
-    (hBase : ∀ premise, CodeComputable fun bindings : Bindings => base language bindings premise) :
-    CodeComputable fun input : Pattern × List (List (List Pattern)) =>
-      instancesAfter base language input.1 input.2 := by
-  have stepped : CodeComputable fun y : (Pattern × List (List (List Pattern))) × (ℕ × List (ℕ × Bindings)) ×
-      List (List Pattern) => (y.2.1.1 + 1, advance base language y.2.1.1 y.2.1.2 y.2.2) :=
-    pair (nat_add (fst.comp (fst.comp snd)) (const 1))
-      ((advance_computable base language hBase).comp (pair (fst.comp (fst.comp snd))
-        (pair (snd.comp (fst.comp snd)) (snd.comp snd))))
-  exact (snd.comp (list_foldl snd (pair (const 0) ((matchesOf_computable language).comp fst)) stepped)).of_eq
-    fun _ => rfl
+  by_cases within : input.1 < countAt language input.2.2.1 <;> simp [within]
 
 theorem askOf_computable (base : BasePremiseEvaluator) (language : LanguageDef)
     (hBase : ∀ premise, CodeComputable fun bindings : Bindings => base language bindings premise) :
     CodeComputable fun input : Pattern × List (List (List Pattern)) => askOf base language input.1 input.2 :=
-  (list_map (instancesAfter_computable base language hBase)
-    ((questionOf_computable language).comp (pair (list_length (snd.comp fst)) snd))).of_eq fun _ => rfl
+  (nextQuestions_computable (instanceQuestions_computable language) (passOf_computable base language hBase)
+    (matchesOf_computable language)).of_eq fun _ => rfl
 
 theorem finishOf_computable (base : BasePremiseEvaluator) (language : LanguageDef)
     (hBase : ∀ premise, CodeComputable fun bindings : Bindings => base language bindings premise) :
     CodeComputable fun input : Pattern × List (List (List Pattern)) => finishOf base language input.1 input.2 :=
-  (list_map (instancesAfter_computable base language hBase) ((reductAt_computable language).comp snd)).of_eq
-    fun _ => rfl
+  (list_map (instancesAfter_computable (instanceQuestions_computable language) (passOf_computable base language hBase)
+    (matchesOf_computable language)) ((reductAt_computable language).comp snd)).of_eq fun _ => rfl
 
 /-- **The rule engine is computable on codes** in the depth and the term, when its base premises are. -/
 theorem rewriteAt_computable (base : BasePremiseEvaluator) (language : LanguageDef)

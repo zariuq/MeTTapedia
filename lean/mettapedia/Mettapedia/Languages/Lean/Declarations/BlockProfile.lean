@@ -52,25 +52,25 @@ def recursiveName (block : BlockReading) (term : STerm) : Bool :=
     !member.nested && Profile.mentions member.reading.family.name term
 
 def resolveIndex (owner : SFamily) (constructor : String) (context : List DataSort)
-    (scope recursive : List String) (index : Nat × List STerm) :
+    (scope erased recursive : List String) (index : Nat × List STerm) :
     Except Refusal (Nat × List (IndexTerm context.length)) := do
   let expressions ← index.2.mapM fun term =>
-    (Profile.resolve (Profile.header owner) constructor context.length scope recursive term).mapError Refusal.profile
+    (Profile.resolve (Profile.header owner) constructor context.length scope erased recursive term).mapError Refusal.profile
   return (index.1, expressions)
 
 def lowerFields (model : Model) (block : BlockReading) (owner : SFamily)
     (constructor : String) (result : STerm) :
-    (context : List DataSort) → (scope recursive : List String) → (position : Nat) →
+    (context : List DataSort) → (scope erased recursive : List String) → (position : Nat) →
       List SBinder → List (Option STerm) → List Bool →
       Except Refusal (IndexedInductive.RawCode (interface model) context × List Guard)
-  | context, scope, recursive, _, [], [], [] => do
+  | context, scope, erased, recursive, _, [], [], [] => do
       let some index := occurrence block.members result | throw (.missingResult constructor)
-      return (.result (← resolveIndex owner constructor context scope recursive index), [])
-  | context, scope, recursive, position, field :: rest, proof :: proofs, kept :: remaining => do
+      return (.result (← resolveIndex owner constructor context scope erased recursive index), [])
+  | context, scope, erased, recursive, position, field :: rest, proof :: proofs, kept :: remaining => do
       match occurrence block.members field.type with
       | some index =>
-          let index ← resolveIndex owner constructor context scope recursive index
-          let (body, guards) ← lowerFields model block owner constructor result context scope
+          let index ← resolveIndex owner constructor context scope erased recursive index
+          let (body, guards) ← lowerFields model block owner constructor result context scope erased
             (field.name :: recursive) (position + 1) rest proofs remaining
           return (.recursive index body, guards)
       | none =>
@@ -80,19 +80,22 @@ def lowerFields (model : Model) (block : BlockReading) (owner : SFamily)
             | _ => throw (.unknownContainer constructor field.name)
           if recursive.any (Profile.mentions · field.type) then
             throw (.unsupportedField constructor field.name)
-          if scope.any (Profile.mentions · field.type) || proof.any Profile.hasDependentProduct then
+          if scope.any (Profile.mentions · field.type) || erased.any (Profile.mentions · field.type) ||
+              proof.any Profile.hasDependentProduct then
             let some proposition := proof | throw (.unsupportedField constructor field.name)
+            if scope.contains field.name || erased.contains field.name then
+              throw (.profile (.shadowingProofField constructor field.name))
             let expression ← (Profile.resolveGuard (Profile.header owner) constructor context.length
-              scope recursive proposition).mapError Refusal.profile
-            let (body, guards) ← lowerFields model block owner constructor result context scope recursive
-              (position + 1) rest proofs remaining
+              scope erased recursive proposition).mapError Refusal.profile
+            let (body, guards) ← lowerFields model block owner constructor result context scope
+              (field.name :: erased) recursive (position + 1) rest proofs remaining
             return (body, ⟨field.name, position, context.length, expression⟩ :: guards)
           else
             let sort : DataSort := ⟨proof.getD field.type, kept⟩
             let (body, guards) ← lowerFields model block owner constructor result (sort :: context)
-              (field.name :: scope) recursive (position + 1) rest proofs remaining
+              (field.name :: scope) (erased.erase field.name) recursive (position + 1) rest proofs remaining
             return (.data sort body, guards)
-  | _, _, _, _, _, _, _ => .error (.malformedBlock constructor)
+  | _, _, _, _, _, _, _, _ => .error (.malformedBlock constructor)
 
 def lower (model : Model) (block : BlockReading) :
     Except Refusal (List (IndexedInductive.RawConstructor (interface model) [] × List Guard)) := do
@@ -107,7 +110,7 @@ def lower (model : Model) (block : BlockReading) :
     for ((constructor, proofs), kept) in
         (reading.family.constructors.zip reading.proofFields).zip reading.keptFields do
       let (body, guards) ← lowerFields model block reading.family constructor.name constructor.result
-        [] [] [] 0 constructor.fields proofs kept
+        [] [] [] [] 0 constructor.fields proofs kept
       output := output ++ [(⟨constructor.name, body⟩, guards)]
   return output
 

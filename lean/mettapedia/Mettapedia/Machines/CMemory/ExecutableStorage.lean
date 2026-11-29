@@ -17,6 +17,18 @@ Storage is a persistent association list. Replacing a record shadows its
 previous version; allocation requires an identity absent from the current
 lookup, including dead records. An allocation choice is supplied explicitly,
 so success at any fresh identity and allocation failure remain distinct.
+
+## References
+- J. C. Reynolds (2002), *Separation Logic: A Logic for Shared Mutable Data Structures*,
+  LICS '02, 55–74; P. W. O'Hearn (2019), *Separation Logic*, CACM 62(2), 86–95
+  (exclusive scalar-cell ownership and frame-preserving heap operations).
+- X. Leroy & S. Blazy (2008), *Formal Verification of a C-like Memory Model and Its Uses
+  for Verifying Program Transformations*, JAR 41(1), 1–31 (block-identity + offset memory
+  model, allocation lifetime flags, one-past pointers, and deallocation/reallocation).
+- D. E. Knuth (1998), *The Art of Computer Programming*, Vol. 3: *Sorting and Searching*,
+  §5.2.4 (bottom-up straight two-way merge schedules and equal-key stability).
+- N. Niu & D. I. Spivak (2023), *Polynomial Functors: A Mathematical Theory of Interaction*
+  (indexed polynomial protocols and stateful cursor providers).
 -/
 
 set_option autoImplicit false
@@ -228,24 +240,33 @@ theorem store_heap (storage : Storage V) (address : Ptr) (value : V)
     · simp [Block.resource, live, List.getElem?_set_ne (Ne.symm same),
         heap, present, Function.update_of_ne same]
 
+private theorem store_eq_some_iff (storage next : Storage V) (address : Ptr) (value : V) :
+    store storage address value = some next ↔
+      ∃ block, storage.lookup address.block = some block ∧ block.live = true ∧
+        address.offset < block.cells.length ∧
+        next = put storage address.block
+          { block with cells := block.cells.set address.offset (some value) } := by
+  cases found : storage.lookup address.block with
+  | none => simp [store, found]
+  | some block =>
+      by_cases valid : block.live = true ∧ address.offset < block.cells.length
+      · constructor
+        · intro h; simp [store, found, valid] at h
+          exact ⟨block, rfl, valid.1, valid.2, by simpa [valid.1] using h.symm⟩
+        · rintro ⟨b, hb, _, _, rfl⟩; cases Option.some.inj hb; simp [store, found, valid]
+      · constructor
+        · intro h; simp [store, found, valid] at h
+        · rintro ⟨b, hb, hlive, hlt, _⟩; cases Option.some.inj hb; exact (valid ⟨hlive, hlt⟩).elim
+
 theorem store_sound (storage next : Storage V) (address : Ptr) (value : V)
     (executed : store storage address value = some next) :
     (act (L := Excl (Option V)) (.store address value)).Safe (heap storage) ∧
       (act (L := Excl (Option V)) (.store address value)).Step
         (heap storage) () (heap next) := by
-  cases found : storage.lookup address.block with
-  | none => simp [store, found] at executed
-  | some block =>
-      by_cases valid : block.live = true ∧ address.offset < block.cells.length
-      · simp [store, found, valid] at executed
-        subst next
-        constructor
-        · refine ⟨block.cells[address.offset]'valid.2, ?_⟩
-          simp [heap, found, Block.resource, valid.1,
-            List.getElem?_eq_getElem valid.2]
-        · simpa [act, valid.1] using
-            store_heap storage address value block found valid.1 valid.2
-      · simp [store, found, valid] at executed
+  obtain ⟨block, found, live, inside, rfl⟩ := (store_eq_some_iff storage next address value).mp executed
+  exact ⟨⟨block.cells[address.offset]'inside,
+      by simp [heap, found, Block.resource, live, List.getElem?_eq_getElem inside]⟩,
+    by simpa [act, live] using store_heap storage address value block found live inside⟩
 
 /-- Every safe logical store has the corresponding executable endpoint.
 The safety premise is essential: the action's raw state relation alone does
@@ -267,11 +288,8 @@ theorem store_complete (storage : Storage V) (address : Ptr) (value : V)
           | none => simp [heap, found, Block.resource, live, cell] at held
           | some old =>
               obtain ⟨inside, _⟩ := List.getElem?_eq_some_iff.mp cell
-              refine ⟨put storage address.block
-                { block with cells := block.cells.set address.offset (some value) }, ?_, ?_⟩
-              · simp [store, found, live, inside]
-              · rw [store_heap storage address value block found live inside]
-                exact stepped.symm
+              exact ⟨_, (store_eq_some_iff ..).mpr ⟨block, found, live, inside, rfl⟩,
+                (store_heap storage address value block found live inside).trans stepped.symm⟩
 
 theorem holds_present (storage : Storage V) (identity : BlockId) (block : Block V)
     (present : storage.lookup identity = some block) (live : block.live = true) :
@@ -544,40 +562,30 @@ theorem perform_sound (storage next : Storage V) (choice : AllocationChoice)
       (act (L := Excl (Option V)) operation).Step (heap storage) response (heap next) := by
   cases operation with
   | load address =>
-      cases readValue : load storage address with
-      | none => simp [perform, readValue] at executed
-      | some value =>
-          simp [perform, readValue] at executed
-          obtain ⟨rfl, rfl⟩ := executed
-          exact ⟨⟨response, (load_exact storage address response).mp readValue⟩,
-            (load_step_iff storage address response).mp readValue⟩
+      simp only [perform, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at executed
+      obtain ⟨value, h, hpair⟩ := executed
+      obtain ⟨rfl, rfl⟩ := hpair
+      exact ⟨⟨response, (load_exact storage address response).mp h⟩,
+        (load_step_iff storage address response).mp h⟩
   | store address value =>
       cases response
-      cases stored : store storage address value with
-      | none => simp [perform, stored] at executed
-      | some updated =>
-          simp [perform, stored] at executed
-          have final : updated = next := congrArg Prod.snd executed
-          subst next
-          exact store_sound storage updated address value stored
+      simp only [perform, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at executed
+      obtain ⟨updated, h, hpair⟩ := executed
+      obtain ⟨_, rfl⟩ := Prod.mk.inj hpair
+      exact store_sound storage updated address value h
   | malloc extent => exact ⟨trivial, allocate_sound storage next extent choice response executed⟩
   | free address =>
       cases response
-      cases freed : free storage address with
-      | none => simp [perform, freed] at executed
-      | some updated =>
-          simp [perform, freed] at executed
-          have final : updated = next := congrArg Prod.snd executed
-          subst next
-          exact free_sound storage updated address freed
+      simp only [perform, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at executed
+      obtain ⟨updated, h, hpair⟩ := executed
+      obtain ⟨_, rfl⟩ := Prod.mk.inj hpair
+      exact free_sound storage updated address h
   | realloc address extent => exact reallocate_sound storage next address extent choice response executed
   | ptrEq left right =>
-      cases compared : compare storage left right with
-      | none => simp [perform, compared] at executed
-      | some value =>
-          simp [perform, compared] at executed
-          obtain ⟨rfl, rfl⟩ := executed
-          exact (compare_exact storage left right response).mp compared
+      simp only [perform, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at executed
+      obtain ⟨value, h, hpair⟩ := executed
+      obtain ⟨rfl, rfl⟩ := hpair
+      exact (compare_exact storage left right response).mp h
   | undefined => simp [perform] at executed
 
 /-- Every safe logical operation can be performed by this executable
@@ -590,9 +598,8 @@ theorem perform_complete (storage : Storage V) (operation : Op V)
     ∃ choice next, perform storage choice operation = some (response, next) ∧ heap next = after := by
   cases operation with
   | load address =>
-      obtain ⟨readValue, final⟩ := stepped
-      have loaded := (load_exact storage address response).mpr readValue
-      exact ⟨.failure, storage, by simp [perform, loaded, Option.bind], final.symm⟩
+      exact ⟨.failure, storage, by simp [perform, (load_exact storage address response).mpr stepped.1, Option.bind],
+        stepped.2.symm⟩
   | store address value =>
       cases response
       obtain ⟨next, stored, final⟩ := store_complete storage address value after safe stepped
@@ -604,10 +611,8 @@ theorem perform_complete (storage : Storage V) (operation : Op V)
       exact ⟨.failure, next, by simp [perform, freed], final⟩
   | realloc address extent => exact reallocate_complete storage address extent response after safe stepped
   | ptrEq left right =>
-      obtain ⟨comparedValue, final⟩ := stepped
-      have compared := (compare_exact storage left right response).mpr
-        ⟨safe, comparedValue, rfl⟩
-      exact ⟨.failure, storage, by simp [perform, compared, Option.bind], final.symm⟩
+      exact ⟨.failure, storage, by simp [perform, (compare_exact storage left right response).mpr ⟨safe, stepped.1, rfl⟩,
+        Option.bind], stepped.2.symm⟩
   | undefined => exact safe.elim
 
 theorem default_choice_available (storage next : Storage V) (choice : AllocationChoice)
@@ -615,11 +620,8 @@ theorem default_choice_available (storage next : Storage V) (choice : Allocation
     (executed : perform storage choice operation = some (response, next)) :
     ∃ result saved, perform storage .failure operation = some (result, saved) := by
   cases operation with
-  | load address => exact ⟨response, next, executed⟩
-  | store address value => exact ⟨response, next, executed⟩
-  | malloc extent => exact ⟨none, storage, rfl⟩
-  | free address => exact ⟨response, next, executed⟩
-  | ptrEq left right => exact ⟨response, next, executed⟩
+  | load _ | store _ _ | free _ | ptrEq _ _ => exact ⟨response, next, executed⟩
+  | malloc _ => exact ⟨none, storage, rfl⟩
   | undefined => simp [perform] at executed
   | realloc address extent =>
       cases address with
@@ -629,9 +631,7 @@ theorem default_choice_available (storage next : Storage V) (choice : Allocation
           | none => simp [perform, reallocate, found] at executed
           | some block =>
               by_cases valid : block.live = true ∧ address.offset = 0 ∧ 0 < extent
-              · refine ⟨none, storage, ?_⟩
-                simp [perform, reallocate, found, valid]
-                rfl
+              · exact ⟨none, storage, by simp [perform, reallocate, found, valid]; rfl⟩
               · simp [perform, reallocate, found, valid] at executed
 
 /-- Allocation failure is always an admissible allocator choice. Therefore
@@ -774,33 +774,46 @@ theorem load_present (memory : Storage V) (address : Ptr) (value : V)
           have absent : block.cells[address.offset]? = none := List.getElem?_eq_none (by omega)
           simp [load, found, live, absent] at loaded
 
+private theorem calloc_eq_some_iff (memory next : Storage (Slot V)) (kind : Kind)
+    (choice : AllocationChoice) (pointer : Option Ptr) :
+    calloc memory kind choice = some (pointer, next) ↔
+      (choice = .failure ∧ pointer = none ∧ next = memory) ∨
+      ∃ identity, choice = .fresh identity ∧ memory.lookup identity = none ∧
+        pointer = some ⟨identity, 0⟩ ∧
+        next = put (put memory identity ⟨true, List.replicate kind.extent none⟩) identity kind.block := by
+  cases choice with
+  | failure =>
+      constructor
+      · intro h; simp [calloc_failure] at h; exact .inl ⟨rfl, h.1.symm, h.2.symm⟩
+      · rintro (⟨_, rfl, rfl⟩ | ⟨_, h, _⟩)
+        · rfl
+        · cases h
+  | fresh identity =>
+      by_cases fresh : memory.lookup identity = none
+      · constructor
+        · intro h; rw [calloc_fresh memory kind identity fresh] at h
+          obtain ⟨hp, hn⟩ := Prod.mk.inj (Option.some.inj h)
+          exact .inr ⟨identity, rfl, fresh, hp.symm, hn.symm⟩
+        · rintro (⟨h, _⟩ | ⟨id', h, _, rfl, rfl⟩); · cases h
+          · cases AllocationChoice.fresh.inj h; exact calloc_fresh memory kind identity fresh
+      · constructor
+        · intro h; simp [calloc, allocate, fresh] at h
+        · rintro (⟨h, _⟩ | ⟨id', h, hfr, _⟩); · cases h
+          · cases AllocationChoice.fresh.inj h; exact (fresh hfr).elim
+
 theorem load_store_same (memory next : Storage V) (address : Ptr) (value : V)
     (stored : store memory address value = some next) : load next address = some value := by
-  cases found : memory.lookup address.block with
-  | none => simp [store, found] at stored
-  | some block =>
-      by_cases safe : block.live = true ∧ address.offset < block.cells.length
-      · simp [store, found, safe] at stored
-        subst next
-        simp [load, safe]
-      · simp [store, found, safe] at stored
+  obtain ⟨block, _, live, inside, rfl⟩ := (store_eq_some_iff memory next address value).mp stored
+  simp [load, live, inside]
 
 theorem load_store_other (memory next : Storage V) (address other : Ptr) (value : V)
     (stored : store memory address value = some next) (different : other ≠ address) :
     load next other = load memory other := by
-  cases found : memory.lookup address.block with
-  | none => simp [store, found] at stored
-  | some block =>
-      by_cases safe : block.live = true ∧ address.offset < block.cells.length
-      · simp [store, found, safe] at stored
-        subst next
-        by_cases blockSame : other.block = address.block
-        · have offsetDifferent : other.offset ≠ address.offset := by
-            intro equal
-            exact different (congrArg₂ Ptr.mk blockSame equal)
-          simp [load, blockSame, found, safe.1, List.getElem?_set_ne (Ne.symm offsetDifferent)]
-        · exact load_put_other memory address.block _ other blockSame
-      · simp [store, found, safe] at stored
+  obtain ⟨block, found, live, _, rfl⟩ := (store_eq_some_iff memory next address value).mp stored
+  by_cases blockSame : other.block = address.block
+  · have offsetDifferent : other.offset ≠ address.offset := fun eq => different (congrArg₂ Ptr.mk blockSame eq)
+    simp [load, blockSame, found, live, List.getElem?_set_ne (Ne.symm offsetDifferent)]
+  · exact load_put_other memory address.block _ other blockSame
 
 /-- Null slots may acquire children; existing child pointers and published
 rows remain exact. Actual allocation and link writes derive this relation. -/
@@ -815,7 +828,7 @@ def Extends (before after : Storage (Slot V)) : Prop :=
 theorem cellExtends_refl (value : Slot V) : CellExtends value value := by
   cases value with
   | inl pointer => cases pointer <;> simp [CellExtends]
-  | inr value => rfl
+  | inr _ => rfl
 
 theorem extends_refl (memory : Storage (Slot V)) : Extends memory memory :=
   fun _ value loaded => ⟨value, loaded, cellExtends_refl value⟩
@@ -827,43 +840,33 @@ theorem extends_trans (first second third : Storage (Slot V))
   obtain ⟨last, final, next⟩ := right address middle found
   refine ⟨last, final, ?_⟩
   cases value with
-  | inr value =>
-      change middle = .inr value at related
-      subst middle
-      exact next
+  | inr _ => exact (show middle = _ from related) ▸ next
   | inl pointer =>
       cases pointer with
       | none =>
           obtain ⟨child, rfl⟩ := related
           cases child with
           | none => exact next
-          | some child =>
-              change last = .inl (some child) at next
-              exact ⟨some child, next⟩
-      | some child =>
-          change middle = .inl (some child) at related
-          subst middle
-          exact next
+          | some child => exact ⟨some child, next⟩
+      | some _ => exact (show middle = _ from related) ▸ next
+
+private theorem calloc_keeps_old_block_aux (memory next : Storage (Slot V)) (kind : Kind)
+    (choice : AllocationChoice) (pointer : Option Ptr)
+    (executed : calloc memory kind choice = some (pointer, next)) (identity : BlockId)
+    (block : Block (Slot V)) (present : memory.lookup identity = some block) :
+    next.lookup identity = some block := by
+  rcases (calloc_eq_some_iff ..).mp executed with ⟨_, _, rfl⟩ | ⟨freshId, _, fresh, _, rfl⟩
+  · exact present
+  · have different : identity ≠ freshId := fun eq => by simp [eq, fresh] at present
+    simpa only [lookup_put_other _ _ _ _ different] using present
 
 theorem calloc_extends (memory next : Storage (Slot V)) (kind : Kind)
     (choice : AllocationChoice) (pointer : Option Ptr)
     (executed : calloc memory kind choice = some (pointer, next)) : Extends memory next := by
-  cases choice with
-  | failure =>
-      simp [calloc_failure] at executed
-      obtain ⟨rfl, rfl⟩ := executed
-      exact extends_refl memory
-  | fresh identity =>
-      by_cases fresh : memory.lookup identity = none
-      · rw [calloc_fresh memory kind identity fresh] at executed
-        obtain ⟨rfl, rfl⟩ := executed
-        intro address value loaded
-        have different : address.block ≠ identity := by
-          intro equal
-          simp [load, equal, fresh] at loaded
-        exact ⟨value, by simpa only [load_put_other _ _ _ _ different] using loaded,
-          cellExtends_refl value⟩
-      · simp [calloc, allocate, fresh] at executed
+  intro address value loaded
+  obtain ⟨block, present, _, _⟩ := load_present memory address value loaded
+  have kept := calloc_keeps_old_block_aux memory next kind choice pointer executed address.block block present
+  exact ⟨value, by simpa only [load, present, kept] using loaded, cellExtends_refl value⟩
 
 theorem null_store_extends (memory next : Storage (Slot V)) (address : Ptr) (child : Ptr)
     (null : load memory address = some (.inl none))
@@ -896,20 +899,33 @@ def seek (memory : Storage (Slot V)) (pointer : Ptr) : List Nat → Nat × Seek
           (result.1 + 1, result.2)
       | _ => (1, .refused)
 
+private theorem seek_cons_cases {P : Nat × Seek → Prop} (memory : Storage (Slot V))
+    (pointer : Ptr) (digit : Nat) (rest : List Nat)
+    (hnull : load memory (pointer + digit) = some (.inl none) → P (1, .missing (pointer + digit) rest))
+    (hchild : ∀ child, load memory (pointer + digit) = some (.inl (some child)) →
+      P ((seek memory child rest).1 + 1, (seek memory child rest).2))
+    (hrefused : (∀ child, load memory (pointer + digit) ≠ some (.inl child)) → P (1, .refused)) :
+    P (seek memory pointer (digit :: rest)) := by
+  simp only [seek]
+  cases h : load memory (pointer + digit) with
+  | none => exact hrefused (by simp [h])
+  | some v =>
+      cases v with
+      | inr _ => exact hrefused (by simp [h])
+      | inl c =>
+          cases c with
+          | none => exact hnull h
+          | some child => exact hchild child h
+
 theorem seek_read_bound (memory : Storage (Slot V)) (pointer : Ptr) (path : List Nat) :
     (seek memory pointer path).1 ≤ path.length := by
   induction path generalizing pointer with
   | nil => rfl
   | cons digit rest ih =>
-      cases loaded : load memory (pointer + digit) with
-      | none => simp [seek, loaded]
-      | some value =>
-          cases value with
-          | inr value => simp [seek, loaded]
-          | inl child =>
-              cases child with
-              | none => simp [seek, loaded]
-              | some child => simpa [seek, loaded] using Nat.add_le_add_right (ih child) 1
+      exact seek_cons_cases (P := fun r => r.1 ≤ (digit :: rest).length) memory pointer digit rest
+        (fun _ => Nat.succ_le_succ (Nat.zero_le _))
+        (fun child _ => Nat.add_le_add_right (ih child) 1)
+        (fun _ => Nat.succ_le_succ (Nat.zero_le _))
 
 theorem seek_missing_null (memory : Storage (Slot V)) (pointer slot : Ptr) (path suffix : List Nat)
     (missing : (seek memory pointer path).2 = .missing slot suffix) :
@@ -917,17 +933,11 @@ theorem seek_missing_null (memory : Storage (Slot V)) (pointer slot : Ptr) (path
   induction path generalizing pointer with
   | nil => simp [seek] at missing
   | cons digit rest ih =>
-      cases loaded : load memory (pointer + digit) with
-      | none => simp [seek, loaded] at missing
-      | some value =>
-          cases value with
-          | inr value => simp [seek, loaded] at missing
-          | inl child =>
-              cases child with
-              | none =>
-                  simp [seek, loaded] at missing
-                  simpa [missing.1.symm] using loaded
-              | some child => exact ih child (by simpa [seek, loaded] using missing)
+      exact seek_cons_cases (P := fun r => r.2 = .missing slot suffix → load memory slot = some (.inl none))
+        memory pointer digit rest
+        (fun h hm => by rw [← (Seek.missing.inj hm).1]; exact h)
+        (fun child _ hm => ih child hm)
+        (fun _ hm => by cases hm) missing
 
 theorem seek_ready_of_pointer_reads (before after : Storage (Slot V))
     (kept : ∀ address child, load before address = some (.inl (some child)) →
@@ -937,17 +947,11 @@ theorem seek_ready_of_pointer_reads (before after : Storage (Slot V))
   induction path generalizing pointer with
   | nil => simpa [seek] using ready
   | cons digit rest ih =>
-      cases loaded : load before (pointer + digit) with
-      | none => simp [seek, loaded] at ready
-      | some value =>
-          cases value with
-          | inr value => simp [seek, loaded] at ready
-          | inl child =>
-              cases child with
-              | none => simp [seek, loaded] at ready
-              | some child =>
-                  have nextRead := kept (pointer + digit) child loaded
-                  simpa [seek, nextRead] using ih child (by simpa [seek, loaded] using ready)
+      exact seek_cons_cases (P := fun r => r.2 = .ready leaf → (seek after pointer (digit :: rest)).2 = .ready leaf)
+        before pointer digit rest
+        (fun _ hr => by cases hr)
+        (fun child h hr => by simpa [seek, kept (pointer + digit) child h] using ih child hr)
+        (fun _ hr => by cases hr) ready
 
 theorem seek_ready_extends (before after : Storage (Slot V)) (extension : Extends before after)
     (pointer leaf : Ptr) (path : List Nat) (ready : (seek before pointer path).2 = .ready leaf) :
@@ -1055,19 +1059,41 @@ theorem Array.failure_keeps_residual (state : Array V) (index : Nat) :
     | some pointer => cases observed : (seek state.memory pointer (route index)).2 <;>
         simp [observed, Array.install, calloc_failure]
 
-theorem Array.install_reads (state : Array V) (slot : Option Ptr) (kind : Kind)
-    (choice : AllocationChoice) (reads : Nat) : (state.install slot kind choice reads).reads = reads := by
-  cases allocated : calloc state.memory kind choice with
-  | none => simp [Array.install, allocated]
-  | some result =>
-      rcases result with ⟨pointer, memory⟩
-      cases pointer with
-      | none => simp [Array.install, allocated]
+private theorem Array.install_cases (P : Prepared V → Prop) (state : Array V) (slot : Option Ptr)
+    (kind : Kind) (choice : AllocationChoice) (reads : Nat)
+    (hfail : P ⟨.refused, state, reads, some kind, false⟩)
+    (hroot : ∀ pointer memory, slot = none → calloc state.memory kind choice = some (some pointer, memory) →
+      P ⟨.pending, { state with memory := memory, chain := pointer.block :: state.chain, root := some pointer },
+        reads, some kind, true⟩)
+    (hlinkFail : ∀ address pointer memory, slot = some address →
+      calloc state.memory kind choice = some (some pointer, memory) →
+      store memory address (.inl (some pointer)) = none →
+      P ⟨.refused, { state with memory := memory, chain := pointer.block :: state.chain }, reads, some kind, true⟩)
+    (hlinkOk : ∀ address pointer memory updated, slot = some address →
+      calloc state.memory kind choice = some (some pointer, memory) →
+      store memory address (.inl (some pointer)) = some updated →
+      P ⟨.pending, { state with memory := updated, chain := pointer.block :: state.chain }, reads, some kind, true⟩) :
+    P (state.install slot kind choice reads) := by
+  unfold Array.install
+  cases hcal : calloc state.memory kind choice with
+  | none => exact hfail
+  | some res =>
+      rcases res with ⟨ptr, memory⟩
+      cases ptr with
+      | none => exact hfail
       | some pointer =>
           cases slot with
-          | none => simp [Array.install, allocated]
-          | some address => cases stored : store memory address (.inl (some pointer)) <;>
-              simp [Array.install, allocated, stored]
+          | none => exact hroot pointer memory rfl hcal
+          | some address =>
+              dsimp only
+              cases hst : store memory address (.inl (some pointer)) with
+              | none => exact hlinkFail address pointer memory rfl hcal hst
+              | some updated => exact hlinkOk address pointer memory updated rfl hcal hst
+
+theorem Array.install_reads (state : Array V) (slot : Option Ptr) (kind : Kind)
+    (choice : AllocationChoice) (reads : Nat) : (state.install slot kind choice reads).reads = reads :=
+  Array.install_cases (fun p => p.reads = reads) state slot kind choice reads rfl
+    (fun _ _ _ _ => rfl) (fun _ _ _ _ _ _ => rfl) (fun _ _ _ _ _ _ _ => rfl)
 
 theorem Array.reads_bound (state : Array V) (index : Nat) (choice : AllocationChoice) :
     (state.prepare index choice).reads ≤ 4 := by
@@ -1104,43 +1130,22 @@ theorem calloc_keeps_old_load (memory next : Storage (Slot V)) (kind : Kind)
     (executed : calloc memory kind choice = some (pointer, next))
     (address : Ptr) (value : Slot V) (loaded : load memory address = some value) :
     load next address = some value := by
-  cases choice with
-  | failure =>
-      simp [calloc_failure] at executed
-      obtain ⟨rfl, rfl⟩ := executed
-      exact loaded
-  | fresh identity =>
-      by_cases fresh : memory.lookup identity = none
-      · rw [calloc_fresh memory kind identity fresh] at executed
-        obtain ⟨rfl, rfl⟩ := executed
-        have different : address.block ≠ identity := by
-          intro equal
-          simp [load, equal, fresh] at loaded
-        simpa only [load_put_other _ _ _ _ different] using loaded
-      · simp [calloc, allocate, fresh] at executed
+  obtain ⟨block, present, _, _⟩ := load_present memory address value loaded
+  have kept := calloc_keeps_old_block_aux memory next kind choice pointer executed address.block block present
+  simpa only [load, present, kept] using loaded
 
 theorem Array.install_extends (state : Array V) (slot : Option Ptr) (kind : Kind)
     (choice : AllocationChoice) (reads : Nat)
     (empty : ∀ address, slot = some address → load state.memory address = some (.inl none)) :
-    Extends state.memory (state.install slot kind choice reads).next.memory := by
-  cases allocated : calloc state.memory kind choice with
-  | none => simpa [Array.install, allocated] using extends_refl state.memory
-  | some result =>
-      rcases result with ⟨pointer, memory⟩
-      cases pointer with
-      | none => simpa [Array.install, allocated] using extends_refl state.memory
-      | some pointer =>
-          have extension := calloc_extends state.memory memory kind choice (some pointer) allocated
-          cases slot with
-          | none => simpa [Array.install, allocated] using extension
-          | some address =>
-              have null := calloc_keeps_old_load state.memory memory kind choice (some pointer) allocated
-                address (.inl none) (empty address rfl)
-              cases stored : store memory address (.inl (some pointer)) with
-              | none => simpa [Array.install, allocated, stored] using extension
-              | some next =>
-                  simpa [Array.install, allocated, stored] using
-                    extends_trans state.memory memory next extension (null_store_extends memory next address pointer null stored)
+    Extends state.memory (state.install slot kind choice reads).next.memory :=
+  Array.install_cases (fun p => Extends state.memory p.next.memory) state slot kind choice reads
+    (extends_refl _)
+    (fun ptr _ _ hcal => calloc_extends _ _ _ _ (some ptr) hcal)
+    (fun _ ptr _ _ hcal _ => calloc_extends _ _ _ _ (some ptr) hcal)
+    (fun addr ptr mem upd hsl hcal hst =>
+      extends_trans _ _ _ (calloc_extends _ _ _ _ (some ptr) hcal)
+        (null_store_extends mem upd addr ptr
+          (calloc_keeps_old_load _ _ _ _ (some ptr) hcal addr (.inl none) (empty addr hsl)) hst))
 
 theorem Array.prepare_extends (state : Array V) (index : Nat) (choice : AllocationChoice) :
     Extends state.memory (state.prepare index choice).next.memory := by
@@ -1151,32 +1156,24 @@ theorem Array.prepare_extends (state : Array V) (index : Nat) (choice : Allocati
     | none => exact state.install_extends none .directory choice 0 (by simp)
     | some pointer =>
         cases observed : (seek state.memory pointer (route index)).2 with
-        | ready leaf => simpa only [observed] using extends_refl state.memory
-        | refused => simpa only [observed] using extends_refl state.memory
+        | ready _ | refused => simpa only [observed] using extends_refl state.memory
         | missing slot suffix =>
             simp only [observed]
-            apply state.install_extends
-            intro address equal
-            have same : slot = address := Option.some.inj equal
-            subst address
-            exact seek_missing_null state.memory pointer slot (route index) suffix observed
+            exact state.install_extends _ _ _ _ fun address eq =>
+              Option.some.inj eq ▸ seek_missing_null state.memory pointer slot (route index) suffix observed
 
 theorem Array.install_fields (state : Array V) (slot : Option Ptr) (kind : Kind)
     (choice : AllocationChoice) (reads : Nat) :
     let next := (state.install slot kind choice reads).next
     next.elementSize = state.elementSize ∧ next.retiring = state.retiring ∧ next.releasedRev = state.releasedRev ∧
-      (slot ≠ none → next.root = state.root) := by
-  cases allocated : calloc state.memory kind choice with
-  | none => simp [Array.install, allocated]
-  | some result =>
-      rcases result with ⟨pointer, memory⟩
-      cases pointer with
-      | none => simp [Array.install, allocated]
-      | some pointer =>
-          cases slot with
-          | none => simp [Array.install, allocated]
-          | some address => cases stored : store memory address (.inl (some pointer)) <;>
-              simp [Array.install, allocated, stored]
+      (slot ≠ none → next.root = state.root) :=
+  Array.install_cases (fun p => p.next.elementSize = state.elementSize ∧ p.next.retiring = state.retiring ∧
+      p.next.releasedRev = state.releasedRev ∧ (slot ≠ none → p.next.root = state.root))
+    state slot kind choice reads
+    ⟨rfl, rfl, rfl, fun _ => rfl⟩
+    (fun _ _ hsl _ => ⟨rfl, rfl, rfl, fun h => (h hsl).elim⟩)
+    (fun _ _ _ _ _ _ => ⟨rfl, rfl, rfl, fun _ => rfl⟩)
+    (fun _ _ _ _ _ _ _ => ⟨rfl, rfl, rfl, fun _ => rfl⟩)
 
 theorem Array.prepare_fields (state : Array V) (index : Nat) (choice : AllocationChoice) :
     let next := (state.prepare index choice).next
@@ -1260,14 +1257,10 @@ theorem calloc_allocated (memory next : Storage (Slot V)) (kind : Kind)
     (choice : AllocationChoice) (pointer : Ptr)
     (executed : calloc memory kind choice = some (some pointer, next)) :
     pointer.offset = 0 ∧ memory.lookup pointer.block = none ∧ next.lookup pointer.block = some kind.block := by
-  cases choice with
-  | failure => simp [calloc_failure] at executed
-  | fresh identity =>
-      by_cases fresh : memory.lookup identity = none
-      · rw [calloc_fresh memory kind identity fresh] at executed
-        obtain ⟨rfl, rfl⟩ := executed
-        exact ⟨rfl, fresh, by simp⟩
-      · simp [calloc, allocate, fresh] at executed
+  rcases (calloc_eq_some_iff ..).mp executed with ⟨_, hnone, _⟩ | ⟨identity, _, fresh, hptr, rfl⟩
+  · cases hnone
+  · cases Option.some.inj hptr
+    exact ⟨rfl, fresh, by simp⟩
 
 /-- Filling the first absent slot exposes exactly that new suffix. All
 previously read nonnull pointers are retained by the proved extension. -/
@@ -1279,21 +1272,14 @@ theorem seek_link_suffix (before after : Storage (Slot V)) (extension : Extends 
   induction path generalizing pointer with
   | nil => simp [seek] at missing
   | cons digit rest ih =>
-      cases loaded : load before (pointer + digit) with
-      | none => simp [seek, loaded] at missing
-      | some value =>
-          cases value with
-          | inr value => simp [seek, loaded] at missing
-          | inl next =>
-              cases next with
-              | none =>
-                  have same : pointer + digit = slot ∧ rest = suffix := by simpa [seek, loaded] using missing
-                  simp [seek, same.1, same.2, linked]
-              | some next =>
-                  obtain ⟨result, nextRead, equal⟩ := extension (pointer + digit) _ loaded
-                  change result = .inl (some next) at equal
-                  subst result
-                  simpa [seek, nextRead] using ih next (by simpa [seek, loaded] using missing)
+      exact seek_cons_cases (P := fun r => r.2 = .missing slot suffix → (seek after pointer (digit :: rest)).2 = (seek after child suffix).2)
+        before pointer digit rest
+        (fun _ hm => by obtain ⟨rfl, rfl⟩ := Seek.missing.inj hm; simp [seek, linked])
+        (fun next h hm => by
+          obtain ⟨result, nextRead, equal⟩ := extension (pointer + digit) _ h
+          rw [show result = .inl (some next) from equal] at nextRead
+          simpa [seek, nextRead] using ih next hm)
+        (fun _ hm => by cases hm) missing
 
 
 theorem store_available (memory : Storage V) (address : Ptr) (before value : V)
@@ -1321,27 +1307,15 @@ theorem Array.fresh_link (state : Array V) (slot : Ptr) (kind : Kind) (identity 
       state.install (some slot) kind (.fresh identity) reads =
         ⟨.pending, { state with memory := memory, chain := identity :: state.chain }, reads, some kind, true⟩ ∧
       Extends state.memory memory ∧ memory.lookup identity = some kind.block := by
-  have allocated := calloc_fresh state.memory kind identity fresh
-  change calloc state.memory kind (.fresh identity) = some (some ⟨identity, 0⟩, grown state.memory kind identity) at allocated
-  have loaded := calloc_keeps_old_load state.memory (grown state.memory kind identity) kind (.fresh identity)
-    (some ⟨identity, 0⟩) allocated slot (.inl none) null
+  have allocated : calloc state.memory kind (.fresh identity) =
+      some (some ⟨identity, 0⟩, grown state.memory kind identity) := calloc_fresh state.memory kind identity fresh
+  have loaded := calloc_keeps_old_load _ _ kind (.fresh identity) (some ⟨identity, 0⟩) allocated slot (.inl none) null
   obtain ⟨memory, stored⟩ := store_available (grown state.memory kind identity) slot (.inl none) (.inl (some ⟨identity, 0⟩)) loaded
-  have extension := extends_trans state.memory (grown state.memory kind identity) memory
-    (calloc_extends _ _ _ _ _ allocated) (null_store_extends _ _ slot ⟨identity, 0⟩ loaded stored)
-  have different : slot.block ≠ identity := by
-    intro equal
-    simp [load, equal, fresh] at null
-  have kept : memory.lookup identity = some kind.block := by
-    cases blockFound : (grown state.memory kind identity).lookup slot.block with
-    | none => simp [store, blockFound] at stored
-    | some block =>
-        by_cases valid : block.live = true ∧ slot.offset < block.cells.length
-        · simp [store, blockFound, valid] at stored
-          subst memory
-          rw [lookup_put_other _ _ _ _ (Ne.symm different)]
-          simp [grown]
-        · simp [store, blockFound, valid] at stored
-  exact ⟨memory, stored, by simp [Array.install, allocated, stored], extension, kept⟩
+  have extension := extends_trans _ _ _ (calloc_extends _ _ _ _ _ allocated) (null_store_extends _ _ slot ⟨identity, 0⟩ loaded stored)
+  have different : slot.block ≠ identity := fun eq => by simp [load, eq, fresh] at null
+  obtain ⟨_, _, _, _, rfl⟩ := (store_eq_some_iff ..).mp stored
+  exact ⟨_, stored, by simp [Array.install, allocated, stored], extension,
+    by rw [lookup_put_other _ _ _ _ (Ne.symm different)]; simp [grown]⟩
 
 theorem seek_missing_suffix_digits (memory : Storage (Slot V)) (pointer slot : Ptr) (path suffix : List Nat)
     (missing : (seek memory pointer path).2 = .missing slot suffix) :
@@ -1349,21 +1323,11 @@ theorem seek_missing_suffix_digits (memory : Storage (Slot V)) (pointer slot : P
   induction path generalizing pointer with
   | nil => simp [seek] at missing
   | cons first rest ih =>
-      cases loaded : load memory (pointer + first) with
-      | none => simp [seek, loaded] at missing
-      | some value =>
-          cases value with
-          | inr value => simp [seek, loaded] at missing
-          | inl child =>
-              cases child with
-              | none =>
-                  have same : pointer + first = slot ∧ rest = suffix := by simpa [seek, loaded] using missing
-                  intro digit member
-                  simp only [List.mem_cons]
-                  exact Or.inr (same.2.symm ▸ member)
-              | some child =>
-                  have selected := ih child (by simpa [seek, loaded] using missing)
-                  exact fun digit member => List.mem_cons_of_mem first (selected digit member)
+      exact seek_cons_cases (P := fun r => r.2 = .missing slot suffix → ∀ digit ∈ suffix, digit ∈ first :: rest)
+        memory pointer first rest
+        (fun _ hm d hd => by obtain ⟨rfl, rfl⟩ := Seek.missing.inj hm; exact List.mem_cons_of_mem first hd)
+        (fun child _ hm d hd => List.mem_cons_of_mem first (ih child hm d hd))
+        (fun _ hm => by cases hm) missing
 
 def Array.remainingInstalls (state : Array V) (index : Nat) : Option Nat :=
   if state.elementSize = 0 ∨ 256 < state.elementSize ∨ state.retiring = true ∨ 2 ^ 32 ≤ index then none
@@ -1450,37 +1414,19 @@ theorem calloc_keeps_old_block (memory next : Storage (Slot V)) (kind : Kind)
     (choice : AllocationChoice) (pointer : Option Ptr)
     (executed : calloc memory kind choice = some (pointer, next)) (identity : BlockId)
     (block : Block (Slot V)) (present : memory.lookup identity = some block) :
-    next.lookup identity = some block := by
-  cases choice with
-  | failure =>
-      simp [calloc_failure] at executed
-      obtain ⟨rfl, rfl⟩ := executed
-      exact present
-  | fresh freshId =>
-      by_cases fresh : memory.lookup freshId = none
-      · rw [calloc_fresh memory kind freshId fresh] at executed
-        obtain ⟨rfl, rfl⟩ := executed
-        have different : identity ≠ freshId := by intro equal; simp [equal, fresh] at present
-        simpa only [lookup_put_other _ _ _ _ different] using present
-      · simp [calloc, allocate, fresh] at executed
+    next.lookup identity = some block :=
+  calloc_keeps_old_block_aux memory next kind choice pointer executed identity block present
 
 theorem store_keeps_live (memory next : Storage V) (address : Ptr) (value : V)
     (stored : store memory address value = some next) (identity : BlockId)
     (block : Block V) (present : memory.lookup identity = some block) (live : block.live = true) :
     ∃ after, next.lookup identity = some after ∧ after.live = true := by
-  cases found : memory.lookup address.block with
-  | none => simp [store, found] at stored
-  | some target =>
-      by_cases valid : target.live = true ∧ address.offset < target.cells.length
-      · simp [store, found, valid] at stored
-        subst next
-        by_cases same : identity = address.block
-        · subst identity
-          have equal : target = block := Option.some.inj (found.symm.trans present)
-          subst target
-          exact ⟨{ block with cells := block.cells.set address.offset (some value) }, by simp [live], live⟩
-        · exact ⟨block, (lookup_put_other _ _ _ _ same).trans present, live⟩
-      · simp [store, found, valid] at stored
+  obtain ⟨target, found, _, _, rfl⟩ := (store_eq_some_iff memory next address value).mp stored
+  by_cases same : identity = address.block
+  · subst identity
+    cases Option.some.inj (found.symm.trans present)
+    exact ⟨{ block with cells := block.cells.set address.offset (some value) }, by simp [live], live⟩
+  · exact ⟨block, (lookup_put_other _ _ _ _ same).trans present, live⟩
 
 def ChainValid (memory : Storage (Slot V)) (chain : List BlockId) : Prop :=
   chain.Nodup ∧ ∀ identity ∈ chain, ∃ block, memory.lookup identity = some block ∧ block.live = true
@@ -1519,23 +1465,13 @@ theorem store_chain_valid (memory next : Storage (Slot V)) (address : Ptr) (valu
 
 theorem Array.install_valid (state : Array V) (slot : Option Ptr) (kind : Kind)
     (choice : AllocationChoice) (reads : Nat) (valid : state.Valid) :
-    (state.install slot kind choice reads).next.Valid := by
-  cases allocated : calloc state.memory kind choice with
-  | none => simpa [Array.install, allocated] using valid
-  | some result =>
-      rcases result with ⟨pointer, memory⟩
-      cases pointer with
-      | none => simpa [Array.install, allocated] using valid
-      | some pointer =>
-          have held := calloc_chain_valid state.memory memory kind choice pointer allocated state.chain valid
-          cases slot with
-          | none => simpa [Array.install, allocated, Array.Valid] using held
-          | some address =>
-              cases stored : store memory address (.inl (some pointer)) with
-              | none => simpa [Array.install, allocated, stored, Array.Valid] using held
-              | some next =>
-                  simpa [Array.install, allocated, stored, Array.Valid] using
-                    store_chain_valid memory next address (.inl (some pointer)) stored (pointer.block :: state.chain) held
+    (state.install slot kind choice reads).next.Valid :=
+  Array.install_cases (fun p => p.next.Valid) state slot kind choice reads valid
+    (fun ptr mem _ hcal => calloc_chain_valid _ mem kind choice ptr hcal state.chain valid)
+    (fun _ ptr mem _ hcal _ => calloc_chain_valid _ mem kind choice ptr hcal state.chain valid)
+    (fun addr ptr mem upd _ hcal hst =>
+      store_chain_valid mem upd addr (.inl (some ptr)) hst (ptr.block :: state.chain)
+        (calloc_chain_valid _ mem kind choice ptr hcal state.chain valid))
 
 theorem Array.prepare_valid (state : Array V) (index : Nat) (choice : AllocationChoice)
     (valid : state.Valid) : (state.prepare index choice).next.Valid := by
@@ -1662,11 +1598,7 @@ theorem Array.release_split (state : Array V) (first later : Nat) :
   advance_add _ _ _ first later state.releasePacket
 
 private theorem client_poll : client.str () () none =
-    ⟨.inr (), fun (status : Status) => if status = .pending then none else some status⟩ := by
-  unfold client
-  dsimp only
-  simp only [TypeCat.ofHom, CategoryTheory.ConcreteCategory.hom_ofHom, TypeCat.Fun.mk_apply]
-  rfl
+    ⟨.inr (), fun (status : Status) => if status = .pending then none else some status⟩ := rfl
 
 private theorem client_done (status : Status) : client.str () () (some status) =
     ⟨.inl status, fun impossible => nomatch impossible⟩ := by
@@ -1677,19 +1609,51 @@ private theorem client_done (status : Status) : client.str () () (some status) =
   funext impossible
   cases impossible
 
-private theorem release_advance (state : Array V) (fuel : Nat) :
-    advance Array.releaseProvider client Array.releaseCharge (fuel + 1) (base := ()) ⟨(), none, state⟩ =
-      let response := state.releaseOne
-      let rest := advance Array.releaseProvider client Array.releaseCharge fuel
-        (base := ()) ⟨(), if response.status = .pending then none else some response.status, response.next⟩
-      ((if response.freed.isSome then 1 else 0) + rest.1, rest.2) := by
-  simp only [advance, client_poll]
-  rfl
+private theorem protocol_next (s) :
+    (protocol.withHoles (fun _ _ => Status)).next (base := ()) (index := ()) (Sum.inr ()) s = () := rfl
 
-private theorem release_done (state : Array V) (fuel : Nat) (status : Status) :
-    advance Array.releaseProvider client Array.releaseCharge (fuel + 1) (base := ()) ⟨(), some status, state⟩ =
-      (0, .done ⟨(), status, state⟩) := by
-  simp only [advance, client_done]
+private theorem status_advance_inv (P : Provider protocol) (C : Charge P)
+    (out : Outcome P client () → P.State () ())
+    (hp : ∀ p, out (.paused p) = p.2.2) (hd : ∀ d, out (.done d) = d.2.2)
+    (Inv : P.State () () → Prop) (hstep : ∀ s, Inv s → Inv (P.step s ()).2) :
+    ∀ (fuel : Nat) (control : Option Status) (state : P.State () ()), Inv state →
+      Inv (out (Cursor.advance P client C fuel (base := ()) ⟨(), (control : client.V () ()), state⟩).2)
+  | 0, _, _, h => by simpa [Cursor.advance, hp] using h
+  | fuel + 1, some _, _, h => by simpa [Cursor.advance, client_done, hd] using h
+  | fuel + 1, none, state, h => by
+      simp only [Cursor.advance, client_poll, protocol_next]
+      exact status_advance_inv P C out hp hd Inv hstep fuel _ _ (hstep state h)
+
+private theorem status_advance_ready (P : Provider protocol) (C : Charge P)
+    (Inv Post : P.State () () → Prop)
+    (hstep : ∀ s, Inv s → Inv (P.step s ()).2)
+    (hready : ∀ s, Inv s → (P.step s ()).1 = .ready → Post (P.step s ()).2) :
+    ∀ (fuel : Nat) (control : Option Status) (state : P.State () ()),
+      Inv state → (control = some .ready → Post state) →
+      ∀ (paid : Nat) (final : P.State () ()),
+        Cursor.advance P client C fuel (base := ()) ⟨(), (control : client.V () ()), state⟩ =
+          (paid, .done ⟨(), .ready, final⟩) →
+        Post final
+  | 0, _, _, _, _, _, _, h => by cases h
+  | fuel + 1, some status, state, _, hstop, _, final, h => by
+      simp only [Cursor.advance, client_done] at h
+      have packets := Outcome.done.inj (congrArg Prod.snd h)
+      have pair := congrArg (fun v : Finished P (Return := fun _ _ => Status) () =>
+        ((v.2.1, v.2.2) : Status × P.State () ())) packets
+      dsimp only at pair
+      obtain ⟨h1, h2⟩ := Prod.mk.inj pair
+      rw [← h2]
+      exact hstop (congrArg some h1)
+  | fuel + 1, none, state, hinv, _, _, final, h => by
+      simp only [Cursor.advance, client_poll, protocol_next] at h
+      let st : Status := (P.step state ()).1
+      refine status_advance_ready P C Inv Post hstep hready fuel
+        (if st = .pending then none else some st)
+        (P.step state ()).2 (hstep state hinv) ?_ _ final (Prod.ext rfl (Prod.mk.inj h).2)
+      intro hc
+      cases hr : st with
+      | pending | refused => simp [hr] at hc
+      | ready => exact hready state hinv hr
 
 /-- Finite live block chains are actually freed exactly once in their chain
 order. Opaque payloads are absent from this backing-store instance. -/
@@ -1701,59 +1665,45 @@ theorem Array.release_finite (state : Array V) (valid : state.Valid) (fuel : Nat
   induction fuel generalizing state with
   | zero => omega
   | succ fuel ih =>
-      have positive : 0 < fuel := by omega
       have kept := state.release_valid valid
-      have balance := (state.release_count valid).1
-      have notRefused := (state.release_count valid).2
+      have ⟨balance, notRefused⟩ := state.release_count valid
       have order := state.release_order valid
       cases result : state.releaseOne.status with
       | refused => exact False.elim (notRefused result)
       | ready =>
           obtain ⟨empty, root, size⟩ := state.release_complete valid result
-          refine ⟨state.releaseOne.next, ?_, kept, empty, root, size, ?_⟩
-          · cases fuel with
-            | zero => omega
-            | succ rest =>
-                simp only [Array.releaseRun, Array.releasePacket, release_advance, result,
-                  reduceCtorEq, ↓reduceIte, release_done, Nat.add_zero]
-                rw [empty, List.length_nil, Nat.zero_add] at balance
-                exact Prod.ext balance rfl
-          · simpa [Array.retirementWord, empty] using order
+          refine ⟨state.releaseOne.next, ?_, kept, empty, root, size, by simpa [Array.retirementWord, empty] using order⟩
+          cases fuel with
+          | zero => omega
+          | succ rest =>
+              simp only [Array.releaseRun, Array.releasePacket, Cursor.advance, client_poll, protocol_next,
+                Array.releaseProvider, Array.releaseCharge, result, reduceCtorEq, ↓reduceIte,
+                client_done, Nat.add_zero]
+              rw [empty, List.length_nil, Nat.zero_add] at balance
+              exact Prod.ext balance rfl
       | pending =>
-          have nonempty : state.chain ≠ [] := by
-            intro empty
-            simp [Array.releaseOne, empty] at result
           have one : state.releaseOne.freed.isSome = true := by
             cases chain : state.chain with
-            | nil => exact False.elim (nonempty chain)
+            | nil => simp [Array.releaseOne, chain] at result
             | cons identity rest =>
                 obtain ⟨block, present, live⟩ := valid.2 identity (by simp [chain])
                 simp [Array.releaseOne, chain, free, present, live]
           have room : state.releaseOne.next.chain.length + 2 ≤ fuel := by simp only [one, ↓reduceIte] at balance; omega
           obtain ⟨final, finished, finalValid, empty, root, size, readback⟩ := ih _ kept room
           refine ⟨final, ?_, finalValid, empty, root, size, readback.trans order⟩
-          simp only [Array.releaseRun, Array.releasePacket, release_advance, result, ↓reduceIte]
+          simp only [Array.releaseRun, Array.releasePacket, Cursor.advance, client_poll, protocol_next,
+            Array.releaseProvider, Array.releaseCharge, result, ↓reduceIte]
           change ((if state.releaseOne.freed.isSome then 1 else 0) +
             (state.releaseOne.next.releaseRun fuel).1, (state.releaseOne.next.releaseRun fuel).2) = _
           rw [finished]
           exact Prod.ext (by omega) rfl
 
-
 theorem Array.install_count (state : Array V) (slot : Option Ptr) (kind : Kind)
     (choice : AllocationChoice) (reads : Nat) :
     (state.install slot kind choice reads).next.chain.length =
-      state.chain.length + if (state.install slot kind choice reads).installed then 1 else 0 := by
-  cases allocated : calloc state.memory kind choice with
-  | none => simp [Array.install, allocated]
-  | some result =>
-      rcases result with ⟨pointer, memory⟩
-      cases pointer with
-      | none => simp [Array.install, allocated]
-      | some pointer =>
-          cases slot with
-          | none => simp [Array.install, allocated]
-          | some address => cases stored : store memory address (.inl (some pointer)) <;>
-              simp [Array.install, allocated, stored]
+      state.chain.length + if (state.install slot kind choice reads).installed then 1 else 0 :=
+  Array.install_cases (fun p => p.next.chain.length = state.chain.length + if p.installed then 1 else 0)
+    state slot kind choice reads rfl (fun _ _ _ _ => rfl) (fun _ _ _ _ _ _ => rfl) (fun _ _ _ _ _ _ _ => rfl)
 
 theorem Array.prepare_count (state : Array V) (index : Nat) (choice : AllocationChoice) :
     (state.prepare index choice).next.chain.length =
@@ -1813,21 +1763,6 @@ theorem Array.prepare_split (index : Nat) (choose : Array V → BlockId) (state 
       resume (Array.prepareProvider index choose) client (Array.prepareCharge index choose) later
         (state.prepareRun index choose first) := advance_add _ _ _ first later (state.preparePacket index choose)
 
-private theorem prepare_advance (index : Nat) (choose : Array V → BlockId) (state : Array V) (fuel : Nat) :
-    advance (Array.prepareProvider index choose) client (Array.prepareCharge index choose) (fuel + 1)
-      (base := ()) ⟨(), none, state⟩ =
-      let response := state.prepare index (.fresh (choose state))
-      let rest := advance (Array.prepareProvider index choose) client (Array.prepareCharge index choose) fuel
-        (base := ()) ⟨(), if response.status = .pending then none else some response.status, response.next⟩
-      ((if response.installed then 1 else 0) + rest.1, rest.2) := by
-  simp only [advance, client_poll]
-  rfl
-
-private theorem prepare_done (index : Nat) (choose : Array V → BlockId) (state : Array V) (fuel : Nat) (status : Status) :
-    advance (Array.prepareProvider index choose) client (Array.prepareCharge index choose) (fuel + 1)
-      (base := ()) ⟨(), some status, state⟩ = (0, .done ⟨(), status, state⟩) := by
-  simp only [advance, client_done]
-
 /-- A fresh successful-allocation provider completes the actual missing path.
 Allocation refusal has a separate inert/retry law; no completion is asserted
 for an allocator that refuses forever. Inspection fuel is not native time. -/
@@ -1843,7 +1778,7 @@ theorem Array.prepare_finite (index : Nat) (choose : Array V → BlockId)
       have balance := state.prepare_count index (.fresh (choose state))
       rw [ready.2] at balance
       have notInstalled : (state.prepare index (.fresh (choose state))).installed = false := by
-        cases installed : (state.prepare index (.fresh (choose state))).installed <;> simp_all
+        cases h : (state.prepare index (.fresh (choose state))).installed <;> simp_all
       cases fuel with
       | zero => omega
       | succ rest =>
@@ -1851,20 +1786,22 @@ theorem Array.prepare_finite (index : Nat) (choose : Array V → BlockId)
           | zero => omega
           | succ later =>
               refine ⟨state, ?_, valid, remaining, by simp⟩
-              simp only [Array.prepareRun, Array.preparePacket, prepare_advance, ready.1,
-                reduceCtorEq, ↓reduceIte, ready.2, prepare_done, notInstalled]
+              simp only [Array.prepareRun, Array.preparePacket, Cursor.advance, client_poll, protocol_next,
+                Array.prepareProvider, Array.prepareCharge, ready.1, reduceCtorEq, ↓reduceIte,
+                ready.2, client_done, notInstalled]
   | succ count ih =>
       obtain ⟨pending, smaller, size⟩ := state.prepare_progress index (choose state) count remaining (fresh state)
       have nextValid := state.prepare_valid index (.fresh (choose state)) valid
       have balance := state.prepare_count index (.fresh (choose state))
       have installed : (state.prepare index (.fresh (choose state))).installed = true := by
-        cases installed : (state.prepare index (.fresh (choose state))).installed <;> simp_all
+        cases h : (state.prepare index (.fresh (choose state))).installed <;> simp_all
       cases fuel with
       | zero => omega
       | succ later =>
           obtain ⟨final, finished, finalValid, done, length⟩ := ih _ nextValid later smaller (by omega)
           refine ⟨final, ?_, finalValid, done, by omega⟩
-          simp only [Array.prepareRun, Array.preparePacket, prepare_advance, pending, ↓reduceIte, installed]
+          simp only [Array.prepareRun, Array.preparePacket, Cursor.advance, client_poll, protocol_next,
+            Array.prepareProvider, Array.prepareCharge, pending, ↓reduceIte, installed]
           change (1 + ((state.prepare index (.fresh (choose state))).next.prepareRun index choose later).1,
             ((state.prepare index (.fresh (choose state))).next.prepareRun index choose later).2) = _
           rw [finished]
@@ -1905,31 +1842,36 @@ theorem Array.at_of_pointer_reads (state next : Array V)
             simp only [Array.at, size, retiring, if_neg invalid, root, head, Option.bind_some, ready]
             simpa only [head, Option.bind_some, observed] using before
 
+private theorem Array.write_eq_some_iff (state next : Array V) (index : Nat) (value : V) :
+    state.write index value = some next ↔
+      ∃ address memory, state.at index = some address ∧
+        store state.memory address (.inr value) = some memory ∧
+        next = { state with memory := memory } := by
+  cases hloc : state.at index with
+  | none => simp [Array.write, hloc]
+  | some address =>
+      cases hst : store state.memory address (.inr value) with
+      | none => simp [Array.write, hloc, hst]
+      | some memory => simp [Array.write, hloc, hst, eq_comm]
+
 theorem Array.write_at_preserved (state next : Array V) (index : Nat) (value : V)
     (address : Ptr) (location : state.at index = some address)
     (typed : DataCell state.memory address) (written : state.write index value = some next)
     (other : Nat) (otherAddress : Ptr) (before : state.at other = some otherAddress) :
     next.at other = some otherAddress := by
-  cases stored : store state.memory address (.inr value) with
-  | none => simp [Array.write, location, stored] at written
-  | some memory =>
-      have same : { state with memory := memory } = next := by simpa [Array.write, location, stored] using written
-      subst next
-      exact state.at_of_pointer_reads { state with memory := memory } rfl rfl rfl
-        (data_store_keeps_pointers state.memory memory address value typed stored) other otherAddress before
+  obtain ⟨addr', memory, hloc, stored, rfl⟩ := (state.write_eq_some_iff next index value).mp written
+  cases Option.some.inj (location.symm.trans hloc)
+  exact state.at_of_pointer_reads { state with memory := memory } rfl rfl rfl
+    (data_store_keeps_pointers state.memory memory address value typed stored) other otherAddress before
 
 theorem Array.write_read_same (state next : Array V) (index : Nat) (value : V)
     (address : Ptr) (location : state.at index = some address)
     (typed : DataCell state.memory address) (written : state.write index value = some next) :
     next.read index = some value := by
   have after := state.write_at_preserved next index value address location typed written index address location
-  cases stored : store state.memory address (.inr value) with
-  | none => simp [Array.write, location, stored] at written
-  | some memory =>
-      have same : { state with memory := memory } = next := by simpa [Array.write, location, stored] using written
-      subst next
-      have read := load_store_same state.memory memory address (.inr value) stored
-      simp [Array.read, after, read]
+  obtain ⟨addr', memory, hloc, stored, rfl⟩ := (state.write_eq_some_iff next index value).mp written
+  cases Option.some.inj (location.symm.trans hloc)
+  simp [Array.read, after, load_store_same state.memory memory address (.inr value) stored]
 
 theorem Array.write_read_other (state next : Array V) (index : Nat) (value : V)
     (address : Ptr) (location : state.at index = some address)
@@ -1937,13 +1879,9 @@ theorem Array.write_read_other (state next : Array V) (index : Nat) (value : V)
     (other : Nat) (otherAddress : Ptr) (before : state.at other = some otherAddress)
     (different : otherAddress ≠ address) : next.read other = state.read other := by
   have after := state.write_at_preserved next index value address location typed written other otherAddress before
-  cases stored : store state.memory address (.inr value) with
-  | none => simp [Array.write, location, stored] at written
-  | some memory =>
-      have same : { state with memory := memory } = next := by simpa [Array.write, location, stored] using written
-      subst next
-      have read := load_store_other state.memory memory address otherAddress (.inr value) stored different
-      simp [Array.read, after, before, read]
+  obtain ⟨addr', memory, hloc, stored, rfl⟩ := (state.write_eq_some_iff next index value).mp written
+  cases Option.some.inj (location.symm.trans hloc)
+  simp [Array.read, after, before, load_store_other state.memory memory address otherAddress (.inr value) stored different]
 
 
 /-- Actual row identity/value is retained separately from an optional owned
@@ -2125,18 +2063,9 @@ theorem Pass.completed_permutation (state : Pass Value Key) (rows : List (Row Va
 
 
 theorem Array.install_not_ready (state : Array V) (slot : Option Ptr) (kind : Kind)
-    (choice : AllocationChoice) (reads : Nat) : (state.install slot kind choice reads).status ≠ .ready := by
-  cases allocated : calloc state.memory kind choice with
-  | none => simp [Array.install, allocated]
-  | some result =>
-      rcases result with ⟨pointer, memory⟩
-      cases pointer with
-      | none => simp [Array.install, allocated]
-      | some pointer =>
-          cases slot with
-          | none => simp [Array.install, allocated]
-          | some address => cases stored : store memory address (.inl (some pointer)) <;>
-              simp [Array.install, allocated, stored]
+    (choice : AllocationChoice) (reads : Nat) : (state.install slot kind choice reads).status ≠ .ready :=
+  Array.install_cases (fun p => p.status ≠ .ready) state slot kind choice reads
+    (by simp) (fun _ _ _ _ => by simp) (fun _ _ _ _ _ _ => by simp) (fun _ _ _ _ _ _ _ => by simp)
 
 theorem Array.ready_keeps_residual (state : Array V) (index : Nat) (choice : AllocationChoice)
     (ready : (state.prepare index choice).status = .ready) : (state.prepare index choice).next = state := by
@@ -2230,21 +2159,6 @@ theorem Pass.split (choose : Pass Value Key → AllocationChoice) (state : Pass 
     state.run choose (first + later) = resume (Pass.provider choose) client (Pass.charge choose) later (state.run choose first) :=
   advance_add _ _ _ first later (state.packet choose)
 
-private theorem pass_advance (choose : Pass Value Key → AllocationChoice) (state : Pass Value Key) (fuel : Nat) :
-    advance (Pass.provider choose) client (Pass.charge choose) (fuel + 1) (base := ()) ⟨(), none, state⟩ =
-      let response := state.step (choose state)
-      let rest := advance (Pass.provider choose) client (Pass.charge choose) fuel
-        (base := ()) ⟨(), if response.1 = .pending then none else some response.1, response.2⟩
-      (1 + rest.1, rest.2) := by
-  simp only [advance, client_poll]
-  rfl
-
-private theorem pass_done (choose : Pass Value Key → AllocationChoice) (state : Pass Value Key)
-    (fuel : Nat) (status : Status) :
-    advance (Pass.provider choose) client (Pass.charge choose) (fuel + 1) (base := ()) ⟨(), some status, state⟩ =
-      (0, .done ⟨(), status, state⟩) := by
-  simp only [advance, client_done]
-
 /-- Local typed/region support at the states actually consulted by the
 existing cursor. This is a proof predicate, not another execution function;
 it neither computes outputs nor assumes a coherent completed target. -/
@@ -2268,9 +2182,9 @@ private theorem Pass.prefix_valid_aux (choose : Pass Value Key → AllocationCho
   | zero => exact valid
   | succ fuel ih =>
       cases control with
-      | some status => rw [pass_done]; exact valid
+      | some _ => simp only [Cursor.advance, client_done]; exact valid
       | none =>
-          rw [pass_advance]
+          simp only [Cursor.advance, client_poll, protocol_next]
           exact ih _ _ (state.step_valid rows order valid legal admitted.1 (choose state)) admitted.2
 
 /-- The prefix relation is derived from actual execution under its logged
@@ -2282,7 +2196,6 @@ theorem Pass.prefix_valid (choose : Pass Value Key → AllocationChoice)
     (admitted : Pass.AdmittedPrefix choose fuel none state) :
     (Pass.outcomeState choose (state.run choose fuel).2).Valid rows order :=
   Pass.prefix_valid_aux choose rows order legal fuel none state valid admitted
-
 
 theorem Pass.copy_ready_empty (state : Pass Value Key) (ready : state.copyOne.1 = .ready) : state.copyOne.2.todo = [] := by
   cases pending : state.todo with
@@ -2298,43 +2211,10 @@ theorem Pass.step_ready_empty (state : Pass Value Key) (choice : AllocationChoic
   · simpa only [Pass.step, if_pos empty] using state.copy_ready_empty (by simpa only [Pass.step, if_pos empty] using ready)
   · simp only [Pass.step, if_neg empty] at ready ⊢
     cases prepared : (state.prepareOne choice).1 with
-    | pending => simp [prepared] at ready
-    | refused => simp [prepared] at ready
+    | pending | refused => simp [prepared] at ready
     | ready =>
         simp only [prepared] at ready ⊢
         exact (state.prepareOne choice).2.copy_ready_empty ready
-
-private theorem Pass.ready_result_aux (choose : Pass Value Key → AllocationChoice) (fuel : Nat)
-    (control : Option Status) (state : Pass Value Key)
-    (stopped : control = some .ready → state.todo = []) (paid : Nat) (final : Pass Value Key)
-    (finished : advance (Pass.provider choose) client (Pass.charge choose) fuel
-      (base := ()) ⟨(), control, state⟩ = (paid, .done ⟨(), .ready, final⟩)) : final.todo = [] := by
-  induction fuel generalizing control state paid with
-  | zero => cases finished
-  | succ fuel ih =>
-      cases control with
-      | some status =>
-          rw [pass_done] at finished
-          have same : status = .ready ∧ state = final := by
-            have packets := Outcome.done.inj (congrArg Prod.snd finished)
-            have pair := congrArg (fun value : Finished (Pass.provider choose) (Return := fun _ _ => Status) () =>
-              ((value.2.1, value.2.2) : Status × Pass Value Key)) packets
-            exact Prod.mk.inj pair
-          exact same.2 ▸ stopped (congrArg some same.1)
-      | none =>
-          rw [pass_advance] at finished
-          have finalResult := congrArg Prod.snd finished
-          refine ih (if (state.step (choose state)).1 = .pending then none else some (state.step (choose state)).1)
-            (state.step (choose state)).2 ?_
-            (advance (Pass.provider choose) client (Pass.charge choose) fuel (base := ())
-              ⟨(), if (state.step (choose state)).1 = .pending then none else some (state.step (choose state)).1,
-                (state.step (choose state)).2⟩).1 ?_
-          · intro readyControl
-            cases reply : (state.step (choose state)).1 with
-            | pending => simp [reply] at readyControl
-            | ready => exact state.step_ready_empty (choose state) reply
-            | refused => simp [reply] at readyControl
-          · exact Prod.ext rfl finalResult
 
 def ownedKeys (observations : List (Option (Row Value Key))) : List Key :=
   observations.filterMap fun entry => entry.bind Row.key
@@ -2352,7 +2232,9 @@ theorem Pass.completed_cursor_permutation (choose : Pass Value Key → Allocatio
   have kept := state.prefix_valid choose rows order legal valid fuel admitted
   rw [finished] at kept
   change final.Valid rows order at kept
-  have empty := Pass.ready_result_aux choose fuel none state (by simp) paid final finished
+  have empty : final.todo = [] := status_advance_ready (Pass.provider choose) (Pass.charge choose)
+    (fun _ => True) (fun s => s.todo = []) (fun _ _ => trivial) (fun s _ hr => s.step_ready_empty (choose s) hr)
+    fuel none state trivial (by simp) paid final finished
   have permutation := final.completed_permutation rows order kept legal empty
   have keys := permutation.filterMap (fun entry : Option (Row Value Key) => entry.bind Row.key)
   have exactKeys : (ownedKeys (observed final.scratch final.expected)).Perm (rows.filterMap Row.key) := by
@@ -2360,9 +2242,7 @@ theorem Pass.completed_cursor_permutation (choose : Pass Value Key → Allocatio
   have length : final.written = final.expected := by
     have ordered := congrArg List.length kept.1
     simp only [List.length_append, List.length_reverse, empty, List.length_nil, Nat.add_zero] at ordered
-    have counted := kept.2.1
-    have expected := kept.2.2.1
-    omega
+    have := kept.2.1; have := kept.2.2.1; omega
   exact ⟨permutation, exactKeys, by simp [Pass.swap, empty, length]⟩
 
 
@@ -2537,8 +2417,9 @@ theorem earned_nonempty_prefix : Pass.AdmittedPrefix choices 4 none planned := b
   exact ⟨admission_planned, admission_borrowed, admission_copied, True.intro⟩
 
 theorem actual_completed_run : planned.run choices 4 = (3, .done ⟨(), .ready, copied⟩) := by
-  simp only [Pass.run, Pass.packet, pass_advance, choices, actual_first_copy, actual_second_copy,
-    actual_completed_step, reduceCtorEq, ↓reduceIte, pass_done]
+  simp only [Pass.run, Pass.packet, Cursor.advance, client_poll, client_done, protocol_next,
+    Pass.provider, Pass.charge, choices, actual_first_copy, actual_second_copy,
+    actual_completed_step, reduceCtorEq, ↓reduceIte]
 
 /-- A real two-row execution supplies the local support and reaches the
 completed owner handoff; the prefix theorem has an inhabited nontrivial scope. -/
@@ -2554,15 +2435,8 @@ end Controls
 
 theorem Array.write_valid (state next : Array V) (index : Nat) (value : V)
     (valid : state.Valid) (written : state.write index value = some next) : next.Valid := by
-  cases location : state.at index with
-  | none => simp [Array.write, location] at written
-  | some address =>
-      cases stored : store state.memory address (.inr value) with
-      | none => simp [Array.write, location, stored] at written
-      | some memory =>
-          have same : { state with memory := memory } = next := by simpa [Array.write, location, stored] using written
-          subst next
-          exact store_chain_valid state.memory memory address (.inr value) stored state.chain valid
+  obtain ⟨address, memory, _, stored, rfl⟩ := (state.write_eq_some_iff next index value).mp written
+  exact store_chain_valid state.memory memory address (.inr value) stored state.chain valid
 
 namespace Controls
 
@@ -3045,51 +2919,12 @@ theorem run_split (before : Nat → Nat → Bool) (state : State) (first later :
       resume (provider before) client (charge before) later (state.run before first) :=
   advance_add _ _ _ first later (state.packet before)
 
-private theorem merge_client_poll : client.str () () none =
-    ⟨.inr (), fun (status : Status) => if status = .pending then none else some status⟩ := by
-  unfold client
-  dsimp only
-  simp only [TypeCat.ofHom, CategoryTheory.ConcreteCategory.hom_ofHom, TypeCat.Fun.mk_apply]
-  rfl
-
-private theorem merge_client_done (status : Status) : client.str () () (some status) =
-    ⟨.inl status, fun impossible => nomatch impossible⟩ := by
-  unfold client
-  dsimp only
-  simp only [TypeCat.ofHom, CategoryTheory.ConcreteCategory.hom_ofHom, TypeCat.Fun.mk_apply]
-  congr 1
-  funext impossible
-  nomatch impossible
-
-private theorem advance_poll (before : Nat → Nat → Bool) (state : State) (fuel : Nat) :
-    advance (provider before) client (charge before) (fuel + 1) (base := ()) ⟨(), none, state⟩ =
-      let response := state.step before
-      let rest := advance (provider before) client (charge before) fuel
-        (base := ()) ⟨(), if response.1 = .pending then none else some response.1, response.2⟩
-      (1 + rest.1, rest.2) := by
-  simp only [advance, merge_client_poll]
-  rfl
-
-private theorem advance_done (before : Nat → Nat → Bool) (state : State) (status : Status) (fuel : Nat) :
-    advance (provider before) client (charge before) (fuel + 1) (base := ()) ⟨(), some status, state⟩ =
-      (0, .done ⟨(), status, state⟩) := by simp only [advance, merge_client_done]
-
-private theorem prefix_valid_aux (before : Nat → Nat → Bool) (fuel : Nat)
-    (control : Option Status) (state : State) (valid : Valid before state) :
-    Valid before (outcomeState before (advance (provider before) client (charge before) fuel
-      (base := ()) ⟨(), control, state⟩).2) := by
-  induction fuel generalizing state control with
-  | zero => exact valid
-  | succ fuel ih =>
-      cases control with
-      | some status => rw [advance_done]; exact valid
-      | none => rw [advance_poll]; exact ih _ _ (step_valid before state valid)
-
 /-- Every actual paused prefix retains the independent merge residual and
 the exact un-emitted occurrence inventory. -/
 theorem prefix_valid (before : Nat → Nat → Bool) (state : State) (valid : Valid before state) (fuel : Nat) :
     Valid before (outcomeState before (state.run before fuel).2) :=
-  prefix_valid_aux before fuel none state valid
+  status_advance_inv (provider before) (charge before) (outcomeState before) (fun _ => rfl) (fun _ => rfl)
+    (Valid before) (step_valid before) fuel none state valid
 
 private theorem receipt_aux (before : Nat → Nat → Bool) (fuel : Nat)
     (control : Option Status) (state : State) (valid : Valid before state) :
@@ -3100,14 +2935,13 @@ private theorem receipt_aux (before : Nat → Nat → Bool) (fuel : Nat)
   | zero => simp [advance, outcomeState]
   | succ fuel ih =>
       cases control with
-      | some status => rw [advance_done]; simp [outcomeState]
+      | some _ => simp only [Cursor.advance, client_done, outcomeState, Nat.add_zero]
       | none =>
-          rw [advance_poll]
-          have rest := ih
-            (if (state.step before).1 = .pending then none else some (state.step before).1)
+          simp only [Cursor.advance, client_poll, protocol_next]
+          have rest := ih (if (state.step before).1 = .pending then none else some (state.step before).1)
             (state.step before).2 (step_valid before state valid)
-          simp only [step_polls before state valid.width_pos, Nat.add_assoc] at rest
-          convert rest using 1 <;> rfl
+          simp only [provider, charge, step_polls before state valid.width_pos, Nat.add_assoc] at rest ⊢
+          exact rest
 
 /-- The declared one-poll currency is read back from actual transitions;
 it is preserved with the residual under `run_split`. -/
@@ -3140,84 +2974,30 @@ theorem finite_completion (before : Nat → Nat → Bool) (state : State) (valid
             have nextReady : (state.step before).2.active = false ∧ (state.step before).2.output = state.length := by
               simpa only [fields.2.2] using And.intro fields.1 fields.2.1
             have nextWord : (state.step before).2.word = state.word := by rw [fields.2.2]; rfl
-            refine ⟨1, (state.step before).2, ?_, nextValid, ?_, ?_, ?_, by omega⟩
-            · rw [State.run, State.packet, advance_poll]
-              simp only [status, reduceCtorEq, ↓reduceIte, advance_done, Nat.add_zero]
-            · simpa only [nextWord] using exactWord.2
-            · simp [State.publish, nextReady.1, nextReady.2, shape.1]
-            · simpa using polls
+            refine ⟨1, (state.step before).2, ?_, nextValid, by simpa only [nextWord] using exactWord.2,
+              by simp [State.publish, nextReady.1, nextReady.2, shape.1], by simpa using polls, by omega⟩
+            simp only [State.run, State.packet, Cursor.advance, client_poll, client_done, protocol_next,
+              provider, charge, status, reduceCtorEq, ↓reduceIte, Nat.add_zero]
         | pending =>
             have smaller := step_progress before state valid status
             obtain ⟨paid, final, finished, finalValid, permutation, published, finalPolls, bound⟩ :=
               ih _ (by omega) (state.step before).2 rfl nextValid
-            refine ⟨paid + 1, final, ?_, finalValid, ?_, published, ?_, by omega⟩
-            · change advance (provider before) client (charge before) ((paid + 1) + 1)
-                (base := ()) ⟨(), none, state⟩ = _
-              rw [advance_poll]
-              simp only [status, ↓reduceIte]
-              change (1 + ((state.step before).2.run before (paid + 1)).1,
-                ((state.step before).2.run before (paid + 1)).2) = _
-              rw [finished]
-              simp only [Nat.add_comm]
-            · simpa only [shape.1] using permutation
-            · omega
+            refine ⟨paid + 1, final, ?_, finalValid, by simpa only [shape.1] using permutation, published, by omega, by omega⟩
+            change advance (provider before) client (charge before) ((paid + 1) + 1) (base := ()) ⟨(), none, state⟩ = _
+            conv_lhs => unfold Cursor.advance
+            simp only [client_poll, protocol_next, provider, charge, status, ↓reduceIte]
+            change (1 + ((state.step before).2.run before (paid + 1)).1, ((state.step before).2.run before (paid + 1)).2) = _
+            rw [finished, Nat.add_comm]
+            rfl
   exact claim state.rank state rfl valid
-
-private theorem prefix_shape_aux (before : Nat → Nat → Bool) (fuel : Nat)
-    (control : Option Status) (state : State) :
-    let final := outcomeState before (advance (provider before) client (charge before) fuel
-      (base := ()) ⟨(), control, state⟩).2
-    final.length = state.length ∧ final.width = state.width := by
-  induction fuel generalizing state control with
-  | zero => exact ⟨rfl, rfl⟩
-  | succ fuel ih =>
-      cases control with
-      | some status => rw [advance_done]; exact ⟨rfl, rfl⟩
-      | none =>
-          rw [advance_poll]
-          have rest := ih (if (state.step before).1 = .pending then none else some (state.step before).1)
-            (state.step before).2
-          exact ⟨rest.1.trans (step_shape before state).1, rest.2.trans (step_shape before state).2⟩
 
 theorem prefix_shape (before : Nat → Nat → Bool) (state : State) (fuel : Nat) :
     (outcomeState before (state.run before fuel).2).length = state.length ∧
       (outcomeState before (state.run before fuel).2).width = state.width :=
-  prefix_shape_aux before fuel none state
-
-private theorem ready_publication_aux (before : Nat → Nat → Bool) (fuel : Nat)
-    (control : Option Status) (state : State) (valid : Valid before state)
-    (stopped : control = some .ready → state.publish = some state.word) (paid : Nat) (final : State)
-    (finished : advance (provider before) client (charge before) fuel
-      (base := ()) ⟨(), control, state⟩ = (paid, .done ⟨(), .ready, final⟩)) :
-    final.publish = some final.word := by
-  induction fuel generalizing control state paid with
-  | zero => cases finished
-  | succ fuel ih =>
-      cases control with
-      | some status =>
-          rw [advance_done] at finished
-          have same : status = .ready ∧ state = final := by
-            have packets := Outcome.done.inj (congrArg Prod.snd finished)
-            have pair := congrArg (fun value : Finished (provider before) (Return := fun _ _ => Status) () =>
-              ((value.2.1, value.2.2) : Status × State)) packets
-            exact Prod.mk.inj pair
-          exact same.2 ▸ stopped (congrArg some same.1)
-      | none =>
-          rw [advance_poll] at finished
-          have sameResult := congrArg Prod.snd finished
-          refine ih (if (state.step before).1 = .pending then none else some (state.step before).1)
-            (state.step before).2 (step_valid before state valid) ?_
-            (advance (provider before) client (charge before) fuel (base := ())
-              ⟨(), if (state.step before).1 = .pending then none else some (state.step before).1,
-                (state.step before).2⟩).1 ?_
-          · intro readyControl
-            cases reply : (state.step before).1 with
-            | pending => simp [reply] at readyControl
-            | refused => simp [reply] at readyControl
-            | ready =>
-                have fields := ready_fields before state valid.width_pos reply
-                simp [State.publish, fields.2.2, fields.1, fields.2.1]
-          · exact Prod.ext rfl sameResult
+  status_advance_inv (provider before) (charge before) (outcomeState before) (fun _ => rfl) (fun _ => rfl)
+    (fun s => s.length = state.length ∧ s.width = state.width)
+    (fun s h => ⟨(step_shape before s).1.trans h.1, (step_shape before s).2.trans h.2⟩)
+    fuel none state ⟨rfl, rfl⟩
 
 /-- Any actual completed cursor, including a split/resumed execution, supplies
 the legal word. This statement has no legal-index-word input. -/
@@ -3233,14 +3013,18 @@ theorem completed_cursor (before : Nat → Nat → Bool) (state : State) (valid 
   rw [finished] at kept fields receipt
   change Valid before final at kept
   change final.length = state.length ∧ final.width = state.width at fields
-  have published := ready_publication_aux before fuel none state valid (by simp) paid final finished
+  have published : final.publish = some final.word :=
+    status_advance_ready (provider before) (charge before) (Valid before) (fun s => s.publish = some s.word)
+      (step_valid before)
+      (fun s hv hr => by
+        have f := ready_fields before s hv.width_pos hr
+        simp [provider, State.publish, f.2.2, f.1, f.2.1])
+      fuel none state valid (by simp) paid final finished
   have legal := published_permutation before final kept final.word published
   have exactWord : final.word = reference before final.width 0 final.length := by
-    have ready : (final.step before).1 = .ready := by
-      have data : final.active = false ∧ final.output = final.length := by
-        simpa [State.publish] using congrArg Option.isSome published
-      simp [State.step, Nat.ne_of_gt kept.width_pos, data.1, data.2]
-    exact (completed_word before final kept ready).1
+    have data : final.active = false ∧ final.output = final.length := by
+      simpa [State.publish] using congrArg Option.isSome published
+    exact (completed_word before final kept (by simp [State.step, Nat.ne_of_gt kept.width_pos, data.1, data.2])).1
   exact ⟨kept, published, by simpa only [fields.1, fields.2] using exactWord,
     by simpa only [fields.1] using legal, receipt⟩
 
@@ -3283,32 +3067,31 @@ def State.boundary (state : State) : Boundary :=
   | some word =>
       if state.width ≥ state.length - state.width then .finished word else .next (2 * state.width) word
 
+private theorem boundary_next_inv (state : State) (width : Nat) (word : List Nat)
+    (next : state.boundary = .next width word) :
+    state.publish = some word ∧ ¬(state.width ≥ state.length - state.width) ∧ width = 2 * state.width := by
+  cases published : state.publish with
+  | none => simp [State.boundary, published] at next
+  | some actual =>
+      simp only [State.boundary, published] at next
+      split at next
+      · cases next
+      · obtain ⟨rfl, rfl⟩ := Boundary.next.inj next
+        exact ⟨rfl, by assumption, rfl⟩
+
 theorem next_width_progress (before : Nat → Nat → Bool) (state : State) (valid : Valid before state)
     (width : Nat) (word : List Nat) (next : state.boundary = .next width word) :
     width = 2 * state.width ∧ state.width < width ∧
       state.length - width < state.length - state.width ∧ word.Perm (List.range state.length) := by
-  cases published : state.publish with
-  | none => simp [State.boundary, published] at next
-  | some actual =>
-      simp only [State.boundary, published] at next
-      split at next
-      · cases next
-      · have same := Boundary.next.inj next
-        have positive := valid.width_pos
-        refine ⟨same.1.symm, by omega, by omega, ?_⟩
-        simpa only [same.2] using published_permutation before state valid actual published
+  obtain ⟨published, hlt, rfl⟩ := boundary_next_inv state width word next
+  have positive := valid.width_pos
+  exact ⟨rfl, by omega, by omega, published_permutation before state valid word published⟩
 
 theorem next_width_uint32 (state : State) (width : Nat) (word : List Nat)
     (bounded : state.length < 2 ^ 32) (next : state.boundary = .next width word) :
     width < state.length ∧ width < 2 ^ 32 := by
-  cases published : state.publish with
-  | none => simp [State.boundary, published] at next
-  | some actual =>
-      simp only [State.boundary, published] at next
-      split at next
-      · cases next
-      · have same := Boundary.next.inj next
-        constructor <;> omega
+  obtain ⟨_, hlt, rfl⟩ := boundary_next_inv state width word next
+  constructor <;> omega
 
 theorem final_width_covers (before : Nat → Nat → Bool) (state : State) (valid : Valid before state)
     (word : List Nat) (finished : state.boundary = .finished word) :
@@ -3543,33 +3326,37 @@ theorem newRecord_fresh (memory : Storage V) (value : V) (identity : BlockId)
         put (put memory identity ⟨true, [none]⟩) identity ⟨true, [some value]⟩) := by
   simp [newRecord, allocate, fresh, store]
 
+private theorem newRecord_eq_some_some_iff (memory next : Storage V) (value : V)
+    (choice : AllocationChoice) (pointer : Ptr) :
+    newRecord memory value choice = some (some pointer, next) ↔
+      ∃ identity, choice = .fresh identity ∧ memory.lookup identity = none ∧
+        pointer = ⟨identity, 0⟩ ∧
+        next = put (put memory identity ⟨true, [none]⟩) identity ⟨true, [some value]⟩ := by
+  cases choice with
+  | failure => simp [newRecord_failure]
+  | fresh identity =>
+      by_cases fresh : memory.lookup identity = none
+      · constructor
+        · intro h; rw [newRecord_fresh memory value identity fresh] at h
+          obtain ⟨hp, hn⟩ := Prod.mk.inj (Option.some.inj h)
+          exact ⟨identity, rfl, fresh, (Option.some.inj hp).symm, hn.symm⟩
+        · rintro ⟨id', h, _, rfl, rfl⟩
+          cases AllocationChoice.fresh.inj h; exact newRecord_fresh memory value identity fresh
+      · constructor
+        · intro h; simp [newRecord, allocate, fresh] at h
+        · rintro ⟨id', h, hfr, _⟩; cases AllocationChoice.fresh.inj h; exact (fresh hfr).elim
+
 theorem newRecord_published_value (memory next : Storage V) (value : V) (choice : AllocationChoice)
     (pointer : Ptr) (allocated : newRecord memory value choice = some (some pointer, next)) :
     load next pointer = some value ∧ pointer.offset = 0 ∧ memory.lookup pointer.block = none := by
-  cases choice with
-  | failure => simp [newRecord_failure] at allocated
-  | fresh identity =>
-      by_cases fresh : memory.lookup identity = none
-      · rw [newRecord_fresh memory value identity fresh] at allocated
-        obtain ⟨same, rfl⟩ := Prod.mk.inj (Option.some.inj allocated)
-        have equal : pointer = ⟨identity, 0⟩ := Option.some.inj same.symm
-        subst pointer
-        exact ⟨by simp [load], rfl, fresh⟩
-      · simp [newRecord, allocate, fresh] at allocated
+  obtain ⟨identity, _, fresh, rfl, rfl⟩ := (newRecord_eq_some_some_iff ..).mp allocated
+  exact ⟨by simp [load], rfl, fresh⟩
 
 theorem newRecord_keeps_other (memory next : Storage V) (value : V) (choice : AllocationChoice)
     (pointer other : Ptr) (allocated : newRecord memory value choice = some (some pointer, next))
     (different : other.block ≠ pointer.block) : load next other = load memory other := by
-  cases choice with
-  | failure => simp [newRecord_failure] at allocated
-  | fresh identity =>
-      by_cases fresh : memory.lookup identity = none
-      · rw [newRecord_fresh memory value identity fresh] at allocated
-        obtain ⟨same, rfl⟩ := Prod.mk.inj (Option.some.inj allocated)
-        have equal : pointer = ⟨identity, 0⟩ := Option.some.inj same.symm
-        subst pointer
-        simp only [load_put_other _ _ _ other different]
-      · simp [newRecord, allocate, fresh] at allocated
+  obtain ⟨identity, _, _, rfl, rfl⟩ := (newRecord_eq_some_some_iff ..).mp allocated
+  simp only [load_put_other _ _ _ other different]
 
 structure Stack (V : Type) where
   backing : Array (Option Ptr)
@@ -3686,9 +3473,10 @@ theorem empty_represents (size : Nat) : Represents (Stack.empty (V := V) size) [
   · intro index pointer value member; simp at member
   · intro identity block found; simp [Stack.empty] at found
 
-theorem queue_fields (state next : Stack V) (size : Nat) (value : V)
+private theorem queue_unpack (state next : Stack V) (size : Nat) (value : V)
     (queued : state.queue size value = some next) :
-    state.pending = none ∧ state.retiring = false ∧ 0 < state.recordSize ∧ state.backing.elementSize = 8 ∧
+    state.retiring = false ∧ state.pending = none ∧ size ≠ 0 ∧ size = state.recordSize ∧
+      state.backing.elementSize = 8 ∧ state.depth < 2 ^ 32 - 1 ∧
       next = { state with depth := state.depth + 1, pending := some value } := by
   simp only [Stack.queue] at queued
   split at queued
@@ -3696,25 +3484,22 @@ theorem queue_fields (state next : Stack V) (size : Nat) (value : V)
   · rename_i allowed
     have parts : state.retiring = false ∧ state.pending = none ∧ size ≠ 0 ∧ size = state.recordSize ∧
         state.backing.elementSize = 8 ∧ state.depth < 2 ^ 32 - 1 := by simpa [and_assoc] using allowed
-    exact ⟨parts.2.1, parts.1, by omega, parts.2.2.2.2.1, (Option.some.inj queued).symm⟩
+    exact ⟨parts.1, parts.2.1, parts.2.2.1, parts.2.2.2.1, parts.2.2.2.2.1, parts.2.2.2.2.2, (Option.some.inj queued).symm⟩
+
+theorem queue_fields (state next : Stack V) (size : Nat) (value : V)
+    (queued : state.queue size value = some next) :
+    state.pending = none ∧ state.retiring = false ∧ 0 < state.recordSize ∧ state.backing.elementSize = 8 ∧
+      next = { state with depth := state.depth + 1, pending := some value } := by
+  obtain ⟨hret, hpend, hsz, hszEq, helem, _, hnext⟩ := queue_unpack state next size value queued
+  exact ⟨hpend, hret, by omega, helem, hnext⟩
 
 theorem queue_represents (state next : Stack V) (entries : List (Ptr × V))
     (valid : Represents state entries) (size : Nat) (value : V)
     (queued : state.queue size value = some next) : Represents next entries := by
-  have fields := queue_fields state next size value queued
-  have bounded : state.depth < 2 ^ 32 - 1 := by
-    simp only [Stack.queue] at queued
-    split at queued
-    · cases queued
-    · rename_i allowed
-      have parts : state.retiring = false ∧ state.pending = none ∧ size ≠ 0 ∧ size = state.recordSize ∧
-          state.backing.elementSize = 8 ∧ state.depth < 2 ^ 32 - 1 := by simpa [and_assoc] using allowed
-      exact parts.2.2.2.2.2
-  rw [fields.2.2.2.2]
-  refine ⟨?_, by dsimp; omega, valid.backing_valid, valid.records_live, valid.distinct, valid.covered⟩
+  obtain ⟨_, hpend, _, _, _, bounded, rfl⟩ := queue_unpack state next size value queued
   have depth := valid.depth
-  simp only [fields.1, Option.toList_none, List.length_nil, Nat.add_zero] at depth
-  simp [depth]
+  simp only [hpend, Option.toList_none, List.length_nil, Nat.add_zero] at depth
+  exact ⟨by simp [depth], by dsimp; omega, valid.backing_valid, valid.records_live, valid.distinct, valid.covered⟩
 
 theorem queued_top (state next : Stack V) (size : Nat) (value : V)
     (queued : state.queue size value = some next) : next.top = some value := by
@@ -3754,16 +3539,8 @@ theorem admission_writable (state : Stack V) (admitted : state.WriteAdmission)
 theorem newRecord_lookup_other (memory next : Storage V) (value : V) (choice : AllocationChoice)
     (pointer : Ptr) (allocated : newRecord memory value choice = some (some pointer, next))
     (identity : BlockId) (different : identity ≠ pointer.block) : next.lookup identity = memory.lookup identity := by
-  cases choice with
-  | failure => simp [newRecord_failure] at allocated
-  | fresh freshId =>
-      by_cases fresh : memory.lookup freshId = none
-      · rw [newRecord_fresh memory value freshId fresh] at allocated
-        obtain ⟨same, rfl⟩ := Prod.mk.inj (Option.some.inj allocated)
-        have equal : pointer = ⟨freshId, 0⟩ := Option.some.inj same.symm
-        subst pointer
-        simp only [lookup_put_other _ _ _ _ different]
-      · simp [newRecord, allocate, fresh] at allocated
+  obtain ⟨freshId, _, _, rfl, rfl⟩ := (newRecord_eq_some_some_iff ..).mp allocated
+  simp only [lookup_put_other _ _ _ _ different]
 
 theorem fresh_differs_from_loaded (memory : Storage V) (pointer : Ptr) (value : V)
     (loaded : load memory pointer = some value) (identity : BlockId) (fresh : memory.lookup identity = none) :
@@ -3905,16 +3682,8 @@ theorem write_fields (before after : Array (Option Ptr)) (index : Nat) (value : 
     (written : before.write index value = some after) :
     after.chain = before.chain ∧ after.elementSize = before.elementSize ∧
       after.retiring = before.retiring ∧ after.root = before.root := by
-  cases location : before.at index with
-  | none => simp [Array.write, location] at written
-  | some address =>
-      cases stored : store before.memory address (.inr value) with
-      | none => simp [Array.write, location, stored] at written
-      | some memory =>
-          have same : { before with memory := memory } = after := by
-            simpa [Array.write, location, stored] using written
-          subst after
-          exact ⟨rfl, rfl, rfl, rfl⟩
+  obtain ⟨_, _, _, _, rfl⟩ := (before.write_eq_some_iff after index value).mp written
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
 theorem advance_install (state : Stack V) (pageChoice recordChoice : AllocationChoice)
     (live : state.retiring = false) (positive : 0 < state.recordSize) (configured : state.backing.elementSize = 8)
@@ -3954,37 +3723,6 @@ theorem push_split (page record : Stack V → AllocationChoice) (state : Stack V
       resume (pushProvider page record) client (pushCharge page record) later (state.pushRun page record first) :=
   advance_add _ _ _ first later (state.pushPacket page record)
 
-private theorem fs_client_poll : client.str () () none =
-    ⟨.inr (), fun (status : Status) => if status = .pending then none else some status⟩ := by
-  unfold client
-  dsimp only
-  simp only [TypeCat.ofHom, CategoryTheory.ConcreteCategory.hom_ofHom, TypeCat.Fun.mk_apply]
-  rfl
-
-private theorem fs_client_done (status : Status) : client.str () () (some status) =
-    ⟨.inl status, fun impossible => nomatch impossible⟩ := by
-  unfold client
-  dsimp only
-  simp only [TypeCat.ofHom, CategoryTheory.ConcreteCategory.hom_ofHom, TypeCat.Fun.mk_apply]
-  congr 1
-  funext impossible
-  nomatch impossible
-
-private theorem push_poll (page record : Stack V → AllocationChoice) (state : Stack V) (fuel : Nat) :
-    Cursor.advance (pushProvider page record) client (pushCharge page record) (fuel + 1)
-      (base := ()) ⟨(), none, state⟩ =
-      let response := state.advance (page state) (record state)
-      let rest := Cursor.advance (pushProvider page record) client (pushCharge page record) fuel
-        (base := ()) ⟨(), if response.status = .pending then none else some response.status, response.next⟩
-      (1 + rest.1, rest.2) := by
-  simp only [Cursor.advance, fs_client_poll]
-  rfl
-
-private theorem push_done (page record : Stack V → AllocationChoice) (state : Stack V) (fuel : Nat) (status : Status) :
-    Cursor.advance (pushProvider page record) client (pushCharge page record) (fuel + 1)
-      (base := ()) ⟨(), some status, state⟩ = (0, .done ⟨(), status, state⟩) := by
-  simp only [Cursor.advance, fs_client_done]
-
 /-- Local typed-slot support is required only at the publication state reached
 by these actual successive installation actions. This is a proof predicate,
 not a second execution or a completed-stack premise. -/
@@ -3994,6 +3732,55 @@ def Stack.PushAdmission (page record : Stack V → AllocationChoice) : Nat → S
       Stack.PushAdmission page record count (state.advance (page state) (record state)).next
 
 def freshChoice (choose : Stack V → BlockId) : Stack V → AllocationChoice := fun state => .fresh (choose state)
+
+private theorem push_step_zero (page record : Stack V → BlockId)
+    (recordFresh : ∀ state : Stack V, state.records.lookup (record state) = none)
+    (state : Stack V) (entries : List (Ptr × V)) (valid : Represents state entries)
+    (live : state.retiring = false) (positive : 0 < state.recordSize) (configured : state.backing.elementSize = 8)
+    (value : V) (pending : state.pending = some value)
+    (remaining : state.backing.remainingInstalls (state.depth - 1) = some 0)
+    (admitted : state.PublishAdmission) :
+    ∃ backing records,
+      let final := { state with backing := backing, records := records, pending := none }
+      state.advance (.fresh (page state)) (.fresh (record state)) =
+        ⟨.pending, final, some (.record state.recordSize), some ⟨record state, 0⟩⟩ ∧
+      Represents final (entries ++ [(⟨record state, 0⟩, value)]) ∧
+      final.backing.elementSize = 8 ∧
+      final.backing.chain.length = state.backing.chain.length := by
+  have ready := (state.backing.remaining_ready (state.depth - 1) (.fresh (page state)) remaining).1
+  obtain ⟨address, location⟩ := prepare_ready_address state.backing (state.depth - 1) (.fresh (page state)) ready
+  obtain ⟨backing, records, written, allocated, published⟩ :=
+    publish_fresh state value pending (admission_writable state admitted.1 address location)
+      admitted.2 (record state) (recordFresh state)
+  have headers := write_fields state.backing backing (state.depth - 1) (some ⟨record state, 0⟩) written
+  exact ⟨backing, records,
+    (advance_ready_keeps state (.fresh (page state)) (.fresh (record state))
+      live positive configured value pending ready).trans published,
+    commit_represents state entries valid value pending admitted.1 _ _ _ allocated backing written,
+    headers.2.1.trans configured, congrArg List.length headers.1⟩
+
+private theorem push_step_succ (page record : Stack V → BlockId)
+    (pageFresh : ∀ state : Stack V, state.backing.memory.lookup (page state) = none)
+    (state : Stack V) (entries : List (Ptr × V)) (valid : Represents state entries)
+    (live : state.retiring = false) (positive : 0 < state.recordSize) (configured : state.backing.elementSize = 8)
+    (value : V) (pending : state.pending = some value) (count : Nat)
+    (remaining : state.backing.remainingInstalls (state.depth - 1) = some (count + 1))
+    (admitted : Stack.PushAdmission (freshChoice page) (freshChoice record) (count + 1) state) :
+    let next := { state with backing := (state.backing.prepare (state.depth - 1) (.fresh (page state))).next }
+    (state.advance (.fresh (page state)) (.fresh (record state))).status = .pending ∧
+    (state.advance (.fresh (page state)) (.fresh (record state))).next = next ∧
+    Represents next entries ∧
+    next.backing.elementSize = 8 ∧
+    next.backing.remainingInstalls (next.depth - 1) = some count ∧
+    next.backing.chain.length = state.backing.chain.length + 1 ∧
+    Stack.PushAdmission (freshChoice page) (freshChoice record) count next := by
+  have progress := state.backing.prepare_progress (state.depth - 1) (page state) count remaining (pageFresh state)
+  have first := advance_install state (.fresh (page state)) (.fresh (record state))
+    live positive configured value pending progress.1
+  have headers := state.backing.prepare_fields (state.depth - 1) (.fresh (page state))
+  exact ⟨by simp [first], by simp [first], prepare_represents state entries valid (.fresh (page state)),
+    headers.1.trans configured, progress.2.1, progress.2.2,
+    by simpa only [Stack.PushAdmission, freshChoice, first] using admitted⟩
 
 theorem push_finite (page record : Stack V → BlockId)
     (pageFresh : ∀ state : Stack V, state.backing.memory.lookup (page state) = none)
@@ -4010,56 +3797,32 @@ theorem push_finite (page record : Stack V → BlockId)
         final.backing.chain.length = state.backing.chain.length + count := by
   induction count generalizing state with
   | zero =>
-      have ready := (state.backing.remaining_ready (state.depth - 1) (.fresh (page state)) remaining).1
-      obtain ⟨address, location⟩ := prepare_ready_address state.backing (state.depth - 1) (.fresh (page state)) ready
-      have writable := admission_writable state admitted.1 address location
-      obtain ⟨backing, records, written, allocated, published⟩ :=
-        publish_fresh state value pending writable admitted.2 (record state) (recordFresh state)
+      obtain ⟨backing, records, first, represented, elemSz, chainLen⟩ :=
+        push_step_zero page record recordFresh state entries valid live positive configured value pending remaining admitted
       let final := { state with backing := backing, records := records, pending := none }
-      have first := (advance_ready_keeps state (.fresh (page state)) (.fresh (record state))
-        live positive configured value pending ready).trans published
-      have headers := write_fields state.backing backing (state.depth - 1) (some ⟨record state, 0⟩) written
+      have hfirst : state.advance (.fresh (page state)) (.fresh (record state)) =
+          ⟨.pending, final, some (.record state.recordSize), some ⟨record state, 0⟩⟩ := first
       have next : final.advance (.fresh (page final)) (.fresh (record final)) = ⟨.ready, final, none, none⟩ :=
-        advance_no_pending final _ _ live positive (headers.2.1.trans configured) rfl
-      refine ⟨⟨record state, 0⟩, final, ?_,
-        commit_represents state entries valid value pending admitted.1 _ _ _ allocated backing written,
-        rfl, rfl, rfl, live, ?_⟩
-      · have finalRun : final.pushRun (freshChoice page) (freshChoice record) 2 = (1, .done ⟨(), .ready, final⟩) := by
-          change Cursor.advance (pushProvider (freshChoice page) (freshChoice record)) client (pushCharge (freshChoice page) (freshChoice record)) (1 + 1)
-            (base := ()) ⟨(), none, final⟩ = _
-          rw [push_poll]
-          simp only [freshChoice, next, reduceCtorEq, ↓reduceIte, push_done, Nat.add_zero]
-        change Cursor.advance (pushProvider (freshChoice page) (freshChoice record)) client (pushCharge (freshChoice page) (freshChoice record)) (2 + 1)
-          (base := ()) ⟨(), none, state⟩ = _
-        rw [push_poll]
-        simp only [freshChoice, first, ↓reduceIte]
-        change (1 + (final.pushRun (freshChoice page) (freshChoice record) 2).1, (final.pushRun (freshChoice page) (freshChoice record) 2).2) = _
-        rw [finalRun]
-        rfl
-      · simpa only [Nat.add_zero] using congrArg List.length headers.1
+        advance_no_pending final _ _ live positive elemSz rfl
+      refine ⟨⟨record state, 0⟩, final, ?_, represented, rfl, rfl, rfl, live, by simpa using chainLen⟩
+      simp only [Stack.pushRun, Stack.pushPacket, Cursor.advance, client_poll, client_done, protocol_next,
+        pushProvider, pushCharge, freshChoice, hfirst, next, reduceCtorEq, ↓reduceIte, Nat.add_zero]
   | succ count ih =>
-      have progress := state.backing.prepare_progress (state.depth - 1) (page state) count remaining (pageFresh state)
+      obtain ⟨hstat, hnext, nextValid, elemSz, rem', chainLen, support⟩ :=
+        push_step_succ page record pageFresh state entries valid live positive configured value pending count remaining admitted
       let next := { state with backing := (state.backing.prepare (state.depth - 1) (.fresh (page state))).next }
-      have first := advance_install state (.fresh (page state)) (.fresh (record state))
-        live positive configured value pending progress.1
-      have nextValid : Represents next entries := prepare_represents state entries valid (.fresh (page state))
-      have headers := state.backing.prepare_fields (state.depth - 1) (.fresh (page state))
-      have support : Stack.PushAdmission (freshChoice page) (freshChoice record) count next := by
-        simpa only [Stack.PushAdmission, freshChoice, first] using admitted
       obtain ⟨pointer, final, finished, represented, noPending, depth, size, living, chain⟩ :=
-        ih next nextValid live positive (headers.1.trans configured) pending progress.2.1 support
+        ih next nextValid live positive elemSz pending rem' support
       refine ⟨pointer, final, ?_, represented, noPending, depth, size, living, ?_⟩
-      · change Cursor.advance (pushProvider (freshChoice page) (freshChoice record)) client (pushCharge (freshChoice page) (freshChoice record)) ((count + 3) + 1)
-          (base := ()) ⟨(), none, state⟩ = _
-        rw [push_poll]
-        simp only [freshChoice, first, ↓reduceIte]
-        change (1 + (next.pushRun (freshChoice page) (freshChoice record) (count + 3)).1, (next.pushRun (freshChoice page) (freshChoice record) (count + 3)).2) = _
-        rw [finished]
-        congr 1
-        omega
-      · change final.backing.chain.length = _ at chain ⊢
-        dsimp only [next] at chain
-        have countChanged := progress.2.2
+      · change Cursor.advance (pushProvider (freshChoice page) (freshChoice record)) client
+          (pushCharge (freshChoice page) (freshChoice record)) ((count + 3) + 1) (base := ()) ⟨(), none, state⟩ = _
+        conv_lhs => unfold Cursor.advance
+        simp only [client_poll, protocol_next, pushProvider, pushCharge, freshChoice, hstat, hnext, ↓reduceIte]
+        change (1 + (next.pushRun (freshChoice page) (freshChoice record) (count + 3)).1,
+          (next.pushRun (freshChoice page) (freshChoice record) (count + 3)).2) = _
+        rw [finished]; congr 1; omega
+      · change final.backing.chain.length = next.backing.chain.length + count at chain
+        change next.backing.chain.length = state.backing.chain.length + 1 at chainLen
         omega
 
 def pushOutcomeState (page record : Stack V → AllocationChoice) : Outcome (pushProvider page record) client () → Stack V
@@ -4073,16 +3836,14 @@ private theorem no_pending_prefix (page record : Stack V → AllocationChoice) (
     (control : Option Status) (state : Stack V) (live : state.retiring = false)
     (positive : 0 < state.recordSize) (configured : state.backing.elementSize = 8) (pending : state.pending = none) :
     pushOutcomeState page record (Cursor.advance (pushProvider page record) client (pushCharge page record) fuel
-      (base := ()) ⟨(), control, state⟩).2 = state := by
-  induction fuel generalizing control with
-  | zero => rfl
-  | succ fuel ih =>
-      cases control with
-      | some status => rw [push_done]; rfl
-      | none =>
-          rw [push_poll]
-          simp only [advance_no_pending state _ _ live positive configured pending, reduceCtorEq, ↓reduceIte]
-          exact ih (some .ready)
+      (base := ()) ⟨(), control, state⟩).2 = state :=
+  status_advance_inv (pushProvider page record) (pushCharge page record) (pushOutcomeState page record)
+    (fun _ => rfl) (fun _ => rfl) (fun s => s = state)
+    (fun s h => by
+      subst h
+      dsimp only [pushProvider]
+      rw [advance_no_pending s _ _ live positive configured pending])
+    fuel control state rfl
 
 /-- Every pause retains the actual earlier record-address prefix and the
 same complete logical values, including the exact saved pending record.
@@ -4104,60 +3865,33 @@ theorem push_prefix (page record : Stack V → BlockId)
       cases fuel with
       | zero => exact ⟨entries, valid, List.prefix_rfl, rfl⟩
       | succ fuel =>
-          have ready := (state.backing.remaining_ready _ (.fresh (page state)) remaining).1
-          obtain ⟨address, location⟩ := prepare_ready_address state.backing _ (.fresh (page state)) ready
-          obtain ⟨backing, records, written, allocated, published⟩ := publish_fresh state value pending
-            (admission_writable state admitted.1 address location) admitted.2 (record state) (recordFresh state)
+          obtain ⟨backing, records, first, represented, elemSz, _⟩ :=
+            push_step_zero page record recordFresh state entries valid live positive configured value pending remaining admitted
           let final := { state with backing := backing, records := records, pending := none }
-          have first := (advance_ready_keeps state (.fresh (page state)) (.fresh (record state))
-            live positive configured value pending ready).trans published
-          have headers := write_fields state.backing backing _ _ written
-          have kept := no_pending_prefix (freshChoice page) (freshChoice record) fuel none final
-            live positive (headers.2.1.trans configured) rfl
+          have kept := no_pending_prefix (freshChoice page) (freshChoice record) fuel none final live positive elemSz rfl
           have outcome : pushOutcomeState (freshChoice page) (freshChoice record)
               (state.pushRun (freshChoice page) (freshChoice record) (fuel + 1)).2 = final := by
-            rw [Stack.pushRun, Stack.pushPacket, push_poll]
-            simp only [freshChoice, first, ↓reduceIte]
-            convert kept using 1
-          change ∃ nextEntries, Represents
-            (pushOutcomeState (freshChoice page) (freshChoice record)
-              (state.pushRun (freshChoice page) (freshChoice record) (fuel + 1)).2) nextEntries ∧
-            entries.IsPrefix nextEntries ∧ logicalValues
-              (pushOutcomeState (freshChoice page) (freshChoice record)
-                (state.pushRun (freshChoice page) (freshChoice record) (fuel + 1)).2) nextEntries = logicalValues state entries
-          rw [outcome]
-          refine ⟨entries ++ [(⟨record state, 0⟩, value)],
-            commit_represents state entries valid value pending admitted.1 _ _ _ allocated backing written,
-            ⟨[(⟨record state, 0⟩, value)], rfl⟩, ?_⟩
-          simp [logicalValues, final, pending]
+            simp only [Stack.pushRun, Stack.pushPacket, Cursor.advance, client_poll, protocol_next,
+              pushProvider, pushCharge, freshChoice, first, ↓reduceIte]
+            exact kept
+          dsimp only; rw [outcome]
+          exact ⟨entries ++ [(⟨record state, 0⟩, value)], represented, ⟨[(⟨record state, 0⟩, value)], rfl⟩,
+            by simp [logicalValues, final, pending]⟩
   | succ count ih =>
       cases fuel with
       | zero => exact ⟨entries, valid, List.prefix_rfl, rfl⟩
       | succ fuel =>
-          have progress := state.backing.prepare_progress _ (page state) count remaining (pageFresh state)
+          obtain ⟨hstat, hnext, nextValid, elemSz, rem', _, support⟩ :=
+            push_step_succ page record pageFresh state entries valid live positive configured value pending count remaining admitted
           let next := { state with backing := (state.backing.prepare (state.depth - 1) (.fresh (page state))).next }
-          have first := advance_install state (.fresh (page state)) (.fresh (record state))
-            live positive configured value pending progress.1
-          have support : Stack.PushAdmission (freshChoice page) (freshChoice record) count next := by
-            simpa only [Stack.PushAdmission, freshChoice, first] using admitted
-          have headers := state.backing.prepare_fields (state.depth - 1) (.fresh (page state))
-          have rest := ih next (prepare_represents state entries valid (.fresh (page state))) live positive
-            (headers.1.trans configured) pending progress.2.1 support fuel
           have outcome : pushOutcomeState (freshChoice page) (freshChoice record)
               (state.pushRun (freshChoice page) (freshChoice record) (fuel + 1)).2 =
               pushOutcomeState (freshChoice page) (freshChoice record)
                 (next.pushRun (freshChoice page) (freshChoice record) fuel).2 := by
-            rw [Stack.pushRun, Stack.pushPacket, push_poll]
-            simp only [freshChoice, first, ↓reduceIte]
-            rfl
-          change ∃ nextEntries, Represents
-            (pushOutcomeState (freshChoice page) (freshChoice record)
-              (state.pushRun (freshChoice page) (freshChoice record) (fuel + 1)).2) nextEntries ∧
-            entries.IsPrefix nextEntries ∧ logicalValues
-              (pushOutcomeState (freshChoice page) (freshChoice record)
-                (state.pushRun (freshChoice page) (freshChoice record) (fuel + 1)).2) nextEntries = logicalValues state entries
-          rw [outcome]
-          exact rest
+            simp only [Stack.pushRun, Stack.pushPacket, Cursor.advance, client_poll, protocol_next,
+              pushProvider, pushCharge, freshChoice, hstat, hnext, ↓reduceIte]; rfl
+          dsimp only; rw [outcome]
+          exact ih next nextValid live positive elemSz pending rem' support fuel
 
 
 /-- Raw record retirement. The caller must first retire owned record contents;
@@ -4370,21 +4104,6 @@ theorem cleanup_split (clear : V → Bool) (state : Stack V) (first later : Nat)
       resume (cleanupProvider clear) client (cleanupCharge clear) later (state.cleanupRun clear first) :=
   advance_add _ _ _ first later (state.cleanupPacket clear)
 
-private theorem cleanup_poll (clear : V → Bool) (state : Stack V) (fuel : Nat) :
-    Cursor.advance (cleanupProvider clear) client (cleanupCharge clear) (fuel + 1)
-      (base := ()) ⟨(), none, state⟩ =
-      let response := state.cleanupStep clear
-      let rest := Cursor.advance (cleanupProvider clear) client (cleanupCharge clear) fuel
-        (base := ()) ⟨(), if response.status = .pending then none else some response.status, response.next⟩
-      (1 + rest.1, rest.2) := by
-  simp only [Cursor.advance, fs_client_poll]
-  rfl
-
-private theorem cleanup_done (clear : V → Bool) (state : Stack V) (fuel : Nat) (status : Status) :
-    Cursor.advance (cleanupProvider clear) client (cleanupCharge clear) (fuel + 1)
-      (base := ()) ⟨(), some status, state⟩ = (0, .done ⟨(), status, state⟩) := by
-  simp only [Cursor.advance, fs_client_done]
-
 /-- Reuse the actual backing release provider once all record ownership is
 gone. The fixed context is retained; its external lifetime is still a premise. -/
 def backingHom (clear : V → Bool) (base : Stack V) (zero : base.depth = 0)
@@ -4413,34 +4132,23 @@ theorem backing_finite (clear : V → Bool) (state : Stack V) (zero : state.dept
   | ready =>
       obtain ⟨empty, root, size⟩ := state.backing.release_complete valid status
       refine ⟨2, 1, { state with backing := state.backing.releaseOne.next, retiring := true }, ?_,
-        zero, pending, rfl, rfl, nextValid, empty, root, size, ?_⟩
-      · change Cursor.advance (cleanupProvider clear) client (cleanupCharge clear) (1 + 1)
-          (base := ()) ⟨(), none, state⟩ = _
-        rw [cleanup_poll]
-        simp only [first, status, reduceCtorEq, ↓reduceIte, cleanup_done, Nat.add_zero]
-      · simpa [Array.retirementWord, empty] using order
+        zero, pending, rfl, rfl, nextValid, empty, root, size, by simpa [Array.retirementWord, empty] using order⟩
+      simp only [Stack.cleanupRun, Stack.cleanupPacket, Cursor.advance, client_poll, client_done, protocol_next,
+        cleanupProvider, cleanupCharge, first, status, reduceCtorEq, ↓reduceIte, Nat.add_zero]
   | pending =>
       let next := { state with backing := state.backing.releaseOne.next, retiring := true }
       let fuel := next.backing.chain.length + 2
       obtain ⟨array, finished, arrayValid, empty, root, size, readback⟩ :=
         next.backing.release_finite nextValid fuel (by rfl)
-      let hom := backingHom clear next zero pending rfl
-      have corresponding := hom.advance client Array.releaseCharge (cleanupCharge clear) fuel
-        (base := ()) ⟨(), none, next.backing⟩
-      change Cursor.advance Array.releaseProvider client Array.releaseCharge fuel
-        (base := ()) ⟨(), none, next.backing⟩ = _ at finished
+      have corresponding := (backingHom clear next zero pending rfl).advance client Array.releaseCharge
+        (cleanupCharge clear) fuel (base := ()) ⟨(), none, next.backing⟩
+      change Cursor.advance Array.releaseProvider client Array.releaseCharge fuel (base := ()) ⟨(), none, next.backing⟩ = _ at finished
       rw [finished] at corresponding
       change .done ⟨(), .ready, { next with backing := array }⟩ = (next.cleanupRun clear fuel).2 at corresponding
-      have targetRun : next.cleanupRun clear fuel =
-          ((next.cleanupRun clear fuel).1, .done ⟨(), .ready, { next with backing := array }⟩) :=
-        Prod.ext rfl corresponding.symm
       refine ⟨fuel + 1, 1 + (next.cleanupRun clear fuel).1, { next with backing := array }, ?_,
         zero, pending, rfl, rfl, arrayValid, empty, root, size, readback.trans order⟩
-      change Cursor.advance (cleanupProvider clear) client (cleanupCharge clear) (fuel + 1)
-        (base := ()) ⟨(), none, state⟩ = _
-      rw [cleanup_poll]
-      simp only [first, status, ↓reduceIte]
-      change (1 + (next.cleanupRun clear fuel).1, (next.cleanupRun clear fuel).2) = _
+      simp only [Stack.cleanupRun, Stack.cleanupPacket, Cursor.advance, client_poll, protocol_next,
+        cleanupProvider, cleanupCharge, first, status, ↓reduceIte]
       exact Prod.ext rfl corresponding.symm
 
 /-- Local resource-clear and memory-cell grants for the actual successive
@@ -4473,10 +4181,9 @@ theorem cleanup_finite (clear : V → Bool) (state : Stack V) (entries : List (P
         have closed := empty_has_no_live_record state entries valid same
         obtain ⟨fuel, paid, final, finished, depth, pending, records, disposed,
           backingValid, chain, root, size, _⟩ := backing_finite clear state same closed.1 valid.backing_valid
-        refine ⟨fuel, paid, final, finished, depth, pending, chain, root, size, backingValid, ?_, ?_⟩
-        · simpa [Stack.committed, same] using disposed
-        · intro identity block found
-          exact closed.2.2 identity block (records ▸ found)
+        exact ⟨fuel, paid, final, finished, depth, pending, chain, root, size, backingValid,
+          by simpa [Stack.committed, same] using disposed,
+          fun identity block found => closed.2.2 identity block (records ▸ found)⟩
     | succ depth ih =>
         intro state entries same valid admitted
         obtain ⟨next, nextEntries, first, represented, nextDepth, live, size, chain, balance⟩ :=
@@ -4485,14 +4192,13 @@ theorem cleanup_finite (clear : V → Bool) (state : Stack V) (entries : List (P
           simpa only [Stack.CleanupAdmission, first] using admitted.2
         obtain ⟨fuel, paid, final, finished, zero, pending, empty, root, frameSize, backingValid, disposed, closed⟩ :=
           ih next nextEntries (by omega) represented support
-        refine ⟨fuel + 1, 1 + paid, final, ?_, zero, pending, empty, root, frameSize, backingValid,
-          by omega, closed⟩
-        change Cursor.advance (cleanupProvider clear) client (cleanupCharge clear) (fuel + 1)
-          (base := ()) ⟨(), none, state⟩ = _
-        rw [cleanup_poll]
-        simp only [first, ↓reduceIte]
+        refine ⟨fuel + 1, 1 + paid, final, ?_, zero, pending, empty, root, frameSize, backingValid, by omega, closed⟩
+        rw [Stack.cleanupRun, Stack.cleanupPacket]
+        conv_lhs => unfold Cursor.advance
+        simp only [client_poll, protocol_next, cleanupProvider, cleanupCharge, first, ↓reduceIte]
         change (1 + (next.cleanupRun clear fuel).1, (next.cleanupRun clear fuel).2) = _
         rw [finished]
+        rfl
   exact claim state.depth state entries rfl valid admitted
 
 /-- A fixed record update retains its address. Pending-top writes stay in
@@ -4533,14 +4239,8 @@ theorem write_committed (state : Stack V) (index : Nat) (pointer : Ptr) (value :
 theorem store_lookup_other (memory next : Storage V) (pointer : Ptr) (value : V)
     (stored : store memory pointer value = some next) (identity : BlockId) (different : identity ≠ pointer.block) :
     next.lookup identity = memory.lookup identity := by
-  cases found : memory.lookup pointer.block with
-  | none => simp [store, found] at stored
-  | some block =>
-      by_cases valid : block.live = true ∧ pointer.offset < block.cells.length
-      · simp [store, found, valid] at stored
-        subst next
-        exact lookup_put_other _ _ _ _ different
-      · simp [store, found, valid] at stored
+  obtain ⟨_, _, _, _, rfl⟩ := (store_eq_some_iff memory next pointer value).mp stored
+  exact lookup_put_other _ _ _ _ different
 
 theorem write_top_represents (state : Stack V) (entries : List (Ptr × V)) (pointer : Ptr) (old value : V)
     (valid : Represents state (entries ++ [(pointer, old)])) (live : state.retiring = false)
@@ -4704,13 +4404,8 @@ theorem publish_metadata (state : Stack V) (choice : AllocationChoice) :
       (state.publishPending choice).next.retiring = state.retiring ∧
       (state.publishPending choice).next.disposed = state.disposed := by
   simp only [Stack.publishPending]
-  split
-  · exact ⟨rfl, rfl, rfl, rfl⟩
-  · split
-    · exact ⟨rfl, rfl, rfl, rfl⟩
-    · split
-      · split <;> exact ⟨rfl, rfl, rfl, rfl⟩
-      · exact ⟨rfl, rfl, rfl, rfl⟩
+  repeat' split
+  all_goals exact ⟨rfl, rfl, rfl, rfl⟩
 
 theorem advance_metadata (state : Stack V) (pageChoice recordChoice : AllocationChoice) :
     (state.advance pageChoice recordChoice).next.depth = state.depth ∧
@@ -4718,31 +4413,15 @@ theorem advance_metadata (state : Stack V) (pageChoice recordChoice : Allocation
       (state.advance pageChoice recordChoice).next.retiring = state.retiring ∧
       (state.advance pageChoice recordChoice).next.disposed = state.disposed := by
   simp only [Stack.advance]
-  split
-  · exact ⟨rfl, rfl, rfl, rfl⟩
-  · split
-    · exact ⟨rfl, rfl, rfl, rfl⟩
-    · split
-      · exact ⟨rfl, rfl, rfl, rfl⟩
-      · exact ⟨rfl, rfl, rfl, rfl⟩
-      · exact publish_metadata _ recordChoice
-
-private theorem push_disposed_aux (page record : Stack V → AllocationChoice) (fuel : Nat)
-    (control : Option Status) (state : Stack V) :
-    (pushOutcomeState page record (Cursor.advance (pushProvider page record) client (pushCharge page record) fuel
-      (base := ()) ⟨(), control, state⟩).2).disposed = state.disposed := by
-  induction fuel generalizing control state with
-  | zero => rfl
-  | succ fuel ih =>
-      cases control with
-      | some status => rw [push_done]; rfl
-      | none =>
-          rw [push_poll]
-          exact (ih _ _).trans (advance_metadata state (page state) (record state)).2.2.2
+  repeat' split
+  all_goals first | exact ⟨rfl, rfl, rfl, rfl⟩ | exact publish_metadata _ recordChoice
 
 theorem push_preserves_disposed (page record : Stack V → AllocationChoice) (state : Stack V) (fuel : Nat) :
     (pushOutcomeState page record (state.pushRun page record fuel).2).disposed = state.disposed :=
-  push_disposed_aux page record fuel none state
+  status_advance_inv (pushProvider page record) (pushCharge page record) (pushOutcomeState page record)
+    (fun _ => rfl) (fun _ => rfl) (fun s => s.disposed = state.disposed)
+    (fun s h => (advance_metadata s (page s) (record s)).2.2.2.trans h)
+    fuel none state rfl
 
 /-- A logical fresh-provider witness for finite executable memories. This
 finite scan is not proposed as a native bounded allocator implementation. -/

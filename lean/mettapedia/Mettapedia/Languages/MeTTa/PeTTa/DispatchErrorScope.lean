@@ -1,4 +1,5 @@
 import Mathlib.Data.Multiset.Filter
+import Mettapedia.Logic.ConstraintTypes.Execution
 
 /-!
 # Dispatch error scope: branch-local recovery
@@ -184,5 +185,55 @@ theorem dispatch_argument_error (e : ε) (body : α → Multiset (Path β ε)) :
 theorem dispatch_answer (a : α) (body : α → Multiset (Path β ε)) :
     dispatch (.answer a) body = .ok (recover (body a)) :=
   rfl
+
+section OrderedTrace
+
+open Mettapedia.Logic.ConstraintTypes (Trace)
+
+variable {A F E : Type}
+
+/-- Close the terminal exception of one invoked goal. Its already published
+answers and effects remain visible. An unfinished semantic observation is
+not necessarily an exception that the language can catch. -/
+def caught (isRaise : F → Bool) : Trace A F E → Trace A F E
+  | .done => .done
+  | .answer value rest => .answer value (caught isRaise rest)
+  | .effect event rest => .effect event (caught isRaise rest)
+  | .fault failed => if isRaise failed then .done else .fault failed
+
+theorem caught_answers (isRaise : F → Bool) (trace : Trace A F E) :
+    (caught isRaise trace).answers = trace.answers := by
+  induction trace with
+  | fault failed => cases h : isRaise failed <;> simp [caught, h, Trace.answers]
+  | done | answer _ _ _ | effect _ _ _ => simp_all [caught, Trace.answers]
+
+theorem caught_effects (isRaise : F → Bool) (trace : Trace A F E) :
+    (caught isRaise trace).effects = trace.effects := by
+  induction trace with
+  | fault failed => cases h : isRaise failed <;> simp [caught, h, Trace.effects]
+  | done | answer _ _ _ | effect _ _ _ => simp_all [caught, Trace.effects]
+
+theorem caught_terminal (isRaise : F → Bool) (trace : Trace A F E) :
+    (caught isRaise trace).terminalFault = trace.terminalFault.filter (fun reason => !isRaise reason) := by
+  induction trace with
+  | fault failed => cases h : isRaise failed <;> simp [caught, h, Trace.terminalFault, Option.filter]
+  | done | answer _ _ _ | effect _ _ _ => simp_all [caught, Trace.terminalFault]
+
+/-- A path stream ends at its first raised exception, rather than exposing
+the unvisited body paths after it. -/
+def prefixTrace (paths : List (Path A F)) : Trace A F E :=
+  match paths with
+  | [] => .done
+  | .answer value :: rest => .answer value (prefixTrace rest)
+  | .raise reason :: _ => .fault reason
+
+theorem caught_realizes_cutoff (paths : List (Path A F)) :
+    (caught (fun _ => true) (prefixTrace (E := E) paths)).answers = cutoff paths := by
+  rw [caught_answers]
+  induction paths with
+  | nil => rfl
+  | cons path rest ih => cases path <;> simp [prefixTrace, Trace.answers, cutoff, ih]
+
+end OrderedTrace
 
 end Mettapedia.Languages.MeTTa.PeTTa.DispatchErrorScope

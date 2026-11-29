@@ -4,8 +4,9 @@ import Mettapedia.OSLF.MeTTaIL.ContextualStep
 # Exact one-layer execution for nonrecursive LanguageDefs
 
 Authored congruence and scoped-step premises are the premise forms that consume
-the recursive `rewriteAt` argument.  Consequently a language whose premises are
-free of both has the same one-step result at every positive contextual fuel.  This module records that fact once, independently of any particular
+the recursive `rewriteAt` argument, directly or as the body of a quantified
+premise.  Consequently a language whose premises are free of both has the same
+one-step result at every positive contextual fuel.  This module records that fact once, independently of any particular
 LanguageDef.
 
 When every rule is moreover unconditional and places its right side without
@@ -23,11 +24,14 @@ open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
 
 set_option autoImplicit false
 
-/-- A premise that does not recursively invoke the enclosing reduction. -/
+/-- A premise that does not recursively invoke the enclosing reduction: a
+quantified premise is nonrecursive when its body is. -/
 def PremiseNonrecursive : Premise → Prop
   | .congruence _ _ => False
   | .scopedStep _ => False
-  | _ => True
+  | .forAll _ _ body => PremiseNonrecursive body
+  | .freshness _ => True
+  | .relationQuery _ _ => True
 
 /-- Every premise of a rule is nonrecursive. -/
 def RewriteRuleNonrecursive (rule : RewriteRule) : Prop :=
@@ -43,7 +47,12 @@ theorem premiseStepUsing_eq_of_nonrecursive
     (premise : Premise) (nonrecursive : PremiseNonrecursive premise) :
     premiseStepUsing base language first bindings premise =
       premiseStepUsing base language second bindings premise := by
-  cases premise <;> simp_all [PremiseNonrecursive, premiseStepUsing]
+  induction premise generalizing bindings with
+  | forAll _ _ _ bodyEq =>
+      simp only [premiseStepUsing]
+      exact congrArg (fun body => Engine.forAllStep body bindings _ _)
+        (funext fun inner => bodyEq inner nonrecursive)
+  | _ => simp_all [PremiseNonrecursive, premiseStepUsing]
 
 theorem premisesUsing_eq_of_nonrecursive
     (base : BasePremiseEvaluator) (language : LanguageDef)

@@ -5,12 +5,14 @@ import Mettapedia.OSLF.MeTTaIL.CoreReductionRows
 # One core for every reading of a file
 
 The executable reads a `.module` file in one of two ways (`readingOf`):
-- as its rows are written (`directReading`), when that is a language with certified forms;
+- as the certified language its rows as written (`directReading`) present (`certifiedPresentation`);
 - otherwise as its core (`LanguageDef.toCore`).
 
 Both readings have the file's core:
 - the direct reading reduces the rows with named binders as the core reduction does, and keeps the others, which the
   core reduction then reduces in the same signature (`reduce_directReading`);
+- the certified language a direct reading presents is one whose rows, sorted by elaboration, are the reading, and
+  every certified language has the core of its sorted rows (`certified_core`, checked by evaluation in the kernel);
 - the core of a core is itself (`CoreReduction.reduce_reduce`).
 
 So whichever reading the executable answers over, its core is the file's core (`readingOf_core`).
@@ -114,6 +116,39 @@ theorem reduce_of_toCore {language : LanguageDef} {core : CoreLanguageDef} (core
       · cases cored; rfl
       · cases cored
 
+/-- Whether sorting the variables of a language's rows, as elaboration does (`ModuleSource.inferSorts`), keeps its
+core. -/
+def sortingKeepsCore (language : LanguageDef) : Bool :=
+  match Mettapedia.GSLT.LanguageDef.ModuleSource.inferSorts language with
+  | .ok total => decide (reduce total.1 = reduce language)
+  | .error _ => true
+
+/-- The certified languages, by name. -/
+theorem certifiedLanguages_eq : certifiedLanguages =
+    [Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance.piCalc,
+      Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance.piParallelFragment,
+      Mettapedia.Languages.ProcessCalculi.Ambient.Full.ambientNuCalc,
+      Mettapedia.Languages.ProcessCalculi.Ambient.Comm.ambientCommCalc,
+      Mettapedia.Languages.ProcessCalculi.CCS.ccsCalc, Mettapedia.Languages.ProcessCalculi.CCS.Replicated.ccsRepCalc,
+      rhoCalc, Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegionControls.aliased,
+      Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalUnwrapControls.wrapped,
+      Mettapedia.Languages.ProcessCalculi.CCS.Recursive.ccsRecCalc] := rfl
+
+set_option maxHeartbeats 1000000 in
+/-- **Every certified language has the core of its sorted rows**: sorting the variables of its rows, as elaboration
+does, keeps its core. -/
+theorem certified_core : ∀ language ∈ certifiedLanguages, ∀ total,
+    Mettapedia.GSLT.LanguageDef.ModuleSource.inferSorts language = .ok total → reduce total.1 = reduce language := by
+  have kept : ∀ language ∈ certifiedLanguages, sortingKeepsCore language = true := by
+    intro language member
+    rw [certifiedLanguages_eq] at member
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+    rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide_cbv
+  intro language member total sorted
+  have held := kept language member
+  simp only [sortingKeepsCore, sorted] at held
+  exact of_decide_eq_true held
+
 /-- **Every reading of a file has the file's core**: the executable answers a file over a language whose core is the
 file's core. -/
 theorem readingOf_core {language reading : LanguageDef} (read : readingOf (.ok language) = .ok reading) :
@@ -133,7 +168,16 @@ theorem readingOf_core {language reading : LanguageDef} (read : readingOf (.ok l
   split at read
   · rename_i direct directly
     split at read
-    · cases read
+    · rename_i presented presents
+      cases read
+      have member := List.mem_of_find?_eq_some presents
+      have matched := List.find?_some presents
+      simp only [beq_iff_eq, Option.map_eq_some_iff] at matched
+      obtain ⟨total, sorted, rfl⟩ := matched
+      have elaborated : Mettapedia.GSLT.LanguageDef.ModuleSource.inferSorts reading = .ok total := by
+        revert sorted
+        cases Mettapedia.GSLT.LanguageDef.ModuleSource.inferSorts reading <;> simp [Except.toOption]
+      rw [← certified_core reading member total elaborated]
       exact reduce_directReading directly
     · exact ofCore read
   · exact ofCore read

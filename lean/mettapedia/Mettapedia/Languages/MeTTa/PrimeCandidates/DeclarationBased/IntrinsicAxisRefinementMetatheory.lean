@@ -1,3 +1,4 @@
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyArgumentTyping
 import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicRefinementAxis
 
 /-!
@@ -5763,27 +5764,15 @@ def axisEstablishedIotaReceipt :
     have refinementTyping := axisEstablishedApp_hasType
       (Presentation.HasType.var 15) (Presentation.HasType.var 3)
       judgmentTyping beforeEvidenceTyping afterEvidenceTyping
-    have afterAxis := Presentation.HasType.appElim weakened
-      (Presentation.HasType.var 3)
-    have afterJudgment := Presentation.HasType.appElim afterAxis
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      beforeTyping
-    have afterAfter := Presentation.HasType.appElim afterBefore afterTyping
-    have source := Presentation.HasType.appElim afterAfter refinementTyping
+    have source := applyArgs_hasType weakened
+      (.cons (Presentation.HasType.var 3) (.cons judgmentTyping (.cons beforeTyping (.cons
+        afterTyping (.cons refinementTyping (.nil _))))))
     convert source using 1
     all_goals rfl
   targetTyping := by
-    have afterAxis := Presentation.HasType.appElim
-      (Presentation.HasType.var (R := axisRefinementRules)
-        (Γ := axisEstablishedIotaContext) (13 : Fin 16))
-      (Presentation.HasType.var 3)
-    have afterJudgment := Presentation.HasType.appElim afterAxis
-      (Presentation.HasType.var 2)
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      (Presentation.HasType.var 1)
-    have target := Presentation.HasType.appElim afterBefore
-      (Presentation.HasType.var 0)
+    have target := applyArgs_hasType (Presentation.HasType.var (R := axisRefinementRules) (Γ := axisEstablishedIotaContext) (13 : Fin 16))
+      (.cons (Presentation.HasType.var 3) (.cons (Presentation.HasType.var 2) (.cons
+        (Presentation.HasType.var 1) (.cons (Presentation.HasType.var 0) (.nil _)))))
     convert target using 1
     all_goals rfl
   evidence := by
@@ -5866,27 +5855,15 @@ def axisRefutedIotaReceipt :
     have refinementTyping := axisRefutedApp_hasType
       (Presentation.HasType.var 15) (Presentation.HasType.var 3)
       judgmentTyping beforeObstructionTyping afterObstructionTyping
-    have afterAxis := Presentation.HasType.appElim weakened
-      (Presentation.HasType.var 3)
-    have afterJudgment := Presentation.HasType.appElim afterAxis
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      beforeTyping
-    have afterAfter := Presentation.HasType.appElim afterBefore afterTyping
-    have source := Presentation.HasType.appElim afterAfter refinementTyping
+    have source := applyArgs_hasType weakened
+      (.cons (Presentation.HasType.var 3) (.cons judgmentTyping (.cons beforeTyping (.cons
+        afterTyping (.cons refinementTyping (.nil _))))))
     convert source using 1
     all_goals rfl
   targetTyping := by
-    have afterAxis := Presentation.HasType.appElim
-      (Presentation.HasType.var (R := axisRefinementRules)
-        (Γ := axisRefutedIotaContext) (12 : Fin 16))
-      (Presentation.HasType.var 3)
-    have afterJudgment := Presentation.HasType.appElim afterAxis
-      (Presentation.HasType.var 2)
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      (Presentation.HasType.var 1)
-    have target := Presentation.HasType.appElim afterBefore
-      (Presentation.HasType.var 0)
+    have target := applyArgs_hasType (Presentation.HasType.var (R := axisRefinementRules) (Γ := axisRefutedIotaContext) (12 : Fin 16))
+      (.cons (Presentation.HasType.var 3) (.cons (Presentation.HasType.var 2) (.cons
+        (Presentation.HasType.var 1) (.cons (Presentation.HasType.var 0) (.nil _)))))
     convert target using 1
     all_goals rfl
   evidence := by
@@ -5971,27 +5948,15 @@ def axisIncompleteIotaReceipt :
     have refinementTyping := axisIncompleteApp_hasType
       (Presentation.HasType.var 15) (Presentation.HasType.var 3)
       judgmentTyping beforeFrontierTyping afterFrontierTyping
-    have afterAxis := Presentation.HasType.appElim weakened
-      (Presentation.HasType.var 3)
-    have afterJudgment := Presentation.HasType.appElim afterAxis
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      beforeTyping
-    have afterAfter := Presentation.HasType.appElim afterBefore afterTyping
-    have source := Presentation.HasType.appElim afterAfter refinementTyping
+    have source := applyArgs_hasType weakened
+      (.cons (Presentation.HasType.var 3) (.cons judgmentTyping (.cons beforeTyping (.cons
+        afterTyping (.cons refinementTyping (.nil _))))))
     convert source using 1
     all_goals rfl
   targetTyping := by
-    have afterAxis := Presentation.HasType.appElim
-      (Presentation.HasType.var (R := axisRefinementRules)
-        (Γ := axisIncompleteIotaContext) (11 : Fin 16))
-      (Presentation.HasType.var 3)
-    have afterJudgment := Presentation.HasType.appElim afterAxis
-      (Presentation.HasType.var 2)
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      (Presentation.HasType.var 1)
-    have target := Presentation.HasType.appElim afterBefore
-      (Presentation.HasType.var 0)
+    have target := applyArgs_hasType (Presentation.HasType.var (R := axisRefinementRules) (Γ := axisIncompleteIotaContext) (11 : Fin 16))
+      (.cons (Presentation.HasType.var 3) (.cons (Presentation.HasType.var 2) (.cons
+        (Presentation.HasType.var 1) (.cons (Presentation.HasType.var 0) (.nil _)))))
     convert target using 1
     all_goals rfl
   evidence := by
@@ -6075,23 +6040,14 @@ def budgetOutsideIotaReceipt :
       (Presentation.HasType.var 13) judgmentTyping reasonTyping
     have refinementTyping := budgetOutsideRefinementApp_hasType
       (Presentation.HasType.var 13) judgmentTyping reasonTyping
-    have afterAxis := Presentation.HasType.appElim weakened
-      refinementAxisBudgetTm_hasAxisRefinementType
-    have afterJudgment := Presentation.HasType.appElim afterAxis
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      outcomeTyping
-    have afterAfter := Presentation.HasType.appElim afterBefore outcomeTyping
-    have source := Presentation.HasType.appElim afterAfter refinementTyping
+    have source := applyArgs_hasType weakened
+      (.cons refinementAxisBudgetTm_hasAxisRefinementType (.cons judgmentTyping (.cons
+        outcomeTyping (.cons outcomeTyping (.cons refinementTyping (.nil _))))))
     convert source using 1
     all_goals rfl
   targetTyping := by
-    have afterJudgment := Presentation.HasType.appElim
-      (Presentation.HasType.var (R := axisRefinementRules)
-        (Γ := budgetOutsideIotaContext) (8 : Fin 14))
-      (Presentation.HasType.var 1)
-    have target := Presentation.HasType.appElim afterJudgment
-      (Presentation.HasType.var 0)
+    have target := applyArgs_hasType (Presentation.HasType.var (R := axisRefinementRules) (Γ := budgetOutsideIotaContext) (8 : Fin 14))
+      (.cons (Presentation.HasType.var 1) (.cons (Presentation.HasType.var 0) (.nil _)))
     convert target using 1
     all_goals rfl
   evidence := by
@@ -6193,25 +6149,15 @@ def axisBudgetIncompleteEstablishedIotaReceipt :
       budgetIncompleteEstablishedRefinementApp_hasType
         (Presentation.HasType.var 14) judgmentTyping frontierTyping
         evidenceTyping
-    have afterAxis := Presentation.HasType.appElim weakened
-      refinementAxisBudgetTm_hasAxisRefinementType
-    have afterJudgment := Presentation.HasType.appElim afterAxis
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      beforeTyping
-    have afterAfter := Presentation.HasType.appElim afterBefore afterTyping
-    have source := Presentation.HasType.appElim afterAfter refinementTyping
+    have source := applyArgs_hasType weakened
+      (.cons refinementAxisBudgetTm_hasAxisRefinementType (.cons judgmentTyping (.cons
+        beforeTyping (.cons afterTyping (.cons refinementTyping (.nil _))))))
     convert source using 1
     all_goals rfl
   targetTyping := by
-    have afterJudgment := Presentation.HasType.appElim
-      (Presentation.HasType.var (R := axisRefinementRules)
-        (Γ := axisBudgetIncompleteEstablishedIotaContext) (8 : Fin 15))
-      (Presentation.HasType.var 2)
-    have afterFrontier := Presentation.HasType.appElim afterJudgment
-      (Presentation.HasType.var 1)
-    have target := Presentation.HasType.appElim afterFrontier
-      (Presentation.HasType.var 0)
+    have target := applyArgs_hasType (Presentation.HasType.var (R := axisRefinementRules) (Γ := axisBudgetIncompleteEstablishedIotaContext) (8 : Fin 15))
+      (.cons (Presentation.HasType.var 2) (.cons (Presentation.HasType.var 1) (.cons
+        (Presentation.HasType.var 0) (.nil _))))
     convert target using 1
     all_goals rfl
   evidence := by
@@ -6300,25 +6246,15 @@ def axisBudgetIncompleteRefutedIotaReceipt :
     have refinementTyping := budgetIncompleteRefutedRefinementApp_hasType
       (Presentation.HasType.var 14) judgmentTyping frontierTyping
       obstructionTyping
-    have afterAxis := Presentation.HasType.appElim weakened
-      refinementAxisBudgetTm_hasAxisRefinementType
-    have afterJudgment := Presentation.HasType.appElim afterAxis
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      beforeTyping
-    have afterAfter := Presentation.HasType.appElim afterBefore afterTyping
-    have source := Presentation.HasType.appElim afterAfter refinementTyping
+    have source := applyArgs_hasType weakened
+      (.cons refinementAxisBudgetTm_hasAxisRefinementType (.cons judgmentTyping (.cons
+        beforeTyping (.cons afterTyping (.cons refinementTyping (.nil _))))))
     convert source using 1
     all_goals rfl
   targetTyping := by
-    have afterJudgment := Presentation.HasType.appElim
-      (Presentation.HasType.var (R := axisRefinementRules)
-        (Γ := axisBudgetIncompleteRefutedIotaContext) (7 : Fin 15))
-      (Presentation.HasType.var 2)
-    have afterFrontier := Presentation.HasType.appElim afterJudgment
-      (Presentation.HasType.var 1)
-    have target := Presentation.HasType.appElim afterFrontier
-      (Presentation.HasType.var 0)
+    have target := applyArgs_hasType (Presentation.HasType.var (R := axisRefinementRules) (Γ := axisBudgetIncompleteRefutedIotaContext) (7 : Fin 15))
+      (.cons (Presentation.HasType.var 2) (.cons (Presentation.HasType.var 1) (.cons
+        (Presentation.HasType.var 0) (.nil _))))
     convert target using 1
     all_goals rfl
   evidence := by
@@ -6404,25 +6340,15 @@ def authorityOutsideIotaReceipt :
     have refinementTyping := authorityOutsideRefinementApp_hasType
       (Presentation.HasType.var 14) judgmentTyping beforeReasonTyping
       afterReasonTyping
-    have afterAxis := Presentation.HasType.appElim weakened
-      refinementAxisAuthorityTm_hasAxisRefinementType
-    have afterJudgment := Presentation.HasType.appElim afterAxis
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      beforeTyping
-    have afterAfter := Presentation.HasType.appElim afterBefore afterTyping
-    have source := Presentation.HasType.appElim afterAfter refinementTyping
+    have source := applyArgs_hasType weakened
+      (.cons refinementAxisAuthorityTm_hasAxisRefinementType (.cons judgmentTyping (.cons
+        beforeTyping (.cons afterTyping (.cons refinementTyping (.nil _))))))
     convert source using 1
     all_goals rfl
   targetTyping := by
-    have afterJudgment := Presentation.HasType.appElim
-      (Presentation.HasType.var (R := axisRefinementRules)
-        (Γ := authorityOutsideIotaContext) (6 : Fin 15))
-      (Presentation.HasType.var 2)
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      (Presentation.HasType.var 1)
-    have target := Presentation.HasType.appElim afterBefore
-      (Presentation.HasType.var 0)
+    have target := applyArgs_hasType (Presentation.HasType.var (R := axisRefinementRules) (Γ := authorityOutsideIotaContext) (6 : Fin 15))
+      (.cons (Presentation.HasType.var 2) (.cons (Presentation.HasType.var 1) (.cons
+        (Presentation.HasType.var 0) (.nil _))))
     convert target using 1
     all_goals rfl
   evidence := by
@@ -6512,25 +6438,15 @@ def authorityOutsideEstablishedIotaReceipt :
       authorityOutsideEstablishedRefinementApp_hasType
         (Presentation.HasType.var 14) judgmentTyping reasonTyping
         evidenceTyping
-    have afterAxis := Presentation.HasType.appElim weakened
-      refinementAxisAuthorityTm_hasAxisRefinementType
-    have afterJudgment := Presentation.HasType.appElim afterAxis
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      beforeTyping
-    have afterAfter := Presentation.HasType.appElim afterBefore afterTyping
-    have source := Presentation.HasType.appElim afterAfter refinementTyping
+    have source := applyArgs_hasType weakened
+      (.cons refinementAxisAuthorityTm_hasAxisRefinementType (.cons judgmentTyping (.cons
+        beforeTyping (.cons afterTyping (.cons refinementTyping (.nil _))))))
     convert source using 1
     all_goals rfl
   targetTyping := by
-    have afterJudgment := Presentation.HasType.appElim
-      (Presentation.HasType.var (R := axisRefinementRules)
-        (Γ := authorityOutsideEstablishedIotaContext) (5 : Fin 15))
-      (Presentation.HasType.var 2)
-    have afterReason := Presentation.HasType.appElim afterJudgment
-      (Presentation.HasType.var 1)
-    have target := Presentation.HasType.appElim afterReason
-      (Presentation.HasType.var 0)
+    have target := applyArgs_hasType (Presentation.HasType.var (R := axisRefinementRules) (Γ := authorityOutsideEstablishedIotaContext) (5 : Fin 15))
+      (.cons (Presentation.HasType.var 2) (.cons (Presentation.HasType.var 1) (.cons
+        (Presentation.HasType.var 0) (.nil _))))
     convert target using 1
     all_goals rfl
   evidence := by
@@ -6620,25 +6536,15 @@ def authorityOutsideRefutedIotaReceipt :
       authorityOutsideRefutedRefinementApp_hasType
         (Presentation.HasType.var 14) judgmentTyping reasonTyping
         obstructionTyping
-    have afterAxis := Presentation.HasType.appElim weakened
-      refinementAxisAuthorityTm_hasAxisRefinementType
-    have afterJudgment := Presentation.HasType.appElim afterAxis
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      beforeTyping
-    have afterAfter := Presentation.HasType.appElim afterBefore afterTyping
-    have source := Presentation.HasType.appElim afterAfter refinementTyping
+    have source := applyArgs_hasType weakened
+      (.cons refinementAxisAuthorityTm_hasAxisRefinementType (.cons judgmentTyping (.cons
+        beforeTyping (.cons afterTyping (.cons refinementTyping (.nil _))))))
     convert source using 1
     all_goals rfl
   targetTyping := by
-    have afterJudgment := Presentation.HasType.appElim
-      (Presentation.HasType.var (R := axisRefinementRules)
-        (Γ := authorityOutsideRefutedIotaContext) (4 : Fin 15))
-      (Presentation.HasType.var 2)
-    have afterReason := Presentation.HasType.appElim afterJudgment
-      (Presentation.HasType.var 1)
-    have target := Presentation.HasType.appElim afterReason
-      (Presentation.HasType.var 0)
+    have target := applyArgs_hasType (Presentation.HasType.var (R := axisRefinementRules) (Γ := authorityOutsideRefutedIotaContext) (4 : Fin 15))
+      (.cons (Presentation.HasType.var 2) (.cons (Presentation.HasType.var 1) (.cons
+        (Presentation.HasType.var 0) (.nil _))))
     convert target using 1
     all_goals rfl
   evidence := by
@@ -6729,25 +6635,15 @@ def authorityOutsideIncompleteIotaReceipt :
       authorityOutsideIncompleteRefinementApp_hasType
         (Presentation.HasType.var 14) judgmentTyping reasonTyping
         frontierTyping
-    have afterAxis := Presentation.HasType.appElim weakened
-      refinementAxisAuthorityTm_hasAxisRefinementType
-    have afterJudgment := Presentation.HasType.appElim afterAxis
-      judgmentTyping
-    have afterBefore := Presentation.HasType.appElim afterJudgment
-      beforeTyping
-    have afterAfter := Presentation.HasType.appElim afterBefore afterTyping
-    have source := Presentation.HasType.appElim afterAfter refinementTyping
+    have source := applyArgs_hasType weakened
+      (.cons refinementAxisAuthorityTm_hasAxisRefinementType (.cons judgmentTyping (.cons
+        beforeTyping (.cons afterTyping (.cons refinementTyping (.nil _))))))
     convert source using 1
     all_goals rfl
   targetTyping := by
-    have afterJudgment := Presentation.HasType.appElim
-      (Presentation.HasType.var (R := axisRefinementRules)
-        (Γ := authorityOutsideIncompleteIotaContext) (3 : Fin 15))
-      (Presentation.HasType.var 2)
-    have afterReason := Presentation.HasType.appElim afterJudgment
-      (Presentation.HasType.var 1)
-    have target := Presentation.HasType.appElim afterReason
-      (Presentation.HasType.var 0)
+    have target := applyArgs_hasType (Presentation.HasType.var (R := axisRefinementRules) (Γ := authorityOutsideIncompleteIotaContext) (3 : Fin 15))
+      (.cons (Presentation.HasType.var 2) (.cons (Presentation.HasType.var 1) (.cons
+        (Presentation.HasType.var 0) (.nil _))))
     convert target using 1
     all_goals rfl
   evidence := by

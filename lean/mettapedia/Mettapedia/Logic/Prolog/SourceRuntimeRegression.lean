@@ -337,9 +337,8 @@ def hardConditionalCommitsElseRetainsCaller : SourceSignature.Goal :=
     (.ifThenElse .succeed (.unify x (atom "a")) (.unify x (atom "b")))
     (.unify x (atom "c"))
 
-/-- A soft conditional removes its else delimiter after its first success but
-keeps condition alternatives; unlike hard `->/2`, both `a` and `b` remain
-observable and the else answer `c` does not run. -/
+/-- A soft conditional disables its else continuation after the first
+condition success. It still runs the then arm for each condition answer. -/
 def softConditionalKeepsConditionAnswers : SourceSignature.Goal :=
   .softIfThenElse
     (.disj (.unify x (atom "a")) (.unify x (atom "b")))
@@ -359,6 +358,25 @@ def metaCutRetainsCaller : SourceSignature.Goal :=
       (conjunction (atom "!") (atom "fail")))
     (equality x (atom "b"))
   .disj (metaGoal guarded) (.unify x (atom "c"))
+
+/-- A retried condition can cut after its first answer inside a meta-call.
+The condition and the meta-call each keep their own delimiter. -/
+def metaSoftRetryCut : SourceSignature.Goal :=
+  let condition := disjunction (equality x (atom "a"))
+    (conjunction (equality x (atom "b")) (atom "!"))
+  let guarded := disjunction (compound "*->" [condition, atom "true"])
+    (equality x (atom "else"))
+  .disj (metaGoal guarded) (.unify x (atom "outer"))
+
+/-- Retried alternatives keep both positional delimiters when two soft
+conditionals have already produced an answer. -/
+def nestedSoftRetryCut : SourceSignature.Goal :=
+  .softIfThenElse
+    (.disj (.unify x (atom "a"))
+      (.softIfThenElse
+        (.disj (.unify x (atom "b")) (.conj (.unify x (atom "c")) .cut))
+        .succeed (.unify x (atom "inner_else"))))
+    .succeed (.unify x (atom "outer_else"))
 
 /-- `call/3` appends two arguments to an atomic predicate name. -/
 def callThree : SourceSignature.Goal :=
@@ -2152,6 +2170,8 @@ def runQueryErrorWithServices? (services : RuntimeControl.Services Sigma)
   | some .invalidTermCompareOrderType => true
   | _ => false
 #guard runAtoms [] metaCutRetainsCaller == some (["c"], 0, 0)
+#guard runAtoms [] metaSoftRetryCut == some (["a", "b", "outer"], 0, 0)
+#guard runAtoms [] nestedSoftRetryCut == some (["a", "b", "c"], 0, 0)
 #guard runCount binaryFactProgram callThree == some (1, 0, 0)
 #guard runCount binaryFactProgram heapBuiltCallable == some (1, 0, 0)
 #guard runCount [] negationRejectsSuccess == some (0, 0, 0)

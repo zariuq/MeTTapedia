@@ -17,7 +17,7 @@ Closure-oriented bridge layer over the canonical formula endpoint:
 
 namespace Mettapedia.OSLF.Framework.OSLFNTTTheoryClosure
 
-open CategoryTheory
+open Mettapedia.CategoryTheory
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.Formula

@@ -3,7 +3,9 @@ import Mettapedia.Languages.MeTTa.HE.Spec.Type
 /-!
 # Named runtime refinements of the published spec type layer
 
-`Spec.Type` remains the literal published core.  This module separates two
+`Spec.Type` remains the published core, with HE's argument check: a
+parameter typed `Atom` or with the argument's own metatype admits the argument
+without consulting its types.  This module separates two
 behaviors implemented by Hyperon runtimes where the published
 pseudocode leaves the type service underspecified:
 
@@ -13,6 +15,8 @@ pseudocode leaves the type service underspecified:
 The refinements are named independently so conformance theorems can enumerate
 their exact delta instead of silently broadening the published relation.  R2
 is stated first; R1 uses the observation language introduced at the end.
+The refined argument check below compares every position with an actual type,
+including the positions that the core admits by kind.
 -/
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
@@ -149,6 +153,21 @@ def renameTypeVars (ρ : String → String) : Atom → Atom
   | .grounded value => .grounded value
   | .expression atoms => .expression (atoms.map (renameTypeVars ρ))
 
+/-- Renaming type variables keeps an atom's metatype. -/
+theorem getMetaType_renameTypeVars (ρ : String → String) (atom : Atom) :
+    getMetaType (renameTypeVars ρ atom) = getMetaType atom := by
+  cases atom <;> simp [renameTypeVars, getMetaType]
+
+/-- Renaming type variables keeps every kind cut: the parameters that admit
+by kind are symbols, which renaming fixes. -/
+theorem argumentKindCut_renameTypeVars_iff (ρ : String → String) {formal argument : Atom} :
+    ArgumentKindCut (renameTypeVars ρ formal) (getMetaType (renameTypeVars ρ argument)) ↔
+      ArgumentKindCut formal (getMetaType argument) := by
+  rw [getMetaType_renameTypeVars, argumentKindCut_metaType_iff, argumentKindCut_metaType_iff]
+  cases formal <;> cases argument <;>
+    simp [renameTypeVars, getMetaType, Atom.atomType, Atom.symbolType, Atom.variableType,
+      Atom.groundedType, Atom.expressionType]
+
 /-- An α-variant presentation of a schematic annotation type: an injective
 whole-scheme renaming of its type variables.  Injectivity keeps the variant
 exactly as general as the original — a collapsing map would strengthen the
@@ -269,9 +288,11 @@ inductive RuntimeApplicationSuccessRel (space : Space) :
         bindings output
 
 /-- Named refinement of published function applicability.  This relation
-changes only the type-evidence and type-matching premises: R1/R3 may supply
+changes the type-evidence and type-matching premises: R1/R3 may supply
 runtime-only types, and R2 may match `%Undefined%` recursively.  Its outcomes
-and first-failure shapes remain those of the published relation. -/
+and first-failure shapes are those of the published relation, except that no
+parameter admits an argument by kind: `Atom` and the argument's own metatype
+are compared with its actual types like every other parameter. -/
 inductive RuntimeApplicabilityRel (space : Space) :
     Atom → Atom → Atom → Bindings → ApplicabilityOutcome → Prop where
   | success {expression functionType expectedType : Atom}
@@ -984,7 +1005,10 @@ theorem runtime_applicability_nested_undefined_strict :
         simpa using hdrop.symm
       subst argumentTypes
       cases harguments with
-      | cons htype hmatch _ =>
+      | kind hcut _ =>
+          rcases hcut.formal_eq with hsame | hsame <;>
+            simp [runtimeListExpected, getMetaType, Atom.atomType, Atom.symbolType] at hsame
+      | cons _ htype hmatch _ =>
           have htypeEq := runtime_xs_type_unique htype
           subst_vars
           exact runtimeListExpected_actual_not_core hmatch

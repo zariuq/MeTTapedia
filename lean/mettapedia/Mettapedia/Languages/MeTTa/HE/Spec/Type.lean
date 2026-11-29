@@ -8,7 +8,10 @@ import Mathlib.Data.Multiset.Filter
 This module gives relational counterparts of the published `get atom types`,
 `match_types`, `type_cast`, `check_argument_type`, and
 `check_if_function_type_is_applicable` pseudocode.  No constructor mentions an
-executable type checker or a fuel budget.
+executable type checker or a fuel budget. The argument check is HE's: a
+parameter typed `Atom` or with the argument's own metatype admits the argument
+without consulting its types, a case the published `check_argument_type`
+pseudocode leaves out.
 
 Type occurrences are collected from a multiset space. The language contract
 does not identify their enumeration with the storage order. First-success
@@ -787,16 +790,63 @@ theorem FunctionTypeRel.unique
   · have last := congrArg List.getLast? parts
     simpa [List.getLast?_concat] using last
 
-/-- A successful left-to-right argument check.  Each step selects one actual
-type and threads the bindings produced by declarative type matching. -/
+/-- The parameter types that admit an argument by its kind alone. `Atom`
+admits every argument, and each of `Symbol`, `Variable`, `Grounded` and
+`Expression` admits the arguments of that metatype. The applicability check
+admits an argument at such a parameter without consulting the argument's
+types, just as typed evaluation returns an argument read at `Atom` or at its
+own metatype unevaluated. -/
+inductive ArgumentKindCut : Atom → Atom → Prop where
+  | atom (kind : Atom) : ArgumentKindCut Atom.atomType kind
+  | symbol : ArgumentKindCut Atom.symbolType Atom.symbolType
+  | variable : ArgumentKindCut Atom.variableType Atom.variableType
+  | grounded : ArgumentKindCut Atom.groundedType Atom.groundedType
+  | expression : ArgumentKindCut Atom.expressionType Atom.expressionType
+
+/-- A parameter that admits by kind is `Atom` or the kind itself. -/
+theorem ArgumentKindCut.formal_eq {formal kind : Atom} (cut : ArgumentKindCut formal kind) :
+    formal = Atom.atomType ∨ formal = kind := by
+  cases cut <;> simp
+
+theorem ArgumentKindCut.not_of_ne {formal kind : Atom} (notAtom : formal ≠ Atom.atomType)
+    (notKind : formal ≠ kind) : ¬ArgumentKindCut formal kind :=
+  fun cut => cut.formal_eq.elim notAtom notKind
+
+/-- At an argument's own metatype the cut is exactly HE's test: the parameter
+is `Atom` or the argument's metatype. -/
+theorem argumentKindCut_metaType_iff {formal argument : Atom} :
+    ArgumentKindCut formal (getMetaType argument) ↔
+      formal = Atom.atomType ∨ formal = getMetaType argument := by
+  refine ⟨ArgumentKindCut.formal_eq, ?_⟩
+  rintro (rfl | rfl)
+  · exact .atom _
+  · cases argument
+    · exact .symbol
+    · exact .variable
+    · exact .grounded
+    · exact .expression
+
+/-- A successful left-to-right argument check. A parameter that admits its
+argument by kind leaves the bindings unchanged without consulting the
+argument's types. Every other parameter selects one actual type of the
+argument and threads the bindings produced by declarative type matching; the
+type queries give an argument with no declared types the single type
+`%Undefined%`, which every parameter matches. -/
 inductive ArgumentsApplicableRel (space : Space) :
     List Atom → List Atom → Bindings → Bindings →
       (lookup : TypeLookupRel := rawTypeLookupRel space) → Prop where
   | nil (bindings : Bindings) :
       ArgumentsApplicableRel space (lookup := lookup) [] [] bindings bindings
+  | kind {argument expectedType : Atom} {arguments expectedTypes : List Atom}
+      {bindings output : Bindings} :
+      ArgumentKindCut expectedType (getMetaType argument) →
+      ArgumentsApplicableRel space (lookup := lookup) arguments expectedTypes bindings output →
+      ArgumentsApplicableRel space (lookup := lookup)
+        (argument :: arguments) (expectedType :: expectedTypes) bindings output
   | cons {argument expectedType actualType : Atom}
       {arguments expectedTypes : List Atom}
       {bindings next output : Bindings} :
+      ¬ArgumentKindCut expectedType (getMetaType argument) →
       TypeAtRel lookup bindings argument expectedType actualType →
       TypeMatchRel expectedType actualType bindings next →
       ArgumentsApplicableRel space (lookup := lookup) arguments expectedTypes next output →
@@ -828,7 +878,9 @@ inductive ApplicabilityOutcome where
 
 /-- Declarative `check_if_function_type_is_applicable`.  Error constructors
 carry the same errors as the pseudocode and require absence of any complete
-success whenever another type path could otherwise mask the error. -/
+success whenever another type path could otherwise mask the error. Arguments
+are checked as HE checks them: a parameter that admits its argument by kind
+never reports `BadArgType` for it. -/
 inductive ApplicabilityRel (space : Space) :
     Atom → Atom → Atom → Bindings → ApplicabilityOutcome →
       (lookup : TypeLookupRel := rawTypeLookupRel space) → Prop where
@@ -857,6 +909,7 @@ inductive ApplicabilityRel (space : Space) :
       argumentsAfter.length = typesAfter.length →
       ArgumentsApplicableRel space (lookup := lookup) argumentsBefore typesBefore
         bindings beforeBad →
+      ¬ArgumentKindCut expectedArgument (getMetaType badArgument) →
       TypeAtRel lookup beforeBad badArgument expectedArgument actualType →
       (∀ candidate,
         ¬TypeMatchRel expectedArgument actualType beforeBad candidate) →
@@ -993,12 +1046,23 @@ example : ApplicabilityRel Space.empty binaryNumberCall binaryNumberType
       (afterArguments := Bindings.empty)
   · rfl
   · rfl
-  · exact ArgumentsApplicableRel.cons (groundedNumberType 1)
+  · have notCut (value : Int) :
+        ¬ArgumentKindCut (.symbol "Number") (getMetaType (.grounded (.int value))) :=
+      ArgumentKindCut.not_of_ne (by simp [Atom.atomType]) (by simp [getMetaType, Atom.groundedType])
+    exact ArgumentsApplicableRel.cons (notCut 1) (groundedNumberType 1)
       (symbolTypeMatchEmpty "Number" (by decide) (by decide))
-      (ArgumentsApplicableRel.cons (groundedNumberType 2)
+      (ArgumentsApplicableRel.cons (notCut 2) (groundedNumberType 2)
         (symbolTypeMatchEmpty "Number" (by decide) (by decide))
         (ArgumentsApplicableRel.nil Bindings.empty))
   · exact TypeMatchRel.undefinedLeft (.symbol "Number") Bindings.empty
+
+/-- Positive kind cut: `Expression` admits an expression argument by kind. -/
+example : ArgumentKindCut Atom.expressionType (getMetaType (.expression [.symbol "f"])) := .expression
+
+/-- Negative kind cut: `Symbol` does not admit an expression argument. -/
+example : ¬ArgumentKindCut Atom.symbolType (getMetaType (.expression [.symbol "f"])) :=
+  ArgumentKindCut.not_of_ne (by simp [Atom.symbolType, Atom.atomType])
+    (by simp [getMetaType, Atom.symbolType, Atom.expressionType])
 
 /-- Negative applicability outcome: a unary call cannot inhabit a binary
 function type and produces `IncorrectNumberOfArguments`. -/

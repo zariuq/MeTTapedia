@@ -14250,45 +14250,44 @@ theorem CutWalkReplayPrefix.terminal_follow_direct_or_backtrack
   · exact Or.inl ⟨hdirect, cutWalkMoveClause_cutWalkMoveFromClauseEndpoint hdirect⟩
   · exact Or.inr ⟨hback, cutWalkMoveClause_cutWalkMoveFromClauseEndpoint hback⟩
 
+/-- Append an admitted clause crossing with the actual target node. The
+target equation ensures that the supplied node is the endpoint of this crossing. -/
+private def CutWalkReplayPrefix.appendCrossing
+    {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (c : GridClauseId) (tag : CutWalkVisitTag) (target : GridNode)
+    (source : pref.node pref.len ∈ gridClauseDualEndpoints c)
+    (crosses : target = cutWalkMoveTarget (pref.node pref.len)
+      (cutWalkMoveFromClauseEndpoint c (pref.node pref.len))) :
+    CutWalkReplayPrefix i where
+  len := pref.len + 1
+  node := fun n => if h : n ≤ pref.len then pref.node n else target
+  step := fun k => if h : k.1 < pref.len then pref.step ⟨k.1, h⟩ else c
+  tag := fun k => if h : k.1 < pref.len then pref.tag ⟨k.1, h⟩ else tag
+  node_zero := by simpa using pref.node_zero
+  source_mem := by
+    intro k
+    by_cases hk : k.1 < pref.len
+    · have hle := Nat.le_of_lt hk
+      simp [hk, hle, pref.source_mem ⟨k.1, hk⟩]
+    · have hkEq : k.1 = pref.len := by omega
+      simp [hkEq, source]
+  node_succ := by
+    intro k
+    by_cases hnext : k.1 + 1 ≤ pref.len
+    · have hk := Nat.lt_of_succ_le hnext
+      have hle := Nat.le_of_lt hk
+      simp [hk, hle, hnext, pref.node_succ ⟨k.1, hk⟩]
+    · have hkEq : k.1 = pref.len := by omega
+      simp [hkEq, crosses]
+
 def CutWalkReplayPrefix.appendDirect
     {i : ℕ} (pref : CutWalkReplayPrefix i)
     (c : GridClauseId)
     (hc : pref.node pref.len ∈ gridClauseDualEndpoints c) :
-    CutWalkReplayPrefix i where
-  len := pref.len + 1
-  node := fun n =>
-    if h : n ≤ pref.len then
-      pref.node n
-    else
-      cutWalkMoveTarget (pref.node pref.len)
-        (cutWalkMoveFromClauseEndpoint c (pref.node pref.len))
-  step := fun k =>
-    if h : k.1 < pref.len then
-      pref.step ⟨k.1, h⟩
-    else
-      c
-  tag := fun k =>
-    if h : k.1 < pref.len then
-      pref.tag ⟨k.1, h⟩
-    else
-      CutWalkVisitTag.fresh
-  node_zero := by
-    simpa using pref.node_zero
-  source_mem := by
-    intro k
-    by_cases hk : k.1 < pref.len
-    · have hle : k.1 ≤ pref.len := Nat.le_of_lt hk
-      simp [hk, hle, pref.source_mem ⟨k.1, hk⟩]
-    · have hkEq : k.1 = pref.len := by omega
-      simp [hkEq, hc]
-  node_succ := by
-    intro k
-    by_cases hnext : k.1 + 1 ≤ pref.len
-    · have hk : k.1 < pref.len := Nat.lt_of_succ_le hnext
-      have hle : k.1 ≤ pref.len := Nat.le_of_lt hk
-      simp [hk, hle, hnext, pref.node_succ ⟨k.1, hk⟩]
-    · have hkEq : k.1 = pref.len := by omega
-      simp [hkEq]
+    CutWalkReplayPrefix i :=
+  pref.appendCrossing c .fresh
+    (cutWalkMoveTarget (pref.node pref.len)
+      (cutWalkMoveFromClauseEndpoint c (pref.node pref.len))) hc rfl
 
 @[simp] theorem CutWalkReplayPrefix.appendDirect_len
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14303,7 +14302,7 @@ theorem CutWalkReplayPrefix.appendDirect_lastStep
     (hc : pref.node pref.len ∈ gridClauseDualEndpoints c)
     (hlen : 0 < (pref.appendDirect c hc).len) :
     (pref.appendDirect c hc).lastStep hlen = c := by
-  simp [CutWalkReplayPrefix.lastStep, CutWalkReplayPrefix.appendDirect]
+  simp [CutWalkReplayPrefix.lastStep, CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing]
 
 theorem CutWalkReplayPrefix.appendDirect_terminal_node
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14312,7 +14311,7 @@ theorem CutWalkReplayPrefix.appendDirect_terminal_node
     (pref.appendDirect c hc).node (pref.appendDirect c hc).len =
       cutWalkMoveTarget (pref.node pref.len)
         (cutWalkMoveFromClauseEndpoint c (pref.node pref.len)) := by
-  simp [CutWalkReplayPrefix.appendDirect]
+  simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing]
 
 theorem CutWalkReplayPrefix.appendDirect_step_of_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14321,7 +14320,7 @@ theorem CutWalkReplayPrefix.appendDirect_step_of_lt
     {k : Fin (pref.appendDirect c hc).len}
     (hk : k.1 < pref.len) :
     (pref.appendDirect c hc).step k = pref.step ⟨k.1, hk⟩ := by
-  simp [CutWalkReplayPrefix.appendDirect, hk]
+  simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendDirect_tag_of_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14330,7 +14329,7 @@ theorem CutWalkReplayPrefix.appendDirect_tag_of_lt
     {k : Fin (pref.appendDirect c hc).len}
     (hk : k.1 < pref.len) :
     (pref.appendDirect c hc).tag k = pref.tag ⟨k.1, hk⟩ := by
-  simp [CutWalkReplayPrefix.appendDirect, hk]
+  simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendDirect_step_of_not_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14339,7 +14338,7 @@ theorem CutWalkReplayPrefix.appendDirect_step_of_not_lt
     {k : Fin (pref.appendDirect c hc).len}
     (hk : ¬ k.1 < pref.len) :
     (pref.appendDirect c hc).step k = c := by
-  simp [CutWalkReplayPrefix.appendDirect, hk]
+  simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendDirect_tag_of_not_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14348,7 +14347,7 @@ theorem CutWalkReplayPrefix.appendDirect_tag_of_not_lt
     {k : Fin (pref.appendDirect c hc).len}
     (hk : ¬ k.1 < pref.len) :
     (pref.appendDirect c hc).tag k = CutWalkVisitTag.fresh := by
-  simp [CutWalkReplayPrefix.appendDirect, hk]
+  simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendDirect_step_zero
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14358,7 +14357,7 @@ theorem CutWalkReplayPrefix.appendDirect_step_zero
     {hpos' : 0 < (pref.appendDirect c hc).len} :
     (pref.appendDirect c hc).step ⟨0, hpos'⟩ =
       pref.step ⟨0, hpos⟩ := by
-  simp [CutWalkReplayPrefix.appendDirect, hpos]
+  simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, hpos]
 
 theorem CutWalkReplayPrefix.appendDirect_tag_zero
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14368,7 +14367,7 @@ theorem CutWalkReplayPrefix.appendDirect_tag_zero
     {hpos' : 0 < (pref.appendDirect c hc).len} :
     (pref.appendDirect c hc).tag ⟨0, hpos'⟩ =
       pref.tag ⟨0, hpos⟩ := by
-  simp [CutWalkReplayPrefix.appendDirect, hpos]
+  simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, hpos]
 
 theorem CutWalkReplayPrefix.appendDirect_fresh_step_mem
     {i : ℕ} {s : Finset GridClauseId}
@@ -14386,9 +14385,9 @@ theorem CutWalkReplayPrefix.appendDirect_fresh_step_mem
   intro k htag
   by_cases hk : k.1 < pref.len
   · have htagOld : pref.tag ⟨k.1, hk⟩ = CutWalkVisitTag.fresh := by
-      simpa [CutWalkReplayPrefix.appendDirect, hk] using htag
-    simpa [CutWalkReplayPrefix.appendDirect, hk] using hmem ⟨k.1, hk⟩ htagOld
-  · simpa [CutWalkReplayPrefix.appendDirect, hk] using hc
+      simpa [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, hk] using htag
+    simpa [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, hk] using hmem ⟨k.1, hk⟩ htagOld
+  · simpa [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, hk] using hc
 
 theorem CutWalkReplayPrefix.appendDirect_fresh_cover_insert
     {i : ℕ} {t : Finset GridClauseId}
@@ -14407,53 +14406,22 @@ theorem CutWalkReplayPrefix.appendDirect_fresh_cover_insert
   intro x hx
   rw [Finset.mem_insert] at hx
   rcases hx with rfl | hx
-  · refine ⟨⟨pref.len, by simp [CutWalkReplayPrefix.appendDirect]⟩, ?_, ?_⟩
-    · simp [CutWalkReplayPrefix.appendDirect]
-    · simp [CutWalkReplayPrefix.appendDirect]
+  · refine ⟨⟨pref.len, by simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing]⟩, ?_, ?_⟩
+    · simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing]
+    · simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing]
   · rcases hcover x hx with ⟨k, htag, hstep⟩
-    refine ⟨⟨k.1, by simp [CutWalkReplayPrefix.appendDirect]⟩, ?_, ?_⟩
-    · simpa [CutWalkReplayPrefix.appendDirect, k.2] using htag
-    · simpa [CutWalkReplayPrefix.appendDirect, k.2] using hstep
+    refine ⟨⟨k.1, by simp [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing]⟩, ?_, ?_⟩
+    · simpa [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, k.2] using htag
+    · simpa [CutWalkReplayPrefix.appendDirect, CutWalkReplayPrefix.appendCrossing, k.2] using hstep
 
 def CutWalkReplayPrefix.appendTagged
     {i : ℕ} (pref : CutWalkReplayPrefix i)
     (c : GridClauseId) (newTag : CutWalkVisitTag)
     (hc : pref.node pref.len ∈ gridClauseDualEndpoints c) :
-    CutWalkReplayPrefix i where
-  len := pref.len + 1
-  node := fun n =>
-    if h : n ≤ pref.len then
-      pref.node n
-    else
-      cutWalkMoveTarget (pref.node pref.len)
-        (cutWalkMoveFromClauseEndpoint c (pref.node pref.len))
-  step := fun k =>
-    if h : k.1 < pref.len then
-      pref.step ⟨k.1, h⟩
-    else
-      c
-  tag := fun k =>
-    if h : k.1 < pref.len then
-      pref.tag ⟨k.1, h⟩
-    else
-      newTag
-  node_zero := by
-    simpa using pref.node_zero
-  source_mem := by
-    intro k
-    by_cases hk : k.1 < pref.len
-    · have hle : k.1 ≤ pref.len := Nat.le_of_lt hk
-      simp [hk, hle, pref.source_mem ⟨k.1, hk⟩]
-    · have hkEq : k.1 = pref.len := by omega
-      simp [hkEq, hc]
-  node_succ := by
-    intro k
-    by_cases hnext : k.1 + 1 ≤ pref.len
-    · have hk : k.1 < pref.len := Nat.lt_of_succ_le hnext
-      have hle : k.1 ≤ pref.len := Nat.le_of_lt hk
-      simp [hk, hle, hnext, pref.node_succ ⟨k.1, hk⟩]
-    · have hkEq : k.1 = pref.len := by omega
-      simp [hkEq]
+    CutWalkReplayPrefix i :=
+  pref.appendCrossing c newTag
+    (cutWalkMoveTarget (pref.node pref.len)
+      (cutWalkMoveFromClauseEndpoint c (pref.node pref.len))) hc rfl
 
 @[simp] theorem CutWalkReplayPrefix.appendTagged_len
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14468,7 +14436,7 @@ theorem CutWalkReplayPrefix.appendTagged_lastStep
     (hc : pref.node pref.len ∈ gridClauseDualEndpoints c)
     (hlen : 0 < (pref.appendTagged c newTag hc).len) :
     (pref.appendTagged c newTag hc).lastStep hlen = c := by
-  simp [CutWalkReplayPrefix.lastStep, CutWalkReplayPrefix.appendTagged]
+  simp [CutWalkReplayPrefix.lastStep, CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing]
 
 theorem CutWalkReplayPrefix.appendTagged_terminal_node
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14477,7 +14445,7 @@ theorem CutWalkReplayPrefix.appendTagged_terminal_node
     (pref.appendTagged c newTag hc).node (pref.appendTagged c newTag hc).len =
       cutWalkMoveTarget (pref.node pref.len)
         (cutWalkMoveFromClauseEndpoint c (pref.node pref.len)) := by
-  simp [CutWalkReplayPrefix.appendTagged]
+  simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing]
 
 theorem CutWalkReplayPrefix.appendTagged_step_of_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14486,7 +14454,7 @@ theorem CutWalkReplayPrefix.appendTagged_step_of_lt
     {k : Fin (pref.appendTagged c newTag hc).len}
     (hk : k.1 < pref.len) :
     (pref.appendTagged c newTag hc).step k = pref.step ⟨k.1, hk⟩ := by
-  simp [CutWalkReplayPrefix.appendTagged, hk]
+  simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendTagged_tag_of_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14495,7 +14463,7 @@ theorem CutWalkReplayPrefix.appendTagged_tag_of_lt
     {k : Fin (pref.appendTagged c newTag hc).len}
     (hk : k.1 < pref.len) :
     (pref.appendTagged c newTag hc).tag k = pref.tag ⟨k.1, hk⟩ := by
-  simp [CutWalkReplayPrefix.appendTagged, hk]
+  simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendTagged_step_of_not_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14504,7 +14472,7 @@ theorem CutWalkReplayPrefix.appendTagged_step_of_not_lt
     {k : Fin (pref.appendTagged c newTag hc).len}
     (hk : ¬ k.1 < pref.len) :
     (pref.appendTagged c newTag hc).step k = c := by
-  simp [CutWalkReplayPrefix.appendTagged, hk]
+  simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendTagged_tag_of_not_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14513,46 +14481,17 @@ theorem CutWalkReplayPrefix.appendTagged_tag_of_not_lt
     {k : Fin (pref.appendTagged c newTag hc).len}
     (hk : ¬ k.1 < pref.len) :
     (pref.appendTagged c newTag hc).tag k = newTag := by
-  simp [CutWalkReplayPrefix.appendTagged, hk]
+  simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hk]
 
 def CutWalkReplayPrefix.appendMoveTagged
     {i : ℕ} (pref : CutWalkReplayPrefix i)
     (move : CutWalkMove) (newTag : CutWalkVisitTag)
     (hvalid : cutWalkMoveValidAt (pref.node pref.len) move) :
-    CutWalkReplayPrefix i where
-  len := pref.len + 1
-  node := fun n =>
-    if h : n ≤ pref.len then
-      pref.node n
-    else
-      cutWalkMoveTarget (pref.node pref.len) move
-  step := fun k =>
-    if h : k.1 < pref.len then
-      pref.step ⟨k.1, h⟩
-    else
-      cutWalkMoveClause (pref.node pref.len) move
-  tag := fun k =>
-    if h : k.1 < pref.len then
-      pref.tag ⟨k.1, h⟩
-    else
-      newTag
-  node_zero := by
-    simpa using pref.node_zero
-  source_mem := by
-    intro k
-    by_cases hk : k.1 < pref.len
-    · have hle : k.1 ≤ pref.len := Nat.le_of_lt hk
-      simp [hk, hle, pref.source_mem ⟨k.1, hk⟩]
-    · have hkEq : k.1 = pref.len := by omega
-      simp [hkEq, cutWalkMoveClause_source_mem_dualEndpoints]
-  node_succ := by
-    intro k
-    by_cases hnext : k.1 + 1 ≤ pref.len
-    · have hk : k.1 < pref.len := Nat.lt_of_succ_le hnext
-      have hle : k.1 ≤ pref.len := Nat.le_of_lt hk
-      simp [hk, hle, hnext, pref.node_succ ⟨k.1, hk⟩]
-    · have hkEq : k.1 = pref.len := by omega
-      simp [hkEq, cutWalkMoveFromClauseEndpoint_cutWalkMoveClause_of_valid hvalid]
+    CutWalkReplayPrefix i :=
+  pref.appendCrossing (cutWalkMoveClause (pref.node pref.len) move) newTag
+    (cutWalkMoveTarget (pref.node pref.len) move)
+    (cutWalkMoveClause_source_mem_dualEndpoints _ _)
+    (by rw [cutWalkMoveFromClauseEndpoint_cutWalkMoveClause_of_valid hvalid])
 
 @[simp] theorem CutWalkReplayPrefix.appendMoveTagged_len
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14568,7 +14507,7 @@ theorem CutWalkReplayPrefix.appendMoveTagged_terminal_node
     (pref.appendMoveTagged move newTag hvalid).node
         (pref.appendMoveTagged move newTag hvalid).len =
       cutWalkMoveTarget (pref.node pref.len) move := by
-  simp [CutWalkReplayPrefix.appendMoveTagged]
+  simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing]
 
 theorem CutWalkReplayPrefix.appendMoveTagged_step_of_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14577,7 +14516,7 @@ theorem CutWalkReplayPrefix.appendMoveTagged_step_of_lt
     {k : Fin (pref.appendMoveTagged move newTag hvalid).len}
     (hk : k.1 < pref.len) :
     (pref.appendMoveTagged move newTag hvalid).step k = pref.step ⟨k.1, hk⟩ := by
-  simp [CutWalkReplayPrefix.appendMoveTagged, hk]
+  simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendMoveTagged_tag_of_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14586,7 +14525,7 @@ theorem CutWalkReplayPrefix.appendMoveTagged_tag_of_lt
     {k : Fin (pref.appendMoveTagged move newTag hvalid).len}
     (hk : k.1 < pref.len) :
     (pref.appendMoveTagged move newTag hvalid).tag k = pref.tag ⟨k.1, hk⟩ := by
-  simp [CutWalkReplayPrefix.appendMoveTagged, hk]
+  simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendMoveTagged_step_of_not_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14596,7 +14535,7 @@ theorem CutWalkReplayPrefix.appendMoveTagged_step_of_not_lt
     (hk : ¬ k.1 < pref.len) :
     (pref.appendMoveTagged move newTag hvalid).step k =
       cutWalkMoveClause (pref.node pref.len) move := by
-  simp [CutWalkReplayPrefix.appendMoveTagged, hk]
+  simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hk]
 
 theorem CutWalkReplayPrefix.appendMoveTagged_tag_of_not_lt
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14605,7 +14544,198 @@ theorem CutWalkReplayPrefix.appendMoveTagged_tag_of_not_lt
     {k : Fin (pref.appendMoveTagged move newTag hvalid).len}
     (hk : ¬ k.1 < pref.len) :
     (pref.appendMoveTagged move newTag hvalid).tag k = newTag := by
-  simp [CutWalkReplayPrefix.appendMoveTagged, hk]
+  simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hk]
+
+/-- The ordered clause occurrences in a prefix, with the visit tag of each occurrence. -/
+def CutWalkReplayPrefix.visits {i : ℕ} (pref : CutWalkReplayPrefix i) :
+    List (GridClauseId × CutWalkVisitTag) :=
+  List.ofFn fun k => (pref.step k, pref.tag k)
+
+/-- The cut clauses witnessed by a fresh visit. The walk retains the occurrences
+and their order separately. -/
+def CutWalkReplayPrefix.freshClauses {i : ℕ} (pref : CutWalkReplayPrefix i) :
+    Set GridClauseId :=
+  {c | (c, .fresh) ∈ pref.visits}
+
+theorem CutWalkReplayPrefix.mem_freshClauses {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (c : GridClauseId) :
+    c ∈ pref.freshClauses ↔
+      ∃ k : Fin pref.len, pref.tag k = .fresh ∧ pref.step k = c := by
+  simp [CutWalkReplayPrefix.freshClauses, CutWalkReplayPrefix.visits, List.mem_ofFn, and_comm]
+
+private theorem freshClauseSet_append_visit (old : List (GridClauseId × CutWalkVisitTag))
+    (c : GridClauseId) (tag : CutWalkVisitTag) :
+    {x : GridClauseId | (x, .fresh) ∈ old ++ [(c, tag)]} =
+      if tag = .fresh then insert c {x : GridClauseId | (x, .fresh) ∈ old}
+      else {x : GridClauseId | (x, .fresh) ∈ old} := by
+  cases tag <;> ext x <;> simp [eq_comm, or_comm]
+
+theorem CutWalkReplayPrefix.visits_appendTagged
+    {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (c : GridClauseId) (tag : CutWalkVisitTag)
+    (hc : pref.node pref.len ∈ gridClauseDualEndpoints c) :
+    (pref.appendTagged c tag hc).visits = pref.visits ++ [(c, tag)] := by
+  unfold CutWalkReplayPrefix.visits
+  change (List.ofFn fun k : Fin (pref.len + 1) =>
+    ((pref.appendTagged c tag hc).step k, (pref.appendTagged c tag hc).tag k)) = _
+  rw [List.ofFn_succ_last]
+  congr 1
+  · apply congrArg List.ofFn
+    funext k
+    have hk := k.isLt
+    simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hk]
+  · simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, Fin.last]
+
+theorem CutWalkReplayPrefix.visits_appendMoveTagged
+    {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (move : CutWalkMove) (tag : CutWalkVisitTag)
+    (hm : cutWalkMoveValidAt (pref.node pref.len) move) :
+    (pref.appendMoveTagged move tag hm).visits =
+      pref.visits ++ [(cutWalkMoveClause (pref.node pref.len) move, tag)] := by
+  unfold CutWalkReplayPrefix.visits
+  change (List.ofFn fun k : Fin (pref.len + 1) =>
+    ((pref.appendMoveTagged move tag hm).step k, (pref.appendMoveTagged move tag hm).tag k)) = _
+  rw [List.ofFn_succ_last]
+  congr 1
+  · apply congrArg List.ofFn
+    funext k
+    have hk := k.isLt
+    simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hk]
+  · simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, Fin.last]
+
+theorem CutWalkReplayPrefix.appendDirect_eq_appendTagged_fresh
+    {i : ℕ} (pref : CutWalkReplayPrefix i) (c : GridClauseId)
+    (hc : pref.node pref.len ∈ gridClauseDualEndpoints c) :
+    pref.appendDirect c hc = pref.appendTagged c .fresh hc :=
+  rfl
+
+theorem CutWalkReplayPrefix.freshClauses_appendTagged
+    {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (c : GridClauseId) (tag : CutWalkVisitTag)
+    (hc : pref.node pref.len ∈ gridClauseDualEndpoints c) :
+    (pref.appendTagged c tag hc).freshClauses =
+      if tag = .fresh then insert c pref.freshClauses else pref.freshClauses := by
+  unfold CutWalkReplayPrefix.freshClauses
+  rw [pref.visits_appendTagged c tag hc]
+  exact freshClauseSet_append_visit _ _ _
+
+theorem CutWalkReplayPrefix.freshClauses_appendMoveTagged
+    {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (move : CutWalkMove) (tag : CutWalkVisitTag)
+    (hm : cutWalkMoveValidAt (pref.node pref.len) move) :
+    (pref.appendMoveTagged move tag hm).freshClauses =
+      if tag = .fresh then insert (cutWalkMoveClause (pref.node pref.len) move) pref.freshClauses
+      else pref.freshClauses := by
+  unfold CutWalkReplayPrefix.freshClauses
+  rw [pref.visits_appendMoveTagged move tag hm]
+  exact freshClauseSet_append_visit _ _ _
+
+/-- Re-crossing a clause retains the same cut even as it adds a real step. -/
+theorem CutWalkReplayPrefix.revisit_preserves_cut_with_extra_step
+    {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (c : GridClauseId) (hc : pref.node pref.len ∈ gridClauseDualEndpoints c) :
+    (pref.appendTagged c .revisit hc).freshClauses = pref.freshClauses ∧
+      pref.len < (pref.appendTagged c .revisit hc).len := by
+  simp [pref.freshClauses_appendTagged]
+
+/-- A change from revisit to fresh is observable when this clause has not yet
+received a fresh visit, even though the two walks end at the same node. -/
+theorem CutWalkReplayPrefix.fresh_revisit_distinct_cuts
+    {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (c : GridClauseId) (hc : pref.node pref.len ∈ gridClauseDualEndpoints c)
+    (hnew : c ∉ pref.freshClauses) :
+    (pref.appendTagged c .fresh hc).freshClauses ≠
+      (pref.appendTagged c .revisit hc).freshClauses := by
+  have fresh := pref.freshClauses_appendTagged c .fresh hc
+  have revisit := (pref.revisit_preserves_cut_with_extra_step c hc).1
+  rw [fresh, revisit, if_pos rfl]
+  intro same
+  apply hnew
+  rw [← same]
+  exact Set.mem_insert c pref.freshClauses
+
+/-- Replay a valid route, recording the crossed clauses as revisits in their original order. -/
+def CutWalkReplayPrefix.appendRevisitMoves {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (moves : List CutWalkMove)
+    (hvalid : cutWalkMoveListValidFrom (pref.node pref.len) moves) : CutWalkReplayPrefix i :=
+  match moves with
+  | [] => pref
+  | move :: rest =>
+      let next := pref.appendMoveTagged move .revisit hvalid.1
+      next.appendRevisitMoves rest (by
+        rw [pref.appendMoveTagged_terminal_node move .revisit hvalid.1]
+        exact hvalid.2)
+termination_by structural moves
+
+theorem CutWalkReplayPrefix.appendRevisitMoves_observations
+    {i : ℕ} (pref : CutWalkReplayPrefix i) (moves : List CutWalkMove)
+    (hvalid : cutWalkMoveListValidFrom (pref.node pref.len) moves) :
+    let next := pref.appendRevisitMoves moves hvalid
+    next.len = pref.len + moves.length ∧
+      next.node next.len = cutWalkMoveListTarget (pref.node pref.len) moves ∧
+      ∃ suffix : List (GridClauseId × CutWalkVisitTag),
+        next.visits = pref.visits ++ suffix ∧
+        ∀ visit ∈ suffix, visit.2 = .revisit := by
+  induction moves generalizing pref with
+  | nil =>
+      exact ⟨rfl, rfl, [], by simp [appendRevisitMoves]⟩
+  | cons move rest ih =>
+      let head := pref.appendMoveTagged move .revisit hvalid.1
+      have hhead := pref.appendMoveTagged_terminal_node move .revisit hvalid.1
+      have hrest : cutWalkMoveListValidFrom (head.node head.len) rest := by
+        rw [hhead]
+        exact hvalid.2
+      obtain ⟨hlen, hnode, suffix, hvisits, htags⟩ := ih head hrest
+      dsimp only [appendRevisitMoves]
+      refine ⟨?_, ?_, (cutWalkMoveClause (pref.node pref.len) move, .revisit) :: suffix, ?_, ?_⟩
+      · rw [hlen]
+        simp [head, Nat.add_right_comm, Nat.add_assoc]
+      · rw [hnode, hhead]
+        rfl
+      · rw [hvisits, pref.visits_appendMoveTagged, List.append_assoc]
+        rfl
+      · intro visit hvisit
+        rcases List.mem_cons.mp hvisit with rfl | hvisit
+        · rfl
+        · exact htags _ hvisit
+
+theorem CutWalkReplayPrefix.appendRevisitMoves_freshClauses
+    {i : ℕ} (pref : CutWalkReplayPrefix i) (moves : List CutWalkMove)
+    (hvalid : cutWalkMoveListValidFrom (pref.node pref.len) moves) :
+    (pref.appendRevisitMoves moves hvalid).freshClauses = pref.freshClauses := by
+  obtain ⟨_, _, suffix, hvisits, htags⟩ := pref.appendRevisitMoves_observations moves hvalid
+  ext clause
+  change ((clause, .fresh) ∈ (pref.appendRevisitMoves moves hvalid).visits) ↔
+    (clause, .fresh) ∈ pref.visits
+  rw [hvisits, List.mem_append]
+  constructor
+  · rintro (hold | hnew)
+    · exact hold
+    · cases htags _ hnew
+  · exact Or.inl
+
+private theorem visitAtZero
+    {i : ℕ} (pref : CutWalkReplayPrefix i) (positive : 0 < pref.len) :
+    pref.visits[0]? = some (pref.step ⟨0, positive⟩, pref.tag ⟨0, positive⟩) := by
+  simp [CutWalkReplayPrefix.visits, positive]
+
+theorem CutWalkReplayPrefix.firstVisit_eq_of_visits_append
+    {i : ℕ} (pref next : CutWalkReplayPrefix i)
+    (positive : 0 < pref.len) (nextPositive : 0 < next.len)
+    {suffix : List (GridClauseId × CutWalkVisitTag)}
+    (hvisits : next.visits = pref.visits ++ suffix) :
+    next.step ⟨0, nextPositive⟩ = pref.step ⟨0, positive⟩ ∧
+      next.tag ⟨0, nextPositive⟩ = pref.tag ⟨0, positive⟩ := by
+  have first := congrArg (fun visits : List (GridClauseId × CutWalkVisitTag) => visits[0]?) hvisits
+  change next.visits[0]? = (pref.visits ++ suffix)[0]? at first
+  rw [List.getElem?_append_left (by simpa [CutWalkReplayPrefix.visits] using positive),
+    visitAtZero _ nextPositive, visitAtZero _ positive] at first
+  simpa only [Option.some.injEq, Prod.mk.injEq] using first
+
+/-- A westward move from the left edge fails the route validity check. -/
+theorem west_at_axis_not_valid (row : ℕ) :
+    ¬ cutWalkMoveListValidFrom (0, row) [.west] := by
+  simp [cutWalkMoveListValidFrom, cutWalkMoveValidAt]
 
 theorem CutWalkReplayPrefix.appendMoveTagged_step_zero
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14615,7 +14745,7 @@ theorem CutWalkReplayPrefix.appendMoveTagged_step_zero
     {hpos' : 0 < (pref.appendMoveTagged move newTag hvalid).len} :
     (pref.appendMoveTagged move newTag hvalid).step ⟨0, hpos'⟩ =
       pref.step ⟨0, hpos⟩ := by
-  simp [CutWalkReplayPrefix.appendMoveTagged, hpos]
+  simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hpos]
 
 theorem CutWalkReplayPrefix.appendMoveTagged_tag_zero
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14625,7 +14755,7 @@ theorem CutWalkReplayPrefix.appendMoveTagged_tag_zero
     {hpos' : 0 < (pref.appendMoveTagged move newTag hvalid).len} :
     (pref.appendMoveTagged move newTag hvalid).tag ⟨0, hpos'⟩ =
       pref.tag ⟨0, hpos⟩ := by
-  simp [CutWalkReplayPrefix.appendMoveTagged, hpos]
+  simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hpos]
 
 theorem CutWalkReplayPrefix.appendMoveTagged_fresh_step_mem
     {i : ℕ} {s : Finset GridClauseId}
@@ -14644,11 +14774,11 @@ theorem CutWalkReplayPrefix.appendMoveTagged_fresh_step_mem
   intro k htag
   by_cases hk : k.1 < pref.len
   · have htagOld : pref.tag ⟨k.1, hk⟩ = CutWalkVisitTag.fresh := by
-      simpa [CutWalkReplayPrefix.appendMoveTagged, hk] using htag
-    simpa [CutWalkReplayPrefix.appendMoveTagged, hk] using hmem ⟨k.1, hk⟩ htagOld
+      simpa [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hk] using htag
+    simpa [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hk] using hmem ⟨k.1, hk⟩ htagOld
   · have hnewTag : newTag = CutWalkVisitTag.fresh := by
-      simpa [CutWalkReplayPrefix.appendMoveTagged, hk] using htag
-    simpa [CutWalkReplayPrefix.appendMoveTagged, hk] using hnew hnewTag
+      simpa [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hk] using htag
+    simpa [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, hk] using hnew hnewTag
 
 theorem CutWalkReplayPrefix.appendMoveTagged_fresh_cover
     {i : ℕ} {t : Finset GridClauseId}
@@ -14666,9 +14796,9 @@ theorem CutWalkReplayPrefix.appendMoveTagged_fresh_cover
           (pref.appendMoveTagged move newTag hvalid).step k = x := by
   intro x hx
   rcases hcover x hx with ⟨k, htag, hstep⟩
-  refine ⟨⟨k.1, by simp [CutWalkReplayPrefix.appendMoveTagged]⟩, ?_, ?_⟩
-  · simpa [CutWalkReplayPrefix.appendMoveTagged, k.2] using htag
-  · simpa [CutWalkReplayPrefix.appendMoveTagged, k.2] using hstep
+  refine ⟨⟨k.1, by simp [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing]⟩, ?_, ?_⟩
+  · simpa [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, k.2] using htag
+  · simpa [CutWalkReplayPrefix.appendMoveTagged, CutWalkReplayPrefix.appendCrossing, k.2] using hstep
 
 theorem CutWalkReplayPrefix.exists_appendMoveListRevisit
     {i : ℕ} {s t : Finset GridClauseId}
@@ -14697,54 +14827,21 @@ theorem CutWalkReplayPrefix.exists_appendMoveListRevisit
                 ∃ k : Fin pref'.len,
                   pref'.tag k = CutWalkVisitTag.fresh ∧
                     pref'.step k = x) := by
-  induction moves generalizing pref with
-  | nil =>
-      refine ⟨pref, by simp, by simp [cutWalkMoveListTarget], ?_, hmem, hcover⟩
-      intro hpos'
-      constructor <;> rfl
-  | cons move moves ih =>
-      rcases hvalid with ⟨hmove, hrest⟩
-      let pref₁ := pref.appendMoveTagged move CutWalkVisitTag.revisit hmove
-      have hpos₁ : 0 < pref₁.len := by simp [pref₁]
-      have hvalidRest :
-          cutWalkMoveListValidFrom (pref₁.node pref₁.len) moves := by
-        have hterm₁ :
-            pref₁.node pref₁.len = cutWalkMoveTarget (pref.node pref.len) move := by
-          simpa [pref₁] using
-            pref.appendMoveTagged_terminal_node move CutWalkVisitTag.revisit hmove
-        rw [hterm₁]
-        exact hrest
-      have hmem₁ :
-          ∀ k : Fin pref₁.len,
-            pref₁.tag k = CutWalkVisitTag.fresh →
-              pref₁.step k ∈ s :=
-        pref.appendMoveTagged_fresh_step_mem move CutWalkVisitTag.revisit hmove
-          (by intro h; cases h) hmem
-      have hcover₁ :
-          ∀ x ∈ t,
-            ∃ k : Fin pref₁.len,
-              pref₁.tag k = CutWalkVisitTag.fresh ∧
-                pref₁.step k = x :=
-        pref.appendMoveTagged_fresh_cover move CutWalkVisitTag.revisit hmove hcover
-      rcases ih pref₁ hpos₁ hvalidRest hmem₁ hcover₁ with
-        ⟨pref₂, hlen₂, hnode₂, hfirst₂, hmem₂, hcover₂⟩
-      refine ⟨pref₂, ?_, ?_, ?_, hmem₂, hcover₂⟩
-      · rw [hlen₂]
-        simp [pref₁]
-        omega
-      · have hterm₁ :
-            pref₁.node pref₁.len = cutWalkMoveTarget (pref.node pref.len) move := by
-          simpa [pref₁] using
-            pref.appendMoveTagged_terminal_node move CutWalkVisitTag.revisit hmove
-        rw [hnode₂, hterm₁]
-        rfl
-      · intro hpos₂
-        rcases hfirst₂ hpos₂ with ⟨hstep₂, htag₂⟩
-        have hstep₁ : pref₁.step ⟨0, hpos₁⟩ = pref.step ⟨0, hpos⟩ :=
-          pref.appendMoveTagged_step_zero move CutWalkVisitTag.revisit hmove hpos
-        have htag₁ : pref₁.tag ⟨0, hpos₁⟩ = pref.tag ⟨0, hpos⟩ :=
-          pref.appendMoveTagged_tag_zero move CutWalkVisitTag.revisit hmove hpos
-        exact ⟨hstep₂.trans hstep₁, htag₂.trans htag₁⟩
+  let next := pref.appendRevisitMoves moves hvalid
+  obtain ⟨hsize, hnode, suffix, hseq, _⟩ := pref.appendRevisitMoves_observations moves hvalid
+  have hcut := pref.appendRevisitMoves_freshClauses moves hvalid
+  refine ⟨next, hsize, hnode, fun h => pref.firstVisit_eq_of_visits_append next hpos h hseq, ?_, ?_⟩
+  · intro k ht
+    have observed := (next.mem_freshClauses (next.step k)).2 ⟨k, ht, rfl⟩
+    change next.step k ∈ (pref.appendRevisitMoves moves hvalid).freshClauses at observed
+    rw [hcut] at observed
+    obtain ⟨old, hot, heq⟩ := (pref.mem_freshClauses _).1 observed
+    exact heq ▸ hmem old hot
+  · intro x hx
+    apply (next.mem_freshClauses x).1
+    change x ∈ (pref.appendRevisitMoves moves hvalid).freshClauses
+    rw [hcut]
+    exact (pref.mem_freshClauses x).2 (hcover x hx)
 
 theorem CutWalkReplayPrefix.appendTagged_step_zero
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14754,7 +14851,7 @@ theorem CutWalkReplayPrefix.appendTagged_step_zero
     {hpos' : 0 < (pref.appendTagged c newTag hc).len} :
     (pref.appendTagged c newTag hc).step ⟨0, hpos'⟩ =
       pref.step ⟨0, hpos⟩ := by
-  simp [CutWalkReplayPrefix.appendTagged, hpos]
+  simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hpos]
 
 theorem CutWalkReplayPrefix.appendTagged_tag_zero
     {i : ℕ} (pref : CutWalkReplayPrefix i)
@@ -14764,7 +14861,7 @@ theorem CutWalkReplayPrefix.appendTagged_tag_zero
     {hpos' : 0 < (pref.appendTagged c newTag hc).len} :
     (pref.appendTagged c newTag hc).tag ⟨0, hpos'⟩ =
       pref.tag ⟨0, hpos⟩ := by
-  simp [CutWalkReplayPrefix.appendTagged, hpos]
+  simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hpos]
 
 theorem CutWalkReplayPrefix.appendTagged_fresh_step_mem
     {i : ℕ} {s : Finset GridClauseId}
@@ -14782,11 +14879,11 @@ theorem CutWalkReplayPrefix.appendTagged_fresh_step_mem
   intro k htag
   by_cases hk : k.1 < pref.len
   · have htagOld : pref.tag ⟨k.1, hk⟩ = CutWalkVisitTag.fresh := by
-      simpa [CutWalkReplayPrefix.appendTagged, hk] using htag
-    simpa [CutWalkReplayPrefix.appendTagged, hk] using hmem ⟨k.1, hk⟩ htagOld
+      simpa [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hk] using htag
+    simpa [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hk] using hmem ⟨k.1, hk⟩ htagOld
   · have hnew : newTag = CutWalkVisitTag.fresh := by
-      simpa [CutWalkReplayPrefix.appendTagged, hk] using htag
-    simpa [CutWalkReplayPrefix.appendTagged, hk] using hc hnew
+      simpa [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hk] using htag
+    simpa [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, hk] using hc hnew
 
 theorem CutWalkReplayPrefix.appendTagged_fresh_cover
     {i : ℕ} {t : Finset GridClauseId}
@@ -14804,9 +14901,9 @@ theorem CutWalkReplayPrefix.appendTagged_fresh_cover
           (pref.appendTagged c newTag hcNode).step k = x := by
   intro x hx
   rcases hcover x hx with ⟨k, htag, hstep⟩
-  refine ⟨⟨k.1, by simp [CutWalkReplayPrefix.appendTagged]⟩, ?_, ?_⟩
-  · simpa [CutWalkReplayPrefix.appendTagged, k.2] using htag
-  · simpa [CutWalkReplayPrefix.appendTagged, k.2] using hstep
+  refine ⟨⟨k.1, by simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing]⟩, ?_, ?_⟩
+  · simpa [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, k.2] using htag
+  · simpa [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing, k.2] using hstep
 
 theorem CutWalkReplayPrefix.appendTagged_fresh_cover_insert
     {i : ℕ} {t : Finset GridClauseId}
@@ -14825,9 +14922,9 @@ theorem CutWalkReplayPrefix.appendTagged_fresh_cover_insert
   intro x hx
   rw [Finset.mem_insert] at hx
   rcases hx with rfl | hx
-  · refine ⟨⟨pref.len, by simp [CutWalkReplayPrefix.appendTagged]⟩, ?_, ?_⟩
-    · simp [CutWalkReplayPrefix.appendTagged]
-    · simp [CutWalkReplayPrefix.appendTagged]
+  · refine ⟨⟨pref.len, by simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing]⟩, ?_, ?_⟩
+    · simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing]
+    · simp [CutWalkReplayPrefix.appendTagged, CutWalkReplayPrefix.appendCrossing]
   · exact pref.appendTagged_fresh_cover c CutWalkVisitTag.fresh hcNode hcover x hx
 
 theorem CutWalkReplayPrefix.appendFresh_fresh_step_mem
@@ -14893,6 +14990,199 @@ theorem CutWalkReplayPrefix.appendFresh_fresh_cover_insert
           (pref.appendTagged c CutWalkVisitTag.fresh hcNode).step k = x :=
   pref.appendTagged_fresh_cover_insert c hcNode hcover
 
+private abbrev RecordsWithin {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (allowed : Finset GridClauseId) : Prop :=
+  ∀ k : Fin pref.len, pref.tag k = .fresh → pref.step k ∈ allowed
+
+private abbrev CoversFresh {i : ℕ} (pref : CutWalkReplayPrefix i)
+    (required : Finset GridClauseId) : Prop :=
+  ∀ x ∈ required, ∃ k : Fin pref.len, pref.tag k = .fresh ∧ pref.step k = x
+
+private abbrev FirstVisitPreserved {i : ℕ} (pref next : CutWalkReplayPrefix i)
+    (hpos : 0 < pref.len) : Prop :=
+  ∀ hnext : 0 < next.len,
+    next.step ⟨0, hnext⟩ = pref.step ⟨0, hpos⟩ ∧
+      next.tag ⟨0, hnext⟩ = pref.tag ⟨0, hpos⟩
+
+private def cutAfterVisit (tag : CutWalkVisitTag) (c : GridClauseId)
+    (required : Finset GridClauseId) : Finset GridClauseId :=
+  if tag = .fresh then insert c required else required
+
+private theorem mem_cutAfterVisit {tag : CutWalkVisitTag}
+    {c x : GridClauseId} {required : Finset GridClauseId} :
+    x ∈ cutAfterVisit tag c required ↔ x ∈ required ∨ (x, .fresh) = (c, tag) := by
+  cases tag <;> simp [cutAfterVisit, or_comm]
+
+/-- A route through already available positions and its final visit compose
+with the original prefix. The route costs every crossed edge. -/
+private theorem CutWalkReplayPrefix.exists_appendRouteVisit
+    {i : ℕ} {allowed required : Finset GridClauseId}
+    (pref : CutWalkReplayPrefix i) (positive : 0 < pref.len)
+    (moves : List CutWalkMove) (valid : cutWalkMoveListValidFrom (pref.node pref.len) moves)
+    (c : GridClauseId) (tag : CutWalkVisitTag)
+    (arrive : cutWalkMoveListTarget (pref.node pref.len) moves ∈ gridClauseDualEndpoints c)
+    (admit : tag = .fresh → c ∈ allowed)
+    (within : RecordsWithin pref allowed) (cover : CoversFresh pref required) :
+    ∃ next : CutWalkReplayPrefix i,
+      next.len = pref.len + moves.length + 1 ∧
+      (∀ hnext, next.lastStep hnext = c) ∧ FirstVisitPreserved pref next positive ∧
+      RecordsWithin next allowed ∧ CoversFresh next (cutAfterVisit tag c required) := by
+  let bridge := pref.appendRevisitMoves moves valid
+  obtain ⟨hlen, hnode, suffix, hseq, _⟩ := pref.appendRevisitMoves_observations moves valid
+  have source : bridge.node bridge.len ∈ gridClauseDualEndpoints c := by
+    change (pref.appendRevisitMoves moves valid).node _ ∈ _
+    rw [hnode]
+    exact arrive
+  have sameCut : bridge.freshClauses = pref.freshClauses :=
+    pref.appendRevisitMoves_freshClauses moves valid
+  have bridgeWithin : RecordsWithin bridge allowed := by
+    intro k htag
+    have hmem := (bridge.mem_freshClauses (bridge.step k)).2 ⟨k, htag, rfl⟩
+    rw [sameCut] at hmem
+    obtain ⟨old, hfresh, heq⟩ := (pref.mem_freshClauses _).1 hmem
+    exact heq ▸ within old hfresh
+  have bridgeCover : CoversFresh bridge required := by
+    intro x hx
+    apply (bridge.mem_freshClauses x).1
+    rw [sameCut]
+    exact (pref.mem_freshClauses x).2 (cover x hx)
+  let next := bridge.appendTagged c tag source
+  refine ⟨next, ?_, bridge.appendTagged_lastStep c tag source, ?_,
+    bridge.appendTagged_fresh_step_mem c tag source admit bridgeWithin, ?_⟩
+  · exact congrArg (· + 1) hlen
+  · intro hnext
+    apply pref.firstVisit_eq_of_visits_append next positive hnext
+    rw [bridge.visits_appendTagged, hseq, List.append_assoc]
+  · cases tag with
+    | fresh =>
+      exact bridge.appendTagged_fresh_cover_insert c source bridgeCover
+    | revisit =>
+      exact bridge.appendTagged_fresh_cover c .revisit source bridgeCover
+
+private theorem cutWalkMoveFromClauseEndpoint_valid
+    {c : GridClauseId} {p : GridNode} (atEndpoint : p ∈ gridClauseDualEndpoints c) :
+    cutWalkMoveValidAt p (cutWalkMoveFromClauseEndpoint c p) := by
+  cases c with
+  | prior i j => simp [gridClauseDualEndpoints] at atEndpoint
+  | horizontal i j =>
+    rcases p with ⟨a, b⟩
+    simp [gridClauseDualEndpoints] at atEndpoint
+    rcases atEndpoint with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+      simp [cutWalkMoveFromClauseEndpoint, cutWalkMoveValidAt]
+  | vertical i j =>
+    rcases p with ⟨a, b⟩
+    simp [gridClauseDualEndpoints] at atEndpoint
+    rcases atEndpoint with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+      simp [cutWalkMoveFromClauseEndpoint, cutWalkMoveValidAt]
+
+private theorem CutWalkReplayPrefix.exists_appendAdjacentVisit
+    {i : ℕ} {allowed required : Finset GridClauseId}
+    (pref : CutWalkReplayPrefix i) (positive : 0 < pref.len) {c : GridClauseId}
+    (tag : CutWalkVisitTag) (adjacent : gridClauseDualAdjacent (pref.lastStep positive) c)
+    (admit : tag = .fresh → c ∈ allowed)
+    (within : RecordsWithin pref allowed) (cover : CoversFresh pref required) :
+    ∃ next : CutWalkReplayPrefix i,
+      (next.len = pref.len + 1 ∨ next.len = pref.len + 2) ∧
+      (∀ hnext, next.lastStep hnext = c) ∧ FirstVisitPreserved pref next positive ∧
+      RecordsWithin next allowed ∧ CoversFresh next (cutAfterVisit tag c required) := by
+  rcases pref.terminal_source_or_backtrack_mem positive adjacent with direct | backtrack
+  · obtain ⟨next, hlen, last, first, withinNext, covered⟩ :=
+      pref.exists_appendRouteVisit positive [] trivial c tag direct admit within cover
+    exact ⟨next, Or.inl hlen, last, first, withinNext, covered⟩
+  · let turn := cutWalkMoveFromClauseEndpoint (pref.lastStep positive) (pref.node pref.len)
+    have valid : cutWalkMoveListValidFrom (pref.node pref.len) [turn] :=
+      ⟨cutWalkMoveFromClauseEndpoint_valid (pref.terminal_mem positive), trivial⟩
+    obtain ⟨next, hlen, last, first, withinNext, covered⟩ :=
+      pref.exists_appendRouteVisit positive [turn] valid c tag backtrack admit within cover
+    exact ⟨next, Or.inr hlen, last, first, withinNext, covered⟩
+
+private theorem CutWalkReplayPrefix.exists_appendDualVisit
+    {i : ℕ} {allowed required : Finset GridClauseId}
+    (pref : CutWalkReplayPrefix i) (positive : 0 < pref.len) {c : GridClauseId}
+    (tag : CutWalkVisitTag) (adjacent : gridClauseDualAdjacent (pref.lastStep positive) c)
+    (admit : tag = .fresh → c ∈ allowed)
+    (within : RecordsWithin pref allowed) (cover : CoversFresh pref required) :
+    ∃ next : CutWalkReplayPrefix i,
+      0 < next.len ∧ next.len ≤ pref.len + 2 ∧
+      (∀ hnext, next.lastStep hnext = c) ∧ FirstVisitPreserved pref next positive ∧
+      RecordsWithin next allowed ∧ CoversFresh next (cutAfterVisit tag c required) := by
+  obtain ⟨next, hlen, last, first, withinNext, covered⟩ :=
+    pref.exists_appendAdjacentVisit positive tag adjacent admit within cover
+  rcases hlen with hlen | hlen <;>
+    exact ⟨next, by omega, by omega, last, first, withinNext, covered⟩
+
+private theorem CutWalkReplayPrefix.exists_appendStarVisit
+    {i : ℕ} {allowed required : Finset GridClauseId}
+    (pref : CutWalkReplayPrefix i) (positive : 0 < pref.len) {c : GridClauseId}
+    (tag : CutWalkVisitTag) (adjacent : gridClauseStarAdjacent (pref.lastStep positive) c)
+    (admit : tag = .fresh → c ∈ allowed)
+    (within : RecordsWithin pref allowed) (cover : CoversFresh pref required) :
+    ∃ next : CutWalkReplayPrefix i,
+      0 < next.len ∧ next.len ≤ pref.len + 4 ∧
+      (∀ hnext, next.lastStep hnext = c) ∧ FirstVisitPreserved pref next positive ∧
+      RecordsWithin next allowed ∧ CoversFresh next (cutAfterVisit tag c required) := by
+  obtain ⟨q, hq, moves, hsize, valid, arrives⟩ :=
+    exists_valid_cutWalkMoveListTarget_of_gridClauseStarAdjacent_endpoint
+      (pref.terminal_mem positive) adjacent
+  obtain ⟨next, hlen, last, first, withinNext, covered⟩ :=
+    pref.exists_appendRouteVisit positive moves valid c tag (arrives ▸ hq)
+      admit within cover
+  exact ⟨next, by omega, by omega, last, first, withinNext, covered⟩
+
+/-- Each link supplies its actual continuation prefix. Induction composes the
+first visit, evidence coverage and length bound through those continuations. -/
+private theorem CutWalkReplayPrefix.exists_appendVisitChain
+    {i : ℕ} {allowed required : Finset GridClauseId}
+    (link : GridClauseId → GridClauseId → Prop) (stepCost : ℕ)
+    (step :
+      ∀ (pref : CutWalkReplayPrefix i) (positive : 0 < pref.len)
+        {c : GridClauseId} (tag : CutWalkVisitTag) {needed : Finset GridClauseId},
+        link (pref.lastStep positive) c → (tag = .fresh → c ∈ allowed) →
+        RecordsWithin pref allowed → CoversFresh pref needed →
+        ∃ next : CutWalkReplayPrefix i,
+          0 < next.len ∧ next.len ≤ pref.len + stepCost ∧
+          (∀ hnext, next.lastStep hnext = c) ∧ FirstVisitPreserved pref next positive ∧
+          RecordsWithin next allowed ∧ CoversFresh next (cutAfterVisit tag c needed))
+    (tail : List (GridClauseId × CutWalkVisitTag))
+    (pref : CutWalkReplayPrefix i) (positive : 0 < pref.len)
+    (chain : List.IsChain link (pref.lastStep positive :: tail.map Prod.fst))
+    (admit : ∀ c, (c, .fresh) ∈ tail → c ∈ allowed)
+    (within : RecordsWithin pref allowed) (cover : CoversFresh pref required) :
+    ∃ next : CutWalkReplayPrefix i,
+      next.len ≤ pref.len + stepCost * tail.length ∧ FirstVisitPreserved pref next positive ∧
+      RecordsWithin next allowed ∧
+      ∀ x, x ∈ required ∨ (x, .fresh) ∈ tail →
+        ∃ k : Fin next.len, next.tag k = .fresh ∧ next.step k = x := by
+  induction tail generalizing pref required with
+  | nil =>
+    refine ⟨pref, by simp, fun _ => ⟨rfl, rfl⟩, within, ?_⟩
+    intro x hx
+    exact cover x (by simpa using hx)
+  | cons visit rest ih =>
+    rcases visit with ⟨c, tag⟩
+    have links := List.isChain_cons_cons.mp chain
+    obtain ⟨mid, hmid, hlen, last, first, withinNext, covered⟩ :=
+      step pref positive tag links.1
+        (by intro htag; subst tag; exact admit c List.mem_cons_self) within cover
+    have continues : List.IsChain link (mid.lastStep hmid :: rest.map Prod.fst) := by
+      rw [last hmid]
+      exact links.2
+    obtain ⟨next, size, start, scopedNext, coveredNext⟩ :=
+      ih mid hmid continues (fun x hx => admit x (List.mem_cons_of_mem _ hx)) withinNext covered
+    refine ⟨next, ?_, ?_, scopedNext, ?_⟩
+    · have bound := size.trans (Nat.add_le_add_right hlen (stepCost * rest.length))
+      simpa only [List.length_cons, Nat.mul_succ, Nat.add_assoc, Nat.add_comm,
+        Nat.add_left_comm] using bound
+    · intro hnext
+      exact ⟨(start hnext).1.trans (first hmid).1, (start hnext).2.trans (first hmid).2⟩
+    · intro x hx
+      apply coveredNext x
+      rcases hx with hx | hx
+      · exact Or.inl (mem_cutAfterVisit.2 (Or.inl hx))
+      · rcases List.mem_cons.mp hx with hx | hx
+        · exact Or.inl (mem_cutAfterVisit.2 (Or.inr hx))
+        · exact Or.inr hx
+
 theorem CutWalkReplayPrefix.exists_appendStarAdjacentFresh_cover_insert
     {i : ℕ} {s t : Finset GridClauseId}
     (pref : CutWalkReplayPrefix i) (hpos : 0 < pref.len)
@@ -14921,29 +15211,9 @@ theorem CutWalkReplayPrefix.exists_appendStarAdjacentFresh_cover_insert
                 ∃ k : Fin pref'.len,
                   pref'.tag k = CutWalkVisitTag.fresh ∧
                     pref'.step k = x) := by
-  rcases exists_valid_cutWalkMoveListTarget_of_gridClauseStarAdjacent_endpoint
-      (pref.terminal_mem hpos) hstar with
-    ⟨q, hq, moves, hmovesLen, hvalidMoves, htargetMoves⟩
-  rcases pref.exists_appendMoveListRevisit moves hpos hvalidMoves hmem hcover with
-    ⟨bridge, hbridgeLen, hbridgeNode, hfirstBridge, hmemBridge, hcoverBridge⟩
-  have hbridgePos : 0 < bridge.len := by omega
-  have hqBridge : bridge.node bridge.len ∈ gridClauseDualEndpoints c := by
-    simpa [hbridgeNode, htargetMoves] using hq
-  let next := bridge.appendTagged c CutWalkVisitTag.fresh hqBridge
-  refine ⟨next, ?_, ?_, ?_, ?_, ?_⟩
-  · simp [next]
-    omega
-  · intro hposNext
-    exact bridge.appendTagged_lastStep c CutWalkVisitTag.fresh hqBridge hposNext
-  · intro hposNext
-    have hstepNext : next.step ⟨0, hposNext⟩ = bridge.step ⟨0, hbridgePos⟩ :=
-      bridge.appendTagged_step_zero c CutWalkVisitTag.fresh hqBridge hbridgePos
-    have htagNext : next.tag ⟨0, hposNext⟩ = bridge.tag ⟨0, hbridgePos⟩ :=
-      bridge.appendTagged_tag_zero c CutWalkVisitTag.fresh hqBridge hbridgePos
-    rcases hfirstBridge hbridgePos with ⟨hstepBridge, htagBridge⟩
-    exact ⟨hstepNext.trans hstepBridge, htagNext.trans htagBridge⟩
-  · exact bridge.appendFresh_fresh_step_mem c hqBridge hc hmemBridge
-  · exact bridge.appendFresh_fresh_cover_insert c hqBridge hcoverBridge
+  obtain ⟨next, _, hsize, hlast, hfirst, within, covered⟩ :=
+    pref.exists_appendStarVisit hpos .fresh hstar (fun _ => hc) hmem hcover
+  exact ⟨next, hsize, hlast, hfirst, within, covered⟩
 
 theorem CutWalkReplayPrefix.exists_appendStarChain_fresh_cover
     {i : ℕ} {s t : Finset GridClauseId}
@@ -14972,59 +15242,18 @@ theorem CutWalkReplayPrefix.exists_appendStarChain_fresh_cover
               ∃ k : Fin pref'.len,
                 pref'.tag k = CutWalkVisitTag.fresh ∧
                   pref'.step k = x) := by
-  induction tail generalizing pref t with
-  | nil =>
-      refine ⟨pref, by simp, ?_, hmem, ?_⟩
-      · intro hpos'
-        constructor <;> rfl
-      · intro x hx
-        rcases hx with hx | hx
-        · exact hcover x hx
-        · simp at hx
-  | cons c rest ih =>
-      have hpair :
-          gridClauseStarAdjacent (pref.lastStep hpos) c ∧
-            List.IsChain gridClauseStarAdjacent (c :: rest) := by
-        simpa using (List.isChain_cons_cons.mp hchain)
-      have hc : c ∈ s := htailMem c (by simp)
-      have hrestMem : ∀ x ∈ rest, x ∈ s := by
-        intro x hx
-        exact htailMem x (by simp [hx])
-      rcases pref.exists_appendStarAdjacentFresh_cover_insert
-          hpos hpair.1 hc hmem hcover with
-        ⟨pref₁, hlen₁, hlast₁, hfirst₁, hmem₁, hcover₁⟩
-      have hpos₁ : 0 < pref₁.len := by
-        rcases hcover₁ c (by simp) with ⟨k, _htag, _hstep⟩
-        exact Nat.pos_iff_ne_zero.2 (by
-          intro hzero
-          exact Fin.elim0 (hzero ▸ k))
-      have hchain₁ :
-          List.IsChain gridClauseStarAdjacent (pref₁.lastStep hpos₁ :: rest) := by
-        simpa [hlast₁ hpos₁] using hpair.2
-      rcases ih (pref := pref₁) (t := insert c t) hpos₁
-          hchain₁ hrestMem hmem₁ hcover₁ with
-        ⟨pref₂, hlen₂, hfirst₂, hmem₂, hcover₂⟩
-      refine ⟨pref₂, ?_, ?_, hmem₂, ?_⟩
-      · calc
-          pref₂.len ≤ pref₁.len + 4 * rest.length := hlen₂
-          _ ≤ pref.len + 4 * (c :: rest).length := by
-            simp
-            omega
-      · intro hpos₂
-        rcases hfirst₂ hpos₂ with ⟨hstep₂, htag₂⟩
-        rcases hfirst₁ hpos₁ with ⟨hstep₁, htag₁⟩
-        exact ⟨hstep₂.trans hstep₁, htag₂.trans htag₁⟩
-      · intro x hx
-        apply hcover₂ x
-        rcases hx with hxT | hxTail
-        · left
-          exact Finset.mem_insert_of_mem hxT
-        · simp at hxTail
-          rcases hxTail with rfl | hxRest
-          · left
-            simp
-          · right
-            exact hxRest
+  let visits : List (GridClauseId × CutWalkVisitTag) := tail.map (fun c => (c, .fresh))
+  have links : List.IsChain gridClauseStarAdjacent (pref.lastStep hpos :: visits.map Prod.fst) := by
+    simpa [visits, List.map_map, Function.comp_def] using hchain
+  have admitted : ∀ c, (c, CutWalkVisitTag.fresh) ∈ visits → c ∈ s := by
+    intro c hc
+    exact htailMem c (by simpa [visits, List.mem_map] using hc)
+  have replay := CutWalkReplayPrefix.exists_appendVisitChain gridClauseStarAdjacent 4
+      (by
+        intro p hp c tag needed edge admit within cover
+        exact p.exists_appendStarVisit hp tag edge admit within cover)
+      visits pref hpos links admitted hmem hcover
+  simpa [visits, List.mem_map] using replay
 
 theorem CutWalkReplayPrefix.exists_appendAdjacent
     {i : ℕ} (pref : CutWalkReplayPrefix i) (hlen : 0 < pref.len)
@@ -15078,66 +15307,8 @@ theorem CutWalkReplayPrefix.exists_appendAdjacentFresh_cover_insert
                 ∃ k : Fin pref'.len,
                   pref'.tag k = CutWalkVisitTag.fresh ∧
                     pref'.step k = x) := by
-  rcases pref.terminal_source_or_backtrack_mem hlen hadj with hdirect | hback
-  · let next := pref.appendTagged c CutWalkVisitTag.fresh hdirect
-    refine ⟨next, ?_, ?_, ?_, ?_, ?_⟩
-    · left
-      rfl
-    · intro hpos
-      exact (pref.appendTagged_lastStep c CutWalkVisitTag.fresh hdirect hpos)
-    · intro hpos
-      exact ⟨pref.appendTagged_step_zero c CutWalkVisitTag.fresh hdirect hlen,
-        pref.appendTagged_tag_zero c CutWalkVisitTag.fresh hdirect hlen⟩
-    · exact pref.appendFresh_fresh_step_mem c hdirect hc hmem
-    · exact pref.appendFresh_fresh_cover_insert c hdirect hcover
-  · let back : CutWalkReplayPrefix i :=
-      pref.appendTagged (pref.lastStep hlen) CutWalkVisitTag.revisit
-        (pref.terminal_mem hlen)
-    have hbackNode : back.node back.len ∈ gridClauseDualEndpoints c := by
-      rw [CutWalkReplayPrefix.appendTagged_terminal_node]
-      exact hback
-    have hmemBack :
-        ∀ k : Fin back.len,
-          back.tag k = CutWalkVisitTag.fresh →
-            back.step k ∈ s :=
-      pref.appendRevisit_fresh_step_mem
-        (pref.lastStep hlen) (pref.terminal_mem hlen) hmem
-    have hcoverBack :
-        ∀ x ∈ t,
-          ∃ k : Fin back.len,
-            back.tag k = CutWalkVisitTag.fresh ∧
-              back.step k = x :=
-      pref.appendRevisit_fresh_cover
-        (pref.lastStep hlen) (pref.terminal_mem hlen) hcover
-    let next := back.appendTagged c CutWalkVisitTag.fresh hbackNode
-    refine ⟨next, ?_, ?_, ?_, ?_, ?_⟩
-    · right
-      simp [next, back]
-    · intro hpos
-      exact (back.appendTagged_lastStep c CutWalkVisitTag.fresh hbackNode hpos)
-    · intro hpos
-      have hbackPos : 0 < back.len := by simp [back]
-      have hstepBack :
-          back.step ⟨0, hbackPos⟩ = pref.step ⟨0, hlen⟩ :=
-        pref.appendTagged_step_zero
-          (pref.lastStep hlen) CutWalkVisitTag.revisit
-          (pref.terminal_mem hlen) hlen
-      have htagBack :
-          back.tag ⟨0, hbackPos⟩ = pref.tag ⟨0, hlen⟩ :=
-        pref.appendTagged_tag_zero
-          (pref.lastStep hlen) CutWalkVisitTag.revisit
-          (pref.terminal_mem hlen) hlen
-      constructor
-      · calc
-          next.step ⟨0, hpos⟩ = back.step ⟨0, hbackPos⟩ :=
-            back.appendTagged_step_zero c CutWalkVisitTag.fresh hbackNode hbackPos
-          _ = pref.step ⟨0, hlen⟩ := hstepBack
-      · calc
-          next.tag ⟨0, hpos⟩ = back.tag ⟨0, hbackPos⟩ :=
-            back.appendTagged_tag_zero c CutWalkVisitTag.fresh hbackNode hbackPos
-          _ = pref.tag ⟨0, hlen⟩ := htagBack
-    · exact back.appendFresh_fresh_step_mem c hbackNode hc hmemBack
-    · exact back.appendFresh_fresh_cover_insert c hbackNode hcoverBack
+  exact
+    pref.exists_appendAdjacentVisit hlen .fresh hadj (fun _ => hc) hmem hcover
 
 theorem CutWalkReplayPrefix.exists_appendAdjacentRevisit_cover
     {i : ℕ} {s t : Finset GridClauseId}
@@ -15166,67 +15337,12 @@ theorem CutWalkReplayPrefix.exists_appendAdjacentRevisit_cover
                 ∃ k : Fin pref'.len,
                   pref'.tag k = CutWalkVisitTag.fresh ∧
                     pref'.step k = x) := by
-  rcases pref.terminal_source_or_backtrack_mem hlen hadj with hdirect | hback
-  · let next := pref.appendTagged c CutWalkVisitTag.revisit hdirect
-    refine ⟨next, ?_, ?_, ?_, ?_, ?_⟩
-    · left
-      rfl
-    · intro hpos
-      exact (pref.appendTagged_lastStep c CutWalkVisitTag.revisit hdirect hpos)
-    · intro hpos
-      exact ⟨pref.appendTagged_step_zero c CutWalkVisitTag.revisit hdirect hlen,
-        pref.appendTagged_tag_zero c CutWalkVisitTag.revisit hdirect hlen⟩
-    · exact pref.appendRevisit_fresh_step_mem c hdirect hmem
-    · exact pref.appendRevisit_fresh_cover c hdirect hcover
-  · let back : CutWalkReplayPrefix i :=
-      pref.appendTagged (pref.lastStep hlen) CutWalkVisitTag.revisit
-        (pref.terminal_mem hlen)
-    have hbackNode : back.node back.len ∈ gridClauseDualEndpoints c := by
-      rw [CutWalkReplayPrefix.appendTagged_terminal_node]
-      exact hback
-    have hmemBack :
-        ∀ k : Fin back.len,
-          back.tag k = CutWalkVisitTag.fresh →
-            back.step k ∈ s :=
-      pref.appendRevisit_fresh_step_mem
-        (pref.lastStep hlen) (pref.terminal_mem hlen) hmem
-    have hcoverBack :
-        ∀ x ∈ t,
-          ∃ k : Fin back.len,
-            back.tag k = CutWalkVisitTag.fresh ∧
-              back.step k = x :=
-      pref.appendRevisit_fresh_cover
-        (pref.lastStep hlen) (pref.terminal_mem hlen) hcover
-    let next := back.appendTagged c CutWalkVisitTag.revisit hbackNode
-    refine ⟨next, ?_, ?_, ?_, ?_, ?_⟩
-    · right
-      simp [next, back]
-    · intro hpos
-      exact (back.appendTagged_lastStep c CutWalkVisitTag.revisit hbackNode hpos)
-    · intro hpos
-      have hbackPos : 0 < back.len := by simp [back]
-      have hstepBack :
-          back.step ⟨0, hbackPos⟩ = pref.step ⟨0, hlen⟩ :=
-        pref.appendTagged_step_zero
-          (pref.lastStep hlen) CutWalkVisitTag.revisit
-          (pref.terminal_mem hlen) hlen
-      have htagBack :
-          back.tag ⟨0, hbackPos⟩ = pref.tag ⟨0, hlen⟩ :=
-        pref.appendTagged_tag_zero
-          (pref.lastStep hlen) CutWalkVisitTag.revisit
-          (pref.terminal_mem hlen) hlen
-      constructor
-      · calc
-          next.step ⟨0, hpos⟩ = back.step ⟨0, hbackPos⟩ :=
-            back.appendTagged_step_zero c CutWalkVisitTag.revisit hbackNode hbackPos
-          _ = pref.step ⟨0, hlen⟩ := hstepBack
-      · calc
-          next.tag ⟨0, hpos⟩ = back.tag ⟨0, hbackPos⟩ :=
-            back.appendTagged_tag_zero c CutWalkVisitTag.revisit hbackNode hbackPos
-          _ = pref.tag ⟨0, hlen⟩ := htagBack
-    · exact back.appendRevisit_fresh_step_mem c hbackNode hmemBack
-    · exact back.appendRevisit_fresh_cover c hbackNode hcoverBack
+  simpa [cutAfterVisit] using
+    pref.exists_appendAdjacentVisit hlen .revisit hadj (by intro invalid; cases invalid) hmem hcover
 
+-- Keep the named premise available to existing callers. Revisit steps
+-- preserve the cut with the visit-tag rule.
+set_option linter.unusedVariables false in
 theorem CutWalkReplayPrefix.exists_appendAdjacent_fresh_cover_insert
     {i : ℕ} {s t : Finset GridClauseId}
     (pref : CutWalkReplayPrefix i) (hlen : 0 < pref.len)
@@ -15256,75 +15372,11 @@ theorem CutWalkReplayPrefix.exists_appendAdjacent_fresh_cover_insert
                 ∃ k : Fin pref'.len,
                   pref'.tag k = CutWalkVisitTag.fresh ∧
                     pref'.step k = x) := by
-  rcases pref.terminal_source_or_backtrack_mem hlen hadj with hdirect | hback
-  · let next := pref.appendDirect c hdirect
-    refine ⟨next, ?_, ?_, ?_, ?_, ?_⟩
-    · left
-      rfl
-    · intro hpos
-      exact (pref.appendDirect_lastStep c hdirect hpos)
-    · intro hpos
-      exact ⟨pref.appendDirect_step_zero c hdirect hlen,
-        pref.appendDirect_tag_zero c hdirect hlen⟩
-    · exact pref.appendDirect_fresh_step_mem c hdirect hc hmem
-    · exact pref.appendDirect_fresh_cover_insert c hdirect hcover
-  · let back : CutWalkReplayPrefix i :=
-      pref.appendDirect (pref.lastStep hlen) (pref.terminal_mem hlen)
-    have hbackNode : back.node back.len ∈ gridClauseDualEndpoints c := by
-      rw [CutWalkReplayPrefix.appendDirect_terminal_node]
-      exact hback
-    have hmemBack :
-        ∀ k : Fin back.len,
-          back.tag k = CutWalkVisitTag.fresh →
-            back.step k ∈ s :=
-      pref.appendDirect_fresh_step_mem
-        (pref.lastStep hlen) (pref.terminal_mem hlen) hlast hmem
-    have hcoverBack :
-        ∀ x ∈ insert (pref.lastStep hlen) t,
-          ∃ k : Fin back.len,
-            back.tag k = CutWalkVisitTag.fresh ∧
-              back.step k = x :=
-      pref.appendDirect_fresh_cover_insert
-        (pref.lastStep hlen) (pref.terminal_mem hlen) hcover
-    let next := back.appendDirect c hbackNode
-    have hcoverNext :
-        ∀ x ∈ insert c (insert (pref.lastStep hlen) t),
-          ∃ k : Fin next.len,
-            next.tag k = CutWalkVisitTag.fresh ∧
-              next.step k = x :=
-      back.appendDirect_fresh_cover_insert c hbackNode hcoverBack
-    refine ⟨next, ?_, ?_, ?_, ?_, ?_⟩
-    · right
-      simp [next, back]
-    · intro hpos
-      exact (back.appendDirect_lastStep c hbackNode hpos)
-    · intro hpos
-      have hbackPos : 0 < back.len := by simp [back]
-      have hstepBack :
-          back.step ⟨0, hbackPos⟩ = pref.step ⟨0, hlen⟩ :=
-        pref.appendDirect_step_zero
-          (pref.lastStep hlen) (pref.terminal_mem hlen) hlen
-      have htagBack :
-          back.tag ⟨0, hbackPos⟩ = pref.tag ⟨0, hlen⟩ :=
-        pref.appendDirect_tag_zero
-          (pref.lastStep hlen) (pref.terminal_mem hlen) hlen
-      constructor
-      · calc
-          next.step ⟨0, hpos⟩ = back.step ⟨0, hbackPos⟩ :=
-            back.appendDirect_step_zero c hbackNode hbackPos
-          _ = pref.step ⟨0, hlen⟩ := hstepBack
-      · calc
-          next.tag ⟨0, hpos⟩ = back.tag ⟨0, hbackPos⟩ :=
-            back.appendDirect_tag_zero c hbackNode hbackPos
-          _ = pref.tag ⟨0, hlen⟩ := htagBack
-    · exact back.appendDirect_fresh_step_mem c hbackNode hc hmemBack
-    · intro x hx
-      apply hcoverNext x
-      rw [Finset.mem_insert] at hx ⊢
-      rcases hx with rfl | hx
-      · exact Or.inl rfl
-      · exact Or.inr (Finset.mem_insert_of_mem hx)
+  exact pref.exists_appendAdjacentFresh_cover_insert hlen hadj hc hmem hcover
 
+-- Keep the named premise available to existing callers. Revisit steps
+-- preserve the cut with the visit-tag rule.
+set_option linter.unusedVariables false in
 theorem CutWalkReplayPrefix.exists_appendChain_fresh_cover
     {i : ℕ} {s t : Finset GridClauseId}
     (tail : List GridClauseId)
@@ -15353,61 +15405,18 @@ theorem CutWalkReplayPrefix.exists_appendChain_fresh_cover
               ∃ k : Fin pref'.len,
                 pref'.tag k = CutWalkVisitTag.fresh ∧
                   pref'.step k = x) := by
-  induction tail generalizing pref t with
-  | nil =>
-      refine ⟨pref, by simp, ?_, hmem, ?_⟩
-      · intro hpos
-        constructor <;> rfl
-      intro x hx
-      rcases hx with hx | hx
-      · exact hcover x hx
-      · simp at hx
-  | cons c rest ih =>
-      have hpair :
-          gridClauseDualAdjacent (pref.lastStep hlen) c ∧
-            List.IsChain gridClauseDualAdjacent (c :: rest) := by
-        simpa using (List.isChain_cons_cons.mp hchain)
-      have hc : c ∈ s := htailMem c (by simp)
-      have hrestMem : ∀ x ∈ rest, x ∈ s := by
-        intro x hx
-        exact htailMem x (by simp [hx])
-      rcases
-        pref.exists_appendAdjacent_fresh_cover_insert
-          hlen hpair.1 hlast hc hmem hcover with
-        ⟨pref₁, hlen₁eq, hlast₁, hfirst₁, hmem₁, hcover₁⟩
-      have hlen₁pos : 0 < pref₁.len := by
-        rcases hlen₁eq with hlenEq | hlenEq <;> omega
-      have hlast₁mem : pref₁.lastStep hlen₁pos ∈ s := by
-        simpa [hlast₁ hlen₁pos] using hc
-      have hchain₁ :
-          List.IsChain gridClauseDualAdjacent (pref₁.lastStep hlen₁pos :: rest) := by
-        simpa [hlast₁ hlen₁pos] using hpair.2
-      rcases ih (pref := pref₁) (t := insert c t) hlen₁pos
-          hchain₁ hlast₁mem hrestMem hmem₁ hcover₁ with
-        ⟨pref₂, hlen₂, hfirst₂, hmem₂, hcover₂⟩
-      refine ⟨pref₂, ?_, ?_, hmem₂, ?_⟩
-      · have hlen₁le : pref₁.len ≤ pref.len + 2 := by
-          rcases hlen₁eq with hlenEq | hlenEq <;> omega
-        calc
-          pref₂.len ≤ pref₁.len + 2 * rest.length := hlen₂
-          _ ≤ pref.len + 2 * (c :: rest).length := by
-            simp
-            omega
-      · intro hpos
-        rcases hfirst₂ hpos with ⟨hstep₂, htag₂⟩
-        rcases hfirst₁ hlen₁pos with ⟨hstep₁, htag₁⟩
-        exact ⟨hstep₂.trans hstep₁, htag₂.trans htag₁⟩
-      · intro x hx
-        apply hcover₂ x
-        rcases hx with hxT | hxTail
-        · left
-          exact Finset.mem_insert_of_mem hxT
-        · simp at hxTail
-          rcases hxTail with rfl | hxRest
-          · left
-            simp
-          · right
-            exact hxRest
+  let visits : List (GridClauseId × CutWalkVisitTag) := tail.map (fun c => (c, .fresh))
+  have links : List.IsChain gridClauseDualAdjacent (pref.lastStep hlen :: visits.map Prod.fst) := by
+    simpa [visits, List.map_map, Function.comp_def] using hchain
+  have admitted : ∀ c, (c, CutWalkVisitTag.fresh) ∈ visits → c ∈ s := by
+    intro c hc
+    exact htailMem c (by simpa [visits, List.mem_map] using hc)
+  have replay := CutWalkReplayPrefix.exists_appendVisitChain gridClauseDualAdjacent 2
+      (by
+        intro p hp c tag needed edge admit within cover
+        exact p.exists_appendDualVisit hp tag edge admit within cover)
+      visits pref hlen links admitted hmem hcover
+  simpa [visits, List.mem_map] using replay
 
 theorem CutWalkReplayPrefix.exists_appendTaggedChain_fresh_cover
     {i : ℕ} {s t : Finset GridClauseId}
@@ -15439,97 +15448,11 @@ theorem CutWalkReplayPrefix.exists_appendTaggedChain_fresh_cover
               ∃ k : Fin pref'.len,
                 pref'.tag k = CutWalkVisitTag.fresh ∧
                   pref'.step k = x) := by
-  induction tail generalizing pref t with
-  | nil =>
-      refine ⟨pref, by simp, ?_, hmem, ?_⟩
-      · intro hpos
-        constructor <;> rfl
-      intro x hx
-      rcases hx with hx | hx
-      · exact hcover x hx
-      · simp at hx
-  | cons head rest ih =>
-      rcases head with ⟨c, tag⟩
-      have hpair :
-          gridClauseDualAdjacent (pref.lastStep hlen) c ∧
-            List.IsChain gridClauseDualAdjacent (c :: rest.map Prod.fst) := by
-        simpa using (List.isChain_cons_cons.mp hchain)
-      have hrestFreshMem :
-          ∀ x, (x, CutWalkVisitTag.fresh) ∈ rest → x ∈ s := by
-        intro x hx
-        exact hfreshMem x (by simp [hx])
-      cases tag with
-      | fresh =>
-          have hc : c ∈ s := hfreshMem c (by simp)
-          rcases
-            pref.exists_appendAdjacentFresh_cover_insert
-              hlen hpair.1 hc hmem hcover with
-            ⟨pref₁, hlen₁eq, hlast₁, hfirst₁, hmem₁, hcover₁⟩
-          have hlen₁pos : 0 < pref₁.len := by
-            rcases hlen₁eq with hlenEq | hlenEq <;> omega
-          have hchain₁ :
-              List.IsChain gridClauseDualAdjacent
-                (pref₁.lastStep hlen₁pos :: rest.map Prod.fst) := by
-            simpa [hlast₁ hlen₁pos] using hpair.2
-          rcases ih (pref := pref₁) (t := insert c t) hlen₁pos
-              hchain₁ hrestFreshMem hmem₁ hcover₁ with
-            ⟨pref₂, hlen₂, hfirst₂, hmem₂, hcover₂⟩
-          refine ⟨pref₂, ?_, ?_, hmem₂, ?_⟩
-          · have hlen₁le : pref₁.len ≤ pref.len + 2 := by
-              rcases hlen₁eq with hlenEq | hlenEq <;> omega
-            calc
-              pref₂.len ≤ pref₁.len + 2 * rest.length := hlen₂
-              _ ≤ pref.len + 2 * ((c, CutWalkVisitTag.fresh) :: rest).length := by
-                simp
-                omega
-          · intro hpos
-            rcases hfirst₂ hpos with ⟨hstep₂, htag₂⟩
-            rcases hfirst₁ hlen₁pos with ⟨hstep₁, htag₁⟩
-            exact ⟨hstep₂.trans hstep₁, htag₂.trans htag₁⟩
-          · intro x hx
-            apply hcover₂ x
-            rcases hx with hxT | hxTail
-            · left
-              exact Finset.mem_insert_of_mem hxT
-            · simp at hxTail
-              rcases hxTail with hxc | hxRest
-              · left
-                simp [hxc]
-              · right
-                exact hxRest
-      | revisit =>
-          rcases
-            pref.exists_appendAdjacentRevisit_cover
-              hlen hpair.1 hmem hcover with
-            ⟨pref₁, hlen₁eq, hlast₁, hfirst₁, hmem₁, hcover₁⟩
-          have hlen₁pos : 0 < pref₁.len := by
-            rcases hlen₁eq with hlenEq | hlenEq <;> omega
-          have hchain₁ :
-              List.IsChain gridClauseDualAdjacent
-                (pref₁.lastStep hlen₁pos :: rest.map Prod.fst) := by
-            simpa [hlast₁ hlen₁pos] using hpair.2
-          rcases ih (pref := pref₁) (t := t) hlen₁pos
-              hchain₁ hrestFreshMem hmem₁ hcover₁ with
-            ⟨pref₂, hlen₂, hfirst₂, hmem₂, hcover₂⟩
-          refine ⟨pref₂, ?_, ?_, hmem₂, ?_⟩
-          · have hlen₁le : pref₁.len ≤ pref.len + 2 := by
-              rcases hlen₁eq with hlenEq | hlenEq <;> omega
-            calc
-              pref₂.len ≤ pref₁.len + 2 * rest.length := hlen₂
-              _ ≤ pref.len + 2 * ((c, CutWalkVisitTag.revisit) :: rest).length := by
-                simp
-                omega
-          · intro hpos
-            rcases hfirst₂ hpos with ⟨hstep₂, htag₂⟩
-            rcases hfirst₁ hlen₁pos with ⟨hstep₁, htag₁⟩
-            exact ⟨hstep₂.trans hstep₁, htag₂.trans htag₁⟩
-          · intro x hx
-            apply hcover₂ x
-            rcases hx with hxT | hxTail
-            · left
-              exact hxT
-            · right
-              simpa using hxTail
+  exact CutWalkReplayPrefix.exists_appendVisitChain gridClauseDualAdjacent 2
+      (by
+        intro p hp c tag needed edge admit within cover
+        exact p.exists_appendDualVisit hp tag edge admit within cover)
+      tail pref hlen hchain hfreshMem hmem hcover
 
 def cutWalkRootPrefix (i : ℕ) : CutWalkReplayPrefix i where
   len := 1

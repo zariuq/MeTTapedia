@@ -559,99 +559,14 @@ theorem tinyML_checker_sat_to_pathSemClosed_commDi_bc_graph
       (Mettapedia.OSLF.Framework.CategoryBridge.languageSortRepresentableObj
         tinyML tinyExpr).obj X)
     (hp : pathSem tinyML hArrow seed = p) :
-    let ψ := langFormulaSemUsing relEnv tinyML I_sem φf
-    (langOSLFUsing relEnv tinyML "Expr").satisfies (S := "Expr")
-      (pathSem tinyML hArrow seed) ψ
-    ∧ Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ.1
-        (pathSem tinyML hArrow seed)
-    ∧
-      ((CategoryTheory.Subobject.map pi2).obj
-          ((CategoryTheory.Subobject.pullback pi1).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              tinyML tinyExpr seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ.1))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                tinyML tinyExpr seed q ψ.1 hPkg)))
-        =
-      (CategoryTheory.Subobject.pullback g).obj
-          ((CategoryTheory.Subobject.map f).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              tinyML tinyExpr seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ.1))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                tinyML tinyExpr seed q ψ.1 hPkg))))
-    ∧
-      (langDiamondUsing relEnv tinyML
-        (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDiPredicateUsingOfEquationFree
-          relEnv tinyML (by rfl) q
-          (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ.1)) p ↔
-        ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj tinyML) relEnv tinyML).Edge.obj X,
-          ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-            (C := ConstructorObj tinyML) relEnv tinyML).source.app X e).down = p ∧
-          ∃ u : Pattern,
-            Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u q =
-              ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-                (C := ConstructorObj tinyML) relEnv tinyML).target.app X e).down ∧
-            Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ.1 u) := by
-  let ψ : EquationPredicate (langGSLTUsing relEnv tinyML) :=
-    langFormulaSemUsing relEnv tinyML I_sem φf
-  have hSatFiber :
-      (langOSLFUsing relEnv tinyML "Expr").satisfies (S := "Expr")
-        (pathSem tinyML hArrow seed) ψ :=
-    checkLangUsing_sat_sound_sort_fiber_mem_iff
-      (relEnv := relEnv) (lang := tinyML) (procSort := "Expr")
-      (I_check := I_check) (I_sem := I_sem)
-      h_atoms hSat tinyExpr seed hNat hArrow hp
-  have hClosedBase :
-      Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ.1
-        (pathSem tinyML hArrow seed) :=
-    Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred.base hSatFiber
-  have hBCGraph :
-      ((CategoryTheory.Subobject.map pi2).obj
-          ((CategoryTheory.Subobject.pullback pi1).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              tinyML tinyExpr seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ.1))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                tinyML tinyExpr seed q ψ.1 hPkg)))
-        =
-      (CategoryTheory.Subobject.pullback g).obj
-          ((CategoryTheory.Subobject.map f).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              tinyML tinyExpr seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ.1))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                tinyML tinyExpr seed q ψ.1 hPkg))))
-      ∧
-      (langDiamondUsing relEnv tinyML
-        (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDiPredicateUsingOfEquationFree
-          relEnv tinyML (by rfl) q
-          (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ.1)) p ↔
-        ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj tinyML) relEnv tinyML).Edge.obj X,
-          ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-            (C := ConstructorObj tinyML) relEnv tinyML).source.app X e).down = p ∧
-          ∃ u : Pattern,
-            Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u q =
-              ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-                (C := ConstructorObj tinyML) relEnv tinyML).target.app X e).down ∧
-            Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ.1 u) := by
-    simpa [Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDiPredicateUsingOfEquationFree] using
-      (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.representable_commDi_bc_and_graphDiamond_of_pathSemLiftPkg
-      (lang := tinyML) (s := tinyExpr) (seed := seed) (q := q) (φ := ψ.1)
-      (hPkg := hPkg)
-      (pi1 := pi1) (pi2 := pi2) (f := f) (g := g)
-      (hpb := hpb) (hf := hf) (hpi2 := hpi2)
-      (relEnv := relEnv)
-      (hInvariant := equationInvariant_langGSLTUsing_of_equation_free
-        relEnv (by rfl) _)
-      (X := X) (p := p))
-  exact ⟨hSatFiber, hClosedBase, hBCGraph.1, hBCGraph.2⟩
+    CheckerPathObservation.Readout relEnv tinyML tinyExpr seed q p
+      (langFormulaSemUsing relEnv tinyML I_sem φf) hPkg
+      (equationInvariant_langGSLTUsing_of_equation_free relEnv (lang := tinyML) (by rfl) _)
+      pi1 pi2 f g hf hpi2 hArrow :=
+  CheckerPathObservation.satisfies_readout (lang := tinyML) (p := p) tinyExpr seed q
+    hPkg (equationInvariant_langGSLTUsing_of_equation_free relEnv (lang := tinyML) (by rfl) _)
+    pi1 pi2 f g hpb hf hpi2 hArrow
+    (checkLangUsing_sat_sound_sort_fiber_mem_iff tinyExpr.val h_atoms hSat tinyExpr seed hNat hArrow hp)
 
 /-- TinyML concrete package constructor from a named `liftEq` theorem. -/
 theorem tinyML_commDiPathSemLiftPkg_of_liftEq
@@ -705,45 +620,10 @@ theorem tinyML_checker_sat_to_pathSemClosed_commDi_bc_graph_of_liftEq
       (Mettapedia.OSLF.Framework.CategoryBridge.languageSortRepresentableObj
         tinyML tinyExpr).obj X)
     (hp : pathSem tinyML hArrow seed = p) :
-    let ψ := langFormulaSemUsing relEnv tinyML I_sem φf
-    (langOSLFUsing relEnv tinyML "Expr").satisfies (S := "Expr")
-      (pathSem tinyML hArrow seed) ψ
-    ∧ Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ.1
-        (pathSem tinyML hArrow seed)
-    ∧
-      ((CategoryTheory.Subobject.map pi2).obj
-          ((CategoryTheory.Subobject.pullback pi1).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              tinyML tinyExpr seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ.1))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                tinyML tinyExpr seed q ψ.1
-                (tinyML_commDiPathSemLiftPkg_of_liftEq seed q hLiftEq))))
-        =
-      (CategoryTheory.Subobject.pullback g).obj
-          ((CategoryTheory.Subobject.map f).obj
-            (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred_subobject
-              tinyML tinyExpr seed
-              (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDi q
-                (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ.1))
-              (Mettapedia.OSLF.Framework.CategoryBridge.languageSortPredNaturality_commDi_pathSemClosed_of_pkg
-                tinyML tinyExpr seed q ψ.1
-                (tinyML_commDiPathSemLiftPkg_of_liftEq seed q hLiftEq)))))
-    ∧
-      (langDiamondUsing relEnv tinyML
-        (Mettapedia.OSLF.Framework.BeckChevalleyOSLF.commDiPredicateUsingOfEquationFree
-          relEnv tinyML (by rfl) q
-          (Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ.1)) p ↔
-        ∃ e : (Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-          (C := ConstructorObj tinyML) relEnv tinyML).Edge.obj X,
-          ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-            (C := ConstructorObj tinyML) relEnv tinyML).source.app X e).down = p ∧
-          ∃ u : Pattern,
-            Mettapedia.OSLF.MeTTaIL.Substitution.commSubst u q =
-              ((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
-                (C := ConstructorObj tinyML) relEnv tinyML).target.app X e).down ∧
-            Mettapedia.OSLF.Framework.CategoryBridge.PathSemClosedPred tinyML ψ.1 u) := by
+    CheckerPathObservation.Readout relEnv tinyML tinyExpr seed q p
+      (langFormulaSemUsing relEnv tinyML I_sem φf) (tinyML_commDiPathSemLiftPkg_of_liftEq seed q hLiftEq)
+      (equationInvariant_langGSLTUsing_of_equation_free relEnv (lang := tinyML) (by rfl) _)
+      pi1 pi2 f g hf hpi2 hArrow := by
   let hPkg :
       Mettapedia.OSLF.Framework.CategoryBridge.CommDiPathSemLiftPkg
         tinyML tinyExpr seed q :=

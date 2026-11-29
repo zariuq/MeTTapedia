@@ -22,6 +22,14 @@ computation at the same size.
 `adequacy` combines both directions at the level of the machine's answers: a
 specified observation exists exactly when the machine's frontier halts, and the
 answers then agree outcome by outcome, in order and with multiplicity.
+
+## References
+
+- J. Launchbury, *A Natural Semantics for Lazy Evaluation*, POPL 1993.
+- F. J. López-Fraguas, J. Rodríguez-Hortalá, and J. Sánchez-Hernández,
+  *A Simple Rewrite Notion for Call-Time Choice Semantics*, PPDP 2007.
+- S. Fischer, O. Kiselyov, and C.-c. Shan, *Purely Functional Lazy Non-Deterministic
+  Programming*, Journal of Functional Programming 21(4–5):413–465, 2011.
 -/
 
 set_option autoImplicit false
@@ -192,18 +200,8 @@ theorem cell_alternatives (σ : Store) {φ : List CellId} {ρ : List (Val Nat)} 
     cases h with
     | altsCons h₁ h₂ => cases h₂; simpa using h₁
   cases M with
-  | ret v => exact Or.inr (single _ rfl)
-  | seq a b => exact Or.inr (single _ rfl)
-  | need a b => exact Or.inr (single _ rfl)
-  | delay a b => exact Or.inr (single _ rfl)
-  | force v => exact Or.inr (single _ rfl)
-  | caseCon v c k hit miss => exact Or.inr (single _ rfl)
-  | caseApp v hit miss => exact Or.inr (single _ rfl)
-  | fail => exact Or.inr (single _ rfl)
-  | emit e a => exact Or.inr (single _ rfl)
-  | quote a => exact Or.inr (single _ rfl)
-  | run v => exact Or.inr (single _ rfl)
-  | prim op args => exact Or.inr (single _ rfl)
+  | ret _ | seq _ _ | need _ _ | delay _ _ | force _ | caseCon _ _ _ _ _ | caseApp _ _ _
+  | fail | emit _ _ | quote _ | run _ | prim _ _ => exact Or.inr (single _ rfl)
   | choose a b =>
       refine Or.inr ⟨[(.left, a), (.right, b)], ρ, ρ', by simp, hρ, rfl, fun L h => ?_⟩
       simp only [List.map_cons, List.map_nil] at h
@@ -385,14 +383,36 @@ theorem bwd_via_carrier {n : Nat} (hC : ∀ k < n, BwdCell P k) {M : Comp} {σ :
   exact hC n₁ (by omega) σ ρ M φ ρ' ⟨w₁, .force c [], work⟩ c ⟨(M, ρ'), .suspended⟩ inner rfl
     hnew rfl rfl hρ (hcorr₁.mark_private hcnot hnew) h₁
 
+/-- Allocating a cell bound in the continuation (`need` and `delay`), inverted. -/
+private theorem bwd_bind_cell {n : Nat} (hE : ∀ k < n, BwdEval P k)
+    {σ : Store} {ρ : List (Val Nat)} {a b : Comp} {φ : List CellId} {ρ' : MEnv}
+    {m₀ : MMachine} {leaves : List MMachine}
+    (mk : Nat → Val Nat) (mk' : CellId → MVal)
+    (hmk : ∀ {c : CellId}, (φ ++ [c])[φ.length]? = some c → ValRel (φ ++ [c]) (mk φ.length) (mk' c))
+    (resume : MResume)
+    (hafter : ∀ c, afterAllocation resume c = enter b (mk' c :: ρ'))
+    (hcorr : Corr φ σ m₀.world) (hρ : EnvRel φ ρ ρ')
+    (hc : m₀.control = .run (.alloc (a, ρ') resume) [])
+    (h : Returns (machineSpec P) [] n [m₀] leaves) :
+    ∃ L, Derives P (.eval (σ.alloc a ρ) (mk σ.cells.length :: ρ) b) L := by
+  obtain ⟨w₁, ha⟩ := hcorr.allocate (a, ρ') 0
+  have hs := step_alloc P m₀ (a, ρ') resume [] hc w₁ _ ha
+  set c := m₀.world.freshCell 0
+  have hρ₁ : EnvRel (φ ++ [c]) (mk σ.cells.length :: ρ) (mk' c :: ρ') := by
+    rw [← hcorr.length]
+    exact .cons (hmk (by simp)) (hρ.mono (List.prefix_append _ _))
+  obtain ⟨n', rfl, h'⟩ := returns_single_inv P hs (run_not_returned hc) h
+  exact hE n' (by omega) b (σ.alloc a ρ) (mk σ.cells.length :: ρ)
+    (φ ++ [c]) (mk' c :: ρ')
+    (finished m₀ w₁ (.run (afterAllocation resume c) []) 1 1 1 1) leaves
+    (hcorr.alloc_cell hρ ha) hρ₁ (by simp [hafter]) h'
+
 theorem bwd_eval (n : Nat) (hForce : BwdForce P n) (hE : ∀ k < n, BwdEval P k)
     (hC : ∀ k < n, BwdCell P k) (hS : ∀ k < n, BwdSeqK P k) (hFo : ∀ k < n, BwdFollow P k) :
     BwdEval P n := by
   intro M
   induction M with
-  | ret v =>
-      intro σ ρ φ ρ' m leaves _ _ _ _
-      exact ⟨_, .ret⟩
+  | ret _ => intro _ _ _ _ _ _ _ _ _ _; exact ⟨_, .ret⟩
   | seq a b _ _ =>
       intro σ ρ φ ρ' m₀ leaves hcorr hρ hc h
       have hc' : m₀.control = .run (.alloc (a, ρ') (.seqAlloc b ρ')) [] := hc
@@ -410,37 +430,13 @@ theorem bwd_eval (n : Nat) (hForce : BwdForce P n) (hE : ∀ k < n, BwdEval P k)
       exact ⟨L, .seq hL₁ hL⟩
   | need a b _ _ =>
       intro σ ρ φ ρ' m₀ leaves hcorr hρ hc h
-      have hc' : m₀.control = .run (.alloc (a, ρ') (.needAlloc b ρ')) [] := hc
-      obtain ⟨w₁, ha⟩ := hcorr.allocate (a, ρ') 0
-      have hs := step_alloc P m₀ (a, ρ') (.needAlloc b ρ') [] hc' w₁ _ ha
-      have hcorr₁ : Corr (φ ++ [m₀.world.freshCell 0]) (σ.alloc a ρ) w₁ :=
-        hcorr.alloc_cell hρ ha
-      have hρ₁ : EnvRel (φ ++ [m₀.world.freshCell 0]) (.need σ.cells.length :: ρ)
-          (.need (m₀.world.freshCell 0) :: ρ') := by
-        rw [← hcorr.length]
-        exact .cons (.need (by simp)) (hρ.mono (List.prefix_append _ _))
-      obtain ⟨n', rfl, h'⟩ := returns_single_inv P hs (run_not_returned hc') h
-      obtain ⟨L, hL⟩ := hE n' (by omega) b (σ.alloc a ρ) (.need σ.cells.length :: ρ)
-        (φ ++ [m₀.world.freshCell 0]) (.need (m₀.world.freshCell 0) :: ρ')
-        (finished m₀ w₁ (.run (afterAllocation (.needAlloc b ρ') (m₀.world.freshCell 0)) [])
-          1 1 1 1) leaves hcorr₁ hρ₁ rfl h'
+      obtain ⟨L, hL⟩ := bwd_bind_cell P hE .need .need (fun h => .need h) (.needAlloc b ρ')
+        (fun _ => rfl) hcorr hρ hc h
       exact ⟨L, .need hL⟩
   | delay a b _ _ =>
       intro σ ρ φ ρ' m₀ leaves hcorr hρ hc h
-      have hc' : m₀.control = .run (.alloc (a, ρ') (.delayAlloc b ρ')) [] := hc
-      obtain ⟨w₁, ha⟩ := hcorr.allocate (a, ρ') 0
-      have hs := step_alloc P m₀ (a, ρ') (.delayAlloc b ρ') [] hc' w₁ _ ha
-      have hcorr₁ : Corr (φ ++ [m₀.world.freshCell 0]) (σ.alloc a ρ) w₁ :=
-        hcorr.alloc_cell hρ ha
-      have hρ₁ : EnvRel (φ ++ [m₀.world.freshCell 0]) (.thunk σ.cells.length :: ρ)
-          (.thunk (m₀.world.freshCell 0) :: ρ') := by
-        rw [← hcorr.length]
-        exact .cons (.thunk (by simp)) (hρ.mono (List.prefix_append _ _))
-      obtain ⟨n', rfl, h'⟩ := returns_single_inv P hs (run_not_returned hc') h
-      obtain ⟨L, hL⟩ := hE n' (by omega) b (σ.alloc a ρ) (.thunk σ.cells.length :: ρ)
-        (φ ++ [m₀.world.freshCell 0]) (.thunk (m₀.world.freshCell 0) :: ρ')
-        (finished m₀ w₁ (.run (afterAllocation (.delayAlloc b ρ') (m₀.world.freshCell 0)) [])
-          1 1 1 1) leaves hcorr₁ hρ₁ rfl h'
+      obtain ⟨L, hL⟩ := bwd_bind_cell P hE .thunk .thunk (fun h => .thunk h) (.delayAlloc b ρ')
+        (fun _ => rfl) hcorr hρ hc h
       exact ⟨L, .delay hL⟩
   | force v =>
       intro σ ρ φ ρ' m leaves hcorr hρ hc h
@@ -462,18 +458,10 @@ theorem bwd_eval (n : Nat) (hForce : BwdForce P n) (hE : ∀ k < n, BwdEval P k)
       · obtain ⟨L, hL⟩ := ihHit σ (f₀ :: x₀ :: ρ) φ (f' :: x' :: ρ') m leaves hcorr
           (.cons hf (.cons hx hρ)) (by rw [hc]; simp [enter, h2]) h
         exact ⟨L, .caseAppHit h1 hL⟩
-  | call f args =>
-      intro σ ρ φ ρ' m₀ leaves hcorr hρ hc h
+  | call _ _ | callRule _ _ | choose _ _ _ _ =>
+      intro _ _ _ _ _ _ hcorr hρ hc h
       exact bwd_via_carrier P hC hc hcorr hρ h
-  | callRule i args =>
-      intro σ ρ φ ρ' m₀ leaves hcorr hρ hc h
-      exact bwd_via_carrier P hC hc hcorr hρ h
-  | choose a b _ _ =>
-      intro σ ρ φ ρ' m₀ leaves hcorr hρ hc h
-      exact bwd_via_carrier P hC hc hcorr hρ h
-  | fail =>
-      intro σ ρ φ ρ' m leaves _ _ _ _
-      exact ⟨_, .fail⟩
+  | fail => intro _ _ _ _ _ _ _ _ _ _; exact ⟨_, .fail⟩
   | emit e a _ =>
       intro σ ρ φ ρ' m₀ leaves hcorr hρ hc h
       have hc' : m₀.control = .run (.emit e (enter a ρ')) [] := hc
@@ -483,9 +471,7 @@ theorem bwd_eval (n : Nat) (hForce : BwdForce P n) (hE : ∀ k < n, BwdEval P k)
         (finished m₀ (recorded m₀.world (.effect e)) (.run (enter a ρ') []) 0 0 1 0) leaves
         (hcorr.trace e) hρ rfl h'
       exact ⟨L, .emit hL⟩
-  | quote a _ =>
-      intro σ ρ φ ρ' m leaves _ _ _ _
-      exact ⟨_, .quote⟩
+  | quote _ _ => intro _ _ _ _ _ _ _ _ _ _; exact ⟨_, .quote⟩
   | run v =>
       intro σ ρ φ ρ' m₀ leaves hcorr hρ hc h
       by_cases hv : ∃ ℓ, v.eval ρ = .code ℓ
@@ -501,18 +487,27 @@ theorem bwd_eval (n : Nat) (hForce : BwdForce P n) (hE : ∀ k < n, BwdEval P k)
             obtain ⟨L₁, L, hL₁, hL⟩ := resample_inv P hC hFo hφ hs hcorr hc' h
             exact ⟨L, .runCode hv hs hL₁ hL⟩
       · exact ⟨_, .runOther fun ℓ e => hv ⟨ℓ, e⟩⟩
-  | prim op args =>
-      intro σ ρ φ ρ' m leaves _ _ _ _
-      exact ⟨_, .prim⟩
+  | prim _ _ => intro _ _ _ _ _ _ _ _ _ _; exact ⟨_, .prim⟩
 
-theorem bwd_seqK (n : Nat) (hE : ∀ k < n, BwdEval P k) : BwdSeqK P n := by
-  intro body ρ rs φ w ρ' ms leaves hρ hrel h
+private theorem bwd_cont_list {n : Nat} {kres : MResume} {mkGoal : List Result → Goal}
+    {rs : List Result} {φ : List CellId} {w : MWorld} {ms leaves : List MMachine}
+    (hNil : Derives P (mkGoal []) [])
+    (hOk : ∀ {v : Val Nat} {σ : Store} {rs L₂ : List Result} {φ' : List CellId}
+      {v' : MVal} {m' : MMachine} {k₁' : Nat} {l₁ : List MMachine},
+      φ <+: φ' → k₁' < n → Corr φ' σ m'.world → ValRel φ' v v' →
+      m'.control = .run (afterDemand kres (.value v')) [] →
+      Returns (machineSpec P) [] k₁' [m'] l₁ →
+      Derives P (mkGoal rs) L₂ → ∃ L, Derives P (mkGoal ((.ok v, σ) :: rs)) L)
+    (hStop : ∀ {o : Outcome} {σ : Store} {rs L₂ : List Result},
+      o.isOk = false → Derives P (mkGoal rs) L₂ → ∃ L, Derives P (mkGoal ((o, σ) :: rs)) L)
+    (hrel : List.Forall₂ (ResRel φ w [.resume kres]) rs ms)
+    (h : Returns (machineSpec P) [] n ms leaves) :
+    ∃ L, Derives P (mkGoal rs) L := by
   suffices H : ∀ k, k ≤ n → ∀ leaves, Returns (machineSpec P) [] k ms leaves →
-      ∃ L, Derives P (.seqK body ρ rs) L from H n le_rfl leaves h
-  clear h
-  clear leaves
+      ∃ L, Derives P (mkGoal rs) L from H n le_rfl leaves h
+  clear h leaves
   induction hrel with
-  | nil => intro _ _ _ _; exact ⟨[], .seqKNil⟩
+  | nil => intro _ _ _ _; exact ⟨[], hNil⟩
   | @cons r x rs' xs hr _ ih =>
       intro k hk leaves h
       obtain ⟨k₁, k₂, l₁, l₂, hkk, -, h₁, h₂⟩ := h.split [x] xs rfl
@@ -521,41 +516,27 @@ theorem bwd_seqK (n : Nat) (hE : ∀ k < n, BwdEval P k) : BwdSeqK P n := by
       obtain ⟨φ', hp, -, hcx, -, o, ho, hor⟩ := hr
       cases hor with
       | @ok v v' hv =>
-          have hs := step_returned_resume P x (.value v') (.seqRet body ρ') [] ho
+          have hs := step_returned_resume P x (.value v') kres [] ho
           obtain ⟨k₁', rfl, h₁'⟩ := returns_single_inv P hs (returned_cons_not_returned ho) h₁
-          obtain ⟨L₁, hL₁⟩ := hE k₁' (by omega) body σ₀ (v :: ρ) φ' (v' :: ρ')
-            (finished x x.world (.run (afterDemand (.seqRet body ρ') (.value v')) []) 0 0 0 0)
-            l₁ hcx (.cons hv (hρ.mono hp)) rfl h₁'
-          exact ⟨L₁ ++ L₂, .seqKOk hL₁ hL₂⟩
-      | failDomain => exact ⟨_, .seqKStop rfl hL₂⟩
-      | failNoRule _ => exact ⟨_, .seqKStop rfl hL₂⟩
-      | blackhole _ => exact ⟨_, .seqKStop rfl hL₂⟩
+          exact hOk (m' := finished x x.world (.run (afterDemand kres (.value v')) []) 0 0 0 0)
+            hp (show k₁' < n by omega) hcx hv rfl h₁' hL₂
+      | failDomain | failNoRule _ | blackhole _ => exact hStop rfl hL₂
 
-theorem bwd_follow (n : Nat) (hF : ∀ k < n, BwdForce P k) : BwdFollow P n := by
-  intro rs φ w ms leaves hrel h
-  suffices H : ∀ k, k ≤ n → ∀ leaves, Returns (machineSpec P) [] k ms leaves →
-      ∃ L, Derives P (.followK rs) L from H n le_rfl leaves h
-  clear h
-  clear leaves
-  induction hrel with
-  | nil => intro _ _ _ _; exact ⟨[], .followNil⟩
-  | @cons r x rs' xs hr _ ih =>
-      intro k hk leaves h
-      obtain ⟨k₁, k₂, l₁, l₂, hkk, -, h₁, h₂⟩ := h.split [x] xs rfl
-      obtain ⟨L₂, hL₂⟩ := ih k₂ (by omega) l₂ h₂
-      obtain ⟨o₀, σ₀⟩ := r
-      obtain ⟨φ', -, -, hcx, -, o, ho, hor⟩ := hr
-      cases hor with
-      | @ok v v' hv =>
-          have hs := step_returned_resume P x (.value v') .forceRet [] ho
-          obtain ⟨k₁', rfl, h₁'⟩ := returns_single_inv P hs (returned_cons_not_returned ho) h₁
-          obtain ⟨L₁, hL₁⟩ := hF k₁' (by omega) σ₀ v φ' v'
-            (finished x x.world (.run (afterDemand .forceRet (.value v')) []) 0 0 0 0)
-            l₁ hcx hv rfl h₁'
-          exact ⟨L₁ ++ L₂, .followOk hL₁ hL₂⟩
-      | failDomain => exact ⟨_, .followStop rfl hL₂⟩
-      | failNoRule _ => exact ⟨_, .followStop rfl hL₂⟩
-      | blackhole _ => exact ⟨_, .followStop rfl hL₂⟩
+theorem bwd_seqK (n : Nat) (hE : ∀ k < n, BwdEval P k) : BwdSeqK P n :=
+  fun body ρ _ _ _ ρ' _ _ hρ hrel h =>
+    bwd_cont_list P (kres := .seqRet body ρ') (mkGoal := .seqK body ρ) .seqKNil
+      (fun hp hk hcx hv hm' h₁' hL₂ =>
+        let ⟨L₁, hL₁⟩ := hE _ hk body _ _ _ _ _ _ hcx (.cons hv (hρ.mono hp)) hm' h₁'
+        ⟨L₁ ++ _, .seqKOk hL₁ hL₂⟩)
+      (fun hs hL₂ => ⟨_, .seqKStop hs hL₂⟩) hrel h
+
+theorem bwd_follow (n : Nat) (hF : ∀ k < n, BwdForce P k) : BwdFollow P n :=
+  fun _ _ _ _ _ hrel h =>
+    bwd_cont_list P (kres := .forceRet) (mkGoal := .followK) .followNil
+      (fun _ hk hcx hv hm' h₁' hL₂ =>
+        let ⟨L₁, hL₁⟩ := hF _ hk _ _ _ _ _ _ hcx hv hm' h₁'
+        ⟨L₁ ++ _, .followOk hL₁ hL₂⟩)
+      (fun hs hL₂ => ⟨_, .followStop hs hL₂⟩) hrel h
 
 /-! ## The backward theorem -/
 
@@ -598,6 +579,18 @@ def Halted (P : Program) (M : Comp) (fuel : Nat) : Prop :=
   ∀ x ∈ runFrontier (machineSpec (observed P)) fuel [initialMachine (observe M)],
     isHalted x = true
 
+private theorem halted_frontier_spec {P : Program} {M : Comp} {N : Nat} (hN : Halted P M N) :
+    ∃ n leaves L, Returns (machineSpec (observed P)) [] n [initialMachine (observe M)] leaves ∧
+      runFrontier (machineSpec (observed P)) N [initialMachine (observe M)] = leaves.map haltOf ∧
+      Observes P M L ∧ List.Forall₂ (ResRel [] initialWorld []) L leaves := by
+  unfold Halted at hN
+  rw [NeedFrontierLaws.runFrontier_eq_flatMap] at hN
+  obtain ⟨n, leaves, h⟩ := returns_of_frontier_halted N [initialMachine (observe M)]
+    (by intro m hm; simp only [List.mem_singleton] at hm; subst hm; rfl) hN
+  obtain ⟨L, hL, hrel⟩ := observe_backward h
+  exact ⟨n, leaves, L, h, by rw [NeedFrontierLaws.runFrontier_eq_flatMap]; exact frontier_eq_of_halted h N hN,
+    hL, hrel⟩
+
 /-- **Backward adequacy for answers.** If the machine's frontier has halted, the
 specification observes an outcome list, and the machine's answers are those
 outcomes, one by one, in order and with multiplicity. -/
@@ -605,19 +598,8 @@ theorem answers_backward {P : Program} {M : Comp} {N : Nat} (hN : Halted P M N) 
     ∃ L, Observes P M L ∧
       List.Forall₂ (fun (r : Result) (o : MOutcome) => ∃ φ, OutRel φ r.1 o) L
         (machineAnswers P N M) := by
-  unfold Halted at hN
-  rw [NeedFrontierLaws.runFrontier_eq_flatMap] at hN
-  obtain ⟨n, leaves, h⟩ := returns_of_frontier_halted N [initialMachine (observe M)]
-    (by intro m hm; simp only [List.mem_singleton] at hm; subst hm; rfl) hN
-  obtain ⟨L, hL, hrel⟩ := observe_backward h
-  refine ⟨L, hL, ?_⟩
-  have hfr : runFrontier (machineSpec (observed P)) N [initialMachine (observe M)] =
-      leaves.map haltOf := by
-    rw [NeedFrontierLaws.runFrontier_eq_flatMap]
-    exact frontier_eq_of_halted h N hN
-  unfold machineAnswers
-  rw [answers_of_frontier h hfr]
-  exact leafOutcomes_rel hrel
+  obtain ⟨_, _, L, h, hfr, hL, hrel⟩ := halted_frontier_spec hN
+  exact ⟨L, hL, by unfold machineAnswers; rw [answers_of_frontier h hfr]; exact leafOutcomes_rel hrel⟩
 
 /-- Every halted answer-and-effect observation is specified, in order and
 with multiplicity. The store correspondence relates the events of each leaf. -/
@@ -626,19 +608,9 @@ theorem observations_backward {P : Program} {M : Comp} {N : Nat}
     ∃ L, Observes P M L ∧
       List.Forall₂ ObservationRel L
         (machineObservations P N M) := by
-  unfold Halted at hN
-  rw [NeedFrontierLaws.runFrontier_eq_flatMap] at hN
-  obtain ⟨n, leaves, h⟩ := returns_of_frontier_halted N [initialMachine (observe M)]
-    (by intro m hm; simp only [List.mem_singleton] at hm; subst hm; rfl) hN
-  obtain ⟨L, hL, hrel⟩ := observe_backward h
-  refine ⟨L, hL, ?_⟩
-  have hfr : runFrontier (machineSpec (observed P)) N [initialMachine (observe M)] =
-      leaves.map haltOf := by
-    rw [NeedFrontierLaws.runFrontier_eq_flatMap]
-    exact frontier_eq_of_halted h N hN
-  unfold machineObservations
-  rw [observations_of_frontier h hfr]
-  exact leafObservations_rel hrel
+  obtain ⟨_, _, L, h, hfr, hL, hrel⟩ := halted_frontier_spec hN
+  exact ⟨L, hL, by
+    unfold machineObservations; rw [observations_of_frontier h hfr]; exact leafObservations_rel hrel⟩
 
 /-- **Adequacy of the reference machine for call-time choice.**
 

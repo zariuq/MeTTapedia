@@ -510,6 +510,7 @@ structure ModuloSetLanguage (relEnv : RelationEnv) (language : LanguageDef) (car
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, ModuloRule language carrier.category bounds deep rule
   answers : AnswersAlike relEnv language
+  byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
 
 /-! ## Labels -/
 
@@ -854,7 +855,8 @@ theorem premise_listed (lang : ModuloSetLanguage relEnv language carrier bounds 
       have valueObject : IsObject (.collection kind elements none) := entryValue ▸ kept.1 entry entryMember
       have elementsObject := (object_collection_iff.mp valueObject).2
       have each : ∀ element ∈ arrange kind (elements.map canon), ∃ witness result,
-          PremiseValid relEnv language sites (bindParameter (BagForms.canonBindings bindings) parameter element) body
+          PremiseValid relEnv language (bodySites sites collection parameter)
+            (bindParameter (BagForms.canonBindings bindings) parameter element) body
             witness result (.presented (listed bounds)) := by
         intro element member
         obtain ⟨original, originalMember, rfl⟩ := List.mem_map.mp ((arrange_mem element).mp member)
@@ -910,9 +912,12 @@ theorem modulo_listed (lang : ModuloSetLanguage relEnv language carrier bounds d
   | size + 1 => by
     intro witness small redex contractum valid object
     cases valid with
-    | @equationalRule _ _ index rule initial final witnesses found matched premises =>
+    | @equationalRule _ _ _ index rule initial final witnesses found matched premises reduced =>
       have below := modulo_listed lang size
       have admittedRule := lang.rules rule (List.mem_of_getElem? found)
+      have reads := lang.byCapture rule (List.mem_of_getElem? found)
+      rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
+      subst reduced
       rw [matchPatternForRule_eq_syntactic] at matched
       have matchedRel := matchPattern_iff_matchRel.mp matched
       have keptInitial : Kept (restNames rule.left) initial := by
@@ -933,7 +938,8 @@ theorem modulo_listed (lang : ModuloSetLanguage relEnv language carrier bounds d
         rw [matchPatternForRule_eq_syntactic]
         exact matchPattern_iff_matchRel.mpr partnerMatched
       refine ⟨applyBindingsScoped_object finalKept rule.right 0 admittedRule.right, partner, partnerListed, _, _,
-        .presentedRule found matchedFinal premises', admits_rule_agree deep agree, ?_⟩
+        .presentedRule found matchedFinal premises' (ruleReduct?_of_readsByCapture reads _),
+        admits_rule_agree deep agree, ?_⟩
       rw [BagForms.sortBags_eq_canon]
       exact BagForms.applyBindingsScoped_same _ (BagForms.bindingsSame_canon final) 0 rule.right
 

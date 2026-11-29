@@ -46,10 +46,11 @@ open Mettapedia.Languages.MeTTa.PrimeCandidates.LanguageDef
 
 /-- **A bounded step moves to a language with more rewrites and to another
 evaluator**, when the second evaluator gives every answer of the first to the
-premises of the first language. -/
+premises the first language asks it about (`baseQueries`). -/
 theorem StepAt.transport {base base' : BasePremiseEvaluator} {lang lang' : LanguageDef}
     (rules : ∀ rule ∈ lang.rewrites, rule ∈ lang'.rewrites)
-    (answers : ∀ rule ∈ lang.rewrites, ∀ premise ∈ rule.premises, ∀ bindings result : Bindings,
+    (answers : ∀ rule ∈ lang.rewrites, ∀ premise ∈ rule.premises.flatMap baseQueries,
+      ∀ bindings result : Bindings,
       result ∈ base lang bindings premise → result ∈ base' lang' bindings premise) :
     ∀ {fuel : Nat} {source target : Pattern},
       StepAt base lang fuel source target → StepAt base' lang' fuel source target := by
@@ -60,6 +61,40 @@ theorem StepAt.transport {base base' : BasePremiseEvaluator} {lang lang' : Langu
       intro source target evidence
       cases evidence with
       | @rule _ _ _ authored initial final member matched premises targetEq =>
+          have movedOne : ∀ {premise : Premise},
+              (∀ query ∈ baseQueries premise, query ∈ authored.premises.flatMap baseQueries) →
+                ∀ {start finish : Bindings}, PremiseAt base lang fuel start premise finish →
+                  PremiseAt base' lang' fuel start premise finish := by
+            intro premise
+            induction premise with
+            | freshness _ =>
+                intro within _ _ evidence
+                cases evidence with
+                | freshness answered =>
+                    exact .freshness (answers _ member _ (within _ (by simp [baseQueries])) _ _ answered)
+            | relationQuery _ _ =>
+                intro within _ _ evidence
+                cases evidence with
+                | relationQuery answered =>
+                    exact .relationQuery
+                      (answers _ member _ (within _ (by simp [baseQueries])) _ _ answered)
+            | congruence _ _ =>
+                intro _ _ _ evidence
+                cases evidence with
+                | congruence recursive matchedTarget merged =>
+                    exact .congruence (ih recursive) matchedTarget merged
+            | scopedStep _ =>
+                intro _ _ _ evidence
+                cases evidence with
+                | scopedRoot empty recursive matchedTarget merged =>
+                    exact .scopedRoot empty (ih recursive) matchedTarget merged
+            | forAll _ _ _ bodyMoved =>
+                intro within _ _ evidence
+                cases evidence with
+                | forAll found bodies =>
+                    exact .forAll found (forAllAt_iff.mpr fun element inside =>
+                      (forAllAt_iff.mp bodies element inside).imp fun _ =>
+                        bodyMoved (by simpa only [baseQueries] using within))
           have moved : ∀ {list : List Premise}, (∀ premise ∈ list, premise ∈ authored.premises) →
               ∀ {start finish : Bindings}, PremisesAt base lang fuel start list finish →
                 PremisesAt base' lang' fuel start list finish := by
@@ -74,18 +109,9 @@ theorem StepAt.transport {base base' : BasePremiseEvaluator} {lang lang' : Langu
                 cases evidence with
                 | cons first others =>
                     have here := within premise (List.mem_cons_self ..)
-                    refine .cons ?_
+                    exact .cons
+                      (movedOne (fun query inside => List.mem_flatMap.mpr ⟨premise, here, inside⟩) first)
                       (inner (fun other inRest => within other (List.mem_cons_of_mem _ inRest)) others)
-                    cases first with
-                    | freshness answered =>
-                        exact .freshness (answers _ member _ here _ _ answered)
-                    | relationQuery answered =>
-                        exact .relationQuery (answers _ member _ here _ _ answered)
-                    | forAll answered => exact .forAll (answers _ member _ here _ _ answered)
-                    | congruence recursive matchedTarget merged =>
-                        exact .congruence (ih recursive) matchedTarget merged
-                    | scopedRoot empty recursive matchedTarget merged =>
-                        exact .scopedRoot empty (ih recursive) matchedTarget merged
           refine .rule (rules _ member) ?_ (moved (fun _ inRule => inRule) premises) ?_
           · rw [matchPatternForRule_eq_syntactic] at matched ⊢
             exact matched
@@ -95,7 +121,8 @@ theorem StepAt.transport {base base' : BasePremiseEvaluator} {lang lang' : Langu
 /-- The same for steps. -/
 theorem Step.transport {base base' : BasePremiseEvaluator} {lang lang' : LanguageDef}
     (rules : ∀ rule ∈ lang.rewrites, rule ∈ lang'.rewrites)
-    (answers : ∀ rule ∈ lang.rewrites, ∀ premise ∈ rule.premises, ∀ bindings result : Bindings,
+    (answers : ∀ rule ∈ lang.rewrites, ∀ premise ∈ rule.premises.flatMap baseQueries,
+      ∀ bindings result : Bindings,
       result ∈ base lang bindings premise → result ∈ base' lang' bindings premise)
     {source target : Pattern} (step : Step base lang source target) :
     Step base' lang' source target := by
@@ -111,7 +138,7 @@ theorem Step.transport_of_premiseFree {base base' : BasePremiseEvaluator}
     (step : Step base lang source target) : Step base' lang' source target :=
   Step.transport rules
     (fun rule member premise inRule => by
-      rw [free rule member] at inRule
+      rw [free rule member, List.flatMap_nil] at inRule
       cases inRule) step
 
 /-! ## Applications of declared constructors -/

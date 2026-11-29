@@ -296,9 +296,9 @@ noncomputable def predicateFuzzyForAllCountingCardinalityThresholdCut
           k N hNpos (hCardEq M)
       exact (hχRep M).trans (by simpa only [hPCL, hNearEq] using calibrated.symm) }
 
-/-- The finite-QFM `ForAll` exact-denominator threshold cut reads out through
-the existing HOL interval for its supplied cardinality-threshold formula. -/
-theorem predicateFuzzyForAllCountingCardinalityThresholdCut_intervalOfConsistent
+section FuzzyForAllCountingCardinalityThresholdCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (σ : Ty Base)
     (params : FuzzyQuantifierParams)
@@ -317,7 +317,11 @@ theorem predicateFuzzyForAllCountingCardinalityThresholdCut_intervalOfConsistent
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- The finite-QFM `ForAll` exact-denominator threshold cut reads out through
+the existing HOL interval for its supplied cardinality-threshold formula. -/
+theorem predicateFuzzyForAllCountingCardinalityThresholdCut_intervalOfConsistent :
     ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingCardinalityThresholdCut
@@ -330,26 +334,7 @@ theorem predicateFuzzyForAllCountingCardinalityThresholdCut_intervalOfConsistent
 /-- Endpoint tightness for the generic exact-denominator finite-QFM `ForAll`
 cardinality-threshold cut: lower endpoint `1` is exactly provability of the
 supplied HOL cardinality formula. -/
-theorem predicateFuzzyForAllCountingCardinalityThresholdCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (k N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (k : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) σ p χ
-      (fun count => k ≤ count))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingCardinalityThresholdCut_lower_eq_one_iff_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingCardinalityThresholdCut
@@ -362,26 +347,7 @@ theorem predicateFuzzyForAllCountingCardinalityThresholdCut_lower_eq_one_iff_pro
 /-- Endpoint tightness for the generic exact-denominator finite-QFM `ForAll`
 cardinality-threshold cut: upper endpoint `0` is exactly provability of the
 negated supplied HOL cardinality formula. -/
-theorem predicateFuzzyForAllCountingCardinalityThresholdCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (k N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (k : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) σ p χ
-      (fun count => k ≤ count))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingCardinalityThresholdCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingCardinalityThresholdCut
@@ -394,26 +360,7 @@ theorem predicateFuzzyForAllCountingCardinalityThresholdCut_upper_eq_zero_iff_pr
 /-- Open lower-endpoint tightness for the generic exact-denominator finite-QFM
 `ForAll` cardinality-threshold cut: lower endpoint `0` is exactly
 non-provability of the supplied HOL cardinality formula. -/
-theorem predicateFuzzyForAllCountingCardinalityThresholdCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (k N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (k : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) σ p χ
-      (fun count => k ≤ count))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingCardinalityThresholdCut_lower_eq_zero_iff_not_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingCardinalityThresholdCut
@@ -426,26 +373,7 @@ theorem predicateFuzzyForAllCountingCardinalityThresholdCut_lower_eq_zero_iff_no
 /-- Open upper-endpoint tightness for the generic exact-denominator finite-QFM
 `ForAll` cardinality-threshold cut: upper endpoint `1` is exactly
 non-provability of the negated supplied HOL cardinality formula. -/
-theorem predicateFuzzyForAllCountingCardinalityThresholdCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (k N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (k : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) σ p χ
-      (fun count => k ≤ count))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingCardinalityThresholdCut_upper_eq_one_iff_not_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingCardinalityThresholdCut
@@ -458,26 +386,7 @@ theorem predicateFuzzyForAllCountingCardinalityThresholdCut_upper_eq_one_iff_not
 /-- Width-zero tightness for the generic exact-denominator finite-QFM `ForAll`
 cardinality-threshold cut: the interval collapses exactly when the theory
 decides the supplied HOL cardinality formula. -/
-theorem predicateFuzzyForAllCountingCardinalityThresholdCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (k N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (k : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) σ p χ
-      (fun count => k ≤ count))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingCardinalityThresholdCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingCardinalityThresholdCut
@@ -487,6 +396,8 @@ theorem predicateFuzzyForAllCountingCardinalityThresholdCut_width_eq_zero_iff_de
       ClosedTheorySet.Provable (Const := WithParams Const) T χ ∨
       ClosedTheorySet.Provable (Const := WithParams Const) T (.not χ) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end FuzzyForAllCountingCardinalityThresholdCut
 
 /-- On a finite carrier whose cardinality is exactly `N`, a rational threshold
 for the complement of normalized counting capacity is equivalent to a finite
@@ -794,9 +705,9 @@ theorem predicateFuzzyForAllCountingExistsExactThresholdCut_lower_eq_one_iff_pro
           (Base := Base) (Const := WithParams Const) σ p) := by
   exact ExtensionalDefinableCut.lower_eq_one_iff_provable _ enum henum hCons hT0 hEM
 
-/-- Endpoint tightness for the HOL-existence finite-QFM `ForAll` cut: upper
-endpoint `0` is exactly provability of `¬ ∃ x, p x`. -/
-theorem predicateFuzzyForAllCountingExistsExactThresholdCut_upper_eq_zero_iff_provable_not
+section FuzzyForAllCountingExistsExactThresholdCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (σ : Ty Base)
     (params : FuzzyQuantifierParams)
@@ -812,7 +723,11 @@ theorem predicateFuzzyForAllCountingExistsExactThresholdCut_upper_eq_zero_iff_pr
     (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- Endpoint tightness for the HOL-existence finite-QFM `ForAll` cut: upper
+endpoint `0` is exactly provability of `¬ ∃ x, p x`. -/
+theorem predicateFuzzyForAllCountingExistsExactThresholdCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingExistsExactThresholdCut
@@ -826,23 +741,7 @@ theorem predicateFuzzyForAllCountingExistsExactThresholdCut_upper_eq_zero_iff_pr
 
 /-- Open lower-endpoint tightness for the HOL-existence finite-QFM `ForAll`
 cut: lower endpoint `0` is exactly non-provability of `∃ x, p x`. -/
-theorem predicateFuzzyForAllCountingExistsExactThresholdCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = ((1 : Nat) : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingExistsExactThresholdCut_lower_eq_zero_iff_not_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingExistsExactThresholdCut
@@ -856,23 +755,7 @@ theorem predicateFuzzyForAllCountingExistsExactThresholdCut_lower_eq_zero_iff_no
 
 /-- Open upper-endpoint tightness for the HOL-existence finite-QFM `ForAll`
 cut: upper endpoint `1` is exactly non-provability of `¬ ∃ x, p x`. -/
-theorem predicateFuzzyForAllCountingExistsExactThresholdCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = ((1 : Nat) : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingExistsExactThresholdCut_upper_eq_one_iff_not_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingExistsExactThresholdCut
@@ -886,23 +769,7 @@ theorem predicateFuzzyForAllCountingExistsExactThresholdCut_upper_eq_one_iff_not
 
 /-- Width-zero tightness for the HOL-existence finite-QFM `ForAll` cut: the
 interval collapses exactly when the theory decides `∃ x, p x`. -/
-theorem predicateFuzzyForAllCountingExistsExactThresholdCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = ((1 : Nat) : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingExistsExactThresholdCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingExistsExactThresholdCut
@@ -917,10 +784,11 @@ theorem predicateFuzzyForAllCountingExistsExactThresholdCut_width_eq_zero_iff_de
           (Base := Base) (Const := WithParams Const) σ p)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
 
-/-- Endpoint tightness for the generic exact-denominator finite-QFM
-`ThereExists` cardinality-threshold cut: upper endpoint `0` is exactly
-provability of the negated supplied HOL cardinality formula. -/
-theorem predicateFuzzyThereExistsCountingCardinalityThresholdCut_upper_eq_zero_iff_provable_not
+end FuzzyForAllCountingExistsExactThresholdCut
+
+section FuzzyThereExistsCountingCardinalityThresholdCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (σ : Ty Base)
     (params : FuzzyQuantifierParams)
@@ -939,7 +807,12 @@ theorem predicateFuzzyThereExistsCountingCardinalityThresholdCut_upper_eq_zero_i
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- Endpoint tightness for the generic exact-denominator finite-QFM
+`ThereExists` cardinality-threshold cut: upper endpoint `0` is exactly
+provability of the negated supplied HOL cardinality formula. -/
+theorem predicateFuzzyThereExistsCountingCardinalityThresholdCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingCardinalityThresholdCut
@@ -952,26 +825,7 @@ theorem predicateFuzzyThereExistsCountingCardinalityThresholdCut_upper_eq_zero_i
 /-- Open lower-endpoint tightness for the generic exact-denominator finite-QFM
 `ThereExists` cardinality-threshold cut: lower endpoint `0` is exactly
 non-provability of the supplied HOL cardinality formula. -/
-theorem predicateFuzzyThereExistsCountingCardinalityThresholdCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (k N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (k : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) σ p χ
-      (fun count => k ≤ count))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingCardinalityThresholdCut_lower_eq_zero_iff_not_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingCardinalityThresholdCut
@@ -984,26 +838,7 @@ theorem predicateFuzzyThereExistsCountingCardinalityThresholdCut_lower_eq_zero_i
 /-- Open upper-endpoint tightness for the generic exact-denominator finite-QFM
 `ThereExists` cardinality-threshold cut: upper endpoint `1` is exactly
 non-provability of the negated supplied HOL cardinality formula. -/
-theorem predicateFuzzyThereExistsCountingCardinalityThresholdCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (k N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (k : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) σ p χ
-      (fun count => k ≤ count))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingCardinalityThresholdCut_upper_eq_one_iff_not_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingCardinalityThresholdCut
@@ -1016,26 +851,7 @@ theorem predicateFuzzyThereExistsCountingCardinalityThresholdCut_upper_eq_one_if
 /-- Width-zero tightness for the generic exact-denominator finite-QFM
 `ThereExists` cardinality-threshold cut: the interval collapses exactly when
 the theory decides the supplied HOL cardinality formula. -/
-theorem predicateFuzzyThereExistsCountingCardinalityThresholdCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (k N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (k : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) σ p χ
-      (fun count => k ≤ count))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingCardinalityThresholdCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingCardinalityThresholdCut
@@ -1045,6 +861,8 @@ theorem predicateFuzzyThereExistsCountingCardinalityThresholdCut_width_eq_zero_i
       ClosedTheorySet.Provable (Const := WithParams Const) T χ ∨
       ClosedTheorySet.Provable (Const := WithParams Const) T (.not χ) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end FuzzyThereExistsCountingCardinalityThresholdCut
 
 /-- Concrete exact-denominator finite-QFM `ThereExists` threshold cut for the
 HOL existence formula `∃ x, p x`.
@@ -1079,9 +897,9 @@ noncomputable def predicateFuzzyThereExistsCountingExistsExactThresholdCut
         models_predicateExistsFormula_iff_one_le_ncard_extension
           (Base := Base) (Const := WithParams Const) M.1 σ p)
 
-/-- The concrete HOL-existence finite-QFM `ThereExists` cut reads out through
-the existing HOL interval for `∃ x, p x`. -/
-theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_intervalOfConsistent
+section FuzzyThereExistsCountingExistsExactThresholdCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (σ : Ty Base)
     (params : FuzzyQuantifierParams)
@@ -1097,7 +915,11 @@ theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_intervalOfConsi
     (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- The concrete HOL-existence finite-QFM `ThereExists` cut reads out through
+the existing HOL interval for `∃ x, p x`. -/
+theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_intervalOfConsistent :
     ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingExistsExactThresholdCut
@@ -1111,23 +933,7 @@ theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_intervalOfConsi
 
 /-- Endpoint tightness for the HOL-existence finite-QFM `ThereExists` cut:
 lower endpoint `1` is exactly provability of `∃ x, p x`. -/
-theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = ((1 : Nat) : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_lower_eq_one_iff_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingExistsExactThresholdCut
@@ -1141,23 +947,7 @@ theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_lower_eq_one_if
 
 /-- Endpoint tightness for the HOL-existence finite-QFM `ThereExists` cut:
 upper endpoint `0` is exactly provability of `¬ ∃ x, p x`. -/
-theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = ((1 : Nat) : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingExistsExactThresholdCut
@@ -1172,23 +962,7 @@ theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_upper_eq_zero_i
 /-- Open lower-endpoint tightness for the HOL-existence finite-QFM
 `ThereExists` cut: lower endpoint `0` is exactly non-provability of
 `∃ x, p x`. -/
-theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = ((1 : Nat) : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_lower_eq_zero_iff_not_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingExistsExactThresholdCut
@@ -1203,23 +977,7 @@ theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_lower_eq_zero_i
 /-- Open upper-endpoint tightness for the HOL-existence finite-QFM
 `ThereExists` cut: upper endpoint `1` is exactly non-provability of
 `¬ ∃ x, p x`. -/
-theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = ((1 : Nat) : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_upper_eq_one_iff_not_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingExistsExactThresholdCut
@@ -1233,23 +991,7 @@ theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_upper_eq_one_if
 
 /-- Width-zero tightness for the HOL-existence finite-QFM `ThereExists` cut:
 the interval collapses exactly when the theory decides `∃ x, p x`. -/
-theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = ((1 : Nat) : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingExistsExactThresholdCut
@@ -1263,6 +1005,8 @@ theorem predicateFuzzyThereExistsCountingExistsExactThresholdCut_width_eq_zero_i
         (.not (predicateExistsFormula
           (Base := Base) (Const := WithParams Const) σ p)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end FuzzyThereExistsCountingExistsExactThresholdCut
 
 /-- Concrete exact-denominator finite-QFM `ForAll` threshold cut for the HOL
 universal formula `∀ x, p x`.
@@ -1356,9 +1100,9 @@ theorem predicateFuzzyForAllCountingUniversalExactThresholdCut_lower_eq_one_iff_
           (Base := Base) (Const := WithParams Const) σ p) := by
   exact ExtensionalDefinableCut.lower_eq_one_iff_provable _ enum henum hCons hT0 hEM
 
-/-- Endpoint tightness for the HOL-universal finite-QFM `ForAll` cut: upper
-endpoint `0` is exactly provability of `¬ ∀ x, p x`. -/
-theorem predicateFuzzyForAllCountingUniversalExactThresholdCut_upper_eq_zero_iff_provable_not
+section FuzzyForAllCountingUniversalExactThresholdCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (σ : Ty Base)
     (params : FuzzyQuantifierParams)
@@ -1374,7 +1118,11 @@ theorem predicateFuzzyForAllCountingUniversalExactThresholdCut_upper_eq_zero_iff
     (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- Endpoint tightness for the HOL-universal finite-QFM `ForAll` cut: upper
+endpoint `0` is exactly provability of `¬ ∀ x, p x`. -/
+theorem predicateFuzzyForAllCountingUniversalExactThresholdCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingUniversalExactThresholdCut
@@ -1388,23 +1136,7 @@ theorem predicateFuzzyForAllCountingUniversalExactThresholdCut_upper_eq_zero_iff
 
 /-- Open lower-endpoint tightness for the HOL-universal finite-QFM `ForAll`
 cut: lower endpoint `0` is exactly non-provability of `∀ x, p x`. -/
-theorem predicateFuzzyForAllCountingUniversalExactThresholdCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (N : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingUniversalExactThresholdCut_lower_eq_zero_iff_not_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingUniversalExactThresholdCut
@@ -1418,23 +1150,7 @@ theorem predicateFuzzyForAllCountingUniversalExactThresholdCut_lower_eq_zero_iff
 
 /-- Open upper-endpoint tightness for the HOL-universal finite-QFM `ForAll`
 cut: upper endpoint `1` is exactly non-provability of `¬ ∀ x, p x`. -/
-theorem predicateFuzzyForAllCountingUniversalExactThresholdCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (N : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingUniversalExactThresholdCut_upper_eq_one_iff_not_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingUniversalExactThresholdCut
@@ -1448,23 +1164,7 @@ theorem predicateFuzzyForAllCountingUniversalExactThresholdCut_upper_eq_one_iff_
 
 /-- Width-zero tightness for the HOL-universal finite-QFM `ForAll` cut: the
 interval collapses exactly when the theory decides `∀ x, p x`. -/
-theorem predicateFuzzyForAllCountingUniversalExactThresholdCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (N : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingUniversalExactThresholdCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingUniversalExactThresholdCut
@@ -1478,6 +1178,8 @@ theorem predicateFuzzyForAllCountingUniversalExactThresholdCut_width_eq_zero_iff
         (.not (predicateForAllFormula
           (Base := Base) (Const := WithParams Const) σ p)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end FuzzyForAllCountingUniversalExactThresholdCut
 
 /-- Concrete exact-denominator finite-QFM `ThereExists` threshold cut for the
 HOL universal formula `∀ x, p x`.
@@ -1511,9 +1213,9 @@ noncomputable def predicateFuzzyThereExistsCountingUniversalExactThresholdCut
         models_predicateForAllFormula_iff_card_le_ncard_extension_of_card_eq
           (Base := Base) (Const := WithParams Const) M.1 σ p N (hCardEq M))
 
-/-- The concrete HOL-universal finite-QFM `ThereExists` cut reads out through
-the existing HOL interval for `∀ x, p x`. -/
-theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_intervalOfConsistent
+section FuzzyThereExistsCountingUniversalExactThresholdCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (σ : Ty Base)
     (params : FuzzyQuantifierParams)
@@ -1529,7 +1231,11 @@ theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_intervalOfCo
     (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- The concrete HOL-universal finite-QFM `ThereExists` cut reads out through
+the existing HOL interval for `∀ x, p x`. -/
+theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_intervalOfConsistent :
     ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingUniversalExactThresholdCut
@@ -1543,23 +1249,7 @@ theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_intervalOfCo
 
 /-- Endpoint tightness for the HOL-universal finite-QFM `ThereExists` cut:
 lower endpoint `1` is exactly provability of `∀ x, p x`. -/
-theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (N : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_lower_eq_one_iff_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingUniversalExactThresholdCut
@@ -1573,23 +1263,7 @@ theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_lower_eq_one
 
 /-- Endpoint tightness for the HOL-universal finite-QFM `ThereExists` cut:
 upper endpoint `0` is exactly provability of `¬ ∀ x, p x`. -/
-theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (N : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingUniversalExactThresholdCut
@@ -1604,23 +1278,7 @@ theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_upper_eq_zer
 /-- Open lower-endpoint tightness for the HOL-universal finite-QFM
 `ThereExists` cut: lower endpoint `0` is exactly non-provability of
 `∀ x, p x`. -/
-theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (N : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_lower_eq_zero_iff_not_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingUniversalExactThresholdCut
@@ -1635,23 +1293,7 @@ theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_lower_eq_zer
 /-- Open upper-endpoint tightness for the HOL-universal finite-QFM
 `ThereExists` cut: upper endpoint `1` is exactly non-provability of
 `¬ ∀ x, p x`. -/
-theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (N : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_upper_eq_one_iff_not_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingUniversalExactThresholdCut
@@ -1665,23 +1307,7 @@ theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_upper_eq_one
 
 /-- Width-zero tightness for the HOL-universal finite-QFM `ThereExists` cut:
 the interval collapses exactly when the theory decides `∀ x, p x`. -/
-theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (σ : Ty Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) σ)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T σ)
-    (hMeasurable : PredicateDomainMeasurability T σ)
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (N : ℝ) / (N : ℝ))
-    (hCardEq : PredicateDomainCardinalityEq T σ hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingUniversalExactThresholdCut
@@ -1695,6 +1321,8 @@ theorem predicateFuzzyThereExistsCountingUniversalExactThresholdCut_width_eq_zer
         (.not (predicateForAllFormula
           (Base := Base) (Const := WithParams Const) σ p)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end FuzzyThereExistsCountingUniversalExactThresholdCut
 
 /-- Concrete exact-denominator finite-QFM `ForAll` threshold cut for the
 base-type HOL formula "at least two distinct witnesses satisfy `p`".
@@ -1736,9 +1364,9 @@ noncomputable def predicateFuzzyForAllCountingAtLeastTwoBaseCut
         models_predicateAtLeastTwoBaseFormula_iff_two_le_ncard_extension
           (Base := Base) (Const := WithParams Const) M.1 b p)
 
-/-- The concrete base-type "at least two" finite-QFM `ForAll` cut reads out
-through the existing HOL interval for its representing formula. -/
-theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_intervalOfConsistent
+section FuzzyForAllCountingAtLeastTwoBaseCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (b : Base)
     (params : FuzzyQuantifierParams)
@@ -1762,7 +1390,11 @@ theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_intervalOfConsistent
     (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- The concrete base-type "at least two" finite-QFM `ForAll` cut reads out
+through the existing HOL interval for its representing formula. -/
+theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_intervalOfConsistent :
     ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingAtLeastTwoBaseCut
@@ -1777,31 +1409,7 @@ theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_intervalOfConsistent
 /-- Endpoint tightness for the concrete base-type "at least two" finite-QFM
 `ForAll` cut: lower endpoint `1` is exactly provability of the constructed HOL
 cardinality formula. -/
-theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (2 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_lower_eq_one_iff_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingAtLeastTwoBaseCut
@@ -1816,31 +1424,7 @@ theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_lower_eq_one_iff_provable
 /-- Endpoint tightness for the concrete base-type "at least two" finite-QFM
 `ForAll` cut: upper endpoint `0` is exactly provability of the negated
 constructed HOL cardinality formula. -/
-theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (2 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingAtLeastTwoBaseCut
@@ -1855,31 +1439,7 @@ theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_upper_eq_zero_iff_provable
 /-- Open lower-endpoint tightness for the concrete base-type "at least two"
 finite-QFM `ForAll` cut: lower endpoint `0` is exactly non-provability of the
 constructed HOL cardinality formula. -/
-theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (2 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_lower_eq_zero_iff_not_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingAtLeastTwoBaseCut
@@ -1894,31 +1454,7 @@ theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_lower_eq_zero_iff_not_prov
 /-- Open upper-endpoint tightness for the concrete base-type "at least two"
 finite-QFM `ForAll` cut: upper endpoint `1` is exactly non-provability of the
 negated constructed HOL cardinality formula. -/
-theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (2 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_upper_eq_one_iff_not_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingAtLeastTwoBaseCut
@@ -1933,31 +1469,7 @@ theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_upper_eq_one_iff_not_prova
 /-- Width-zero tightness for the concrete base-type "at least two" finite-QFM
 `ForAll` cut: the interval collapses exactly when the theory decides the
 constructed HOL cardinality formula. -/
-theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (2 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingAtLeastTwoBaseCut
@@ -1971,6 +1483,8 @@ theorem predicateFuzzyForAllCountingAtLeastTwoBaseCut_width_eq_zero_iff_decides
         (.not (predicateAtLeastTwoBaseFormula
           (Base := Base) (Const := WithParams Const) b p)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end FuzzyForAllCountingAtLeastTwoBaseCut
 
 /-- Uniform exact-denominator finite-QFM `ForAll` threshold cut for the
 base-type HOL formula "at least `k` distinct witnesses satisfy `p`".
@@ -2208,9 +1722,9 @@ noncomputable def predicateFuzzyThereExistsCountingAtLeastTwoBaseCut
         models_predicateAtLeastTwoBaseFormula_iff_two_le_ncard_extension
           (Base := Base) (Const := WithParams Const) M.1 b p)
 
-/-- The concrete base-type "at least two" finite-QFM `ThereExists` cut reads
-out through the existing HOL interval for its representing formula. -/
-theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_intervalOfConsistent
+section FuzzyThereExistsCountingAtLeastTwoBaseCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (b : Base)
     (params : FuzzyQuantifierParams)
@@ -2234,7 +1748,11 @@ theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_intervalOfConsistent
     (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- The concrete base-type "at least two" finite-QFM `ThereExists` cut reads
+out through the existing HOL interval for its representing formula. -/
+theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_intervalOfConsistent :
     ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingAtLeastTwoBaseCut
@@ -2249,31 +1767,7 @@ theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_intervalOfConsistent
 /-- Endpoint tightness for the concrete base-type "at least two" finite-QFM
 `ThereExists` cut: lower endpoint `1` is exactly provability of the constructed
 HOL cardinality formula. -/
-theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (2 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_lower_eq_one_iff_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingAtLeastTwoBaseCut
@@ -2288,31 +1782,7 @@ theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_lower_eq_one_iff_prov
 /-- Endpoint tightness for the concrete base-type "at least two" finite-QFM
 `ThereExists` cut: upper endpoint `0` is exactly provability of the negated
 constructed HOL cardinality formula. -/
-theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (2 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingAtLeastTwoBaseCut
@@ -2327,31 +1797,7 @@ theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_upper_eq_zero_iff_pro
 /-- Open lower-endpoint tightness for the concrete base-type "at least two"
 finite-QFM `ThereExists` cut: lower endpoint `0` is exactly non-provability of
 the constructed HOL cardinality formula. -/
-theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (2 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_lower_eq_zero_iff_not_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingAtLeastTwoBaseCut
@@ -2366,31 +1812,7 @@ theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_lower_eq_zero_iff_not
 /-- Open upper-endpoint tightness for the concrete base-type "at least two"
 finite-QFM `ThereExists` cut: upper endpoint `1` is exactly non-provability of
 the negated constructed HOL cardinality formula. -/
-theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (2 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_upper_eq_one_iff_not_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingAtLeastTwoBaseCut
@@ -2405,31 +1827,7 @@ theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_upper_eq_one_iff_not_
 /-- Width-zero tightness for the concrete base-type "at least two" finite-QFM
 `ThereExists` cut: the interval collapses exactly when the theory decides the
 constructed HOL cardinality formula. -/
-theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (2 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingAtLeastTwoBaseCut
@@ -2443,6 +1841,8 @@ theorem predicateFuzzyThereExistsCountingAtLeastTwoBaseCut_width_eq_zero_iff_dec
         (.not (predicateAtLeastTwoBaseFormula
           (Base := Base) (Const := WithParams Const) b p)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end FuzzyThereExistsCountingAtLeastTwoBaseCut
 
 /-- Concrete exact-denominator finite-QFM `ForAll` threshold cut for the
 base-type HOL formula "at least three distinct witnesses satisfy `p`".
@@ -2484,9 +1884,9 @@ noncomputable def predicateFuzzyForAllCountingAtLeastThreeBaseCut
         models_predicateAtLeastThreeBaseFormula_iff_three_le_ncard_extension
           (Base := Base) (Const := WithParams Const) M.1 b p)
 
-/-- The concrete base-type "at least three" finite-QFM `ForAll` cut reads out
-through the existing HOL interval for its representing formula. -/
-theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_intervalOfConsistent
+section FuzzyForAllCountingAtLeastThreeBaseCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (b : Base)
     (params : FuzzyQuantifierParams)
@@ -2510,7 +1910,11 @@ theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_intervalOfConsistent
     (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- The concrete base-type "at least three" finite-QFM `ForAll` cut reads out
+through the existing HOL interval for its representing formula. -/
+theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_intervalOfConsistent :
     ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingAtLeastThreeBaseCut
@@ -2525,31 +1929,7 @@ theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_intervalOfConsistent
 /-- Endpoint tightness for the concrete base-type "at least three" finite-QFM
 `ForAll` cut: lower endpoint `1` is exactly provability of the constructed HOL
 cardinality formula. -/
-theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (3 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_lower_eq_one_iff_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingAtLeastThreeBaseCut
@@ -2564,31 +1944,7 @@ theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_lower_eq_one_iff_provabl
 /-- Endpoint tightness for the concrete base-type "at least three" finite-QFM
 `ForAll` cut: upper endpoint `0` is exactly provability of the negated
 constructed HOL cardinality formula. -/
-theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (3 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingAtLeastThreeBaseCut
@@ -2603,31 +1959,7 @@ theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_upper_eq_zero_iff_provab
 /-- Open lower-endpoint tightness for the concrete base-type "at least three"
 finite-QFM `ForAll` cut: lower endpoint `0` is exactly non-provability of the
 constructed HOL cardinality formula. -/
-theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (3 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_lower_eq_zero_iff_not_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingAtLeastThreeBaseCut
@@ -2642,31 +1974,7 @@ theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_lower_eq_zero_iff_not_pr
 /-- Open upper-endpoint tightness for the concrete base-type "at least three"
 finite-QFM `ForAll` cut: upper endpoint `1` is exactly non-provability of the
 negated constructed HOL cardinality formula. -/
-theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (3 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_upper_eq_one_iff_not_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingAtLeastThreeBaseCut
@@ -2681,31 +1989,7 @@ theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_upper_eq_one_iff_not_pro
 /-- Width-zero tightness for the concrete base-type "at least three" finite-QFM
 `ForAll` cut: the interval collapses exactly when the theory decides the
 constructed HOL cardinality formula. -/
-theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (3 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyForAllCountingAtLeastThreeBaseCut
@@ -2719,6 +2003,8 @@ theorem predicateFuzzyForAllCountingAtLeastThreeBaseCut_width_eq_zero_iff_decide
         (.not (predicateAtLeastThreeBaseFormula
           (Base := Base) (Const := WithParams Const) b p)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end FuzzyForAllCountingAtLeastThreeBaseCut
 
 /-- Concrete exact-denominator finite-QFM `ThereExists` threshold cut for the
 base-type HOL formula "at least three distinct witnesses satisfy `p`".
@@ -2760,9 +2046,9 @@ noncomputable def predicateFuzzyThereExistsCountingAtLeastThreeBaseCut
         models_predicateAtLeastThreeBaseFormula_iff_three_le_ncard_extension
           (Base := Base) (Const := WithParams Const) M.1 b p)
 
-/-- The concrete base-type "at least three" finite-QFM `ThereExists` cut reads
-out through the existing HOL interval for its representing formula. -/
-theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_intervalOfConsistent
+section FuzzyThereExistsCountingAtLeastThreeBaseCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (b : Base)
     (params : FuzzyQuantifierParams)
@@ -2786,7 +2072,11 @@ theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_intervalOfConsisten
     (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- The concrete base-type "at least three" finite-QFM `ThereExists` cut reads
+out through the existing HOL interval for its representing formula. -/
+theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_intervalOfConsistent :
     ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingAtLeastThreeBaseCut
@@ -2801,31 +2091,7 @@ theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_intervalOfConsisten
 /-- Endpoint tightness for the concrete base-type "at least three" finite-QFM
 `ThereExists` cut: lower endpoint `1` is exactly provability of the constructed
 HOL cardinality formula. -/
-theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (3 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_lower_eq_one_iff_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingAtLeastThreeBaseCut
@@ -2840,31 +2106,7 @@ theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_lower_eq_one_iff_pr
 /-- Endpoint tightness for the concrete base-type "at least three" finite-QFM
 `ThereExists` cut: upper endpoint `0` is exactly provability of the negated
 constructed HOL cardinality formula. -/
-theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (3 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingAtLeastThreeBaseCut
@@ -2879,31 +2121,7 @@ theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_upper_eq_zero_iff_p
 /-- Open lower-endpoint tightness for the concrete base-type "at least three"
 finite-QFM `ThereExists` cut: lower endpoint `0` is exactly non-provability of
 the constructed HOL cardinality formula. -/
-theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (3 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_lower_eq_zero_iff_not_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingAtLeastThreeBaseCut
@@ -2918,31 +2136,7 @@ theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_lower_eq_zero_iff_n
 /-- Open upper-endpoint tightness for the concrete base-type "at least three"
 finite-QFM `ThereExists` cut: upper endpoint `1` is exactly non-provability of
 the negated constructed HOL cardinality formula. -/
-theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (3 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_upper_eq_one_iff_not_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingAtLeastThreeBaseCut
@@ -2957,31 +2151,7 @@ theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_upper_eq_one_iff_no
 /-- Width-zero tightness for the concrete base-type "at least three" finite-QFM
 `ThereExists` cut: the interval collapses exactly when the theory decides the
 constructed HOL cardinality formula. -/
-theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (params : FuzzyQuantifierParams)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hε0 : params.ε = 0)
-    (N : Nat) (hNpos : 0 < N)
-    (hPCL : params.PCL = (3 : ℝ) / (N : ℝ))
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateFuzzyThereExistsCountingAtLeastThreeBaseCut
@@ -2995,5 +2165,7 @@ theorem predicateFuzzyThereExistsCountingAtLeastThreeBaseCut_width_eq_zero_iff_d
         (.not (predicateAtLeastThreeBaseFormula
           (Base := Base) (Const := WithParams Const) b p)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end FuzzyThereExistsCountingAtLeastThreeBaseCut
 
 end Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts

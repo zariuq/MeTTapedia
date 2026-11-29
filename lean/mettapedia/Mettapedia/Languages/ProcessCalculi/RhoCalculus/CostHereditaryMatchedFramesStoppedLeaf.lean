@@ -28,7 +28,7 @@ child canonical forms and types, strict descent, recursive child closure, and
 alignment of the two surrounding restoration contexts.  Exact occurrence
 selection, singleton table embeddings, semantic slots, and the three rho
 support regimes are derived here. -/
-noncomputable def selectedNodeRoots_commonRestorationApex_of_closeSmaller
+theorem selectedNodeRoots_commonRestorationApex_of_closeSmaller
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)

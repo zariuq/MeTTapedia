@@ -1,58 +1,23 @@
+import Mettapedia.Tools.AuditStandardAxioms
 import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredControls
 
 /-! Principal checks for the inferred-reader range's complete source and worker run. -/
 
-#print axioms Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed.ArgumentService.single_nonfunction
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualArithmeticSource.emitted_scalar_return_of_source
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualArithmeticSource.numbers_arguments_of_literals
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEBinaryNumericSource.operator_atom_of_query
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIfOperatorSource.source_of_query
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeConditionalActivation.unconstrained_operator_of_query
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSuperposeSource.number_undefined_of_query
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSuperposeSource.item_returns_in
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSuperposeSource.native_call_in
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSuperposeSource.operator_source_of_query
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSuperposeSource.argument_source_in
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeEquationFrontiers.empty_call_in
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeUntypedEntry.symbol_undefined_of_query
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeUntypedEntry.range_tuple_for
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeUntypedEntry.atom_of_call_in
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeUntypedEntry.ground_range_atom_for
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeUntypedEntry.incremented_range_atom_for
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeUntypedEntry.empty_atom_for
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceComposition.if_source_of_branch_for
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceComposition.range_call_of_body_for
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceAdequacy.empty_range_for
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceAdequacy.counted_range_for
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceAdequacy.range_call_for
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceAdequacy.range_source_for
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceAdequacy.retained_run_for
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceProtocol.historical
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredProtocol.ports
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredArithmetic.signature_query
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredArithmetic.number_admission
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredArithmetic.selection
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredArithmetic.source_call
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredArithmetic.addition_source
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredArithmetic.comparison_source
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredIfSource.selection_from_query
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredIfSource.arguments
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredIfSource.source_activation
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredSuperpose.signature_query
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredSuperpose.selection
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredSuperpose.number_undefined
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredSuperpose.source
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredProtocol.undefined_head
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredAdequacy.source
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredAdequacy.retained_run
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredAdequacy.finished_run
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredControls.declarations_unchanged
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredControls.query_value
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredControls.mutant_alpha
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredControls.mutant_frontier
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredControls.mutant_call
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredControls.mutant_source
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredControls.mutant_finished_rejects_interval
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredControls.crosses_zero_with_saved_alias
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredControls.descending_still_publishes_empty
-#print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredControls.duplicate_occurrences_retained
+#audit_standard_axioms [
+  Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEBinaryNumericSource,
+  Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualArithmeticSource,
+  Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIfOperatorSource,
+  Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeConditionalActivation,
+  Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeEquationFrontiers,
+  Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredAdequacy,
+  Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredArithmetic,
+  Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredControls,
+  Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredIfSource,
+  Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredProtocol,
+  Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredSuperpose,
+  Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceAdequacy,
+  Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceComposition,
+  Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceProtocol,
+  Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSuperposeSource,
+  Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeUntypedEntry,
+  Mettapedia.Languages.MeTTa.HE.ArgumentAdmission]

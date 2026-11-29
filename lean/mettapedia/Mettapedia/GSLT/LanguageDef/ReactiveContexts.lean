@@ -394,18 +394,22 @@ theorem Reactive.comp {language : LanguageDef} {outer outerResidual : OneHoleCon
 theorem noncontextualPremises_of_isBaseRewrite {rule : RewriteRule}
     (base : IsBaseRewrite rule) : NoncontextualPremises rule.premises := by
   unfold IsBaseRewrite at base
+  have single : ∀ premise : Premise, isReductionHypothesis premise = false →
+      ∀ {rest : List Premise}, NoncontextualPremises rest → NoncontextualPremises (premise :: rest) := by
+    intro premise
+    induction premise with
+    | freshness condition => exact fun _ _ tail => .freshness tail
+    | relationQuery relation arguments => exact fun _ _ tail => .relationQuery tail
+    | forAll collection parameter body bodyCase =>
+        exact fun head _ tail => .forAll (bodyCase (by simpa [isReductionHypothesis] using head) .nil) tail
+    | congruence source target => intro head; simp [isReductionHypothesis] at head
+    | scopedStep step => intro head; simp [isReductionHypothesis] at head
   generalize rule.premises = premises at base
   induction premises with
   | nil => exact .nil
   | cons premise premises recurse =>
-      have tail := recurse fun other membership => base other (List.mem_cons_of_mem _ membership)
-      have head := base premise (List.mem_cons_self ..)
-      cases premise with
-      | freshness condition => exact .freshness tail
-      | relationQuery relation arguments => exact .relationQuery tail
-      | forAll collection parameter body => exact .forAll tail
-      | congruence source target => simp [isReductionHypothesis] at head
-      | scopedStep step => simp [isReductionHypothesis] at head
+      exact single premise (base premise (List.mem_cons_self ..))
+        (recurse fun other membership => base other (List.mem_cons_of_mem _ membership))
 
 /-- A base contraction: an instance of a base rewrite whose side conditions
 hold, applied at the root. -/

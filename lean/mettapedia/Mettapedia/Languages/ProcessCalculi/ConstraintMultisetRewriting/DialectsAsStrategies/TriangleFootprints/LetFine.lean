@@ -432,27 +432,12 @@ theorem unify_atom_fine (notUnify : ¬ dispatch.executable (.symbol "unify")) {a
           refine fine_argumentBranches_continue
             (fun stopped => stopped.2 (by simp [LetSource.read_symbol])) ?_
           apply fine_argumentsNil
-          apply fine_argumentTail
-          apply fine_append
-          apply fine_argumentBranches_nil
-          apply fine_prepend
-          apply fine_argumentTail
-          apply fine_append
-          apply fine_argumentBranches_nil
-          apply fine_prepend
-          apply fine_argumentTail
-          apply fine_append
-          apply fine_argumentBranches_nil
-          apply fine_prepend
-          apply fine_argumentTail
-          apply fine_append
-          apply fine_argumentBranches_nil
-          apply fine_prepend
-          apply fine_functionAssemble
-          apply fine_append
-          apply fine_functionBranches_nil
-          apply fine_prepend
-          simp only [List.map_cons, List.map_nil, List.append_nil, Completed.argumentPrepend_packet,
+          apply fine_argumentTail_last
+          apply fine_argumentTail_last
+          apply fine_argumentTail_last
+          apply fine_argumentTail_last
+          apply fine_functionAssemble_last
+          simp only [List.map_cons, List.map_nil, Completed.argumentPrepend_packet,
             Completed.functionAssemble, Entry.Value.unpackArguments_packet]
           apply fine_calls_frame
           apply fine_calls_cons
@@ -473,9 +458,7 @@ theorem unify_atom_fine (notUnify : ¬ dispatch.executable (.symbol "unify")) {a
           apply fine_append
           apply fine_calls_nil
           apply fine_prepend
-          apply fine_append
-          apply fine_invocations_nil
-          apply fine_prepend
+          apply fine_append_invocations_last
           refine fine_publish (fun r member => ?_) ?_
           · have inQ : r.1.erase ∈ L := by
               rw [← eraseQ]
@@ -749,23 +732,11 @@ theorem let_fine (notLet : ¬ dispatch.executable (.symbol "let"))
             simp only [Entry.Value.erase_ofAtom] at stoppedB
             exact notStoppedB stoppedB
           apply fine_argumentsNil
-          apply fine_argumentTail
-          apply fine_append
-          apply fine_argumentBranches_nil
-          apply fine_prepend
-          apply fine_argumentTail
-          apply fine_append
-          apply fine_argumentBranches_nil
-          apply fine_prepend
-          apply fine_argumentTail
-          apply fine_append
-          apply fine_argumentBranches_nil
-          apply fine_prepend
-          apply fine_functionAssemble
-          apply fine_append
-          apply fine_functionBranches_nil
-          apply fine_prepend
-          simp only [List.map_cons, List.map_nil, List.append_nil, Completed.argumentPrepend_packet,
+          apply fine_argumentTail_last
+          apply fine_argumentTail_last
+          apply fine_argumentTail_last
+          apply fine_functionAssemble_last
+          simp only [List.map_cons, List.map_nil, Completed.argumentPrepend_packet,
             Completed.functionAssemble, Entry.Value.unpackArguments_packet]
           apply fine_calls_frame
           apply fine_calls_cons
@@ -779,9 +750,7 @@ theorem let_fine (notLet : ¬ dispatch.executable (.symbol "let"))
           apply fine_append
           apply fine_calls_nil
           apply fine_prepend
-          apply fine_append
-          apply fine_invocations_nil
-          apply fine_prepend
+          apply fine_append_invocations_last
           refine fine_publish (fun r member => ?_) ?_
           · have inQ : r.1.erase ∈ L := by
               rw [← eraseQ]

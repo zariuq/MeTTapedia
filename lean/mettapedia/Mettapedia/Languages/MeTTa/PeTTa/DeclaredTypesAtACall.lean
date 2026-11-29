@@ -7,22 +7,23 @@ import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
 /-!
 # Declared types at a call: what they can and cannot change
 
-Both PeTTa hosts run a call of a declared function once for each declared row: the row
+This is the per-row typed-call profile: the row
 delivers each argument (as written to a parameter typed `Atom`, evaluated otherwise), checks
 each guarded argument against its parameter type, runs the body, and checks each answer
 against the result type. A value that fails a check gives no answer and no error.
 `TypedCalls.Protocol` states one row on delivered values (`chainCall`) and the rows together
 (`typedCall`); `TypedCalls.CalleeDemand` adds the delivery (`hostRoute`). Both take the
 evaluator and the untyped call's answers as parameters. This module states what the
-declarations do to the untyped call, whatever machine supplies those two.
+declarations do to the untyped call in that profile, whatever machine supplies those two.
+Grouped PeTTa calls instead share the body across declarations of one reached
+argument occurrence; the per-row results below are not laws of that profile.
 
 * **No new answer value on the same delivered values**
   (`typed_call_adds_no_answer_value`): every answer of the typed call is an answer of the
   untyped call on the values the row was delivered.
 * **At the written call, with no parameter typed `Atom`, no new answer value**
   (`written_call_adds_no_answer_value`).
-* Neither says "declarations only remove answers", and that is false twice over, each
-  measured on both hosts:
+* Neither says "declarations only remove answers" in the per-row profile:
   * distinct rows are alternatives, so an answer can come once for each
     (`rows_can_repeat_an_answer`: `(-> Number Number)` and `(-> $t $t)` answer `(g2 1)` twice);
   * a parameter typed `Atom` receives its argument as written, so the typed call can answer a
@@ -31,11 +32,10 @@ declarations do to the untyped call, whatever machine supplies those two.
 * **A row whose argument guards refuse the values answers nothing, whatever the body**
   (`chainCall_of_refused_arguments`, `typedCall_of_refused_arguments`).
 * **Each row delivers by its own demand** (`each_row_delivers_by_its_own_demand`): with the
-  rows `(-> Atom Atom)` and `(-> Number Number)`, `(h (+ 1 2))` answers `(+ 1 2)` and `3`, as
-  both hosts do. The PeTTa model's rule holds an argument when any row of the name has `Atom`
-  there (`the_model_holds_the_argument_for_every_row`), so on this call it delivers the
-  expression as written only: its rule and the hosts' differ where a name's rows disagree
-  on which parameters are `Atom`, and where they agree the model's one delivery is each
+  rows `(-> Atom Atom)` and `(-> Number Number)`, this profile gives `(h (+ 1 2))` answers
+  `(+ 1 2)` and `3`. The PeTTa surface model holds an argument when any row of the name has `Atom`
+  there (`the_model_holds_the_argument_for_every_row`), so it differs here as well.
+  At an entry where the rows agree, the model's one delivery is each
   row's (`the_model_delivers_as_each_row_where_rows_agree`). On one parameter type the two
   tests agree (`the_model_holds_what_the_protocol_holds`).
 
@@ -105,9 +105,9 @@ theorem written_call_adds_no_answer_value {eval : Atom → Multiset Atom}
     exact Multiset.mem_bind.mpr
       ⟨values, delivered, typed_call_adds_no_answer_value Γ kind inCall⟩
 
-/-- **Distinct rows can repeat an answer**: with the rows `(-> Number Number)` and
-`(-> $t $t)`, the call `(g2 1)` whose body answers `2` once answers `2` twice. Both hosts
-print `(2 2)`. -/
+/-- In the per-row profile, the two rows `(-> Number Number)` and
+`(-> $t $t)` duplicate a singleton answer. Grouping the declarations before
+invoking the body need not agree with this law. -/
 theorem rows_can_repeat_an_answer :
     Multiset.count (Controls.num 2) ((fun _ => {Controls.num 2} : List Atom → Multiset Atom)
         [Controls.num 1]) <

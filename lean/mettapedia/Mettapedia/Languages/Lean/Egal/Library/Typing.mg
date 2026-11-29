@@ -368,3 +368,46 @@ rewrite <- beta 1 (fun x => 1) 0 In_0_1 at 1.
 rewrite L.
 exact beta 1 (fun x => 0) 0 In_0_1.
 Qed.
+
+(** The typing rule for sorts: Sort u is a term of Sort (u + 1). **)
+Theorem LeanSort_In_LeanSort : forall u, nat_p u -> LeanSort u :e LeanSort (ordsucc u).
+let u. assume Hu: nat_p u.
+rewrite LeanSort_S u Hu.
+prove LeanSort u :e LeanUniv u.
+apply nat_inv u Hu.
+- assume H0: u = 0.
+  rewrite H0. rewrite LeanSort_0.
+  exact LeanProp_In_LeanUniv 0 nat_0.
+- assume H1: exists k, nat_p k /\ u = ordsucc k.
+  apply H1. let k. assume Hk: nat_p k /\ u = ordsucc k.
+  apply Hk. assume Hk1: nat_p k. assume Hk2: u = ordsucc k.
+  rewrite Hk2. rewrite LeanSort_S k Hk1.
+  exact LeanUniv_In_S k Hk1.
+Qed.
+
+(** Control: no sort is a term of itself. **)
+Theorem control_sort_not_in_itself : forall u, nat_p u -> LeanSort u /:e LeanSort u.
+let u. assume Hu: nat_p u.
+exact In_irref (LeanSort u).
+Qed.
+
+(** Congruence of application: equal functions applied to equal arguments are equal. **)
+Theorem Lean_app_cong : forall f g x y:set, f = g -> x = y -> f x = g y.
+let f g x y. assume Hfg: f = g. assume Hxy: x = y.
+rewrite Hfg. rewrite Hxy. reflexivity.
+Qed.
+
+(** Control: congruence needs both equations; equal functions alone do not equate the
+    applications at different arguments. **)
+Theorem control_app_cong_needs_arguments : ~ (forall f g x y:set, f = g -> f x = g y).
+assume H: forall f g x y:set, f = g -> f x = g y.
+claim L: (fun z :e 2 => z) 0 = (fun z :e 2 => z) 1.
+{ exact H (fun z :e 2 => z) (fun z :e 2 => z) 0 1 (Lean_eq_refl (fun z :e 2 => z)). }
+claim E0: (fun z :e 2 => z) 0 = 0.
+{ exact beta 2 (fun z => z) 0 In_0_2. }
+claim E1: (fun z :e 2 => z) 1 = 1.
+{ exact beta 2 (fun z => z) 1 In_1_2. }
+apply neq_0_1.
+exact eq_i_tra 0 ((fun z :e 2 => z) 1) 1
+  (eq_i_tra 0 ((fun z :e 2 => z) 0) ((fun z :e 2 => z) 1) (eq_sym_i ((fun z :e 2 => z) 0) 0 E0) L) E1.
+Qed.

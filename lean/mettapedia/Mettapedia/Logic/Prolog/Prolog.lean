@@ -38,6 +38,7 @@ import Mettapedia.Logic.Prolog.ReaderLoadRuntimeRegression
 import Mettapedia.Logic.Prolog.ReaderLoadRuntimeAudit
 import Mettapedia.Logic.Prolog.ReaderUnitAudit
 import Mettapedia.Logic.Prolog.RuntimeControl
+import Mettapedia.Logic.LP.RuntimeScopedCommit
 import Mettapedia.Logic.Prolog.RuntimeControlRegression
 import Mettapedia.Logic.Prolog.RuntimeControlMaterializeSoundness
 import Mettapedia.Logic.Prolog.RuntimeControlBranchInvariant
@@ -140,9 +141,11 @@ Mettapedia.Logic.Prolog.PrologGoal     pattern-level ISO characterization
   still expressing "run g on each element of a list" inside the `PrologEval` inductive.
 - **`EvalOracle`** abstracts `reduceCall` inside the pattern-level
   characterization. It is not an authority used by the canonical runtime.
-- **Cut semantics**: `cutThrown` is caught by `disj`, `findall`, and `once`; in conjunction,
-  g2 runs left-to-right over g1 answers; if a cut is thrown in either g1/g2,
-  current-branch answers are kept and suffix branches are pruned.
+- **Cut semantics**: the typed runtime captures the caller's choice depth on
+  predicate and meta-call entry. Disjunction is transparent to that depth.
+  `Logic.LP.RuntimeScopedCommit` relates these transitions to delimited
+  commitment. The pattern-level `Eval` judgment keeps its historical
+  left-disjunct cut signal for the PeTTa translation and fixtures.
 - **`PrologConjAll`** is a derived `Prop` (not an inductive type), using the pairs witness.
 
 ## References

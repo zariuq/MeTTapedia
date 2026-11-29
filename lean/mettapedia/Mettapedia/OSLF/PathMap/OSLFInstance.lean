@@ -370,7 +370,9 @@ private lemma premiseStep_preserves_find (relEnv : RelationEnv) (lang : Language
     obtain ⟨bPrem, hmerge⟩ := premiseStepWithEnv_relationQuery_mem h_bs
     exact mergeBindings_find_preserved key val h_find hmerge
   | forAll _ _ _ =>
-    simp [premiseStepWithEnv] at h_bs
+    simp only [premiseStepWithEnv] at h_bs
+    rw [(mem_forAllStep_iff.mp h_bs).1]
+    exact h_find
 
 /-- The full foldl chain over premises preserves any initial binding. -/
 private lemma foldl_premises_preserves_find

@@ -156,6 +156,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     letI : VectorOpcodeHandlers := vector
     ∃ after steps bytes, (X86FuelPrefix.fetches steps).run before = .ok () after ∧
       X86StateFrame.Frame (clobbers dst) bytes before after ∧ Writes term map frame agenda trail bytes ∧
+      NativeAgendaFloor.Keeps agenda seed.equations.size bytes ∧
       Answer symbols term trail dst after (unifyTotal problem) ∧ Nonempty (At image after base next) := by
   let : OtherOpcodeHandlers := handlers other extra
   let : VectorOpcodeHandlers := vector
@@ -163,7 +164,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     needed ⟨nc, ec, mc, ac, tc⟩ plan available
   have input : Arrived term map frame agenda trail image base start (exits start exhausted malformed)
       seed.equations.size seed.bindings.size before (.working work) := ⟨seed, rfl, rfl, ⟨point⟩⟩
-  obtain ⟨mid, count, bytes, a, t, result, pureRun, terminal, fetchedRun, framed, effects, _, _, arrived⟩ :=
+  obtain ⟨mid, count, bytes, a, t, result, pureRun, terminal, fetchedRun, framed, effects, kept, _, _, arrived⟩ :=
     NativeSolverRun.fetched other extra vector code.solver space symbols fits input controls
   obtain ⟨observed, simulated, interpreted⟩ := PackedWorklist.run_exact symbols fuel (.working work) _ decoded wordBudget
   obtain rfl := Option.some.inj (simulated.symm.trans pureRun)
@@ -178,7 +179,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     have refuse : At image mid base (NativeSolverImage.finish start + 11) := by cases why <;> exact atNo
     obtain ⟨after, ran, returned, bit, endpoint⟩ := fetched_return other extra vector refuse dst 0 code.refused
     refine ⟨after, count + 2, bytes, X86FuelPrefix.fetches_then count 2 before mid after fetchedRun ran,
-      (framed.trans returned).mono (Finset.Subset.refl _) (by simp), effects, ?_, endpoint⟩
+      (framed.trans returned).mono (Finset.Subset.refl _) (by simp), effects, kept, ?_, endpoint⟩
     rw [← answer]
     exact bit
   | solved terms history =>
@@ -189,7 +190,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       exact exactMeaning
     obtain ⟨after, ran, returned, bit, endpoint⟩ := fetched_return other extra vector atYes dst 1 code.accepted
     refine ⟨after, count + 2, bytes, X86FuelPrefix.fetches_then count 2 before mid after fetchedRun ran,
-      (framed.trans returned).mono (Finset.Subset.refl _) (by simp), effects, ?_, endpoint⟩
+      (framed.trans returned).mono (Finset.Subset.refl _) (by simp), effects, kept, ?_, endpoint⟩
     rw [← answer]
     exact ⟨bit, terms, packed, history, abstractTrail, nativeTerms.preserved returned, nativeTrail.preserved returned, readback, decodedTrail, rfl⟩
 

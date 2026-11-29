@@ -49,6 +49,20 @@ single case analysis:
   gap.
 * `Work` accounting is inherited unchanged; nothing here is a cost
   model beyond what the reference machine already counts.
+
+## References
+
+- J. Launchbury (1993), *"A Natural Semantics for Lazy Evaluation"*, POPL 1993,
+  144–154 (heap-based call-by-need and black-holing).
+- Z. M. Ariola, M. Felleisen, J. Maraist, M. Odersky & P. Wadler (1995),
+  *"A Call-by-Need Lambda Calculus"*, POPL 1995, 233–246.
+- S. L. Peyton Jones (1992), *"Implementing Lazy Functional Languages on Stock
+  Hardware: The Spineless Tagless G-machine"*, JFP 2(2), 127–202 (update
+  frames and black-hole detection).
+- P. Sestoft (1997), *"Deriving a Lazy Abstract Machine"*, JFP 7(3), 231–264.
+- S. Fischer, O. Kiselyov & C.-c. Shan (2009), *"Purely Functional Lazy
+  Non-deterministic Programming"*, ICFP 2009, 11–22 (call-time choice and
+  branch-local memoization).
 -/
 
 namespace Mettapedia.Machines.BranchLocalNeed.NeedCacheLaws
@@ -112,28 +126,10 @@ theorem HeapCellStep.completed_untouched
     (hCompleted : Cache.Completed record.cache) :
     after = some record := by
   cases hStep with
-  | untouched rec => exact hBefore
-  | allocate origin => simp at hBefore
-  | beginEval origin owner =>
-      exfalso
-      rw [Option.some.injEq] at hBefore
-      rw [← hBefore] at hCompleted
-      cases hCompleted
-  | commit origin owner v =>
-      exfalso
-      rw [Option.some.injEq] at hBefore
-      rw [← hBefore] at hCompleted
-      cases hCompleted
-  | commitFault origin owner f =>
-      exfalso
-      rw [Option.some.injEq] at hBefore
-      rw [← hBefore] at hCompleted
-      cases hCompleted
-  | reset origin owner =>
-      exfalso
-      rw [Option.some.injEq] at hBefore
-      rw [← hBefore] at hCompleted
-      cases hCompleted
+  | untouched _ => exact hBefore
+  | allocate _ => simp at hBefore
+  | beginEval _ _ | commit _ _ _ | commitFault _ _ _ | reset _ _ =>
+      cases Option.some.inj hBefore; cases hCompleted
 
 /-! ## Envionment discipline of the step constructors -/
 
@@ -203,6 +199,23 @@ variable
     Machine Origin Local Resume Rule Value StableFault RetryableFault
       Effect}
 
+private theorem branchAlternatives_mem_spec
+    (hCandidate :
+      candidate ∈
+        branchAlternatives machine base cell record owner stack start
+          alternatives) :
+    ∃ index : Nat,
+      candidate.world.path = base.path ++ [index] ∧
+      candidate.world.heap = base.heap.setKnownCache cell record (.evaluating owner) := by
+  induction alternatives generalizing start with
+  | nil => simp [branchAlternatives] at hCandidate
+  | cons _ tail ih =>
+      simp only [branchAlternatives, List.mem_cons] at hCandidate
+      rcases hCandidate with rfl | hTail
+      · exact ⟨start, by simp [finished, recorded, World.record, World.setKnownCache, World.fork],
+          by simp [finished, recorded, World.record, World.setKnownCache, World.fork]⟩
+      · exact ih hTail
+
 /-- Every `branchAlternatives` candidate marks the forced cell as
 `evaluating` under the branch owner: that cell's new record is exactly
 the old record with the cache flipped, nothing else. -/
@@ -213,15 +226,8 @@ theorem branchAlternatives_lookup_cell
           alternatives) :
     candidate.world.heap.lookup cell =
       some { record with cache := Cache.evaluating owner } := by
-  induction alternatives generalizing start candidate with
-  | nil => simp [branchAlternatives] at hCandidate
-  | cons head tail ih =>
-      simp only [branchAlternatives, List.mem_cons] at hCandidate
-      rcases hCandidate with hHead | hTail
-      · subst hHead
-        simp [finished, recorded, World.record, World.setKnownCache,
-          World.fork]
-      · exact ih hTail
+  obtain ⟨_, _, hHeap⟩ := branchAlternatives_mem_spec hCandidate
+  rw [hHeap]; exact Heap.setKnownCache_lookup_same ..
 
 /-- Branch candidates never move any cell other than the forced one:
 their heap at `other` is the base world's heap. -/
@@ -232,16 +238,8 @@ theorem branchAlternatives_lookup_other
           alternatives)
     {other : CellId} (hOther : other ≠ cell) :
     candidate.world.heap.lookup other = base.heap.lookup other := by
-  induction alternatives generalizing start candidate with
-  | nil => simp [branchAlternatives] at hCandidate
-  | cons head tail ih =>
-      simp only [branchAlternatives, List.mem_cons] at hCandidate
-      rcases hCandidate with hHead | hTail
-      · subst hHead
-        simp_all [finished, recorded, World.record,
-          World.setKnownCache, World.fork,
-          Heap.setKnownCache_preserves_other]
-      · exact ih hTail
+  obtain ⟨_, _, hHeap⟩ := branchAlternatives_mem_spec hCandidate
+  rw [hHeap]; exact Heap.setKnownCache_preserves_other _ _ _ hOther
 
 /-- Branch candidates fork the base world by some branch index; their
 world path extends the base path by exactly that one index. -/
@@ -251,17 +249,8 @@ theorem branchAlternatives_path
         branchAlternatives machine base cell record owner stack start
           alternatives) :
     ∃ index : Nat, candidate.world.path = base.path ++ [index] := by
-  induction alternatives generalizing start candidate with
-  | nil => simp [branchAlternatives] at hCandidate
-  | cons head tail ih =>
-      simp only [branchAlternatives, List.mem_cons] at hCandidate
-      rcases hCandidate with hHead | hTail
-      · subst hHead
-        exact
-          ⟨start, by
-            simp [finished, recorded, World.record,
-              World.setKnownCache, World.fork]⟩
-      · exact ih hTail
+  obtain ⟨index, hPath, _⟩ := branchAlternatives_mem_spec hCandidate
+  exact ⟨index, hPath⟩
 
 end BranchAlternatives
 
@@ -343,6 +332,126 @@ else. -/
       world.heap.setKnownCache cell record state :=
   rfl
 
+/-- World-level effect classification of one small step of `NeedReference`:
+every step either leaves heap and path unchanged, forks one branch while
+marking a suspended cell as `evaluating`, allocates a single fresh cell, or
+commits/resets an owner-matched `evaluating` cell. All heap-lifecycle,
+path-monotonicity, and birth-location laws are corollaries of this single
+exhaustive classification. -/
+private inductive StepWorldTransition
+    (before after : World Origin Rule Value StableFault RetryableFault Effect) : Prop where
+  | noop : after.heap = before.heap → after.path = before.path → StepWorldTransition before after
+  | forkBeginEval (forced : CellId) (o : Origin) (owner : EvaluatorId) (index : Nat) :
+      before.heap.lookup forced = some ⟨o, .suspended⟩ →
+      after.path = before.path ++ [index] →
+      after.heap.lookup forced = some ⟨o, .evaluating owner⟩ →
+      (∀ other, other ≠ forced → after.heap.lookup other = before.heap.lookup other) →
+      StepWorldTransition before after
+  | allocate (origin : Origin) (generation : Nat)
+      (worldNext : World Origin Rule Value StableFault RetryableFault Effect) (fresh : CellId) :
+      before.allocate? origin generation = some (worldNext, fresh) →
+      after.heap = worldNext.heap → after.path = worldNext.path →
+      StepWorldTransition before after
+  | commitUpdate (target : CellId) (o : Origin) (owner : EvaluatorId) (c' : Cache Value StableFault) :
+      before.heap.lookup target = some ⟨o, .evaluating owner⟩ →
+      (c' = .suspended ∨ (∃ v, c' = .value v) ∨ (∃ f, c' = .stableFault f)) →
+      after.heap = before.heap.setKnownCache target ⟨o, .evaluating owner⟩ c' →
+      after.path = before.path →
+      StepWorldTransition before after
+
+private theorem step_world_transition
+    (spec : Spec Origin Local Resume Rule Value StableFault RetryableFault Effect)
+    {machine next : Machine Origin Local Resume Rule Value StableFault RetryableFault Effect}
+    (hNext : next ∈ step spec machine) :
+    StepWorldTransition machine.world next.world := by
+  rcases machine with ⟨world, control, work⟩
+  cases control with
+  | halted _ => simp [step] at hNext
+  | force forcedCell stack =>
+      cases hL : world.heap.lookup forcedCell with
+      | none =>
+          simp only [step, hL, List.mem_singleton] at hNext; subst next
+          exact .noop (by simp) (by simp)
+      | some record =>
+          obtain ⟨o, c⟩ := record
+          cases c with
+          | suspended =>
+              cases hAlts : spec.alternatives o with
+              | nil =>
+                  simp only [step, hL, hAlts, List.mem_singleton] at hNext; subst next
+                  exact .noop (by simp) (by simp)
+              | cons head tail =>
+                  simp only [step, hL, hAlts] at hNext
+                  obtain ⟨index, hPath⟩ := branchAlternatives_path hNext
+                  exact .forkBeginEval forcedCell o world.nextEvaluator index hL hPath
+                    (branchAlternatives_lookup_cell hNext) (fun _ hNe => branchAlternatives_lookup_other hNext hNe)
+          | evaluating _ | value _ | stableFault _ =>
+              simp only [step, hL, List.mem_singleton] at hNext; subst next
+              exact .noop (by simp) (by simp)
+  | run state stack =>
+      cases hAction : spec.action state with
+      | done _ | demand _ _ | perform _ _ =>
+          simp only [step, hAction, List.mem_singleton] at hNext; subst next
+          exact .noop (by simp) (by simp)
+      | allocate origin resume =>
+          cases hAlloc : world.allocate? origin with
+          | none =>
+              simp only [step, hAction, hAlloc, List.mem_singleton] at hNext; subst next
+              exact .noop (by simp) (by simp)
+          | some wf =>
+              obtain ⟨worldNext, fresh⟩ := wf
+              simp only [step, hAction, hAlloc, List.mem_singleton] at hNext; subst next
+              exact .allocate origin 0 worldNext fresh hAlloc rfl rfl
+      | resample source resume =>
+          cases hSource : world.heap.lookup source with
+          | none =>
+              simp only [step, hAction, hSource, List.mem_singleton] at hNext; subst next
+              exact .noop (by simp) (by simp)
+          | some srcRec =>
+              cases hAlloc : world.allocate? srcRec.origin (source.generation + 1) with
+              | none =>
+                  simp only [step, hAction, hSource, hAlloc, List.mem_singleton] at hNext; subst next
+                  exact .noop (by simp) (by simp)
+              | some wf =>
+                  obtain ⟨worldNext, fresh⟩ := wf
+                  simp only [step, hAction, hSource, hAlloc, List.mem_singleton] at hNext; subst next
+                  exact .allocate srcRec.origin (source.generation + 1) worldNext fresh hAlloc rfl rfl
+  | returned outcome stack =>
+      cases stack with
+      | nil =>
+          simp only [step, List.mem_singleton] at hNext; subst next
+          exact .noop (by simp) (by simp)
+      | cons frame rest =>
+          cases frame with
+          | resume _ =>
+              simp only [step, List.mem_singleton] at hNext; subst next
+              exact .noop (by simp) (by simp)
+          | commit commitCell owner =>
+              cases hL : world.heap.lookup commitCell with
+              | none =>
+                  simp only [step, hL, List.mem_singleton] at hNext; subst next
+                  exact .noop (by simp) (by simp)
+              | some record =>
+                  obtain ⟨o, c⟩ := record
+                  cases c with
+                  | evaluating actual =>
+                      by_cases hOwner : actual = owner
+                      · cases outcome with
+                        | value v =>
+                            simp only [step, hL, dif_pos hOwner, List.mem_singleton] at hNext; subst next
+                            exact .commitUpdate commitCell o actual (.value v) hL (.inr (.inl ⟨v, rfl⟩)) rfl rfl
+                        | stableFault f =>
+                            simp only [step, hL, dif_pos hOwner, List.mem_singleton] at hNext; subst next
+                            exact .commitUpdate commitCell o actual (.stableFault f) hL (.inr (.inr ⟨f, rfl⟩)) rfl rfl
+                        | retryableFault _ =>
+                            simp only [step, hL, dif_pos hOwner, List.mem_singleton] at hNext; subst next
+                            exact .commitUpdate commitCell o actual .suspended hL (.inl rfl) (by simp) (by simp)
+                      · simp only [step, hL, dif_neg hOwner, List.mem_singleton] at hNext; subst next
+                        exact .noop (by simp) (by simp)
+                  | suspended | value _ | stableFault _ =>
+                      simp only [step, hL, List.mem_singleton] at hNext; subst next
+                      exact .noop (by simp) (by simp)
+
 /-- **Lifecycle of one step.**  Every cell of the heap descends through
 `HeapCellStep` when the machine takes one small step.  This case analysis supplies the
 cell lifecycle used by the cache, origin and production laws. The retained-root
@@ -358,217 +467,26 @@ theorem step_cellMove
     (hNext : next ∈ step spec machine) (cell : CellId) :
     HeapCellStep (machine.world.heap.lookup cell)
       (next.world.heap.lookup cell) := by
-  rcases machine with ⟨world, control, work⟩
-  cases control with
-  | halted outcome =>
-      simp [step] at hNext
-  | force forcedCell stack =>
-      cases hL : world.heap.lookup forcedCell with
-      | none =>
-          simp only [step, hL, List.mem_singleton] at hNext
-          subst next
-          exact cellMove_of_heap_eq (by simp) cell
-      | some record =>
-          obtain ⟨o, c⟩ := record
-          cases c with
-          | suspended =>
-              cases hAlts : spec.alternatives o with
-              | nil =>
-                  simp only [step, hL, hAlts, List.mem_singleton] at hNext
-                  subst next
-                  exact cellMove_of_heap_eq (by simp) cell
-              | cons head tail =>
-                  simp only [step, hL, hAlts] at hNext
-                  by_cases hSame : cell = forcedCell
-                  · subst cell
-                    rw [hL, branchAlternatives_lookup_cell hNext]
-                    exact .beginEval o world.nextEvaluator
-                  · rw [branchAlternatives_lookup_other hNext hSame]
-                    exact .untouched _
-          | evaluating owner =>
-              simp only [step, hL, List.mem_singleton] at hNext
-              subst next
-              exact cellMove_of_heap_eq (by simp) cell
-          | value value =>
-              simp only [step, hL, List.mem_singleton] at hNext
-              subst next
-              exact cellMove_of_heap_eq (by simp) cell
-          | stableFault fault =>
-              simp only [step, hL, List.mem_singleton] at hNext
-              subst next
-              exact cellMove_of_heap_eq (by simp) cell
-  | run state stack =>
-      cases hAction : spec.action state with
-      | done outcome =>
-          simp only [step, hAction, List.mem_singleton] at hNext
-          subst next
-          exact cellMove_of_heap_eq (by simp) cell
-      | demand forcedCell resume =>
-          simp only [step, hAction, List.mem_singleton] at hNext
-          subst next
-          exact cellMove_of_heap_eq (by simp) cell
-      | allocate origin resume =>
-          cases hAlloc : world.allocate? origin with
-          | none =>
-              simp only [step, hAction, hAlloc, List.mem_singleton] at hNext
-              subst next
-              exact cellMove_of_heap_eq (by simp) cell
-          | some worldFresh =>
-              obtain ⟨worldNext, fresh⟩ := worldFresh
-              simp only [step, hAction, hAlloc, List.mem_singleton] at hNext
-              subst next
-              by_cases hSame : cell = fresh
-              · subst fresh
-                rw [allocate_fresh_absent hAlloc]
-                show
-                  HeapCellStep none (worldNext.heap.lookup cell)
-                rw [World.allocate?_lookup_same hAlloc]
-                exact .allocate origin
-              · show
-                  HeapCellStep (world.heap.lookup cell)
-                    (worldNext.heap.lookup cell)
-                rw [World.allocate?_preserves_other hAlloc hSame]
-                exact .untouched _
-      | resample source resume =>
-          cases hSource : world.heap.lookup source with
-          | none =>
-              simp only [step, hAction, hSource, List.mem_singleton] at hNext
-              subst next
-              exact cellMove_of_heap_eq (by simp) cell
-          | some sourceRecord =>
-              cases hAlloc :
-                  world.allocate? sourceRecord.origin
-                    (source.generation + 1) with
-              | none =>
-                  simp only [step, hAction, hSource, hAlloc,
-                    List.mem_singleton] at hNext
-                  subst next
-                  exact cellMove_of_heap_eq (by simp) cell
-              | some worldFresh =>
-                  obtain ⟨worldNext, fresh⟩ := worldFresh
-                  simp only [step, hAction, hSource, hAlloc,
-                    List.mem_singleton] at hNext
-                  subst next
-                  by_cases hSame : cell = fresh
-                  · subst fresh
-                    rw [allocate_fresh_absent hAlloc]
-                    show
-                      HeapCellStep none (worldNext.heap.lookup cell)
-                    rw [World.allocate?_lookup_same hAlloc]
-                    exact .allocate sourceRecord.origin
-                  · show
-                      HeapCellStep (world.heap.lookup cell)
-                        (worldNext.heap.lookup cell)
-                    rw [World.allocate?_preserves_other hAlloc hSame]
-                    exact .untouched _
-      | perform effect nextLocal =>
-          simp only [step, hAction, List.mem_singleton] at hNext
-          subst next
-          exact cellMove_of_heap_eq (by simp [recorded_heap]) cell
-  | returned outcome stack =>
-      cases stack with
-      | nil =>
-          simp only [step, List.mem_singleton] at hNext
-          subst next
-          exact cellMove_of_heap_eq (by simp) cell
-      | cons frame rest =>
-          cases frame with
-          | resume token =>
-              simp only [step, List.mem_singleton] at hNext
-              subst next
-              exact cellMove_of_heap_eq (by simp) cell
-          | commit commitCell owner =>
-              cases hL : world.heap.lookup commitCell with
-              | none =>
-                  simp only [step, hL, List.mem_singleton] at hNext
-                  subst next
-                  exact
-                    cellMove_of_heap_eq (by simp) cell
-              | some record =>
-                  obtain ⟨o, c⟩ := record
-                  cases c with
-                  | evaluating actual =>
-                      by_cases hOwner : actual = owner
-                      · cases outcome with
-                        | value v =>
-                            simp only [step, hL, dif_pos hOwner,
-                              List.mem_singleton] at hNext
-                            subst next
-                            by_cases hSame : cell = commitCell
-                            · subst cell
-                              rw [hL]
-                              show HeapCellStep _
-                                ((world.heap.setKnownCache commitCell
-                                    ⟨o, .evaluating actual⟩
-                                    (.value v)).lookup
-                                  commitCell)
-                              rw [Heap.setKnownCache_lookup_same]
-                              exact .commit o actual v
-                            · show HeapCellStep _
-                                ((world.heap.setKnownCache commitCell
-                                    ⟨o, .evaluating actual⟩
-                                    (.value v)).lookup
-                                  cell)
-                              rw
-                                [Heap.setKnownCache_preserves_other
-                                  _ _ _ hSame]
-                              exact .untouched _
-                        | stableFault f =>
-                            simp only [step, hL, dif_pos hOwner,
-                              List.mem_singleton] at hNext
-                            subst next
-                            by_cases hSame : cell = commitCell
-                            · subst cell
-                              rw [hL]
-                              show HeapCellStep _
-                                ((world.heap.setKnownCache commitCell
-                                    ⟨o, .evaluating actual⟩
-                                    (.stableFault f)).lookup
-                                  commitCell)
-                              rw [Heap.setKnownCache_lookup_same]
-                              exact .commitFault o actual f
-                            · show HeapCellStep _
-                                ((world.heap.setKnownCache commitCell
-                                    ⟨o, .evaluating actual⟩
-                                    (.stableFault f)).lookup
-                                  cell)
-                              rw
-                                [Heap.setKnownCache_preserves_other
-                                  _ _ _ hSame]
-                              exact .untouched _
-                        | retryableFault reason =>
-                            simp only [step, hL, dif_pos hOwner,
-                              List.mem_singleton] at hNext
-                            subst next
-                            by_cases hSame : cell = commitCell
-                            · subst cell
-                              rw [hL]
-                              show HeapCellStep _
-                                ((world.heap.setKnownCache commitCell
-                                    ⟨o, .evaluating actual⟩
-                                    .suspended).lookup
-                                  commitCell)
-                              rw [Heap.setKnownCache_lookup_same]
-                              exact .reset o actual
-                            · show HeapCellStep _
-                                ((world.heap.setKnownCache commitCell
-                                    ⟨o, .evaluating actual⟩
-                                    .suspended).lookup
-                                  cell)
-                              rw
-                                [Heap.setKnownCache_preserves_other
-                                  _ _ _ hSame]
-                              exact .untouched _
-                      · simp only [step, hL, dif_neg hOwner,
-                          List.mem_singleton] at hNext
-                        subst next
-                        exact
-                          cellMove_of_heap_eq (by simp) cell
-                  | _ =>
-                      simp only [step, hL, List.mem_singleton] at hNext
-                      subst next
-                      exact
-                        cellMove_of_heap_eq (by simp) cell
+  cases step_world_transition spec hNext with
+  | noop hHeap _ => exact cellMove_of_heap_eq hHeap cell
+  | forkBeginEval forced o owner _ hBefore _ hAfter hOther =>
+      by_cases hSame : cell = forced
+      · subst cell; rw [hBefore, hAfter]; exact .beginEval o owner
+      · rw [hOther cell hSame]; exact .untouched _
+  | allocate origin _ _ fresh hAlloc hHeap _ =>
+      rw [hHeap]
+      by_cases hSame : cell = fresh
+      · subst fresh; rw [allocate_fresh_absent hAlloc, World.allocate?_lookup_same hAlloc]; exact .allocate origin
+      · rw [World.allocate?_preserves_other hAlloc hSame]; exact .untouched _
+  | commitUpdate target o owner c' hBefore hKind hHeap _ =>
+      rw [hHeap]
+      by_cases hSame : cell = target
+      · subst cell; rw [hBefore, Heap.setKnownCache_lookup_same]
+        rcases hKind with rfl | ⟨v, rfl⟩ | ⟨f, rfl⟩
+        · exact .reset o owner
+        · exact .commit o owner v
+        · exact .commitFault o owner f
+      · rw [Heap.setKnownCache_preserves_other _ _ _ hSame]; exact .untouched _
 
 /-! ## The four laws -/
 
@@ -915,139 +833,10 @@ theorem step_path_extends
         Effect)
     (hNext : next ∈ step spec machine) :
     PathExtends machine.world.path next.world.path := by
-  rcases machine with ⟨world, control, work⟩
-  cases control with
-  | halted outcome => simp [step] at hNext
-  | force forcedCell stack =>
-      cases hL : world.heap.lookup forcedCell with
-      | none =>
-          simp only [step, hL, List.mem_singleton] at hNext
-          subst next
-          exact ⟨[], by simp [retryMachine]⟩
-      | some record =>
-          obtain ⟨o, c⟩ := record
-          cases c with
-          | suspended =>
-              cases hAlts : spec.alternatives o with
-              | nil =>
-                  simp only [step, hL, hAlts, List.mem_singleton] at hNext
-                  subst next
-                  exact ⟨[], by simp⟩
-              | cons head tail =>
-                  simp only [step, hL, hAlts] at hNext
-                  obtain ⟨index, hPath⟩ := branchAlternatives_path hNext
-                  exact ⟨[index], by simpa using hPath⟩
-          | evaluating owner =>
-              simp only [step, hL, List.mem_singleton] at hNext
-              subst next
-              exact ⟨[], by simp⟩
-          | value value =>
-              simp only [step, hL, List.mem_singleton] at hNext
-              subst next
-              exact ⟨[], by simp⟩
-          | stableFault fault =>
-              simp only [step, hL, List.mem_singleton] at hNext
-              subst next
-              exact ⟨[], by simp⟩
-  | run state stack =>
-      cases hAction : spec.action state with
-      | done outcome =>
-          simp only [step, hAction, List.mem_singleton] at hNext
-          subst next
-          exact ⟨[], by simp⟩
-      | demand forcedCell resume =>
-          simp only [step, hAction, List.mem_singleton] at hNext
-          subst next
-          exact ⟨[], by simp⟩
-      | allocate origin resume =>
-          cases hAlloc : world.allocate? origin with
-          | none =>
-              simp only [step, hAction, hAlloc, List.mem_singleton] at hNext
-              subst next
-              exact ⟨[], by simp⟩
-          | some worldFresh =>
-              obtain ⟨worldNext, fresh⟩ := worldFresh
-              simp only [step, hAction, hAlloc, List.mem_singleton] at hNext
-              subst next
-              refine ⟨[], ?_⟩
-              show worldNext.path = world.path ++ []
-              rw [World.allocate?_path hAlloc]
-              simp
-      | resample source resume =>
-          cases hSource : world.heap.lookup source with
-          | none =>
-              simp only [step, hAction, hSource, List.mem_singleton] at hNext
-              subst next
-              exact ⟨[], by simp⟩
-          | some sourceRecord =>
-              cases hAlloc :
-                  world.allocate? sourceRecord.origin
-                    (source.generation + 1) with
-              | none =>
-                  simp only [step, hAction, hSource, hAlloc,
-                    List.mem_singleton] at hNext
-                  subst next
-                  exact ⟨[], by simp⟩
-              | some worldFresh =>
-                  obtain ⟨worldNext, fresh⟩ := worldFresh
-                  simp only [step, hAction, hSource, hAlloc,
-                    List.mem_singleton] at hNext
-                  subst next
-                  refine ⟨[], ?_⟩
-                  show worldNext.path = world.path ++ []
-                  rw [World.allocate?_path hAlloc]
-                  simp
-      | perform effect nextLocal =>
-          simp only [step, hAction, List.mem_singleton] at hNext
-          subst next
-          exact ⟨[], by simp⟩
-  | returned outcome stack =>
-      cases stack with
-      | nil =>
-          simp only [step, List.mem_singleton] at hNext
-          subst next
-          exact ⟨[], by simp⟩
-      | cons frame rest =>
-          cases frame with
-          | resume token =>
-              simp only [step, List.mem_singleton] at hNext
-              subst next
-              exact ⟨[], by simp⟩
-          | commit commitCell owner =>
-              cases hL : world.heap.lookup commitCell with
-              | none =>
-                  simp only [step, hL, List.mem_singleton] at hNext
-                  subst next
-                  exact ⟨[], by simp⟩
-              | some record =>
-                  obtain ⟨o, c⟩ := record
-                  cases c with
-                  | evaluating actual =>
-                      by_cases hOwner : actual = owner
-                      · cases outcome with
-                        | value v =>
-                            simp only [step, hL, dif_pos hOwner,
-                              List.mem_singleton] at hNext
-                            subst next
-                            exact ⟨[], by simp⟩
-                        | stableFault f =>
-                            simp only [step, hL, dif_pos hOwner,
-                              List.mem_singleton] at hNext
-                            subst next
-                            exact ⟨[], by simp⟩
-                        | retryableFault reason =>
-                            simp only [step, hL, dif_pos hOwner,
-                              List.mem_singleton] at hNext
-                            subst next
-                            exact ⟨[], by simp⟩
-                      · simp only [step, hL, dif_neg hOwner,
-                          List.mem_singleton] at hNext
-                        subst next
-                        exact ⟨[], by simp⟩
-                  | _ =>
-                      simp only [step, hL, List.mem_singleton] at hNext
-                      subst next
-                      exact ⟨[], by simp⟩
+  cases step_world_transition spec hNext with
+  | noop _ hPath | commitUpdate _ _ _ _ _ _ _ hPath => exact ⟨[], by simp [hPath]⟩
+  | forkBeginEval _ _ _ index _ hPath _ _ => exact ⟨[index], hPath⟩
+  | allocate _ _ _ _ hAlloc _ hPath => exact ⟨[], by simp [hPath, World.allocate?_path hAlloc]⟩
 
 /-- **Paths only extend, transitively.** -/
 theorem steps_path_extends
@@ -1066,7 +855,7 @@ theorem steps_path_extends
         (step_path_extends spec _ _ (hNext.mem spec)).trans ih
 
 /-- **New cells are born at the allocating machine's location.**  A cell
-machine's current world path. -/
+allocated during a small step carries the allocating machine's current world path. -/
 theorem step_new_cell_birth
     (spec :
       Spec Origin Local Resume Rule Value StableFault RetryableFault
@@ -1079,192 +868,22 @@ theorem step_new_cell_birth
     (hAbsent : machine.world.heap.lookup cell = none)
     (hPresent : (next.world.heap.lookup cell).isSome) :
     cell.birth = machine.world.path := by
-  rcases machine with ⟨world, control, work⟩
-  cases control with
-  | halted outcome => simp [step] at hNext
-  | force forcedCell stack =>
-      cases hL : world.heap.lookup forcedCell with
-      | none =>
-          simp only [step, hL, List.mem_singleton] at hNext
-          subst next
-          simp [hAbsent] at hPresent
-      | some record =>
-          obtain ⟨o, c⟩ := record
-          cases c with
-          | suspended =>
-              cases hAlts : spec.alternatives o with
-              | nil =>
-                  simp only [step, hL, hAlts, List.mem_singleton] at hNext
-                  subst next
-                  simp [hAbsent] at hPresent
-              | cons head tail =>
-                  simp only [step, hL, hAlts] at hNext
-                  by_cases hSame : cell = forcedCell
-                  · subst cell
-                    simp [hL] at hAbsent
-                  · rw [branchAlternatives_lookup_other hNext hSame]
-                      at hPresent
-                    rw [hAbsent] at hPresent
-                    simp at hPresent
-          | evaluating owner =>
-              simp only [step, hL, List.mem_singleton] at hNext
-              subst next
-              simp [hAbsent] at hPresent
-          | value value =>
-              simp only [step, hL, List.mem_singleton] at hNext
-              subst next
-              simp [hAbsent] at hPresent
-          | stableFault fault =>
-              simp only [step, hL, List.mem_singleton] at hNext
-              subst next
-              simp [hAbsent] at hPresent
-  | run state stack =>
-      cases hAction : spec.action state with
-      | done outcome =>
-          simp only [step, hAction, List.mem_singleton] at hNext
-          subst next
-          simp [hAbsent] at hPresent
-      | demand forcedCell resume =>
-          simp only [step, hAction, List.mem_singleton] at hNext
-          subst next
-          simp [hAbsent] at hPresent
-      | allocate origin resume =>
-          cases hAlloc : world.allocate? origin with
-          | none =>
-              simp only [step, hAction, hAlloc, List.mem_singleton] at hNext
-              subst next
-              simp [hAbsent] at hPresent
-          | some worldFresh =>
-              obtain ⟨worldNext, fresh⟩ := worldFresh
-              simp only [step, hAction, hAlloc, List.mem_singleton] at hNext
-              subst next
-              by_cases hSame : cell = fresh
-              · subst fresh
-                have hFresh := World.allocate?_fresh_cell hAlloc
-                rw [hFresh]
-                rfl
-              · simp only [finished_world] at hPresent
-                rw
-                  [World.allocate?_preserves_other hAlloc hSame] at hPresent
-                rw [hAbsent] at hPresent
-                simp at hPresent
-      | resample source resume =>
-          cases hSource : world.heap.lookup source with
-          | none =>
-              simp only [step, hAction, hSource, List.mem_singleton] at hNext
-              subst next
-              simp [hAbsent] at hPresent
-          | some sourceRecord =>
-              cases hAlloc :
-                  world.allocate? sourceRecord.origin
-                    (source.generation + 1) with
-              | none =>
-                  simp only [step, hAction, hSource, hAlloc,
-                    List.mem_singleton] at hNext
-                  subst next
-                  simp [hAbsent] at hPresent
-              | some worldFresh =>
-                  obtain ⟨worldNext, fresh⟩ := worldFresh
-                  simp only [step, hAction, hSource, hAlloc,
-                    List.mem_singleton] at hNext
-                  subst next
-                  by_cases hSame : cell = fresh
-                  · subst fresh
-                    have hFresh := World.allocate?_fresh_cell hAlloc
-                    rw [hFresh]
-                    rfl
-                  · simp only [finished_world, recorded_heap] at hPresent
-                    rw [World.allocate?_preserves_other hAlloc hSame]
-                      at hPresent
-                    rw [hAbsent] at hPresent
-                    simp at hPresent
-      | perform effect nextLocal =>
-          simp only [step, hAction, List.mem_singleton] at hNext
-          subst next
-          simp [hAbsent] at hPresent
-  | returned outcome stack =>
-      cases stack with
-      | nil =>
-          simp only [step, List.mem_singleton] at hNext
-          subst next
-          simp [hAbsent] at hPresent
-      | cons frame rest =>
-          cases frame with
-          | resume token =>
-              simp only [step, List.mem_singleton] at hNext
-              subst next
-              simp [hAbsent] at hPresent
-          | commit commitCell owner =>
-              cases hL : world.heap.lookup commitCell with
-              | none =>
-                  simp only [step, hL, List.mem_singleton] at hNext
-                  subst next
-                  simp [hAbsent] at hPresent
-              | some record =>
-                  obtain ⟨o, c⟩ := record
-                  cases c with
-                  | evaluating actual =>
-                      by_cases hOwner : actual = owner
-                      · cases outcome with
-                        | value v =>
-                            simp only [step, hL, dif_pos hOwner,
-                              List.mem_singleton] at hNext
-                            subst next
-                            by_cases hSame : cell = commitCell
-                            · subst cell
-                              rw [hL] at hAbsent
-                              simp at hAbsent
-                            · simp only [finished_world, recorded_heap,
-                                World.setKnownCache_heap] at hPresent
-                              rw [Heap.setKnownCache_preserves_other _ _ _
-                                  hSame] at hPresent
-                              rw [hAbsent] at hPresent
-                              simp at hPresent
-                        | stableFault f =>
-                            simp only [step, hL, dif_pos hOwner,
-                              List.mem_singleton] at hNext
-                            subst next
-                            by_cases hSame : cell = commitCell
-                            · subst cell
-                              rw [hL] at hAbsent
-                              simp at hAbsent
-                            · simp only [finished_world, recorded_heap,
-                                World.setKnownCache_heap] at hPresent
-                              rw [Heap.setKnownCache_preserves_other _ _ _
-                                  hSame] at hPresent
-                              rw [hAbsent] at hPresent
-                              simp at hPresent
-                        | retryableFault reason =>
-                            simp only [step, hL, dif_pos hOwner,
-                              List.mem_singleton] at hNext
-                            subst next
-                            by_cases hSame : cell = commitCell
-                            · subst cell
-                              rw [hL] at hAbsent
-                              simp at hAbsent
-                            · simp only [retryMachine_world_eq,
-                                recorded_heap,
-                                World.setKnownCache_heap] at hPresent
-                              rw [Heap.setKnownCache_preserves_other _ _ _
-                                  hSame] at hPresent
-                              rw [hAbsent] at hPresent
-                              simp at hPresent
-                      · simp only [step, hL, dif_neg hOwner,
-                          List.mem_singleton] at hNext
-                        subst next
-                        simp [hAbsent] at hPresent
-                  | suspended =>
-                      simp only [step, hL, List.mem_singleton] at hNext
-                      subst next
-                      simp [hAbsent] at hPresent
-                  | value value =>
-                      simp only [step, hL, List.mem_singleton] at hNext
-                      subst next
-                      simp [hAbsent] at hPresent
-                  | stableFault fault =>
-                      simp only [step, hL, List.mem_singleton] at hNext
-                      subst next
-                      simp [hAbsent] at hPresent
+  cases step_world_transition spec hNext with
+  | noop hHeap _ => simp [hHeap, hAbsent] at hPresent
+  | forkBeginEval forced _ _ _ hBefore _ _ hOther =>
+      by_cases hSame : cell = forced
+      · subst cell; simp [hBefore] at hAbsent
+      · simp [hOther cell hSame, hAbsent] at hPresent
+  | allocate _ _ _ fresh hAlloc hHeap _ =>
+      rw [hHeap] at hPresent
+      by_cases hSame : cell = fresh
+      · subst fresh; rw [World.allocate?_fresh_cell hAlloc]; rfl
+      · simp [World.allocate?_preserves_other hAlloc hSame, hAbsent] at hPresent
+  | commitUpdate target _ _ _ hBefore _ hHeap _ =>
+      rw [hHeap] at hPresent
+      by_cases hSame : cell = target
+      · subst cell; simp [hBefore] at hAbsent
+      · simp [Heap.setKnownCache_preserves_other _ _ _ hSame, hAbsent] at hPresent
 
 /-- **Lineage births stay below the lineage.**  Every fresh cell's birth
 is at or below the starting machine's path. -/
@@ -1528,52 +1147,45 @@ theorem completedReceipt?_witness
     CompletedReceiptWitness machine receipt := by
   rcases machine with ⟨world, control, work⟩
   cases control with
-  | halted outcome => simp [completedReceipt?, completedObservation?] at classified
-  | run state stack => simp [completedReceipt?, completedObservation?] at classified
+  | halted _ | run _ _ => simp [completedReceipt?, completedObservation?] at classified
   | force cell stack =>
       cases found : world.heap.lookup cell with
       | none => simp [completedReceipt?, completedObservation?, found] at classified
       | some record =>
           rcases record with ⟨origin, cache⟩
           cases cache with
-          | suspended => simp [completedReceipt?, completedObservation?, found] at classified
-          | evaluating owner => simp [completedReceipt?, completedObservation?, found] at classified
+          | suspended | evaluating _ => simp [completedReceipt?, completedObservation?, found] at classified
           | value value =>
               simp only [completedReceipt?, completedObservation?, found, Option.map_some, Option.some.injEq] at classified
-              subst receipt
-              exact .deliveryValue cell stack origin value rfl found
+              subst receipt; exact .deliveryValue cell stack origin value rfl found
           | stableFault fault =>
               simp only [completedReceipt?, completedObservation?, found, Option.map_some, Option.some.injEq] at classified
-              subst receipt
-              exact .deliveryFault cell stack origin fault rfl found
+              subst receipt; exact .deliveryFault cell stack origin fault rfl found
   | returned outcome stack =>
       cases stack with
       | nil => simp [completedReceipt?, completedObservation?] at classified
       | cons frame rest =>
           cases frame with
-          | resume token => simp [completedReceipt?, completedObservation?] at classified
+          | resume _ => simp [completedReceipt?, completedObservation?] at classified
           | commit cell owner =>
               cases found : world.heap.lookup cell with
               | none => simp [completedReceipt?, completedObservation?, found] at classified
               | some record =>
                   rcases record with ⟨origin, cache⟩
                   cases cache with
-                  | suspended => simp [completedReceipt?, completedObservation?, found] at classified
-                  | value value => simp [completedReceipt?, completedObservation?, found] at classified
-                  | stableFault fault => simp [completedReceipt?, completedObservation?, found] at classified
+                  | suspended | value _ | stableFault _ =>
+                      simp [completedReceipt?, completedObservation?, found] at classified
                   | evaluating actual =>
                       by_cases same : actual = owner
                       · subst actual
                         cases outcome with
-                        | retryableFault reason => simp [completedReceipt?, completedObservation?, found] at classified
+                        | retryableFault _ => simp [completedReceipt?, completedObservation?, found] at classified
                         | value value =>
                             simp [completedReceipt?, completedObservation?, found] at classified
-                            subst receipt
-                            exact .productionValue cell owner rest origin value rfl found
+                            subst receipt; exact .productionValue cell owner rest origin value rfl found
                         | stableFault fault =>
                             simp [completedReceipt?, completedObservation?, found] at classified
-                            subst receipt
-                            exact .productionFault cell owner rest origin fault rfl found
+                            subst receipt; exact .productionFault cell owner rest origin fault rfl found
                       · simp [completedReceipt?, completedObservation?, found, same] at classified
 
 theorem completedReceipt?_iff
@@ -1650,20 +1262,15 @@ theorem CompletedReceiptWitness.production_completes_cache
     ∃ record : CellRecord Origin Value StableFault,
       next.world.heap.lookup receipt.cell = some record ∧ Cache.Completed record.cache := by
   cases witness with
-  | deliveryValue => simp [completedReceipt] at production
-  | deliveryFault => simp [completedReceipt] at production
-  | productionValue cell owner rest origin value control owned =>
-      simp [step, control, owned] at successor
-      subst next
-      refine ⟨⟨origin, .value value⟩, ?_, .value value⟩
-      simp [finished, recorded, World.record, World.setKnownCache, ReceiptGraph.append,
-        completedReceipt]
-  | productionFault cell owner rest origin fault control owned =>
-      simp [step, control, owned] at successor
-      subst next
-      refine ⟨⟨origin, .stableFault fault⟩, ?_, .stableFault fault⟩
-      simp [finished, recorded, World.record, World.setKnownCache, ReceiptGraph.append,
-        completedReceipt]
+  | deliveryValue | deliveryFault => simp [completedReceipt] at production
+  | productionValue _ _ _ origin value control owned =>
+      simp [step, control, owned] at successor; subst next
+      exact ⟨⟨origin, .value value⟩, by simp [finished, recorded, World.record, World.setKnownCache,
+        ReceiptGraph.append, completedReceipt], .value value⟩
+  | productionFault _ _ _ origin fault control owned =>
+      simp [step, control, owned] at successor; subst next
+      exact ⟨⟨origin, .stableFault fault⟩, by simp [finished, recorded, World.record, World.setKnownCache,
+        ReceiptGraph.append, completedReceipt], .stableFault fault⟩
 
 theorem CompletedReceiptWitness.stable_outcome
     {machine : Machine Origin Local Resume Rule Value StableFault RetryableFault Effect}
@@ -1691,20 +1298,11 @@ theorem completed_cache_forbids_production
     {receipt : CompletedReceipt Value StableFault RetryableFault}
     (classified : completedReceipt? machine = some receipt) (same : receipt.cell = cell) :
     receipt.kind ≠ .production := by
-  have witness := completedReceipt?_witness machine receipt classified
-  cases witness <;> simp only [completedReceipt] at same ⊢
-  · simp
-  · simp
-  · subst cell
-    rename_i owned
-    rw [owned, Option.some.injEq] at cached
-    subst record
-    cases completed
-  · subst cell
-    rename_i owned
-    rw [owned, Option.some.injEq] at cached
-    subst record
-    cases completed
+  cases completedReceipt?_witness machine receipt classified with
+  | deliveryValue | deliveryFault => simp [completedReceipt]
+  | productionValue _ _ _ _ _ _ owned | productionFault _ _ _ _ _ _ owned =>
+      simp only [completedReceipt] at same; subst cell
+      rw [owned, Option.some.injEq] at cached; subst record; cases completed
 
 /-- Forced-once preservation also preserves the production attribution
 boundary through arbitrary authentic execution paths. -/

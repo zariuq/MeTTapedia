@@ -1,3 +1,4 @@
+import Mettapedia.Languages.MeTTa.HE.Spec.ScopedArgumentPlans
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TriangleFootprints.IfTypedCondition
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TriangleFootprints.DeclaredErrors
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TriangleFootprints.EveryRunFinishesW
@@ -122,44 +123,13 @@ theorem closedTypes_of_declarations {atoms : List Atom} (closed : ClosedDeclarat
 /-- A closed atom is fixed by every renaming of type variables. -/
 theorem rename_closed (rename : String → String) (atom : Atom) (closed : TypeSubst.typeVars atom = []) :
     renameTypeVars rename atom = atom := by
-  induction atom using Atom.rec (motive_2 := fun atoms =>
-      TypeSubst.typeVarsList atoms = [] → atoms.map (renameTypeVars rename) = atoms) with
-  | symbol name => simp [renameTypeVars]
-  | var name => simp [TypeSubst.typeVars] at closed
-  | grounded value => simp [renameTypeVars]
-  | expression atoms ih =>
-      simp only [TypeSubst.typeVars] at closed
-      simp [renameTypeVars, ih closed]
-  | nil => rfl
-  | cons head tail headIH tailIH =>
-      rename_i closedList
-      simp only [TypeSubst.typeVarsList, List.append_eq_nil_iff] at closedList
-      simp [headIH closedList.1, tailIH closedList.2]
+  exact Completed.rename_closed rename atom closed
 
 /-- **Fresh variants of closed types are the types themselves.** -/
 theorem variants_closed_iff {avoid : List String} {sources targets : List Atom}
     (closed : ∀ T ∈ sources, TypeSubst.typeVars T = []) :
     ArgumentAlphaVariantsRel avoid sources targets ↔ targets = sources := by
-  constructor
-  · intro variants
-    induction variants with
-    | nil => rfl
-    | cons variant _ ih =>
-        obtain ⟨rename, _, renamed, _⟩ := variant
-        rw [ih (fun T member => closed T (List.mem_cons_of_mem _ member)), renamed,
-          rename_closed rename _ (closed _ List.mem_cons_self)]
-  · intro same
-    rw [same]
-    clear same
-    induction sources generalizing avoid with
-    | nil => exact .nil avoid
-    | cons source rest ih =>
-        have sourceClosed := closed source List.mem_cons_self
-        refine .cons ⟨id, Function.injective_id, (rename_closed id source sourceClosed).symm, ?_⟩
-          (ih (fun T member => closed T (List.mem_cons_of_mem _ member)))
-        intro name member
-        rw [sourceClosed] at member
-        cases member
+  exact Completed.variants_closed_iff closed
 
 /-- **On a space with closed stored types, the raw and the scoped lookups are equal**, for every
 protected scope. -/

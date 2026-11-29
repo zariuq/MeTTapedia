@@ -73,6 +73,27 @@ def eval : Body Local World → Local → Success Local World Result →
         (fun t alternatives w => eval next t success alternatives saved w)
         failure failure world
 
+/-- A delimiter is represented by the depth of the caller's alternatives in
+a newest-first choice stack. -/
+def retainBottom {Choice : Type*} (depth : Nat) (choices : List Choice) : List Choice :=
+  choices.drop (choices.length - depth)
+
+theorem retainBottom_append {Choice : Type*} (newer older : List Choice) :
+    retainBottom older.length (newer ++ older) = older := by
+  simp [retainBottom]
+
+/-- The stack implementation of commit works for any interpretation of the
+retained alternatives as a failure continuation, including world effects on
+resumption. -/
+theorem eval_commit_stack {Choice : Type*} (body : Body Local World) (value : Local)
+    (success : Success Local World Result) (resume : List Choice → Failure World Result)
+    (newer older : List Choice) (world : World) :
+    eval (.commit body) value success (resume (newer ++ older)) (resume older) world =
+      eval body value success
+        (resume (retainBottom older.length (newer ++ older))) (resume older) world := by
+  rw [retainBottom_append]
+  rfl
+
 /-- Sequencing preserves existing inner delimiters. In particular it appends
 to a scope's caller continuation, not to the body inside that scope. -/
 def andThen : Body Local World → Body Local World → Body Local World

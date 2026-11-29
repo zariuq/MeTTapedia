@@ -10,6 +10,15 @@ The four allocation communications preserve every supplied frame occurrence,
 retain the allocator, and deliver the exact issued seed to the supplied client.
 These finite paths belong to the existing equation-saturated authored theory;
 their step counts do not rely on the separate handwritten reduction relation.
+
+## References
+
+- L. G. Meredith and M. Radestock, *A Reflective Higher-Order Calculus*,
+  ENTCS 141(5):49–67, 2005.
+- R. Milner, *The Polyadic π-Calculus: A Tutorial*, Logic and Algebra of
+  Specification, Springer, 1993.
+- S. Lybech, *Encodability and Separation for a Reflective Higher-Order
+  Calculus*, JLAMP 128, 2022.
 -/
 
 set_option autoImplicit false
@@ -43,7 +52,8 @@ private theorem infrastructure_typed (activity : Activity []) :
   Activity.header_typed (RhoUnaryWorld.initial ([] : Ctx sig)).world activity
 
 private theorem infrastructure_safe (activity : Activity []) :
-    (infrastructure activity).Safe := Activity.header_safe (RhoUnaryWorld.initial ([] : Ctx sig)).world activity
+    (infrastructure activity).Safe :=
+  Activity.header_safe (RhoUnaryWorld.initial ([] : Ctx sig)).world activity
 
 private noncomputable def client (body : Code 1) : Header := .input allocatorReply.term body.term
 
@@ -69,99 +79,46 @@ private noncomputable def issued (body : Code 1) (seed : Nat) (frame : List Head
   [infrastructure (.reply seed), infrastructure (.token (seed + 1)),
     infrastructure .allocatorReady, client body] ++ frame
 
+private theorem mem_append_all {P : Header → Prop} {front frame : List Header}
+    (hfront : ∀ head ∈ front, P head) (hframe : ∀ head ∈ frame, P head) :
+    ∀ head ∈ front ++ frame, P head :=
+  fun head member => (List.mem_append.mp member).elim (hfront head) (hframe head)
+
 private theorem start_typed (body : Code 1) (seed : Nat) (frame : List Header)
     (typed : ∀ head ∈ frame, head.Typed rhoAtomicNameContext) :
-    ∀ head ∈ start body seed frame, head.Typed rhoAtomicNameContext := by
-  intro head member
-  simp only [start, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with (rfl | rfl | rfl | rfl) | member
-  · exact infrastructure_typed _
-  · exact client_typed _
-  · exact infrastructure_typed _
-  · exact infrastructure_typed _
-  · exact typed head member
+    ∀ head ∈ start body seed frame, head.Typed rhoAtomicNameContext :=
+  mem_append_all (by simp [infrastructure_typed, client_typed]) typed
 
 private theorem start_safe (body : Code 1) (seed : Nat) (frame : List Header)
-    (safe : ∀ head ∈ frame, head.Safe) : ∀ head ∈ start body seed frame, head.Safe := by
-  intro head member
-  simp only [start, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with (rfl | rfl | rfl | rfl) | member
-  · exact infrastructure_safe _
-  · exact client_safe _
-  · exact infrastructure_safe _
-  · exact infrastructure_safe _
-  · exact safe head member
+    (safe : ∀ head ∈ frame, head.Safe) : ∀ head ∈ start body seed frame, head.Safe :=
+  mem_append_all (by simp [infrastructure_safe, client_safe]) safe
 
 private theorem requestSent_typed (body : Code 1) (seed : Nat) (frame : List Header)
     (typed : ∀ head ∈ frame, head.Typed rhoAtomicNameContext) :
-    ∀ head ∈ requestSent body seed frame, head.Typed rhoAtomicNameContext := by
-  intro head member
-  simp only [requestSent, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with (rfl | rfl | rfl | rfl | rfl) | member
-  · exact infrastructure_typed _
-  · exact infrastructure_typed _
-  · exact infrastructure_typed _
-  · exact client_typed _
-  · exact infrastructure_typed _
-  · exact typed head member
+    ∀ head ∈ requestSent body seed frame, head.Typed rhoAtomicNameContext :=
+  mem_append_all (by simp [infrastructure_typed, client_typed]) typed
 
 private theorem requestSent_safe (body : Code 1) (seed : Nat) (frame : List Header)
-    (safe : ∀ head ∈ frame, head.Safe) : ∀ head ∈ requestSent body seed frame, head.Safe := by
-  intro head member
-  simp only [requestSent, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with (rfl | rfl | rfl | rfl | rfl) | member
-  · exact infrastructure_safe _
-  · exact infrastructure_safe _
-  · exact infrastructure_safe _
-  · exact client_safe _
-  · exact infrastructure_safe _
-  · exact safe head member
+    (safe : ∀ head ∈ frame, head.Safe) : ∀ head ∈ requestSent body seed frame, head.Safe :=
+  mem_append_all (by simp [infrastructure_safe, client_safe]) safe
 
 private theorem rearmed_typed (body : Code 1) (seed : Nat) (frame : List Header)
     (typed : ∀ head ∈ frame, head.Typed rhoAtomicNameContext) :
-    ∀ head ∈ rearmed body seed frame, head.Typed rhoAtomicNameContext := by
-  intro head member
-  simp only [rearmed, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with (rfl | rfl | rfl | rfl) | member
-  · exact infrastructure_typed _
-  · exact infrastructure_typed _
-  · exact client_typed _
-  · exact infrastructure_typed _
-  · exact typed head member
+    ∀ head ∈ rearmed body seed frame, head.Typed rhoAtomicNameContext :=
+  mem_append_all (by simp [infrastructure_typed, client_typed]) typed
 
 private theorem rearmed_safe (body : Code 1) (seed : Nat) (frame : List Header)
-    (safe : ∀ head ∈ frame, head.Safe) : ∀ head ∈ rearmed body seed frame, head.Safe := by
-  intro head member
-  simp only [rearmed, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with (rfl | rfl | rfl | rfl) | member
-  · exact infrastructure_safe _
-  · exact infrastructure_safe _
-  · exact client_safe _
-  · exact infrastructure_safe _
-  · exact safe head member
+    (safe : ∀ head ∈ frame, head.Safe) : ∀ head ∈ rearmed body seed frame, head.Safe :=
+  mem_append_all (by simp [infrastructure_safe, client_safe]) safe
 
 private theorem issued_typed (body : Code 1) (seed : Nat) (frame : List Header)
     (typed : ∀ head ∈ frame, head.Typed rhoAtomicNameContext) :
-    ∀ head ∈ issued body seed frame, head.Typed rhoAtomicNameContext := by
-  intro head member
-  simp only [issued, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with (rfl | rfl | rfl | rfl) | member
-  · exact infrastructure_typed _
-  · exact infrastructure_typed _
-  · exact infrastructure_typed _
-  · exact client_typed _
-  · exact typed head member
+    ∀ head ∈ issued body seed frame, head.Typed rhoAtomicNameContext :=
+  mem_append_all (by simp [infrastructure_typed, client_typed]) typed
 
 private theorem issued_safe (body : Code 1) (seed : Nat) (frame : List Header)
-    (safe : ∀ head ∈ frame, head.Safe) : ∀ head ∈ issued body seed frame, head.Safe := by
-  intro head member
-  simp only [issued, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with (rfl | rfl | rfl | rfl) | member
-  · exact infrastructure_safe _
-  · exact infrastructure_safe _
-  · exact infrastructure_safe _
-  · exact client_safe _
-  · exact safe head member
+    (safe : ∀ head ∈ frame, head.Safe) : ∀ head ∈ issued body seed frame, head.Safe :=
+  mem_append_all (by simp [infrastructure_safe, client_safe]) safe
 
 private noncomputable def requestSelection (body : Code 1) (seed : Nat) (frame : List Header) :
     Selection (start body seed frame) where
@@ -260,6 +217,34 @@ noncomputable def deliveredProcess (body : Code 1) (seed : Nat) (frame : List He
     (issued_typed body seed frame typed) (issued_safe body seed frame safe)
     (replySelection body seed frame)
 
+/-- Common 4-step authored allocation path between any structurally congruent
+start and delivery representatives. -/
+private theorem allocation_path_between (body : Code 1) (seed : Nat) (frame : List Header)
+    (typed : ∀ head ∈ frame, head.Typed rhoAtomicNameContext)
+    (safe : ∀ head ∈ frame, head.Safe) (before after : TargetProcess)
+    (hStart : StructuralCongruence before.1 (HeaderInversion.parallel (start body seed frame)))
+    (hEnd : StructuralCongruence (replySelection body seed frame).contractum after.1) :
+    ∃ path : ExecutionPath Target before after, path.length = 4 := by
+  let pReq := HeaderExecution.headerProcess (requestSent body seed frame)
+    (requestSent_typed body seed frame typed) (requestSent_safe body seed frame safe)
+  let pRearm := HeaderExecution.headerProcess (rearmed body seed frame)
+    (rearmed_typed body seed frame typed) (rearmed_safe body seed frame safe)
+  let pIss := HeaderExecution.headerProcess (issued body seed frame)
+    (issued_typed body seed frame typed) (issued_safe body seed frame safe)
+  have s1 := HeaderExecution.supplied_selection_step (start body seed frame)
+    (start_typed body seed frame typed) (start_safe body seed frame safe)
+    (requestSelection body seed frame) before pReq hStart (request_endpoint body seed frame)
+  have s2 := HeaderExecution.supplied_selection_step (requestSent body seed frame)
+    (requestSent_typed body seed frame typed) (requestSent_safe body seed frame safe)
+    (rearmSelection body seed frame) pReq pRearm (.refl _) (.alpha _ _ (rearm_endpoint body seed frame))
+  have s3 := HeaderExecution.supplied_selection_step (rearmed body seed frame)
+    (rearmed_typed body seed frame typed) (rearmed_safe body seed frame safe)
+    (tokenSelection body seed frame) pRearm pIss (.refl _) (token_endpoint body seed frame)
+  have s4 := HeaderExecution.supplied_selection_step (issued body seed frame)
+    (issued_typed body seed frame typed) (issued_safe body seed frame safe)
+    (replySelection body seed frame) pIss after (.refl _) hEnd
+  exact ⟨.cons ⟨s1⟩ (.cons ⟨s2⟩ (.cons ⟨s3⟩ (.cons ⟨s4⟩ (.refl _)))), rfl⟩
+
 /-- One selected allocation has four actual authored receipts, including
 the client's seed receipt. All frame occurrences remain present literally. -/
 theorem allocation_block (body : Code 1) (seed : Nat) (frame : List Header)
@@ -268,35 +253,8 @@ theorem allocation_block (body : Code 1) (seed : Nat) (frame : List Header)
     ∃ path : ExecutionPath Target
       (HeaderExecution.headerProcess (start body seed frame)
         (start_typed body seed frame typed) (start_safe body seed frame safe))
-      (deliveredProcess body seed frame typed safe), path.length = 4 := by
-  have first := HeaderExecution.supplied_selection_step (start body seed frame)
-    (start_typed body seed frame typed) (start_safe body seed frame safe)
-    (requestSelection body seed frame)
-    (HeaderExecution.headerProcess (start body seed frame)
-      (start_typed body seed frame typed) (start_safe body seed frame safe))
-    (HeaderExecution.headerProcess (requestSent body seed frame)
-      (requestSent_typed body seed frame typed) (requestSent_safe body seed frame safe))
-    (.refl _) (request_endpoint body seed frame)
-  have second := HeaderExecution.supplied_selection_step (requestSent body seed frame)
-    (requestSent_typed body seed frame typed) (requestSent_safe body seed frame safe)
-    (rearmSelection body seed frame)
-    (HeaderExecution.headerProcess (requestSent body seed frame)
-      (requestSent_typed body seed frame typed) (requestSent_safe body seed frame safe))
-    (HeaderExecution.headerProcess (rearmed body seed frame)
-      (rearmed_typed body seed frame typed) (rearmed_safe body seed frame safe))
-    (.refl _) (.alpha _ _ (rearm_endpoint body seed frame))
-  have third := HeaderExecution.supplied_selection_step (rearmed body seed frame)
-    (rearmed_typed body seed frame typed) (rearmed_safe body seed frame safe)
-    (tokenSelection body seed frame)
-    (HeaderExecution.headerProcess (rearmed body seed frame)
-      (rearmed_typed body seed frame typed) (rearmed_safe body seed frame safe))
-    (HeaderExecution.headerProcess (issued body seed frame)
-      (issued_typed body seed frame typed) (issued_safe body seed frame safe))
-    (.refl _) (token_endpoint body seed frame)
-  have fourth := HeaderExecution.selection_step (issued body seed frame)
-    (issued_typed body seed frame typed) (issued_safe body seed frame safe)
-    (replySelection body seed frame)
-  exact ⟨.cons ⟨first⟩ (.cons ⟨second⟩ (.cons ⟨third⟩ (.cons ⟨fourth⟩ (.refl _)))), rfl⟩
+      (deliveredProcess body seed frame typed safe), path.length = 4 :=
+  allocation_path_between body seed frame typed safe _ _ (.refl _) (.refl _)
 
 /-- The literal guest reservation is accompanied by the same service and
 token. The frame is an occurrence list, so repeated headers remain repeated. -/
@@ -312,19 +270,12 @@ def delivery (body : Code 1) (seed : Nat) (frame : List Header) : Pattern :=
     stateToken allocatorState (seed + 1)] ++ frame.map Header.pattern)
 
 private theorem reservation_equation (body : Code 1) (seed : Nat) (frame : List Header) :
-    StructuralCongruence (reservation body seed frame) (HeaderInversion.parallel (start body seed frame)) := by
-  exact Context.par_flatten_head _ _
+    StructuralCongruence (reservation body seed frame) (HeaderInversion.parallel (start body seed frame)) :=
+  Context.par_flatten_head _ _
 
 private theorem delivery_equation (body : Code 1) (seed : Nat) (frame : List Header) :
-    StructuralCongruence (replySelection body seed frame).contractum (delivery body seed frame) := by
-  apply StructuralCongruence.par_perm
-  change (semanticCommSubst body.term (seedCode seed) ::
-    stateToken allocatorState (seed + 1) :: server allocatorSelf allocatorState allocatorRequest ::
-      frame.map Header.pattern).Perm
-    (semanticCommSubst body.term (seedCode seed) ::
-      server allocatorSelf allocatorState allocatorRequest :: stateToken allocatorState (seed + 1) ::
-      frame.map Header.pattern)
-  exact List.Perm.cons _ (List.Perm.swap _ _ _)
+    StructuralCongruence (replySelection body seed frame).contractum (delivery body seed frame) :=
+  StructuralCongruence.par_perm _ _ (List.Perm.cons _ (List.Perm.swap _ _ _))
 
 /-- Any independently supplied sorted representatives of the reservation
 and delivery are linked by these four concrete authored communications. -/
@@ -333,37 +284,10 @@ theorem reservation_path (body : Code 1) (seed : Nat) (frame : List Header)
     (safe : ∀ head ∈ frame, head.Safe) (before after : TargetProcess)
     (sourceEquation : StructuralCongruence before.1 (reservation body seed frame))
     (targetEquation : StructuralCongruence (delivery body seed frame) after.1) :
-    ∃ path : ExecutionPath Target before after, path.length = 4 := by
-  have first := HeaderExecution.supplied_selection_step (start body seed frame)
-    (start_typed body seed frame typed) (start_safe body seed frame safe)
-    (requestSelection body seed frame) before
-    (HeaderExecution.headerProcess (requestSent body seed frame)
-      (requestSent_typed body seed frame typed) (requestSent_safe body seed frame safe))
+    ∃ path : ExecutionPath Target before after, path.length = 4 :=
+  allocation_path_between body seed frame typed safe before after
     (.trans _ _ _ sourceEquation (reservation_equation body seed frame))
-    (request_endpoint body seed frame)
-  have second := HeaderExecution.supplied_selection_step (requestSent body seed frame)
-    (requestSent_typed body seed frame typed) (requestSent_safe body seed frame safe)
-    (rearmSelection body seed frame)
-    (HeaderExecution.headerProcess (requestSent body seed frame)
-      (requestSent_typed body seed frame typed) (requestSent_safe body seed frame safe))
-    (HeaderExecution.headerProcess (rearmed body seed frame)
-      (rearmed_typed body seed frame typed) (rearmed_safe body seed frame safe))
-    (.refl _) (.alpha _ _ (rearm_endpoint body seed frame))
-  have third := HeaderExecution.supplied_selection_step (rearmed body seed frame)
-    (rearmed_typed body seed frame typed) (rearmed_safe body seed frame safe)
-    (tokenSelection body seed frame)
-    (HeaderExecution.headerProcess (rearmed body seed frame)
-      (rearmed_typed body seed frame typed) (rearmed_safe body seed frame safe))
-    (HeaderExecution.headerProcess (issued body seed frame)
-      (issued_typed body seed frame typed) (issued_safe body seed frame safe))
-    (.refl _) (token_endpoint body seed frame)
-  have fourth := HeaderExecution.supplied_selection_step (issued body seed frame)
-    (issued_typed body seed frame typed) (issued_safe body seed frame safe)
-    (replySelection body seed frame)
-    (HeaderExecution.headerProcess (issued body seed frame)
-      (issued_typed body seed frame typed) (issued_safe body seed frame safe)) after
-    (.refl _) (.trans _ _ _ (delivery_equation body seed frame) targetEquation)
-  exact ⟨.cons ⟨first⟩ (.cons ⟨second⟩ (.cons ⟨third⟩ (.cons ⟨fourth⟩ (.refl _)))), rfl⟩
+    (.trans _ _ _ (delivery_equation body seed frame) targetEquation)
 
 /-- Compiling a source private binder determines both endpoints of the
 authored four-step allocation block, including the same next cursor token. -/
@@ -379,12 +303,10 @@ theorem private_scope_path {Γ : Ctx sig} {body : Proc (.nm :: Γ)}
   rw [closeWorld_lift_ground] at afterEq
   have received : semanticCommSubst bodyCode.term (seedCode seed) = after.term := by
     simpa only [semanticCommSubst, seedCode_normalized, allocatedName] using substituted
-  refine ⟨Code.reserve bodyCode, after, by simp [compile, nu, compiled], afterEq, ?_⟩
-  apply reservation_path bodyCode seed [] (by simp) (by simp)
-    (runtimeProcess (Code.reserve bodyCode) seed) (runtimeProcess after (seed + 1))
-  · exact .refl _
-  · simp only [delivery, List.map_nil, List.append_nil, received]
-    exact .refl _
+  refine ⟨Code.reserve bodyCode, after, by simp [compile, nu, compiled], afterEq,
+    reservation_path bodyCode seed [] (by simp) (by simp) _ _ (.refl _) ?_⟩
+  simp only [delivery, List.map_nil, List.append_nil, received]
+  exact .refl _
 
 /-- Nested private binders compose their actual implementation receipts.
 The two contexts receive consecutive, distinct allocator seeds. -/
@@ -399,11 +321,9 @@ theorem nested_private_scope_path {Γ : Ctx sig} {body : Proc (.nm :: .nm :: Γ)
     private_scope_path (.nu guarded) world seed
   obtain ⟨middle', after, middleEq', afterEq, second, secondCount⟩ :=
     private_scope_path guarded (allocatedWorld world seed) (seed + 1)
-  have same : middle = middle' := Option.some.inj (middleEq.symm.trans middleEq')
-  subst middle'
-  refine ⟨before, after, beforeEq, afterEq, first.append second, ?_⟩
-  exact (Route.length_append first second).trans
-    (show first.length + second.length = 8 by rw [firstCount, secondCount])
+  cases Option.some.inj (middleEq.symm.trans middleEq')
+  exact ⟨before, after, beforeEq, afterEq, first.append second,
+    (Route.length_append first second).trans (by rw [firstCount, secondCount])⟩
 
 /-- The installed guest server is actual guarded core code with the
 supplied payload-dependent handler and the same live allocation service. -/
@@ -418,8 +338,7 @@ def installedRuntimeProcess (channel : NameValue 0) (self : Nat) (body : Code 1)
         (.cons (.output allocatorState.typed (seedCode_typed rhoAtomicNameContext cursor)) .nil)))
   · have guestSafe := idle_safe (seedChannel rhoAtomicNameContext self) channel.channel body.handler
     change binderSafeAt "NQuote" 0 (GuardedReplication.idle (allocatedName self) channel.term body.term) = true at guestSafe
-    simp only [server, stateToken, send, binderSafeAt,
-      binderSafeListAt, guestSafe,
+    simp only [server, stateToken, send, binderSafeAt, binderSafeListAt, guestSafe,
       idle_safe allocatorSelf allocatorRequest (allocationHandler allocatorState),
       allocatorState.safe, seedCode_safe, Bool.and_self]
 
@@ -439,14 +358,11 @@ theorem persistent_install_path {Γ : Ctx sig} (channel : Name Γ)
     ordinaryEq handlerEq storedEq
   let waiting := waitingServer (evalName world channel) handler stored
   refine ⟨Code.reserve waiting, ordinary,
-    by simp [waiting, compile, rep, inp1, handlerEq, storedEq], ordinaryEq, ?_⟩
-  apply reservation_path waiting seed [] (by simp) (by simp)
-    (runtimeProcess (Code.reserve waiting) seed)
-    (installedRuntimeProcess (evalName world channel) seed ordinary (seed + 1))
-  · exact .refl _
-  · dsimp only [delivery, waiting]
-    rw [server_install_received _ seed ordinary handler stored handlerSame storedSame]
-    exact .refl _
+    by simp [waiting, compile, rep, inp1, handlerEq, storedEq], ordinaryEq,
+    reservation_path waiting seed [] (by simp) (by simp) _ _ (.refl _) ?_⟩
+  dsimp only [delivery, waiting]
+  rw [server_install_received _ seed ordinary handler stored handlerSame storedSame]
+  exact .refl _
 
 private noncomputable def persistentInput (channel self : Nat) (body : Code 1) : Header :=
   .input (allocatedName channel) (RhoScopedServers.parallel [
@@ -475,23 +391,23 @@ private noncomputable def persistentHeads (channel self : Nat) (body : Code 1)
 
 private theorem persistentHeads_typed (channel self : Nat) (body : Code 1) (datum : Nat)
     (frame : List Header) (typed : ∀ head ∈ frame, head.Typed rhoAtomicNameContext) :
-    ∀ head ∈ persistentHeads channel self body datum frame, head.Typed rhoAtomicNameContext := by
-  intro head member
-  simp only [persistentHeads, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with (rfl | rfl) | member
-  · exact ⟨(NameValue.allocated channel : NameValue 0).typed, seedCode_typed rhoAtomicNameContext datum⟩
-  · exact persistentInput_typed channel self body
-  · exact typed head member
+    ∀ head ∈ persistentHeads channel self body datum frame, head.Typed rhoAtomicNameContext :=
+  mem_append_all (by
+    intro _ hm
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
+    rcases hm with rfl | rfl
+    · exact ⟨(NameValue.allocated channel : NameValue 0).typed, seedCode_typed rhoAtomicNameContext datum⟩
+    · exact persistentInput_typed channel self body) typed
 
 private theorem persistentHeads_safe (channel self : Nat) (body : Code 1) (datum : Nat)
     (frame : List Header) (safe : ∀ head ∈ frame, head.Safe) :
-    ∀ head ∈ persistentHeads channel self body datum frame, head.Safe := by
-  intro head member
-  simp only [persistentHeads, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with (rfl | rfl) | member
-  · exact ⟨(NameValue.allocated channel : NameValue 0).safe, seedCode_safe datum 0⟩
-  · exact persistentInput_safe channel self body
-  · exact safe head member
+    ∀ head ∈ persistentHeads channel self body datum frame, head.Safe :=
+  mem_append_all (by
+    intro _ hm
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
+    rcases hm with rfl | rfl
+    · exact ⟨(NameValue.allocated channel : NameValue 0).safe, seedCode_safe datum 0⟩
+    · exact persistentInput_safe channel self body) safe
 
 private noncomputable def persistentSelection (channel self : Nat) (body : Code 1)
     (datum : Nat) (frame : List Header) : Selection (persistentHeads channel self body datum frame) where
@@ -524,26 +440,18 @@ private def framedProcess (guest : TargetProcess) (frame : List Header)
   have guestFormed := (ParameterizedRewriteSystem.process_iff _ _).mp guest.2
   refine ⟨RhoScopedServers.parallel (guest.1 :: frame.map Header.pattern),
     (ParameterizedRewriteSystem.process_iff _ _).mpr ⟨?_, ?_⟩⟩
-  · apply ProcWellSorted.parallel
-    apply ProcListWellSorted.cons guestFormed.1
-    apply procListWellSorted_iff_forall_mem.mpr
-    intro pattern member
-    obtain ⟨head, belongs, rfl⟩ := List.mem_map.mp member
-    exact Header.pattern_typed (typed head belongs)
+  · exact .parallel (.cons guestFormed.1 <| procListWellSorted_iff_forall_mem.mpr fun _ m =>
+      let ⟨head, belongs, eq⟩ := List.mem_map.mp m; eq ▸ Header.pattern_typed (typed head belongs))
   · change binderSafeListAt "NQuote" 0 (guest.1 :: frame.map Header.pattern) = true
-    apply (binderSafeListAt_eq_true_iff _ _ _).mpr
-    intro pattern member
-    rcases List.mem_cons.mp member with rfl | member
-    · exact guestFormed.2
-    · obtain ⟨head, belongs, rfl⟩ := List.mem_map.mp member
-      exact Header.pattern_safe (safe head belongs)
+    exact (binderSafeListAt_eq_true_iff _ _ _).mpr fun _ m =>
+      (List.mem_cons.mp m).elim (· ▸ guestFormed.2) fun hm =>
+        let ⟨head, belongs, eq⟩ := List.mem_map.mp hm; eq ▸ Header.pattern_safe (safe head belongs)
 
 private theorem primitive_step_after (before after : TargetProcess) {target : Pattern}
     (firing : DerivedContextualStep.RhoStep before.1 target)
-    (equation : StructuralCongruence target after.1) : Target.Step before after := by
-  let contractum := ParameterizedRewriteSystem.stepTarget before firing
-  exact ParameterizedRewriteSystem.step_iff.mpr ⟨before, contractum, rfl, firing,
-    (ParameterizedRewriteSystem.equations_iff_structuralCongruence contractum after).mpr equation⟩
+    (equation : StructuralCongruence target after.1) : Target.Step before after :=
+  ParameterizedRewriteSystem.step_iff.mpr ⟨before, ParameterizedRewriteSystem.stepTarget before firing,
+    rfl, firing, (ParameterizedRewriteSystem.equations_iff_structuralCongruence _ after).mpr equation⟩
 
 def persistentInvocation (channel self : Nat) (body : Code 1) (datum : Nat)
     (frame : List Header) : Pattern :=
@@ -571,16 +479,15 @@ theorem persistent_path (channel self : Nat) (body : Code 1) (datum : Nat)
     have released := request_received (seedChannel rhoAtomicNameContext self)
       (seedChannel rhoAtomicNameContext channel) body.handler (seedCode datum)
     dsimp only [seedChannel, Code.handler] at released
-    rw [released]
-    exact .refl _
+    rw [released]; exact .refl _
   have first := HeaderExecution.supplied_selection_step (persistentHeads channel self body datum frame)
     (persistentHeads_typed channel self body datum frame typed)
     (persistentHeads_safe channel self body datum frame safe)
     (persistentSelection channel self body datum frame) before middle sourceEquation firstEndpoint
-  have secondFiring := DerivedContextualStep.RhoStep.par (frame.map Header.pattern)
-    ⟨1, rearm_authored (seedChannel rhoAtomicNameContext self)
-      (seedChannel rhoAtomicNameContext channel) body.handler (seedCode datum)⟩
-  have second : Target.Step middle after := primitive_step_after middle after secondFiring
+  have second : Target.Step middle after := primitive_step_after middle after
+    (DerivedContextualStep.RhoStep.par (frame.map Header.pattern)
+      ⟨1, rearm_authored (seedChannel rhoAtomicNameContext self)
+        (seedChannel rhoAtomicNameContext channel) body.handler (seedCode datum)⟩)
     (.trans _ _ _ (Context.par_flatten_head _ _) targetEquation)
   exact ⟨.cons ⟨first⟩ (.cons ⟨second⟩ (.refl _)), rfl⟩
 

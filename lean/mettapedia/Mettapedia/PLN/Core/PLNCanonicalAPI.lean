@@ -115,17 +115,18 @@ open Mettapedia.PLN.Bridges.Languages
 This module proves composite statements that run through several PLN layers at
 once:
 
-- interval semantics for world-model queries (Bayes normal and exact
-  intervals, Walley IDM) and their width/credibility identities;
+- interval semantics for world-model queries (Bayes normal and exact credible
+  intervals, Walley imprecise Dirichlet model) and their width/credibility
+  identities;
 - selector, WM rewrite, query equivalence and OSLF threshold transport,
-  packaged as end-to-end bundles for an arbitrary interval semantics;
+  packaged as end-to-end bundles uniformly over `WMIntervalSemantics`;
 - mixed extensional/intensional (ASSOC/PAT) threshold atoms under
   Solomonoff-linked intensional score models;
-- event-calculus threshold endpoints;
+- event-calculus and temporal-hypercube threshold endpoints;
 - an index of the derived Bayesian-network rules and their exactness matrix.
 
 It is not an interface layer: every declaration here has content, and
-statements from other modules are referenced by their own names.  The evidence
+statements from other modules are referenced by their own names. The evidence
 carriers, observation contracts, readouts, rules and world models these
 theorems compose are owned by `Mettapedia.PLN.Evidence`,
 `Mettapedia.PLN.TruthValues`, `Mettapedia.PLN.RuleFamilies` and
@@ -134,264 +135,315 @@ theorems compose are owned by `Mettapedia.PLN.Evidence`,
 The logical-induction belief/process and planner-shadow statements are
 experimental overlays; no intuitionistic or stronger-than-Henkin HOL
 completeness claim is made here.
+
+## References
+
+- Goertzel, Iklé, Goertzel & Heljakka, *Probabilistic Logic Networks* (2008),
+  Chapters 4, 8, 11–12 (indefinite truth values, extensional/intensional
+  inheritance, inference control).
+- Walley, *Statistical Reasoning with Imprecise Probabilities* (1991);
+  "Inferences from Multinomial Data: Learning About a Bag of Marbles",
+  *JRSS B* 58(1):3–57 (1996) (Imprecise Dirichlet Model).
+- Solomonoff, "A Formal Theory of Inductive Inference", *Information and
+  Control* 7(1–2) (1964); Li & Vitányi, *An Introduction to Kolmogorov
+  Complexity and Its Applications* (3rd ed., 2008) (universal semimeasures and
+  algorithmic log-likelihood ratios).
+- Pearl, *Causality* (2nd ed., 2009) (d-separation and local Markov structure
+  for exactness of derived BN rules).
 -/
 
 namespace Mettapedia.PLN.Core.PLNCanonicalAPI
 
 open Mettapedia.PLN.Evidence
+open Mettapedia.PLN.Evidence.EvidenceClass (BinaryContext EvidenceType)
 open Mettapedia.PLN.WorldModel
-open Mettapedia.PLN.WorldModel
+open Mettapedia.PLN.WorldModel.WorldModelITVHypercube (CtxOfInterval semanticsOfInterval)
+open Mettapedia.PLN.TruthValues.PLNIndefiniteTruth (ITV)
+open Mettapedia.PLN.TruthValues.PLNTruthTower (TypedITV walleyBinaryITVConstructor)
+open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet (IDMPredictiveContext)
 open Mettapedia.PLN.RuleFamilies.FirstOrder
-open Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
-open Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation.BNWorldModel
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
 open Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules.Typed
+open Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
+open Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation.BNWorldModel
 open Mettapedia.PLN.ConceptGeometry.AssocPat
+open Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel
+  (InheritanceSort InheritanceQueryFamily InheritanceQueryBuilder)
+open Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus
+  (EventCalcSort PatternEventQueryFamily)
+open Mettapedia.PLN.InferenceControl.PremiseSelection
+  (PriorNBAssumptionChecklist Scorer selectorDefaults_halfGate dependencyCoverage)
+open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
+open Mettapedia.OSLF.Framework.PLNWMHypercubeBasis (WMIntervalSemantics)
+open Mettapedia.OSLF.Framework.LangMorphism (LanguageMorphism LangReducesStar)
+open Mettapedia.OSLF.Framework.QuantaleCoherence (sourceWeight targetWeight)
+open Mettapedia.OSLF.Formula (sem)
+open Mettapedia.Algebra.QuantaleWeakness (QuantaleHom weakness)
+open Mettapedia.KR.ConceptGeometry.IntensionalInheritance
+  (intensionalFromConditional priorFromConditional extensionalFromConditional)
+open Mettapedia.UniversalAI.SolomonoffInduction (Semimeasure)
+open Mettapedia.UniversalAI.SolomonoffPrior (BinString)
 open Mettapedia.ProbabilityTheory.BayesianNetworks
 open Mettapedia.ProbabilityTheory.BayesianNetworks.Examples
 
-/-! ## WM-calculus canonical type aliases -/
-
-/-! ## WM-Core View Aliases (Strength/Confidence/Interpretation) -/
-
-/-  Naming convention:
-`wmQuery*` aliases expose ENNReal-valued core views (not the Chapter-8 `Real` wrappers).
-Use `wmQueryEq*_to_*` aliases for transport/equivalence lemmas on those core views. -/
-
-/-! ## Error-Magnification Grounding Aliases -/
-
-/-! ## Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV semantics canonical aliases -/
+/-! ## ITV semantics canonical query views & width/credibility laws -/
 
 noncomputable def queryITVSigmaBayes95 {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    (ctx : EvidenceClass.BinaryContext) (W : State) (q : Sigma Query) : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV :=
-  Mettapedia.PLN.WorldModel.WorldModelSigma.queryITV (State := State) (Srt := Srt) (Query := Query) (Ctx := EvidenceClass.BinaryContext)
-    Mettapedia.PLN.WorldModel.ITVSemantics.bayesCredible95 ctx W q
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    (ctx : BinaryContext) (W : State) (q : Sigma Query) : ITV :=
+  WorldModelSigma.queryITV (State := State) (Srt := Srt) (Query := Query) (Ctx := BinaryContext)
+    ITVSemantics.bayesCredible95 ctx W q
 
 noncomputable def queryITVSigmaBayes90 {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    (ctx : EvidenceClass.BinaryContext) (W : State) (q : Sigma Query) : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV :=
-  Mettapedia.PLN.WorldModel.WorldModelSigma.queryITV (State := State) (Srt := Srt) (Query := Query) (Ctx := EvidenceClass.BinaryContext)
-    Mettapedia.PLN.WorldModel.ITVSemantics.bayesCredible90 ctx W q
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    (ctx : BinaryContext) (W : State) (q : Sigma Query) : ITV :=
+  WorldModelSigma.queryITV (State := State) (Srt := Srt) (Query := Query) (Ctx := BinaryContext)
+    ITVSemantics.bayesCredible90 ctx W q
 
 noncomputable def queryITVSigmaBayesExact95 {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    (ctx : EvidenceClass.BinaryContext) (W : State) (q : Sigma Query) : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV :=
-  Mettapedia.PLN.WorldModel.WorldModelSigma.queryITV (State := State) (Srt := Srt) (Query := Query) (Ctx := EvidenceClass.BinaryContext)
-    Mettapedia.PLN.WorldModel.ITVSemantics.bayesCredibleExact95 ctx W q
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    (ctx : BinaryContext) (W : State) (q : Sigma Query) : ITV :=
+  WorldModelSigma.queryITV (State := State) (Srt := Srt) (Query := Query) (Ctx := BinaryContext)
+    ITVSemantics.bayesCredibleExact95 ctx W q
 
 noncomputable def queryITVSigmaBayesExact90 {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    (ctx : EvidenceClass.BinaryContext) (W : State) (q : Sigma Query) : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV :=
-  Mettapedia.PLN.WorldModel.WorldModelSigma.queryITV (State := State) (Srt := Srt) (Query := Query) (Ctx := EvidenceClass.BinaryContext)
-    Mettapedia.PLN.WorldModel.ITVSemantics.bayesCredibleExact90 ctx W q
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    (ctx : BinaryContext) (W : State) (q : Sigma Query) : ITV :=
+  WorldModelSigma.queryITV (State := State) (Srt := Srt) (Query := Query) (Ctx := BinaryContext)
+    ITVSemantics.bayesCredibleExact90 ctx W q
 
 noncomputable def queryITVSigmaWalleyIDM {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext) (W : State) (q : Sigma Query) : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV :=
-  Mettapedia.PLN.WorldModel.WorldModelSigma.queryITV (State := State) (Srt := Srt) (Query := Query) (Ctx := Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext)
-    Mettapedia.PLN.WorldModel.ITVSemantics.walleyIDMPredictive ctx W q
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    (ctx : IDMPredictiveContext) (W : State) (q : Sigma Query) : ITV :=
+  WorldModelSigma.queryITV (State := State) (Srt := Srt) (Query := Query)
+    (Ctx := IDMPredictiveContext) ITVSemantics.walleyIDMPredictive ctx W q
 
 noncomputable def queryITVSigmaBayes95Jeffreys {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    (W : State) (q : Sigma Query) : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV :=
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    (W : State) (q : Sigma Query) : ITV :=
   queryITVSigmaBayes95 (State := State) (Srt := Srt) (Query := Query)
-    EvidenceClass.BinaryContext.jeffreys W q
+    BinaryContext.jeffreys W q
 
 noncomputable def queryITVSigmaBayesExact95Jeffreys {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    (W : State) (q : Sigma Query) : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV :=
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    (W : State) (q : Sigma Query) : ITV :=
   queryITVSigmaBayesExact95 (State := State) (Srt := Srt) (Query := Query)
-    EvidenceClass.BinaryContext.jeffreys W q
+    BinaryContext.jeffreys W q
 
 noncomputable def queryITVSigmaWalleyIDMDefault {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    (W : State) (q : Sigma Query) : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV :=
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    (W : State) (q : Sigma Query) : ITV :=
   queryITVSigmaWalleyIDM (State := State) (Srt := Srt) (Query := Query)
-    Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default W q
+    IDMPredictiveContext.default W q
 
 noncomputable def queryTypedITVSigmaWalleyIDM {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext) (W : State) (q : Sigma Query) :
-    Mettapedia.PLN.TruthValues.PLNTruthTower.TypedITV (Mettapedia.PLN.TruthValues.PLNTruthTower.walleyBinaryITVConstructor ctx.s) :=
-  Mettapedia.PLN.WorldModel.WorldModelSigma.queryTypedITVWalley (State := State) (Srt := Srt) (Query := Query) ctx W q
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    (ctx : IDMPredictiveContext) (W : State) (q : Sigma Query) :
+    TypedITV (walleyBinaryITVConstructor ctx.s) :=
+  WorldModelSigma.queryTypedITVWalley (State := State) (Srt := Srt) (Query := Query) ctx W q
 
 noncomputable def queryTypedITVSigmaWalleyIDMDefault {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
+    [EvidenceType State] [WorldModelSigma State Srt Query]
     (W : State) (q : Sigma Query) :
-    Mettapedia.PLN.TruthValues.PLNTruthTower.TypedITV
-      (Mettapedia.PLN.TruthValues.PLNTruthTower.walleyBinaryITVConstructor
-        Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default.s) :=
+    TypedITV (walleyBinaryITVConstructor IDMPredictiveContext.default.s) :=
   queryTypedITVSigmaWalleyIDM (State := State) (Srt := Srt) (Query := Query)
-    Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext.default W q
+    IDMPredictiveContext.default W q
 
 theorem queryITVWalley_width_add_credibility
-    {State Query : Type*}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext) (W : State) (q : Query) :
-    BinaryWorldModel.queryITVWidth
-      (State := State) (Query := Query)
-      Mettapedia.PLN.WorldModel.ITVSemantics.walleyIDMPredictive ctx W q
-      +
-      BinaryWorldModel.queryITVCredibility
-        (State := State) (Query := Query)
-        Mettapedia.PLN.WorldModel.ITVSemantics.walleyIDMPredictive ctx W q
-      = 1 :=
+    {State Query : Type*} [EvidenceType State] [BinaryWorldModel State Query]
+    (ctx : IDMPredictiveContext) (W : State) (q : Query) :
+    BinaryWorldModel.queryITVWidth (State := State) (Query := Query)
+        ITVSemantics.walleyIDMPredictive ctx W q +
+      BinaryWorldModel.queryITVCredibility (State := State) (Query := Query)
+        ITVSemantics.walleyIDMPredictive ctx W q = 1 :=
   BinaryWorldModel.queryITVWidth_add_queryITVCredibility_walley
     (State := State) (Query := Query) ctx W q
 
 theorem queryITVWalley_width_eq_one_sub_credibility
-    {State Query : Type*}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext) (W : State) (q : Query) :
-    BinaryWorldModel.queryITVWidth
-      (State := State) (Query := Query)
-      Mettapedia.PLN.WorldModel.ITVSemantics.walleyIDMPredictive ctx W q
-      =
-      1 -
-      BinaryWorldModel.queryITVCredibility
-        (State := State) (Query := Query)
-        Mettapedia.PLN.WorldModel.ITVSemantics.walleyIDMPredictive ctx W q :=
+    {State Query : Type*} [EvidenceType State] [BinaryWorldModel State Query]
+    (ctx : IDMPredictiveContext) (W : State) (q : Query) :
+    BinaryWorldModel.queryITVWidth (State := State) (Query := Query)
+        ITVSemantics.walleyIDMPredictive ctx W q =
+      1 - BinaryWorldModel.queryITVCredibility (State := State) (Query := Query)
+        ITVSemantics.walleyIDMPredictive ctx W q :=
   BinaryWorldModel.queryITVWidth_eq_one_sub_queryITVCredibility_walley
     (State := State) (Query := Query) ctx W q
 
 theorem queryITVSigmaWalley_width_add_credibility
     {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext) (W : State) (q : Sigma Query) :
-    Mettapedia.PLN.WorldModel.WorldModelSigma.queryITVWidth
-      (State := State) (Srt := Srt) (Query := Query)
-      Mettapedia.PLN.WorldModel.ITVSemantics.walleyIDMPredictive ctx W q
-      +
-      Mettapedia.PLN.WorldModel.WorldModelSigma.queryITVCredibility
-        (State := State) (Srt := Srt) (Query := Query)
-        Mettapedia.PLN.WorldModel.ITVSemantics.walleyIDMPredictive ctx W q
-      = 1 :=
-  Mettapedia.PLN.WorldModel.WorldModelSigma.queryITVWidth_add_queryITVCredibility_walley
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    (ctx : IDMPredictiveContext) (W : State) (q : Sigma Query) :
+    WorldModelSigma.queryITVWidth (State := State) (Srt := Srt) (Query := Query)
+        ITVSemantics.walleyIDMPredictive ctx W q +
+      WorldModelSigma.queryITVCredibility (State := State) (Srt := Srt) (Query := Query)
+        ITVSemantics.walleyIDMPredictive ctx W q = 1 :=
+  WorldModelSigma.queryITVWidth_add_queryITVCredibility_walley
     (State := State) (Srt := Srt) (Query := Query) ctx W q
 
 theorem queryITVSigmaWalley_width_eq_one_sub_credibility
     {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext) (W : State) (q : Sigma Query) :
-    Mettapedia.PLN.WorldModel.WorldModelSigma.queryITVWidth
-      (State := State) (Srt := Srt) (Query := Query)
-      Mettapedia.PLN.WorldModel.ITVSemantics.walleyIDMPredictive ctx W q
-      =
-      1 -
-      Mettapedia.PLN.WorldModel.WorldModelSigma.queryITVCredibility
-        (State := State) (Srt := Srt) (Query := Query)
-        Mettapedia.PLN.WorldModel.ITVSemantics.walleyIDMPredictive ctx W q :=
-  Mettapedia.PLN.WorldModel.WorldModelSigma.queryITVWidth_eq_one_sub_queryITVCredibility_walley
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    (ctx : IDMPredictiveContext) (W : State) (q : Sigma Query) :
+    WorldModelSigma.queryITVWidth (State := State) (Srt := Srt) (Query := Query)
+        ITVSemantics.walleyIDMPredictive ctx W q =
+      1 - WorldModelSigma.queryITVCredibility (State := State) (Srt := Srt) (Query := Query)
+        ITVSemantics.walleyIDMPredictive ctx W q :=
+  WorldModelSigma.queryITVWidth_eq_one_sub_queryITVCredibility_walley
     (State := State) (Srt := Srt) (Query := Query) ctx W q
 
-/-! ## Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV Hypercube canonical aliases -/
+/-! ## Uniform interval-indexed threshold transport and OSLF quantale bundles -/
 
-/-! ## OSLF/GSLT Hypercube canonical aliases -/
+/-- Uniform interval-indexed threshold transport:
+rewrite-preservation followed by typed query-equivalence transport. -/
+theorem applyITVThreshold_then_queryEq_transport_of_interval
+    {State Srt : Type*} {Query : Srt → Type*}
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W : State} {q : Sigma Query}
+    (i : WMIntervalSemantics) (ctx : CtxOfInterval i)
+    (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx (r.derive W)))
+    (hEq : WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
+      r.conclusion q) :
+    WorldModelSigma.WMITVThresholdJudgmentSigma
+      (State := State) (Srt := Srt) (Query := Query) (Ctx := CtxOfInterval i)
+      (semanticsOfInterval i) ctx W q coord tau :=
+  WorldModelITVHypercube.WMQueryEqSigma.to_WMITVThresholdJudgmentSigmaOfInterval
+    (State := State) (Srt := Srt) (Query := Query) (q₁ := r.conclusion) (q₂ := q)
+    hEq i ctx coord tau
+    (WorldModelITVHypercube.WMRewriteRuleSigma.applyITVThreshold_ofInterval
+      (State := State) (Srt := Srt) (Query := Query) (r := r) i ctx coord tau hSide hW hTau)
 
 /-- One-call Bayes-exact threshold transport:
 rewrite-preservation followed by typed query-equivalence transport. -/
 theorem applyITVThreshold_then_queryEq_transport_bayesExact
     {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W : State} {q : Sigma Query}
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .bayesExact)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesExact).eval ctx (r.derive W)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query) r.conclusion q) :
-    Mettapedia.PLN.WorldModel.WorldModelSigma.WMITVThresholdJudgmentSigma
-      (State := State) (Srt := Srt) (Query := Query) (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .bayesExact)
-      (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesExact) ctx W q coord tau := by
-  exact Mettapedia.PLN.WorldModel.WorldModelITVHypercube.WMQueryEqSigma.to_WMITVThresholdJudgmentSigma_bayesExact
-    (State := State) (Srt := Srt) (Query := Query)
-    (q₁ := r.conclusion) (q₂ := q)
-    hEq ctx coord tau
-    (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.WMRewriteRuleSigma.applyITVThreshold_bayesExact_selector
-      (State := State) (Srt := Srt) (Query := Query)
-      (r := r) ctx coord tau hSide hW hTau)
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W : State} {q : Sigma Query}
+    (ctx : CtxOfInterval .bayesExact) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W)
+    (hTau : tau ≤ coord ((semanticsOfInterval .bayesExact).eval ctx (r.derive W)))
+    (hEq : WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
+      r.conclusion q) :
+    WorldModelSigma.WMITVThresholdJudgmentSigma
+      (State := State) (Srt := Srt) (Query := Query) (Ctx := CtxOfInterval .bayesExact)
+      (semanticsOfInterval .bayesExact) ctx W q coord tau :=
+  applyITVThreshold_then_queryEq_transport_of_interval
+    (State := State) (Srt := Srt) (Query := Query) (r := r) (q := q)
+    .bayesExact ctx coord tau hSide hW hTau hEq
 
 /-- One-call Bayes-normal threshold transport:
 rewrite-preservation followed by typed query-equivalence transport. -/
 theorem applyITVThreshold_then_queryEq_transport_bayesNormal
     {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W : State} {q : Sigma Query}
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .bayesNormal)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesNormal).eval ctx (r.derive W)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query) r.conclusion q) :
-    Mettapedia.PLN.WorldModel.WorldModelSigma.WMITVThresholdJudgmentSigma
-      (State := State) (Srt := Srt) (Query := Query) (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .bayesNormal)
-      (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesNormal) ctx W q coord tau := by
-  exact Mettapedia.PLN.WorldModel.WorldModelITVHypercube.WMQueryEqSigma.to_WMITVThresholdJudgmentSigmaOfInterval
-    (State := State) (Srt := Srt) (Query := Query)
-    (q₁ := r.conclusion) (q₂ := q)
-    hEq .bayesNormal ctx coord tau
-    (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.WMRewriteRuleSigma.applyITVThreshold_ofInterval
-      (State := State) (Srt := Srt) (Query := Query)
-      (r := r) .bayesNormal ctx coord tau hSide hW hTau)
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W : State} {q : Sigma Query}
+    (ctx : CtxOfInterval .bayesNormal) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W)
+    (hTau : tau ≤ coord ((semanticsOfInterval .bayesNormal).eval ctx (r.derive W)))
+    (hEq : WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
+      r.conclusion q) :
+    WorldModelSigma.WMITVThresholdJudgmentSigma
+      (State := State) (Srt := Srt) (Query := Query) (Ctx := CtxOfInterval .bayesNormal)
+      (semanticsOfInterval .bayesNormal) ctx W q coord tau :=
+  applyITVThreshold_then_queryEq_transport_of_interval
+    (State := State) (Srt := Srt) (Query := Query) (r := r) (q := q)
+    .bayesNormal ctx coord tau hSide hW hTau hEq
 
 /-- One-call Walley threshold transport:
 rewrite-preservation followed by typed query-equivalence transport. -/
 theorem applyITVThreshold_then_queryEq_transport_walley
     {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W : State} {q : Sigma Query}
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .walleyIDM)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .walleyIDM).eval ctx (r.derive W)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query) r.conclusion q) :
-    Mettapedia.PLN.WorldModel.WorldModelSigma.WMITVThresholdJudgmentSigma
-      (State := State) (Srt := Srt) (Query := Query) (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .walleyIDM)
-      (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .walleyIDM) ctx W q coord tau := by
-  exact Mettapedia.PLN.WorldModel.WorldModelITVHypercube.WMQueryEqSigma.to_WMITVThresholdJudgmentSigma_walley
-    (State := State) (Srt := Srt) (Query := Query)
-    (q₁ := r.conclusion) (q₂ := q)
-    hEq ctx coord tau
-    (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.WMRewriteRuleSigma.applyITVThreshold_walley_selector
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W : State} {q : Sigma Query}
+    (ctx : CtxOfInterval .walleyIDM) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W)
+    (hTau : tau ≤ coord ((semanticsOfInterval .walleyIDM).eval ctx (r.derive W)))
+    (hEq : WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
+      r.conclusion q) :
+    WorldModelSigma.WMITVThresholdJudgmentSigma
+      (State := State) (Srt := Srt) (Query := Query) (Ctx := CtxOfInterval .walleyIDM)
+      (semanticsOfInterval .walleyIDM) ctx W q coord tau :=
+  applyITVThreshold_then_queryEq_transport_of_interval
+    (State := State) (Srt := Srt) (Query := Query) (r := r) (q := q)
+    .walleyIDM ctx coord tau hSide hW hTau hEq
+
+/-- Canonical structured output type for one-call end-to-end transport/coherence. -/
+abbrev EndToEndQuantaleSelectorRewriteQueryThresholdBundle
+    {State Srt : Type*} {Query : Srt → Type*}
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {L₁ L₂ : LanguageDef}
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
+    (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
+    (W₁ W₂ : State) (queryOfAtom₁ queryOfAtom₂ : String → Pattern → Sigma Query)
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (H : Finset (Unit × Unit)) : Prop :=
+  (∀ _ : Unit, LangReducesStar L₂ (m.mapTerm p) (m.mapTerm p)) ∧
+  weakness
+    (sourceWeight (PLNWMOSLFBridgeITV.wmPatternValuation
+      (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0) (fun _ : Unit => p)) H =
+    weakness
+      (targetWeight (PLNWMOSLFBridgeITV.wmPatternValuation
+        (State := State) (Srt := Srt) (Query := Query) W₂ queryOfAtom₂ a0)
+        m.mapTerm (fun _ : Unit => p)) H ∧
+  (∀ u : Unit,
+    sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+      (State := State) (Srt := Srt) (Query := Query) (Ctx := CtxOfInterval i)
+      (semanticsOfInterval i) ctx W₂ tau coord queryOfAtom₂)
+      (.atom a0) (m.mapTerm ((fun _ : Unit => p) u)))
+
+/-- Interval-indexed one-call bundle:
+hypercube selector transport + rewrite/query transport + quantale coherence,
+proved uniformly over `i : WMIntervalSemantics` without case-splitting. -/
+theorem end_to_end_quantale_selector_rewrite_query_threshold_of_interval
+    {State Srt : Type*} {Query : Srt → Type*}
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {L₁ L₂ : LanguageDef}
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
+    (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
+    {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
+    (queryOfAtom₁ queryOfAtom₂ : String → Pattern → Sigma Query)
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W₁)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx (r.derive W₁)))
+    (hEq : WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
+      r.conclusion (queryOfAtom₁ a0 p))
+    (hVal : ∀ p',
+      PLNWMOSLFBridgeITV.wmPatternValuation
+        (State := State) (Srt := Srt) (Query := Query) W₂ queryOfAtom₂ a0 (m.mapTerm p') =
+      PLNWMOSLFBridgeITV.wmPatternValuation
+        (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0 p')
+    (H : Finset (Unit × Unit)) :
+    EndToEndQuantaleSelectorRewriteQueryThresholdBundle
       (State := State) (Srt := Srt) (Query := Query)
-      (r := r) ctx coord tau hSide hW hTau)
+      (i := i) (R := R) (m := m) (ctx := ctx)
+      W₁ W₂ queryOfAtom₁ queryOfAtom₂ a0 p coord tau H := by
+  have ⟨_, hTauQ⟩ := applyITVThreshold_then_queryEq_transport_of_interval
+    (State := State) (Srt := Srt) (Query := Query) (r := r) (q := queryOfAtom₁ a0 p)
+    i ctx coord tau hSide hW hTau hEq
+  exact PLNWMOSLFBridgeITV.language_quantale_coherence_wmITV_threshold_atom_of_queryEncoders_id
+    (State := State) (Srt := Srt) (Query := Query)
+    (R := R) (m := m) (itvSem := semanticsOfInterval i) (ctx := ctx)
+    (W₁ := W₁) (W₂ := W₂) (queryOfAtom₁ := queryOfAtom₁) (queryOfAtom₂ := queryOfAtom₂)
+    (a0 := a0) (coord := coord) (tau := tau) (hVal := hVal)
+    (pick := fun _ : Unit => p) (hReach := fun _ => LangReducesStar.refl p) (H := H)
+    (hTau := fun _ => by
+      simpa [WorldModelSigma.queryITV, PLNWMOSLFBridgeITV.wmPatternValuation] using hTauQ)
 
 /-- End-to-end Bayes-exact bundle:
 rewrite/query transport + quantale/selector coherence in one call. -/
 theorem end_to_end_quantale_selector_rewrite_query_threshold_bayesExact
     {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.Evidence.EvidenceClass.BinaryContext)
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
-    (queryOfAtom₁ queryOfAtom₂ :
-      String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Sigma Query)
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
-    (hTau :
-      tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesExact).eval ctx (r.derive W₁)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {L₁ L₂ : LanguageDef}
+    (R : Pattern → Pattern → Prop) (m : LanguageMorphism L₁ L₂ Eq)
+    (ctx : BinaryContext)
+    {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
+    (queryOfAtom₁ queryOfAtom₂ : String → Pattern → Sigma Query)
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W₁)
+    (hTau : tau ≤ coord ((semanticsOfInterval .bayesExact).eval ctx (r.derive W₁)))
+    (hEq : WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
       r.conclusion (queryOfAtom₁ a0 p))
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
@@ -399,73 +451,28 @@ theorem end_to_end_quantale_selector_rewrite_query_threshold_bayesExact
       PLNWMOSLFBridgeITV.wmPatternValuation
         (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0 p')
     (H : Finset (Unit × Unit)) :
-    (∀ _ : Unit,
-      Mettapedia.OSLF.Framework.LangMorphism.LangReducesStar L₂ (m.mapTerm p) (m.mapTerm p)) ∧
-    Mettapedia.Algebra.QuantaleWeakness.weakness
-      (Mettapedia.OSLF.Framework.QuantaleCoherence.sourceWeight
-        (PLNWMOSLFBridgeITV.wmPatternValuation
-          (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0)
-        (fun _ : Unit => p)) H =
-      Mettapedia.Algebra.QuantaleWeakness.weakness
-        (Mettapedia.OSLF.Framework.QuantaleCoherence.targetWeight
-          (PLNWMOSLFBridgeITV.wmPatternValuation
-            (State := State) (Srt := Srt) (Query := Query) W₂ queryOfAtom₂ a0)
-          m.mapTerm (fun _ : Unit => p)) H ∧
-    (∀ u : Unit,
-      Mettapedia.OSLF.Formula.sem R
-        (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-          (State := State) (Srt := Srt) (Query := Query) (Ctx := Mettapedia.PLN.Evidence.EvidenceClass.BinaryContext)
-          Mettapedia.PLN.WorldModel.ITVSemantics.bayesCredibleExact95 ctx W₂ tau coord queryOfAtom₂)
-        (.atom a0) (m.mapTerm ((fun _ : Unit => p) u))) := by
-  have hThresh :=
-    applyITVThreshold_then_queryEq_transport_bayesExact
+    EndToEndQuantaleSelectorRewriteQueryThresholdBundle
       (State := State) (Srt := Srt) (Query := Query)
-      (r := r) (q := queryOfAtom₁ a0 p)
-      ctx coord tau hSide hW hTau hEq
-  rcases hThresh with ⟨_hWq, hTauQ⟩
-  have hTauP :
-      tau ≤ coord (Mettapedia.PLN.WorldModel.ITVSemantics.bayesCredibleExact95.eval ctx
-        (PLNWMOSLFBridgeITV.wmPatternValuation
-          (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0 p)) := by
-    simpa [Mettapedia.PLN.WorldModel.WorldModelSigma.queryITV, Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval,
-      PLNWMOSLFBridgeITV.wmPatternValuation] using hTauQ
-  exact
-    PLNWMOSLFBridgeITV.language_quantale_coherence_wmITV_threshold_atom_of_queryEncoders_bayesExact_id
-      (State := State) (Srt := Srt) (Query := Query)
-      (R := R) (m := m) (ctx := ctx)
-      (W₁ := W₁) (W₂ := W₂)
-      (queryOfAtom₁ := queryOfAtom₁) (queryOfAtom₂ := queryOfAtom₂)
-      (a0 := a0) (coord := coord) (tau := tau)
-      (hVal := hVal)
-      (pick := fun _ : Unit => p)
-      (hReach := by
-        intro _u
-        exact Mettapedia.OSLF.Framework.LangMorphism.LangReducesStar.refl p)
-      (H := H)
-      (hTau := by
-        intro _u
-        simpa using hTauP)
+      (i := .bayesExact) (R := R) (m := m) (ctx := ctx)
+      W₁ W₂ queryOfAtom₁ queryOfAtom₂ a0 p coord tau H :=
+  end_to_end_quantale_selector_rewrite_query_threshold_of_interval
+    (State := State) (Srt := Srt) (Query := Query)
+    .bayesExact R m ctx queryOfAtom₁ queryOfAtom₂ a0 p coord tau hSide hW hTau hEq hVal H
 
 /-- End-to-end Bayes-normal bundle:
 rewrite/query transport + quantale/selector coherence in one call. -/
 theorem end_to_end_quantale_selector_rewrite_query_threshold_bayesNormal
     {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.Evidence.EvidenceClass.BinaryContext)
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
-    (queryOfAtom₁ queryOfAtom₂ :
-      String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Sigma Query)
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
-    (hTau :
-      tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesNormal).eval ctx (r.derive W₁)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {L₁ L₂ : LanguageDef}
+    (R : Pattern → Pattern → Prop) (m : LanguageMorphism L₁ L₂ Eq)
+    (ctx : BinaryContext)
+    {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
+    (queryOfAtom₁ queryOfAtom₂ : String → Pattern → Sigma Query)
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W₁)
+    (hTau : tau ≤ coord ((semanticsOfInterval .bayesNormal).eval ctx (r.derive W₁)))
+    (hEq : WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
       r.conclusion (queryOfAtom₁ a0 p))
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
@@ -473,74 +480,28 @@ theorem end_to_end_quantale_selector_rewrite_query_threshold_bayesNormal
       PLNWMOSLFBridgeITV.wmPatternValuation
         (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0 p')
     (H : Finset (Unit × Unit)) :
-    (∀ _ : Unit,
-      Mettapedia.OSLF.Framework.LangMorphism.LangReducesStar L₂ (m.mapTerm p) (m.mapTerm p)) ∧
-    Mettapedia.Algebra.QuantaleWeakness.weakness
-      (Mettapedia.OSLF.Framework.QuantaleCoherence.sourceWeight
-        (PLNWMOSLFBridgeITV.wmPatternValuation
-          (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0)
-        (fun _ : Unit => p)) H =
-      Mettapedia.Algebra.QuantaleWeakness.weakness
-        (Mettapedia.OSLF.Framework.QuantaleCoherence.targetWeight
-          (PLNWMOSLFBridgeITV.wmPatternValuation
-            (State := State) (Srt := Srt) (Query := Query) W₂ queryOfAtom₂ a0)
-          m.mapTerm (fun _ : Unit => p)) H ∧
-    (∀ u : Unit,
-      Mettapedia.OSLF.Formula.sem R
-        (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-          (State := State) (Srt := Srt) (Query := Query) (Ctx := Mettapedia.PLN.Evidence.EvidenceClass.BinaryContext)
-          Mettapedia.PLN.WorldModel.ITVSemantics.bayesCredible95 ctx W₂ tau coord queryOfAtom₂)
-        (.atom a0) (m.mapTerm ((fun _ : Unit => p) u))) := by
-  have hThresh :=
-    applyITVThreshold_then_queryEq_transport_bayesNormal
+    EndToEndQuantaleSelectorRewriteQueryThresholdBundle
       (State := State) (Srt := Srt) (Query := Query)
-      (r := r) (q := queryOfAtom₁ a0 p)
-      ctx coord tau hSide hW hTau hEq
-  rcases hThresh with ⟨_hWq, hTauQ⟩
-  have hTauP :
-      tau ≤ coord (Mettapedia.PLN.WorldModel.ITVSemantics.bayesCredible95.eval ctx
-        (PLNWMOSLFBridgeITV.wmPatternValuation
-          (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0 p)) := by
-    simpa [Mettapedia.PLN.WorldModel.WorldModelSigma.queryITV, Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval,
-      PLNWMOSLFBridgeITV.wmPatternValuation] using hTauQ
-  exact
-    PLNWMOSLFBridgeITV.language_quantale_coherence_wmITV_threshold_atom_of_queryEncoders_id
-      (State := State) (Srt := Srt) (Query := Query)
-      (R := R) (m := m)
-      (itvSem := Mettapedia.PLN.WorldModel.ITVSemantics.bayesCredible95) (ctx := ctx)
-      (W₁ := W₁) (W₂ := W₂)
-      (queryOfAtom₁ := queryOfAtom₁) (queryOfAtom₂ := queryOfAtom₂)
-      (a0 := a0) (coord := coord) (tau := tau)
-      (hVal := hVal)
-      (pick := fun _ : Unit => p)
-      (hReach := by
-        intro _u
-        exact Mettapedia.OSLF.Framework.LangMorphism.LangReducesStar.refl p)
-      (H := H)
-      (hTau := by
-        intro _u
-        simpa using hTauP)
+      (i := .bayesNormal) (R := R) (m := m) (ctx := ctx)
+      W₁ W₂ queryOfAtom₁ queryOfAtom₂ a0 p coord tau H :=
+  end_to_end_quantale_selector_rewrite_query_threshold_of_interval
+    (State := State) (Srt := Srt) (Query := Query)
+    .bayesNormal R m ctx queryOfAtom₁ queryOfAtom₂ a0 p coord tau hSide hW hTau hEq hVal H
 
 /-- End-to-end Walley bundle:
 rewrite/query transport + quantale/selector coherence in one call. -/
 theorem end_to_end_quantale_selector_rewrite_query_threshold_walley
     {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext)
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
-    (queryOfAtom₁ queryOfAtom₂ :
-      String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Sigma Query)
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
-    (hTau :
-      tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .walleyIDM).eval ctx (r.derive W₁)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {L₁ L₂ : LanguageDef}
+    (R : Pattern → Pattern → Prop) (m : LanguageMorphism L₁ L₂ Eq)
+    (ctx : IDMPredictiveContext)
+    {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
+    (queryOfAtom₁ queryOfAtom₂ : String → Pattern → Sigma Query)
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W₁)
+    (hTau : tau ≤ coord ((semanticsOfInterval .walleyIDM).eval ctx (r.derive W₁)))
+    (hEq : WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
       r.conclusion (queryOfAtom₁ a0 p))
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
@@ -548,150 +509,28 @@ theorem end_to_end_quantale_selector_rewrite_query_threshold_walley
       PLNWMOSLFBridgeITV.wmPatternValuation
         (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0 p')
     (H : Finset (Unit × Unit)) :
-    (∀ _ : Unit,
-      Mettapedia.OSLF.Framework.LangMorphism.LangReducesStar L₂ (m.mapTerm p) (m.mapTerm p)) ∧
-    Mettapedia.Algebra.QuantaleWeakness.weakness
-      (Mettapedia.OSLF.Framework.QuantaleCoherence.sourceWeight
-        (PLNWMOSLFBridgeITV.wmPatternValuation
-          (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0)
-        (fun _ : Unit => p)) H =
-      Mettapedia.Algebra.QuantaleWeakness.weakness
-        (Mettapedia.OSLF.Framework.QuantaleCoherence.targetWeight
-          (PLNWMOSLFBridgeITV.wmPatternValuation
-            (State := State) (Srt := Srt) (Query := Query) W₂ queryOfAtom₂ a0)
-          m.mapTerm (fun _ : Unit => p)) H ∧
-    (∀ u : Unit,
-      Mettapedia.OSLF.Formula.sem R
-        (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-          (State := State) (Srt := Srt) (Query := Query) (Ctx := Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet.IDMPredictiveContext)
-          Mettapedia.PLN.WorldModel.ITVSemantics.walleyIDMPredictive ctx W₂ tau coord queryOfAtom₂)
-        (.atom a0) (m.mapTerm ((fun _ : Unit => p) u))) := by
-  have hThresh :=
-    applyITVThreshold_then_queryEq_transport_walley
+    EndToEndQuantaleSelectorRewriteQueryThresholdBundle
       (State := State) (Srt := Srt) (Query := Query)
-      (r := r) (q := queryOfAtom₁ a0 p)
-      ctx coord tau hSide hW hTau hEq
-  rcases hThresh with ⟨_hWq, hTauQ⟩
-  have hTauP :
-      tau ≤ coord (Mettapedia.PLN.WorldModel.ITVSemantics.walleyIDMPredictive.eval ctx
-        (PLNWMOSLFBridgeITV.wmPatternValuation
-          (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0 p)) := by
-    simpa [Mettapedia.PLN.WorldModel.WorldModelSigma.queryITV, Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval,
-      PLNWMOSLFBridgeITV.wmPatternValuation] using hTauQ
-  exact
-    PLNWMOSLFBridgeITV.language_quantale_coherence_wmITV_threshold_atom_of_queryEncoders_walley_id
-      (State := State) (Srt := Srt) (Query := Query)
-      (R := R) (m := m) (ctx := ctx)
-      (W₁ := W₁) (W₂ := W₂)
-      (queryOfAtom₁ := queryOfAtom₁) (queryOfAtom₂ := queryOfAtom₂)
-      (a0 := a0) (coord := coord) (tau := tau)
-      (hVal := hVal)
-      (pick := fun _ : Unit => p)
-      (hReach := by
-        intro _u
-        exact Mettapedia.OSLF.Framework.LangMorphism.LangReducesStar.refl p)
-      (H := H)
-      (hTau := by
-        intro _u
-        simpa using hTauP)
-
-/-- Interval-indexed one-call bundle:
-hypercube selector transport + rewrite/query transport + quantale coherence. -/
-theorem end_to_end_quantale_selector_rewrite_query_threshold_of_interval
-    {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
-    (queryOfAtom₁ queryOfAtom₂ :
-      String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Sigma Query)
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
-    (hTau :
-      tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx (r.derive W₁)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
-      r.conclusion (queryOfAtom₁ a0 p))
-    (hVal : ∀ p',
-      PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Srt) (Query := Query) W₂ queryOfAtom₂ a0 (m.mapTerm p') =
-      PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0 p')
-    (H : Finset (Unit × Unit)) :
-    (∀ _ : Unit,
-      Mettapedia.OSLF.Framework.LangMorphism.LangReducesStar L₂ (m.mapTerm p) (m.mapTerm p)) ∧
-    Mettapedia.Algebra.QuantaleWeakness.weakness
-      (Mettapedia.OSLF.Framework.QuantaleCoherence.sourceWeight
-        (PLNWMOSLFBridgeITV.wmPatternValuation
-          (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0)
-        (fun _ : Unit => p)) H =
-      Mettapedia.Algebra.QuantaleWeakness.weakness
-        (Mettapedia.OSLF.Framework.QuantaleCoherence.targetWeight
-          (PLNWMOSLFBridgeITV.wmPatternValuation
-            (State := State) (Srt := Srt) (Query := Query) W₂ queryOfAtom₂ a0)
-          m.mapTerm (fun _ : Unit => p)) H ∧
-    (∀ u : Unit,
-      Mettapedia.OSLF.Formula.sem R
-        (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-          (State := State) (Srt := Srt) (Query := Query)
-          (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-          (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W₂ tau coord queryOfAtom₂)
-        (.atom a0) (m.mapTerm ((fun _ : Unit => p) u))) := by
-  cases i with
-  | bayesNormal =>
-      exact
-        (end_to_end_quantale_selector_rewrite_query_threshold_bayesNormal
-          (State := State) (Srt := Srt) (Query := Query)
-          (R := R) (m := m) (ctx := ctx)
-          (r := r) (W₁ := W₁) (W₂ := W₂)
-          (queryOfAtom₁ := queryOfAtom₁) (queryOfAtom₂ := queryOfAtom₂)
-          (a0 := a0) (p := p) (coord := coord) (tau := tau)
-          hSide hW hTau hEq hVal H)
-  | bayesExact =>
-      exact
-        (end_to_end_quantale_selector_rewrite_query_threshold_bayesExact
-          (State := State) (Srt := Srt) (Query := Query)
-          (R := R) (m := m) (ctx := ctx)
-          (r := r) (W₁ := W₁) (W₂ := W₂)
-          (queryOfAtom₁ := queryOfAtom₁) (queryOfAtom₂ := queryOfAtom₂)
-          (a0 := a0) (p := p) (coord := coord) (tau := tau)
-          hSide hW hTau hEq hVal H)
-  | walleyIDM =>
-      exact
-        (end_to_end_quantale_selector_rewrite_query_threshold_walley
-          (State := State) (Srt := Srt) (Query := Query)
-          (R := R) (m := m) (ctx := ctx)
-          (r := r) (W₁ := W₁) (W₂ := W₂)
-          (queryOfAtom₁ := queryOfAtom₁) (queryOfAtom₂ := queryOfAtom₂)
-          (a0 := a0) (p := p) (coord := coord) (tau := tau)
-          hSide hW hTau hEq hVal H)
+      (i := .walleyIDM) (R := R) (m := m) (ctx := ctx)
+      W₁ W₂ queryOfAtom₁ queryOfAtom₂ a0 p coord tau H :=
+  end_to_end_quantale_selector_rewrite_query_threshold_of_interval
+    (State := State) (Srt := Srt) (Query := Query)
+    .walleyIDM R m ctx queryOfAtom₁ queryOfAtom₂ a0 p coord tau hSide hW hTau hEq hVal H
 
 /-- Interval-indexed one-call bundle for genuinely dependent query families.
-This composes rewrite/query Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV transport and quantale coherence in one theorem. -/
+Composes rewrite/query ITV transport and quantale coherence in one theorem. -/
 theorem end_to_end_quantale_selector_rewrite_query_threshold_of_interval_dep
     {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
-    (queryOfAtom₁ queryOfAtom₂ :
-      String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Sigma Query)
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
-    (hTau :
-      tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx (r.derive W₁)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {L₁ L₂ : LanguageDef}
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
+    (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
+    {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
+    (queryOfAtom₁ queryOfAtom₂ : String → Pattern → Sigma Query)
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W₁)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx (r.derive W₁)))
+    (hEq : WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
       r.conclusion (queryOfAtom₁ a0 p))
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
@@ -699,172 +538,28 @@ theorem end_to_end_quantale_selector_rewrite_query_threshold_of_interval_dep
       PLNWMOSLFBridgeITV.wmPatternValuation
         (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0 p')
     (H : Finset (Unit × Unit)) :
-    (∀ _ : Unit,
-      Mettapedia.OSLF.Framework.LangMorphism.LangReducesStar L₂ (m.mapTerm p) (m.mapTerm p)) ∧
-    Mettapedia.Algebra.QuantaleWeakness.weakness
-      (Mettapedia.OSLF.Framework.QuantaleCoherence.sourceWeight
-        (PLNWMOSLFBridgeITV.wmPatternValuation
-          (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0)
-        (fun _ : Unit => p)) H =
-      Mettapedia.Algebra.QuantaleWeakness.weakness
-        (Mettapedia.OSLF.Framework.QuantaleCoherence.targetWeight
-          (PLNWMOSLFBridgeITV.wmPatternValuation
-            (State := State) (Srt := Srt) (Query := Query) W₂ queryOfAtom₂ a0)
-          m.mapTerm (fun _ : Unit => p)) H ∧
-    (∀ u : Unit,
-      Mettapedia.OSLF.Formula.sem R
-        (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-          (State := State) (Srt := Srt) (Query := Query)
-          (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-          (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W₂ tau coord queryOfAtom₂)
-        (.atom a0) (m.mapTerm ((fun _ : Unit => p) u))) := by
-  cases i with
-  | bayesNormal =>
-      have hThresh :=
-        applyITVThreshold_then_queryEq_transport_bayesNormal
-          (State := State) (Srt := Srt) (Query := Query)
-          (r := r) (q := queryOfAtom₁ a0 p)
-          ctx coord tau hSide hW hTau hEq
-      rcases hThresh with ⟨_hWq, hTauQ⟩
-      have hTauP :
-          tau ≤ coord (Mettapedia.PLN.WorldModel.ITVSemantics.bayesCredible95.eval ctx
-            (PLNWMOSLFBridgeITV.wmPatternValuation
-              (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0 p)) := by
-        simpa [Mettapedia.PLN.WorldModel.WorldModelSigma.queryITV, Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval,
-          PLNWMOSLFBridgeITV.wmPatternValuation] using hTauQ
-      exact
-        PLNWMOSLFBridgeITV.language_quantale_coherence_wmITV_threshold_atom_of_queryEncoders_bayesNormal_id
-          (State := State) (Srt := Srt) (Query := Query)
-          (R := R) (m := m) (ctx := ctx)
-          (W₁ := W₁) (W₂ := W₂)
-          (queryOfAtom₁ := queryOfAtom₁) (queryOfAtom₂ := queryOfAtom₂)
-          (a0 := a0) (coord := coord) (tau := tau)
-          (hVal := hVal)
-          (pick := fun _ : Unit => p)
-          (hReach := by
-            intro _u
-            exact Mettapedia.OSLF.Framework.LangMorphism.LangReducesStar.refl p)
-          (H := H)
-          (hTau := by
-            intro _u
-            simpa using hTauP)
-  | bayesExact =>
-      have hThresh :=
-        applyITVThreshold_then_queryEq_transport_bayesExact
-          (State := State) (Srt := Srt) (Query := Query)
-          (r := r) (q := queryOfAtom₁ a0 p)
-          ctx coord tau hSide hW hTau hEq
-      rcases hThresh with ⟨_hWq, hTauQ⟩
-      have hTauP :
-          tau ≤ coord (Mettapedia.PLN.WorldModel.ITVSemantics.bayesCredibleExact95.eval ctx
-            (PLNWMOSLFBridgeITV.wmPatternValuation
-              (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0 p)) := by
-        simpa [Mettapedia.PLN.WorldModel.WorldModelSigma.queryITV, Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval,
-          PLNWMOSLFBridgeITV.wmPatternValuation] using hTauQ
-      exact
-        PLNWMOSLFBridgeITV.language_quantale_coherence_wmITV_threshold_atom_of_queryEncoders_bayesExact_id
-          (State := State) (Srt := Srt) (Query := Query)
-          (R := R) (m := m) (ctx := ctx)
-          (W₁ := W₁) (W₂ := W₂)
-          (queryOfAtom₁ := queryOfAtom₁) (queryOfAtom₂ := queryOfAtom₂)
-          (a0 := a0) (coord := coord) (tau := tau)
-          (hVal := hVal)
-          (pick := fun _ : Unit => p)
-          (hReach := by
-            intro _u
-            exact Mettapedia.OSLF.Framework.LangMorphism.LangReducesStar.refl p)
-          (H := H)
-          (hTau := by
-            intro _u
-            simpa using hTauP)
-  | walleyIDM =>
-      have hThresh :=
-        applyITVThreshold_then_queryEq_transport_walley
-          (State := State) (Srt := Srt) (Query := Query)
-          (r := r) (q := queryOfAtom₁ a0 p)
-          ctx coord tau hSide hW hTau hEq
-      rcases hThresh with ⟨_hWq, hTauQ⟩
-      have hTauP :
-          tau ≤ coord (Mettapedia.PLN.WorldModel.ITVSemantics.walleyIDMPredictive.eval ctx
-            (PLNWMOSLFBridgeITV.wmPatternValuation
-              (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0 p)) := by
-        simpa [Mettapedia.PLN.WorldModel.WorldModelSigma.queryITV, Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval,
-          PLNWMOSLFBridgeITV.wmPatternValuation] using hTauQ
-      exact
-        PLNWMOSLFBridgeITV.language_quantale_coherence_wmITV_threshold_atom_of_queryEncoders_walley_id
-          (State := State) (Srt := Srt) (Query := Query)
-          (R := R) (m := m) (ctx := ctx)
-          (W₁ := W₁) (W₂ := W₂)
-          (queryOfAtom₁ := queryOfAtom₁) (queryOfAtom₂ := queryOfAtom₂)
-          (a0 := a0) (coord := coord) (tau := tau)
-          (hVal := hVal)
-          (pick := fun _ : Unit => p)
-          (hReach := by
-            intro _u
-            exact Mettapedia.OSLF.Framework.LangMorphism.LangReducesStar.refl p)
-          (H := H)
-          (hTau := by
-            intro _u
-            simpa using hTauP)
-
-/-- Canonical structured output type for one-call end-to-end transport/coherence. -/
-abbrev EndToEndQuantaleSelectorRewriteQueryThresholdBundle
-    {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    (W₁ W₂ : State)
-    (queryOfAtom₁ queryOfAtom₂ :
-      String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Sigma Query)
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (H : Finset (Unit × Unit)) : Prop :=
-  (∀ _ : Unit,
-    Mettapedia.OSLF.Framework.LangMorphism.LangReducesStar L₂ (m.mapTerm p) (m.mapTerm p)) ∧
-  Mettapedia.Algebra.QuantaleWeakness.weakness
-    (Mettapedia.OSLF.Framework.QuantaleCoherence.sourceWeight
-      (PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0)
-      (fun _ : Unit => p)) H =
-    Mettapedia.Algebra.QuantaleWeakness.weakness
-      (Mettapedia.OSLF.Framework.QuantaleCoherence.targetWeight
-        (PLNWMOSLFBridgeITV.wmPatternValuation
-          (State := State) (Srt := Srt) (Query := Query) W₂ queryOfAtom₂ a0)
-        m.mapTerm (fun _ : Unit => p)) H ∧
-  (∀ u : Unit,
-    Mettapedia.OSLF.Formula.sem R
-      (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-        (State := State) (Srt := Srt) (Query := Query)
-        (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-        (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W₂ tau coord queryOfAtom₂)
-      (.atom a0) (m.mapTerm ((fun _ : Unit => p) u)))
+    EndToEndQuantaleSelectorRewriteQueryThresholdBundle
+      (State := State) (Srt := Srt) (Query := Query)
+      (i := i) (R := R) (m := m) (ctx := ctx)
+      W₁ W₂ queryOfAtom₁ queryOfAtom₂ a0 p coord tau H :=
+  end_to_end_quantale_selector_rewrite_query_threshold_of_interval
+    (State := State) (Srt := Srt) (Query := Query)
+    i R m ctx queryOfAtom₁ queryOfAtom₂ a0 p coord tau hSide hW hTau hEq hVal H
 
 /-- Bundle endpoint:
 interval-indexed one-call transport from selector + rewrite/query + quantale coherence. -/
 theorem end_to_end_quantale_selector_rewrite_query_threshold_bundle_of_interval
     {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
-    (queryOfAtom₁ queryOfAtom₂ :
-      String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Sigma Query)
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
-    (hTau :
-      tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx (r.derive W₁)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {L₁ L₂ : LanguageDef}
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
+    (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
+    {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
+    (queryOfAtom₁ queryOfAtom₂ : String → Pattern → Sigma Query)
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W₁)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx (r.derive W₁)))
+    (hEq : WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
       r.conclusion (queryOfAtom₁ a0 p))
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
@@ -875,35 +570,24 @@ theorem end_to_end_quantale_selector_rewrite_query_threshold_bundle_of_interval
     EndToEndQuantaleSelectorRewriteQueryThresholdBundle
       (State := State) (Srt := Srt) (Query := Query)
       (i := i) (R := R) (m := m) (ctx := ctx)
-      W₁ W₂ queryOfAtom₁ queryOfAtom₂ a0 p coord tau H := by
-  exact end_to_end_quantale_selector_rewrite_query_threshold_of_interval
+      W₁ W₂ queryOfAtom₁ queryOfAtom₂ a0 p coord tau H :=
+  end_to_end_quantale_selector_rewrite_query_threshold_of_interval
     (State := State) (Srt := Srt) (Query := Query)
-    (i := i) (R := R) (m := m) (ctx := ctx)
-    (r := r) (W₁ := W₁) (W₂ := W₂)
-    (queryOfAtom₁ := queryOfAtom₁) (queryOfAtom₂ := queryOfAtom₂)
-    (a0 := a0) (p := p) (coord := coord) (tau := tau)
-    hSide hW hTau hEq hVal H
+    i R m ctx queryOfAtom₁ queryOfAtom₂ a0 p coord tau hSide hW hTau hEq hVal H
 
 /-- Bundle endpoint for genuinely dependent query families. -/
 theorem end_to_end_quantale_selector_rewrite_query_threshold_bundle_of_interval_dep
     {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
-    (queryOfAtom₁ queryOfAtom₂ :
-      String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Sigma Query)
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
-    (hTau :
-      tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx (r.derive W₁)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {L₁ L₂ : LanguageDef}
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
+    (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
+    {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
+    (queryOfAtom₁ queryOfAtom₂ : String → Pattern → Sigma Query)
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W₁)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx (r.derive W₁)))
+    (hEq : WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
       r.conclusion (queryOfAtom₁ a0 p))
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
@@ -914,76 +598,51 @@ theorem end_to_end_quantale_selector_rewrite_query_threshold_bundle_of_interval_
     EndToEndQuantaleSelectorRewriteQueryThresholdBundle
       (State := State) (Srt := Srt) (Query := Query)
       (i := i) (R := R) (m := m) (ctx := ctx)
-      W₁ W₂ queryOfAtom₁ queryOfAtom₂ a0 p coord tau H := by
-  exact end_to_end_quantale_selector_rewrite_query_threshold_of_interval_dep
+      W₁ W₂ queryOfAtom₁ queryOfAtom₂ a0 p coord tau H :=
+  end_to_end_quantale_selector_rewrite_query_threshold_of_interval_dep
     (State := State) (Srt := Srt) (Query := Query)
-    (i := i) (R := R) (m := m) (ctx := ctx)
-    (r := r) (W₁ := W₁) (W₂ := W₂)
-    (queryOfAtom₁ := queryOfAtom₁) (queryOfAtom₂ := queryOfAtom₂)
-    (a0 := a0) (p := p) (coord := coord) (tau := tau)
-    hSide hW hTau hEq hVal H
+    i R m ctx queryOfAtom₁ queryOfAtom₂ a0 p coord tau hSide hW hTau hEq hVal H
 
 /-- Record-valued end-to-end artifact (not a conjunction):
 selector transport + rewrite/query transport + quantale coherence. -/
 structure EndToEndQuantaleSelectorRewriteQueryThresholdFinalBundle
     {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    (W₁ W₂ : State)
-    (queryOfAtom₁ queryOfAtom₂ :
-      String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Sigma Query)
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {L₁ L₂ : LanguageDef}
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
+    (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
+    (W₁ W₂ : State) (queryOfAtom₁ queryOfAtom₂ : String → Pattern → Sigma Query)
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
     (H : Finset (Unit × Unit)) : Type where
-  reachability :
-    ∀ _ : Unit,
-      Mettapedia.OSLF.Framework.LangMorphism.LangReducesStar L₂ (m.mapTerm p) (m.mapTerm p)
+  reachability : ∀ _ : Unit, LangReducesStar L₂ (m.mapTerm p) (m.mapTerm p)
   quantale_coherence :
-    Mettapedia.Algebra.QuantaleWeakness.weakness
-      (Mettapedia.OSLF.Framework.QuantaleCoherence.sourceWeight
-        (PLNWMOSLFBridgeITV.wmPatternValuation
-          (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0)
-        (fun _ : Unit => p)) H =
-      Mettapedia.Algebra.QuantaleWeakness.weakness
-        (Mettapedia.OSLF.Framework.QuantaleCoherence.targetWeight
-          (PLNWMOSLFBridgeITV.wmPatternValuation
-            (State := State) (Srt := Srt) (Query := Query) W₂ queryOfAtom₂ a0)
+    weakness
+      (sourceWeight (PLNWMOSLFBridgeITV.wmPatternValuation
+        (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0) (fun _ : Unit => p)) H =
+      weakness
+        (targetWeight (PLNWMOSLFBridgeITV.wmPatternValuation
+          (State := State) (Srt := Srt) (Query := Query) W₂ queryOfAtom₂ a0)
           m.mapTerm (fun _ : Unit => p)) H
   truth_transport :
     ∀ u : Unit,
-      Mettapedia.OSLF.Formula.sem R
-        (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-          (State := State) (Srt := Srt) (Query := Query)
-          (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-          (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W₂ tau coord queryOfAtom₂)
+      sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+        (State := State) (Srt := Srt) (Query := Query) (Ctx := CtxOfInterval i)
+        (semanticsOfInterval i) ctx W₂ tau coord queryOfAtom₂)
         (.atom a0) (m.mapTerm ((fun _ : Unit => p) u))
 
 /-- Final one-call record-valued endpoint (interval-indexed). -/
 def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_of_interval
     {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
-    (queryOfAtom₁ queryOfAtom₂ :
-      String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Sigma Query)
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
-    (hTau :
-      tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx (r.derive W₁)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {L₁ L₂ : LanguageDef}
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
+    (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
+    {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
+    (queryOfAtom₁ queryOfAtom₂ : String → Pattern → Sigma Query)
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W₁)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx (r.derive W₁)))
+    (hEq : WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
       r.conclusion (queryOfAtom₁ a0 p))
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
@@ -994,40 +653,26 @@ def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_of_interval
     EndToEndQuantaleSelectorRewriteQueryThresholdFinalBundle
       (State := State) (Srt := Srt) (Query := Query)
       (i := i) (R := R) (m := m) (ctx := ctx)
-      W₁ W₂ queryOfAtom₁ queryOfAtom₂ a0 p coord tau H := by
-  rcases end_to_end_quantale_selector_rewrite_query_threshold_bundle_of_interval
+      W₁ W₂ queryOfAtom₁ queryOfAtom₂ a0 p coord tau H :=
+  let ⟨hReach, hWeak, hTruth⟩ :=
+    end_to_end_quantale_selector_rewrite_query_threshold_bundle_of_interval
       (State := State) (Srt := Srt) (Query := Query)
-      (i := i) (R := R) (m := m) (ctx := ctx)
-      (r := r) (W₁ := W₁) (W₂ := W₂)
-      (queryOfAtom₁ := queryOfAtom₁) (queryOfAtom₂ := queryOfAtom₂)
-      (a0 := a0) (p := p) (coord := coord) (tau := tau)
-      hSide hW hTau hEq hVal H with ⟨hReach, hRest⟩
-  rcases hRest with ⟨hWeak, hTruth⟩
-  exact
-    { reachability := hReach
-      quantale_coherence := hWeak
-      truth_transport := hTruth }
+      i R m ctx queryOfAtom₁ queryOfAtom₂ a0 p coord tau hSide hW hTau hEq hVal H
+  { reachability := hReach, quantale_coherence := hWeak, truth_transport := hTruth }
 
 /-- Final one-call record-valued endpoint for dependent query families. -/
 def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_of_interval_dep
     {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
-    (queryOfAtom₁ queryOfAtom₂ :
-      String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Sigma Query)
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
-    (hTau :
-      tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx (r.derive W₁)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {L₁ L₂ : LanguageDef}
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
+    (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
+    {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
+    (queryOfAtom₁ queryOfAtom₂ : String → Pattern → Sigma Query)
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W₁)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx (r.derive W₁)))
+    (hEq : WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
       r.conclusion (queryOfAtom₁ a0 p))
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
@@ -1038,19 +683,10 @@ def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_of_interval
     EndToEndQuantaleSelectorRewriteQueryThresholdFinalBundle
       (State := State) (Srt := Srt) (Query := Query)
       (i := i) (R := R) (m := m) (ctx := ctx)
-      W₁ W₂ queryOfAtom₁ queryOfAtom₂ a0 p coord tau H := by
-  rcases end_to_end_quantale_selector_rewrite_query_threshold_bundle_of_interval_dep
-      (State := State) (Srt := Srt) (Query := Query)
-      (i := i) (R := R) (m := m) (ctx := ctx)
-      (r := r) (W₁ := W₁) (W₂ := W₂)
-      (queryOfAtom₁ := queryOfAtom₁) (queryOfAtom₂ := queryOfAtom₂)
-      (a0 := a0) (p := p) (coord := coord) (tau := tau)
-      hSide hW hTau hEq hVal H with ⟨hReach, hRest⟩
-  rcases hRest with ⟨hWeak, hTruth⟩
-  exact
-    { reachability := hReach
-      quantale_coherence := hWeak
-      truth_transport := hTruth }
+      W₁ W₂ queryOfAtom₁ queryOfAtom₂ a0 p coord tau H :=
+  end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_of_interval
+    (State := State) (Srt := Srt) (Query := Query)
+    i R m ctx queryOfAtom₁ queryOfAtom₂ a0 p coord tau hSide hW hTau hEq hVal H
 
 /-! ## Chapter-8 style threshold-acceptance endpoint -/
 
@@ -1058,74 +694,49 @@ def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_of_interval
 OSLF threshold-atom truth after WM rewrite + quantale/coherence transport. -/
 def thresholdAccepted
     {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    (W₂ : State)
-    (queryOfAtom₂ : String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Sigma Query)
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ) : Prop :=
-  Mettapedia.OSLF.Formula.sem R
-    (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-      (State := State) (Srt := Srt) (Query := Query)
-      (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-      (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W₂ tau coord queryOfAtom₂)
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {L₁ L₂ : LanguageDef}
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
+    (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
+    (W₂ : State) (queryOfAtom₂ : String → Pattern → Sigma Query)
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ) : Prop :=
+  sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+    (State := State) (Srt := Srt) (Query := Query) (Ctx := CtxOfInterval i)
+    (semanticsOfInterval i) ctx W₂ tau coord queryOfAtom₂)
     (.atom a0) (m.mapTerm p)
 
 /-- Any final-bundle witness gives Chapter-8 threshold acceptance directly. -/
 theorem thresholdAccepted_of_finalBundle
     {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    (W₁ W₂ : State)
-    (queryOfAtom₁ queryOfAtom₂ :
-      String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Sigma Query)
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {L₁ L₂ : LanguageDef}
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
+    (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
+    (W₁ W₂ : State) (queryOfAtom₁ queryOfAtom₂ : String → Pattern → Sigma Query)
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
     (H : Finset (Unit × Unit))
-    (bundle :
-      EndToEndQuantaleSelectorRewriteQueryThresholdFinalBundle
-        (State := State) (Srt := Srt) (Query := Query)
-        (i := i) (R := R) (m := m) (ctx := ctx)
-        W₁ W₂ queryOfAtom₁ queryOfAtom₂ a0 p coord tau H) :
-    thresholdAccepted
+    (bundle : EndToEndQuantaleSelectorRewriteQueryThresholdFinalBundle
       (State := State) (Srt := Srt) (Query := Query)
       (i := i) (R := R) (m := m) (ctx := ctx)
-      W₂ queryOfAtom₂ a0 p coord tau := by
-  simpa [thresholdAccepted] using bundle.truth_transport ()
+      W₁ W₂ queryOfAtom₁ queryOfAtom₂ a0 p coord tau H) :
+    thresholdAccepted (State := State) (Srt := Srt) (Query := Query)
+      (i := i) (R := R) (m := m) (ctx := ctx) W₂ queryOfAtom₂ a0 p coord tau :=
+  bundle.truth_transport ()
 
 /-- Single Chapter-8 one-call endpoint:
 WM rewrite + OSLF transport + threshold acceptance as one theorem. -/
 theorem wm_rewrite_oslf_threshold_acceptance_of_interval
     {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
-    (queryOfAtom₁ queryOfAtom₂ :
-      String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Sigma Query)
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
-    (hTau :
-      tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx (r.derive W₁)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {L₁ L₂ : LanguageDef}
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
+    (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
+    {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
+    (queryOfAtom₁ queryOfAtom₂ : String → Pattern → Sigma Query)
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W₁)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx (r.derive W₁)))
+    (hEq : WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
       r.conclusion (queryOfAtom₁ a0 p))
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
@@ -1133,23 +744,14 @@ theorem wm_rewrite_oslf_threshold_acceptance_of_interval
       PLNWMOSLFBridgeITV.wmPatternValuation
         (State := State) (Srt := Srt) (Query := Query) W₁ queryOfAtom₁ a0 p')
     (H : Finset (Unit × Unit)) :
-    thresholdAccepted
-      (State := State) (Srt := Srt) (Query := Query)
-      (i := i) (R := R) (m := m) (ctx := ctx)
-      W₂ queryOfAtom₂ a0 p coord tau := by
-  exact thresholdAccepted_of_finalBundle
+    thresholdAccepted (State := State) (Srt := Srt) (Query := Query)
+      (i := i) (R := R) (m := m) (ctx := ctx) W₂ queryOfAtom₂ a0 p coord tau :=
+  thresholdAccepted_of_finalBundle
     (State := State) (Srt := Srt) (Query := Query)
-    (i := i) (R := R) (m := m) (ctx := ctx)
-    (W₁ := W₁) (W₂ := W₂)
-    (queryOfAtom₁ := queryOfAtom₁) (queryOfAtom₂ := queryOfAtom₂)
-    (a0 := a0) (p := p) (coord := coord) (tau := tau) (H := H)
+    i R m ctx W₁ W₂ queryOfAtom₁ queryOfAtom₂ a0 p coord tau H
     (end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_of_interval
       (State := State) (Srt := Srt) (Query := Query)
-      (i := i) (R := R) (m := m) (ctx := ctx)
-      (r := r) (W₁ := W₁) (W₂ := W₂)
-      (queryOfAtom₁ := queryOfAtom₁) (queryOfAtom₂ := queryOfAtom₂)
-      (a0 := a0) (p := p) (coord := coord) (tau := tau)
-      hSide hW hTau hEq hVal H)
+      i R m ctx queryOfAtom₁ queryOfAtom₂ a0 p coord tau hSide hW hTau hEq hVal H)
 
 /-! ## Chapter-9 positive composition endpoint (selector + rewrite + threshold) -/
 
@@ -1162,40 +764,32 @@ The selector output `G` is mapped into the hypercube witness carrier via
 semantic layers modular. -/
 theorem selector_rewrite_threshold_end_to_end_of_interval
     {Goal Fact Bin : Type*} [Fintype Fact] [DecidableEq Fact]
-    (A : Mettapedia.PLN.InferenceControl.PremiseSelection.PriorNBAssumptionChecklist Goal Fact Bin)
-    (η : Fact → ℝ)
-    (globalPrior localPrior likelihood : Mettapedia.PLN.InferenceControl.PremiseSelection.Scorer Goal Fact)
-    (g : Goal)
-    (hLocal : A.localExchangeabilityInBin)
-    (δ : Fact → ℝ) (ε : ℝ)
+    (A : PriorNBAssumptionChecklist Goal Fact Bin) (η : Fact → ℝ)
+    (globalPrior localPrior likelihood : Scorer Goal Fact) (g : Goal)
+    (hLocal : A.localExchangeabilityInBin) (δ : Fact → ℝ) (ε : ℝ)
     (hTwoStage :
       Mettapedia.PLN.InferenceControl.PremiseSelection.Optimality.BayesOptimalRanking η
-        (Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlCore.twoStageSelectorScore globalPrior localPrior likelihood g))
+        (Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlCore.twoStageSelectorScore
+          globalPrior localPrior likelihood g))
     (hbound : ∀ x, |δ x| ≤ ε)
     (hmargin : ∀ x y, η x < η y →
-      Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlCore.pooledSelectorScore globalPrior localPrior likelihood g y
-        - Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlCore.pooledSelectorScore globalPrior localPrior likelihood g x > 2 * ε)
+      Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlCore.pooledSelectorScore
+          globalPrior localPrior likelihood g y -
+        Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlCore.pooledSelectorScore
+          globalPrior localPrior likelihood g x > 2 * ε)
     (htie : ∀ x y, η x = η y → δ x = δ y)
     (D : Finset Fact)
     {State Srt : Type*} {Query : Srt → Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Srt Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
-    (queryOfAtom₁ queryOfAtom₂ :
-      String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Sigma Query)
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
-    (hTau :
-      tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx (r.derive W₁)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
+    [EvidenceType State] [WorldModelSigma State Srt Query]
+    {L₁ L₂ : LanguageDef}
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
+    (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
+    {r : WorldModelSigma.WMRewriteRuleSigma State Srt Query} {W₁ W₂ : State}
+    (queryOfAtom₁ queryOfAtom₂ : String → Pattern → Sigma Query)
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W₁)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx (r.derive W₁)))
+    (hEq : WorldModelSigma.WMQueryEqSigma (State := State) (Srt := Srt) (Query := Query)
       r.conclusion (queryOfAtom₁ a0 p))
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
@@ -1206,1914 +800,1132 @@ theorem selector_rewrite_threshold_end_to_end_of_interval
     let G := Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlAlgorithms.greedySelect D A.topK
     (A.topK ≤ Fintype.card Fact
       ∧ (∀ g' f',
-          0 ≤ (Mettapedia.PLN.InferenceControl.PremiseSelection.selectorDefaults_halfGate Goal Fact).gate g' f'
-            ∧ (Mettapedia.PLN.InferenceControl.PremiseSelection.selectorDefaults_halfGate Goal Fact).gate g' f' ≤ 1)
+          0 ≤ (selectorDefaults_halfGate Goal Fact).gate g' f'
+            ∧ (selectorDefaults_halfGate Goal Fact).gate g' f' ≤ 1)
       ∧ Mettapedia.PLN.InferenceControl.PremiseSelection.Optimality.BayesOptimalRanking η
           (Mettapedia.PLN.InferenceControl.PremiseSelection.Optimality.perturbedScore
-            (Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlCore.pooledSelectorScore globalPrior localPrior likelihood g) δ)
-      ∧ (1 - Real.exp (-1)) * (Nat.min A.topK D.card : ℝ) ≤
-          Mettapedia.PLN.InferenceControl.PremiseSelection.dependencyCoverage D G)
-      ∧ thresholdAccepted
-          (State := State) (Srt := Srt) (Query := Query)
-          (i := i) (R := R) (m := m) (ctx := ctx)
-          W₂ queryOfAtom₂ a0 p coord tau := by
-  intro G
-  refine ⟨?_, ?_⟩
-  · simpa [G] using
-      (Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlAlgorithms.inferenceControl_end_to_end_algorithmic
-        (A := A) (η := η)
-        (globalPrior := globalPrior) (localPrior := localPrior)
-        (likelihood := likelihood) (g := g)
-        hLocal (δ := δ) (ε := ε) hTwoStage hbound hmargin htie
-        (D := D))
-  · exact wm_rewrite_oslf_threshold_acceptance_of_interval
+            (Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlCore.pooledSelectorScore
+              globalPrior localPrior likelihood g) δ)
+      ∧ (1 - Real.exp (-1)) * (Nat.min A.topK D.card : ℝ) ≤ dependencyCoverage D G)
+      ∧ thresholdAccepted (State := State) (Srt := Srt) (Query := Query)
+          (i := i) (R := R) (m := m) (ctx := ctx) W₂ queryOfAtom₂ a0 p coord tau :=
+  ⟨Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlAlgorithms.inferenceControl_end_to_end_algorithmic
+      (A := A) (η := η) (globalPrior := globalPrior) (localPrior := localPrior)
+      (likelihood := likelihood) (g := g) hLocal (δ := δ) (ε := ε) hTwoStage hbound hmargin htie
+      (D := D),
+    wm_rewrite_oslf_threshold_acceptance_of_interval
       (State := State) (Srt := Srt) (Query := Query)
-      (i := i) (R := R) (m := m) (ctx := ctx)
-      (r := r) (W₁ := W₁) (W₂ := W₂)
-      (queryOfAtom₁ := queryOfAtom₁) (queryOfAtom₂ := queryOfAtom₂)
-      (a0 := a0) (p := p) (coord := coord) (tau := tau)
-      hSide hW hTau hEq hVal (selectorWitness G)
+      i R m ctx queryOfAtom₁ queryOfAtom₂ a0 p coord tau hSide hW hTau hEq hVal
+      (selectorWitness
+        (Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlAlgorithms.greedySelect
+          D A.topK))⟩
 
-/-! ### Formed-concept exactness interface -/
-
-/-! ### Credal formed-concept interface -/
-
-/-! ### Mixed-channel boundary canary -/
+/-! ## Mixed extensional/intensional (ASSOC) & Solomonoff threshold endpoints -/
 
 /-- Pattern-level mixed inheritance atom-query encoder. -/
-def patternInheritanceQueryOfAtom_mixed
-    {Query : Type}
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query) :
-    String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Sigma (Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query) :=
-  fun a p => PLNIntensionalWorldModel.InheritanceQueryBuilder.mixedQ enc
-    (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a) p
+def patternInheritanceQueryOfAtom_mixed {Query : Type}
+    (enc : InheritanceQueryBuilder Pattern Query) :
+    String → Pattern → Sigma (InheritanceQueryFamily Query) :=
+  fun a p => InheritanceQueryBuilder.mixedQ enc (.fvar a) p
 
-/-- Mixed (extensional+ASSOC) rewrite-to-threshold endpoint under selected Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV semantics. -/
+/-- Base-2 algorithmic log-likelihood ratio (pointwise mutual information in bits)
+for conditional Solomonoff semimeasure intensional inheritance
+(Solomonoff 1964; Goertzel et al. 2008, Ch. 11–12). -/
+noncomputable abbrev solomonoffLog2Ratio (ξ : Semimeasure) (x F Wc : BinString) : ℝ :=
+  Real.log (extensionalFromConditional ξ x F Wc / priorFromConditional ξ x Wc) / Real.log 2
+
+/-- Mixed (extensional+ASSOC) rewrite-to-threshold endpoint under selected ITV semantics. -/
 theorem intensional_mixed_assoc_threshold_atom_of_interval
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
-    (combine : Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence)
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop) (ctx : CtxOfInterval i)
+    (enc : InheritanceQueryBuilder Pattern Query)
+    (combine : BinaryEvidence → BinaryEvidence → BinaryEvidence)
     (Side : Prop)
-    (hSound : Side →
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.MixedPolicyAssoc
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc combine)
-    (W : State)
-    (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
+    (hSound : Side → InheritanceQueryBuilder.MixedPolicyAssoc
+      (State := State) (Atom := Pattern) (Query := Query) enc combine)
+    (W : State) (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
     (hSide : Side)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx
       (combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.intensionalAssocEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)))) :
-    Mettapedia.OSLF.Formula.sem R
-      (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-        (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W tau coord
-        (patternInheritanceQueryOfAtom_mixed enc))
-      (.atom a0) p := by
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p)
+        (InheritanceQueryBuilder.intensionalAssocEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p)))) :
+    sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+      (Ctx := CtxOfInterval i) (semanticsOfInterval i) ctx W tau coord
+      (patternInheritanceQueryOfAtom_mixed enc)) (.atom a0) p := by
   simpa [patternInheritanceQueryOfAtom_mixed] using
     (PLNWMOSLFBridgeITV.wmRewriteRuleSigma_itv_threshold_atom
-      (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-      (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-      R (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx tau coord
-      (r := PLNIntensionalWorldModel.InheritanceQueryBuilder.mixedRewriteRule_of_assoc
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query)
-        enc combine Side hSound (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-      hSide W
-      (queryOfAtom := patternInheritanceQueryOfAtom_mixed enc)
-      (a := a0) (p := p) (hEnc := rfl) hTau)
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+      (Ctx := CtxOfInterval i) R (semanticsOfInterval i) ctx tau coord
+      (r := InheritanceQueryBuilder.mixedRewriteRule_of_assoc
+        (State := State) (Atom := Pattern) (Query := Query) enc combine Side hSound (.fvar a0) p)
+      hSide W (queryOfAtom := patternInheritanceQueryOfAtom_mixed enc) (a := a0) (p := p)
+      (hEnc := rfl) hTau)
 
 /-- Composed endpoint: Solomonoff log-ratio bridge + mixed-ASSOC threshold transport. -/
 theorem intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
-    (combine : Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence)
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop) (ctx : CtxOfInterval i)
+    (enc : InheritanceQueryBuilder Pattern Query)
+    (combine : BinaryEvidence → BinaryEvidence → BinaryEvidence)
     (Side : Prop)
-    (hSound : Side →
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.MixedPolicyAssoc
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc combine)
-    (W : State)
-    (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : Side)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (x F Wc : Mettapedia.UniversalAI.SolomonoffPrior.BinString)
-    (liftScore : ℝ → Mettapedia.PLN.Evidence.BinaryEvidence)
+    (hSound : Side → InheritanceQueryBuilder.MixedPolicyAssoc
+      (State := State) (Atom := Pattern) (Query := Query) enc combine)
+    (W : State) (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : Side) (ξ : Semimeasure) (x F Wc : BinString)
+    (liftScore : ℝ → BinaryEvidence)
     (hAssocLift :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.intensionalAssocEvidence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) W enc
-        (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p =
-      liftScore (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional ξ x F Wc))
-    (hPrior : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc)
-    (hExt : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+      InheritanceQueryBuilder.intensionalAssocEvidence
+        (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p =
+      liftScore (intensionalFromConditional ξ x F Wc))
+    (hPrior : 0 < priorFromConditional ξ x Wc)
+    (hExt : 0 < extensionalFromConditional ξ x F Wc)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx
       (combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (liftScore
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc / Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc) /
-            Real.log 2))))) :
-    Mettapedia.OSLF.Formula.sem R
-      (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-        (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W tau coord
-        (patternInheritanceQueryOfAtom_mixed enc))
-      (.atom a0) p := by
-  have hLog :
-      Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional ξ x F Wc =
-        Real.log
-          (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc / Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc) /
-        Real.log 2 :=
-    Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional_eq_log2_ratio ξ x F Wc hPrior hExt
-  have hTau' :
-      tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
-        (combine
-          (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-            (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-            (Query := Query) W enc
-            (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-          (PLNIntensionalWorldModel.InheritanceQueryBuilder.intensionalAssocEvidence
-            (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-            (Query := Query) W enc
-            (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p))) := by
-    simpa [hAssocLift, hLog] using hTau
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p)
+        (liftScore (solomonoffLog2Ratio ξ x F Wc))))) :
+    sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+      (Ctx := CtxOfInterval i) (semanticsOfInterval i) ctx W tau coord
+      (patternInheritanceQueryOfAtom_mixed enc)) (.atom a0) p := by
+  have hLog := Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional_eq_log2_ratio
+    ξ x F Wc hPrior hExt
   exact intensional_mixed_assoc_threshold_atom_of_interval
-    (State := State) (Query := Query)
-    i R ctx enc combine Side hSound W a0 p coord tau hSide hTau'
+    (State := State) (Query := Query) i R ctx enc combine Side hSound W a0 p coord tau hSide
+    (by simpa [hAssocLift, hLog] using hTau)
 
 /-- Semantic form of the Solomonoff-composed endpoint:
 consumes ASSOC-score correspondences instead of a direct `hAssocLift`. -/
 theorem intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
-    (combine : Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence)
-    (assocScore : State → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → ℝ)
-    (scoreToEvidence : ℝ → Mettapedia.PLN.Evidence.BinaryEvidence)
-    (hMixed :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.MixedAssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc combine assocScore scoreToEvidence)
-    (hAssoc :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.AssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc assocScore scoreToEvidence)
-    (W : State)
-    (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (x F Wc : Mettapedia.UniversalAI.SolomonoffPrior.BinString)
-    (hAssocScore :
-      assocScore W (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p =
-        Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional ξ x F Wc)
-    (hPrior : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc)
-    (hExt : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop) (ctx : CtxOfInterval i)
+    (enc : InheritanceQueryBuilder Pattern Query)
+    (combine : BinaryEvidence → BinaryEvidence → BinaryEvidence)
+    (assocScore : State → Pattern → Pattern → ℝ) (scoreToEvidence : ℝ → BinaryEvidence)
+    (hMixed : InheritanceQueryBuilder.MixedAssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc combine assocScore scoreToEvidence)
+    (hAssoc : InheritanceQueryBuilder.AssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc assocScore scoreToEvidence)
+    (W : State) (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (ξ : Semimeasure) (x F Wc : BinString)
+    (hAssocScore : assocScore W (.fvar a0) p = intensionalFromConditional ξ x F Wc)
+    (hPrior : 0 < priorFromConditional ξ x Wc)
+    (hExt : 0 < extensionalFromConditional ξ x F Wc)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx
       (combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc / Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc) /
-            Real.log 2))))) :
-    Mettapedia.OSLF.Formula.sem R
-      (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-        (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W tau coord
-        (patternInheritanceQueryOfAtom_mixed enc))
-      (.atom a0) p := by
-  have hSound :
-      True →
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.MixedPolicyAssoc
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc combine := by
-    intro _
-    exact
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.mixedPolicyAssoc_of_assocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc combine assocScore scoreToEvidence hMixed hAssoc
-  have hAssocLift :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.intensionalAssocEvidence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) W enc
-        (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p =
-      scoreToEvidence (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional ξ x F Wc) := by
-    exact
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.assocEvidence_eq_scoreToEvidence_of_assocScore_eq
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc assocScore scoreToEvidence hAssoc
-        (W := W) (a := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) (b := p)
-        hAssocScore
-  exact intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff
-    (State := State) (Query := Query)
-    i R ctx enc combine True hSound W a0 p coord tau trivial
-    ξ x F Wc scoreToEvidence hAssocLift hPrior hExt hTau
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p)
+        (scoreToEvidence (solomonoffLog2Ratio ξ x F Wc))))) :
+    sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+      (Ctx := CtxOfInterval i) (semanticsOfInterval i) ctx W tau coord
+      (patternInheritanceQueryOfAtom_mixed enc)) (.atom a0) p :=
+  intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff
+    (State := State) (Query := Query) i R ctx enc combine True
+    (fun _ => InheritanceQueryBuilder.mixedPolicyAssoc_of_assocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc combine assocScore scoreToEvidence
+      hMixed hAssoc)
+    W a0 p coord tau trivial ξ x F Wc scoreToEvidence
+    (InheritanceQueryBuilder.assocEvidence_eq_scoreToEvidence_of_assocScore_eq
+      (State := State) (Atom := Pattern) (Query := Query) enc assocScore scoreToEvidence hAssoc
+      (W := W) (a := .fvar a0) (b := p) hAssocScore)
+    hPrior hExt hTau
 
 /-- Canonical score-model alias for intensional inheritance channels. -/
 abbrev InheritanceIntensionalScoreModel
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query) :=
-  PLNIntensionalWorldModel.InheritanceQueryBuilder.IntensionalScoreModel
-    (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern) (Query := Query) enc
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (enc : InheritanceQueryBuilder Pattern Query) :=
+  InheritanceQueryBuilder.IntensionalScoreModel
+    (State := State) (Atom := Pattern) (Query := Query) enc
 
 /-- Structured Solomonoff context used to tie query-level ASSOC scores to
 universal-mixture intensional inheritance. -/
 structure SolomonoffAssocContext where
-  x : Mettapedia.UniversalAI.SolomonoffPrior.BinString
-  F : Mettapedia.UniversalAI.SolomonoffPrior.BinString
-  Wc : Mettapedia.UniversalAI.SolomonoffPrior.BinString
+  x : BinString
+  F : BinString
+  Wc : BinString
 
 /-- Canonical model eliminating ad hoc per-query ASSOC-score bridge assumptions. -/
 structure SolomonoffAssocLinkedModel
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query) where
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (enc : InheritanceQueryBuilder Pattern Query) where
   scoreModel : InheritanceIntensionalScoreModel (State := State) (Query := Query) enc
-  contextOf : State → String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-    Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure → SolomonoffAssocContext
+  contextOf : State → String → Pattern → Semimeasure → SolomonoffAssocContext
   assocScore_context :
-    ∀ (W : State) (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-      (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure),
-      scoreModel.assocScore W (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p =
-        Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional ξ
-          (contextOf W a0 p ξ).x
-          (contextOf W a0 p ξ).F
-          (contextOf W a0 p ξ).Wc
+    ∀ (W : State) (a0 : String) (p : Pattern) (ξ : Semimeasure),
+      scoreModel.assocScore W (.fvar a0) p =
+        intensionalFromConditional ξ
+          (contextOf W a0 p ξ).x (contextOf W a0 p ξ).F (contextOf W a0 p ξ).Wc
 
 /-- Strong linked Solomonoff model:
 extends `SolomonoffAssocLinkedModel` by internalizing mixed-channel and positivity
 obligations, removing common Chapter-12 call-site hypotheses. -/
 structure SolomonoffAssocLinkedModelStrong
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query) where
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (enc : InheritanceQueryBuilder Pattern Query) where
   linked : SolomonoffAssocLinkedModel (State := State) (Query := Query) enc
-  combine : Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence
+  combine : BinaryEvidence → BinaryEvidence → BinaryEvidence
   mixed_sound :
-    PLNIntensionalWorldModel.InheritanceQueryBuilder.MixedAssocScoreCorrespondence
-      (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-      (Query := Query) enc combine
+    InheritanceQueryBuilder.MixedAssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc combine
       linked.scoreModel.assocScore linked.scoreModel.scoreToEvidence
   prior_pos :
-    ∀ (W : State) (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-      (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure),
-      0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-        (linked.contextOf W a0 p ξ).x
-        (linked.contextOf W a0 p ξ).Wc
+    ∀ (W : State) (a0 : String) (p : Pattern) (ξ : Semimeasure),
+      0 < priorFromConditional ξ (linked.contextOf W a0 p ξ).x (linked.contextOf W a0 p ξ).Wc
   ext_pos :
-    ∀ (W : State) (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-      (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure),
-      0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-        (linked.contextOf W a0 p ξ).x
-        (linked.contextOf W a0 p ξ).F
-        (linked.contextOf W a0 p ξ).Wc
+    ∀ (W : State) (a0 : String) (p : Pattern) (ξ : Semimeasure),
+      0 < extensionalFromConditional ξ
+        (linked.contextOf W a0 p ξ).x (linked.contextOf W a0 p ξ).F (linked.contextOf W a0 p ξ).Wc
+
+/-- Under a linked Solomonoff model with positive prior and extensional mass,
+the intensional ASSOC evidence equals the score-lifted base-2 log-likelihood ratio. -/
+theorem solomonoff_intensionalAssocEvidence_eq
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    {enc : InheritanceQueryBuilder Pattern Query}
+    (model : SolomonoffAssocLinkedModel (State := State) (Query := Query) enc)
+    (W : State) (a0 : String) (p : Pattern) (ξ : Semimeasure)
+    (hPrior : 0 < priorFromConditional ξ (model.contextOf W a0 p ξ).x (model.contextOf W a0 p ξ).Wc)
+    (hExt : 0 < extensionalFromConditional ξ
+      (model.contextOf W a0 p ξ).x (model.contextOf W a0 p ξ).F (model.contextOf W a0 p ξ).Wc) :
+    InheritanceQueryBuilder.intensionalAssocEvidence
+      (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p =
+    model.scoreModel.scoreToEvidence (solomonoffLog2Ratio ξ
+      (model.contextOf W a0 p ξ).x (model.contextOf W a0 p ξ).F (model.contextOf W a0 p ξ).Wc) := by
+  rw [model.scoreModel.assoc_sound W (.fvar a0) p, model.assocScore_context W a0 p ξ,
+    Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional_eq_log2_ratio
+      ξ _ _ _ hPrior hExt]
 
 /-- Model-based semantic Solomonoff endpoint:
 same theorem as `..._semantic`, but consumes a canonical score model. -/
 theorem intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic_model
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
-    (combine : Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence)
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop) (ctx : CtxOfInterval i)
+    (enc : InheritanceQueryBuilder Pattern Query)
+    (combine : BinaryEvidence → BinaryEvidence → BinaryEvidence)
     (model : InheritanceIntensionalScoreModel (State := State) (Query := Query) enc)
-    (hMixed :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.MixedAssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc combine model.assocScore model.scoreToEvidence)
-    (W : State)
-    (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (x F Wc : Mettapedia.UniversalAI.SolomonoffPrior.BinString)
-    (hAssocScore :
-      model.assocScore W (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p =
-        Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional ξ x F Wc)
-    (hPrior : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc)
-    (hExt : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+    (hMixed : InheritanceQueryBuilder.MixedAssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc combine
+      model.assocScore model.scoreToEvidence)
+    (W : State) (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (ξ : Semimeasure) (x F Wc : BinString)
+    (hAssocScore : model.assocScore W (.fvar a0) p = intensionalFromConditional ξ x F Wc)
+    (hPrior : 0 < priorFromConditional ξ x Wc)
+    (hExt : 0 < extensionalFromConditional ξ x F Wc)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx
       (combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (model.scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc / Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc) /
-            Real.log 2))))) :
-    Mettapedia.OSLF.Formula.sem R
-      (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-        (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W tau coord
-        (patternInheritanceQueryOfAtom_mixed enc))
-      (.atom a0) p :=
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p)
+        (model.scoreToEvidence (solomonoffLog2Ratio ξ x F Wc))))) :
+    sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+      (Ctx := CtxOfInterval i) (semanticsOfInterval i) ctx W tau coord
+      (patternInheritanceQueryOfAtom_mixed enc)) (.atom a0) p :=
   intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic
     (State := State) (Query := Query)
-    i R ctx enc combine model.assocScore model.scoreToEvidence
-    hMixed model.assoc_sound
+    i R ctx enc combine model.assocScore model.scoreToEvidence hMixed model.assoc_sound
     W a0 p coord tau ξ x F Wc hAssocScore hPrior hExt hTau
 
 /-- Linked semantic Solomonoff endpoint with no explicit per-query
 `hAssocScore` argument: the context linker carries that law canonically. -/
 theorem intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic_linked
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
-    (combine : Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence)
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop) (ctx : CtxOfInterval i)
+    (enc : InheritanceQueryBuilder Pattern Query)
+    (combine : BinaryEvidence → BinaryEvidence → BinaryEvidence)
     (model : SolomonoffAssocLinkedModel (State := State) (Query := Query) enc)
-    (hMixed :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.MixedAssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc combine
-        model.scoreModel.assocScore model.scoreModel.scoreToEvidence)
-    (W : State)
-    (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (hPrior : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-      (model.contextOf W a0 p ξ).x
-      (model.contextOf W a0 p ξ).Wc)
-    (hExt : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-      (model.contextOf W a0 p ξ).x
-      (model.contextOf W a0 p ξ).F
-      (model.contextOf W a0 p ξ).Wc)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+    (hMixed : InheritanceQueryBuilder.MixedAssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc combine
+      model.scoreModel.assocScore model.scoreModel.scoreToEvidence)
+    (W : State) (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (ξ : Semimeasure)
+    (hPrior : 0 < priorFromConditional ξ (model.contextOf W a0 p ξ).x (model.contextOf W a0 p ξ).Wc)
+    (hExt : 0 < extensionalFromConditional ξ
+      (model.contextOf W a0 p ξ).x (model.contextOf W a0 p ξ).F (model.contextOf W a0 p ξ).Wc)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx
       (combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (model.scoreModel.scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-              (model.contextOf W a0 p ξ).x
-              (model.contextOf W a0 p ξ).F
-              (model.contextOf W a0 p ξ).Wc /
-             Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-              (model.contextOf W a0 p ξ).x
-              (model.contextOf W a0 p ξ).Wc) /
-            Real.log 2))))) :
-    Mettapedia.OSLF.Formula.sem R
-      (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-        (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W tau coord
-        (patternInheritanceQueryOfAtom_mixed enc))
-      (.atom a0) p := by
-  let c := model.contextOf W a0 p ξ
-  have hAssocScore :
-      model.scoreModel.assocScore W (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p =
-        Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional ξ c.x c.F c.Wc := by
-    simpa [c] using model.assocScore_context W a0 p ξ
-  have hPrior' : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ c.x c.Wc := by
-    simpa [c] using hPrior
-  have hExt' : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ c.x c.F c.Wc := by
-    simpa [c] using hExt
-  have hTau' : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
-      (combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (model.scoreModel.scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ c.x c.F c.Wc / Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ c.x c.Wc) /
-            Real.log 2)))) := by
-    simpa [c] using hTau
-  exact intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic_model
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p)
+        (model.scoreModel.scoreToEvidence (solomonoffLog2Ratio ξ
+          (model.contextOf W a0 p ξ).x (model.contextOf W a0 p ξ).F (model.contextOf W a0 p ξ).Wc))))) :
+    sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+      (Ctx := CtxOfInterval i) (semanticsOfInterval i) ctx W tau coord
+      (patternInheritanceQueryOfAtom_mixed enc)) (.atom a0) p :=
+  intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic_model
     (State := State) (Query := Query)
-    i R ctx enc combine model.scoreModel hMixed
-    W a0 p coord tau ξ c.x c.F c.Wc hAssocScore hPrior' hExt' hTau'
+    i R ctx enc combine model.scoreModel hMixed W a0 p coord tau ξ
+    (model.contextOf W a0 p ξ).x (model.contextOf W a0 p ξ).F (model.contextOf W a0 p ξ).Wc
+    (model.assocScore_context W a0 p ξ) hPrior hExt hTau
 
 /-- Strong linked endpoint:
 same as `..._semantic_linked`, but mixed-channel and positivity obligations are
 carried by `SolomonoffAssocLinkedModelStrong`. -/
 theorem intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic_linked_strong
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop) (ctx : CtxOfInterval i)
+    (enc : InheritanceQueryBuilder Pattern Query)
     (model : SolomonoffAssocLinkedModelStrong (State := State) (Query := Query) enc)
-    (W : State)
-    (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+    (W : State) (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (ξ : Semimeasure)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx
       (model.combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (model.linked.scoreModel.scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-              (model.linked.contextOf W a0 p ξ).x
-              (model.linked.contextOf W a0 p ξ).F
-              (model.linked.contextOf W a0 p ξ).Wc /
-             Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-              (model.linked.contextOf W a0 p ξ).x
-              (model.linked.contextOf W a0 p ξ).Wc) /
-            Real.log 2))))) :
-    Mettapedia.OSLF.Formula.sem R
-      (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-        (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W tau coord
-        (patternInheritanceQueryOfAtom_mixed enc))
-      (.atom a0) p :=
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p)
+        (model.linked.scoreModel.scoreToEvidence (solomonoffLog2Ratio ξ
+          (model.linked.contextOf W a0 p ξ).x (model.linked.contextOf W a0 p ξ).F
+          (model.linked.contextOf W a0 p ξ).Wc))))) :
+    sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+      (Ctx := CtxOfInterval i) (semanticsOfInterval i) ctx W tau coord
+      (patternInheritanceQueryOfAtom_mixed enc)) (.atom a0) p :=
   intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic_linked
     (State := State) (Query := Query)
-    i R ctx enc model.combine model.linked model.mixed_sound
-    W a0 p coord tau ξ
-    (model.prior_pos W a0 p ξ)
-    (model.ext_pos W a0 p ξ)
-    hTau
+    i R ctx enc model.combine model.linked model.mixed_sound W a0 p coord tau ξ
+    (model.prior_pos W a0 p ξ) (model.ext_pos W a0 p ξ) hTau
 
 /-- Bayes-normal selector wrapper for the strong linked semantic endpoint. -/
 theorem intensional_mixed_assoc_threshold_atom_bayesNormal_of_solomonoff_semantic_linked_strong
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .bayesNormal)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (R : Pattern → Pattern → Prop) (ctx : CtxOfInterval .bayesNormal)
+    (enc : InheritanceQueryBuilder Pattern Query)
     (model : SolomonoffAssocLinkedModelStrong (State := State) (Query := Query) enc)
-    (W : State)
-    (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesNormal).eval ctx
+    (W : State) (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (ξ : Semimeasure)
+    (hTau : tau ≤ coord ((semanticsOfInterval .bayesNormal).eval ctx
       (model.combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (model.linked.scoreModel.scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-              (model.linked.contextOf W a0 p ξ).x
-              (model.linked.contextOf W a0 p ξ).F
-              (model.linked.contextOf W a0 p ξ).Wc /
-             Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-              (model.linked.contextOf W a0 p ξ).x
-              (model.linked.contextOf W a0 p ξ).Wc) /
-            Real.log 2))))) :
-    Mettapedia.OSLF.Formula.sem R
-      (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .bayesNormal)
-        (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesNormal) ctx W tau coord
-        (patternInheritanceQueryOfAtom_mixed enc))
-      (.atom a0) p :=
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p)
+        (model.linked.scoreModel.scoreToEvidence (solomonoffLog2Ratio ξ
+          (model.linked.contextOf W a0 p ξ).x (model.linked.contextOf W a0 p ξ).F
+          (model.linked.contextOf W a0 p ξ).Wc))))) :
+    sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+      (Ctx := CtxOfInterval .bayesNormal) (semanticsOfInterval .bayesNormal) ctx W tau coord
+      (patternInheritanceQueryOfAtom_mixed enc)) (.atom a0) p :=
   intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic_linked_strong
-    (State := State) (Query := Query)
-    .bayesNormal R ctx enc model W a0 p coord tau ξ hTau
+    (State := State) (Query := Query) .bayesNormal R ctx enc model W a0 p coord tau ξ hTau
 
 /-- Bayes-exact selector wrapper for the strong linked semantic endpoint. -/
 theorem intensional_mixed_assoc_threshold_atom_bayesExact_of_solomonoff_semantic_linked_strong
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .bayesExact)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (R : Pattern → Pattern → Prop) (ctx : CtxOfInterval .bayesExact)
+    (enc : InheritanceQueryBuilder Pattern Query)
     (model : SolomonoffAssocLinkedModelStrong (State := State) (Query := Query) enc)
-    (W : State)
-    (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesExact).eval ctx
+    (W : State) (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (ξ : Semimeasure)
+    (hTau : tau ≤ coord ((semanticsOfInterval .bayesExact).eval ctx
       (model.combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (model.linked.scoreModel.scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-              (model.linked.contextOf W a0 p ξ).x
-              (model.linked.contextOf W a0 p ξ).F
-              (model.linked.contextOf W a0 p ξ).Wc /
-             Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-              (model.linked.contextOf W a0 p ξ).x
-              (model.linked.contextOf W a0 p ξ).Wc) /
-            Real.log 2))))) :
-    Mettapedia.OSLF.Formula.sem R
-      (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .bayesExact)
-        (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesExact) ctx W tau coord
-        (patternInheritanceQueryOfAtom_mixed enc))
-      (.atom a0) p :=
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p)
+        (model.linked.scoreModel.scoreToEvidence (solomonoffLog2Ratio ξ
+          (model.linked.contextOf W a0 p ξ).x (model.linked.contextOf W a0 p ξ).F
+          (model.linked.contextOf W a0 p ξ).Wc))))) :
+    sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+      (Ctx := CtxOfInterval .bayesExact) (semanticsOfInterval .bayesExact) ctx W tau coord
+      (patternInheritanceQueryOfAtom_mixed enc)) (.atom a0) p :=
   intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic_linked_strong
-    (State := State) (Query := Query)
-    .bayesExact R ctx enc model W a0 p coord tau ξ hTau
+    (State := State) (Query := Query) .bayesExact R ctx enc model W a0 p coord tau ξ hTau
 
 /-- Walley-IDM selector wrapper for the strong linked semantic endpoint. -/
 theorem intensional_mixed_assoc_threshold_atom_walley_of_solomonoff_semantic_linked_strong
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .walleyIDM)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (R : Pattern → Pattern → Prop) (ctx : CtxOfInterval .walleyIDM)
+    (enc : InheritanceQueryBuilder Pattern Query)
     (model : SolomonoffAssocLinkedModelStrong (State := State) (Query := Query) enc)
-    (W : State)
-    (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .walleyIDM).eval ctx
+    (W : State) (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (ξ : Semimeasure)
+    (hTau : tau ≤ coord ((semanticsOfInterval .walleyIDM).eval ctx
       (model.combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (model.linked.scoreModel.scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-              (model.linked.contextOf W a0 p ξ).x
-              (model.linked.contextOf W a0 p ξ).F
-              (model.linked.contextOf W a0 p ξ).Wc /
-             Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-              (model.linked.contextOf W a0 p ξ).x
-              (model.linked.contextOf W a0 p ξ).Wc) /
-            Real.log 2))))) :
-    Mettapedia.OSLF.Formula.sem R
-      (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .walleyIDM)
-        (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .walleyIDM) ctx W tau coord
-        (patternInheritanceQueryOfAtom_mixed enc))
-      (.atom a0) p :=
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p)
+        (model.linked.scoreModel.scoreToEvidence (solomonoffLog2Ratio ξ
+          (model.linked.contextOf W a0 p ξ).x (model.linked.contextOf W a0 p ξ).F
+          (model.linked.contextOf W a0 p ξ).Wc))))) :
+    sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+      (Ctx := CtxOfInterval .walleyIDM) (semanticsOfInterval .walleyIDM) ctx W tau coord
+      (patternInheritanceQueryOfAtom_mixed enc)) (.atom a0) p :=
   intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic_linked_strong
-    (State := State) (Query := Query)
-    .walleyIDM R ctx enc model W a0 p coord tau ξ hTau
+    (State := State) (Query := Query) .walleyIDM R ctx enc model W a0 p coord tau ξ hTau
 
 /-- Bayes-normal selector wrapper for semantic Solomonoff-composed intensional threshold transport. -/
 theorem intensional_mixed_assoc_threshold_atom_bayesNormal_of_solomonoff_semantic
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .bayesNormal)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
-    (combine : Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence)
-    (assocScore : State → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → ℝ)
-    (scoreToEvidence : ℝ → Mettapedia.PLN.Evidence.BinaryEvidence)
-    (hMixed :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.MixedAssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc combine assocScore scoreToEvidence)
-    (hAssoc :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.AssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc assocScore scoreToEvidence)
-    (W : State)
-    (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (x F Wc : Mettapedia.UniversalAI.SolomonoffPrior.BinString)
-    (hAssocScore :
-      assocScore W (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p =
-        Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional ξ x F Wc)
-    (hPrior : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc)
-    (hExt : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesNormal).eval ctx
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (R : Pattern → Pattern → Prop) (ctx : CtxOfInterval .bayesNormal)
+    (enc : InheritanceQueryBuilder Pattern Query)
+    (combine : BinaryEvidence → BinaryEvidence → BinaryEvidence)
+    (assocScore : State → Pattern → Pattern → ℝ) (scoreToEvidence : ℝ → BinaryEvidence)
+    (hMixed : InheritanceQueryBuilder.MixedAssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc combine assocScore scoreToEvidence)
+    (hAssoc : InheritanceQueryBuilder.AssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc assocScore scoreToEvidence)
+    (W : State) (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (ξ : Semimeasure) (x F Wc : BinString)
+    (hAssocScore : assocScore W (.fvar a0) p = intensionalFromConditional ξ x F Wc)
+    (hPrior : 0 < priorFromConditional ξ x Wc)
+    (hExt : 0 < extensionalFromConditional ξ x F Wc)
+    (hTau : tau ≤ coord ((semanticsOfInterval .bayesNormal).eval ctx
       (combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc / Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc) /
-            Real.log 2))))) :
-    Mettapedia.OSLF.Formula.sem R
-      (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .bayesNormal)
-        (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesNormal) ctx W tau coord
-        (patternInheritanceQueryOfAtom_mixed enc))
-      (.atom a0) p :=
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p)
+        (scoreToEvidence (solomonoffLog2Ratio ξ x F Wc))))) :
+    sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+      (Ctx := CtxOfInterval .bayesNormal) (semanticsOfInterval .bayesNormal) ctx W tau coord
+      (patternInheritanceQueryOfAtom_mixed enc)) (.atom a0) p :=
   intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic
-    (State := State) (Query := Query)
-    .bayesNormal R ctx enc combine assocScore scoreToEvidence hMixed hAssoc
-    W a0 p coord tau ξ x F Wc hAssocScore hPrior hExt hTau
+    (State := State) (Query := Query) .bayesNormal R ctx enc combine assocScore scoreToEvidence
+    hMixed hAssoc W a0 p coord tau ξ x F Wc hAssocScore hPrior hExt hTau
 
 /-- Bayes-exact selector wrapper for semantic Solomonoff-composed intensional threshold transport. -/
 theorem intensional_mixed_assoc_threshold_atom_bayesExact_of_solomonoff_semantic
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .bayesExact)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
-    (combine : Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence)
-    (assocScore : State → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → ℝ)
-    (scoreToEvidence : ℝ → Mettapedia.PLN.Evidence.BinaryEvidence)
-    (hMixed :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.MixedAssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc combine assocScore scoreToEvidence)
-    (hAssoc :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.AssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc assocScore scoreToEvidence)
-    (W : State)
-    (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (x F Wc : Mettapedia.UniversalAI.SolomonoffPrior.BinString)
-    (hAssocScore :
-      assocScore W (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p =
-        Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional ξ x F Wc)
-    (hPrior : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc)
-    (hExt : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesExact).eval ctx
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (R : Pattern → Pattern → Prop) (ctx : CtxOfInterval .bayesExact)
+    (enc : InheritanceQueryBuilder Pattern Query)
+    (combine : BinaryEvidence → BinaryEvidence → BinaryEvidence)
+    (assocScore : State → Pattern → Pattern → ℝ) (scoreToEvidence : ℝ → BinaryEvidence)
+    (hMixed : InheritanceQueryBuilder.MixedAssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc combine assocScore scoreToEvidence)
+    (hAssoc : InheritanceQueryBuilder.AssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc assocScore scoreToEvidence)
+    (W : State) (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (ξ : Semimeasure) (x F Wc : BinString)
+    (hAssocScore : assocScore W (.fvar a0) p = intensionalFromConditional ξ x F Wc)
+    (hPrior : 0 < priorFromConditional ξ x Wc)
+    (hExt : 0 < extensionalFromConditional ξ x F Wc)
+    (hTau : tau ≤ coord ((semanticsOfInterval .bayesExact).eval ctx
       (combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc / Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc) /
-            Real.log 2))))) :
-    Mettapedia.OSLF.Formula.sem R
-      (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .bayesExact)
-        (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesExact) ctx W tau coord
-        (patternInheritanceQueryOfAtom_mixed enc))
-      (.atom a0) p :=
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p)
+        (scoreToEvidence (solomonoffLog2Ratio ξ x F Wc))))) :
+    sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+      (Ctx := CtxOfInterval .bayesExact) (semanticsOfInterval .bayesExact) ctx W tau coord
+      (patternInheritanceQueryOfAtom_mixed enc)) (.atom a0) p :=
   intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic
-    (State := State) (Query := Query)
-    .bayesExact R ctx enc combine assocScore scoreToEvidence hMixed hAssoc
-    W a0 p coord tau ξ x F Wc hAssocScore hPrior hExt hTau
+    (State := State) (Query := Query) .bayesExact R ctx enc combine assocScore scoreToEvidence
+    hMixed hAssoc W a0 p coord tau ξ x F Wc hAssocScore hPrior hExt hTau
 
 /-- Walley selector wrapper for semantic Solomonoff-composed intensional threshold transport. -/
 theorem intensional_mixed_assoc_threshold_atom_walley_of_solomonoff_semantic
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .walleyIDM)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
-    (combine : Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence)
-    (assocScore : State → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → ℝ)
-    (scoreToEvidence : ℝ → Mettapedia.PLN.Evidence.BinaryEvidence)
-    (hMixed :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.MixedAssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc combine assocScore scoreToEvidence)
-    (hAssoc :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.AssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc assocScore scoreToEvidence)
-    (W : State)
-    (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (x F Wc : Mettapedia.UniversalAI.SolomonoffPrior.BinString)
-    (hAssocScore :
-      assocScore W (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p =
-        Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional ξ x F Wc)
-    (hPrior : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc)
-    (hExt : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .walleyIDM).eval ctx
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (R : Pattern → Pattern → Prop) (ctx : CtxOfInterval .walleyIDM)
+    (enc : InheritanceQueryBuilder Pattern Query)
+    (combine : BinaryEvidence → BinaryEvidence → BinaryEvidence)
+    (assocScore : State → Pattern → Pattern → ℝ) (scoreToEvidence : ℝ → BinaryEvidence)
+    (hMixed : InheritanceQueryBuilder.MixedAssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc combine assocScore scoreToEvidence)
+    (hAssoc : InheritanceQueryBuilder.AssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc assocScore scoreToEvidence)
+    (W : State) (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (ξ : Semimeasure) (x F Wc : BinString)
+    (hAssocScore : assocScore W (.fvar a0) p = intensionalFromConditional ξ x F Wc)
+    (hPrior : 0 < priorFromConditional ξ x Wc)
+    (hExt : 0 < extensionalFromConditional ξ x F Wc)
+    (hTau : tau ≤ coord ((semanticsOfInterval .walleyIDM).eval ctx
       (combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc / Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc) /
-            Real.log 2))))) :
-    Mettapedia.OSLF.Formula.sem R
-      (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .walleyIDM)
-        (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .walleyIDM) ctx W tau coord
-        (patternInheritanceQueryOfAtom_mixed enc))
-      (.atom a0) p :=
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p)
+        (scoreToEvidence (solomonoffLog2Ratio ξ x F Wc))))) :
+    sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+      (Ctx := CtxOfInterval .walleyIDM) (semanticsOfInterval .walleyIDM) ctx W tau coord
+      (patternInheritanceQueryOfAtom_mixed enc)) (.atom a0) p :=
   intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic
-    (State := State) (Query := Query)
-    .walleyIDM R ctx enc combine assocScore scoreToEvidence hMixed hAssoc
-    W a0 p coord tau ξ x F Wc hAssocScore hPrior hExt hTau
+    (State := State) (Query := Query) .walleyIDM R ctx enc combine assocScore scoreToEvidence
+    hMixed hAssoc W a0 p coord tau ξ x F Wc hAssocScore hPrior hExt hTau
 
 /-- Lower-coordinate specialization of the semantic Solomonoff-composed endpoint. -/
 theorem intensional_mixed_assoc_lower_threshold_atom_of_interval_of_solomonoff_semantic
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
-    (combine : Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence)
-    (assocScore : State → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → ℝ)
-    (scoreToEvidence : ℝ → Mettapedia.PLN.Evidence.BinaryEvidence)
-    (hMixed :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.MixedAssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc combine assocScore scoreToEvidence)
-    (hAssoc :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.AssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc assocScore scoreToEvidence)
-    (W : State)
-    (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (x F Wc : Mettapedia.UniversalAI.SolomonoffPrior.BinString)
-    (hAssocScore :
-      assocScore W (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p =
-        Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional ξ x F Wc)
-    (hPrior : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc)
-    (hExt : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc)
-    (hTau : tau ≤ ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop) (ctx : CtxOfInterval i)
+    (enc : InheritanceQueryBuilder Pattern Query)
+    (combine : BinaryEvidence → BinaryEvidence → BinaryEvidence)
+    (assocScore : State → Pattern → Pattern → ℝ) (scoreToEvidence : ℝ → BinaryEvidence)
+    (hMixed : InheritanceQueryBuilder.MixedAssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc combine assocScore scoreToEvidence)
+    (hAssoc : InheritanceQueryBuilder.AssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc assocScore scoreToEvidence)
+    (W : State) (a0 : String) (p : Pattern) (tau : ℝ)
+    (ξ : Semimeasure) (x F Wc : BinString)
+    (hAssocScore : assocScore W (.fvar a0) p = intensionalFromConditional ξ x F Wc)
+    (hPrior : 0 < priorFromConditional ξ x Wc)
+    (hExt : 0 < extensionalFromConditional ξ x F Wc)
+    (hTau : tau ≤ ((semanticsOfInterval i).eval ctx
       (combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc / Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc) /
-            Real.log 2)))).lower) :
-    Mettapedia.OSLF.Formula.sem R
-      (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-        (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W tau (fun itv => itv.lower)
-        (patternInheritanceQueryOfAtom_mixed enc))
-      (.atom a0) p :=
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p)
+        (scoreToEvidence (solomonoffLog2Ratio ξ x F Wc)))).lower) :
+    sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+      (Ctx := CtxOfInterval i) (semanticsOfInterval i) ctx W tau (fun itv => itv.lower)
+      (patternInheritanceQueryOfAtom_mixed enc)) (.atom a0) p :=
   intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic
-    (State := State) (Query := Query)
-    i R ctx enc combine assocScore scoreToEvidence hMixed hAssoc
-    W a0 p (fun itv => itv.lower) tau ξ x F Wc hAssocScore hPrior hExt hTau
+    (State := State) (Query := Query) i R ctx enc combine assocScore scoreToEvidence
+    hMixed hAssoc W a0 p (fun itv => itv.lower) tau ξ x F Wc hAssocScore hPrior hExt hTau
 
 /-- Upper-coordinate specialization of the semantic Solomonoff-composed endpoint. -/
 theorem intensional_mixed_assoc_upper_threshold_atom_of_interval_of_solomonoff_semantic
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
-    (combine : Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence)
-    (assocScore : State → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → ℝ)
-    (scoreToEvidence : ℝ → Mettapedia.PLN.Evidence.BinaryEvidence)
-    (hMixed :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.MixedAssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc combine assocScore scoreToEvidence)
-    (hAssoc :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.AssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc assocScore scoreToEvidence)
-    (W : State)
-    (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (x F Wc : Mettapedia.UniversalAI.SolomonoffPrior.BinString)
-    (hAssocScore :
-      assocScore W (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p =
-        Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional ξ x F Wc)
-    (hPrior : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc)
-    (hExt : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc)
-    (hTau : tau ≤ ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop) (ctx : CtxOfInterval i)
+    (enc : InheritanceQueryBuilder Pattern Query)
+    (combine : BinaryEvidence → BinaryEvidence → BinaryEvidence)
+    (assocScore : State → Pattern → Pattern → ℝ) (scoreToEvidence : ℝ → BinaryEvidence)
+    (hMixed : InheritanceQueryBuilder.MixedAssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc combine assocScore scoreToEvidence)
+    (hAssoc : InheritanceQueryBuilder.AssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc assocScore scoreToEvidence)
+    (W : State) (a0 : String) (p : Pattern) (tau : ℝ)
+    (ξ : Semimeasure) (x F Wc : BinString)
+    (hAssocScore : assocScore W (.fvar a0) p = intensionalFromConditional ξ x F Wc)
+    (hPrior : 0 < priorFromConditional ξ x Wc)
+    (hExt : 0 < extensionalFromConditional ξ x F Wc)
+    (hTau : tau ≤ ((semanticsOfInterval i).eval ctx
       (combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc / Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc) /
-            Real.log 2)))).upper) :
-    Mettapedia.OSLF.Formula.sem R
-      (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-        (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W tau (fun itv => itv.upper)
-        (patternInheritanceQueryOfAtom_mixed enc))
-      (.atom a0) p :=
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p)
+        (scoreToEvidence (solomonoffLog2Ratio ξ x F Wc)))).upper) :
+    sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+      (Ctx := CtxOfInterval i) (semanticsOfInterval i) ctx W tau (fun itv => itv.upper)
+      (patternInheritanceQueryOfAtom_mixed enc)) (.atom a0) p :=
   intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic
-    (State := State) (Query := Query)
-    i R ctx enc combine assocScore scoreToEvidence hMixed hAssoc
-    W a0 p (fun itv => itv.upper) tau ξ x F Wc hAssocScore hPrior hExt hTau
+    (State := State) (Query := Query) i R ctx enc combine assocScore scoreToEvidence
+    hMixed hAssoc W a0 p (fun itv => itv.upper) tau ξ x F Wc hAssocScore hPrior hExt hTau
 
 /-- Credibility-coordinate specialization of the semantic Solomonoff-composed endpoint. -/
 theorem intensional_mixed_assoc_credibility_threshold_atom_of_interval_of_solomonoff_semantic
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
-    (combine : Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence)
-    (assocScore : State → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → ℝ)
-    (scoreToEvidence : ℝ → Mettapedia.PLN.Evidence.BinaryEvidence)
-    (hMixed :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.MixedAssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc combine assocScore scoreToEvidence)
-    (hAssoc :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.AssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc assocScore scoreToEvidence)
-    (W : State)
-    (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (x F Wc : Mettapedia.UniversalAI.SolomonoffPrior.BinString)
-    (hAssocScore :
-      assocScore W (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p =
-        Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional ξ x F Wc)
-    (hPrior : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc)
-    (hExt : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc)
-    (hTau : tau ≤ ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop) (ctx : CtxOfInterval i)
+    (enc : InheritanceQueryBuilder Pattern Query)
+    (combine : BinaryEvidence → BinaryEvidence → BinaryEvidence)
+    (assocScore : State → Pattern → Pattern → ℝ) (scoreToEvidence : ℝ → BinaryEvidence)
+    (hMixed : InheritanceQueryBuilder.MixedAssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc combine assocScore scoreToEvidence)
+    (hAssoc : InheritanceQueryBuilder.AssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc assocScore scoreToEvidence)
+    (W : State) (a0 : String) (p : Pattern) (tau : ℝ)
+    (ξ : Semimeasure) (x F Wc : BinString)
+    (hAssocScore : assocScore W (.fvar a0) p = intensionalFromConditional ξ x F Wc)
+    (hPrior : 0 < priorFromConditional ξ x Wc)
+    (hExt : 0 < extensionalFromConditional ξ x F Wc)
+    (hTau : tau ≤ ((semanticsOfInterval i).eval ctx
       (combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc / Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc) /
-            Real.log 2)))).credibility) :
-    Mettapedia.OSLF.Formula.sem R
-      (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-        (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W tau (fun itv => itv.credibility)
-        (patternInheritanceQueryOfAtom_mixed enc))
-      (.atom a0) p :=
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p)
+        (scoreToEvidence (solomonoffLog2Ratio ξ x F Wc)))).credibility) :
+    sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+      (Ctx := CtxOfInterval i) (semanticsOfInterval i) ctx W tau (fun itv => itv.credibility)
+      (patternInheritanceQueryOfAtom_mixed enc)) (.atom a0) p :=
   intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic
-    (State := State) (Query := Query)
-    i R ctx enc combine assocScore scoreToEvidence hMixed hAssoc
-    W a0 p (fun itv => itv.credibility) tau ξ x F Wc hAssocScore hPrior hExt hTau
+    (State := State) (Query := Query) i R ctx enc combine assocScore scoreToEvidence
+    hMixed hAssoc W a0 p (fun itv => itv.credibility) tau ξ x F Wc hAssocScore hPrior hExt hTau
 
 /-- Width-coordinate specialization of the semantic Solomonoff-composed endpoint. -/
 theorem intensional_mixed_assoc_width_threshold_atom_of_interval_of_solomonoff_semantic
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
-    (combine : Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence)
-    (assocScore : State → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → ℝ)
-    (scoreToEvidence : ℝ → Mettapedia.PLN.Evidence.BinaryEvidence)
-    (hMixed :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.MixedAssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc combine assocScore scoreToEvidence)
-    (hAssoc :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.AssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc assocScore scoreToEvidence)
-    (W : State)
-    (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (x F Wc : Mettapedia.UniversalAI.SolomonoffPrior.BinString)
-    (hAssocScore :
-      assocScore W (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p =
-        Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional ξ x F Wc)
-    (hPrior : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc)
-    (hExt : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc)
-    (hTau : tau ≤ ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop) (ctx : CtxOfInterval i)
+    (enc : InheritanceQueryBuilder Pattern Query)
+    (combine : BinaryEvidence → BinaryEvidence → BinaryEvidence)
+    (assocScore : State → Pattern → Pattern → ℝ) (scoreToEvidence : ℝ → BinaryEvidence)
+    (hMixed : InheritanceQueryBuilder.MixedAssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc combine assocScore scoreToEvidence)
+    (hAssoc : InheritanceQueryBuilder.AssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc assocScore scoreToEvidence)
+    (W : State) (a0 : String) (p : Pattern) (tau : ℝ)
+    (ξ : Semimeasure) (x F Wc : BinString)
+    (hAssocScore : assocScore W (.fvar a0) p = intensionalFromConditional ξ x F Wc)
+    (hPrior : 0 < priorFromConditional ξ x Wc)
+    (hExt : 0 < extensionalFromConditional ξ x F Wc)
+    (hTau : tau ≤ ((semanticsOfInterval i).eval ctx
       (combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc / Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc) /
-            Real.log 2)))).width) :
-    Mettapedia.OSLF.Formula.sem R
-      (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-        (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W tau (fun itv => itv.width)
-        (patternInheritanceQueryOfAtom_mixed enc))
-      (.atom a0) p :=
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p)
+        (scoreToEvidence (solomonoffLog2Ratio ξ x F Wc)))).width) :
+    sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+      (Ctx := CtxOfInterval i) (semanticsOfInterval i) ctx W tau (fun itv => itv.width)
+      (patternInheritanceQueryOfAtom_mixed enc)) (.atom a0) p :=
   intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic
-    (State := State) (Query := Query)
-    i R ctx enc combine assocScore scoreToEvidence hMixed hAssoc
-    W a0 p (fun itv => itv.width) tau ξ x F Wc hAssocScore hPrior hExt hTau
+    (State := State) (Query := Query) i R ctx enc combine assocScore scoreToEvidence
+    hMixed hAssoc W a0 p (fun itv => itv.width) tau ξ x F Wc hAssocScore hPrior hExt hTau
 
 /-- Strength-coordinate specialization of the semantic Solomonoff-composed endpoint. -/
 theorem intensional_mixed_assoc_strength_threshold_atom_of_interval_of_solomonoff_semantic
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
-    (combine : Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence)
-    (assocScore : State → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → ℝ)
-    (scoreToEvidence : ℝ → Mettapedia.PLN.Evidence.BinaryEvidence)
-    (hMixed :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.MixedAssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc combine assocScore scoreToEvidence)
-    (hAssoc :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.AssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc assocScore scoreToEvidence)
-    (W : State)
-    (a0 : String) (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (x F Wc : Mettapedia.UniversalAI.SolomonoffPrior.BinString)
-    (hAssocScore :
-      assocScore W (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p =
-        Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional ξ x F Wc)
-    (hPrior : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc)
-    (hExt : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc)
-    (hTau : tau ≤ ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop) (ctx : CtxOfInterval i)
+    (enc : InheritanceQueryBuilder Pattern Query)
+    (combine : BinaryEvidence → BinaryEvidence → BinaryEvidence)
+    (assocScore : State → Pattern → Pattern → ℝ) (scoreToEvidence : ℝ → BinaryEvidence)
+    (hMixed : InheritanceQueryBuilder.MixedAssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc combine assocScore scoreToEvidence)
+    (hAssoc : InheritanceQueryBuilder.AssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc assocScore scoreToEvidence)
+    (W : State) (a0 : String) (p : Pattern) (tau : ℝ)
+    (ξ : Semimeasure) (x F Wc : BinString)
+    (hAssocScore : assocScore W (.fvar a0) p = intensionalFromConditional ξ x F Wc)
+    (hPrior : 0 < priorFromConditional ξ x Wc)
+    (hExt : 0 < extensionalFromConditional ξ x F Wc)
+    (hTau : tau ≤ ((semanticsOfInterval i).eval ctx
       (combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ x F Wc / Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ x Wc) /
-            Real.log 2)))).strength) :
-    Mettapedia.OSLF.Formula.sem R
-      (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-        (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W tau (fun itv => itv.strength)
-        (patternInheritanceQueryOfAtom_mixed enc))
-      (.atom a0) p :=
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W enc (.fvar a0) p)
+        (scoreToEvidence (solomonoffLog2Ratio ξ x F Wc)))).strength) :
+    sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+      (Ctx := CtxOfInterval i) (semanticsOfInterval i) ctx W tau (fun itv => itv.strength)
+      (patternInheritanceQueryOfAtom_mixed enc)) (.atom a0) p :=
   intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic
-    (State := State) (Query := Query)
-    i R ctx enc combine assocScore scoreToEvidence hMixed hAssoc
-    W a0 p (fun itv => itv.strength) tau ξ x F Wc hAssocScore hPrior hExt hTau
+    (State := State) (Query := Query) i R ctx enc combine assocScore scoreToEvidence
+    hMixed hAssoc W a0 p (fun itv => itv.strength) tau ξ x F Wc hAssocScore hPrior hExt hTau
+
+/-! ## Inheritance-sort final-bundle endpoints -/
 
 /-- Inheritance-sort one-call bundle endpoint (generic query encoder). -/
 theorem end_to_end_quantale_selector_rewrite_query_threshold_bundle_inheritance_of_interval
-    {State : Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort (Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort (Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)} {W₁ W₂ : State}
-    (queryOfAtom : String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Sigma (Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern))
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx (r.derive W₁)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma
-      (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+    {State : Type*} [EvidenceType State]
+    [WorldModelSigma State InheritanceSort (InheritanceQueryFamily Pattern)]
+    {L₁ L₂ : LanguageDef}
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
+    (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
+    {r : WorldModelSigma.WMRewriteRuleSigma State InheritanceSort (InheritanceQueryFamily Pattern)}
+    {W₁ W₂ : State}
+    (queryOfAtom : String → Pattern → Sigma (InheritanceQueryFamily Pattern))
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W₁)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx (r.derive W₁)))
+    (hEq : WorldModelSigma.WMQueryEqSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
       r.conclusion (queryOfAtom a0 p))
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
         W₂ queryOfAtom a0 (m.mapTerm p') =
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
         W₁ queryOfAtom a0 p')
     (H : Finset (Unit × Unit)) :
     EndToEndQuantaleSelectorRewriteQueryThresholdBundle
-      (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
       (i := i) (R := R) (m := m) (ctx := ctx)
-      W₁ W₂ queryOfAtom queryOfAtom a0 p coord tau H := by
-  exact end_to_end_quantale_selector_rewrite_query_threshold_bundle_of_interval
-    (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
-    (i := i) (R := R) (m := m) (ctx := ctx)
-    (r := r) (W₁ := W₁) (W₂ := W₂)
-    (queryOfAtom₁ := queryOfAtom) (queryOfAtom₂ := queryOfAtom)
-    (a0 := a0) (p := p) (coord := coord) (tau := tau)
-    hSide hW hTau hEq hVal H
+      W₁ W₂ queryOfAtom queryOfAtom a0 p coord tau H :=
+  end_to_end_quantale_selector_rewrite_query_threshold_bundle_of_interval
+    (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
+    i R m ctx queryOfAtom queryOfAtom a0 p coord tau hSide hW hTau hEq hVal H
 
 /-- Inheritance-sort one-call final-bundle endpoint (generic query encoder). -/
 def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_of_interval
-    {State : Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort (Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort (Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)} {W₁ W₂ : State}
-    (queryOfAtom : String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Sigma (Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern))
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx (r.derive W₁)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma
-      (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+    {State : Type*} [EvidenceType State]
+    [WorldModelSigma State InheritanceSort (InheritanceQueryFamily Pattern)]
+    {L₁ L₂ : LanguageDef}
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
+    (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
+    {r : WorldModelSigma.WMRewriteRuleSigma State InheritanceSort (InheritanceQueryFamily Pattern)}
+    {W₁ W₂ : State}
+    (queryOfAtom : String → Pattern → Sigma (InheritanceQueryFamily Pattern))
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W₁)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx (r.derive W₁)))
+    (hEq : WorldModelSigma.WMQueryEqSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
       r.conclusion (queryOfAtom a0 p))
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
         W₂ queryOfAtom a0 (m.mapTerm p') =
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
         W₁ queryOfAtom a0 p')
     (H : Finset (Unit × Unit)) :
     EndToEndQuantaleSelectorRewriteQueryThresholdFinalBundle
-      (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
       (i := i) (R := R) (m := m) (ctx := ctx)
       W₁ W₂ queryOfAtom queryOfAtom a0 p coord tau H :=
   end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_of_interval
-    (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
-    (i := i) (R := R) (m := m) (ctx := ctx)
-    (r := r) (W₁ := W₁) (W₂ := W₂)
-    (queryOfAtom₁ := queryOfAtom) (queryOfAtom₂ := queryOfAtom)
-    (a0 := a0) (p := p) (coord := coord) (tau := tau)
-    hSide hW hTau hEq hVal H
+    (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
+    i R m ctx queryOfAtom queryOfAtom a0 p coord tau hSide hW hTau hEq hVal H
 
 /-- Inheritance-sort final-bundle endpoint specialized to Bayes normal semantics. -/
 def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_bayesNormal
-    {State : Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort (Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .bayesNormal)
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort (Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)} {W₁ W₂ : State}
-    (queryOfAtom : String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Sigma (Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern))
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesNormal).eval ctx (r.derive W₁)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma
-      (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+    {State : Type*} [EvidenceType State]
+    [WorldModelSigma State InheritanceSort (InheritanceQueryFamily Pattern)]
+    {L₁ L₂ : LanguageDef}
+    (R : Pattern → Pattern → Prop) (m : LanguageMorphism L₁ L₂ Eq)
+    (ctx : CtxOfInterval .bayesNormal)
+    {r : WorldModelSigma.WMRewriteRuleSigma State InheritanceSort (InheritanceQueryFamily Pattern)}
+    {W₁ W₂ : State}
+    (queryOfAtom : String → Pattern → Sigma (InheritanceQueryFamily Pattern))
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W₁)
+    (hTau : tau ≤ coord ((semanticsOfInterval .bayesNormal).eval ctx (r.derive W₁)))
+    (hEq : WorldModelSigma.WMQueryEqSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
       r.conclusion (queryOfAtom a0 p))
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
         W₂ queryOfAtom a0 (m.mapTerm p') =
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
         W₁ queryOfAtom a0 p')
     (H : Finset (Unit × Unit)) :
     EndToEndQuantaleSelectorRewriteQueryThresholdFinalBundle
-      (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
       (i := .bayesNormal) (R := R) (m := m) (ctx := ctx)
       W₁ W₂ queryOfAtom queryOfAtom a0 p coord tau H :=
   end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_of_interval
-    (State := State) (i := .bayesNormal) (R := R) (m := m) (ctx := ctx)
-    (r := r) (W₁ := W₁) (W₂ := W₂)
-    (queryOfAtom := queryOfAtom) (a0 := a0) (p := p) (coord := coord) (tau := tau)
-    hSide hW hTau hEq hVal H
+    (State := State) .bayesNormal R m ctx queryOfAtom a0 p coord tau hSide hW hTau hEq hVal H
 
 /-- Inheritance-sort final-bundle endpoint specialized to Bayes exact semantics. -/
 def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_bayesExact
-    {State : Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort (Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .bayesExact)
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort (Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)} {W₁ W₂ : State}
-    (queryOfAtom : String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Sigma (Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern))
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesExact).eval ctx (r.derive W₁)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma
-      (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+    {State : Type*} [EvidenceType State]
+    [WorldModelSigma State InheritanceSort (InheritanceQueryFamily Pattern)]
+    {L₁ L₂ : LanguageDef}
+    (R : Pattern → Pattern → Prop) (m : LanguageMorphism L₁ L₂ Eq)
+    (ctx : CtxOfInterval .bayesExact)
+    {r : WorldModelSigma.WMRewriteRuleSigma State InheritanceSort (InheritanceQueryFamily Pattern)}
+    {W₁ W₂ : State}
+    (queryOfAtom : String → Pattern → Sigma (InheritanceQueryFamily Pattern))
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W₁)
+    (hTau : tau ≤ coord ((semanticsOfInterval .bayesExact).eval ctx (r.derive W₁)))
+    (hEq : WorldModelSigma.WMQueryEqSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
       r.conclusion (queryOfAtom a0 p))
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
         W₂ queryOfAtom a0 (m.mapTerm p') =
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
         W₁ queryOfAtom a0 p')
     (H : Finset (Unit × Unit)) :
     EndToEndQuantaleSelectorRewriteQueryThresholdFinalBundle
-      (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
       (i := .bayesExact) (R := R) (m := m) (ctx := ctx)
       W₁ W₂ queryOfAtom queryOfAtom a0 p coord tau H :=
   end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_of_interval
-    (State := State) (i := .bayesExact) (R := R) (m := m) (ctx := ctx)
-    (r := r) (W₁ := W₁) (W₂ := W₂)
-    (queryOfAtom := queryOfAtom) (a0 := a0) (p := p) (coord := coord) (tau := tau)
-    hSide hW hTau hEq hVal H
+    (State := State) .bayesExact R m ctx queryOfAtom a0 p coord tau hSide hW hTau hEq hVal H
 
 /-- Inheritance-sort final-bundle endpoint specialized to Walley IDM semantics. -/
 def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_walley
-    {State : Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort (Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .walleyIDM)
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort (Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)} {W₁ W₂ : State}
-    (queryOfAtom : String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Sigma (Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern))
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .walleyIDM).eval ctx (r.derive W₁)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma
-      (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+    {State : Type*} [EvidenceType State]
+    [WorldModelSigma State InheritanceSort (InheritanceQueryFamily Pattern)]
+    {L₁ L₂ : LanguageDef}
+    (R : Pattern → Pattern → Prop) (m : LanguageMorphism L₁ L₂ Eq)
+    (ctx : CtxOfInterval .walleyIDM)
+    {r : WorldModelSigma.WMRewriteRuleSigma State InheritanceSort (InheritanceQueryFamily Pattern)}
+    {W₁ W₂ : State}
+    (queryOfAtom : String → Pattern → Sigma (InheritanceQueryFamily Pattern))
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W₁)
+    (hTau : tau ≤ coord ((semanticsOfInterval .walleyIDM).eval ctx (r.derive W₁)))
+    (hEq : WorldModelSigma.WMQueryEqSigma
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
       r.conclusion (queryOfAtom a0 p))
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
         W₂ queryOfAtom a0 (m.mapTerm p') =
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
         W₁ queryOfAtom a0 p')
     (H : Finset (Unit × Unit)) :
     EndToEndQuantaleSelectorRewriteQueryThresholdFinalBundle
-      (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Pattern)
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Pattern)
       (i := .walleyIDM) (R := R) (m := m) (ctx := ctx)
       W₁ W₂ queryOfAtom queryOfAtom a0 p coord tau H :=
   end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_of_interval
-    (State := State) (i := .walleyIDM) (R := R) (m := m) (ctx := ctx)
-    (r := r) (W₁ := W₁) (W₂ := W₂)
-    (queryOfAtom := queryOfAtom) (a0 := a0) (p := p) (coord := coord) (tau := tau)
-    hSide hW hTau hEq hVal H
+    (State := State) .walleyIDM R m ctx queryOfAtom a0 p coord tau hSide hW hTau hEq hVal H
 
 /-- One-call final-bundle endpoint for linked semantic Solomonoff intensional inheritance.
 
-This endpoint composes:
+Composes:
 1. rewrite/query/quantale transport via the generic final-bundle API, and
-2. truth transport from the linked semantic Solomonoff theorem family.
--/
+2. truth transport from the linked semantic Solomonoff theorem family. -/
 noncomputable def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_solomonoff_semantic_linked_of_interval
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
-    (combine : Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence → Mettapedia.PLN.Evidence.BinaryEvidence)
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    {L₁ L₂ : LanguageDef}
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
+    (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
+    (enc : InheritanceQueryBuilder Pattern Query)
+    (combine : BinaryEvidence → BinaryEvidence → BinaryEvidence)
     (model : SolomonoffAssocLinkedModel (State := State) (Query := Query) enc)
-    (hMixed :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.MixedAssocScoreCorrespondence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query) enc combine
-        model.scoreModel.assocScore model.scoreModel.scoreToEvidence)
-    {W₁ W₂ : State}
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
+    (hMixed : InheritanceQueryBuilder.MixedAssocScoreCorrespondence
+      (State := State) (Atom := Pattern) (Query := Query) enc combine
+      model.scoreModel.assocScore model.scoreModel.scoreToEvidence)
+    {W₁ W₂ : State} (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (ξ : Semimeasure) (hW : WMJudgment W₁)
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
         W₂ (patternInheritanceQueryOfAtom_mixed enc) a0 (m.mapTerm p') =
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
         W₁ (patternInheritanceQueryOfAtom_mixed enc) a0 p')
-    (hPrior : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-      (model.contextOf W₁ a0 p ξ).x
-      (model.contextOf W₁ a0 p ξ).Wc)
-    (hExt : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-      (model.contextOf W₁ a0 p ξ).x
-      (model.contextOf W₁ a0 p ξ).F
-      (model.contextOf W₁ a0 p ξ).Wc)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+    (hPrior : 0 < priorFromConditional ξ
+      (model.contextOf W₁ a0 p ξ).x (model.contextOf W₁ a0 p ξ).Wc)
+    (hExt : 0 < extensionalFromConditional ξ
+      (model.contextOf W₁ a0 p ξ).x (model.contextOf W₁ a0 p ξ).F (model.contextOf W₁ a0 p ξ).Wc)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx
       (combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W₁ enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (model.scoreModel.scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-              (model.contextOf W₁ a0 p ξ).x
-              (model.contextOf W₁ a0 p ξ).F
-              (model.contextOf W₁ a0 p ξ).Wc /
-             Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-              (model.contextOf W₁ a0 p ξ).x
-              (model.contextOf W₁ a0 p ξ).Wc) /
-            Real.log 2)))))
-    (hPriorTarget : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-      (model.contextOf W₂ a0 (m.mapTerm p) ξ).x
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W₁ enc (.fvar a0) p)
+        (model.scoreModel.scoreToEvidence (solomonoffLog2Ratio ξ
+          (model.contextOf W₁ a0 p ξ).x (model.contextOf W₁ a0 p ξ).F
+          (model.contextOf W₁ a0 p ξ).Wc)))))
+    (hPriorTarget : 0 < priorFromConditional ξ
+      (model.contextOf W₂ a0 (m.mapTerm p) ξ).x (model.contextOf W₂ a0 (m.mapTerm p) ξ).Wc)
+    (hExtTarget : 0 < extensionalFromConditional ξ
+      (model.contextOf W₂ a0 (m.mapTerm p) ξ).x (model.contextOf W₂ a0 (m.mapTerm p) ξ).F
       (model.contextOf W₂ a0 (m.mapTerm p) ξ).Wc)
-    (hExtTarget : 0 < Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-      (model.contextOf W₂ a0 (m.mapTerm p) ξ).x
-      (model.contextOf W₂ a0 (m.mapTerm p) ξ).F
-      (model.contextOf W₂ a0 (m.mapTerm p) ξ).Wc)
-    (hTauTarget : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+    (hTauTarget : tau ≤ coord ((semanticsOfInterval i).eval ctx
       (combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W₂ enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) (m.mapTerm p))
-        (model.scoreModel.scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-              (model.contextOf W₂ a0 (m.mapTerm p) ξ).x
-              (model.contextOf W₂ a0 (m.mapTerm p) ξ).F
-              (model.contextOf W₂ a0 (m.mapTerm p) ξ).Wc /
-             Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-              (model.contextOf W₂ a0 (m.mapTerm p) ξ).x
-              (model.contextOf W₂ a0 (m.mapTerm p) ξ).Wc) /
-            Real.log 2)))))
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W₂ enc (.fvar a0) (m.mapTerm p))
+        (model.scoreModel.scoreToEvidence (solomonoffLog2Ratio ξ
+          (model.contextOf W₂ a0 (m.mapTerm p) ξ).x (model.contextOf W₂ a0 (m.mapTerm p) ξ).F
+          (model.contextOf W₂ a0 (m.mapTerm p) ξ).Wc)))))
     (H : Finset (Unit × Unit)) :
     EndToEndQuantaleSelectorRewriteQueryThresholdFinalBundle
-      (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
       (i := i) (R := R) (m := m) (ctx := ctx)
       W₁ W₂ (patternInheritanceQueryOfAtom_mixed enc) (patternInheritanceQueryOfAtom_mixed enc)
       a0 p coord tau H := by
-  letI : Mettapedia.PLN.WorldModel.WorldModelSigma State Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort (Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query) :=
-    PLNIntensionalWorldModel.worldModelSigmaInheritanceFromUntyped
-      (State := State) (Query := Query)
-  let r :
-      Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort (Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query) :=
-    PLNIntensionalWorldModel.InheritanceQueryBuilder.mixedRewriteRule_assocSemantic
-      (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-      (Query := Query)
-      enc combine model.scoreModel.assocScore model.scoreModel.scoreToEvidence
-      hMixed model.scoreModel.assoc_sound
-      (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p
-  let c₁ := model.contextOf W₁ a0 p ξ
-  have hAssocLift₁ :
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.intensionalAssocEvidence
-        (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-        (Query := Query)
-        W₁ enc (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p =
-      model.scoreModel.scoreToEvidence
-        (Real.log
-          (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ c₁.x c₁.F c₁.Wc / Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ c₁.x c₁.Wc) /
-          Real.log 2) := by
-    have hAssocScore₁ :
-        model.scoreModel.assocScore W₁
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p =
-          Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional ξ c₁.x c₁.F c₁.Wc := by
-      simpa [c₁] using model.assocScore_context W₁ a0 p ξ
-    have hLog₁ :
-        Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional ξ c₁.x c₁.F c₁.Wc =
-          Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ c₁.x c₁.F c₁.Wc / Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ c₁.x c₁.Wc) /
-          Real.log 2 :=
-      Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional_eq_log2_ratio ξ c₁.x c₁.F c₁.Wc
-        (by simpa [c₁] using hPrior)
-        (by simpa [c₁] using hExt)
-    calc
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.intensionalAssocEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query)
-          W₁ enc (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p
-          = model.scoreModel.scoreToEvidence
-              (model.scoreModel.assocScore W₁
-                (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p) :=
-            model.scoreModel.assoc_sound W₁ (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p
-      _ = model.scoreModel.scoreToEvidence (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.intensionalFromConditional ξ c₁.x c₁.F c₁.Wc) := by
-            rw [hAssocScore₁]
-      _ = model.scoreModel.scoreToEvidence
-            (Real.log
-              (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ c₁.x c₁.F c₁.Wc / Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ c₁.x c₁.Wc) /
-              Real.log 2) := by
-            rw [hLog₁]
-  have hTauScore :
-      tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
-        (combine
-          (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-            (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-            (Query := Query) W₁ enc
-            (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-          (model.scoreModel.scoreToEvidence
-            (Real.log
-              (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ c₁.x c₁.F c₁.Wc / Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ c₁.x c₁.Wc) /
-              Real.log 2)))) := by
-    simpa [c₁] using hTau
-  have hTauAssoc :
-      tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
-        (combine
-          (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-            (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-            (Query := Query) W₁ enc
-            (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-          (PLNIntensionalWorldModel.InheritanceQueryBuilder.intensionalAssocEvidence
-            (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-            (Query := Query) W₁ enc
-            (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p))) := by
-    simpa [hAssocLift₁] using hTauScore
-  have hDerive :
-      r.derive W₁ =
-        combine
-          (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-            (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-            (Query := Query) W₁ enc
-            (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-          (PLNIntensionalWorldModel.InheritanceQueryBuilder.intensionalAssocEvidence
-            (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-            (Query := Query) W₁ enc
-            (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p) := by
-    simp [r, PLNIntensionalWorldModel.InheritanceQueryBuilder.mixedRewriteRule_assocSemantic,
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.mixedRewriteRule_of_assoc]
-  have hTau' :
-      tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx (r.derive W₁)) := by
-    simpa [hDerive] using hTauAssoc
-  have hSide : r.side := by
-    simp [r,
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.mixedRewriteRule_assocSemantic,
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.mixedRewriteRule_of_assoc]
-  have hEq :
-      Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        r.conclusion ((patternInheritanceQueryOfAtom_mixed enc) a0 p) := by
-    simpa [r, patternInheritanceQueryOfAtom_mixed,
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.mixedRewriteRule_assocSemantic,
-      PLNIntensionalWorldModel.InheritanceQueryBuilder.mixedRewriteRule_of_assoc] using
-      (Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma.refl
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-        ((patternInheritanceQueryOfAtom_mixed enc) a0 p))
-  have hBase :=
-    end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_of_interval
-      (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-      (i := i) (R := R) (m := m) (ctx := ctx)
-      (r := r) (W₁ := W₁) (W₂ := W₂)
-      (queryOfAtom₁ := patternInheritanceQueryOfAtom_mixed enc)
-      (queryOfAtom₂ := patternInheritanceQueryOfAtom_mixed enc)
-      (a0 := a0) (p := p) (coord := coord) (tau := tau)
-      hSide hW hTau' hEq hVal H
-  have hTruthTarget :
-      Mettapedia.OSLF.Formula.sem R
-        (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-          (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
-          (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-          (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W₂ tau coord
-          (patternInheritanceQueryOfAtom_mixed enc))
-        (.atom a0) (m.mapTerm p) :=
+  letI : WorldModelSigma State InheritanceSort (InheritanceQueryFamily Query) :=
+    PLNIntensionalWorldModel.worldModelSigmaInheritanceFromUntyped (State := State) (Query := Query)
+  let r := InheritanceQueryBuilder.mixedRewriteRule_assocSemantic
+    (State := State) (Atom := Pattern) (Query := Query)
+    enc combine model.scoreModel.assocScore model.scoreModel.scoreToEvidence
+    hMixed model.scoreModel.assoc_sound (.fvar a0) p
+  have hAssocLift₁ := solomonoff_intensionalAssocEvidence_eq model W₁ a0 p ξ hPrior hExt
+  have hBase := end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_of_interval
+    (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
+    (i := i) (R := R) (m := m) (ctx := ctx) (r := r) (W₁ := W₁) (W₂ := W₂)
+    (queryOfAtom₁ := patternInheritanceQueryOfAtom_mixed enc)
+    (queryOfAtom₂ := patternInheritanceQueryOfAtom_mixed enc)
+    (a0 := a0) (p := p) (coord := coord) (tau := tau)
+    (hSide := trivial) hW
+    (hTau := by
+      simpa [r, InheritanceQueryBuilder.mixedRewriteRule_assocSemantic,
+        InheritanceQueryBuilder.mixedRewriteRule_of_assoc, hAssocLift₁] using hTau)
+    (hEq := WorldModelSigma.WMQueryEqSigma.refl _) hVal H
+  have hTruthTarget :=
     intensional_mixed_assoc_threshold_atom_of_interval_of_solomonoff_semantic_linked
       (State := State) (Query := Query)
-      i R ctx enc combine model hMixed
-      W₂ a0 (m.mapTerm p) coord tau ξ hPriorTarget hExtTarget hTauTarget
+      i R ctx enc combine model hMixed W₂ a0 (m.mapTerm p) coord tau ξ
+      hPriorTarget hExtTarget hTauTarget
   exact
     { reachability := hBase.reachability
       quantale_coherence := hBase.quantale_coherence
-      truth_transport := by
-        intro u
-        cases u
-        simpa using hTruthTarget }
+      truth_transport := fun _ => hTruthTarget }
 
 /-- Strong linked one-call final bundle for Chapter-12 intensional inheritance.
 
-This variant consumes `SolomonoffAssocLinkedModelStrong`, so mixed-channel and
-positivity obligations are internalized in the model object. -/
+Consumes `SolomonoffAssocLinkedModelStrong`, so mixed-channel and positivity
+obligations are internalized in the model object. -/
 noncomputable def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_solomonoff_semantic_linkedStrong_of_interval
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    {L₁ L₂ : LanguageDef}
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
+    (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
+    (enc : InheritanceQueryBuilder Pattern Query)
     (model : SolomonoffAssocLinkedModelStrong (State := State) (Query := Query) enc)
-    {W₁ W₂ : State}
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
+    {W₁ W₂ : State} (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (ξ : Semimeasure) (hW : WMJudgment W₁)
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
         W₂ (patternInheritanceQueryOfAtom_mixed enc) a0 (m.mapTerm p') =
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
         W₁ (patternInheritanceQueryOfAtom_mixed enc) a0 p')
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx
       (model.combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W₁ enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (model.linked.scoreModel.scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-              (model.linked.contextOf W₁ a0 p ξ).x
-              (model.linked.contextOf W₁ a0 p ξ).F
-              (model.linked.contextOf W₁ a0 p ξ).Wc /
-             Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-              (model.linked.contextOf W₁ a0 p ξ).x
-              (model.linked.contextOf W₁ a0 p ξ).Wc) /
-            Real.log 2)))))
-    (hTauTarget : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W₁ enc (.fvar a0) p)
+        (model.linked.scoreModel.scoreToEvidence (solomonoffLog2Ratio ξ
+          (model.linked.contextOf W₁ a0 p ξ).x (model.linked.contextOf W₁ a0 p ξ).F
+          (model.linked.contextOf W₁ a0 p ξ).Wc)))))
+    (hTauTarget : tau ≤ coord ((semanticsOfInterval i).eval ctx
       (model.combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W₂ enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) (m.mapTerm p))
-        (model.linked.scoreModel.scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).x
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).F
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).Wc /
-             Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).x
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).Wc) /
-            Real.log 2)))))
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W₂ enc (.fvar a0) (m.mapTerm p))
+        (model.linked.scoreModel.scoreToEvidence (solomonoffLog2Ratio ξ
+          (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).x
+          (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).F
+          (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).Wc)))))
     (H : Finset (Unit × Unit)) :
     EndToEndQuantaleSelectorRewriteQueryThresholdFinalBundle
-      (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
       (i := i) (R := R) (m := m) (ctx := ctx)
       W₁ W₂ (patternInheritanceQueryOfAtom_mixed enc) (patternInheritanceQueryOfAtom_mixed enc)
       a0 p coord tau H :=
   end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_solomonoff_semantic_linked_of_interval
-    (State := State) (Query := Query)
-    (i := i) (R := R) (m := m) (ctx := ctx)
-    enc model.combine model.linked model.mixed_sound
-    (W₁ := W₁) (W₂ := W₂) (a0 := a0) (p := p)
-    (coord := coord) (tau := tau) (ξ := ξ)
-    hW hVal
-    (model.prior_pos W₁ a0 p ξ)
-    (model.ext_pos W₁ a0 p ξ)
-    hTau
-    (model.prior_pos W₂ a0 (m.mapTerm p) ξ)
-    (model.ext_pos W₂ a0 (m.mapTerm p) ξ)
-    hTauTarget
-    H
+    (State := State) (Query := Query) i R m ctx enc model.combine model.linked model.mixed_sound
+    (W₁ := W₁) (W₂ := W₂) a0 p coord tau ξ hW hVal
+    (model.prior_pos W₁ a0 p ξ) (model.ext_pos W₁ a0 p ξ) hTau
+    (model.prior_pos W₂ a0 (m.mapTerm p) ξ) (model.ext_pos W₂ a0 (m.mapTerm p) ξ) hTauTarget H
 
 /-- Bayes-normal selector wrapper for strong linked Chapter-12 final-bundle endpoint. -/
 noncomputable def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_solomonoff_semantic_linkedStrong_bayesNormal
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .bayesNormal)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    {L₁ L₂ : LanguageDef}
+    (R : Pattern → Pattern → Prop) (m : LanguageMorphism L₁ L₂ Eq)
+    (ctx : CtxOfInterval .bayesNormal)
+    (enc : InheritanceQueryBuilder Pattern Query)
     (model : SolomonoffAssocLinkedModelStrong (State := State) (Query := Query) enc)
-    {W₁ W₂ : State}
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
+    {W₁ W₂ : State} (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (ξ : Semimeasure) (hW : WMJudgment W₁)
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
         W₂ (patternInheritanceQueryOfAtom_mixed enc) a0 (m.mapTerm p') =
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
         W₁ (patternInheritanceQueryOfAtom_mixed enc) a0 p')
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesNormal).eval ctx
+    (hTau : tau ≤ coord ((semanticsOfInterval .bayesNormal).eval ctx
       (model.combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W₁ enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (model.linked.scoreModel.scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-              (model.linked.contextOf W₁ a0 p ξ).x
-              (model.linked.contextOf W₁ a0 p ξ).F
-              (model.linked.contextOf W₁ a0 p ξ).Wc /
-             Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-              (model.linked.contextOf W₁ a0 p ξ).x
-              (model.linked.contextOf W₁ a0 p ξ).Wc) /
-            Real.log 2)))))
-    (hTauTarget : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesNormal).eval ctx
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W₁ enc (.fvar a0) p)
+        (model.linked.scoreModel.scoreToEvidence (solomonoffLog2Ratio ξ
+          (model.linked.contextOf W₁ a0 p ξ).x (model.linked.contextOf W₁ a0 p ξ).F
+          (model.linked.contextOf W₁ a0 p ξ).Wc)))))
+    (hTauTarget : tau ≤ coord ((semanticsOfInterval .bayesNormal).eval ctx
       (model.combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W₂ enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) (m.mapTerm p))
-        (model.linked.scoreModel.scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).x
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).F
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).Wc /
-             Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).x
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).Wc) /
-            Real.log 2)))))
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W₂ enc (.fvar a0) (m.mapTerm p))
+        (model.linked.scoreModel.scoreToEvidence (solomonoffLog2Ratio ξ
+          (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).x
+          (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).F
+          (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).Wc)))))
     (H : Finset (Unit × Unit)) :
     EndToEndQuantaleSelectorRewriteQueryThresholdFinalBundle
-      (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
       (i := .bayesNormal) (R := R) (m := m) (ctx := ctx)
       W₁ W₂ (patternInheritanceQueryOfAtom_mixed enc) (patternInheritanceQueryOfAtom_mixed enc)
       a0 p coord tau H :=
   end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_solomonoff_semantic_linkedStrong_of_interval
-    (State := State) (Query := Query)
-    (i := .bayesNormal) (R := R) (m := m) (ctx := ctx)
-    enc model
-    (W₁ := W₁) (W₂ := W₂) (a0 := a0) (p := p)
-    (coord := coord) (tau := tau) (ξ := ξ)
-    hW hVal hTau hTauTarget H
+    (State := State) (Query := Query) .bayesNormal R m ctx enc model
+    (W₁ := W₁) (W₂ := W₂) a0 p coord tau ξ hW hVal hTau hTauTarget H
 
 /-- Bayes-exact selector wrapper for strong linked Chapter-12 final-bundle endpoint. -/
 noncomputable def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_solomonoff_semantic_linkedStrong_bayesExact
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .bayesExact)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    {L₁ L₂ : LanguageDef}
+    (R : Pattern → Pattern → Prop) (m : LanguageMorphism L₁ L₂ Eq)
+    (ctx : CtxOfInterval .bayesExact)
+    (enc : InheritanceQueryBuilder Pattern Query)
     (model : SolomonoffAssocLinkedModelStrong (State := State) (Query := Query) enc)
-    {W₁ W₂ : State}
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
+    {W₁ W₂ : State} (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (ξ : Semimeasure) (hW : WMJudgment W₁)
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
         W₂ (patternInheritanceQueryOfAtom_mixed enc) a0 (m.mapTerm p') =
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
         W₁ (patternInheritanceQueryOfAtom_mixed enc) a0 p')
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesExact).eval ctx
+    (hTau : tau ≤ coord ((semanticsOfInterval .bayesExact).eval ctx
       (model.combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W₁ enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (model.linked.scoreModel.scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-              (model.linked.contextOf W₁ a0 p ξ).x
-              (model.linked.contextOf W₁ a0 p ξ).F
-              (model.linked.contextOf W₁ a0 p ξ).Wc /
-             Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-              (model.linked.contextOf W₁ a0 p ξ).x
-              (model.linked.contextOf W₁ a0 p ξ).Wc) /
-            Real.log 2)))))
-    (hTauTarget : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .bayesExact).eval ctx
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W₁ enc (.fvar a0) p)
+        (model.linked.scoreModel.scoreToEvidence (solomonoffLog2Ratio ξ
+          (model.linked.contextOf W₁ a0 p ξ).x (model.linked.contextOf W₁ a0 p ξ).F
+          (model.linked.contextOf W₁ a0 p ξ).Wc)))))
+    (hTauTarget : tau ≤ coord ((semanticsOfInterval .bayesExact).eval ctx
       (model.combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W₂ enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) (m.mapTerm p))
-        (model.linked.scoreModel.scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).x
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).F
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).Wc /
-             Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).x
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).Wc) /
-            Real.log 2)))))
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W₂ enc (.fvar a0) (m.mapTerm p))
+        (model.linked.scoreModel.scoreToEvidence (solomonoffLog2Ratio ξ
+          (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).x
+          (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).F
+          (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).Wc)))))
     (H : Finset (Unit × Unit)) :
     EndToEndQuantaleSelectorRewriteQueryThresholdFinalBundle
-      (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
       (i := .bayesExact) (R := R) (m := m) (ctx := ctx)
       W₁ W₂ (patternInheritanceQueryOfAtom_mixed enc) (patternInheritanceQueryOfAtom_mixed enc)
       a0 p coord tau H :=
   end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_solomonoff_semantic_linkedStrong_of_interval
-    (State := State) (Query := Query)
-    (i := .bayesExact) (R := R) (m := m) (ctx := ctx)
-    enc model
-    (W₁ := W₁) (W₂ := W₂) (a0 := a0) (p := p)
-    (coord := coord) (tau := tau) (ξ := ξ)
-    hW hVal hTau hTauTarget H
+    (State := State) (Query := Query) .bayesExact R m ctx enc model
+    (W₁ := W₁) (W₂ := W₂) a0 p coord tau ξ hW hVal hTau hTauTarget H
 
 /-- Walley-IDM selector wrapper for strong linked Chapter-12 final-bundle endpoint. -/
 noncomputable def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_solomonoff_semantic_linkedStrong_walley
-    {State Query : Type}
-    [EvidenceClass.EvidenceType State]
-    [BinaryWorldModel State Query]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval .walleyIDM)
-    (enc : Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryBuilder Mettapedia.OSLF.MeTTaIL.Syntax.Pattern Query)
+    {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
+    {L₁ L₂ : LanguageDef}
+    (R : Pattern → Pattern → Prop) (m : LanguageMorphism L₁ L₂ Eq)
+    (ctx : CtxOfInterval .walleyIDM)
+    (enc : InheritanceQueryBuilder Pattern Query)
     (model : SolomonoffAssocLinkedModelStrong (State := State) (Query := Query) enc)
-    {W₁ W₂ : State}
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (ξ : Mettapedia.UniversalAI.SolomonoffInduction.Semimeasure)
-    (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
+    {W₁ W₂ : State} (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (ξ : Semimeasure) (hW : WMJudgment W₁)
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
         W₂ (patternInheritanceQueryOfAtom_mixed enc) a0 (m.mapTerm p') =
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
+        (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
         W₁ (patternInheritanceQueryOfAtom_mixed enc) a0 p')
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .walleyIDM).eval ctx
+    (hTau : tau ≤ coord ((semanticsOfInterval .walleyIDM).eval ctx
       (model.combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W₁ enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) p)
-        (model.linked.scoreModel.scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-              (model.linked.contextOf W₁ a0 p ξ).x
-              (model.linked.contextOf W₁ a0 p ξ).F
-              (model.linked.contextOf W₁ a0 p ξ).Wc /
-             Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-              (model.linked.contextOf W₁ a0 p ξ).x
-              (model.linked.contextOf W₁ a0 p ξ).Wc) /
-            Real.log 2)))))
-    (hTauTarget : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval .walleyIDM).eval ctx
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W₁ enc (.fvar a0) p)
+        (model.linked.scoreModel.scoreToEvidence (solomonoffLog2Ratio ξ
+          (model.linked.contextOf W₁ a0 p ξ).x (model.linked.contextOf W₁ a0 p ξ).F
+          (model.linked.contextOf W₁ a0 p ξ).Wc)))))
+    (hTauTarget : tau ≤ coord ((semanticsOfInterval .walleyIDM).eval ctx
       (model.combine
-        (PLNIntensionalWorldModel.InheritanceQueryBuilder.extensionalEvidence
-          (State := State) (Atom := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-          (Query := Query) W₂ enc
-          (Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.fvar a0) (m.mapTerm p))
-        (model.linked.scoreModel.scoreToEvidence
-          (Real.log
-            (Mettapedia.KR.ConceptGeometry.IntensionalInheritance.extensionalFromConditional ξ
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).x
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).F
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).Wc /
-             Mettapedia.KR.ConceptGeometry.IntensionalInheritance.priorFromConditional ξ
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).x
-              (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).Wc) /
-            Real.log 2)))))
+        (InheritanceQueryBuilder.extensionalEvidence
+          (State := State) (Atom := Pattern) (Query := Query) W₂ enc (.fvar a0) (m.mapTerm p))
+        (model.linked.scoreModel.scoreToEvidence (solomonoffLog2Ratio ξ
+          (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).x
+          (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).F
+          (model.linked.contextOf W₂ a0 (m.mapTerm p) ξ).Wc)))))
     (H : Finset (Unit × Unit)) :
     EndToEndQuantaleSelectorRewriteQueryThresholdFinalBundle
-      (State := State) (Srt := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceSort) (Query := Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.InheritanceQueryFamily Query)
+      (State := State) (Srt := InheritanceSort) (Query := InheritanceQueryFamily Query)
       (i := .walleyIDM) (R := R) (m := m) (ctx := ctx)
       W₁ W₂ (patternInheritanceQueryOfAtom_mixed enc) (patternInheritanceQueryOfAtom_mixed enc)
       a0 p coord tau H :=
   end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_inheritance_solomonoff_semantic_linkedStrong_of_interval
-    (State := State) (Query := Query)
-    (i := .walleyIDM) (R := R) (m := m) (ctx := ctx)
-    enc model
-    (W₁ := W₁) (W₂ := W₂) (a0 := a0) (p := p)
-    (coord := coord) (tau := tau) (ξ := ξ)
-    hW hVal hTau hTauTarget H
+    (State := State) (Query := Query) .walleyIDM R m ctx enc model
+    (W₁ := W₁) (W₂ := W₂) a0 p coord tau ξ hW hVal hTau hTauTarget H
 
 /-! ## Event Calculus (Chapter 14) canonical endpoints -/
 
 /-- Event-calculus one-call bundle endpoint (generic query encoder). -/
 theorem end_to_end_quantale_selector_rewrite_query_threshold_bundle_event_of_interval
-    {State : Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily} {W₁ W₂ : State}
-    (queryOfAtom : String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Sigma Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx (r.derive W₁)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma
-      (State := State) (Srt := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort) (Query := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
+    {State : Type*} [EvidenceType State]
+    [WorldModelSigma State EventCalcSort PatternEventQueryFamily]
+    {L₁ L₂ : LanguageDef}
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
+    (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
+    {r : WorldModelSigma.WMRewriteRuleSigma State EventCalcSort PatternEventQueryFamily}
+    {W₁ W₂ : State}
+    (queryOfAtom : String → Pattern → Sigma PatternEventQueryFamily)
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W₁)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx (r.derive W₁)))
+    (hEq : WorldModelSigma.WMQueryEqSigma
+      (State := State) (Srt := EventCalcSort) (Query := PatternEventQueryFamily)
       r.conclusion (queryOfAtom a0 p))
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort) (Query := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
+        (State := State) (Srt := EventCalcSort) (Query := PatternEventQueryFamily)
         W₂ queryOfAtom a0 (m.mapTerm p') =
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort) (Query := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
+        (State := State) (Srt := EventCalcSort) (Query := PatternEventQueryFamily)
         W₁ queryOfAtom a0 p')
     (H : Finset (Unit × Unit)) :
     EndToEndQuantaleSelectorRewriteQueryThresholdBundle
-      (State := State) (Srt := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort) (Query := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
+      (State := State) (Srt := EventCalcSort) (Query := PatternEventQueryFamily)
       (i := i) (R := R) (m := m) (ctx := ctx)
-      W₁ W₂ queryOfAtom queryOfAtom a0 p coord tau H := by
-  exact end_to_end_quantale_selector_rewrite_query_threshold_bundle_of_interval
-    (State := State) (Srt := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort) (Query := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
-    (i := i) (R := R) (m := m) (ctx := ctx)
-    (r := r) (W₁ := W₁) (W₂ := W₂)
-    (queryOfAtom₁ := queryOfAtom) (queryOfAtom₂ := queryOfAtom)
-    (a0 := a0) (p := p) (coord := coord) (tau := tau)
-    hSide hW hTau hEq hVal H
+      W₁ W₂ queryOfAtom queryOfAtom a0 p coord tau H :=
+  end_to_end_quantale_selector_rewrite_query_threshold_bundle_of_interval
+    (State := State) (Srt := EventCalcSort) (Query := PatternEventQueryFamily)
+    i R m ctx queryOfAtom queryOfAtom a0 p coord tau hSide hW hTau hEq hVal H
 
 /-- Event-calculus one-call final-bundle endpoint (generic query encoder). -/
 def end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_event_of_interval
-    {State : Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily]
-    {L₁ L₂ : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef}
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (m : Mettapedia.OSLF.Framework.LangMorphism.LanguageMorphism L₁ L₂ Eq)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    {r : Mettapedia.PLN.WorldModel.WorldModelSigma.WMRewriteRuleSigma State Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily} {W₁ W₂ : State}
-    (queryOfAtom : String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Sigma Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
-    (a0 : String)
-    (p : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
-    (hSide : r.side) (hW : Mettapedia.PLN.WorldModel.WMJudgment W₁)
-    (hTau : tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx (r.derive W₁)))
-    (hEq : Mettapedia.PLN.WorldModel.WorldModelSigma.WMQueryEqSigma
-      (State := State) (Srt := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort) (Query := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
+    {State : Type*} [EvidenceType State]
+    [WorldModelSigma State EventCalcSort PatternEventQueryFamily]
+    {L₁ L₂ : LanguageDef}
+    (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
+    (m : LanguageMorphism L₁ L₂ Eq) (ctx : CtxOfInterval i)
+    {r : WorldModelSigma.WMRewriteRuleSigma State EventCalcSort PatternEventQueryFamily}
+    {W₁ W₂ : State}
+    (queryOfAtom : String → Pattern → Sigma PatternEventQueryFamily)
+    (a0 : String) (p : Pattern) (coord : ITV → ℝ) (tau : ℝ)
+    (hSide : r.side) (hW : WMJudgment W₁)
+    (hTau : tau ≤ coord ((semanticsOfInterval i).eval ctx (r.derive W₁)))
+    (hEq : WorldModelSigma.WMQueryEqSigma
+      (State := State) (Srt := EventCalcSort) (Query := PatternEventQueryFamily)
       r.conclusion (queryOfAtom a0 p))
     (hVal : ∀ p',
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort) (Query := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
+        (State := State) (Srt := EventCalcSort) (Query := PatternEventQueryFamily)
         W₂ queryOfAtom a0 (m.mapTerm p') =
       PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort) (Query := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
+        (State := State) (Srt := EventCalcSort) (Query := PatternEventQueryFamily)
         W₁ queryOfAtom a0 p')
     (H : Finset (Unit × Unit)) :
     EndToEndQuantaleSelectorRewriteQueryThresholdFinalBundle
-      (State := State) (Srt := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort) (Query := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
+      (State := State) (Srt := EventCalcSort) (Query := PatternEventQueryFamily)
       (i := i) (R := R) (m := m) (ctx := ctx)
       W₁ W₂ queryOfAtom queryOfAtom a0 p coord tau H :=
   end_to_end_quantale_selector_rewrite_query_threshold_finalBundle_of_interval
-    (State := State) (Srt := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort) (Query := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
-    (i := i) (R := R) (m := m) (ctx := ctx)
-    (r := r) (W₁ := W₁) (W₂ := W₂)
-    (queryOfAtom₁ := queryOfAtom) (queryOfAtom₂ := queryOfAtom)
-    (a0 := a0) (p := p) (coord := coord) (tau := tau)
-    hSide hW hTau hEq hVal H
+    (State := State) (Srt := EventCalcSort) (Query := PatternEventQueryFamily)
+    i R m ctx queryOfAtom queryOfAtom a0 p coord tau hSide hW hTau hEq hVal H
 
 /-- Temporal-hypercube one-call bundle for event queries:
-composes GSLT forward transport on `Mettapedia.OSLF.Framework.VertexTemporalRewriteRules.vertexTemporalLanguageDef`, quantale
-coherence transport, and Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV-threshold atom truth transport. -/
+composes GSLT forward transport on `vertexTemporalLanguageDef`, quantale
+coherence transport, and ITV-threshold atom truth transport. -/
 theorem end_to_end_temporal_hypercube_event_threshold_bundle_of_interval
-    {State : Type*}
-    [EvidenceClass.EvidenceType State]
-    [Mettapedia.PLN.WorldModel.WorldModelSigma State Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily]
+    {State : Type*} [EvidenceType State]
+    [WorldModelSigma State EventCalcSort PatternEventQueryFamily]
     {v w : Mettapedia.ProbabilityTheory.Hypercube.ProbabilityVertex}
     (hvw : v ≤ w)
-    (f : Mettapedia.Algebra.QuantaleWeakness.QuantaleHom
+    (f : QuantaleHom
       (Mettapedia.ProbabilityTheory.Hypercube.QuantaleSemantics.semanticsOfVertex w).Q
       (Mettapedia.ProbabilityTheory.Hypercube.QuantaleSemantics.semanticsOfVertex v).Q)
-    (srcVal : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
+    (srcVal : Pattern →
       (Mettapedia.ProbabilityTheory.Hypercube.QuantaleSemantics.semanticsOfVertex w).Q)
-    (dstVal : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
+    (dstVal : Pattern →
       (Mettapedia.ProbabilityTheory.Hypercube.QuantaleSemantics.semanticsOfVertex v).Q)
     (hValWeak : ∀ p, dstVal p = f (srcVal p))
-    {U : Type*} [Fintype U]
-    (pick : U → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
-    {p₀ : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern}
+    {U : Type*} [Fintype U] (pick : U → Pattern) {p₀ : Pattern}
     (hReach : ∀ u,
-      Mettapedia.OSLF.Framework.LangMorphism.LangReducesStar
-        (Mettapedia.OSLF.Framework.VertexTemporalRewriteRules.vertexTemporalLanguageDef w) p₀ (pick u))
-    (H : Finset (U × U))
-    (R : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Mettapedia.OSLF.MeTTaIL.Syntax.Pattern → Prop)
-    (i : Mettapedia.OSLF.Framework.PLNWMHypercubeBasis.WMIntervalSemantics)
-    (ctx : Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-    (W₁ W₂ : State)
-    (queryOfAtom : String → Mettapedia.OSLF.MeTTaIL.Syntax.Pattern →
-      Sigma Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
-    (a0 : String)
-    (coord : Mettapedia.PLN.TruthValues.PLNIndefiniteTruth.ITV → ℝ) (tau : ℝ)
+      LangReducesStar
+        (Mettapedia.OSLF.Framework.VertexTemporalRewriteRules.vertexTemporalLanguageDef w)
+        p₀ (pick u))
+    (H : Finset (U × U)) (R : Pattern → Pattern → Prop)
+    (i : WMIntervalSemantics) (ctx : CtxOfInterval i)
+    (W₁ W₂ : State) (queryOfAtom : String → Pattern → Sigma PatternEventQueryFamily)
+    (a0 : String) (coord : ITV → ℝ) (tau : ℝ)
     (hITV : ∀ p,
-      (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+      (semanticsOfInterval i).eval ctx
         (PLNWMOSLFBridgeITV.wmPatternValuation
-          (State := State) (Srt := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort) (Query := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
+          (State := State) (Srt := EventCalcSort) (Query := PatternEventQueryFamily)
           W₂ queryOfAtom a0 p) =
-      (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+      (semanticsOfInterval i).eval ctx
         (PLNWMOSLFBridgeITV.wmPatternValuation
-          (State := State) (Srt := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort) (Query := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
+          (State := State) (Srt := EventCalcSort) (Query := PatternEventQueryFamily)
           W₁ queryOfAtom a0 p))
     (hTau : ∀ u,
-      tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+      tau ≤ coord ((semanticsOfInterval i).eval ctx
         (PLNWMOSLFBridgeITV.wmPatternValuation
-          (State := State) (Srt := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort) (Query := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
+          (State := State) (Srt := EventCalcSort) (Query := PatternEventQueryFamily)
           W₁ queryOfAtom a0 (pick u)))) :
     (∀ u,
-      Mettapedia.OSLF.Framework.LangMorphism.LangReducesStar
-        (Mettapedia.OSLF.Framework.VertexTemporalRewriteRules.vertexTemporalLanguageDef v) p₀ (pick u)) ∧
-    f (Mettapedia.Algebra.QuantaleWeakness.weakness
-      (Mettapedia.OSLF.Framework.QuantaleCoherence.sourceWeight srcVal pick) H) =
-      Mettapedia.Algebra.QuantaleWeakness.weakness
-        (Mettapedia.OSLF.Framework.QuantaleCoherence.targetWeight dstVal id pick) H ∧
+      LangReducesStar
+        (Mettapedia.OSLF.Framework.VertexTemporalRewriteRules.vertexTemporalLanguageDef v)
+        p₀ (pick u)) ∧
+    f (weakness (sourceWeight srcVal pick) H) =
+      weakness (targetWeight dstVal id pick) H ∧
     (∀ u,
-      Mettapedia.OSLF.Formula.sem R
-        (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
-          (State := State) (Srt := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort) (Query := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
-          (Ctx := Mettapedia.PLN.WorldModel.WorldModelITVHypercube.CtxOfInterval i)
-          (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W₂ tau coord queryOfAtom)
+      sem R (PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma
+        (State := State) (Srt := EventCalcSort) (Query := PatternEventQueryFamily)
+        (Ctx := CtxOfInterval i) (semanticsOfInterval i) ctx W₂ tau coord queryOfAtom)
         (.atom a0) (pick u)) := by
-  rcases Mettapedia.OSLF.Framework.QuantaleCoherence.hypercube_forward_quantale_coherence_bundle_temporal
-      (v := v) (w := w)
-      hvw f srcVal dstVal hValWeak pick (p₀ := p₀) hReach H with ⟨hForward, hWeak⟩
-  refine ⟨hForward, hWeak, ?_⟩
-  intro u
-  have hEq : (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
+  have ⟨hForward, hWeak⟩ :=
+    Mettapedia.OSLF.Framework.QuantaleCoherence.hypercube_forward_quantale_coherence_bundle_temporal
+      (v := v) (w := w) hvw f srcVal dstVal hValWeak pick (p₀ := p₀) hReach H
+  refine ⟨hForward, hWeak, fun u => ?_⟩
+  have hW₂ : tau ≤ coord ((semanticsOfInterval i).eval ctx
       (PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort) (Query := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
-        W₂ queryOfAtom a0 (pick u)) =
-    (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
-      (PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort) (Query := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
-        W₁ queryOfAtom a0 (pick u)) := hITV (pick u)
-  have hTauW₂ :
-      tau ≤ coord
-        (Mettapedia.PLN.WorldModel.WorldModelSigma.queryITV
-          (State := State) (Srt := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort) (Query := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
-          (Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i) ctx W₂ (queryOfAtom a0 (pick u))) := by
-    change tau ≤ coord ((Mettapedia.PLN.WorldModel.WorldModelITVHypercube.semanticsOfInterval i).eval ctx
-      (PLNWMOSLFBridgeITV.wmPatternValuation
-        (State := State) (Srt := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.EventCalcSort) (Query := Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus.PatternEventQueryFamily)
-        W₂ queryOfAtom a0 (pick u)))
-    simpa [hEq] using hTau u
-  simpa [Mettapedia.OSLF.Formula.sem, Mettapedia.OSLF.Formula.semEnv,
-    PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma,
-    PLNWMOSLFBridgeITV.wmITVAtomSemQSigma] using hTauW₂
-
-/-! ## OSLF Bridge canonical aliases -/
+        (State := State) (Srt := EventCalcSort) (Query := PatternEventQueryFamily)
+        W₂ queryOfAtom a0 (pick u))) := by
+    simpa [hITV (pick u)] using hTau u
+  simpa [sem, Mettapedia.OSLF.Formula.semEnv, PLNWMOSLFBridgeITV.thresholdAtomSemOfWMITVQSigma,
+    PLNWMOSLFBridgeITV.wmITVAtomSemQSigma, WorldModelSigma.queryITV,
+    PLNWMOSLFBridgeITV.wmPatternValuation] using hW₂
 
 /-! ## Derived BN Rules (canonical — no free side-condition hypotheses)
 
@@ -3126,7 +1938,7 @@ Import `Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules` and use dire
 
 **Tier A**: BN-PLN (structural, d-sep + local Markov → admissible rewrite)
 - `ChainBNLocalMarkovAll` — type alias for the local Markov hypothesis
-- `xi_deduction_rewrite_of_chainBN` — Mettapedia.PLN.WorldModel.WMRewriteRule (NO free hSO)
+- `xi_deduction_rewrite_of_chainBN` — `WMRewriteRule` (NO free hSO)
 - `xi_deduction_admissible_of_chainBN` — query judgment from derivable WM state
 - `xi_deduction_semE_atom_of_chainBN` — OSLF evidence = derived evidence
 - `xi_deduction_threshold_of_chainBN` — threshold Prop from strength bound
@@ -3138,7 +1950,7 @@ Import `Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules` and use dire
   Consumes: singleton bridge + VEBridge + Tier B.
 
 **Tier B**: Bernoulli-PLN (measure → formula bridge)
-- `toStrength_evidenceOfProb` — `Mettapedia.PLN.Evidence.BinaryEvidence.toStrength ∘ evidenceOfProb = id` (for p ≤ 1)
+- `toStrength_evidenceOfProb` — `BinaryEvidence.toStrength ∘ evidenceOfProb = id` (for p ≤ 1)
 - `xi_deduction_plnStrength_exact_of_chainBN` — P(C|A) = plnDeductionStrength(...)
 
 **Tier C**: Beta-Bernoulli (computable from evidence counts)
@@ -3155,7 +1967,7 @@ See `EvidenceBeta.not_beta_from_exchangeability_example`.
 
 **Tier A**: BN-PLN (structural, d-sep + local Markov → admissible rewrite)
 - `ForkBNLocalMarkovAll` — type alias for the local Markov hypothesis
-- `xi_sourceRule_rewrite_of_forkBN` — Mettapedia.PLN.WorldModel.WMRewriteRule (NO free hSO)
+- `xi_sourceRule_rewrite_of_forkBN` — `WMRewriteRule` (NO free hSO)
 - `xi_sourceRule_admissible_of_forkBN` — query judgment from derivable WM state
 - `xi_sourceRule_semE_atom_of_forkBN` — OSLF evidence = derived evidence
 - `xi_sourceRule_threshold_of_forkBN` — threshold Prop from strength bound
@@ -3163,7 +1975,7 @@ See `EvidenceBeta.not_beta_from_exchangeability_example`.
 
 The fork BN has edges B→A and B→C. The source rule derives link A→C from
 links B→A and B→C via the same conditional independence A ⊥ C | B. The
-screening-off Mettapedia.PLN.WorldModel.WMQueryEq has the same form as the chain BN deduction case;
+screening-off `WMQueryEq` has the same form as the chain BN deduction case;
 the structural difference is the BN graph topology.
 
 **Tier A→B Composition** (end-to-end queryStrength → plnInductionStrength)
@@ -3174,7 +1986,7 @@ the structural difference is the BN graph topology.
 
 **Tier B**: Bernoulli-PLN (measure → formula bridge)
 - `forkBN_plnDeductionStrength_exact` — P(C|A) = plnDeductionStrength(P(B|A), P(C|B), P(B), P(C))
-  from CondIndepVertices (local Markov at C). ~30 lines vs ~900 for chain case.
+  from CondIndepVertices (local Markov at C).
 - `forkBN_pos_screeningOff` / `forkBN_neg_screeningOff` — screening-off from CondIndepVertices
   via `condIndep_eventEq_mul_cond` + `real_ratio_of_ennreal_mul_eq`
 
@@ -3182,7 +1994,7 @@ the structural difference is the BN graph topology.
 
 **Tier A**: BN-PLN (structural, d-sep + local Markov → admissible rewrite)
 - `ColliderBNLocalMarkovAll` — type alias for the local Markov hypothesis
-- `xi_sinkRule_rewrite_of_colliderBN` — Mettapedia.PLN.WorldModel.WMRewriteRule (NO free hSO)
+- `xi_sinkRule_rewrite_of_colliderBN` — `WMRewriteRule` (NO free hSO)
 - `xi_sinkRule_admissible_of_colliderBN` — query judgment from derivable WM state
 - `xi_sinkRule_semE_atom_of_colliderBN` — OSLF evidence = derived evidence
 - `xi_sinkRule_threshold_of_colliderBN` — threshold Prop from strength bound
@@ -3193,7 +2005,7 @@ links A→C and B→C. The side condition is marginal independence A ⊥ B | ∅
 which holds because A and B have no active path when C is not conditioned on.
 
 Variable mapping: (A_rule, B_rule, C_rule) = (Three.A, Three.C, Three.B).
-Sink center = Three.C. The Mettapedia.PLN.WorldModel.WMQueryEq rewrites `link ⟨A,valA⟩ ⟨B,valB⟩`
+Sink center = Three.C. The `WMQueryEq` rewrites `link ⟨A,valA⟩ ⟨B,valB⟩`
 to `prop ⟨B,valB⟩` (marginal independence: P(B|A) = P(B)).
 
 These require BN instances (Fintype, DecidableEq, etc.) which are
@@ -3224,10 +2036,6 @@ To build a derived rule from a schema template:
 4. Export the derived rule (not the schema) as canonical -/
 
 namespace Schema
-
-/-! ### Screening-off side condition templates -/
-
-/-! ### Carrier family template -/
 
 end Schema
 

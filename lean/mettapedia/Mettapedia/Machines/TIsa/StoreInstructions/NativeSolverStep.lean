@@ -1,4 +1,5 @@
 import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverImage
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaFloor
 
 /-!
 # One fetched transition of the packed finite unifier
@@ -258,11 +259,12 @@ abbrev Transition (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (
     (agenda : NativeAgendaRecords.Layout ac) (trail : NativeAgendaRecords.Layout tc)
     (image : NativeImage.View) (base : BitVec 48) (start : ℕ) (exits : Exits)
     (before : Native) (terms : PackedTerms.Arena) (a t : ℕ)
-    (result : Outcome) : Prop :=
+    (result : Outcome) (prior : ℕ) : Prop :=
     letI : OtherOpcodeHandlers := handlers other extra
     letI : VectorOpcodeHandlers := vector
     ∃ after steps bytes, (X86FuelPrefix.fetches steps).run before = .ok () after ∧
       X86StateFrame.Frame clobbers bytes before after ∧ Writes term map frame agenda trail bytes ∧
+      NativeAgendaFloor.Keeps agenda prior bytes ∧
       NativeTermArena.Ready term terms after ∧ Extends terms result ∧
       lookup after 13 = some 1 ∧
       Arrived term map frame agenda trail image base start exits (a)
@@ -282,7 +284,8 @@ theorem fetched_other (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandler
     (bounds : Room nc ec mc ac tc terms resident.equations.size resident.bindings.size pending action result)
     (noBind : ∀ name value, action ≠ .bindVar name value) :
     Transition other extra vector term map frame agenda trail image base start exits before terms
-      (resident.equations.size + agendaDemand pending action) (resident.bindings.size + trailDemand action) result := by
+      (resident.equations.size + agendaDemand pending action) (resident.bindings.size + trailDemand action)
+      result resident.equations.size := by
   let : OtherOpcodeHandlers := handlers other extra
   let : VectorOpcodeHandlers := vector
   have actual := route terms left right action examined
@@ -302,6 +305,7 @@ theorem fetched_other (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandler
       ⟨ordinary.next readFrame cursor, resident.live.staged.preserved readFrame (by decide),
         resident.live.trailReady.preserved readFrame, resident.live.aux.preserved readFrame⟩
     exact ⟨after, steps, ∅, ran, readFrame.mono (by decide) (Finset.Subset.refl _), .idle,
+      NativeAgendaFloor.Keeps.empty _ _,
       next.dispatch.termReady, extends_self rfl, next.dispatch.one,
       ⟨⟨resident.equations, resident.bindings, older, next, tail, resident.history⟩, by simp [agendaDemand],
         by simp [trailDemand], ⟨resumes⟩⟩⟩
@@ -313,7 +317,9 @@ theorem fetched_other (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandler
     obtain ⟨updated, nextRoot, writes, _, framed, confined, size, remapped, spec, next, atEntry⟩ := outcome
     obtain rfl := Option.some.inj (spec.symm.trans advanced)
     exact ⟨after, steps, _, ran, framed.mono (by decide) (Finset.Subset.refl _),
-      .union (.pending confined) .header, next.termReady, extends_self rfl, next.one,
+      .union (.pending confined) .header,
+      (NativeAgendaFloor.pending confined).union (NativeAgendaFloor.header _ _),
+      next.termReady, extends_self rfl, next.one,
       ⟨⟨updated, resident.bindings, nextRoot, Live.after_expand space resident.live next confined framed,
         remapped, resident.history⟩, size, by simp [trailDemand], atEntry⟩⟩
   | refuse reason =>
@@ -329,6 +335,7 @@ theorem fetched_other (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandler
         simpa only [show NativeTermDispatch.choose terms left right = .clash from actual, NativeTermDispatch.Targets.at,
           NativeSolverImage.targets] using atConflict
       exact ⟨after, steps, ∅, ran, readFrame.mono (by decide) (Finset.Subset.refl _), .idle,
+        NativeAgendaFloor.Keeps.empty _ _,
         ordinary.termReady.preserved readFrame, extends_failure terms .heads,
         (readFrame.lookup 13 (by decide)).trans ordinary.one, ⟨clash⟩⟩
     | occurs =>
@@ -359,6 +366,7 @@ theorem fetched_other (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandler
         obtain ⟨slot, _, _, member⟩ := marks byte modified
         exact Or.inr (Or.inr (Or.inl ⟨slot, member⟩))
       exact ⟨after, steps, bytes, ran, marked.mono (by decide) (Finset.Subset.refl _), .graph localWrites,
+        NativeAgendaFloor.graph space localWrites,
         retained.termReady, extends_failure terms .occurs, retained.one, ⟨arrival⟩⟩
   | bindVar name value => exact (noBind name value rfl).elim
 
@@ -376,7 +384,8 @@ theorem fetched_nonempty (other : OtherOpcodeHandlers) (extra : OtherTwoByteHand
     (advanced : PackedWorklist.advance ⟨terms, (left, right) :: pending, history⟩ = some result)
     (bounds : Room nc ec mc ac tc terms resident.equations.size resident.bindings.size pending action result) :
     Transition other extra vector term map frame agenda trail image base start exits before terms
-      (resident.equations.size + agendaDemand pending action) (resident.bindings.size + trailDemand action) result := by
+      (resident.equations.size + agendaDemand pending action) (resident.bindings.size + trailDemand action)
+      result resident.equations.size := by
   let : OtherOpcodeHandlers := handlers other extra
   let : VectorOpcodeHandlers := vector
   by_cases bound : ∃ name value, action = .bindVar name value
@@ -402,6 +411,8 @@ theorem fetched_nonempty (other : OtherOpcodeHandlers) (extra : OtherTwoByteHand
         bounds.map bounds.nodes bounds.edges bounds.agenda traceFit
     exact ⟨after, steps, _, ran, framed.mono (by decide) (Finset.Subset.refl _),
       .union (.union (.union (.graph graph) (.binding trace)) (.pending pendingBytes)) .headers,
+      (((NativeAgendaFloor.graph space graph).union (NativeAgendaFloor.trail_records space.trailAgenda.symm trace)).union
+        (NativeAgendaFloor.pending pendingBytes)).union (NativeAgendaFloor.headers space.trailAgenda.symm),
       NativeRemapSnapshot.ready_restrict extended next.dispatch.termReady,
       (fun _ present => Option.some.inj present ▸ extended),
       next.dispatch.one,

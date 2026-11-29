@@ -219,42 +219,13 @@ theorem stepAt_mono_tableMap
   induction fuel generalizing before after with
   | zero => cases evidence
   | succ previous inductionHypothesis =>
-      have premiseMono :
-          ∀ {initial final : Bindings} {premise : Premise},
-            PremiseAt (engineBasePremises source) lang previous
-                initial premise final →
-              PremiseAt (engineBasePremises target) lang previous
-                initial premise final := by
-        intro initial final premise premiseEvidence
-        cases premiseEvidence with
-        | freshness member => exact .freshness member
-        | relationQuery member =>
-            apply PremiseAt.relationQuery
-            apply query_result_mono translation
-            simpa [engineBasePremises, premiseStepWithEnv] using member
-        | forAll member => exact .forAll member
-        | congruence recursive matched merged =>
-            exact .congruence (inductionHypothesis recursive) matched merged
-        | scopedRoot empty recursive matched merged =>
-            exact .scopedRoot empty (inductionHypothesis recursive) matched merged
-      have premisesMono :
-          ∀ {initial final : Bindings} {premises : List Premise},
-            PremisesAt (engineBasePremises source) lang previous
-                initial premises final →
-              PremisesAt (engineBasePremises target) lang previous
-                initial premises final := by
-        intro initial final premises premiseEvidence
-        induction premises generalizing initial final with
-        | nil =>
-            cases premiseEvidence
-            exact .nil initial
-        | cons premise rest inductionHypothesis =>
-            cases premiseEvidence with
-            | cons first tail =>
-                exact .cons (premiseMono first) (inductionHypothesis tail)
       cases evidence with
       | rule declared matched premises result =>
-          exact .rule declared matched (premisesMono premises) result
+          exact .rule declared matched
+            (premises.imp (base₁ := engineBasePremises source) (base₂ := engineBasePremises target)
+              (fun member => member)
+              (fun member => query_result_mono translation member)
+              inductionHypothesis) result
 
 /-- The unbounded least relation inherits the same table-translation law. -/
 theorem step_mono_tableMap

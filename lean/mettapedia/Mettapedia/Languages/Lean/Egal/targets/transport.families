@@ -1,6 +1,9 @@
 # The families Lean's proofs of the reading's cited lemmas use, in document order (artifacts/lean-declarations/transport).
 Nat
 Nat.le
+NatCast
+Int
+Int.NonNeg
 Bool
 PUnit
 Option
@@ -20,5 +23,16 @@ List.Sublist
 List.Perm
 PProd
 LeftCommutative
-# Needed, not yet read: List.Mem.below List.Pairwise.below List.Sublist.below (an erased proof field
-# referred to by a later field or an index is not yet read as 0).
+Nat.le.below
+List.Mem.below
+List.Pairwise.below
+List.Sublist.below
+Lean.Omega.LinearCombo
+Lean.Omega.Constraint
+Nonempty
+Inhabited
+Fin
+Prod
+Subtype
+Subsingleton
+LE

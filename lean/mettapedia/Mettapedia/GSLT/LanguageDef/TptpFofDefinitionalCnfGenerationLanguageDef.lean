@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
 import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
 import Mettapedia.GSLT.LanguageDef.StructuralInclusion
 import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalCnfLanguageDef
@@ -56,64 +57,24 @@ def indexZero : Pattern := a "tptp-fof-resolved:index-zero"
 def indexSucc (index : Pattern) : Pattern :=
   a "tptp-fof-resolved:index-succ" [index]
 
-def variablesRequest (remaining next : Pattern) : Pattern :=
-  a "tptp-fof-cnf-gen:variables-request" [remaining, next]
-def variablesResult (remaining next arguments : Pattern) : Pattern :=
-  a "tptp-fof-cnf-gen:variables-result" [remaining, next, arguments]
-
-def negateRequest (source : Pattern) : Pattern :=
-  a "tptp-fof-cnf-gen:negate-request" [source]
-def negateResult (source target : Pattern) : Pattern :=
-  a "tptp-fof-cnf-gen:negate-result" [source, target]
-
-def clausesRequest (root definitions introduced : Pattern) : Pattern :=
-  a "tptp-fof-cnf-gen:clauses-request" [root, definitions, introduced]
-def clausesResult (root definitions introduced clauses : Pattern) : Pattern :=
-  a "tptp-fof-cnf-gen:clauses-result"
-    [root, definitions, introduced, clauses]
-
-def generateRequest (named : Pattern) : Pattern :=
-  a "tptp-fof-cnf-gen:generate-request" [named]
-def generateResult (named target : Pattern) : Pattern :=
-  a "tptp-fof-cnf-gen:generate-result" [named, target]
-
-def operationTerms : List GrammarRule := [
-  ctor "tptp-fof-cnf-gen:variables-request"
-    "TptpFofCnfGeneration:VariablesResult"
-    [("remaining", "TptpResolvedFof:Index"),
-     ("next", "TptpResolvedFof:Index")],
-  ctor "tptp-fof-cnf-gen:variables-result"
-    "TptpFofCnfGeneration:VariablesResult"
-    [("remaining", "TptpResolvedFof:Index"),
-     ("next", "TptpResolvedFof:Index"),
-     ("arguments", "TptpFofSkolem:Terms")],
-  ctor "tptp-fof-cnf-gen:negate-request"
-    "TptpFofCnfGeneration:NegateResult"
-    [("source", "TptpFofNamed:Reference")],
-  ctor "tptp-fof-cnf-gen:negate-result"
-    "TptpFofCnfGeneration:NegateResult"
-    [("source", "TptpFofNamed:Reference"),
-     ("target", "TptpFofNamed:Reference")],
-  ctor "tptp-fof-cnf-gen:clauses-request"
-    "TptpFofCnfGeneration:ClausesResult"
-    [("root", "TptpFofNamed:Reference"),
-     ("definitions", "TptpFofNamed:Definitions"),
-     ("introduced", "TptpFofNamed:IntroducedList")],
-  ctor "tptp-fof-cnf-gen:clauses-result"
-    "TptpFofCnfGeneration:ClausesResult"
-    [("root", "TptpFofNamed:Reference"),
-     ("definitions", "TptpFofNamed:Definitions"),
-     ("introduced", "TptpFofNamed:IntroducedList"),
-     ("clauses", "TptpFofCnf:Clauses")],
-  ctor "tptp-fof-cnf-gen:generate-request"
-    "TptpFofCnfGeneration:GenerateResult"
-    [("named", "TptpFofNamed:Output")],
-  ctor "tptp-fof-cnf-gen:generate-result"
-    "TptpFofCnfGeneration:GenerateResult"
-    [("named", "TptpFofNamed:Output"),
-     ("target", "TptpFofCnf:Output")]
+declare_base_sort_operators operationTerms (a, ctor) [
+  variablesRequest "tptp-fof-cnf-gen:variables-request" "TptpFofCnfGeneration:VariablesResult"
+    [(remaining : "TptpResolvedFof:Index"), (next : "TptpResolvedFof:Index")],
+  variablesResult "tptp-fof-cnf-gen:variables-result" "TptpFofCnfGeneration:VariablesResult"
+    [(remaining : "TptpResolvedFof:Index"), (next : "TptpResolvedFof:Index"), (arguments : "TptpFofSkolem:Terms")],
+  negateRequest "tptp-fof-cnf-gen:negate-request" "TptpFofCnfGeneration:NegateResult"
+    [(source : "TptpFofNamed:Reference")],
+  negateResult "tptp-fof-cnf-gen:negate-result" "TptpFofCnfGeneration:NegateResult"
+    [(source : "TptpFofNamed:Reference"), (target : "TptpFofNamed:Reference")],
+  clausesRequest "tptp-fof-cnf-gen:clauses-request" "TptpFofCnfGeneration:ClausesResult"
+    [(root : "TptpFofNamed:Reference"), (definitions : "TptpFofNamed:Definitions"), (introduced : "TptpFofNamed:IntroducedList")],
+  clausesResult "tptp-fof-cnf-gen:clauses-result" "TptpFofCnfGeneration:ClausesResult"
+    [(root : "TptpFofNamed:Reference"), (definitions : "TptpFofNamed:Definitions"), (introduced : "TptpFofNamed:IntroducedList"), (clauses : "TptpFofCnf:Clauses")],
+  generateRequest "tptp-fof-cnf-gen:generate-request" "TptpFofCnfGeneration:GenerateResult"
+    [(named : "TptpFofNamed:Output")],
+  generateResult "tptp-fof-cnf-gen:generate-result" "TptpFofCnfGeneration:GenerateResult"
+    [(named : "TptpFofNamed:Output"), (target : "TptpFofCnf:Output")]
 ]
-
 def variablesRewrites : List RewriteRule := [
   mkRule "tptp-fof-cnf-gen:variables-zero"
     [("next", "TptpResolvedFof:Index")] []

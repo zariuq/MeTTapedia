@@ -86,7 +86,7 @@ the source-to-target restoration reducer.
 
 The name token controls both callbacks.  No callback conclusion contains an
 independently quantified name. -/
-noncomputable def sourceCanonicalPatternLeafAligned_of_fvarAligned
+theorem sourceCanonicalPatternLeafAligned_of_fvarAligned
     {color : CostStaticColor} {targetFree : WellSorted.FreeTypeContext}
     {leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree}
     {leftValues : TypedCostRegionBoundaryTable.Values rhoCIGSLT color

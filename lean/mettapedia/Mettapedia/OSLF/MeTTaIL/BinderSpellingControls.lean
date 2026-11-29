@@ -121,6 +121,20 @@ def coreOf (language : LanguageDef) : LanguageDef :=
   apply (.lambda (some "x'") (apply (.lambda (some "y") (.apply "Pair" [.fvar "x'", .fvar "y"])) (.fvar "x")))
     (.fvar "a")
 
+-- Read as explicit substitutions, the same chain is two substitutions, one per binder, and `x` stays free.
+#guard resolve [] (apply (apply (.lambda (some "x") (.lambda (some "y") (.apply "Pair" [.fvar "x", .fvar "y"])))
+    (.fvar "a")) (.fvar "x")) ==
+  .subst (.subst (.apply "Pair" [.bvar 1, .bvar 0]) (.fvar "x")) (.fvar "a")
+
+-- A simultaneous abstraction applied to one argument is the substitution for its outermost binder.
+#guard resolve [] (apply (.multiLambda 2 ["x", "y"] (.apply "Pair" [.fvar "x", .fvar "y"])) (.fvar "a")) ==
+  .subst (.multiLambda 1 [] (.apply "Pair" [.bvar 1, .bvar 0])) (.fvar "a")
+
+-- Applied to two arguments, it is two substitutions, one per binder.
+#guard resolve [] (apply (apply (.multiLambda 2 ["x", "y"] (.apply "Pair" [.fvar "x", .fvar "y"])) (.fvar "a"))
+    (.fvar "b")) ==
+  .subst (.subst (.apply "Pair" [.bvar 1, .bvar 0]) (.fvar "b")) (.fvar "a")
+
 -- Negative: three names for a telescope of two has no core.
 #guard coreRule (withRule inputSingle (communication (.multiLambda 3 ["X", "d", "e"] (.fvar "P")) (.fvar "P"))) == none
 

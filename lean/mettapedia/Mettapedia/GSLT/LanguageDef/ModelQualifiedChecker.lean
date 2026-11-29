@@ -216,3 +216,190 @@ theorem certificates_not_subsingleton : ¬ Subsingleton Certificate := by
 #print axioms certificates_not_subsingleton
 
 end Mettapedia.GSLT.LanguageDef.ModelQualifiedChecker
+
+/-! ## Functorial `modelSound` lane extension
+
+Extending any level-one `BootstrapLayer` by an independent single-kind external
+`AuthorityContract` (entering exclusively at `.modelSound`, failing closed on
+all other contract kinds) preserves checker soundness, completeness, and
+conservativity of both the prior layer inclusion and the external inclusion.
+
+### References
+* Joseph A. Goguen and Rod M. Burstall, *Institutions: Abstract Model Theory
+  for Specification and Programming*, JACM 39(1):95–146 (1992).
+* Till Mossakowski, *Heterogeneous Specification and the Heterogeneous Tool
+  Set*, Habilitation thesis, Universität Bremen (2005). -/
+
+namespace Mettapedia.GSLT.LanguageDef.ModelSoundLaneExtension
+
+open Mettapedia.GSLT.LanguageDef.KernelAuthority
+open Mettapedia.GSLT.LanguageDef.SemanticEvidence
+open Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
+
+section
+variable {priorStatement : Nat → Type}
+variable (priorLayer : BootstrapLayer priorStatement 1)
+variable {extTheory : TheoryFamily Unit}
+variable (extContract : AuthorityContract extTheory)
+
+/-- Tagged disjoint union of prior lower statements and external claims. -/
+def Statement (priorStatement : Nat → Type) (extTheory : TheoryFamily Unit) : Nat → Type :=
+  fun level => Sum (priorStatement level) (extTheory.Claim ())
+
+/-- Tagged disjoint union of prior certificates and external certificates. -/
+abbrev Certificate (priorLayer : BootstrapLayer priorStatement 1)
+    {extTheory : TheoryFamily Unit} (extContract : AuthorityContract extTheory) : Type :=
+  Sum priorLayer.Certificate (extContract.Certificate ())
+
+/-- Native scope inherits the prior scope on `.inl` and admits the external
+scope strictly on `.modelSound` `.inr` claims. -/
+def Scope (claim : LowerContract (Statement priorStatement extTheory) 1) : Prop :=
+  match claim with
+  | ⟨targetLevel, kind, .inl statement⟩ => priorLayer.Scope ⟨targetLevel, kind, statement⟩
+  | ⟨_, .modelSound, .inr formula⟩ => extTheory.Scope () formula
+  | ⟨_, _, .inr _⟩ => False
+
+/-- External meaning inherits the prior meaning on `.inl` and admits the
+external meaning strictly on `.modelSound` `.inr` claims. -/
+def Meaning (claim : LowerContract (Statement priorStatement extTheory) 1) : Prop :=
+  match claim with
+  | ⟨targetLevel, kind, .inl statement⟩ => priorLayer.Meaning ⟨targetLevel, kind, statement⟩
+  | ⟨_, .modelSound, .inr formula⟩ => extTheory.Meaning () formula
+  | ⟨_, _, .inr _⟩ => False
+
+/-- Tagged checker dispatching `.inl`/`.inl` to `priorLayer` and
+`.modelSound`/`.inr`/`.inr` to `extContract`, failing closed on every cross-tag
+or unsupported contract kind. -/
+def checker :
+    Checker (LowerContract (Statement priorStatement extTheory) 1)
+      (Certificate priorLayer extContract) where
+  check claim certificate :=
+    match claim, certificate with
+    | ⟨targetLevel, kind, .inl statement⟩, .inl priorCert =>
+        priorLayer.checker.check ⟨targetLevel, kind, statement⟩ priorCert
+    | ⟨_, .modelSound, .inr formula⟩, .inr extCert =>
+        (extContract.checker ()).check formula extCert
+    | _, _ => false
+
+theorem checker_sound : (checker priorLayer extContract).Sound (Scope priorLayer) := by
+  intro claim certificate accepted
+  rcases claim with ⟨targetLevel, kind, statement⟩
+  cases statement <;> cases kind <;> cases certificate <;>
+    simp only [checker, Scope] at accepted ⊢
+  all_goals first
+    | exact priorLayer.scopeAuthority.sound _ _ accepted
+    | exact (extContract.scopeAuthority ()).sound _ _ accepted
+    | simp at accepted
+
+theorem checker_complete :
+    (checker priorLayer extContract).CertificateComplete (Scope priorLayer) := by
+  intro claim inScope
+  rcases claim with ⟨targetLevel, kind, statement⟩
+  cases statement <;> cases kind <;> simp only [Scope] at inScope ⊢
+  all_goals first
+    | obtain ⟨cert, accepted⟩ := priorLayer.scopeAuthority.complete _ inScope
+      exact ⟨.inl cert, accepted⟩
+    | obtain ⟨cert, accepted⟩ := (extContract.scopeAuthority ()).complete _ inScope
+      exact ⟨.inr cert, accepted⟩
+
+theorem scope_sound :
+    ∀ claim : LowerContract (Statement priorStatement extTheory) 1,
+      Scope priorLayer claim → Meaning priorLayer claim := by
+  intro claim inScope
+  rcases claim with ⟨targetLevel, kind, statement⟩
+  cases statement <;> cases kind <;> simp only [Scope, Meaning] at inScope ⊢
+  all_goals first
+    | exact priorLayer.scope_sound _ inScope
+    | exact extTheory.scope_sound () _ inScope
+
+theorem checker_authority :
+    (checker priorLayer extContract).Authority (Scope priorLayer) where
+  sound := checker_sound priorLayer extContract
+  complete := checker_complete priorLayer extContract
+
+/-- Extended level-one `BootstrapLayer` amalgamating `priorLayer` with
+`extContract` at `.modelSound`. -/
+def layer : BootstrapLayer (Statement priorStatement extTheory) 1 where
+  Certificate := Certificate priorLayer extContract
+  Scope := Scope priorLayer
+  Meaning := Meaning priorLayer
+  scope_sound := scope_sound priorLayer
+  checker := checker priorLayer extContract
+  scopeAuthority := checker_authority priorLayer extContract
+
+def liftPriorClaim (claim : LowerContract priorStatement 1) :
+    LowerContract (Statement priorStatement extTheory) 1 where
+  targetLevel := claim.targetLevel
+  kind := claim.kind
+  statement := .inl claim.statement
+
+/-- Conservative certified inclusion of `priorLayer` into the extended layer. -/
+def priorInclusion :
+    CertifiedTranslation priorLayer.toAuthorityContract
+      (layer priorLayer extContract).toAuthorityContract where
+  mapKind := id
+  mapSignature := fun _ => (layer priorLayer extContract).toTheoryFamily.signatureOf ()
+  signature_commutes := by intro kind; cases kind; rfl
+  mapClaim := fun _ claim => liftPriorClaim (extTheory := extTheory) claim
+  mapCertificate := fun _ cert => .inl cert
+  check_commutes := by
+    intro kind claim cert; cases kind; rcases claim with ⟨_, _, _⟩; rfl
+  meaning_preserved := by
+    intro kind claim meaningful; cases kind; rcases claim with ⟨_, _, _⟩; exact meaningful
+
+theorem priorInclusion_conservative :
+    (priorInclusion priorLayer extContract).toTheoryTranslation.Conservative where
+  scope_reflecting := by
+    intro kind claim inScope; cases kind; rcases claim with ⟨_, _, _⟩; exact inScope
+  meaning_reflecting := by
+    intro kind claim meaningful; cases kind; rcases claim with ⟨_, _, _⟩; exact meaningful
+
+def extModelClaim (formula : extTheory.Claim ()) :
+    LowerContract (Statement priorStatement extTheory) 1 where
+  targetLevel := ⟨0, by decide⟩
+  kind := .modelSound
+  statement := .inr formula
+
+def extSourceSoundClaim (formula : extTheory.Claim ()) :
+    LowerContract (Statement priorStatement extTheory) 1 where
+  targetLevel := ⟨0, by decide⟩
+  kind := .sourceSound
+  statement := .inr formula
+
+/-- Conservative certified inclusion of `extContract` into `.modelSound` of the
+extended layer. -/
+def extInclusion :
+    CertifiedTranslation extContract
+      (layer priorLayer extContract).toAuthorityContract where
+  mapKind := id
+  mapSignature := fun _ => (layer priorLayer extContract).toTheoryFamily.signatureOf ()
+  signature_commutes := by intro kind; cases kind; rfl
+  mapClaim := fun _ formula => extModelClaim formula
+  mapCertificate := fun _ cert => .inr cert
+  check_commutes := by intro kind _ _; cases kind; rfl
+  meaning_preserved := by intro kind _ meaningful; cases kind; exact meaningful
+
+theorem extInclusion_conservative :
+    (extInclusion priorLayer extContract).toTheoryTranslation.Conservative where
+  scope_reflecting := by intro kind _ inScope; cases kind; exact inScope
+  meaning_reflecting := by intro kind _ meaningful; cases kind; exact meaningful
+
+theorem ext_claim_rejects_prior_certificate
+    (formula : extTheory.Claim ()) (cert : priorLayer.Certificate) :
+    (checker priorLayer extContract).check (extModelClaim formula) (.inl cert) = false :=
+  rfl
+
+theorem prior_claim_rejects_ext_certificate
+    (claim : LowerContract priorStatement 1) (cert : extContract.Certificate ()) :
+    (checker priorLayer extContract).check
+      (liftPriorClaim (extTheory := extTheory) claim) (.inr cert) = false :=
+  rfl
+
+theorem ext_sourceSound_rejected
+    (formula : extTheory.Claim ()) (cert : extContract.Certificate ()) :
+    (checker priorLayer extContract).check (extSourceSoundClaim formula) (.inr cert) = false :=
+  rfl
+
+end
+
+end Mettapedia.GSLT.LanguageDef.ModelSoundLaneExtension

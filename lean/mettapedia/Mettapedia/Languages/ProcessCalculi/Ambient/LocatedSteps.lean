@@ -1,4 +1,5 @@
 import Mettapedia.Languages.ProcessCalculi.Ambient.Presentations
+import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationGuardedSums
 import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
 
 /-!
@@ -11,6 +12,11 @@ place the target sits at; the capability leaves its continuation at the mover's 
 two (`LocRedex.open`): the capability and the marker of the ambient it opens, both at one place; the marker is left
 opened, so what stands at the ambient's location stands at the place, and the continuation is left at the place. The
 rest of the block is untouched, so these steps are flat: a reaction of parts beside the rest (`LocStep`).
+
+Canonical-reading inversion, equivalence transport, and single-binder substitution preservation are instantiated
+from `RestrictionBlocks.GuardedSums`, encoding the located flat presentation of Cardelli and Gordon's Mobile
+Ambients with communication (Cardelli & Gordon 2000, *Mobile Ambients*, Theoretical Computer Science 240(1):177–213;
+Meredith & Stay 2020–2023).
 -/
 
 set_option autoImplicit false
@@ -21,6 +27,9 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Substitution (instantiateBVar)
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (liftIndex)
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (Prenex rename rename_apply rename_lambda rename_instantiate)
+open Mettapedia.GSLT.LanguageDef.RestrictionBlocks.GuardedSums (recanon_apply_inversion₂ recanon_apply_inversion₃
+  canonArgument_canonicalOf_equivalent continuation_equivalent canonicalOf_canonR_equivalent
+  hasType_instantiateBVar isObject_instantiateBVar)
 open Mettapedia.Languages.ProcessCalculi.Ambient.Located (locatedBlock)
 
 /-- **A located redex**: an ambient named `moverName` at location `mover` enters (or leaves) the ambient named
@@ -82,17 +91,11 @@ theorem after_rename (relabel : Nat → Nat) (entering : Bool) (parent target : 
 
 theorem parts_relabel (relabel : Nat → Nat) (redex : LocRedex) :
     parts (redex.relabel relabel) = (parts redex).map (rename relabel) := by
-  cases redex with
-  | move entering parent mover target moverName targetName continuation =>
-      simp [parts, LocRedex.relabel, rename_apply, before_rename]
-  | «open» place location name continuation => simp [parts, LocRedex.relabel, rename_apply]
+  cases redex <;> simp [parts, LocRedex.relabel, rename_apply, before_rename]
 
 theorem result_relabel (relabel : Nat → Nat) (redex : LocRedex) :
     result (redex.relabel relabel) = (result redex).map (rename relabel) := by
-  cases redex with
-  | move entering parent mover target moverName targetName continuation =>
-      simp [result, LocRedex.relabel, rename_apply, after_rename]
-  | «open» place location name continuation => simp [result, LocRedex.relabel, rename_apply]
+  cases redex <;> simp [result, LocRedex.relabel, rename_apply, after_rename]
 
 end LocRedex
 
@@ -188,7 +191,6 @@ inductive LocStep : Pattern → Pattern → Prop
   | restrict {source target : Pattern} : LocStep source target →
       LocStep (.apply "LNu" [.lambda none source]) (.apply "LNu" [.lambda none target])
 
-
 /-! ## Located atoms read again -/
 
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (FreeIn freeIn_apply)
@@ -198,8 +200,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationEquiv)
 open Mettapedia.GSLT.LanguageDef.WellSorted (HasType FreeTypeContext isObjectPattern isObjectPatternList
   hasType_apply_inversion parameterType?)
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (ReplicationReactions Members BaseContext AlikeR canonP canonR
-  canonicalOf canonArgument recanon isReplicated canonicalOf_sound canonR_sound recanon_apply_other
-  recanon_apply_restrict recanon_lambda recanon_collection recanon_bvar recanon_fvar recanon_subst)
+  canonicalOf canonArgument recanon isReplicated recanon_apply_other canonP_apply)
 open Mettapedia.Languages.ProcessCalculi.Ambient.Located (locatedCalc locatedRepBlock locatedLanguage
   capabilityRule capTermRule inputRule outputRule)
 open Mettapedia.Languages.ProcessCalculi.Ambient.Encoding (nameType procType name_cases_located marker_typed
@@ -219,19 +220,17 @@ theorem triple_first {free : FreeTypeContext} {bound : List TypeExpr} {label : S
     HasType locatedCalc free bound first nameType := by
   obtain ⟨rule, member, rfl, notBare, typeIs, arguments⟩ := hasType_apply_inversion typed
   simp only [locatedCalc, capabilityRule, capTermRule, inputRule, outputRule, List.mem_cons,
-        List.not_mem_nil, or_false] at member
+    List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl <;>
     simp only [procType, TypeExpr.base.injEq] at typeIs <;> try (exact absurd typeIs (by decide))
   · cases arguments
   · exact absurd ⟨"ps", .hashBag, .base "Proc", rfl⟩ notBare
-  · cases arguments with
-    | cons _ _ _ rest => cases rest
-  · cases arguments with
-    | cons _ _ _ rest => cases rest
+  · cases arguments with | cons _ _ _ rest => cases rest
+  · cases arguments with | cons _ _ _ rest => cases rest
   all_goals
     cases arguments with
-    | cons _ firstParameter firstTyped rest =>
+    | cons _ firstParameter firstTyped _ =>
         simp only [parameterType?, Option.some.injEq] at firstParameter
         subst firstParameter
         exact firstTyped
@@ -263,77 +262,50 @@ theorem shown_triple {free : FreeTypeContext} {bound : List TypeExpr} {shown fir
     (read : recanon locatedRepBlock shown = .apply label [first, second, reading]) :
     ∃ third, shown = .apply label [first, second, third] ∧
       canonArgument (canonicalOf locatedRepBlock) third = reading := by
-  cases shown with
-  | apply label' arguments =>
-      by_cases isRestrict : label' = locatedRepBlock.restrict
-      · subst isRestrict
-        rw [recanon_apply_restrict] at read
-        simp only [Pattern.apply.injEq] at read
-        exact absurd read.1.symm notRestrict
-      rw [recanon_apply_other isRestrict (by simp)] at read
-      simp only [Pattern.apply.injEq] at read
-      obtain ⟨rfl, mapped⟩ := read
-      have lengthThree : arguments.length = 3 := by simpa using congrArg List.length mapped
-      obtain ⟨first', second', third', rfl⟩ := List.length_eq_three.mp lengthThree
-      simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true] at mapped
-      obtain ⟨firstIs, secondIs, thirdIs⟩ := mapped
-      obtain ⟨firstVar, secondVar, -, -⟩ := triple_facts notCap shownTyped shownObject
-      rw [canonArgument_variable firstVar] at firstIs
-      rw [canonArgument_variable secondVar] at secondIs
-      subst firstIs secondIs
-      exact ⟨third', rfl, thirdIs⟩
-  | collection kind elements rest =>
-      rw [recanon_collection] at read
-      cases read
-  | lambda binder body =>
-      rw [recanon_lambda] at read
-      cases read
-  | bvar index =>
-      rw [recanon_bvar] at read
-      cases read
-  | fvar name' =>
-      rw [recanon_fvar] at read
-      cases read
-  | subst body replacement =>
-      rw [recanon_subst] at read
-      cases read
-  | multiLambda => cases shownTyped
+  obtain ⟨first', second', third', rfl, firstIs, secondIs, thirdIs⟩ :=
+    recanon_apply_inversion₃ shownTyped notRestrict (by simp) read
+  obtain ⟨firstVar, secondVar, -, -⟩ := triple_facts notCap shownTyped shownObject
+  rw [canonArgument_variable firstVar] at firstIs
+  rw [canonArgument_variable secondVar] at secondIs
+  subst firstIs secondIs
+  exact ⟨third', rfl, thirdIs⟩
 
 /-- **An argument read canonically is equivalent to it.** -/
 theorem canonArgument_equivalent {free : FreeTypeContext} {bound : List TypeExpr} (context : BaseContext free bound)
     {argument : Pattern} {sort : String} (typed : HasType locatedCalc free bound argument (.base sort)) :
     EquationEquiv (engineBasePremises RelationEnv.empty) locatedCalc
-      (canonArgument (canonicalOf locatedRepBlock) argument) argument := by
-  cases argument with
-  | lambda => cases typed
-  | multiLambda => cases typed
-  | bvar => exact .refl _
-  | fvar => exact .refl _
-  | subst => exact .refl _
-  | apply =>
-      exact .symm _ _ (canonicalOf_sound (block := locatedRepBlock) context typed).2.toEquationEquiv
-  | collection =>
-      exact .symm _ _ (canonicalOf_sound (block := locatedRepBlock) context typed).2.toEquationEquiv
+      (canonArgument (canonicalOf locatedRepBlock) argument) argument :=
+  canonArgument_canonicalOf_equivalent (block := locatedRepBlock) context typed
 
 theorem recanon_eq_of_alike {first second : Pattern} (alike : AlikeR locatedRepBlock first second) :
-    recanon locatedRepBlock first = recanon locatedRepBlock second := by
-  have read := alike.2.2.1 id Function.injective_id
-  rwa [Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename_id,
-    Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename_id] at read
-
+    recanon locatedRepBlock first = recanon locatedRepBlock second :=
+  Mettapedia.GSLT.LanguageDef.RestrictionBlocks.GuardedSums.recanon_eq_of_alike alike
 
 /-! ## Entering and leaving as reactions -/
 
-open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (canonP_apply restrictionsBind)
+private theorem canonP_ge2_atom {label : String} {arguments : List Pattern} (h2 : 2 ≤ arguments.length) :
+    canonP locatedRepBlock (.apply label arguments) =
+      Prenex.atom (canonR locatedRepBlock (.apply label arguments)) ∧
+    isReplicated locatedRepBlock (canonR locatedRepBlock (.apply label arguments)) = false := by
+  have atomIs := canonP_apply (block := locatedRepBlock) (label := label) (arguments := arguments)
+    (by intro h; simp [h.2] at h2) (by intro _ _ h; simp [h.2] at h2)
+    (by intro _ _ h; simp [h.2] at h2) (by intro _ _ _ h; simp at h)
+  rw [canonR, atomIs]
+  refine ⟨rfl, ?_⟩
+  cases arguments with
+  | nil => simp at h2
+  | cons a rest =>
+      cases rest with
+      | nil => simp at h2
+      | cons b tail =>
+          simp [isReplicated, Prenex.atom, Prenex.toPattern, Prenex.restricts, Prenex.body,
+            Mettapedia.GSLT.LanguageDef.RestrictionBlocks.canonsP_eq_map]
 
 /-- **A located triple is its own canonical block**, its arguments read canonically. -/
 theorem canonP_three (label : String) (first second third : Pattern) :
     canonP locatedRepBlock (.apply label [first, second, third]) =
-      Prenex.atom (canonR locatedRepBlock (.apply label [first, second, third])) := by
-  have atomIs := canonP_apply (block := locatedRepBlock) (label := label) (arguments := [first, second, third])
-    (by simp) (by simp) (by simp) (by simp)
-  rw [canonR, atomIs]
-  rfl
+      Prenex.atom (canonR locatedRepBlock (.apply label [first, second, third])) :=
+  (canonP_ge2_atom (by simp)).1
 
 /-- The canonical form of a located triple of variables is itself, its third argument read canonically. -/
 theorem canonR_triple {label : String} (notRestrict : label ≠ "LNu") {first second third : Pattern}
@@ -387,8 +359,7 @@ theorem alike_marker {bound : List TypeExpr} {shown parent here name : Pattern}
   obtain ⟨third, rfl, thirdIs⟩ := shown_triple shownTyped shownObject (by decide) (by decide) read
   obtain ⟨-, -, -, shownKind⟩ := triple_facts (by decide) shownTyped shownObject
   rcases shownKind with ⟨-, thirdVar⟩ | ⟨listed, -⟩
-  · rw [canonArgument_variable thirdVar] at thirdIs
-    rw [thirdIs]
+  · rw [canonArgument_variable thirdVar] at thirdIs; rw [thirdIs]
   · simp at listed
 
 /-- **A component read alike to a capability is that capability**, its continuation equivalent to the original
@@ -419,12 +390,9 @@ theorem alike_capability {bound : List TypeExpr} (context : BaseContext free bou
     rcases shownKind with ⟨isMarker, -⟩ | ⟨-, typed⟩
     · exact absurd listed (not_capability_of_marker isMarker)
     · exact typed
-  obtain ⟨canonTyped, toCanon⟩ := canonR_sound (block := locatedRepBlock) context continuationTyped
-  have shownSide := canonArgument_equivalent context continuation'Typed
-  have originalSide := canonArgument_equivalent context canonTyped
-  rw [continuationIs] at shownSide
   exact ⟨continuation', rfl,
-    .trans _ _ _ (.symm _ _ shownSide) (.trans _ _ _ originalSide (.symm _ _ toCanon.toEquationEquiv))⟩
+    continuation_equivalent (block := locatedRepBlock) context
+      continuation'Typed continuationTyped continuationIs⟩
 
 /-- **Components read alike to the canonical forms of a redex's parts are a redex**, its continuation equivalent
 to the original one. -/
@@ -440,12 +408,9 @@ theorem alike {bound : List TypeExpr} (context : BaseContext free bound) (redex 
   cases redex with
   | move entering parent mover target moverName targetName continuation =>
       simp only [parts] at partsMembers partsObjects related
-      cases related with
-      | cons firstAlike rest =>
-      cases rest with
-      | cons secondAlike rest =>
-      cases rest with
-      | cons thirdAlike last =>
+      cases related with | cons firstAlike rest =>
+      cases rest with | cons secondAlike rest =>
+      cases rest with | cons thirdAlike last =>
       cases last
       rename_i moverShown capabilityShown targetShown
       have moverShownIs := alike_marker (partsMembers _ (by simp)) (partsObjects _ (by simp))
@@ -455,15 +420,13 @@ theorem alike {bound : List TypeExpr} (context : BaseContext free bound) (redex 
       obtain ⟨continuation', capabilityIs, continued⟩ := alike_capability context (capability_listed entering)
         (partsMembers _ (by simp)) (partsObjects _ (by simp)) (shownMembers capabilityShown (by simp))
         (shownObjects capabilityShown (by simp)) secondAlike
-      refine ⟨.move entering parent mover target moverName targetName continuation', ?_, ?_⟩
-      · simp only [parts, moverShownIs, capabilityIs, targetShownIs]
-      · exact .cons (.refl _) (.cons continued (.cons (.refl _) .nil))
+      exact ⟨.move entering parent mover target moverName targetName continuation',
+        by simp only [parts, moverShownIs, capabilityIs, targetShownIs],
+        .cons (.refl _) (.cons continued (.cons (.refl _) .nil))⟩
   | «open» place location name continuation =>
       simp only [parts] at partsMembers partsObjects related
-      cases related with
-      | cons firstAlike rest =>
-      cases rest with
-      | cons secondAlike last =>
+      cases related with | cons firstAlike rest =>
+      cases rest with | cons secondAlike last =>
       cases last
       rename_i capabilityShown markerShown
       have markerShownIs := alike_marker (partsMembers _ (by simp)) (partsObjects _ (by simp))
@@ -472,10 +435,8 @@ theorem alike {bound : List TypeExpr} (context : BaseContext free bound) (redex 
         (show "LOpen" ∈ capabilities by simp [capabilities])
         (partsMembers _ (by simp)) (partsObjects _ (by simp)) (shownMembers capabilityShown (by simp))
         (shownObjects capabilityShown (by simp)) firstAlike
-      refine ⟨.open place location name continuation', ?_, ?_⟩
-      · simp only [parts, capabilityIs, markerShownIs]
-      · exact .cons continued (.cons (.refl _) .nil)
-
+      exact ⟨.open place location name continuation',
+        by simp only [parts, capabilityIs, markerShownIs], .cons continued (.cons (.refl _) .nil)⟩
 
 /-- **What a redex leaves are processes**, wherever its parts are. -/
 theorem result_members {bound : List TypeExpr} (redex : LocRedex)
@@ -483,136 +444,128 @@ theorem result_members {bound : List TypeExpr} (redex : LocRedex)
     Members locatedCalc locatedBlock free bound redex.result := by
   cases redex with
   | move entering parent mover target moverName targetName continuation =>
-  simp only [parts] at members
-  have moverTyped := members (.apply "LAmb" [before entering parent target, mover, moverName]) (by simp)
-  have capabilityTyped := members (.apply (capability entering) [mover, targetName, continuation]) (by simp)
-  have targetTyped := members (.apply "LAmb" [parent, target, targetName]) (by simp)
-  obtain ⟨-, capNotMarker⟩ := capability_ne entering
-  have parentTyped := triple_first targetTyped
-  have moverName' : HasType locatedCalc free bound mover nameType := triple_first capabilityTyped
-  obtain ⟨targetLocTyped, moverNameTyped⟩ : HasType locatedCalc free bound target nameType ∧
-      HasType locatedCalc free bound moverName nameType := by
-    rcases triple_inv targetTyped with ⟨-, second, -⟩ | ⟨listed, -, -⟩ | ⟨isCap, -, -⟩
-    · rcases triple_inv moverTyped with ⟨-, -, third⟩ | ⟨listed', -, -⟩ | ⟨isCap', -, -⟩
-      · exact ⟨second, third⟩
-      · simp at listed'
-      · simp at isCap'
-    · simp at listed
-    · simp at isCap
-  have continuationTyped : HasType locatedCalc free bound continuation procType := by
-    rcases triple_inv capabilityTyped with ⟨isMarker, -⟩ | ⟨-, -, third⟩ | ⟨-, -, third⟩
-    · exact absurd isMarker capNotMarker
-    · exact third
-    · exact third
-  intro element member
-  simp only [result, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl
-  · cases entering
-    · exact marker_typed parentTyped moverName' moverNameTyped
-    · exact marker_typed targetLocTyped moverName' moverNameTyped
-  · exact continuationTyped
-  · exact targetTyped
+      simp only [parts] at members
+      have moverTyped := members (.apply "LAmb" [before entering parent target, mover, moverName]) (by simp)
+      have capabilityTyped := members (.apply (capability entering) [mover, targetName, continuation]) (by simp)
+      have targetTyped := members (.apply "LAmb" [parent, target, targetName]) (by simp)
+      obtain ⟨-, capNotMarker⟩ := capability_ne entering
+      have parentTyped := triple_first targetTyped
+      have moverName' : HasType locatedCalc free bound mover nameType := triple_first capabilityTyped
+      obtain ⟨targetLocTyped, moverNameTyped⟩ : HasType locatedCalc free bound target nameType ∧
+          HasType locatedCalc free bound moverName nameType := by
+        rcases triple_inv targetTyped with ⟨-, second, -⟩ | ⟨listed, -, -⟩ | ⟨isCap, -, -⟩
+        · rcases triple_inv moverTyped with ⟨-, -, third⟩ | ⟨listed', -, -⟩ | ⟨isCap', -, -⟩
+          · exact ⟨second, third⟩
+          · simp at listed'
+          · simp at isCap'
+        · simp at listed
+        · simp at isCap
+      have continuationTyped : HasType locatedCalc free bound continuation procType := by
+        rcases triple_inv capabilityTyped with ⟨isMarker, -⟩ | ⟨-, -, third⟩ | ⟨-, -, third⟩
+        · exact absurd isMarker capNotMarker
+        · exact third
+        · exact third
+      intro element member
+      simp only [result, List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl | rfl
+      · cases entering
+        · exact marker_typed parentTyped moverName' moverNameTyped
+        · exact marker_typed targetLocTyped moverName' moverNameTyped
+      · exact continuationTyped
+      · exact targetTyped
   | «open» place location name continuation =>
-  simp only [parts] at members
-  have capabilityTyped := members (.apply "LOpen" [place, name, continuation]) (by simp)
-  have markerTyped := members (.apply "LAmb" [place, location, name]) (by simp)
-  have placeTyped := triple_first markerTyped
-  obtain ⟨locationTyped, nameTyped⟩ : HasType locatedCalc free bound location nameType ∧
-      HasType locatedCalc free bound name nameType := by
-    rcases triple_inv markerTyped with ⟨-, second, third⟩ | ⟨listed, -, -⟩ | ⟨isCap, -, -⟩
-    · exact ⟨second, third⟩
-    · simp at listed
-    · simp at isCap
-  have continuationTyped : HasType locatedCalc free bound continuation procType := by
-    rcases triple_inv capabilityTyped with ⟨isMarker, -⟩ | ⟨-, -, third⟩ | ⟨-, -, third⟩
-    · simp [markers] at isMarker
-    · exact third
-    · exact third
-  intro element member
-  simp only [result, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl
-  · exact continuationTyped
-  · exact opened_typed placeTyped locationTyped nameTyped
+      simp only [parts] at members
+      have capabilityTyped := members (.apply "LOpen" [place, name, continuation]) (by simp)
+      have markerTyped := members (.apply "LAmb" [place, location, name]) (by simp)
+      have placeTyped := triple_first markerTyped
+      obtain ⟨locationTyped, nameTyped⟩ : HasType locatedCalc free bound location nameType ∧
+          HasType locatedCalc free bound name nameType := by
+        rcases triple_inv markerTyped with ⟨-, second, third⟩ | ⟨listed, -, -⟩ | ⟨isCap, -, -⟩
+        · exact ⟨second, third⟩
+        · simp at listed
+        · simp at isCap
+      have continuationTyped : HasType locatedCalc free bound continuation procType := by
+        rcases triple_inv capabilityTyped with ⟨isMarker, -⟩ | ⟨-, -, third⟩ | ⟨-, -, third⟩
+        · simp [markers] at isMarker
+        · exact third
+        · exact third
+      intro element member
+      simp only [result, List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl
+      · exact continuationTyped
+      · exact opened_typed placeTyped locationTyped nameTyped
 
 theorem result_objects (redex : LocRedex) (objects : ∀ part ∈ redex.parts, isObjectPattern part = true) :
     ∀ element ∈ redex.result, isObjectPattern element = true := by
   cases redex with
   | move entering parent mover target moverName targetName continuation =>
-  simp only [parts] at objects
-  have moverObject := objects (.apply "LAmb" [before entering parent target, mover, moverName]) (by simp)
-  have capabilityObject := objects (.apply (capability entering) [mover, targetName, continuation]) (by simp)
-  have targetObject := objects (.apply "LAmb" [parent, target, targetName]) (by simp)
-  simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at moverObject
-  simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at capabilityObject
-  simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at targetObject
-  intro element member
-  simp only [result, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl
-  · cases entering <;>
-      simp [isObjectPattern, isObjectPatternList, after, moverObject.2.1, moverObject.2.2, targetObject.1,
-        targetObject.2.1]
-  · exact capabilityObject.2.2
-  · simp [isObjectPattern, isObjectPatternList, targetObject.1, targetObject.2.1, targetObject.2.2]
+      simp only [parts] at objects
+      have moverObject := objects (.apply "LAmb" [before entering parent target, mover, moverName]) (by simp)
+      have capabilityObject := objects (.apply (capability entering) [mover, targetName, continuation]) (by simp)
+      have targetObject := objects (.apply "LAmb" [parent, target, targetName]) (by simp)
+      simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at moverObject capabilityObject targetObject
+      intro element member
+      simp only [result, List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl | rfl
+      · cases entering <;>
+          simp [isObjectPattern, isObjectPatternList, after, moverObject.2.1, moverObject.2.2, targetObject.1,
+            targetObject.2.1]
+      · exact capabilityObject.2.2
+      · simp [isObjectPattern, isObjectPatternList, targetObject.1, targetObject.2.1, targetObject.2.2]
   | «open» place location name continuation =>
-  simp only [parts] at objects
-  have capabilityObject := objects (.apply "LOpen" [place, name, continuation]) (by simp)
-  have markerObject := objects (.apply "LAmb" [place, location, name]) (by simp)
-  simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at capabilityObject
-  simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at markerObject
-  intro element member
-  simp only [result, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl
-  · exact capabilityObject.2.2
-  · simp [isObjectPattern, isObjectPatternList, markerObject.1, markerObject.2.1, markerObject.2.2]
+      simp only [parts] at objects
+      have capabilityObject := objects (.apply "LOpen" [place, name, continuation]) (by simp)
+      have markerObject := objects (.apply "LAmb" [place, location, name]) (by simp)
+      simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at capabilityObject markerObject
+      intro element member
+      simp only [result, List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl
+      · exact capabilityObject.2.2
+      · simp [isObjectPattern, isObjectPatternList, markerObject.1, markerObject.2.1, markerObject.2.2]
 
 /-- **What a redex leaves uses only the variables of its parts.** -/
 theorem freeIn_result (redex : LocRedex) {index : Nat} {element : Pattern} (member : element ∈ redex.result)
     (free : FreeIn index element) : ∃ part ∈ redex.parts, FreeIn index part := by
   cases redex with
   | move entering parent mover target moverName targetName continuation =>
-  simp only [result, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with same | same | same <;> subst same
-  · obtain ⟨argument, inArguments, argumentFree⟩ := freeIn_apply.mp free
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at inArguments
-    rcases inArguments with same | same | same
-    · refine ⟨.apply "LAmb" [parent, target, targetName], by simp [parts],
-        freeIn_apply.mpr ⟨argument, ?_, argumentFree⟩⟩
-      rw [same]
-      cases entering <;> simp [after]
-    · exact ⟨.apply "LAmb" [before entering parent target, mover, moverName], by simp [parts],
-        freeIn_apply.mpr ⟨argument, by simp [same], argumentFree⟩⟩
-    · exact ⟨.apply "LAmb" [before entering parent target, mover, moverName], by simp [parts],
-        freeIn_apply.mpr ⟨argument, by simp [same], argumentFree⟩⟩
-  · exact ⟨.apply (capability entering) [mover, targetName, element], by simp [parts],
-      freeIn_apply.mpr ⟨element, by simp, free⟩⟩
-  · exact ⟨.apply "LAmb" [parent, target, targetName], by simp [parts], free⟩
+      simp only [result, List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with same | same | same <;> subst same
+      · obtain ⟨argument, inArguments, argumentFree⟩ := freeIn_apply.mp free
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at inArguments
+        rcases inArguments with same | same | same
+        · refine ⟨.apply "LAmb" [parent, target, targetName], by simp [parts],
+            freeIn_apply.mpr ⟨argument, ?_, argumentFree⟩⟩
+          rw [same]; cases entering <;> simp [after]
+        · exact ⟨.apply "LAmb" [before entering parent target, mover, moverName], by simp [parts],
+            freeIn_apply.mpr ⟨argument, by simp [same], argumentFree⟩⟩
+        · exact ⟨.apply "LAmb" [before entering parent target, mover, moverName], by simp [parts],
+            freeIn_apply.mpr ⟨argument, by simp [same], argumentFree⟩⟩
+      · exact ⟨.apply (capability entering) [mover, targetName, element], by simp [parts],
+          freeIn_apply.mpr ⟨element, by simp, free⟩⟩
+      · exact ⟨.apply "LAmb" [parent, target, targetName], by simp [parts], free⟩
   | «open» place location name continuation =>
-  simp only [result, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with same | same <;> subst same
-  · exact ⟨.apply "LOpen" [place, name, element], by simp [parts], freeIn_apply.mpr ⟨element, by simp, free⟩⟩
-  · obtain ⟨argument, inArguments, argumentFree⟩ := freeIn_apply.mp free
-    exact ⟨.apply "LAmb" [place, location, name], by simp [parts],
-      freeIn_apply.mpr ⟨argument, by simpa using inArguments, argumentFree⟩⟩
+      simp only [result, List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with same | same <;> subst same
+      · exact ⟨.apply "LOpen" [place, name, element], by simp [parts], freeIn_apply.mpr ⟨element, by simp, free⟩⟩
+      · obtain ⟨argument, inArguments, argumentFree⟩ := freeIn_apply.mp free
+        exact ⟨.apply "LAmb" [place, location, name], by simp [parts],
+          freeIn_apply.mpr ⟨argument, by simpa using inArguments, argumentFree⟩⟩
 
 end LocRedex
 
 theorem isReplicated_canonR_three (label : String) (first second third : Pattern) :
-    isReplicated locatedRepBlock (canonR locatedRepBlock (.apply label [first, second, third])) = false := by
-  have atomIs := canonP_apply (block := locatedRepBlock) (label := label) (arguments := [first, second, third])
-    (by simp) (by simp) (by simp) (by simp)
-  rw [canonR, atomIs]
-  simp [isReplicated, Prenex.atom, Prenex.toPattern, Prenex.restricts, Prenex.body,
-    Mettapedia.GSLT.LanguageDef.RestrictionBlocks.canonsP_eq_map]
+    isReplicated locatedRepBlock (canonR locatedRepBlock (.apply label [first, second, third])) = false :=
+  (canonP_ge2_atom (by simp)).2
 
 /-- **A part of a marker reaction is its own canonical block.** -/
 theorem LocRedex.canonicalAtoms (redex : LocRedex) :
     ∀ part ∈ redex.parts, canonP locatedRepBlock part = Prenex.atom (canonR locatedRepBlock part) := by
   intro part member
   cases redex with
-  | move entering parent mover target moverName targetName continuation =>
+  | move _ _ _ _ _ _ _ =>
       simp only [LocRedex.parts, List.mem_cons, List.not_mem_nil, or_false] at member
       rcases member with rfl | rfl | rfl <;> exact canonP_three _ _ _ _
-  | «open» place location name continuation =>
+  | «open» _ _ _ _ =>
       simp only [LocRedex.parts, List.mem_cons, List.not_mem_nil, or_false] at member
       rcases member with rfl | rfl <;> exact canonP_three _ _ _ _
 
@@ -621,10 +574,10 @@ theorem LocRedex.plain (redex : LocRedex) :
     ∀ part ∈ redex.parts, isReplicated locatedRepBlock (canonR locatedRepBlock part) = false := by
   intro part member
   cases redex with
-  | move entering parent mover target moverName targetName continuation =>
+  | move _ _ _ _ _ _ _ =>
       simp only [LocRedex.parts, List.mem_cons, List.not_mem_nil, or_false] at member
       rcases member with rfl | rfl | rfl <;> exact isReplicated_canonR_three _ _ _ _
-  | «open» place location name continuation =>
+  | «open» _ _ _ _ =>
       simp only [LocRedex.parts, List.mem_cons, List.not_mem_nil, or_false] at member
       rcases member with rfl | rfl <;> exact isReplicated_canonR_three _ _ _ _
 
@@ -655,12 +608,9 @@ def locatedReactions : ReplicationReactions locatedCalc locatedRepBlock LocStep 
 /-! ## Communication as a reaction -/
 
 open Mettapedia.Languages.ProcessCalculi.Ambient.Comm (capType)
-open Mettapedia.OSLF.MeTTaIL.ContextSubstitution (substitute_single_eq_instantiateBVar)
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (freeIn_lambda)
 open Mettapedia.GSLT.LanguageDef.WellSorted (hasType_collection_inversion)
-open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (isObject_substitute freeIn_instantiate
-  sortedEquiv_instantiate_replication)
-open Mettapedia.Languages.ProcessCalculi.Ambient.Located (capTermRule)
+open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (freeIn_instantiate sortedEquiv_instantiate_replication)
 open Mettapedia.Languages.ProcessCalculi.Ambient.Encoding (name_cases_located)
 open Mettapedia.Languages.ProcessCalculi.Ambient.Decoding (pair_inv inputs outputs canonP_input canonP_output
   recanon_input recanon_output canonArgument_message message_of_variable isMessage)
@@ -703,21 +653,19 @@ theorem located_cap_isMessage {free : FreeTypeContext} {bound : List TypeExpr} :
     HasType locatedCalc free bound message capType → isObjectPattern message = true → isMessage message = true
   | .bvar _, _, _ => rfl
   | .fvar _, _, _ => rfl
-  | .apply label [], typed, _ => by
-      rcases located_cap_apply_inv typed with ⟨-, _, same, -⟩ | ⟨rfl, -⟩ | ⟨-, _, _, same, -⟩
-      · simp at same
-      · rfl
-      · simp at same
-  | .apply label [name], typed, object => by
+  | .apply _ [], typed, _ => by
+      rcases located_cap_apply_inv typed with ⟨-, _, same, -⟩ | ⟨rfl, -⟩ | ⟨-, _, _, same, -⟩ <;>
+        first | rfl | simp at same
+  | .apply _ [name], typed, object => by
       rcases located_cap_apply_inv typed with ⟨listed, name', same, nameTyped⟩ | ⟨-, same⟩ | ⟨-, _, _, same, -⟩
       · simp only [List.cons.injEq, and_true] at same
         subst same
         have nameObject : isObjectPattern name = true := by simpa [isObjectPattern, isObjectPatternList] using object
-        rcases name_cases_located nameTyped rfl nameObject with ⟨index, rfl, -⟩ | ⟨other, rfl, -⟩ <;>
+        rcases name_cases_located nameTyped rfl nameObject with ⟨_, rfl, -⟩ | ⟨_, rfl, -⟩ <;>
           simpa [isMessage, Mettapedia.Languages.ProcessCalculi.Ambient.Decoding.isVariable] using listed
       · simp at same
       · simp at same
-  | .apply label [first, second], typed, object => by
+  | .apply _ [first, second], typed, object => by
       rcases located_cap_apply_inv typed with ⟨-, _, same, -⟩ | ⟨-, same⟩ |
         ⟨rfl, first', second', same, firstTyped, secondTyped⟩
       · simp at same
@@ -727,14 +675,14 @@ theorem located_cap_isMessage {free : FreeTypeContext} {bound : List TypeExpr} :
         have objects : isObjectPattern first = true ∧ isObjectPattern second = true := by
           simpa [isObjectPattern, isObjectPatternList] using object
         simp [isMessage, located_cap_isMessage firstTyped objects.1, located_cap_isMessage secondTyped objects.2]
-  | .apply label (_ :: _ :: _ :: _), typed, _ => by
+  | .apply _ (_ :: _ :: _ :: _), typed, _ => by
       rcases located_cap_apply_inv typed with ⟨-, _, same, -⟩ | ⟨-, same⟩ | ⟨-, _, _, same, -⟩ <;> simp at same
   | .lambda _ _, typed, _ => by cases typed
   | .multiLambda _ _ _, typed, _ => by cases typed
   | .subst _ _, _, object => by simp [isObjectPattern] at object
   | .collection _ _ _, typed, _ => by
       rcases hasType_collection_inversion typed with ⟨_, typeIs, _⟩ |
-        ⟨rule, parameterName, elementType, member, collectionShape, typeIs, -⟩
+        ⟨rule, _, _, member, collectionShape, typeIs, -⟩
       · cases typeIs
       simp only [locatedCalc, capabilityRule, capTermRule, inputRule, outputRule, List.mem_cons,
         List.not_mem_nil, or_false] at member
@@ -744,19 +692,12 @@ theorem located_cap_isMessage {free : FreeTypeContext} {bound : List TypeExpr} :
 /-- A located pair of two arguments is its own canonical block, its arguments read canonically. -/
 theorem canonP_two (label : String) (first second : Pattern) :
     canonP locatedRepBlock (.apply label [first, second]) =
-      Prenex.atom (canonR locatedRepBlock (.apply label [first, second])) := by
-  have atomIs := canonP_apply (block := locatedRepBlock) (label := label) (arguments := [first, second])
-    (by simp) (by simp) (by simp) (by simp)
-  rw [canonR, atomIs]
-  rfl
+      Prenex.atom (canonR locatedRepBlock (.apply label [first, second])) :=
+  (canonP_ge2_atom (by simp)).1
 
 theorem isReplicated_canonR_two (label : String) (first second : Pattern) :
-    isReplicated locatedRepBlock (canonR locatedRepBlock (.apply label [first, second])) = false := by
-  have atomIs := canonP_apply (block := locatedRepBlock) (label := label) (arguments := [first, second])
-    (by simp) (by simp) (by simp) (by simp)
-  rw [canonR, atomIs]
-  simp [isReplicated, Prenex.atom, Prenex.toPattern, Prenex.restricts, Prenex.body,
-    Mettapedia.GSLT.LanguageDef.RestrictionBlocks.canonsP_eq_map]
+    isReplicated locatedRepBlock (canonR locatedRepBlock (.apply label [first, second])) = false :=
+  (canonP_ge2_atom (by simp)).2
 
 /-- **A component read again as a located pair reads is a pair of that label**, its arguments read as the pair's. -/
 theorem shown_pair {free : FreeTypeContext} {bound : List TypeExpr} {shown first second : Pattern}
@@ -764,37 +705,8 @@ theorem shown_pair {free : FreeTypeContext} {bound : List TypeExpr} {shown first
     (read : recanon locatedRepBlock shown = .apply label [first, second]) :
     ∃ first' second', shown = .apply label [first', second'] ∧
       canonArgument (canonicalOf locatedRepBlock) first' = first ∧
-      canonArgument (canonicalOf locatedRepBlock) second' = second := by
-  cases shown with
-  | apply label' arguments =>
-      by_cases isRestrict : label' = locatedRepBlock.restrict
-      · subst isRestrict
-        rw [recanon_apply_restrict] at read
-        simp only [Pattern.apply.injEq] at read
-        exact absurd read.1.symm notRestrict
-      rw [recanon_apply_other isRestrict (by simp)] at read
-      simp only [Pattern.apply.injEq] at read
-      obtain ⟨rfl, mapped⟩ := read
-      have lengthTwo : arguments.length = 2 := by simpa using congrArg List.length mapped
-      obtain ⟨first', second', rfl⟩ := List.length_eq_two.mp lengthTwo
-      simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true] at mapped
-      exact ⟨first', second', rfl, mapped.1, mapped.2⟩
-  | collection kind elements rest =>
-      rw [recanon_collection] at read
-      cases read
-  | lambda binder body =>
-      rw [recanon_lambda] at read
-      cases read
-  | bvar index =>
-      rw [recanon_bvar] at read
-      cases read
-  | fvar name' =>
-      rw [recanon_fvar] at read
-      cases read
-  | subst body replacement =>
-      rw [recanon_subst] at read
-      cases read
-  | multiLambda => cases shownTyped
+      canonArgument (canonicalOf locatedRepBlock) second' = second :=
+  recanon_apply_inversion₂ shownTyped notRestrict (by simp) read
 
 namespace LocComm
 
@@ -819,15 +731,10 @@ theorem input_inv {bound : List TypeExpr} {capability : Bool} {place second : Pa
       HasType locatedCalc free (.base (sort capability) :: bound) body procType := by
   obtain ⟨placeTyped, inputCase | outputCase⟩ := pair_inv typed
   · obtain ⟨sort', body, listed, rfl, bodyTyped⟩ := inputCase
-    refine ⟨placeTyped, body, rfl, ?_⟩
-    cases capability
-    · have same : sort' = "Name" := by simpa [inputLabel] using listed
-      subst same
-      exact bodyTyped
-    · have same : sort' = "Cap" := by simpa [inputLabel] using listed
-      subst same
-      exact bodyTyped
-  · obtain ⟨sort', listed, -⟩ := outputCase
+    have same : sort' = sort capability := by cases capability <;> simpa [inputLabel, sort] using listed
+    subst same
+    exact ⟨placeTyped, body, rfl, bodyTyped⟩
+  · obtain ⟨_, listed, -⟩ := outputCase
     cases capability <;> simp [inputLabel] at listed
 
 /-- **A typed located output**: its place a name, its message of the sort it sends. -/
@@ -836,17 +743,12 @@ theorem output_inv {bound : List TypeExpr} {capability : Bool} {place message : 
     HasType locatedCalc free bound place nameType ∧
       HasType locatedCalc free bound message (.base (sort capability)) := by
   obtain ⟨placeTyped, inputCase | outputCase⟩ := pair_inv typed
-  · obtain ⟨sort', body, listed, -, -⟩ := inputCase
+  · obtain ⟨_, _, listed, -, -⟩ := inputCase
     cases capability <;> simp [outputLabel] at listed
   · obtain ⟨sort', listed, messageTyped⟩ := outputCase
-    refine ⟨placeTyped, ?_⟩
-    cases capability
-    · have same : sort' = "Name" := by simpa [outputLabel] using listed
-      subst same
-      exact messageTyped
-    · have same : sort' = "Cap" := by simpa [outputLabel] using listed
-      subst same
-      exact messageTyped
+    have same : sort' = sort capability := by cases capability <;> simpa [outputLabel, sort] using listed
+    subst same
+    exact ⟨placeTyped, messageTyped⟩
 
 /-- **A typed object term of the sort a communication sends is a message.** -/
 theorem message_of_typed {bound : List TypeExpr} {capability : Bool} {message : Pattern}
@@ -873,30 +775,17 @@ theorem result_members {bound : List TypeExpr} (comm : LocComm)
   intro element member
   rw [result, List.mem_singleton] at member
   subst member
-  rw [← substitute_single_eq_instantiateBVar]
-  refine Mettapedia.GSLT.LanguageDef.WellSorted.HasType.substituteBoundOnSupport bodyTyped _
-    fun index type _ lookup => ?_
-  cases index with
-  | zero =>
-      simp only [List.getElem?_cons_zero, Option.some.injEq] at lookup
-      subst lookup
-      exact messageTyped
-  | succ index => exact HasType.bvar (by simpa using lookup)
+  exact hasType_instantiateBVar bodyTyped messageTyped
 
 theorem result_objects (comm : LocComm) (objects : ∀ part ∈ comm.parts, isObjectPattern part = true) :
     ∀ element ∈ comm.result, isObjectPattern element = true := by
   have inputObject := objects comm.input (by simp [parts])
   have outputObject := objects comm.output (by simp [parts])
-  simp only [input, output, isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true]
-    at inputObject outputObject
+  simp only [input, output, isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at inputObject outputObject
   intro element member
   rw [result, List.mem_singleton] at member
   subst member
-  rw [← substitute_single_eq_instantiateBVar]
-  refine isObject_substitute _ (fun index => ?_) inputObject.2
-  cases index with
-  | zero => exact outputObject.2
-  | succ => rfl
+  exact isObject_instantiateBVar inputObject.2 outputObject.2
 
 /-- **What a communication leaves uses only the variables of its parts.** -/
 theorem freeIn_result (comm : LocComm) {index : Nat} {element : Pattern} (member : element ∈ comm.result)
@@ -904,12 +793,8 @@ theorem freeIn_result (comm : LocComm) {index : Nat} {element : Pattern} (member
   rw [result, List.mem_singleton] at member
   subst member
   rcases freeIn_instantiate free with inBody | inMessage
-  · exact ⟨comm.input, by simp [parts], by
-      unfold input
-      exact freeIn_apply.mpr ⟨.lambda none comm.body, by simp, freeIn_lambda.mpr inBody⟩⟩
-  · exact ⟨comm.output, by simp [parts], by
-      unfold output
-      exact freeIn_apply.mpr ⟨comm.message, by simp, inMessage⟩⟩
+  · exact ⟨comm.input, by simp [parts], freeIn_apply.mpr ⟨.lambda none comm.body, by simp, freeIn_lambda.mpr inBody⟩⟩
+  · exact ⟨comm.output, by simp [parts], freeIn_apply.mpr ⟨comm.message, by simp, inMessage⟩⟩
 
 /-- **Components read alike to the canonical forms of a communication's parts are a communication**, its body
 equivalent to the original one, so that what it leaves is equivalent too. -/
@@ -924,10 +809,8 @@ theorem alike {bound : List TypeExpr} (context : BaseContext free bound) (comm :
       List.Forall₂ (EquationEquiv (engineBasePremises RelationEnv.empty) locatedCalc) comm'.result comm.result := by
   obtain ⟨capability, place, body, message⟩ := comm
   simp only [parts, input, output] at partsMembers partsObjects related
-  cases related with
-  | cons inputAlike rest =>
-  cases rest with
-  | cons outputAlike last =>
+  cases related with | cons inputAlike rest =>
+  cases rest with | cons outputAlike last =>
   cases last
   rename_i inputShown outputShown
   have inputTyped := partsMembers (.apply (inputLabel capability) [place, .lambda none body]) (by simp)
@@ -940,14 +823,10 @@ theorem alike {bound : List TypeExpr} (context : BaseContext free bound) (comm :
   subst same
   have messageTyped := (output_inv outputTyped).2
   have placeVar := name_variable placeTyped inputObject.1
-  have bodyObject : isObjectPattern body = true := inputObject.2
-  have messageObject : isObjectPattern message = true := outputObject.2
-  have messageIs := message_of_typed messageTyped messageObject
-  -- the exposed input
+  have messageIs := message_of_typed messageTyped outputObject.2
   have inputCanon : canonR locatedRepBlock (.apply (inputLabel capability) [place, .lambda none body]) =
       .apply (inputLabel capability) [place, .lambda none (canonR locatedRepBlock body)] := by
-    rw [canonR, canonP_input (inputLabel_mem capability) placeVar bodyObject]
-    rfl
+    rw [canonR, canonP_input (inputLabel_mem capability) placeVar inputObject.2]; rfl
   have inputRead := recanon_eq_of_alike inputAlike
   rw [inputCanon, recanon_input (inputLabel_mem capability) placeVar] at inputRead
   have inputShownTyped := shownMembers inputShown (by simp)
@@ -959,11 +838,9 @@ theorem alike {bound : List TypeExpr} (context : BaseContext free bound) (comm :
   rw [canonArgument_variable (name_variable firstTyped inputShownObject.1)] at firstIs
   subst first'
   simp only [canonArgument, Pattern.lambda.injEq, true_and] at secondIs
-  -- the exposed output
   have outputCanon : canonR locatedRepBlock (.apply (outputLabel capability) [place, message]) =
       .apply (outputLabel capability) [place, message] := by
-    rw [canonR, canonP_output (outputLabel_mem capability) placeVar messageIs]
-    rfl
+    rw [canonR, canonP_output (outputLabel_mem capability) placeVar messageIs]; rfl
   have outputRead := recanon_eq_of_alike outputAlike
   rw [outputCanon, recanon_output (outputLabel_mem capability) placeVar messageIs] at outputRead
   have outputShownTyped := shownMembers outputShown (by simp)
@@ -977,17 +854,10 @@ theorem alike {bound : List TypeExpr} (context : BaseContext free bound) (comm :
   rw [canonArgument_message (message_of_typed message'Typed outputShownObject.2)] at messageIs'
   subst message'
   refine ⟨⟨capability, place, body', message⟩, rfl, ?_⟩
-  -- the bodies are equivalent, and stay so once the message is received
-  have body'Object : isObjectPattern body' = true := inputShownObject.2
-  have bodyContext := context.cons (sort capability)
-  have toCanonical := (canonicalOf_sound (block := locatedRepBlock) bodyContext body'Typed).2.toEquationEquiv
-  obtain ⟨canonRTyped, toCanonR⟩ := canonR_sound (block := locatedRepBlock) bodyContext bodyTyped
-  have canonRCanonical := (canonicalOf_sound (block := locatedRepBlock) bodyContext canonRTyped).2.toEquationEquiv
-  rw [secondIs] at toCanonical
-  have chain : EquationEquiv (engineBasePremises RelationEnv.empty) locatedCalc body' body :=
-    .trans _ _ _ toCanonical (.trans _ _ _ (.symm _ _ canonRCanonical) (.symm _ _ toCanonR.toEquationEquiv))
+  have chain := canonicalOf_canonR_equivalent (block := locatedRepBlock) (context.cons (sort capability))
+    body'Typed bodyTyped secondIs
   exact .cons (sortedEquiv_instantiate_replication (block := locatedRepBlock) context message'Typed outputShownObject.2
-    body'Typed bodyTyped body'Object bodyObject chain) .nil
+    body'Typed bodyTyped inputShownObject.2 inputObject.2 chain) .nil
 
 end LocComm
 
@@ -1000,14 +870,14 @@ def locatedCommReactions : ReplicationReactions locatedCalc locatedRepBlock LocS
   rename relabel redex := redex.relabel relabel
   parts_rename := LocReaction.parts_relabel
   result_rename := LocReaction.result_relabel
-  canonicalAtoms redex part member object binds := by
+  canonicalAtoms redex part member _ _ := by
     cases redex with
     | marker redex => exact LocRedex.canonicalAtoms redex part member
     | comm communication =>
         simp only [LocReaction.parts, LocComm.parts, LocComm.input, LocComm.output, List.mem_cons, List.not_mem_nil,
           or_false] at member
         rcases member with rfl | rfl <;> exact canonP_two _ _ _
-  plain redex part member object binds := by
+  plain redex part member _ _ := by
     cases redex with
     | marker redex => exact LocRedex.plain redex part member
     | comm communication =>
@@ -1018,7 +888,7 @@ def locatedCommReactions : ReplicationReactions locatedCalc locatedRepBlock LocS
   arity_le redex := by
     cases redex with
     | marker redex => exact LocRedex.arity_le redex
-    | comm communication => simp [LocReaction.parts, LocComm.parts]
+    | comm _ => simp [LocReaction.parts, LocComm.parts]
   result_members redex members := by
     cases redex with
     | marker redex => exact LocRedex.result_members redex members

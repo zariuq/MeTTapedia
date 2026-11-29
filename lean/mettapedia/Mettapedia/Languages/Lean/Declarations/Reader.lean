@@ -100,10 +100,27 @@ def natLiteral? (e : Expr) : MetaM (Option Nat) := do
         if let .lit (.natVal n) := e.getArg! 1 then return some n
     return none
 
+/-- Whether a definition of this type has a type as its value: its result sort is
+`Type u`. -/
+def abbreviatesType (type : Expr) : MetaM Bool :=
+  forallTelescopeReducing type fun _ result => do
+    match ← whnfD result with
+    | .sort (.succ _) => return true
+    | _ => return false
+
 /-- A Lean term as declaration syntax, in a context naming its variables. -/
 partial def toTerm (names : Names) (owner : String) (e : Expr)
     (normalizeProjections : Bool := false) : ReadM STerm := do
   let e ← instantiateMVars e
+  -- A reducible abbreviation of a type (`Coeffs := IntList`, `Env := List Val`:
+  -- its value is a type, of sort `Type u`) is read as the type it abbreviates,
+  -- where it is used; it is not read as a function.  Markers polymorphic in the
+  -- sort (`outParam`) and families of propositions keep their reading.
+  if let some c := e.getAppFn.constName? then
+    if let some (.defnInfo info) := (← getEnv).find? c then
+      if (← isReducible c) && (← abbreviatesType info.type) then
+        if let some unfolded ← unfoldDefinition? e then
+          return ← toTerm names owner unfolded normalizeProjections
   if let some n ← natLiteral? e then
     return NaturalSyntax.encode n
   if e.isAppOfArity ``HAdd.hAdd 6 then

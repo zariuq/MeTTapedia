@@ -1,5 +1,5 @@
 import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexCompleteness
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationPresentations
+import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationGuardedSums
 import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
 import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredStepReflection
 
@@ -13,11 +13,9 @@ twice the ceiling read off that form, steps to an equivalent contractum (`simula
 does a presentation of the canonical form, within two unfoldings when every replicated component copies one
 component (`presented`).
 
-The components such an unfolding exposes are read alike to the canonical forms of the redex's parts: an input and an
-output on the same channel, the input's body with the canonical reading of the original body
-(`shown_input`, `shown_output`). Equivalent bodies stay equivalent once the datum is received, by the closure of the
-static theory with replication under substitution, so the exposed components react to an equivalent reception
-(`Redex.alike`).
+The canonical-reading, inversion, and step-lifting lemmas are instantiated from the generic
+`RestrictionBlocks.GuardedSums` infrastructure, following the prenex structural-congruence normal-form theory of the
+π-calculus (Milner 1992; Sangiorgi & Walker 2001).
 -/
 
 set_option autoImplicit false
@@ -27,19 +25,14 @@ namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexForm
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Prenex
+open Mettapedia.GSLT.LanguageDef.RestrictionBlocks.GuardedSums
 open Mettapedia.Languages.ProcessCalculi.PiCalculus.Blocks (piBlock piRepBlock piBlockSignature)
-open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
-open Mettapedia.OSLF.MeTTaIL.ContextSubstitution (Assignment substitute lift single substituteList_eq_map
-  substitute_single_eq_instantiateBVar)
 open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars instantiateBVar)
-open Mettapedia.OSLF.MeTTaIL.CanonicalBags (FreeIn freeIn_bvar freeIn_apply freeIn_lambda freeIn_multiLambda
-  freeIn_subst freeIn_collection)
+open Mettapedia.OSLF.MeTTaIL.CanonicalBags (FreeIn freeIn_apply freeIn_lambda liftIndex)
 open Mettapedia.GSLT.LanguageDef.WellSorted
-open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationEquiv DerivedInstance derivedInstance_equivalent
-  equationEquiv_fill)
+open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationEquiv DerivedInstance derivedInstance_equivalent)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises)
-open Mettapedia.GSLT.LanguageDef.BagNormalForm (bag_typing elementsHaveType_iff isObjectPatternList_iff)
 open Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance (piCalc PiRawStep piBagPresentation
   restriction_typed params_of_label category_of_member)
 
@@ -100,14 +93,7 @@ theorem Redex.result_members {free : FreeTypeContext} {bound : List TypeExpr} {r
   intro element member
   rw [Redex.result, List.mem_singleton] at member
   subst member
-  rw [← substitute_single_eq_instantiateBVar]
-  refine HasType.substituteBoundOnSupport bodyTyped _ fun index type _ lookup => ?_
-  cases index with
-  | zero =>
-      simp only [List.getElem?_cons_zero, Option.some.injEq] at lookup
-      subst lookup
-      exact datumTyped
-  | succ index => exact HasType.bvar (by simpa using lookup)
+  exact GuardedSums.hasType_instantiateBVar bodyTyped datumTyped
 
 /-- **The variables of the reception** are among those of the input and the output. -/
 theorem Redex.freeIn_result {redex : Redex} {index : Nat} {element : Pattern} (member : element ∈ redex.result)
@@ -120,23 +106,17 @@ theorem Redex.freeIn_result {redex : Redex} {index : Nat} {element : Pattern} (m
 
 theorem binder_of_typed {free : FreeTypeContext} {bound : List TypeExpr} {label : String} {channel body : Pattern}
     {binder : Option String} (typed : HasType piCalc free bound (.apply label [channel, .lambda binder body]) (.base "Proc"))
-    (object : isObjectPattern (.apply label [channel, .lambda binder body]) = true) : binder = none := by
-  have canonical := (metadata_of_typed (block := piBlock) _ typed object).1 ⟨_, rfl⟩
-  simp only [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList, Bool.and_true,
-    Bool.and_eq_true, Option.isNone_iff_eq_none] at canonical
-  exact canonical.2.1
+    (object : isObjectPattern (.apply label [channel, .lambda binder body]) = true) : binder = none :=
+  GuardedSums.binder_of_typed_pair (block := piBlock) typed object
 
 /-- The two selected members of a bag, first. -/
 theorem perm_two (elements : List Pattern) (first : Nat) (firstInside : first < elements.length) (second : Nat)
     (secondInside : second < (elements.eraseIdx first).length) :
     elements.Perm (elements[first] :: (elements.eraseIdx first)[second] ::
       (elements.eraseIdx first).eraseIdx second) :=
-  (perm_getElem_eraseIdx elements first firstInside).trans
-    ((perm_getElem_eraseIdx (elements.eraseIdx first) second secondInside).cons _)
+  GuardedSums.perm_two elements first firstInside second secondInside
 
 /-! ## Renaming a redex -/
-
-open Mettapedia.OSLF.MeTTaIL.CanonicalBags (liftIndex)
 
 namespace Redex
 
@@ -175,72 +155,39 @@ theorem Redex.step_at (redex : Redex) {elements : List Pattern} (first : Nat) (f
   simpa [Redex.result] using stepped
 
 theorem Redex.listener_atom (redex : Redex) : decompose piBlock redex.listener = Prenex.atom redex.listener := by
-  apply decompose_atom
-  · simp [Redex.listener]
-  · intro binder body equal
-    simp [Redex.listener] at equal
-  · intro elements equal
-    simp [Redex.listener] at equal
-  · intro label argument _ listed
-    simp at listed
+  apply decompose_atom <;> simp [Redex.listener]
 
 theorem Redex.output_atom (redex : Redex) : decompose piBlock redex.output = Prenex.atom redex.output := by
-  apply decompose_atom
-  · simp [Redex.output]
-  · intro binder body equal
-    simp [Redex.output] at equal
-  · intro elements equal
-    simp [Redex.output] at equal
-  · intro label argument _ listed
-    simp at listed
+  apply decompose_atom <;> simp [Redex.output]
 
 /-- **A typed object name is a variable**: π has no constructor of names. -/
 theorem name_cases {free : FreeTypeContext} {bound : List TypeExpr} {name : Pattern}
     (typed : HasType piCalc free bound name (.base "Name")) (object : isObjectPattern name = true) :
-    (∃ index, name = .bvar index) ∨ ∃ name', name = .fvar name' := by
-  cases name with
-  | bvar index => exact .inl ⟨index, rfl⟩
-  | fvar name' => exact .inr ⟨name', rfl⟩
-  | lambda => cases typed
-  | multiLambda => cases typed
-  | subst => simp [isObjectPattern] at object
-  | apply =>
-      obtain ⟨rule, member, -, -, typeIs, -⟩ := hasType_apply_inversion typed
-      simp only [TypeExpr.base.injEq] at typeIs
-      exact absurd (typeIs.trans (category_of_member member)) (by decide)
-  | collection =>
-      have sortIs := (piBlockSignature.bag_members typed).2.1
-      exact absurd sortIs (by simp)
+    (∃ index, name = .bvar index) ∨ ∃ name', name = .fvar name' :=
+  GuardedSums.var_of_typed_no_ctor (block := piBlock) (by decide)
+    (fun rule member h => absurd (h.symm.trans (category_of_member member)) (by decide))
+    typed object
 
 theorem Redex.objects_of {redex : Redex} (listenerObject : isObjectPattern redex.listener = true)
     (outputObject : isObjectPattern redex.output = true) : ∀ element ∈ redex.result, isObjectPattern element = true := by
-  have bodyObject : isObjectPattern redex.body = true := by
-    simp only [Redex.listener, isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at listenerObject
-    exact listenerObject.2
-  have datumObject : isObjectPattern redex.datum = true := by
-    simp only [Redex.output, isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at outputObject
-    exact outputObject.2
+  simp only [Redex.listener, Redex.output, isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at listenerObject outputObject
   intro element member
   rw [Redex.result, List.mem_singleton] at member
   subst member
-  rw [← substitute_single_eq_instantiateBVar]
-  refine isObject_substitute _ (fun index => ?_) bodyObject
-  cases index with
-  | zero => exact datumObject
-  | succ => rfl
+  exact GuardedSums.isObject_instantiateBVar listenerObject.2 outputObject.2
 
 /-! ## The canonical forms of a redex's parts -/
 
 theorem canonP_name {name : Pattern} (isName : (∃ index, name = .bvar index) ∨ ∃ name', name = .fvar name') :
-    canonP piRepBlock name = Prenex.atom name := by
-  rcases isName with ⟨index, rfl⟩ | ⟨name', rfl⟩ <;> rfl
+    canonP piRepBlock name = Prenex.atom name :=
+  GuardedSums.canonP_var piRepBlock isName
 
 /-- An application of two arguments reads canonically as one component with canonical arguments. -/
 theorem canonP_pair (label : String) (first second : Pattern) :
     canonP piRepBlock (.apply label [first, second]) =
       Prenex.atom (.apply label (List.zipWith (argumentOf piRepBlock label) [first, second]
         (canonsP piRepBlock [first, second]))) :=
-  canonP_apply (by simp) (by simp) (by simp) (by simp)
+  GuardedSums.canonP_pair piRepBlock label first second
 
 theorem canonR_listener {channel body : Pattern}
     (channelName : (∃ index, channel = .bvar index) ∨ ∃ name', channel = .fvar name') :
@@ -261,8 +208,8 @@ theorem canonR_output {channel datum : Pattern}
   rfl
 
 theorem canonArgument_var {name : Pattern} (isName : (∃ index, name = .bvar index) ∨ ∃ name', name = .fvar name') :
-    canonArgument (canonicalOf piRepBlock) name = name := by
-  rcases isName with ⟨index, rfl⟩ | ⟨name', rfl⟩ <;> rfl
+    canonArgument (canonicalOf piRepBlock) name = name :=
+  GuardedSums.canonArgument_var piRepBlock isName
 
 /-! ## Components alike to the canonical parts -/
 
@@ -272,97 +219,40 @@ theorem shown_input {free : FreeTypeContext} {bound : List TypeExpr} {shown chan
     (shownTyped : HasType piCalc free bound shown (.base "Proc")) (shownObject : isObjectPattern shown = true)
     (read : recanon piRepBlock shown = .apply "PiInp" [channel, .lambda none reading]) :
     ∃ body, shown = .apply "PiInp" [channel, .lambda none body] ∧ canonicalOf piRepBlock body = reading := by
-  cases shown with
-  | apply label arguments =>
-      by_cases isRestrict : label = piRepBlock.restrict
-      · subst isRestrict
-        rw [recanon_apply_restrict] at read
-        simp at read
-      rw [recanon_apply_other isRestrict (by simp)] at read
-      simp only [Pattern.apply.injEq] at read
-      obtain ⟨rfl, mapped⟩ := read
-      have lengthTwo : arguments.length = 2 := by simpa using congrArg List.length mapped
-      obtain ⟨first, second, rfl⟩ := List.length_eq_two.mp lengthTwo
-      simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true] at mapped
-      obtain ⟨channelIs, bodyIs⟩ := mapped
-      obtain ⟨rule, member, labelIs, -, -, argumentsTyped⟩ := hasType_apply_inversion shownTyped
-      rw [(params_of_label member).1 labelIs.symm] at argumentsTyped
-      cases argumentsTyped with
-      | cons _ channelType channelTyped rest =>
-          cases rest with
-          | cons representation bodyType bodyTyped _ =>
-              simp only [parameterType?, Option.some.injEq] at channelType bodyType
-              subst channelType bodyType
-              obtain ⟨inner, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
-              have firstObject : isObjectPattern first = true := by
-                simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true] at shownObject
-                exact shownObject.1
-              rw [canonArgument_var (name_cases channelTyped firstObject)] at channelIs
-              subst channelIs
-              simp only [canonArgument, Pattern.lambda.injEq] at bodyIs
-              exact ⟨inner, rfl, bodyIs.2⟩
-  | collection kind elements rest =>
-      rw [recanon_collection] at read
-      cases read
-  | lambda binder body =>
-      rw [recanon_lambda] at read
-      cases read
-  | bvar index =>
-      rw [recanon_bvar] at read
-      cases read
-  | fvar name' =>
-      rw [recanon_fvar] at read
-      cases read
-  | subst body replacement =>
-      rw [recanon_subst] at read
-      cases read
-  | multiLambda => cases shownTyped
+  obtain ⟨first, second, rfl, channelIs, bodyIs⟩ :=
+    GuardedSums.recanon_apply_inversion₂ shownTyped (by decide) (by decide) read
+  obtain ⟨rule, member, labelIs, -, -, argumentsTyped⟩ := hasType_apply_inversion shownTyped
+  rw [(params_of_label member).1 labelIs.symm] at argumentsTyped
+  cases argumentsTyped with
+  | cons _ channelType channelTyped rest =>
+      cases rest with
+      | cons representation bodyType bodyTyped _ =>
+          simp only [parameterType?, Option.some.injEq] at channelType bodyType
+          subst channelType bodyType
+          obtain ⟨inner, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
+          simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true] at shownObject
+          rw [canonArgument_var (name_cases channelTyped shownObject.1)] at channelIs
+          subst channelIs
+          simp only [canonArgument, Pattern.lambda.injEq] at bodyIs
+          exact ⟨inner, rfl, bodyIs.2⟩
 
 /-- **A component read again as an output reads is that output.** -/
 theorem shown_output {free : FreeTypeContext} {bound : List TypeExpr} {shown channel datum : Pattern}
     (shownTyped : HasType piCalc free bound shown (.base "Proc")) (shownObject : isObjectPattern shown = true)
     (read : recanon piRepBlock shown = .apply "PiOut" [channel, datum]) :
     shown = .apply "PiOut" [channel, datum] := by
-  cases shown with
-  | apply label arguments =>
-      by_cases isRestrict : label = piRepBlock.restrict
-      · subst isRestrict
-        rw [recanon_apply_restrict] at read
-        simp at read
-      rw [recanon_apply_other isRestrict (by simp)] at read
-      simp only [Pattern.apply.injEq] at read
-      obtain ⟨rfl, mapped⟩ := read
-      have lengthTwo : arguments.length = 2 := by simpa using congrArg List.length mapped
-      obtain ⟨first, second, rfl⟩ := List.length_eq_two.mp lengthTwo
-      simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true] at mapped
-      obtain ⟨channelIs, datumIs⟩ := mapped
-      obtain ⟨channelTyped, datumTyped⟩ := output_parts shownTyped
-      simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at shownObject
-      rw [canonArgument_var (name_cases channelTyped shownObject.1)] at channelIs
-      rw [canonArgument_var (name_cases datumTyped shownObject.2)] at datumIs
-      rw [channelIs, datumIs]
-  | collection kind elements rest =>
-      rw [recanon_collection] at read
-      cases read
-  | lambda binder body =>
-      rw [recanon_lambda] at read
-      cases read
-  | bvar index =>
-      rw [recanon_bvar] at read
-      cases read
-  | fvar name' =>
-      rw [recanon_fvar] at read
-      cases read
-  | subst body replacement =>
-      rw [recanon_subst] at read
-      cases read
-  | multiLambda => cases shownTyped
+  obtain ⟨first, second, rfl, channelIs, datumIs⟩ :=
+    GuardedSums.recanon_apply_inversion₂ shownTyped (by decide) (by decide) read
+  obtain ⟨channelTyped, datumTyped⟩ := output_parts shownTyped
+  simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at shownObject
+  rw [canonArgument_var (name_cases channelTyped shownObject.1)] at channelIs
+  rw [canonArgument_var (name_cases datumTyped shownObject.2)] at datumIs
+  rw [channelIs, datumIs]
 
 /-- Alike components read again alike. -/
 theorem recanon_eq_of_alike {first second : Pattern} (alike : AlikeR piRepBlock first second) :
-    recanon piRepBlock first = recanon piRepBlock second := by
-  have read := alike.2.2.1 id Function.injective_id
-  rwa [rename_id, rename_id] at read
+    recanon piRepBlock first = recanon piRepBlock second :=
+  GuardedSums.recanon_eq_of_alike alike
 
 /-- **Components read alike to the canonical forms of a redex's parts are a redex** whose reception is equivalent to
 the original reception. -/
@@ -388,12 +278,9 @@ theorem Redex.alike {free : FreeTypeContext} {bound : List TypeExpr} (context : 
           simp only [Redex.listener, Redex.output] at listenerTyped outputTyped listenerObject outputObject
           obtain ⟨channelTyped, bodyTyped⟩ := listener_parts listenerTyped
           obtain ⟨-, datumTyped⟩ := output_parts outputTyped
-          simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at listenerObject
-          simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at outputObject
+          simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at listenerObject outputObject
           have channelName := name_cases channelTyped listenerObject.1
           have datumName := name_cases datumTyped outputObject.2
-          have bodyObject : isObjectPattern body = true := listenerObject.2
-          -- the exposed input
           have listenerRead := recanon_eq_of_alike listenerAlike
           simp only [Redex.listener] at listenerRead
           rw [canonR_listener channelName, recanon_apply_other (by simp) (by simp)] at listenerRead
@@ -403,31 +290,18 @@ theorem Redex.alike {free : FreeTypeContext} {bound : List TypeExpr} (context : 
           have listenerShownTyped := shownMembers listenerShown (by simp)
           have listenerShownObject := shownObjects listenerShown (by simp)
           obtain ⟨body', rfl, bodyRead⟩ := shown_input listenerShownTyped listenerShownObject listenerRead
-          -- the exposed output
           have outputRead := recanon_eq_of_alike outputAlike
           simp only [Redex.output] at outputRead
           rw [canonR_output channelName datumName, recanon_apply_other (by simp) (by simp)] at outputRead
-          simp only [List.map_cons, List.map_nil] at outputRead
-          rw [canonArgument_var channelName, canonArgument_var datumName] at outputRead
-          have outputShownTyped := shownMembers outputShown (by simp)
-          have outputShownObject := shownObjects outputShown (by simp)
-          obtain rfl := shown_output outputShownTyped outputShownObject outputRead
+          simp only [List.map_cons, List.map_nil, canonArgument_var channelName, canonArgument_var datumName] at outputRead
+          obtain rfl := shown_output (shownMembers outputShown (by simp)) (shownObjects outputShown (by simp)) outputRead
           refine ⟨⟨channel, body', datum⟩, rfl, ?_⟩
-          -- the bodies are equivalent, and stay so once the datum is received
           obtain ⟨-, body'Typed⟩ := listener_parts listenerShownTyped
-          have body'Object : isObjectPattern body' = true := by
-            simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at listenerShownObject
-            exact listenerShownObject.2
-          have bodyContext := context.cons "Name"
-          have toCanonical := (canonicalOf_sound (block := piRepBlock) bodyContext body'Typed).2.toEquationEquiv
-          obtain ⟨canonRTyped, toCanonR⟩ := canonR_sound (block := piRepBlock) bodyContext bodyTyped
-          have canonRCanonical := (canonicalOf_sound (block := piRepBlock) bodyContext canonRTyped).2.toEquationEquiv
-          rw [bodyRead] at toCanonical
-          have chain : EquationEquiv (engineBasePremises RelationEnv.empty) piCalc body' body :=
-            .trans _ _ _ toCanonical (.trans _ _ _ (.symm _ _ canonRCanonical) (.symm _ _ toCanonR.toEquationEquiv))
-          have datumObject : isObjectPattern datum = true := outputObject.2
-          exact .cons (sortedEquiv_instantiate_replication (block := piRepBlock) context datumTyped datumObject
-            body'Typed bodyTyped body'Object bodyObject chain) .nil
+          simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at listenerShownObject
+          have chain := GuardedSums.canonicalOf_canonR_equivalent (block := piRepBlock) (context.cons "Name")
+            body'Typed bodyTyped bodyRead
+          exact .cons (sortedEquiv_instantiate_replication (block := piRepBlock) context datumTyped outputObject.2
+            body'Typed bodyTyped listenerShownObject.2 listenerObject.2 chain) .nil
 
 /-! ## π's reactions -/
 
@@ -441,18 +315,10 @@ abbrev piReactions : ReplicationReactions piCalc piRepBlock PiRawStep where
   result_rename relabel redex := (Redex.rename_result relabel redex).symm
   canonicalAtoms redex part member _ _ := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-    rcases member with rfl | rfl
-    · simp only [Redex.listener, canonR, canonP_pair]
-      rfl
-    · simp only [Redex.output, canonR, canonP_pair]
-      rfl
+    rcases member with rfl | rfl <;> simp only [Redex.listener, Redex.output, canonR, canonP_pair] <;> rfl
   plain redex part member _ _ := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-    rcases member with rfl | rfl
-    · simp only [Redex.listener, canonR, canonP_pair]
-      rfl
-    · simp only [Redex.output, canonR, canonP_pair]
-      rfl
+    rcases member with rfl | rfl <;> simp only [Redex.listener, Redex.output, canonR, canonP_pair] <;> rfl
   arity := 2
   arity_le redex := by simp
   result_members redex members := Redex.result_members (members _ (by simp)) (members _ (by simp))
@@ -468,32 +334,12 @@ abbrev piReactions : ReplicationReactions piCalc piRepBlock PiRawStep where
     intro free bound redex components rest permutation members _
     simp only [List.cons_append, List.nil_append] at permutation
     have long : 2 ≤ components.length := by rw [permutation.length_eq]; simp
-    have listenerMember : redex.listener ∈ components := permutation.mem_iff.mpr (by simp)
-    obtain ⟨first, firstInside, firstAt⟩ := List.getElem_of_mem listenerMember
-    have outputMember : redex.output ∈ components.eraseIdx first := by
-      have inComponents : redex.output ∈ components := permutation.mem_iff.mpr (by simp)
-      rcases List.mem_cons.mp ((perm_getElem_eraseIdx components first firstInside).mem_iff.mp inComponents) with
-        same | other
-      · rw [firstAt] at same
-        exact absurd same.symm (Redex.listener_ne_output _ _)
-      · exact other
-    obtain ⟨second, secondInside, secondAt⟩ := List.getElem_of_mem outputMember
-    refine ⟨.collection .hashBag (redex.result ++ (components.eraseIdx first).eraseIdx second) none, ?_, ?_⟩
-    · rw [body_of_long long]
-      exact redex.step_at first firstInside second secondInside firstAt secondAt
-    · have twoPerm := perm_two components first firstInside second secondInside
-      rw [firstAt, secondAt] at twoPerm
-      have restPerm : ((components.eraseIdx first).eraseIdx second).Perm rest :=
-        ((twoPerm.symm.trans permutation).cons_inv).cons_inv
-      have contractumMembers : Members piCalc piBlock free bound
-          (redex.result ++ (components.eraseIdx first).eraseIdx second) := by
-        intro element member
-        rcases List.mem_append.mp member with inResult | inRest
-        · exact Redex.result_members (members _ listenerMember) (members _ (permutation.mem_iff.mpr (by simp)))
-            element inResult
-        · exact members element (List.mem_of_mem_eraseIdx (List.mem_of_mem_eraseIdx inRest))
-      exact derivedInstance_equivalent (DerivedInstance.bagPerm_of_sorted
-        ⟨free, bound, bag_typed (rest := none) contractumMembers⟩ (restPerm.append_left redex.result))
+    obtain ⟨first, firstInside, second, secondInside, firstAt, secondAt, restPerm⟩ := indices_of_perm_two permutation
+    refine ⟨.collection .hashBag (redex.result ++ (components.eraseIdx first).eraseIdx second) none,
+      by rw [body_of_long long]; exact redex.step_at first firstInside second secondInside firstAt secondAt,
+      GuardedSums.bagPerm_append_erase2_equiv members
+        (Redex.result_members (members _ (permutation.mem_iff.mpr (by simp)))
+          (members _ (permutation.mem_iff.mpr (by simp)))) restPerm⟩
   restrict stepped := .res none stepped
 
 /-- **A step is a reaction between two components of a block**, up to π's static theory. -/
@@ -518,19 +364,10 @@ theorem step_block {source target : Pattern} (step : PiRawStep source target) :
         ReactsAt.ofPerm typed members objects permutation (.refl _)⟩
   | @par elements tail i hi target inner recurse =>
       intro free bound context typed object
-      cases bag_tail_none object
-      have members := members_of_bag (block := piBlock) typed
-      have objects := bag_objects object
-      obtain ⟨count, redex, rest, stepBlock⟩ :=
-        recurse context (members _ (List.getElem_mem hi)) (objects _ (List.getElem_mem hi))
-      exact ⟨count, redex, _, ReactsAt.inBag i hi (piReactions.result_members redex) typed objects stepBlock⟩
+      exact GuardedSums.step_block_par piReactions context hi typed object recurse
   | @res binder source target inner recurse =>
       intro free bound context typed object
-      cases restriction_binder (block := piBlock) typed
-      have bodyTyped := restriction_typed typed
-      have bodyObject : isObjectPattern source = true := by rwa [isObject_restriction] at object
-      obtain ⟨count, redex, rest, stepBlock⟩ := recurse (context.cons "Name") bodyTyped bodyObject
-      exact ⟨count + 1, redex, rest, ReactsAt.restrict stepBlock⟩
+      exact GuardedSums.step_block_res piReactions context typed object recurse
 
 /-- **A step of a process is matched by a step of an unfolding of its canonical form**, within twice the ceiling read
 off that form, to an equivalent contractum. -/

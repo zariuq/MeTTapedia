@@ -9,7 +9,7 @@
 #                                       writes the reader's inputs to DIR and stops: families-in.metta
 #                                       (the target's families with the borrowed ones), answers.metta
 #                                       (CeTTa's answers to the target's tests) and typing.metta (the
-#                                       typing lemmas proved by hand), as the follower of Lean's proofs
+#                                       typing lemmas proved by hand), as the translation of Lean's proofs
 #                                       reads them
 #
 # Inputs, for TARGET (for example functional-correspondence):
@@ -24,7 +24,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 project=$(cd "$here/../../../.." && pwd)
-cetta=${CETTA:-cetta}
+cetta=$(command -v "${CETTA:-cetta}") || { echo "no CeTTa: ${CETTA:-cetta}" >&2; exit 1; }
 target=${1:?usage: generate-target.sh TARGET [--check | --inputs DIR]}
 inputs=
 if [ "${2:-}" = --inputs ]; then inputs=${3:?usage: generate-target.sh TARGET --inputs DIR}; fi

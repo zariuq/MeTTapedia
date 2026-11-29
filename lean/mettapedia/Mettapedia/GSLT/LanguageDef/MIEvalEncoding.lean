@@ -80,6 +80,49 @@ mutual
         | _, _ => none
 end
 
+/-- A successful core encoding exposes the base variable, empty named
+expression, or nonempty application, together with its exact encoded children. -/
+private inductive EncodedASTShape : AST → AST → Prop where
+  | var (name : String) : EncodedASTShape (.var (.base name)) (MIVar name)
+  | symbol (head : String) : EncodedASTShape (.sexp (.id head) []) (MISym head)
+  | app (head : String) (argument : AST) (rest : List AST) (encoded : AST)
+      (children : encASTList? (argument :: rest) = some encoded) :
+      EncodedASTShape (.sexp (.id head) (argument :: rest)) (MIApp head encoded)
+
+private theorem EncodedASTShape.ofEncode {source encoded : AST}
+    (encoding : encAST? source = some encoded) : EncodedASTShape source encoded := by
+  cases source with
+  | var path =>
+      cases path with
+      | base name =>
+          simp only [encAST?] at encoding
+          cases encoding
+          exact .var name
+      | qualified _ _ => simp [encAST?] at encoding
+  | subst _ _ _ => simp [encAST?] at encoding
+  | sexp label args =>
+      cases label with
+      | id head =>
+          cases args with
+          | nil =>
+              simp only [encAST?] at encoding
+              cases encoding
+              exact .symbol head
+          | cons argument rest =>
+              cases children : encASTList? (argument :: rest) with
+              | none => simp [encAST?, children] at encoding
+              | some result =>
+                  simp only [encAST?, children, Option.some.injEq] at encoding
+                  subst encoded
+                  exact .app head argument rest result children
+      | wild | listE _ | listCons _ | listOne _ => simp [encAST?] at encoding
+
+private theorem EncodedASTShape.encode {source encoded : AST}
+    (shape : EncodedASTShape source encoded) : encAST? source = some encoded := by
+  cases shape with
+  | var _ | symbol _ => rfl
+  | app _ _ _ _ children => simp [encAST?, children]
+
 def encRewriteDecl? (rd : RewriteDecl) : Option AST :=
   match rd.rw with
   | .base lhs rhs =>
@@ -196,55 +239,21 @@ theorem encAST_noQuery_miapp_head_ne
     (hterm : encAST? term = some (MIApp headName encodedArgs))
     (hno : noQueryAST term = true) :
     (headName == "match") = false := by
-  cases term with
-  | var path =>
-      cases path with
-      | base ident =>
-          simp only [encAST?] at hterm
-          injection hterm with hterm'
-          exact False.elim
-            (mivar_ne_miapp ident headName encodedArgs hterm')
-      | qualified ident rest =>
-          simp only [encAST?] at hterm
-          cases hterm
-  | sexp label args =>
-      cases label with
-      | id s =>
-          cases args with
-          | nil =>
-              simp only [encAST?] at hterm
-              injection hterm with hterm'
-              exact False.elim
-                (misym_ne_miapp s headName encodedArgs hterm')
-          | cons a rest =>
-              cases hargs : encASTList? (a :: rest) with
-              | none =>
-                  simp only [encAST?, hargs] at hterm
-                  cases hterm
-              | some encodedArgs' =>
-                  simp only [encAST?, hargs] at hterm
-                  cases hterm
-                  have hnoApp :
-                      (((headName == "match") == false) &&
-                        noQueryASTList (a :: rest)) = true := by
-                    simpa [noQueryAST] using hno
-                  cases hm : (headName == "match") with
-                  | false => rfl
-                  | true => simp [hm] at hnoApp
-      | wild =>
-          simp only [encAST?] at hterm
-          cases hterm
-      | listE c =>
-          simp only [encAST?] at hterm
-          cases hterm
-      | listCons c =>
-          simp only [encAST?] at hterm
-          cases hterm
-      | listOne c =>
-          simp only [encAST?] at hterm
-          cases hterm
-  | subst body repl v =>
-      simp [encAST?] at hterm
+  generalize readout : MIApp headName encodedArgs = encoded at hterm
+  cases EncodedASTShape.ofEncode hterm with
+  | var name => exact False.elim (mivar_ne_miapp name headName encodedArgs readout.symm)
+  | symbol head => exact False.elim (misym_ne_miapp head headName encodedArgs readout.symm)
+  | app head argument rest _ _ =>
+      have sameHead : headName = head := by
+        simp only [MIApp, app, con0, AST.sexp.injEq, List.cons.injEq,
+          Label.id.injEq, and_true, true_and] at readout
+        exact readout.1
+      subst headName
+      have checked : (((head == "match") == false) &&
+          noQueryASTList (argument :: rest)) = true := by simpa [noQueryAST] using hno
+      cases matchHead : (head == "match") with
+      | false => rfl
+      | true => simp [matchHead] at checked
 
 theorem noQueryAST_inst_var_base (v : String) :
     ∀ (bs : List (String × AST)),
@@ -1122,13 +1131,8 @@ theorem baseReducts_miLookup_hit_named_head (v : String) (t rest : AST) :
 
 theorem os_miLookup_hit_named (v : String) (t rest : AST) :
     oneStep pMI (miLookup (con0 v) (MIBCons (con0 v) t rest)) =
-      some (MISome t) := by
-  obtain ⟨tail, hhead⟩ := baseReducts_miLookup_hit_named_head v t rest
-  change (match baseReducts pMI (miLookup (con0 v) (MIBCons (con0 v) t rest)) with
-    | r :: _ => some r
-    | [] => (oneStepList pMI [con0 v, MIBCons (con0 v) t rest]).map
-        (fun args' => AST.sexp (Label.id "mi-lookup") args')) = some (MISome t)
-  rw [hhead]
+      some (MISome t) :=
+  GuardedEvaluation.step_of_root_head (baseReducts_miLookup_hit_named_head v t rest)
 
 theorem miLookup_hit_named_eval (v : String) (t rest : AST) :
     eval pMI 1 (miLookup (con0 v) (MIBCons (con0 v) t rest)) = MISome t := by
@@ -1150,14 +1154,8 @@ theorem baseReducts_miLookup_miss_named_head (v w : String)
 theorem os_miLookup_miss_named (v w : String)
     (hvw : (v == w) = false) (t rest : AST) :
     oneStep pMI (miLookup (con0 v) (MIBCons (con0 w) t rest)) =
-      some (miLookup (con0 v) rest) := by
-  obtain ⟨tail, hhead⟩ := baseReducts_miLookup_miss_named_head v w hvw t rest
-  change (match baseReducts pMI (miLookup (con0 v) (MIBCons (con0 w) t rest)) with
-    | r :: _ => some r
-    | [] => (oneStepList pMI [con0 v, MIBCons (con0 w) t rest]).map
-        (fun args' => AST.sexp (Label.id "mi-lookup") args')) =
-      some (miLookup (con0 v) rest)
-  rw [hhead]
+      some (miLookup (con0 v) rest) :=
+  GuardedEvaluation.step_of_root_head (baseReducts_miLookup_miss_named_head v w hvw t rest)
 
 theorem miLookup_miss_named_eval (v w : String)
     (hvw : (v == w) = false) (t rest : AST) :
@@ -1236,12 +1234,9 @@ theorem baseReducts_con0_pMI (s : String) :
   exact baseReducts_con0_pMI_raw s
 
 theorem normal_con0 (s : String) :
-    IsNormal pMI (con0 s) := by
-  simp only [IsNormal, con0]
-  rw [oneStep.eq_def]
-  simp only
-  rw [baseReducts_con0_pMI_raw]
-  rfl
+    IsNormal pMI (con0 s) :=
+  GuardedEvaluation.normal_sexp (baseReducts_con0_pMI_raw s)
+    (by simp)
 
 theorem baseReducts_FS_pMI_raw (t : AST) :
     baseReducts pMI (.sexp (.id "FS") [t]) = [] := by
@@ -1252,13 +1247,9 @@ theorem normal_FZ :
   simpa [FZ] using normal_con0 "FZ"
 
 theorem normal_FS (t : AST) (ht : IsNormal pMI t) :
-    IsNormal pMI (FS t) := by
-  simp only [IsNormal] at ht ⊢
-  simp only [FS, app]
-  rw [oneStep.eq_def]
-  simp only
-  rw [baseReducts_FS_pMI_raw]
-  simp only [oneStepList, ht, Option.map_none]
+    IsNormal pMI (FS t) :=
+  GuardedEvaluation.normal_sexp (baseReducts_FS_pMI_raw t)
+    (by simp [ht])
 
 theorem normal_fuel :
     ∀ n : Nat, IsNormal pMI (fuel n)
@@ -1280,14 +1271,9 @@ theorem baseReducts_MISome_pMI_raw (t : AST) :
   rfl
 
 theorem normal_MISome (t : AST) (ht : IsNormal pMI t) :
-    IsNormal pMI (MISome t) := by
-  simp only [IsNormal] at ht ⊢
-  simp only [MISome, app]
-  rw [oneStep.eq_def]
-  simp only
-  rw [baseReducts_MISome_pMI_raw]
-  simp only [oneStepList, ht]
-  rfl
+    IsNormal pMI (MISome t) :=
+  GuardedEvaluation.normal_sexp (baseReducts_MISome_pMI_raw t)
+    (by simp [ht])
 
 theorem normal_MIMatchFail :
     IsNormal pMI MIMatchFail :=
@@ -1298,44 +1284,27 @@ theorem baseReducts_MIMatchOk_pMI_raw (bs : AST) :
   rfl
 
 theorem normal_MIMatchOk (bs : AST) (hbs : IsNormal pMI bs) :
-    IsNormal pMI (MIMatchOk bs) := by
-  simp only [IsNormal] at hbs ⊢
-  simp only [MIMatchOk, app]
-  rw [oneStep.eq_def]
-  simp only
-  rw [baseReducts_MIMatchOk_pMI_raw]
-  simp only [oneStepList, hbs]
-  rfl
+    IsNormal pMI (MIMatchOk bs) :=
+  GuardedEvaluation.normal_sexp (baseReducts_MIMatchOk_pMI_raw bs)
+    (by simp [hbs])
 
 theorem baseReducts_MIVar_pMI_raw (v : String) :
     baseReducts pMI (.sexp (.id "MIVar") [con0 v]) = [] := by
   rfl
 
 theorem normal_MIVar (v : String) :
-    IsNormal pMI (MIVar v) := by
-  have hv := normal_con0 v
-  simp only [IsNormal] at hv ⊢
-  simp only [MIVar, app]
-  rw [oneStep.eq_def]
-  simp only
-  rw [baseReducts_MIVar_pMI_raw]
-  simp only [oneStepList, hv]
-  rfl
+    IsNormal pMI (MIVar v) :=
+  GuardedEvaluation.normal_sexp (baseReducts_MIVar_pMI_raw v)
+    (by simp [normal_con0])
 
 theorem baseReducts_MISym_pMI_raw (s : String) :
     baseReducts pMI (.sexp (.id "MISym") [con0 s]) = [] := by
   rfl
 
 theorem normal_MISym (s : String) :
-    IsNormal pMI (MISym s) := by
-  have hname := normal_con0 s
-  simp only [IsNormal] at hname ⊢
-  simp only [MISym, app]
-  rw [oneStep.eq_def]
-  simp only
-  rw [baseReducts_MISym_pMI_raw]
-  simp only [oneStepList, hname]
-  rfl
+    IsNormal pMI (MISym s) :=
+  GuardedEvaluation.normal_sexp (baseReducts_MISym_pMI_raw s)
+    (by simp [normal_con0])
 
 theorem baseReducts_MICons_pMI_raw (x xs : AST) :
     baseReducts pMI (.sexp (.id "MICons") [x, xs]) = [] := by
@@ -1343,14 +1312,9 @@ theorem baseReducts_MICons_pMI_raw (x xs : AST) :
 
 theorem normal_MICons (x xs : AST)
     (hx : IsNormal pMI x) (hxs : IsNormal pMI xs) :
-    IsNormal pMI (MICons x xs) := by
-  simp only [IsNormal] at hx hxs ⊢
-  simp only [MICons, app]
-  rw [oneStep.eq_def]
-  simp only
-  rw [baseReducts_MICons_pMI_raw]
-  simp only [oneStepList, hx, hxs]
-  rfl
+    IsNormal pMI (MICons x xs) :=
+  GuardedEvaluation.normal_sexp (baseReducts_MICons_pMI_raw x xs)
+    (by simp [hx, hxs])
 
 theorem baseReducts_MIBCons_pMI_raw (v t rest : AST) :
     baseReducts pMI (.sexp (.id "MIBCons") [v, t, rest]) = [] := by
@@ -1358,14 +1322,9 @@ theorem baseReducts_MIBCons_pMI_raw (v t rest : AST) :
 
 theorem normal_MIBCons (v t rest : AST)
     (hv : IsNormal pMI v) (ht : IsNormal pMI t) (hrest : IsNormal pMI rest) :
-    IsNormal pMI (MIBCons v t rest) := by
-  simp only [IsNormal] at hv ht hrest ⊢
-  simp only [MIBCons, app]
-  rw [oneStep.eq_def]
-  simp only
-  rw [baseReducts_MIBCons_pMI_raw]
-  simp only [oneStepList, hv, ht, hrest]
-  rfl
+    IsNormal pMI (MIBCons v t rest) :=
+  GuardedEvaluation.normal_sexp (baseReducts_MIBCons_pMI_raw v t rest)
+    (by simp [hv, ht, hrest])
 
 theorem baseReducts_MIApp_pMI_raw (s : String) (args : AST) :
     baseReducts pMI (.sexp (.id "MIApp") [con0 s, args]) = [] := by
@@ -1373,15 +1332,9 @@ theorem baseReducts_MIApp_pMI_raw (s : String) (args : AST) :
 
 theorem normal_MIApp (s : String) (args : AST)
     (hargs : IsNormal pMI args) :
-    IsNormal pMI (MIApp s args) := by
-  have hname := normal_con0 s
-  simp only [IsNormal] at hname hargs ⊢
-  simp only [MIApp, app]
-  rw [oneStep.eq_def]
-  simp only
-  rw [baseReducts_MIApp_pMI_raw]
-  simp only [oneStepList, hname, hargs]
-  rfl
+    IsNormal pMI (MIApp s args) :=
+  GuardedEvaluation.normal_sexp (baseReducts_MIApp_pMI_raw s args)
+    (by simp [normal_con0, hargs])
 
 theorem normal_MIRNil :
     IsNormal pMI MIRNil :=
@@ -1393,28 +1346,18 @@ theorem baseReducts_MIRule_pMI_raw (lhs rhs : AST) :
 
 theorem normal_MIRule (lhs rhs : AST)
     (hlhs : IsNormal pMI lhs) (hrhs : IsNormal pMI rhs) :
-    IsNormal pMI (MIRule lhs rhs) := by
-  simp only [IsNormal] at hlhs hrhs ⊢
-  simp only [MIRule, app]
-  rw [oneStep.eq_def]
-  simp only
-  rw [baseReducts_MIRule_pMI_raw]
-  simp only [oneStepList, hlhs, hrhs]
-  rfl
+    IsNormal pMI (MIRule lhs rhs) :=
+  GuardedEvaluation.normal_sexp (baseReducts_MIRule_pMI_raw lhs rhs)
+    (by simp [hlhs, hrhs])
 
 theorem baseReducts_MIFact_pMI_raw (fact : AST) :
     baseReducts pMI (.sexp (.id "MIFact") [fact]) = [] := by
   rfl
 
 theorem normal_MIFact (fact : AST) (hfact : IsNormal pMI fact) :
-    IsNormal pMI (MIFact fact) := by
-  simp only [IsNormal] at hfact ⊢
-  simp only [MIFact, app]
-  rw [oneStep.eq_def]
-  simp only
-  rw [baseReducts_MIFact_pMI_raw]
-  simp only [oneStepList, hfact]
-  rfl
+    IsNormal pMI (MIFact fact) :=
+  GuardedEvaluation.normal_sexp (baseReducts_MIFact_pMI_raw fact)
+    (by simp [hfact])
 
 theorem baseReducts_MIRCons_pMI_raw (r rest : AST) :
     baseReducts pMI (.sexp (.id "MIRCons") [r, rest]) = [] := by
@@ -1422,28 +1365,18 @@ theorem baseReducts_MIRCons_pMI_raw (r rest : AST) :
 
 theorem normal_MIRCons (r rest : AST)
     (hr : IsNormal pMI r) (hrest : IsNormal pMI rest) :
-    IsNormal pMI (MIRCons r rest) := by
-  simp only [IsNormal] at hr hrest ⊢
-  simp only [MIRCons, app]
-  rw [oneStep.eq_def]
-  simp only
-  rw [baseReducts_MIRCons_pMI_raw]
-  simp only [oneStepList, hr, hrest]
-  rfl
+    IsNormal pMI (MIRCons r rest) :=
+  GuardedEvaluation.normal_sexp (baseReducts_MIRCons_pMI_raw r rest)
+    (by simp [hr, hrest])
 
 theorem baseReducts_MIRootStep_pMI_raw (t : AST) :
     baseReducts pMI (.sexp (.id "MIRootStep") [t]) = [] := by
   rfl
 
 theorem normal_MIRootStep (t : AST) (ht : IsNormal pMI t) :
-    IsNormal pMI (MIRootStep t) := by
-  simp only [IsNormal] at ht ⊢
-  simp only [MIRootStep, app]
-  rw [oneStep.eq_def]
-  simp only
-  rw [baseReducts_MIRootStep_pMI_raw]
-  simp only [oneStepList, ht]
-  rfl
+    IsNormal pMI (MIRootStep t) :=
+  GuardedEvaluation.normal_sexp (baseReducts_MIRootStep_pMI_raw t)
+    (by simp [ht])
 
 theorem normal_MINoRoot :
     IsNormal pMI MINoRoot :=
@@ -1454,14 +1387,9 @@ theorem baseReducts_MIStep_pMI_raw (t : AST) :
   rfl
 
 theorem normal_MIStep (t : AST) (ht : IsNormal pMI t) :
-    IsNormal pMI (MIStep t) := by
-  simp only [IsNormal] at ht ⊢
-  simp only [MIStep, app]
-  rw [oneStep.eq_def]
-  simp only
-  rw [baseReducts_MIStep_pMI_raw]
-  simp only [oneStepList, ht]
-  rfl
+    IsNormal pMI (MIStep t) :=
+  GuardedEvaluation.normal_sexp (baseReducts_MIStep_pMI_raw t)
+    (by simp [ht])
 
 theorem normal_MINoStep :
     IsNormal pMI MINoStep :=
@@ -1472,14 +1400,9 @@ theorem baseReducts_MIArgsStep_pMI_raw (args : AST) :
   rfl
 
 theorem normal_MIArgsStep (args : AST) (hargs : IsNormal pMI args) :
-    IsNormal pMI (MIArgsStep args) := by
-  simp only [IsNormal] at hargs ⊢
-  simp only [MIArgsStep, app]
-  rw [oneStep.eq_def]
-  simp only
-  rw [baseReducts_MIArgsStep_pMI_raw]
-  simp only [oneStepList, hargs]
-  rfl
+    IsNormal pMI (MIArgsStep args) :=
+  GuardedEvaluation.normal_sexp (baseReducts_MIArgsStep_pMI_raw args)
+    (by simp [hargs])
 
 theorem normal_MINoArgsStep :
     IsNormal pMI MINoArgsStep :=
@@ -1490,28 +1413,18 @@ theorem baseReducts_MIDone_pMI_raw (t : AST) :
   rfl
 
 theorem normal_MIDone (t : AST) (ht : IsNormal pMI t) :
-    IsNormal pMI (MIDone t) := by
-  simp only [IsNormal] at ht ⊢
-  simp only [MIDone, app]
-  rw [oneStep.eq_def]
-  simp only
-  rw [baseReducts_MIDone_pMI_raw]
-  simp only [oneStepList, ht]
-  rfl
+    IsNormal pMI (MIDone t) :=
+  GuardedEvaluation.normal_sexp (baseReducts_MIDone_pMI_raw t)
+    (by simp [ht])
 
 theorem baseReducts_MIExhausted_pMI_raw (t : AST) :
     baseReducts pMI (.sexp (.id "MIExhausted") [t]) = [] := by
   rfl
 
 theorem normal_MIExhausted (t : AST) (ht : IsNormal pMI t) :
-    IsNormal pMI (MIExhausted t) := by
-  simp only [IsNormal] at ht ⊢
-  simp only [MIExhausted, app]
-  rw [oneStep.eq_def]
-  simp only
-  rw [baseReducts_MIExhausted_pMI_raw]
-  simp only [oneStepList, ht]
-  rfl
+    IsNormal pMI (MIExhausted t) :=
+  GuardedEvaluation.normal_sexp (baseReducts_MIExhausted_pMI_raw t)
+    (by simp [ht])
 
 mutual
   theorem encAST?_some_normal : ∀ (t encoded : AST),
@@ -1852,72 +1765,33 @@ mutual
         | nil =>
             simp only [encAST?] at hpat
             cases hpat
-            cases term with
-            | var p =>
-                cases p with
-                | base v =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                    simp [AST.matchPat] at hmatch
-                    have hEq := ast_beq_true_eq_mi
-                      (AST.sexp (Label.id s) []) (AST.var (.base v)) hmatch.1
-                    cases hEq
-                | qualified _ _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-            | subst _ _ _ =>
-                simp only [encAST?] at hterm
-                cases hterm
-            | sexp l terms =>
-                cases l with
-                | id t =>
-                    cases terms with
-                    | nil =>
-                        simp only [encAST?] at hterm
-                        cases hterm
-                        simp only [AST.matchPat, AST.matchPatList, label_id_beq] at hmatch
-                        by_cases hst : (s == t) = true
-                        · simp only [hst, if_true] at hmatch
-                          exact matchPatList_preserves_encBinds? [] [] MINil MINil
-                            encodedBs bs bsOut rfl rfl hbs hmatch
-                        · have hstFalse : (s == t) = false := by
-                            cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
-                          simp only [hstFalse, Bool.false_eq_true, if_false] at hmatch
-                          cases hmatch
-                    | cons tHead tTail =>
-                        change
-                          (match encASTList? (tHead :: tTail) with
-                          | some encodedArgs => some (MIApp t encodedArgs)
-                          | none => none) = some encodedTerm at hterm
-                        cases hterms : encASTList? (tHead :: tTail) with
-                        | none =>
-                            rw [hterms] at hterm
-                            cases hterm
-                        | some encodedTerms =>
-                            rw [hterms] at hterm
-                            cases hterm
-                            simp only [AST.matchPat, label_id_beq] at hmatch
-                            by_cases hst : (s == t) = true
-                            · simp only [hst, if_true] at hmatch
-                              exact matchPatList_preserves_encBinds? []
-                                (tHead :: tTail) MINil encodedTerms encodedBs
-                                bs bsOut rfl hterms hbs hmatch
-                            · have hstFalse : (s == t) = false := by
-                                cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
-                              simp only [hstFalse, Bool.false_eq_true, if_false] at hmatch
-                              cases hmatch
-                | wild =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                | listE _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                | listCons _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                | listOne _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
+            cases EncodedASTShape.ofEncode hterm with
+            | var v =>
+                simp [AST.matchPat] at hmatch
+                have hEq := ast_beq_true_eq_mi
+                  (AST.sexp (Label.id s) []) (AST.var (.base v)) hmatch.1
+                cases hEq
+            | symbol t =>
+                simp only [AST.matchPat, AST.matchPatList, label_id_beq] at hmatch
+                by_cases hst : (s == t) = true
+                · simp only [hst, if_true] at hmatch
+                  exact matchPatList_preserves_encBinds? [] [] MINil MINil
+                    encodedBs bs bsOut rfl rfl hbs hmatch
+                · have hstFalse : (s == t) = false := by
+                    cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
+                  simp only [hstFalse, Bool.false_eq_true, if_false] at hmatch
+                  cases hmatch
+            | app t tHead tTail encodedTerms hterms =>
+                simp only [AST.matchPat, label_id_beq] at hmatch
+                by_cases hst : (s == t) = true
+                · simp only [hst, if_true] at hmatch
+                  exact matchPatList_preserves_encBinds? []
+                    (tHead :: tTail) MINil encodedTerms encodedBs
+                    bs bsOut rfl hterms hbs hmatch
+                · have hstFalse : (s == t) = false := by
+                    cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
+                  simp only [hstFalse, Bool.false_eq_true, if_false] at hmatch
+                  cases hmatch
         | cons pHead pTail =>
             simp only [encAST?] at hpat
             cases hpats : encASTList? (pHead :: pTail) with
@@ -1926,75 +1800,36 @@ mutual
             | some encodedPats =>
                 simp [hpats] at hpat
                 cases hpat
-                cases term with
-                | var p =>
-                    cases p with
-                    | base v =>
-                        simp only [encAST?] at hterm
-                        cases hterm
-                        simp [AST.matchPat] at hmatch
-                        have hEq := ast_beq_true_eq_mi
-                          (AST.sexp (Label.id s) (pHead :: pTail))
-                          (AST.var (.base v)) hmatch.1
-                        cases hEq
-                    | qualified _ _ =>
-                        simp only [encAST?] at hterm
-                        cases hterm
-                | subst _ _ _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                | sexp l terms =>
-                    cases l with
-                    | id t =>
-                        cases terms with
-                        | nil =>
-                            simp only [encAST?] at hterm
-                            cases hterm
-                            simp only [AST.matchPat, AST.matchPatList, label_id_beq] at hmatch
-                            by_cases hst : (s == t) = true
-                            · simp only [hst, if_true] at hmatch
-                              exact matchPatList_preserves_encBinds?
-                                (pHead :: pTail) [] encodedPats MINil
-                                encodedBs bs bsOut hpats rfl hbs hmatch
-                            · have hstFalse : (s == t) = false := by
-                                cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
-                              simp only [hstFalse, Bool.false_eq_true, if_false] at hmatch
-                              cases hmatch
-                        | cons tHead tTail =>
-                            change
-                              (match encASTList? (tHead :: tTail) with
-                              | some encodedArgs => some (MIApp t encodedArgs)
-                              | none => none) = some encodedTerm at hterm
-                            cases hterms : encASTList? (tHead :: tTail) with
-                            | none =>
-                                rw [hterms] at hterm
-                                cases hterm
-                            | some encodedTerms =>
-                                rw [hterms] at hterm
-                                cases hterm
-                                simp only [AST.matchPat, label_id_beq] at hmatch
-                                by_cases hst : (s == t) = true
-                                · simp only [hst, if_true] at hmatch
-                                  exact matchPatList_preserves_encBinds?
-                                    (pHead :: pTail) (tHead :: tTail)
-                                    encodedPats encodedTerms encodedBs bs bsOut
-                                    hpats hterms hbs hmatch
-                                · have hstFalse : (s == t) = false := by
-                                    cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
-                                  simp only [hstFalse, Bool.false_eq_true, if_false] at hmatch
-                                  cases hmatch
-                    | wild =>
-                        simp only [encAST?] at hterm
-                        cases hterm
-                    | listE _ =>
-                        simp only [encAST?] at hterm
-                        cases hterm
-                    | listCons _ =>
-                        simp only [encAST?] at hterm
-                        cases hterm
-                    | listOne _ =>
-                        simp only [encAST?] at hterm
-                        cases hterm
+                cases EncodedASTShape.ofEncode hterm with
+                | var v =>
+                    simp [AST.matchPat] at hmatch
+                    have hEq := ast_beq_true_eq_mi
+                      (AST.sexp (Label.id s) (pHead :: pTail))
+                      (AST.var (.base v)) hmatch.1
+                    cases hEq
+                | symbol t =>
+                    simp only [AST.matchPat, AST.matchPatList, label_id_beq] at hmatch
+                    by_cases hst : (s == t) = true
+                    · simp only [hst, if_true] at hmatch
+                      exact matchPatList_preserves_encBinds?
+                        (pHead :: pTail) [] encodedPats MINil
+                        encodedBs bs bsOut hpats rfl hbs hmatch
+                    · have hstFalse : (s == t) = false := by
+                        cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
+                      simp only [hstFalse, Bool.false_eq_true, if_false] at hmatch
+                      cases hmatch
+                | app t tHead tTail encodedTerms hterms =>
+                    simp only [AST.matchPat, label_id_beq] at hmatch
+                    by_cases hst : (s == t) = true
+                    · simp only [hst, if_true] at hmatch
+                      exact matchPatList_preserves_encBinds?
+                        (pHead :: pTail) (tHead :: tTail)
+                        encodedPats encodedTerms encodedBs bs bsOut
+                        hpats hterms hbs hmatch
+                    · have hstFalse : (s == t) = false := by
+                        cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
+                      simp only [hstFalse, Bool.false_eq_true, if_false] at hmatch
+                      cases hmatch
     | .sexp (.wild) _, _, _, _, _, _, _, hpat, _, _, _ => by
         simp only [encAST?] at hpat
         cases hpat
@@ -2504,33 +2339,15 @@ theorem baseReducts_miMatchVarK_diff_named_head (v : String) (term old rest : AS
 theorem os_miMatchVarK_same_named (v : String) (term rest : AST) :
     oneStep pMI
         (miMatchVarK (con0 v) term (MIBCons (con0 v) term rest) (MISome term)) =
-      some (MIMatchOk (MIBCons (con0 v) term rest)) := by
-  obtain ⟨tail, hhead⟩ := baseReducts_miMatchVarK_same_named_head v term rest
-  change (match
-      baseReducts pMI
-        (miMatchVarK (con0 v) term (MIBCons (con0 v) term rest) (MISome term)) with
-    | r :: _ => some r
-    | [] =>
-      (oneStepList pMI [con0 v, term, MIBCons (con0 v) term rest, MISome term]).map
-        (fun args' => AST.sexp (Label.id "mi-match-varK") args')) =
-      some (MIMatchOk (MIBCons (con0 v) term rest))
-  rw [hhead]
+      some (MIMatchOk (MIBCons (con0 v) term rest)) :=
+  GuardedEvaluation.step_of_root_head (baseReducts_miMatchVarK_same_named_head v term rest)
 
 theorem os_miMatchVarK_diff_named (v : String) (term old rest : AST)
     (hneq : (term == old) = false) :
     oneStep pMI
         (miMatchVarK (con0 v) term (MIBCons (con0 v) old rest) (MISome old)) =
-      some MIMatchFail := by
-  obtain ⟨tail, hhead⟩ := baseReducts_miMatchVarK_diff_named_head v term old rest hneq
-  change (match
-      baseReducts pMI
-        (miMatchVarK (con0 v) term (MIBCons (con0 v) old rest) (MISome old)) with
-    | r :: _ => some r
-    | [] =>
-      (oneStepList pMI [con0 v, term, MIBCons (con0 v) old rest, MISome old]).map
-        (fun args' => AST.sexp (Label.id "mi-match-varK") args')) =
-      some MIMatchFail
-  rw [hhead]
+      some MIMatchFail :=
+  GuardedEvaluation.step_of_root_head (baseReducts_miMatchVarK_diff_named_head v term old rest hneq)
 
 theorem baseReducts_miMatchVarK_same_on_beq_head (v : String) (term old bs : AST)
     (heq : (term == old) = true) :
@@ -2551,15 +2368,8 @@ theorem baseReducts_miMatchVarK_same_on_beq_head (v : String) (term old bs : AST
 theorem os_miMatchVarK_same_on_beq_named (v : String) (term old bs : AST)
     (heq : (term == old) = true) :
     oneStep pMI (miMatchVarK (con0 v) term bs (MISome old)) =
-      some (MIMatchOk bs) := by
-  obtain ⟨tail, hhead⟩ := baseReducts_miMatchVarK_same_on_beq_head v term old bs heq
-  change (match baseReducts pMI (miMatchVarK (con0 v) term bs (MISome old)) with
-    | r :: _ => some r
-    | [] =>
-      (oneStepList pMI [con0 v, term, bs, MISome old]).map
-        (fun args' => AST.sexp (Label.id "mi-match-varK") args')) =
-      some (MIMatchOk bs)
-  rw [hhead]
+      some (MIMatchOk bs) :=
+  GuardedEvaluation.step_of_root_head (baseReducts_miMatchVarK_same_on_beq_head v term old bs heq)
 
 theorem baseReducts_miMatchVarK_diff_general_head (v : String) (term old bs : AST)
     (hneq : (term == old) = false) :
@@ -2581,15 +2391,8 @@ theorem baseReducts_miMatchVarK_diff_general_head (v : String) (term old bs : AS
 theorem os_miMatchVarK_diff_general (v : String) (term old bs : AST)
     (hneq : (term == old) = false) :
     oneStep pMI (miMatchVarK (con0 v) term bs (MISome old)) =
-      some MIMatchFail := by
-  obtain ⟨tail, hhead⟩ := baseReducts_miMatchVarK_diff_general_head v term old bs hneq
-  change (match baseReducts pMI (miMatchVarK (con0 v) term bs (MISome old)) with
-    | r :: _ => some r
-    | [] =>
-      (oneStepList pMI [con0 v, term, bs, MISome old]).map
-        (fun args' => AST.sexp (Label.id "mi-match-varK") args')) =
-      some MIMatchFail
-  rw [hhead]
+      some MIMatchFail :=
+  GuardedEvaluation.step_of_root_head (baseReducts_miMatchVarK_diff_general_head v term old bs hneq)
 
 theorem base_miMatchVarK_lookup_arg_raw (v : String) (term bs tail : AST) :
     baseReducts pMI
@@ -2602,66 +2405,48 @@ theorem os_miMatchVarK_bs_lookup_arg_step (v : String)
     (hstep : oneStep pMI bs = some bs') :
     oneStep pMI
         (miMatchVarK (con0 v) term bs (miLookup (con0 v) tail)) =
-      some (miMatchVarK (con0 v) term bs' (miLookup (con0 v) tail)) := by
-  have hv : IsNormal pMI (con0 v) := normal_con0 v
-  rw [oneStep.eq_def]
-  simp only [miMatchVarK, app]
-  rw [base_miMatchVarK_lookup_arg_raw]
-  simp only [IsNormal] at hv hterm
-  simp only [oneStepList, hv, hterm, hstep, Option.map_some]
+      some (miMatchVarK (con0 v) term bs' (miLookup (con0 v) tail)) :=
+  GuardedEvaluation.step_sexp_at_first [con0 v, term] [miLookup (con0 v) tail]
+    (base_miMatchVarK_lookup_arg_raw v term bs tail)
+    (by simp [normal_con0, hterm]) hstep
 
 theorem os_miMatchVarK_term_lookup_arg_step (v : String)
     (term term' bs tail : AST)
     (hstep : oneStep pMI term = some term') :
     oneStep pMI
         (miMatchVarK (con0 v) term bs (miLookup (con0 v) tail)) =
-      some (miMatchVarK (con0 v) term' bs (miLookup (con0 v) tail)) := by
-  have hv : IsNormal pMI (con0 v) := normal_con0 v
-  rw [oneStep.eq_def]
-  simp only [miMatchVarK, app]
-  rw [base_miMatchVarK_lookup_arg_raw]
-  simp only [IsNormal] at hv
-  simp only [oneStepList, hv, hstep, Option.map_some]
+      some (miMatchVarK (con0 v) term' bs (miLookup (con0 v) tail)) :=
+  GuardedEvaluation.step_sexp_at_first [con0 v] [bs, miLookup (con0 v) tail]
+    (base_miMatchVarK_lookup_arg_raw v term bs tail)
+    (by simp [normal_con0]) hstep
 
 theorem os_miMatchVarK_lookup_nil_arg (v : String) (term bs : AST)
     (hterm : IsNormal pMI term) (hbs : IsNormal pMI bs) :
     oneStep pMI (miMatchVarK (con0 v) term bs (miLookup (con0 v) MIBNil)) =
-      some (miMatchVarK (con0 v) term bs MINone) := by
-  have hv : IsNormal pMI (con0 v) := normal_con0 v
-  rw [oneStep.eq_def]
-  simp only [miMatchVarK, app]
-  rw [base_miMatchVarK_lookup_arg_raw]
-  simp only [IsNormal] at hv hterm hbs
-  simp only [oneStepList, hv, hterm, hbs, os_miLookup_nil_data]
-  rfl
+      some (miMatchVarK (con0 v) term bs MINone) :=
+  GuardedEvaluation.step_sexp_at_first [con0 v, term, bs] []
+    (base_miMatchVarK_lookup_arg_raw v term bs MIBNil)
+    (by simp [normal_con0, hterm, hbs]) (os_miLookup_nil_data (con0 v))
 
 theorem os_miMatchVarK_lookup_hit_arg (v : String) (term bs old rest : AST)
     (hterm : IsNormal pMI term) (hbs : IsNormal pMI bs) :
     oneStep pMI
         (miMatchVarK (con0 v) term bs
           (miLookup (con0 v) (MIBCons (con0 v) old rest))) =
-      some (miMatchVarK (con0 v) term bs (MISome old)) := by
-  have hv : IsNormal pMI (con0 v) := normal_con0 v
-  rw [oneStep.eq_def]
-  simp only [miMatchVarK, app]
-  rw [base_miMatchVarK_lookup_arg_raw]
-  simp only [IsNormal] at hv hterm hbs
-  simp only [oneStepList, hv, hterm, hbs, os_miLookup_hit_named]
-  rfl
+      some (miMatchVarK (con0 v) term bs (MISome old)) :=
+  GuardedEvaluation.step_sexp_at_first [con0 v, term, bs] []
+    (base_miMatchVarK_lookup_arg_raw v term bs (MIBCons (con0 v) old rest))
+    (by simp [normal_con0, hterm, hbs]) (os_miLookup_hit_named v old rest)
 
 theorem os_miMatchVarK_lookup_miss_arg (v w : String) (term bs old rest : AST)
     (hvw : (v == w) = false) (hterm : IsNormal pMI term) (hbs : IsNormal pMI bs) :
     oneStep pMI
         (miMatchVarK (con0 v) term bs
           (miLookup (con0 v) (MIBCons (con0 w) old rest))) =
-      some (miMatchVarK (con0 v) term bs (miLookup (con0 v) rest)) := by
-  have hv : IsNormal pMI (con0 v) := normal_con0 v
-  rw [oneStep.eq_def]
-  simp only [miMatchVarK, app]
-  rw [base_miMatchVarK_lookup_arg_raw]
-  simp only [IsNormal] at hv hterm hbs
-  simp only [oneStepList, hv, hterm, hbs, os_miLookup_miss_named, hvw]
-  rfl
+      some (miMatchVarK (con0 v) term bs (miLookup (con0 v) rest)) :=
+  GuardedEvaluation.step_sexp_at_first [con0 v, term, bs] []
+    (base_miMatchVarK_lookup_arg_raw v term bs (MIBCons (con0 w) old rest))
+    (by simp [normal_con0, hterm, hbs]) (os_miLookup_miss_named v w hvw old rest)
 
 theorem miMatchVarK_lookup_encBinds_eval (v : String) (term wholeBs : AST)
     (hterm : IsNormal pMI term) (hwhole : IsNormal pMI wholeBs) :
@@ -3879,15 +3664,8 @@ theorem baseReducts_miMatch_sym_same_named_head (s : String) (bs : AST) :
 
 theorem os_miMatch_sym_same_named (s : String) (bs : AST) :
     oneStep pMI (miMatch (MISym s) (MISym s) bs) =
-      some (MIMatchOk bs) := by
-  obtain ⟨tail, hhead⟩ := baseReducts_miMatch_sym_same_named_head s bs
-  change (match baseReducts pMI (miMatch (MISym s) (MISym s) bs) with
-    | r :: _ => some r
-    | [] =>
-      (oneStepList pMI [MISym s, MISym s, bs]).map
-        (fun args' => AST.sexp (Label.id "mi-match") args')) =
-      some (MIMatchOk bs)
-  rw [hhead]
+      some (MIMatchOk bs) :=
+  GuardedEvaluation.step_of_root_head (baseReducts_miMatch_sym_same_named_head s bs)
 
 theorem miMatch_sym_same_named_sim (s : String) (bs : AST) :
     eval pMI 1 (miMatch (MISym s) (MISym s) bs) = MIMatchOk bs := by
@@ -4021,15 +3799,8 @@ theorem baseReducts_miMatch_app_same_named_head (h : String) (args args2 bs : AS
 
 theorem os_miMatch_app_same_named (h : String) (args args2 bs : AST) :
     oneStep pMI (miMatch (MIApp h args) (MIApp h args2) bs) =
-      some (miMatchList args args2 bs) := by
-  obtain ⟨tail, hhead⟩ := baseReducts_miMatch_app_same_named_head h args args2 bs
-  change (match baseReducts pMI (miMatch (MIApp h args) (MIApp h args2) bs) with
-    | r :: _ => some r
-    | [] =>
-      (oneStepList pMI [MIApp h args, MIApp h args2, bs]).map
-        (fun args' => AST.sexp (Label.id "mi-match") args')) =
-      some (miMatchList args args2 bs)
-  rw [hhead]
+      some (miMatchList args args2 bs) :=
+  GuardedEvaluation.step_of_root_head (baseReducts_miMatch_app_same_named_head h args args2 bs)
 
 theorem miMatch_app_same_named_sim (h : String) (args args2 bs : AST) :
     eval pMI 1 (miMatch (MIApp h args) (MIApp h args2) bs) =
@@ -4238,15 +4009,8 @@ theorem baseReducts_miMatch_sym_diff_named_head (s t : String) (bs : AST)
 
 theorem os_miMatch_sym_diff_named (s t : String) (bs : AST)
     (hst : (s == t) = false) :
-    oneStep pMI (miMatch (MISym s) (MISym t) bs) = some MIMatchFail := by
-  obtain ⟨tail, hhead⟩ := baseReducts_miMatch_sym_diff_named_head s t bs hst
-  change (match baseReducts pMI (miMatch (MISym s) (MISym t) bs) with
-    | r :: _ => some r
-    | [] =>
-      (oneStepList pMI [MISym s, MISym t, bs]).map
-        (fun args' => AST.sexp (Label.id "mi-match") args')) =
-      some MIMatchFail
-  rw [hhead]
+    oneStep pMI (miMatch (MISym s) (MISym t) bs) = some MIMatchFail :=
+  GuardedEvaluation.step_of_root_head (baseReducts_miMatch_sym_diff_named_head s t bs hst)
 
 theorem miMatch_sym_diff_named_sim (s t : String) (bs : AST)
     (hst : (s == t) = false) :
@@ -4405,15 +4169,8 @@ theorem baseReducts_miMatch_app_diff_named_head (h k : String)
 
 theorem os_miMatch_app_diff_named (h k : String) (args args2 bs : AST)
     (hhk : (h == k) = false) :
-    oneStep pMI (miMatch (MIApp h args) (MIApp k args2) bs) = some MIMatchFail := by
-  obtain ⟨tail, hhead⟩ := baseReducts_miMatch_app_diff_named_head h k args args2 bs hhk
-  change (match baseReducts pMI (miMatch (MIApp h args) (MIApp k args2) bs) with
-    | r :: _ => some r
-    | [] =>
-      (oneStepList pMI [MIApp h args, MIApp k args2, bs]).map
-        (fun args' => AST.sexp (Label.id "mi-match") args')) =
-      some MIMatchFail
-  rw [hhead]
+    oneStep pMI (miMatch (MIApp h args) (MIApp k args2) bs) = some MIMatchFail :=
+  GuardedEvaluation.step_of_root_head (baseReducts_miMatch_app_diff_named_head h k args args2 bs hhk)
 
 theorem miMatch_app_diff_named_sim (h k : String) (args args2 bs : AST)
     (hhk : (h == k) = false) :
@@ -4537,6 +4294,48 @@ theorem miMatch_app_raw_same_head_fail_of_list (h : String)
   miMatch_app_same_first_result_of_list h pats rawArgs rawBinds MIMatchFail
     listFuel hlist hlistActive normal_MIMatchFail
 
+/-- A symbol consumes no bindings. Successful matching a supported term
+requires the same symbol, including its empty argument list. -/
+private theorem encoded_symbol_match_some (s : String) {term encoded : AST}
+    {bs bsOut : List (String × AST)} (encoding : encAST? term = some encoded)
+    (matched : AST.matchPat (.sexp (.id s) []) term bs = some bsOut) :
+    encoded = MISym s ∧ bsOut = bs := by
+  cases EncodedASTShape.ofEncode encoding with
+  | var _ =>
+      simp [AST.matchPat] at matched
+      cases ast_beq_true_eq_mi _ _ matched.1
+  | symbol head =>
+      by_cases same : s = head
+      · subst head
+        exact ⟨rfl, by simpa [AST.matchPat, AST.matchPatList, label_id_beq] using matched.symm⟩
+      · simp [AST.matchPat, label_id_beq, same] at matched
+  | app _ _ _ _ _ => simp [AST.matchPat, AST.matchPatList, label_id_beq] at matched
+
+private theorem encoded_symbol_match_failure (s : String) {term encoded : AST}
+    (rawBindings : AST) {bs : List (String × AST)}
+    (encoding : encAST? term = some encoded)
+    (matched : AST.matchPat (.sexp (.id s) []) term bs = none) :
+    ∃ N,
+      eval pMI N (miMatch (MISym s) encoded rawBindings) = MIMatchFail ∧
+      (∀ k, k < N →
+        MatchActiveShape (eval pMI k (miMatch (MISym s) encoded rawBindings))) ∧
+      IsNormal pMI MIMatchFail := by
+  cases EncodedASTShape.ofEncode encoding with
+  | var name =>
+      exact ⟨1, miMatch_sym_var_fail_sim s name rawBindings,
+        miMatch_active_guard_one (MISym s) (MIVar name) rawBindings,
+        normal_MIMatchFail⟩
+  | symbol head =>
+      by_cases same : s = head
+      · subst head
+        simp [AST.matchPat, AST.matchPatList, label_id_beq] at matched
+      · have different : (s == head) = false := by simp [same]
+        exact ⟨1, miMatch_sym_diff_named_sim s head rawBindings different,
+          miMatch_active_guard_one (MISym s) (MISym head) rawBindings,
+          normal_MIMatchFail⟩
+  | app head _ _ encodedArgs _ =>
+      exact miMatch_sym_raw_app_fail_first_result s head encodedArgs rawBindings
+
 theorem miMatch_sym_source_some_first_result (s : String)
     (term encodedTerm encodedBs encodedOut : AST)
     (bs bsOut : List (String × AST))
@@ -4550,72 +4349,12 @@ theorem miMatch_sym_source_some_first_result (s : String)
       (∀ k, k < N →
         MatchActiveShape (eval pMI k (miMatch (MISym s) encodedTerm encodedBs))) ∧
       IsNormal pMI (MIMatchOk encodedOut) := by
-  cases term with
-  | var p =>
-      cases p with
-      | base _ =>
-          simp only [encAST?] at hterm
-          cases hterm
-          simp only [AST.matchPat] at hmatch
-          cases hmatch
-      | qualified _ _ =>
-          simp only [encAST?] at hterm
-          cases hterm
-  | subst _ _ _ =>
-      simp only [encAST?] at hterm
-      cases hterm
-  | sexp l args =>
-      cases l with
-      | id t =>
-          cases args with
-          | nil =>
-              simp only [encAST?] at hterm
-              cases hterm
-              simp only [AST.matchPat, AST.matchPatList, label_id_beq] at hmatch
-              by_cases hst : (s == t) = true
-              · have hEq : s = t := beq_iff_eq.mp hst
-                subst t
-                have hss : (s == s) = true := beq_iff_eq.mpr rfl
-                simp only [hss, if_true] at hmatch
-                cases hmatch
-                rw [hbs] at hout
-                cases hout
-                refine ⟨1, ?_,
-                  miMatch_active_guard_one (MISym s) (MISym s) encodedBs,
-                  normal_MIMatchOk encodedBs
-                    (encBinds?_some_normal bs encodedBs hbs)⟩
-                exact miMatch_sym_same_named_sim s encodedBs
-              · have hstFalse : (s == t) = false := by
-                  cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
-                simp only [hstFalse, Bool.false_eq_true, if_false] at hmatch
-                cases hmatch
-          | cons a rest =>
-              simp only [encAST?] at hterm
-              cases hargs : encASTList? (a :: rest) with
-              | none => simp [hargs] at hterm
-              | some _ =>
-                  simp [hargs] at hterm
-                  simp only [AST.matchPat, label_id_beq] at hmatch
-                  by_cases hst : (s == t) = true
-                  · simp only [hst, if_true] at hmatch
-                    simp only [AST.matchPatList] at hmatch
-                    cases hmatch
-                  · have hstFalse : (s == t) = false := by
-                      cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
-                    simp only [hstFalse, Bool.false_eq_true, if_false] at hmatch
-                    cases hmatch
-      | wild =>
-          simp only [encAST?] at hterm
-          cases hterm
-      | listE _ =>
-          simp only [encAST?] at hterm
-          cases hterm
-      | listCons _ =>
-          simp only [encAST?] at hterm
-          cases hterm
-      | listOne _ =>
-          simp only [encAST?] at hterm
-          cases hterm
+  obtain ⟨rfl, rfl⟩ := encoded_symbol_match_some s hterm hmatch
+  have same : encodedOut = encodedBs := Option.some.inj (hout.symm.trans hbs)
+  subst encodedOut
+  exact ⟨1, miMatch_sym_same_named_sim s encodedBs,
+    miMatch_active_guard_one (MISym s) (MISym s) encodedBs,
+    normal_MIMatchOk encodedBs (encBinds?_some_normal _ encodedBs hbs)⟩
 
 theorem miMatch_sym_source_none_first_result (s : String)
     (term encodedTerm encodedBs : AST)
@@ -4628,63 +4367,7 @@ theorem miMatch_sym_source_none_first_result (s : String)
       (∀ k, k < N →
         MatchActiveShape (eval pMI k (miMatch (MISym s) encodedTerm encodedBs))) ∧
       IsNormal pMI MIMatchFail := by
-  cases term with
-  | var p =>
-      cases p with
-      | base v =>
-          simp only [encAST?] at hterm
-          cases hterm
-          exact ⟨1, miMatch_sym_var_fail_sim s v encodedBs,
-            miMatch_active_guard_one (MISym s) (MIVar v) encodedBs,
-            normal_MIMatchFail⟩
-      | qualified _ _ =>
-          simp only [encAST?] at hterm
-          cases hterm
-  | subst _ _ _ =>
-      simp only [encAST?] at hterm
-      cases hterm
-  | sexp l args =>
-      cases l with
-      | id t =>
-          cases args with
-          | nil =>
-              simp only [encAST?] at hterm
-              cases hterm
-              simp only [AST.matchPat, AST.matchPatList, label_id_beq] at hmatch
-              by_cases hst : (s == t) = true
-              · have hEq : s = t := beq_iff_eq.mp hst
-                subst t
-                have hss : (s == s) = true := beq_iff_eq.mpr rfl
-                simp only [hss, if_true] at hmatch
-                cases hmatch
-              · have hstFalse : (s == t) = false := by
-                  cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
-                exact ⟨1, miMatch_sym_diff_named_sim s t encodedBs hstFalse,
-                  miMatch_active_guard_one (MISym s) (MISym t) encodedBs,
-                  normal_MIMatchFail⟩
-          | cons a rest =>
-              simp only [encAST?] at hterm
-              cases hargs : encASTList? (a :: rest) with
-              | none => simp [hargs] at hterm
-              | some encodedArgs =>
-                  simp [hargs] at hterm
-                  cases hterm
-                  exact ⟨1, miMatch_sym_app_fail_sim s t encodedArgs encodedBs,
-                    miMatch_active_guard_one (MISym s)
-                      (MIApp t encodedArgs) encodedBs,
-                    normal_MIMatchFail⟩
-      | wild =>
-          simp only [encAST?] at hterm
-          cases hterm
-      | listE _ =>
-          simp only [encAST?] at hterm
-          cases hterm
-      | listCons _ =>
-          simp only [encAST?] at hterm
-          cases hterm
-      | listOne _ =>
-          simp only [encAST?] at hterm
-          cases hterm
+  exact encoded_symbol_match_failure s encodedBs hterm hmatch
 
 mutual
   theorem miMatch_source_some_first_result :
@@ -4729,81 +4412,42 @@ mutual
         | some encodedPats =>
             simp [hpats] at hpat
             cases hpat
-            cases term with
-            | var p =>
-                cases p with
-                | base v =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                    simp [AST.matchPat] at hmatch
-                    have hEq := ast_beq_true_eq_mi
-                      (AST.sexp (Label.id s) (pHead :: pTail))
-                      (AST.var (.base v)) hmatch.1
-                    cases hEq
-                | qualified _ _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-            | subst _ _ _ =>
-                simp only [encAST?] at hterm
-                cases hterm
-            | sexp l terms =>
-                cases l with
-                | id t =>
-                    cases terms with
-                    | nil =>
-                        simp only [encAST?] at hterm
-                        cases hterm
-                        simp only [AST.matchPat, AST.matchPatList, label_id_beq] at hmatch
-                        by_cases hst : (s == t) = true
-                        · simp only [hst, if_true] at hmatch
-                          cases hmatch
-                        · have hstFalse : (s == t) = false := by
-                            cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
-                          simp only [hstFalse, Bool.false_eq_true, if_false] at hmatch
-                          cases hmatch
-                    | cons tHead tTail =>
-                        change
-                          (match encASTList? (tHead :: tTail) with
-                          | some encodedArgs => some (MIApp t encodedArgs)
-                          | none => none) = some encodedTerm at hterm
-                        cases hterms : encASTList? (tHead :: tTail) with
-                        | none =>
-                            rw [hterms] at hterm
-                            cases hterm
-                        | some encodedTerms =>
-                            rw [hterms] at hterm
-                            cases hterm
-                            simp only [AST.matchPat, label_id_beq] at hmatch
-                            by_cases hst : (s == t) = true
-                            · simp only [hst, if_true] at hmatch
-                              have hEq : s = t := beq_iff_eq.mp hst
-                              subst t
-                              obtain ⟨Nlist, hlist, hlistActive, hlistNorm⟩ :=
-                                miMatchList_source_some_first_result
-                                  (pHead :: pTail) (tHead :: tTail)
-                                  encodedPats encodedTerms encodedBs encodedOut
-                                  bs bsOut hpats hterms hbs hmatch hout
-                              exact miMatch_app_source_same_first_result_of_list s
-                                (pHead :: pTail) (tHead :: tTail)
-                                encodedPats encodedTerms encodedBs
-                                (MIMatchOk encodedOut) Nlist hpats hterms
-                                hlist hlistActive hlistNorm
-                            · have hstFalse : (s == t) = false := by
-                                cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
-                              simp only [hstFalse, Bool.false_eq_true, if_false] at hmatch
-                              cases hmatch
-                | wild =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                | listE _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                | listCons _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                | listOne _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
+            cases EncodedASTShape.ofEncode hterm with
+            | var v =>
+                simp [AST.matchPat] at hmatch
+                have hEq := ast_beq_true_eq_mi
+                  (AST.sexp (Label.id s) (pHead :: pTail))
+                  (AST.var (.base v)) hmatch.1
+                cases hEq
+            | symbol t =>
+                simp only [AST.matchPat, AST.matchPatList, label_id_beq] at hmatch
+                by_cases hst : (s == t) = true
+                · simp only [hst, if_true] at hmatch
+                  cases hmatch
+                · have hstFalse : (s == t) = false := by
+                    cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
+                  simp only [hstFalse, Bool.false_eq_true, if_false] at hmatch
+                  cases hmatch
+            | app t tHead tTail encodedTerms hterms =>
+                simp only [AST.matchPat, label_id_beq] at hmatch
+                by_cases hst : (s == t) = true
+                · simp only [hst, if_true] at hmatch
+                  have hEq : s = t := beq_iff_eq.mp hst
+                  subst t
+                  obtain ⟨Nlist, hlist, hlistActive, hlistNorm⟩ :=
+                    miMatchList_source_some_first_result
+                      (pHead :: pTail) (tHead :: tTail)
+                      encodedPats encodedTerms encodedBs encodedOut
+                      bs bsOut hpats hterms hbs hmatch hout
+                  exact miMatch_app_source_same_first_result_of_list s
+                    (pHead :: pTail) (tHead :: tTail)
+                    encodedPats encodedTerms encodedBs
+                    (MIMatchOk encodedOut) Nlist hpats hterms
+                    hlist hlistActive hlistNorm
+                · have hstFalse : (s == t) = false := by
+                    cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
+                  simp only [hstFalse, Bool.false_eq_true, if_false] at hmatch
+                  cases hmatch
     | .sexp (.wild) _, _, _, _, _, _, _, _, hpat, _, _, _, _ => by
         simp only [encAST?] at hpat
         cases hpat
@@ -4858,73 +4502,34 @@ mutual
         | some encodedPats =>
             simp [hpats] at hpat
             cases hpat
-            cases term with
-            | var p =>
-                cases p with
-                | base v =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                    exact miMatch_app_source_var_fail_first_result s v
-                      (pHead :: pTail) encodedPats encodedBs hpats
-                | qualified _ _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-            | subst _ _ _ =>
-                simp only [encAST?] at hterm
-                cases hterm
-            | sexp l terms =>
-                cases l with
-                | id t =>
-                    cases terms with
-                    | nil =>
-                        simp only [encAST?] at hterm
-                        cases hterm
-                        exact miMatch_app_source_sym_fail_first_result s t
-                          (pHead :: pTail) encodedPats encodedBs hpats
-                    | cons tHead tTail =>
-                        change
-                          (match encASTList? (tHead :: tTail) with
-                          | some encodedArgs => some (MIApp t encodedArgs)
-                          | none => none) = some encodedTerm at hterm
-                        cases hterms : encASTList? (tHead :: tTail) with
-                        | none =>
-                            rw [hterms] at hterm
-                            cases hterm
-                        | some encodedTerms =>
-                            rw [hterms] at hterm
-                            cases hterm
-                            simp only [AST.matchPat, label_id_beq] at hmatch
-                            by_cases hst : (s == t) = true
-                            · simp only [hst, if_true] at hmatch
-                              have hEq : s = t := beq_iff_eq.mp hst
-                              subst t
-                              obtain ⟨Nlist, hlist, hlistActive, hlistNorm⟩ :=
-                                miMatchList_source_none_first_result
-                                  (pHead :: pTail) (tHead :: tTail)
-                                  encodedPats encodedTerms encodedBs bs
-                                  hpats hterms hbs hmatch
-                              exact miMatch_app_source_same_first_result_of_list s
-                                (pHead :: pTail) (tHead :: tTail)
-                                encodedPats encodedTerms encodedBs
-                                MIMatchFail Nlist hpats hterms
-                                hlist hlistActive hlistNorm
-                            · have hstFalse : (s == t) = false := by
-                                cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
-                              exact miMatch_app_source_diff_head_first_result s t
-                                (pHead :: pTail) (tHead :: tTail)
-                                encodedPats encodedTerms encodedBs hpats hterms hstFalse
-                | wild =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                | listE _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                | listCons _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                | listOne _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
+            cases EncodedASTShape.ofEncode hterm with
+            | var v =>
+                exact miMatch_app_source_var_fail_first_result s v
+                  (pHead :: pTail) encodedPats encodedBs hpats
+            | symbol t =>
+                exact miMatch_app_source_sym_fail_first_result s t
+                  (pHead :: pTail) encodedPats encodedBs hpats
+            | app t tHead tTail encodedTerms hterms =>
+                simp only [AST.matchPat, label_id_beq] at hmatch
+                by_cases hst : (s == t) = true
+                · simp only [hst, if_true] at hmatch
+                  have hEq : s = t := beq_iff_eq.mp hst
+                  subst t
+                  obtain ⟨Nlist, hlist, hlistActive, hlistNorm⟩ :=
+                    miMatchList_source_none_first_result
+                      (pHead :: pTail) (tHead :: tTail)
+                      encodedPats encodedTerms encodedBs bs
+                      hpats hterms hbs hmatch
+                  exact miMatch_app_source_same_first_result_of_list s
+                    (pHead :: pTail) (tHead :: tTail)
+                    encodedPats encodedTerms encodedBs
+                    MIMatchFail Nlist hpats hterms
+                    hlist hlistActive hlistNorm
+                · have hstFalse : (s == t) = false := by
+                    cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
+                  exact miMatch_app_source_diff_head_first_result s t
+                    (pHead :: pTail) (tHead :: tTail)
+                    encodedPats encodedTerms encodedBs hpats hterms hstFalse
     | .sexp (.wild) _, _, _, _, _, _, hpat, _, _, _ => by
         simp only [encAST?] at hpat
         cases hpat
@@ -8067,63 +7672,7 @@ theorem miMatch_sym_rawPayload_source_none_first_result
     (hmatch : AST.matchPat (.sexp (.id s) []) term bs = none) :
     RawMatchFailResult (miMatch (MISym s) rawTerm rawBinds) := by
   cases hrawTerm with
-  | encoded _ =>
-      cases term with
-      | var p =>
-          cases p with
-          | base v =>
-              simp only [encAST?] at hterm
-              cases hterm
-              exact ⟨1, miMatch_sym_var_fail_sim s v rawBinds,
-                miMatch_active_guard_one (MISym s) (MIVar v) rawBinds,
-                normal_MIMatchFail⟩
-          | qualified _ _ =>
-              simp only [encAST?] at hterm
-              cases hterm
-      | subst _ _ _ =>
-          simp only [encAST?] at hterm
-          cases hterm
-      | sexp l args =>
-          cases l with
-          | id t =>
-              cases args with
-              | nil =>
-                  simp only [encAST?] at hterm
-                  cases hterm
-                  simp only [AST.matchPat, AST.matchPatList, label_id_beq] at hmatch
-                  by_cases hst : (s == t) = true
-                  · have hEq : s = t := beq_iff_eq.mp hst
-                    subst t
-                    have hss : (s == s) = true := beq_iff_eq.mpr rfl
-                    simp only [hss, if_true] at hmatch
-                    cases hmatch
-                  · have hstFalse : (s == t) = false := by
-                      cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
-                    exact ⟨1, miMatch_sym_diff_named_sim s t rawBinds hstFalse,
-                      miMatch_active_guard_one (MISym s) (MISym t) rawBinds,
-                      normal_MIMatchFail⟩
-              | cons a rest =>
-                  simp only [encAST?] at hterm
-                  cases hargs : encASTList? (a :: rest) with
-                  | none =>
-                      simp [hargs] at hterm
-                  | some encodedArgs =>
-                      simp [hargs] at hterm
-                      cases hterm
-                      exact miMatch_sym_raw_app_fail_first_result s t
-                        encodedArgs rawBinds
-          | wild =>
-              simp only [encAST?] at hterm
-              cases hterm
-          | listE _ =>
-              simp only [encAST?] at hterm
-              cases hterm
-          | listCons _ =>
-              simp only [encAST?] at hterm
-              cases hterm
-          | listOne _ =>
-              simp only [encAST?] at hterm
-              cases hterm
+  | encoded _ => exact encoded_symbol_match_failure s rawBinds hterm hmatch
   | substInst _htemplate _hbs _hinst _hsubst _hout =>
       exact ⟨1, by rfl,
         miMatch_active_guard_one (MISym s) _ rawBinds,
@@ -8142,72 +7691,11 @@ theorem miMatch_sym_rawPayload_source_some_or_fail_first_result
       (miMatch (MISym s) rawTerm rawBinds) bsOut := by
   cases hrawTerm with
   | encoded _ =>
-      cases term with
-      | var p =>
-          cases p with
-          | base _ =>
-              simp only [encAST?] at hterm
-              cases hterm
-              simp only [AST.matchPat] at hmatch
-              cases hmatch
-          | qualified _ _ =>
-              simp only [encAST?] at hterm
-              cases hterm
-      | subst _ _ _ =>
-          simp only [encAST?] at hterm
-          cases hterm
-      | sexp l args =>
-          cases l with
-          | id t =>
-              cases args with
-              | nil =>
-                  simp only [encAST?] at hterm
-                  cases hterm
-                  simp only [AST.matchPat, AST.matchPatList, label_id_beq] at hmatch
-                  by_cases hst : (s == t) = true
-                  · have hEq : s = t := beq_iff_eq.mp hst
-                    subst t
-                    have hss : (s == s) = true := beq_iff_eq.mpr rfl
-                    simp only [hss, if_true] at hmatch
-                    cases hmatch
-                    right
-                    refine ⟨rawBinds, encodedBinds, 1,
-                      rawBindsFor_encoding hpayload, hpayload, ?_, ?_⟩
-                    · exact miMatch_sym_same_named_sim s rawBinds
-                    · exact match_active_fuel_one_mi
-                        (MatchActiveShape.match (MISym s) (MISym s) rawBinds)
-                  · have hstFalse : (s == t) = false := by
-                      cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
-                    simp only [hstFalse, Bool.false_eq_true, if_false] at hmatch
-                    cases hmatch
-              | cons a rest =>
-                  simp only [encAST?] at hterm
-                  cases hargs : encASTList? (a :: rest) with
-                  | none =>
-                      simp [hargs] at hterm
-                  | some _ =>
-                      simp [hargs] at hterm
-                      simp only [AST.matchPat, label_id_beq] at hmatch
-                      by_cases hst : (s == t) = true
-                      · simp only [hst, if_true] at hmatch
-                        simp only [AST.matchPatList] at hmatch
-                        cases hmatch
-                      · have hstFalse : (s == t) = false := by
-                          cases hcmp : (s == t) <;> simp [hcmp] at hst ⊢
-                        simp only [hstFalse, Bool.false_eq_true, if_false] at hmatch
-                        cases hmatch
-          | wild =>
-              simp only [encAST?] at hterm
-              cases hterm
-          | listE _ =>
-              simp only [encAST?] at hterm
-              cases hterm
-          | listCons _ =>
-              simp only [encAST?] at hterm
-              cases hterm
-          | listOne _ =>
-              simp only [encAST?] at hterm
-              cases hterm
+      obtain ⟨rfl, rfl⟩ := encoded_symbol_match_some s hterm hmatch
+      right
+      exact ⟨rawBinds, encodedBinds, 1, rawBindsFor_encoding hpayload, hpayload,
+        miMatch_sym_same_named_sim s rawBinds,
+        match_active_fuel_one_mi (MatchActiveShape.match (MISym s) (MISym s) rawBinds)⟩
   | substInst _htemplate _hbs _hinst _hsubst _hout =>
       left
       exact ⟨1, by rfl,
@@ -8531,103 +8019,64 @@ mutual
         | some encodedPats =>
             simp [hpats] at hpat
             cases hpat
-            cases term with
-            | var p =>
-                cases p with
-                | base v =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                    simp [AST.matchPat] at hmatch
-                    have hEq := ast_beq_true_eq_mi
-                      (AST.sexp (Label.id s) (pHead :: pTail))
-                      (AST.var (.base v)) hmatch.1
-                    cases hEq
-                | qualified _ _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-            | subst _ _ _ =>
-                simp only [encAST?] at hterm
-                cases hterm
-            | sexp l terms =>
-                cases l with
-                | id t =>
-                    cases terms with
-                    | nil =>
-                        simp only [encAST?] at hterm
-                        cases hterm
-                        simp only [AST.matchPat, AST.matchPatList,
-                          label_id_beq] at hmatch
-                        by_cases hst : (s == t) = true
-                        · simp only [hst, if_true] at hmatch
-                          cases hmatch
-                        · have hstFalse : (s == t) = false := by
-                            cases hcmp : (s == t) <;>
-                              simp [hcmp] at hst ⊢
-                          simp only [hstFalse, Bool.false_eq_true,
-                            if_false] at hmatch
-                          cases hmatch
-                    | cons tHead tTail =>
-                        change
-                          (match encASTList? (tHead :: tTail) with
-                          | some encodedArgs => some (MIApp t encodedArgs)
-                          | none => none) = some encodedTerm at hterm
-                        cases hterms : encASTList? (tHead :: tTail) with
-                        | none =>
-                            rw [hterms] at hterm
-                            cases hterm
-                        | some encodedTerms =>
-                            rw [hterms] at hterm
-                            cases hterm
-                            simp only [AST.matchPat, label_id_beq] at hmatch
-                            by_cases hst : (s == t) = true
-                            · simp only [hst, if_true] at hmatch
-                              have hEq : s = t := beq_iff_eq.mp hst
-                              subst t
-                              cases hrawTerm with
-                              | encoded _ =>
-                                  have hlist :=
-                                    miMatchList_rawPayload_source_some_or_fail_first_result
-                                      (pHead :: pTail) (tHead :: tTail)
-                                      encodedPats encodedTerms encodedTerms
-                                      rawBinds encodedBinds bs bsOut
-                                      hpats hterms
-                                      (RawArgsPayload.encoded encodedTerms)
-                                      hpayload hmatch
-                                  exact miMatch_app_raw_same_head_some_or_fail_of_list
-                                    s encodedPats encodedTerms rawBinds hlist
-                              | substInst _htemplate _hbs _hinst _hsubst _hout =>
-                                  left
-                                  exact ⟨1, by rfl,
-                                    miMatch_active_guard_one
-                                      (MIApp s encodedPats) _ rawBinds,
-                                    normal_MIMatchFail⟩
-                              | app h hargs =>
-                                  have hlist :=
-                                    miMatchList_rawPayload_source_some_or_fail_first_result
-                                      (pHead :: pTail) (tHead :: tTail)
-                                      encodedPats encodedTerms _ rawBinds
-                                      encodedBinds bs bsOut hpats hterms
-                                      hargs hpayload hmatch
-                                  exact miMatch_app_raw_same_head_some_or_fail_of_list
-                                    s encodedPats _ rawBinds hlist
-                            · have hstFalse : (s == t) = false := by
-                                cases hcmp : (s == t) <;>
-                                  simp [hcmp] at hst ⊢
-                              simp only [hstFalse, Bool.false_eq_true,
-                                if_false] at hmatch
-                              cases hmatch
-                | wild =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                | listE _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                | listCons _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                | listOne _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
+            cases EncodedASTShape.ofEncode hterm with
+            | var v =>
+                simp [AST.matchPat] at hmatch
+                have hEq := ast_beq_true_eq_mi
+                  (AST.sexp (Label.id s) (pHead :: pTail))
+                  (AST.var (.base v)) hmatch.1
+                cases hEq
+            | symbol t =>
+                simp only [AST.matchPat, AST.matchPatList,
+                  label_id_beq] at hmatch
+                by_cases hst : (s == t) = true
+                · simp only [hst, if_true] at hmatch
+                  cases hmatch
+                · have hstFalse : (s == t) = false := by
+                    cases hcmp : (s == t) <;>
+                      simp [hcmp] at hst ⊢
+                  simp only [hstFalse, Bool.false_eq_true,
+                    if_false] at hmatch
+                  cases hmatch
+            | app t tHead tTail encodedTerms hterms =>
+                simp only [AST.matchPat, label_id_beq] at hmatch
+                by_cases hst : (s == t) = true
+                · simp only [hst, if_true] at hmatch
+                  have hEq : s = t := beq_iff_eq.mp hst
+                  subst t
+                  cases hrawTerm with
+                  | encoded _ =>
+                      have hlist :=
+                        miMatchList_rawPayload_source_some_or_fail_first_result
+                          (pHead :: pTail) (tHead :: tTail)
+                          encodedPats encodedTerms encodedTerms
+                          rawBinds encodedBinds bs bsOut
+                          hpats hterms
+                          (RawArgsPayload.encoded encodedTerms)
+                          hpayload hmatch
+                      exact miMatch_app_raw_same_head_some_or_fail_of_list
+                        s encodedPats encodedTerms rawBinds hlist
+                  | substInst _htemplate _hbs _hinst _hsubst _hout =>
+                      left
+                      exact ⟨1, by rfl,
+                        miMatch_active_guard_one
+                          (MIApp s encodedPats) _ rawBinds,
+                        normal_MIMatchFail⟩
+                  | app h hargs =>
+                      have hlist :=
+                        miMatchList_rawPayload_source_some_or_fail_first_result
+                          (pHead :: pTail) (tHead :: tTail)
+                          encodedPats encodedTerms _ rawBinds
+                          encodedBinds bs bsOut hpats hterms
+                          hargs hpayload hmatch
+                      exact miMatch_app_raw_same_head_some_or_fail_of_list
+                        s encodedPats _ rawBinds hlist
+                · have hstFalse : (s == t) = false := by
+                    cases hcmp : (s == t) <;>
+                      simp [hcmp] at hst ⊢
+                  simp only [hstFalse, Bool.false_eq_true,
+                    if_false] at hmatch
+                  cases hmatch
     | .sexp (.wild) _, _, _, _, _, _, _, _, _, hpat, _, _, _, _ => by
         simp only [encAST?] at hpat
         cases hpat
@@ -8804,109 +8253,70 @@ mutual
         | some encodedPats =>
             simp [hpats] at hpat
             cases hpat
-            cases term with
-            | var p =>
-                cases p with
-                | base v =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                    exact miMatch_app_rawPayload_mivar_fail_first_result
-                      s v encodedPats rawTerm rawBinds hrawTerm
-                | qualified _ _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-            | subst _ _ _ =>
-                simp only [encAST?] at hterm
-                cases hterm
-            | sexp l terms =>
-                cases l with
-                | id t =>
-                    cases terms with
-                    | nil =>
-                        simp only [encAST?] at hterm
-                        cases hterm
-                        exact miMatch_app_rawPayload_misym_fail_first_result
-                          s t encodedPats rawTerm rawBinds hrawTerm
-                    | cons tHead tTail =>
-                        change
-                          (match encASTList? (tHead :: tTail) with
-                          | some encodedArgs => some (MIApp t encodedArgs)
-                          | none => none) = some encodedTerm at hterm
-                        cases hterms : encASTList? (tHead :: tTail) with
-                        | none =>
-                            rw [hterms] at hterm
-                            cases hterm
-                        | some encodedTerms =>
-                            rw [hterms] at hterm
-                            cases hterm
-                            simp only [AST.matchPat, label_id_beq] at hmatch
-                            by_cases hst : (s == t) = true
-                            · simp only [hst, if_true] at hmatch
-                              have hEq : s = t := beq_iff_eq.mp hst
-                              subst t
-                              cases hrawTerm with
-                              | encoded _ =>
-                                  have hlist :=
-                                    miMatchList_rawPayload_source_none_first_result_general
-                                      (pHead :: pTail) (tHead :: tTail)
-                                      encodedPats encodedTerms encodedTerms
-                                      rawBinds encodedBinds bs hpats hterms
-                                      (RawArgsPayload.encoded encodedTerms)
-                                      hpayload hmatch
-                                  unfold RawMatchFailResult at hlist
-                                  obtain ⟨listFuel, hlistEval, hlistActive,
-                                    _hlistNorm⟩ := hlist
-                                  exact
-                                    miMatch_app_raw_same_head_fail_of_list s
-                                      encodedPats encodedTerms rawBinds
-                                      listFuel hlistEval hlistActive
-                              | substInst _htemplate _hbs _hinst _hsubst _hout =>
-                                  exact ⟨1, by rfl,
-                                    miMatch_active_guard_one
-                                      (MIApp s encodedPats) _ rawBinds,
-                                    normal_MIMatchFail⟩
-                              | app h hargs =>
-                                  have hlist :=
-                                    miMatchList_rawPayload_source_none_first_result_general
-                                      (pHead :: pTail) (tHead :: tTail)
-                                      encodedPats encodedTerms _ rawBinds
-                                      encodedBinds bs hpats hterms hargs
-                                      hpayload hmatch
-                                  unfold RawMatchFailResult at hlist
-                                  obtain ⟨listFuel, hlistEval, hlistActive,
-                                    _hlistNorm⟩ := hlist
-                                  exact
-                                    miMatch_app_raw_same_head_fail_of_list s
-                                      encodedPats _ rawBinds listFuel
-                                      hlistEval hlistActive
-                            · have hstFalse : (s == t) = false := by
-                                cases hcmp : (s == t) <;>
-                                  simp [hcmp] at hst ⊢
-                              cases hrawTerm with
-                              | encoded _ =>
-                                  exact miMatch_app_raw_diff_head_first_result
-                                    s t encodedPats encodedTerms rawBinds
-                                    hstFalse
-                              | substInst _htemplate _hbs _hinst _hsubst _hout =>
-                                  exact ⟨1, by rfl,
-                                    miMatch_active_guard_one
-                                      (MIApp s encodedPats) _ rawBinds,
-                                    normal_MIMatchFail⟩
-                              | app h hargs =>
-                                  exact miMatch_app_raw_diff_head_first_result
-                                    s t encodedPats _ rawBinds hstFalse
-                | wild =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                | listE _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                | listCons _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
-                | listOne _ =>
-                    simp only [encAST?] at hterm
-                    cases hterm
+            cases EncodedASTShape.ofEncode hterm with
+            | var v =>
+                exact miMatch_app_rawPayload_mivar_fail_first_result
+                  s v encodedPats rawTerm rawBinds hrawTerm
+            | symbol t =>
+                exact miMatch_app_rawPayload_misym_fail_first_result
+                  s t encodedPats rawTerm rawBinds hrawTerm
+            | app t tHead tTail encodedTerms hterms =>
+                simp only [AST.matchPat, label_id_beq] at hmatch
+                by_cases hst : (s == t) = true
+                · simp only [hst, if_true] at hmatch
+                  have hEq : s = t := beq_iff_eq.mp hst
+                  subst t
+                  cases hrawTerm with
+                  | encoded _ =>
+                      have hlist :=
+                        miMatchList_rawPayload_source_none_first_result_general
+                          (pHead :: pTail) (tHead :: tTail)
+                          encodedPats encodedTerms encodedTerms
+                          rawBinds encodedBinds bs hpats hterms
+                          (RawArgsPayload.encoded encodedTerms)
+                          hpayload hmatch
+                      unfold RawMatchFailResult at hlist
+                      obtain ⟨listFuel, hlistEval, hlistActive,
+                        _hlistNorm⟩ := hlist
+                      exact
+                        miMatch_app_raw_same_head_fail_of_list s
+                          encodedPats encodedTerms rawBinds
+                          listFuel hlistEval hlistActive
+                  | substInst _htemplate _hbs _hinst _hsubst _hout =>
+                      exact ⟨1, by rfl,
+                        miMatch_active_guard_one
+                          (MIApp s encodedPats) _ rawBinds,
+                        normal_MIMatchFail⟩
+                  | app h hargs =>
+                      have hlist :=
+                        miMatchList_rawPayload_source_none_first_result_general
+                          (pHead :: pTail) (tHead :: tTail)
+                          encodedPats encodedTerms _ rawBinds
+                          encodedBinds bs hpats hterms hargs
+                          hpayload hmatch
+                      unfold RawMatchFailResult at hlist
+                      obtain ⟨listFuel, hlistEval, hlistActive,
+                        _hlistNorm⟩ := hlist
+                      exact
+                        miMatch_app_raw_same_head_fail_of_list s
+                          encodedPats _ rawBinds listFuel
+                          hlistEval hlistActive
+                · have hstFalse : (s == t) = false := by
+                    cases hcmp : (s == t) <;>
+                      simp [hcmp] at hst ⊢
+                  cases hrawTerm with
+                  | encoded _ =>
+                      exact miMatch_app_raw_diff_head_first_result
+                        s t encodedPats encodedTerms rawBinds
+                        hstFalse
+                  | substInst _htemplate _hbs _hinst _hsubst _hout =>
+                      exact ⟨1, by rfl,
+                        miMatch_active_guard_one
+                          (MIApp s encodedPats) _ rawBinds,
+                        normal_MIMatchFail⟩
+                  | app h hargs =>
+                      exact miMatch_app_raw_diff_head_first_result
+                        s t encodedPats _ rawBinds hstFalse
     | .sexp (.wild) _, _, _, _, _, _, _, _, hpat, _, _, _, _ => by
         simp only [encAST?] at hpat
         cases hpat
@@ -9768,51 +9178,6 @@ theorem cong_eval_step_to_args_active_with_guard_mi (F : AST → AST)
   GuardedEvaluation.eval_with_guard pMI pMI F
     StepActiveShape ArgsActiveShape hwrap hcong
 
-theorem miStepAppK_eval_of_args_active_step_named (h : String)
-    (r argsOut : AST) (argsFuel : Nat)
-    (hargs : eval pMI argsFuel r = MIArgsStep argsOut)
-    (hactive : ∀ k, k < argsFuel → ArgsActiveShape (eval pMI k r)) :
-    ∃ N, eval pMI N (miStepAppK (con0 h) r) =
-      MIStep (MIApp h argsOut) := by
-  let F : AST → AST := fun z => miStepAppK (con0 h) z
-  obtain ⟨Margs, hargsCtx⟩ :=
-    cong_eval_args_active_fuel_mi F
-      (fun s s' hactiveStep hstep =>
-        os_miStepAppK_active_step (con0 h) s s'
-          (normal_con0 h) hactiveStep hstep)
-      argsFuel hargs hactive
-  have hfire :
-      eval pMI 1 (F (MIArgsStep argsOut)) =
-        MIStep (MIApp h argsOut) := by
-    simp only [F, eval, os_miStepAppK_args_named]
-  have htotal := eval_trans_mi Margs 1
-    (miStepAppK (con0 h) r)
-    (F (MIArgsStep argsOut))
-    (MIStep (MIApp h argsOut))
-    hargsCtx hfire
-  exact ⟨Margs + 1, htotal⟩
-
-theorem miStepAppK_eval_of_args_active_none_named (h : String)
-    (r : AST) (argsFuel : Nat)
-    (hargs : eval pMI argsFuel r = MINoArgsStep)
-    (hactive : ∀ k, k < argsFuel → ArgsActiveShape (eval pMI k r)) :
-    ∃ N, eval pMI N (miStepAppK (con0 h) r) = MINoStep := by
-  let F : AST → AST := fun z => miStepAppK (con0 h) z
-  obtain ⟨Margs, hargsCtx⟩ :=
-    cong_eval_args_active_fuel_mi F
-      (fun s s' hactiveStep hstep =>
-        os_miStepAppK_active_step (con0 h) s s'
-          (normal_con0 h) hactiveStep hstep)
-      argsFuel hargs hactive
-  have hfire : eval pMI 1 (F MINoArgsStep) = MINoStep := by
-    simp only [F, eval, os_miStepAppK_none]
-  have htotal := eval_trans_mi Margs 1
-    (miStepAppK (con0 h) r)
-    (F MINoArgsStep)
-    MINoStep
-    hargsCtx hfire
-  exact ⟨Margs + 1, htotal⟩
-
 theorem miStepAppK_eval_of_args_active_step_named_with_guard (h : String)
     (r argsOut : AST) (argsFuel : Nat)
     (hargs : eval pMI argsFuel r = MIArgsStep argsOut)
@@ -9851,6 +9216,16 @@ theorem miStepAppK_eval_of_args_active_step_named_with_guard (h : String)
     rw [hargsCtx]
     exact StepActiveShape.appK (con0 h) (MIArgsStep argsOut)
 
+theorem miStepAppK_eval_of_args_active_step_named (h : String)
+    (r argsOut : AST) (argsFuel : Nat)
+    (hargs : eval pMI argsFuel r = MIArgsStep argsOut)
+    (hactive : ∀ k, k < argsFuel → ArgsActiveShape (eval pMI k r)) :
+    ∃ N, eval pMI N (miStepAppK (con0 h) r) =
+      MIStep (MIApp h argsOut) := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStepAppK_eval_of_args_active_step_named_with_guard h r argsOut argsFuel hargs hactive
+  exact ⟨segmentFuel, terminal⟩
+
 theorem miStepAppK_eval_of_args_active_none_named_with_guard (h : String)
     (r : AST) (argsFuel : Nat)
     (hargs : eval pMI argsFuel r = MINoArgsStep)
@@ -9885,6 +9260,15 @@ theorem miStepAppK_eval_of_args_active_none_named_with_guard (h : String)
     change StepActiveShape (eval pMI Margs (F r))
     rw [hargsCtx]
     exact StepActiveShape.appK (con0 h) MINoArgsStep
+
+theorem miStepAppK_eval_of_args_active_none_named (h : String)
+    (r : AST) (argsFuel : Nat)
+    (hargs : eval pMI argsFuel r = MINoArgsStep)
+    (hactive : ∀ k, k < argsFuel → ArgsActiveShape (eval pMI k r)) :
+    ∃ N, eval pMI N (miStepAppK (con0 h) r) = MINoStep := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStepAppK_eval_of_args_active_none_named_with_guard h r argsFuel hargs hactive
+  exact ⟨segmentFuel, terminal⟩
 
 theorem miStepArgsK_eval_of_head_step_active
     (rules x xs next : AST) (headFuel : Nat)
@@ -10367,20 +9751,6 @@ theorem os_miStepRootK_active_miapp_args_step
   simp only [oneStepList, hrules, htermStep, Option.map_some]
   rfl
 
-theorem miStepRootK_active_miapp_args_eval_of
-    (rules args encodedArgs r : AST) (h : String) (fuel : Nat)
-    (hrules : IsNormal pMI rules)
-    (hactive : RootActiveShape r)
-    (hargs : eval pMI fuel args = encodedArgs)
-    (hargsNorm : IsNormal pMI encodedArgs) :
-    ∃ N, eval pMI N (miStepRootK rules (MIApp h args) r) =
-      miStepRootK rules (MIApp h encodedArgs) r := by
-  exact cong_eval_mi (fun z => miStepRootK rules (MIApp h z) r)
-    (fun s s' hstep =>
-      os_miStepRootK_active_miapp_args_step rules s s' r h
-        hrules hactive hstep)
-    fuel hargs hargsNorm
-
 theorem miStepRootK_active_miapp_args_eval_of_with_guard
     (rules args encodedArgs r : AST) (h : String) (fuel : Nat)
     (hrules : IsNormal pMI rules)
@@ -10400,25 +9770,18 @@ theorem miStepRootK_active_miapp_args_eval_of_with_guard
         hrules hactive hstep)
     fuel hargs hargsNorm
 
-theorem miStepRootK_active_misubst_app_args_eval_of
-    (rules bs args encodedArgs r : AST) (h : String) (fuel : Nat)
+theorem miStepRootK_active_miapp_args_eval_of
+    (rules args encodedArgs r : AST) (h : String) (fuel : Nat)
     (hrules : IsNormal pMI rules)
     (hactive : RootActiveShape r)
-    (hargs : eval pMI fuel (miSubstList bs args) = encodedArgs)
+    (hargs : eval pMI fuel args = encodedArgs)
     (hargsNorm : IsNormal pMI encodedArgs) :
-    ∃ N, eval pMI N (miStepRootK rules (miSubst bs (MIApp h args)) r) =
+    ∃ N, eval pMI N (miStepRootK rules (MIApp h args) r) =
       miStepRootK rules (MIApp h encodedArgs) r := by
-  obtain ⟨M, hM⟩ :=
-    miStepRootK_active_miapp_args_eval_of rules (miSubstList bs args)
-      encodedArgs r h fuel hrules hactive hargs hargsNorm
-  have hdispatch :=
-    miStepRootK_active_misubst_app_dispatch_eval rules bs args r h
-      hrules hactive
-  refine ⟨1 + M, ?_⟩
-  exact eval_trans_mi 1 M
-    (miStepRootK rules (miSubst bs (MIApp h args)) r)
-    (miStepRootK rules (MIApp h (miSubstList bs args)) r)
-    (miStepRootK rules (MIApp h encodedArgs) r) hdispatch hM
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStepRootK_active_miapp_args_eval_of_with_guard
+      rules args encodedArgs r h fuel hrules hactive hargs hargsNorm
+  exact ⟨segmentFuel, terminal⟩
 
 theorem miStepRootK_active_misubst_app_args_eval_of_with_guard
     (rules bs args encodedArgs r : AST) (h : String) (fuel : Nat)
@@ -10448,6 +9811,19 @@ theorem miStepRootK_active_misubst_app_args_eval_of_with_guard
     · exact step_active_fuel_one_mi
         (StepActiveShape.rootK rules (miSubst bs (MIApp h args)) r)
     · exact hMActive
+
+theorem miStepRootK_active_misubst_app_args_eval_of
+    (rules bs args encodedArgs r : AST) (h : String) (fuel : Nat)
+    (hrules : IsNormal pMI rules)
+    (hactive : RootActiveShape r)
+    (hargs : eval pMI fuel (miSubstList bs args) = encodedArgs)
+    (hargsNorm : IsNormal pMI encodedArgs) :
+    ∃ N, eval pMI N (miStepRootK rules (miSubst bs (MIApp h args)) r) =
+      miStepRootK rules (MIApp h encodedArgs) r := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStepRootK_active_misubst_app_args_eval_of_with_guard
+      rules bs args encodedArgs r h fuel hrules hactive hargs hargsNorm
+  exact ⟨segmentFuel, terminal⟩
 
 theorem miStepRootK_active_misubstVarK_some_eval
     (rules orig t r : AST)
@@ -10980,25 +10356,6 @@ theorem miStepRootK_active_misubst_encAST_inst_eval_with_guard
   | .subst _ _ _, _, henc => by
       cases henc
 
-theorem miStepRootK_active_misubst_substInst_eval
-    (rules r template encodedTemplate encodedBs encodedOut : AST)
-    (bs : List (String × AST))
-    (hrules : IsNormal pMI rules)
-    (hactive : RootActiveShape r)
-    (htemplate : encAST? template = some encodedTemplate)
-    (hbs : encBinds? bs = some encodedBs)
-    (hinst : encAST? (AST.inst bs template) = some encodedOut) :
-    ∃ N,
-      eval pMI N
-          (miStepRootK rules (miSubst encodedBs encodedTemplate) r) =
-        miStepRootK rules encodedOut r := by
-  obtain ⟨encodedOut', N, hinst', hctx, _houtNorm⟩ :=
-    miStepRootK_active_misubst_encAST_inst_eval rules r hrules hactive
-      template encodedTemplate htemplate bs encodedBs hbs
-  rw [hinst] at hinst'
-  cases hinst'
-  exact ⟨N, hctx⟩
-
 theorem miStepRootK_active_misubst_substInst_eval_with_guard
     (rules r template encodedTemplate encodedBs encodedOut : AST)
     (bs : List (String × AST))
@@ -11021,6 +10378,23 @@ theorem miStepRootK_active_misubst_substInst_eval_with_guard
   rw [hinst] at hinst'
   cases hinst'
   exact ⟨N, hctx, hactiveCtx⟩
+
+theorem miStepRootK_active_misubst_substInst_eval
+    (rules r template encodedTemplate encodedBs encodedOut : AST)
+    (bs : List (String × AST))
+    (hrules : IsNormal pMI rules)
+    (hactive : RootActiveShape r)
+    (htemplate : encAST? template = some encodedTemplate)
+    (hbs : encBinds? bs = some encodedBs)
+    (hinst : encAST? (AST.inst bs template) = some encodedOut) :
+    ∃ N,
+      eval pMI N
+          (miStepRootK rules (miSubst encodedBs encodedTemplate) r) =
+        miStepRootK rules encodedOut r := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStepRootK_active_misubst_substInst_eval_with_guard
+      rules r template encodedTemplate encodedBs encodedOut bs hrules hactive htemplate hbs hinst
+  exact ⟨segmentFuel, terminal⟩
 
 theorem cong_eval_root_active_mi (F : AST → AST)
     (hcong : ∀ s s', RootActiveShape s →
@@ -12281,147 +11655,6 @@ theorem miRoot_source_raw_active_sim_app_head_ne_payload
     (MIApp headName encodedArgs) hrules hterm
     (os_miRoot_default_app_head_ne encodedRules encodedArgs headName hhead)
 
-theorem miStepRootK_eval_of_root_active_mivar (rules next : AST) (v : String)
-    (rootFuel : Nat)
-    (hrules : IsNormal pMI rules)
-    (hroot : eval pMI rootFuel (miRoot rules (MIVar v)) = MIRootStep next)
-    (hactive : ∀ k, k < rootFuel →
-      RootActiveShape (eval pMI k (miRoot rules (MIVar v)))) :
-    ∃ N,
-      eval pMI N (miStepRootK rules (MIVar v) (miRoot rules (MIVar v))) =
-        MIStep next := by
-  let F : AST → AST := fun z => miStepRootK rules (MIVar v) z
-  obtain ⟨Mroot, hrootCtx⟩ :=
-    cong_eval_root_active_fuel_mi F
-      (fun z z' hactiveStep hstep =>
-        os_miStepRootK_active_step_mivar rules z z' v
-          hrules hactiveStep hstep)
-      rootFuel hroot hactive
-  have hfire : eval pMI 1 (F (MIRootStep next)) = MIStep next := by
-    simp only [F, eval, os_miStepRootK_root_step]
-  have htotal := eval_trans_mi Mroot 1
-    (miStepRootK rules (MIVar v) (miRoot rules (MIVar v)))
-    (F (MIRootStep next))
-    (MIStep next)
-    hrootCtx hfire
-  exact ⟨Mroot + 1, htotal⟩
-
-theorem miStepRootK_eval_of_root_active_misym (rules next : AST) (s : String)
-    (rootFuel : Nat)
-    (hrules : IsNormal pMI rules)
-    (hroot : eval pMI rootFuel (miRoot rules (MISym s)) = MIRootStep next)
-    (hactive : ∀ k, k < rootFuel →
-      RootActiveShape (eval pMI k (miRoot rules (MISym s)))) :
-    ∃ N,
-      eval pMI N (miStepRootK rules (MISym s) (miRoot rules (MISym s))) =
-        MIStep next := by
-  let F : AST → AST := fun z => miStepRootK rules (MISym s) z
-  obtain ⟨Mroot, hrootCtx⟩ :=
-    cong_eval_root_active_fuel_mi F
-      (fun z z' hactiveStep hstep =>
-        os_miStepRootK_active_step_misym rules z z' s
-          hrules hactiveStep hstep)
-      rootFuel hroot hactive
-  have hfire : eval pMI 1 (F (MIRootStep next)) = MIStep next := by
-    simp only [F, eval, os_miStepRootK_root_step]
-  have htotal := eval_trans_mi Mroot 1
-    (miStepRootK rules (MISym s) (miRoot rules (MISym s)))
-    (F (MIRootStep next))
-    (MIStep next)
-    hrootCtx hfire
-  exact ⟨Mroot + 1, htotal⟩
-
-theorem miStepRootK_eval_of_root_active_miapp (rules args next : AST)
-    (h : String) (rootFuel : Nat)
-    (hrules : IsNormal pMI rules) (hargs : IsNormal pMI args)
-    (hroot : eval pMI rootFuel (miRoot rules (MIApp h args)) =
-      MIRootStep next)
-    (hactive : ∀ k, k < rootFuel →
-      RootActiveShape (eval pMI k (miRoot rules (MIApp h args)))) :
-    ∃ N,
-      eval pMI N
-          (miStepRootK rules (MIApp h args) (miRoot rules (MIApp h args))) =
-        MIStep next := by
-  let F : AST → AST := fun z => miStepRootK rules (MIApp h args) z
-  obtain ⟨Mroot, hrootCtx⟩ :=
-    cong_eval_root_active_fuel_mi F
-      (fun z z' hactiveStep hstep =>
-        os_miStepRootK_active_step_miapp rules args z z' h
-          hrules hargs hactiveStep hstep)
-      rootFuel hroot hactive
-  have hfire : eval pMI 1 (F (MIRootStep next)) = MIStep next := by
-    simp only [F, eval, os_miStepRootK_root_step]
-  have htotal := eval_trans_mi Mroot 1
-    (miStepRootK rules (MIApp h args) (miRoot rules (MIApp h args)))
-    (F (MIRootStep next))
-    (MIStep next)
-    hrootCtx hfire
-  exact ⟨Mroot + 1, htotal⟩
-
-theorem miStep_eval_of_root_active_mivar (rules next : AST) (v : String)
-    (rootFuel : Nat)
-    (hrules : IsNormal pMI rules)
-    (hroot : eval pMI rootFuel (miRoot rules (MIVar v)) = MIRootStep next)
-    (hactive : ∀ k, k < rootFuel →
-      RootActiveShape (eval pMI k (miRoot rules (MIVar v)))) :
-    ∃ N, eval pMI N (miStep rules (MIVar v)) = MIStep next := by
-  obtain ⟨Mroot, hrootK⟩ :=
-    miStepRootK_eval_of_root_active_mivar rules next v rootFuel
-      hrules hroot hactive
-  have hdispatch :
-      eval pMI 1 (miStep rules (MIVar v)) =
-        miStepRootK rules (MIVar v) (miRoot rules (MIVar v)) := by
-    simp only [eval, os_miStep_dispatch]
-  have htotal := eval_trans_mi 1 Mroot
-    (miStep rules (MIVar v))
-    (miStepRootK rules (MIVar v) (miRoot rules (MIVar v)))
-    (MIStep next)
-    hdispatch hrootK
-  exact ⟨1 + Mroot, htotal⟩
-
-theorem miStep_eval_of_root_active_misym (rules next : AST) (s : String)
-    (rootFuel : Nat)
-    (hrules : IsNormal pMI rules)
-    (hroot : eval pMI rootFuel (miRoot rules (MISym s)) = MIRootStep next)
-    (hactive : ∀ k, k < rootFuel →
-      RootActiveShape (eval pMI k (miRoot rules (MISym s)))) :
-    ∃ N, eval pMI N (miStep rules (MISym s)) = MIStep next := by
-  obtain ⟨Mroot, hrootK⟩ :=
-    miStepRootK_eval_of_root_active_misym rules next s rootFuel
-      hrules hroot hactive
-  have hdispatch :
-      eval pMI 1 (miStep rules (MISym s)) =
-        miStepRootK rules (MISym s) (miRoot rules (MISym s)) := by
-    simp only [eval, os_miStep_dispatch]
-  have htotal := eval_trans_mi 1 Mroot
-    (miStep rules (MISym s))
-    (miStepRootK rules (MISym s) (miRoot rules (MISym s)))
-    (MIStep next)
-    hdispatch hrootK
-  exact ⟨1 + Mroot, htotal⟩
-
-theorem miStep_eval_of_root_active_miapp (rules args next : AST)
-    (h : String) (rootFuel : Nat)
-    (hrules : IsNormal pMI rules) (hargs : IsNormal pMI args)
-    (hroot : eval pMI rootFuel (miRoot rules (MIApp h args)) =
-      MIRootStep next)
-    (hactive : ∀ k, k < rootFuel →
-      RootActiveShape (eval pMI k (miRoot rules (MIApp h args)))) :
-    ∃ N, eval pMI N (miStep rules (MIApp h args)) = MIStep next := by
-  obtain ⟨Mroot, hrootK⟩ :=
-    miStepRootK_eval_of_root_active_miapp rules args next h rootFuel
-      hrules hargs hroot hactive
-  have hdispatch :
-      eval pMI 1 (miStep rules (MIApp h args)) =
-        miStepRootK rules (MIApp h args) (miRoot rules (MIApp h args)) := by
-    simp only [eval, os_miStep_dispatch]
-  have htotal := eval_trans_mi 1 Mroot
-    (miStep rules (MIApp h args))
-    (miStepRootK rules (MIApp h args) (miRoot rules (MIApp h args)))
-    (MIStep next)
-    hdispatch hrootK
-  exact ⟨1 + Mroot, htotal⟩
-
 theorem miStepRootK_eval_of_root_active_mivar_with_guard
     (rules next : AST) (v : String) (rootFuel : Nat)
     (hrules : IsNormal pMI rules)
@@ -12463,6 +11696,19 @@ theorem miStepRootK_eval_of_root_active_mivar_with_guard
     rw [hrootCtx]
     exact StepActiveShape.rootK rules (MIVar v) (MIRootStep next)
 
+theorem miStepRootK_eval_of_root_active_mivar (rules next : AST) (v : String)
+    (rootFuel : Nat)
+    (hrules : IsNormal pMI rules)
+    (hroot : eval pMI rootFuel (miRoot rules (MIVar v)) = MIRootStep next)
+    (hactive : ∀ k, k < rootFuel →
+      RootActiveShape (eval pMI k (miRoot rules (MIVar v)))) :
+    ∃ N,
+      eval pMI N (miStepRootK rules (MIVar v) (miRoot rules (MIVar v))) =
+        MIStep next := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStepRootK_eval_of_root_active_mivar_with_guard rules next v rootFuel hrules hroot hactive
+  exact ⟨segmentFuel, terminal⟩
+
 theorem miStepRootK_eval_of_root_active_misym_with_guard
     (rules next : AST) (s : String) (rootFuel : Nat)
     (hrules : IsNormal pMI rules)
@@ -12503,6 +11749,19 @@ theorem miStepRootK_eval_of_root_active_misym_with_guard
     change StepActiveShape (eval pMI Mroot (F (miRoot rules (MISym s))))
     rw [hrootCtx]
     exact StepActiveShape.rootK rules (MISym s) (MIRootStep next)
+
+theorem miStepRootK_eval_of_root_active_misym (rules next : AST) (s : String)
+    (rootFuel : Nat)
+    (hrules : IsNormal pMI rules)
+    (hroot : eval pMI rootFuel (miRoot rules (MISym s)) = MIRootStep next)
+    (hactive : ∀ k, k < rootFuel →
+      RootActiveShape (eval pMI k (miRoot rules (MISym s)))) :
+    ∃ N,
+      eval pMI N (miStepRootK rules (MISym s) (miRoot rules (MISym s))) =
+        MIStep next := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStepRootK_eval_of_root_active_misym_with_guard rules next s rootFuel hrules hroot hactive
+  exact ⟨segmentFuel, terminal⟩
 
 theorem miStepRootK_eval_of_root_active_miapp_with_guard
     (rules args next : AST) (h : String) (rootFuel : Nat)
@@ -12547,6 +11806,22 @@ theorem miStepRootK_eval_of_root_active_miapp_with_guard
     rw [hrootCtx]
     exact StepActiveShape.rootK rules (MIApp h args) (MIRootStep next)
 
+theorem miStepRootK_eval_of_root_active_miapp (rules args next : AST)
+    (h : String) (rootFuel : Nat)
+    (hrules : IsNormal pMI rules) (hargs : IsNormal pMI args)
+    (hroot : eval pMI rootFuel (miRoot rules (MIApp h args)) =
+      MIRootStep next)
+    (hactive : ∀ k, k < rootFuel →
+      RootActiveShape (eval pMI k (miRoot rules (MIApp h args)))) :
+    ∃ N,
+      eval pMI N
+          (miStepRootK rules (MIApp h args) (miRoot rules (MIApp h args))) =
+        MIStep next := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStepRootK_eval_of_root_active_miapp_with_guard
+      rules args next h rootFuel hrules hargs hroot hactive
+  exact ⟨segmentFuel, terminal⟩
+
 theorem miStep_eval_of_rootK_active_with_dispatch
     (rules term out : AST) (rootKFuel : Nat)
     (hrootK :
@@ -12586,6 +11861,17 @@ theorem miStep_eval_of_root_active_mivar_with_guard
   exact miStep_eval_of_rootK_active_with_dispatch rules (MIVar v)
     (MIStep next) Mroot hrootK hrootKActive
 
+theorem miStep_eval_of_root_active_mivar (rules next : AST) (v : String)
+    (rootFuel : Nat)
+    (hrules : IsNormal pMI rules)
+    (hroot : eval pMI rootFuel (miRoot rules (MIVar v)) = MIRootStep next)
+    (hactive : ∀ k, k < rootFuel →
+      RootActiveShape (eval pMI k (miRoot rules (MIVar v)))) :
+    ∃ N, eval pMI N (miStep rules (MIVar v)) = MIStep next := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStep_eval_of_root_active_mivar_with_guard rules next v rootFuel hrules hroot hactive
+  exact ⟨segmentFuel, terminal⟩
+
 theorem miStep_eval_of_root_active_misym_with_guard
     (rules next : AST) (s : String) (rootFuel : Nat)
     (hrules : IsNormal pMI rules)
@@ -12600,6 +11886,17 @@ theorem miStep_eval_of_root_active_misym_with_guard
       rootFuel hrules hroot hactive
   exact miStep_eval_of_rootK_active_with_dispatch rules (MISym s)
     (MIStep next) Mroot hrootK hrootKActive
+
+theorem miStep_eval_of_root_active_misym (rules next : AST) (s : String)
+    (rootFuel : Nat)
+    (hrules : IsNormal pMI rules)
+    (hroot : eval pMI rootFuel (miRoot rules (MISym s)) = MIRootStep next)
+    (hactive : ∀ k, k < rootFuel →
+      RootActiveShape (eval pMI k (miRoot rules (MISym s)))) :
+    ∃ N, eval pMI N (miStep rules (MISym s)) = MIStep next := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStep_eval_of_root_active_misym_with_guard rules next s rootFuel hrules hroot hactive
+  exact ⟨segmentFuel, terminal⟩
 
 theorem miStep_eval_of_root_active_miapp_with_guard
     (rules args next : AST) (h : String) (rootFuel : Nat)
@@ -12617,6 +11914,18 @@ theorem miStep_eval_of_root_active_miapp_with_guard
       rootFuel hrules hargs hroot hactive
   exact miStep_eval_of_rootK_active_with_dispatch rules (MIApp h args)
     (MIStep next) Mroot hrootK hrootKActive
+
+theorem miStep_eval_of_root_active_miapp (rules args next : AST)
+    (h : String) (rootFuel : Nat)
+    (hrules : IsNormal pMI rules) (hargs : IsNormal pMI args)
+    (hroot : eval pMI rootFuel (miRoot rules (MIApp h args)) =
+      MIRootStep next)
+    (hactive : ∀ k, k < rootFuel →
+      RootActiveShape (eval pMI k (miRoot rules (MIApp h args)))) :
+    ∃ N, eval pMI N (miStep rules (MIApp h args)) = MIStep next := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStep_eval_of_root_active_miapp_with_guard rules args next h rootFuel hrules hargs hroot hactive
+  exact ⟨segmentFuel, terminal⟩
 
 theorem miStep_eval_of_root_active_normalized_mivar
     (rules rawNext encodedOut : AST) (v : String)
@@ -12693,235 +12002,6 @@ theorem miStep_eval_of_root_active_normalized_miapp
     hstep hsubstCtx
   exact ⟨Nstep + Msubst, htotal⟩
 
-theorem miStepRootK_eval_of_root_none_active_mivar
-    (rules : AST) (v : String) (rootFuel : Nat)
-    (hrules : IsNormal pMI rules)
-    (hroot : eval pMI rootFuel (miRoot rules (MIVar v)) = MINoRoot)
-    (hactive : ∀ k, k < rootFuel →
-      RootActiveShape (eval pMI k (miRoot rules (MIVar v)))) :
-    ∃ N,
-      eval pMI N (miStepRootK rules (MIVar v) (miRoot rules (MIVar v))) =
-        MINoStep := by
-  let F : AST → AST := fun z => miStepRootK rules (MIVar v) z
-  obtain ⟨Mroot, hrootCtx⟩ :=
-    cong_eval_root_active_fuel_mi F
-      (fun z z' hactiveStep hstep =>
-        os_miStepRootK_active_step_mivar rules z z' v
-          hrules hactiveStep hstep)
-      rootFuel hroot hactive
-  have hfire : eval pMI 1 (F MINoRoot) = MINoStep := by
-    simp only [F, eval, os_miStepRootK_var_no_root]
-  have htotal := eval_trans_mi Mroot 1
-    (miStepRootK rules (MIVar v) (miRoot rules (MIVar v)))
-    (F MINoRoot)
-    MINoStep
-    hrootCtx hfire
-  exact ⟨Mroot + 1, htotal⟩
-
-theorem miStepRootK_eval_of_root_none_active_misym
-    (rules : AST) (s : String) (rootFuel : Nat)
-    (hrules : IsNormal pMI rules)
-    (hroot : eval pMI rootFuel (miRoot rules (MISym s)) = MINoRoot)
-    (hactive : ∀ k, k < rootFuel →
-      RootActiveShape (eval pMI k (miRoot rules (MISym s)))) :
-    ∃ N,
-      eval pMI N (miStepRootK rules (MISym s) (miRoot rules (MISym s))) =
-        MINoStep := by
-  let F : AST → AST := fun z => miStepRootK rules (MISym s) z
-  obtain ⟨Mroot, hrootCtx⟩ :=
-    cong_eval_root_active_fuel_mi F
-      (fun z z' hactiveStep hstep =>
-        os_miStepRootK_active_step_misym rules z z' s
-          hrules hactiveStep hstep)
-      rootFuel hroot hactive
-  have hfire : eval pMI 1 (F MINoRoot) = MINoStep := by
-    simp only [F, eval, os_miStepRootK_sym_no_root]
-  have htotal := eval_trans_mi Mroot 1
-    (miStepRootK rules (MISym s) (miRoot rules (MISym s)))
-    (F MINoRoot)
-    MINoStep
-    hrootCtx hfire
-  exact ⟨Mroot + 1, htotal⟩
-
-theorem miStepRootK_eval_of_root_none_active_miapp_args_step
-    (rules args argsOut : AST) (h : String)
-    (rootFuel argsFuel : Nat)
-    (hrules : IsNormal pMI rules) (hargsNorm : IsNormal pMI args)
-    (hroot : eval pMI rootFuel (miRoot rules (MIApp h args)) = MINoRoot)
-    (hrootActive : ∀ k, k < rootFuel →
-      RootActiveShape (eval pMI k (miRoot rules (MIApp h args))))
-    (hargs : eval pMI argsFuel (miStepArgs rules args) =
-      MIArgsStep argsOut)
-    (hargsActive : ∀ k, k < argsFuel →
-      ArgsActiveShape (eval pMI k (miStepArgs rules args))) :
-    ∃ N,
-      eval pMI N
-          (miStepRootK rules (MIApp h args)
-            (miRoot rules (MIApp h args))) =
-        MIStep (MIApp h argsOut) := by
-  let F : AST → AST := fun z => miStepRootK rules (MIApp h args) z
-  obtain ⟨Mroot, hrootCtx⟩ :=
-    cong_eval_root_active_fuel_mi F
-      (fun z z' hactiveStep hstep =>
-        os_miStepRootK_active_step_miapp rules args z z' h
-          hrules hargsNorm hactiveStep hstep)
-      rootFuel hroot hrootActive
-  have hfire :
-      eval pMI 1 (F MINoRoot) =
-        miStepAppK (con0 h) (miStepArgs rules args) := by
-    simp only [F, eval, os_miStepRootK_app_no_root]
-  obtain ⟨Mapp, happ⟩ :=
-    miStepAppK_eval_of_args_active_step_named h (miStepArgs rules args)
-      argsOut argsFuel hargs hargsActive
-  have htail := eval_trans_mi 1 Mapp
-    (F MINoRoot)
-    (miStepAppK (con0 h) (miStepArgs rules args))
-    (MIStep (MIApp h argsOut))
-    hfire happ
-  have htotal := eval_trans_mi Mroot (1 + Mapp)
-    (miStepRootK rules (MIApp h args) (miRoot rules (MIApp h args)))
-    (F MINoRoot)
-    (MIStep (MIApp h argsOut))
-    hrootCtx htail
-  exact ⟨Mroot + (1 + Mapp), htotal⟩
-
-theorem miStepRootK_eval_of_root_none_active_miapp_args_none
-    (rules args : AST) (h : String)
-    (rootFuel argsFuel : Nat)
-    (hrules : IsNormal pMI rules) (hargsNorm : IsNormal pMI args)
-    (hroot : eval pMI rootFuel (miRoot rules (MIApp h args)) = MINoRoot)
-    (hrootActive : ∀ k, k < rootFuel →
-      RootActiveShape (eval pMI k (miRoot rules (MIApp h args))))
-    (hargs : eval pMI argsFuel (miStepArgs rules args) = MINoArgsStep)
-    (hargsActive : ∀ k, k < argsFuel →
-      ArgsActiveShape (eval pMI k (miStepArgs rules args))) :
-    ∃ N,
-      eval pMI N
-          (miStepRootK rules (MIApp h args)
-            (miRoot rules (MIApp h args))) =
-        MINoStep := by
-  let F : AST → AST := fun z => miStepRootK rules (MIApp h args) z
-  obtain ⟨Mroot, hrootCtx⟩ :=
-    cong_eval_root_active_fuel_mi F
-      (fun z z' hactiveStep hstep =>
-        os_miStepRootK_active_step_miapp rules args z z' h
-          hrules hargsNorm hactiveStep hstep)
-      rootFuel hroot hrootActive
-  have hfire :
-      eval pMI 1 (F MINoRoot) =
-        miStepAppK (con0 h) (miStepArgs rules args) := by
-    simp only [F, eval, os_miStepRootK_app_no_root]
-  obtain ⟨Mapp, happ⟩ :=
-    miStepAppK_eval_of_args_active_none_named h (miStepArgs rules args)
-      argsFuel hargs hargsActive
-  have htail := eval_trans_mi 1 Mapp
-    (F MINoRoot)
-    (miStepAppK (con0 h) (miStepArgs rules args))
-    MINoStep
-    hfire happ
-  have htotal := eval_trans_mi Mroot (1 + Mapp)
-    (miStepRootK rules (MIApp h args) (miRoot rules (MIApp h args)))
-    (F MINoRoot)
-    MINoStep
-    hrootCtx htail
-  exact ⟨Mroot + (1 + Mapp), htotal⟩
-
-theorem miStep_eval_of_root_none_active_mivar
-    (rules : AST) (v : String) (rootFuel : Nat)
-    (hrules : IsNormal pMI rules)
-    (hroot : eval pMI rootFuel (miRoot rules (MIVar v)) = MINoRoot)
-    (hactive : ∀ k, k < rootFuel →
-      RootActiveShape (eval pMI k (miRoot rules (MIVar v)))) :
-    ∃ N, eval pMI N (miStep rules (MIVar v)) = MINoStep := by
-  obtain ⟨Mroot, hrootK⟩ :=
-    miStepRootK_eval_of_root_none_active_mivar rules v rootFuel
-      hrules hroot hactive
-  have hdispatch :
-      eval pMI 1 (miStep rules (MIVar v)) =
-        miStepRootK rules (MIVar v) (miRoot rules (MIVar v)) := by
-    simp only [eval, os_miStep_dispatch]
-  have htotal := eval_trans_mi 1 Mroot
-    (miStep rules (MIVar v))
-    (miStepRootK rules (MIVar v) (miRoot rules (MIVar v)))
-    MINoStep
-    hdispatch hrootK
-  exact ⟨1 + Mroot, htotal⟩
-
-theorem miStep_eval_of_root_none_active_misym
-    (rules : AST) (s : String) (rootFuel : Nat)
-    (hrules : IsNormal pMI rules)
-    (hroot : eval pMI rootFuel (miRoot rules (MISym s)) = MINoRoot)
-    (hactive : ∀ k, k < rootFuel →
-      RootActiveShape (eval pMI k (miRoot rules (MISym s)))) :
-    ∃ N, eval pMI N (miStep rules (MISym s)) = MINoStep := by
-  obtain ⟨Mroot, hrootK⟩ :=
-    miStepRootK_eval_of_root_none_active_misym rules s rootFuel
-      hrules hroot hactive
-  have hdispatch :
-      eval pMI 1 (miStep rules (MISym s)) =
-        miStepRootK rules (MISym s) (miRoot rules (MISym s)) := by
-    simp only [eval, os_miStep_dispatch]
-  have htotal := eval_trans_mi 1 Mroot
-    (miStep rules (MISym s))
-    (miStepRootK rules (MISym s) (miRoot rules (MISym s)))
-    MINoStep
-    hdispatch hrootK
-  exact ⟨1 + Mroot, htotal⟩
-
-theorem miStep_eval_of_root_none_active_miapp_args_step
-    (rules args argsOut : AST) (h : String)
-    (rootFuel argsFuel : Nat)
-    (hrules : IsNormal pMI rules) (hargsNorm : IsNormal pMI args)
-    (hroot : eval pMI rootFuel (miRoot rules (MIApp h args)) = MINoRoot)
-    (hrootActive : ∀ k, k < rootFuel →
-      RootActiveShape (eval pMI k (miRoot rules (MIApp h args))))
-    (hargs : eval pMI argsFuel (miStepArgs rules args) =
-      MIArgsStep argsOut)
-    (hargsActive : ∀ k, k < argsFuel →
-      ArgsActiveShape (eval pMI k (miStepArgs rules args))) :
-    ∃ N, eval pMI N (miStep rules (MIApp h args)) =
-      MIStep (MIApp h argsOut) := by
-  obtain ⟨Mroot, hrootK⟩ :=
-    miStepRootK_eval_of_root_none_active_miapp_args_step
-      rules args argsOut h rootFuel argsFuel hrules hargsNorm
-      hroot hrootActive hargs hargsActive
-  have hdispatch :
-      eval pMI 1 (miStep rules (MIApp h args)) =
-        miStepRootK rules (MIApp h args) (miRoot rules (MIApp h args)) := by
-    simp only [eval, os_miStep_dispatch]
-  have htotal := eval_trans_mi 1 Mroot
-    (miStep rules (MIApp h args))
-    (miStepRootK rules (MIApp h args) (miRoot rules (MIApp h args)))
-    (MIStep (MIApp h argsOut))
-    hdispatch hrootK
-  exact ⟨1 + Mroot, htotal⟩
-
-theorem miStep_eval_of_root_none_active_miapp_args_none
-    (rules args : AST) (h : String)
-    (rootFuel argsFuel : Nat)
-    (hrules : IsNormal pMI rules) (hargsNorm : IsNormal pMI args)
-    (hroot : eval pMI rootFuel (miRoot rules (MIApp h args)) = MINoRoot)
-    (hrootActive : ∀ k, k < rootFuel →
-      RootActiveShape (eval pMI k (miRoot rules (MIApp h args))))
-    (hargs : eval pMI argsFuel (miStepArgs rules args) = MINoArgsStep)
-    (hargsActive : ∀ k, k < argsFuel →
-      ArgsActiveShape (eval pMI k (miStepArgs rules args))) :
-    ∃ N, eval pMI N (miStep rules (MIApp h args)) = MINoStep := by
-  obtain ⟨Mroot, hrootK⟩ :=
-    miStepRootK_eval_of_root_none_active_miapp_args_none
-      rules args h rootFuel argsFuel hrules hargsNorm
-      hroot hrootActive hargs hargsActive
-  have hdispatch :
-      eval pMI 1 (miStep rules (MIApp h args)) =
-        miStepRootK rules (MIApp h args) (miRoot rules (MIApp h args)) := by
-    simp only [eval, os_miStep_dispatch]
-  have htotal := eval_trans_mi 1 Mroot
-    (miStep rules (MIApp h args))
-    (miStepRootK rules (MIApp h args) (miRoot rules (MIApp h args)))
-    MINoStep
-    hdispatch hrootK
-  exact ⟨1 + Mroot, htotal⟩
-
 theorem miStepRootK_eval_of_root_none_active_mivar_with_guard
     (rules : AST) (v : String) (rootFuel : Nat)
     (hrules : IsNormal pMI rules)
@@ -12965,6 +12045,19 @@ theorem miStepRootK_eval_of_root_none_active_mivar_with_guard
     rw [hrootCtx]
     exact StepActiveShape.rootK rules (MIVar v) MINoRoot
 
+theorem miStepRootK_eval_of_root_none_active_mivar
+    (rules : AST) (v : String) (rootFuel : Nat)
+    (hrules : IsNormal pMI rules)
+    (hroot : eval pMI rootFuel (miRoot rules (MIVar v)) = MINoRoot)
+    (hactive : ∀ k, k < rootFuel →
+      RootActiveShape (eval pMI k (miRoot rules (MIVar v)))) :
+    ∃ N,
+      eval pMI N (miStepRootK rules (MIVar v) (miRoot rules (MIVar v))) =
+        MINoStep := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStepRootK_eval_of_root_none_active_mivar_with_guard rules v rootFuel hrules hroot hactive
+  exact ⟨segmentFuel, terminal⟩
+
 theorem miStepRootK_eval_of_root_none_active_misym_with_guard
     (rules : AST) (s : String) (rootFuel : Nat)
     (hrules : IsNormal pMI rules)
@@ -13007,6 +12100,19 @@ theorem miStepRootK_eval_of_root_none_active_misym_with_guard
           (F (miRoot rules (MISym s))))
     rw [hrootCtx]
     exact StepActiveShape.rootK rules (MISym s) MINoRoot
+
+theorem miStepRootK_eval_of_root_none_active_misym
+    (rules : AST) (s : String) (rootFuel : Nat)
+    (hrules : IsNormal pMI rules)
+    (hroot : eval pMI rootFuel (miRoot rules (MISym s)) = MINoRoot)
+    (hactive : ∀ k, k < rootFuel →
+      RootActiveShape (eval pMI k (miRoot rules (MISym s)))) :
+    ∃ N,
+      eval pMI N (miStepRootK rules (MISym s) (miRoot rules (MISym s))) =
+        MINoStep := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStepRootK_eval_of_root_none_active_misym_with_guard rules s rootFuel hrules hroot hactive
+  exact ⟨segmentFuel, terminal⟩
 
 theorem miStepRootK_eval_of_root_none_active_miapp_args_step_with_guard
     (rules args argsOut : AST) (h : String)
@@ -13073,6 +12179,27 @@ theorem miStepRootK_eval_of_root_none_active_miapp_args_step_with_guard
     step_active_append_mi Mroot (1 + Mapp) hrootCtx
       hrootCtxActive htailActive⟩
 
+theorem miStepRootK_eval_of_root_none_active_miapp_args_step
+    (rules args argsOut : AST) (h : String)
+    (rootFuel argsFuel : Nat)
+    (hrules : IsNormal pMI rules) (hargsNorm : IsNormal pMI args)
+    (hroot : eval pMI rootFuel (miRoot rules (MIApp h args)) = MINoRoot)
+    (hrootActive : ∀ k, k < rootFuel →
+      RootActiveShape (eval pMI k (miRoot rules (MIApp h args))))
+    (hargs : eval pMI argsFuel (miStepArgs rules args) =
+      MIArgsStep argsOut)
+    (hargsActive : ∀ k, k < argsFuel →
+      ArgsActiveShape (eval pMI k (miStepArgs rules args))) :
+    ∃ N,
+      eval pMI N
+          (miStepRootK rules (MIApp h args)
+            (miRoot rules (MIApp h args))) =
+        MIStep (MIApp h argsOut) := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStepRootK_eval_of_root_none_active_miapp_args_step_with_guard
+      rules args argsOut h rootFuel argsFuel hrules hargsNorm hroot hrootActive hargs hargsActive
+  exact ⟨segmentFuel, terminal⟩
+
 theorem miStepRootK_eval_of_root_none_active_miapp_args_none_with_guard
     (rules args : AST) (h : String)
     (rootFuel argsFuel : Nat)
@@ -13136,6 +12263,26 @@ theorem miStepRootK_eval_of_root_none_active_miapp_args_none_with_guard
   exact ⟨Mroot + (1 + Mapp), htotal,
     step_active_append_mi Mroot (1 + Mapp) hrootCtx
       hrootCtxActive htailActive⟩
+
+theorem miStepRootK_eval_of_root_none_active_miapp_args_none
+    (rules args : AST) (h : String)
+    (rootFuel argsFuel : Nat)
+    (hrules : IsNormal pMI rules) (hargsNorm : IsNormal pMI args)
+    (hroot : eval pMI rootFuel (miRoot rules (MIApp h args)) = MINoRoot)
+    (hrootActive : ∀ k, k < rootFuel →
+      RootActiveShape (eval pMI k (miRoot rules (MIApp h args))))
+    (hargs : eval pMI argsFuel (miStepArgs rules args) = MINoArgsStep)
+    (hargsActive : ∀ k, k < argsFuel →
+      ArgsActiveShape (eval pMI k (miStepArgs rules args))) :
+    ∃ N,
+      eval pMI N
+          (miStepRootK rules (MIApp h args)
+            (miRoot rules (MIApp h args))) =
+        MINoStep := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStepRootK_eval_of_root_none_active_miapp_args_none_with_guard
+      rules args h rootFuel argsFuel hrules hargsNorm hroot hrootActive hargs hargsActive
+  exact ⟨segmentFuel, terminal⟩
 
 theorem miStepRootK_eval_of_any_root_none_active_mivar_with_guard
     (rules root : AST) (v : String) (rootFuel : Nat)
@@ -13776,6 +12923,17 @@ theorem miStep_eval_of_root_none_active_mivar_with_guard
   exact miStep_eval_of_rootK_active_with_dispatch rules (MIVar v)
     MINoStep Mroot hrootK hrootKActive
 
+theorem miStep_eval_of_root_none_active_mivar
+    (rules : AST) (v : String) (rootFuel : Nat)
+    (hrules : IsNormal pMI rules)
+    (hroot : eval pMI rootFuel (miRoot rules (MIVar v)) = MINoRoot)
+    (hactive : ∀ k, k < rootFuel →
+      RootActiveShape (eval pMI k (miRoot rules (MIVar v)))) :
+    ∃ N, eval pMI N (miStep rules (MIVar v)) = MINoStep := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStep_eval_of_root_none_active_mivar_with_guard rules v rootFuel hrules hroot hactive
+  exact ⟨segmentFuel, terminal⟩
+
 theorem miStep_eval_of_root_none_active_misym_with_guard
     (rules : AST) (s : String) (rootFuel : Nat)
     (hrules : IsNormal pMI rules)
@@ -13790,6 +12948,17 @@ theorem miStep_eval_of_root_none_active_misym_with_guard
       rules s rootFuel hrules hroot hactive
   exact miStep_eval_of_rootK_active_with_dispatch rules (MISym s)
     MINoStep Mroot hrootK hrootKActive
+
+theorem miStep_eval_of_root_none_active_misym
+    (rules : AST) (s : String) (rootFuel : Nat)
+    (hrules : IsNormal pMI rules)
+    (hroot : eval pMI rootFuel (miRoot rules (MISym s)) = MINoRoot)
+    (hactive : ∀ k, k < rootFuel →
+      RootActiveShape (eval pMI k (miRoot rules (MISym s)))) :
+    ∃ N, eval pMI N (miStep rules (MISym s)) = MINoStep := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStep_eval_of_root_none_active_misym_with_guard rules s rootFuel hrules hroot hactive
+  exact ⟨segmentFuel, terminal⟩
 
 theorem miStep_eval_of_root_none_active_miapp_args_step_with_guard
     (rules args argsOut : AST) (h : String)
@@ -13813,6 +12982,24 @@ theorem miStep_eval_of_root_none_active_miapp_args_step_with_guard
   exact miStep_eval_of_rootK_active_with_dispatch rules (MIApp h args)
     (MIStep (MIApp h argsOut)) Mroot hrootK hrootKActive
 
+theorem miStep_eval_of_root_none_active_miapp_args_step
+    (rules args argsOut : AST) (h : String)
+    (rootFuel argsFuel : Nat)
+    (hrules : IsNormal pMI rules) (hargsNorm : IsNormal pMI args)
+    (hroot : eval pMI rootFuel (miRoot rules (MIApp h args)) = MINoRoot)
+    (hrootActive : ∀ k, k < rootFuel →
+      RootActiveShape (eval pMI k (miRoot rules (MIApp h args))))
+    (hargs : eval pMI argsFuel (miStepArgs rules args) =
+      MIArgsStep argsOut)
+    (hargsActive : ∀ k, k < argsFuel →
+      ArgsActiveShape (eval pMI k (miStepArgs rules args))) :
+    ∃ N, eval pMI N (miStep rules (MIApp h args)) =
+      MIStep (MIApp h argsOut) := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStep_eval_of_root_none_active_miapp_args_step_with_guard
+      rules args argsOut h rootFuel argsFuel hrules hargsNorm hroot hrootActive hargs hargsActive
+  exact ⟨segmentFuel, terminal⟩
+
 theorem miStep_eval_of_root_none_active_miapp_args_none_with_guard
     (rules args : AST) (h : String)
     (rootFuel argsFuel : Nat)
@@ -13832,6 +13019,22 @@ theorem miStep_eval_of_root_none_active_miapp_args_none_with_guard
       hroot hrootActive hargs hargsActive
   exact miStep_eval_of_rootK_active_with_dispatch rules (MIApp h args)
     MINoStep Mroot hrootK hrootKActive
+
+theorem miStep_eval_of_root_none_active_miapp_args_none
+    (rules args : AST) (h : String)
+    (rootFuel argsFuel : Nat)
+    (hrules : IsNormal pMI rules) (hargsNorm : IsNormal pMI args)
+    (hroot : eval pMI rootFuel (miRoot rules (MIApp h args)) = MINoRoot)
+    (hrootActive : ∀ k, k < rootFuel →
+      RootActiveShape (eval pMI k (miRoot rules (MIApp h args))))
+    (hargs : eval pMI argsFuel (miStepArgs rules args) = MINoArgsStep)
+    (hargsActive : ∀ k, k < argsFuel →
+      ArgsActiveShape (eval pMI k (miStepArgs rules args))) :
+    ∃ N, eval pMI N (miStep rules (MIApp h args)) = MINoStep := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStep_eval_of_root_none_active_miapp_args_none_with_guard
+      rules args h rootFuel argsFuel hrules hargsNorm hroot hrootActive hargs hargsActive
+  exact ⟨segmentFuel, terminal⟩
 
 theorem miStep_source_root_some_sim_var (rws : List RewriteDecl)
     (v : String) (encodedRules out : AST)
@@ -13897,80 +13100,6 @@ theorem miStep_source_root_some_sim_app_head_ne (rws : List RewriteDecl)
       (encASTList?_some_normal (a :: rest) encodedArgs hargs)
       hrootEval hrootActive hsubst houtNorm
   exact ⟨encodedOut, Nstep, hout, hstep, normal_MIStep encodedOut houtNorm⟩
-
-theorem miStep_source_root_none_sim_var (rws : List RewriteDecl)
-    (v : String) (encodedRules : AST)
-    (hrules : encRules? rws = some encodedRules)
-    (hcase : rootBaseStep? rws (.var (.base v)) = none) :
-    ∃ N, eval pMI N (miStep encodedRules (MIVar v)) = MINoStep := by
-  have hroot := miRoot_source_raw_active_sim_var rws v encodedRules hrules
-  simp only [hcase] at hroot
-  obtain ⟨rootFuel, hrootEval, hrootActive⟩ := hroot
-  exact miStep_eval_of_root_none_active_mivar encodedRules v rootFuel
-    (encRules?_some_normal rws encodedRules hrules)
-    hrootEval hrootActive
-
-theorem miStep_source_root_none_sim_sym (rws : List RewriteDecl)
-    (s : String) (encodedRules : AST)
-    (hrules : encRules? rws = some encodedRules)
-    (hcase : rootBaseStep? rws (.sexp (.id s) []) = none) :
-    ∃ N, eval pMI N (miStep encodedRules (MISym s)) = MINoStep := by
-  have hroot := miRoot_source_raw_active_sim_sym rws s encodedRules hrules
-  simp only [hcase] at hroot
-  obtain ⟨rootFuel, hrootEval, hrootActive⟩ := hroot
-  exact miStep_eval_of_root_none_active_misym encodedRules s rootFuel
-    (encRules?_some_normal rws encodedRules hrules)
-    hrootEval hrootActive
-
-theorem miStep_source_root_none_app_args_step_sim (rws : List RewriteDecl)
-    (headName : String) (a : AST) (rest : List AST)
-    (encodedRules encodedArgs argsOut : AST) (argsFuel : Nat)
-    (hrules : encRules? rws = some encodedRules)
-    (hargsEnc : encASTList? (a :: rest) = some encodedArgs)
-    (hhead : (headName == "match") = false)
-    (hcase : rootBaseStep? rws (.sexp (.id headName) (a :: rest)) = none)
-    (hargs : eval pMI argsFuel (miStepArgs encodedRules encodedArgs) =
-      MIArgsStep argsOut)
-    (hargsActive : ∀ k, k < argsFuel →
-      ArgsActiveShape (eval pMI k (miStepArgs encodedRules encodedArgs))) :
-    ∃ N,
-      eval pMI N (miStep encodedRules (MIApp headName encodedArgs)) =
-        MIStep (MIApp headName argsOut) := by
-  have hroot :=
-    miRoot_source_raw_active_sim_app_head_ne rws headName a rest
-      encodedRules encodedArgs hrules hargsEnc hhead
-  simp only [hcase] at hroot
-  obtain ⟨rootFuel, hrootEval, hrootActive⟩ := hroot
-  exact miStep_eval_of_root_none_active_miapp_args_step
-    encodedRules encodedArgs argsOut headName rootFuel argsFuel
-    (encRules?_some_normal rws encodedRules hrules)
-    (encASTList?_some_normal (a :: rest) encodedArgs hargsEnc)
-    hrootEval hrootActive hargs hargsActive
-
-theorem miStep_source_root_none_app_args_none_sim (rws : List RewriteDecl)
-    (headName : String) (a : AST) (rest : List AST)
-    (encodedRules encodedArgs : AST) (argsFuel : Nat)
-    (hrules : encRules? rws = some encodedRules)
-    (hargsEnc : encASTList? (a :: rest) = some encodedArgs)
-    (hhead : (headName == "match") = false)
-    (hcase : rootBaseStep? rws (.sexp (.id headName) (a :: rest)) = none)
-    (hargs : eval pMI argsFuel (miStepArgs encodedRules encodedArgs) =
-      MINoArgsStep)
-    (hargsActive : ∀ k, k < argsFuel →
-      ArgsActiveShape (eval pMI k (miStepArgs encodedRules encodedArgs))) :
-    ∃ N,
-      eval pMI N (miStep encodedRules (MIApp headName encodedArgs)) =
-        MINoStep := by
-  have hroot :=
-    miRoot_source_raw_active_sim_app_head_ne rws headName a rest
-      encodedRules encodedArgs hrules hargsEnc hhead
-  simp only [hcase] at hroot
-  obtain ⟨rootFuel, hrootEval, hrootActive⟩ := hroot
-  exact miStep_eval_of_root_none_active_miapp_args_none
-    encodedRules encodedArgs headName rootFuel argsFuel
-    (encRules?_some_normal rws encodedRules hrules)
-    (encASTList?_some_normal (a :: rest) encodedArgs hargsEnc)
-    hrootEval hrootActive hargs hargsActive
 
 theorem miStep_source_root_some_raw_active_sim_var (rws : List RewriteDecl)
     (v : String) (encodedRules out : AST)
@@ -14066,6 +13195,15 @@ theorem miStep_source_root_none_sim_var_with_guard (rws : List RewriteDecl)
     (encRules?_some_normal rws encodedRules hrules)
     hrootEval hrootActive
 
+theorem miStep_source_root_none_sim_var (rws : List RewriteDecl)
+    (v : String) (encodedRules : AST)
+    (hrules : encRules? rws = some encodedRules)
+    (hcase : rootBaseStep? rws (.var (.base v)) = none) :
+    ∃ N, eval pMI N (miStep encodedRules (MIVar v)) = MINoStep := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStep_source_root_none_sim_var_with_guard rws v encodedRules hrules hcase
+  exact ⟨segmentFuel, terminal⟩
+
 theorem miStep_source_root_none_sim_sym_with_guard (rws : List RewriteDecl)
     (s : String) (encodedRules : AST)
     (hrules : encRules? rws = some encodedRules)
@@ -14080,6 +13218,15 @@ theorem miStep_source_root_none_sim_sym_with_guard (rws : List RewriteDecl)
     rootFuel
     (encRules?_some_normal rws encodedRules hrules)
     hrootEval hrootActive
+
+theorem miStep_source_root_none_sim_sym (rws : List RewriteDecl)
+    (s : String) (encodedRules : AST)
+    (hrules : encRules? rws = some encodedRules)
+    (hcase : rootBaseStep? rws (.sexp (.id s) []) = none) :
+    ∃ N, eval pMI N (miStep encodedRules (MISym s)) = MINoStep := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStep_source_root_none_sim_sym_with_guard rws s encodedRules hrules hcase
+  exact ⟨segmentFuel, terminal⟩
 
 theorem miStep_source_root_none_app_args_step_sim_with_guard
     (rws : List RewriteDecl)
@@ -14110,6 +13257,25 @@ theorem miStep_source_root_none_app_args_step_sim_with_guard
     (encASTList?_some_normal (a :: rest) encodedArgs hargsEnc)
     hrootEval hrootActive hargs hargsActive
 
+theorem miStep_source_root_none_app_args_step_sim (rws : List RewriteDecl)
+    (headName : String) (a : AST) (rest : List AST)
+    (encodedRules encodedArgs argsOut : AST) (argsFuel : Nat)
+    (hrules : encRules? rws = some encodedRules)
+    (hargsEnc : encASTList? (a :: rest) = some encodedArgs)
+    (hhead : (headName == "match") = false)
+    (hcase : rootBaseStep? rws (.sexp (.id headName) (a :: rest)) = none)
+    (hargs : eval pMI argsFuel (miStepArgs encodedRules encodedArgs) =
+      MIArgsStep argsOut)
+    (hargsActive : ∀ k, k < argsFuel →
+      ArgsActiveShape (eval pMI k (miStepArgs encodedRules encodedArgs))) :
+    ∃ N,
+      eval pMI N (miStep encodedRules (MIApp headName encodedArgs)) =
+        MIStep (MIApp headName argsOut) := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStep_source_root_none_app_args_step_sim_with_guard
+      rws headName a rest encodedRules encodedArgs argsOut argsFuel hrules hargsEnc hhead hcase hargs hargsActive
+  exact ⟨segmentFuel, terminal⟩
+
 theorem miStep_source_root_none_app_args_none_sim_with_guard
     (rws : List RewriteDecl)
     (headName : String) (a : AST) (rest : List AST)
@@ -14138,6 +13304,25 @@ theorem miStep_source_root_none_app_args_none_sim_with_guard
     (encRules?_some_normal rws encodedRules hrules)
     (encASTList?_some_normal (a :: rest) encodedArgs hargsEnc)
     hrootEval hrootActive hargs hargsActive
+
+theorem miStep_source_root_none_app_args_none_sim (rws : List RewriteDecl)
+    (headName : String) (a : AST) (rest : List AST)
+    (encodedRules encodedArgs : AST) (argsFuel : Nat)
+    (hrules : encRules? rws = some encodedRules)
+    (hargsEnc : encASTList? (a :: rest) = some encodedArgs)
+    (hhead : (headName == "match") = false)
+    (hcase : rootBaseStep? rws (.sexp (.id headName) (a :: rest)) = none)
+    (hargs : eval pMI argsFuel (miStepArgs encodedRules encodedArgs) =
+      MINoArgsStep)
+    (hargsActive : ∀ k, k < argsFuel →
+      ArgsActiveShape (eval pMI k (miStepArgs encodedRules encodedArgs))) :
+    ∃ N,
+      eval pMI N (miStep encodedRules (MIApp headName encodedArgs)) =
+        MINoStep := by
+  obtain ⟨segmentFuel, terminal, _⟩ :=
+    miStep_source_root_none_app_args_none_sim_with_guard
+      rws headName a rest encodedRules encodedArgs argsFuel hrules hargsEnc hhead hcase hargs hargsActive
+  exact ⟨segmentFuel, terminal⟩
 
 theorem miStep_source_root_some_rawsome_var (rws : List RewriteDecl)
     (v : String) (encodedRules out : AST)

@@ -49,7 +49,7 @@ theorem result_instantiated (sites : Pattern) (kind : Fin 4) :
 
 theorem step (environment : Engine.RelationEnv) (kind : Fin 4) :
     ReferenceStep.Step environment language (call (source kind)) (result kind) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨16 + kind.val,rule kind,rule_at kind,[],?_,[],?_,result_instantiated _ _⟩
   · rw [match_call]
     exact List.mem_singleton_self _

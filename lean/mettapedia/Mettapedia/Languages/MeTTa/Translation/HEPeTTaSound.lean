@@ -37,6 +37,20 @@ The earlier matcher-level section remains historical: equation membership,
 leaf delivery and error passthrough are intentionally narrower than completed
 recursive evaluation. `MeTTaEval` there is not substituted for either dialect's
 independent recursive source judgment.
+
+## References
+
+* G. D. Plotkin, "A Structural Approach to Operational Semantics", *Journal of Logic and
+  Algebraic Programming* 60–61:17–139, 2004 (orig. Aarhus DAIMI FN-19, 1981) — big-step /
+  small-step structural derivation trees.
+* F. Baader and T. Nipkow, *Term Rewriting and All That*, Cambridge University Press, 1998 —
+  first-order term rewriting, range-restricted rules, structural matching vs. unification, and
+  variable standardization apart.
+* J. W. Lloyd, *Foundations of Logic Programming*, 2nd ed., Springer, 1987; D. H. D. Warren,
+  "An Abstract Prolog Instruction Set", SRI Technical Note 309, 1983 — ordered clause frontiers,
+  depth-first backtracking search, and binding-environment preservation.
+* X. Leroy, "Formal Verification of a Realistic Compiler", *Communications of the ACM*
+  52(7):107–115, 2009 — forward/backward simulation and exactness of operational translations.
 -/
 
 namespace Mettapedia.Languages.MeTTa.Translation
@@ -240,47 +254,20 @@ theorem queryEquations_source (space : Space) (atom : Atom) (fuel : Nat)
     ∃ lhs_orig rhs_orig idx,
       (Atom.expression [.symbol "=", lhs_orig, rhs_orig], idx) ∈ space.atoms.zipIdx := by
   cases fuel with
-  | zero =>
-      simp [Mettapedia.Languages.MeTTa.HE.queryEquations] at h
+  | zero => simp [Mettapedia.Languages.MeTTa.HE.queryEquations] at h
   | succ n =>
-      rcases List.mem_flatMap.mp h with ⟨eqidx, heqidx, hout⟩
-      rcases eqidx with ⟨eq, idx⟩
-      cases eq with
-      | symbol s =>
-          simp at hout
-      | var v =>
-          simp at hout
-      | grounded g =>
-          simp at hout
-      | expression es =>
-          cases es with
-          | nil =>
-              simp at hout
-          | cons hd tl =>
-              cases hd with
-              | symbol s =>
-                  by_cases hs : s = "="
-                  · subst hs
-                    cases tl with
-                    | nil =>
-                        simp at hout
-                    | cons lhs_orig tl1 =>
-                        cases tl1 with
-                        | nil =>
-                            simp at hout
-                        | cons rhs_orig tl2 =>
-                            cases tl2 with
-                            | nil =>
-                                exact ⟨lhs_orig, rhs_orig, idx, by simpa using heqidx⟩
-                            | cons extra tl3 =>
-                                simp at hout
-                  · simp [hs] at hout
-              | var v =>
-                  simp at hout
-              | grounded g =>
-                  simp at hout
-              | expression es' =>
-                  simp at hout
+      rcases List.mem_flatMap.mp h with ⟨⟨eq, idx⟩, heqidx, hout⟩
+      match eq with
+      | .expression [.symbol "=", lhs_orig, rhs_orig] =>
+          exact ⟨lhs_orig, rhs_orig, idx, by simpa using heqidx⟩
+      | .symbol _ | .var _ | .grounded _ | .expression [] | .expression [.symbol _]
+      | .expression [.symbol _, _] | .expression (.symbol _ :: _ :: _ :: _ :: _)
+      | .expression (.var _ :: _) | .expression (.grounded _ :: _)
+      | .expression (.expression _ :: _) => simp at hout
+      | .expression [.symbol s, _, _] =>
+          by_cases hs : s = "="
+          · subst hs; exact ⟨_, _, idx, by simpa using heqidx⟩
+          · simp [hs] at hout
 
 /-- **MettaCall equation step soundness**: If HE's `equation_match` fires
     (finding an equation in space whose LHS matches the atom), then there exists
@@ -410,42 +397,72 @@ def appendSuffixHeadBinder : Atom → Atom
   | .var v => .var (v ++ "_head")
   | _ => .var "$__tr_head_elem"
 
+/-- Shared deconstruction step for append-suffix head-pattern and `let`-pattern extensions. -/
+private def appendSuffixStep (prefixAtom actual : Atom) (binder : Atom × Atom) (inner : Atom) : Atom :=
+  let pairVar := binder.1
+  let headVar := appendSuffixHeadBinder pairVar
+  let tailBind := Atom.var (match binder.2 with | .var v => v | _ => "$__tr_head_tail")
+  Atom.expression
+    [Atom.symbol "chain",
+     Atom.expression [Atom.symbol "decons-atom", actual],
+     pairVar,
+     Atom.expression
+       [Atom.symbol "let", headVar, Atom.expression [Atom.symbol "first-from-pair", pairVar],
+        Atom.expression
+          [Atom.symbol "let", tailBind, Atom.expression [Atom.symbol "second-from-pair", pairVar],
+           Atom.expression [Atom.symbol "unify", headVar, prefixAtom, inner, Atom.symbol "Empty"]]]]
+
 def buildAppendSuffixHeadExtension
     (prefixElems : List Atom) (actual : Atom)
     (binders : List (Atom × Atom)) (tailVar applyArg : Atom) : Atom :=
   match prefixElems with
   | List.nil =>
-      Atom.expression
-        [Atom.symbol "let",
-         tailVar,
-         actual,
-         Atom.expression [Atom.symbol "__tr-raw-apply1", tailVar, applyArg]]
+      Atom.expression [Atom.symbol "let", tailVar, actual,
+        Atom.expression [Atom.symbol "__tr-raw-apply1", tailVar, applyArg]]
   | List.cons prefixAtom rest =>
       match binders with
       | List.cons binder binders' =>
-          let pairVar := binder.1
-          let tailExpr := binder.2
-          let headVar := appendSuffixHeadBinder pairVar
-          let tailBind := Atom.var (match tailExpr with | .var v => v | _ => "$__tr_head_tail")
-          Atom.expression
-            [Atom.symbol "chain",
-             Atom.expression [Atom.symbol "decons-atom", actual],
-             pairVar,
-             Atom.expression
-               [Atom.symbol "let",
-                headVar,
-                Atom.expression [Atom.symbol "first-from-pair", pairVar],
-                Atom.expression
-                  [Atom.symbol "let",
-                   tailBind,
-                   Atom.expression [Atom.symbol "second-from-pair", pairVar],
-                   Atom.expression
-                     [Atom.symbol "unify",
-                      headVar,
-                      prefixAtom,
-                      buildAppendSuffixHeadExtension rest tailBind binders' tailVar applyArg,
-                      Atom.symbol "Empty"]]]]
+          let tailBind := Atom.var (match binder.2 with | .var v => v | _ => "$__tr_head_tail")
+          appendSuffixStep prefixAtom actual binder
+            (buildAppendSuffixHeadExtension rest tailBind binders' tailVar applyArg)
       | List.nil => Atom.symbol "Empty"
+
+/-- Shared pure-translatability lemma for one append-suffix deconstruction step. -/
+private theorem pureTranslatable_appendSuffixStep
+    (prefixAtom actual inner : Atom) (pairName tailName : String)
+    (hprefix : TwoSortTranslatable prefixAtom)
+    (hactual : TwoSortTranslatable actual)
+    (hinner : TwoSortTranslatable inner) :
+    TwoSortTranslatable (appendSuffixStep prefixAtom actual (.var pairName, .var tailName) inner) := by
+  simp only [appendSuffixStep, appendSuffixHeadBinder]
+  have hpair := pureTranslatable_var pairName
+  have hhead := pureTranslatable_var (pairName ++ "_head")
+  have htail := pureTranslatable_var tailName
+  have hdecons := pureTranslatable_expr "decons-atom" [actual] (by decide) (by decide) (by simpa using hactual)
+  have hfirst := pureTranslatable_expr "first-from-pair" [.var pairName] (by decide) (by decide) (by simpa using hpair)
+  have hsecond := pureTranslatable_expr "second-from-pair" [.var pairName] (by decide) (by decide) (by simpa using hpair)
+  have hunify := pureTranslatable_expr "unify" [.var (pairName ++ "_head"), prefixAtom, inner, .symbol "Empty"]
+    (by decide) (by decide) (fun a ha => by
+      simp at ha; rcases ha with rfl | rfl | rfl | rfl
+      exacts [hhead, hprefix, hinner, pureTranslatable_symbol "Empty"])
+  have hletTail := pureTranslatable_expr "let"
+    [.var tailName, .expression [.symbol "second-from-pair", .var pairName],
+      .expression [.symbol "unify", .var (pairName ++ "_head"), prefixAtom, inner, .symbol "Empty"]]
+    (by decide) (by decide) (fun a ha => by simp at ha; rcases ha with rfl | rfl | rfl; exacts [htail, hsecond, hunify])
+  have hletHead := pureTranslatable_expr "let"
+    [.var (pairName ++ "_head"), .expression [.symbol "first-from-pair", .var pairName],
+      .expression [.symbol "let", .var tailName,
+        .expression [.symbol "second-from-pair", .var pairName],
+        .expression [.symbol "unify", .var (pairName ++ "_head"), prefixAtom, inner, .symbol "Empty"]]]
+    (by decide) (by decide) (fun a ha => by simp at ha; rcases ha with rfl | rfl | rfl; exacts [hhead, hfirst, hletTail])
+  exact pureTranslatable_expr "chain"
+    [.expression [.symbol "decons-atom", actual], .var pairName,
+      .expression [.symbol "let", .var (pairName ++ "_head"),
+        .expression [.symbol "first-from-pair", .var pairName],
+        .expression [.symbol "let", .var tailName,
+          .expression [.symbol "second-from-pair", .var pairName],
+          .expression [.symbol "unify", .var (pairName ++ "_head"), prefixAtom, inner, .symbol "Empty"]]]]
+    (by decide) (by decide) (fun a ha => by simp at ha; rcases ha with rfl | rfl | rfl; exacts [hdecons, hpair, hletHead])
 
 /-- The recovered-tail base case stays in the current pure bridge fragment. -/
 theorem buildAppendSuffixHeadExtension_nil_pureTranslatable
@@ -454,27 +471,11 @@ theorem buildAppendSuffixHeadExtension_nil_pureTranslatable
     (htail : TwoSortTranslatable tailVar)
     (harg : TwoSortTranslatable applyArg) :
     TwoSortTranslatable (buildAppendSuffixHeadExtension [] actual [] tailVar applyArg) := by
-  simp [buildAppendSuffixHeadExtension]
-  have happ : TwoSortTranslatable
-      (.expression [.symbol "__tr-raw-apply1", tailVar, applyArg]) := by
-    exact pureTranslatable_expr "__tr-raw-apply1" [tailVar, applyArg]
-      (by simp) (by simp)
-      (by
-        intro a ha
-        simp at ha
-        rcases ha with rfl | rfl
-        · exact htail
-        · exact harg)
-  exact pureTranslatable_expr "let"
-    [tailVar, actual, .expression [.symbol "__tr-raw-apply1", tailVar, applyArg]]
-    (by simp) (by simp)
-    (by
-      intro a ha
-      simp at ha
-      rcases ha with rfl | rfl | rfl
-      · exact htail
-      · exact hactual
-      · exact happ)
+  simp only [buildAppendSuffixHeadExtension]
+  have happ := pureTranslatable_expr "__tr-raw-apply1" [tailVar, applyArg] (by simp) (by simp)
+    (fun a ha => by simp at ha; rcases ha with rfl | rfl; exacts [htail, harg])
+  exact pureTranslatable_expr "let" [tailVar, actual, .expression [.symbol "__tr-raw-apply1", tailVar, applyArg]]
+    (by simp) (by simp) (fun a ha => by simp at ha; rcases ha with rfl | rfl | rfl; exacts [htail, hactual, happ])
 
 /-- A structural append-suffix cons step stays in the pure bridge fragment as
 long as its prefix atom and recursive tail stay there. This removes the old
@@ -491,140 +492,10 @@ theorem buildAppendSuffixHeadExtension_cons_pureTranslatable
       (buildAppendSuffixHeadExtension rest (.var tailName) binders tailVar applyArg)) :
     TwoSortTranslatable
       (buildAppendSuffixHeadExtension (List.cons prefixAtom rest) actual
-        (List.cons (.var pairName, .var tailName) binders) tailVar applyArg) := by
-  simp [buildAppendSuffixHeadExtension, appendSuffixHeadBinder]
-  have hpair : TwoSortTranslatable (.var pairName) := pureTranslatable_var pairName
-  have hhead : TwoSortTranslatable (appendSuffixHeadBinder (.var pairName)) := by
-    simp [appendSuffixHeadBinder, pureTranslatable_var]
-  have htail : TwoSortTranslatable (.var tailName) := pureTranslatable_var tailName
-  have hdecons : TwoSortTranslatable (.expression [.symbol "decons-atom", actual]) := by
-    exact pureTranslatable_expr "decons-atom" [actual]
-      (by decide) (by decide) (by
-        intro a ha
-        simp at ha
-        rcases ha with rfl
-        exact hactual)
-  have hfirst : TwoSortTranslatable (.expression [.symbol "first-from-pair", .var pairName]) := by
-    exact pureTranslatable_expr "first-from-pair" [.var pairName]
-      (by decide) (by decide) (by
-        intro a ha
-        simp at ha
-        rcases ha with rfl
-        exact hpair)
-  have hsecond : TwoSortTranslatable (.expression [.symbol "second-from-pair", .var pairName]) := by
-    exact pureTranslatable_expr "second-from-pair" [.var pairName]
-      (by decide) (by decide) (by
-        intro a ha
-        simp at ha
-        rcases ha with rfl
-        exact hpair)
-  have hempty : TwoSortTranslatable (.symbol "Empty") := pureTranslatable_symbol "Empty"
-  have hunify : TwoSortTranslatable
-      (.expression
-        [.symbol "unify",
-          appendSuffixHeadBinder (.var pairName),
-          prefixAtom,
-          buildAppendSuffixHeadExtension rest (.var tailName) binders tailVar applyArg,
-          .symbol "Empty"]) := by
-    exact pureTranslatable_expr "unify"
-      [appendSuffixHeadBinder (.var pairName),
-        prefixAtom,
-        buildAppendSuffixHeadExtension rest (.var tailName) binders tailVar applyArg,
-        .symbol "Empty"]
-      (by decide) (by decide) (by
-        intro a ha
-        simp at ha
-        rcases ha with rfl | rfl | rfl | rfl
-        · exact hhead
-        · exact hprefix
-        · exact hinner
-        · exact hempty)
-  have hletTail : TwoSortTranslatable
-      (.expression
-        [.symbol "let",
-          .var tailName,
-          .expression [.symbol "second-from-pair", .var pairName],
-          .expression
-            [.symbol "unify",
-              appendSuffixHeadBinder (.var pairName),
-              prefixAtom,
-              buildAppendSuffixHeadExtension rest (.var tailName) binders tailVar applyArg,
-              .symbol "Empty"]]) := by
-    exact pureTranslatable_expr "let"
-      [.var tailName,
-        .expression [.symbol "second-from-pair", .var pairName],
-        .expression
-          [.symbol "unify",
-            appendSuffixHeadBinder (.var pairName),
-            prefixAtom,
-            buildAppendSuffixHeadExtension rest (.var tailName) binders tailVar applyArg,
-            .symbol "Empty"]]
-      (by decide) (by decide) (by
-        intro a ha
-        simp at ha
-        rcases ha with rfl | rfl | rfl
-        · exact htail
-        · exact hsecond
-        · exact hunify)
-  have hletHead : TwoSortTranslatable
-      (.expression
-        [.symbol "let",
-          appendSuffixHeadBinder (.var pairName),
-          .expression [.symbol "first-from-pair", .var pairName],
-          .expression
-            [.symbol "let",
-              .var tailName,
-              .expression [.symbol "second-from-pair", .var pairName],
-              .expression
-                [.symbol "unify",
-                  appendSuffixHeadBinder (.var pairName),
-                  prefixAtom,
-                  buildAppendSuffixHeadExtension rest (.var tailName) binders tailVar applyArg,
-                  .symbol "Empty"]]]) := by
-    exact pureTranslatable_expr "let"
-      [appendSuffixHeadBinder (.var pairName),
-        .expression [.symbol "first-from-pair", .var pairName],
-        .expression
-          [.symbol "let",
-            .var tailName,
-            .expression [.symbol "second-from-pair", .var pairName],
-            .expression
-              [.symbol "unify",
-                appendSuffixHeadBinder (.var pairName),
-                prefixAtom,
-                buildAppendSuffixHeadExtension rest (.var tailName) binders tailVar applyArg,
-                .symbol "Empty"]]]
-      (by decide) (by decide) (by
-        intro a ha
-        simp at ha
-        rcases ha with rfl | rfl | rfl
-        · exact hhead
-        · exact hfirst
-        · exact hletTail)
-  exact pureTranslatable_expr "chain"
-    [.expression [.symbol "decons-atom", actual],
-      .var pairName,
-      .expression
-        [.symbol "let",
-          appendSuffixHeadBinder (.var pairName),
-          .expression [.symbol "first-from-pair", .var pairName],
-          .expression
-            [.symbol "let",
-              .var tailName,
-              .expression [.symbol "second-from-pair", .var pairName],
-              .expression
-                [.symbol "unify",
-                  appendSuffixHeadBinder (.var pairName),
-                  prefixAtom,
-                  buildAppendSuffixHeadExtension rest (.var tailName) binders tailVar applyArg,
-                  .symbol "Empty"]]]]
-    (by decide) (by decide) (by
-      intro a ha
-      simp at ha
-      rcases ha with rfl | rfl | rfl
-      · exact hdecons
-      · exact hpair
-      · exact hletHead)
+        (List.cons (.var pairName, .var tailName) binders) tailVar applyArg) :=
+  pureTranslatable_appendSuffixStep prefixAtom actual
+    (buildAppendSuffixHeadExtension rest (.var tailName) binders tailVar applyArg)
+    pairName tailName hprefix hactual hinner
 
 /-! ## Append-suffix let-pattern extension boundary
 
@@ -638,37 +509,13 @@ def buildAppendSuffixLetExtension
     (prefixElems : List Atom) (actual : Atom)
     (binders : List (Atom × Atom)) (tailVar translatedBody : Atom) : Atom :=
   match prefixElems with
-  | List.nil =>
-      Atom.expression
-        [Atom.symbol "let",
-         tailVar,
-         actual,
-         translatedBody]
+  | List.nil => Atom.expression [Atom.symbol "let", tailVar, actual, translatedBody]
   | List.cons prefixAtom rest =>
       match binders with
       | List.cons binder binders' =>
-          let pairVar := binder.1
-          let tailExpr := binder.2
-          let headVar := appendSuffixHeadBinder pairVar
-          let tailBind := Atom.var (match tailExpr with | .var v => v | _ => "$__tr_head_tail")
-          Atom.expression
-            [Atom.symbol "chain",
-             Atom.expression [Atom.symbol "decons-atom", actual],
-             pairVar,
-             Atom.expression
-               [Atom.symbol "let",
-                headVar,
-                Atom.expression [Atom.symbol "first-from-pair", pairVar],
-                Atom.expression
-                  [Atom.symbol "let",
-                   tailBind,
-                   Atom.expression [Atom.symbol "second-from-pair", pairVar],
-                   Atom.expression
-                     [Atom.symbol "unify",
-                      headVar,
-                      prefixAtom,
-                      buildAppendSuffixLetExtension rest tailBind binders' tailVar translatedBody,
-                      Atom.symbol "Empty"]]]]
+          let tailBind := Atom.var (match binder.2 with | .var v => v | _ => "$__tr_head_tail")
+          appendSuffixStep prefixAtom actual binder
+            (buildAppendSuffixLetExtension rest tailBind binders' tailVar translatedBody)
       | List.nil => Atom.symbol "Empty"
 
 /-- The recovered-tail base case for structural `let`-pattern inversion stays
@@ -679,16 +526,9 @@ theorem buildAppendSuffixLetExtension_nil_pureTranslatable
     (htail : TwoSortTranslatable tailVar)
     (hbody : TwoSortTranslatable translatedBody) :
     TwoSortTranslatable (buildAppendSuffixLetExtension [] actual [] tailVar translatedBody) := by
-  simp [buildAppendSuffixLetExtension]
-  exact pureTranslatable_expr "let"
-    [tailVar, actual, translatedBody]
-    (by decide) (by decide) (by
-      intro a ha
-      simp at ha
-      rcases ha with rfl | rfl | rfl
-      · exact htail
-      · exact hactual
-      · exact hbody)
+  simp only [buildAppendSuffixLetExtension]
+  exact pureTranslatable_expr "let" [tailVar, actual, translatedBody] (by decide) (by decide)
+    (fun a ha => by simp at ha; rcases ha with rfl | rfl | rfl; exacts [htail, hactual, hbody])
 
 /-- A structural append-suffix `let`-pattern cons step stays in the pure bridge
 fragment as long as its prefix atom and recursive tail stay there. -/
@@ -704,140 +544,10 @@ theorem buildAppendSuffixLetExtension_cons_pureTranslatable
       (buildAppendSuffixLetExtension rest (.var tailName) binders tailVar translatedBody)) :
     TwoSortTranslatable
       (buildAppendSuffixLetExtension (List.cons prefixAtom rest) actual
-        (List.cons (.var pairName, .var tailName) binders) tailVar translatedBody) := by
-  simp [buildAppendSuffixLetExtension, appendSuffixHeadBinder]
-  have hpair : TwoSortTranslatable (.var pairName) := pureTranslatable_var pairName
-  have hhead : TwoSortTranslatable (appendSuffixHeadBinder (.var pairName)) := by
-    simp [appendSuffixHeadBinder, pureTranslatable_var]
-  have htail : TwoSortTranslatable (.var tailName) := pureTranslatable_var tailName
-  have hdecons : TwoSortTranslatable (.expression [.symbol "decons-atom", actual]) := by
-    exact pureTranslatable_expr "decons-atom" [actual]
-      (by decide) (by decide) (by
-        intro a ha
-        simp at ha
-        rcases ha with rfl
-        exact hactual)
-  have hfirst : TwoSortTranslatable (.expression [.symbol "first-from-pair", .var pairName]) := by
-    exact pureTranslatable_expr "first-from-pair" [.var pairName]
-      (by decide) (by decide) (by
-        intro a ha
-        simp at ha
-        rcases ha with rfl
-        exact hpair)
-  have hsecond : TwoSortTranslatable (.expression [.symbol "second-from-pair", .var pairName]) := by
-    exact pureTranslatable_expr "second-from-pair" [.var pairName]
-      (by decide) (by decide) (by
-        intro a ha
-        simp at ha
-        rcases ha with rfl
-        exact hpair)
-  have hempty : TwoSortTranslatable (.symbol "Empty") := pureTranslatable_symbol "Empty"
-  have hunify : TwoSortTranslatable
-      (.expression
-        [.symbol "unify",
-          appendSuffixHeadBinder (.var pairName),
-          prefixAtom,
-          buildAppendSuffixLetExtension rest (.var tailName) binders tailVar translatedBody,
-          .symbol "Empty"]) := by
-    exact pureTranslatable_expr "unify"
-      [appendSuffixHeadBinder (.var pairName),
-        prefixAtom,
-        buildAppendSuffixLetExtension rest (.var tailName) binders tailVar translatedBody,
-        .symbol "Empty"]
-      (by decide) (by decide) (by
-        intro a ha
-        simp at ha
-        rcases ha with rfl | rfl | rfl | rfl
-        · exact hhead
-        · exact hprefix
-        · exact hinner
-        · exact hempty)
-  have hletTail : TwoSortTranslatable
-      (.expression
-        [.symbol "let",
-          .var tailName,
-          .expression [.symbol "second-from-pair", .var pairName],
-          .expression
-            [.symbol "unify",
-              appendSuffixHeadBinder (.var pairName),
-              prefixAtom,
-              buildAppendSuffixLetExtension rest (.var tailName) binders tailVar translatedBody,
-              .symbol "Empty"]]) := by
-    exact pureTranslatable_expr "let"
-      [.var tailName,
-        .expression [.symbol "second-from-pair", .var pairName],
-        .expression
-          [.symbol "unify",
-            appendSuffixHeadBinder (.var pairName),
-            prefixAtom,
-            buildAppendSuffixLetExtension rest (.var tailName) binders tailVar translatedBody,
-            .symbol "Empty"]]
-      (by decide) (by decide) (by
-        intro a ha
-        simp at ha
-        rcases ha with rfl | rfl | rfl
-        · exact htail
-        · exact hsecond
-        · exact hunify)
-  have hletHead : TwoSortTranslatable
-      (.expression
-        [.symbol "let",
-          appendSuffixHeadBinder (.var pairName),
-          .expression [.symbol "first-from-pair", .var pairName],
-          .expression
-            [.symbol "let",
-              .var tailName,
-              .expression [.symbol "second-from-pair", .var pairName],
-              .expression
-                [.symbol "unify",
-                  appendSuffixHeadBinder (.var pairName),
-                  prefixAtom,
-                  buildAppendSuffixLetExtension rest (.var tailName) binders tailVar translatedBody,
-                  .symbol "Empty"]]]) := by
-    exact pureTranslatable_expr "let"
-      [appendSuffixHeadBinder (.var pairName),
-        .expression [.symbol "first-from-pair", .var pairName],
-        .expression
-          [.symbol "let",
-            .var tailName,
-            .expression [.symbol "second-from-pair", .var pairName],
-            .expression
-              [.symbol "unify",
-                appendSuffixHeadBinder (.var pairName),
-                prefixAtom,
-                buildAppendSuffixLetExtension rest (.var tailName) binders tailVar translatedBody,
-                .symbol "Empty"]]]
-      (by decide) (by decide) (by
-        intro a ha
-        simp at ha
-        rcases ha with rfl | rfl | rfl
-        · exact hhead
-        · exact hfirst
-        · exact hletTail)
-  exact pureTranslatable_expr "chain"
-    [.expression [.symbol "decons-atom", actual],
-      .var pairName,
-      .expression
-        [.symbol "let",
-          appendSuffixHeadBinder (.var pairName),
-          .expression [.symbol "first-from-pair", .var pairName],
-          .expression
-            [.symbol "let",
-              .var tailName,
-              .expression [.symbol "second-from-pair", .var pairName],
-              .expression
-                [.symbol "unify",
-                  appendSuffixHeadBinder (.var pairName),
-                  prefixAtom,
-                  buildAppendSuffixLetExtension rest (.var tailName) binders tailVar translatedBody,
-                  .symbol "Empty"]]]]
-    (by decide) (by decide) (by
-      intro a ha
-      simp at ha
-      rcases ha with rfl | rfl | rfl
-      · exact hdecons
-      · exact hpair
-      · exact hletHead)
+        (List.cons (.var pairName, .var tailName) binders) tailVar translatedBody) :=
+  pureTranslatable_appendSuffixStep prefixAtom actual
+    (buildAppendSuffixLetExtension rest (.var tailName) binders tailVar translatedBody)
+    pairName tailName hprefix hactual hinner
 
 /-! ## Phase 2, Step 4: Symbol Passthrough -/
 
@@ -883,83 +593,39 @@ private theorem translated_assignments_find
   | nil => simp at hlookup
   | cons hd tl ih =>
       rcases hd with ⟨w, t⟩
-      cases hbeq : (v == w) with
-      | false =>
-          have hlookup' : List.lookup v tl = some a := by
-            simpa [List.lookup, hbeq] using hlookup
-          have hwv' : (w == v) = false := by
-            cases h : (w == v) with
-            | false => rfl
-            | true =>
-                have hvw : v = w := (beq_iff_eq.mp h).symm
-                have htrue : (v == w) = true := by exact beq_iff_eq.mpr hvw
-                simp [htrue] at hbeq
-          cases hat : atomToPattern t <;>
-            simpa [List.find?, hat, hwv'] using ih hlookup'
-      | true =>
-          have hvw : v = w := by exact beq_iff_eq.mp hbeq
-          subst hvw
-          simp [List.lookup] at hlookup
-          subst hlookup
-          simp [hpat]
+      by_cases hvw : v = w
+      · subst hvw; simp [List.lookup] at hlookup; subst hlookup; simp [hpat]
+      · have hvw' : (v == w) = false := beq_false_of_ne hvw
+        have hwv' : (w == v) = false := beq_false_of_ne (Ne.symm hvw)
+        have hlookup' : List.lookup v tl = some a := by simpa [List.lookup, hvw'] using hlookup
+        cases hat : atomToPattern t <;> simpa [List.find?, hat, hwv'] using ih hlookup'
 
 /-- A translated HE lookup yields the expected `applyBindings` result on a free variable. -/
 private theorem applyBindings_fvar_of_lookup
-    (b : Bindings)
-    (v : String) (a : Atom) (p : Pattern)
-    (hlookup : b.lookup v = some a)
-    (hpat : atomToPattern a = some p) :
+    (b : Bindings) (v : String) (a : Atom) (p : Pattern)
+    (hlookup : b.lookup v = some a) (hpat : atomToPattern a = some p) :
     applyBindings (heBindingsToOSLF b) (.fvar v) = p := by
   conv_lhs => rw [applyBindings.eq_def]
-  simp only [heBindingsToOSLF]
-  have hfind :
-      List.find? (fun x => x.1 == v)
-        (b.assignments.filterMap fun (w, t) => (atomToPattern t).map (w, ·)) =
-        some (v, p) := by
-    exact translated_assignments_find b.assignments v a p hlookup hpat
-  rw [List.find?_append]
-  rw [hfind]
-  simp
+  simp [heBindingsToOSLF, List.find?_append, translated_assignments_find b.assignments v a p hlookup hpat]
 
 /-- `atomToPattern` never produces a de Bruijn variable. -/
 private theorem atomToPattern_never_bvar (a : Atom) (n : Nat) :
     atomToPattern a ≠ some (.bvar n) := by
-  cases a with
-  | var name => simp [atomToPattern]
-  | symbol s => simp [atomToPattern]
-  | grounded g => simp [atomToPattern]
-  | expression es =>
-      cases es with
-      | nil => simp [atomToPattern]
-      | cons hd tl =>
-          cases hd with
-          | symbol s =>
-              unfold atomToPattern
-              split
-              · cases tl with
-                | nil => simp
-                | cons head tail =>
-                    cases tail with
-                    | nil =>
-                        cases hbody : atomToPattern head <;> simp [hbody]
-                    | cons hd tl => simp
-              · split
-                · cases tl with
-                  | nil => simp
-                  | cons head tail =>
-                      cases tail with
-                      | nil => simp
-                      | cons repl tail' =>
-                          cases tail' with
-                          | nil =>
-                              cases hbody : atomToPattern head <;>
-                                cases hrepl : atomToPattern repl <;>
-                                simp [hbody, hrepl]
-                          | cons hd tl => simp
-                · simp
-          | var name => simp [atomToPattern]
-          | grounded g => simp [atomToPattern]
-          | expression xs => simp [atomToPattern]
+  match a with
+  | .var _ | .symbol _ | .grounded _ | .expression []
+  | .expression (.var _ :: _) | .expression (.grounded _ :: _) | .expression (.expression _ :: _) =>
+      simp [atomToPattern]
+  | .expression (.symbol s :: tl) =>
+      unfold atomToPattern
+      split
+      · match tl with
+        | [head] => cases h : atomToPattern head <;> simp [h]
+        | [] | _ :: _ :: _ => simp
+      · split
+        · match tl with
+          | [head, repl] => cases h1 : atomToPattern head <;> cases h2 : atomToPattern repl <;> simp [h1, h2]
+          | [] | [_] | _ :: _ :: _ :: _ => simp
+        · simp
 
 /-! ## Substitution commutation
 
@@ -982,8 +648,7 @@ private theorem pureTranslatable_hmc_of_eq {a : Atom} {p : Pattern}
     (h : TwoSortTranslatable a) (hp : atomToPattern a = some p) :
     isMatchCorrectAux p = true := by
   obtain ⟨p', hp', hmc'⟩ := h
-  have : p = p' := Option.some.inj (hp ▸ hp')
-  rw [this]; exact hmc'
+  exact (Option.some.inj (hp ▸ hp')) ▸ hmc'
 
 /-! ### Step C: applyBindings equation lemma -/
 
@@ -1002,10 +667,10 @@ private theorem isMatchCorrectAux_of_mem_list
   induction ps with
   | nil => cases hp
   | cons q qs ih =>
-    simp only [isMatchCorrectListAux, Bool.and_eq_true] at h
-    cases hp with
-    | head _ => exact h.1
-    | tail _ hp' => exact ih h.2 hp'
+      simp only [isMatchCorrectListAux, Bool.and_eq_true] at h
+      cases hp with
+      | head _ => exact h.1
+      | tail _ hp' => exact ih h.2 hp'
 
 /-! ### Step E: filterMap length implies all Some -/
 
@@ -1014,21 +679,20 @@ theorem filterMap_length_eq_length_implies_some
     (hlen : (xs.filterMap f).length = xs.length) :
     ∀ x ∈ xs, ∃ y, f x = some y := by
   induction xs with
-  | nil => intro x hx; cases hx
+  | nil => intro _ hx; cases hx
   | cons a as ih =>
-    intro x hx
-    cases hfa : f a with
-    | none =>
-      simp [hfa] at hlen
-      have := List.length_filterMap_le f as
-      omega
-    | some y =>
-      have hlen' : (as.filterMap f).length = as.length := by
-        simp only [List.filterMap_cons, hfa, List.length_cons] at hlen
-        omega
-      cases hx with
-      | head _ => exact ⟨y, hfa⟩
-      | tail _ hx' => exact ih hlen' x hx'
+      intro x hx
+      cases hfa : f a with
+      | none =>
+          simp [hfa] at hlen
+          have := List.length_filterMap_le f as
+          omega
+      | some y =>
+          have hlen' : (as.filterMap f).length = as.length := by
+            simp only [List.filterMap_cons, hfa, List.length_cons] at hlen; omega
+          cases hx with
+          | head _ => exact ⟨y, hfa⟩
+          | tail _ hx' => exact ih hlen' x hx'
 
 /-! ### Step F: pure_expr_translation_shape -/
 
@@ -1040,41 +704,24 @@ private theorem pure_expr_translation_shape
     ∃ patArgs, p = .apply c patArgs ∧
       patArgs = args.filterMap atomToPattern ∧
       patArgs.length = args.length := by
-  by_cases hlam : c = "λ"
-  · subst hlam
-    unfold atomToPattern at hpat
-    simp only [beq_self_eq_true, ↓reduceIte] at hpat
-    cases args with
-    | nil => simp at hpat
-    | cons body rest =>
-      cases rest with
-      | nil =>
+  unfold atomToPattern at hpat
+  split at hpat
+  · match args with
+    | [body] =>
         cases hbody : atomToPattern body <;> simp [hbody] at hpat
         subst hpat; simp [isMatchCorrectAux] at hmc
-      | cons _ _ => simp at hpat
-  · by_cases hsubst : c = "subst"
-    · subst hsubst
-      unfold atomToPattern at hpat
-      simp only [beq_iff_eq, show "subst" ≠ "λ" by decide, ↓reduceIte, beq_self_eq_true] at hpat
-      cases args with
-      | nil => simp at hpat
-      | cons body rest =>
-        cases rest with
-        | nil => simp at hpat
-        | cons repl tail =>
-          cases tail with
-          | nil =>
-            cases hbody : atomToPattern body <;>
-              cases hrepl : atomToPattern repl <;>
-              simp [hbody, hrepl] at hpat
-            subst hpat; simp [isMatchCorrectAux] at hmc
-          | cons _ _ => simp at hpat
-    · unfold atomToPattern at hpat
-      simp only [beq_iff_eq, hlam, ↓reduceIte, hsubst] at hpat
+    | [] | _ :: _ :: _ => simp at hpat
+  · split at hpat
+    · match args with
+      | [body, repl] =>
+          cases hbody : atomToPattern body <;> cases hrepl : atomToPattern repl <;>
+            simp [hbody, hrepl] at hpat
+          subst hpat; simp [isMatchCorrectAux] at hmc
+      | [] | [_] | _ :: _ :: _ :: _ => simp at hpat
+    · dsimp only at hpat
       split at hpat
-      · rename_i hlen
-        injection hpat with hp; subst hp
-        exact ⟨args.filterMap atomToPattern, rfl, rfl, hlen⟩
+      · rename_i hlen; injection hpat with hp; subst hp
+        exact ⟨args.filterMap atomToPattern, rfl, rfl, beq_iff_eq.mp hlen⟩
       · simp at hpat
 
 /-! ### Step G: pure_args_of_expr_translation -/
@@ -1085,15 +732,11 @@ private theorem pure_args_of_expr_translation
     (hpat : atomToPattern (.expression (.symbol c :: args)) = some p)
     (hmc : isMatchCorrectAux p = true) :
     ∀ a ∈ args, TwoSortTranslatable a := by
-  obtain ⟨patArgs, hpEq, hfm, hlen⟩ := pure_expr_translation_shape c args p hpat hmc
-  subst hpEq
-  have hlistmc : isMatchCorrectListAux patArgs = true := by
-    simpa [isMatchCorrectAux] using hmc
+  obtain ⟨patArgs, rfl, hfm, hlen⟩ := pure_expr_translation_shape c args p hpat hmc
+  have hlistmc : isMatchCorrectListAux patArgs = true := by simpa [isMatchCorrectAux] using hmc
   intro a ha
-  have ⟨q, hq⟩ := filterMap_length_eq_length_implies_some atomToPattern args
-    (by rwa [← hfm]) a ha
-  exact ⟨q, hq, isMatchCorrectAux_of_mem_list hlistmc
-    (hfm ▸ List.mem_filterMap.mpr ⟨a, ha, hq⟩)⟩
+  have ⟨q, hq⟩ := filterMap_length_eq_length_implies_some atomToPattern args (by rwa [← hfm]) a ha
+  exact ⟨q, hq, isMatchCorrectAux_of_mem_list hlistmc (hfm ▸ List.mem_filterMap.mpr ⟨a, ha, hq⟩)⟩
 
 /-! ### Step H + simpleMatch_extends — now in BindingComposition.lean
 
@@ -1137,106 +780,60 @@ private theorem simpleMatch_applyBindings_all (fuel : Nat) :
         ∀ pl pa, atomToPattern lhs = some pl → atomToPattern target = some pa →
         applyBindings (heBindingsToOSLF qb') pl = pa := by
       intro lhs target b qb hmatch hl ha qb' hext pl pa hpl hpa
-      cases lhs with
-      | var v =>
+      match lhs with
+      | .var v =>
         simp [atomToPattern] at hpl; subst hpl
         cases hlookup : b.lookup v <;>
           simp [Mettapedia.Languages.MeTTa.HE.simpleMatch, hlookup] at hmatch
         · subst hmatch
-          have hlookup' : qb'.lookup v = some target :=
-            hext v target (Mettapedia.Languages.MeTTa.HE.lookup_assign_of_lookup_none b v target hlookup)
-          exact applyBindings_fvar_of_lookup qb' v target pa hlookup' hpa
-        · rename_i old; obtain ⟨hold, rfl⟩ := hmatch
-          subst hold
+          exact applyBindings_fvar_of_lookup qb' v target pa
+            (hext v target (Mettapedia.Languages.MeTTa.HE.lookup_assign_of_lookup_none b v target hlookup)) hpa
+        · rename_i old; obtain ⟨rfl, rfl⟩ := hmatch
           exact applyBindings_fvar_of_lookup qb' v old pa (hext v old hlookup) hpa
-      | symbol s =>
+      | .symbol s =>
         simp [atomToPattern] at hpl; subst hpl
         cases target with
         | symbol t =>
           simp [Mettapedia.Languages.MeTTa.HE.simpleMatch] at hmatch
-          obtain ⟨hst, rfl⟩ := hmatch
-          subst hst
+          obtain ⟨rfl, rfl⟩ := hmatch
           simp [atomToPattern] at hpa; subst hpa
           exact applyBindings_apply _ s []
         | _ => simp [Mettapedia.Languages.MeTTa.HE.simpleMatch] at hmatch
-      | grounded g => exfalso; obtain ⟨_, hp, _⟩ := hl; simp [atomToPattern] at hp
-      | expression es =>
-        cases es with
-        | nil =>
-          exfalso
-          obtain ⟨_, hp, _⟩ := hl
-          simp [atomToPattern] at hp
-        | cons hd args =>
-          cases hd with
-          | symbol c =>
-            cases target with
-            | expression ts =>
-              cases ts with
-              | nil =>
-                simp [Mettapedia.Languages.MeTTa.HE.simpleMatch] at hmatch
-              | cons thd targs =>
-                cases thd with
-                | symbol d =>
-                  simp [Mettapedia.Languages.MeTTa.HE.simpleMatch] at hmatch
-                  rcases hmatch with ⟨hlen, hmatch⟩
-                  simp [Mettapedia.Languages.MeTTa.HE.simpleMatch.simpleMatchList] at hmatch
-                  cases hsym : Mettapedia.Languages.MeTTa.HE.simpleMatch (.symbol c) (.symbol d) b n with
-                  | none =>
-                    simp [hsym] at hmatch
-                  | some b'' =>
-                    simp [hsym] at hmatch
-                    have hext_tail : HEBindingsExtends b'' qb :=
-                      (Mettapedia.Languages.MeTTa.HE.simpleMatch_extends n).2 args targs b'' qb hmatch
-                    have hext_head : HEBindingsExtends b'' qb' :=
-                      heExt_trans hext_tail hext
-                    have hheadComm :
-                        applyBindings (heBindingsToOSLF qb') (.apply c []) = (.apply d []) :=
-                      ih_match (.symbol c) (.symbol d) b b'' hsym
-                        (pureTranslatable_symbol c) (pureTranslatable_symbol d)
-                        qb' hext_head (.apply c []) (.apply d [])
-                        (by simp [atomToPattern]) (by simp [atomToPattern])
-                    have hheadEq : (.apply c [] : Pattern) = .apply d [] := by
-                      simpa [applyBindings_apply] using hheadComm
-                    cases hheadEq
-                    have hmc_l : isMatchCorrectAux pl = true :=
-                      pureTranslatable_hmc_of_eq hl hpl
-                    have hmc_a : isMatchCorrectAux pa = true :=
-                      pureTranslatable_hmc_of_eq ha hpa
-                    obtain ⟨pArgs, hplEq, hplFm, _⟩ :=
-                      pure_expr_translation_shape c args pl hpl hmc_l
-                    obtain ⟨tArgsP, hpaEq, hpaFm, _⟩ :=
-                      pure_expr_translation_shape c targs pa hpa hmc_a
-                    have hargsPure : ∀ a ∈ args, TwoSortTranslatable a :=
-                      pure_args_of_expr_translation c args pl hpl hmc_l
-                    have htargsPure : ∀ a ∈ targs, TwoSortTranslatable a :=
-                      pure_args_of_expr_translation c targs pa hpa hmc_a
-                    have htail :=
-                      ih_list args targs b'' qb hmatch hargsPure htargsPure qb' hext
-                    rw [hplEq, hpaEq, applyBindings_apply]
-                    simpa [hplFm, hpaFm] using htail
-                | var _ =>
-                  exfalso
-                  simp [atomToPattern] at hpa
-                | grounded _ =>
-                  exfalso
-                  simp [atomToPattern] at hpa
-                | expression _ =>
-                  exfalso
-                  simp [atomToPattern] at hpa
-            | _ =>
-              simp [Mettapedia.Languages.MeTTa.HE.simpleMatch] at hmatch
-          | var _ =>
-            exfalso
-            obtain ⟨_, hp, _⟩ := hl
-            simp [atomToPattern] at hp
-          | grounded _ =>
-            exfalso
-            obtain ⟨_, hp, _⟩ := hl
-            simp [atomToPattern] at hp
-          | expression _ =>
-            exfalso
-            obtain ⟨_, hp, _⟩ := hl
-            simp [atomToPattern] at hp
+      | .grounded _ | .expression [] | .expression (.var _ :: _)
+      | .expression (.grounded _ :: _) | .expression (.expression _ :: _) =>
+        obtain ⟨_, hp, _⟩ := hl; simp [atomToPattern] at hp
+      | .expression (.symbol c :: args) =>
+        match target with
+        | .expression (.symbol d :: targs) =>
+          simp [Mettapedia.Languages.MeTTa.HE.simpleMatch] at hmatch
+          rcases hmatch with ⟨_, hmatch⟩
+          simp [Mettapedia.Languages.MeTTa.HE.simpleMatch.simpleMatchList] at hmatch
+          cases hsym : Mettapedia.Languages.MeTTa.HE.simpleMatch (.symbol c) (.symbol d) b n with
+          | none => simp [hsym] at hmatch
+          | some b'' =>
+            simp [hsym] at hmatch
+            have hext_head : HEBindingsExtends b'' qb' :=
+              heExt_trans ((Mettapedia.Languages.MeTTa.HE.simpleMatch_extends n).2 args targs b'' qb hmatch) hext
+            have hheadEq : (.apply c [] : Pattern) = .apply d [] := by
+              simpa [applyBindings_apply] using
+                ih_match (.symbol c) (.symbol d) b b'' hsym
+                  (pureTranslatable_symbol c) (pureTranslatable_symbol d)
+                  qb' hext_head (.apply c []) (.apply d [])
+                  (by simp [atomToPattern]) (by simp [atomToPattern])
+            cases hheadEq
+            have hmc_l := pureTranslatable_hmc_of_eq hl hpl
+            have hmc_a := pureTranslatable_hmc_of_eq ha hpa
+            obtain ⟨_, hplEq, hplFm, _⟩ := pure_expr_translation_shape c args pl hpl hmc_l
+            obtain ⟨_, hpaEq, hpaFm, _⟩ := pure_expr_translation_shape c targs pa hpa hmc_a
+            have htail := ih_list args targs b'' qb hmatch
+              (pure_args_of_expr_translation c args pl hpl hmc_l)
+              (pure_args_of_expr_translation c targs pa hpa hmc_a) qb' hext
+            rw [hplEq, hpaEq, applyBindings_apply]
+            simpa [hplFm, hpaFm] using htail
+        | .expression (.var _ :: _) | .expression (.grounded _ :: _) | .expression (.expression _ :: _) =>
+          simp [atomToPattern] at hpa
+        | .expression [] | .var _ | .symbol _ | .grounded _ =>
+          simp [Mettapedia.Languages.MeTTa.HE.simpleMatch] at hmatch
     have hlist : ∀ ps ts b qb,
         Mettapedia.Languages.MeTTa.HE.simpleMatch.simpleMatchList ps ts b (n + 1) = some qb →
         (∀ a ∈ ps, TwoSortTranslatable a) → (∀ a ∈ ts, TwoSortTranslatable a) →
@@ -1247,8 +844,7 @@ private theorem simpleMatch_applyBindings_all (fuel : Nat) :
       induction ps' with
       | nil =>
         intro ts' b' qb' h' _ _ _ _
-        cases ts' <;>
-          simp [Mettapedia.Languages.MeTTa.HE.simpleMatch.simpleMatchList] at h'
+        cases ts' <;> simp [Mettapedia.Languages.MeTTa.HE.simpleMatch.simpleMatchList] at h'
         subst h'; simp
       | cons p' ps' ihps =>
         intro ts' b' qb' h' hps hts qb'' hext'
@@ -1260,20 +856,13 @@ private theorem simpleMatch_applyBindings_all (fuel : Nat) :
           | none => simp [hhd] at h'
           | some b'' =>
             simp [hhd] at h'
-            have hpP := hps p' (.head _)
-            have htP := hts t' (.head _)
-            obtain ⟨pp, hpp, hmc_pp⟩ := hpP
-            obtain ⟨pt, hpt, hmc_pt⟩ := htP
-            have hext_tail : HEBindingsExtends b'' qb' :=
-              (Mettapedia.Languages.MeTTa.HE.simpleMatch_extends (n + 1)).2 ps' ts' b'' qb' h'
-            have hhead :=
-              hpat p' t' b' b'' hhd ⟨pp, hpp, hmc_pp⟩ ⟨pt, hpt, hmc_pt⟩
-                qb'' (heExt_trans hext_tail hext') pp pt hpp hpt
-            have htail :=
-              ihps ts' b'' qb' h'
-                (fun a ha => hps a (.tail _ ha))
-                (fun a ha => hts a (.tail _ ha))
-                qb'' hext'
+            obtain ⟨pp, hpp, hmc_pp⟩ := hps p' (.head _)
+            obtain ⟨pt, hpt, hmc_pt⟩ := hts t' (.head _)
+            have hext_tail := (Mettapedia.Languages.MeTTa.HE.simpleMatch_extends (n + 1)).2 ps' ts' b'' qb' h'
+            have hhead := hpat p' t' b' b'' hhd ⟨pp, hpp, hmc_pp⟩ ⟨pt, hpt, hmc_pt⟩
+              qb'' (heExt_trans hext_tail hext') pp pt hpp hpt
+            have htail := ihps ts' b'' qb' h'
+              (fun a ha => hps a (.tail _ ha)) (fun a ha => hts a (.tail _ ha)) qb'' hext'
             simp [hpp, hpt, hhead, htail]
     exact ⟨hpat, hlist⟩
 
@@ -1505,11 +1094,16 @@ inductive Value (program : Program) : Atom → (scope : List String := []) → P
       ConstructorHead program head → (∀ argument ∈ arguments, Value program argument scope) →
       Value program (.expression (.symbol head :: arguments)) scope
 
+private theorem OrdinaryHead.not_error {head : String} (ordinary : OrdinaryHead head) : head ≠ "Error" :=
+  fun same => ordinary.2.2 (by simp [same])
+
+private theorem OrdinaryHead.not_empty {head : String} (ordinary : OrdinaryHead head) : head ≠ "Empty" :=
+  fun same => ordinary.2.2 (by simp [same])
+
 /-- A bare name is data even when its applied form has defining equations. -/
 theorem OrdinaryHead.symbol_value {program : Program} {head : String} {scope : List String}
     (ordinary : OrdinaryHead head) : Value program (.symbol head) scope :=
-  .symbol head (fun same => ordinary.2.2 (by simp [same]))
-    (fun same => ordinary.2.2 (by simp [same]))
+  .symbol head ordinary.not_empty (fun same => ordinary.2.2 (by simp [same]))
 
 theorem DefinedHead.not_constructor_value {program : Program} {head : String}
     (defined : DefinedHead program head) (arguments : List Atom) (scope : List String) :
@@ -2730,6 +2324,9 @@ theorem PassiveEnvironment.weaken {program : Program} {scope targetScope : List 
     PassiveEnvironment program targetScope environment :=
   fun row member => ⟨(passive row member).1.weaken included,(passive row member).2⟩
 
+private theorem OrdinaryHead.symbol_safe {head : String} (ordinary : OrdinaryHead head) :
+    NoErrorSymbol (.symbol head) := .symbol ordinary.not_error
+
 /-- First-hit lookup returns a stored passive capture or the original open
 variable. Names outside the admitted scope still introduce no error marker. -/
 theorem PassiveEnvironment.resolve {program : Program} {scope : List String}
@@ -2739,29 +2336,20 @@ theorem PassiveEnvironment.resolve {program : Program} {scope : List String}
       (∀ name, NoErrorSymbol (HE.Spec.Eval.Entry.Value.resolve environment name).erase) := by
   induction environment with
   | nil =>
-      constructor
-      · intro name member
-        simpa [HE.Spec.Eval.Entry.Value.resolve,List.lookup,HE.Spec.Eval.Entry.Value.erase] using
-          (Value.variable (program := program) member)
-      · intro name
-        simpa [HE.Spec.Eval.Entry.Value.resolve,List.lookup,HE.Spec.Eval.Entry.Value.erase] using
-          NoErrorSymbol.variable name
+      exact ⟨fun _ m => by simpa [HE.Spec.Eval.Entry.Value.resolve, List.lookup, HE.Spec.Eval.Entry.Value.erase] using Value.variable m,
+        fun n => by simpa [HE.Spec.Eval.Entry.Value.resolve, List.lookup, HE.Spec.Eval.Entry.Value.erase] using NoErrorSymbol.variable n⟩
   | cons row rest ih =>
-      have tail : PassiveEnvironment program scope rest :=
-        fun pair member => passive pair (List.mem_cons_of_mem row member)
-      obtain ⟨values,safe⟩ := ih tail
+      obtain ⟨values, safe⟩ := ih (fun pair m => passive pair (List.mem_cons_of_mem row m))
       have stored := passive row List.mem_cons_self
-      constructor
-      · intro name member
-        by_cases same : name = row.1
-        · simpa [HE.Spec.Eval.Entry.Value.resolve,List.lookup,same] using stored.1
-        · have different : (name == row.1) = false := by simp [same]
-          simpa [HE.Spec.Eval.Entry.Value.resolve,List.lookup,different] using values name member
-      · intro name
-        by_cases same : name = row.1
-        · simpa [HE.Spec.Eval.Entry.Value.resolve,List.lookup,same] using stored.2
-        · have different : (name == row.1) = false := by simp [same]
-          simpa [HE.Spec.Eval.Entry.Value.resolve,List.lookup,different] using safe name
+      refine ⟨fun name m => ?_, fun name => ?_⟩
+      · by_cases same : name = row.1
+        · simpa [HE.Spec.Eval.Entry.Value.resolve, List.lookup, same] using stored.1
+        · have hne : (name == row.1) = false := beq_false_of_ne same
+          simpa [HE.Spec.Eval.Entry.Value.resolve, List.lookup, hne] using values name m
+      · by_cases same : name = row.1
+        · simpa [HE.Spec.Eval.Entry.Value.resolve, List.lookup, same] using stored.2
+        · have hne : (name == row.1) = false := beq_false_of_ne same
+          simpa [HE.Spec.Eval.Entry.Value.resolve, List.lookup, hne] using safe name
 
 /-- Materialization preserves passive syntax under either rebuilding policy,
 including captures carrying held marks or still-open private variables. -/
@@ -2832,62 +2420,37 @@ private theorem passive_unification (program : Program) (scope : List String)
   let many := fun environment left right output (_ : UnifyListRel policy environment left right output) =>
     PassiveEnvironment program scope environment → (∀ value ∈ left, admitted value) →
       (∀ value ∈ right, admitted value) → PassiveEnvironment program scope output
-  have identical {environment left right} (same : left.erase = right.erase) :
-      applied environment left right environment (.identical same) := by
-    intro passive _left _right
-    exact passive
-  have bindLeft {environment name right}
-      (absent : name ∉ HE.Spec.Type.Presentation.TypeSubst.typeVars right.erase) :
-      applied environment (.var name) right (bind policy environment name right) (.bindLeft absent) := by
-    intro passive _left right
-    exact passive.bind policy name _ right.1 right.2
-  have bindRight {environment left name} (nonvar : ∀ other, left.erase ≠ .var other)
-      (absent : name ∉ HE.Spec.Type.Presentation.TypeSubst.typeVars left.erase) :
-      applied environment left (.var name) (bind policy environment name left) (.bindRight nonvar absent) := by
-    intro passive left _right
-    exact passive.bind policy name _ left.1 left.2
-  have expression {environment output left right earlier later}
-      (children : UnifyListRel policy environment left right output)
-      (ih : many environment left right output children) :
+  have hExpr : ∀ {environment output left right earlier later}
+      (children : UnifyListRel policy environment left right output),
+      many environment left right output children →
       applied environment (.expression earlier left) (.expression later right) output (.expression children) := by
-    intro passive leftValid rightValid
-    simp only [admitted,HE.Spec.Eval.Entry.Value.erase] at leftValid rightValid
-    apply ih passive
-    · intro value member
-      exact ⟨leftValid.1.children value.erase (List.mem_map_of_mem member),
-        leftValid.2.children value.erase (List.mem_map_of_mem member)⟩
-    · intro value member
-      exact ⟨rightValid.1.children value.erase (List.mem_map_of_mem member),
-        rightValid.2.children value.erase (List.mem_map_of_mem member)⟩
-  have materialized {environment output left right}
+    intro _ _ _ _ _ _ _ ih passive leftValid rightValid
+    simp only [admitted, HE.Spec.Eval.Entry.Value.erase] at leftValid rightValid
+    exact ih passive
+      (fun v m => ⟨leftValid.1.children v.erase (List.mem_map_of_mem m), leftValid.2.children v.erase (List.mem_map_of_mem m)⟩)
+      (fun v m => ⟨rightValid.1.children v.erase (List.mem_map_of_mem m), rightValid.2.children v.erase (List.mem_map_of_mem m)⟩)
+  have hMat : ∀ {environment output left right}
       (derived : AppliedUnifyRel policy environment
-        (substitute policy (resolve environment) left) (substitute policy (resolve environment) right) output)
-      (ih : applied environment _ _ output derived) :
-      ordinary environment left right output (.ordinary derived) := by
-    intro passive leftValid rightValid
-    exact ih passive (passive.substitute policy left leftValid.1 leftValid.2)
-      (passive.substitute policy right rightValid.1 rightValid.2)
-  have nil (environment) : many environment [] [] environment (.nil environment) := by
-    intro passive _left _right
-    exact passive
-  have cons {environment next output left right lefts rights}
-      (head : UnifyRel policy environment left right next)
-      (tail : UnifyListRel policy next lefts rights output)
-      (ih : ordinary environment left right next head) (it : many next lefts rights output tail) :
-      many environment (left :: lefts) (right :: rights) output (.cons head tail) := by
-    intro passive leftValid rightValid
-    exact it (ih passive (leftValid left List.mem_cons_self) (rightValid right List.mem_cons_self))
-      (fun value member => leftValid value (List.mem_cons_of_mem left member))
-      (fun value member => rightValid value (List.mem_cons_of_mem right member))
-  exact ⟨fun derived => AppliedUnifyRel.rec
-      (motive_1 := applied) (motive_2 := ordinary) (motive_3 := many)
-      identical bindLeft bindRight expression materialized nil cons derived,
-    fun derived => UnifyRel.rec
-      (motive_1 := applied) (motive_2 := ordinary) (motive_3 := many)
-      identical bindLeft bindRight expression materialized nil cons derived,
-    fun derived => UnifyListRel.rec
-      (motive_1 := applied) (motive_2 := ordinary) (motive_3 := many)
-      identical bindLeft bindRight expression materialized nil cons derived⟩
+        (substitute policy (resolve environment) left) (substitute policy (resolve environment) right) output),
+      applied environment _ _ output derived → ordinary environment left right output (.ordinary derived) :=
+    fun _ ih passive l r => ih passive (passive.substitute policy _ l.1 l.2) (passive.substitute policy _ r.1 r.2)
+  have hCons : ∀ {environment next output left right lefts rights}
+      (head : UnifyRel policy environment left right next) (tail : UnifyListRel policy next lefts rights output),
+      ordinary environment left right next head → many next lefts rights output tail →
+      many environment (left :: lefts) (right :: rights) output (.cons head tail) :=
+    fun _ _ ih it passive l r =>
+      it (ih passive (l _ List.mem_cons_self) (r _ List.mem_cons_self))
+        (fun v m => l v (List.mem_cons_of_mem _ m)) (fun v m => r v (List.mem_cons_of_mem _ m))
+  exact
+    ⟨fun d => AppliedUnifyRel.rec (motive_1 := applied) (motive_2 := ordinary) (motive_3 := many)
+        (fun _ p _ _ => p) (fun _ p _ r => p.bind policy _ _ r.1 r.2)
+        (fun _ _ p l _ => p.bind policy _ _ l.1 l.2) hExpr hMat (fun _ p _ _ => p) hCons d,
+      fun d => UnifyRel.rec (motive_1 := applied) (motive_2 := ordinary) (motive_3 := many)
+        (fun _ p _ _ => p) (fun _ p _ r => p.bind policy _ _ r.1 r.2)
+        (fun _ _ p l _ => p.bind policy _ _ l.1 l.2) hExpr hMat (fun _ p _ _ => p) hCons d,
+      fun d => UnifyListRel.rec (motive_1 := applied) (motive_2 := ordinary) (motive_3 := many)
+        (fun _ p _ _ => p) (fun _ p _ r => p.bind policy _ _ r.1 r.2)
+        (fun _ _ p l _ => p.bind policy _ _ l.1 l.2) hExpr hMat (fun _ p _ _ => p) hCons d⟩
 
 /-- Every reached child in structural matching preserves passive captures.
 The induction follows unifier transitions, including materialization and
@@ -3347,6 +2910,58 @@ private theorem Value.he_noninterpreted {program : Program} {allowed : List Stri
           (by simpa only [read,HE.Spec.Eval.Completed.rawLookup,HE.Spec.Type.rawTypeLookupRel] using types))
   | interpret => exact (simple rfl).elim
 
+/-- Shared success-priority witness for a list of passive, read-stable HE results:
+every result reads unchanged and is non-error, so success-priority keeps the entire list. -/
+private theorem data_success_priority {program : Program} {allowed : List String}
+    (policy : HE.Spec.Eval.Completed.Policy) {raw : List HE.Spec.Eval.Completed.Result}
+    (values : ∀ result ∈ raw, Value program result.1.erase allowed)
+    (readEq : ∀ result ∈ raw, result.2.read policy result.1 = result.1) :
+    Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel
+      (fun result : HE.Spec.Eval.Completed.Result => HE.isErrorAtom result.1.erase)
+      (raw.map (HE.Spec.Eval.Completed.readResult policy)) raw := by
+  have resultRead : raw.map (HE.Spec.Eval.Completed.readResult policy) = raw := by
+    conv_rhs => rw [← List.map_id raw]
+    exact List.map_congr_left fun r m => Prod.ext (readEq r m) rfl
+  have noError (result : HE.Spec.Eval.Completed.Result) (m : result ∈ raw) :
+      HE.isErrorAtom result.1.erase = false := (Bool.or_eq_false_iff.mp (values result m).boolean_clean).2
+  rw [resultRead]
+  cases raw with
+  | nil => exact .allErrors (by simp)
+  | cons first rest =>
+      have kept : (first :: rest).filter (fun r => !HE.isErrorAtom r.1.erase) = first :: rest :=
+        List.filter_eq_self.mpr fun r m => by simp only [noError r m, Bool.not_false]
+      simpa only [kept] using
+        Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel.successes
+          (isError := fun r : HE.Spec.Eval.Completed.Result => HE.isErrorAtom r.1.erase)
+          (raw := first :: rest) ⟨first, List.mem_cons_self, noError first List.mem_cons_self⟩
+
+/-- Closed passive results are automatically read-stable, so success-priority keeps them all. -/
+private theorem closed_data_success_priority {program : Program}
+    (policy : HE.Spec.Eval.Completed.Policy) {raw : List HE.Spec.Eval.Completed.Result}
+    (values : ∀ result ∈ raw, Value program result.1.erase) :
+    Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel
+      (fun result : HE.Spec.Eval.Completed.Result => HE.isErrorAtom result.1.erase)
+      (raw.map (HE.Spec.Eval.Completed.readResult policy)) raw :=
+  data_success_priority policy values fun r m =>
+    HE.Spec.Eval.Completed.Frame.read_variable_free policy r.2 r.1 (values r m).variable_free
+
+/-- Shared entry-interpretation witness for an active ordinary-headed expression that reads unchanged. -/
+private theorem ordinary_entry_interpret {head : String} (ordinary : OrdinaryHead head)
+    (arguments : List HE.Spec.Eval.Entry.Value) (policy : HE.Spec.Eval.Completed.Policy)
+    (frame : HE.Spec.Eval.Completed.Frame)
+    (read : frame.read policy (.expression .active (.symbol head :: arguments)) =
+      .expression .active (.symbol head :: arguments)) :
+    HE.Spec.Eval.Entry.Rel policy.reentry
+      (frame.read policy (.expression .active (.symbol head :: arguments))).status
+      (frame.read policy (.expression .active (.symbol head :: arguments))).erase
+      Atom.undefinedType .interpret := by
+  rw [read]
+  simp only [HE.Spec.Eval.Entry.Value.status, HE.Spec.Eval.Entry.Value.erase, List.map_cons]
+  exact HE.Spec.Eval.Entry.Rel.expression
+    (by simp [HE.Spec.Eval.IsEmptyOrErrorRel, HE.Spec.Eval.IsErrorRel, Atom.empty, ordinary.not_error])
+    (by simp [Atom.undefinedType, Atom.atomType, Atom.expressionType, Atom.variableType])
+    (Or.inr rfl)
+
 mutual
 /-- Passive, packet-safe data whose free variables are unassigned completes under HE without changing its
 syntax or frame. Every nested occurrence status and local policy is allowed;
@@ -3363,113 +2978,84 @@ theorem Value.he_completes_unassigned {program : Program} {allowed : List String
   match value with
   | .symbol name =>
       intro valid _safe frame live scope policy unassigned
-      obtain ⟨action,entered⟩ := HE.Spec.Eval.Entry.total policy.reentry .active (.symbol name) Atom.undefinedType
-      have simple : action ≠ .interpret := by intro same; subst action; cases entered
-      exact ⟨_,Value.he_noninterpreted _ valid frame live scope policy unassigned
-        (by simpa only [HE.Spec.Eval.Entry.Value.erase,HE.Spec.Eval.Entry.Value.status] using entered) simple,rfl⟩
+      obtain ⟨action, entered⟩ := HE.Spec.Eval.Entry.total policy.reentry .active (.symbol name) Atom.undefinedType
+      exact ⟨_, Value.he_noninterpreted _ valid frame live scope policy unassigned
+        (by simpa only [HE.Spec.Eval.Entry.Value.erase, HE.Spec.Eval.Entry.Value.status] using entered)
+        (by rintro rfl; cases entered), rfl⟩
   | .var name =>
       intro valid _safe frame live scope policy unassigned
-      have entered : HE.Spec.Eval.Entry.Rel policy.reentry .active (.var name)
-          Atom.undefinedType .deliver :=
-        .pass (by simp [HE.Spec.Eval.IsEmptyOrErrorRel,HE.Spec.Eval.IsErrorRel,Atom.empty])
+      have entered : HE.Spec.Eval.Entry.Rel policy.reentry .active (.var name) Atom.undefinedType .deliver :=
+        .pass (by simp [HE.Spec.Eval.IsEmptyOrErrorRel, HE.Spec.Eval.IsErrorRel, Atom.empty])
           (.variable name) (Or.inr (Or.inr rfl))
-      exact ⟨_,Value.he_noninterpreted _ valid frame live scope policy unassigned (action := .deliver)
-        (by simpa only [HE.Spec.Eval.Entry.Value.erase,HE.Spec.Eval.Entry.Value.status] using entered)
-        (by decide +kernel),rfl⟩
+      exact ⟨_, Value.he_noninterpreted _ valid frame live scope policy unassigned (action := .deliver)
+        (by simpa only [HE.Spec.Eval.Entry.Value.erase, HE.Spec.Eval.Entry.Value.status] using entered)
+        (by decide +kernel), rfl⟩
   | .grounded scalar =>
       intro valid _safe frame live scope policy unassigned
-      obtain ⟨action,entered⟩ := HE.Spec.Eval.Entry.total policy.reentry .active (.grounded scalar) Atom.undefinedType
-      have simple : action ≠ .interpret := by intro same; subst action; cases entered
-      exact ⟨_,Value.he_noninterpreted _ valid frame live scope policy unassigned
-        (by simpa only [HE.Spec.Eval.Entry.Value.erase,HE.Spec.Eval.Entry.Value.status] using entered) simple,rfl⟩
+      obtain ⟨action, entered⟩ := HE.Spec.Eval.Entry.total policy.reentry .active (.grounded scalar) Atom.undefinedType
+      exact ⟨_, Value.he_noninterpreted _ valid frame live scope policy unassigned
+        (by simpa only [HE.Spec.Eval.Entry.Value.erase, HE.Spec.Eval.Entry.Value.status] using entered)
+        (by rintro rfl; cases entered), rfl⟩
   | .expression readiness children =>
       intro valid safe frame live scope policy unassigned
       have read := unassigned.read_eq policy
-      obtain ⟨action,entered⟩ := HE.Spec.Eval.Entry.total policy.reentry readiness
+      obtain ⟨action, entered⟩ := HE.Spec.Eval.Entry.total policy.reentry readiness
         (.expression (children.map HE.Spec.Eval.Entry.Value.erase)) Atom.undefinedType
       by_cases simple : action ≠ .interpret
-      · refine ⟨_,Value.he_noninterpreted _ valid frame live scope policy unassigned ?_ simple,rfl⟩
-        simpa only [HE.Spec.Eval.Entry.Value.erase,HE.Spec.Eval.Entry.Value.status] using entered
+      · exact ⟨_, Value.he_noninterpreted _ valid frame live scope policy unassigned
+          (by simpa only [HE.Spec.Eval.Entry.Value.erase, HE.Spec.Eval.Entry.Value.status] using entered) simple, rfl⟩
       · have same : action = .interpret := Classical.not_not.mp simple
         subst action
-        have values : ∀ child ∈ children, Value program child.erase allowed := by
-          intro child member
-          exact (show Value program (.expression (children.map HE.Spec.Eval.Entry.Value.erase)) allowed by
-            simpa only [HE.Spec.Eval.Entry.Value.erase] using valid).children
-              child.erase (List.mem_map_of_mem member)
-        have safeValues : ∀ child ∈ children, NoErrorSymbol child.erase := by
-          intro child member
-          exact (show NoErrorSymbol (.expression (children.map HE.Spec.Eval.Entry.Value.erase)) by
-            simpa only [HE.Spec.Eval.Entry.Value.erase] using safe).children
-              child.erase (List.mem_map_of_mem member)
-        have childUnassigned : ∀ child ∈ children,
-            HE.Spec.Eval.Completed.FrameUnassignedOn frame child.erase := by
-          intro child member name used
-          apply unassigned name
-          simpa only [HE.Spec.Eval.Entry.Value.erase,HE.Spec.Type.Presentation.TypeSubst.typeVars] using
-            HE.Spec.Type.Presentation.Freshness.typeVars_mem_typeVarsList_of_mem
-              (List.mem_map_of_mem member) name used
-        obtain ⟨outputs,tuple,erased⟩ := values_he_tuple_unassigned children values safeValues
-          frame (Atom.undefinedType::live) scope policy childUnassigned
+        have values : ∀ child ∈ children, Value program child.erase allowed := fun child m =>
+          (show Value program (.expression (children.map HE.Spec.Eval.Entry.Value.erase)) allowed by
+            simpa only [HE.Spec.Eval.Entry.Value.erase] using valid).children _ (List.mem_map_of_mem m)
+        have safeValues : ∀ child ∈ children, NoErrorSymbol child.erase := fun child m =>
+          (show NoErrorSymbol (.expression (children.map HE.Spec.Eval.Entry.Value.erase)) by
+            simpa only [HE.Spec.Eval.Entry.Value.erase] using safe).children _ (List.mem_map_of_mem m)
+        have childUnassigned : ∀ child ∈ children, HE.Spec.Eval.Completed.FrameUnassignedOn frame child.erase :=
+          fun child m name used => unassigned name (by
+            simpa only [HE.Spec.Eval.Entry.Value.erase, HE.Spec.Type.Presentation.TypeSubst.typeVars] using
+              HE.Spec.Type.Presentation.Freshness.typeVars_mem_typeVarsList_of_mem (List.mem_map_of_mem m) name used)
+        obtain ⟨outputs, tuple, erased⟩ := values_he_tuple_unassigned children values safeValues
+          frame (Atom.undefinedType :: live) scope policy childUnassigned
         cases children with
         | nil => cases entered
         | cons operator arguments =>
-            obtain ⟨name,head,passive⟩ := Value.constructor_head
-              (by simpa only [HE.Spec.Eval.Entry.Value.erase,List.map_cons] using valid)
+            obtain ⟨name, head, passive⟩ := Value.constructor_head
+              (by simpa only [HE.Spec.Eval.Entry.Value.erase, List.map_cons] using valid)
             have outputErase : (HE.Spec.Eval.Entry.Value.expression .active outputs).erase =
-                (HE.Spec.Eval.Entry.Value.expression readiness (operator::arguments)).erase := by
+                (HE.Spec.Eval.Entry.Value.expression readiness (operator :: arguments)).erase := by
               simpa only [HE.Spec.Eval.Entry.Value.erase] using congrArg Atom.expression erased
-            have outputValue : Value program (HE.Spec.Eval.Entry.Value.expression .active outputs).erase allowed := by
-              rw [outputErase]
-              exact valid
+            have outputValue : Value program (HE.Spec.Eval.Entry.Value.expression .active outputs).erase allowed :=
+              outputErase ▸ valid
             have called : HE.Spec.Eval.Completed.CallRel space noForeign HE.Spec.Eval.Completed.rawLookup
                 live scope (.expression .active outputs) Atom.undefinedType frame
-                [(.expression .active outputs,frame)] (policy := policy) := by
-              apply HE.Spec.Eval.Completed.CallRel.absent
-              · exact fun failed => outputValue.not_stopped (Or.inr failed)
-              · rw [outputErase]
-                simpa only [HE.Spec.Eval.Entry.Value.erase,List.map_cons,head] using
-                  passive.1.he_non_grounded (arguments.map HE.Spec.Eval.Entry.Value.erase)
-              · rw [outputErase]
-                simpa only [HE.Spec.Eval.Entry.Value.erase,List.map_cons,head] using
-                  passive.he_frontier_empty (arguments.map HE.Spec.Eval.Entry.Value.erase)
-                    (Atom.undefinedType::live) frame.bindings
-            have outputUnassigned : HE.Spec.Eval.Completed.FrameUnassignedOn frame
-                (HE.Spec.Eval.Entry.Value.expression .active outputs).erase := by
-              rw [outputErase]
-              exact unassigned
-            have outputRead := outputUnassigned.read_eq policy
-            have priority : Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel
-                (fun result : HE.Spec.Eval.Completed.Result => HE.isErrorAtom result.1.erase)
-                ([((.expression .active outputs),frame)].map (HE.Spec.Eval.Completed.readResult policy))
-                [((.expression .active outputs),frame)] := by
-              have noError : HE.isErrorAtom (HE.Spec.Eval.Entry.Value.expression .active outputs).erase = false := by
-                have clean := outputValue.boolean_clean
-                simp only [HE.isEmptyOrError,Bool.or_eq_false_iff] at clean
-                exact clean.2
-              simpa [HE.Spec.Eval.Completed.readResult,outputRead,noError] using
-                (Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel.successes
-                  (isError := fun result : HE.Spec.Eval.Completed.Result => HE.isErrorAtom result.1.erase)
-                  (raw := [((.expression .active outputs),frame)])
-                  ⟨((.expression .active outputs),frame),by simp,noError⟩)
+                [(.expression .active outputs, frame)] (policy := policy) :=
+              .absent (fun failed => outputValue.not_stopped (Or.inr failed))
+                (by rw [outputErase]; simpa only [HE.Spec.Eval.Entry.Value.erase, List.map_cons, head] using
+                      passive.1.he_non_grounded (arguments.map HE.Spec.Eval.Entry.Value.erase))
+                (by rw [outputErase]; simpa only [HE.Spec.Eval.Entry.Value.erase, List.map_cons, head] using
+                      passive.he_frontier_empty (arguments.map HE.Spec.Eval.Entry.Value.erase)
+                        (Atom.undefinedType :: live) frame.bindings)
+            have outputRead := (show HE.Spec.Eval.Completed.FrameUnassignedOn frame
+              (HE.Spec.Eval.Entry.Value.expression .active outputs).erase from outputErase ▸ unassigned).read_eq policy
+            have priority := data_success_priority policy (raw := [(.expression .active outputs, frame)])
+              (by simpa using outputValue) (by simpa using outputRead)
             have complete := HE.Spec.Eval.Completed.AtomRel.tuple
               (space := space) (dispatch := noForeign) (lookup := HE.Spec.Eval.Completed.rawLookup)
-              (live := live) (scope := scope) (value := .expression readiness (operator::arguments))
+              (live := live) (scope := scope) (value := .expression readiness (operator :: arguments))
               (expected := Atom.undefinedType) (frame := frame) (readiness := readiness)
               (operator := operator) (arguments := arguments) (policy := policy)
-              (by simpa only [read,HE.Spec.Eval.Entry.Value.erase,HE.Spec.Eval.Entry.Value.status,List.map_cons] using entered)
-              read (by
-                rw [head]
-                exact (HE.Spec.Type.StorageTypesRel.symbolUndefined (equationSpace.no_annotations _ _)).occurrences)
-              tuple (by
-                simpa only [List.append_nil] using
-                  (HE.Spec.Eval.Completed.CallsRel.cons (children := [((.expression .active outputs),frame)])
-                    (rest := []) called .nil)) priority
-            refine ⟨HE.Spec.Eval.Entry.Value.publish policy.marking
-              (HE.Spec.Eval.Entry.Value.expression readiness (operator::arguments)).erase
-              frame.source (.expression .active outputs),?_,?_⟩
-            · simpa only [List.map_cons,List.map_nil,HE.Spec.Eval.Completed.publishResult,read] using complete
-            · simpa only [HE.Spec.Eval.Entry.Value.erase_publish] using outputErase
+              (by simpa only [read, HE.Spec.Eval.Entry.Value.erase, HE.Spec.Eval.Entry.Value.status, List.map_cons] using entered)
+              read (by rw [head]; exact (HE.Spec.Type.StorageTypesRel.symbolUndefined (equationSpace.no_annotations _ _)).occurrences)
+              tuple (by simpa only [List.append_nil] using
+                HE.Spec.Eval.Completed.CallsRel.cons (children := [(.expression .active outputs, frame)]) (rest := []) called .nil)
+              priority
+            exact ⟨HE.Spec.Eval.Entry.Value.publish policy.marking
+              (HE.Spec.Eval.Entry.Value.expression readiness (operator :: arguments)).erase
+              frame.source (.expression .active outputs),
+              by simpa only [List.map_cons, List.map_nil, HE.Spec.Eval.Completed.publishResult, read] using complete,
+              by simpa only [HE.Spec.Eval.Entry.Value.erase_publish] using outputErase⟩
 termination_by sizeOf value
 decreasing_by all_goals simp_wf
 
@@ -4108,49 +3694,12 @@ theorem expression_complete {program : Program} {head : String}
       (.expression .active (.symbol head::arguments)) Atom.undefinedType frame
       (raw.map (publishResult policy (.expression (.symbol head::arguments.map HE.Spec.Eval.Entry.Value.erase))))
       (policy := policy) := by
-  let input : HE.Spec.Eval.Entry.Value := .expression .active (.symbol head::arguments)
   have read := closed.read_closed policy frame
-  have resultRead : raw.map (readResult policy) = raw := by
-    calc
-      _ = raw.map id := by
-        apply List.map_congr_left
-        intro result member
-        exact Prod.ext (HE.Spec.Eval.Completed.Frame.read_variable_free policy result.2 result.1
-          (safe result member).1.variable_free) rfl
-      _ = raw := List.map_id _
-  have noError (result : Result) (member : result ∈ raw) : HE.isErrorAtom result.1.erase = false := by
-    have clean := (safe result member).1.boolean_clean
-    simp only [HE.isEmptyOrError,Bool.or_eq_false_iff] at clean
-    exact clean.2
-  have priority : Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel
-      (fun result : Result => HE.isErrorAtom result.1.erase) (raw.map (readResult policy)) raw := by
-    rw [resultRead]
-    cases raw with
-    | nil => exact .allErrors (by simp)
-    | cons first rest =>
-        have filter : (first::rest).filter (fun result => !HE.isErrorAtom result.1.erase) = first::rest := by
-          apply List.filter_eq_self.mpr
-          intro result member
-          simp only [noError result member,Bool.not_false]
-        simpa only [filter] using
-          (Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel.successes
-            (isError := fun result : Result => HE.isErrorAtom result.1.erase)
-            (raw := first::rest) ⟨first,List.mem_cons_self,noError first List.mem_cons_self⟩)
-  have headClean : head ≠ "Error" := fun same => ordinary.2.2 (by simp [same])
-  have entered : HE.Spec.Eval.Entry.Rel policy.reentry (frame.read policy input).status
-      (frame.read policy input).erase Atom.undefinedType .interpret := by
-    rw [read]
-    simp only [HE.Spec.Eval.Entry.Value.status,HE.Spec.Eval.Entry.Value.erase,List.map_cons]
-    apply HE.Spec.Eval.Entry.Rel.expression
-    · simp [HE.Spec.Eval.IsEmptyOrErrorRel,
-        HE.Spec.Eval.IsErrorRel,Atom.empty,headClean]
-    · simp [Atom.undefinedType,Atom.atomType,Atom.expressionType,Atom.variableType]
-    · exact Or.inr rfl
-  simpa only [read,input,HE.Spec.Eval.Entry.Value.erase,List.map_cons] using
-    (AtomRel.tuple entered read
-      (by simpa only [HE.Spec.Eval.Entry.Value.erase,Multiset.coe_singleton] using
+  simpa only [read, HE.Spec.Eval.Entry.Value.erase, List.map_cons] using
+    AtomRel.tuple (ordinary_entry_interpret ordinary arguments policy frame read) read
+      (by simpa only [HE.Spec.Eval.Entry.Value.erase, Multiset.coe_singleton] using
         (HE.Spec.Type.StorageTypesRel.symbolUndefined (equationSpace.no_annotations program (.symbol head))).occurrences)
-      tuple calls priority)
+      tuple calls (closed_data_success_priority policy fun r m => (safe r m).1)
 
 theorem assemblePrefix_empty {program : Program} (values : List HE.Spec.Eval.Entry.Value)
     (safe : ∀ value ∈ values, Value program value.erase ∧ NoErrorSymbol value.erase)
@@ -4267,6 +3816,45 @@ theorem prepend_symbol_tuple {program : Program} {head : String} (ordinary : Ord
             (by simpa only [HE.Spec.Eval.Entry.Value.erase] using value.not_stopped)
             (by simpa only [HE.Spec.Eval.Entry.Value.erase] using tuple) TupleBranchesRel.nil))
 
+private theorem active_expression_view {program : Program} {bindings : MORK.Subst}
+    {head : String} {arguments : List Atom} {input : HE.Spec.Eval.Entry.Value}
+    (code : CodeRel program [] input) (passive : ¬ Value program input.erase)
+    (image : input.erase = MORK.applySubst bindings (.expression (.symbol head :: arguments))) :
+    ∃ annotated, input = .expression .active (.symbol head :: annotated) ∧
+      annotated.map HE.Spec.Eval.Entry.Value.erase = arguments.map (MORK.applySubst bindings) := by
+  have view : input.erase = .expression (.symbol head :: arguments.map (MORK.applySubst bindings)) := by
+    simpa only [MORK.applySubst, MORK.applySubst.applySubstList, substitution_list] using image
+  obtain ⟨readiness, annotated, rfl, represented⟩ := expression_view input view
+  have active := code.active_of_not_value passive
+  simp only [HE.Spec.Eval.Entry.Value.status] at active
+  subst readiness
+  exact ⟨annotated, rfl, represented⟩
+
+private theorem ordinary_singleton_safe {program : Program} {head : String} (ordinary : OrdinaryHead head) :
+    ∀ value ∈ [HE.Spec.Eval.Entry.Value.symbol head], Value program value.erase ∧ NoErrorSymbol value.erase := by
+  intro value m; obtain rfl := List.mem_singleton.mp m
+  simp only [HE.Spec.Eval.Entry.Value.erase]
+  exact ⟨ordinary.symbol_value, ordinary.symbol_safe⟩
+
+private theorem extended_prefix_data {program : Program} {target : Target} {values : List Atom}
+    {prefixValues : List HE.Spec.Eval.Entry.Value} {head : Result}
+    (prefixImage : prefixValues.map HE.Spec.Eval.Entry.Value.erase = invocationAtoms target values)
+    (prefixSafe : ∀ value ∈ prefixValues, Value program value.erase ∧ NoErrorSymbol value.erase)
+    (headData : SafeResult program head) :
+    (prefixValues ++ [head.1]).map HE.Spec.Eval.Entry.Value.erase = invocationAtoms target (values ++ [head.1.erase]) ∧
+      ∀ value ∈ prefixValues ++ [head.1], Value program value.erase ∧ NoErrorSymbol value.erase :=
+  ⟨by rw [List.map_append, List.map_cons, List.map_nil, prefixImage, invocationAtoms_snoc],
+   fun v m => (List.mem_append.mp m).elim (prefixSafe v) fun m => (List.mem_singleton.mp m) ▸ headData⟩
+
+private theorem invocation_selected_data {program : Program} {head : String} {values : List Atom}
+    {prefixValues : List HE.Spec.Eval.Entry.Value}
+    (image : prefixValues.map HE.Spec.Eval.Entry.Value.erase = .symbol head :: values)
+    (safe : ∀ value ∈ prefixValues, Value program value.erase ∧ NoErrorSymbol value.erase) :
+    ∀ value ∈ values, Value program value ∧ NoErrorSymbol value := by
+  intro value m
+  obtain ⟨entry, present, rfl⟩ := List.mem_map.mp (image.symm ▸ List.mem_cons_of_mem _ m)
+  exact safe entry present
+
 mutual
 /-- Every admitted finite source completion constructs the entire HE batch.
 The induction follows the source tree, including recursive bodies and every
@@ -4281,64 +3869,41 @@ theorem he_evaluation {program : Program} {bindings : MORK.Subst} {expression : 
       results.map (fun result => result.1.erase) = answers ∧
       ∀ result ∈ results, SafeResult program result := by
   by_cases passive : Value program input.erase
-  · obtain ⟨output,completed,erased⟩ := Value.he_completes input passive code.safe frame live scope policy
-    have exactAnswers := source.passive_exact plain (by rw [←image]; exact passive)
-    refine ⟨[(output,frame)],completed,?_,?_⟩
-    · simpa only [List.map_cons,List.map_nil,erased,image] using exactAnswers.symm
-    · intro result member
-      obtain rfl := List.mem_singleton.mp member
-      exact ⟨by rw [erased]; exact passive,by rw [erased]; exact code.safe⟩
+  · obtain ⟨output, completed, erased⟩ := Value.he_completes input passive code.safe frame live scope policy
+    refine ⟨[(output, frame)], completed,
+      by simpa only [List.map_cons, List.map_nil, erased, image] using (source.passive_exact plain (image ▸ passive)).symm,
+      fun r m => by obtain rfl := List.mem_singleton.mp m; exact ⟨erased ▸ passive, erased ▸ code.safe⟩⟩
   · match source with
-    | .«variable» valid | .symbol valid => exact (passive (by rw [image]; exact valid)).elim
-    | .grounded scalar => exact (passive (by rw [image]; exact .grounded scalar)).elim
-    | .unit => exact (passive (by rw [image]; exact .unit)).elim
+    | .«variable» valid | .symbol valid => exact (passive (image ▸ valid)).elim
+    | .grounded scalar => exact (passive (image ▸ .grounded scalar)).elim
+    | .unit => exact (passive (image ▸ .unit)).elim
     | @Evaluation.constructor _ bindings head arguments answers constructor children =>
-        have view : input.erase = .expression (.symbol head::arguments.map (MORK.applySubst bindings)) := by
-          simpa only [MORK.applySubst,MORK.applySubst.applySubstList,substitution_list] using image
-        obtain ⟨readiness,annotated,same,represented⟩ := expression_view input view
-        subst input
-        have active := code.active_of_not_value passive
-        simp only [HE.Spec.Eval.Entry.Value.status] at active
-        subst readiness
-        obtain ⟨rows,raw,tuple,calls,erased,_packets,safe⟩ := he_arguments children programCode plain policy
-          (Atom.undefinedType::live) live scope frame (.symbol head::annotated) [] code.children
-          (by simpa only [List.map_cons,HE.Spec.Eval.Entry.Value.erase,MORK.applySubst] using congrArg (List.cons (.symbol head)) represented)
+        obtain ⟨annotated, rfl, represented⟩ := active_expression_view code passive image
+        obtain ⟨_, _, tuple, calls, erased, _, safe⟩ := he_arguments children programCode plain policy
+          (Atom.undefinedType :: live) live scope frame (.symbol head :: annotated) [] code.children
+          (by simpa only [List.map_cons, HE.Spec.Eval.Entry.Value.erase, MORK.applySubst] using
+            congrArg (List.cons (.symbol head)) represented)
           (by simp [invocationAtoms]) (by simp)
-        have completed := expression_complete constructor.1 annotated code policy live scope frame tuple
-          (by simpa only [assemblePrefix_nil,List.map_id] using calls) safe
-        refine ⟨_,completed,?_,?_⟩
-        · simpa only [List.map_map,Function.comp_def,HE.Spec.Eval.Completed.publishResult_erase] using erased
-        · intro result member
-          obtain ⟨before,present,rfl⟩ := List.mem_map.mp member
-          simpa only [SafeResult,HE.Spec.Eval.Completed.publishResult_erase] using safe before present
+        exact ⟨_, expression_complete constructor.1 annotated code policy live scope frame tuple
+            (by simpa only [assemblePrefix_nil, List.map_id] using calls) safe,
+          by simpa only [List.map_map, Function.comp_def, HE.Spec.Eval.Completed.publishResult_erase] using erased,
+          fun r m => by
+            obtain ⟨b, p, rfl⟩ := List.mem_map.mp m
+            simpa only [SafeResult, HE.Spec.Eval.Completed.publishResult_erase] using safe b p⟩
     | @Evaluation.call _ bindings head arguments answers defined children =>
-        have view : input.erase = .expression (.symbol head::arguments.map (MORK.applySubst bindings)) := by
-          simpa only [MORK.applySubst,MORK.applySubst.applySubstList,substitution_list] using image
-        obtain ⟨readiness,annotated,same,represented⟩ := expression_view input view
-        subst input
-        have active := code.active_of_not_value passive
-        simp only [HE.Spec.Eval.Entry.Value.status] at active
-        subst readiness
-        have prefixSafe : ∀ value ∈ [HE.Spec.Eval.Entry.Value.symbol head],
-            Value program value.erase ∧ NoErrorSymbol value.erase := by
-          intro value member
-          obtain rfl := List.mem_singleton.mp member
-          simp only [HE.Spec.Eval.Entry.Value.erase]
-          exact ⟨.symbol head (fun same => defined.1.2.2 (by simp [same]))
-            (fun same => defined.1.2.2 (by simp [same])),
-            .symbol (fun same => defined.1.2.2 (by simp [same]))⟩
-        obtain ⟨rows,raw,tuple,calls,erased,_packets,safe⟩ := he_arguments children programCode plain policy
-          (.symbol head::Atom.undefinedType::live) live scope frame annotated [.symbol head]
-          (fun value member => code.children value (List.mem_cons_of_mem _ member)) represented
-          (by simp only [List.map_cons,List.map_nil,HE.Spec.Eval.Entry.Value.erase,invocationAtoms]) prefixSafe
-        have whole := prepend_symbol_tuple defined.1 annotated policy (Atom.undefinedType::live) scope frame tuple
-        have completed := expression_complete defined.1 annotated code policy live scope frame whole
-          (by simpa only [assemblePrefix_singleton] using calls) safe
-        refine ⟨_,completed,?_,?_⟩
-        · simpa only [List.map_map,Function.comp_def,HE.Spec.Eval.Completed.publishResult_erase] using erased
-        · intro result member
-          obtain ⟨before,present,rfl⟩ := List.mem_map.mp member
-          simpa only [SafeResult,HE.Spec.Eval.Completed.publishResult_erase] using safe before present
+        obtain ⟨annotated, rfl, represented⟩ := active_expression_view code passive image
+        obtain ⟨_, _, tuple, calls, erased, _, safe⟩ := he_arguments children programCode plain policy
+          (.symbol head :: Atom.undefinedType :: live) live scope frame annotated [.symbol head]
+          (fun v m => code.children v (List.mem_cons_of_mem _ m)) represented
+          (by simp only [List.map_cons, List.map_nil, HE.Spec.Eval.Entry.Value.erase, invocationAtoms])
+          (ordinary_singleton_safe defined.1)
+        exact ⟨_, expression_complete defined.1 annotated code policy live scope frame
+            (prepend_symbol_tuple defined.1 annotated policy (Atom.undefinedType :: live) scope frame tuple)
+            (by simpa only [assemblePrefix_singleton] using calls) safe,
+          by simpa only [List.map_map, Function.comp_def, HE.Spec.Eval.Completed.publishResult_erase] using erased,
+          fun r m => by
+            obtain ⟨b, p, rfl⟩ := List.mem_map.mp m
+            simpa only [SafeResult, HE.Spec.Eval.Completed.publishResult_erase] using safe b p⟩
 termination_by structural source
 
 theorem he_arguments {program : Program} {bindings : MORK.Subst} {target : Target}
@@ -4360,32 +3925,30 @@ theorem he_arguments {program : Program} {bindings : MORK.Subst} {target : Targe
   | .done invoked =>
       have empty : annotated = [] := List.map_eq_nil_iff.mp image
       subst annotated
-      obtain ⟨raw,called,erased,safe⟩ := he_invocation invoked programCode plain policy callLive scope frame
+      obtain ⟨raw, called, erased, safe⟩ := he_invocation invoked programCode plain policy callLive scope frame
         prefixValues prefixImage prefixSafe
-      refine ⟨[ (.expression .active [],frame)],raw,.nil,?_,erased,?_,safe⟩
-      · simpa only [List.map_cons,List.map_nil,assemblePrefix_empty prefixValues prefixSafe frame,List.append_nil] using
-          (CallsRel.cons (children := raw) (rest := []) called CallsRel.nil)
-      · intro row member
-        obtain rfl := List.mem_singleton.mp member
-        exact ⟨[],rfl,by simp⟩
+      refine ⟨[(.expression .active [], frame)], raw, .nil, ?_, erased,
+        fun row m => by obtain rfl := List.mem_singleton.mp m; exact ⟨[], rfl, by simp⟩, safe⟩
+      simpa only [List.map_cons, List.map_nil, assemblePrefix_empty prefixValues prefixSafe frame, List.append_nil] using
+        (CallsRel.cons (children := raw) (rest := []) called CallsRel.nil)
   | .next _allowed first continued =>
       cases annotated with
-      | nil => simp only [List.map_nil,List.map_cons,List.nil_eq,List.cons_ne_nil] at image
+      | nil => simp only [List.map_nil, List.map_cons, List.nil_eq, List.cons_ne_nil] at image
       | cons head tail =>
           have images := List.cons.inj image
-          let headLive := if tail = [] then tupleLive else .expression (tail.map HE.Spec.Eval.Entry.Value.erase)::tupleLive
-          obtain ⟨heads,evaluated,headImage,headSafe⟩ := he_evaluation first programCode plain policy headLive scope frame
+          let headLive := if tail = [] then tupleLive else .expression (tail.map HE.Spec.Eval.Entry.Value.erase) :: tupleLive
+          obtain ⟨heads, evaluated, headImage, headSafe⟩ := he_evaluation first programCode plain policy headLive scope frame
             head (code head List.mem_cons_self) images.1
-          obtain ⟨rows,raw,branches,calls,erased,packets,safe⟩ := he_cases continued programCode plain policy
+          obtain ⟨rows, raw, branches, calls, erased, packets, safe⟩ := he_cases continued programCode plain policy
             tupleLive callLive scope tail prefixValues heads
             (fun value member => code value (List.mem_cons_of_mem _ member)) images.2 prefixImage prefixSafe headImage headSafe
-          refine ⟨rows,raw,?_,calls,erased,packets,safe⟩
+          refine ⟨rows, raw, ?_, calls, erased, packets, safe⟩
           cases tail with
           | nil =>
               rw [empty_tuple_branches branches (fun head member => (headSafe head member).1.not_stopped)]
-              exact .singleton (by simpa only [headLive,↓reduceIte] using evaluated)
-          | cons next rest =>
-              exact .cons (by simpa only [headLive,List.cons_ne_nil,↓reduceIte] using evaluated) branches
+              exact .singleton (by simpa only [headLive, ↓reduceIte] using evaluated)
+          | cons _ _ =>
+              exact .cons (by simpa only [headLive, List.cons_ne_nil, ↓reduceIte] using evaluated) branches
 termination_by structural source
 
 theorem he_cases {program : Program} {bindings : MORK.Subst} {target : Target}
@@ -4408,41 +3971,28 @@ theorem he_cases {program : Program} {bindings : MORK.Subst} {target : Target}
   match source with
   | .nil =>
       have empty : actual = [] := List.map_eq_nil_iff.mp headImage
-      subst actual
-      exact ⟨[],[],.nil,.nil,rfl,by simp,by simp⟩
+      subst actual; exact ⟨[], [], .nil, .nil, rfl, by simp, by simp⟩
   | .cons next remaining =>
       cases actual with
-      | nil => simp only [List.map_nil,List.nil_eq,List.cons_ne_nil] at headImage
+      | nil => simp only [List.map_nil, List.nil_eq, List.cons_ne_nil] at headImage
       | cons head tail =>
           have images := List.cons.inj headImage
           have headData := headSafe head List.mem_cons_self
-          have extendedImage : (prefixValues++[head.1]).map HE.Spec.Eval.Entry.Value.erase =
-              invocationAtoms target (values++[head.1.erase]) := by
-            rw [List.map_append,List.map_cons,List.map_nil,prefixImage,invocationAtoms_snoc]
-          have extendedSafe : ∀ value ∈ prefixValues++[head.1], Value program value.erase ∧ NoErrorSymbol value.erase := by
-            intro value member
-            rcases List.mem_append.mp member with member | member
-            · exact prefixSafe value member
-            · obtain rfl := List.mem_singleton.mp member; exact headData
-          obtain ⟨children,first,tuple,calls,firstImage,childPackets,firstSafe⟩ := he_arguments next programCode plain policy
-            (head.1.erase::tupleLive) callLive scope head.2 annotated (prefixValues++[head.1]) code image
+          obtain ⟨extendedImage, extendedSafe⟩ := extended_prefix_data prefixImage prefixSafe headData
+          obtain ⟨children, first, tuple, calls, firstImage, childPackets, firstSafe⟩ := he_arguments next programCode plain policy
+            (head.1.erase :: tupleLive) callLive scope head.2 annotated (prefixValues ++ [head.1]) code image
             (by simpa only [images.1] using extendedImage) extendedSafe
-          obtain ⟨rest,last,branches,restCalls,lastImage,restPackets,lastSafe⟩ := he_cases remaining programCode plain policy
+          obtain ⟨rest, last, branches, restCalls, lastImage, restPackets, lastSafe⟩ := he_cases remaining programCode plain policy
             tupleLive callLive scope annotated prefixValues tail code image prefixImage prefixSafe images.2
-            (fun result member => headSafe result (List.mem_cons_of_mem _ member))
-          refine ⟨children.map (tuplePrepend head.1)++rest,first++last,
-            .continuing headData.1.not_stopped tuple branches,?_,?_,?_,?_⟩
-          · simpa only [List.map_append,List.map_map,Function.comp_def,←assemblePrefix_snoc] using calls.append restCalls
-          · simp only [List.map_append,firstImage,lastImage]
-          · intro row member
-            rcases List.mem_append.mp member with member | member
-            · obtain ⟨child,present,rfl⟩ := List.mem_map.mp member
-              exact Packet.prepend headData (childPackets child present)
-            · exact restPackets row member
-          · intro result member
-            rcases List.mem_append.mp member with member | member
-            · exact firstSafe result member
-            · exact lastSafe result member
+            (fun r m => headSafe r (List.mem_cons_of_mem _ m))
+          refine ⟨children.map (tuplePrepend head.1) ++ rest, first ++ last,
+            .continuing headData.1.not_stopped tuple branches,
+            by simpa only [List.map_append, List.map_map, Function.comp_def, ← assemblePrefix_snoc] using calls.append restCalls,
+            by simp only [List.map_append, firstImage, lastImage],
+            fun row m => (List.mem_append.mp m).elim
+              (fun m => by obtain ⟨c, p, rfl⟩ := List.mem_map.mp m; exact Packet.prepend headData (childPackets c p))
+              (restPackets row),
+            fun r m => (List.mem_append.mp m).elim (firstSafe r) (lastSafe r)⟩
 termination_by structural source
 
 theorem he_invocation {program : Program} {bindings : MORK.Subst} {target : Target} {values answers : List Atom}
@@ -4457,63 +4007,42 @@ theorem he_invocation {program : Program} {bindings : MORK.Subst} {target : Targ
   match source with
   | .constructor valid =>
       have value : Value program (HE.Spec.Eval.Entry.Value.expression .active prefixValues).erase := by
-        simpa only [HE.Spec.Eval.Entry.Value.erase,image,invocationAtoms] using valid
+        simpa only [HE.Spec.Eval.Entry.Value.erase, image, invocationAtoms] using valid
       have noError : NoErrorSymbol (HE.Spec.Eval.Entry.Value.expression .active prefixValues).erase := by
         simp only [HE.Spec.Eval.Entry.Value.erase]
-        exact .expression (fun atom member => by
-          obtain ⟨entry,present,rfl⟩ := List.mem_map.mp member
-          exact (safe entry present).2)
+        exact .expression fun _ m => by obtain ⟨e, p, rfl⟩ := List.mem_map.mp m; exact (safe e p).2
       have call : CallRel (equationSpace program) noForeign HE.Spec.Eval.Completed.rawLookup live scope
           (.expression .active prefixValues) Atom.undefinedType frame
-          [(.expression .active prefixValues,frame)] (policy := policy) := by
+          [(.expression .active prefixValues, frame)] (policy := policy) := by
         cases prefixValues with
         | nil =>
-            apply CallRel.absent (fun failed => value.not_stopped (Or.inr failed))
-            · constructor
-              · rintro ⟨operator,values,_shape,executed⟩; exact executed
-              · simp [HE.Spec.Eval.Entry.Value.erase,HE.Spec.Eval.Minimal.embeddedInstruction]
-            · simpa only [HE.Spec.Eval.Entry.Value.erase,List.map_nil] using unit_frontier program (Atom.undefinedType::live) frame
+            exact .absent (fun failed => value.not_stopped (Or.inr failed))
+              ⟨fun ⟨_, _, _, ex⟩ => ex, by simp [HE.Spec.Eval.Entry.Value.erase, HE.Spec.Eval.Minimal.embeddedInstruction]⟩
+              (by simpa only [HE.Spec.Eval.Entry.Value.erase, List.map_nil] using unit_frontier program (Atom.undefinedType :: live) frame)
         | cons operator arguments =>
-            obtain ⟨name,head,constructor⟩ := (show Value program
-              (.expression ((operator::arguments).map HE.Spec.Eval.Entry.Value.erase)) from
+            obtain ⟨name, head, constructor⟩ := (show Value program
+              (.expression ((operator :: arguments).map HE.Spec.Eval.Entry.Value.erase)) from
                 by simpa only [HE.Spec.Eval.Entry.Value.erase] using value).constructor_head
-            apply CallRel.absent (fun failed => value.not_stopped (Or.inr failed))
-            · rw [HE.Spec.Eval.Entry.Value.erase,List.map_cons,head]
-              exact constructor.1.he_non_grounded _
-            · rw [HE.Spec.Eval.Entry.Value.erase,List.map_cons,head]
-              exact constructor.he_frontier_empty _ _ _
-      exact ⟨_,call,by simp only [List.map_cons,List.map_nil,HE.Spec.Eval.Entry.Value.erase,image,invocationAtoms],
-        fun result member => by obtain rfl := List.mem_singleton.mp member; exact ⟨value,noError⟩⟩
+            exact .absent (fun failed => value.not_stopped (Or.inr failed))
+              (by rw [HE.Spec.Eval.Entry.Value.erase, List.map_cons, head]; exact constructor.1.he_non_grounded _)
+              (by rw [HE.Spec.Eval.Entry.Value.erase, List.map_cons, head]; exact constructor.he_frontier_empty _ _ _)
+      exact ⟨_, call, by simp only [List.map_cons, List.map_nil, HE.Spec.Eval.Entry.Value.erase, image, invocationAtoms],
+        fun r m => by obtain rfl := List.mem_singleton.mp m; exact ⟨value, noError⟩⟩
   | @Invocation.equations _ bindings head values selected answers ordinary scan nonempty bodies =>
       have code : CodeRel program [] (.expression .active prefixValues) :=
         invocation_code ordinary (by simpa only [invocationAtoms] using image) safe
       have represented : (HE.Spec.Eval.Entry.Value.expression .active prefixValues).erase =
-          .expression (.symbol head::values) := by
-        simp only [HE.Spec.Eval.Entry.Value.erase,image,invocationAtoms]
-      obtain ⟨works,frontier,paired⟩ := scan.he_frontier (Atom.undefinedType::live) frame
-        (by rw [←represented]; exact code.closed_vars)
-        (by rw [←represented]; exact code.ground)
-      rw [←represented] at frontier paired
-      have selectedData : ∀ value ∈ values, Value program value ∧ NoErrorSymbol value := by
-        intro value member
-        have present : value ∈ prefixValues.map HE.Spec.Eval.Entry.Value.erase := by
-          rw [image]; exact List.mem_cons_of_mem _ member
-        obtain ⟨entry,entryPresent,same⟩ := List.mem_map.mp present
-        rw [←same]
-        exact safe entry entryPresent
-      obtain ⟨raw,completed,erased,resultSafe⟩ := he_bodies bodies programCode plain policy live scope frame
-        (.expression .active prefixValues) code.closed_vars frontier (fun _ member => member) paired
-        (scan.captured_values selectedData)
-      have worksNonempty : works ≠ [] := by
-        intro empty
-        rw [empty] at paired
-        exact nonempty (List.forall₂_nil_right_iff.mp paired)
-      refine ⟨raw,.equations ?_ ?_ frontier worksNonempty completed,erased,resultSafe⟩
-      · rw [represented]
-        have headClean : head ≠ "Error" := fun same => ordinary.2.2 (by simp [same])
-        simp [HE.Spec.Eval.IsErrorRel,headClean]
-      · rw [represented]
-        exact ordinary.he_non_grounded values
+          .expression (.symbol head :: values) := by
+        simp only [HE.Spec.Eval.Entry.Value.erase, image, invocationAtoms]
+      obtain ⟨works, frontier, paired⟩ := scan.he_frontier (Atom.undefinedType :: live) frame
+        (represented ▸ code.closed_vars) (represented ▸ code.ground)
+      rw [← represented] at frontier paired
+      obtain ⟨raw, completed, erased, resultSafe⟩ := he_bodies bodies programCode plain policy live scope frame
+        (.expression .active prefixValues) code.closed_vars frontier (fun _ m => m) paired
+        (scan.captured_values (invocation_selected_data (by simpa only [invocationAtoms] using image) safe))
+      have worksNonempty : works ≠ [] := fun empty => nonempty (List.forall₂_nil_right_iff.mp (empty ▸ paired))
+      exact ⟨raw, .equations (by rw [represented]; simp [HE.Spec.Eval.IsErrorRel, ordinary.not_error])
+        (by rw [represented]; exact ordinary.he_non_grounded values) frontier worksNonempty completed, erased, resultSafe⟩
 termination_by structural source
 
 theorem he_bodies {program : Program} {selected : List ClauseWork} {answers : List Atom}
@@ -4531,39 +4060,35 @@ theorem he_bodies {program : Program} {selected : List ClauseWork} {answers : Li
         original Atom.undefinedType frame works raw (policy := policy) ∧
       raw.map (fun result => result.1.erase) = answers ∧ ∀ result ∈ raw, SafeResult program result := by
   match source with
-  | .nil => cases paired; exact ⟨[],.nil,rfl,by simp⟩
+  | .nil => cases paired; exact ⟨[], .nil, rfl, by simp⟩
   | @Bodies.cons _ position bindings sourceBody selected children answers child remaining =>
-      let item : ClauseWork := (position,bindings,sourceBody)
+      let item : ClauseWork := (position, bindings, sourceBody)
       cases paired with
       | @cons _ work _ works related pairs =>
           have present := included work List.mem_cons_self
-          obtain ⟨matched,occurrence⟩ := frontier.occurrence present
+          obtain ⟨matched, occurrence⟩ := frontier.occurrence present
           have candidate : HE.Spec.Eval.Steps.UnifyCandidateRel original.erase work.pattern frame.bindings work.bindings :=
-            ⟨matched,occurrence.selected.2,occurrence.result.1⟩
-          obtain ⟨environment,unified,certified⟩ := HE.Spec.Eval.Entry.Value.UnifyRel.of_source_candidate
+            ⟨matched, occurrence.selected.2, occurrence.result.1⟩
+          obtain ⟨environment, unified, certified⟩ := HE.Spec.Eval.Entry.Value.UnifyRel.of_source_candidate
             (policy := policy.rebuilding) (left := original) (right := HE.Spec.Eval.Entry.Value.ofAtom work.pattern)
             frame.certified (by simpa only [HE.Spec.Eval.Entry.Value.erase_ofAtom] using candidate)
-          let after : HE.Spec.Eval.Completed.Frame := ⟨work.bindings,environment,certified⟩
+          let after : HE.Spec.Eval.Completed.Frame := ⟨work.bindings, environment, certified⟩
           let body := after.read policy (HE.Spec.Eval.Entry.Value.ofAtom work.body)
-          have bodyCode : CodeRel program [] body := related.body_code programCode frontier present closed
-            (captured item List.mem_cons_self) after rfl policy
+          have bodyCode := related.body_code programCode frontier present closed (captured item List.mem_cons_self) after rfl policy
           have bodyImage : body.erase = MORK.applySubst item.2.1 item.2.2 := by
             simpa only [related.2.1] using frontier_body_read frontier present item.2.1 related.2.2.1
               (programCode.range.work_covered frontier present) closed after rfl policy
-          obtain ⟨first,evaluated,firstImage,firstSafe⟩ := he_evaluation child programCode plain policy live scope after body bodyCode bodyImage
+          obtain ⟨first, evaluated, firstImage, firstSafe⟩ := he_evaluation child programCode plain policy live scope after body bodyCode bodyImage
           have returnable := child.input_returnable
           have returned : ReturnRel (equationSpace program) noForeign HE.Spec.Eval.Completed.rawLookup live scope
               original Atom.undefinedType body after first (policy := policy) :=
-            .evaluate (by rw [bodyImage]; exact returnable.1) (by rw [bodyImage]; exact returnable.2) evaluated
-          obtain ⟨rest,tail,restImage,restSafe⟩ := he_bodies remaining programCode plain policy live scope frame original closed
-            frontier (fun work member => included work (List.mem_cons_of_mem _ member)) pairs
-            (fun item member => captured item (List.mem_cons_of_mem _ member))
-          refine ⟨first++rest,.ordinary_cons rfl unified (child.input_not_function bodyImage policy) returned tail,?_,?_⟩
-          · simp only [List.map_append,firstImage,restImage]
-          · intro result member
-            rcases List.mem_append.mp member with member | member
-            · exact firstSafe result member
-            · exact restSafe result member
+            .evaluate (bodyImage ▸ returnable.1) (bodyImage ▸ returnable.2) evaluated
+          obtain ⟨rest, tail, restImage, restSafe⟩ := he_bodies remaining programCode plain policy live scope frame original closed
+            frontier (fun w m => included w (List.mem_cons_of_mem _ m)) pairs
+            (fun i m => captured i (List.mem_cons_of_mem _ m))
+          exact ⟨first ++ rest, .ordinary_cons rfl unified (child.input_not_function bodyImage policy) returned tail,
+            by simp only [List.map_append, firstImage, restImage],
+            fun r m => (List.mem_append.mp m).elim (firstSafe r) (restSafe r)⟩
 termination_by structural source
 end
 
@@ -4571,19 +4096,8 @@ private theorem data_priority_singleton {program : Program} (policy : Policy) (r
     (value : Value program result.1.erase) {selected : List Result}
     (priority : Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel
       (fun result : Result => HE.isErrorAtom result.1.erase) [readResult policy result] selected) :
-    selected = [result] := by
-  have read : readResult policy result = result := Prod.ext
-    (HE.Spec.Eval.Completed.Frame.read_variable_free policy result.2 result.1 value.variable_free) rfl
-  rw [read] at priority
-  have clean := value.boolean_clean
-  simp only [HE.isEmptyOrError,Bool.or_eq_false_iff] at clean
-  have expected : Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel
-      (fun result : Result => HE.isErrorAtom result.1.erase) [result] [result] := by
-    simpa only [List.filter_cons,clean.2,Bool.not_false,↓reduceIte,List.filter_nil] using
-      (Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel.successes
-        (isError := fun result : Result => HE.isErrorAtom result.1.erase)
-        (raw := [result]) ⟨result,List.mem_cons_self,clean.2⟩)
-  exact priority.functional expected
+    selected = [result] :=
+  priority.functional (closed_data_success_priority policy (raw := [result]) (by simpa using value))
 
 set_option maxRecDepth 4096 in
 mutual
@@ -4615,76 +4129,58 @@ theorem passive_atom_exact {program : Program} (value : HE.Spec.Eval.Entry.Value
       subst value
       have finish {rows raw selected : List Result}
           (tuple : TupleRel (equationSpace program) noForeign HE.Spec.Eval.Completed.rawLookup
-            (Atom.undefinedType::live) scope (.symbol head::children) frame rows (policy := policy))
+            (Atom.undefinedType :: live) scope (.symbol head :: children) frame rows (policy := policy))
           (calls : CallsRel (equationSpace program) noForeign HE.Spec.Eval.Completed.rawLookup
             live scope Atom.undefinedType rows raw (policy := policy))
           (priority : Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel
             (fun result : Result => HE.isErrorAtom result.1.erase) (raw.map (readResult policy)) selected) :
           ∃ output after,
-            selected.map (publishResult policy (HE.Spec.Eval.Entry.Value.expression readiness (.symbol head::children)).erase) =
-              [(output,after)] ∧ output.erase =
-                (HE.Spec.Eval.Entry.Value.expression readiness (.symbol head::children)).erase ∧
+            selected.map (publishResult policy (HE.Spec.Eval.Entry.Value.expression readiness (.symbol head :: children)).erase) =
+              [(output, after)] ∧ output.erase =
+                (HE.Spec.Eval.Entry.Value.expression readiness (.symbol head :: children)).erase ∧
               after.bindings = frame.bindings := by
-        have childValues : ∀ child ∈ HE.Spec.Eval.Entry.Value.symbol head::children, Value program child.erase := by
-          have rawValid : Value program (.expression ((HE.Spec.Eval.Entry.Value.symbol head::children).map HE.Spec.Eval.Entry.Value.erase)) := by
-            simpa only [HE.Spec.Eval.Entry.Value.erase] using valid
-          intro child member
-          exact rawValid.children child.erase (List.mem_map_of_mem member)
-        have childSafe : ∀ child ∈ HE.Spec.Eval.Entry.Value.symbol head::children, NoErrorSymbol child.erase := by
-          have rawSafe : NoErrorSymbol (.expression ((HE.Spec.Eval.Entry.Value.symbol head::children).map HE.Spec.Eval.Entry.Value.erase)) := by
-            simpa only [HE.Spec.Eval.Entry.Value.erase] using safe
-          intro child member
-          exact rawSafe.children child.erase (List.mem_map_of_mem member)
-        obtain ⟨outputs,after,rowsShape,erased,bindings,_outputSafe⟩ :=
-          passive_tuple_exact (.symbol head::children) childValues childSafe policy (Atom.undefinedType::live) scope frame tuple
+        obtain ⟨outputs, after, rowsShape, erased, bindings, _⟩ := passive_tuple_exact (.symbol head :: children)
+          (fun c m => (show Value program (.expression ((HE.Spec.Eval.Entry.Value.symbol head :: children).map HE.Spec.Eval.Entry.Value.erase)) by
+            simpa only [HE.Spec.Eval.Entry.Value.erase] using valid).children c.erase (List.mem_map_of_mem m))
+          (fun c m => (show NoErrorSymbol (.expression ((HE.Spec.Eval.Entry.Value.symbol head :: children).map HE.Spec.Eval.Entry.Value.erase)) by
+            simpa only [HE.Spec.Eval.Entry.Value.erase] using safe).children c.erase (List.mem_map_of_mem m))
+          policy (Atom.undefinedType :: live) scope frame tuple
         have resultImage : (HE.Spec.Eval.Entry.Value.expression .active outputs).erase =
-            (HE.Spec.Eval.Entry.Value.expression readiness (.symbol head::children)).erase := by
+            (HE.Spec.Eval.Entry.Value.expression readiness (.symbol head :: children)).erase := by
           simpa only [HE.Spec.Eval.Entry.Value.erase] using congrArg Atom.expression erased
         rw [rowsShape] at calls
         cases calls with
         | cons called remaining =>
             cases remaining
-            have calledShape := constructor_call_exact constructor (resultImage.trans image) called
-            rw [calledShape,List.append_nil] at priority
-            have resultValue : Value program (HE.Spec.Eval.Entry.Value.expression .active outputs).erase := by
-              rw [resultImage]; exact valid
-            have selectedShape := data_priority_singleton policy (.expression .active outputs,after) resultValue
-              (by simpa only [List.map_cons,List.map_nil] using priority)
+            rw [constructor_call_exact constructor (resultImage.trans image) called, List.append_nil] at priority
+            have selectedShape := data_priority_singleton policy (.expression .active outputs, after) (resultImage ▸ valid)
+              (by simpa only [List.map_cons, List.map_nil] using priority)
             rw [selectedShape]
-            refine ⟨(publishResult policy
-              (HE.Spec.Eval.Entry.Value.expression readiness (.symbol head::children)).erase
-              (.expression .active outputs,after)).1,after,rfl,?_,bindings⟩
-            exact (HE.Spec.Eval.Completed.publishResult_erase policy
-              (HE.Spec.Eval.Entry.Value.expression readiness (.symbol head::children)).erase
-              (.expression .active outputs,after)).trans resultImage
+            exact ⟨(publishResult policy (HE.Spec.Eval.Entry.Value.expression readiness (.symbol head :: children)).erase
+                (.expression .active outputs, after)).1, after, rfl,
+              (HE.Spec.Eval.Completed.publishResult_erase policy _ _).trans resultImage, bindings⟩
       have undefined : HE.Spec.Type.StorageTypesRel (equationSpace program) (.symbol head) [Atom.undefinedType] :=
         .symbolUndefined (equationSpace.no_annotations _ _)
       cases source with
-      | delivered actual => exact HE.Spec.Eval.Entry.Action.noConfusion (HE.Spec.Eval.Entry.functional actual actualEntry)
-      | cast actual _ _ => exact HE.Spec.Eval.Entry.Action.noConfusion (HE.Spec.Eval.Entry.functional actual actualEntry)
+      | delivered actual | cast actual _ _ =>
+          exact HE.Spec.Eval.Entry.Action.noConfusion (HE.Spec.Eval.Entry.functional actual actualEntry)
       | tuple _entered materialized _typed tuple calls priority =>
-          rw [read] at materialized
-          cases materialized
+          rw [read] at materialized; cases materialized
           simpa only [read] using finish tuple calls priority
-      | function _entered materialized selected _invoked _priority =>
-          rw [read] at materialized
-          cases materialized
-          have impossible := selected.undefined_exact (by simpa only [HE.Spec.Eval.Entry.Value.erase] using undefined)
-          cases impossible
+      | function _entered materialized selected _ _ =>
+          rw [read] at materialized; cases materialized
+          exact nomatch selected.undefined_exact (by simpa only [HE.Spec.Eval.Entry.Value.erase] using undefined)
       | fallback _entered materialized selected tuple calls priority =>
-          rw [read] at materialized
-          cases materialized
-          have exhausted := selected.undefined_exact (by simpa only [HE.Spec.Eval.Entry.Value.erase] using undefined)
-          have noErrors := (HE.Spec.Eval.Completed.InvocationSelection.exhausted.inj exhausted).1
+          rw [read] at materialized; cases materialized
+          have noErrors := (HE.Spec.Eval.Completed.InvocationSelection.exhausted.inj
+            (selected.undefined_exact (by simpa only [HE.Spec.Eval.Entry.Value.erase] using undefined))).1
           subst noErrors
-          simpa only [read,HE.Spec.Eval.Completed.diagnosticResults,List.map_nil,List.append_nil] using
-            finish tuple calls (by simpa only [HE.Spec.Eval.Completed.diagnosticResults,List.map_nil,List.append_nil] using priority)
-      | selectionFailed _entered materialized selected _priority =>
-          rw [read] at materialized
-          cases materialized
-          have impossible := selected.undefined_exact (by simpa only [HE.Spec.Eval.Entry.Value.erase] using undefined)
-          have boolean := (HE.Spec.Eval.Completed.InvocationSelection.exhausted.inj impossible).2
-          cases boolean
+          simpa only [read, HE.Spec.Eval.Completed.diagnosticResults, List.map_nil, List.append_nil] using
+            finish tuple calls (by simpa only [HE.Spec.Eval.Completed.diagnosticResults, List.map_nil, List.append_nil] using priority)
+      | selectionFailed _entered materialized selected _ =>
+          rw [read] at materialized; cases materialized
+          exact nomatch (HE.Spec.Eval.Completed.InvocationSelection.exhausted.inj
+            (selected.undefined_exact (by simpa only [HE.Spec.Eval.Entry.Value.erase] using undefined))).2
 termination_by sizeOf value
 decreasing_by
   all_goals simp_wf
@@ -4778,31 +4274,8 @@ private theorem data_priority_exact {program : Program} (policy : Policy) {raw s
     (safe : ∀ result ∈ raw, SafeResult program result)
     (priority : Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel
       (fun result : Result => HE.isErrorAtom result.1.erase) (raw.map (readResult policy)) selected) :
-    selected = raw := by
-  have read : raw.map (readResult policy) = raw := by
-    conv_rhs => rw [←List.map_id raw]
-    apply List.map_congr_left
-    intro result member
-    exact Prod.ext (HE.Spec.Eval.Completed.Frame.read_variable_free policy result.2 result.1
-      (safe result member).1.variable_free) rfl
-  rw [read] at priority
-  have clean (result : Result) (member : result ∈ raw) : HE.isErrorAtom result.1.erase = false := by
-    have value := (safe result member).1.boolean_clean
-    exact (Bool.or_eq_false_iff.mp value).2
-  have expected : Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel
-      (fun result : Result => HE.isErrorAtom result.1.erase) raw raw := by
-    cases raw with
-    | nil => exact .allErrors (by simp)
-    | cons first rest =>
-        have filter : (first::rest).filter (fun result => !HE.isErrorAtom result.1.erase) = first::rest := by
-          apply List.filter_eq_self.mpr
-          intro result member
-          simp only [clean result member,Bool.not_false]
-        simpa only [filter] using
-          (Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel.successes
-            (isError := fun result : Result => HE.isErrorAtom result.1.erase)
-            (raw := first::rest) ⟨first,List.mem_cons_self,clean first List.mem_cons_self⟩)
-  exact priority.functional expected
+    selected = raw :=
+  priority.functional (closed_data_success_priority policy fun r m => (safe r m).1)
 
 theorem expression_phases {program : Program} {head : String} (ordinary : OrdinaryHead head)
     (arguments : List HE.Spec.Eval.Entry.Value)
@@ -4819,18 +4292,8 @@ theorem expression_phases {program : Program} {head : String} (ordinary : Ordina
         (fun result : Result => HE.isErrorAtom result.1.erase) (raw.map (readResult policy)) selected ∧
       results = selected.map (publishResult policy (.expression (.symbol head::arguments.map HE.Spec.Eval.Entry.Value.erase))) := by
   have read := code.read_closed policy frame
-  have clean : head ≠ "Error" := fun same => ordinary.2.2 (by simp [same])
-  have entered : HE.Spec.Eval.Entry.Rel policy.reentry
-      (frame.read policy (.expression .active (.symbol head::arguments))).status
-      (frame.read policy (.expression .active (.symbol head::arguments))).erase Atom.undefinedType .interpret := by
-    rw [read]
-    simp only [HE.Spec.Eval.Entry.Value.status,HE.Spec.Eval.Entry.Value.erase,List.map_cons]
-    apply HE.Spec.Eval.Entry.Rel.expression
-    · simp [HE.Spec.Eval.IsEmptyOrErrorRel,HE.Spec.Eval.IsErrorRel,Atom.empty,clean]
-    · simp [Atom.undefinedType,Atom.atomType,Atom.expressionType,Atom.variableType]
-    · exact Or.inr rfl
-  simpa only [read,HE.Spec.Eval.Entry.Value.erase,List.map_cons] using
-    source.undefined_operator_phases entered read
+  simpa only [read, HE.Spec.Eval.Entry.Value.erase, List.map_cons] using
+    source.undefined_operator_phases (ordinary_entry_interpret ordinary arguments policy frame read) read
       (by simpa only [HE.Spec.Eval.Entry.Value.erase] using
         HE.Spec.Type.StorageTypesRel.symbolUndefined (equationSpace.no_annotations program (.symbol head)))
 
@@ -4920,81 +4383,44 @@ theorem he_evaluation_exact {program : Program} {bindings : MORK.Subst} {express
       (∀ result ∈ results, SafeResult program result) ∧
       ∀ names, Covers live names → PreservesAt names frame results := by
   by_cases passive : Value program input.erase
-  · obtain ⟨output,after,shape,erased,bindings⟩ := passive_atom_exact input passive code.safe policy live scope frame completed
-    rw [shape]
-    refine ⟨?_,?_,?_⟩
-    · simpa only [List.map_cons,List.map_nil,erased,image] using
-        (source.passive_exact plain (by rw [←image]; exact passive)).symm
-    · intro result member
-      obtain rfl := List.mem_singleton.mp member
-      exact ⟨by rw [erased]; exact passive,by rw [erased]; exact code.safe⟩
-    · intro names _covered result member
-      obtain rfl := List.mem_singleton.mp member
-      exact HE.Spec.Bindings.ScopeObservation.ConservativeExtension.of_eq names bindings
+  · obtain ⟨output, after, rfl, erased, bindings⟩ := passive_atom_exact input passive code.safe policy live scope frame completed
+    exact ⟨by simpa only [List.map_cons, List.map_nil, erased, image] using (source.passive_exact plain (image ▸ passive)).symm,
+      fun r m => by obtain rfl := List.mem_singleton.mp m; exact ⟨erased ▸ passive, erased ▸ code.safe⟩,
+      fun names _ r m => by obtain rfl := List.mem_singleton.mp m; exact HE.Spec.Bindings.ScopeObservation.ConservativeExtension.of_eq names bindings⟩
   · match source with
-    | .«variable» valid | .symbol valid => exact (passive (by rw [image]; exact valid)).elim
-    | .grounded scalar => exact (passive (by rw [image]; exact .grounded scalar)).elim
-    | .unit => exact (passive (by rw [image]; exact .unit)).elim
+    | .«variable» valid | .symbol valid => exact (passive (image ▸ valid)).elim
+    | .grounded scalar => exact (passive (image ▸ .grounded scalar)).elim
+    | .unit => exact (passive (image ▸ .unit)).elim
     | @Evaluation.constructor _ bindings head arguments answers constructor children =>
-        have view : input.erase = .expression (.symbol head::arguments.map (MORK.applySubst bindings)) := by
-          simpa only [MORK.applySubst,MORK.applySubst.applySubstList,substitution_list] using image
-        obtain ⟨readiness,annotated,same,represented⟩ := expression_view input view
-        subst input
-        have active := code.active_of_not_value passive
-        simp only [HE.Spec.Eval.Entry.Value.status] at active
-        subst readiness
-        obtain ⟨rows,raw,selected,tuple,calls,priority,shape⟩ := expression_phases constructor.1 annotated code completed
+        obtain ⟨annotated, rfl, represented⟩ := active_expression_view code passive image
+        obtain ⟨_, _, _, tuple, calls, priority, shape⟩ := expression_phases constructor.1 annotated code completed
         have actual := he_arguments_exact children programCode plain policy
-          (Atom.undefinedType::live) live scope frame (.symbol head::annotated) [] code.children
-          (by simpa only [List.map_cons,HE.Spec.Eval.Entry.Value.erase,MORK.applySubst] using congrArg (List.cons (.symbol head)) represented)
+          (Atom.undefinedType :: live) live scope frame (.symbol head :: annotated) [] code.children
+          (by simpa only [List.map_cons, HE.Spec.Eval.Entry.Value.erase, MORK.applySubst] using
+            congrArg (List.cons (.symbol head)) represented)
           (by simp [invocationAtoms]) (by simp) tuple
-          (by simpa only [assemblePrefix_nil,List.map_id] using calls)
-        have selectedShape := data_priority_exact policy actual.2.2.1 priority
-        rw [shape,selectedShape]
-        refine ⟨?_,?_,?_⟩
-        · simpa only [List.map_map,Function.comp_def,HE.Spec.Eval.Completed.publishResult_erase] using actual.1
-        · intro result member
-          obtain ⟨before,present,rfl⟩ := List.mem_map.mp member
-          simpa only [SafeResult,HE.Spec.Eval.Completed.publishResult_erase] using actual.2.2.1 before present
-        · intro names covered result member
-          obtain ⟨before,present,rfl⟩ := List.mem_map.mp member
-          exact (actual.2.2.2 names (covered.cons Atom.undefinedType) covered).2 before present
+          (by simpa only [assemblePrefix_nil, List.map_id] using calls)
+        rw [shape, data_priority_exact policy actual.2.2.1 priority]
+        exact ⟨by simpa only [List.map_map, Function.comp_def, HE.Spec.Eval.Completed.publishResult_erase] using actual.1,
+          fun r m => by obtain ⟨b, p, rfl⟩ := List.mem_map.mp m; simpa only [SafeResult, HE.Spec.Eval.Completed.publishResult_erase] using actual.2.2.1 b p,
+          fun names covered r m => by obtain ⟨b, p, rfl⟩ := List.mem_map.mp m; exact (actual.2.2.2 names (covered.cons Atom.undefinedType) covered).2 b p⟩
     | @Evaluation.call _ bindings head arguments answers defined children =>
-        have view : input.erase = .expression (.symbol head::arguments.map (MORK.applySubst bindings)) := by
-          simpa only [MORK.applySubst,MORK.applySubst.applySubstList,substitution_list] using image
-        obtain ⟨readiness,annotated,same,represented⟩ := expression_view input view
-        subst input
-        have active := code.active_of_not_value passive
-        simp only [HE.Spec.Eval.Entry.Value.status] at active
-        subst readiness
-        obtain ⟨rows,raw,selected,tuple,calls,priority,shape⟩ := expression_phases defined.1 annotated code completed
-        obtain ⟨after,tailRows,bindings,rowsShape,tailTuple⟩ := symbol_tuple_suffix defined.1 tuple
-        have prefixSafe : ∀ value ∈ [HE.Spec.Eval.Entry.Value.symbol head],
-            Value program value.erase ∧ NoErrorSymbol value.erase := by
-          intro value member
-          obtain rfl := List.mem_singleton.mp member
-          simp only [HE.Spec.Eval.Entry.Value.erase]
-          exact ⟨.symbol head (fun same => defined.1.2.2 (by simp [same]))
-            (fun same => defined.1.2.2 (by simp [same])),
-            .symbol (fun same => defined.1.2.2 (by simp [same]))⟩
+        obtain ⟨annotated, rfl, represented⟩ := active_expression_view code passive image
+        obtain ⟨_, _, _, tuple, calls, priority, shape⟩ := expression_phases defined.1 annotated code completed
+        obtain ⟨after, tailRows, bindings, rowsShape, tailTuple⟩ := symbol_tuple_suffix defined.1 tuple
         rw [rowsShape] at calls
         have actual := he_arguments_exact children programCode plain policy
-          (.symbol head::Atom.undefinedType::live) live scope after annotated [.symbol head]
-          (fun value member => code.children value (List.mem_cons_of_mem _ member)) represented
-          (by simp only [List.map_cons,List.map_nil,HE.Spec.Eval.Entry.Value.erase,invocationAtoms]) prefixSafe
-          tailTuple (by simpa only [assemblePrefix_singleton] using calls)
-        have selectedShape := data_priority_exact policy actual.2.2.1 priority
-        rw [shape,selectedShape]
-        refine ⟨?_,?_,?_⟩
-        · simpa only [List.map_map,Function.comp_def,HE.Spec.Eval.Completed.publishResult_erase] using actual.1
-        · intro result member
-          obtain ⟨before,present,rfl⟩ := List.mem_map.mp member
-          simpa only [SafeResult,HE.Spec.Eval.Completed.publishResult_erase] using actual.2.2.1 before present
-        · intro names covered result member
-          obtain ⟨before,present,rfl⟩ := List.mem_map.mp member
-          have extended := (actual.2.2.2 names ((covered.cons Atom.undefinedType).cons (.symbol head)) covered).2 before present
-          rw [bindings] at extended
-          exact extended
+          (.symbol head :: Atom.undefinedType :: live) live scope after annotated [.symbol head]
+          (fun v m => code.children v (List.mem_cons_of_mem _ m)) represented
+          (by simp only [List.map_cons, List.map_nil, HE.Spec.Eval.Entry.Value.erase, invocationAtoms])
+          (ordinary_singleton_safe defined.1) tailTuple (by simpa only [assemblePrefix_singleton] using calls)
+        rw [shape, data_priority_exact policy actual.2.2.1 priority]
+        exact ⟨by simpa only [List.map_map, Function.comp_def, HE.Spec.Eval.Completed.publishResult_erase] using actual.1,
+          fun r m => by obtain ⟨b, p, rfl⟩ := List.mem_map.mp m; simpa only [SafeResult, HE.Spec.Eval.Completed.publishResult_erase] using actual.2.2.1 b p,
+          fun names covered r m => by
+            obtain ⟨b, p, rfl⟩ := List.mem_map.mp m
+            have ext := (actual.2.2.2 names ((covered.cons Atom.undefinedType).cons (.symbol head)) covered).2 b p
+            rwa [bindings] at ext⟩
 termination_by structural source
 
 theorem he_arguments_exact {program : Program} {bindings : MORK.Subst} {target : Target}
@@ -5018,28 +4444,22 @@ theorem he_arguments_exact {program : Program} {bindings : MORK.Subst} {target :
   match source with
   | .done invoked =>
       have empty : annotated = [] := List.map_eq_nil_iff.mp image
-      subst annotated
-      cases tuple
-      simp only [List.map_cons,List.map_nil,assemblePrefix_empty prefixValues prefixSafe frame] at calls
+      subst annotated; cases tuple
+      simp only [List.map_cons, List.map_nil, assemblePrefix_empty prefixValues prefixSafe frame] at calls
       cases calls with
       | cons called remaining =>
           cases remaining
           have actual := he_invocation_exact invoked programCode plain policy callLive scope frame
             prefixValues prefixImage prefixSafe called
-          refine ⟨by simpa only [List.append_nil] using actual.1,?_,?_,?_⟩
-          · intro row member
-            obtain rfl := List.mem_singleton.mp member
-            exact ⟨[],rfl,by simp⟩
-          · simpa only [List.append_nil] using actual.2.1
-          · intro names _tupleCovered callCovered
-            constructor
-            · intro row member
-              obtain rfl := List.mem_singleton.mp member
-              exact HE.Spec.Bindings.ScopeObservation.ConservativeExtension.refl _ _
-            · simpa only [List.append_nil] using actual.2.2 names callCovered
+          exact ⟨by simpa only [List.append_nil] using actual.1,
+            fun row m => by obtain rfl := List.mem_singleton.mp m; exact ⟨[], rfl, by simp⟩,
+            by simpa only [List.append_nil] using actual.2.1,
+            fun names _ callCovered =>
+              ⟨fun row m => by obtain rfl := List.mem_singleton.mp m; exact HE.Spec.Bindings.ScopeObservation.ConservativeExtension.refl _ _,
+               by simpa only [List.append_nil] using actual.2.2 names callCovered⟩⟩
   | .next _allowed first continued =>
       cases annotated with
-      | nil => simp only [List.map_nil,List.map_cons,List.nil_eq,List.cons_ne_nil] at image
+      | nil => simp only [List.map_nil, List.map_cons, List.nil_eq, List.cons_ne_nil] at image
       | cons head tail =>
           have images := List.cons.inj image
           cases tail with
@@ -5049,17 +4469,17 @@ theorem he_arguments_exact {program : Program} {bindings : MORK.Subst} {target :
                   have actual := he_evaluation_exact first programCode plain policy tupleLive scope frame head
                     (code head List.mem_cons_self) images.1 evaluated
                   exact he_cases_exact continued programCode plain policy tupleLive callLive scope frame [] prefixValues _
-                    (fun _ member => (List.not_mem_nil member).elim) images.2 prefixImage prefixSafe
+                    (fun _ m => (List.not_mem_nil m).elim) images.2 prefixImage prefixSafe
                     actual.1 actual.2.1 (fun names covered _ => actual.2.2 names covered)
                     (empty_tuple_branches_of_safe actual.2.1) calls
           | cons next rest =>
               cases tuple with
               | cons evaluated branches =>
                   have actual := he_evaluation_exact first programCode plain policy
-                    (.expression ((next::rest).map HE.Spec.Eval.Entry.Value.erase)::tupleLive) scope frame head
+                    (.expression ((next :: rest).map HE.Spec.Eval.Entry.Value.erase) :: tupleLive) scope frame head
                     (code head List.mem_cons_self) images.1 evaluated
-                  exact he_cases_exact continued programCode plain policy tupleLive callLive scope frame (next::rest) prefixValues _
-                    (fun value member => code value (List.mem_cons_of_mem _ member)) images.2 prefixImage prefixSafe
+                  exact he_cases_exact continued programCode plain policy tupleLive callLive scope frame (next :: rest) prefixValues _
+                    (fun v m => code v (List.mem_cons_of_mem _ m)) images.2 prefixImage prefixSafe
                     actual.1 actual.2.1 (fun names covered _ => actual.2.2 names (covered.cons _)) branches calls
 termination_by structural source
 
@@ -5088,68 +4508,44 @@ theorem he_cases_exact {program : Program} {bindings : MORK.Subst} {target : Tar
   match source with
   | .nil =>
       have empty : actual = [] := List.map_eq_nil_iff.mp headImage
-      subst actual
-      cases branches
-      cases calls
-      exact ⟨rfl,by simp,by simp,fun _ _ _ => ⟨by simp [PreservesAt],by simp [PreservesAt]⟩⟩
+      subst actual; cases branches; cases calls
+      exact ⟨rfl, by simp, by simp, fun _ _ _ => ⟨by simp [PreservesAt], by simp [PreservesAt]⟩⟩
   | .cons next remaining =>
       cases actual with
-      | nil => simp only [List.map_nil,List.nil_eq,List.cons_ne_nil] at headImage
+      | nil => simp only [List.map_nil, List.nil_eq, List.cons_ne_nil] at headImage
       | cons head tail =>
           have images := List.cons.inj headImage
           have headData := headSafe head List.mem_cons_self
           cases branches with
           | stopped failed _ => exact (headData.1.not_stopped failed).elim
           | @continuing _ _ _ _ _ _ _ _ children rest _ _ordinary tuple branches =>
-              have extendedImage : (prefixValues++[head.1]).map HE.Spec.Eval.Entry.Value.erase =
-                  invocationAtoms target (values++[head.1.erase]) := by
-                rw [List.map_append,List.map_cons,List.map_nil,prefixImage,invocationAtoms_snoc]
-              have extendedSafe : ∀ value ∈ prefixValues++[head.1], Value program value.erase ∧ NoErrorSymbol value.erase := by
-                intro value member
-                rcases List.mem_append.mp member with member | member
-                · exact prefixSafe value member
-                · obtain rfl := List.mem_singleton.mp member; exact headData
+              obtain ⟨extendedImage, extendedSafe⟩ := extended_prefix_data prefixImage prefixSafe headData
               have divided : CallsRel (equationSpace program) noForeign HE.Spec.Eval.Completed.rawLookup
                   callLive scope Atom.undefinedType
-                  (children.map (assemblePrefix (prefixValues++[head.1]))++rest.map (assemblePrefix prefixValues)) raw
+                  (children.map (assemblePrefix (prefixValues ++ [head.1])) ++ rest.map (assemblePrefix prefixValues)) raw
                   (policy := policy) := by
-                simpa only [List.map_append,List.map_map,Function.comp_def,←assemblePrefix_snoc] using calls
-              obtain ⟨first,last,shape,firstCalls,lastCalls⟩ := divided.split _ _
+                simpa only [List.map_append, List.map_map, Function.comp_def, ← assemblePrefix_snoc] using calls
+              obtain ⟨first, last, shape, firstCalls, lastCalls⟩ := divided.split _ _
               have firstExact := he_arguments_exact next programCode plain policy
-                (head.1.erase::tupleLive) callLive scope head.2 annotated (prefixValues++[head.1]) code image
+                (head.1.erase :: tupleLive) callLive scope head.2 annotated (prefixValues ++ [head.1]) code image
                 (by simpa only [images.1] using extendedImage) extendedSafe tuple firstCalls
               have lastExact := he_cases_exact remaining programCode plain policy tupleLive callLive scope
                 origin annotated prefixValues tail code image prefixImage prefixSafe images.2
-                (fun result member => headSafe result (List.mem_cons_of_mem _ member))
-                (fun names tupleCovered callCovered result member =>
-                  headPreserved names tupleCovered callCovered result (List.mem_cons_of_mem _ member)) branches lastCalls
-              refine ⟨?_,?_,?_,?_⟩
-              · simp only [shape,List.map_append,firstExact.1,lastExact.1]
-              · intro row member
-                rcases List.mem_append.mp member with member | member
-                · obtain ⟨child,present,rfl⟩ := List.mem_map.mp member
-                  exact Packet.prepend headData (firstExact.2.1 child present)
-                · exact lastExact.2.1 row member
-              · rw [shape]
-                intro result member
-                rcases List.mem_append.mp member with member | member
-                · exact firstExact.2.2.1 result member
-                · exact lastExact.2.2.1 result member
-              · intro names tupleCovered callCovered
-                have earlier := headPreserved names tupleCovered callCovered head List.mem_cons_self
-                have middle := firstExact.2.2.2 names (tupleCovered.cons head.1.erase) callCovered
-                have later := lastExact.2.2.2 names tupleCovered callCovered
-                constructor
-                · intro row member
-                  rcases List.mem_append.mp member with member | member
-                  · obtain ⟨child,present,rfl⟩ := List.mem_map.mp member
-                    simpa only [HE.Spec.Eval.Completed.tuplePrepend_frame] using earlier.trans (middle.1 child present)
-                  · exact later.1 row member
-                · rw [shape]
-                  intro result member
-                  rcases List.mem_append.mp member with member | member
-                  · exact earlier.trans (middle.2 result member)
-                  · exact later.2 result member
+                (fun r m => headSafe r (List.mem_cons_of_mem _ m))
+                (fun names tC cC r m => headPreserved names tC cC r (List.mem_cons_of_mem _ m)) branches lastCalls
+              refine ⟨by simp only [shape, List.map_append, firstExact.1, lastExact.1],
+                fun row m => (List.mem_append.mp m).elim
+                  (fun m => by obtain ⟨c, p, rfl⟩ := List.mem_map.mp m; exact Packet.prepend headData (firstExact.2.1 c p))
+                  (lastExact.2.1 row),
+                by rw [shape]; exact fun r m => (List.mem_append.mp m).elim (firstExact.2.2.1 r) (lastExact.2.2.1 r),
+                fun names tC cC => ?_⟩
+              have earlier := headPreserved names tC cC head List.mem_cons_self
+              have middle := firstExact.2.2.2 names (tC.cons head.1.erase) cC
+              have later := lastExact.2.2.2 names tC cC
+              exact ⟨fun row m => (List.mem_append.mp m).elim
+                  (fun m => by obtain ⟨c, p, rfl⟩ := List.mem_map.mp m; simpa only [HE.Spec.Eval.Completed.tuplePrepend_frame] using earlier.trans (middle.1 c p))
+                  (later.1 row),
+                by rw [shape]; exact fun r m => (List.mem_append.mp m).elim (fun m => earlier.trans (middle.2 r m)) (later.2 r)⟩
 termination_by structural source
 
 theorem he_invocation_exact {program : Program} {bindings : MORK.Subst} {target : Target} {values answers : List Atom}
@@ -5167,56 +4563,39 @@ theorem he_invocation_exact {program : Program} {bindings : MORK.Subst} {target 
   match source with
   | .constructor valid =>
       have value : Value program (HE.Spec.Eval.Entry.Value.expression .active prefixValues).erase := by
-        simpa only [HE.Spec.Eval.Entry.Value.erase,image,invocationAtoms] using valid
-      have shape := data_call_exact value completed
-      rw [shape]
-      refine ⟨by simp only [List.map_cons,List.map_nil,HE.Spec.Eval.Entry.Value.erase,image,invocationAtoms],?_,?_⟩
-      · intro result member
-        obtain rfl := List.mem_singleton.mp member
-        refine ⟨value,?_⟩
-        simp only [HE.Spec.Eval.Entry.Value.erase]
-        exact .expression (fun atom member => by
-          obtain ⟨entry,present,rfl⟩ := List.mem_map.mp member
-          exact (safe entry present).2)
-      · intro names _covered result member
-        obtain rfl := List.mem_singleton.mp member
-        exact HE.Spec.Bindings.ScopeObservation.ConservativeExtension.refl _ _
+        simpa only [HE.Spec.Eval.Entry.Value.erase, image, invocationAtoms] using valid
+      rw [data_call_exact value completed]
+      exact ⟨by simp only [List.map_cons, List.map_nil, HE.Spec.Eval.Entry.Value.erase, image, invocationAtoms],
+        fun r m => by
+          obtain rfl := List.mem_singleton.mp m
+          refine ⟨value, ?_⟩
+          simp only [HE.Spec.Eval.Entry.Value.erase]
+          exact .expression fun _ m => by obtain ⟨e, p, rfl⟩ := List.mem_map.mp m; exact (safe e p).2,
+        fun _ _ r m => by obtain rfl := List.mem_singleton.mp m; exact HE.Spec.Bindings.ScopeObservation.ConservativeExtension.refl _ _⟩
   | @Invocation.equations _ bindings head values selected answers ordinary scan nonempty bodies =>
       have code : CodeRel program [] (.expression .active prefixValues) :=
         invocation_code ordinary (by simpa only [invocationAtoms] using image) safe
       have represented : (HE.Spec.Eval.Entry.Value.expression .active prefixValues).erase =
-          .expression (.symbol head::values) := by
-        simp only [HE.Spec.Eval.Entry.Value.erase,image,invocationAtoms]
-      have closed : HE.Spec.Type.Presentation.TypeSubst.typeVars (.expression (.symbol head::values)) = [] := by
-        rw [←represented]; exact code.closed_vars
-      have ground : MORK.isGroundAtom (.expression (.symbol head::values)) = true := by
-        rw [←represented]; exact code.ground
-      have clean : ¬HE.Spec.Eval.IsErrorRel (HE.Spec.Eval.Entry.Value.expression .active prefixValues).erase := by
-        rw [represented]
-        have headClean : head ≠ "Error" := fun same => ordinary.2.2 (by simp [same])
-        simp [HE.Spec.Eval.IsErrorRel,headClean]
+          .expression (.symbol head :: values) := by
+        simp only [HE.Spec.Eval.Entry.Value.erase, image, invocationAtoms]
+      have closed : HE.Spec.Type.Presentation.TypeSubst.typeVars (.expression (.symbol head :: values)) = [] :=
+        represented ▸ code.closed_vars
+      have ground : MORK.isGroundAtom (.expression (.symbol head :: values)) = true := represented ▸ code.ground
       cases completed with
-      | error failed => exact (clean failed).elim
-      | embedded _ _ embedded _ _ =>
-          rw [represented,(ordinary.he_non_grounded values).2] at embedded
-          cases embedded
+      | error failed =>
+          rw [represented] at failed
+          simp [HE.Spec.Eval.IsErrorRel, ordinary.not_error] at failed
+      | embedded _ _ embedded _ _ => rw [represented, (ordinary.he_non_grounded values).2] at embedded; cases embedded
       | absent _ _ frontier =>
           rw [represented] at frontier
-          exact (nonempty ((scan.he_frontier_empty_iff (Atom.undefinedType::live) frame closed ground frontier).mp rfl)).elim
+          exact (nonempty ((scan.he_frontier_empty_iff (Atom.undefinedType :: live) frame closed ground frontier).mp rfl)).elim
       | equations _ _ frontier _ completed =>
-          have paired := scan.he_frontier_all (Atom.undefinedType::live) frame closed ground
+          have paired := scan.he_frontier_all (Atom.undefinedType :: live) frame closed ground
             (by simpa only [represented] using frontier)
-          rw [←represented] at paired
-          have selectedData : ∀ value ∈ values, Value program value ∧ NoErrorSymbol value := by
-            intro value member
-            have present : value ∈ prefixValues.map HE.Spec.Eval.Entry.Value.erase := by
-              rw [image]; exact List.mem_cons_of_mem _ member
-            obtain ⟨entry,entryPresent,same⟩ := List.mem_map.mp present
-            rw [←same]
-            exact safe entry entryPresent
+          rw [← represented] at paired
           exact he_bodies_exact bodies programCode plain policy live scope frame
-            (.expression .active prefixValues) code.closed_vars frontier (fun _ member => member) paired
-            (scan.captured_values selectedData) completed
+            (.expression .active prefixValues) code.closed_vars frontier (fun _ m => m) paired
+            (scan.captured_values (invocation_selected_data (by simpa only [invocationAtoms] using image) safe)) completed
 termination_by structural source
 
 theorem he_bodies_exact {program : Program} {selected : List ClauseWork} {answers : List Atom}
@@ -5237,27 +4616,25 @@ theorem he_bodies_exact {program : Program} {selected : List ClauseWork} {answer
       (∀ result ∈ raw, SafeResult program result) ∧
       ∀ names, Covers live names → PreservesAt names frame raw := by
   match source with
-  | .nil => cases paired; cases completed; exact ⟨rfl,by simp,by simp [PreservesAt]⟩
+  | .nil => cases paired; cases completed; exact ⟨rfl, by simp, by simp [PreservesAt]⟩
   | @Bodies.cons _ position bindings sourceBody selected children answers child remaining =>
-      let item : ClauseWork := (position,bindings,sourceBody)
+      let item : ClauseWork := (position, bindings, sourceBody)
       cases paired with
       | @cons _ work _ works related pairs =>
           cases completed with
           | @cons _ _ _ produced _ _ _ _ _ _ _ after first rest _ reached _unified producer returned tail =>
               have present := included work List.mem_cons_self
               let body := after.read policy (HE.Spec.Eval.Entry.Value.ofAtom work.body)
-              have bodyCode : CodeRel program [] body := related.body_code programCode frontier present closed
-                (captured item List.mem_cons_self) after reached policy
+              have bodyCode := related.body_code programCode frontier present closed (captured item List.mem_cons_self) after reached policy
               have bodyImage : body.erase = MORK.applySubst item.2.1 item.2.2 := by
                 simpa only [related.2.1] using frontier_body_read frontier present item.2.1 related.2.2.1
                   (programCode.range.work_covered frontier present) closed after reached policy
-              have producedShape : produced = [(body,after)] := by
+              have producedShape : produced = [(body, after)] := by
                 cases producer with
                 | producerRaw => rfl
                 | producerFunction pending _ => exact (child.input_not_function bodyImage policy pending).elim
               rw [producedShape] at returned
-              have returnedOne := returned.single
-              cases returnedOne with
+              cases returned.single with
               | returned returned =>
                   have returnable := child.input_returnable
                   have firstExact : first.map (fun result => result.1.erase) = children ∧
@@ -5265,24 +4642,19 @@ theorem he_bodies_exact {program : Program} {selected : List ClauseWork} {answer
                       ∀ names, Covers live names → PreservesAt names after first := by
                     cases returned with
                     | notReducible failed => exact (returnable.1 (bodyImage.symm.trans failed)).elim
-                    | stopped failed => exact (returnable.2 (by rwa [bodyImage] at failed)).elim
+                    | stopped failed => exact (returnable.2 (bodyImage ▸ failed)).elim
                     | evaluate _ _ evaluated =>
                         exact he_evaluation_exact child programCode plain policy live scope after body bodyCode bodyImage evaluated
                   have restExact := he_bodies_exact remaining programCode plain policy live scope frame original closed
-                    frontier (fun work member => included work (List.mem_cons_of_mem _ member)) pairs
-                    (fun item member => captured item (List.mem_cons_of_mem _ member)) tail
-                  refine ⟨by simp only [List.map_append,firstExact.1,restExact.1],?_,?_⟩
-                  · intro result member
-                    rcases List.mem_append.mp member with member | member
-                    · exact firstExact.2.1 result member
-                    · exact restExact.2.1 result member
-                  · intro names covered result member
-                    rcases List.mem_append.mp member with member | member
-                    · have introduced := (related.caller_extension frontier present closed).restrict
-                        (fun name present => covered.cons Atom.undefinedType name present)
-                      rw [←reached] at introduced
-                      exact introduced.trans (firstExact.2.2 names covered result member)
-                    · exact restExact.2.2 names covered result member
+                    frontier (fun w m => included w (List.mem_cons_of_mem _ m)) pairs
+                    (fun i m => captured i (List.mem_cons_of_mem _ m)) tail
+                  refine ⟨by simp only [List.map_append, firstExact.1, restExact.1],
+                    fun r m => (List.mem_append.mp m).elim (firstExact.2.1 r) (restExact.2.1 r),
+                    fun names covered r m => (List.mem_append.mp m).elim (fun m => ?_) (restExact.2.2 names covered r)⟩
+                  have introduced := (related.caller_extension frontier present closed).restrict
+                    fun name p => covered.cons Atom.undefinedType name p
+                  rw [← reached] at introduced
+                  exact introduced.trans (firstExact.2.2 names covered r m)
 termination_by structural source
 end
 
@@ -5396,100 +4768,32 @@ theorem ClauseScan.he_passive_evaluation {program : Program} {head : String}
         (HE.EquationScope.visibleNames (Atom.undefinedType::live)
           (.expression (.symbol head::arguments.map HE.Spec.Eval.Entry.Value.erase)) frame.bindings)
         frame.bindings result.2.bindings := by
-  let input : HE.Spec.Eval.Entry.Value := .expression .active (.symbol head::arguments)
-  have headValue : Value program (.symbol head) := ordinary.symbol_value
-  have headSafe : NoErrorSymbol (.symbol head) :=
-    .symbol (fun same => ordinary.2.2 (by simp [same]))
-  obtain ⟨operands,tuple,erased⟩ := values_he_tuple (program := program) (.symbol head::arguments)
-    (by
-      intro value member
-      rcases List.mem_cons.mp member with rfl | member
-      · simpa only [HE.Spec.Eval.Entry.Value.erase] using headValue
-      · exact values value member)
-    (by
-      intro value member
-      rcases List.mem_cons.mp member with rfl | member
-      · simpa only [HE.Spec.Eval.Entry.Value.erase] using headSafe
-      · exact safe value member)
-    frame (Atom.undefinedType::live) scope policy
+  let input : HE.Spec.Eval.Entry.Value := .expression .active (.symbol head :: arguments)
+  obtain ⟨operands, tuple, erased⟩ := values_he_tuple (program := program) (.symbol head :: arguments)
+    (fun v m => (List.mem_cons.mp m).elim (fun h => by subst h; simpa only [HE.Spec.Eval.Entry.Value.erase] using ordinary.symbol_value) (values v))
+    (fun v m => (List.mem_cons.mp m).elim (fun h => by subst h; simpa only [HE.Spec.Eval.Entry.Value.erase] using ordinary.symbol_safe) (safe v))
+    frame (Atom.undefinedType :: live) scope policy
   have operandErase : (HE.Spec.Eval.Entry.Value.expression .active operands).erase = input.erase := by
-    simpa only [input,HE.Spec.Eval.Entry.Value.erase,List.map_cons] using congrArg Atom.expression erased
-  obtain ⟨_works,results,called,resultErased,_paired,_frames,retained⟩ := source.he_passive_call range ordinary nonempty
+    simpa only [input, HE.Spec.Eval.Entry.Value.erase, List.map_cons] using congrArg Atom.expression erased
+  obtain ⟨_works, results, called, resultErased, _paired, _frames, retained⟩ := source.he_passive_call range ordinary nonempty
     policy live scope (.expression .active operands) frame
-    (by simpa only [input,HE.Spec.Eval.Entry.Value.erase,List.map_cons] using operandErase)
-    (by simpa only [operandErase,input,HE.Spec.Eval.Entry.Value.erase,List.map_cons] using closed)
-    (by simpa only [operandErase,input,HE.Spec.Eval.Entry.Value.erase,List.map_cons] using ground) passive
-  have resultValue : ∀ result ∈ results, Value program result.1.erase := by
-    intro result member
-    have present : result.1.erase ∈ results.map (fun result => result.1.erase) := List.mem_map_of_mem member
-    rw [resultErased] at present
-    obtain ⟨item,present,same⟩ := List.mem_map.mp present
-    rw [←same]
-    exact (passive item present).1
-  have resultRead : results.map (HE.Spec.Eval.Completed.readResult policy) = results := by
-    calc
-      _ = results.map id := by
-        apply List.map_congr_left
-        intro result member
-        exact Prod.ext (HE.Spec.Eval.Completed.Frame.read_variable_free policy result.2 result.1
-          (resultValue result member).variable_free) rfl
-      _ = results := List.map_id _
-  have noError : ∀ result ∈ results, HE.isErrorAtom result.1.erase = false := by
-    intro result member
-    have clean := (resultValue result member).boolean_clean
-    simp only [HE.isEmptyOrError,Bool.or_eq_false_iff] at clean
-    exact clean.2
-  have priority : Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel
-      (fun result : HE.Spec.Eval.Completed.Result => HE.isErrorAtom result.1.erase)
-      (results.map (HE.Spec.Eval.Completed.readResult policy)) results := by
-    rw [resultRead]
-    cases results with
-    | nil => exact .allErrors (by simp)
-    | cons first remaining =>
-        have kept : (first::remaining).filter (fun result => !HE.isErrorAtom result.1.erase) =
-            first::remaining := by
-          apply List.filter_eq_self.mpr
-          intro result member
-          simp only [noError result member,Bool.not_false]
-        simpa only [kept] using
-          (Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel.successes
-            (isError := fun result : HE.Spec.Eval.Completed.Result => HE.isErrorAtom result.1.erase)
-            (raw := first::remaining) ⟨first,List.mem_cons_self,noError first List.mem_cons_self⟩)
-  have inputClosed : ∀ name, ¬HE.Spec.Match.Merge.AtomOccurs input.erase name := by
-    intro name occurs
-    have member := HE.Spec.Eval.Steps.atomOccurs_mem_typeVars occurs
-    have noVars : HE.Spec.Type.Presentation.TypeSubst.typeVars input.erase = [] := by
-      simpa only [input,HE.Spec.Eval.Entry.Value.erase,List.map_cons] using closed
-    simp only [noVars,List.not_mem_nil] at member
-  have read := HE.Spec.Eval.Completed.Frame.read_variable_free policy frame input inputClosed
-  have notError : head ≠ "Error" := fun same => ordinary.2.2 (by simp [same])
-  have notStopped : ¬HE.Spec.Eval.IsEmptyOrErrorRel input.erase := by
-    simp [input,HE.Spec.Eval.Entry.Value.erase,HE.Spec.Eval.IsEmptyOrErrorRel,
-      HE.Spec.Eval.IsErrorRel,Atom.empty,notError]
-  have entered : HE.Spec.Eval.Entry.Rel policy.reentry (frame.read policy input).status
-      (frame.read policy input).erase Atom.undefinedType .interpret := by
-    rw [read]
-    simp only [input,HE.Spec.Eval.Entry.Value.status,HE.Spec.Eval.Entry.Value.erase,List.map_cons]
-    apply HE.Spec.Eval.Entry.Rel.expression
-    · simpa only [input,HE.Spec.Eval.Entry.Value.erase,List.map_cons] using notStopped
-    · simp [Atom.undefinedType,Atom.atomType,Atom.expressionType,Atom.variableType]
-    · exact Or.inr rfl
-  have completed := HE.Spec.Eval.Completed.AtomRel.tuple
-    (space := equationSpace program) (dispatch := noForeign) (lookup := HE.Spec.Eval.Completed.rawLookup)
-    (live := live) (scope := scope) (value := input) (expected := Atom.undefinedType)
-    (frame := frame) (readiness := .active) (operator := .symbol head) (arguments := arguments)
-    (policy := policy) entered read
-    (by simpa only [HE.Spec.Eval.Entry.Value.erase,Multiset.coe_singleton] using
-      (HE.Spec.Type.StorageTypesRel.symbolUndefined (equationSpace.no_annotations program (.symbol head))).occurrences) tuple
-    (by simpa only [List.append_nil] using
-      (HE.Spec.Eval.Completed.CallsRel.cons (children := results) (rest := []) called .nil)) priority
-  refine ⟨results.map (HE.Spec.Eval.Completed.publishResult policy input.erase),?_,?_,?_⟩
-  · simpa only [read,input] using completed
-  · simpa only [List.map_map,Function.comp_def,HE.Spec.Eval.Completed.publishResult_erase] using resultErased
-  · intro result member
-    obtain ⟨before,present,rfl⟩ := List.mem_map.mp member
-    simpa only [HE.Spec.Eval.Completed.publishResult,operandErase,input,
-      HE.Spec.Eval.Entry.Value.erase,List.map_cons] using retained before present
+    (by simpa only [input, HE.Spec.Eval.Entry.Value.erase, List.map_cons] using operandErase)
+    (by simpa only [operandErase, input, HE.Spec.Eval.Entry.Value.erase, List.map_cons] using closed)
+    (by simpa only [operandErase, input, HE.Spec.Eval.Entry.Value.erase, List.map_cons] using ground) passive
+  have resultSafe : ∀ result ∈ results, RecursiveTransport.SafeResult program result := fun r m => by
+    obtain ⟨item, p, same⟩ := List.mem_map.mp (resultErased ▸ List.mem_map_of_mem m)
+    rw [RecursiveTransport.SafeResult, ← same]; exact passive item p
+  have inputCode : CodeRel program [] input := .active ordinary fun a m => .data (values a m) (safe a m)
+  have completed := RecursiveTransport.expression_complete ordinary arguments inputCode policy live scope frame tuple
+    (by simpa only [List.append_nil] using HE.Spec.Eval.Completed.CallsRel.cons (children := results) (rest := []) called .nil)
+    resultSafe
+  refine ⟨results.map (HE.Spec.Eval.Completed.publishResult policy input.erase),
+    by simpa only [input, HE.Spec.Eval.Entry.Value.erase, List.map_cons] using completed,
+    by simpa only [List.map_map, Function.comp_def, HE.Spec.Eval.Completed.publishResult_erase] using resultErased,
+    fun r m => by
+      obtain ⟨b, p, rfl⟩ := List.mem_map.mp m
+      simpa only [HE.Spec.Eval.Completed.publishResult, operandErase, input,
+        HE.Spec.Eval.Entry.Value.erase, List.map_cons] using retained b p⟩
 
 /-- The same finite source scan and body derivations construct completed HE
 and PeTTa evaluations. This comparison includes physical answer copies and

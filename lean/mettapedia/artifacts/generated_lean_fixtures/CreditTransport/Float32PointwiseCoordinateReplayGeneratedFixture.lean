@@ -1,3 +1,4 @@
+import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32FixtureWords
 import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32PointwiseCoordinateReplay
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
@@ -12,34 +13,14 @@ noncomputable section
 -- Source probe SHA-256: ec3564201c8a2cc1b3342c2b8ee7988914f9ceef13abd597bbad51919d88e0d1
 -- Enumerated coordinates: 2.
 
-def beforeWord : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def afterWord0 : FiniteFloat32Word where
-  word := 0
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def afterWord1 : FiniteFloat32Word where
-  word := 1077936128
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word beforeWord := 1065353216
+finite_float32_word afterWord0 := 0
+finite_float32_word afterWord1 := 1077936128
 def afterWords : Fin 2 → FiniteFloat32Word :=
   ![afterWord0, afterWord1]
 
-def helpfulBiasedWeightWord0 : FiniteFloat32Word where
-  word := 1077936128
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def helpfulBiasedWeightWord1 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word helpfulBiasedWeightWord0 := 1077936128
+finite_float32_word helpfulBiasedWeightWord1 := 1065353216
 def helpfulBiasedWeights : Fin 2 → FiniteFloat32Word :=
   ![helpfulBiasedWeightWord0, helpfulBiasedWeightWord1]
 
@@ -77,16 +58,8 @@ theorem helpfulBiasedReplay_descends :
       helpfulBiasedReplay.beforeReal :=
   helpfulBiasedReplay.check_sound helpfulBiasedReplay_is_accepted
 
-def uniformWeightWord0 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def uniformWeightWord1 : FiniteFloat32Word where
-  word := 1065353216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word uniformWeightWord0 := 1065353216
+finite_float32_word uniformWeightWord1 := 1065353216
 def uniformWeights : Fin 2 → FiniteFloat32Word :=
   ![uniformWeightWord0, uniformWeightWord1]
 

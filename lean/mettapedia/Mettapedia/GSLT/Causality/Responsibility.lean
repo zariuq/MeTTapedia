@@ -35,6 +35,17 @@ layers are a semiring on a rewrite kernel, or a real-valued distribution on
 another carrier. Neither is a distribution over occurrence words, and the
 real carrier brings `Classical.choice`. The sum below is the same arithmetic
 on natural-number weights.
+
+## References
+
+- J. Y. Halpern, *Actual Causality*, MIT Press (2016), §6.1 (degree of
+  responsibility and blame under the modified HP definition).
+- H. Chockler and J. Y. Halpern, *Responsibility and Blame: A Structural-Model
+  Approach*, Journal of Artificial Intelligence Research 22 (2004), 93–115,
+  Def. 3.2.
+- J. Y. Halpern and C. Hitchcock, *Graded Causation and Defaults*, British
+  Journal for the Philosophy of Science 66(2) (2015), 413–457 (normality
+  ranking of witnesses).
 -/
 
 set_option autoImplicit false
@@ -76,23 +87,16 @@ theorem length_ge_two {α : Type} {a b : α} {X : List α}
       | head _ =>
           cases hb with
           | head _ => exact absurd rfl hne
-          | tail _ hb' =>
-              exact Nat.succ_le_succ (length_ge_one hb')
-      | tail _ ha' =>
-          cases hb with
-          | head _ =>
-              exact Nat.succ_le_succ (length_ge_one ha')
-          | tail _ hb' =>
-              exact Nat.succ_le_succ (length_ge_one hb')
+          | tail _ hb' => exact Nat.succ_le_succ (length_ge_one hb')
+      | tail _ ha' => exact Nat.succ_le_succ (length_ge_one ha')
 
 /-- An occurrence absent from the word is in no cause. -/
 theorem noResponsibility_of_absent {Id Cell Value Channel : Type}
     (O : Occurrences Id Cell Value Channel) (actual : List Id)
     (initial : Store Id Cell Value) (φ : Store Id Cell Value → Prop)
     (retained : List Id → List Id → Prop) {i : Id} (absent : i ∉ actual) :
-    NoResponsibility O actual initial φ retained i := by
-  intro ⟨X, mem, cause⟩
-  exact absent (cause.1.2.1 i mem)
+    NoResponsibility O actual initial φ retained i :=
+  fun ⟨_, mem, cause⟩ => absent (cause.1.2.1 _ mem)
 
 theorem positiveDegree_trace {Id Cell Value Channel : Type}
     (O : Occurrences Id Cell Value Channel) {w w' : List Id}
@@ -101,19 +105,17 @@ theorem positiveDegree_trace {Id Cell Value Channel : Type}
     {i : Id} {k : Nat} (held : PositiveDegree O w initial φ retained i k) :
     PositiveDegree O w' initial φ retained i k := by
   rcases held with ⟨pos, ⟨X, mem, cause, len⟩, shorter⟩
-  refine ⟨pos, ⟨X, mem, actualCause_of_trace O equivalent initial φ retained cause, len⟩, ?_⟩
-  intro Y memY causeY
-  exact shorter Y memY
-    (actualCause_of_trace O (Relation.EqvGen.symm w w' equivalent) initial φ retained causeY)
+  exact ⟨pos, ⟨X, mem, actualCause_of_trace O equivalent initial φ retained cause, len⟩,
+    fun Y memY causeY => shorter Y memY
+      (actualCause_of_trace O (Relation.EqvGen.symm w w' equivalent) initial φ retained causeY)⟩
 
 theorem noResponsibility_trace {Id Cell Value Channel : Type}
     (O : Occurrences Id Cell Value Channel) {w w' : List Id}
     (equivalent : TraceEquiv O.Independent w w') (initial : Store Id Cell Value)
     (φ : Store Id Cell Value → Prop) (retained : List Id → List Id → Prop)
     {i : Id} (held : NoResponsibility O w initial φ retained i) :
-    NoResponsibility O w' initial φ retained i := by
-  intro ⟨X, mem, cause⟩
-  exact held ⟨X, mem,
+    NoResponsibility O w' initial φ retained i :=
+  fun ⟨X, mem, cause⟩ => held ⟨X, mem,
     actualCause_of_trace O (Relation.EqvGen.symm w w' equivalent) initial φ retained cause⟩
 
 /-! ## A search over a finite candidate list -/
@@ -134,6 +136,28 @@ def searchDegree {α : Type} [DecidableEq α] (cands : List (List α))
     else
       best) 0
 
+def properSubB {α : Type} [DecidableEq α] (Y X : List α) : Bool :=
+  Y.all (fun i => decide (i ∈ X)) && X.any (fun i => decide (i ∉ Y))
+
+private def ac1Bool {Id Cell Value Channel : Type} [DecidableEq Id]
+    (O : Occurrences Id Cell Value Channel) (actual : List Id)
+    (initial : Store Id Cell Value) (φB : Store Id Cell Value → Bool) (X : List Id) : Bool :=
+  !X.isEmpty && X.all (fun i => decide (i ∈ actual)) && φB (O.final actual initial)
+
+private def ac2Bool {Id Cell Value Channel : Type} [DecidableEq Id]
+    (O : Occurrences Id Cell Value Channel) (actual : List Id)
+    (initial : Store Id Cell Value) (φB : Store Id Cell Value → Bool)
+    (alts : List (List Id)) (retainedB : List Id → List Id → Bool) (X : List Id) : Bool :=
+  let outside := actual.filter fun i => decide (i ∉ X)
+  (subsets outside).any fun pinned =>
+    alts.any fun alt =>
+      retainedB X alt &&
+        X.all (fun i => decide (i ∉ alt)) &&
+        !φB (pinWrites O (fun i => decide (i ∈ pinned)) actual (O.final alt initial))
+
+private def ac3Bool {α : Type} [DecidableEq α] (ac1 ac2 : List α → Bool) (X : List α) : Bool :=
+  (subsets X).all fun Y => !properSubB Y X || !(ac1 Y && ac2 Y)
+
 /-! ## Late preemption: Suzy 1, Billy 0 -/
 
 def preemptBreaksB (store : Store PreemptId PreemptCell Bool) : Bool :=
@@ -148,24 +172,14 @@ def retainedPreempt (X alt : List PreemptId) : Bool :=
   else false
 
 def ac2Preempt (X : List PreemptId) : Bool :=
-  let outside := preemptActual.filter fun i => decide (i ∉ X)
-  (subsets outside).any fun pinned =>
-    [suzyAlt, billyAlt, bothAlt].any fun alt =>
-      retainedPreempt X alt &&
-        X.all (fun i => decide (i ∉ alt)) &&
-        !preemptBreaksB
-          (pinWrites preemptO (fun i => decide (i ∈ pinned)) preemptActual
-            (preemptO.final alt preemptInitial))
+  ac2Bool preemptO preemptActual preemptInitial preemptBreaksB
+    [suzyAlt, billyAlt, bothAlt] retainedPreempt X
 
 def ac1Preempt (X : List PreemptId) : Bool :=
-  !X.isEmpty && X.all (fun i => decide (i ∈ preemptActual)) &&
-    preemptBreaksB (preemptO.final preemptActual preemptInitial)
-
-def properSubB {α : Type} [DecidableEq α] (Y X : List α) : Bool :=
-  Y.all (fun i => decide (i ∈ X)) && X.any (fun i => decide (i ∉ Y))
+  ac1Bool preemptO preemptActual preemptInitial preemptBreaksB X
 
 def ac3Preempt (X : List PreemptId) : Bool :=
-  (subsets X).all fun Y => !properSubB Y X || !(ac1Preempt Y && ac2Preempt Y)
+  ac3Bool ac1Preempt ac2Preempt X
 
 /-- The witness search for the preemption forks. -/
 def preemptCause (X : List PreemptId) : Bool :=
@@ -221,21 +235,14 @@ def retainedOver (X alt : List OverId) : Bool :=
   else false
 
 def ac2Over (X : List OverId) : Bool :=
-  let outside := overActual.filter fun i => decide (i ∉ X)
-  (subsets outside).any fun pinned =>
-    [overSuzyAlt, overBillyAlt, overBothAlt].any fun alt =>
-      retainedOver X alt &&
-        X.all (fun i => decide (i ∉ alt)) &&
-        !overBreaksB
-          (pinWrites overO (fun i => decide (i ∈ pinned)) overActual
-            (overO.final alt overInitial))
+  ac2Bool overO overActual overInitial overBreaksB
+    [overSuzyAlt, overBillyAlt, overBothAlt] retainedOver X
 
 def ac1Over (X : List OverId) : Bool :=
-  !X.isEmpty && X.all (fun i => decide (i ∈ overActual)) &&
-    overBreaksB (overO.final overActual overInitial)
+  ac1Bool overO overActual overInitial overBreaksB X
 
 def ac3Over (X : List OverId) : Bool :=
-  (subsets X).all fun Y => !properSubB Y X || !(ac1Over Y && ac2Over Y)
+  ac3Bool ac1Over ac2Over X
 
 def overCause (X : List OverId) : Bool :=
   ac1Over X && ac2Over X && ac3Over X
@@ -312,13 +319,9 @@ inductive GapUnpinned : List GapId → List GapId → Prop
   | billy {X : List GapId} : .billy ∈ X → GapUnpinned X [.suzyOff]
 
 theorem gap_actual_bottle : ((gapO.final gapActual gapInitial) .bottle).1 = true := rfl
-
 theorem gap_billy_only_bottle : ((gapO.final [.billy] gapInitial) .bottle).1 = false := rfl
-
 theorem gap_suzy_bottle : ((gapO.final [.suzy] gapInitial) .bottle).1 = true := rfl
-
 theorem gap_off_bottle : ((gapO.final [.suzyOff] gapInitial) .bottle).1 = false := rfl
-
 theorem gap_empty_bottle : ((gapO.final [] gapInitial) .bottle).1 = false := rfl
 
 theorem gap_bottle_ok :
@@ -343,18 +346,22 @@ theorem gap_suzy_ac1 :
   ⟨⟨.suzy, List.mem_cons_self⟩,
     singleton_members (by decide : GapId.suzy ∈ gapActual), gap_actual_bottle⟩
 
+private theorem ac2_noPin {Id Cell Value Channel : Type}
+    (O : Occurrences Id Cell Value Channel) (actual alt : List Id)
+    (initial : Store Id Cell Value) (φ : Store Id Cell Value → Prop)
+    (retained : List Id → List Id → Prop) (X : List Id)
+    (hRet : retained X alt) (hDrop : ∀ i ∈ X, i ∉ alt)
+    (hFalse : ¬ φ (O.final alt initial)) :
+    AC2 O actual initial φ retained X :=
+  ⟨fun _ => false, alt, (fun _ hi => nomatch hi), (fun _ hi => nomatch hi),
+    hRet, hDrop, by rwa [pinWrites_const_false]⟩
+
 theorem gap_suzy_ac2 :
-    AC2 gapO gapActual gapInitial gapBottle GapRetained [.suzy] := by
-  refine ⟨fun _ => false, [.billy], ?_, ?_, ?_, ?_, ?_⟩
-  · intro _ hi; cases hi
-  · intro _ hi; cases hi
-  · exact GapRetained.onlySuzy List.mem_cons_self (by decide)
-  · intro i hi
-    cases hi with
-    | head _ => decide
-    | tail _ hi => cases hi
-  · rw [pinWrites_const_false gapO gapActual (gapO.final [.billy] gapInitial)]
-    exact not_true_of_false gap_billy_only_bottle
+    AC2 gapO gapActual gapInitial gapBottle GapRetained [.suzy] :=
+  ac2_noPin gapO gapActual [.billy] gapInitial gapBottle GapRetained [.suzy]
+    (GapRetained.onlySuzy List.mem_cons_self (by decide))
+    (singleton_absent (by decide : GapId.suzy ∉ [.billy]))
+    (not_true_of_false gap_billy_only_bottle)
 
 theorem gap_suzy_degree :
     PositiveDegree gapO gapActual gapInitial gapBottle GapRetained .suzy 1 :=
@@ -468,30 +475,18 @@ theorem memB_of_mem {α : Type} [DecidableEq α] {a : α} {l : List α} (h : a �
   | nil => cases h
   | cons b bs ih =>
       cases h with
-      | head _ =>
-          rw [memB, decide_eq_true rfl]
-          rfl
-      | tail _ ht =>
-          cases hb : decide (a = b)
-          · rw [memB, hb, ih ht]
-            rfl
-          · rw [memB, hb]
-            rfl
+      | head _ => simp [memB]
+      | tail _ ht => simp [memB, ih ht]
 
 theorem memB_true {α : Type} [DecidableEq α] {a : α} {l : List α} (h : memB a l = true) :
     a ∈ l := by
   induction l with
-  | nil =>
-      rw [memB] at h
-      cases h
+  | nil => cases h
   | cons b bs ih =>
       rw [memB] at h
       cases hb : decide (a = b)
-      · rw [hb] at h
-        exact List.mem_cons_of_mem b (ih h)
-      · have : a = b := of_decide_eq_true hb
-        rw [this]
-        exact List.mem_cons_self
+      · rw [hb] at h; exact List.mem_cons_of_mem b (ih h)
+      · exact of_decide_eq_true hb ▸ List.mem_cons_self
 
 theorem memB_of_not {α : Type} [DecidableEq α] {a : α} {l : List α} (h : a ∉ l) :
     memB a l = false := by
@@ -534,15 +529,13 @@ theorem foldl_const {α β : Type} (l : List α) (f : β → α → β) (init : 
     (h : ∀ b a, f b a = b) : l.foldl f init = init := by
   induction l generalizing init with
   | nil => rfl
-  | cons a l ih =>
-      rw [List.foldl_cons, h, ih]
+  | cons _ _ ih => rw [List.foldl_cons, h, ih]
 
 theorem foldl_congr {α β : Type} {l : List α} {f g : β → α → β} {init : β}
     (h : ∀ b a, f b a = g b a) : l.foldl f init = l.foldl g init := by
   induction l generalizing init with
   | nil => rfl
-  | cons a l ih =>
-      rw [List.foldl_cons, List.foldl_cons, h, ih]
+  | cons _ _ ih => rw [List.foldl_cons, List.foldl_cons, h, ih]
 
 theorem foldl_finRange_pick {n : Nat} (target : Fin n) (value : Bool) :
     (List.finRange n).foldl (fun acc i => if i = target then value else acc) false = value := by
@@ -553,22 +546,11 @@ theorem foldl_finRange_pick {n : Nat} (target : Fin n) (value : Bool) :
       cases target using Fin.cases with
       | zero =>
           rw [if_pos rfl, List.foldl_map]
-          exact foldl_const (List.finRange n)
-            (fun acc j => if Fin.succ j = 0 then value else acc) value
-            (fun _ j => if_neg (Fin.succ_ne_zero j))
+          exact foldl_const _ _ value fun _ j => if_neg (Fin.succ_ne_zero j)
       | succ t =>
           rw [if_neg (Fin.succ_ne_zero t).symm, List.foldl_map]
-          have hfun : ∀ acc j,
-              (if Fin.succ j = Fin.succ t then value else acc) =
-                (if j = t then value else acc) := by
-            intro acc j
-            by_cases h : j = t
-            · simp [h]
-            · have hs : Fin.succ j ≠ Fin.succ t := by
-                intro eq
-                exact h (Fin.succ_inj.mp eq)
-              simp [h, hs]
-          rw [foldl_congr hfun]
+          rw [foldl_congr (g := fun acc j => if j = t then value else acc)
+            fun acc j => by simp [Fin.succ_inj]]
           exact ih t
 
 theorem final_cell_fold (word : List VoteId) (cell : Fin 11)
@@ -583,12 +565,8 @@ theorem final_cell_fold (word : List VoteId) (cell : Fin 11)
   | cons i word ih =>
       rw [List.foldl_cons]
       have step : ((voteO.apply i store) cell).1 =
-          match voteWrite i cell with
-          | some b => b
-          | none => (store cell).1 := by
-        have hw : (voteO.footprint i).writes cell = voteWrite i cell := by
-          unfold voteO
-          rfl
+          match voteWrite i cell with | some b => b | none => (store cell).1 := by
+        have hw : (voteO.footprint i).writes cell = voteWrite i cell := rfl
         rw [Occurrences.apply, hw]
         cases voteWrite i cell <;> rfl
       simp only [Occurrences.final]
@@ -600,17 +578,10 @@ theorem foldl_vote (choice : Fin 11 → Side) (cell : Fin 11) :
         | some b => b
         | none => acc) false =
       sideBit (choice cell) := by
-  have hfun : ∀ acc i,
-      (match voteWrite (.cast i (choice i)) cell with
-        | some b => b
-        | none => acc) =
-        (if i = cell then sideBit (choice cell) else acc) := by
-    intro acc i
+  rw [foldl_congr (g := fun acc i => if i = cell then sideBit (choice cell) else acc) fun acc i => by
     by_cases h : i = cell
-    · subst h
-      simp [voteWrite_at i (choice i)]
-    · simp [voteWrite_other i cell (choice i) h, h]
-  rw [foldl_congr hfun]
+    · subst h; simp [voteWrite_at i (choice i)]
+    · simp [voteWrite_other i cell (choice i) h, h]]
   exact foldl_finRange_pick cell (sideBit (choice cell))
 
 theorem word_cell (choice : Fin 11 → Side) (cell : Fin 11) :
@@ -623,29 +594,20 @@ theorem countP_congr {α : Type} {l : List α} {p q : α → Bool}
   induction l with
   | nil => rfl
   | cons a l ih =>
-      rw [List.countP_cons, List.countP_cons, h a List.mem_cons_self]
-      exact congrArg (fun n => n + if q a then 1 else 0)
-        (ih (fun b hb => h b (List.mem_cons_of_mem a hb)))
+      rw [List.countP_cons, List.countP_cons, h a List.mem_cons_self,
+        ih fun b hb => h b (List.mem_cons_of_mem a hb)]
 
 theorem countP_const_false {α : Type} (l : List α) : l.countP (fun _ => false) = 0 := by
   induction l with
   | nil => rfl
-  | cons _ l ih =>
-      rw [List.countP_cons_of_neg (by simp : ¬ (false : Bool))]
-      exact ih
+  | cons _ _ ih => rw [List.countP_cons_of_neg (by simp), ih]
 
 theorem not_bool_eq {b : Bool} (h : b = false) : ¬ b = true := by
-  intro ht
-  rw [h] at ht
-  cases ht
+  intro ht; rw [h] at ht; cases ht
 
 theorem decide_ne_not {α : Type} [DecidableEq α] (a b : α) :
     decide (a ≠ b) = ! decide (a = b) := by
-  by_cases h : a = b
-  · rw [decide_eq_false (fun hn : a ≠ b => hn h), decide_eq_true h]
-    rfl
-  · rw [decide_eq_true h, decide_eq_false h]
-    rfl
+  by_cases h : a = b <;> simp [h]
 
 theorem bang_not (b : Bool) : (!b) = decide (¬ b = true) := by
   cases b <;> rfl
@@ -658,20 +620,18 @@ theorem countP_mono {α : Type} {l : List α} {p q : α → Bool}
   induction l with
   | nil => exact Nat.le_refl 0
   | cons a l ih =>
-      have ih' := ih (fun b hb hp => h b (List.mem_cons_of_mem a hb) hp)
+      have ih' := ih fun b hb hp => h b (List.mem_cons_of_mem a hb) hp
       cases hp : p a with
       | false =>
           rw [List.countP_cons_of_neg (not_bool_eq hp), List.countP_cons (p := q)]
           exact Nat.le_trans ih' (Nat.le_add_right _ _)
       | true =>
-          have hq : q a = true := h a List.mem_cons_self hp
-          rw [List.countP_cons_of_pos hp, List.countP_cons_of_pos hq]
+          rw [List.countP_cons_of_pos hp, List.countP_cons_of_pos (h a List.mem_cons_self hp)]
           exact Nat.add_le_add_right ih' 1
 
 theorem yesCount_mono {s t : Store VoteId (Fin 11) Bool}
-    (h : ∀ i, (s i).1 = true → (t i).1 = true) : yesCount s ≤ yesCount t := by
-  unfold yesCount cellBit
-  exact countP_mono (fun i _ hp => h i hp)
+    (h : ∀ i, (s i).1 = true → (t i).1 = true) : yesCount s ≤ yesCount t :=
+  countP_mono fun i _ hp => h i hp
 
 theorem nodup_map_succ {n : Nat} {l : List (Fin n)} (h : l.Nodup) :
     (l.map Fin.succ).Nodup := by
@@ -680,9 +640,8 @@ theorem nodup_map_succ {n : Nat} {l : List (Fin n)} (h : l.Nodup) :
   | cons a l ih =>
       rw [List.map_cons]
       refine List.Pairwise.cons ?_ (ih (List.Pairwise.of_cons h))
-      intro b hb
+      intro _ hb eq
       rcases List.mem_map.1 hb with ⟨c, hc, rfl⟩
-      intro eq
       exact (List.pairwise_cons.mp h).1 c hc (Fin.succ_inj.mp eq)
 
 theorem nodup_finRange : ∀ n, (List.finRange n).Nodup
@@ -690,7 +649,7 @@ theorem nodup_finRange : ∀ n, (List.finRange n).Nodup
   | n + 1 => by
       rw [List.finRange_succ]
       refine List.Pairwise.cons ?_ (nodup_map_succ (nodup_finRange n))
-      intro a ha
+      intro _ ha
       rcases List.mem_map.1 ha with ⟨_, _, rfl⟩
       exact (Fin.succ_ne_zero _).symm
 
@@ -699,34 +658,22 @@ theorem countP_id_zero {α : Type} [DecidableEq α] {a : α} {l : List α} (h : 
   induction l with
   | nil => rfl
   | cons b l ih =>
-      have hb : b ≠ a := by
-        intro eq
-        exact h (eq ▸ List.mem_cons_self)
-      have hrest : a ∉ l := by
-        intro hm
-        exact h (List.mem_cons_of_mem b hm)
-      rw [List.countP_cons_of_neg]
-      · exact ih hrest
-      · intro ht
-        exact hb (of_decide_eq_true ht)
+      have hb : b ≠ a := fun eq => h (eq ▸ List.mem_cons_self)
+      rw [List.countP_cons_of_neg (by simp [hb])]
+      exact ih fun hm => h (List.mem_cons_of_mem b hm)
 
 theorem countP_id_le_one {α : Type} [DecidableEq α] {a : α} {l : List α} (nd : l.Nodup) :
     l.countP (fun i => decide (i = a)) ≤ 1 := by
   induction l with
   | nil => simp
   | cons b l ih =>
-      have ndl := List.Pairwise.of_cons nd
-      have b_not : b ∉ l := by
-        intro hb
-        exact (List.pairwise_cons.mp nd).1 b hb rfl
+      have b_not : b ∉ l := fun hb => (List.pairwise_cons.mp nd).1 b hb rfl
       by_cases h : b = a
       · subst h
         rw [List.countP_cons, decide_eq_true rfl, countP_id_zero b_not]
         exact Nat.le_refl 1
-      · rw [List.countP_cons_of_neg]
-        · exact ih ndl
-        · intro ht
-          exact h (of_decide_eq_true ht)
+      · rw [List.countP_cons_of_neg (by simp [h])]
+        exact ih (List.Pairwise.of_cons nd)
 
 theorem countP_id_ge_one {α : Type} [DecidableEq α] {a : α} {l : List α} (ha : a ∈ l) :
     1 ≤ l.countP (fun i => decide (i = a)) := by
@@ -734,18 +681,11 @@ theorem countP_id_ge_one {α : Type} [DecidableEq α] {a : α} {l : List α} (ha
   | nil => cases ha
   | cons b l ih =>
       cases ha with
-      | head _ =>
-          rw [List.countP_cons, decide_eq_true rfl]
-          exact Nat.le_add_left 1 _
+      | head _ => rw [List.countP_cons, decide_eq_true rfl]; exact Nat.le_add_left 1 _
       | tail _ hmem =>
           by_cases hb : b = a
-          · subst hb
-            rw [List.countP_cons, decide_eq_true rfl]
-            exact Nat.le_add_left 1 _
-          · rw [List.countP_cons_of_neg]
-            · exact ih hmem
-            · intro ht
-              exact hb (of_decide_eq_true ht)
+          · subst hb; rw [List.countP_cons, decide_eq_true rfl]; exact Nat.le_add_left 1 _
+          · rw [List.countP_cons_of_neg (by simp [hb])]; exact ih hmem
 
 theorem countP_id_one {α : Type} [DecidableEq α] {a : α} {l : List α} (nd : l.Nodup) (ha : a ∈ l) :
     l.countP (fun i => decide (i = a)) = 1 :=
@@ -758,68 +698,26 @@ theorem memB_cons {α : Type} [DecidableEq α] (i y : α) (ys : List α) :
 theorem countP_or_le {α : Type} (p q : α → Bool) (l : List α) :
     l.countP (fun a => p a || q a) ≤ l.countP p + l.countP q := by
   induction l with
-  | nil =>
-      rw [List.countP_nil, List.countP_nil, List.countP_nil]
+  | nil => exact Nat.le_refl 0
   | cons a l ih =>
-      cases hp : p a <;> cases hq : q a
-      · have hor : (p a || q a) = false := by rw [hp, hq]; rfl
-        rw [List.countP_cons_of_neg (p := fun b => p b || q b) (not_bool_eq hor),
-          List.countP_cons_of_neg (not_bool_eq hp),
-          List.countP_cons_of_neg (not_bool_eq hq)]
-        exact ih
-      · have hor : (p a || q a) = true := by rw [hp, hq]; rfl
-        rw [List.countP_cons_of_pos (p := fun b => p b || q b) hor,
-          List.countP_cons_of_neg (not_bool_eq hp),
-          List.countP_cons_of_pos hq]
-        exact Nat.add_le_add_right ih 1
-      · have hor : (p a || q a) = true := by rw [hp, hq]; rfl
-        rw [List.countP_cons_of_pos (p := fun b => p b || q b) hor,
-          List.countP_cons_of_pos hp,
-          List.countP_cons_of_neg (not_bool_eq hq)]
-        have hcomm : l.countP p + l.countP q + 1 = l.countP p + 1 + l.countP q := by
-          rw [Nat.add_assoc, Nat.add_comm (l.countP q) 1, ← Nat.add_assoc]
-        exact hcomm ▸ Nat.add_le_add_right ih 1
-      · have hor : (p a || q a) = true := by rw [hp, hq]; rfl
-        rw [List.countP_cons_of_pos (p := fun b => p b || q b) hor,
-          List.countP_cons_of_pos hp,
-          List.countP_cons_of_pos hq]
-        have hgoal : l.countP p + l.countP q + 1 ≤
-            (l.countP p + 1) + (l.countP q + 1) := by
-          have hleft : l.countP p + l.countP q + 1 = l.countP p + (l.countP q + 1) :=
-            Nat.add_assoc _ _ _
-          have hright : (l.countP p + 1) + (l.countP q + 1) =
-              l.countP p + (1 + (l.countP q + 1)) := Nat.add_assoc _ _ _
-          rw [hleft, hright]
-          apply Nat.add_le_add_left
-          have hswap : l.countP q + 1 = 1 + l.countP q := Nat.add_comm _ _
-          rw [hswap]
-          apply Nat.add_le_add_left
-          exact Nat.le_add_left _ 1
-        exact Nat.le_trans (Nat.add_le_add_right ih 1) hgoal
+      cases hp : p a <;> cases hq : q a <;>
+        simp only [List.countP_cons, hp, hq, Bool.false_or, Bool.true_or, ite_true,
+          Bool.false_eq_true, ite_false] <;> omega
 
 theorem countP_memB_nil {α : Type} [DecidableEq α] (l : List α) :
-    l.countP (fun i => memB i ([] : List α)) = 0 := by
-  induction l with
-  | nil => rfl
-  | cons _ l ih =>
-      rw [List.countP_cons_of_neg]
-      · exact ih
-      · rw [memB]
-        exact not_bool_eq rfl
+    l.countP (fun i => memB i ([] : List α)) = 0 :=
+  countP_const_false l
 
 theorem countP_mem_le {α : Type} [DecidableEq α] (ys l : List α) (hl : l.Nodup) :
     l.countP (fun i => memB i ys) ≤ ys.length := by
   induction ys generalizing l with
-  | nil =>
-      rw [countP_memB_nil]
-      exact Nat.zero_le _
+  | nil => rw [countP_memB_nil]; exact Nat.zero_le _
   | cons y ys ih =>
-      rw [countP_congr (l := l) (fun i _ => memB_cons i y ys)]
-      apply Nat.le_trans
-        (countP_or_le (fun i => decide (i = y)) (fun i => memB i ys) l)
-      apply Nat.le_trans
-        (Nat.add_le_add (countP_id_le_one (a := y) hl) (ih l hl))
-      rw [List.length_cons, Nat.add_comm]
+      rw [countP_congr (l := l) fun i _ => memB_cons i y ys]
+      have h1 := countP_or_le (fun i => decide (i = y)) (fun i => memB i ys) l
+      have h2 := countP_id_le_one (a := y) hl
+      have h3 := ih l hl
+      rw [List.length_cons]; omega
 
 theorem countP_or_add {α : Type} (p q : α → Bool) (l : List α)
     (disj : ∀ a ∈ l, p a = true → q a = true → False) :
@@ -827,122 +725,104 @@ theorem countP_or_add {α : Type} (p q : α → Bool) (l : List α)
   induction l with
   | nil => simp
   | cons a l ih =>
-      have disj' : ∀ b ∈ l, p b = true → q b = true → False :=
-        fun b hb => disj b (List.mem_cons_of_mem a hb)
+      have ih' := ih fun b hb => disj b (List.mem_cons_of_mem a hb)
       cases hp : p a <;> cases hq : q a
-      · have hor : (p a || q a) = false := by rw [hp, hq]; rfl
-        rw [List.countP_cons_of_neg (p := fun b => p b || q b) (not_bool_eq hor),
-          List.countP_cons_of_neg (not_bool_eq hp),
-          List.countP_cons_of_neg (not_bool_eq hq), ih disj']
-      · have hor : (p a || q a) = true := by rw [hp, hq]; rfl
-        rw [List.countP_cons_of_pos (p := fun b => p b || q b) hor,
-          List.countP_cons_of_neg (not_bool_eq hp),
-          List.countP_cons_of_pos hq, ih disj', Nat.add_assoc]
-      · have hor : (p a || q a) = true := by rw [hp, hq]; rfl
-        rw [List.countP_cons_of_pos (p := fun b => p b || q b) hor,
-          List.countP_cons_of_pos hp,
-          List.countP_cons_of_neg (not_bool_eq hq), ih disj',
-          Nat.add_assoc, Nat.add_comm (l.countP q) 1, ← Nat.add_assoc]
+      · simp [hp, hq, ih']
+      · simp [hp, hq, ih']; omega
+      · simp [hp, hq, ih']; omega
       · exact absurd hq (disj a List.mem_cons_self hp)
 
 theorem countP_mem_eq {α : Type} [DecidableEq α] {l ys : List α}
     (hl : l.Nodup) (hys : ys.Nodup) (sub : ∀ y ∈ ys, y ∈ l) :
     l.countP (fun i => memB i ys) = ys.length := by
   induction ys with
-  | nil =>
-      rw [countP_memB_nil]
-      rfl
+  | nil => exact countP_memB_nil l
   | cons y ys ih =>
-      have y_not : y ∉ ys := by
-        intro hy
-        exact (List.pairwise_cons.mp hys).1 y hy rfl
-      have y_in : y ∈ l := sub y List.mem_cons_self
-      have ys_sub : ∀ z ∈ ys, z ∈ l := fun z hz => sub z (List.mem_cons_of_mem y hz)
-      have disj : ∀ i ∈ l, decide (i = y) = true → memB i ys = true → False := by
-        intro i _ hi hmem
-        exact y_not ((of_decide_eq_true hi) ▸ memB_true hmem)
-      rw [countP_congr (l := l) (fun i _ => memB_cons i y ys),
-        countP_or_add _ _ l disj, countP_id_one hl y_in,
-        ih (List.Pairwise.of_cons hys) ys_sub, Nat.add_comm, List.length_cons]
+      have y_not : y ∉ ys := fun hy => (List.pairwise_cons.mp hys).1 y hy rfl
+      have disj : ∀ i ∈ l, decide (i = y) = true → memB i ys = true → False :=
+        fun _ _ hi hmem => y_not ((of_decide_eq_true hi) ▸ memB_true hmem)
+      rw [countP_congr (l := l) fun i _ => memB_cons i y ys,
+        countP_or_add _ _ l disj, countP_id_one hl (sub y List.mem_cons_self),
+        ih (List.Pairwise.of_cons hys) fun z hz => sub z (List.mem_cons_of_mem y hz),
+        Nat.add_comm, List.length_cons]
 
 theorem countP_map {α β : Type} (f : α → β) (p : β → Bool) (l : List α) :
     (l.map f).countP p = l.countP (fun a => p (f a)) := by
   induction l with
   | nil => rfl
-  | cons a l ih =>
-      rw [List.map_cons, List.countP_cons, List.countP_cons, ih]
+  | cons _ _ ih => rw [List.map_cons, List.countP_cons, List.countP_cons, ih]
 
 theorem countP_val_lt {n k : Nat} (hk : k ≤ n) :
     (List.finRange n).countP (fun i : Fin n => decide (i.val < k)) = k := by
   induction n generalizing k with
-  | zero =>
-      cases Nat.le_zero.mp hk
-      rw [List.finRange_zero, List.countP_nil]
+  | zero => cases Nat.le_zero.mp hk; rfl
   | succ n ih =>
       cases k with
       | zero =>
-          rw [countP_congr (q := fun _ => false) (fun i _ =>
-            decide_eq_false (Nat.not_lt_zero i.val))]
+          rw [countP_congr (q := fun _ => false) fun i _ =>
+            decide_eq_false (Nat.not_lt_zero i.val)]
           exact countP_const_false _
       | succ k =>
-          rw [List.finRange_succ, List.countP_cons]
-          have h0 : decide ((0 : Fin (n + 1)).val < Nat.succ k) = true :=
+          have h0 : decide ((0 : Fin (n + 1)).val < k + 1) = true :=
             decide_eq_true (Nat.zero_lt_succ k)
-          rw [h0, countP_map]
-          have hfun : ∀ a ∈ List.finRange n,
-              decide ((Fin.succ a).val < k.succ) = decide (a.val < k) := by
-            intro j _
-            have hv : ((Fin.succ j) : Nat) = j + 1 := Fin.val_succ j
+          have hfun : ∀ j ∈ List.finRange n,
+              decide ((Fin.succ j).val < k + 1) = decide (j.val < k) := fun j _ => by
+            have hv : (Fin.succ j).val = j.val + 1 := Fin.val_succ j
             by_cases hj : j.val < k
-            · have hs : (Fin.succ j).val < k.succ := by
-                rw [hv]
-                exact Nat.succ_lt_succ hj
-              rw [decide_eq_true hs, decide_eq_true hj]
-            · have hs : ¬ (Fin.succ j).val < k.succ := by
-                rw [hv]
-                intro hlt
-                exact hj (Nat.lt_of_succ_lt_succ hlt)
-              rw [decide_eq_false hs, decide_eq_false hj]
-          rw [countP_congr hfun, ih (Nat.le_of_succ_le_succ hk), if_pos rfl]
+            · rw [decide_eq_true (hv ▸ Nat.succ_lt_succ hj), decide_eq_true hj]
+            · rw [decide_eq_false (by omega), decide_eq_false hj]
+          rw [List.finRange_succ, List.countP_cons, h0, countP_map,
+            countP_congr hfun, ih (Nat.le_of_succ_le_succ hk), if_pos rfl]
+
+theorem boolAnd {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
+  cases a <;> cases b <;> first | exact ⟨rfl, rfl⟩ | cases h
+
+private theorem countP_remove_one {α : Type} [DecidableEq α] {l : List α}
+    (hl : l.Nodup) (p : α → Bool) {w : α} (hw : w ∈ l) (hpw : p w = true) :
+    l.countP (fun i => p i && decide (i ≠ w)) + 1 = l.countP p := by
+  have hone : l.countP (fun i => p i && decide (i = w)) = 1 := by
+    rw [countP_congr (q := fun i => decide (i = w)) fun i _ => by
+      cases h : decide (i = w)
+      · cases p i <;> rfl
+      · rw [of_decide_eq_true h, hpw]; rfl]
+    exact countP_id_one hl hw
+  have hsum : l.countP p =
+      l.countP (fun i => p i && decide (i = w)) +
+      l.countP (fun i => p i && decide (i ≠ w)) := by
+    rw [countP_congr (q := fun i => (p i && decide (i = w)) || (p i && decide (i ≠ w)))
+      fun i _ => by rw [decide_ne_not i w]; exact bool_cover (p i) (decide (i = w))]
+    refine countP_or_add _ _ _ fun i _ hp hq => ?_
+    exact of_decide_eq_true (boolAnd hq).2 (of_decide_eq_true (boolAnd hp).2)
+  omega
 
 theorem yesCount_word (choice : Fin 11 → Side) :
     yesCount (voteO.final (wordOf choice) voteInitial) =
-      (List.finRange 11).countP (fun i => sideBit (choice i)) := by
-  unfold yesCount
-  exact countP_congr (fun i _ => by simp [cellBit, word_cell choice i])
+      (List.finRange 11).countP (fun i => sideBit (choice i)) :=
+  countP_congr fun i _ => by simp [cellBit, word_cell choice i]
 
 theorem allYes_count :
     yesCount (voteO.final (wordOf allYes) voteInitial) = 11 := by
-  rw [yesCount_word]
-  have hfun : ∀ i ∈ List.finRange 11, sideBit (allYes i) = true := fun _ _ => rfl
-  rw [countP_congr hfun, List.countP_eq_length.mpr (fun _ _ => rfl), List.length_finRange]
+  rw [yesCount_word,
+    (List.countP_eq_length (p := fun i => sideBit (allYes i))).mpr fun _ _ => rfl,
+    List.length_finRange]
 
 theorem split_count :
     yesCount (voteO.final (wordOf splitChoice) voteInitial) = 6 := by
-  rw [yesCount_word]
-  have hfun : ∀ i ∈ List.finRange 11,
-      sideBit (splitChoice i) = decide (i.val < 6) := by
-    intro i _
-    by_cases h : i.val < 6
-    · simp [splitChoice, sideBit, h]
-    · simp [splitChoice, sideBit, h]
-  rw [countP_congr hfun]
+  rw [yesCount_word,
+    countP_congr (q := fun i : Fin 11 => decide (i.val < 6)) fun i _ => by
+      by_cases h : i.val < 6 <;> simp [splitChoice, sideBit, h]]
   exact countP_val_lt (by decide : 6 ≤ 11)
 
 theorem allYes_majority : majority (voteO.final (wordOf allYes) voteInitial) := by
-  unfold majority
-  rw [allYes_count]
-  decide
+  unfold majority; rw [allYes_count]; decide
 
 theorem split_majority : majority (voteO.final (wordOf splitChoice) voteInitial) := by
-  unfold majority
-  rw [split_count]
+  unfold majority; rw [split_count]
 
 theorem side_of_mem {choice : Fin 11 → Side} {i : Fin 11} {s : Side}
     (h : .cast i s ∈ wordOf choice) : choice i = s := by
   rcases List.mem_map.1 h with ⟨_, _, heq⟩
-  cases heq
-  rfl
+  cases heq; rfl
 
 theorem allYes_writes (cell : Fin 11) :
     ∀ i ∈ wordOf allYes,
@@ -951,82 +831,56 @@ theorem allYes_writes (cell : Fin 11) :
   intro i hi
   rcases List.mem_map.1 hi with ⟨j, _, rfl⟩
   by_cases h : j = cell
-  · rw [h]
-    exact Or.inr (voteWrite_at cell .yes)
+  · exact Or.inr (h ▸ voteWrite_at cell .yes)
   · exact Or.inl (voteWrite_other j cell .yes h)
 
 theorem outside_count (drop : List (Fin 11)) :
     (List.finRange 11).countP (fun i => ! memB i drop) =
       11 - (List.finRange 11).countP (fun i => memB i drop) := by
-  have h := List.length_eq_countP_add_countP (fun i => memB i drop)
-    (l := List.finRange 11)
-  rw [List.length_finRange] at h
-  have hbang : ∀ i ∈ List.finRange 11,
-      decide (¬ memB i drop = true) = ! memB i drop :=
-    fun i _ => (bang_not _).symm
-  rw [countP_congr hbang] at h
-  have sum : (List.finRange 11).countP (fun i => memB i drop) +
-      (List.finRange 11).countP (fun i => ! memB i drop) = 11 := h.symm
-  have back : (List.finRange 11).countP (fun i => ! memB i drop) =
-      (List.finRange 11).countP (fun i => memB i drop) +
-        (List.finRange 11).countP (fun i => ! memB i drop) -
-      (List.finRange 11).countP (fun i => memB i drop) :=
-    (Nat.add_sub_cancel_left _ _).symm
-  rw [back, sum]
+  have h := List.length_eq_countP_add_countP (fun i => memB i drop) (l := List.finRange 11)
+  rw [List.length_finRange, countP_congr fun i _ => (bang_not _).symm] at h
+  omega
 
 theorem few_outside (drop : List (Fin 11))
     (hfew : (List.finRange 11).countP (fun i => memB i drop) ≤ 5) :
     6 ≤ (List.finRange 11).countP (fun i => ! memB i drop) := by
-  rw [outside_count]
-  exact Nat.le_trans (by decide : 6 ≤ 11 - 5) (Nat.sub_le_sub_left hfew 11)
+  rw [outside_count]; omega
 
 theorem allYes_alt_bit (drop : List (Fin 11)) (i : Fin 11) :
     sideBit (altChoice allYes drop i) = ! memB i drop := by
-  unfold altChoice allYes sideBit
-  cases memB i drop <;> rfl
+  unfold altChoice allYes sideBit; cases memB i drop <;> rfl
 
 theorem allYes_alt_count (drop : List (Fin 11)) :
     yesCount (voteO.final (altWord allYes drop) voteInitial) =
       (List.finRange 11).countP (fun i => ! memB i drop) := by
   rw [altWord, yesCount_word]
-  exact countP_congr (fun i _ => allYes_alt_bit drop i)
+  exact countP_congr fun i _ => allYes_alt_bit drop i
 
 theorem unanimous_few_not_ac2 (X : List VoteId)
     (hfew : (List.finRange 11).countP (fun i => memB i (votersOf X)) ≤ 5) :
     ¬ AC2 voteO (wordOf allYes) voteInitial majority (VoteRetained allYes) X := by
-  intro held
-  rcases held with ⟨keep, _, _, _, fork, _, falsifies⟩
-  cases fork
+  rintro ⟨keep, _, _, _, ⟨⟩, _, falsifies⟩
   have base : 6 ≤ yesCount (voteO.final (altWord allYes (votersOf X)) voteInitial) := by
-    rw [allYes_alt_count]
-    exact few_outside (votersOf X) hfew
+    rw [allYes_alt_count]; exact few_outside (votersOf X) hfew
   have mono : yesCount (voteO.final (altWord allYes (votersOf X)) voteInitial) ≤
       yesCount (pinWrites voteO keep (wordOf allYes)
-        (voteO.final (altWord allYes (votersOf X)) voteInitial)) := by
-    refine yesCount_mono ?_
-    intro cell htrue
-    have kept := pinWrites_keeps_payload voteO keep (wordOf allYes) cell true
-      (voteO.final (altWord allYes (votersOf X)) voteInitial) htrue (allYes_writes cell)
-    exact kept
+        (voteO.final (altWord allYes (votersOf X)) voteInitial)) :=
+    yesCount_mono fun cell htrue =>
+      pinWrites_keeps_payload voteO keep (wordOf allYes) cell true _ htrue (allYes_writes cell)
   exact falsifies (Nat.le_trans base mono)
 
 theorem count_le_length_voters (X : List VoteId) :
     (List.finRange 11).countP (fun i => memB i (votersOf X)) ≤ X.length := by
-  have h := countP_mem_le (votersOf X) (List.finRange 11) (nodup_finRange 11)
-  rw [votersOf, List.length_map] at h
-  exact h
+  simpa [votersOf] using countP_mem_le (votersOf X) (List.finRange 11) (nodup_finRange 11)
 
 theorem unanimous_short_not_cause (X : List VoteId) (h : X.length ≤ 5) :
-    ¬ ActualCause voteO (wordOf allYes) voteInitial majority (VoteRetained allYes) X := by
-  intro cause
-  exact unanimous_few_not_ac2 X (Nat.le_trans (count_le_length_voters X) h) cause.2.1
+    ¬ ActualCause voteO (wordOf allYes) voteInitial majority (VoteRetained allYes) X :=
+  fun cause => unanimous_few_not_ac2 X (Nat.le_trans (count_le_length_voters X) h) cause.2.1
 
 theorem unanimous_cause_long (X : List VoteId)
     (cause : ActualCause voteO (wordOf allYes) voteInitial majority (VoteRetained allYes) X) :
-    6 ≤ X.length := by
-  by_contra short
-  have hle : X.length ≤ 5 := Nat.lt_succ_iff.mp ((Nat.not_le).mp short)
-  exact unanimous_short_not_cause X hle cause
+    6 ≤ X.length :=
+  if h : 6 ≤ X.length then h else absurd cause (unanimous_short_not_cause X (by omega))
 
 def others (v : Fin 11) : List (Fin 11) :=
   ((List.finRange 11).filter fun i => decide (i ≠ v)).take 5
@@ -1041,47 +895,32 @@ theorem filter_ne_length (v : Fin 11) :
   have split := List.length_eq_countP_add_countP (fun i : Fin 11 => decide (i = v))
     (l := List.finRange 11)
   rw [List.length_finRange, one] at split
-  have sum : 1 + (List.finRange 11).countP (fun i => ¬ decide (i = v)) = 11 := split.symm
-  have hne : ∀ i ∈ List.finRange 11,
-      decide (i ≠ v) = ! decide (i = v) := fun i _ => decide_ne_not i v
-  have hbang : ∀ i ∈ List.finRange 11,
-      (! decide (i = v)) = decide (¬ decide (i = v) = true) := fun i _ => bang_not _
-  rw [countP_congr hne, countP_congr hbang]
-  have back : (List.finRange 11).countP (fun i => ¬ decide (i = v)) =
-      1 + (List.finRange 11).countP (fun i => ¬ decide (i = v)) - 1 :=
-    (Nat.add_sub_cancel_left 1 _).symm
-  rw [back, sum]
+  rw [countP_congr fun i _ => decide_ne_not i v, countP_congr fun i _ => bang_not _]
+  omega
 
-theorem others_length (v : Fin 11) : (others v).length = 5 := by
-  unfold others
-  exact List.length_take_of_le (by rw [filter_ne_length]; decide)
+theorem others_length (v : Fin 11) : (others v).length = 5 :=
+  List.length_take_of_le (by rw [filter_ne_length]; decide)
 
 theorem pick_length (v : Fin 11) : (pick v).length = 6 := by
   rw [pick, List.length_cons, others_length]
 
 theorem v_not_filtered (v : Fin 11) :
-    v ∉ (List.finRange 11).filter fun i => decide (i ≠ v) := by
-  intro h
-  have ht := (List.mem_filter.mp h).2
-  exact absurd rfl (of_decide_eq_true ht)
+    v ∉ (List.finRange 11).filter fun i => decide (i ≠ v) :=
+  fun h => absurd rfl (of_decide_eq_true (List.mem_filter.mp h).2)
 
-theorem v_not_others (v : Fin 11) : v ∉ others v := by
-  intro h
-  exact v_not_filtered v (List.mem_of_mem_take h)
+theorem v_not_others (v : Fin 11) : v ∉ others v :=
+  fun h => v_not_filtered v (List.mem_of_mem_take h)
 
 theorem nodup_filter_ne (v : Fin 11) :
     ((List.finRange 11).filter fun i => decide (i ≠ v)).Nodup :=
   List.Pairwise.filter _ (nodup_finRange 11)
 
-theorem pick_nodup (v : Fin 11) : (pick v).Nodup := by
-  unfold pick
-  refine List.Pairwise.cons ?_ (List.Pairwise.take (nodup_filter_ne v))
-  intro a ha eq
-  exact v_not_others v (eq.symm ▸ ha)
+theorem pick_nodup (v : Fin 11) : (pick v).Nodup :=
+  List.Pairwise.cons (fun _ ha eq => v_not_others v (eq.symm ▸ ha))
+    (List.Pairwise.take (nodup_filter_ne v))
 
-theorem pick_sub (v : Fin 11) : ∀ i ∈ pick v, i ∈ List.finRange 11 := by
-  intro i hi
-  exact List.mem_finRange i
+theorem pick_sub (v : Fin 11) : ∀ i ∈ pick v, i ∈ List.finRange 11 :=
+  fun i _ => List.mem_finRange i
 
 theorem pick_count (v : Fin 11) :
     (List.finRange 11).countP (fun i => memB i (pick v)) = 6 := by
@@ -1091,24 +930,17 @@ def causeVotes (v : Fin 11) : List VoteId :=
   (pick v).map fun i => .cast i .yes
 
 theorem voters_cause (v : Fin 11) : votersOf (causeVotes v) = pick v := by
-  unfold causeVotes votersOf
-  induction pick v with
-  | nil => rfl
-  | cons a as ih =>
-      rw [List.map_cons, List.map_cons (f := voter)]
-      have ha : voter (VoteId.cast a .yes) = a := rfl
-      rw [ha, ih]
+  simp [causeVotes, votersOf, Function.comp_def, voter]
 
 theorem cause_length (v : Fin 11) : (causeVotes v).length = 6 := by
   rw [causeVotes, List.length_map, pick_length]
 
-theorem cause_has (v : Fin 11) : .cast v .yes ∈ causeVotes v := by
-  unfold causeVotes pick
-  exact List.mem_map.2 ⟨v, List.mem_cons_self, rfl⟩
+theorem cause_has (v : Fin 11) : .cast v .yes ∈ causeVotes v :=
+  List.mem_map.2 ⟨v, List.mem_cons_self, rfl⟩
 
 theorem cause_members (v : Fin 11) :
     ∀ i ∈ causeVotes v, i ∈ wordOf allYes := by
-  intro occ hocc
+  intro _ hocc
   rcases List.mem_map.1 hocc with ⟨w, _, rfl⟩
   exact List.mem_map.2 ⟨w, List.mem_finRange w, rfl⟩
 
@@ -1122,7 +954,7 @@ theorem yes_not_in_no_alt (drop : List (Fin 11)) {i : Fin 11} (hi : i ∈ drop) 
 
 theorem cause_drops (v : Fin 11) :
     ∀ i ∈ causeVotes v, i ∉ altWord allYes (pick v) := by
-  intro occ hocc
+  intro _ hocc
   rcases List.mem_map.1 hocc with ⟨w, hw, rfl⟩
   exact yes_not_in_no_alt (pick v) hw
 
@@ -1131,99 +963,36 @@ theorem cause_alt_count (v : Fin 11) :
   rw [allYes_alt_count, outside_count, pick_count]
 
 theorem cause_ac2 (v : Fin 11) :
-    AC2 voteO (wordOf allYes) voteInitial majority (VoteRetained allYes) (causeVotes v) := by
-  refine ⟨fun _ => false, altWord allYes (pick v), ?_, ?_, ?_, ?_, ?_⟩
-  · intro _ hi; cases hi
-  · intro _ hi; cases hi
-  · have held : VoteRetained allYes (causeVotes v)
-        (altWord allYes (votersOf (causeVotes v))) := VoteRetained.flip
-    rw [voters_cause] at held
-    exact held
-  · exact cause_drops v
-  · rw [pinWrites_const_false voteO (wordOf allYes)
-        (voteO.final (altWord allYes (pick v)) voteInitial)]
-    intro held
-    have few := cause_alt_count v
-    have : 6 ≤ 5 := by
-      unfold majority at held
-      rw [few] at held
-      exact held
-    exact Nat.not_succ_le_self 5 this
+    AC2 voteO (wordOf allYes) voteInitial majority (VoteRetained allYes) (causeVotes v) :=
+  ac2_noPin voteO (wordOf allYes) (altWord allYes (pick v)) voteInitial majority
+    (VoteRetained allYes) (causeVotes v)
+    (by simpa [voters_cause] using (VoteRetained.flip (base := allYes) (X := causeVotes v)))
+    (cause_drops v)
+    (by unfold majority; rw [cause_alt_count v]; omega)
 
 theorem missing_voter (v : Fin 11) {Y : List VoteId}
     (sub : ProperSubset Y (causeVotes v)) :
     ∃ w, w ∈ pick v ∧ ∀ i ∈ votersOf Y, i ∈ pick v ∧ i ≠ w := by
-  rcases sub with ⟨into, missing, inX, notInY⟩
+  rcases sub with ⟨into, _, inX, notInY⟩
   rcases List.mem_map.1 inX with ⟨w, hw, rfl⟩
-  refine ⟨w, hw, ?_⟩
-  intro i hi
+  refine ⟨w, hw, fun i hi => ?_⟩
   rcases List.mem_map.1 hi with ⟨occ, hocc, heqv⟩
-  have inCause := into occ hocc
-  rcases List.mem_map.1 inCause with ⟨w', hw', rfl⟩
+  rcases List.mem_map.1 (into occ hocc) with ⟨w', hw', rfl⟩
   cases heqv
-  refine ⟨hw', ?_⟩
-  intro eq
-  exact notInY (eq ▸ hocc)
-
-theorem boolAnd {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
-  cases a <;> cases b
-  · cases h
-  · cases h
-  · cases h
-  · exact ⟨rfl, rfl⟩
+  exact ⟨hw', fun eq => notInY (eq ▸ hocc)⟩
 
 theorem count_without (v w : Fin 11) (hw : w ∈ pick v) (ys : List (Fin 11))
     (hys : ∀ i ∈ ys, i ∈ pick v ∧ i ≠ w) :
     (List.finRange 11).countP (fun i => memB i ys) ≤ 5 := by
   have hmono : (List.finRange 11).countP (fun i => memB i ys) ≤
-      (List.finRange 11).countP (fun i => memB i (pick v) && decide (i ≠ w)) := by
-    refine countP_mono ?_
-    intro i _ hp
-    rcases hys i (memB_true hp) with ⟨hin, hne⟩
-    have hinb : memB i (pick v) = true := memB_of_mem hin
-    have hneb : decide (i ≠ w) = true := decide_eq_true hne
-    rw [hinb, hneb]
-    rfl
-  have hone : (List.finRange 11).countP
-      (fun i => memB i (pick v) && decide (i = w)) = 1 := by
-    have hfun : ∀ i ∈ List.finRange 11,
-        (memB i (pick v) && decide (i = w)) = decide (i = w) := by
-      intro i _
-      cases h : decide (i = w)
-      · cases memB i (pick v) <;> rfl
-      · rw [memB_of_mem (by
-          have : i = w := of_decide_eq_true h
-          rw [this]
-          exact hw)]
-        rfl
-    rw [countP_congr hfun]
-    exact countP_id_one (nodup_finRange 11) (List.mem_finRange w)
-  have hsum : (List.finRange 11).countP (fun i => memB i (pick v)) =
-      (List.finRange 11).countP (fun i => memB i (pick v) && decide (i = w)) +
-      (List.finRange 11).countP (fun i => memB i (pick v) && decide (i ≠ w)) := by
-    have hfun : ∀ i ∈ List.finRange 11,
-        memB i (pick v) =
-          ((memB i (pick v) && decide (i = w)) ||
-            (memB i (pick v) && decide (i ≠ w))) := by
-      intro i _
-      rw [decide_ne_not i w]
-      exact bool_cover (memB i (pick v)) (decide (i = w))
-    rw [countP_congr hfun]
-    refine countP_or_add _ _ _ ?_
-    intro i _ hp hq
-    rcases boolAnd hp with ⟨_, heq⟩
-    rcases boolAnd hq with ⟨_, hne⟩
-    exact of_decide_eq_true hne (of_decide_eq_true heq)
-  rw [pick_count v, hone] at hsum
-  have hfive : (List.finRange 11).countP
-      (fun i => memB i (pick v) && decide (i ≠ w)) = 5 := by
-    have hsum' : 1 + (List.finRange 11).countP
-        (fun i => memB i (pick v) && decide (i ≠ w)) = 6 := hsum.symm
-    have hsub := congrArg (fun n => n - 1) hsum'
-    rw [Nat.add_sub_cancel_left] at hsub
-    exact hsub
-  rw [hfive] at hmono
-  exact hmono
+      (List.finRange 11).countP (fun i => memB i (pick v) && decide (i ≠ w)) :=
+    countP_mono fun i _ hp => by
+      rcases hys i (memB_true hp) with ⟨hin, hne⟩
+      rw [memB_of_mem hin, decide_eq_true hne]; rfl
+  have hrem := countP_remove_one (nodup_finRange 11) (fun i => memB i (pick v))
+    (List.mem_finRange w) (memB_of_mem hw)
+  rw [pick_count v] at hrem
+  omega
 
 theorem proper_few (v : Fin 11) {Y : List VoteId}
     (sub : ProperSubset Y (causeVotes v)) :
@@ -1232,9 +1001,8 @@ theorem proper_few (v : Fin 11) {Y : List VoteId}
   exact count_without v w hw (votersOf Y) hys
 
 theorem cause_ac3 (v : Fin 11) :
-    AC3 voteO (wordOf allYes) voteInitial majority (VoteRetained allYes) (causeVotes v) := by
-  intro Y sub both
-  exact unanimous_few_not_ac2 Y (proper_few v sub) both.2
+    AC3 voteO (wordOf allYes) voteInitial majority (VoteRetained allYes) (causeVotes v) :=
+  fun Y sub both => unanimous_few_not_ac2 Y (proper_few v sub) both.2
 
 theorem cause_ac1 (v : Fin 11) :
     AC1 voteO (wordOf allYes) voteInitial majority (causeVotes v) :=
@@ -1262,136 +1030,41 @@ theorem split_yes_writes (cell : Fin 11) (hcell : cell.val < 6) :
   intro i hi
   rcases List.mem_map.1 hi with ⟨j, _, rfl⟩
   by_cases h : j = cell
-  · rw [h]
-    have hyes : splitChoice cell = .yes := by
-      unfold splitChoice
-      exact if_pos hcell
+  · subst h
+    have hyes : splitChoice j = .yes := if_pos hcell
     rw [hyes]
-    exact Or.inr (voteWrite_at cell .yes)
+    exact Or.inr (voteWrite_at j .yes)
   · exact Or.inl (voteWrite_other j cell (splitChoice j) h)
 
 theorem split_alt_bit (v : Fin 11) (i : Fin 11) :
     sideBit (altChoice splitChoice [v] i) =
       (decide (i ≠ v) && decide (i.val < 6)) := by
-  cases h : decide (i = v)
-  · have hne : i ≠ v := of_decide_eq_false h
-    have hmem : memB i [v] = false := by
-      rw [memB, h, memB]
-      rfl
-    have hleft : sideBit (altChoice splitChoice [v] i) = sideBit (splitChoice i) := by
-      unfold altChoice
-      rw [hmem]
-      rfl
-    have hsplit : sideBit (splitChoice i) = decide (i.val < 6) := by
-      unfold splitChoice sideBit
-      cases hlt : decide (i.val < 6)
-      · rw [if_neg (of_decide_eq_false hlt)]
-      · rw [if_pos (of_decide_eq_true hlt)]
-    have hright : (decide (i ≠ v) && decide (i.val < 6)) = decide (i.val < 6) := by
-      rw [decide_eq_true hne]
-      rfl
-    rw [hleft, hsplit, hright]
-  · have heq : i = v := of_decide_eq_true h
-    rw [heq]
-    have hmem : memB v [v] = true := by
-      rw [memB, decide_eq_true rfl]
-      rfl
-    have hleft : sideBit (altChoice splitChoice [v] v) = false := by
-      unfold altChoice sideBit
-      rw [hmem]
-      rfl
-    have hright : (decide (v ≠ v) && decide (v.val < 6)) = false := by
-      rw [decide_eq_false (fun hn : v ≠ v => hn rfl)]
-      rfl
-    rw [hleft, hright]
+  by_cases h : i = v
+  · subst h; simp [altChoice, sideBit, memB]
+  · by_cases hlt : i.val < 6 <;> simp [altChoice, splitChoice, sideBit, memB, h, hlt]
 
 theorem split_singleton_count (v : Fin 11) (hv : v.val < 6) :
     yesCount (voteO.final (altWord splitChoice [v]) voteInitial) = 5 := by
-  rw [altWord, yesCount_word, countP_congr (fun i _ => split_alt_bit v i)]
-  have hall := countP_val_lt (n := 11) (k := 6) (by decide)
-  have hone : (List.finRange 11).countP (fun i => decide (i = v)) = 1 :=
-    countP_id_one (nodup_finRange 11) (List.mem_finRange v)
-  have hsplit : (List.finRange 11).countP (fun i => decide (i.val < 6)) =
-      (List.finRange 11).countP (fun i => decide (i.val < 6) && decide (i = v)) +
-      (List.finRange 11).countP (fun i => decide (i.val < 6) && ! decide (i = v)) := by
-    rw [countP_congr (fun i _ => bool_cover (decide (i.val < 6)) (decide (i = v)))]
-    refine countP_or_add _ _ _ ?_
-    intro i _ hp hq
-    rcases boolAnd hp with ⟨_, heq⟩
-    rcases boolAnd hq with ⟨_, hne⟩
-    rw [heq] at hne
-    cases hne
-  have heq_one : (List.finRange 11).countP
-      (fun i => decide (i.val < 6) && decide (i = v)) = 1 := by
-    have hfun : ∀ i ∈ List.finRange 11,
-        (decide (i.val < 6) && decide (i = v)) = decide (i = v) := by
-      intro i _
-      cases h : decide (i = v)
-      · cases decide (i.val < 6) <;> rfl
-      · have hv' : i.val < 6 := by
-          have : i = v := of_decide_eq_true h
-          rw [this]
-          exact hv
-        rw [decide_eq_true hv']
-        rfl
-    rw [countP_congr hfun, hone]
-  have hbridge : ∀ i ∈ List.finRange 11,
-      (decide (i.val < 6) && ! decide (i = v)) =
-        (decide (i.val < 6) && decide (i ≠ v)) := by
-    intro i _
-    exact congrArg (fun b => decide (i.val < 6) && b) (decide_ne_not i v).symm
-  rw [countP_congr hbridge] at hsplit
-  rw [hall, heq_one] at hsplit
-  have hrest : (List.finRange 11).countP
-      (fun i => decide (i.val < 6) && decide (i ≠ v)) = 5 := by
-    have hsum' : 1 + (List.finRange 11).countP
-        (fun i => decide (i.val < 6) && decide (i ≠ v)) = 6 := hsplit.symm
-    have hsub := congrArg (fun n => n - 1) hsum'
-    rw [Nat.add_sub_cancel_left] at hsub
-    exact hsub
-  rw [countP_congr (fun i _ => Bool.and_comm (decide (i ≠ v)) (decide (i.val < 6))), hrest]
+  rw [altWord, yesCount_word, countP_congr fun i _ => split_alt_bit v i,
+    countP_congr fun i _ => Bool.and_comm (decide (i ≠ v)) (decide (i.val < 6))]
+  have hrem := countP_remove_one (nodup_finRange 11) (fun i : Fin 11 => decide (i.val < 6))
+    (List.mem_finRange v) (decide_eq_true hv)
+  rw [countP_val_lt (n := 11) (k := 6) (by decide)] at hrem
+  omega
 
 theorem split_yes_ac2 (v : Fin 11) (hv : v.val < 6) :
     AC2 voteO (wordOf splitChoice) voteInitial majority (VoteRetained splitChoice)
-      [.cast v .yes] := by
-  refine ⟨fun _ => false, altWord splitChoice [v], ?_, ?_, ?_, ?_, ?_⟩
-  · intro _ hi; cases hi
-  · intro _ hi; cases hi
-  · have hvoters : votersOf [VoteId.cast v .yes] = [v] := rfl
-    have held : VoteRetained splitChoice [VoteId.cast v .yes]
-        (altWord splitChoice (votersOf [VoteId.cast v .yes])) := VoteRetained.flip
-    rw [hvoters] at held
-    exact held
-  · intro occ hocc
-    cases hocc with
-    | head _ =>
-        intro hm
-        have hs := side_of_mem hm
-        unfold altChoice at hs
-        have hm : memB v [v] = true := by
-          rw [memB, decide_eq_true rfl]
-          rfl
-        rw [hm] at hs
-        cases hs
-    | tail _ h => cases h
-  · rw [pinWrites_const_false voteO (wordOf splitChoice)
-        (voteO.final (altWord splitChoice [v]) voteInitial)]
-    intro held
-    have few := split_singleton_count v hv
-    have : 6 ≤ 5 := by
-      unfold majority at held
-      rw [few] at held
-      exact held
-    exact Nat.not_succ_le_self 5 this
+      [.cast v .yes] :=
+  ac2_noPin voteO (wordOf splitChoice) (altWord splitChoice [v]) voteInitial majority
+    (VoteRetained splitChoice) [.cast v .yes]
+    VoteRetained.flip
+    (singleton_absent fun hm => by have hs := side_of_mem hm; simp [altChoice, memB] at hs)
+    (by unfold majority; rw [split_singleton_count v hv]; omega)
 
 theorem split_yes_ac1 (v : Fin 11) (hv : v.val < 6) :
     AC1 voteO (wordOf splitChoice) voteInitial majority [VoteId.cast v .yes] :=
   ⟨⟨VoteId.cast v .yes, List.mem_cons_self⟩,
-    singleton_members (by
-      have hyes : splitChoice v = .yes := by
-        unfold splitChoice
-        exact if_pos hv
-      exact List.mem_map.2 ⟨v, List.mem_finRange v, by rw [hyes]⟩),
+    singleton_members (List.mem_map.2 ⟨v, List.mem_finRange v, by simp [splitChoice, hv]⟩),
     split_majority⟩
 
 /-- A majority voter in a 6–5 vote has degree 1. -/
@@ -1407,60 +1080,40 @@ theorem split_majority_degree (v : Fin 11) (hv : v.val < 6) :
 
 theorem no_yes_voter (X : List VoteId)
     (h : ∀ i ∈ votersOf X, ¬ i.val < 6) (cell : Fin 11) (hcell : cell.val < 6) :
-    cell ∉ votersOf X := by
-  intro hm
-  exact h cell hm hcell
+    cell ∉ votersOf X :=
+  fun hm => h cell hm hcell
 
 theorem minority_alt_keeps (X : List VoteId)
     (h : ∀ i ∈ votersOf X, ¬ i.val < 6) (cell : Fin 11) (hcell : cell.val < 6) :
     sideBit (altChoice splitChoice (votersOf X) cell) = true := by
-  have hnot := no_yes_voter X h cell hcell
   unfold altChoice splitChoice sideBit
-  rw [memB_of_not hnot, if_pos hcell]
+  rw [memB_of_not (no_yes_voter X h cell hcell), if_pos hcell]
   rfl
 
 theorem minority_not_ac2 (X : List VoteId)
     (h : ∀ i ∈ votersOf X, ¬ i.val < 6) :
     ¬ AC2 voteO (wordOf splitChoice) voteInitial majority (VoteRetained splitChoice) X := by
-  intro held
-  rcases held with ⟨keep, _, _, _, fork, _, falsifies⟩
-  cases fork
+  rintro ⟨keep, _, _, _, ⟨⟩, _, falsifies⟩
   have base : 6 ≤ yesCount (voteO.final (altWord splitChoice (votersOf X)) voteInitial) := by
     rw [altWord, yesCount_word]
-    have hbit : ∀ i ∈ List.finRange 11,
-        decide (i.val < 6) = true →
-          sideBit (altChoice splitChoice (votersOf X) i) = true := by
-      intro i _ ht
-      exact minority_alt_keeps X h i (of_decide_eq_true ht)
-    have hcount : (List.finRange 11).countP (fun i => decide (i.val < 6)) ≤
-        (List.finRange 11).countP (fun i => sideBit (altChoice splitChoice (votersOf X) i)) :=
-      countP_mono hbit
-    rw [countP_val_lt (by decide : 6 ≤ 11)] at hcount
-    exact hcount
+    have hcount := countP_mono (l := List.finRange 11) fun i _ ht =>
+      minority_alt_keeps X h i (of_decide_eq_true ht)
+    rwa [countP_val_lt (by decide : 6 ≤ 11)] at hcount
   have mono : yesCount (voteO.final (altWord splitChoice (votersOf X)) voteInitial) ≤
       yesCount (pinWrites voteO keep (wordOf splitChoice)
         (voteO.final (altWord splitChoice (votersOf X)) voteInitial)) := by
-    refine yesCount_mono ?_
-    intro cell htrue
+    refine yesCount_mono fun cell htrue => ?_
     by_cases hcell : cell.val < 6
-    · exact pinWrites_keeps_payload voteO keep (wordOf splitChoice) cell true
-        (voteO.final (altWord splitChoice (votersOf X)) voteInitial) htrue
+    · exact pinWrites_keeps_payload voteO keep (wordOf splitChoice) cell true _ htrue
         (split_yes_writes cell hcell)
-    · have hfalse : ((voteO.final (altWord splitChoice (votersOf X)) voteInitial) cell).1
-          = false := by
-        rw [altWord, word_cell]
-        unfold altChoice splitChoice sideBit
-        cases memB cell (votersOf X)
-        · rw [if_neg hcell]
-          rfl
-        · rfl
-      exact absurd htrue (not_true_of_false hfalse)
+    · rw [altWord, word_cell] at htrue
+      unfold altChoice splitChoice sideBit at htrue
+      cases hmem : memB cell (votersOf X) <;> simp [hmem, hcell] at htrue
   exact falsifies (Nat.le_trans base mono)
 
 theorem voter_of_actual {occ : VoteId} (h : occ ∈ wordOf splitChoice) :
     occ = .cast (voter occ) (splitChoice (voter occ)) := by
-  rcases List.mem_map.1 h with ⟨_, _, rfl⟩
-  rfl
+  rcases List.mem_map.1 h with ⟨_, _, rfl⟩; rfl
 
 /-- The first majority `yes` voter in a candidate, if there is one. -/
 def findYes : List VoteId → Option (Fin 11)
@@ -1470,33 +1123,27 @@ def findYes : List VoteId → Option (Fin 11)
   | .cast _ .no :: rest => findYes rest
 
 theorem findYes_no (w : Fin 11) (rest : List VoteId) :
-    findYes (VoteId.cast w .no :: rest) = findYes rest :=
-  rfl
+    findYes (VoteId.cast w .no :: rest) = findYes rest := rfl
 
 theorem findYes_yes_low (w : Fin 11) (rest : List VoteId)
     (hlt : decide (w.val < 6) = true) :
     findYes (VoteId.cast w .yes :: rest) = some w := by
-  rw [findYes, hlt]
-  rfl
+  rw [findYes, hlt]; rfl
 
 theorem findYes_yes_high (w : Fin 11) (rest : List VoteId)
     (hge : decide (w.val < 6) = false) :
     findYes (VoteId.cast w .yes :: rest) = findYes rest := by
-  rw [findYes, hge]
-  rfl
+  rw [findYes, hge]; rfl
 
 theorem findYes_some {X : List VoteId} {u : Fin 11}
     (h : findYes X = some u) : u.val < 6 ∧ VoteId.cast u .yes ∈ X := by
   induction X generalizing u with
-  | nil =>
-      rw [findYes] at h
-      cases h
+  | nil => cases h
   | cons head rest ih =>
       cases head with
       | cast w s =>
           cases s with
           | no =>
-              rw [findYes_no] at h
               rcases ih h with ⟨hu, hmem⟩
               exact ⟨hu, List.Mem.tail _ hmem⟩
           | yes =>
@@ -1514,61 +1161,37 @@ theorem findYes_isSome {X : List VoteId} {u : Fin 11}
   | nil => cases h
   | cons head rest ih =>
       cases h with
-      | head _ =>
-          refine ⟨u, ?_⟩
-          rw [findYes, decide_eq_true hu]
-          rfl
+      | head _ => exact ⟨u, findYes_yes_low u rest (decide_eq_true hu)⟩
       | tail _ ht =>
           cases head with
           | cast w s =>
               cases s with
-              | no =>
-                  rcases ih ht with ⟨w', hw⟩
-                  refine ⟨w', ?_⟩
-                  rw [findYes]
-                  exact hw
+              | no => exact ih ht
               | yes =>
                   cases hd : decide (w.val < 6)
-                  · rcases ih ht with ⟨w', hw⟩
-                    refine ⟨w', ?_⟩
-                    rw [findYes, hd]
-                    exact hw
-                  · refine ⟨w, ?_⟩
-                    rw [findYes, hd]
-                    rfl
+                  · simpa [findYes_yes_high w rest hd] using ih ht
+                  · exact ⟨w, findYes_yes_low w rest hd⟩
 
 theorem split_minority_degree (v : Fin 11) (_hv : ¬ v.val < 6) :
     NoResponsibility voteO (wordOf splitChoice) voteInitial majority (VoteRetained splitChoice)
       (VoteId.cast v .no) := by
   intro ⟨X, hmem, cause⟩
-  have occ : VoteId.cast v .no ∈ X := hmem
   cases hf : findYes X with
   | some u =>
       rcases findYes_some hf with ⟨hu, huX⟩
-      have uneq : VoteId.cast u .yes ≠ VoteId.cast v .no := by
-        intro eq
-        cases eq
       exact cause.2.2 [VoteId.cast u .yes]
-        ⟨singleton_members huX, VoteId.cast v .no, occ, by
-          intro hm
-          exact uneq (mem_singleton.mp hm).symm⟩
+        ⟨singleton_members huX, VoteId.cast v .no, hmem,
+          fun hm => nomatch mem_singleton.mp hm⟩
         ⟨split_yes_ac1 u hu, split_yes_ac2 u hu⟩
   | none =>
-      have hno : ∀ i ∈ votersOf X, ¬ i.val < 6 := by
-        intro i hi hlt
-        rcases List.mem_map.1 hi with ⟨occ', hocc', rfl⟩
-        have inA := cause.1.2.1 occ' hocc'
-        have sh := voter_of_actual inA
-        have side : splitChoice (voter occ') = .yes := by
-          unfold splitChoice
-          rw [if_pos hlt]
-        have hmemYes : VoteId.cast (voter occ') .yes ∈ X := by
-          rw [sh, side] at hocc'
-          exact hocc'
-        rcases findYes_isSome hmemYes hlt with ⟨w, hw⟩
-        rw [hf] at hw
-        cases hw
-      exact minority_not_ac2 X hno cause.2.1
+      refine minority_not_ac2 X ?_ cause.2.1
+      intro _ hi hlt
+      rcases List.mem_map.1 hi with ⟨occ', hocc', rfl⟩
+      have sh := voter_of_actual (cause.1.2.1 occ' hocc')
+      have side : splitChoice (voter occ') = .yes := if_pos hlt
+      rw [sh, side] at hocc'
+      rcases findYes_isSome hocc' hlt with ⟨_, hw⟩
+      rw [hf] at hw; cases hw
 
 /-! ## Graded causation -/
 
@@ -1587,9 +1210,8 @@ theorem graded_same_degree_different_rank :
       (VoteId.cast 0 .yes) 6 ∧
     PositiveDegree voteO (wordOf allYes) voteInitial majority (VoteRetained allYes)
       (VoteId.cast ⟨10, by decide⟩ .yes) 6 ∧
-    causeGrade 0 < causeGrade ⟨10, by decide⟩ := by
-  refine ⟨unanimous_degree 0, unanimous_degree ⟨10, by decide⟩, ?_⟩
-  decide
+    causeGrade 0 < causeGrade ⟨10, by decide⟩ :=
+  ⟨unanimous_degree 0, unanimous_degree ⟨10, by decide⟩, by decide⟩
 
 /-! ## Blame -/
 
@@ -1669,10 +1291,8 @@ theorem blame_differs_from_responsibility :
       blame ⟨uncertain, 0⟩ = ⟨2, 3⟩ ∧
       blame ⟨uncertain, 0⟩ = blame ⟨uncertain, 1⟩ ∧
       blame ⟨uncertain, 0⟩ ≠ responsibilityRatio 1 ∧
-      blame ⟨uncertain, 1⟩ ≠ responsibilityRatio 0 := by
-  refine ⟨actual_breaks, absent_breaks, preemption_suzy_degree, absent_degree,
-    uncertain_blame, blame_same_either_world, ?_, ?_⟩
-  · decide
-  · decide
+      blame ⟨uncertain, 1⟩ ≠ responsibilityRatio 0 :=
+  ⟨actual_breaks, absent_breaks, preemption_suzy_degree, absent_degree,
+    uncertain_blame, blame_same_either_world, by decide, by decide⟩
 
 end Mettapedia.GSLT.Causality.Responsibility

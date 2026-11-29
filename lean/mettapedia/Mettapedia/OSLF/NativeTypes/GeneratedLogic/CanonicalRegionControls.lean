@@ -394,7 +394,7 @@ theorem alias_canonical (laws : AliasLaws language) (relEnv : RelationEnv) :
 theorem fires_only_at_b {redex : Pattern} {witness : Witness} {contractum : Pattern}
     (valid : StepValid relEnv aliased redex witness contractum) : redex = constant "B" := by
   cases valid with
-  | @rule _ index rule _ _ _ found matched _ =>
+  | @rule _ _ index rule _ _ _ found matched _ _ =>
     have isFire : rule = fire := by
       cases index with
       | zero =>
@@ -555,7 +555,7 @@ theorem a_fires : StepValid RelationEnv.empty aliasedWrong (constant "A") (.rule
     (by
       rw [matchPatternForRule, matchPatternForRule_eq_syntactic_of_no_presentations rfl]
       exact matchRel_complete (.apply .nil rfl))
-    (PremisesValid.nil _)
+    (PremisesValid.nil _) (by decide +kernel)
 
 /-- **The canonical forms are not coherent for this rule**: `B` stands for `A`, and no step is listed at `B`. -/
 theorem wrong_not_coherent : ¬ Coherent RelationEnv.empty aliasedWrong 2 aliasCanon aliasDomain List.singleton := by

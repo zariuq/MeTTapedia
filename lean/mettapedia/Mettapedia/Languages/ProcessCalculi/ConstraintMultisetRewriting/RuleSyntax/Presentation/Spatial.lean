@@ -227,7 +227,7 @@ theorem extraNotDeeperList_rows (lhs : Pattern) (d : ℕ) : ∀ rows : List Expr
 theorem referenceProfile : Mettapedia.OSLF.MeTTaIL.ReferenceStep.ReferenceProfile (presentWith R rules) := by
   intro rule member
   obtain ⟨r, -, -, index, rfl⟩ := of_mem_rewrites member
-  show (([] : List Premise).all _ &&
+  show ((true && ([] : List Premise).all _) &&
     Mettapedia.OSLF.MeTTaIL.ReferenceStep.extraNotDeeper (besideRest (R.consumed r)) [] 0
       (besideRest (R.yielded r))) = true
   simp only [List.all_nil, Bool.true_and, besideRest, Mettapedia.OSLF.MeTTaIL.ReferenceStep.extraNotDeeper,

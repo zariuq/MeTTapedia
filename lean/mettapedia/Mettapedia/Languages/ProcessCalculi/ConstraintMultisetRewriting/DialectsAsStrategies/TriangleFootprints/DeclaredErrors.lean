@@ -1,3 +1,4 @@
+import Mettapedia.Languages.MeTTa.HE.Spec.ScopedArgumentPlans
 import Mettapedia.Languages.MeTTa.HE.Spec.CompletedInvocation
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TriangleFootprints.TypedEveryRun
 
@@ -72,6 +73,27 @@ def Rejects (policy : Policy) (expected actual : Atom) : Prop :=
 
 /-! ## Argument checks -/
 
+private theorem accepted_prefix_of_stored {space : Space} {args actual demands : List Atom}
+    (stored : List.Forall₂ (fun a A => StorageTypesRel space a [A]) args actual)
+    (accepts : List.Forall₂ (fun T A => Accepts policy T A) demands actual) :
+    Completed.AcceptedArgumentPrefix (rawTypeLookupRel space) policy args demands := by
+  induction stored generalizing demands with
+  | nil =>
+      cases accepts
+      exact .nil
+  | cons stored _ tail =>
+      cases accepts with
+      | cons admits rest =>
+          exact .cons (fun bindings {types} arrived =>
+            (Completed.raw_lookup_singleton stored [] bindings types).mp arrived) admits (tail rest)
+
+private theorem Rejects.no_renew {demand actual : Atom} {before after : Frame}
+    (rejects : Rejects policy demand actual)
+    (renewed : Completed.Frame.TypeRenewRel policy demand actual before after) : False := by
+  cases renewed with
+  | unchanged matched => exact rejects _ _ matched
+  | unified matched _ => exact rejects _ _ matched
+
 /-- **Argument checks against no frame add no frame and no error.** -/
 theorem no_frames_no_errors {space : Space} {expression : Atom} :
     ∀ {position : Nat} {arguments types : List Atom} {frames after : List Frame}
@@ -79,15 +101,8 @@ theorem no_frames_no_errors {space : Space} {expression : Atom} :
       Completed.ApplicabilityArgumentsRel space (rawTypeLookupRel space) policy expression position
         arguments types frames after errors →
       frames = [] → after = [] ∧ errors = [] := by
-  intro position arguments types frames after errors checked
-  induction checked with
-  | nil => intro noFrames; exact ⟨noFrames, rfl⟩
-  | cons head _ ih =>
-      intro noFrames
-      subst noFrames
-      cases head
-      obtain ⟨rfl, rfl⟩ := ih rfl
-      exact ⟨rfl, rfl⟩
+  intro position arguments types frames after errors checked none
+  exact checked.empty_input none
 
 /-- **An accepted prefix keeps one frame**: after the arguments whose demands accept their one type,
 the checks continue from a single frame, and add no error. -/
@@ -99,33 +114,9 @@ theorem prefix_accepted {space : Space} {expression : Atom} :
       Completed.ApplicabilityArgumentsRel space (rawTypeLookupRel space) policy expression position
         (pre ++ rest) (preT ++ restT) [frame] after errors →
       ∃ frame', Completed.ApplicabilityArgumentsRel space (rawTypeLookupRel space) policy expression
-        (position + pre.length) rest restT [frame'] after errors
-  | [], preT, preA, position, frame, rest, restT, after, errors, stored, accepts, checked => by
-      cases stored
-      cases accepts
-      exact ⟨frame, by simpa using checked⟩
-  | a :: pre, preT, preA, position, frame, rest, restT, after, errors, stored, accepts, checked => by
-      obtain ⟨A, preA', storedA, stored', rfl⟩ := List.forall₂_cons_left_iff.mp stored
-      obtain ⟨T, preT', acceptsA, accepts', rfl⟩ := List.forall₂_cons_right_iff.mp accepts
-      simp only [List.cons_append] at checked
-      cases checked with
-      | cons head later =>
-          cases head with
-          | cons queried paired nilChecks =>
-              cases nilChecks
-              have same := StorageTypesRel.unique (show StorageTypesRel space a _ from queried) storedA
-              subst same
-              obtain ⟨check, checks, checked, nilPaired, rfl⟩ := List.forall₂_cons_left_iff.mp paired
-              obtain rfl := List.forall₂_nil_left_iff.mp nilPaired
-              obtain ⟨frame₁, rfl⟩ := check_accepts (acceptsA frame) checked
-              simp only [Completed.checkedFrames, Completed.checkedFailures, List.filterMap_cons,
-                List.filterMap_nil, List.map_nil, List.append_nil, List.nil_append] at later ⊢
-              obtain ⟨frame', rest'⟩ := prefix_accepted pre preT' preA' (position + 1) frame₁ rest restT
-                after _ stored' accepts' later
-              refine ⟨frame', ?_⟩
-              rw [List.length_cons, show position + (pre.length + 1) = position + 1 + pre.length by
-                omega]
-              exact rest'
+        (position + pre.length) rest restT [frame'] after errors := by
+  intro pre preT preA position frame rest restT after errors stored accepts checked
+  exact (accepted_prefix_of_stored stored accepts).advance checked
 
 /-- **The rejected argument**: its check keeps no frame and reports one `BadArgType` error; the
 arguments after it add nothing. -/
@@ -135,25 +126,8 @@ theorem rejected_here {space : Space} {expression : Atom} {position : Nat} {fram
     (checked : Completed.ApplicabilityArgumentsRel space (rawTypeLookupRel space) policy expression
       position (bad :: post) (badType :: postT) [frame] after errors) :
     after = [] ∧ errors = [mkError expression (.badArgType position badType badActual)] := by
-  cases checked with
-  | cons head later =>
-      cases head with
-      | cons queried paired nilChecks =>
-          cases nilChecks
-          have same := StorageTypesRel.unique (show StorageTypesRel space bad _ from queried) stored
-          subst same
-          obtain ⟨check, checks, checked, nilPaired, rfl⟩ := List.forall₂_cons_left_iff.mp paired
-          obtain rfl := List.forall₂_nil_left_iff.mp nilPaired
-          cases checked with
-          | accepted renewed =>
-              cases renewed with
-              | unchanged matched => exact (rejects _ _ matched).elim
-              | unified matched _ => exact (rejects _ _ matched).elim
-          | rejected _ =>
-              simp only [Completed.checkedFrames, Completed.checkedFailures, List.filterMap_cons,
-                List.filterMap_nil, List.map_cons, List.map_nil, List.append_nil] at later ⊢
-              obtain ⟨rfl, rfl⟩ := no_frames_no_errors later rfl
-              exact ⟨rfl, rfl⟩
+  exact checked.reject_here ((Completed.raw_lookup_singleton stored [] frame.bindings _).mp)
+    (fun _ renewed => rejects.no_renew renewed)
 
 /-- **The application checks of the call**: no activation, exactly the first mismatch's error. -/
 theorem checks_first_mismatch {space : Space} {g : String} {pre preT preA post postT : List Atom}
@@ -169,23 +143,9 @@ theorem checks_first_mismatch {space : Space} {g : String} {pre preT preA post p
       Completed.Frame.empty frames errors) :
     frames = [] ∧ errors = [mkError (.expression (.symbol g :: (pre ++ bad :: post)))
       (.badArgType (1 + pre.length) badType badActual)] := by
-  cases checks with
-  | wrongArity shaped arity =>
-      simp only [Atom.expression.injEq, List.cons.injEq] at shaped
-      obtain ⟨_, rfl⟩ := shaped
-      rw [types] at arity
-      apply absurd _ arity
-      simp only [List.length_append, List.length_cons, stored.length_eq, ← accepts.length_eq,
-        lengths]
-  | checked shaped arguments returned =>
-      simp only [Atom.expression.injEq, List.cons.injEq] at shaped
-      obtain ⟨_, rfl⟩ := shaped
-      rw [types] at arguments
-      obtain ⟨frame', rest⟩ := prefix_accepted pre preT preA 1 Completed.Frame.empty (bad :: post)
-        (badType :: postT) _ _ stored accepts arguments
-      obtain ⟨rfl, rfl⟩ := rejected_here badStored rejects rest
-      cases returned
-      simp [Completed.checkedFrames, Completed.checkedFailures]
+  exact checks.first_rejected_argument types lengths (accepted_prefix_of_stored stored accepts)
+    (fun bindings {types} arrived => (Completed.raw_lookup_singleton badStored [] bindings types).mp arrived)
+    (fun _ _ renewed => rejects.no_renew renewed)
 
 /-- **Every admission of the call ends exhausted**, with the first mismatch's error and without
 tuple fallback. -/
@@ -212,24 +172,9 @@ theorem selection_exhausted {atoms : List Atom} {g : String} {arrow returnType :
     have shaped : FunctionTypeRel arrow signature.argumentTypes signature.returnType :=
       functionType ▸ signature.isFunction
     exact (FunctionTypeRel.unique shaped arrowShape).1
-  cases scanned with
-  | nil => cases same
-  | nonFunction notArrow _ =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨rfl, rfl⟩ := same
-      exact absurd ⟨_, _, arrowShape⟩ notArrow
-  | selected checks nonempty =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨functionType, rfl⟩ := same
-      exact absurd (checks_first_mismatch (typesOf functionType) lengths stored accepts badStored
-        rejects checks).1 nonempty
-  | rejected checks rest =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨functionType, rfl⟩ := same
-      obtain ⟨_, rfl⟩ := checks_first_mismatch (typesOf functionType) lengths stored accepts badStored
-        rejects checks
-      cases rest
-      rfl
+  subst candidates
+  exact scanned.singleton_rejected ⟨_, _, arrowShape⟩ (fun head checks =>
+    checks_first_mismatch (typesOf head) lengths stored accepts badStored rejects checks)
 
 /-- **Every derivation of HE's completed relation for the call publishes the first mismatch's
 error.** -/

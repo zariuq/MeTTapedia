@@ -23,9 +23,9 @@ working directory for one question and to the matrix file for a matrix.
 The executable runs Lean's frontend on a short source that reads the module files with the format's reader and
 evaluates the front door (`Mettapedia.OSLF.NativeTypes.Product.report`), so the language is elaborated exactly as the
 library elaborates it, under the names the module writes (`ModuleSource.elaborateAuthored`), and read as
-`Product.readingOf` reads it: as written when it is a language with certified forms, through its core otherwise. The
-library is linked into the executable, and the frontend prefers its compiled code (`nativeOptions`), so the front door
-runs compiled, not interpreted.
+`Product.readingOf` reads it: as the language with certified forms its rows present (`Product.certifiedPresentation`)
+when there is one, through its core otherwise. The library is linked into the executable, and the frontend prefers its
+compiled code (`nativeOptions`), so the front door runs compiled, not interpreted.
 -/
 
 open Lean

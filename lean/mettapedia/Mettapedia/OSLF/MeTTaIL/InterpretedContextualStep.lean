@@ -96,11 +96,12 @@ mutual
         result ∈ base language bindings (.relationQuery relation arguments) →
         PremiseAt interpretation base language fuel bindings
           (.relationQuery relation arguments) result
-    | forAll {bindings result : Bindings} {collection parameter : String}
-        {body : Premise} :
-        result ∈ base language bindings (.forAll collection parameter body) →
+    | forAll {fuel : Nat} {bindings : Bindings} {collection parameter : String}
+        {body : Premise} {kind : CollType} {elements : List Pattern} :
+        bindings.lookup collection = some (.collection kind elements none) →
+        ForAllAt interpretation base language fuel bindings parameter body elements →
         PremiseAt interpretation base language fuel bindings
-          (.forAll collection parameter body) result
+          (.forAll collection parameter body) bindings
     | congruence
         {bindings premiseBindings result : Bindings}
         {source target candidate : Pattern} :
@@ -120,6 +121,22 @@ mutual
         mergeBindings bindings premiseBindings = some result →
         PremiseAt interpretation base language fuel bindings
           (.scopedStep step) result
+
+  /-- Evidence for a quantified body at each element of a collection, in
+  order, with the parameter bound to the element. -/
+  inductive ForAllAt
+      (interpretation : RuleInterpretation)
+      (base : BasePremiseEvaluator) (language : LanguageDef) :
+      Nat → Bindings → String → Premise → List Pattern → Prop where
+    | nil {fuel : Nat} {bindings : Bindings} {parameter : String} {body : Premise} :
+        ForAllAt interpretation base language fuel bindings parameter body []
+    | cons {fuel : Nat} {bindings result : Bindings} {parameter : String} {body : Premise}
+        {element : Pattern} {elements : List Pattern} :
+        PremiseAt interpretation base language fuel
+          (Mettapedia.OSLF.MeTTaIL.ReferenceStep.bindParameter bindings parameter element)
+          body result →
+        ForAllAt interpretation base language fuel bindings parameter body elements →
+        ForAllAt interpretation base language fuel bindings parameter body (element :: elements)
 
   /-- Evidence for an ordered list of interpreted premises. -/
   inductive PremisesAt
@@ -157,6 +174,30 @@ def Step (interpretation : RuleInterpretation)
     (source target : Pattern) : Prop :=
   ∃ fuel, StepAt interpretation base language fuel source target
 
+/-- **Evidence for a quantified body** is evidence at each element. -/
+theorem forAllAt_iff {interpretation : RuleInterpretation}
+    {base : BasePremiseEvaluator} {language : LanguageDef} {fuel : Nat}
+    {bindings : Bindings} {parameter : String} {body : Premise} :
+    ∀ {elements : List Pattern},
+      ForAllAt interpretation base language fuel bindings parameter body elements ↔
+        ∀ element ∈ elements, ∃ result, PremiseAt interpretation base language fuel
+          (Mettapedia.OSLF.MeTTaIL.ReferenceStep.bindParameter bindings parameter element)
+          body result
+  | [] => ⟨fun _ _ inside => absurd inside List.not_mem_nil, fun _ => .nil⟩
+  | element :: elements => by
+      constructor
+      · intro evidence
+        cases evidence with
+        | cons head tail =>
+            intro other inside
+            rcases List.mem_cons.mp inside with rfl | later
+            · exact ⟨_, head⟩
+            · exact forAllAt_iff.mp tail other later
+      · intro holds
+        obtain ⟨_, head⟩ := holds element List.mem_cons_self
+        exact .cons head (forAllAt_iff.mpr fun other inside =>
+          holds other (List.mem_cons_of_mem _ inside))
+
 private theorem mem_premiseStepUsing_iff
     {interpretation : RuleInterpretation}
     {base : BasePremiseEvaluator} {language : LanguageDef} {fuel : Nat}
@@ -167,13 +208,23 @@ private theorem mem_premiseStepUsing_iff
     {bindings result : Bindings} {premise : Premise} :
     result ∈ premiseStepUsing base language recursiveStep bindings premise ↔
       PremiseAt interpretation base language fuel bindings premise result := by
-  cases premise with
+  induction premise generalizing bindings result with
   | freshness condition =>
       exact ⟨PremiseAt.freshness, fun evidence => by cases evidence; assumption⟩
   | relationQuery relation arguments =>
       exact ⟨PremiseAt.relationQuery, fun evidence => by cases evidence; assumption⟩
-  | forAll collection parameter body =>
-      exact ⟨PremiseAt.forAll, fun evidence => by cases evidence; assumption⟩
+  | forAll collection parameter body bodyExact =>
+      simp only [premiseStepUsing]
+      rw [Engine.mem_forAllStep_iff]
+      constructor
+      · rintro ⟨rfl, kind, elements, found, holds⟩
+        exact .forAll found (forAllAt_iff.mpr fun element inside =>
+          (holds element inside).imp fun _ => bodyExact.mp)
+      · intro evidence
+        cases evidence with
+        | forAll found bodies =>
+            exact ⟨rfl, _, _, found, fun element inside =>
+              (forAllAt_iff.mp bodies element inside).imp fun _ => bodyExact.mpr⟩
   | congruence source target =>
       constructor
       · intro member

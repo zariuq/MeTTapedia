@@ -67,7 +67,7 @@ theorem meaning (kind : Fin 2) (input : Pattern) (tail : List Pattern) :
 theorem step (environment : Engine.RelationEnv) (kind : Fin 2) (input result : Pattern) (tail : List Pattern)
     (projected : childMeaning kind input = some result) :
     ReferenceStep.Step environment language (call (source kind input) tail) (program (result :: tail)) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨6 + kind.val,rule kind,rule_at kind,initial input tail,?_,extended input tail result,?_,
     result_instantiated _ _ _ _ _⟩
   · rw [match_call]

@@ -55,9 +55,19 @@ theorem prob_compl {A : Set Ω} (hA : MeasurableSet A) :
   have h := measure_compl (μ := μ) hA
   simpa [IsProbabilityMeasure.measure_univ (μ := μ)] using h
 
-/-- Classical conditional probability (values in `ℝ`). -/
-def condProb (μ : Measure Ω) [IsProbabilityMeasure μ] (A B : Set Ω) : ℝ :=
-  if _ : μ B = 0 then 0 else μ.real (A ∩ B) / μ.real B
+/-- Classical conditional probability `P(A | B) = μ(A ∩ B) / μ(B)`, real-valued. It is `0` when `μ B = 0`, by the
+convention for division by zero. -/
+def condProb (μ : Measure Ω) (A B : Set Ω) : ℝ :=
+  μ.real (A ∩ B) / μ.real B
+
+theorem condProb_nonneg (μ : Measure Ω) (A B : Set Ω) : 0 ≤ condProb μ A B :=
+  div_nonneg measureReal_nonneg measureReal_nonneg
+
+theorem condProb_le_one (μ : Measure Ω) [IsFiniteMeasure μ] (A B : Set Ω) : condProb μ A B ≤ 1 := by
+  unfold condProb
+  rcases (measureReal_nonneg (μ := μ) (s := B)).eq_or_lt with h | h
+  · rw [← h, div_zero]; exact zero_le_one
+  · exact (div_le_one h).mpr (measureReal_mono inter_subset_right)
 
 /-- Helper: real-valued measure of a set is nonzero if the measure is nonzero. -/
 lemma measureReal_ne_zero_of_measure_ne_zero (μ : Measure Ω) [IsProbabilityMeasure μ]
@@ -75,7 +85,7 @@ theorem product_rule {A B : Set Ω} (hB : μ B ≠ 0) :
     μ.real (A ∩ B)
         = μ.real (A ∩ B) * (μ.real B / μ.real B) := by field_simp [hBreal]
     _ = (μ.real (A ∩ B) / μ.real B) * μ.real B := by ring
-    _ = condProb μ A B * μ.real B := by simp [condProb, hB]
+    _ = condProb μ A B * μ.real B := rfl
 
 /-- Bayes' theorem in the two-event form. -/
 theorem bayes {A B : Set Ω} (hA : μ A ≠ 0) (hB : μ B ≠ 0) :
@@ -84,13 +94,12 @@ theorem bayes {A B : Set Ω} (hA : μ A ≠ 0) (hB : μ B ≠ 0) :
   have hBreal : μ.real B ≠ 0 := measureReal_ne_zero_of_measure_ne_zero (μ := μ) hB
   calc
     condProb μ A B
-        = μ.real (A ∩ B) / μ.real B := by simp [condProb, hB]
+        = μ.real (A ∩ B) / μ.real B := rfl
     _ = μ.real (A ∩ B) / μ.real A * μ.real A / μ.real B := by
           field_simp [hAreal, hBreal]
     _ = μ.real (B ∩ A) / μ.real A * μ.real A / μ.real B := by
           rw [inter_comm]
-    _ = condProb μ B A * μ.real A / μ.real B := by
-          simp [condProb, hA]
+    _ = condProb μ B A * μ.real A / μ.real B := rfl
 
 /-- Law of total probability for a binary partition, assuming both parts have positive measure. -/
 theorem total_probability_binary {A B : Set Ω}
@@ -132,12 +141,12 @@ Our `condProb μ A B` is: `μ.real (A ∩ B) / μ.real B`
 These are equal after accounting for intersection commutativity and the
 ENNReal ↔ Real conversion. -/
 theorem condProb_eq_cond (μ : Measure Ω) [IsProbabilityMeasure μ]
-    {A B : Set Ω} (_hA : MeasurableSet A) (hB : MeasurableSet B) (hBpos : μ B ≠ 0) :
+    {A B : Set Ω} (_hA : MeasurableSet A) (hB : MeasurableSet B) (_hBpos : μ B ≠ 0) :
     condProb μ A B = ((ProbabilityTheory.cond μ B) A).toReal := by
   -- Both sides compute to μ(A ∩ B) / μ(B), just in different representations
   have hBfin : μ B ≠ ⊤ := measure_ne_top μ B
   -- Expand our definition
-  simp only [condProb, hBpos, dite_false]
+  simp only [condProb]
   -- Expand mathlib's cond using cond_apply: μ[A|B] = (μ B)⁻¹ * μ (B ∩ A)
   rw [ProbabilityTheory.cond_apply hB μ A]
   -- Now RHS is (μ B)⁻¹ * μ (B ∩ A), need to convert to division and swap intersection

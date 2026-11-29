@@ -1,6 +1,6 @@
 import Mettapedia.Algebra.Collections.Ornaments
-import Mettapedia.GSLT.LanguageDef.Collections.CoreList
 import Mettapedia.GSLT.LanguageDef.Collections.Layouts
+import Mettapedia.Languages.MeTTa.HE.ListManifestation
 
 /-!
 # Constructor families present lists

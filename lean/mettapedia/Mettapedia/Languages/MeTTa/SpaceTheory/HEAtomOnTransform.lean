@@ -222,15 +222,39 @@ private theorem instantiated_open (v : Nat → Expr) (keys : List Nat) :
     simp only [varList, List.map_cons, List.foldr_cons, inst_appTerm, instance_var] at ih ⊢
     rw [ih]
 
+/-- One offered typed point can drive the existing typed rule. Its authority may
+be a finite table; the stack and publication history still come from the entered state. -/
+theorem rule_of_point (rel : Relations) (code : Presentation Context World) (policy : Policy)
+    (r : Request) (reply : Reply) (world : World) (scope : Context) (stack : List Continuation)
+    (parents : List (Parent Context)) (emitted : List Result)
+    (point : rel (branchOf reply).port (arguments code (branchOf reply) r world scope) (replyData policy r reply)) :
+    RelationStep rel (rule (branchOf reply)) {requestAtom code r world scope stack parents emitted}
+      {outcomeAtom code policy r reply world scope stack parents emitted} := by
+  rw [rule, StateRulesOnTheStep.instance_iff]
+  let slots := workFields code r.task world scope stack parents emitted ++
+    payload policy r reply :: extraFrames policy r reply
+  let v := fun n : Nat => slots[n]?.getD (.sym 0)
+  refine ⟨v, ?_, ?_, ?_⟩
+  · simp [taken, instantiate_packet, instantiated_vars, requestAtom, workFields, commonFields, slots, v]
+  · intro cond member
+    obtain rfl : cond = ask (branchOf reply) := List.mem_singleton.mp member
+    cases reply <;>
+      simpa [ask, instantiate_fields, instantiated_vars, instance_var, varList, slots, workFields, commonFields, v,
+        branchOf, Branch.argumentSlots, Branch.frameSlots, replyData, extraFrames,
+        continuation, arguments, fields] using point
+  · cases reply <;> simp [made, instantiate_packet, instantiated_open, instance_var, slots, workFields,
+      commonFields, v, branchOf, Branch.frameSlots, outcomeAtom, extraFrames, continuation]
+
 theorem rule_exact (code : Presentation Context World) (env : WorldEnvironment Context World) (policy : Policy)
     (b : Branch) (r : Request) (world : World) (scope : Context) (stack : List Continuation)
     (parents : List (Parent Context)) (emitted : List Result) (after : Multiset Expr) :
     RelationStep (operations code env policy) (rule b) {requestAtom code r world scope stack parents emitted} after ↔
       ∃ reply, branchOf reply = b ∧ Licensed env.arguments (env.view world scope) env.lookup policy r reply ∧
         after = {outcomeAtom code policy r reply world scope stack parents emitted} := by
-  rw [rule, StateRulesOnTheStep.instance_iff]
   constructor
-  · rintro ⟨v, matched, conditions, out⟩
+  · intro fired
+    rw [rule, StateRulesOnTheStep.instance_iff] at fired
+    obtain ⟨v, matched, conditions, out⟩ := fired
     simp only [taken, instantiate_packet, instantiated_vars, requestAtom, workFields, commonFields,
       List.cons_append, List.nil_append, List.map_cons, List.map_nil, packet_eq_iff, true_and, List.cons.injEq,
       and_true] at matched
@@ -249,20 +273,8 @@ theorem rule_exact (code : Presentation Context World) (env : WorldEnvironment C
       w, c, k, p, h, body, frame, outcomeAtom, branch] using out
   · rintro ⟨reply, branch, licensed, rfl⟩
     subst b
-    let slots := workFields code r.task world scope stack parents emitted ++
-      payload policy r reply :: extraFrames policy r reply
-    let v := fun n : Nat => slots[n]?.getD (.sym 0)
-    refine ⟨v, ?_, ?_, ?_⟩
-    · simp [taken, instantiate_packet, instantiated_vars, requestAtom, workFields, commonFields, slots, v]
-    · intro cond member
-      obtain rfl : cond = ask (branchOf reply) := List.mem_singleton.mp member
-      have reads := (operation_exact code env policy (branchOf reply) r world scope (replyData policy r reply)).mpr
-        ⟨reply, rfl, licensed, rfl⟩
-      cases reply <;>
-        simpa [ask, instantiate_fields, instantiated_vars, instance_var, varList, slots, workFields, commonFields, v,
-          branchOf, Branch.argumentSlots, Branch.frameSlots, replyData, extraFrames,
-          continuation, arguments, fields] using reads
-    · cases reply <;> simp [made, instantiate_packet, instantiated_open, instance_var, slots, workFields,
-        commonFields, v, branchOf, Branch.frameSlots, outcomeAtom, extraFrames, continuation]
+    exact rule_of_point _ code policy r reply world scope stack parents emitted
+      ((operation_exact code env policy (branchOf reply) r world scope (replyData policy r reply)).mpr
+        ⟨reply, rfl, licensed, rfl⟩)
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HEAtomOnTransform

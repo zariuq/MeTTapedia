@@ -4,12 +4,28 @@ import Mettapedia.Logic.HOL.Embedding.ZFSetListClosure
 /-!
 # Indexed well-founded trees in a closed universe
 
-A tree signature names an index set, a shape set, the index a shape builds, the
-positions of a shape, and the index wanted at each position. A node is a shape
-paired with a function on its positions. The trees are the least family closed
-under nodes. Each tree is coded by the function from finite lists of positions
-to shapes, with a marker where the list leaves the tree, and the family is the
-image of those codes.
+This module constructs indexed W-types (indexed containers / Petersson–Synek trees)
+inside a closed ZF universe. A `TreeSignature` specifies an index set, a shape set,
+the target index of each shape, the positions of each shape, and the recursive index
+requested at each position. A node pairs a shape with a trace-encoded function on its
+positions, and `trees sig` is the least family closed under nodes.
+
+To prove set-existence inside the universe without transfinite recursion in the ambient
+metatheory, each tree is canonically encoded as a total function from finite lists of
+positions to shapes (marked with a sentinel off the tree), and the family is carved out
+as the replacement image of those path codes.
+
+## References
+
+- P. Aczel, *The type theoretic interpretation of constructive set theory*, Logic
+  Colloquium '77, Studies in Logic 96, North-Holland, 1978, pp. 55–66.
+- P. Martin-Löf, *Intuitionistic Type Theory*, Bibliopolis, 1984.
+- K. Petersson and D. Synek, *A set constructor for inductive sets in Martin-Löf's set
+  theory*, Category Theory and Computer Science (CTCS 1989), LNCS 389, pp. 128–140.
+- P. Dybjer, *Representing inductively defined sets by wellorderings in Martin-Löf's
+  type theory*, Theoretical Computer Science 176(1–2), 1997, pp. 329–335.
+- M. Abbott, T. Altenkirch, and N. Ghani, *Containers: Constructing strictly positive
+  types*, Theoretical Computer Science 342(1), 2005, pp. 3–27.
 -/
 
 set_option autoImplicit false
@@ -23,12 +39,21 @@ open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation
   (numeral numeral_injective numeral_mem_omega numeral_succ mem_omega_iff natOf
     numeral_natOf natOf_numeral insert_mem_omega)
 open ZFSetInductive (numeral_mem_of_omega)
-open ZFSetInductiveFunctions (mem_tracePiSet_of_total total_of_mem_tracePiSet
-  decode_encode_any finiteRankIndex_mem_of_omega)
+open ZFSetInductiveFunctions (decode_encode_any finiteRankIndex_mem_of_omega)
 open scoped ZFSet
 open Classical
 
 universe u
+
+private theorem traceLam_graph_congr {A : ZFSet.{u}} {f g : ZFSet.{u} → ZFSet.{u}}
+    (h : ∀ a, a ∈ A → f a = g a) :
+    traceLam (graph A f) = traceLam (graph A g) :=
+  congrArg traceLam (graph_congr h)
+
+private theorem traceLam_graph_eta {A : ZFSet.{u}} (f : ZFSet.{u} → ZFSet.{u}) :
+    traceLam (graph A f) =
+      traceLam (graph A (fun a => traceApp (traceLam (graph A f)) a)) :=
+  traceLam_graph_congr fun _ ha => (traceApp_graph_beta f ha).symm
 
 /-! ## Signatures and nodes -/
 
@@ -85,15 +110,15 @@ theorem immediate_inTree (sig : TreeSignature.{u}) {y x : ZFSet.{u}}
 theorem inTree_acc (sig : TreeSignature.{u}) {i t : ZFSet.{u}}
     (ht : InTree sig i t) : Acc (Immediate sig) t :=
   InTree.rec (motive := fun _ t _ => Acc (Immediate sig) t)
-    (fun s f hs total values ih =>
-      Acc.intro (node s f) (fun y hy => by
-        rcases hy with ⟨_s', _f', p, heq, _, _, hp, rfl, _⟩
+    (fun s f _ _ _ ih =>
+      Acc.intro (node s f) fun _ hy => by
+        rcases hy with ⟨_, _, p, heq, _, _, hp, rfl, _⟩
         obtain ⟨rfl, rfl⟩ := node_inj heq
-        exact ih p hp))
+        exact ih p hp)
     ht
 
 theorem immediate_wf (sig : TreeSignature.{u}) : WellFounded (Immediate sig) :=
-  ⟨fun x => Acc.intro x (fun _ hy => inTree_acc sig (immediate_inTree sig hy).choose_spec)⟩
+  ⟨fun x => Acc.intro x fun _ hy => inTree_acc sig (immediate_inTree sig hy).choose_spec⟩
 
 /-! ## Recursion along immediate subtrees -/
 
@@ -125,9 +150,8 @@ noncomputable def recFun (sig : TreeSignature.{u})
 
 theorem recFun_unfold (sig : TreeSignature.{u})
     (step : ZFSet.{u} → ZFSet.{u} → ZFSet.{u} → ZFSet.{u}) (x : ZFSet.{u}) :
-    recFun sig step x = recBody sig step x (fun y _ => recFun sig step y) := by
-  unfold recFun
-  exact WellFounded.fix_eq (immediate_wf sig) (fun x ih => recBody sig step x ih) x
+    recFun sig step x = recBody sig step x (fun y _ => recFun sig step y) :=
+  WellFounded.fix_eq (immediate_wf sig) (fun x ih => recBody sig step x ih) x
 
 theorem recFun_node (sig : TreeSignature.{u})
     (step : ZFSet.{u} → ZFSet.{u} → ZFSet.{u} → ZFSet.{u})
@@ -143,22 +167,16 @@ theorem recFun_node (sig : TreeSignature.{u})
       (∀ p, p ∈ sig.pos s' → InTree sig (sig.next s' p) (traceApp f' p)) →
       result = step s' f' (traceLam (graph (sig.pos s') (fun p =>
         totalize sig (node s f) (fun y _ => recFun sig step y) (traceApp f' p))))
-  have existsValue : ∃ result, pred result := by
-    refine ⟨step s f (traceLam (graph (sig.pos s) (fun p =>
-      totalize sig (node s f) (fun y _ => recFun sig step y) (traceApp f p)))), ?_⟩
-    intro _s' _f' heq _ _ _
-    obtain ⟨rfl, rfl⟩ := node_inj heq
-    rfl
-  have spec := Classical.epsilon_spec_aux ⟨(∅ : ZFSet.{u})⟩ pred existsValue
-  have applied := spec s f rfl hs total values
+  have existsValue : ∃ result, pred result :=
+    ⟨step s f (traceLam (graph (sig.pos s) (fun p =>
+      totalize sig (node s f) (fun y _ => recFun sig step y) (traceApp f p)))),
+      fun _ _ heq _ _ _ => by obtain ⟨rfl, rfl⟩ := node_inj heq; rfl⟩
+  have applied := Classical.epsilon_spec_aux ⟨(∅ : ZFSet.{u})⟩ pred existsValue
+    s f rfl hs total values
   unfold recBody
   rw [applied]
-  apply congrArg (step s f)
-  apply congrArg traceLam
-  apply graph_congr
-  intro p hp
-  exact totalize_immediate sig (fun y _ => recFun sig step y)
-    (child_immediate sig hs total values hp)
+  exact congrArg (step s f) (traceLam_graph_congr fun p hp =>
+    totalize_immediate sig (fun y _ => recFun sig step y) (child_immediate sig hs total values hp))
 
 theorem recFun_unique (sig : TreeSignature.{u})
     (step : ZFSet.{u} → ZFSet.{u} → ZFSet.{u} → ZFSet.{u})
@@ -171,12 +189,34 @@ theorem recFun_unique (sig : TreeSignature.{u})
   InTree.rec (motive := fun _ t _ => g t = recFun sig step t)
     (fun s f hs total values ih => by
       rw [equations hs total values, recFun_node sig step hs total values]
-      apply congrArg (step s f)
-      apply congrArg traceLam
-      apply graph_congr
-      intro p hp
-      exact ih p hp)
+      exact congrArg (step s f) (traceLam_graph_congr ih))
     ht
+
+/-! ## Dependent trace families
+
+A position of a tree shape asks for a subtree at its own index, so the child-function
+space `tracePiSet A B` depends on the position argument `a ∈ A`. -/
+
+theorem total_of_mem_tracePiFamily {A : ZFSet.{u}} {B : ZFSet.{u} → ZFSet.{u}}
+    {f : ZFSet.{u}} (hf : f ∈ tracePiSet A B) :
+    f = traceLam (graph A (fun a => traceApp f a)) ∧ ∀ a, a ∈ A → traceApp f a ∈ B a := by
+  refine ⟨?_, fun a ha => traceApp_mem ⟨f, hf⟩ ⟨a, ha⟩⟩
+  have hfEq : f = traceLam (graph A (extendFunction (traceValue ⟨f, hf⟩))) :=
+    congrArg Subtype.val (trace_eta (⟨f, hf⟩ : Elements (tracePiSet A B))).symm
+  rw [hfEq]
+  exact traceLam_graph_eta (extendFunction (traceValue ⟨f, hf⟩))
+
+theorem mem_tracePiFamily_of_total {A : ZFSet.{u}} {B : ZFSet.{u} → ZFSet.{u}}
+    {f : ZFSet.{u}} (total : f = traceLam (graph A (fun a => traceApp f a)))
+    (values : ∀ a, a ∈ A → traceApp f a ∈ B a) : f ∈ tracePiSet A B :=
+  total ▸ mem_tracePiSet.mpr ⟨graph A (fun a => traceApp f a), graph_mem_piSet values, rfl⟩
+
+private theorem mem_tracePiFamily_graph {A : ZFSet.{u}} {B : ZFSet.{u} → ZFSet.{u}}
+    {f : ZFSet.{u} → ZFSet.{u}} (h : ∀ a, a ∈ A → f a ∈ B a) :
+    traceLam (graph A f) ∈ tracePiSet A B :=
+  mem_tracePiFamily_of_total (traceLam_graph_eta f) fun a ha => by
+    rw [traceApp_graph_beta f ha]
+    exact h a ha
 
 /-! ## Path codes -/
 
@@ -200,9 +240,8 @@ theorem shapeMark_inj {s s' : ZFSet.{u}} (h : shapeMark s = shapeMark s') : s = 
 theorem numeral_one_ne_zero : numeral (1 : Nat) ≠ numeral (0 : Nat) :=
   numeral_injective.ne (Nat.succ_ne_zero 0)
 
-theorem absent_ne_shape (s : ZFSet.{u}) : absentMark ≠ shapeMark s := by
-  intro h
-  exact numeral_one_ne_zero (ZFSet.pair_inj.mp h).1.symm
+theorem absent_ne_shape (s : ZFSet.{u}) : absentMark ≠ shapeMark s := fun h =>
+  numeral_one_ne_zero (ZFSet.pair_inj.mp h).1.symm
 
 noncomputable def labelSet (sig : TreeSignature.{u}) : ZFSet.{u} :=
   ({absentMark} : ZFSet.{u}) ∪ replacement sig.shape shapeMark
@@ -270,9 +309,8 @@ theorem codeOf_node (sig : TreeSignature.{u}) {s f : ZFSet.{u}}
     (total : f = traceLam (graph (sig.pos s) (fun p => traceApp f p)))
     (values : ∀ p, p ∈ sig.pos s → InTree sig (sig.next s p) (traceApp f p)) :
     codeOf sig (node s f) =
-      assembled sig s (traceLam (graph (sig.pos s) (fun p => codeOf sig (traceApp f p)))) := by
-  rw [codeOf, recFun_node sig (assembleStep sig) hs total values]
-  rfl
+      assembled sig s (traceLam (graph (sig.pos s) (fun p => codeOf sig (traceApp f p)))) :=
+  recFun_node sig (assembleStep sig) hs total values
 
 theorem code_root (sig : TreeSignature.{u}) {s f : ZFSet.{u}}
     (hs : s ∈ sig.shape)
@@ -292,8 +330,8 @@ theorem code_shift (sig : TreeSignature.{u}) {s f p : ZFSet.{u}}
       traceApp (codeOf sig (traceApp f p)) (encode xs) := by
   rw [codeOf_node sig hs total values,
     traceApp_assembled sig (ZFSet.mem_range_self (⟨p, pos_mem_positionSet sig hs hp⟩ :: xs)),
-    labelAt_encode, labelsOf_pos sig s _ hp (pos_mem_positionSet sig hs hp)]
-  rw [traceApp_graph_beta (fun q => codeOf sig (traceApp f q)) hp]
+    labelAt_encode, labelsOf_pos sig s _ hp (pos_mem_positionSet sig hs hp),
+    traceApp_graph_beta (fun q => codeOf sig (traceApp f q)) hp]
 
 theorem code_eta (sig : TreeSignature.{u}) {i t : ZFSet.{u}} (ht : InTree sig i t) :
     codeOf sig t =
@@ -301,10 +339,7 @@ theorem code_eta (sig : TreeSignature.{u}) {i t : ZFSet.{u}} (ht : InTree sig i 
   cases ht with
   | intro s f hs total values =>
       rw [codeOf_node sig hs total values]
-      apply congrArg traceLam
-      apply graph_congr
-      intro q hq
-      exact (traceApp_assembled sig hq).symm
+      exact traceLam_graph_eta _
 
 noncomputable def codeSpace (sig : TreeSignature.{u}) : ZFSet.{u} :=
   tracePiSet (paths sig) (fun _ => labelSet sig)
@@ -316,39 +351,24 @@ theorem labelAt_mem (sig : TreeSignature.{u}) {s sub : ZFSet.{u}}
   unfold labelAt
   rw [dif_pos hq]
   cases decode ⟨q, hq⟩ with
-  | nil =>
-      exact shapeMark_mem sig hs
+  | nil => exact shapeMark_mem sig hs
   | cons head rest =>
       rcases head with ⟨p, hpos⟩
-      cases Classical.propDecidable (p ∈ sig.pos s) with
-      | isTrue hp =>
-          rw [labelsOf_pos sig s sub hp hpos]
-          have hcode : traceApp sub p ∈ codeSpace sig := subMem p hp
-          exact traceApp_mem (b := fun _ => labelSet sig) ⟨traceApp sub p, hcode⟩
-            ⟨encode rest, ZFSet.mem_range_self rest⟩
-      | isFalse hp =>
-          rw [labelsOf_neg sig s sub hp hpos]
-          exact absentMark_mem sig
+      by_cases hp : p ∈ sig.pos s
+      · rw [labelsOf_pos sig s sub hp hpos]
+        exact traceApp_mem (b := fun _ => labelSet sig) ⟨traceApp sub p, subMem p hp⟩
+          ⟨encode rest, ZFSet.mem_range_self rest⟩
+      · rw [labelsOf_neg sig s sub hp hpos]
+        exact absentMark_mem sig
 
 theorem codeOf_mem_codeSpace (sig : TreeSignature.{u}) {i t : ZFSet.{u}}
     (ht : InTree sig i t) : codeOf sig t ∈ codeSpace sig :=
   InTree.rec (motive := fun _ t _ => codeOf sig t ∈ codeSpace sig)
     (fun s f hs total values ih => by
-      have hsub : ∀ p, p ∈ sig.pos s →
-          traceApp (traceLam (graph (sig.pos s) (fun q => codeOf sig (traceApp f q)))) p ∈
-            codeSpace sig := by
-        intro p hp
-        rw [traceApp_graph_beta (fun q => codeOf sig (traceApp f q)) hp]
-        exact ih p hp
       rw [codeOf_node sig hs total values]
-      apply mem_tracePiSet_of_total
-      · apply congrArg traceLam
-        apply graph_congr
-        intro q hq
-        exact (traceApp_assembled sig hq).symm
-      · intro q hq
-        rw [traceApp_assembled sig hq]
-        exact labelAt_mem sig hs hsub hq)
+      refine mem_tracePiFamily_graph fun q hq => labelAt_mem sig hs (fun p hp => ?_) hq
+      rw [traceApp_graph_beta (fun q => codeOf sig (traceApp f q)) hp]
+      exact ih p hp)
     ht
 
 theorem codeOf_injective (sig : TreeSignature.{u}) {i x : ZFSet.{u}}
@@ -358,28 +378,17 @@ theorem codeOf_injective (sig : TreeSignature.{u}) {i x : ZFSet.{u}}
     (fun s f hs total values ih {j y} hy hcode => by
       cases hy with
       | intro s' f' hs' total' values' =>
-          have hroot : shapeMark s = shapeMark s' := by
-            have happ := congrArg
-              (fun c => traceApp c (encode (a := positionSet sig) [])) hcode
-            rw [code_root sig hs total values, code_root sig hs' total' values'] at happ
-            exact happ
-          have hsEq : s = s' := shapeMark_inj hroot
+          have hsEq : s = s' := shapeMark_inj <| by
+            have happ := congrArg (fun c => traceApp c (encode (a := positionSet sig) [])) hcode
+            rwa [code_root sig hs total values, code_root sig hs' total' values'] at happ
           cases hsEq
-          have hchild : ∀ p, p ∈ sig.pos s → traceApp f p = traceApp f' p := by
-            intro p hp
-            exact ih p hp (values' p hp) (by
-              rw [code_eta sig (values p hp), code_eta sig (values' p hp)]
-              apply congrArg traceLam
-              apply graph_congr
-              intro q hq
-              obtain ⟨xs, rfl⟩ := mem_listCode.mp hq
-              rw [← code_shift sig hs total values hp xs,
-                ← code_shift sig hs' total' values' hp xs, hcode])
           rw [total, total']
-          apply congrArg (node s)
-          apply congrArg traceLam
-          apply graph_congr
-          exact hchild)
+          refine congrArg (node s) (traceLam_graph_congr fun p hp => ih p hp (values' p hp) ?_)
+          rw [code_eta sig (values p hp), code_eta sig (values' p hp)]
+          refine traceLam_graph_congr fun q hq => ?_
+          obtain ⟨xs, rfl⟩ := mem_listCode.mp hq
+          rw [← code_shift sig hs total values hp xs,
+            ← code_shift sig hs' total' values' hp xs, hcode])
     hx
 
 /-! ## The family, as the image of the codes -/
@@ -395,16 +404,13 @@ noncomputable def allTrees (sig : TreeSignature.{u}) : ZFSet.{u} :=
 
 theorem decodeTarget_codeOf (sig : TreeSignature.{u}) {i x : ZFSet.{u}}
     (hx : InTree sig i x) : decodeTarget sig (codeOf sig x) = x := by
-  have existsValue : ∃ y, ∃ j, InTree sig j y ∧ codeOf sig y = codeOf sig x :=
-    ⟨x, i, hx, rfl⟩
-  have spec := Classical.epsilon_spec_aux ⟨(∅ : ZFSet.{u})⟩
-    (fun y => ∃ j, InTree sig j y ∧ codeOf sig y = codeOf sig x) existsValue
-  obtain ⟨j, hy, hcode⟩ := spec
+  obtain ⟨_, hy, hcode⟩ := Classical.epsilon_spec_aux ⟨(∅ : ZFSet.{u})⟩
+    (fun y => ∃ j, InTree sig j y ∧ codeOf sig y = codeOf sig x) ⟨x, i, hx, rfl⟩
   exact codeOf_injective sig hy hx hcode
 
 theorem codeOf_mem_codeSet (sig : TreeSignature.{u}) {i x : ZFSet.{u}}
     (hx : InTree sig i x) : codeOf sig x ∈ codeSet sig :=
-  ZFSet.mem_sep.mpr ⟨codeOf_mem_codeSpace sig hx, ⟨x, ⟨i, ⟨hx, rfl⟩⟩⟩⟩
+  ZFSet.mem_sep.mpr ⟨codeOf_mem_codeSpace sig hx, x, i, hx, rfl⟩
 
 theorem mem_allTrees_of_inTree (sig : TreeSignature.{u}) {i x : ZFSet.{u}}
     (hx : InTree sig i x) : x ∈ allTrees sig :=
@@ -414,9 +420,8 @@ theorem inTree_of_mem_allTrees (sig : TreeSignature.{u}) {x : ZFSet.{u}}
     (hx : x ∈ allTrees sig) : ∃ i, InTree sig i x := by
   obtain ⟨c, hc, rfl⟩ := mem_replacement.mp hx
   obtain ⟨_, hex⟩ := ZFSet.mem_sep.mp hc
-  have spec := Classical.epsilon_spec_aux ⟨(∅ : ZFSet.{u})⟩
+  obtain ⟨i, hi, _⟩ := Classical.epsilon_spec_aux ⟨(∅ : ZFSet.{u})⟩
     (fun y => ∃ i, InTree sig i y ∧ codeOf sig y = c) hex
-  obtain ⟨i, hi, _⟩ := spec
   exact ⟨i, hi⟩
 
 noncomputable def trees (sig : TreeSignature.{u}) (i : ZFSet.{u}) : ZFSet.{u} :=
@@ -425,8 +430,7 @@ noncomputable def trees (sig : TreeSignature.{u}) (i : ZFSet.{u}) : ZFSet.{u} :=
 theorem index_of_inTree (sig : TreeSignature.{u}) {i t : ZFSet.{u}}
     (ht : InTree sig i t) : sig.target (first t) = i := by
   cases ht with
-  | intro s f hs _ _ =>
-      rw [shapeOf_node]
+  | intro s f _ _ _ => rw [shapeOf_node]
 
 theorem mem_trees_of_inTree (sig : TreeSignature.{u}) {i t : ZFSet.{u}}
     (ht : InTree sig i t) : t ∈ trees sig i :=
@@ -436,39 +440,12 @@ theorem inTree_of_mem_trees (sig : TreeSignature.{u}) {i t : ZFSet.{u}}
     (ht : t ∈ trees sig i) : InTree sig i t := by
   obtain ⟨hall, hindex⟩ := ZFSet.mem_sep.mp ht
   obtain ⟨j, hj⟩ := inTree_of_mem_allTrees sig hall
-  have hidx : j = i := (index_of_inTree sig hj).symm.trans hindex
-  cases hidx
+  cases (index_of_inTree sig hj).symm.trans hindex
   exact hj
 
 theorem mem_trees_iff (sig : TreeSignature.{u}) {i t : ZFSet.{u}} :
     t ∈ trees sig i ↔ InTree sig i t :=
   ⟨inTree_of_mem_trees sig, mem_trees_of_inTree sig⟩
-
-/-! ## Dependent trace families
-
-Task 14's trace-product lemmas fix one codomain. A position here asks for a
-tree at its own index, so the family depends on the argument. -/
-
-theorem total_of_mem_tracePiFamily {A : ZFSet.{u}} {B : ZFSet.{u} → ZFSet.{u}}
-    {f : ZFSet.{u}} (hf : f ∈ tracePiSet A B) :
-    f = traceLam (graph A (fun a => traceApp f a)) ∧ ∀ a, a ∈ A → traceApp f a ∈ B a := by
-  refine ⟨?_, fun a ha => traceApp_mem ⟨f, hf⟩ ⟨a, ha⟩⟩
-  have same : (⟨f, hf⟩ : Elements (tracePiSet A B)) =
-      traceEncode (traceValue ⟨f, hf⟩) := (trace_eta _).symm
-  have hfEq : f = (traceEncode (traceValue ⟨f, hf⟩)).1 := congrArg Subtype.val same
-  have body : (traceEncode (traceValue ⟨f, hf⟩)).1 =
-      traceLam (graph A (extendFunction (traceValue ⟨f, hf⟩))) := rfl
-  rw [hfEq, body]
-  apply congrArg traceLam
-  apply graph_congr
-  intro a ha
-  rw [traceApp_graph_beta (extendFunction (traceValue ⟨f, hf⟩)) ha]
-
-theorem mem_tracePiFamily_of_total {A : ZFSet.{u}} {B : ZFSet.{u} → ZFSet.{u}}
-    {f : ZFSet.{u}} (total : f = traceLam (graph A (fun a => traceApp f a)))
-    (values : ∀ a, a ∈ A → traceApp f a ∈ B a) : f ∈ tracePiSet A B := by
-  have hg : graph A (fun a => traceApp f a) ∈ piSet A B := graph_mem_piSet values
-  exact total ▸ mem_tracePiSet.mpr ⟨graph A (fun a => traceApp f a), hg, rfl⟩
 
 /-! ## Closure, leastness, induction, inversion, recursion -/
 
@@ -478,19 +455,15 @@ theorem trees_closed (sig : TreeSignature.{u}) {s f : ZFSet.{u}}
     node s f ∈ trees sig (sig.target s) := by
   obtain ⟨total, values⟩ := total_of_mem_tracePiFamily hf
   exact mem_trees_of_inTree sig
-    (InTree.intro s f hs total (fun p hp => inTree_of_mem_trees sig (values p hp)))
+    (InTree.intro s f hs total fun p hp => inTree_of_mem_trees sig (values p hp))
 
 theorem trees_least (sig : TreeSignature.{u}) {X : ZFSet.{u} → ZFSet.{u}}
     (closedX : ∀ {s f : ZFSet.{u}}, s ∈ sig.shape →
       f ∈ tracePiSet (sig.pos s) (fun p => X (sig.next s p)) →
       node s f ∈ X (sig.target s))
-    (i : ZFSet.{u}) : trees sig i ⊆ X i := by
-  intro t ht
-  exact InTree.rec (motive := fun j y _ => y ∈ X j)
-    (fun s f hs total _ ih => by
-      have hf : f ∈ tracePiSet (sig.pos s) (fun p => X (sig.next s p)) :=
-        mem_tracePiFamily_of_total total ih
-      exact closedX hs hf)
+    (i : ZFSet.{u}) : trees sig i ⊆ X i := fun _ ht =>
+  InTree.rec (motive := fun j y _ => y ∈ X j)
+    (fun _ _ hs total _ ih => closedX hs (mem_tracePiFamily_of_total total ih))
     (inTree_of_mem_trees sig ht)
 
 theorem trees_induct (sig : TreeSignature.{u}) {P : ZFSet.{u} → Prop}
@@ -501,7 +474,7 @@ theorem trees_induct (sig : TreeSignature.{u}) {P : ZFSet.{u} → Prop}
   InTree.rec (motive := fun _ y _ => P y)
     (fun s f hs total values ih =>
       step (s := s) (f := f) hs
-        (mem_tracePiFamily_of_total total (fun p hp => mem_trees_of_inTree sig (values p hp)))
+        (mem_tracePiFamily_of_total total fun p hp => mem_trees_of_inTree sig (values p hp))
         ih)
     (inTree_of_mem_trees sig ht)
 
@@ -509,11 +482,10 @@ theorem exists_inversion (sig : TreeSignature.{u}) {i t : ZFSet.{u}}
     (ht : t ∈ trees sig i) :
     ∃ s f, s ∈ sig.shape ∧ sig.target s = i ∧
       f ∈ tracePiSet (sig.pos s) (fun p => trees sig (sig.next s p)) ∧ t = node s f := by
-  have ht' := inTree_of_mem_trees sig ht
-  cases ht' with
+  cases inTree_of_mem_trees sig ht with
   | intro s f hs total values =>
       exact ⟨s, f, hs, rfl,
-        mem_tracePiFamily_of_total total (fun p hp => mem_trees_of_inTree sig (values p hp)), rfl⟩
+        mem_tracePiFamily_of_total total fun p hp => mem_trees_of_inTree sig (values p hp), rfl⟩
 
 theorem inversion_unique {s f s' f' : ZFSet.{u}} (h : node s f = node s' f') :
     s = s' ∧ f = f' :=
@@ -526,7 +498,7 @@ theorem recursion_node (sig : TreeSignature.{u})
     recFun sig step (node s f) =
       step s f (traceLam (graph (sig.pos s) (fun p => recFun sig step (traceApp f p)))) := by
   obtain ⟨total, values⟩ := total_of_mem_tracePiFamily hf
-  exact recFun_node sig step hs total (fun p hp => inTree_of_mem_trees sig (values p hp))
+  exact recFun_node sig step hs total fun p hp => inTree_of_mem_trees sig (values p hp)
 
 theorem recursion_unique (sig : TreeSignature.{u})
     (step : ZFSet.{u} → ZFSet.{u} → ZFSet.{u} → ZFSet.{u})
@@ -537,22 +509,26 @@ theorem recursion_unique (sig : TreeSignature.{u})
     {i t : ZFSet.{u}} (ht : t ∈ trees sig i) : g t = recFun sig step t :=
   recFun_unique sig step g
     (fun hs total values => equations hs
-      (mem_tracePiFamily_of_total total (fun p hp => mem_trees_of_inTree sig (values p hp))))
+      (mem_tracePiFamily_of_total total fun p hp => mem_trees_of_inTree sig (values p hp)))
     (inTree_of_mem_trees sig ht)
 
 /-- An index that no shape builds has no tree. -/
 theorem trees_empty_of_target (sig : TreeSignature.{u}) {i : ZFSet.{u}}
-    (h : ∀ s, s ∈ sig.shape → sig.target s ≠ i) : trees sig i = ∅ := by
-  apply ZFSet.ext
-  intro t
-  constructor
-  · intro ht
+    (h : ∀ s, s ∈ sig.shape → sig.target s ≠ i) : trees sig i = ∅ :=
+  ZFSet.ext fun t => ⟨fun ht => by
     obtain ⟨s, _, hs, htarget, _, _⟩ := exists_inversion sig ht
-    exact False.elim (h s hs htarget)
-  · intro ht
-    exact False.elim (ZFSet.notMem_empty t ht)
+    exact (h s hs htarget).elim,
+    fun ht => (ZFSet.notMem_empty t ht).elim⟩
 
 /-! ## Membership in a closed universe -/
+
+private theorem traceLam_graph_mem {U A : ZFSet.{u}} {f : ZFSet.{u} → ZFSet.{u}}
+    (closed : Closed U) (hA : A ∈ U) (hf : ∀ a, a ∈ A → f a ∈ U) :
+    traceLam (graph A f) ∈ U :=
+  closed.traceLam_mem <| by
+    rw [graph]
+    exact closed.replacement_mem hA (fun a => ZFSet.pair a (f a)) fun a ha =>
+      closed.pair_mem (closed.transitive _ hA ha) (hf a ha)
 
 theorem positionSet_mem {sig : TreeSignature.{u}} {U : ZFSet.{u}} (closed : Closed U)
     (hS : sig.shape ∈ U) (hpos : ∀ s, s ∈ sig.shape → sig.pos s ∈ U) :
@@ -566,47 +542,41 @@ theorem paths_mem {sig : TreeSignature.{u}} {U : ZFSet.{u}} (closed : Closed U)
     (finiteRankIndex_mem_of_omega closed omega)
 
 theorem labelSet_mem {sig : TreeSignature.{u}} {U : ZFSet.{u}} (closed : Closed U)
-    (omega : ZFSet.omega ∈ U) (hS : sig.shape ∈ U) : labelSet sig ∈ U := by
-  unfold labelSet absentMark shapeMark
-  apply closed.binaryUnion_mem
-  · exact closed.singleton_mem (closed.pair_mem
-      (numeral_mem_of_omega closed omega 0) (closed.empty_mem omega))
-  · exact closed.replacement_mem hS (fun s => ZFSet.pair (numeral 1) s) (fun s hs =>
+    (omega : ZFSet.omega ∈ U) (hS : sig.shape ∈ U) : labelSet sig ∈ U :=
+  closed.binaryUnion_mem
+    (closed.singleton_mem (closed.pair_mem
+      (numeral_mem_of_omega closed omega 0) (closed.empty_mem omega)))
+    (closed.replacement_mem hS (fun s => ZFSet.pair (numeral 1) s) fun _ hs =>
       closed.pair_mem (numeral_mem_of_omega closed omega 1) (closed.transitive _ hS hs))
 
 theorem codeSpace_mem {sig : TreeSignature.{u}} {U : ZFSet.{u}} (closed : Closed U)
     (omega : ZFSet.omega ∈ U) (hS : sig.shape ∈ U)
     (hpos : ∀ s, s ∈ sig.shape → sig.pos s ∈ U) : codeSpace sig ∈ U :=
   closed.tracePiSet_mem (paths_mem closed omega hS hpos) (fun _ => labelSet sig)
-    (fun _ _ => labelSet_mem closed omega hS)
+    fun _ _ => labelSet_mem closed omega hS
 
 theorem inTree_mem {sig : TreeSignature.{u}} {U : ZFSet.{u}} (closed : Closed U)
     (hS : sig.shape ∈ U) (hpos : ∀ s, s ∈ sig.shape → sig.pos s ∈ U)
     {i t : ZFSet.{u}} (ht : InTree sig i t) : t ∈ U :=
   InTree.rec (motive := fun _ t _ => t ∈ U)
-    (fun s f hs total _ ih => by
-      rw [total]
-      exact closed.pair_mem (closed.transitive _ hS hs) (closed.traceLam_mem (by
-        rw [graph]
-        exact closed.replacement_mem (hpos s hs) (fun p => ZFSet.pair p (traceApp f p))
-          (fun p hp => closed.pair_mem (closed.transitive _ (hpos s hs) hp) (ih p hp)))))
+    (fun s _ hs total _ ih =>
+      total ▸ closed.pair_mem (closed.transitive _ hS hs)
+        (traceLam_graph_mem closed (hpos s hs) ih))
     ht
 
 theorem decodeTarget_mem {sig : TreeSignature.{u}} {U : ZFSet.{u}} (closed : Closed U)
     (hS : sig.shape ∈ U) (hpos : ∀ s, s ∈ sig.shape → sig.pos s ∈ U)
     {c : ZFSet.{u}} (hc : c ∈ codeSet sig) : decodeTarget sig c ∈ U := by
   obtain ⟨_, hex⟩ := ZFSet.mem_sep.mp hc
-  have spec := Classical.epsilon_spec_aux ⟨(∅ : ZFSet.{u})⟩
+  obtain ⟨_, hi, _⟩ := Classical.epsilon_spec_aux ⟨(∅ : ZFSet.{u})⟩
     (fun x => ∃ i, InTree sig i x ∧ codeOf sig x = c) hex
-  obtain ⟨_, hi, _⟩ := spec
   exact inTree_mem closed hS hpos hi
 
 theorem allTrees_mem {sig : TreeSignature.{u}} {U : ZFSet.{u}} (closed : Closed U)
     (omega : ZFSet.omega ∈ U) (hS : sig.shape ∈ U)
-    (hpos : ∀ s, s ∈ sig.shape → sig.pos s ∈ U) : allTrees sig ∈ U := by
-  unfold allTrees
-  exact closed.replacement_mem (closed.separation_mem (codeSpace_mem closed omega hS hpos) _)
-    (decodeTarget sig) (fun c hc => decodeTarget_mem closed hS hpos hc)
+    (hpos : ∀ s, s ∈ sig.shape → sig.pos s ∈ U) : allTrees sig ∈ U :=
+  closed.replacement_mem (closed.separation_mem (codeSpace_mem closed omega hS hpos) _)
+    (decodeTarget sig) fun _ hc => decodeTarget_mem closed hS hpos hc
 
 theorem trees_mem {sig : TreeSignature.{u}} {U : ZFSet.{u}} (closed : Closed U)
     (omega : ZFSet.omega ∈ U) (hS : sig.shape ∈ U)
@@ -616,55 +586,36 @@ theorem trees_mem {sig : TreeSignature.{u}} {U : ZFSet.{u}} (closed : Closed U)
 theorem trees_family_mem {sig : TreeSignature.{u}} {U : ZFSet.{u}} (closed : Closed U)
     (omega : ZFSet.omega ∈ U) (hI : sig.index ∈ U) (hS : sig.shape ∈ U)
     (hpos : ∀ s, s ∈ sig.shape → sig.pos s ∈ U) :
-    traceLam (graph sig.index (trees sig)) ∈ U := by
-  apply closed.traceLam_mem
-  rw [graph]
-  exact closed.replacement_mem hI (fun i => ZFSet.pair i (trees sig i)) (fun i hi =>
-    closed.pair_mem (closed.transitive _ hI hi) (trees_mem closed omega hS hpos i))
+    traceLam (graph sig.index (trees sig)) ∈ U :=
+  traceLam_graph_mem closed hI fun i _ => trees_mem closed omega hS hpos i
 
 /-! ## Empty and singleton functions -/
 
-theorem graph_empty (f : ZFSet.{u} → ZFSet.{u}) : graph (∅ : ZFSet.{u}) f = ∅ := by
-  apply ZFSet.ext
-  intro z
-  constructor
-  · intro hz
-    obtain ⟨x, hx, rfl⟩ := mem_graph.mp hz
-    exact (ZFSet.notMem_empty x hx).elim
-  · intro hz
-    exact (ZFSet.notMem_empty z hz).elim
+theorem graph_empty (f : ZFSet.{u} → ZFSet.{u}) : graph (∅ : ZFSet.{u}) f = ∅ :=
+  ZFSet.ext fun z =>
+    ⟨fun hz => by obtain ⟨x, hx, rfl⟩ := mem_graph.mp hz; exact (ZFSet.notMem_empty x hx).elim,
+     fun hz => (ZFSet.notMem_empty z hz).elim⟩
 
 theorem emptyFun_mem (B : ZFSet.{u} → ZFSet.{u}) :
     (∅ : ZFSet.{u}) ∈ tracePiSet (∅ : ZFSet.{u}) B :=
   mem_tracePiFamily_of_total
     (by rw [graph_empty, traceLam_empty])
-    (fun p hp => (ZFSet.notMem_empty p hp).elim)
+    fun p hp => (ZFSet.notMem_empty p hp).elim
 
 noncomputable def singletonFun (r : ZFSet.{u}) : ZFSet.{u} :=
   traceLam (graph ({∅} : ZFSet.{u}) (fun _ => r))
 
-theorem singletonFun_beta (r : ZFSet.{u}) : traceApp (singletonFun r) ∅ = r := by
-  unfold singletonFun
-  exact traceApp_graph_beta (fun _ => r) (ZFSet.mem_singleton.mpr rfl)
+theorem singletonFun_beta (r : ZFSet.{u}) : traceApp (singletonFun r) ∅ = r :=
+  traceApp_graph_beta (fun _ => r) (ZFSet.mem_singleton.mpr rfl)
 
 theorem singletonFun_total (r : ZFSet.{u}) :
     singletonFun r =
-      traceLam (graph ({∅} : ZFSet.{u}) (fun p => traceApp (singletonFun r) p)) := by
-  unfold singletonFun
-  apply congrArg traceLam
-  apply graph_congr
-  intro p hp
-  have hpEq : p = ∅ := ZFSet.mem_singleton.mp hp
-  cases hpEq
-  exact (singletonFun_beta r).symm
+      traceLam (graph ({∅} : ZFSet.{u}) (fun p => traceApp (singletonFun r) p)) :=
+  traceLam_graph_eta (fun _ => r)
 
 theorem singletonFun_mem {B : ZFSet.{u} → ZFSet.{u}} {r : ZFSet.{u}} (hr : r ∈ B ∅) :
     singletonFun r ∈ tracePiSet ({∅} : ZFSet.{u}) B :=
-  mem_tracePiFamily_of_total (singletonFun_total r) (fun p hp => by
-    have hpEq : p = ∅ := ZFSet.mem_singleton.mp hp
-    cases hpEq
-    rw [singletonFun_beta]
-    exact hr)
+  mem_tracePiFamily_graph fun _ hp => (ZFSet.mem_singleton.mp hp) ▸ hr
 
 /-! ## Vectors indexed by length -/
 
@@ -687,24 +638,19 @@ noncomputable def vectorPos (s : ZFSet.{u}) : ZFSet.{u} :=
 noncomputable def vectorNext (s _p : ZFSet.{u}) : ZFSet.{u} := first (second s)
 
 theorem vectorTarget_nil : vectorTarget vnil = numeral 0 := by
-  unfold vectorTarget vnil
-  rw [first_pair, if_pos rfl]
+  simp only [vectorTarget, vnil, first_pair, if_true]
 
 theorem vectorTarget_cons (n a : ZFSet.{u}) : vectorTarget (vcons n a) = insert n n := by
-  unfold vectorTarget vcons
-  rw [first_pair, if_neg numeral_one_ne_zero, second_pair, first_pair]
+  simp only [vectorTarget, vcons, first_pair, second_pair, if_neg numeral_one_ne_zero]
 
 theorem vectorPos_nil : vectorPos vnil = ∅ := by
-  unfold vectorPos vnil
-  rw [first_pair, if_pos rfl]
+  simp only [vectorPos, vnil, first_pair, if_true]
 
 theorem vectorPos_cons (n a : ZFSet.{u}) : vectorPos (vcons n a) = ({∅} : ZFSet.{u}) := by
-  unfold vectorPos vcons
-  rw [first_pair, if_neg numeral_one_ne_zero]
+  simp only [vectorPos, vcons, first_pair, if_neg numeral_one_ne_zero]
 
 theorem vectorNext_cons (n a p : ZFSet.{u}) : vectorNext (vcons n a) p = n := by
-  unfold vectorNext vcons
-  rw [second_pair, first_pair]
+  simp only [vectorNext, vcons, second_pair, first_pair]
 
 theorem vnil_mem (A : ZFSet.{u}) : vnil ∈ vectorShapes A :=
   ZFSet.mem_union.mpr (Or.inl (ZFSet.mem_singleton.mpr rfl))
@@ -714,38 +660,34 @@ theorem vcons_mem (A : ZFSet.{u}) {n a : ZFSet.{u}} (hn : n ∈ ZFSet.omega) (ha
   ZFSet.mem_union.mpr (Or.inr (mem_replacement.mpr
     ⟨ZFSet.pair n a, ZFSet.pair_mem_prod.mpr ⟨hn, ha⟩, by rw [first_pair, second_pair]⟩))
 
+private theorem cases_vectorShape {A s : ZFSet.{u}} (hs : s ∈ vectorShapes A) :
+    s = vnil ∨ ∃ n a, n ∈ ZFSet.omega ∧ a ∈ A ∧ s = vcons n a := by
+  rcases ZFSet.mem_union.mp hs with hnil | hcons
+  · exact Or.inl (ZFSet.mem_singleton.mp hnil)
+  · obtain ⟨p, hp, rfl⟩ := mem_replacement.mp hcons
+    obtain ⟨n, hn, a, ha, rfl⟩ := ZFSet.mem_prod.mp hp
+    exact Or.inr ⟨n, a, hn, ha, by rw [first_pair, second_pair]⟩
+
 theorem vectorTarget_mem (A : ZFSet.{u}) {s : ZFSet.{u}} (hs : s ∈ vectorShapes A) :
     vectorTarget s ∈ ZFSet.omega := by
-  rcases ZFSet.mem_union.mp hs with hnil | hcons
-  · have hsEq : s = vnil := ZFSet.mem_singleton.mp hnil
-    cases hsEq
-    rw [vectorTarget_nil]
-    exact numeral_mem_omega 0
-  · obtain ⟨p, hp, rfl⟩ := mem_replacement.mp hcons
-    obtain ⟨n, hn, _, _, rfl⟩ := ZFSet.mem_prod.mp hp
-    rw [first_pair, second_pair, vectorTarget_cons]
-    exact insert_mem_omega hn
+  rcases cases_vectorShape hs with rfl | ⟨n, a, hn, _, rfl⟩
+  · rw [vectorTarget_nil]; exact numeral_mem_omega 0
+  · rw [vectorTarget_cons]; exact insert_mem_omega hn
 
 theorem vectorNext_mem (A : ZFSet.{u}) {s p : ZFSet.{u}}
     (hs : s ∈ vectorShapes A) (hp : p ∈ vectorPos s) : vectorNext s p ∈ ZFSet.omega := by
-  rcases ZFSet.mem_union.mp hs with hnil | hcons
-  · have hsEq : s = vnil := ZFSet.mem_singleton.mp hnil
-    cases hsEq
-    rw [vectorPos_nil] at hp
-    exact (ZFSet.notMem_empty p hp).elim
-  · obtain ⟨q, hq, rfl⟩ := mem_replacement.mp hcons
-    obtain ⟨n, hn, _, _, rfl⟩ := ZFSet.mem_prod.mp hq
-    rw [first_pair, second_pair, vectorNext_cons]
-    exact hn
+  rcases cases_vectorShape hs with rfl | ⟨n, a, hn, _, rfl⟩
+  · rw [vectorPos_nil] at hp; exact (ZFSet.notMem_empty p hp).elim
+  · rw [vectorNext_cons]; exact hn
 
 noncomputable def vectorSignature (A : ZFSet.{u}) : TreeSignature.{u} where
   index := ZFSet.omega
   shape := vectorShapes A
   target := vectorTarget
-  target_mem := fun s hs => vectorTarget_mem A (s := s) hs
+  target_mem := fun _ hs => vectorTarget_mem A hs
   pos := vectorPos
   next := vectorNext
-  next_mem := fun s p hs hp => vectorNext_mem A (s := s) (p := p) hs hp
+  next_mem := fun _ _ hs hp => vectorNext_mem A hs hp
 
 theorem vectorSignature_shape (A : ZFSet.{u}) :
     (vectorSignature A).shape = vectorShapes A := rfl
@@ -762,39 +704,27 @@ theorem vectorSignature_next (A : ZFSet.{u}) (s p : ZFSet.{u}) :
 def nilNode : ZFSet.{u} := node vnil ∅
 
 theorem nil_mem (A : ZFSet.{u}) : nilNode ∈ trees (vectorSignature A) (numeral 0) := by
-  have hf : (∅ : ZFSet.{u}) ∈ tracePiSet ((vectorSignature A).pos vnil)
-      (fun p => trees (vectorSignature A) ((vectorSignature A).next vnil p)) := by
-    rw [vectorSignature_pos, vectorPos_nil]
-    exact emptyFun_mem _
-  have h := trees_closed (vectorSignature A) (vnil_mem A) hf
-  rw [vectorSignature_target, vectorTarget_nil] at h
-  exact h
+  have h := trees_closed (vectorSignature A) (vnil_mem A)
+    (by rw [vectorSignature_pos, vectorPos_nil]; exact emptyFun_mem _)
+  rwa [vectorSignature_target, vectorTarget_nil] at h
 
 noncomputable def oneNode (a : ZFSet.{u}) : ZFSet.{u} :=
   node (vcons (numeral 0) a) (singletonFun nilNode)
 
 theorem one_mem (A : ZFSet.{u}) {a : ZFSet.{u}} (ha : a ∈ A) :
     oneNode a ∈ trees (vectorSignature A) (numeral 1) := by
-  have hf : singletonFun nilNode ∈ tracePiSet ((vectorSignature A).pos (vcons (numeral 0) a))
-      (fun p => trees (vectorSignature A) ((vectorSignature A).next (vcons (numeral 0) a) p)) := by
-    rw [vectorSignature_pos, vectorPos_cons]
-    apply singletonFun_mem
-    rw [vectorSignature_next, vectorNext_cons]
-    exact nil_mem A
-  have h := trees_closed (vectorSignature A) (vcons_mem A (numeral_mem_omega 0) ha) hf
-  rw [vectorSignature_target, vectorTarget_cons] at h
-  have hnum : numeral (1 : Nat) = insert (numeral 0) (numeral 0) := numeral_succ 0
-  rw [← hnum] at h
-  exact h
+  have h := trees_closed (vectorSignature A) (vcons_mem A (numeral_mem_omega 0) ha)
+    (by
+      rw [vectorSignature_pos, vectorPos_cons]
+      exact singletonFun_mem (by rw [vectorSignature_next, vectorNext_cons]; exact nil_mem A))
+  rwa [vectorSignature_target, vectorTarget_cons, ← numeral_succ 0] at h
 
 theorem one_not_zero (A : ZFSet.{u}) (a : ZFSet.{u}) :
     oneNode a ∉ trees (vectorSignature A) (numeral 0) := by
   intro ht
   obtain ⟨s, f, _, htarget, _, heq⟩ := exists_inversion (vectorSignature A) ht
   obtain ⟨rfl, rfl⟩ := node_inj heq.symm
-  rw [vectorSignature_target, vectorTarget_cons] at htarget
-  have hnum : numeral (1 : Nat) = insert (numeral 0) (numeral 0) := numeral_succ 0
-  rw [← hnum] at htarget
+  rw [vectorSignature_target, vectorTarget_cons, ← numeral_succ 0] at htarget
   exact numeral_one_ne_zero htarget
 
 /-- A vector of length one lies at index `1` and not at index `0`. -/
@@ -806,8 +736,8 @@ theorem length_one (A : ZFSet.{u}) {a : ZFSet.{u}} (ha : a ∈ A) :
 /-- An index outside `ω` is the target of no vector shape, so it has no tree. -/
 theorem empty_outside (A : ZFSet.{u}) {i : ZFSet.{u}} (hi : i ∉ ZFSet.omega) :
     trees (vectorSignature A) i = ∅ :=
-  trees_empty_of_target (vectorSignature A) (fun _ hs htarget =>
-    hi (htarget ▸ vectorTarget_mem A hs))
+  trees_empty_of_target (vectorSignature A) fun _ hs htarget =>
+    hi (htarget ▸ vectorTarget_mem A hs)
 
 end Vectors
 
@@ -856,70 +786,44 @@ theorem exists_of_acc {A : ZFSet.{u}} {r : ZFSet.{u} → ZFSet.{u} → Prop} {x 
     (fun y _ ih hy => by
       let child : ZFSet.{u} → ZFSet.{u} := fun p =>
         @Classical.epsilon ZFSet.{u} ⟨∅⟩ (fun t => t ∈ trees (accSignature A r) p)
-      have hspec : ∀ p, p ∈ accPos A r y → child p ∈ trees (accSignature A r) p := by
-        intro p hp
-        obtain ⟨hpA, hpr⟩ := ZFSet.mem_sep.mp hp
-        exact Classical.epsilon_spec_aux ⟨(∅ : ZFSet.{u})⟩
-          (fun t => t ∈ trees (accSignature A r) p) (ih p ⟨hpA, hpr⟩ hpA)
-      have hyShape : y ∈ (accSignature A r).shape := by
-        unfold accSignature
-        exact hy
       have hf : traceLam (graph ((accSignature A r).pos y) child) ∈
           tracePiSet ((accSignature A r).pos y)
-            (fun p => trees (accSignature A r) ((accSignature A r).next y p)) := by
-        unfold accSignature
-        apply mem_tracePiFamily_of_total
-        · apply congrArg traceLam
-          apply graph_congr
-          intro p hp
-          exact (traceApp_graph_beta child hp).symm
-        · intro p hp
-          rw [traceApp_graph_beta child hp]
-          exact hspec p hp
+            (fun p => trees (accSignature A r) ((accSignature A r).next y p)) :=
+        mem_tracePiFamily_graph fun p hp => by
+          rw [accSignature_pos, accPos] at hp
+          obtain ⟨hpA, hpr⟩ := ZFSet.mem_sep.mp hp
+          exact Classical.epsilon_spec_aux ⟨(∅ : ZFSet.{u})⟩
+            (fun t => t ∈ trees (accSignature A r) p) (ih p ⟨hpA, hpr⟩ hpA)
       exact ⟨node y (traceLam (graph ((accSignature A r).pos y) child)),
-        trees_closed (accSignature A r) hyShape hf⟩)
+        trees_closed (accSignature A r) hy hf⟩)
     hacc hx
 
 theorem acc_of_inTree {A : ZFSet.{u}} {r : ZFSet.{u} → ZFSet.{u} → Prop} {i t : ZFSet.{u}}
     (ht : InTree (accSignature A r) i t) : i ∈ A ∧ Acc (accessible A r) i :=
   InTree.rec (motive := fun i _ _ => i ∈ A ∧ Acc (accessible A r) i)
-    (fun s _ hs _ _ ih => by
-      refine ⟨?_, Acc.intro s (fun y hy => ?_)⟩
-      · rw [accSignature_target]
-        rw [accSignature_shape] at hs
-        exact hs
-      · have hp : y ∈ (accSignature A r).pos s := by
-          rw [accSignature_pos]
-          exact ZFSet.mem_sep.mpr hy
-        have ihAt := ih y hp
-        rw [accSignature_next] at ihAt
-        exact ihAt.2)
+    (fun s _ hs _ _ ih => ⟨hs, Acc.intro s fun y hy => by
+      have hp : y ∈ (accSignature A r).pos s := by
+        rw [accSignature_pos, accPos]; exact ZFSet.mem_sep.mpr hy
+      exact (ih y hp).2⟩)
     ht
 
 /-- `trees x` is inhabited exactly when `x` is accessible for `r` inside `A`. -/
 theorem nonempty_iff {A : ZFSet.{u}} {r : ZFSet.{u} → ZFSet.{u} → Prop} {x : ZFSet.{u}} :
-    (∃ t, t ∈ trees (accSignature A r) x) ↔ x ∈ A ∧ Acc (accessible A r) x := by
-  constructor
-  · rintro ⟨t, ht⟩
-    exact acc_of_inTree (inTree_of_mem_trees (accSignature A r) ht)
-  · rintro ⟨hx, hacc⟩
-    exact exists_of_acc hx hacc
+    (∃ t, t ∈ trees (accSignature A r) x) ↔ x ∈ A ∧ Acc (accessible A r) x :=
+  ⟨fun ⟨_, ht⟩ => acc_of_inTree (inTree_of_mem_trees (accSignature A r) ht),
+   fun ⟨hx, hacc⟩ => exists_of_acc hx hacc⟩
 
 theorem empty_of_refl {A : ZFSet.{u}} {r : ZFSet.{u} → ZFSet.{u} → Prop} {x : ZFSet.{u}}
-    (hx : x ∈ A) (hrr : r x x) : trees (accSignature A r) x = ∅ := by
-  apply ZFSet.ext
-  intro t
-  constructor
-  · intro ht
-    obtain ⟨_, hacc⟩ := acc_of_inTree (inTree_of_mem_trees (accSignature A r) ht)
-    exact (acc_irrefl hacc ⟨hx, hrr⟩).elim
-  · intro ht
-    exact (ZFSet.notMem_empty t ht).elim
+    (hx : x ∈ A) (hrr : r x x) : trees (accSignature A r) x = ∅ :=
+  ZFSet.ext fun t =>
+    ⟨fun ht => (acc_irrefl (acc_of_inTree (inTree_of_mem_trees (accSignature A r) ht)).2
+        ⟨hx, hrr⟩).elim,
+     fun ht => (ZFSet.notMem_empty t ht).elim⟩
 
 /-- An index outside `A` is the target of no shape. -/
 theorem empty_outside {A : ZFSet.{u}} {r : ZFSet.{u} → ZFSet.{u} → Prop} {x : ZFSet.{u}}
     (hx : x ∉ A) : trees (accSignature A r) x = ∅ :=
-  trees_empty_of_target (accSignature A r) (fun _ hs htarget => hx (htarget ▸ hs))
+  trees_empty_of_target (accSignature A r) fun _ hs htarget => hx (htarget ▸ hs)
 
 end Accessibility
 
@@ -930,38 +834,30 @@ The correspondence below is for `zero | suc | limit (ω → T)` only. -/
 namespace OrdinalComparison
 
 open ZFSetInductive (constructorValue)
+open ZFSetInductiveFunctions (Constructor Field Fits Deriv InCarrier
+  carrier carrier_closed inCarrier_of_mem_carrier recFun_constructor recursion_constructor
+  mapResults_nil mapResults_recursive mapResults_ofFun)
+open ZFSetInductiveFunctions.OrdinalNotation (ordSignature zero suc limit)
 
 def ordShapes : ZFSet.{u} := numeral 3
 
 theorem numeral_zero_mem_one : numeral (0 : Nat) ∈ numeral 1 := by
-  have h : numeral 1 = insert (numeral 0) (numeral 0) := numeral_succ 0
-  rw [h]
-  exact ZFSet.mem_insert _ _
+  rw [numeral_succ 0]; exact ZFSet.mem_insert _ _
 
 theorem numeral_zero_mem_two : numeral (0 : Nat) ∈ numeral 2 := by
-  have h : numeral 2 = insert (numeral 1) (numeral 1) := numeral_succ 1
-  rw [h]
-  exact ZFSet.mem_insert_of_mem _ numeral_zero_mem_one
+  rw [numeral_succ 1]; exact ZFSet.mem_insert_of_mem _ numeral_zero_mem_one
 
 theorem numeral_one_mem_two : numeral (1 : Nat) ∈ numeral 2 := by
-  have h : numeral 2 = insert (numeral 1) (numeral 1) := numeral_succ 1
-  rw [h]
-  exact ZFSet.mem_insert _ _
+  rw [numeral_succ 1]; exact ZFSet.mem_insert _ _
 
 theorem numeral_zero_mem_shapes : numeral (0 : Nat) ∈ ordShapes := by
-  have h : numeral 3 = insert (numeral 2) (numeral 2) := numeral_succ 2
-  rw [ordShapes, h]
-  exact ZFSet.mem_insert_of_mem _ numeral_zero_mem_two
+  rw [ordShapes, numeral_succ 2]; exact ZFSet.mem_insert_of_mem _ numeral_zero_mem_two
 
 theorem numeral_one_mem_shapes : numeral (1 : Nat) ∈ ordShapes := by
-  have h : numeral 3 = insert (numeral 2) (numeral 2) := numeral_succ 2
-  rw [ordShapes, h]
-  exact ZFSet.mem_insert_of_mem _ numeral_one_mem_two
+  rw [ordShapes, numeral_succ 2]; exact ZFSet.mem_insert_of_mem _ numeral_one_mem_two
 
 theorem numeral_two_mem_shapes : numeral (2 : Nat) ∈ ordShapes := by
-  have h : numeral 3 = insert (numeral 2) (numeral 2) := numeral_succ 2
-  rw [ordShapes, h]
-  exact ZFSet.mem_insert _ _
+  rw [ordShapes, numeral_succ 2]; exact ZFSet.mem_insert _ _
 
 theorem numeral_two_ne_zero : numeral (2 : Nat) ≠ numeral (0 : Nat) :=
   numeral_injective.ne (Nat.succ_ne_zero 1)
@@ -971,17 +867,13 @@ theorem numeral_two_ne_one : numeral (2 : Nat) ≠ numeral (1 : Nat) :=
 
 theorem eq_of_mem_shapes {s : ZFSet.{u}} (hs : s ∈ ordShapes) :
     s = numeral 0 ∨ s = numeral 1 ∨ s = numeral 2 := by
-  rw [ordShapes] at hs
-  have h3 : numeral 3 = insert (numeral 2) (numeral 2) := numeral_succ 2
-  rw [h3, ZFSet.mem_insert_iff] at hs
+  rw [ordShapes, numeral_succ 2, ZFSet.mem_insert_iff] at hs
   rcases hs with rfl | hs
   · exact Or.inr (Or.inr rfl)
-  · have h2 : numeral 2 = insert (numeral 1) (numeral 1) := numeral_succ 1
-    rw [h2, ZFSet.mem_insert_iff] at hs
+  · rw [numeral_succ 1, ZFSet.mem_insert_iff] at hs
     rcases hs with rfl | hs
     · exact Or.inr (Or.inl rfl)
-    · have h1 : numeral 1 = insert (numeral 0) (numeral 0) := numeral_succ 0
-      rw [h1, ZFSet.mem_insert_iff] at hs
+    · rw [numeral_succ 0, ZFSet.mem_insert_iff] at hs
       rcases hs with rfl | hs
       · exact Or.inl rfl
       · exact (ZFSet.notMem_empty s hs).elim
@@ -990,16 +882,13 @@ noncomputable def ordPos (s : ZFSet.{u}) : ZFSet.{u} :=
   if s = numeral 0 then ∅ else if s = numeral 1 then {∅} else ZFSet.omega
 
 theorem ordPos_zero : ordPos (numeral 0) = ∅ := by
-  unfold ordPos
-  rw [if_pos rfl]
+  simp only [ordPos, if_true]
 
 theorem ordPos_one : ordPos (numeral 1) = ({∅} : ZFSet.{u}) := by
-  unfold ordPos
-  rw [if_neg numeral_one_ne_zero, if_pos rfl]
+  simp only [ordPos, if_neg numeral_one_ne_zero, if_true]
 
 theorem ordPos_two : ordPos (numeral 2) = ZFSet.omega := by
-  unfold ordPos
-  rw [if_neg numeral_two_ne_zero, if_neg numeral_two_ne_one]
+  simp only [ordPos, if_neg numeral_two_ne_zero, if_neg numeral_two_ne_one]
 
 noncomputable def ordTreeSignature : TreeSignature.{u} where
   index := {numeral 3}
@@ -1018,33 +907,16 @@ theorem ordTree_pos (s : ZFSet.{u}) : ordTreeSignature.pos s = ordPos s := rfl
 
 theorem ordTree_next (s p : ZFSet.{u}) : ordTreeSignature.next s p = numeral 3 := rfl
 
-theorem ordAt {i : Nat} {c : ZFSetInductiveFunctions.Constructor}
-    (h : ZFSetInductiveFunctions.OrdinalNotation.ordSignature[i]? = some c) :
+theorem ordAt {i : Nat} {c : Constructor}
+    (h : ordSignature[i]? = some c) :
     (i = 0 ∧ c = []) ∨
-      (i = 1 ∧ c = [ZFSetInductiveFunctions.Field.recursive]) ∨
-        (i = 2 ∧ c = [ZFSetInductiveFunctions.Field.ofFun ZFSet.omega]) := by
-  cases i with
-  | zero =>
-      have hget : ZFSetInductiveFunctions.OrdinalNotation.ordSignature[0]? = some [] := rfl
-      exact Or.inl ⟨rfl, Option.some_inj.mp (h.symm.trans hget)⟩
-  | succ i =>
-      cases i with
-      | zero =>
-          have hget : ZFSetInductiveFunctions.OrdinalNotation.ordSignature[1]? =
-              some [ZFSetInductiveFunctions.Field.recursive] := rfl
-          exact Or.inr (Or.inl ⟨rfl, Option.some_inj.mp (h.symm.trans hget)⟩)
-      | succ i =>
-          cases i with
-          | zero =>
-              have hget : ZFSetInductiveFunctions.OrdinalNotation.ordSignature[2]? =
-                  some [ZFSetInductiveFunctions.Field.ofFun ZFSet.omega] := rfl
-              exact Or.inr (Or.inr ⟨rfl, Option.some_inj.mp (h.symm.trans hget)⟩)
-          | succ i =>
-              have hnone :
-                  ZFSetInductiveFunctions.OrdinalNotation.ordSignature[i.succ.succ.succ]? =
-                    none := rfl
-              rw [hnone] at h
-              cases h
+      (i = 1 ∧ c = [Field.recursive]) ∨
+        (i = 2 ∧ c = [Field.ofFun ZFSet.omega]) := by
+  rcases i with _ | _ | _ | i
+  · exact Or.inl ⟨rfl, Option.some_inj.mp h.symm⟩
+  · exact Or.inr (Or.inl ⟨rfl, Option.some_inj.mp h.symm⟩)
+  · exact Or.inr (Or.inr ⟨rfl, Option.some_inj.mp h.symm⟩)
+  · cases h
 
 def toTreeStep (i : Nat) (_args recs : List ZFSet.{u}) : ZFSet.{u} :=
   match i with
@@ -1069,12 +941,10 @@ theorem toTreeStep_limit (args : List ZFSet.{u}) (f : ZFSet.{u}) (fs : List ZFSe
     toTreeStep 2 args (f :: fs) = node (numeral 2) f := rfl
 
 noncomputable def toTree (x : ZFSet.{u}) : ZFSet.{u} :=
-  ZFSetInductiveFunctions.recFun
-    ZFSetInductiveFunctions.OrdinalNotation.ordSignature toTreeStep x
+  ZFSetInductiveFunctions.recFun ordSignature toTreeStep x
 
 theorem toTree_eq (x : ZFSet.{u}) :
-    toTree x = ZFSetInductiveFunctions.recFun
-      ZFSetInductiveFunctions.OrdinalNotation.ordSignature toTreeStep x := rfl
+    toTree x = ZFSetInductiveFunctions.recFun ordSignature toTreeStep x := rfl
 
 noncomputable def toIndStep (s _f results : ZFSet.{u}) : ZFSet.{u} :=
   if s = numeral 0 then constructorValue (numeral 0) []
@@ -1083,81 +953,48 @@ noncomputable def toIndStep (s _f results : ZFSet.{u}) : ZFSet.{u} :=
 
 noncomputable def toInd (x : ZFSet.{u}) : ZFSet.{u} := recFun ordTreeSignature toIndStep x
 
-theorem zero_node_mem :
-    (node (numeral 0) ∅ : ZFSet.{u}) ∈ trees ordTreeSignature (numeral 3) := by
-  have hs : numeral 0 ∈ ordTreeSignature.shape := by
-    rw [ordTree_shape]
-    exact numeral_zero_mem_shapes
-  have hf : (∅ : ZFSet.{u}) ∈ tracePiSet (ordTreeSignature.pos (numeral 0))
+private theorem ord_zero_hf :
+    (∅ : ZFSet.{u}) ∈ tracePiSet (ordTreeSignature.pos (numeral 0))
       (fun p => trees ordTreeSignature (ordTreeSignature.next (numeral 0) p)) := by
-    rw [ordTree_pos, ordPos_zero]
-    exact emptyFun_mem _
-  have h := trees_closed ordTreeSignature hs hf
-  rw [ordTree_target] at h
-  exact h
+  rw [ordTree_pos, ordPos_zero]; exact emptyFun_mem _
+
+private theorem ord_suc_hf {r : ZFSet.{u}} (hr : r ∈ trees ordTreeSignature (numeral 3)) :
+    singletonFun r ∈ tracePiSet (ordTreeSignature.pos (numeral 1))
+      (fun p => trees ordTreeSignature (ordTreeSignature.next (numeral 1) p)) := by
+  rw [ordTree_pos, ordPos_one]; exact singletonFun_mem hr
+
+private theorem ord_limit_hf {g : ZFSet.{u}}
+    (hvalues : ∀ a, a ∈ ZFSet.omega → traceApp g a ∈ trees ordTreeSignature (numeral 3))
+    (htotal : g = traceLam (graph ZFSet.omega (fun a => traceApp g a))) :
+    g ∈ tracePiSet (ordTreeSignature.pos (numeral 2))
+      (fun p => trees ordTreeSignature (ordTreeSignature.next (numeral 2) p)) := by
+  rw [ordTree_pos, ordPos_two]; exact mem_tracePiFamily_of_total htotal hvalues
+
+theorem zero_node_mem :
+    (node (numeral 0) ∅ : ZFSet.{u}) ∈ trees ordTreeSignature (numeral 3) :=
+  trees_closed ordTreeSignature numeral_zero_mem_shapes ord_zero_hf
 
 theorem suc_node_mem {r : ZFSet.{u}} (hr : r ∈ trees ordTreeSignature (numeral 3)) :
-    node (numeral 1) (singletonFun r) ∈ trees ordTreeSignature (numeral 3) := by
-  have hs : numeral 1 ∈ ordTreeSignature.shape := by
-    rw [ordTree_shape]
-    exact numeral_one_mem_shapes
-  have hf : singletonFun r ∈ tracePiSet (ordTreeSignature.pos (numeral 1))
-      (fun p => trees ordTreeSignature (ordTreeSignature.next (numeral 1) p)) := by
-    rw [ordTree_pos, ordPos_one]
-    exact singletonFun_mem hr
-  have h := trees_closed ordTreeSignature hs hf
-  rw [ordTree_target] at h
-  exact h
+    node (numeral 1) (singletonFun r) ∈ trees ordTreeSignature (numeral 3) :=
+  trees_closed ordTreeSignature numeral_one_mem_shapes (ord_suc_hf hr)
 
 theorem limit_node_mem {g : ZFSet.{u}}
     (hvalues : ∀ a, a ∈ ZFSet.omega → traceApp g a ∈ trees ordTreeSignature (numeral 3))
     (htotal : g = traceLam (graph ZFSet.omega (fun a => traceApp g a))) :
-    node (numeral 2) g ∈ trees ordTreeSignature (numeral 3) := by
-  have hs : numeral 2 ∈ ordTreeSignature.shape := by
-    rw [ordTree_shape]
-    exact numeral_two_mem_shapes
-  have hf : g ∈ tracePiSet (ordTreeSignature.pos (numeral 2))
-      (fun p => trees ordTreeSignature (ordTreeSignature.next (numeral 2) p)) := by
-    rw [ordTree_pos, ordPos_two]
-    exact mem_tracePiFamily_of_total htotal hvalues
-  have h := trees_closed ordTreeSignature hs hf
-  rw [ordTree_target] at h
-  exact h
+    node (numeral 2) g ∈ trees ordTreeSignature (numeral 3) :=
+  trees_closed ordTreeSignature numeral_two_mem_shapes (ord_limit_hf hvalues htotal)
 
 theorem toInd_node_zero :
     toInd (node (numeral 0) (∅ : ZFSet.{u})) =
       constructorValue (numeral 0) ([] : List ZFSet.{u}) := by
-  unfold toInd
-  have hs : numeral 0 ∈ ordTreeSignature.shape := by
-    rw [ordTree_shape]
-    exact numeral_zero_mem_shapes
-  have hf : (∅ : ZFSet.{u}) ∈ tracePiSet (ordTreeSignature.pos (numeral 0))
-      (fun p => trees ordTreeSignature (ordTreeSignature.next (numeral 0) p)) := by
-    rw [ordTree_pos, ordPos_zero]
-    exact emptyFun_mem _
-  rw [recursion_node ordTreeSignature toIndStep hs hf]
-  unfold toIndStep
-  rw [if_pos rfl]
+  rw [toInd, recursion_node ordTreeSignature toIndStep numeral_zero_mem_shapes ord_zero_hf]
+  simp only [toIndStep, if_true]
 
 theorem toInd_node_suc {r : ZFSet.{u}} (hr : r ∈ trees ordTreeSignature (numeral 3)) :
     toInd (node (numeral 1) (singletonFun r)) = constructorValue (numeral 1) [toInd r] := by
-  unfold toInd
-  have hs : numeral 1 ∈ ordTreeSignature.shape := by
-    rw [ordTree_shape]
-    exact numeral_one_mem_shapes
-  have hf : singletonFun r ∈ tracePiSet (ordTreeSignature.pos (numeral 1))
-      (fun p => trees ordTreeSignature (ordTreeSignature.next (numeral 1) p)) := by
-    rw [ordTree_pos, ordPos_one]
-    exact singletonFun_mem hr
-  rw [recursion_node ordTreeSignature toIndStep hs hf]
-  unfold toIndStep
-  rw [if_neg numeral_one_ne_zero, if_pos rfl]
-  apply congrArg (fun z => constructorValue (numeral 1) [z])
-  rw [ordTree_pos]
-  have hp : (∅ : ZFSet.{u}) ∈ ordPos (numeral 1) := by
-    rw [ordPos_one]
-    exact ZFSet.mem_singleton.mpr rfl
-  rw [traceApp_graph_beta _ hp, singletonFun_beta]
+  rw [toInd, recursion_node ordTreeSignature toIndStep numeral_one_mem_shapes (ord_suc_hf hr)]
+  simp only [toIndStep, if_neg numeral_one_ne_zero, if_true, ordTree_pos, ordPos_one]
+  rw [traceApp_graph_beta _ (ZFSet.mem_singleton.mpr rfl), singletonFun_beta]; rfl
 
 theorem toInd_node_limit {g : ZFSet.{u}}
     (hvalues : ∀ a, a ∈ ZFSet.omega → traceApp g a ∈ trees ordTreeSignature (numeral 3))
@@ -1165,71 +1002,46 @@ theorem toInd_node_limit {g : ZFSet.{u}}
     toInd (node (numeral 2) g) =
       constructorValue (numeral 2)
         [traceLam (graph ZFSet.omega (fun a => toInd (traceApp g a)))] := by
-  unfold toInd
-  have hs : numeral 2 ∈ ordTreeSignature.shape := by
-    rw [ordTree_shape]
-    exact numeral_two_mem_shapes
-  have hf : g ∈ tracePiSet (ordTreeSignature.pos (numeral 2))
-      (fun p => trees ordTreeSignature (ordTreeSignature.next (numeral 2) p)) := by
-    rw [ordTree_pos, ordPos_two]
-    exact mem_tracePiFamily_of_total htotal hvalues
-  rw [recursion_node ordTreeSignature toIndStep hs hf]
-  unfold toIndStep
-  rw [if_neg numeral_two_ne_zero, if_neg numeral_two_ne_one, ordTree_pos, ordPos_two]
+  rw [toInd, recursion_node ordTreeSignature toIndStep numeral_two_mem_shapes
+    (ord_limit_hf hvalues htotal)]
+  simp only [toIndStep, if_neg numeral_two_ne_zero, if_neg numeral_two_ne_one,
+    ordTree_pos, ordPos_two]; rfl
 
 theorem toTree_zero :
-    toTree ZFSetInductiveFunctions.OrdinalNotation.zero = node (numeral 0) ∅ := by
-  rw [toTree, ZFSetInductiveFunctions.OrdinalNotation.zero,
-    ZFSetInductiveFunctions.recursion_constructor toTreeStep rfl
-      ZFSetInductiveFunctions.Fits.nil,
-    ZFSetInductiveFunctions.mapResults_nil, toTreeStep_zero]
+    toTree zero = node (numeral 0) ∅ := by
+  rw [toTree, zero, recursion_constructor toTreeStep rfl Fits.nil,
+    mapResults_nil, toTreeStep_zero]
 
-theorem toTree_suc {x : ZFSet.{u}}
-    (hx : x ∈ ZFSetInductiveFunctions.carrier
-      ZFSetInductiveFunctions.OrdinalNotation.ordSignature) :
-    toTree (ZFSetInductiveFunctions.OrdinalNotation.suc x) =
-      node (numeral 1) (singletonFun (toTree x)) := by
-  rw [toTree, ZFSetInductiveFunctions.OrdinalNotation.suc,
-    ZFSetInductiveFunctions.recursion_constructor toTreeStep rfl
-      (ZFSetInductiveFunctions.Fits.recursive hx ZFSetInductiveFunctions.Fits.nil),
-    ZFSetInductiveFunctions.mapResults_recursive, ZFSetInductiveFunctions.mapResults_nil,
-    toTreeStep_suc, toTree]
+theorem toTree_suc {x : ZFSet.{u}} (hx : x ∈ carrier ordSignature) :
+    toTree (suc x) = node (numeral 1) (singletonFun (toTree x)) := by
+  rw [toTree, suc,
+    recursion_constructor toTreeStep rfl (Fits.recursive hx Fits.nil),
+    mapResults_recursive, mapResults_nil, toTreeStep_suc, toTree]
 
 theorem toTree_limit {f : ZFSet.{u}}
-    (hf : f ∈ tracePiSet ZFSet.omega (fun _ => ZFSetInductiveFunctions.carrier
-      ZFSetInductiveFunctions.OrdinalNotation.ordSignature)) :
-    toTree (ZFSetInductiveFunctions.OrdinalNotation.limit f) =
+    (hf : f ∈ tracePiSet ZFSet.omega (fun _ => carrier ordSignature)) :
+    toTree (limit f) =
       node (numeral 2) (traceLam (graph ZFSet.omega (fun a => toTree (traceApp f a)))) := by
-  rw [toTree_eq, ZFSetInductiveFunctions.OrdinalNotation.limit,
-    ZFSetInductiveFunctions.recursion_constructor toTreeStep rfl
-      (ZFSetInductiveFunctions.Fits.ofFun hf ZFSetInductiveFunctions.Fits.nil),
-    ZFSetInductiveFunctions.mapResults_ofFun, ZFSetInductiveFunctions.mapResults_nil,
-    toTreeStep_limit]
-  apply congrArg (node (numeral 2))
-  apply congrArg traceLam
-  apply graph_congr
-  intro a _ha
-  exact (toTree_eq (traceApp f a)).symm
+  rw [toTree_eq, limit,
+    recursion_constructor toTreeStep rfl (Fits.ofFun hf Fits.nil),
+    mapResults_ofFun, mapResults_nil, toTreeStep_limit]
+  exact congrArg (node (numeral 2)) (traceLam_graph_congr fun _ _ => (toTree_eq _).symm)
 
-private theorem carrier_round {x : ZFSet.{u}}
-    (hx : ZFSetInductiveFunctions.InCarrier
-      ZFSetInductiveFunctions.OrdinalNotation.ordSignature x) :
+private theorem carrier_round {x : ZFSet.{u}} (hx : InCarrier ordSignature x) :
     toTree x ∈ trees ordTreeSignature (numeral 3) ∧ toInd (toTree x) = x :=
-  ZFSetInductiveFunctions.InCarrier.rec
+  InCarrier.rec
     (motive_1 := fun y _ =>
       toTree y ∈ trees ordTreeSignature (numeral 3) ∧ toInd (toTree y) = y)
     (motive_2 := fun c args _ =>
-      ∀ i, ZFSetInductiveFunctions.OrdinalNotation.ordSignature[i]? = some c →
+      ∀ i, ordSignature[i]? = some c →
         toTree (constructorValue (numeral i) args) ∈ trees ordTreeSignature (numeral 3) ∧
           toInd (toTree (constructorValue (numeral i) args)) = constructorValue (numeral i) args)
     (fun atIndex _ ih => ih _ atIndex)
     (fun i atIndex => by
       rcases ordAt atIndex with ⟨rfl, _⟩ | ⟨_, hbad⟩ | ⟨_, hbad⟩
-      · have hcomp := ZFSetInductiveFunctions.recFun_constructor
-          ZFSetInductiveFunctions.OrdinalNotation.ordSignature toTreeStep atIndex
-          ZFSetInductiveFunctions.Deriv.nil
-        unfold toTree
-        rw [hcomp, ZFSetInductiveFunctions.mapResults_nil, toTreeStep_zero]
+      · unfold toTree
+        rw [recFun_constructor ordSignature toTreeStep atIndex Deriv.nil,
+          mapResults_nil, toTreeStep_zero]
         exact ⟨zero_node_mem, toInd_node_zero⟩
       · cases hbad
       · cases hbad)
@@ -1237,191 +1049,94 @@ private theorem carrier_round {x : ZFSet.{u}}
       rcases ordAt atIndex with ⟨_, hbad⟩ | ⟨rfl, hlist⟩ | ⟨_, hbad⟩
       · cases hbad
       · injection hlist with _ hfs
-        cases hfs
-        cases rest
-        have hcomp := ZFSetInductiveFunctions.recFun_constructor
-          ZFSetInductiveFunctions.OrdinalNotation.ordSignature toTreeStep atIndex
-          (ZFSetInductiveFunctions.Deriv.recursive member ZFSetInductiveFunctions.Deriv.nil)
+        cases hfs; cases rest
         unfold toTree
-        rw [hcomp, ZFSetInductiveFunctions.mapResults_recursive,
-          ZFSetInductiveFunctions.mapResults_nil, toTreeStep_suc, ← toTree]
+        rw [recFun_constructor ordSignature toTreeStep atIndex (Deriv.recursive member Deriv.nil),
+          mapResults_recursive, mapResults_nil, toTreeStep_suc, ← toTree]
         exact ⟨suc_node_mem hp.1, by rw [toInd_node_suc hp.1, hp.2]⟩
       · cases hbad)
     (fun _ _ _ i atIndex => by
-      rcases ordAt atIndex with ⟨_, hbad⟩ | ⟨_, hbad⟩ | ⟨_, hbad⟩
-      · cases hbad
-      · cases hbad
-      · cases hbad)
-    (fun {_A _fs _args f} total values rest ihValues _ => fun i atIndex => by
+      rcases ordAt atIndex with ⟨_, hbad⟩ | ⟨_, hbad⟩ | ⟨_, hbad⟩ <;> cases hbad)
+    (fun {_A _fs _args f} total values rest ihValues _ i atIndex => by
       rcases ordAt atIndex with ⟨_, hbad⟩ | ⟨_, hbad⟩ | ⟨rfl, hlist⟩
       · cases hbad
       · cases hbad
       · injection hlist with hA hfs
-        cases hA
-        cases hfs
-        cases rest
-        have hcomp := ZFSetInductiveFunctions.recFun_constructor
-          ZFSetInductiveFunctions.OrdinalNotation.ordSignature toTreeStep atIndex
-          (ZFSetInductiveFunctions.Deriv.ofFun total values
-            ZFSetInductiveFunctions.Deriv.nil)
+        cases hA; cases hfs; cases rest
         unfold toTree
-        rw [hcomp, ZFSetInductiveFunctions.mapResults_ofFun,
-          ZFSetInductiveFunctions.mapResults_nil, toTreeStep_limit]
+        rw [recFun_constructor ordSignature toTreeStep atIndex
+          (Deriv.ofFun total values Deriv.nil),
+          mapResults_ofFun, mapResults_nil, toTreeStep_limit]
         have hfold :
             traceLam (graph ZFSet.omega (fun b =>
-              ZFSetInductiveFunctions.recFun
-                ZFSetInductiveFunctions.OrdinalNotation.ordSignature toTreeStep
-                (traceApp f b))) =
-              traceLam (graph ZFSet.omega (fun b => toTree (traceApp f b))) := by
-          apply congrArg traceLam
-          apply graph_congr
-          intro b _hb
-          exact (toTree_eq (traceApp f b)).symm
+              ZFSetInductiveFunctions.recFun ordSignature toTreeStep (traceApp f b))) =
+              traceLam (graph ZFSet.omega (fun b => toTree (traceApp f b))) :=
+          traceLam_graph_congr fun _ _ => (toTree_eq _).symm
         rw [hfold]
         have hvalues : ∀ a, a ∈ ZFSet.omega →
             traceApp (traceLam (graph ZFSet.omega (fun b => toTree (traceApp f b)))) a ∈
-              trees ordTreeSignature (numeral 3) := by
-          intro a ha
+              trees ordTreeSignature (numeral 3) := fun a ha => by
           rw [traceApp_graph_beta (fun b => toTree (traceApp f b)) ha]
           exact (ihValues a ha).1
-        have htotal :
-            traceLam (graph ZFSet.omega (fun b => toTree (traceApp f b))) =
-              traceLam (graph ZFSet.omega (fun a =>
-                traceApp (traceLam (graph ZFSet.omega (fun b => toTree (traceApp f b)))) a)) := by
-          apply congrArg traceLam
-          apply graph_congr
-          intro a ha
-          exact (traceApp_graph_beta (fun b => toTree (traceApp f b)) ha).symm
+        have htotal := traceLam_graph_eta (A := ZFSet.omega) (fun b => toTree (traceApp f b))
         refine ⟨limit_node_mem hvalues htotal, ?_⟩
         rw [toInd_node_limit hvalues htotal]
-        apply congrArg (fun z => constructorValue (numeral 2) [z])
-        have hback :
-            traceLam (graph ZFSet.omega (fun a =>
-              toInd (traceApp (traceLam (graph ZFSet.omega
-                (fun b => toTree (traceApp f b)))) a))) =
-              traceLam (graph ZFSet.omega (fun a => traceApp f a)) := by
-          apply congrArg traceLam
-          apply graph_congr
-          intro a ha
+        refine congrArg (fun z => constructorValue (numeral 2) [z]) ?_
+        exact (traceLam_graph_congr fun a ha => by
           rw [traceApp_graph_beta (fun b => toTree (traceApp f b)) ha]
-          exact (ihValues a ha).2
-        rw [hback]
-        exact total.symm)
+          exact (ihValues a ha).2).trans total.symm)
     hx
 
-theorem toTree_mem {x : ZFSet.{u}}
-    (hx : x ∈ ZFSetInductiveFunctions.carrier
-      ZFSetInductiveFunctions.OrdinalNotation.ordSignature) :
+theorem toTree_mem {x : ZFSet.{u}} (hx : x ∈ carrier ordSignature) :
     toTree x ∈ trees ordTreeSignature (numeral 3) :=
-  (carrier_round (ZFSetInductiveFunctions.inCarrier_of_mem_carrier hx)).1
+  (carrier_round (inCarrier_of_mem_carrier hx)).1
 
-theorem toInd_toTree {x : ZFSet.{u}}
-    (hx : x ∈ ZFSetInductiveFunctions.carrier
-      ZFSetInductiveFunctions.OrdinalNotation.ordSignature) :
+theorem toInd_toTree {x : ZFSet.{u}} (hx : x ∈ carrier ordSignature) :
     toInd (toTree x) = x :=
-  (carrier_round (ZFSetInductiveFunctions.inCarrier_of_mem_carrier hx)).2
+  (carrier_round (inCarrier_of_mem_carrier hx)).2
 
 private theorem tree_round {t : ZFSet.{u}} (ht : t ∈ trees ordTreeSignature (numeral 3)) :
-    toInd t ∈ ZFSetInductiveFunctions.carrier
-      ZFSetInductiveFunctions.OrdinalNotation.ordSignature ∧
-      toTree (toInd t) = t :=
+    toInd t ∈ carrier ordSignature ∧ toTree (toInd t) = t :=
   trees_induct ordTreeSignature
-    (P := fun t =>
-      toInd t ∈ ZFSetInductiveFunctions.carrier
-        ZFSetInductiveFunctions.OrdinalNotation.ordSignature ∧
-        toTree (toInd t) = t)
+    (P := fun t => toInd t ∈ carrier ordSignature ∧ toTree (toInd t) = t)
     (fun {s f} hs hf hchildren => by
-    rw [ordTree_shape] at hs
-    rw [ordTree_pos] at hf hchildren
-    obtain ⟨total, values⟩ := total_of_mem_tracePiFamily hf
-    rcases eq_of_mem_shapes hs with rfl | rfl | rfl
-    · have hfEmpty : f = ∅ := by
-        rw [total, ordPos_zero, graph_empty, traceLam_empty]
-      cases hfEmpty
-      refine ⟨?_, ?_⟩
-      · rw [toInd_node_zero]
-        exact ZFSetInductiveFunctions.carrier_closed rfl ZFSetInductiveFunctions.Fits.nil
-      · rw [toInd_node_zero]
-        exact toTree_zero
-    · have hp : (∅ : ZFSet.{u}) ∈ ordPos (numeral 1) := by
-        rw [ordPos_one]
-        exact ZFSet.mem_singleton.mpr rfl
-      have hchild := hchildren ∅ hp
-      have hsing : f = singletonFun (traceApp f ∅) := by
-        rw [ordPos_one] at total
-        refine total.trans ?_
-        unfold singletonFun
-        apply congrArg traceLam
-        apply graph_congr
-        intro p hpm
-        have hpEq : p = ∅ := ZFSet.mem_singleton.mp hpm
-        cases hpEq
-        rfl
-      have hr : traceApp f ∅ ∈ trees ordTreeSignature (numeral 3) := by
-        have hv := values ∅ hp
-        rw [ordTree_next] at hv
-        exact hv
-      refine ⟨?_, ?_⟩
-      · rw [hsing, toInd_node_suc hr]
-        exact ZFSetInductiveFunctions.carrier_closed rfl
-          (ZFSetInductiveFunctions.Fits.recursive hchild.1 ZFSetInductiveFunctions.Fits.nil)
-      · rw [hsing, toInd_node_suc hr]
+      rw [ordTree_shape] at hs
+      rw [ordTree_pos] at hf hchildren
+      obtain ⟨total, values⟩ := total_of_mem_tracePiFamily hf
+      rcases eq_of_mem_shapes hs with rfl | rfl | rfl
+      · have hfEmpty : f = ∅ := by rw [total, ordPos_zero, graph_empty, traceLam_empty]
+        cases hfEmpty
+        rw [toInd_node_zero]
+        exact ⟨carrier_closed rfl Fits.nil, toTree_zero⟩
+      · have hp : (∅ : ZFSet.{u}) ∈ ordPos (numeral 1) := by
+          rw [ordPos_one]; exact ZFSet.mem_singleton.mpr rfl
+        have hchild := hchildren ∅ hp
+        have hsing : f = singletonFun (traceApp f ∅) := by
+          rw [ordPos_one] at total
+          exact total.trans (traceLam_graph_congr fun _ hpm => by
+            rw [ZFSet.mem_singleton.mp hpm])
+        have hr : traceApp f ∅ ∈ trees ordTreeSignature (numeral 3) := values ∅ hp
+        rw [hsing, toInd_node_suc hr]
+        refine ⟨carrier_closed rfl (Fits.recursive hchild.1 Fits.nil), ?_⟩
         have htree := toTree_suc hchild.1
-        rw [ZFSetInductiveFunctions.OrdinalNotation.suc, hchild.2] at htree
-        exact htree
-    · rw [ordPos_two] at total values hchildren
-      have hvalues : ∀ a, a ∈ ZFSet.omega →
-          traceApp f a ∈ trees ordTreeSignature (numeral 3) := by
-        intro a ha
-        have hv := values a ha
-        rw [ordTree_next] at hv
-        exact hv
-      refine ⟨?_, ?_⟩
-      · rw [toInd_node_limit hvalues total]
-        apply ZFSetInductiveFunctions.carrier_closed rfl
-        apply ZFSetInductiveFunctions.Fits.ofFun
-        · apply mem_tracePiSet_of_total
-          · apply congrArg traceLam
-            apply graph_congr
-            intro a ha
-            exact (traceApp_graph_beta (fun b => toInd (traceApp f b)) ha).symm
-          · intro a ha
-            rw [traceApp_graph_beta (fun b => toInd (traceApp f b)) ha]
-            exact (hchildren a ha).1
-        · exact ZFSetInductiveFunctions.Fits.nil
-      · rw [toInd_node_limit hvalues total]
+        rwa [suc, hchild.2] at htree
+      · rw [ordPos_two] at total values hchildren
         have hg : traceLam (graph ZFSet.omega (fun a => toInd (traceApp f a))) ∈
-            tracePiSet ZFSet.omega (fun _ => ZFSetInductiveFunctions.carrier
-              ZFSetInductiveFunctions.OrdinalNotation.ordSignature) :=
-          mem_tracePiSet_of_total
-            (by
-              apply congrArg traceLam
-              apply graph_congr
-              intro a ha
-              exact (traceApp_graph_beta (fun b => toInd (traceApp f b)) ha).symm)
-            (fun a ha => by
-              rw [traceApp_graph_beta (fun b => toInd (traceApp f b)) ha]
-              exact (hchildren a ha).1)
+            tracePiSet ZFSet.omega (fun _ => carrier ordSignature) :=
+          mem_tracePiFamily_graph fun a ha => (hchildren a ha).1
+        rw [toInd_node_limit values total]
+        refine ⟨carrier_closed rfl (Fits.ofFun hg Fits.nil), ?_⟩
         have htree := toTree_limit hg
-        rw [ZFSetInductiveFunctions.OrdinalNotation.limit] at htree
+        rw [limit] at htree
         rw [htree]
-        apply congrArg (node (numeral 2))
-        suffices hleft :
-            traceLam (graph ZFSet.omega (fun a =>
-              toTree (traceApp (traceLam (graph ZFSet.omega
-                (fun b => toInd (traceApp f b)))) a))) =
-              traceLam (graph ZFSet.omega (fun a => traceApp f a)) by
-          exact hleft.trans total.symm
-        apply congrArg traceLam
-        apply graph_congr
-        intro a ha
-        rw [traceApp_graph_beta (fun b => toInd (traceApp f b)) ha]
-        exact (hchildren a ha).2)
+        exact congrArg (node (numeral 2))
+          ((traceLam_graph_congr fun a ha => by
+            rw [traceApp_graph_beta (fun b => toInd (traceApp f b)) ha]
+            exact (hchildren a ha).2).trans total.symm))
     ht
 
 theorem toInd_mem {t : ZFSet.{u}} (ht : t ∈ trees ordTreeSignature (numeral 3)) :
-    toInd t ∈ ZFSetInductiveFunctions.carrier
-      ZFSetInductiveFunctions.OrdinalNotation.ordSignature :=
+    toInd t ∈ carrier ordSignature :=
   (tree_round ht).1
 
 theorem toTree_toInd {t : ZFSet.{u}} (ht : t ∈ trees ordTreeSignature (numeral 3)) :

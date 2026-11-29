@@ -1420,6 +1420,14 @@ open Spec.Eval
 open Spec.Eval.Completed (Policy Result WorldServices)
 open RecursiveTasks.Contextual
 
+/-- A planned atom delegates only the delivery case to the shared rules.
+An unavailable plan cannot be retried with the historical selector. -/
+def SharedEntry (policy : Policy) : Control → Prop
+  | .work (.atom _ _ value expected activation) =>
+      Entry.Rel policy.reentry (activation.read policy value).status
+        (activation.read policy value).erase expected .deliver
+  | _ => True
+
 /-- The existing local evaluator lifted to a single shared world. Ordinary
 nodes reuse its primitive logical rules. Context entry stores identities;
 each continuing primitive reads its space from the actual reached world.
@@ -1429,121 +1437,166 @@ inductive WorldLocalStepWith (admission : Completed.ArgumentService) {Context Wo
     (services : WorldServices Context World) (dispatch : Spec.Eval.GroundedDispatch)
     (lookup : Completed.CastLookup) (policy : Policy) :
     World → Context → Control Context × List Continuation →
-    World → Control Context × List Continuation → Prop where
+    World → Control Context × List Continuation →
+      (planning : Option (Completed.CallPlanner Context World) := none) → Prop where
   | core {world label before flatBefore after flatAfter stack remaining} :
       UnscopedControl before flatBefore → managedContextControl before = false →
       LocalStep (admission := admission) (view world label) dispatch lookup policy (flatBefore,stack) (flatAfter,remaining) →
       UnscopedControl after flatAfter →
-      WorldLocalStepWith admission view services dispatch lookup policy world label (before,stack) world (after,remaining)
-  | context {world afterWorld label childLabel child inner next remaining stack} :
-      WorldLocalStepWith admission view services dispatch lookup policy world childLabel (child,inner) afterWorld (next,remaining) →
+      WorldLocalStepWith admission view services dispatch lookup policy world label (before,stack) world (after,remaining) (planning := none)
+  | plannedCore {planner world label before flatBefore after flatAfter stack remaining} :
+      UnscopedControl before flatBefore → managedContextControl before = false →
+      SharedEntry policy flatBefore →
+      LocalStep (admission := admission) (view world label) dispatch lookup policy (flatBefore,stack) (flatAfter,remaining) →
+      UnscopedControl after flatAfter →
+      WorldLocalStepWith admission view services dispatch lookup policy
+        world label (before,stack) world (after,remaining) (planning := (some planner))
+  | plan {planner world afterWorld label live scope value expected activation readiness operator arguments offers stack} :
+      Entry.Rel policy.reentry (activation.read policy value).status
+        (activation.read policy value).erase expected .interpret →
+      activation.read policy value = .expression readiness (operator :: arguments) →
+      Completed.WorldEnvironment.Plans ⟨view, services, dispatch, lookup, admission⟩ planner label policy
+        ⟨live, scope, operator, arguments, expected, activation⟩ world offers afterWorld →
+      WorldLocalStepWith admission view services dispatch lookup policy world label
+        (.work (.atom live scope value expected activation),stack)
+        afterWorld
+        (.work (.offers ⟨live, scope, operator, arguments, expected, activation⟩ offers),
+          .publish (activation.read policy value).erase :: stack) (planning := (some planner))
+  | plannedCast {planner world afterWorld label live scope value expected activation results stack} :
+      Entry.Rel policy.reentry (activation.read policy value).status
+        (activation.read policy value).erase expected .cast →
+      Completed.WorldEnvironment.Casts ⟨view, services, dispatch, lookup, admission⟩ planner label policy
+        ⟨live, scope, activation.read policy value, expected, activation⟩ world results afterWorld →
+      WorldLocalStepWith admission view services dispatch lookup policy world label
+        (.work (.atom live scope value expected activation),stack) afterWorld (.returning results,stack) (planning := (some planner))
+  | offersNil {planner world label site stack} :
+      WorldLocalStepWith admission view services dispatch lookup policy world label
+        (.work (.offers site []),stack) world (.returning [],stack) (planning := (some planner))
+  | offersDiagnostic {planner world label site error frame offers stack} :
+      WorldLocalStepWith admission view services dispatch lookup policy world label
+        (.work (.offers site (.diagnostic error frame :: offers)),stack) world
+        (.work (.offers site offers),.prepend [(Entry.Value.ofAtom error,frame)] :: stack) (planning := (some planner))
+  | offersInvoke {planner world label site signature frame offers stack} :
+      WorldLocalStepWith admission view services dispatch lookup policy world label
+        (.work (.offers site (.invoke signature frame :: offers)),stack) world
+        (.work (.invocations site.live site.scope site.expected signature site.operator site.arguments [frame]),
+          .append (.offers site offers) :: stack) (planning := (some planner))
+  | offersTuple {planner world label site offers stack} :
+      WorldLocalStepWith admission view services dispatch lookup policy world label
+        (.work (.offers site (.tuple :: offers)),stack) world
+        (.work (.tuple (site.expected :: site.live) site.scope (site.operator :: site.arguments) site.caller),
+          .calls site.live site.scope site.expected :: .append (.offers site offers) :: stack) (planning := (some planner))
+  | context {world afterWorld label childLabel child inner next remaining stack planning} :
+      WorldLocalStepWith admission view services dispatch lookup policy world childLabel (child,inner) afterWorld (next,remaining) (planning := planning) →
       WorldLocalStepWith admission view services dispatch lookup policy world label (.context childLabel child inner,stack)
-        afterWorld (.context childLabel next remaining,stack)
-  | contextReturn {world label childLabel results stack} :
+        afterWorld (.context childLabel next remaining,stack) (planning := planning)
+  | contextReturn {world label childLabel results stack planning} :
       WorldLocalStepWith admission view services dispatch lookup policy world label (.context childLabel (.returning results) [],stack)
-        world (.returning results,stack)
-  | evalc {world label childLabel live scope caller readiness operand activation stack} :
+        world (.returning results,stack) (planning := planning)
+  | evalc {world label childLabel live scope caller readiness operand activation stack planning} :
       WorldLocalStepWith admission view services dispatch lookup policy world label
         (.work (.minimal live scope caller
           (.expression readiness [.symbol "evalc",operand,.grounded (services.contextPayload childLabel)]) activation),stack)
-        world (.context childLabel (.work (.invocation live scope caller (activation.read policy operand) activation)) [],stack)
-  | metta {world label childLabel live scope caller readiness operand expected activation stack} :
+        world (.context childLabel (.work (.invocation live scope caller (activation.read policy operand) activation)) [],stack) (planning := planning)
+  | metta {world label childLabel live scope caller readiness operand expected activation stack planning} :
       WorldLocalStepWith admission view services dispatch lookup policy world label
         (.work (.minimal live scope caller
           (.expression readiness [.symbol "metta",operand,expected,.grounded (services.contextPayload childLabel)]) activation),stack)
-        world (.context childLabel (.work (.atom live scope operand expected.erase activation)) [],stack)
-  | contextSpace {world label live scope caller readiness activation stack} :
+        world (.context childLabel (.work (.atom live scope operand expected.erase activation)) [],stack) (planning := planning)
+  | contextSpace {world label live scope caller readiness activation stack planning} :
       WorldLocalStepWith admission view services dispatch lookup policy world label
         (.work (.minimal live scope caller (.expression readiness [.symbol "context-space"]) activation),stack)
-        world (.returning [(.grounded (services.contextPayload label),activation)],stack)
-  | native {world afterWorld label live scope caller readiness name function arguments activation results stack} :
+        world (.returning [(.grounded (services.contextPayload label),activation)],stack) (planning := planning)
+  | native {world afterWorld label live scope caller readiness name function arguments activation results stack planning} :
       services.nativeCall label world name.erase function.erase arguments.erase activation results afterWorld →
       WorldLocalStepWith admission view services dispatch lookup policy world label
         (.work (.minimal live scope caller
           (.expression readiness [.symbol "call-native",name,function,arguments]) activation),stack)
-        afterWorld (.returning results,stack)
+        afterWorld (.returning results,stack) (planning := planning)
 
-  | callGroundedDone {world afterWorld label live scope value expected activation operator arguments outcome results stack} :
+  | callGroundedDone {world afterWorld label live scope value expected activation operator arguments outcome results stack planning} :
       value.erase = .expression (operator :: arguments) → dispatch.executable operator → ¬IsErrorRel value.erase →
       services.groundedAt label world live scope activation value outcome afterWorld →
       Completed.NativeOutcomeRel policy dispatch operator arguments value (some expected) activation outcome (.done results) →
       WorldLocalStepWith admission view services dispatch lookup policy world label
-        (.work (.call live scope value expected activation),stack) afterWorld (.returning results,stack)
-  | callGroundedResume {world afterWorld label live scope value expected activation operator arguments outcome rows stack} :
+        (.work (.call live scope value expected activation),stack) afterWorld (.returning results,stack) (planning := planning)
+  | callGroundedResume {world afterWorld label live scope value expected activation operator arguments outcome rows stack planning} :
       value.erase = .expression (operator :: arguments) → dispatch.executable operator → ¬IsErrorRel value.erase →
       services.groundedAt label world live scope activation value outcome afterWorld →
       Completed.NativeOutcomeRel policy dispatch operator arguments value (some expected) activation outcome (.resume rows) →
       WorldLocalStepWith admission view services dispatch lookup policy world label
         (.work (.call live scope value expected activation),stack) afterWorld
-        (.work (.boundaryBatch live scope none (.native value (some expected) (dispatch.valueProvenance operator arguments)) rows),stack)
-  | invocationGroundedDone {world afterWorld label live scope caller value activation operator arguments outcome results stack} :
+        (.work (.boundaryBatch live scope none (.native value (some expected) (dispatch.valueProvenance operator arguments)) rows),stack) (planning := planning)
+  | invocationGroundedDone {world afterWorld label live scope caller value activation operator arguments outcome results stack planning} :
       value.erase = .expression (operator :: arguments) → dispatch.executable operator →
       services.groundedAt label world live scope activation value outcome afterWorld →
       Completed.NativeOutcomeRel policy dispatch operator arguments value none activation outcome (.done results) →
       WorldLocalStepWith admission view services dispatch lookup policy world label
-        (.work (.invocation live scope caller value activation),stack) afterWorld (.returning results,stack)
-  | invocationGroundedResume {world afterWorld label live scope caller value activation operator arguments outcome rows stack} :
+        (.work (.invocation live scope caller value activation),stack) afterWorld (.returning results,stack) (planning := planning)
+  | invocationGroundedResume {world afterWorld label live scope caller value activation operator arguments outcome rows stack planning} :
       value.erase = .expression (operator :: arguments) → dispatch.executable operator →
       services.groundedAt label world live scope activation value outcome afterWorld →
       Completed.NativeOutcomeRel policy dispatch operator arguments value none activation outcome (.resume rows) →
       WorldLocalStepWith admission view services dispatch lookup policy world label
         (.work (.invocation live scope caller value activation),stack) afterWorld
-        (.work (.boundaryBatch live scope caller (.native value none (dispatch.valueProvenance operator arguments)) rows),stack)
+        (.work (.boundaryBatch live scope caller (.native value none (dispatch.valueProvenance operator arguments)) rows),stack) (planning := planning)
 
-  | collapseEnter {world label live scope caller readiness operand activation snapshots stack} :
+  | collapseEnter {world label live scope caller readiness operand activation snapshots stack planning} :
       services.snapshots = some snapshots →
       WorldLocalStepWith admission view services dispatch lookup policy world label
         (.work (.minimal live scope caller (.expression readiness [.symbol "collapse-bind",operand]) activation),stack)
-        world (.work (.minimal live scope caller operand activation),.collect activation :: stack)
-  | collectEnter {world label rows activation snapshots stack} :
+        world (.work (.minimal live scope caller operand activation),.collect activation :: stack) (planning := planning)
+  | collectEnter {world label rows activation snapshots stack planning} :
       services.snapshots = some snapshots →
       WorldLocalStepWith admission view services dispatch lookup policy world label (.returning rows,.collect activation :: stack)
-        world (.work (.capture rows [] activation),stack)
-  | captureNil {world label saved activation snapshots stack} :
+        world (.work (.capture rows [] activation),stack) (planning := planning)
+  | captureNil {world label saved activation snapshots stack planning} :
       services.snapshots = some snapshots →
       WorldLocalStepWith admission view services dispatch lookup policy world label (.work (.capture [] saved activation),stack)
-        world (.returning [(.expression .active saved.reverse,activation)],stack)
-  | captureEmpty {world label head tail saved activation snapshots stack} :
+        world (.returning [(.expression .active saved.reverse,activation)],stack) (planning := planning)
+  | captureEmpty {world label head tail saved activation snapshots stack planning} :
       services.snapshots = some snapshots → head.1.erase = Atom.empty →
       WorldLocalStepWith admission view services dispatch lookup policy world label (.work (.capture (head :: tail) saved activation),stack)
-        world (.work (.capture tail saved activation),stack)
-  | captureOne {world afterWorld label head tail saved activation snapshots payload stack} :
+        world (.work (.capture tail saved activation),stack) (planning := planning)
+  | captureOne {world afterWorld label head tail saved activation snapshots payload stack planning} :
       services.snapshots = some snapshots → head.1.erase ≠ Atom.empty →
       snapshots.capture label world head.2 payload afterWorld →
       WorldLocalStepWith admission view services dispatch lookup policy world label (.work (.capture (head :: tail) saved activation),stack)
-        afterWorld (.work (.capture tail (.expression .active [head.1,.grounded payload] :: saved) activation),stack)
-  | superposeEnter {world label live scope caller readiness tupleReadiness pairs activation snapshots stack} :
+        afterWorld (.work (.capture tail (.expression .active [head.1,.grounded payload] :: saved) activation),stack) (planning := planning)
+  | superposeEnter {world label live scope caller readiness tupleReadiness pairs activation snapshots stack planning} :
       services.snapshots = some snapshots →
       WorldLocalStepWith admission view services dispatch lookup policy world label
         (.work (.minimal live scope caller (.expression readiness [.symbol "superpose-bind",.expression tupleReadiness pairs]) activation),stack)
-        world (.work (.restore pairs [] activation),stack)
-  | restoreNil {world label saved activation snapshots stack} :
+        world (.work (.restore pairs [] activation),stack) (planning := planning)
+  | restoreNil {world label saved activation snapshots stack planning} :
       services.snapshots = some snapshots →
       WorldLocalStepWith admission view services dispatch lookup policy world label (.work (.restore [] saved activation),stack)
-        world (.returning saved.reverse,stack)
-  | restoreOne {world label readiness value payload captured output tail saved activation snapshots stack} :
+        world (.returning saved.reverse,stack) (planning := planning)
+  | restoreOne {world label readiness value payload captured output tail saved activation snapshots stack planning} :
       services.snapshots = some snapshots → snapshots.restore label world payload captured →
       Completed.Frame.SnapshotMergeRel policy captured activation output →
       WorldLocalStepWith admission view services dispatch lookup policy world label
         (.work (.restore (.expression readiness [value,.grounded payload] :: tail) saved activation),stack)
-        world (.work (.restore tail ((value,output) :: saved) activation),stack)
-  | restoreRejected {world label readiness value payload captured tail saved activation snapshots stack} :
+        world (.work (.restore tail ((value,output) :: saved) activation),stack) (planning := planning)
+  | restoreRejected {world label readiness value payload captured tail saved activation snapshots stack planning} :
       services.snapshots = some snapshots → snapshots.restore label world payload captured →
       (¬∃ output, Spec.Bindings.ScopeObservation.LogicalMergeRel captured.bindings activation.bindings output) →
       WorldLocalStepWith admission view services dispatch lookup policy world label
         (.work (.restore (.expression readiness [value,.grounded payload] :: tail) saved activation),stack)
-        world (.work (.restore tail saved activation),stack)
+        world (.work (.restore tail saved activation),stack) (planning := planning)
 
 abbrev WorldLocalStep {Context World : Type} (view : World → Context → Space)
     (services : WorldServices Context World) (dispatch : Spec.Eval.GroundedDispatch)
     (lookup : Completed.CastLookup) (policy : Policy)
     (world : World) (label : Context) (before : Control Context × List Continuation)
     (afterWorld : World) (after : Control Context × List Continuation)
-    (admission : Completed.ArgumentService := .historical) : Prop :=
-  WorldLocalStepWith admission view services dispatch lookup policy world label before afterWorld after
+    (admission : Completed.ArgumentService := .historical)
+    (planning : Option (Completed.CallPlanner Context World) := none) : Prop :=
+  WorldLocalStepWith admission view services dispatch lookup policy world label before afterWorld after (planning := planning)
 
 namespace WorldLocalStep
-export WorldLocalStepWith (core context contextReturn evalc metta contextSpace native callGroundedDone callGroundedResume invocationGroundedDone invocationGroundedResume collapseEnter collectEnter captureNil captureEmpty captureOne superposeEnter restoreNil restoreOne restoreRejected)
+export WorldLocalStepWith (core plannedCore plan plannedCast offersNil offersDiagnostic offersInvoke offersTuple
+  context contextReturn evalc metta contextSpace native callGroundedDone callGroundedResume invocationGroundedDone invocationGroundedResume collapseEnter collectEnter captureNil captureEmpty captureOne superposeEnter restoreNil restoreOne restoreRejected)
 end WorldLocalStep
 
 /-- Global administration retains one world and the root context identity.
@@ -1552,22 +1605,24 @@ answer publication keeps the same occurrence history as the old core. -/
 inductive WorldStepWith (admission : Completed.ArgumentService) {Context World : Type} (view : World → Context → Space)
     (services : WorldServices Context World) (dispatch : Spec.Eval.GroundedDispatch)
     (lookup : Completed.CastLookup) (policy : Policy) :
-    WorldConfiguration Context World → WorldConfiguration Context World → Prop where
-  | internal {world afterWorld label before after stack remaining emitted} :
-      WorldLocalStep (admission := admission) view services dispatch lookup policy world label (before,stack) afterWorld (after,remaining) →
+    WorldConfiguration Context World → WorldConfiguration Context World →
+      (planning : Option (Completed.CallPlanner Context World) := none) → Prop where
+  | internal {world afterWorld label before after stack remaining emitted planning} :
+      WorldLocalStep (admission := admission) (planning := planning) view services dispatch lookup policy world label (before,stack) afterWorld (after,remaining) →
       WorldStepWith admission view services dispatch lookup policy
-        ⟨world,label,before,stack,emitted⟩ ⟨afterWorld,label,after,remaining,emitted⟩
-  | publish {world label head tail emitted} :
+        ⟨world,label,before,stack,emitted⟩ ⟨afterWorld,label,after,remaining,emitted⟩ (planning := planning)
+  | publish {world label head tail emitted planning} :
       WorldStepWith admission view services dispatch lookup policy
         ⟨world,label,.returning (head :: tail),[],emitted⟩
-        ⟨world,label,.returning tail,[],emitted ++ [head]⟩
+        ⟨world,label,.returning tail,[],emitted ++ [head]⟩ (planning := planning)
 
 abbrev WorldStep {Context World : Type} (view : World → Context → Space)
     (services : WorldServices Context World) (dispatch : Spec.Eval.GroundedDispatch)
     (lookup : Completed.CastLookup) (policy : Policy)
     (before after : WorldConfiguration Context World)
-    (admission : Completed.ArgumentService := .historical) : Prop :=
-  WorldStepWith admission view services dispatch lookup policy before after
+    (admission : Completed.ArgumentService := .historical)
+    (planning : Option (Completed.CallPlanner Context World) := none) : Prop :=
+  WorldStepWith admission view services dispatch lookup policy before after (planning := planning)
 
 namespace WorldStep
 export WorldStepWith (internal publish)
@@ -1594,15 +1649,24 @@ theorem world_readOnly_projects {space : Space} {services : Minimal.Services} {e
     {dispatch : Spec.Eval.GroundedDispatch} {lookup : Completed.CastLookup} {policy : Policy}
     (provided : dispatch.minimal = some ⟨services,enumeration⟩)
     {before after : Control × List Continuation} {initial final : Unit}
-    (step : WorldLocalStep (fun _ context => context) (WorldServices.readOnly services)
-      dispatch lookup policy initial space before final after) :
+    {planning : Option (Completed.CallPlanner Space Unit)}
+    (step : WorldLocalStep (planning := planning) (fun _ context => context) (WorldServices.readOnly services)
+      dispatch lookup policy initial space before final after)
+    (unplanned : planning = none := by rfl) :
     LocalStep space dispatch lookup policy before after := by
   induction step with
   | core before _ pureStep after =>
       cases before.same
       cases after.same
       exact pureStep
-  | context _ ih => exact .contextStep ih
+  | plannedCore => cases unplanned
+  | plan => cases unplanned
+  | plannedCast => cases unplanned
+  | offersNil => cases unplanned
+  | offersDiagnostic => cases unplanned
+  | offersInvoke => cases unplanned
+  | offersTuple => cases unplanned
+  | context _ ih => exact .contextStep (ih unplanned)
   | contextReturn => exact .contextReturn
   | evalc => exact .minimalEvalc provided
   | metta => exact .minimalMetta provided
@@ -1684,8 +1748,10 @@ abbrev WorldSteps {Context World : Type} (view : World → Context → Space)
     (services : WorldServices Context World) (dispatch : Spec.Eval.GroundedDispatch)
     (lookup : Completed.CastLookup) (policy : Policy)
     (before after : WorldConfiguration Context World)
-    (admission : Completed.ArgumentService := .historical) : Prop :=
-  Relation.ReflTransGen (WorldStep (admission := admission) view services dispatch lookup policy) before after
+    (admission : Completed.ArgumentService := .historical)
+    (planning : Option (Completed.CallPlanner Context World) := none) : Prop :=
+  Relation.ReflTransGen (WorldStep (admission := admission) (planning := planning)
+    view services dispatch lookup policy) before after
 
 /-- The world extension uses the same relation-level common-machine boundary
 as the existing contextual evaluator. Edges retain their actual world steps. -/
@@ -1878,16 +1944,19 @@ end Mettapedia.Languages.MeTTa.HE.RecursiveMachine.Contextual
 namespace Mettapedia.Languages.MeTTa.HE.RecursiveMachine.Contextual
 
 open Spec.Eval.Completed (WorldEnvironment)
+open Spec.Eval
 open RecursiveTasks.Contextual
 
 /-- Finite local blocks keep the actual world at both endpoints. -/
 abbrev WorldLocalSteps {Context World : Type}
     (environment : WorldEnvironment Context World) (policy : Spec.Eval.Completed.Policy) (label : Context)
     (world : World) (before : Control Context × List Continuation)
-    (afterWorld : World) (after : Control Context × List Continuation) : Prop :=
+    (afterWorld : World) (after : Control Context × List Continuation)
+    (planning : Option (Completed.CallPlanner Context World) := none) : Prop :=
   Relation.ReflTransGen
     (fun first last : World × (Control Context × List Continuation) =>
-      WorldLocalStep (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy
+      WorldLocalStep (admission := environment.arguments) (planning := planning)
+        environment.view environment.services environment.dispatch environment.lookup policy
         first.1 label first.2 last.1 last.2) (world,before) (afterWorld,after)
 
 theorem worldObserve_eq_some {Context World : Type}
@@ -1990,12 +2059,26 @@ private theorem zip_argumentRequest_rename (p : Equiv.Perm String)
       | cons t ts =>
           simp [Completed.ArgumentRequest.rename, ih]
 
-theorem LocalStep.rename (p : Equiv.Perm String)
+/-- The only part of local evaluation needing a warrant from the argument-admission
+service is selection. This law refers to the service's actual input and output, not to
+an evaluation step that already assumes the desired correspondence. -/
+def SelectionTransport (p : Equiv.Perm String) (admission renamed : Completed.ArgumentService) : Prop :=
+  ∀ {space lookup policy live scope expression operator expected activation outcome},
+    admission.selection space lookup policy live scope expression operator expected activation outcome →
+    renamed.selection (Spec.Eval.Renaming.space p space) (Completed.renameCastLookup p lookup) policy
+      (live.map (renameTypeVars p)) (scope.map p) (renameTypeVars p expression) (renameTypeVars p operator)
+      (renameTypeVars p expected) (activation.rename p) (outcome.rename p)
+
+theorem historical_selection_transport (p : Equiv.Perm String) : SelectionTransport p .historical .historical :=
+  fun selected => Completed.InvocationSelectionRel.rename p selected
+
+theorem LocalStepWith.rename (p : Equiv.Perm String) {admission renamed : Completed.ArgumentService}
+    (selection : SelectionTransport p admission renamed)
     {space : Space} {dispatch : Spec.Eval.GroundedDispatch}
     {lookup : Completed.CastLookup} {policy : Completed.Policy}
     {before after : Control × List Continuation}
-    (step : LocalStep space dispatch lookup policy before after) :
-    LocalStep (Spec.Eval.Renaming.space p space) (Spec.Eval.Renaming.dispatch p dispatch)
+    (step : LocalStepWith admission space dispatch lookup policy before after) :
+    LocalStepWith renamed (Spec.Eval.Renaming.space p space) (Spec.Eval.Renaming.dispatch p dispatch)
       (Completed.renameCastLookup p lookup) policy
       (before.1.rename p, before.2.map (Continuation.rename p))
       (after.1.rename p, after.2.map (Continuation.rename p)) := by
@@ -2102,7 +2185,7 @@ theorem LocalStep.rename (p : Equiv.Perm String)
         rw [Completed.Frame.read_rename, shaped]
         simp
       have selectedRenamed :
-          Completed.InvocationSelectionRel (Spec.Eval.Renaming.space p space)
+          renamed.selection (Spec.Eval.Renaming.space p space)
             (Completed.renameCastLookup p lookup) policy
             (live.map (renameTypeVars p)) (scope.map p)
             ((activation.rename p).read policy (value.rename p)).erase
@@ -2110,10 +2193,10 @@ theorem LocalStep.rename (p : Equiv.Perm String)
             (.selected (Spec.Eval.Renaming.policy p signature)
               (frames.map (Completed.Frame.rename p))) := by
         simpa only [Completed.Frame.read_rename, Entry.Value.rename_erase,
-          Completed.InvocationSelection.rename] using selected.rename p
+          Completed.InvocationSelection.rename] using selection selected
       simpa only [Control.rename, Task.rename, Continuation.rename, List.map_cons,
         Completed.Frame.read_rename, Entry.Value.rename_erase] using
-        LocalStep.atomFunction (admission := .historical) enteredRenamed shapedRenamed selectedRenamed
+        LocalStep.atomFunction (admission := renamed) enteredRenamed shapedRenamed selectedRenamed
   | @atomFallback space dispatch lookup policy live scope value expected activation readiness
       operator arguments errors stack entered shaped selected =>
       have enteredRenamed :
@@ -2129,17 +2212,17 @@ theorem LocalStep.rename (p : Equiv.Perm String)
         rw [Completed.Frame.read_rename, shaped]
         simp
       have selectedRenamed :
-          Completed.InvocationSelectionRel (Spec.Eval.Renaming.space p space)
+          renamed.selection (Spec.Eval.Renaming.space p space)
             (Completed.renameCastLookup p lookup) policy
             (live.map (renameTypeVars p)) (scope.map p)
             ((activation.rename p).read policy (value.rename p)).erase
             (operator.rename p).erase (renameTypeVars p expected) (activation.rename p)
             (.exhausted (errors.map (renameTypeVars p)) true) := by
         simpa only [Completed.Frame.read_rename, Entry.Value.rename_erase,
-          Completed.InvocationSelection.rename] using selected.rename p
+          Completed.InvocationSelection.rename] using selection selected
       simpa only [Control.rename, Task.rename, Continuation.rename, List.map_cons,
         Completed.Frame.read_rename, Entry.Value.rename_erase] using
-        LocalStep.atomFallback (admission := .historical) enteredRenamed shapedRenamed selectedRenamed
+        LocalStep.atomFallback (admission := renamed) enteredRenamed shapedRenamed selectedRenamed
   | @atomSelectionFailed space dispatch lookup policy live scope value expected activation readiness
       operator arguments errors stack entered shaped selected =>
       have enteredRenamed :
@@ -2155,18 +2238,18 @@ theorem LocalStep.rename (p : Equiv.Perm String)
         rw [Completed.Frame.read_rename, shaped]
         simp
       have selectedRenamed :
-          Completed.InvocationSelectionRel (Spec.Eval.Renaming.space p space)
+          renamed.selection (Spec.Eval.Renaming.space p space)
             (Completed.renameCastLookup p lookup) policy
             (live.map (renameTypeVars p)) (scope.map p)
             ((activation.rename p).read policy (value.rename p)).erase
             (operator.rename p).erase (renameTypeVars p expected) (activation.rename p)
             (.exhausted (errors.map (renameTypeVars p)) false) := by
         simpa only [Completed.Frame.read_rename, Entry.Value.rename_erase,
-          Completed.InvocationSelection.rename] using selected.rename p
+          Completed.InvocationSelection.rename] using selection selected
       simpa only [Control.rename, Task.rename, Continuation.rename, List.map_cons,
         Completed.Frame.read_rename, Entry.Value.rename_erase,
         Completed.diagnosticResults_rename] using
-        LocalStep.atomSelectionFailed (admission := .historical) enteredRenamed shapedRenamed selectedRenamed
+        LocalStep.atomSelectionFailed (admission := renamed) enteredRenamed shapedRenamed selectedRenamed
   | tupleNil =>
       simpa [Control.rename, Task.rename, Completed.Result.rename] using LocalStep.tupleNil
   | tupleSingleton =>
@@ -2591,6 +2674,17 @@ theorem LocalStep.rename (p : Equiv.Perm String)
       simpa [Control.rename, Continuation.rename, List.map_append] using LocalStep.prepend
   | contextStep _ ih => exact .contextStep ih
   | contextReturn => exact .contextReturn
+
+theorem LocalStep.rename (p : Equiv.Perm String)
+    {space : Space} {dispatch : Spec.Eval.GroundedDispatch}
+    {lookup : Completed.CastLookup} {policy : Completed.Policy}
+    {before after : Control × List Continuation}
+    (step : LocalStep space dispatch lookup policy before after) :
+    LocalStep (Spec.Eval.Renaming.space p space) (Spec.Eval.Renaming.dispatch p dispatch)
+      (Completed.renameCastLookup p lookup) policy
+      (before.1.rename p, before.2.map (Continuation.rename p))
+      (after.1.rename p, after.2.map (Continuation.rename p)) :=
+  LocalStepWith.rename p (historical_selection_transport p) step
 
 theorem LocalStep.rename_iff (p : Equiv.Perm String)
     {space : Space} {dispatch : Spec.Eval.GroundedDispatch}

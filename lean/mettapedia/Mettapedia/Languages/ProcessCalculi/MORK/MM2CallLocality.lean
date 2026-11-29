@@ -44,6 +44,22 @@ Results:
 * `relocation_closes_window`: locality is necessary.  The compositional translation that moves
   every executable of the context one level up and turns the caller into a join with the
   equation of `f` reports exactly as the extension does on the whole window family.
+
+## References
+
+- M. Felleisen (1991), *"On the Expressive Power of Programming Languages"*,
+  Science of Computer Programming 17(1–3), 35–75 (macro/local eliminability
+  and expressiveness separation).
+- D. Gorla (2010), *"Towards a Unified Approach to Encodability and Separation
+  Results for Process Calculi"*, Information and Computation 208(9), 1031–1053
+  (compositional vs local encodings and contextual observability).
+- P. W. O'Hearn, J. C. Reynolds & H. Yang (2001), *"Local Reasoning about
+  Programs that Alter Data Structures"*, CSL 2001, LNCS 2142, 1–19
+  (frame invariance and disjoint-footprint projection).
+- J. A. Robinson (1965), *"A Machine-Oriented Logic Based on the Resolution
+  Principle"*, JACM 12(1), 23–41; F. Baader & W. Snyder (2001), *"Unification
+  Theory"*, Handbook of Automated Reasoning, Ch. 8 (symbol preservation of
+  first-order unification).
 -/
 
 set_option autoImplicit false
@@ -100,75 +116,68 @@ theorem finalize_effect (prims : Primitives) (input : InputSpec) (rows : List Su
     (external : ExternalState) (sink : MainlineSink) :
     ∃ effect : Effect, ∀ space,
       finalizeMainlineSink prims input rows (space, external) sink = effect.on space := by
+  have optInsEff (f : List Atom → Option Atom) (batch : List Atom)
+      (rhs : List Atom → Except MainlineFault (List Atom × ExternalState))
+      (hNil : batch = [] → ∀ sp, rhs sp = .ok (sp, external))
+      (hNone : ∀ a as, batch = a :: as → f (a :: as) = none → ∀ sp, rhs sp = .ok (sp, external))
+      (hSome : ∀ a as v, batch = a :: as → f (a :: as) = some v → ∀ sp, rhs sp = .ok (morkInsertSupport sp v, external)) :
+      ∃ effect : Effect, ∀ space, rhs space = effect.on space := by
+    cases h : batch with
+    | nil => exact ⟨.ok ([], external), fun sp => hNil h sp⟩
+    | cons a as => cases hf : f (a :: as) with
+      | none => exact ⟨.ok ([], external), fun sp => hNone a as h hf sp⟩
+      | some v => exact ⟨.ok ([.ins v], external), fun sp => hSome a as v h hf sp⟩
+  have writtenEff (r : Except MainlineFault (List (Option Atom)))
+      (rhs : List Atom → Except MainlineFault (List Atom × ExternalState))
+      (hErr : ∀ e, r = .error e → ∀ sp, rhs sp = .error e)
+      (hOk : ∀ vs, r = .ok vs → ∀ sp, rhs sp = .ok (morkUnionSupport sp (written vs), external)) :
+      ∃ effect : Effect, ∀ space, rhs space = effect.on space := by
+    cases h : r with
+    | error e => exact ⟨.error e, fun sp => hErr e h sp⟩
+    | ok vs => exact ⟨.ok ((written vs).map .ins, external), fun sp => by rw [hOk vs h sp]; simp [Effect.on, Except.map, union_ops]⟩
   cases sink with
   | core sink =>
       cases sink with
-      | add body => exact ⟨.ok ([], external), fun _ => rfl⟩
+      | add _ => exact ⟨.ok ([], external), fun _ => rfl⟩
       | remove body =>
-          exact ⟨.ok ((staged input rows body).map .del, external), fun space => by
+          exact ⟨.ok ((staged input rows body).map .del, external), fun _ => by
             simp [finalizeMainlineSink, Effect.on, subtract_ops, Except.map]⟩
       | head count body =>
-          by_cases fine : ((instances input rows body).map morkSupportKey).Nodup ∨
-              (staged input rows body).length < count
+          by_cases fine : ((instances input rows body).map morkSupportKey).Nodup ∨ (staged input rows body).length < count
           · exact ⟨.ok ((compactExtremaList true count (staged input rows body)).map .ins, external),
-              fun space => by
-                simp [finalizeMainlineSink, fine, Effect.on, finalizeRuleScopedSink, union_ops,
-                  Except.map]⟩
-          · exact ⟨.error (.extremaDuplicate body), fun space => by
-              simp [finalizeMainlineSink, fine, Effect.on, Except.map]⟩
+              fun _ => by simp [finalizeMainlineSink, fine, Effect.on, finalizeRuleScopedSink, union_ops, Except.map]⟩
+          · exact ⟨.error (.extremaDuplicate body), fun _ => by simp [finalizeMainlineSink, fine, Effect.on, Except.map]⟩
       | tail count body =>
-          by_cases fine : ((instances input rows body).map morkSupportKey).Nodup ∨
-              (staged input rows body).length < count
+          by_cases fine : ((instances input rows body).map morkSupportKey).Nodup ∨ (staged input rows body).length < count
           · exact ⟨.ok ((compactExtremaList false count (staged input rows body)).map .ins, external),
-              fun space => by
-                simp [finalizeMainlineSink, fine, Effect.on, finalizeRuleScopedSink, union_ops,
-                  Except.map]⟩
-          · exact ⟨.error (.extremaDuplicate body), fun space => by
-              simp [finalizeMainlineSink, fine, Effect.on, Except.map]⟩
+              fun _ => by simp [finalizeMainlineSink, fine, Effect.on, finalizeRuleScopedSink, union_ops, Except.map]⟩
+          · exact ⟨.error (.extremaDuplicate body), fun _ => by simp [finalizeMainlineSink, fine, Effect.on, Except.map]⟩
   | unify body =>
-      cases batch : staged input rows body with
-      | nil => exact ⟨.ok ([], external), fun space => by
-          simp [finalizeMainlineSink, batch, Effect.on, Except.map, applyOps]⟩
-      | cons first rest =>
-          cases unified : prims.unify (first :: rest) with
-          | none => exact ⟨.ok ([], external), fun space => by
-              simp [finalizeMainlineSink, batch, unified, Effect.on, Except.map, applyOps]⟩
-          | some general => exact ⟨.ok ([.ins general], external), fun space => by
-              simp [finalizeMainlineSink, batch, unified, Effect.on, Except.map, applyOps, applyOp]⟩
+      exact optInsEff prims.unify (staged input rows body) _
+        (fun h _ => by simp [finalizeMainlineSink, h])
+        (fun _ _ h hf _ => by simp [finalizeMainlineSink, h, hf])
+        (fun _ _ _ h hf _ => by simp [finalizeMainlineSink, h, hf])
   | antiUnify body =>
       by_cases single : (instances input rows body).length = 1
-      · exact ⟨.error (.antiUnifySingleRow body), fun space => by
-          simp [finalizeMainlineSink, single, Effect.on, Except.map]⟩
-      · cases batch : staged input rows body with
-        | nil => exact ⟨.ok ([], external), fun space => by
-            simp [finalizeMainlineSink, single, batch, Effect.on, Except.map, applyOps]⟩
-        | cons first rest =>
-            cases general : prims.antiUnify (first :: rest) with
-            | none => exact ⟨.ok ([], external), fun space => by
-                simp [finalizeMainlineSink, single, batch, general, Effect.on, Except.map, applyOps]⟩
-            | some value => exact ⟨.ok ([.ins value], external), fun space => by
-                simp [finalizeMainlineSink, single, batch, general, Effect.on, Except.map, applyOps,
-                  applyOp]⟩
+      · exact ⟨.error (.antiUnifySingleRow body), fun _ => by simp [finalizeMainlineSink, single, Effect.on, Except.map]⟩
+      · exact optInsEff prims.antiUnify (staged input rows body) _
+          (fun h _ => by simp [finalizeMainlineSink, single, h])
+          (fun _ _ h hf _ => by simp [finalizeMainlineSink, single, h, hf])
+          (fun _ _ _ h hf _ => by simp [finalizeMainlineSink, single, h, hf])
   | aggregate kind context count payload =>
-      cases writes : aggregateWrites prims input rows kind context count payload with
-      | error fault => exact ⟨.error fault, fun space => by
-          simp [finalizeMainlineSink, writes, Effect.on, Except.map]⟩
-      | ok values => exact ⟨.ok ((written values).map .ins, external), fun space => by
-          simp [finalizeMainlineSink, writes, Effect.on, Except.map, union_ops]⟩
+      exact writtenEff (aggregateWrites prims input rows kind context count payload) _
+        (fun _ h _ => by simp [finalizeMainlineSink, h]) (fun _ h _ => by simp [finalizeMainlineSink, h])
   | act file body =>
       exact ⟨.ok ([], { external with
         files := Function.update external.files file (some (staged input rows body)) }), fun _ => rfl⟩
   | pure template result call =>
-      cases writes : pureWrites prims input rows template result call with
-      | error fault => exact ⟨.error fault, fun space => by
-          simp [finalizeMainlineSink, writes, Effect.on, Except.map]⟩
-      | ok values => exact ⟨.ok ((written values).map .ins, external), fun space => by
-          simp [finalizeMainlineSink, writes, Effect.on, Except.map, union_ops]⟩
+      exact writtenEff (pureWrites prims input rows template result call) _
+        (fun _ h _ => by simp [finalizeMainlineSink, h]) (fun _ h _ => by simp [finalizeMainlineSink, h])
   | z3 solver statement =>
       exact ⟨.ok ([], { external with
         solvers := Function.update external.solvers solver
           (some ((external.solvers solver).getD [] ++ staged input rows statement)) }), fun _ => rfl⟩
-  | wasm program body => exact ⟨.ok ([], external), fun _ => rfl⟩
+  | wasm _ _ => exact ⟨.ok ([], external), fun _ => rfl⟩
 
 /-- **Finalizing a whole output is a space-independent effect.** -/
 theorem finalizeAll_effect (prims : Primitives) (input : InputSpec) (rows : List Subst) :
@@ -182,20 +191,16 @@ theorem finalizeAll_effect (prims : Primitives) (input : InputSpec) (rows : List
       | error fault =>
           exact ⟨.error fault, fun space => by
             simp only [List.foldlM_cons, firstOn space, Effect.on, Except.map, bind, Except.bind]⟩
-      | ok result =>
-          obtain ⟨ops, middle⟩ := result
-          obtain ⟨tail, tailOn⟩ := finalizeAll_effect prims input rows rest middle
+      | ok res =>
+          obtain ⟨tail, tailOn⟩ := finalizeAll_effect prims input rows rest res.2
           cases tail with
           | error fault =>
               exact ⟨.error fault, fun space => by
-                simp only [List.foldlM_cons, firstOn space, Effect.on, Except.map, bind, Except.bind]
-                rw [tailOn]; rfl⟩
-          | ok tailResult =>
-              obtain ⟨more, after⟩ := tailResult
-              exact ⟨.ok (ops ++ more, after), fun space => by
-                simp only [List.foldlM_cons, firstOn space, Effect.on, Except.map, bind, Except.bind]
-                rw [tailOn]
-                simp [Effect.on, Except.map, applyOps_append]⟩
+                simp only [List.foldlM_cons, firstOn space, Effect.on, Except.map, bind, Except.bind, tailOn]⟩
+          | ok tailRes =>
+              exact ⟨.ok (res.1 ++ tailRes.1, tailRes.2), fun space => by
+                simp only [List.foldlM_cons, firstOn space, Effect.on, Except.map, bind, Except.bind, tailOn,
+                  applyOps_append]⟩
 
 theorem eager_ops (prims : Primitives) (input : InputSpec) (rows : List Subst) :
     ∀ (sinks : List MainlineSink) (space : List Atom),
@@ -290,52 +295,34 @@ variable {hide}
 theorem contains_proj_visible (keyInv : KeyInvariant hide) (space : List Atom) (atom : Atom)
     (visible : hide atom = false) :
     morkSupportContains (proj hide space) atom = morkSupportContains space atom := by
-  apply Bool.eq_iff_iff.mpr
-  rw [morkSupportContains_eq_true_iff_key_mem, morkSupportContains_eq_true_iff_key_mem]
-  constructor
-  · intro member
-    obtain ⟨other, otherMember, sameKey⟩ := List.mem_map.1 member
-    exact List.mem_map.2 ⟨other, (List.mem_filter.1 otherMember).1, sameKey⟩
-  · intro member
-    obtain ⟨other, otherMember, sameKey⟩ := List.mem_map.1 member
-    refine List.mem_map.2 ⟨other, List.mem_filter.2 ⟨otherMember, ?_⟩, sameKey⟩
-    rw [keyInv other atom sameKey, visible]
-    rfl
+  rw [Bool.eq_iff_iff, morkSupportContains_eq_true_iff_key_mem, morkSupportContains_eq_true_iff_key_mem]
+  exact ⟨fun m => let ⟨o, ho, hk⟩ := List.mem_map.1 m; List.mem_map.2 ⟨o, (List.mem_filter.1 ho).1, hk⟩,
+    fun m => let ⟨o, ho, hk⟩ := List.mem_map.1 m
+      List.mem_map.2 ⟨o, List.mem_filter.2 ⟨ho, by rw [keyInv o atom hk, visible]; rfl⟩, hk⟩⟩
 
 theorem contains_proj_hidden (keyInv : KeyInvariant hide) (space : List Atom) (atom : Atom)
-    (hidden : hide atom = true) : morkSupportContains (proj hide space) atom = false := by
-  apply Bool.eq_false_iff.mpr
-  intro present
-  rw [morkSupportContains_eq_true_iff_key_mem] at present
-  obtain ⟨other, otherMember, sameKey⟩ := List.mem_map.1 present
-  have visible := (List.mem_filter.1 otherMember).2
-  rw [keyInv other atom sameKey, hidden] at visible
-  cases visible
+    (hidden : hide atom = true) : morkSupportContains (proj hide space) atom = false :=
+  Bool.eq_false_iff.mpr fun present => by
+    obtain ⟨o, ho, hk⟩ := List.mem_map.1 ((morkSupportContains_eq_true_iff_key_mem _ _).1 present)
+    have h := (List.mem_filter.1 ho).2; rw [keyInv o atom hk, hidden] at h; cases h
 
 theorem proj_insert (keyInv : KeyInvariant hide) (space : List Atom) (atom : Atom) :
     proj hide (morkInsertSupport space atom) =
       proj hide (morkInsertSupport (proj hide space) atom) := by
   cases hidden : hide atom with
   | true =>
-      have absent := contains_proj_hidden keyInv space atom hidden
       unfold morkInsertSupport
-      rw [absent]
+      rw [contains_proj_hidden keyInv space atom hidden]
       simp only [Bool.false_eq_true, if_false, proj_append, proj_proj]
       split <;> simp [proj, hidden]
   | false =>
-      have same := contains_proj_visible keyInv space atom hidden
-      unfold morkInsertSupport
-      rw [same]
-      split
-      · rw [proj_proj]
-      · rw [proj_append, proj_append, proj_proj]
+      unfold morkInsertSupport; rw [contains_proj_visible keyInv space atom hidden]
+      split <;> simp [proj_append, proj_proj]
 
 theorem proj_erase (space : List Atom) (atom : Atom) :
     proj hide (morkEraseSupport space atom) = proj hide (morkEraseSupport (proj hide space) atom) := by
   simp only [proj, morkEraseSupport, List.filter_filter]
-  congr 1
-  funext other
-  cases hide other <;> cases sameMorkSupportAtom other atom <;> rfl
+  exact congrArg (fun p => space.filter p) (funext fun o => by cases hide o <;> cases sameMorkSupportAtom o atom <;> rfl)
 
 theorem proj_applyOp (keyInv : KeyInvariant hide) (space : List Atom) (op : SpaceOp) :
     proj hide (applyOp space op) = proj hide (applyOp (proj hide space) op) := by
@@ -346,13 +333,13 @@ theorem proj_applyOp (keyInv : KeyInvariant hide) (space : List Atom) (op : Spac
 theorem proj_applyOps (keyInv : KeyInvariant hide) :
     ∀ (ops : List SpaceOp) (space : List Atom),
       proj hide (applyOps space ops) = proj hide (applyOps (proj hide space) ops)
-  | [], space => by simp [applyOps, proj_proj]
+  | [], _ => by simp [applyOps, proj_proj]
   | op :: rest, space => by
       simp only [applyOps, List.foldl_cons]
-      have first := proj_applyOps keyInv rest (applyOp space op)
-      have second := proj_applyOps keyInv rest (applyOp (proj hide space) op)
-      simp only [applyOps] at first second
-      rw [first, second, proj_applyOp keyInv space op]
+      have h1 := proj_applyOps keyInv rest (applyOp space op)
+      have h2 := proj_applyOps keyInv rest (applyOp (proj hide space) op)
+      simp only [applyOps] at h1 h2
+      rw [h1, h2, proj_applyOp keyInv space op]
 
 /-- Two spaces that agree outside the hidden atoms agree after the same operations. -/
 theorem proj_applyOps_congr (keyInv : KeyInvariant hide) {left right : List Atom}
@@ -372,10 +359,8 @@ theorem contains_applyOps_mono (keyInv : KeyInvariant hide) (watched : Atom) (hi
   | op :: rest, left, right, agree, mono, present => by
       simp only [applyOps, List.foldl_cons] at present ⊢
       have stepAgree : proj hide (applyOp left op) = proj hide (applyOp right op) := by
-        have congr := proj_applyOps_congr keyInv agree [op]
-        simpa only [applyOps, List.foldl_cons, List.foldl_nil] using congr
-      refine contains_applyOps_mono keyInv watched hidden rest stepAgree ?_ present
-      intro presentRight
+        simpa only [applyOps, List.foldl_cons, List.foldl_nil] using proj_applyOps_congr keyInv agree [op]
+      refine contains_applyOps_mono keyInv watched hidden rest stepAgree (fun presentRight => ?_) present
       cases op with
       | ins atom =>
           simp only [applyOp] at presentRight ⊢
@@ -383,35 +368,26 @@ theorem contains_applyOps_mono (keyInv : KeyInvariant hide) (watched : Atom) (hi
           unfold morkInsertSupport at presentRight ⊢
           by_cases same : morkSupportKey atom = morkSupportKey watched
           · split
-            · rename_i containsLeft
-              rw [morkSupportContains_eq_true_iff_key_mem, same] at containsLeft
-              exact containsLeft
+            · rename_i hL; rwa [morkSupportContains_eq_true_iff_key_mem, same] at hL
             · simp [same]
-          · have unchangedRight : morkSupportKey watched ∈ right.map morkSupportKey := by
+          · have inRight : morkSupportKey watched ∈ right.map morkSupportKey := by
               split at presentRight
               · exact presentRight
-              · simp only [List.map_append, List.mem_append, List.map_cons, List.map_nil,
-                  List.mem_singleton] at presentRight
-                rcases presentRight with inRight | equal
-                · exact inRight
-                · exact absurd equal.symm same
+              · simp only [List.map_append, List.mem_append, List.map_cons, List.map_nil, List.mem_singleton] at presentRight
+                exact presentRight.resolve_right fun h => same h.symm
             have inLeft := (morkSupportContains_eq_true_iff_key_mem _ _).1
-              (mono ((morkSupportContains_eq_true_iff_key_mem _ _).2 unchangedRight))
-            split
-            · exact inLeft
-            · simp [inLeft]
+              (mono ((morkSupportContains_eq_true_iff_key_mem _ _).2 inRight))
+            split <;> simp [inLeft]
       | del atom =>
           simp only [applyOp] at presentRight ⊢
           rw [morkSupportContains_eq_true_iff_key_mem] at presentRight ⊢
           simp only [morkEraseSupport, List.mem_map, List.mem_filter] at presentRight ⊢
-          obtain ⟨other, ⟨otherMember, distinct⟩, sameKey⟩ := presentRight
-          have inLeft := (morkSupportContains_eq_true_iff_key_mem _ _).1
-            (mono ((morkSupportContains_eq_true_iff_key_mem _ _).2 (List.mem_map.2 ⟨other, otherMember, sameKey⟩)))
-          obtain ⟨leftOther, leftMember, leftKey⟩ := List.mem_map.1 inLeft
-          refine ⟨leftOther, ⟨leftMember, ?_⟩, leftKey⟩
-          simp only [sameMorkSupportAtom, Bool.not_eq_true', decide_eq_false_iff_not] at distinct ⊢
-          rw [leftKey, ← sameKey]
-          exact distinct
+          obtain ⟨o, ⟨ho, hne⟩, hk⟩ := presentRight
+          obtain ⟨lo, hlo, hlk⟩ := List.mem_map.1 ((morkSupportContains_eq_true_iff_key_mem _ _).1
+            (mono ((morkSupportContains_eq_true_iff_key_mem _ _).2 (List.mem_map.2 ⟨o, ho, hk⟩))))
+          refine ⟨lo, ⟨hlo, ?_⟩, hlk⟩
+          simp only [sameMorkSupportAtom, Bool.not_eq_true', decide_eq_false_iff_not] at hne ⊢
+          rwa [hlk, ← hk]
 
 end Hidden
 
@@ -479,6 +455,27 @@ theorem supportKey_eq_of_totalKey_eq {left right : Atom} {key : List ℕ}
       rw [leftKey, Option.getD_some] at same
       simp [morkSupportKey, leftKey, representable, same]
 
+private theorem supportKey_eq_cases {a b : Atom} (same : morkSupportKey a = morkSupportKey b) :
+    a = b ∨ ∃ bytes envA envB,
+      morkCompactEncodeAtom [] a = some (bytes, envA) ∧ morkCompactEncodeAtom [] b = some (bytes, envB) := by
+  unfold morkSupportKey at same
+  cases ha : morkCompactKey? a <;> cases hb : morkCompactKey? b <;> rw [ha, hb] at same
+  · injection same with h; exact .inl h
+  · cases same
+  · cases same
+  · injection same with hk; subst hk
+    obtain ⟨⟨bA, eA⟩, encA, rfl⟩ := Option.map_eq_some_iff.mp ha
+    obtain ⟨⟨bB, eB⟩, encB, hB⟩ := Option.map_eq_some_iff.mp hb
+    simp only at hB
+    exact .inr ⟨bA, eA, eB, encA, hB ▸ encB⟩
+
+private theorem rawFact_eq_of_supportKey_eq {space : List Atom} (nodup : MorkSupportNodup space)
+    {r1 r2 : RawExecFact} (m1 : r1.atom ∈ space) (m2 : r2.atom ∈ space)
+    (e1 : extractRawExecFact r1.atom = some r1) (e2 : extractRawExecFact r2.atom = some r2)
+    (hk : morkSupportKey r1.atom = morkSupportKey r2.atom) : r1 = r2 := by
+  have hAtom := List.inj_on_of_nodup_map nodup m1 m2 hk
+  rw [hAtom, e2] at e1; exact (Option.some.inj e1).symm
+
 section HiddenSteps
 
 variable {hide : Atom → Bool}
@@ -487,9 +484,7 @@ theorem rawFact_atom {space : List Atom} {raw : RawExecFact}
     (member : raw ∈ WQComputable.cRawExecFacts space) :
     raw.atom ∈ space ∧ extractRawExecFact raw.atom = some raw := by
   obtain ⟨atom, atomMember, extracted⟩ := List.mem_filterMap.1 member
-  have atomEq := extractRawExecFact_atom_eq extracted
-  rw [atomEq]
-  exact ⟨atomMember, extracted⟩
+  rw [extractRawExecFact_atom_eq extracted]; exact ⟨atomMember, extracted⟩
 
 /-- **A visible least executable stays least when hidden atoms are projected away.** -/
 theorem select_proj {space : List Atom} {raw : RawExecFact} (nodup : MorkSupportNodup space)
@@ -500,20 +495,13 @@ theorem select_proj {space : List Atom} {raw : RawExecFact} (nodup : MorkSupport
   apply selectNextScheduled_eq_some_of_mem_of_strict_minimum
   · exact List.mem_filterMap.2 ⟨raw.atom, List.mem_filter.2 ⟨atomMember, by simp [visible]⟩, extracted⟩
   · intro candidate candidateMember distinct
-    obtain ⟨candidateAtomMember, candidateExtracted⟩ := rawFact_atom candidateMember
+    obtain ⟨candAtom, candExt⟩ := rawFact_atom candidateMember
     have inSpace : candidate ∈ WQComputable.cRawExecFacts space :=
-      List.mem_filterMap.2 ⟨candidate.atom, (List.mem_filter.1 candidateAtomMember).1, candidateExtracted⟩
-    have notBelow := selectNextScheduled_least selected candidate inSpace
-    apply lexLt_total_of_ne _ _ _ notBelow
-    intro sameKey
-    change totalMorkCompactKey candidate.atom = totalMorkCompactKey raw.atom at sameKey
-    have physical := supportKey_eq_of_totalKey_eq representable sameKey
-    have atomsEq := List.inj_on_of_nodup_map nodup (List.mem_filter.1 candidateAtomMember).1
-      atomMember physical
-    apply distinct
-    have := candidateExtracted
-    rw [atomsEq, extracted] at this
-    exact (Option.some.inj this).symm
+      List.mem_filterMap.2 ⟨candidate.atom, (List.mem_filter.1 candAtom).1, candExt⟩
+    exact lexLt_total_of_ne _ _ (fun sameKey => distinct (rawFact_eq_of_supportKey_eq nodup
+      (List.mem_filter.1 candAtom).1 atomMember candExt extracted
+      (supportKey_eq_of_totalKey_eq representable sameKey)))
+      (selectNextScheduled_least selected candidate inSpace)
 
 theorem filterMap_proj {β : Type} (f : Atom → Option β)
     (noneOfHidden : ∀ atom, hide atom = true → f atom = none) :
@@ -522,14 +510,8 @@ theorem filterMap_proj {β : Type} (f : Atom → Option β)
   | atom :: rest => by
       have restEq := filterMap_proj f noneOfHidden rest
       cases hidden : hide atom with
-      | true =>
-          simp only [proj, List.filter_cons, hidden, Bool.not_true, Bool.false_eq_true, if_false,
-            List.filterMap_cons, noneOfHidden atom hidden]
-          exact restEq
-      | false =>
-          simp only [proj, List.filter_cons, hidden, Bool.not_false, if_true, List.filterMap_cons]
-          rw [restEq]
-          rfl
+      | true => simp [proj, hidden, noneOfHidden atom hidden, restEq]
+      | false => simp only [proj, List.filter_cons, hidden, Bool.not_false, if_true, List.filterMap_cons, restEq]
 
 theorem conjunctionRows_proj (tag : ℕ → String) :
     ∀ (patterns : List Atom), (∀ pattern ∈ patterns, ∀ atom, hide atom = true → ∀ θ index,
@@ -541,10 +523,8 @@ theorem conjunctionRows_proj (tag : ℕ → String) :
       simp only [conjunctionRows]
       rw [filterMap_proj (fun stored => unifyOption θ [(pattern, renameApart (tag index) stored)])
         (fun atom hidden => clash pattern List.mem_cons_self atom hidden θ index) space]
-      congr 1
-      funext next
-      exact conjunctionRows_proj tag rest (fun other member => clash other (List.mem_cons_of_mem _ member))
-        space (index + 1) next
+      congr 1; funext next
+      exact conjunctionRows_proj tag rest (fun other m => clash other (List.mem_cons_of_mem _ m)) space (index + 1) next
 
 /-- Two steps that fired the same directive with the same effect, or aborted alike. -/
 def StepAgree (left right : List Atom) (raw : RawExecFact) : StepOutcome → StepOutcome → Prop
@@ -560,14 +540,8 @@ theorem decodeDirective_atom {profile : BuildProfile} {raw : RawExecFact} {direc
   unfold decodeDirective at decoded
   split at decoded
   · rename_i input output _ _
-    cases output with
-    | error fault => simp [bind, Except.bind] at decoded
-    | ok output =>
-        cases input with
-        | error fault => simp [bind, Except.bind] at decoded
-        | ok input =>
-            simp only [bind, Except.bind, pure, Except.pure, Except.ok.injEq, Option.some.injEq] at decoded
-            rw [← decoded]
+    cases output <;> cases input <;> simp [bind, Except.bind, pure, Except.pure] at decoded
+    rw [← decoded]
   · simp at decoded
 
 /-- **A step that cannot see the hidden atoms acts alike on spaces that agree outside them.** -/
@@ -581,38 +555,31 @@ theorem step_agree (keyInv : KeyInvariant hide) (profile : BuildProfile) (prims 
         mainlineRows prims external tag (proj hide read) directive.input) :
     StepAgree left right raw (mainlineStep profile prims external left)
       (mainlineStep profile prims external right) := by
-  unfold mainlineStep
-  rw [selLeft, selRight]
-  dsimp only
+  unfold mainlineStep; rw [selLeft, selRight]; dsimp only
   cases decoded : decodeDirective profile raw with
-  | error fault => simp [StepAgree]
-  | ok result =>
-      cases result with
-      | none => simp only [StepAgree, true_and]; exact ⟨[], rfl, rfl⟩
-      | some directive =>
-          dsimp only
-          have atomEq := decodeDirective_atom decoded
-          obtain ⟨effect, effectOn⟩ := fireDirective_effect prims external directive
-          rw [effectOn left, effectOn right]
-          have readAgree : proj hide (morkInsertSupport (morkEraseSupport left directive.atom) directive.atom) =
-              proj hide (morkInsertSupport (morkEraseSupport right directive.atom) directive.atom) := by
-            rw [proj_insert keyInv, proj_insert keyInv (morkEraseSupport right directive.atom),
-              proj_erase, proj_erase right, agree]
-          have rowsAgree := unread directive decoded (factorTag directive.atom)
-          rw [rowsAgree (morkInsertSupport (morkEraseSupport left directive.atom) directive.atom),
-            rowsAgree (morkInsertSupport (morkEraseSupport right directive.atom) directive.atom), readAgree]
-          cases mainlineRows prims external (factorTag directive.atom)
-              (proj hide (morkInsertSupport (morkEraseSupport right directive.atom) directive.atom))
-              directive.input with
-          | error fault => simp [StepAgree]
-          | ok solved =>
-              dsimp only
-              cases effect solved with
-              | error fault => simp [StepAgree, Effect.on, Except.map]
-              | ok result =>
-                  obtain ⟨ops, after⟩ := result
-                  simp only [Effect.on, Except.map, StepAgree, true_and]
-                  exact ⟨ops, by rw [atomEq], by rw [atomEq]⟩
+  | error _ => simp [StepAgree]
+  | ok result => cases result with
+    | none => exact ⟨rfl, [], rfl, rfl⟩
+    | some directive =>
+        dsimp only
+        have atomEq := decodeDirective_atom decoded
+        obtain ⟨effect, effectOn⟩ := fireDirective_effect prims external directive
+        rw [effectOn left, effectOn right]
+        have readAgree : proj hide (morkInsertSupport (morkEraseSupport left directive.atom) directive.atom) =
+            proj hide (morkInsertSupport (morkEraseSupport right directive.atom) directive.atom) := by
+          rw [proj_insert keyInv, proj_insert keyInv (morkEraseSupport right directive.atom),
+            proj_erase, proj_erase right, agree]
+        have rowsAgree := unread directive decoded (factorTag directive.atom)
+        rw [rowsAgree (morkInsertSupport (morkEraseSupport left directive.atom) directive.atom),
+          rowsAgree (morkInsertSupport (morkEraseSupport right directive.atom) directive.atom), readAgree]
+        cases mainlineRows prims external (factorTag directive.atom)
+            (proj hide (morkInsertSupport (morkEraseSupport right directive.atom) directive.atom)) directive.input with
+        | error _ => simp [StepAgree]
+        | ok solved =>
+            dsimp only
+            cases effect solved with
+            | error _ => simp [StepAgree, Effect.on, Except.map]
+            | ok res => exact ⟨rfl, res.1, by rw [atomEq], by rw [atomEq]⟩
 
 end HiddenSteps
 
@@ -630,45 +597,19 @@ theorem encode_expression_short {environment : List String} {children : List Ato
 theorem expression_of_same_key {atom : Atom} {children : List Atom}
     (same : morkSupportKey atom = morkSupportKey (.expression children)) :
     ∃ others, atom = .expression others ∧ others.length = children.length := by
-  unfold morkSupportKey at same
-  cases expressionKey : morkCompactKey? (.expression children) with
-  | none =>
-      rw [expressionKey] at same
-      cases atomKey : morkCompactKey? atom with
-      | none =>
-          rw [atomKey] at same
-          injection same with equal
-          exact ⟨children, equal, rfl⟩
-      | some k => rw [atomKey] at same; cases same
-  | some key =>
-      rw [expressionKey] at same
-      cases atomKey : morkCompactKey? atom with
-      | none => rw [atomKey] at same; cases same
-      | some k =>
-          rw [atomKey] at same
-          injection same with keyEq
-          subst keyEq
-          unfold morkCompactKey? at expressionKey atomKey
-          obtain ⟨⟨expressionBytes, _⟩, expressionEncoded, expressionEq⟩ :=
-            Option.map_eq_some_iff.mp expressionKey
-          obtain ⟨expressionTail, _, expressionBytesEq⟩ := encode_expression expressionEncoded
-          have short := encode_expression_short expressionEncoded
-          obtain ⟨⟨atomBytes, _⟩, atomEncoded, atomEq⟩ := Option.map_eq_some_iff.mp atomKey
-          simp only at expressionEq atomEq expressionBytesEq
-          have bytesSame : atomBytes = expressionBytes := atomEq.trans expressionEq.symm
-          cases atom with
-          | expression others =>
-              obtain ⟨atomTail, _, atomBytesEq⟩ := encode_expression atomEncoded
-              simp only at atomBytesEq
-              rw [atomBytesEq, expressionBytesEq] at bytesSame
-              injection bytesSame with lengthEq
-              exact ⟨others, rfl, lengthEq⟩
-          | _ =>
-              obtain ⟨first, rest, atomBytesEq, large⟩ :=
-                encode_head_ge_of_not_expression atomEncoded (by intro children; simp)
-              rw [atomBytesEq, expressionBytesEq] at bytesSame
-              injection bytesSame with headEq
-              omega
+  rcases supportKey_eq_cases same with rfl | ⟨bytes, envA, envB, atomEnc, exprEnc⟩
+  · exact ⟨children, rfl, rfl⟩
+  · obtain ⟨_, _, exprBytes⟩ := encode_expression exprEnc
+    have short := encode_expression_short exprEnc
+    cases atom with
+    | expression others =>
+        obtain ⟨_, _, atomBytes⟩ := encode_expression atomEnc
+        simp only at atomBytes exprBytes
+        rw [atomBytes] at exprBytes; injection exprBytes with lenEq
+        exact ⟨others, rfl, lenEq⟩
+    | _ =>
+        obtain ⟨first, _, atomBytes, large⟩ := encode_head_ge_of_not_expression atomEnc (by intro _; simp)
+        rw [atomBytes] at exprBytes; injection exprBytes with headEq; omega
 
 /-- **Expressions of different lengths never unify.** -/
 theorem unifyOption_length_clash (θ : Subst) (tag : String) {patterns children : List Atom}
@@ -943,24 +884,16 @@ theorem select_of_proj {hide : Atom → Bool} {space : List Atom} {raw : RawExec
   apply selectNextScheduled_eq_some_of_mem_of_strict_minimum
   · exact List.mem_filterMap.2 ⟨raw.atom, (List.mem_filter.1 projMember).1, extracted⟩
   · intro candidate candidateMember distinct
-    obtain ⟨candidateAtomMember, candidateExtracted⟩ := rawFact_atom candidateMember
+    obtain ⟨candAtom, candExt⟩ := rawFact_atom candidateMember
     cases hidden : hide candidate.atom with
     | true => exact above candidate candidateMember hidden
     | false =>
         have inProj : candidate ∈ WQComputable.cRawExecFacts (proj hide space) :=
-          List.mem_filterMap.2 ⟨candidate.atom, List.mem_filter.2 ⟨candidateAtomMember, by simp [hidden]⟩,
-            candidateExtracted⟩
-        have notBelow := selectNextScheduled_least selected candidate inProj
-        apply lexLt_total_of_ne _ _ _ notBelow
-        intro sameKey
-        change totalMorkCompactKey candidate.atom = totalMorkCompactKey raw.atom at sameKey
-        have physical := supportKey_eq_of_totalKey_eq representable sameKey
-        have atomsEq := List.inj_on_of_nodup_map nodup candidateAtomMember
-          (List.mem_filter.1 projMember).1 physical
-        apply distinct
-        have := candidateExtracted
-        rw [atomsEq, extracted] at this
-        exact (Option.some.inj this).symm
+          List.mem_filterMap.2 ⟨candidate.atom, List.mem_filter.2 ⟨candAtom, by simp [hidden]⟩, candExt⟩
+        exact lexLt_total_of_ne _ _ (fun sameKey => distinct (rawFact_eq_of_supportKey_eq nodup
+          candAtom (List.mem_filter.1 projMember).1 candExt extracted
+          (supportKey_eq_of_totalKey_eq representable sameKey)))
+          (selectNextScheduled_least selected candidate inProj)
 
 theorem applyOps_nodup : ∀ (ops : List SpaceOp) (space : List Atom), MorkSupportNodup space →
     MorkSupportNodup (applyOps space ops)
@@ -1220,6 +1153,33 @@ theorem encode_var_bytes {environment environment' : List String} {name : String
     simp only [Option.some.injEq, Prod.mk.injEq] at encoded
     exact Or.inr ⟨notFound, encoded.1.symm, encoded.2.symm⟩
 
+/-- Prefix tag classification for the self-delimiting compact encoding: every
+encoded atom starts with a byte in one of four disjoint bands:
+`< 64` (expression arity), `[128, 192)` (variable reference), `192` (new variable),
+or `(192, 256)` (nonempty symbol of length `< 64`). -/
+private theorem compact_tag_cases {env env' : List String} {atom : Atom} {bytes : List ℕ}
+    (encoded : morkCompactEncodeAtom env atom = some (bytes, env')) :
+    (∃ children childBytes, atom = .expression children ∧ bytes = children.length :: childBytes ∧
+        children.length < 64 ∧ morkCompactEncodeAtom.encodeList env children = some (childBytes, env')) ∨
+    (∃ name index, atom = .var name ∧ compactVariableIndex name env = some index ∧
+        bytes = [128 + index] ∧ env' = env ∧ index < 64) ∨
+    (∃ name, atom = .var name ∧ compactVariableIndex name env = none ∧
+        bytes = [192] ∧ env' = env ++ [name]) ∨
+    (∃ name, atom = .symbol name ∧ bytes = (192 + (symbolBytes name).length) :: symbolBytes name ∧
+        env' = env ∧ 0 < (symbolBytes name).length ∧ (symbolBytes name).length < 64) := by
+  cases atom with
+  | expression children =>
+      obtain ⟨cb, hlist, hbytes⟩ := encode_expression encoded
+      exact .inl ⟨children, cb, rfl, hbytes, encode_expression_short encoded, hlist⟩
+  | var name =>
+      rcases encode_var_bytes encoded with ⟨i, hi, hb, he, hlt⟩ | ⟨hn, hb, he⟩
+      · exact .inr (.inl ⟨name, i, rfl, hi, hb, he, hlt⟩)
+      · exact .inr (.inr (.inl ⟨name, rfl, hn, hb, he⟩))
+  | symbol name =>
+      obtain ⟨hb, he, hpos, hlt⟩ := encode_symbol_bytes encoded
+      exact .inr (.inr (.inr ⟨name, rfl, hb, he, hpos, hlt⟩))
+  | grounded _ => simp [morkCompactEncodeAtom] at encoded
+
 /-- An item whose bytes start with a symbol tag is that symbol. -/
 theorem decode_symbol {environment environment' : List String} {atom : Atom} {bytes rest tail : List ℕ}
     {first : ℕ} (length : ℕ) (encoded : morkCompactEncodeAtom environment atom = some (bytes, environment'))
@@ -1228,30 +1188,15 @@ theorem decode_symbol {environment environment' : List String} {atom : Atom} {by
     ∃ name, atom = .symbol name ∧ symbolBytes name = rest.take length ∧ tail = rest.drop length ∧
       environment' = environment := by
   subst firstEq
-  have prefixEq := prefixEq'
-  cases atom with
-  | symbol name =>
-      obtain ⟨bytesEq, envEq, _, _⟩ := encode_symbol_bytes encoded
-      rw [bytesEq] at prefixEq
-      simp only [List.cons_append, List.cons.injEq] at prefixEq
-      obtain ⟨lengthEq, restEq⟩ := prefixEq
-      have sameLength : (symbolBytes name).length = length := by omega
-      refine ⟨name, rfl, ?_, ?_, envEq⟩
-      · rw [← restEq, ← sameLength, List.take_left]
-      · rw [← restEq, ← sameLength, List.drop_left]
-  | expression children =>
-      obtain ⟨childTail, _, bytesEq⟩ := encode_expression encoded
-      have bound := encode_expression_short encoded
-      simp only at bytesEq
-      rw [bytesEq] at prefixEq
-      simp only [List.cons_append, List.cons.injEq] at prefixEq
-      omega
-  | var name =>
-      rcases encode_var_bytes encoded with ⟨index, _, bytesEq, _, small⟩ | ⟨_, bytesEq, _⟩ <;>
-        · rw [bytesEq] at prefixEq
-          simp only [List.cons_append, List.cons.injEq] at prefixEq
-          omega
-  | grounded _ => simp [morkCompactEncodeAtom] at encoded
+  rcases compact_tag_cases encoded with
+    ⟨_, _, _, hb, hlt, _⟩ | ⟨_, _, _, _, hb, _, hlt⟩ | ⟨_, _, _, hb, _⟩ | ⟨name, rfl, hb, he, _, _⟩
+  · rw [hb] at prefixEq'; simp only [List.cons_append, List.cons.injEq] at prefixEq'; omega
+  · rw [hb] at prefixEq'; simp only [List.cons_append, List.cons.injEq] at prefixEq'; omega
+  · rw [hb] at prefixEq'; simp only [List.cons_append, List.cons.injEq] at prefixEq'; omega
+  · rw [hb] at prefixEq'; simp only [List.cons_append, List.cons.injEq] at prefixEq'
+    have hlen : (symbolBytes name).length = length := by omega
+    exact ⟨name, rfl, by rw [← prefixEq'.2, ← hlen, List.take_left],
+      by rw [← prefixEq'.2, ← hlen, List.drop_left], he⟩
 
 /-- An item whose bytes start with the new-variable tag is a new variable. -/
 theorem decode_newVar {environment environment' : List String} {atom : Atom} {bytes rest tail : List ℕ}
@@ -1259,28 +1204,13 @@ theorem decode_newVar {environment environment' : List String} {atom : Atom} {by
     (prefixEq : bytes ++ tail = 192 :: rest) :
     ∃ name, atom = .var name ∧ compactVariableIndex name environment = none ∧ tail = rest ∧
       environment' = environment ++ [name] := by
-  cases atom with
-  | var name =>
-      rcases encode_var_bytes encoded with ⟨index, _, bytesEq, _, small⟩ | ⟨notFound, bytesEq, envEq⟩
-      · rw [bytesEq] at prefixEq
-        simp only [List.cons_append, List.cons.injEq] at prefixEq
-        omega
-      · rw [bytesEq] at prefixEq
-        simp only [List.cons_append, List.nil_append, List.cons.injEq] at prefixEq
-        exact ⟨name, rfl, notFound, prefixEq.2, envEq⟩
-  | symbol name =>
-      obtain ⟨bytesEq, _, positive, _⟩ := encode_symbol_bytes encoded
-      rw [bytesEq] at prefixEq
-      simp only [List.cons_append, List.cons.injEq] at prefixEq
-      omega
-  | expression children =>
-      obtain ⟨childTail, _, bytesEq⟩ := encode_expression encoded
-      have bound := encode_expression_short encoded
-      simp only at bytesEq
-      rw [bytesEq] at prefixEq
-      simp only [List.cons_append, List.cons.injEq] at prefixEq
-      omega
-  | grounded _ => simp [morkCompactEncodeAtom] at encoded
+  rcases compact_tag_cases encoded with
+    ⟨_, _, _, hb, hlt, _⟩ | ⟨_, _, _, _, hb, _, hlt⟩ | ⟨name, rfl, hn, hb, he⟩ | ⟨_, _, hb, _, hpos, _⟩
+  · rw [hb] at prefixEq; simp only [List.cons_append, List.cons.injEq] at prefixEq; omega
+  · rw [hb] at prefixEq; simp only [List.cons_append, List.cons.injEq] at prefixEq; omega
+  · rw [hb] at prefixEq; simp only [List.cons_append, List.nil_append, List.cons.injEq] at prefixEq
+    exact ⟨name, rfl, hn, prefixEq.2, he⟩
+  · rw [hb] at prefixEq; simp only [List.cons_append, List.cons.injEq] at prefixEq; omega
 
 /-- An item whose bytes start with a variable reference is that earlier variable. -/
 theorem decode_varRef {environment environment' : List String} {atom : Atom} {bytes rest tail : List ℕ}
@@ -1288,30 +1218,14 @@ theorem decode_varRef {environment environment' : List String} {atom : Atom} {by
     (prefixEq : bytes ++ tail = (128 + index) :: rest) (small : index < 64) :
     ∃ name, atom = .var name ∧ compactVariableIndex name environment = some index ∧ tail = rest ∧
       environment' = environment := by
-  cases atom with
-  | var name =>
-      rcases encode_var_bytes encoded with ⟨found, foundEq, bytesEq, envEq, _⟩ | ⟨_, bytesEq, _⟩
-      · rw [bytesEq] at prefixEq
-        simp only [List.cons_append, List.nil_append, List.cons.injEq] at prefixEq
-        have indexEq : found = index := by omega
-        subst indexEq
-        exact ⟨name, rfl, foundEq, prefixEq.2, envEq⟩
-      · rw [bytesEq] at prefixEq
-        simp only [List.cons_append, List.cons.injEq] at prefixEq
-        omega
-  | symbol name =>
-      obtain ⟨bytesEq, _, positive, _⟩ := encode_symbol_bytes encoded
-      rw [bytesEq] at prefixEq
-      simp only [List.cons_append, List.cons.injEq] at prefixEq
-      omega
-  | expression children =>
-      obtain ⟨childTail, _, bytesEq⟩ := encode_expression encoded
-      have bound := encode_expression_short encoded
-      simp only at bytesEq
-      rw [bytesEq] at prefixEq
-      simp only [List.cons_append, List.cons.injEq] at prefixEq
-      omega
-  | grounded _ => simp [morkCompactEncodeAtom] at encoded
+  rcases compact_tag_cases encoded with
+    ⟨_, _, _, hb, hlt, _⟩ | ⟨name, found, rfl, hf, hb, he, _⟩ | ⟨_, _, _, hb, _⟩ | ⟨_, _, hb, _, hpos, _⟩
+  · rw [hb] at prefixEq; simp only [List.cons_append, List.cons.injEq] at prefixEq; omega
+  · rw [hb] at prefixEq; simp only [List.cons_append, List.nil_append, List.cons.injEq] at prefixEq
+    have hfi : found = index := by omega
+    subst hfi; exact ⟨name, rfl, hf, prefixEq.2, he⟩
+  · rw [hb] at prefixEq; simp only [List.cons_append, List.cons.injEq] at prefixEq; omega
+  · rw [hb] at prefixEq; simp only [List.cons_append, List.cons.injEq] at prefixEq; omega
 
 /-- An item whose bytes start with an arity is an expression of that arity. -/
 theorem decode_expression {environment environment' : List String} {atom : Atom} {bytes rest tail : List ℕ}
@@ -1320,24 +1234,13 @@ theorem decode_expression {environment environment' : List String} {atom : Atom}
     ∃ children childBytes, atom = .expression children ∧ children.length = arity ∧
       morkCompactEncodeAtom.encodeList environment children = some (childBytes, environment') ∧
       childBytes ++ tail = rest := by
-  cases atom with
-  | expression children =>
-      obtain ⟨childBytes, list, bytesEq⟩ := encode_expression encoded
-      simp only at bytesEq list
-      rw [bytesEq] at prefixEq
-      simp only [List.cons_append, List.cons.injEq] at prefixEq
-      exact ⟨children, childBytes, rfl, prefixEq.1, list, prefixEq.2⟩
-  | symbol name =>
-      obtain ⟨bytesEq, _, _, _⟩ := encode_symbol_bytes encoded
-      rw [bytesEq] at prefixEq
-      simp only [List.cons_append, List.cons.injEq] at prefixEq
-      omega
-  | var name =>
-      rcases encode_var_bytes encoded with ⟨index, _, bytesEq, _, _⟩ | ⟨_, bytesEq, _⟩ <;>
-        · rw [bytesEq] at prefixEq
-          simp only [List.cons_append, List.cons.injEq] at prefixEq
-          omega
-  | grounded _ => simp [morkCompactEncodeAtom] at encoded
+  rcases compact_tag_cases encoded with
+    ⟨cs, cb, rfl, hb, _, hl⟩ | ⟨_, _, _, _, hb, _, _⟩ | ⟨_, _, _, hb, _⟩ | ⟨_, _, hb, _, _, _⟩
+  · rw [hb] at prefixEq; simp only [List.cons_append, List.cons.injEq] at prefixEq
+    exact ⟨cs, cb, rfl, prefixEq.1, hl, prefixEq.2⟩
+  · rw [hb] at prefixEq; simp only [List.cons_append, List.cons.injEq] at prefixEq; omega
+  · rw [hb] at prefixEq; simp only [List.cons_append, List.cons.injEq] at prefixEq; omega
+  · rw [hb] at prefixEq; simp only [List.cons_append, List.cons.injEq] at prefixEq; omega
 
 theorem encodeList_nil {environment environment' : List String} {bytes : List ℕ}
     (encoded : morkCompactEncodeAtom.encodeList environment [] = some (bytes, environment')) :
@@ -1375,6 +1278,38 @@ theorem watcherExec_eq : watcherExec = watcherWith "z" := rfl
 theorem symbol_of_bytes {name : String} {expected : String} (bytesEq : symbolBytes name = symbolBytes expected) :
     name = expected := morkUtf8NatBytes_injective bytesEq
 
+/-- Prefix-stream combinator: peel an expected symbol `expected` off an encoded child list. -/
+private theorem parse_sym_cons {env env' : List String} {a : Atom} {as : List Atom}
+    {bytes tail rest : List ℕ} (expected : String)
+    (hEnc : morkCompactEncodeAtom.encodeList env (a :: as) = some (bytes, env'))
+    (hStream : bytes ++ tail = (192 + (symbolBytes expected).length) :: symbolBytes expected ++ rest)
+    (hPos : 0 < (symbolBytes expected).length) (hLt : (symbolBytes expected).length < 64) :
+    ∃ restBytes, a = .symbol expected ∧
+      morkCompactEncodeAtom.encodeList env as = some (restBytes, env') ∧
+      restBytes ++ tail = rest := by
+  obtain ⟨b, e₁, r, enc₁, list₁, hSplit⟩ := encodeList_split (tail := tail) hEnc
+  rw [hStream] at hSplit
+  obtain ⟨nm, rfl, hBytes, hTail, hEnv⟩ := decode_symbol (symbolBytes expected).length enc₁ hSplit.symm rfl hPos hLt
+  simp only [List.append_eq] at hBytes hTail
+  rw [List.take_left] at hBytes; rw [List.drop_left] at hTail
+  have hNm : nm = expected := symbol_of_bytes hBytes
+  subst hNm hEnv; exact ⟨r, rfl, list₁, hTail⟩
+
+/-- Prefix-stream combinator: peel a binary expression `[u, v]` off an encoded child list. -/
+private theorem parse_expr2_cons {env env' : List String} {a : Atom} {as : List Atom}
+    {bytes tail rest : List ℕ}
+    (hEnc : morkCompactEncodeAtom.encodeList env (a :: as) = some (bytes, env'))
+    (hStream : bytes ++ tail = 2 :: rest) :
+    ∃ u v uBytes e₁ rBytes, a = .expression [u, v] ∧
+      morkCompactEncodeAtom.encodeList env [u, v] = some (uBytes, e₁) ∧
+      morkCompactEncodeAtom.encodeList e₁ as = some (rBytes, env') ∧
+      uBytes ++ (rBytes ++ tail) = rest := by
+  obtain ⟨b, e₁, r, enc₁, list₁, hSplit⟩ := encodeList_split (tail := tail) hEnc
+  rw [hStream] at hSplit
+  obtain ⟨cs, cb, rfl, hLen, hCs, hRest⟩ := decode_expression enc₁ hSplit.symm (by decide)
+  obtain ⟨u, v, rfl⟩ := exists_of_length_two hLen
+  exact ⟨u, v, cb, e₁, r, rfl, hCs, list₁, hRest⟩
+
 /-- **An atom with the watcher's key is the watcher, up to the name of its variable.** -/
 theorem watcherKey_inversion {atom : Atom} (same : keyOf watcherExec atom = true) :
     ∃ name, atom = watcherWith name := by
@@ -1382,115 +1317,51 @@ theorem watcherKey_inversion {atom : Atom} (same : keyOf watcherExec atom = true
       [4, 196, 101, 120, 101, 99, 0, 2, 193, 44, 2, 193, 103, 192, 2, 193, 79, 2, 193, 43, 2, 195,
         111, 117, 116, 128] := by
     simp only [keyOf, sameMorkSupportAtom, decide_eq_true_eq] at same
-    unfold morkSupportKey at same
-    rw [watcher_representable] at same
-    cases encoded : morkCompactKey? atom with
-    | none => rw [encoded] at same; cases same
-    | some k => rw [encoded] at same; injection same with keyEq; rw [keyEq]
-  clear same
-  unfold morkCompactKey? at key
-  obtain ⟨⟨bytes, environment⟩, encoded, bytesEq⟩ := Option.map_eq_some_iff.mp key
-  simp only at bytesEq
-  subst bytesEq
-  clear key
-  -- the exec expression
-  obtain ⟨parts, partBytes, rfl, partsLength, partsEncoded, partsEq⟩ :=
-    decode_expression (tail := []) (arity := 4)
-      (rest := [196, 101, 120, 101, 99, 0, 2, 193, 44, 2, 193, 103, 192, 2, 193, 79, 2, 193, 43, 2, 195,
-        111, 117, 116, 128]) encoded rfl (by decide)
-  clear encoded
-  simp only [List.append_nil] at partsEq
-  subst partsEq
-  obtain ⟨execSymbol, location, input, output, rfl⟩ := exists_of_length_four partsLength
+    unfold morkSupportKey at same; rw [watcher_representable] at same
+    cases h : morkCompactKey? atom with
+    | none => rw [h] at same; cases same
+    | some _ => rw [h] at same; injection same with hk; rw [hk]
+  obtain ⟨⟨_, _⟩, encoded, bytesEq⟩ := Option.map_eq_some_iff.mp key
+  simp only at bytesEq; subst bytesEq
+  obtain ⟨parts, _, rfl, partsLen, list₀, h₀⟩ :=
+    decode_expression (tail := []) (arity := 4) encoded rfl (by decide)
+  obtain ⟨a₀, a₁, a₂, a₃, rfl⟩ := exists_of_length_four partsLen
   -- `exec`
-  obtain ⟨b₁, e₁, r₁, enc₁, list₁, split₁⟩ := encodeList_split (tail := []) partsEncoded
-  simp only [List.append_nil] at split₁
-  obtain ⟨execName, rfl, execBytes, tail₁, env₁⟩ := decode_symbol 4 enc₁ split₁.symm rfl (by decide) (by decide)
-  have execEq : execName = "exec" := symbol_of_bytes (by rw [execBytes]; rfl)
-  subst execEq env₁
+  obtain ⟨_, rfl, list₁, h₁⟩ := parse_sym_cons "exec" list₀ h₀ (by decide) (by decide)
   -- `()`
-  obtain ⟨b₂, e₂, r₂, enc₂, list₂, split₂⟩ := encodeList_split (tail := []) list₁
-  simp only [List.append_nil] at split₂ tail₁
-  rw [tail₁] at split₂
-  obtain ⟨locChildren, locBytes, rfl, locLength, locEncoded, locSplit⟩ :=
-    decode_expression enc₂ (show b₂ ++ r₂ = 0 :: _ from by simpa using split₂.symm) (by decide)
-  have locNil : locChildren = [] := List.eq_nil_of_length_eq_zero locLength
-  subst locNil
-  obtain ⟨locBytesNil, env₂⟩ := encodeList_nil locEncoded
-  subst locBytesNil env₂
-  simp only [List.nil_append] at locSplit
-  -- the input `(, (g $x))`
-  obtain ⟨b₃, e₃, r₃, enc₃, list₃, split₃⟩ := encodeList_split (tail := []) list₂
-  simp only [List.append_nil] at split₃
-  rw [locSplit] at split₃
-  obtain ⟨inputChildren, inputBytes, rfl, inputLength, inputEncoded, inputSplit⟩ :=
-    decode_expression enc₃ split₃.symm (by decide)
-  obtain ⟨comma, gPart, rfl⟩ := exists_of_length_two inputLength
-  obtain ⟨b₄, e₄, r₄, enc₄, list₄, split₄⟩ := encodeList_split (tail := r₃) inputEncoded
-  rw [inputSplit] at split₄
-  obtain ⟨commaName, rfl, commaBytes, tail₄, env₄⟩ := decode_symbol 1 enc₄ split₄.symm rfl (by decide) (by decide)
-  have commaEq : commaName = "," := symbol_of_bytes (by rw [commaBytes]; rfl)
-  subst commaEq env₄
-  obtain ⟨b₅, e₅, r₅, enc₅, list₅, split₅⟩ := encodeList_split (tail := r₃) list₄
-  rw [tail₄] at split₅
-  obtain ⟨gChildren, gBytes, rfl, gLength, gEncoded, gSplit⟩ :=
-    decode_expression enc₅ (by simpa using split₅.symm) (by decide)
-  obtain ⟨gSymbol, firstVar, rfl⟩ := exists_of_length_two gLength
-  obtain ⟨b₆, e₆, r₆, enc₆, list₆, split₆⟩ := encodeList_split (tail := r₅ ++ r₃) gEncoded
-  rw [gSplit] at split₆
-  obtain ⟨gName, rfl, gNameBytes, tail₆, env₆⟩ := decode_symbol 1 enc₆ split₆.symm rfl (by decide) (by decide)
-  have gEq : gName = "g" := symbol_of_bytes (by rw [gNameBytes]; rfl)
-  subst gEq env₆
-  obtain ⟨b₇, e₇, r₇, enc₇, list₇, split₇⟩ := encodeList_split (tail := r₅ ++ r₃) list₆
-  rw [tail₆] at split₇
-  obtain ⟨name, rfl, fresh, tail₇, env₇⟩ := decode_newVar enc₇ (by simpa using split₇.symm)
-  subst env₇
-  obtain ⟨r₇Nil, e₇Eq⟩ := encodeList_nil list₇
-  subst r₇Nil e₇Eq
-  obtain ⟨r₅Nil, e₅Eq⟩ := encodeList_nil list₅
-  subst r₅Nil e₅Eq
-  -- the output `(O (+ (out $x)))`
-  obtain ⟨b₈, e₈, r₈, enc₈, list₈, split₈⟩ := encodeList_split (tail := []) list₃
-  simp only [List.append_nil, List.nil_append] at split₈ tail₇
-  rw [tail₇] at split₈
-  obtain ⟨outputChildren, outputBytes, rfl, outputLength, outputEncoded, outputSplit⟩ :=
-    decode_expression enc₈ split₈.symm (by decide)
-  obtain ⟨oSymbol, addSink, rfl⟩ := exists_of_length_two outputLength
-  obtain ⟨b₉, e₉, r₉, enc₉, list₉, split₉⟩ := encodeList_split (tail := r₈) outputEncoded
-  rw [outputSplit] at split₉
-  obtain ⟨oName, rfl, oBytes, tail₉, env₉⟩ := decode_symbol 1 enc₉ split₉.symm rfl (by decide) (by decide)
-  have oEq : oName = "O" := symbol_of_bytes (by rw [oBytes]; rfl)
-  subst oEq env₉
-  obtain ⟨b₁₀, e₁₀, r₁₀, enc₁₀, list₁₀, split₁₀⟩ := encodeList_split (tail := r₈) list₉
-  rw [tail₉] at split₁₀
-  obtain ⟨addChildren, addBytes, rfl, addLength, addEncoded, addSplit⟩ :=
-    decode_expression enc₁₀ (by simpa using split₁₀.symm) (by decide)
-  obtain ⟨plus, outPart, rfl⟩ := exists_of_length_two addLength
-  obtain ⟨b₁₁, e₁₁, r₁₁, enc₁₁, list₁₁, split₁₁⟩ := encodeList_split (tail := r₁₀ ++ r₈) addEncoded
-  rw [addSplit] at split₁₁
-  obtain ⟨plusName, rfl, plusBytes, tail₁₁, env₁₁⟩ := decode_symbol 1 enc₁₁ split₁₁.symm rfl (by decide) (by decide)
-  have plusEq : plusName = "+" := symbol_of_bytes (by rw [plusBytes]; rfl)
-  subst plusEq env₁₁
-  obtain ⟨b₁₂, e₁₂, r₁₂, enc₁₂, list₁₂, split₁₂⟩ := encodeList_split (tail := r₁₀ ++ r₈) list₁₁
-  rw [tail₁₁] at split₁₂
-  obtain ⟨outChildren, outBytes, rfl, outLength, outEncoded, outSplit⟩ :=
-    decode_expression enc₁₂ (by simpa using split₁₂.symm) (by decide)
-  obtain ⟨outSymbol, reference, rfl⟩ := exists_of_length_two outLength
-  obtain ⟨b₁₃, e₁₃, r₁₃, enc₁₃, list₁₃, split₁₃⟩ := encodeList_split (tail := r₁₂ ++ (r₁₀ ++ r₈)) outEncoded
-  rw [outSplit] at split₁₃
-  obtain ⟨outName, rfl, outNameBytes, tail₁₃, env₁₃⟩ := decode_symbol 3 enc₁₃ split₁₃.symm rfl (by decide) (by decide)
-  have outEq : outName = "out" := symbol_of_bytes (by rw [outNameBytes]; rfl)
-  subst outEq env₁₃
-  obtain ⟨b₁₄, e₁₄, r₁₄, enc₁₄, list₁₄, split₁₄⟩ := encodeList_split (tail := r₁₂ ++ (r₁₀ ++ r₈)) list₁₃
-  rw [tail₁₃] at split₁₄
-  obtain ⟨other, rfl, found, _, _⟩ := decode_varRef (index := 0) enc₁₄ (by simpa using split₁₄.symm) (by decide)
+  obtain ⟨b₂, e₂, r₂, enc₂, list₂, h₂⟩ := encodeList_split (tail := []) list₁
+  rw [h₁] at h₂
+  obtain ⟨locCs, locB, rfl, locLen, locEnc, hLoc⟩ := decode_expression enc₂ h₂.symm (by decide)
+  have hLocNil : locCs = [] := List.eq_nil_of_length_eq_zero locLen; subst hLocNil
+  obtain ⟨rfl, rfl⟩ := encodeList_nil locEnc; simp only [List.nil_append] at hLoc
+  -- `(, (g $x))`
+  obtain ⟨c₁, c₂, _, e₃, r₃, rfl, inEnc, list₃, hIn⟩ := parse_expr2_cons list₂ hLoc
+  obtain ⟨_, rfl, in₁, hIn₁⟩ := parse_sym_cons "," inEnc hIn (by decide) (by decide)
+  obtain ⟨g₁, g₂, _, e₅, r₅, rfl, gEnc, in₂, hG⟩ := parse_expr2_cons in₁ hIn₁
+  obtain ⟨_, rfl, g₁Enc, hG₁⟩ := parse_sym_cons "g" gEnc hG (by decide) (by decide)
+  obtain ⟨_, e₇, r₇, encVar, g₂Enc, hVar⟩ := encodeList_split (tail := r₅ ++ (r₃ ++ [])) g₁Enc
+  rw [hG₁] at hVar
+  obtain ⟨name, rfl, _, hAfterVar, hEnvVar⟩ := decode_newVar encVar hVar.symm
+  subst hEnvVar
+  obtain ⟨rfl, rfl⟩ := encodeList_nil g₂Enc
+  obtain ⟨rfl, rfl⟩ := encodeList_nil in₂
+  simp only [List.nil_append] at hAfterVar
+  -- `(O (+ (out $x)))`
+  obtain ⟨o₁, o₂, _, _, r₈, rfl, outEnc, list₄, hOut⟩ := parse_expr2_cons list₃ hAfterVar
+  obtain ⟨_, rfl, out₁, hOut₁⟩ := parse_sym_cons "O" outEnc hOut (by decide) (by decide)
+  obtain ⟨p₁, p₂, _, _, r₁₀, rfl, addEnc, out₂, hAdd⟩ := parse_expr2_cons out₁ hOut₁
+  obtain ⟨_, rfl, add₁, hAdd₁⟩ := parse_sym_cons "+" addEnc hAdd (by decide) (by decide)
+  obtain ⟨u₁, u₂, _, _, r₁₂, rfl, repEnc, add₂, hRep⟩ := parse_expr2_cons add₁ hAdd₁
+  obtain ⟨_, rfl, rep₁, hRep₁⟩ := parse_sym_cons "out" repEnc hRep (by decide) (by decide)
+  obtain ⟨_, _, _, encRef, _, hRef⟩ := encodeList_split (tail := r₁₂ ++ (r₁₀ ++ (r₈ ++ []))) rep₁
+  rw [hRep₁] at hRef
+  obtain ⟨other, rfl, found, _, _⟩ := decode_varRef (index := 0) encRef hRef.symm (by decide)
   have otherEq : other = name := by
     simp only [compactVariableIndex, List.nil_append] at found
     split_ifs at found with same
     · exact same
     · simp at found
-  subst otherEq
-  exact ⟨other, rfl⟩
+  subst otherEq; exact ⟨other, rfl⟩
 
 /-! ## Unification introduces no symbol -/
 
@@ -1593,45 +1464,30 @@ theorem solveWithin_symbolFree (name : String) (eliminate : Equations → Subst 
         exact solveWithin_symbolFree name eliminate good fuel rest θ θ' restFree solved
       · simp only [solveWithin, same, if_false] at solved
         cases left with
-        | var variableName =>
-            simp only at solved
-            split at solved
+        | var _ =>
+            simp only at solved; split at solved
             · cases solved
             · exact good _ _ _ (equationsFree_eliminate restFree headFree.2) solved
-        | symbol symbolName =>
+        | symbol _ | grounded _ =>
             cases right with
-            | var variableName =>
-                simp only at solved
-                split at solved
+            | var _ =>
+                simp only at solved; split at solved
                 · cases solved
                 · exact good _ _ _ (equationsFree_eliminate restFree headFree.1) solved
             | _ => simp at solved
-        | grounded value =>
+        | expression _ =>
             cases right with
-            | var variableName =>
-                simp only at solved
-                split at solved
+            | var _ =>
+                simp only at solved; split at solved
                 · cases solved
                 · exact good _ _ _ (equationsFree_eliminate restFree headFree.1) solved
-            | _ => simp at solved
-        | expression lefts =>
-            cases right with
-            | var variableName =>
-                simp only at solved
-                split at solved
-                · cases solved
-                · exact good _ _ _ (equationsFree_eliminate restFree headFree.1) solved
-            | expression rights =>
-                simp only at solved
-                split at solved
-                · apply solveWithin_symbolFree name eliminate good fuel _ θ θ' _ solved
-                  refine ⟨?_, free.2⟩
-                  intro equation member
-                  rcases List.mem_append.1 member with zipped | inRest
-                  · obtain ⟨leftChild, rightChild⟩ := equation
-                    have members := List.of_mem_zip zipped
-                    exact ⟨symbolFree_child headFree.1 members.1, symbolFree_child headFree.2 members.2⟩
-                  · exact restFree.1 equation inRest
+            | expression _ =>
+                simp only at solved; split at solved
+                · refine solveWithin_symbolFree name eliminate good fuel _ θ θ' ⟨fun eq m => ?_, free.2⟩ solved
+                  rcases List.mem_append.1 m with zipped | inRest
+                  · have h := List.of_mem_zip zipped
+                    exact ⟨symbolFree_child headFree.1 h.1, symbolFree_child headFree.2 h.2⟩
+                  · exact restFree.1 eq inRest
                 · cases solved
             | _ => simp at solved
 
@@ -1695,78 +1551,30 @@ theorem encode_outOf {environment environment' : List String} {x : Atom} {bytes 
 /-- **Two reports with the key of `(out N)` for a symbol `N` report `N` itself.** -/
 theorem out_key_symbol {x : Atom} {value : String}
     (same : morkSupportKey (outOf x) = morkSupportKey (outOf (.symbol value))) : x = .symbol value := by
-  unfold morkSupportKey at same
-  cases left : morkCompactKey? (outOf x) with
-  | none =>
-      cases right : morkCompactKey? (outOf (.symbol value)) with
-      | none =>
-          rw [left, right] at same
-          injection same with atomsEq
-          unfold outOf at atomsEq
-          injection atomsEq with listEq
-          injection listEq with _ restEq
-          injection restEq
-      | some k => rw [left, right] at same; cases same
-  | some k =>
-      cases right : morkCompactKey? (outOf (.symbol value)) with
-      | none => rw [left, right] at same; cases same
-      | some k' =>
-          rw [left, right] at same
-          injection same with keyEq
-          subst keyEq
-          unfold morkCompactKey? at left right
-          obtain ⟨⟨leftBytes, _⟩, leftEncoded, leftEq⟩ := Option.map_eq_some_iff.mp left
-          obtain ⟨⟨rightBytes, _⟩, rightEncoded, rightEq⟩ := Option.map_eq_some_iff.mp right
-          obtain ⟨xBytes, xEncoded, leftBytesEq⟩ := encode_outOf leftEncoded
-          obtain ⟨vBytes, vEncoded, rightBytesEq⟩ := encode_outOf rightEncoded
-          simp only at leftEq rightEq
-          have bytesSame : xBytes = vBytes := by
-            have := leftEq.trans rightEq.symm
-            rw [leftBytesEq, rightBytesEq] at this
-            exact List.append_cancel_left this
-          subst bytesSame
-          obtain ⟨vBytesEq, _, positive, short⟩ := encode_symbol_bytes vEncoded
-          obtain ⟨name, rfl, nameBytes, _, _⟩ :=
-            decode_symbol (symbolBytes value).length xEncoded (tail := []) (by rw [List.append_nil, vBytesEq])
-              rfl positive short
-          rw [List.take_of_length_le (le_refl _)] at nameBytes
-          rw [symbol_of_bytes nameBytes]
+  rcases supportKey_eq_cases same with atomsEq | ⟨_, _, _, leftEnc, rightEnc⟩
+  · unfold outOf at atomsEq; injection atomsEq with l; injection l with _ r; injection r
+  · obtain ⟨xB, xEnc, lB⟩ := encode_outOf leftEnc
+    obtain ⟨vB, vEnc, rB⟩ := encode_outOf rightEnc
+    have hSame : xB = vB := List.append_cancel_left (lB.symm.trans rB)
+    subst hSame
+    obtain ⟨vBytesEq, _, pos, short⟩ := encode_symbol_bytes vEnc
+    obtain ⟨nm, rfl, nmBytes, _, _⟩ := decode_symbol (symbolBytes value).length xEnc (tail := [])
+      (by rw [List.append_nil, vBytesEq]) rfl pos short
+    rw [List.take_of_length_le (le_refl _)] at nmBytes; rw [symbol_of_bytes nmBytes]
 
 theorem g_out_key_ne (y x : Atom) :
     morkSupportKey (.expression [.symbol "g", y]) ≠ morkSupportKey (outOf x) := by
   intro same
-  unfold morkSupportKey at same
-  cases left : morkCompactKey? (.expression [.symbol "g", y]) with
-  | none =>
-      cases right : morkCompactKey? (outOf x) with
-      | none =>
-          rw [left, right] at same
-          injection same with atomsEq
-          unfold outOf at atomsEq
-          injection atomsEq with listEq
-          injection listEq with headEq
-          injection headEq with nameEq
-          exact absurd nameEq (by decide)
-      | some k => rw [left, right] at same; cases same
-  | some k =>
-      cases right : morkCompactKey? (outOf x) with
-      | none => rw [left, right] at same; cases same
-      | some k' =>
-          rw [left, right] at same
-          injection same with keyEq
-          subst keyEq
-          unfold morkCompactKey? at left right
-          obtain ⟨⟨leftBytes, _⟩, leftEncoded, leftEq⟩ := Option.map_eq_some_iff.mp left
-          obtain ⟨⟨rightBytes, _⟩, rightEncoded, rightEq⟩ := Option.map_eq_some_iff.mp right
-          obtain ⟨xBytes, _, rightBytesEq⟩ := encode_outOf rightEncoded
-          obtain ⟨tail, list, leftBytesEq⟩ := encode_expression leftEncoded
-          obtain ⟨b₁, e₁, t₁, enc₁, _, tailEq⟩ := encodeList_cons list
-          obtain ⟨gBytesEq, _, _, _⟩ := encode_symbol_bytes enc₁
-          have gBytes : b₁ = [193, 103] := by rw [gBytesEq]; rfl
-          simp only at leftEq rightEq leftBytesEq tailEq
-          have := leftEq.trans rightEq.symm
-          rw [leftBytesEq, tailEq, gBytes, rightBytesEq] at this
-          simp at this
+  rcases supportKey_eq_cases same with atomsEq | ⟨_, _, _, leftEnc, rightEnc⟩
+  · unfold outOf at atomsEq; injection atomsEq with l; injection l with h; injection h with hn
+    exact absurd hn (by decide)
+  · obtain ⟨_, _, rB⟩ := encode_outOf rightEnc
+    obtain ⟨tail, list, lB⟩ := encode_expression leftEnc
+    obtain ⟨b₁, _, _, enc₁, _, tailEq⟩ := encodeList_cons list
+    obtain ⟨gBytesEq, _, _, _⟩ := encode_symbol_bytes enc₁
+    have gB : b₁ = [193, 103] := by rw [gBytesEq]; rfl
+    have hEq := lB.symm.trans rB
+    simp only at tailEq; rw [tailEq, gB] at hEq; simp at hEq
 
 theorem equation_out_key_ne (value x : Atom) :
     morkSupportKey (equationOf value) ≠ morkSupportKey (outOf x) := by
@@ -2027,20 +1835,15 @@ theorem select_watcher {c : Config} {name : String} (nodup : MorkSupportNodup c.
   apply selectNextScheduled_eq_some_of_mem_of_strict_minimum
   · exact List.mem_filterMap.2 ⟨watcherWith name, member, extract_watcherWith name⟩
   · intro candidate candidateMember distinct
-    obtain ⟨candidateAtomMember, candidateExtracted⟩ := rawFact_atom candidateMember
+    obtain ⟨candAtom, candExt⟩ := rawFact_atom candidateMember
     change lexLt (totalMorkCompactKey (watcherWith name)) (totalMorkCompactKey candidate.atom) = true
     rw [totalKey_of_watcherKey isWatcher]
     cases watcherKey : keyOf watcherExec candidate.atom with
     | false => exact above candidate candidateMember watcherKey
     | true =>
-        exfalso
-        apply distinct
         simp only [keyOf, sameMorkSupportAtom, decide_eq_true_eq] at watcherKey isWatcher
-        have atomsEq := List.inj_on_of_nodup_map nodup candidateAtomMember member
-          (watcherKey.trans isWatcher.symm)
-        have := candidateExtracted
-        rw [atomsEq, extract_watcherWith] at this
-        exact (Option.some.inj this).symm
+        exact absurd (rawFact_eq_of_supportKey_eq nodup candAtom member candExt (extract_watcherWith name)
+          (watcherKey.trans isWatcher.symm)) distinct
 
 theorem inputVariables_watcher (name : String) :
     inputSpecVariables (MainlineInput.compat [gWith name]).coverage = [name] := by
@@ -2179,6 +1982,15 @@ theorem tau_outcome (profile : BuildProfile) (prims : Primitives) (valueName : S
     obtain ⟨y1, rfl⟩ := watcherKey_inversion w1Key
     have sel1 := select_watcher rel.watcherTwin.nodupLeft w1Member w1Key aboveWith
     have live1 := erase_eq_proj w1Key c1.1
+    have spuriousOf (hNonEmpty : watcherRows y1 c1.1 ≠ []) : TauOutcome profile prims valueName c1 c2 := by
+      obtain ⟨row, rowMember⟩ := List.exists_mem_of_ne_nil _ hNonEmpty
+      obtain ⟨after, step, atom, atomMember, keyEq⟩ := step_watcher_row profile prims c1 y1 sel1 rowMember
+      have spaceFree : ∀ atom ∈ morkEraseSupport c1.1 (watcherWith y1),
+          keyOf (equationOf (.symbol valueName)) atom = false → SymbolFree valueName atom := fun atom m notEq => by
+        rw [live1, rel.watcherTwin.agree] at m
+        exact freshWithout atom (mem_of_mem_proj m) notEq
+      obtain ⟨x, instanceEq, notReport⟩ := reportFree spaceFree rowMember
+      exact TauOutcome.spurious after x step ⟨atom, atomMember, instanceEq ▸ keyEq⟩ notReport
     by_cases withoutW : morkSupportContains c2.1 watcherExec = true
     · -- Both runs have a watcher.
       obtain ⟨w2, w2Member, w2Key⟩ := contains_witness withoutW
@@ -2187,52 +1999,31 @@ theorem tau_outcome (profile : BuildProfile) (prims : Primitives) (valueName : S
       have live2 := erase_eq_proj w2Key c2.1
       by_cases rows2 : watcherRows y2 c2.1 = []
       · by_cases rows1 : watcherRows y1 c1.1 = []
-        · apply TauOutcome.bothLeave (morkEraseSupport c2.1 (watcherWith y2), c2.2)
-          · rw [step_watcher_no_rows profile prims c1 y1 sel1 rows1, live1, rel.watcherTwin.agree, ← live2,
-              rel.watcherTwin.external]
-          · exact step_watcher_no_rows profile prims c2 y2 sel2 rows2
-        · obtain ⟨row, rowMember⟩ := List.exists_mem_of_ne_nil _ rows1
-          obtain ⟨after, step, atom, atomMember, keyEq⟩ := step_watcher_row profile prims c1 y1 sel1 rowMember
-          have spaceFree : ∀ atom ∈ morkEraseSupport c1.1 (watcherWith y1),
-              keyOf (equationOf (.symbol valueName)) atom = false → SymbolFree valueName atom := by
-            intro atom member notEq
-            rw [live1, rel.watcherTwin.agree] at member
-            exact freshWithout atom (mem_of_mem_proj member) notEq
-          obtain ⟨x, instanceEq, notReport⟩ := reportFree spaceFree rowMember
-          rw [instanceEq] at keyEq
-          exact TauOutcome.spurious after x step ⟨atom, atomMember, keyEq⟩ notReport
+        · exact TauOutcome.bothLeave (morkEraseSupport c2.1 (watcherWith y2), c2.2)
+            (by rw [step_watcher_no_rows profile prims c1 y1 sel1 rows1, live1, rel.watcherTwin.agree, ← live2,
+              rel.watcherTwin.external])
+            (step_watcher_no_rows profile prims c2 y2 sel2 rows2)
+        · exact spuriousOf rows1
       · obtain ⟨row, rowMember⟩ := List.exists_mem_of_ne_nil _ rows2
         obtain ⟨after, step, atom, atomMember, keyEq⟩ := step_watcher_row profile prims c2 y2 sel2 rowMember
         obtain ⟨x, instanceEq⟩ := reportAny rowMember
-        rw [instanceEq] at keyEq
-        exact TauOutcome.freeReports after x step ⟨atom, atomMember, keyEq⟩
+        exact TauOutcome.freeReports after x step ⟨atom, atomMember, instanceEq ▸ keyEq⟩
     · -- Only the run with the watcher has one.
       have absent : morkSupportContains c2.1 watcherExec = false := by simpa using withoutW
       have projWithout := proj_self_of_absent absent
       by_cases rows1 : watcherRows y1 c1.1 = []
-      · apply TauOutcome.withLeaves
-        rw [step_watcher_no_rows profile prims c1 y1 sel1 rows1, live1, rel.watcherTwin.agree, projWithout,
-          rel.watcherTwin.external]
-      · obtain ⟨row, rowMember⟩ := List.exists_mem_of_ne_nil _ rows1
-        obtain ⟨after, step, atom, atomMember, keyEq⟩ := step_watcher_row profile prims c1 y1 sel1 rowMember
-        have spaceFree : ∀ atom ∈ morkEraseSupport c1.1 (watcherWith y1),
-            keyOf (equationOf (.symbol valueName)) atom = false → SymbolFree valueName atom := by
-          intro atom member notEq
-          rw [live1, rel.watcherTwin.agree, projWithout] at member
-          exact freshWithout atom member notEq
-        obtain ⟨x, instanceEq, notReport⟩ := reportFree spaceFree rowMember
-        rw [instanceEq] at keyEq
-        exact TauOutcome.spurious after x step ⟨atom, atomMember, keyEq⟩ notReport
+      · exact TauOutcome.withLeaves (by
+          rw [step_watcher_no_rows profile prims c1 y1 sel1 rows1, live1, rel.watcherTwin.agree, projWithout,
+            rel.watcherTwin.external])
+      · exact spuriousOf rows1
   · -- No watcher remains.
     have absent1 : morkSupportContains c1.1 watcherExec = false := by simpa using withW
     have absent2 : morkSupportContains c2.1 watcherExec = false := by
       cases present : morkSupportContains c2.1 watcherExec with
       | false => rfl
       | true => exact absurd (rel.watcherMono present) withW
-    apply TauOutcome.same
-    have spaces : c1.1 = c2.1 := by
-      rw [← proj_self_of_absent absent1, rel.watcherTwin.agree, proj_self_of_absent absent2]
-    exact Prod.ext spaces rel.watcherTwin.external
+    exact TauOutcome.same (Prod.ext (by rw [← proj_self_of_absent absent1, rel.watcherTwin.agree,
+      proj_self_of_absent absent2]) rel.watcherTwin.external)
 
 /-! ## Reports -/
 
@@ -2258,15 +2049,11 @@ theorem out_not_watcherKey {x atom : Atom} (keyEq : morkSupportKey atom = morkSu
 theorem reports_twin {c1 c2 : Config} (twin : Twin watcherExec c1 c2) (x : Atom) :
     (∃ atom ∈ c1.1, morkSupportKey atom = morkSupportKey (outOf x)) ↔
       ∃ atom ∈ c2.1, morkSupportKey atom = morkSupportKey (outOf x) := by
-  constructor
-  · rintro ⟨atom, member, keyEq⟩
-    have inProj := mem_proj_of_mem member (out_not_watcherKey keyEq)
-    rw [twin.agree] at inProj
-    exact ⟨atom, mem_of_mem_proj inProj, keyEq⟩
-  · rintro ⟨atom, member, keyEq⟩
-    have inProj := mem_proj_of_mem member (out_not_watcherKey keyEq)
-    rw [← twin.agree] at inProj
-    exact ⟨atom, mem_of_mem_proj inProj, keyEq⟩
+  have mp {a b : Config} (h : proj (keyOf watcherExec) a.1 = proj (keyOf watcherExec) b.1) :
+      (∃ atom ∈ a.1, morkSupportKey atom = morkSupportKey (outOf x)) →
+        ∃ atom ∈ b.1, morkSupportKey atom = morkSupportKey (outOf x) := fun ⟨atom, m, hk⟩ =>
+    ⟨atom, mem_of_mem_proj (h ▸ mem_proj_of_mem m (out_not_watcherKey hk)), hk⟩
+  exact ⟨mp twin.agree, mp twin.agree.symm⟩
 
 theorem runN_add (profile : BuildProfile) (prims : Primitives) :
     ∀ (first second : ℕ) (c : Config),
@@ -2336,6 +2123,39 @@ theorem start_rel (external : ExternalState) (expansion : List Atom) (value : At
 
 /-! ## The target: both contexts report alike, or one of them misreports -/
 
+/-- Two runs that stay watcher-twins before step `k₁`/`k₂` and reach the same
+optional configuration at `(k₁, k₂)` report the exact same keys. -/
+private theorem reportsKey_iff_of_twins_and_join {profile : BuildProfile} {prims : Primitives}
+    {r1 r2 : Config} {τ d₁ d₂ : ℕ}
+    (twins : ∀ n < τ + d₁, n < τ + d₂ → ∃ c1 c2,
+      runN profile prims n r1 = some c1 ∧ runN profile prims n r2 = some c2 ∧ Twin watcherExec c1 c2)
+    (extra1 : ∀ n, τ + d₂ ≤ n → n < τ + d₁ → ∃ m c1 c2,
+      runN profile prims n r1 = some c1 ∧ runN profile prims m r2 = some c2 ∧ Twin watcherExec c1 c2)
+    (extra2 : ∀ n, τ + d₁ ≤ n → n < τ + d₂ → ∃ m c1 c2,
+      runN profile prims m r1 = some c1 ∧ runN profile prims n r2 = some c2 ∧ Twin watcherExec c1 c2)
+    (join : runN profile prims (τ + d₁) r1 = runN profile prims (τ + d₂) r2) (x : Atom) :
+    ReportsKey profile prims r1 x ↔ ReportsKey profile prims r2 x := by
+  have dir {a b : Config} {ka kb : ℕ}
+      (ht : ∀ n < ka, n < kb → ∃ c1 c2, runN profile prims n a = some c1 ∧ runN profile prims n b = some c2 ∧ Twin watcherExec c1 c2)
+      (he : ∀ n, kb ≤ n → n < ka → ∃ m c1 c2, runN profile prims n a = some c1 ∧ runN profile prims m b = some c2 ∧ Twin watcherExec c1 c2)
+      (hj : runN profile prims ka a = runN profile prims kb b) :
+      ReportsKey profile prims a x → ReportsKey profile prims b x := by
+    rintro ⟨n, c, run, rep⟩
+    by_cases h1 : n < ka
+    · by_cases h2 : n < kb
+      · obtain ⟨c1, c2, run1, run2, tw⟩ := ht n h1 h2
+        rw [run] at run1; cases run1; exact ⟨n, c2, run2, (reports_twin tw x).1 rep⟩
+      · obtain ⟨m, c1, c2, run1, run2, tw⟩ := he n (by omega) h1
+        rw [run] at run1; cases run1; exact ⟨m, c2, run2, (reports_twin tw x).1 rep⟩
+    · refine ⟨kb + (n - ka), c, ?_, rep⟩
+      rw [runN_add, ← hj, ← runN_add, show ka + (n - ka) = n by omega]; exact run
+  exact ⟨dir twins extra1 join,
+    dir (fun n h2 h1 => let ⟨c1, c2, r1, r2, tw⟩ := twins n h1 h2
+          ⟨c2, c1, r2, r1, ⟨tw.agree.symm, tw.external.symm, tw.nodupRight, tw.nodupLeft⟩⟩)
+        (fun n h1 h2 => let ⟨m, c1, c2, r1, r2, tw⟩ := extra2 n h1 h2
+          ⟨m, c2, c1, r2, r1, ⟨tw.agree.symm, tw.external.symm, tw.nodupRight, tw.nodupLeft⟩⟩)
+        join.symm⟩
+
 /-- **For every expansion of the caller there is a value for which the run with the watcher and
 the run without it report alike, or the run with it reports something other than `(out N)`, or
 the run without it reports at all.** -/
@@ -2349,190 +2169,81 @@ theorem target_alternatives (profile : BuildProfile) (prims : Primitives) (exter
         ∃ x, ReportsKey profile prims (withoutStart external expansion (.symbol valueName)) x) := by
   classical
   let own := ownStart external expansion
+  have twinAt (v : Atom) (n : ℕ) {c0 : Config} (run0 : runN profile prims n own = some c0)
+      (hBelow : ∀ k < n, ∀ ck, runN profile prims k own = some ck → Below ck) :
+      ∃ c1 c2, runN profile prims n (withStart external expansion v) = some c1 ∧
+        runN profile prims n (withoutStart external expansion v) = some c2 ∧ Twin watcherExec c1 c2 := by
+    obtain ⟨c1, c2, r1, r2, rel⟩ := phase_simulation profile prims v n own _ _ c0 (start_rel external expansion v) run0 hBelow
+    exact ⟨c1, c2, r1, r2, rel.watcherTwin⟩
   by_cases forever : ∀ n, ∃ c, runN profile prims n own = some c ∧ Below c
   · -- The watcher never fires: the two runs agree at every step.
     refine ⟨"v", by decide, Or.inl fun x => ?_⟩
-    have atStep : ∀ n, ∃ c1 c2, runN profile prims n (withStart external expansion (.symbol "v")) = some c1 ∧
-        runN profile prims n (withoutStart external expansion (.symbol "v")) = some c2 ∧
-        Twin watcherExec c1 c2 := by
-      intro n
-      obtain ⟨c0, run0, _⟩ := forever n
-      obtain ⟨c1, c2, run1, run2, rel⟩ := phase_simulation profile prims (.symbol "v") n own _ _ c0
-        (start_rel external expansion (.symbol "v")) run0
-        (fun k _ ck runK => by obtain ⟨c, runC, below⟩ := forever k; rw [runK] at runC; cases runC; exact below)
-      exact ⟨c1, c2, run1, run2, rel.watcherTwin⟩
-    constructor
-    · rintro ⟨n, c, run, reported⟩
-      obtain ⟨c1, c2, run1, run2, twin⟩ := atStep n
-      rw [run] at run1; cases run1
-      exact ⟨n, c2, run2, (reports_twin twin x).1 reported⟩
-    · rintro ⟨n, c, run, reported⟩
-      obtain ⟨c1, c2, run1, run2, twin⟩ := atStep n
-      rw [run] at run2; cases run2
-      exact ⟨n, c1, run1, (reports_twin twin x).2 reported⟩
+    have atStep (n : ℕ) := let ⟨c0, run0, _⟩ := forever n
+      twinAt (.symbol "v") n run0 fun k _ ck rk => by obtain ⟨c, rc, b⟩ := forever k; rw [rk] at rc; cases rc; exact b
+    exact ⟨fun ⟨n, c, run, rep⟩ => let ⟨_, c2, r1, r2, tw⟩ := atStep n; by rw [run] at r1; cases r1; exact ⟨n, c2, r2, (reports_twin tw x).1 rep⟩,
+      fun ⟨n, c, run, rep⟩ => let ⟨c1, _, r1, r2, tw⟩ := atStep n; by rw [run] at r2; cases r2; exact ⟨n, c1, r1, (reports_twin tw x).2 rep⟩⟩
   · -- The phase ends at the least step where the own run stops being below the watcher.
     push Not at forever
     let τ := Nat.find forever
     have τSpec := Nat.find_spec forever
-    have τMin : ∀ k < τ, ∃ c, runN profile prims k own = some c ∧ Below c := by
-      intro k lt
-      have := Nat.find_min forever lt
-      push Not at this
-      exact this
-    have belowBefore : ∀ k < τ, ∀ ck, runN profile prims k own = some ck → Below ck := by
-      intro k lt ck runK
-      obtain ⟨c, runC, below⟩ := τMin k lt
-      rw [runK] at runC; cases runC; exact below
+    have τMin : ∀ k < τ, ∃ c, runN profile prims k own = some c ∧ Below c := fun k lt => by
+      have h := Nat.find_min forever lt; push Not at h; exact h
+    have belowBefore : ∀ k < τ, ∀ ck, runN profile prims k own = some ck → Below ck := fun k lt ck rk => by
+      obtain ⟨c, rc, b⟩ := τMin k lt; rw [rk] at rc; cases rc; exact b
+    have twinsBefore (v : Atom) (n : ℕ) (lt : n < τ) :=
+      let ⟨c0, run0, _⟩ := τMin n lt
+      twinAt v n run0 fun k lk => belowBefore k (by omega)
     cases ownAt : runN profile prims τ own with
     | none =>
         -- The own run aborted while still below the watcher; the others abort with it.
         refine ⟨"v", by decide, Or.inl fun x => ?_⟩
         have τPos : 0 < τ := by
-          rcases Nat.eq_zero_or_pos τ with zero | pos
-          · have := ownAt; rw [zero] at this; simp [runN] at this
-          · exact pos
+          rcases Nat.eq_zero_or_pos τ with h0 | hp
+          · simp [h0, runN] at ownAt
+          · exact hp
         obtain ⟨τ', τEq⟩ : ∃ τ', τ = τ' + 1 := ⟨τ - 1, by omega⟩
         obtain ⟨c', run', below'⟩ := τMin τ' (by omega)
         obtain ⟨c1', c2', run1', run2', rel'⟩ := phase_simulation profile prims (.symbol "v") τ' own _ _ c'
-          (start_rel external expansion (.symbol "v")) run' (fun k lt ck runK => belowBefore k (by omega) ck runK)
-        have stopped : runN profile prims τ (withStart external expansion (.symbol "v")) = none ∧
-            runN profile prims τ (withoutStart external expansion (.symbol "v")) = none := by
+          (start_rel external expansion (.symbol "v")) run' (fun k lt => belowBefore k (by omega))
+        have joinNone : runN profile prims (τ + 0) (withStart external expansion (.symbol "v")) =
+            runN profile prims (τ + 0) (withoutStart external expansion (.symbol "v")) := by
           rcases phase_step profile prims (.symbol "v") rel' below' with
-            ⟨fault, _, abort1, abort2⟩ | ⟨own'', _, _, stepOwn, _, _, _⟩
-          · rw [τEq, runN_add, runN_add, run1', run2']
-            simp [runN, abort1, abort2]
-          · exfalso
-            rw [τEq, runN_add, run'] at ownAt
-            simp [runN, stepOwn] at ownAt
-        have atStep : ∀ n, n < τ → ∃ c1 c2, runN profile prims n (withStart external expansion (.symbol "v")) = some c1 ∧
-            runN profile prims n (withoutStart external expansion (.symbol "v")) = some c2 ∧ Twin watcherExec c1 c2 := by
-          intro n lt
-          obtain ⟨c0, run0, _⟩ := τMin n lt
-          obtain ⟨c1, c2, run1, run2, rel⟩ := phase_simulation profile prims (.symbol "v") n own _ _ c0
-            (start_rel external expansion (.symbol "v")) run0 (fun k lt' ck runK => belowBefore k (by omega) ck runK)
-          exact ⟨c1, c2, run1, run2, rel.watcherTwin⟩
-        constructor
-        · rintro ⟨n, c, run, reported⟩
-          by_cases lt : n < τ
-          · obtain ⟨c1, c2, run1, run2, twin⟩ := atStep n lt
-            rw [run] at run1; cases run1
-            exact ⟨n, c2, run2, (reports_twin twin x).1 reported⟩
-          · have := runN_none_add stopped.1 (n - τ)
-            rw [show τ + (n - τ) = n by omega, run] at this
-            cases this
-        · rintro ⟨n, c, run, reported⟩
-          by_cases lt : n < τ
-          · obtain ⟨c1, c2, run1, run2, twin⟩ := atStep n lt
-            rw [run] at run2; cases run2
-            exact ⟨n, c1, run1, (reports_twin twin x).2 reported⟩
-          · have := runN_none_add stopped.2 (n - τ)
-            rw [show τ + (n - τ) = n by omega, run] at this
-            cases this
+            ⟨_, _, abort1, abort2⟩ | ⟨_, _, _, stepOwn, _, _, _⟩
+          · simp [τEq, runN_add, run1', run2', runN, abort1, abort2]
+          · rw [τEq, runN_add, run'] at ownAt; simp [runN, stepOwn] at ownAt
+        exact reportsKey_iff_of_twins_and_join (τ := τ) (d₁ := 0) (d₂ := 0)
+          (fun n h _ => twinsBefore (.symbol "v") n h) (fun _ h1 h2 => by omega) (fun _ h1 h2 => by omega) joinNone x
     | some c0 =>
         have notBelow : ¬ Below c0 := fun below => τSpec c0 ownAt below
         let valueName := freshSymbolFor c0.1
         refine ⟨valueName, freshSymbol_ne_g c0.1, ?_⟩
         obtain ⟨c1, c2, run1, run2, rel⟩ := phase_simulation profile prims (.symbol valueName) τ own _ _ c0
           (start_rel external expansion (.symbol valueName)) ownAt belowBefore
-        have before : ∀ n, n < τ → ∃ c1 c2,
-            runN profile prims n (withStart external expansion (.symbol valueName)) = some c1 ∧
-            runN profile prims n (withoutStart external expansion (.symbol valueName)) = some c2 ∧
-            Twin watcherExec c1 c2 := by
-          intro n lt
-          obtain ⟨c0', run0, _⟩ := τMin n lt
-          obtain ⟨c1', c2', run1', run2', rel'⟩ := phase_simulation profile prims (.symbol valueName) n own _ _ c0'
-            (start_rel external expansion (.symbol valueName)) run0 (fun k lt' ck runK => belowBefore k (by omega) ck runK)
-          exact ⟨c1', c2', run1', run2', rel'.watcherTwin⟩
-        -- Shorthands for the two runs.
-        set withRun := withStart external expansion (.symbol valueName)
-        set withoutRun := withoutStart external expansion (.symbol valueName)
+        have twinsV := twinsBefore (.symbol valueName)
+        have twinsLe (n : ℕ) (h : n < τ + 1) : ∃ c1' c2',
+            runN profile prims n (withStart external expansion (.symbol valueName)) = some c1' ∧
+            runN profile prims n (withoutStart external expansion (.symbol valueName)) = some c2' ∧
+            Twin watcherExec c1' c2' := by
+          by_cases lt : n < τ
+          · exact twinsV n lt
+          · obtain rfl : n = τ := by omega
+            exact ⟨c1, c2, run1, run2, rel.watcherTwin⟩
         rcases tau_outcome profile prims valueName rel notBelow
-            (fun atom member => freshSymbol_not_occurs member) (freshSymbol_ne_g c0.1) with
+            (fun _ m => freshSymbol_not_occurs m) (freshSymbol_ne_g c0.1) with
           same | ⟨after, step1, step2⟩ | step1 | ⟨after, x, step1, reported, notReport⟩ | ⟨after, x, step2, reported⟩
-        · -- The runs coincide from the end of the phase.
-          refine Or.inl fun x => ⟨?_, ?_⟩
-          · rintro ⟨n, c, run, reported⟩
-            by_cases lt : n < τ
-            · obtain ⟨c1', c2', run1', run2', twin⟩ := before n lt
-              rw [run] at run1'; cases run1'
-              exact ⟨n, c2', run2', (reports_twin twin x).1 reported⟩
-            · refine ⟨n, c, ?_, reported⟩
-              rw [show n = τ + (n - τ) by omega, runN_add, run2, ← same]
-              rw [show n = τ + (n - τ) by omega, runN_add, run1] at run
-              exact run
-          · rintro ⟨n, c, run, reported⟩
-            by_cases lt : n < τ
-            · obtain ⟨c1', c2', run1', run2', twin⟩ := before n lt
-              rw [run] at run2'; cases run2'
-              exact ⟨n, c1', run1', (reports_twin twin x).2 reported⟩
-            · refine ⟨n, c, ?_, reported⟩
-              rw [show n = τ + (n - τ) by omega, runN_add, run1, same]
-              rw [show n = τ + (n - τ) by omega, runN_add, run2] at run
-              exact run
-        · -- Both watchers fire without rows.
-          refine Or.inl fun x => ⟨?_, ?_⟩
-          · rintro ⟨n, c, run, reported⟩
-            by_cases lt : n < τ
-            · obtain ⟨c1', c2', run1', run2', twin⟩ := before n lt
-              rw [run] at run1'; cases run1'
-              exact ⟨n, c2', run2', (reports_twin twin x).1 reported⟩
-            · by_cases atTau : n = τ
-              · subst atTau
-                rw [run1] at run; cases run
-                exact ⟨τ, c2, run2, (reports_twin rel.watcherTwin x).1 reported⟩
-              · refine ⟨n, c, ?_, reported⟩
-                rw [show n = τ + 1 + (n - τ - 1) by omega, runN_add, runN_add, run2]
-                rw [show n = τ + 1 + (n - τ - 1) by omega, runN_add, runN_add, run1] at run
-                simp only [Option.bind_some, runN, step1, step2] at run ⊢
-                exact run
-          · rintro ⟨n, c, run, reported⟩
-            by_cases lt : n < τ
-            · obtain ⟨c1', c2', run1', run2', twin⟩ := before n lt
-              rw [run] at run2'; cases run2'
-              exact ⟨n, c1', run1', (reports_twin twin x).2 reported⟩
-            · by_cases atTau : n = τ
-              · subst atTau
-                rw [run2] at run; cases run
-                exact ⟨τ, c1, run1, (reports_twin rel.watcherTwin x).2 reported⟩
-              · refine ⟨n, c, ?_, reported⟩
-                rw [show n = τ + 1 + (n - τ - 1) by omega, runN_add, runN_add, run1]
-                rw [show n = τ + 1 + (n - τ - 1) by omega, runN_add, runN_add, run2] at run
-                simp only [Option.bind_some, runN, step1, step2] at run ⊢
-                exact run
-        · -- Only the run with the watcher has one; it becomes the other run one step later.
-          refine Or.inl fun x => ⟨?_, ?_⟩
-          · rintro ⟨n, c, run, reported⟩
-            by_cases lt : n < τ
-            · obtain ⟨c1', c2', run1', run2', twin⟩ := before n lt
-              rw [run] at run1'; cases run1'
-              exact ⟨n, c2', run2', (reports_twin twin x).1 reported⟩
-            · by_cases atTau : n = τ
-              · subst atTau
-                rw [run1] at run; cases run
-                exact ⟨τ, c2, run2, (reports_twin rel.watcherTwin x).1 reported⟩
-              · refine ⟨n - 1, c, ?_, reported⟩
-                rw [show n - 1 = τ + (n - τ - 1) by omega, runN_add, run2]
-                rw [show n = τ + 1 + (n - τ - 1) by omega, runN_add, runN_add, run1] at run
-                simp only [Option.bind_some, runN, step1] at run
-                exact run
-          · rintro ⟨n, c, run, reported⟩
-            by_cases lt : n < τ
-            · obtain ⟨c1', c2', run1', run2', twin⟩ := before n lt
-              rw [run] at run2'; cases run2'
-              exact ⟨n, c1', run1', (reports_twin twin x).2 reported⟩
-            · refine ⟨n + 1, c, ?_, reported⟩
-              rw [show n + 1 = τ + 1 + (n - τ) by omega, runN_add, runN_add, run1]
-              rw [show n = τ + (n - τ) by omega, runN_add, run2] at run
-              simp only [Option.bind_some, runN, step1]
-              exact run
-        · -- The watcher reports something other than `(out N)`.
-          refine Or.inr (Or.inl ⟨x, ⟨τ + 1, (after, c1.2), ?_, reported⟩, notReport⟩)
-          rw [runN_add, run1]
-          simp [runN, step1]
-        · -- The run without the watcher reports.
-          refine Or.inr (Or.inr ⟨x, τ + 1, (after, c2.2), ?_, reported⟩)
-          rw [runN_add, run2]
-          simp [runN, step2]
+        · exact Or.inl (reportsKey_iff_of_twins_and_join (τ := τ) (d₁ := 0) (d₂ := 0)
+            (fun n h _ => twinsV n h) (fun _ h1 h2 => by omega) (fun _ h1 h2 => by omega)
+            (by rw [Nat.add_zero, run1, run2, same]))
+        · exact Or.inl (reportsKey_iff_of_twins_and_join (τ := τ) (d₁ := 1) (d₂ := 1)
+            (fun n h _ => twinsLe n h) (fun _ h1 h2 => by omega) (fun _ h1 h2 => by omega)
+            (by rw [runN_add, runN_add, run1, run2]; simp [runN, step1, step2]))
+        · exact Or.inl (reportsKey_iff_of_twins_and_join (τ := τ) (d₁ := 1) (d₂ := 0)
+            (fun n _ h => twinsV n h)
+            (fun n h1 h2 => (show n = τ by omega) ▸ ⟨τ, c1, c2, run1, run2, rel.watcherTwin⟩)
+            (fun _ h1 h2 => by omega)
+            (by rw [runN_add, run1]; simpa [runN, step1] using run2.symm))
+        · exact Or.inr (Or.inl ⟨x, ⟨τ + 1, (after, c1.2), by rw [runN_add, run1]; simp [runN, step1], reported⟩, notReport⟩)
+        · exact Or.inr (Or.inr ⟨x, τ + 1, (after, c2.2), by rw [runN_add, run2]; simp [runN, step2], reported⟩)
 
 /-! ## The extension on the window -/
 
@@ -2613,6 +2324,14 @@ theorem insert_absent {space : List Atom} {atom : Atom}
     List.find?_eq_none.2 fun other member => by simp [absent other member]
   simp [morkInsertSupport, morkSupportContains, morkSupportFind?, none]
 
+private theorem erase_append_self {context : List Atom} {atom : Atom}
+    (absent : ∀ other ∈ context, sameMorkSupportAtom other atom = false) :
+    morkEraseSupport (context ++ [atom]) atom = context := by
+  have hSelf : sameMorkSupportAtom atom atom = true := by simp [sameMorkSupportAtom]
+  simp only [morkEraseSupport, List.filter_append, List.filter_cons, List.filter_nil,
+    hSelf, Bool.not_true, Bool.false_eq_true, if_false, List.append_nil]
+  exact List.filter_eq_self.2 fun other m => by simp [absent other m]
+
 theorem caller_fires {table : ProviderTable} (noF : table "f" = none) (prims : Primitives)
     (external : ExternalState) (context : List Atom) (value : Atom)
     (contextEquations : equationResults (context ++ [commaCaller]) (.symbol "f") (.symbol "a") = [value])
@@ -2620,14 +2339,11 @@ theorem caller_fires {table : ProviderTable} (noF : table "f" = none) (prims : P
     (notG : ∀ atom ∈ context, sameMorkSupportAtom atom (gOf value) = false) :
     fireCalling prims table external (context ++ [commaCaller]) callerDirective =
       .ok (context ++ [gOf value], external) := by
-  have live : morkEraseSupport (context ++ [commaCaller]) commaCaller = context := by
-    simp only [morkEraseSupport, List.filter_append, List.filter_cons, List.filter_nil, same_caller_self]
-    simp only [Bool.not_true, Bool.false_eq_true, if_false, List.append_nil]
-    exact List.filter_eq_self.2 fun atom member => by simp [notCaller atom member]
-  have read : morkInsertSupport context commaCaller = context ++ [commaCaller] := insert_absent notCaller
-  have gInsert : morkInsertSupport context (gOf value) = context ++ [gOf value] := insert_absent notG
+  have live := erase_append_self notCaller
+  have read := insert_absent notCaller
+  have gInsert := insert_absent notG
   have rowNil : inputRow (inputSpecVariables (CallingInput.compat []).coverage) [] = [] := rfl
-  have covered : ∀ value : Atom, ruleTemplateCovered (CallingInput.compat []).coverage [("r", value)]
+  have covered : ∀ v : Atom, ruleTemplateCovered (CallingInput.compat []).coverage [("r", v)]
       (.expression [.symbol "g", .var "r"]) = true := fun _ => rfl
   have instance_g : applySubst [("r", value)] (.expression [.symbol "g", .var "r"]) = gOf value := by
     simp [applySubst, applySubst.applySubstList, Subst.lookup, gOf]
@@ -2753,64 +2469,51 @@ theorem source_with_reports {table : ProviderTable} (noF : table "f" = none) (pr
     (prims : Primitives) (external : ExternalState) (valueName : String) (x : Atom) :
     SourceReportsKey profile prims table (withStart external [commaCaller] (.symbol valueName)) x ↔
       morkSupportKey (outOf x) = morkSupportKey (outOf (.symbol valueName)) := by
-  rw [start_with_source]
-  constructor
-  · rintro ⟨n, c, run, atom, member, keyEq⟩
+  rw [start_with_source]; constructor
+  · rintro ⟨n, c, run, _, member, keyEq⟩
     match n with
     | 0 =>
-        simp only [callingRunN, Option.some.injEq] at run
-        subst run
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-        rcases member with rfl | rfl | rfl
+        simp only [callingRunN, Option.some.injEq] at run; subst run
+        rcases by simpa using member with rfl | rfl | rfl
         · exact absurd keyEq (watcher_out_key_ne x)
         · exact absurd keyEq (equation_out_key_ne _ x)
         · exact absurd keyEq (caller_out_key_ne x)
     | 1 =>
-        simp only [callingRunN, source_step_caller_with noF, Option.some.injEq] at run
-        subst run
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-        rcases member with rfl | rfl | rfl
+        simp only [callingRunN, source_step_caller_with noF, Option.some.injEq] at run; subst run
+        rcases by simpa using member with rfl | rfl | rfl
         · exact absurd keyEq (watcher_out_key_ne x)
         · exact absurd keyEq (equation_out_key_ne _ x)
         · exact absurd keyEq (g_out_key_ne _ x)
     | 2 =>
-        simp only [callingRunN, source_step_caller_with noF, source_step_watcher, Option.some.injEq] at run
-        subst run
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-        rcases member with rfl | rfl | rfl
+        simp only [callingRunN, source_step_caller_with noF, source_step_watcher, Option.some.injEq] at run; subst run
+        rcases by simpa using member with rfl | rfl | rfl
         · exact absurd keyEq (equation_out_key_ne _ x)
         · exact absurd keyEq (g_out_key_ne _ x)
         · exact keyEq.symm
-    | n + 3 =>
-        simp [callingRunN, source_step_caller_with noF, source_step_watcher, source_quiescent_with] at run
+    | _ + 3 => simp [callingRunN, source_step_caller_with noF, source_step_watcher, source_quiescent_with] at run
   · intro keyEq
-    refine ⟨2, ([equationOf (.symbol valueName), gOf (.symbol valueName), outOf (.symbol valueName)], external),
-      ?_, outOf (.symbol valueName), by simp, keyEq.symm⟩
-    simp only [callingRunN, source_step_caller_with noF, source_step_watcher]
+    exact ⟨2, ([equationOf (.symbol valueName), gOf (.symbol valueName), outOf (.symbol valueName)], external),
+      by simp only [callingRunN, source_step_caller_with noF, source_step_watcher],
+      outOf (.symbol valueName), by simp, keyEq.symm⟩
 
 /-- **The extension without the watcher reports nothing.** -/
 theorem source_without_silent {table : ProviderTable} (noF : table "f" = none) (profile : BuildProfile)
     (prims : Primitives) (external : ExternalState) (valueName : String) (x : Atom) :
     ¬ SourceReportsKey profile prims table (withoutStart external [commaCaller] (.symbol valueName)) x := by
   rw [start_without_source]
-  rintro ⟨n, c, run, atom, member, keyEq⟩
+  rintro ⟨n, c, run, _, member, keyEq⟩
   match n with
   | 0 =>
-      simp only [callingRunN, Option.some.injEq] at run
-      subst run
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl
+      simp only [callingRunN, Option.some.injEq] at run; subst run
+      rcases by simpa using member with rfl | rfl
       · exact equation_out_key_ne _ x keyEq
       · exact caller_out_key_ne x keyEq
   | 1 =>
-      simp only [callingRunN, source_step_caller_without noF, Option.some.injEq] at run
-      subst run
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl
+      simp only [callingRunN, source_step_caller_without noF, Option.some.injEq] at run; subst run
+      rcases by simpa using member with rfl | rfl
       · exact equation_out_key_ne _ x keyEq
       · exact g_out_key_ne _ x keyEq
-  | n + 2 =>
-      simp [callingRunN, source_step_caller_without noF, source_quiescent_without] at run
+  | _ + 2 => simp [callingRunN, source_step_caller_without noF, source_quiescent_without] at run
 
 /-- **Synchronous call is not locally eliminable in the kernel.**  For every expansion of the
 caller, chosen without seeing the context, some value `N` makes the expansion report differently
@@ -2905,13 +2608,9 @@ theorem join_fires (prims : Primitives) (external : ExternalState) (context : Li
         ⟨joinCaller, .compat [.expression [.symbol "=", .expression [.symbol "f", .symbol "a"], .var "r"]],
           .sinks [.core (.add (.expression [.symbol "g", .var "r"]))]⟩ =
       .ok (context ++ [gOf (.symbol valueName)], external) := by
-  have live : morkEraseSupport (context ++ [joinCaller]) joinCaller = context := by
-    simp only [morkEraseSupport, List.filter_append, List.filter_cons, List.filter_nil, same_join_self]
-    simp only [Bool.not_true, Bool.false_eq_true, if_false, List.append_nil]
-    exact List.filter_eq_self.2 fun atom member => by simp [notJoin atom member]
-  have read : morkInsertSupport context joinCaller = context ++ [joinCaller] := insert_absent notJoin
-  have gInsert : morkInsertSupport context (gOf (.symbol valueName)) = context ++ [gOf (.symbol valueName)] :=
-    insert_absent notG
+  have live := erase_append_self notJoin
+  have read := insert_absent notJoin
+  have gInsert := insert_absent notG
   have stagedG : staged (MainlineInput.compat
       [.expression [.symbol "=", .expression [.symbol "f", .symbol "a"], .var "r"]]).coverage
       [[("r", .symbol valueName)]] (.expression [.symbol "g", .var "r"]) = [gOf (.symbol valueName)] := rfl
@@ -3009,13 +2708,10 @@ theorem raised_runs_with (profile : BuildProfile) (prims : Primitives) (external
     c = ([raisedWatcher, equationOf (.symbol valueName), joinCaller], external) ∨
       c = ([raisedWatcher, equationOf (.symbol valueName), gOf (.symbol valueName)], external) ∨
       c = ([equationOf (.symbol valueName), gOf (.symbol valueName), outOf (.symbol valueName)], external) := by
-  rcases n with _ | _ | _ | n
-  · simp only [runN, Option.some.injEq] at run
-    exact Or.inl run.symm
-  · simp only [runN, raised_step_join_with, Option.some.injEq] at run
-    exact Or.inr (Or.inl run.symm)
-  · simp only [runN, raised_step_join_with, raised_step_watcher, Option.some.injEq] at run
-    exact Or.inr (Or.inr run.symm)
+  rcases n with _ | _ | _ | _
+  · simp only [runN, Option.some.injEq] at run; exact Or.inl run.symm
+  · simp only [runN, raised_step_join_with, Option.some.injEq] at run; exact Or.inr (Or.inl run.symm)
+  · simp only [runN, raised_step_join_with, raised_step_watcher, Option.some.injEq] at run; exact Or.inr (Or.inr run.symm)
   · simp [runN, raised_step_join_with, raised_step_watcher, raised_quiescent_with] at run
 
 /-- The configurations the relocated run without the watcher reaches. -/
@@ -3024,52 +2720,43 @@ theorem raised_runs_without (profile : BuildProfile) (prims : Primitives) (exter
     (run : runN profile prims n ([equationOf (.symbol valueName), joinCaller], external) = some c) :
     c = ([equationOf (.symbol valueName), joinCaller], external) ∨
       c = ([equationOf (.symbol valueName), gOf (.symbol valueName)], external) := by
-  rcases n with _ | _ | n
-  · simp only [runN, Option.some.injEq] at run
-    exact Or.inl run.symm
-  · simp only [runN, raised_step_join_without, Option.some.injEq] at run
-    exact Or.inr run.symm
+  rcases n with _ | _ | _
+  · simp only [runN, Option.some.injEq] at run; exact Or.inl run.symm
+  · simp only [runN, raised_step_join_without, Option.some.injEq] at run; exact Or.inr run.symm
   · simp [runN, raised_step_join_without, raised_quiescent_without] at run
 
 theorem raised_with_reports (profile : BuildProfile) (prims : Primitives) (external : ExternalState)
     (valueName : String) (x : Atom) :
     ReportsKey profile prims (raisedWithStart external (.symbol valueName)) x ↔
       morkSupportKey (outOf x) = morkSupportKey (outOf (.symbol valueName)) := by
-  rw [raised_start_with]
-  constructor
-  · rintro ⟨n, c, run, atom, member, keyEq⟩
+  rw [raised_start_with]; constructor
+  · rintro ⟨n, c, run, _, member, keyEq⟩
     rcases raised_runs_with profile prims external valueName n c run with rfl | rfl | rfl <;>
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-    · rcases member with rfl | rfl | rfl
-      · exact absurd keyEq (raised_out_key_ne x)
-      · exact absurd keyEq (equation_out_key_ne _ x)
-      · exact absurd keyEq (join_out_key_ne x)
-    · rcases member with rfl | rfl | rfl
-      · exact absurd keyEq (raised_out_key_ne x)
-      · exact absurd keyEq (equation_out_key_ne _ x)
-      · exact absurd keyEq (g_out_key_ne _ x)
-    · rcases member with rfl | rfl | rfl
-      · exact absurd keyEq (equation_out_key_ne _ x)
-      · exact absurd keyEq (g_out_key_ne _ x)
-      · exact keyEq.symm
+      rcases by simpa using member with rfl | rfl | rfl
+    · exact absurd keyEq (raised_out_key_ne x)
+    · exact absurd keyEq (equation_out_key_ne _ x)
+    · exact absurd keyEq (join_out_key_ne x)
+    · exact absurd keyEq (raised_out_key_ne x)
+    · exact absurd keyEq (equation_out_key_ne _ x)
+    · exact absurd keyEq (g_out_key_ne _ x)
+    · exact absurd keyEq (equation_out_key_ne _ x)
+    · exact absurd keyEq (g_out_key_ne _ x)
+    · exact keyEq.symm
   · intro keyEq
-    refine ⟨2, ([equationOf (.symbol valueName), gOf (.symbol valueName), outOf (.symbol valueName)], external),
-      ?_, outOf (.symbol valueName), by simp, keyEq.symm⟩
-    simp only [runN, raised_step_join_with, raised_step_watcher]
+    exact ⟨2, ([equationOf (.symbol valueName), gOf (.symbol valueName), outOf (.symbol valueName)], external),
+      by simp only [runN, raised_step_join_with, raised_step_watcher], outOf (.symbol valueName), by simp, keyEq.symm⟩
 
 theorem raised_without_silent (profile : BuildProfile) (prims : Primitives) (external : ExternalState)
     (valueName : String) (x : Atom) :
     ¬ ReportsKey profile prims (raisedWithoutStart external (.symbol valueName)) x := by
   rw [raised_start_without]
-  rintro ⟨n, c, run, atom, member, keyEq⟩
+  rintro ⟨n, c, run, _, member, keyEq⟩
   rcases raised_runs_without profile prims external valueName n c run with rfl | rfl <;>
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-  · rcases member with rfl | rfl
-    · exact equation_out_key_ne _ x keyEq
-    · exact join_out_key_ne x keyEq
-  · rcases member with rfl | rfl
-    · exact equation_out_key_ne _ x keyEq
-    · exact g_out_key_ne _ x keyEq
+    rcases by simpa using member with rfl | rfl
+  · exact equation_out_key_ne _ x keyEq
+  · exact join_out_key_ne x keyEq
+  · exact equation_out_key_ne _ x keyEq
+  · exact g_out_key_ne _ x keyEq
 
 /-- **Relocation closes the window.**  The translation that moves every executable of the
 context one level up, to `(s L)`, and turns the caller into a join with the equation of `f`

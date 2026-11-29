@@ -75,6 +75,14 @@ consuming different copies of one atom overlap here although they commute.
 Without commutativity the reading fails: a rule replacing a contiguous block of
 a sequence is not determined by multiplicities at all
 (`listRule_not_read_by_kinds`).
+
+### References
+- P. W. O'Hearn, J. C. Reynolds, and H. Yang, *Local reasoning about programs that
+  alter data structures*, CSL 2001, LNCS 2142:1–19 (frame rule and footprint semantics).
+- C. Calcagno, P. W. O'Hearn, and H. Yang, *Local action and abstract separation logic*,
+  LICS 2007, pp. 366–378 (separation algebras and local actions).
+- A. Mazurkiewicz, *Trace theory*, Advances in Petri Nets 1986, LNCS 255:279–324
+  (independence relations and trace equivalence).
 -/
 
 namespace Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.FootprintedSpaceTransactions
@@ -111,78 +119,6 @@ structure Footprinted [DecidableEq Location]
         relation framedSource framedTarget ∧
         AgreesOn footprint target framedTarget ∧
         PreservesOutside footprint framedSource framedTarget
-
-namespace Footprinted
-
-variable [DecidableEq Location]
-
-private theorem agreesOn_of_preserves_disjoint
-    {firstFootprint secondFootprint : Finset Location}
-    {source target : Location → Value}
-    (disjoint : Disjoint firstFootprint secondFootprint)
-    (preserves : PreservesOutside firstFootprint source target) :
-    AgreesOn secondFootprint source target := by
-  intro location inSecond
-  have notFirst : location ∉ firstFootprint := by
-    intro inFirst
-    exact (Finset.disjoint_left.mp disjoint) inFirst inSecond
-  exact (preserves location notFirst).symm
-
-/-- **Disjoint-frame diamond.** Two footprint-certified transitions starting
-from the same network commute whenever their finite footprints are disjoint.
-The theorem is exact at the final-network observer; a chronology-sensitive
-observer still distinguishes the two paths. -/
-theorem disjoint_commute
-    {firstRelation secondRelation :
-      (Location → Value) → (Location → Value) → Prop}
-    {firstFootprint secondFootprint : Finset Location}
-    (firstCertified : Footprinted firstRelation firstFootprint)
-    (secondCertified : Footprinted secondRelation secondFootprint)
-    (disjoint : Disjoint firstFootprint secondFootprint)
-    {source afterFirst afterSecond : Location → Value}
-    (firstStep : firstRelation source afterFirst)
-    (secondStep : secondRelation source afterSecond) :
-    ∃ joined,
-      secondRelation afterFirst joined ∧
-      firstRelation afterSecond joined := by
-  have firstPreserves := firstCertified.preserves firstStep
-  have secondPreserves := secondCertified.preserves secondStep
-  have sourceAfterFirstAgree :
-      AgreesOn secondFootprint source afterFirst :=
-    agreesOn_of_preserves_disjoint disjoint firstPreserves
-  have sourceAfterSecondAgree :
-      AgreesOn firstFootprint source afterSecond :=
-    agreesOn_of_preserves_disjoint disjoint.symm secondPreserves
-  obtain ⟨joinedForward, secondAfterFirst, secondLocal, secondFrame⟩ :=
-    secondCertified.frame secondStep afterFirst sourceAfterFirstAgree
-  obtain ⟨joinedReverse, firstAfterSecond, firstLocal, firstFrame⟩ :=
-    firstCertified.frame firstStep afterSecond sourceAfterSecondAgree
-  have joinedEqual : joinedForward = joinedReverse := by
-    funext location
-    by_cases inSecond : location ∈ secondFootprint
-    · have notFirst : location ∉ firstFootprint := by
-        intro inFirst
-        exact (Finset.disjoint_left.mp disjoint) inFirst inSecond
-      calc
-        joinedForward location = afterSecond location :=
-          (secondLocal location inSecond).symm
-        _ = joinedReverse location := (firstFrame location notFirst).symm
-    · have forwardAt : joinedForward location = afterFirst location :=
-        secondFrame location inSecond
-      by_cases inFirst : location ∈ firstFootprint
-      · calc
-          joinedForward location = afterFirst location := forwardAt
-          _ = joinedReverse location := firstLocal location inFirst
-      · calc
-          joinedForward location = afterFirst location := forwardAt
-          _ = source location := firstPreserves location inFirst
-          _ = afterSecond location :=
-            (secondPreserves location inSecond).symm
-          _ = joinedReverse location := (firstFrame location inFirst).symm
-  refine ⟨joinedForward, secondAfterFirst, ?_⟩
-  simpa [joinedEqual] using firstAfterSecond
-
-end Footprinted
 
 /-! ## Separate read and write footprints
 
@@ -426,20 +362,12 @@ theorem independent_swap_actual
     ∃ afterSecond, secondRelation source afterSecond ∧ firstRelation afterSecond target := by
   have firstPreserves := firstCertified.preserves firstStep
   have secondPreserves := secondCertified.preserves secondStep
-  have secondAgreement : AgreesOn (secondReads ∪ secondWrites) afterFirst source := by
-    intro location dependency
-    have notFirst : location ∉ firstWrites := by
-      intro written
-      exact (Finset.disjoint_left.mp independent.1) written dependency
-    exact firstPreserves location notFirst
+  have secondAgreement : AgreesOn (secondReads ∪ secondWrites) afterFirst source :=
+    fun location dep => (agreesOn_of_preserves_disjoint independent.1 firstPreserves location dep).symm
   obtain ⟨afterSecond, secondFromSource, secondLocal, secondFrame⟩ :=
     secondCertified.frame secondStep source secondAgreement
-  have firstAgreement : AgreesOn (firstReads ∪ firstWrites) source afterSecond := by
-    intro location dependency
-    have notSecond : location ∉ secondWrites := by
-      intro written
-      exact (Finset.disjoint_left.mp independent.2) written dependency
-    exact (secondFrame location notSecond).symm
+  have firstAgreement : AgreesOn (firstReads ∪ firstWrites) source afterSecond :=
+    agreesOn_of_preserves_disjoint independent.2 secondFrame
   obtain ⟨reverseTarget, firstAfterSecond, firstLocal, firstFrame⟩ :=
     firstCertified.frame firstStep afterSecond firstAgreement
   have reverseTargetEqual : reverseTarget = target := by
@@ -964,6 +892,41 @@ theorem EffectFootprinted.footprinted [DecidableEq Location]
     · intro location outside
       exact framedPreserves location (fun written => outside (Finset.mem_union_right _ written))
 
+namespace Footprinted
+
+variable [DecidableEq Location]
+
+private theorem toEffectFootprinted
+    {relation : (Location → Value) → (Location → Value) → Prop}
+    {footprint : Finset Location} (certified : Footprinted relation footprint) :
+    EffectFootprinted relation ∅ footprint where
+  preserves := certified.preserves
+  frame step framedSource agrees := certified.frame step framedSource (by simpa using agrees)
+
+/-- **Disjoint-frame diamond.** Two footprint-certified transitions starting
+from the same network commute whenever their finite footprints are disjoint.
+The theorem is exact at the final-network observer; a chronology-sensitive
+observer still distinguishes the two paths. -/
+theorem disjoint_commute
+    {firstRelation secondRelation :
+      (Location → Value) → (Location → Value) → Prop}
+    {firstFootprint secondFootprint : Finset Location}
+    (firstCertified : Footprinted firstRelation firstFootprint)
+    (secondCertified : Footprinted secondRelation secondFootprint)
+    (disjoint : Disjoint firstFootprint secondFootprint)
+    {source afterFirst afterSecond : Location → Value}
+    (firstStep : firstRelation source afterFirst)
+    (secondStep : secondRelation source afterSecond) :
+    ∃ joined,
+      secondRelation afterFirst joined ∧
+      firstRelation afterSecond joined :=
+  EffectFootprinted.independent_commute firstCertified.toEffectFootprinted
+    secondCertified.toEffectFootprinted
+    (by simpa [IndependentEffects] using ⟨disjoint, disjoint.symm⟩)
+    firstStep secondStep
+
+end Footprinted
+
 /-! ## Primitive located requests discharge the interface -/
 
 namespace Request
@@ -981,57 +944,6 @@ def writeFootprint (request : Request Location Atom) : Finset Location :=
   | .observe => ∅
   | .consume => {request.location}
 
-/-- A primitive located interaction owns exactly its selected location. -/
-theorem locatedStep_footprinted
-    (mode : AccessMode) (requestLocation : Location) (requestAtom : Atom) :
-    Footprinted
-      (LocatedStep mode requestLocation requestAtom)
-      {requestLocation} := by
-  constructor
-  · intro source target step location outside
-    have different : location ≠ requestLocation := by
-      simpa using outside
-    exact LocatedStep.preserves_other_location different step
-  · intro source target step framedSource agrees
-    cases mode with
-    | observe =>
-      cases step with
-      | observe present =>
-        have localEqual : source requestLocation = framedSource requestLocation :=
-          agrees requestLocation (by simp)
-        have framedPresent : requestAtom ∈ framedSource requestLocation := by
-          simpa [← localEqual] using present
-        refine ⟨framedSource, LocatedStep.observe framedPresent, ?_, ?_⟩
-        · intro location inside
-          simpa using agrees location inside
-        · intro location outside
-          rfl
-    | consume =>
-      cases step with
-      | consume rest atLocation =>
-        have localEqual : source requestLocation = framedSource requestLocation :=
-          agrees requestLocation (by simp)
-        have framedAt :
-            framedSource requestLocation = requestAtom ::ₘ rest := by
-          simpa [← localEqual] using atLocation
-        let framedTarget := Function.update framedSource requestLocation rest
-        refine ⟨framedTarget, LocatedStep.consume rest framedAt, ?_, ?_⟩
-        · intro location inside
-          have equalLocation : location = requestLocation := by
-            simpa using inside
-          subst equalLocation
-          simp [framedTarget]
-        · intro location outside
-          have different : location ≠ requestLocation := by
-            simpa using outside
-          simp [framedTarget, different]
-
-/-- A primitive located request owns exactly its selected location. -/
-theorem footprinted (request : Request Location Atom) :
-    Footprinted request.Steps {request.location} := by
-  rcases request with ⟨mode, requestLocation, requestAtom⟩
-  exact locatedStep_footprinted mode requestLocation requestAtom
-
 /-- Primitive requests also discharge the more permissive read/write
 interface.  In particular, two observations may share one location. -/
 theorem effectFootprinted (request : Request Location Atom) :
@@ -1041,46 +953,54 @@ theorem effectFootprinted (request : Request Location Atom) :
   cases mode with
   | observe =>
       constructor
-      · intro source target step location outside
-        cases step
-        rfl
+      · intro source target step _ _
+        cases step; rfl
       · intro source target step framedSource agrees
         cases step with
         | observe present =>
           have localEqual : source requestLocation = framedSource requestLocation :=
             agrees requestLocation (by simp [readFootprint, writeFootprint])
-          have framedPresent : requestAtom ∈ framedSource requestLocation := by
-            simpa [← localEqual] using present
-          refine ⟨framedSource, LocatedStep.observe framedPresent, ?_, ?_⟩
-          · intro location inside
-            simp [writeFootprint] at inside
-          · intro location outside
-            rfl
+          exact ⟨framedSource, LocatedStep.observe (localEqual ▸ present),
+            fun _ inside => by simp [writeFootprint] at inside, fun _ _ => rfl⟩
   | consume =>
       constructor
       · intro source target step location outside
-        have different : location ≠ requestLocation := by
-          simpa [writeFootprint] using outside
-        exact LocatedStep.preserves_other_location different step
+        exact LocatedStep.preserves_other_location (by simpa [writeFootprint] using outside) step
       · intro source target step framedSource agrees
         cases step with
         | consume rest atLocation =>
           have localEqual : source requestLocation = framedSource requestLocation :=
             agrees requestLocation (by simp [readFootprint, writeFootprint])
-          have framedAt :
-              framedSource requestLocation = requestAtom ::ₘ rest := by
-            simpa [← localEqual] using atLocation
-          let framedTarget := Function.update framedSource requestLocation rest
-          refine ⟨framedTarget, LocatedStep.consume rest framedAt, ?_, ?_⟩
+          refine ⟨Function.update framedSource requestLocation rest,
+            LocatedStep.consume rest (localEqual ▸ atLocation), ?_, ?_⟩
           · intro location inside
-            have equalLocation : location = requestLocation := by
-              simpa [writeFootprint] using inside
-            subst equalLocation
-            simp [framedTarget]
+            have h : location = requestLocation := by simpa [writeFootprint] using inside
+            subst h; simp
           · intro location outside
-            have different : location ≠ requestLocation := by
-              simpa [writeFootprint] using outside
-            simp [framedTarget, different]
+            have h : location ≠ requestLocation := by simpa [writeFootprint] using outside
+            simp [h]
+
+/-- A primitive located interaction owns exactly its selected location. -/
+theorem locatedStep_footprinted
+    (mode : AccessMode) (requestLocation : Location) (requestAtom : Atom) :
+    Footprinted
+      (LocatedStep mode requestLocation requestAtom)
+      {requestLocation} := by
+  have h : Footprinted (LocatedStep mode requestLocation requestAtom)
+      (readFootprint (⟨mode, requestLocation, requestAtom⟩ : Request Location Atom) ∪
+        writeFootprint (⟨mode, requestLocation, requestAtom⟩ : Request Location Atom)) :=
+    (effectFootprinted ⟨mode, requestLocation, requestAtom⟩).footprinted
+  have hfp : readFootprint (⟨mode, requestLocation, requestAtom⟩ : Request Location Atom) ∪
+      writeFootprint (⟨mode, requestLocation, requestAtom⟩ : Request Location Atom) =
+      {requestLocation} := by
+    cases mode <;> simp [readFootprint, writeFootprint]
+  exact hfp ▸ h
+
+/-- A primitive located request owns exactly its selected location. -/
+theorem footprinted (request : Request Location Atom) :
+    Footprinted request.Steps {request.location} := by
+  rcases request with ⟨mode, requestLocation, requestAtom⟩
+  exact locatedStep_footprinted mode requestLocation requestAtom
 
 /-- The generic footprint theorem recovers the primitive request diamond. -/
 theorem independent_commute_via_footprints

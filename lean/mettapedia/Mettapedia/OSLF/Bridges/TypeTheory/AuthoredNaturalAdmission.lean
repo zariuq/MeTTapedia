@@ -49,6 +49,12 @@ def Branch.rowName : Branch → String
   | .zero => "NatZero"
   | .succ => "NatSucc"
 
+/-- The sorts of the row's variables: those of the eliminator's parameters at their positions, which elaboration
+gives them. -/
+def Branch.typeContext : Branch → List (String × TypeExpr)
+  | .zero => [("p", .base "Term"), ("z", .base "Term"), ("s", .base "Term")]
+  | .succ => [("p", .base "Term"), ("z", .base "Term"), ("s", .base "Term"), ("n", .base "Nat")]
+
 def Branch.environment (branch : Branch) : String → Option (Tower.Tm branch.arity) :=
   match branch with
   | .zero => fun atom =>
@@ -94,15 +100,16 @@ def signatureMatches : Bool :=
     [.simple "p" (.base "Term"), .simple "z" (.base "Term"),
       .simple "s" (.base "Term"), .simple "n" (.base "Nat")]
 
-/-- The finite checks bind the requested declaration identities and actual
-source endpoints. They do not ask for either endpoint's typing as an input. -/
+/-- The finite checks bind the requested declaration identities, the sorts of
+the row's variables and actual source endpoints. They do not ask for either
+endpoint's typing as an input. -/
 def Matches (branch : Branch) (row : RewriteRule)
     (constructor eliminator : DeclName) : Prop :=
   signatureMatches = true ∧
   constructor = branch.constructor.name ∧
   eliminator = NativeNaturalVectorFamilies.natEliminatorSpec.name ∧
   row.name = branch.rowName ∧
-  row.typeContext.isEmpty = true ∧ row.premises.isEmpty = true ∧ row.bindings.isNone = true ∧
+  row.typeContext = branch.typeContext ∧ row.premises.isEmpty = true ∧ row.bindings.isNone = true ∧
   lowerPattern branch.environment row.left = some branch.schema.left ∧
   lowerPattern branch.environment row.right = some branch.schema.right
 

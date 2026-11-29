@@ -59,7 +59,7 @@ theorem step (environment : Engine.RelationEnv) (head before after body relation
     (literals : List Pattern) (headProjected : Reference.atom? head = some (relation,tuple))
     (bodyProjected : Reference.body? body = some literals) :
     ReferenceStep.Step environment language (call (source head before after body)) (result relation tuple literals) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨21,rule,rule_at,initial head before after body,?_,
     withBody (initial head before after body) relation tuple literals,?_,result_instantiated _ _ _ _ _ _ _ _⟩
   · rw [match_source]

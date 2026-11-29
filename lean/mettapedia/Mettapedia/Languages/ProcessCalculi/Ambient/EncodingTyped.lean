@@ -6,6 +6,13 @@ import Mettapedia.Languages.ProcessCalculi.Ambient.FullLaws
 
 Free variables and bound variables of an ambient process are names. Read at a name-typed location, with bound names
 renamed to bound names, a typed ambient process is a typed located process (`encode_typed`).
+
+## References
+
+- Luca Cardelli and Andrew D. Gordon, "Mobile Ambients", *Theoretical Computer Science*
+  240(1):177–213 (2000), §2 & §4 (syntax and communication primitives).
+- Luca Cardelli and Andrew D. Gordon, "Types for Mobile Ambients", *POPL 1999*, pp. 79–92
+  (sorted typing for ambient names, capabilities, and processes).
 -/
 
 set_option autoImplicit false
@@ -33,52 +40,34 @@ abbrev procType : TypeExpr := .base "Proc"
 structure NameContext (free : FreeTypeContext) : Prop where
   free : ∀ name type, free name = some type → type = nameType
 
+private theorem name_cases_of {lang : LanguageDef} (noNameRule : ∀ r ∈ lang.terms, r.category ≠ "Name")
+    {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
+    (typed : HasType lang free bound pattern type) (isName : type = nameType)
+    (object : isObjectPattern pattern = true) :
+    (∃ index, pattern = .bvar index ∧ bound[index]? = some nameType) ∨
+      (∃ name, pattern = .fvar name ∧ free name = some nameType) := by
+  cases typed with
+  | bvar found => exact .inl ⟨_, rfl, isName ▸ found⟩
+  | fvar found => exact .inr ⟨_, rfl, isName ▸ found⟩
+  | constructor member _ _ => exact absurd (TypeExpr.base.inj isName) (noNameRule _ member)
+  | collectionConstructor member _ _ => exact absurd (TypeExpr.base.inj isName) (noNameRule _ member)
+  | lambda | multiLambda | collection => cases isName
+  | subst => simp [isObjectPattern] at object
+
 /-- A pattern of the name sort in either calculus is a variable. -/
 theorem name_cases_located {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern}
     {type : TypeExpr} (typed : HasType locatedCalc free bound pattern type) (isName : type = nameType)
     (object : isObjectPattern pattern = true) :
     (∃ index, pattern = .bvar index ∧ bound[index]? = some nameType) ∨
-      (∃ name, pattern = .fvar name ∧ free name = some nameType) := by
-  cases typed with
-  | bvar found => exact .inl ⟨_, rfl, isName ▸ found⟩
-  | fvar found => exact .inr ⟨_, rfl, isName ▸ found⟩
-  | constructor member _ _ =>
-      simp only [locatedCalc, capabilityRule, capTermRule, inputRule, outputRule, List.mem_cons,
-        List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-        rfl | rfl | rfl | rfl <;> simp_all
-  | collectionConstructor member _ _ =>
-      simp only [locatedCalc, capabilityRule, capTermRule, inputRule, outputRule, List.mem_cons,
-        List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-        rfl | rfl | rfl | rfl <;> simp_all
-  | lambda => cases isName
-  | multiLambda => cases isName
-  | subst => simp [isObjectPattern] at object
-  | collection => cases isName
+      (∃ name, pattern = .fvar name ∧ free name = some nameType) :=
+  name_cases_of (by decide) typed isName object
 
 theorem name_cases_ambient {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern}
     {type : TypeExpr} (typed : HasType ambientCoreCalc free bound pattern type) (isName : type = nameType)
     (object : isObjectPattern pattern = true) :
     (∃ index, pattern = .bvar index ∧ bound[index]? = some nameType) ∨
-      (∃ name, pattern = .fvar name ∧ free name = some nameType) := by
-  cases typed with
-  | bvar found => exact .inl ⟨_, rfl, isName ▸ found⟩
-  | fvar found => exact .inr ⟨_, rfl, isName ▸ found⟩
-  | constructor member _ _ =>
-      simp only [ambientCoreCalc, terms, commTerms, prefixRule, capRule, List.cons_append,
-        List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-        rfl | rfl | rfl <;> simp_all
-  | collectionConstructor member _ _ =>
-      simp only [ambientCoreCalc, terms, commTerms, prefixRule, capRule, List.cons_append,
-        List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-        rfl | rfl | rfl <;> simp_all
-  | lambda => cases isName
-  | multiLambda => cases isName
-  | subst => simp [isObjectPattern] at object
-  | collection => cases isName
+      (∃ name, pattern = .fvar name ∧ free name = some nameType) :=
+  name_cases_of (by decide) typed isName object
 
 /-- **A name renamed into a context of names is a name there.** -/
 theorem rename_name_typed {free : FreeTypeContext} {count count' : Nat} {relabel : Nat → Nat}
@@ -87,9 +76,7 @@ theorem rename_name_typed {free : FreeTypeContext} {count count' : Nat} {relabel
     (object : isObjectPattern name = true) :
     HasType locatedCalc free (List.replicate count' nameType) (rename relabel name) nameType := by
   rcases name_cases_ambient typed rfl object with ⟨index, rfl, found⟩ | ⟨name, rfl, found⟩
-  · have below : index < count := by
-      have := List.getElem?_eq_some_iff.mp found
-      simpa using this.1
+  · have below : index < count := by simpa using (List.getElem?_eq_some_iff.mp found).1
     show HasType locatedCalc free _ (.bvar (relabel index)) nameType
     exact .bvar (by simp [inside index below])
   · exact .fvar found
@@ -100,12 +87,16 @@ theorem shiftName_typed {free : FreeTypeContext} {count : Nat} {here : Pattern}
     (object : isObjectPattern here = true) :
     HasType locatedCalc free (List.replicate (count + 1) nameType) (shiftName here) nameType := by
   rcases name_cases_located typed rfl object with ⟨index, rfl, found⟩ | ⟨name, rfl, found⟩
-  · have below : index < count := by
-      have := List.getElem?_eq_some_iff.mp found
-      simpa using this.1
+  · have below : index < count := by simpa using (List.getElem?_eq_some_iff.mp found).1
     show HasType locatedCalc free _ (.bvar (index + 1)) nameType
     exact .bvar (by simp [below])
   · exact .fvar found
+
+private theorem notBare_of_no_coll {r : GrammarRule}
+    (h : ∀ p ∈ r.bareParams, (match p with | .simple _ (.collection _ _) => false | _ => true) = true) :
+    ¬ UsesBareCollection r := fun ⟨_, _, _, hb⟩ => by
+  have := h _ (hb ▸ List.mem_singleton_self _)
+  simp at this
 
 /-- **A located capability over two names and a process is a process.** -/
 theorem capability_typed {free : FreeTypeContext} {bound : List TypeExpr} {label : String}
@@ -118,19 +109,15 @@ theorem capability_typed {free : FreeTypeContext} {bound : List TypeExpr} {label
     .cons trivial rfl hereTyped (.cons trivial rfl nameTyped (.cons trivial rfl continuationTyped .nil))
   simp only [List.mem_cons, List.not_mem_nil, or_false] at listed
   rcases listed with rfl | rfl | rfl
-  · exact .constructor (rule := locatedCalc.terms[5]) (List.getElem_mem (by decide))
-      (by simp [UsesBareCollection, GrammarRule.bareParams, locatedCalc, capabilityRule]) arguments
-  · exact .constructor (rule := locatedCalc.terms[6]) (List.getElem_mem (by decide))
-      (by simp [UsesBareCollection, GrammarRule.bareParams, locatedCalc, capabilityRule]) arguments
-  · exact .constructor (rule := locatedCalc.terms[7]) (List.getElem_mem (by decide))
-      (by simp [UsesBareCollection, GrammarRule.bareParams, locatedCalc, capabilityRule]) arguments
+  · exact .constructor (rule := locatedCalc.terms[5]) (List.getElem_mem (by decide)) (notBare_of_no_coll (by decide)) arguments
+  · exact .constructor (rule := locatedCalc.terms[6]) (List.getElem_mem (by decide)) (notBare_of_no_coll (by decide)) arguments
+  · exact .constructor (rule := locatedCalc.terms[7]) (List.getElem_mem (by decide)) (notBare_of_no_coll (by decide)) arguments
 
 theorem marker_typed {free : FreeTypeContext} {bound : List TypeExpr} {parent here name : Pattern}
     (parentTyped : HasType locatedCalc free bound parent nameType) (hereTyped : HasType locatedCalc free bound here nameType)
     (nameTyped : HasType locatedCalc free bound name nameType) :
     HasType locatedCalc free bound (.apply "LAmb" [parent, here, name]) procType :=
-  .constructor (rule := locatedCalc.terms[4]) (List.getElem_mem (by decide))
-    (by simp [UsesBareCollection, GrammarRule.bareParams, locatedCalc])
+  .constructor (rule := locatedCalc.terms[4]) (List.getElem_mem (by decide)) (notBare_of_no_coll (by decide))
     (.cons trivial rfl parentTyped (.cons trivial rfl hereTyped (.cons trivial rfl nameTyped .nil)))
 
 /-- **An opened marker over three names is a process.** -/
@@ -138,8 +125,7 @@ theorem opened_typed {free : FreeTypeContext} {bound : List TypeExpr} {parent he
     (parentTyped : HasType locatedCalc free bound parent nameType) (hereTyped : HasType locatedCalc free bound here nameType)
     (nameTyped : HasType locatedCalc free bound name nameType) :
     HasType locatedCalc free bound (.apply "LOpened" [parent, here, name]) procType :=
-  .constructor (rule := locatedCalc.terms[8]) (List.getElem_mem (by decide))
-    (by simp [UsesBareCollection, GrammarRule.bareParams, locatedCalc])
+  .constructor (rule := locatedCalc.terms[8]) (List.getElem_mem (by decide)) (notBare_of_no_coll (by decide))
     (.cons trivial rfl parentTyped (.cons trivial rfl hereTyped (.cons trivial rfl nameTyped .nil)))
 
 /-- **A marker over three names, opened or not, is a process.** -/
@@ -156,7 +142,7 @@ theorem markerOf_typed {free : FreeTypeContext} {bound : List TypeExpr} {label :
 theorem encodeList_eq_map (relabel : Nat → Nat) (here : Pattern) :
     ∀ elements : List Pattern, encodeList relabel here elements = elements.map (encode relabel here)
   | [] => rfl
-  | first :: rest => by simp [encodeList, encodeList_eq_map relabel here rest]
+  | _ :: rest => by simp [encodeList, encodeList_eq_map relabel here rest]
 
 /-! ## The located form, constructor by constructor -/
 
@@ -230,10 +216,9 @@ theorem liftIndex_inside {count count' : Nat} {relabel : Nat → Nat} (inside : 
     ∀ index < count + 1, liftIndex 1 relabel index < count' + 1 := by
   intro index below
   simp only [liftIndex]
-  split_ifs with zero
+  split_ifs
   · omega
-  · have := inside (index - 1) (by omega)
-    omega
+  · have := inside (index - 1) (by omega); omega
 
 /-! ## Located communication -/
 
@@ -243,8 +228,7 @@ theorem lcap_typed {free : FreeTypeContext} {bound : List TypeExpr} {here capabi
     (capabilityTyped : HasType locatedCalc free bound capability capType)
     (continuationTyped : HasType locatedCalc free bound continuation procType) :
     HasType locatedCalc free bound (.apply "LCap" [here, capability, continuation]) procType :=
-  .constructor (rule := locatedCalc.terms[14]) (List.getElem_mem (by decide))
-    (by simp [UsesBareCollection, GrammarRule.bareParams, locatedCalc, capabilityRule, capTermRule])
+  .constructor (rule := locatedCalc.terms[14]) (List.getElem_mem (by decide)) (notBare_of_no_coll (by decide))
     (.cons trivial rfl hereTyped (.cons trivial rfl capabilityTyped (.cons trivial rfl continuationTyped .nil)))
 
 /-- A located input, of a name or of a capability. -/
@@ -255,11 +239,9 @@ theorem linput_typed {free : FreeTypeContext} {bound : List TypeExpr} {label : S
     HasType locatedCalc free bound (.apply label [here, .lambda none body]) procType := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed
   rcases listed with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact .constructor (rule := locatedCalc.terms[15]) (List.getElem_mem (by decide))
-      (by simp [UsesBareCollection, GrammarRule.bareParams, locatedCalc, capabilityRule, capTermRule, inputRule])
+  · exact .constructor (rule := locatedCalc.terms[15]) (List.getElem_mem (by decide)) (notBare_of_no_coll (by decide))
       (.cons trivial rfl hereTyped (.cons trivial rfl (.lambda bodyTyped) .nil))
-  · exact .constructor (rule := locatedCalc.terms[17]) (List.getElem_mem (by decide))
-      (by simp [UsesBareCollection, GrammarRule.bareParams, locatedCalc, capabilityRule, capTermRule, inputRule])
+  · exact .constructor (rule := locatedCalc.terms[17]) (List.getElem_mem (by decide)) (notBare_of_no_coll (by decide))
       (.cons trivial rfl hereTyped (.cons trivial rfl (.lambda bodyTyped) .nil))
 
 /-- A located output, of a name or of a capability. -/
@@ -270,11 +252,9 @@ theorem loutput_typed {free : FreeTypeContext} {bound : List TypeExpr} {label : 
     HasType locatedCalc free bound (.apply label [here, message]) procType := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed
   rcases listed with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact .constructor (rule := locatedCalc.terms[16]) (List.getElem_mem (by decide))
-      (by simp [UsesBareCollection, GrammarRule.bareParams, locatedCalc, capabilityRule, capTermRule, outputRule])
+  · exact .constructor (rule := locatedCalc.terms[16]) (List.getElem_mem (by decide)) (notBare_of_no_coll (by decide))
       (.cons trivial rfl hereTyped (.cons trivial rfl messageTyped .nil))
-  · exact .constructor (rule := locatedCalc.terms[18]) (List.getElem_mem (by decide))
-      (by simp [UsesBareCollection, GrammarRule.bareParams, locatedCalc, capabilityRule, capTermRule, outputRule])
+  · exact .constructor (rule := locatedCalc.terms[18]) (List.getElem_mem (by decide)) (notBare_of_no_coll (by decide))
       (.cons trivial rfl hereTyped (.cons trivial rfl messageTyped .nil))
 
 /-- **A name renamed by a renaming that keeps sorts is a name.** -/
@@ -287,6 +267,16 @@ theorem rename_name_sorted {free : FreeTypeContext} {bound bound' : List TypeExp
     exact .bvar (sorts _ _ found)
   · exact .fvar found
 
+private theorem ambient_collection_not_cap {free : FreeTypeContext} {bound : List TypeExpr}
+    {kind : CollType} {elements : List Pattern} {rest : Option String}
+    (typed : HasType ambientCoreCalc free bound (.collection kind elements rest) capType) : False := by
+  rcases hasType_collection_inversion typed with ⟨_, typeIs, _⟩ | ⟨rule, _, _, member, shape, typeIs, -⟩
+  · cases typeIs
+  · have hno : ∀ r ∈ ambientCoreCalc.terms, r.category = "Cap" →
+        ∀ p ∈ r.bareParams, (match p with | .simple _ (.collection _ _) => false | _ => true) = true := by decide
+    have := hno rule member (TypeExpr.base.inj typeIs.symm) _ (shape ▸ List.mem_singleton_self _)
+    simp at this
+
 /-- **A capability term renamed by a renaming that keeps sorts is a located capability term**: the capability
 constructors are the same in both calculi. -/
 theorem rename_cap_typed {free : FreeTypeContext} (names : NameContext free) :
@@ -297,63 +287,37 @@ theorem rename_cap_typed {free : FreeTypeContext} (names : NameContext free) :
   | 0, _, _, _, _, small, _, _, _ => absurd small (Nat.not_lt_zero _)
   | fuel + 1, bound, bound', relabel, capability, small, sorts, typed, object => by
       cases capability with
-      | bvar index =>
-          cases typed with
-          | bvar found => exact .bvar (sorts _ _ found)
-      | fvar name =>
-          cases typed with
-          | fvar found => exact absurd (names.free _ _ found) (by decide)
-      | lambda binder body => cases typed
-      | multiLambda arity binders body => cases typed
-      | subst body replacement => simp [isObjectPattern] at object
-      | collection kind elements rest =>
-          rcases hasType_collection_inversion typed with ⟨_, typeIs, _⟩ |
-            ⟨rule, parameterName, elementType, member, shape, typeIs, elementsTyped⟩
-          · cases typeIs
-          · simp only [ambientCoreCalc, terms, commTerms, prefixRule, capRule, List.cons_append,
-              List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at member
-            rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-              rfl | rfl | rfl <;> simp_all [GrammarRule.bareParams]
+      | bvar _ => cases typed with | bvar found => exact .bvar (sorts _ _ found)
+      | fvar _ => cases typed with | fvar found => exact absurd (names.free _ _ found) (by decide)
+      | lambda _ _ | multiLambda _ _ _ => cases typed
+      | subst _ _ => simp [isObjectPattern] at object
+      | collection _ _ _ => exact (ambient_collection_not_cap typed).elim
       | apply label arguments =>
           obtain ⟨rule, member, rfl, notBare, typeIs, argumentsTyped⟩ := hasType_apply_inversion typed
           have objects : ∀ argument ∈ arguments, isObjectPattern argument = true := by
             simpa [isObjectPattern, isObjectPatternList_iff] using object
-          have argumentSmall : ∀ argument ∈ arguments, size argument < fuel := by
-            intro argument inArguments
-            have := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.size_lt_of_mem inArguments
-            simp only [size] at small
-            omega
+          have argumentSmall : ∀ argument ∈ arguments, size argument < fuel := fun _ h => by
+            have := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.size_lt_of_mem h; simp only [size] at small; omega
           simp only [ambientCoreCalc, terms, commTerms, prefixRule, capRule, List.cons_append,
             List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at member
           rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
             rfl | rfl | rfl <;>
-            simp only [capType, TypeExpr.base.injEq] at typeIs <;>
-            try (exact absurd typeIs (by decide))
-          -- `in n`, `out n`, `open n`
+            simp only [capType, TypeExpr.base.injEq] at typeIs <;> try (exact absurd typeIs (by decide))
           all_goals try (
             cases argumentsTyped with
             | cons _ parameter nameTyped rest =>
                 cases rest
-                simp only [parameterType?, Option.some.injEq] at parameter
-                subst parameter
+                simp only [parameterType?, Option.some.injEq] at parameter; subst parameter
                 rw [Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename_apply]
                 simp only [List.map_cons, List.map_nil]
+                have arg := rename_name_sorted sorts nameTyped (objects _ List.mem_cons_self)
                 first
-                  | exact .constructor (rule := locatedCalc.terms[9]) (List.getElem_mem (by decide))
-                      (by simp [UsesBareCollection, GrammarRule.bareParams, locatedCalc, capTermRule])
-                      (.cons trivial rfl (rename_name_sorted sorts nameTyped (objects _ List.mem_cons_self)) .nil)
-                  | exact .constructor (rule := locatedCalc.terms[10]) (List.getElem_mem (by decide))
-                      (by simp [UsesBareCollection, GrammarRule.bareParams, locatedCalc, capTermRule])
-                      (.cons trivial rfl (rename_name_sorted sorts nameTyped (objects _ List.mem_cons_self)) .nil)
-                  | exact .constructor (rule := locatedCalc.terms[11]) (List.getElem_mem (by decide))
-                      (by simp [UsesBareCollection, GrammarRule.bareParams, locatedCalc, capTermRule])
-                      (.cons trivial rfl (rename_name_sorted sorts nameTyped (objects _ List.mem_cons_self)) .nil))
-          -- the empty path
+                  | exact .constructor (rule := locatedCalc.terms[9]) (List.getElem_mem (by decide)) (notBare_of_no_coll (by decide)) (.cons trivial rfl arg .nil)
+                  | exact .constructor (rule := locatedCalc.terms[10]) (List.getElem_mem (by decide)) (notBare_of_no_coll (by decide)) (.cons trivial rfl arg .nil)
+                  | exact .constructor (rule := locatedCalc.terms[11]) (List.getElem_mem (by decide)) (notBare_of_no_coll (by decide)) (.cons trivial rfl arg .nil))
           · cases argumentsTyped
             rw [Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename_apply]
-            exact .constructor (rule := locatedCalc.terms[12]) (List.getElem_mem (by decide))
-              (by simp [UsesBareCollection, GrammarRule.bareParams, locatedCalc]) .nil
-          -- a path
+            exact .constructor (rule := locatedCalc.terms[12]) (List.getElem_mem (by decide)) (notBare_of_no_coll (by decide)) .nil
           · cases argumentsTyped with
             | cons _ firstParameter firstTyped rest =>
                 cases rest with
@@ -363,8 +327,7 @@ theorem rename_cap_typed {free : FreeTypeContext} (names : NameContext free) :
                     subst firstParameter secondParameter
                     rw [Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename_apply]
                     simp only [List.map_cons, List.map_nil]
-                    exact .constructor (rule := locatedCalc.terms[13]) (List.getElem_mem (by decide))
-                      (by simp [UsesBareCollection, GrammarRule.bareParams, locatedCalc])
+                    exact .constructor (rule := locatedCalc.terms[13]) (List.getElem_mem (by decide)) (notBare_of_no_coll (by decide))
                       (.cons trivial rfl (rename_cap_typed names fuel (argumentSmall _ List.mem_cons_self) sorts
                           firstTyped (objects _ List.mem_cons_self))
                         (.cons trivial rfl (rename_cap_typed names fuel
@@ -378,9 +341,18 @@ theorem liftIndex_sorts {bound bound' : List TypeExpr} {relabel : Nat → Nat}
   intro index type found
   cases index with
   | zero => simpa [liftIndex] using found
-  | succ index =>
-      have inner := sorts index type (by simpa using found)
-      simpa [liftIndex] using inner
+  | succ index => simpa [liftIndex] using sorts index type (by simpa using found)
+
+/-- A location read one binder deeper is a location. -/
+theorem shiftName_sorted {free : FreeTypeContext} {bound : List TypeExpr} {here : Pattern} (sort : TypeExpr)
+    (typed : HasType locatedCalc free bound here nameType) :
+    HasType locatedCalc free (sort :: bound) (shiftName here) nameType :=
+  Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename_typed_on_support typed
+    fun _ _ _ found => by simpa using found
+
+theorem shiftName_object {here : Pattern} (object : isObjectPattern here = true) :
+    isObjectPattern (shiftName here) = true := by
+  rwa [shiftName, Mettapedia.GSLT.LanguageDef.RestrictionBlocks.isObjectPattern_rename]
 
 /-- **The located form of a typed ambient process is a typed located process**, in a context of names and
 capabilities: read at a location of the name sort, every bound variable renamed to one of its sort. -/
@@ -394,155 +366,110 @@ theorem encode_typed_sorted {free : FreeTypeContext} (names : NameContext free) 
   | 0, _, _, _, _, _, small, _, _, _, _, _, _ => absurd small (Nat.not_lt_zero _)
   | fuel + 1, bound, bound', relabel, here, process, small, sorted, sorts, hereTyped, hereObject, typed, object => by
       cases process with
-      | bvar index =>
+      | bvar _ =>
           cases typed with
-          | bvar found =>
-              rcases sorted _ (List.mem_of_getElem? found) with same | same <;> exact absurd same (by decide)
-      | fvar name =>
-          cases typed with
-          | fvar found => exact absurd (names.free _ _ found) (by decide)
-      | lambda binder body => cases typed
-      | multiLambda arity binders body => cases typed
-      | subst body replacement => simp [isObjectPattern] at object
+          | bvar found => rcases sorted _ (List.mem_of_getElem? found) with same | same <;> exact absurd same (by decide)
+      | fvar _ => cases typed with | fvar found => exact absurd (names.free _ _ found) (by decide)
+      | lambda _ _ | multiLambda _ _ _ => cases typed
+      | subst _ _ => simp [isObjectPattern] at object
       | collection kind elements rest =>
-          rcases hasType_collection_inversion typed with ⟨_, typeIs, _⟩ |
-            ⟨rule, parameterName, elementType, member, shape, typeIs, elementsTyped⟩
+          rcases hasType_collection_inversion typed with ⟨_, typeIs, _⟩ | ⟨rule, _, _, member, shape, _, elementsTyped⟩
           · cases typeIs
           · simp only [ambientCoreCalc, terms, commTerms, prefixRule, capRule, List.cons_append,
               List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at member
             rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-              rfl | rfl | rfl <;>
-              simp [GrammarRule.bareParams] at shape
+              rfl | rfl | rfl <;> simp [GrammarRule.bareParams] at shape
             obtain ⟨rfl, rfl, rfl⟩ := shape
-            have tailNone : rest = none := by
-              simpa [isObjectPattern] using (Bool.and_eq_true _ _).mp object |>.1
-            subst tailNone
+            obtain rfl : rest = none := by simpa [isObjectPattern] using (Bool.and_eq_true _ _).mp object |>.1
             have objects : ∀ element ∈ elements, isObjectPattern element = true := by
               simpa [isObjectPattern, isObjectPatternList_iff] using object
             rw [encode_bag]
-            apply locatedLanguage.toBlockSignature.bag_typed
-            apply elementsHaveType_iff.mpr
-            intro element inMapped
+            refine locatedLanguage.toBlockSignature.bag_typed (elementsHaveType_iff.mpr fun _ inMapped => ?_)
             obtain ⟨original, inElements, rfl⟩ := List.mem_map.mp inMapped
             have originalSmall : size original < fuel := by
-              have := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.size_lt_of_mem inElements
-              simp only [size] at small
-              omega
+              have := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.size_lt_of_mem inElements; simp only [size] at small; omega
             exact encode_typed_sorted names fuel originalSmall sorted sorts hereTyped hereObject
               (elementsHaveType_iff.mp elementsTyped original inElements) (objects original inElements)
       | apply label arguments =>
           obtain ⟨rule, member, rfl, notBare, typeIs, argumentsTyped⟩ := hasType_apply_inversion typed
           have objects : ∀ argument ∈ arguments, isObjectPattern argument = true := by
             simpa [isObjectPattern, isObjectPatternList_iff] using object
-          have argumentSmall : ∀ argument ∈ arguments, size argument < fuel := by
-            intro argument inArguments
-            have := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.size_lt_of_mem inArguments
-            simp only [size] at small
-            omega
-          have shiftedTyped : HasType locatedCalc free (nameType :: bound') (shiftName here) nameType :=
-            Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename_typed_on_support hereTyped
-              fun index sort _ found => by simpa using found
-          have shiftedTypedCap : HasType locatedCalc free (capType :: bound') (shiftName here) nameType :=
-            Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename_typed_on_support hereTyped
-              fun index sort _ found => by simpa using found
-          have shiftedObject : isObjectPattern (shiftName here) = true := by
-            rw [shiftName, Mettapedia.GSLT.LanguageDef.RestrictionBlocks.isObjectPattern_rename]
-            exact hereObject
+          have argumentSmall : ∀ argument ∈ arguments, size argument < fuel := fun _ h => by
+            have := Mettapedia.GSLT.LanguageDef.RestrictionBlocks.size_lt_of_mem h; simp only [size] at small; omega
+          have shiftedTyped := shiftName_sorted nameType hereTyped
+          have shiftedObject := shiftName_object hereObject
           have sortedCons : ∀ sort, sort = nameType ∨ sort = capType →
-              ∀ type ∈ sort :: bound, type = nameType ∨ type = capType := by
-            intro sort sortIs type member
-            rcases List.mem_cons.mp member with rfl | inside
-            · exact sortIs
-            · exact sorted type inside
+              ∀ type ∈ sort :: bound, type = nameType ∨ type = capType := fun _ hs _ hm =>
+            (List.mem_cons.mp hm).elim (fun h => h ▸ hs) (sorted _)
           simp only [ambientCoreCalc, terms, commTerms, prefixRule, capRule, List.cons_append,
             List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at member
           rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
             rfl | rfl | rfl <;>
             simp only [procType, TypeExpr.base.injEq] at typeIs <;> try (exact absurd typeIs (by decide))
-          · -- inaction
-            cases argumentsTyped
-            rw [encode_zero]
-            exact locatedLanguage.toBlockSignature.unit_typed
+          · cases argumentsTyped; rw [encode_zero]; exact locatedLanguage.toBlockSignature.unit_typed
           · exact absurd ⟨"ps", .hashBag, .base "Proc", rfl⟩ notBare
-          · -- restriction
-            cases argumentsTyped with
+          · cases argumentsTyped with
             | cons representation parameterType argumentTyped rest =>
                 cases rest
-                obtain ⟨body, rfl⟩ :=
-                  (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
-                simp only [parameterType?, Option.some.injEq] at parameterType
-                subst parameterType
+                obtain ⟨body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
+                simp only [parameterType?, Option.some.injEq] at parameterType; subst parameterType
                 cases argumentTyped with
                 | lambda bodyTyped =>
                     have bodySmall : size body < fuel := by
-                      have := argumentSmall _ List.mem_cons_self
-                      simp only [size] at this
-                      omega
-                    have bodyObject : isObjectPattern body = true := by
-                      simpa [isObjectPattern] using objects _ List.mem_cons_self
-                    have inner := encode_typed_sorted names fuel bodySmall (sortedCons nameType (.inl rfl))
-                      (liftIndex_sorts sorts nameType) shiftedTyped shiftedObject bodyTyped bodyObject
+                      have := argumentSmall _ List.mem_cons_self; simp only [size] at this; omega
                     rw [encode_nu]
-                    exact locatedLanguage.toBlockSignature.restrict_typed inner
-          · -- replication
-            cases argumentsTyped with
-            | cons representation parameterType argumentTyped rest =>
+                    exact locatedLanguage.toBlockSignature.restrict_typed
+                      (encode_typed_sorted names fuel bodySmall (sortedCons nameType (.inl rfl))
+                        (liftIndex_sorts sorts nameType) shiftedTyped shiftedObject bodyTyped
+                        (by simpa [isObjectPattern] using objects _ List.mem_cons_self))
+          · cases argumentsTyped with
+            | cons _ parameterType argumentTyped rest =>
                 cases rest
-                simp only [parameterType?, Option.some.injEq] at parameterType
-                subst parameterType
-                have inner := encode_typed_sorted names fuel (argumentSmall _ List.mem_cons_self) sorted sorts
-                  hereTyped hereObject argumentTyped (objects _ List.mem_cons_self)
-                rw [encode_rep _ _ fun binder body same => by subst same; cases argumentTyped]
-                exact replicate_typed (block := locatedRepBlock) inner
-          · -- an ambient
-            cases argumentsTyped with
-            | cons nameRepresentation nameParameter nameTyped rest =>
+                simp only [parameterType?, Option.some.injEq] at parameterType; subst parameterType
+                rw [encode_rep _ _ fun _ _ same => by subst same; cases argumentTyped]
+                exact replicate_typed (block := locatedRepBlock)
+                  (encode_typed_sorted names fuel (argumentSmall _ List.mem_cons_self) sorted sorts
+                    hereTyped hereObject argumentTyped (objects _ List.mem_cons_self))
+          · cases argumentsTyped with
+            | cons _ nameParameter nameTyped rest =>
                 cases rest with
-                | cons contentRepresentation contentParameter contentTyped last =>
+                | cons _ contentParameter contentTyped last =>
                     cases last
                     simp only [parameterType?, Option.some.injEq] at nameParameter contentParameter
                     subst nameParameter contentParameter
                     have shifted : ∀ index type, bound[index]? = some type →
-                        (nameType :: bound')[(Nat.succ ∘ relabel) index]? = some type := fun index type found => by
-                      simpa using sorts index type found
-                    have locationTyped : HasType locatedCalc free (nameType :: bound') (.bvar 0) nameType :=
-                      .bvar (by simp)
-                    have contentSmall : size _ < fuel := argumentSmall _ (List.mem_cons_of_mem _ List.mem_cons_self)
-                    have inner := encode_typed_sorted names fuel contentSmall sorted shifted locationTyped rfl
+                        (nameType :: bound')[(Nat.succ ∘ relabel) index]? = some type := fun _ _ found => by
+                      simpa using sorts _ _ found
+                    have locationTyped : HasType locatedCalc free (nameType :: bound') (.bvar 0) nameType := .bvar (by simp)
+                    have inner := encode_typed_sorted names fuel
+                      (argumentSmall _ (List.mem_cons_of_mem _ List.mem_cons_self)) sorted shifted locationTyped rfl
                       contentTyped (objects _ (List.mem_cons_of_mem _ List.mem_cons_self))
                     rw [encode_amb]
-                    apply locatedLanguage.toBlockSignature.restrict_typed
-                    apply locatedLanguage.toBlockSignature.bag_typed
-                    apply elementsHaveType_iff.mpr
-                    intro element inElements
+                    refine locatedLanguage.toBlockSignature.restrict_typed (locatedLanguage.toBlockSignature.bag_typed
+                      (elementsHaveType_iff.mpr fun _ inElements => ?_))
                     simp only [List.mem_cons, List.not_mem_nil, or_false] at inElements
                     rcases inElements with rfl | rfl
                     · exact marker_typed shiftedTyped locationTyped
                         (rename_name_sorted shifted nameTyped (objects _ List.mem_cons_self))
                     · exact inner
-          -- `in n.P`, `out n.P`, `open n.P`
           all_goals try (
             cases argumentsTyped with
-            | cons nameRepresentation nameParameter nameTyped rest =>
+            | cons _ nameParameter nameTyped rest =>
                 cases rest with
-                | cons contentRepresentation contentParameter contentTyped last =>
+                | cons _ contentParameter contentTyped last =>
                     cases last
                     simp only [parameterType?, Option.some.injEq] at nameParameter contentParameter
                     subst nameParameter contentParameter
                     have inner := encode_typed_sorted names fuel
                       (argumentSmall _ (List.mem_cons_of_mem _ List.mem_cons_self)) sorted sorts hereTyped hereObject
                       contentTyped (objects _ (List.mem_cons_of_mem _ List.mem_cons_self))
-                    first
-                      | rw [encode_in]
-                      | rw [encode_out]
-                      | rw [encode_open]
+                    first | rw [encode_in] | rw [encode_out] | rw [encode_open]
                     exact capability_typed (by simp) hereTyped
                       (rename_name_sorted sorts nameTyped (objects _ List.mem_cons_self)) inner)
-          -- a prefix by a capability term
           · cases argumentsTyped with
-            | @cons _ capability _ _ _ _ capRepresentation capParameter capabilityTyped rest =>
+            | cons _ capParameter capabilityTyped rest =>
                 cases rest with
-                | @cons _ content _ _ _ _ contentRepresentation contentParameter contentTyped last =>
+                | cons _ contentParameter contentTyped last =>
                     cases last
                     simp only [parameterType?, Option.some.injEq] at capParameter contentParameter
                     subst capParameter contentParameter
@@ -552,50 +479,39 @@ theorem encode_typed_sorted {free : FreeTypeContext} (names : NameContext free) 
                     rw [encode_cap]
                     exact lcap_typed hereTyped (rename_cap_typed names (size _ + 1) (Nat.lt_succ_self _) sorts
                       capabilityTyped (objects _ List.mem_cons_self)) inner
-          -- inputs: their bodies under their binders
           all_goals try (
             cases argumentsTyped with
             | cons representation parameterType argumentTyped rest =>
                 cases rest
-                obtain ⟨body, rfl⟩ :=
-                  (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
-                simp only [parameterType?, Option.some.injEq] at parameterType
-                subst parameterType
+                obtain ⟨body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
+                simp only [parameterType?, Option.some.injEq] at parameterType; subst parameterType
                 cases argumentTyped with
                 | lambda bodyTyped =>
                     have bodySmall : size body < fuel := by
-                      have := argumentSmall _ List.mem_cons_self
-                      simp only [size] at this
-                      omega
+                      have := argumentSmall _ List.mem_cons_self; simp only [size] at this; omega
                     have bodyObject : isObjectPattern body = true := by
                       simpa [isObjectPattern] using objects _ List.mem_cons_self
                     first
-                      | (have inner := encode_typed_sorted names fuel bodySmall (sortedCons nameType (.inl rfl))
-                          (liftIndex_sorts sorts nameType) shiftedTyped shiftedObject bodyTyped bodyObject
-                         rw [encode_inName]
-                         exact linput_typed (sort := "Name") (by simp) hereTyped inner)
-                      | (have inner := encode_typed_sorted names fuel bodySmall (sortedCons capType (.inr rfl))
-                          (liftIndex_sorts sorts capType) shiftedTypedCap shiftedObject bodyTyped bodyObject
-                         rw [encode_inCap]
-                         exact linput_typed (sort := "Cap") (by simp) hereTyped inner))
-          -- outputs: their messages
+                      | (rw [encode_inName]; exact linput_typed (sort := "Name") (by simp) hereTyped
+                          (encode_typed_sorted names fuel bodySmall (sortedCons nameType (.inl rfl))
+                            (liftIndex_sorts sorts nameType) shiftedTyped shiftedObject bodyTyped bodyObject))
+                      | (rw [encode_inCap]; exact linput_typed (sort := "Cap") (by simp) hereTyped
+                          (encode_typed_sorted names fuel bodySmall (sortedCons capType (.inr rfl))
+                            (liftIndex_sorts sorts capType) (shiftName_sorted capType hereTyped) shiftedObject
+                            bodyTyped bodyObject)))
           all_goals
             cases argumentsTyped with
-            | @cons _ message _ _ _ _ representation parameterType messageTyped rest =>
+            | @cons _ message _ _ _ _ _ parameterType messageTyped rest =>
                 cases rest
-                simp only [parameterType?, Option.some.injEq] at parameterType
-                subst parameterType
+                simp only [parameterType?, Option.some.injEq] at parameterType; subst parameterType
                 have notLambda : ∀ binder body, message ≠ .lambda binder body := by
-                  rintro binder body rfl
-                  cases messageTyped
+                  rintro _ _ rfl; cases messageTyped
                 first
-                  | (rw [encode_outName _ _ notLambda]
-                     exact loutput_typed (sort := "Name") (by simp) hereTyped
-                       (rename_name_sorted sorts messageTyped (objects _ List.mem_cons_self)))
-                  | (rw [encode_outCap _ _ notLambda]
-                     exact loutput_typed (sort := "Cap") (by simp) hereTyped
-                       (rename_cap_typed names (size _ + 1) (Nat.lt_succ_self _) sorts messageTyped
-                         (objects _ List.mem_cons_self)))
+                  | (rw [encode_outName _ _ notLambda]; exact loutput_typed (sort := "Name") (by simp) hereTyped
+                      (rename_name_sorted sorts messageTyped (objects _ List.mem_cons_self)))
+                  | (rw [encode_outCap _ _ notLambda]; exact loutput_typed (sort := "Cap") (by simp) hereTyped
+                      (rename_cap_typed names (size _ + 1) (Nat.lt_succ_self _) sorts messageTyped
+                        (objects _ List.mem_cons_self)))
 
 /-! ## Frames: contexts of names and capabilities, renamed -/
 
@@ -609,10 +525,7 @@ structure LocatedFrame (bound bound' : List TypeExpr) (relabel : Nat → Nat) : 
 theorem LocatedFrame.lift {bound bound' : List TypeExpr} {relabel : Nat → Nat}
     (frame : LocatedFrame bound bound' relabel) {sort : TypeExpr} (sortIs : sort = nameType ∨ sort = capType) :
     LocatedFrame (sort :: bound) (sort :: bound') (liftIndex 1 relabel) where
-  sorted := fun type member => by
-    rcases List.mem_cons.mp member with rfl | inside
-    · exact sortIs
-    · exact frame.sorted type inside
+  sorted := fun _ member => (List.mem_cons.mp member).elim (fun h => h ▸ sortIs) (frame.sorted _)
   sorts := liftIndex_sorts frame.sorts sort
 
 /-- A frame past an ambient's location: the located context binds the location. -/
@@ -624,25 +537,11 @@ theorem LocatedFrame.location {bound bound' : List TypeExpr} {relabel : Nat → 
 /-- A frame of names. -/
 theorem LocatedFrame.ofNames {count count' : Nat} {relabel : Nat → Nat} (inside : ∀ index < count, relabel index < count') :
     LocatedFrame (List.replicate count nameType) (List.replicate count' nameType) relabel where
-  sorted := fun type member => .inl (List.eq_of_mem_replicate member)
+  sorted := fun _ member => .inl (List.eq_of_mem_replicate member)
   sorts := fun index type found => by
     have ⟨below, typeIs⟩ := List.getElem?_eq_some_iff.mp found
-    simp only [List.length_replicate] at below
-    simp only [List.getElem_replicate] at typeIs
-    subst typeIs
-    simp [inside index below]
-
-/-- A location read one binder deeper is a location. -/
-theorem shiftName_sorted {free : FreeTypeContext} {bound : List TypeExpr} {here : Pattern} (sort : TypeExpr)
-    (typed : HasType locatedCalc free bound here nameType) :
-    HasType locatedCalc free (sort :: bound) (shiftName here) nameType :=
-  Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename_typed_on_support typed
-    fun index sort' _ found => by simpa using found
-
-theorem shiftName_object {here : Pattern} (object : isObjectPattern here = true) :
-    isObjectPattern (shiftName here) = true := by
-  rw [shiftName, Mettapedia.GSLT.LanguageDef.RestrictionBlocks.isObjectPattern_rename]
-  exact object
+    simp only [List.length_replicate, List.getElem_replicate] at below typeIs
+    subst typeIs; simp [inside index below]
 
 /-- **The located form of a typed process in a frame is typed.** -/
 theorem encode_typed_frame {free : FreeTypeContext} (names : NameContext free) {bound bound' : List TypeExpr}
@@ -663,12 +562,7 @@ theorem encode_typed {free : FreeTypeContext} (names : NameContext free) (fuel :
     (typed : HasType ambientCoreCalc free (List.replicate count nameType) process procType)
     (object : isObjectPattern process = true) :
     HasType locatedCalc free (List.replicate count' nameType) (encode relabel here process) procType :=
-  encode_typed_sorted names fuel small (fun type member => .inl (List.eq_of_mem_replicate member))
-    (fun index type found => by
-      have ⟨below, typeIs⟩ := List.getElem?_eq_some_iff.mp found
-      simp only [List.length_replicate] at below
-      simp only [List.getElem_replicate] at typeIs
-      subst typeIs
-      simp [inside index below]) hereTyped hereObject typed object
+  let frame := LocatedFrame.ofNames inside
+  encode_typed_sorted names fuel small frame.sorted frame.sorts hereTyped hereObject typed object
 
 end Mettapedia.Languages.ProcessCalculi.Ambient.Encoding

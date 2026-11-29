@@ -110,9 +110,9 @@ noncomputable def predicateSugenoCalibratedCrispEndpointGeOneCut
           simpa using hGe
         exact (C.represents_forall M).1 hEq }
 
-/-- The calibrated Sugeno endpoint cut reads out through the existing HOL
-formula interval for the representing universal-predicate formula. -/
-theorem predicateSugenoCalibratedCrispEndpointGeOneCut_intervalOfConsistent
+section SugenoCalibratedCrispEndpointGeOneCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (tau : Ty Base)
     (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
@@ -124,7 +124,11 @@ theorem predicateSugenoCalibratedCrispEndpointGeOneCut_intervalOfConsistent
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- The calibrated Sugeno endpoint cut reads out through the existing HOL
+formula interval for the representing universal-predicate formula. -/
+theorem predicateSugenoCalibratedCrispEndpointGeOneCut_intervalOfConsistent :
     ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateSugenoCalibratedCrispEndpointGeOneCut
@@ -137,19 +141,7 @@ theorem predicateSugenoCalibratedCrispEndpointGeOneCut_intervalOfConsistent
 
 /-- Endpoint tightness for calibrated Sugeno endpoint cuts: lower endpoint `1`
 is exactly provability of the HOL universal predicate formula. -/
-theorem predicateSugenoCalibratedCrispEndpointGeOneCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (C : PredicateSugenoOneCalibration
-      (Base := Base) (Const := Const) T tau p)
-    (hφ0 : ∀ (ρ : Ty Base) (k : Nat), NoConstOccurrence (param ρ k)
-      (predicateForAllFormula (Base := Base) (Const := WithParams Const) tau p))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateSugenoCalibratedCrispEndpointGeOneCut_lower_eq_one_iff_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateSugenoCalibratedCrispEndpointGeOneCut
@@ -161,19 +153,7 @@ theorem predicateSugenoCalibratedCrispEndpointGeOneCut_lower_eq_one_iff_provable
 
 /-- Endpoint tightness for calibrated Sugeno endpoint cuts: upper endpoint `0`
 is exactly provability of the negated HOL universal predicate formula. -/
-theorem predicateSugenoCalibratedCrispEndpointGeOneCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (C : PredicateSugenoOneCalibration
-      (Base := Base) (Const := Const) T tau p)
-    (hφ0 : ∀ (ρ : Ty Base) (k : Nat), NoConstOccurrence (param ρ k)
-      (predicateForAllFormula (Base := Base) (Const := WithParams Const) tau p))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateSugenoCalibratedCrispEndpointGeOneCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateSugenoCalibratedCrispEndpointGeOneCut
@@ -186,19 +166,7 @@ theorem predicateSugenoCalibratedCrispEndpointGeOneCut_upper_eq_zero_iff_provabl
 
 /-- Width-zero tightness for calibrated Sugeno endpoint cuts: the interval
 collapses exactly when the theory decides the HOL universal predicate formula. -/
-theorem predicateSugenoCalibratedCrispEndpointGeOneCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (C : PredicateSugenoOneCalibration
-      (Base := Base) (Const := Const) T tau p)
-    (hφ0 : ∀ (ρ : Ty Base) (k : Nat), NoConstOccurrence (param ρ k)
-      (predicateForAllFormula (Base := Base) (Const := WithParams Const) tau p))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateSugenoCalibratedCrispEndpointGeOneCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateSugenoCalibratedCrispEndpointGeOneCut
@@ -210,6 +178,8 @@ theorem predicateSugenoCalibratedCrispEndpointGeOneCut_width_eq_zero_iff_decides
         (.not (predicateForAllFormula
           (Base := Base) (Const := WithParams Const) tau p)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end SugenoCalibratedCrispEndpointGeOneCut
 
 /-- Normalized counting capacity supplies the first concrete Sugeno endpoint
 calibration. -/
@@ -514,9 +484,9 @@ noncomputable def predicateSugenoCountingCardinalityThresholdCut
           k N hNpos (hCardEq M)
       exact (hχRep M).trans (by simpa only [hScoreEq] using calibrated.symm) }
 
-/-- The exact-denominator normalized-counting Sugeno cut reads out through the
-existing HOL interval for the supplied cardinality-threshold formula. -/
-theorem predicateSugenoCountingCardinalityThresholdCut_intervalOfConsistent
+section SugenoCountingCardinalityThresholdCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (tau : Ty Base)
     (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
@@ -532,161 +502,71 @@ theorem predicateSugenoCountingCardinalityThresholdCut_intervalOfConsistent
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    ExtensionalDefinableCut.intervalOfConsistent
+    (hEM : TheoryProvesExcludedMiddle T)
+
+private noncomputable abbrev cardinalityThresholdInterval :=
+  ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateSugenoCountingCardinalityThresholdCut
         (Base := Base) (Const := Const) (T := T)
         tau p χ hχ0 hObj hMeasurable k N hNpos hCardEq hχRep)
-      enum henum hCons hT0 hEM =
+      enum henum hCons hT0 hEM
+
+/-- The exact-denominator normalized-counting Sugeno cut reads out through the
+existing HOL interval for the supplied cardinality-threshold formula. -/
+theorem predicateSugenoCountingCardinalityThresholdCut_intervalOfConsistent :
+    cardinalityThresholdInterval (Base := Base) (Const := Const) (T := T)
+      tau p χ hχ0 hObj hMeasurable k N hNpos hCardEq hχRep enum henum hCons hT0 hEM =
         extensionalTheoryCredalHOLFormulaIntervalOfConsistent
           (Base := Base) (Const := Const) T enum henum hCons hT0 hEM χ := rfl
 
 /-- Endpoint tightness for the generic exact-denominator normalized-counting
 Sugeno cardinality-threshold cut: lower endpoint `1` is exactly provability of
 the supplied HOL cardinality formula. -/
-theorem predicateSugenoCountingCardinalityThresholdCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (k N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) tau p χ
-      (fun count => k ≤ count))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingCardinalityThresholdCut
-        (Base := Base) (Const := Const) (T := T)
-        tau p χ hχ0 hObj hMeasurable k N hNpos hCardEq hχRep)
-      enum henum hCons hT0 hEM).lower = 1 ↔
+theorem predicateSugenoCountingCardinalityThresholdCut_lower_eq_one_iff_provable :
+    (cardinalityThresholdInterval (Base := Base) (Const := Const) (T := T)
+      tau p χ hχ0 hObj hMeasurable k N hNpos hCardEq hχRep enum henum hCons hT0 hEM).lower = 1 ↔
       ClosedTheorySet.Provable (Const := WithParams Const) T χ := by
   exact ExtensionalDefinableCut.lower_eq_one_iff_provable _ enum henum hCons hT0 hEM
 
 /-- Endpoint tightness for the generic exact-denominator normalized-counting
 Sugeno cardinality-threshold cut: upper endpoint `0` is exactly provability of
 the negated supplied HOL cardinality formula. -/
-theorem predicateSugenoCountingCardinalityThresholdCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (k N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) tau p χ
-      (fun count => k ≤ count))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingCardinalityThresholdCut
-        (Base := Base) (Const := Const) (T := T)
-        tau p χ hχ0 hObj hMeasurable k N hNpos hCardEq hχRep)
-      enum henum hCons hT0 hEM).upper = 0 ↔
+theorem predicateSugenoCountingCardinalityThresholdCut_upper_eq_zero_iff_provable_not :
+    (cardinalityThresholdInterval (Base := Base) (Const := Const) (T := T)
+      tau p χ hχ0 hObj hMeasurable k N hNpos hCardEq hχRep enum henum hCons hT0 hEM).upper = 0 ↔
       ClosedTheorySet.Provable (Const := WithParams Const) T (.not χ) := by
   exact ExtensionalDefinableCut.upper_eq_zero_iff_provable_not _ enum henum hCons hT0 hEM
 
 /-- Open lower-endpoint tightness for the generic exact-denominator
 normalized-counting Sugeno cardinality-threshold cut: lower endpoint `0` is
 exactly non-provability of the supplied HOL cardinality formula. -/
-theorem predicateSugenoCountingCardinalityThresholdCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (k N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) tau p χ
-      (fun count => k ≤ count))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingCardinalityThresholdCut
-        (Base := Base) (Const := Const) (T := T)
-        tau p χ hχ0 hObj hMeasurable k N hNpos hCardEq hχRep)
-      enum henum hCons hT0 hEM).lower = 0 ↔
+theorem predicateSugenoCountingCardinalityThresholdCut_lower_eq_zero_iff_not_provable :
+    (cardinalityThresholdInterval (Base := Base) (Const := Const) (T := T)
+      tau p χ hχ0 hObj hMeasurable k N hNpos hCardEq hχRep enum henum hCons hT0 hEM).lower = 0 ↔
       ¬ ClosedTheorySet.Provable (Const := WithParams Const) T χ := by
   exact ExtensionalDefinableCut.lower_eq_zero_iff_not_provable _ enum henum hCons hT0 hEM
 
 /-- Open upper-endpoint tightness for the generic exact-denominator
 normalized-counting Sugeno cardinality-threshold cut: upper endpoint `1` is
 exactly non-provability of the negated supplied HOL cardinality formula. -/
-theorem predicateSugenoCountingCardinalityThresholdCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (k N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) tau p χ
-      (fun count => k ≤ count))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingCardinalityThresholdCut
-        (Base := Base) (Const := Const) (T := T)
-        tau p χ hχ0 hObj hMeasurable k N hNpos hCardEq hχRep)
-      enum henum hCons hT0 hEM).upper = 1 ↔
+theorem predicateSugenoCountingCardinalityThresholdCut_upper_eq_one_iff_not_provable_not :
+    (cardinalityThresholdInterval (Base := Base) (Const := Const) (T := T)
+      tau p χ hχ0 hObj hMeasurable k N hNpos hCardEq hχRep enum henum hCons hT0 hEM).upper = 1 ↔
       ¬ ClosedTheorySet.Provable (Const := WithParams Const) T (.not χ) := by
   exact ExtensionalDefinableCut.upper_eq_one_iff_not_provable_not _ enum henum hCons hT0 hEM
 
 /-- Width-zero tightness for the generic exact-denominator normalized-counting
 Sugeno cardinality-threshold cut: the interval collapses exactly when the
 theory decides the supplied HOL cardinality formula. -/
-theorem predicateSugenoCountingCardinalityThresholdCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (k N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) tau p χ
-      (fun count => k ≤ count))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingCardinalityThresholdCut
-        (Base := Base) (Const := Const) (T := T)
-        tau p χ hχ0 hObj hMeasurable k N hNpos hCardEq hχRep)
-      enum henum hCons hT0 hEM).width = 0 ↔
+theorem predicateSugenoCountingCardinalityThresholdCut_width_eq_zero_iff_decides :
+    (cardinalityThresholdInterval (Base := Base) (Const := Const) (T := T)
+      tau p χ hχ0 hObj hMeasurable k N hNpos hCardEq hχRep enum henum hCons hT0 hEM).width = 0 ↔
       ClosedTheorySet.Provable (Const := WithParams Const) T χ ∨
       ClosedTheorySet.Provable (Const := WithParams Const) T (.not χ) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end SugenoCountingCardinalityThresholdCut
 
 /-- Concrete exact-denominator normalized-counting Sugeno cut for the HOL
 existence formula `∃ x, p x`.
@@ -719,9 +599,9 @@ noncomputable def predicateSugenoCountingExistsExactThresholdCut
         models_predicateExistsFormula_iff_one_le_ncard_extension
           (Base := Base) (Const := WithParams Const) M.1 tau p)
 
-/-- The concrete HOL-existence normalized-counting Sugeno cut reads out
-through the existing HOL interval for `∃ x, p x`. -/
-theorem predicateSugenoCountingExistsExactThresholdCut_intervalOfConsistent
+section SugenoCountingExistsExactThresholdCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (tau : Ty Base)
     (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
@@ -734,13 +614,21 @@ theorem predicateSugenoCountingExistsExactThresholdCut_intervalOfConsistent
     (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    ExtensionalDefinableCut.intervalOfConsistent
+    (hEM : TheoryProvesExcludedMiddle T)
+
+private noncomputable abbrev existentialThresholdInterval :=
+  ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateSugenoCountingExistsExactThresholdCut
         (Base := Base) (Const := Const) (T := T)
         tau p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM =
+      enum henum hCons hT0 hEM
+
+/-- The concrete HOL-existence normalized-counting Sugeno cut reads out
+through the existing HOL interval for `∃ x, p x`. -/
+theorem predicateSugenoCountingExistsExactThresholdCut_intervalOfConsistent :
+    existentialThresholdInterval (Base := Base) (Const := Const) (T := T)
+      tau p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM =
         extensionalTheoryCredalHOLFormulaIntervalOfConsistent
           (Base := Base) (Const := Const) T enum henum hCons hT0 hEM
           (predicateExistsFormula
@@ -748,26 +636,9 @@ theorem predicateSugenoCountingExistsExactThresholdCut_intervalOfConsistent
 
 /-- Endpoint tightness for the HOL-existence normalized-counting Sugeno cut:
 lower endpoint `1` is exactly provability of `∃ x, p x`. -/
-theorem predicateSugenoCountingExistsExactThresholdCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingExistsExactThresholdCut
-        (Base := Base) (Const := Const) (T := T)
-        tau p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).lower = 1 ↔
+theorem predicateSugenoCountingExistsExactThresholdCut_lower_eq_one_iff_provable :
+    (existentialThresholdInterval (Base := Base) (Const := Const) (T := T)
+      tau p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).lower = 1 ↔
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (predicateExistsFormula
           (Base := Base) (Const := WithParams Const) tau p) := by
@@ -775,26 +646,9 @@ theorem predicateSugenoCountingExistsExactThresholdCut_lower_eq_one_iff_provable
 
 /-- Endpoint tightness for the HOL-existence normalized-counting Sugeno cut:
 upper endpoint `0` is exactly provability of `¬ ∃ x, p x`. -/
-theorem predicateSugenoCountingExistsExactThresholdCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingExistsExactThresholdCut
-        (Base := Base) (Const := Const) (T := T)
-        tau p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).upper = 0 ↔
+theorem predicateSugenoCountingExistsExactThresholdCut_upper_eq_zero_iff_provable_not :
+    (existentialThresholdInterval (Base := Base) (Const := Const) (T := T)
+      tau p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).upper = 0 ↔
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (.not (predicateExistsFormula
           (Base := Base) (Const := WithParams Const) tau p)) := by
@@ -802,26 +656,9 @@ theorem predicateSugenoCountingExistsExactThresholdCut_upper_eq_zero_iff_provabl
 
 /-- Open lower-endpoint tightness for the HOL-existence normalized-counting
 Sugeno cut: lower endpoint `0` is exactly non-provability of `∃ x, p x`. -/
-theorem predicateSugenoCountingExistsExactThresholdCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingExistsExactThresholdCut
-        (Base := Base) (Const := Const) (T := T)
-        tau p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).lower = 0 ↔
+theorem predicateSugenoCountingExistsExactThresholdCut_lower_eq_zero_iff_not_provable :
+    (existentialThresholdInterval (Base := Base) (Const := Const) (T := T)
+      tau p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).lower = 0 ↔
       ¬ ClosedTheorySet.Provable (Const := WithParams Const) T
         (predicateExistsFormula
           (Base := Base) (Const := WithParams Const) tau p) := by
@@ -829,26 +666,9 @@ theorem predicateSugenoCountingExistsExactThresholdCut_lower_eq_zero_iff_not_pro
 
 /-- Open upper-endpoint tightness for the HOL-existence normalized-counting
 Sugeno cut: upper endpoint `1` is exactly non-provability of `¬ ∃ x, p x`. -/
-theorem predicateSugenoCountingExistsExactThresholdCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingExistsExactThresholdCut
-        (Base := Base) (Const := Const) (T := T)
-        tau p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).upper = 1 ↔
+theorem predicateSugenoCountingExistsExactThresholdCut_upper_eq_one_iff_not_provable_not :
+    (existentialThresholdInterval (Base := Base) (Const := Const) (T := T)
+      tau p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).upper = 1 ↔
       ¬ ClosedTheorySet.Provable (Const := WithParams Const) T
         (.not (predicateExistsFormula
           (Base := Base) (Const := WithParams Const) tau p)) := by
@@ -856,26 +676,9 @@ theorem predicateSugenoCountingExistsExactThresholdCut_upper_eq_one_iff_not_prov
 
 /-- Width-zero tightness for the HOL-existence normalized-counting Sugeno cut:
 the interval collapses exactly when the theory decides `∃ x, p x`. -/
-theorem predicateSugenoCountingExistsExactThresholdCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingExistsExactThresholdCut
-        (Base := Base) (Const := Const) (T := T)
-        tau p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).width = 0 ↔
+theorem predicateSugenoCountingExistsExactThresholdCut_width_eq_zero_iff_decides :
+    (existentialThresholdInterval (Base := Base) (Const := Const) (T := T)
+      tau p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).width = 0 ↔
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (predicateExistsFormula
           (Base := Base) (Const := WithParams Const) tau p) ∨
@@ -883,6 +686,8 @@ theorem predicateSugenoCountingExistsExactThresholdCut_width_eq_zero_iff_decides
         (.not (predicateExistsFormula
           (Base := Base) (Const := WithParams Const) tau p)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end SugenoCountingExistsExactThresholdCut
 
 /-- Concrete exact-denominator normalized-counting Sugeno cut for the HOL
 universal formula `∀ x, p x`.
@@ -914,9 +719,9 @@ noncomputable def predicateSugenoCountingUniversalExactThresholdCut
         models_predicateForAllFormula_iff_card_le_ncard_extension_of_card_eq
           (Base := Base) (Const := WithParams Const) M.1 tau p N (hCardEq M))
 
-/-- The concrete HOL-universal normalized-counting Sugeno cut reads out
-through the existing HOL interval for `∀ x, p x`. -/
-theorem predicateSugenoCountingUniversalExactThresholdCut_intervalOfConsistent
+section SugenoCountingUniversalExactThresholdCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (tau : Ty Base)
     (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
@@ -929,13 +734,21 @@ theorem predicateSugenoCountingUniversalExactThresholdCut_intervalOfConsistent
     (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    ExtensionalDefinableCut.intervalOfConsistent
+    (hEM : TheoryProvesExcludedMiddle T)
+
+private noncomputable abbrev universalThresholdInterval :=
+  ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateSugenoCountingUniversalExactThresholdCut
         (Base := Base) (Const := Const) (T := T)
         tau p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM =
+      enum henum hCons hT0 hEM
+
+/-- The concrete HOL-universal normalized-counting Sugeno cut reads out
+through the existing HOL interval for `∀ x, p x`. -/
+theorem predicateSugenoCountingUniversalExactThresholdCut_intervalOfConsistent :
+    universalThresholdInterval (Base := Base) (Const := Const) (T := T)
+      tau p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM =
         extensionalTheoryCredalHOLFormulaIntervalOfConsistent
           (Base := Base) (Const := Const) T enum henum hCons hT0 hEM
           (predicateForAllFormula
@@ -943,26 +756,9 @@ theorem predicateSugenoCountingUniversalExactThresholdCut_intervalOfConsistent
 
 /-- Endpoint tightness for the HOL-universal normalized-counting Sugeno cut:
 lower endpoint `1` is exactly provability of `∀ x, p x`. -/
-theorem predicateSugenoCountingUniversalExactThresholdCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingUniversalExactThresholdCut
-        (Base := Base) (Const := Const) (T := T)
-        tau p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).lower = 1 ↔
+theorem predicateSugenoCountingUniversalExactThresholdCut_lower_eq_one_iff_provable :
+    (universalThresholdInterval (Base := Base) (Const := Const) (T := T)
+      tau p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).lower = 1 ↔
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (predicateForAllFormula
           (Base := Base) (Const := WithParams Const) tau p) := by
@@ -970,26 +766,9 @@ theorem predicateSugenoCountingUniversalExactThresholdCut_lower_eq_one_iff_prova
 
 /-- Endpoint tightness for the HOL-universal normalized-counting Sugeno cut:
 upper endpoint `0` is exactly provability of `¬ ∀ x, p x`. -/
-theorem predicateSugenoCountingUniversalExactThresholdCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingUniversalExactThresholdCut
-        (Base := Base) (Const := Const) (T := T)
-        tau p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).upper = 0 ↔
+theorem predicateSugenoCountingUniversalExactThresholdCut_upper_eq_zero_iff_provable_not :
+    (universalThresholdInterval (Base := Base) (Const := Const) (T := T)
+      tau p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).upper = 0 ↔
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (.not (predicateForAllFormula
           (Base := Base) (Const := WithParams Const) tau p)) := by
@@ -997,26 +776,9 @@ theorem predicateSugenoCountingUniversalExactThresholdCut_upper_eq_zero_iff_prov
 
 /-- Open lower-endpoint tightness for the HOL-universal normalized-counting
 Sugeno cut: lower endpoint `0` is exactly non-provability of `∀ x, p x`. -/
-theorem predicateSugenoCountingUniversalExactThresholdCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingUniversalExactThresholdCut
-        (Base := Base) (Const := Const) (T := T)
-        tau p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).lower = 0 ↔
+theorem predicateSugenoCountingUniversalExactThresholdCut_lower_eq_zero_iff_not_provable :
+    (universalThresholdInterval (Base := Base) (Const := Const) (T := T)
+      tau p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).lower = 0 ↔
       ¬ ClosedTheorySet.Provable (Const := WithParams Const) T
         (predicateForAllFormula
           (Base := Base) (Const := WithParams Const) tau p) := by
@@ -1024,26 +786,9 @@ theorem predicateSugenoCountingUniversalExactThresholdCut_lower_eq_zero_iff_not_
 
 /-- Open upper-endpoint tightness for the HOL-universal normalized-counting
 Sugeno cut: upper endpoint `1` is exactly non-provability of `¬ ∀ x, p x`. -/
-theorem predicateSugenoCountingUniversalExactThresholdCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingUniversalExactThresholdCut
-        (Base := Base) (Const := Const) (T := T)
-        tau p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).upper = 1 ↔
+theorem predicateSugenoCountingUniversalExactThresholdCut_upper_eq_one_iff_not_provable_not :
+    (universalThresholdInterval (Base := Base) (Const := Const) (T := T)
+      tau p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).upper = 1 ↔
       ¬ ClosedTheorySet.Provable (Const := WithParams Const) T
         (.not (predicateForAllFormula
           (Base := Base) (Const := WithParams Const) tau p)) := by
@@ -1051,26 +796,9 @@ theorem predicateSugenoCountingUniversalExactThresholdCut_upper_eq_one_iff_not_p
 
 /-- Width-zero tightness for the HOL-universal normalized-counting Sugeno cut:
 the interval collapses exactly when the theory decides `∀ x, p x`. -/
-theorem predicateSugenoCountingUniversalExactThresholdCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingUniversalExactThresholdCut
-        (Base := Base) (Const := Const) (T := T)
-        tau p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).width = 0 ↔
+theorem predicateSugenoCountingUniversalExactThresholdCut_width_eq_zero_iff_decides :
+    (universalThresholdInterval (Base := Base) (Const := Const) (T := T)
+      tau p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).width = 0 ↔
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (predicateForAllFormula
           (Base := Base) (Const := WithParams Const) tau p) ∨
@@ -1078,6 +806,8 @@ theorem predicateSugenoCountingUniversalExactThresholdCut_width_eq_zero_iff_deci
         (.not (predicateForAllFormula
           (Base := Base) (Const := WithParams Const) tau p)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end SugenoCountingUniversalExactThresholdCut
 
 /-- Concrete exact-denominator normalized-counting Sugeno cut for the
 base-type HOL formula "at least two distinct witnesses satisfy `p`".
@@ -1117,9 +847,9 @@ noncomputable def predicateSugenoCountingAtLeastTwoBaseCut
         models_predicateAtLeastTwoBaseFormula_iff_two_le_ncard_extension
           (Base := Base) (Const := WithParams Const) M.1 b p)
 
-/-- The concrete base-type "at least two" normalized-counting Sugeno cut
-reads out through the existing HOL interval for its representing formula. -/
-theorem predicateSugenoCountingAtLeastTwoBaseCut_intervalOfConsistent
+section SugenoCountingAtLeastTwoBaseCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (b : Base)
     (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
@@ -1140,13 +870,21 @@ theorem predicateSugenoCountingAtLeastTwoBaseCut_intervalOfConsistent
     (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    ExtensionalDefinableCut.intervalOfConsistent
+    (hEM : TheoryProvesExcludedMiddle T)
+
+private noncomputable abbrev atLeastTwoInterval :=
+  ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateSugenoCountingAtLeastTwoBaseCut
         (Base := Base) (Const := Const) (T := T)
         b p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM =
+      enum henum hCons hT0 hEM
+
+/-- The concrete base-type "at least two" normalized-counting Sugeno cut
+reads out through the existing HOL interval for its representing formula. -/
+theorem predicateSugenoCountingAtLeastTwoBaseCut_intervalOfConsistent :
+    atLeastTwoInterval (Base := Base) (Const := Const) (T := T)
+      b p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM =
         extensionalTheoryCredalHOLFormulaIntervalOfConsistent
           (Base := Base) (Const := Const) T enum henum hCons hT0 hEM
           (predicateAtLeastTwoBaseFormula
@@ -1155,34 +893,9 @@ theorem predicateSugenoCountingAtLeastTwoBaseCut_intervalOfConsistent
 /-- Endpoint tightness for the concrete base-type "at least two"
 normalized-counting Sugeno cut: lower endpoint `1` is exactly provability of
 the constructed HOL cardinality formula. -/
-theorem predicateSugenoCountingAtLeastTwoBaseCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingAtLeastTwoBaseCut
-        (Base := Base) (Const := Const) (T := T)
-        b p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).lower = 1 ↔
+theorem predicateSugenoCountingAtLeastTwoBaseCut_lower_eq_one_iff_provable :
+    (atLeastTwoInterval (Base := Base) (Const := Const) (T := T)
+      b p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).lower = 1 ↔
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (predicateAtLeastTwoBaseFormula
           (Base := Base) (Const := WithParams Const) b p) := by
@@ -1191,34 +904,9 @@ theorem predicateSugenoCountingAtLeastTwoBaseCut_lower_eq_one_iff_provable
 /-- Endpoint tightness for the concrete base-type "at least two"
 normalized-counting Sugeno cut: upper endpoint `0` is exactly provability of
 the negated constructed HOL cardinality formula. -/
-theorem predicateSugenoCountingAtLeastTwoBaseCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingAtLeastTwoBaseCut
-        (Base := Base) (Const := Const) (T := T)
-        b p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).upper = 0 ↔
+theorem predicateSugenoCountingAtLeastTwoBaseCut_upper_eq_zero_iff_provable_not :
+    (atLeastTwoInterval (Base := Base) (Const := Const) (T := T)
+      b p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).upper = 0 ↔
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (.not (predicateAtLeastTwoBaseFormula
           (Base := Base) (Const := WithParams Const) b p)) := by
@@ -1227,34 +915,9 @@ theorem predicateSugenoCountingAtLeastTwoBaseCut_upper_eq_zero_iff_provable_not
 /-- Open lower-endpoint tightness for the concrete base-type "at least two"
 normalized-counting Sugeno cut: lower endpoint `0` is exactly non-provability
 of the constructed HOL cardinality formula. -/
-theorem predicateSugenoCountingAtLeastTwoBaseCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingAtLeastTwoBaseCut
-        (Base := Base) (Const := Const) (T := T)
-        b p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).lower = 0 ↔
+theorem predicateSugenoCountingAtLeastTwoBaseCut_lower_eq_zero_iff_not_provable :
+    (atLeastTwoInterval (Base := Base) (Const := Const) (T := T)
+      b p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).lower = 0 ↔
       ¬ ClosedTheorySet.Provable (Const := WithParams Const) T
         (predicateAtLeastTwoBaseFormula
           (Base := Base) (Const := WithParams Const) b p) := by
@@ -1263,34 +926,9 @@ theorem predicateSugenoCountingAtLeastTwoBaseCut_lower_eq_zero_iff_not_provable
 /-- Open upper-endpoint tightness for the concrete base-type "at least two"
 normalized-counting Sugeno cut: upper endpoint `1` is exactly non-provability
 of the negated constructed HOL cardinality formula. -/
-theorem predicateSugenoCountingAtLeastTwoBaseCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingAtLeastTwoBaseCut
-        (Base := Base) (Const := Const) (T := T)
-        b p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).upper = 1 ↔
+theorem predicateSugenoCountingAtLeastTwoBaseCut_upper_eq_one_iff_not_provable_not :
+    (atLeastTwoInterval (Base := Base) (Const := Const) (T := T)
+      b p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).upper = 1 ↔
       ¬ ClosedTheorySet.Provable (Const := WithParams Const) T
         (.not (predicateAtLeastTwoBaseFormula
           (Base := Base) (Const := WithParams Const) b p)) := by
@@ -1299,34 +937,9 @@ theorem predicateSugenoCountingAtLeastTwoBaseCut_upper_eq_one_iff_not_provable_n
 /-- Width-zero tightness for the concrete base-type "at least two"
 normalized-counting Sugeno cut: the interval collapses exactly when the theory
 decides the constructed HOL cardinality formula. -/
-theorem predicateSugenoCountingAtLeastTwoBaseCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingAtLeastTwoBaseCut
-        (Base := Base) (Const := Const) (T := T)
-        b p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).width = 0 ↔
+theorem predicateSugenoCountingAtLeastTwoBaseCut_width_eq_zero_iff_decides :
+    (atLeastTwoInterval (Base := Base) (Const := Const) (T := T)
+      b p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).width = 0 ↔
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (predicateAtLeastTwoBaseFormula
           (Base := Base) (Const := WithParams Const) b p) ∨
@@ -1334,6 +947,8 @@ theorem predicateSugenoCountingAtLeastTwoBaseCut_width_eq_zero_iff_decides
         (.not (predicateAtLeastTwoBaseFormula
           (Base := Base) (Const := WithParams Const) b p)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end SugenoCountingAtLeastTwoBaseCut
 
 /-- Concrete exact-denominator normalized-counting Sugeno cut for the
 base-type HOL formula "at least three distinct witnesses satisfy `p`".
@@ -1373,9 +988,9 @@ noncomputable def predicateSugenoCountingAtLeastThreeBaseCut
         models_predicateAtLeastThreeBaseFormula_iff_three_le_ncard_extension
           (Base := Base) (Const := WithParams Const) M.1 b p)
 
-/-- The concrete base-type "at least three" normalized-counting Sugeno cut
-reads out through the existing HOL interval for its representing formula. -/
-theorem predicateSugenoCountingAtLeastThreeBaseCut_intervalOfConsistent
+section SugenoCountingAtLeastThreeBaseCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (b : Base)
     (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
@@ -1396,13 +1011,21 @@ theorem predicateSugenoCountingAtLeastThreeBaseCut_intervalOfConsistent
     (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    ExtensionalDefinableCut.intervalOfConsistent
+    (hEM : TheoryProvesExcludedMiddle T)
+
+private noncomputable abbrev atLeastThreeInterval :=
+  ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateSugenoCountingAtLeastThreeBaseCut
         (Base := Base) (Const := Const) (T := T)
         b p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM =
+      enum henum hCons hT0 hEM
+
+/-- The concrete base-type "at least three" normalized-counting Sugeno cut
+reads out through the existing HOL interval for its representing formula. -/
+theorem predicateSugenoCountingAtLeastThreeBaseCut_intervalOfConsistent :
+    atLeastThreeInterval (Base := Base) (Const := Const) (T := T)
+      b p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM =
         extensionalTheoryCredalHOLFormulaIntervalOfConsistent
           (Base := Base) (Const := Const) T enum henum hCons hT0 hEM
           (predicateAtLeastThreeBaseFormula
@@ -1411,34 +1034,9 @@ theorem predicateSugenoCountingAtLeastThreeBaseCut_intervalOfConsistent
 /-- Endpoint tightness for the concrete base-type "at least three"
 normalized-counting Sugeno cut: lower endpoint `1` is exactly provability of
 the constructed HOL cardinality formula. -/
-theorem predicateSugenoCountingAtLeastThreeBaseCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingAtLeastThreeBaseCut
-        (Base := Base) (Const := Const) (T := T)
-        b p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).lower = 1 ↔
+theorem predicateSugenoCountingAtLeastThreeBaseCut_lower_eq_one_iff_provable :
+    (atLeastThreeInterval (Base := Base) (Const := Const) (T := T)
+      b p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).lower = 1 ↔
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (predicateAtLeastThreeBaseFormula
           (Base := Base) (Const := WithParams Const) b p) := by
@@ -1447,34 +1045,9 @@ theorem predicateSugenoCountingAtLeastThreeBaseCut_lower_eq_one_iff_provable
 /-- Endpoint tightness for the concrete base-type "at least three"
 normalized-counting Sugeno cut: upper endpoint `0` is exactly provability of
 the negated constructed HOL cardinality formula. -/
-theorem predicateSugenoCountingAtLeastThreeBaseCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingAtLeastThreeBaseCut
-        (Base := Base) (Const := Const) (T := T)
-        b p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).upper = 0 ↔
+theorem predicateSugenoCountingAtLeastThreeBaseCut_upper_eq_zero_iff_provable_not :
+    (atLeastThreeInterval (Base := Base) (Const := Const) (T := T)
+      b p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).upper = 0 ↔
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (.not (predicateAtLeastThreeBaseFormula
           (Base := Base) (Const := WithParams Const) b p)) := by
@@ -1483,34 +1056,9 @@ theorem predicateSugenoCountingAtLeastThreeBaseCut_upper_eq_zero_iff_provable_no
 /-- Open lower-endpoint tightness for the concrete base-type "at least three"
 normalized-counting Sugeno cut: lower endpoint `0` is exactly non-provability
 of the constructed HOL cardinality formula. -/
-theorem predicateSugenoCountingAtLeastThreeBaseCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingAtLeastThreeBaseCut
-        (Base := Base) (Const := Const) (T := T)
-        b p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).lower = 0 ↔
+theorem predicateSugenoCountingAtLeastThreeBaseCut_lower_eq_zero_iff_not_provable :
+    (atLeastThreeInterval (Base := Base) (Const := Const) (T := T)
+      b p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).lower = 0 ↔
       ¬ ClosedTheorySet.Provable (Const := WithParams Const) T
         (predicateAtLeastThreeBaseFormula
           (Base := Base) (Const := WithParams Const) b p) := by
@@ -1519,34 +1067,9 @@ theorem predicateSugenoCountingAtLeastThreeBaseCut_lower_eq_zero_iff_not_provabl
 /-- Open upper-endpoint tightness for the concrete base-type "at least three"
 normalized-counting Sugeno cut: upper endpoint `1` is exactly non-provability
 of the negated constructed HOL cardinality formula. -/
-theorem predicateSugenoCountingAtLeastThreeBaseCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingAtLeastThreeBaseCut
-        (Base := Base) (Const := Const) (T := T)
-        b p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).upper = 1 ↔
+theorem predicateSugenoCountingAtLeastThreeBaseCut_upper_eq_one_iff_not_provable_not :
+    (atLeastThreeInterval (Base := Base) (Const := Const) (T := T)
+      b p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).upper = 1 ↔
       ¬ ClosedTheorySet.Provable (Const := WithParams Const) T
         (.not (predicateAtLeastThreeBaseFormula
           (Base := Base) (Const := WithParams Const) b p)) := by
@@ -1555,34 +1078,9 @@ theorem predicateSugenoCountingAtLeastThreeBaseCut_upper_eq_one_iff_not_provable
 /-- Width-zero tightness for the concrete base-type "at least three"
 normalized-counting Sugeno cut: the interval collapses exactly when the theory
 decides the constructed HOL cardinality formula. -/
-theorem predicateSugenoCountingAtLeastThreeBaseCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
-    (ExtensionalDefinableCut.intervalOfConsistent
-      (Base := Base) (Const := Const)
-      (predicateSugenoCountingAtLeastThreeBaseCut
-        (Base := Base) (Const := Const) (T := T)
-        b p hp0 hObj hMeasurable N hNpos hCardEq)
-      enum henum hCons hT0 hEM).width = 0 ↔
+theorem predicateSugenoCountingAtLeastThreeBaseCut_width_eq_zero_iff_decides :
+    (atLeastThreeInterval (Base := Base) (Const := Const) (T := T)
+      b p hp0 hObj hMeasurable N hNpos hCardEq enum henum hCons hT0 hEM).width = 0 ↔
       ClosedTheorySet.Provable (Const := WithParams Const) T
         (predicateAtLeastThreeBaseFormula
           (Base := Base) (Const := WithParams Const) b p) ∨
@@ -1591,5 +1089,7 @@ theorem predicateSugenoCountingAtLeastThreeBaseCut_width_eq_zero_iff_decides
           (Base := Base) (Const := WithParams Const) b p)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
 
+
+end SugenoCountingAtLeastThreeBaseCut
 
 end Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts

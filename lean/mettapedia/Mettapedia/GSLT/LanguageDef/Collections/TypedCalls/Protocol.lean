@@ -1,13 +1,17 @@
 import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Constructors
 
 /-!
-# The typed call protocol
+# The per-declaration typed call protocol
 
 A call of a function with declared arrow rows runs, for each row, the row's
 protocol: each argument is delivered by its parameter's demand and guarded,
 the body runs, and its result is guarded (`chainCall`). The rows are read
 with identical rows as one declaration (`typedCall`); distinct rows are
 alternatives, and their answers add.
+
+This profile does not identify declaration witnesses at a reached argument
+occurrence. The grouped PeTTa protocol distinguishes those witnesses from
+the number of producer and body occurrences.
 
 * **Demand.** A parameter typed `Atom` receives its argument as written and
   has no guard; `%Undefined%` and `_` receive it evaluated and unchecked;

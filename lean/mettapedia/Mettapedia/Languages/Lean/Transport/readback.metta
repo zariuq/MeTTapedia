@@ -5,7 +5,6 @@
 ;
 ;   back_theorem «c» [levels] : STATEMENT := PROOF   c, to be judged by Lean's kernel
 ;   back_missing «c» [levels] : STATEMENT            c's proof is not in the data
-;   back_lemma «m» [levels] := PROOF                 a lemma MeTTa mined, before its first use
 ;
 ; A theorem's proof is the one a transformation gave it, (RewrittenProof c p), if any, else
 ; Lean's, (TransportProof c p).  A cut (phave) is evidence that the set reading's beta needs
@@ -71,11 +70,6 @@
 (= (back:applied $ad_head $ad_as)
    (if (== $ad_as ()) $ad_head (format-args "({} {})" ($ad_head (back:join (back:proofs $ad_as) " ")))))
 ; A citation's level arguments come first, then its arguments.
-(= (back:level-args $la_as)
-   (if (== $la_as ()) ()
-       (case (car-atom $la_as)
-         (((level $la_L) (cons-atom (level $la_L) (back:level-args (cdr-atom $la_as))))
-          ($la_other ())))))
 (= (back:cite-rest $cr_as)
    (if (== $cr_as ()) ()
        (case (car-atom $cr_as) (((level $cr_L) (back:cite-rest (cdr-atom $cr_as))) ($cr_other $cr_as)))))
@@ -84,10 +78,8 @@
        (case (car-atom $lt_as)
          (((level $lt_L) (let* (($lt_h (back:level $lt_L)) ($lt_r (back:level-texts (cdr-atom $lt_as)))) (cons-atom $lt_h $lt_r)))
           ($lt_other ())))))
-(= (back:mined? $mi_c) (let $mi_q (collapse (match &self (MinedLemma $mi_c $mi_ls $mi_v) yes)) (if (== $mi_q ()) False True)))
 (= (back:cite $ci_c $ci_as)
-   (let* (($ci_back (or (not (== (collapse (match &self (TransportTheorem $ci_c $ci_bs $ci_P) yes)) ()))
-                        (back:mined? $ci_c)))
+   (let* (($ci_back (not (== (collapse (match &self (TransportTheorem $ci_c $ci_bs $ci_P) yes)) ())))
           ($ci_text (back:name $ci_c))
           ($ci_name (if $ci_back (format-args "Back.«{}»" ($ci_text)) $ci_text))
           ($ci_ls (back:level-texts $ci_as))
@@ -139,16 +131,8 @@
    (println! (format-args "{} «{}» [{}] : {} := {}"
                           ($ln_word (back:name $ln_key) (back:join (back:levels $ln_levels) ", ")
                            (back:statement $ln_binders $ln_body) (back:proof $ln_proof)))))
-; A lemma MeTTa mined, written before the first theorem that cites it; Lean infers its statement.
-(= (back:lemma $lm_n)
-   (let $lm_found (collapse (match &self (MinedLemma $lm_n $lm_ls $lm_v) ($lm_ls $lm_v)))
-     (if (== $lm_found ()) done
-         (let ($lm_levels $lm_value) (car-atom $lm_found)
-           (println! (format-args "back_lemma «{}» [{}] := {}" ((back:name $lm_n) (back:join $lm_levels ", ") (back:proof $lm_value))))))))
-(= (back:lemmas $ls_ns) (if (== $ls_ns ()) done (let $ls_one (back:lemma (car-atom $ls_ns)) (back:lemmas (cdr-atom $ls_ns)))))
 (= (back:theorem $th_c)
-   (let* (($th_pre (back:lemmas (collapse (match &self (MinedBefore $th_pre_n $th_c) $th_pre_n))))
-          ($th_data (back:data $th_c)))
+   (let* (($th_data (back:data $th_c)))
      (if (== $th_data None) skipped
          (let ($th_binders $th_body $th_levels $th_proof) $th_data
            (if (== $th_proof None)
@@ -175,38 +159,6 @@
        $rh_t))
 (= (back:rename-hyp-list $rl_xs $rl_from $rl_to)
    (if (== $rl_xs ()) () (cons-atom (back:rename-hyp (car-atom $rl_xs) $rl_from $rl_to) (back:rename-hyp-list (cdr-atom $rl_xs) $rl_from $rl_to))))
-; the first citation of a mined lemma whose first two arguments differ, with them swapped, or None
-(= (back:swap-here $sh_t)
-   (if (== (car-atom $sh_t) pcite)
-       (if (back:mined? (term:h1 $sh_t))
-           (let* (($sh_as (term:h2 $sh_t)) ($sh_rest (back:cite-rest $sh_as)))
-             (if (< (term:length $sh_rest) 2) None
-                 (let* (($sh_x (car-atom $sh_rest)) ($sh_y (car-atom (cdr-atom $sh_rest))))
-                   (if (== $sh_x $sh_y) None
-                       (let $sh_args (term:concat (back:level-args $sh_as) (cons-atom $sh_y (cons-atom $sh_x (cdr-atom (cdr-atom $sh_rest)))))
-                         (pcite (term:h1 $sh_t) $sh_args))))))
-           None)
-       None))
-(= (back:swap-in $sw_t)
-   (if (term:expr? $sw_t)
-       (let $sw_here (back:swap-here $sw_t)
-         (if (== $sw_here None) (back:swap-in-list $sw_t) $sw_here))
-       None))
-(= (back:swap-in-list $sl_xs)
-   (if (== $sl_xs ()) None
-       (let $sl_h (back:swap-in (car-atom $sl_xs))
-         (if (== $sl_h None)
-             (let $sl_t (back:swap-in-list (cdr-atom $sl_xs)) (if (== $sl_t None) None (cons-atom (car-atom $sl_xs) $sl_t)))
-             (cons-atom $sl_h (cdr-atom $sl_xs))))))
-(= (back:mined-control $mc_cs)
-   (if (== $mc_cs ()) none
-       (let* (($mc_c (car-atom $mc_cs)) ($mc_data (back:data $mc_c)))
-         (if (== $mc_data None) (back:mined-control (cdr-atom $mc_cs))
-             (let ($mc_binders $mc_body $mc_levels $mc_proof) $mc_data
-               (let $mc_swapped (if (== $mc_proof None) None (back:swap-in $mc_proof))
-                 (if (== $mc_swapped None) (back:mined-control (cdr-atom $mc_cs))
-                     (let $mc_ok (back:line back_accept $mc_c $mc_binders $mc_body $mc_levels $mc_proof)
-                       (back:line back_refuse $mc_c $mc_binders $mc_body $mc_levels $mc_swapped)))))))))
 (= (back:controls $ct_cs)
    (let* ((($pe_bs $pe_P $pe_ls $pe_p) (back:data List.Perm.length_eq))
           ($c1 (back:line back_accept List.Perm.length_eq $pe_bs $pe_P $pe_ls $pe_p))
@@ -215,4 +167,4 @@
           (($az_bs $az_P $az_ls $az_p) (back:data Nat.add_zero))
           ($c4 (back:line back_accept Nat.add_zero $az_bs $az_P $az_ls $az_p))
           ($c5 (back:line back_refuse Nat.mul_one $az_bs $az_P $az_ls $az_p)))
-     (back:mined-control $ct_cs)))
+     done))

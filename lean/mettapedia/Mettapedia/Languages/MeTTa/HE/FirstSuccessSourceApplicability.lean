@@ -159,11 +159,7 @@ theorem independent_raw_arguments (space : Space) (arguments : List Atom)
       bindings bindings := by
   induction arguments with
   | nil => exact .nil bindings
-  | cons argument arguments ih =>
-      obtain ⟨actual, member⟩ := List.exists_mem_of_ne_nil (getAtomTypes space argument)
-        (getAtomTypes_nonempty space argument)
-      exact .cons ((Conformance.typeOfRel_iff_mem_getAtomTypes space argument actual).mpr member)
-        (.atomLeft actual bindings) ih
+  | cons argument arguments ih => exact .kind (.atom _) ih
 
 /-- Every occurrence in the actual source reply has a separately constructed
 independent application derivation, including its exact original arrow. -/
@@ -540,7 +536,9 @@ theorem closed_type_match (type : Atom) (bindings : Bindings) (fuel : Nat)
       · exact .structural undefined raw undefined raw
           (independent_closed_self_aux type closed) (independent_empty_merge bindings)
 
-private theorem independent_closed_match_unique (left right : Atom) (output : Bindings)
+/-- Matching closed atoms introduces no constraints and is exactly structural
+equality. Unlike `match_types`, this step does not widen either wildcard. -/
+theorem independent_closed_match_unique (left right : Atom) (output : Bindings)
     (leftClosed : TypeSubst.typeVars left = []) (rightClosed : TypeSubst.typeVars right = [])
     (matched : Spec.Match.Merge.MatchRel Spec.Match.Merge.equalityGroundedSemantic left right output) :
     left = right ∧ output = Bindings.empty := by
@@ -829,12 +827,15 @@ theorem wildcard_type_match (domain actual : Atom) (bindings : Bindings) (fuel :
 
 /-- Type-side evidence for an argument check which preserves the incoming
 binding frame. Closed domains may accept some actual type occurrences and
-reject others; wildcard domains also admit schematic actual types. -/
+reject others; wildcard domains also admit schematic actual types. A closed
+domain is evidence only when it does not admit the argument by kind: a domain
+that does admits it without consulting the types the checker compares. -/
 inductive ArgumentDomainEvidence (space : Space) (argument domain : Atom) (fuel : Nat) : Prop where
   | wildcard : WildcardDomain domain → ArgumentDomainEvidence space argument domain fuel
   | closed : TypeSubst.typeVars domain = [] →
       (∀ actual ∈ getAtomTypes space argument, TypeSubst.typeVars actual = []) →
       (∀ actual ∈ getAtomTypes space argument, sizeOf domain + sizeOf actual + 2 ≤ fuel) →
+      ¬ArgumentKindCut domain (getMetaType argument) →
       ArgumentDomainEvidence space argument domain fuel
 
 theorem wildcard_arguments_evidence (space : Space) (arguments domains : List Atom) (fuel : Nat)
@@ -1035,6 +1036,35 @@ theorem argumentErrorBlocks_wildcards (space : Space) (expression : Atom) (argum
         rfl
       simp [argumentErrorBlocks, noErrors, ih]
 
+/-- A domain that admits its argument by kind is a wildcard domain, which
+accepts every actual type of the argument. -/
+theorem ArgumentDomainEvidence.accepted_of_cut {space : Space} {argument domain : Atom} {fuel : Nat}
+    (checked : ArgumentDomainEvidence space argument domain fuel)
+    (cut : ArgumentKindCut domain (getMetaType argument)) :
+    0 < (acceptedTypes space argument domain).length := by
+  cases checked with
+  | wildcard wildcard =>
+      obtain ⟨actual, member⟩ := List.exists_mem_of_ne_nil _ (getAtomTypes_nonempty space argument)
+      apply List.length_pos_of_mem (a := actual)
+      simp only [acceptedTypes, List.mem_filter, decide_eq_true_eq]
+      refine ⟨member, ?_⟩
+      rcases wildcard with rfl | rfl <;> simp [ClosedTypeFits]
+  | closed _ _ _ notCut => exact (notCut cut).elim
+
+/-- A domain that rejects an actual type of its argument does not admit the
+argument by kind. -/
+theorem ArgumentDomainEvidence.not_cut_of_rejected {space : Space} {argument domain : Atom}
+    {fuel : Nat} (checked : ArgumentDomainEvidence space argument domain fuel)
+    {actual : Atom} {incoming : Bindings}
+    (rejected : ∀ candidate, ¬TypeMatchRel domain actual incoming candidate) :
+    ¬ArgumentKindCut domain (getMetaType argument) := by
+  cases checked with
+  | wildcard wildcard =>
+      rcases wildcard with rfl | rfl
+      · exact (rejected _ (.atomLeft _ _)).elim
+      · exact (rejected _ (.undefinedLeft _ _)).elim
+  | closed _ _ _ notCut => exact notCut
+
 /-- Independent applicability exists exactly when a successful type path
 exists. The source order may contain several copies of that same frame. -/
 theorem arguments_applicable_iff (space : Space) (arguments domains : List Atom) (fuel : Nat)
@@ -1056,7 +1086,10 @@ theorem arguments_applicable_iff (space : Space) (arguments domains : List Atom)
       constructor
       · intro related
         cases related with
-        | @cons _ _ _ actual _ _ _ next _ inferred matched tail =>
+        | kind cut tail =>
+            obtain ⟨positive, sameOutput⟩ := ih incoming output |>.mp tail
+            exact ⟨Nat.mul_pos (first.accepted_of_cut cut) positive, sameOutput⟩
+        | @cons _ _ _ actual _ _ _ next _ _ inferred matched tail =>
             have member := (Conformance.typeOfRel_iff_mem_getAtomTypes space argument actual).mp inferred
             obtain ⟨fits, same⟩ := (first.match_iff actual member incoming next).mp matched
             subst next
@@ -1067,13 +1100,15 @@ theorem arguments_applicable_iff (space : Space) (arguments domains : List Atom)
             exact ⟨Nat.mul_pos (List.length_pos_of_mem accepted) positive, sameOutput⟩
       · rintro ⟨positive, same⟩
         subst output
-        have headPositive : 0 < (acceptedTypes space argument domain).length :=
-          Nat.pos_of_mul_pos_right positive
         have tailPositive : 0 < admittedPathCount space arguments domains :=
           Nat.pos_of_mul_pos_left positive
+        by_cases cut : ArgumentKindCut domain (getMetaType argument)
+        · exact .kind cut ((ih incoming incoming).mpr ⟨tailPositive, rfl⟩)
+        have headPositive : 0 < (acceptedTypes space argument domain).length :=
+          Nat.pos_of_mul_pos_right positive
         obtain ⟨actual, accepted⟩ := List.exists_mem_of_ne_nil _ (List.ne_nil_of_length_pos headPositive)
         obtain ⟨member, fits⟩ := List.mem_filter.mp accepted
-        exact .cons ((Conformance.typeOfRel_iff_mem_getAtomTypes space argument actual).mpr member)
+        exact .cons cut ((Conformance.typeOfRel_iff_mem_getAtomTypes space argument actual).mpr member)
           ((first.match_iff actual member incoming incoming).mpr ⟨of_decide_eq_true fits, rfl⟩)
           ((ih incoming incoming).mpr ⟨tailPositive, rfl⟩)
 
@@ -1129,7 +1164,10 @@ theorem argument_error_witness (space : Space) (arguments domains : List Atom) (
           badArgument, badDomain, actual, after, typesAfter, ?_, ?_, arity, ?_, inferred, rejected, ?_⟩
         · simp only [List.cons_append, argumentsSame]
         · simp only [List.cons_append, domainsSame]
-        · exact .cons ((Conformance.typeOfRel_iff_mem_getAtomTypes space argument accepted).mpr actualMember)
+        · by_cases cut : ArgumentKindCut domain (getMetaType argument)
+          · exact .kind cut priorPath
+          exact .cons cut ((Conformance.typeOfRel_iff_mem_getAtomTypes space argument accepted).mpr
+            actualMember)
             ((first.match_iff accepted actualMember incoming incoming).mpr ⟨of_decide_eq_true fits, rfl⟩) priorPath
         · simpa only [List.length_cons, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using errorSame
 
@@ -1198,10 +1236,18 @@ theorem checked_argument_errors_sound (space : Space) (operator expected returne
       argumentsSame, domainsSame, arity, priorPath, inferred, rejected, errorSame⟩ :=
     argument_error_witness space arguments domains fuel checked (.expression (operator :: arguments))
       incoming 1 1 error member
+  have prefixLength : before.length = typesBefore.length := by
+    have lengths := List.Forall₂.length_eq checked
+    simp only [argumentsSame, domainsSame, List.length_append, List.length_cons] at lengths
+    omega
+  have badChecked : ArgumentDomainEvidence space badArgument badDomain fuel := by
+    rw [argumentsSame, domainsSame] at checked
+    exact (List.forall₂_iff_zip.mp checked).2 (by rw [List.zip_append prefixLength]; simp)
   rw [errorSame]
   have position : 1 + before.length = before.length + 1 := Nat.add_comm _ _
   rw [position]
-  exact .badArgument (by rw [argumentsSame]) (by rw [domainsSame]; rfl) arity priorPath inferred rejected noSuccess
+  exact .badArgument (by rw [argumentsSame]) (by rw [domainsSame]; rfl) arity priorPath
+    (badChecked.not_cut_of_rejected rejected) inferred rejected noSuccess
 
 theorem wildcard_argument_check (space : Space) (argument domain : Atom) (bindings : Bindings)
     (fuel : Nat) (wildcard : WildcardDomain domain) :
@@ -1694,9 +1740,10 @@ theorem independent_fresh_polymorphic_applicability (space : Space)
     ApplicationSuccessRel space (lookup := lookup) (.expression [operator, argument])
       (.expression [.symbol "->", .var name, .var name]) Atom.undefinedType
       bindings (bindings.assign name (.symbol actual)) := by
-  exact .mk (argumentTypes := [.var name]) (returnType := .var name) rfl rfl (.cons actualType
-    (independent_fresh_symbol_type_match name actual bindings notUndefined notAtom fresh)
-    (.nil _)) (.undefinedLeft _ _)
+  exact .mk (argumentTypes := [.var name]) (returnType := .var name) rfl rfl
+    (.cons (by intro cut; cases cut) actualType
+      (independent_fresh_symbol_type_match name actual bindings notUndefined notAtom fresh)
+      (.nil _)) (.undefinedLeft _ _)
 
 theorem fresh_polymorphic_applicability_covered (space : Space) (operator argument : Atom)
     (name actual : String) (bindings : Bindings) (depth : Nat)

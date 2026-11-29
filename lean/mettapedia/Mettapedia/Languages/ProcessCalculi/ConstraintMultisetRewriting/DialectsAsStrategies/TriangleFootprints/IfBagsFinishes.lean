@@ -75,27 +75,8 @@ theorem fine_condition_branches {atoms : List Atom} {live : List Atom} {scope : 
       refine fine_argumentBranches_continue ?_ ?_
       · rintro ⟨stopped, _⟩
         exact (DataAtom.grounded (.bool b)).not_stopped (by simpa using stopped)
-      apply fine_argumentsCons
-      refine fine_deliver_closed closedY ?_
-      apply fine_arguments_frame
-      refine fine_argumentBranches_continue ?_ ?_
-      · rintro ⟨_, different⟩
-        exact different rfl
-      apply fine_argumentsCons
-      refine fine_deliver_closed closedN ?_
-      apply fine_arguments_frame
-      refine fine_argumentBranches_continue ?_ ?_
-      · rintro ⟨_, different⟩
-        exact different rfl
-      apply fine_argumentsNil
-      apply fine_argumentTail
-      apply fine_append
-      apply fine_argumentBranches_nil
-      apply fine_prepend
-      apply fine_argumentTail
-      apply fine_append
-      apply fine_argumentBranches_nil
-      apply fine_prepend
+      refine fine_closed_arguments [y, n] ?_ ?_
+      · simpa [List.forall_mem_cons] using And.intro closedY closedN
       apply fine_argumentTail
       apply fine_append
       apply fine_condition_branches closedY closedN rs
@@ -191,12 +172,9 @@ theorem fine_bag_function {atoms : List Atom} (program : IfCallProgram atoms) {c
   apply fine_arguments_frame
   refine fine_condition_branches bag.closedYes bag.closedNo R booleans _ _ ?_
   intro out outEq
-  apply fine_functionAssemble
-  apply fine_append
-  apply fine_functionBranches_nil
-  apply fine_prepend
+  apply fine_functionAssemble_last
   apply cont
-  rw [List.append_nil, List.map_map]
+  rw [List.map_map]
   have viaFst : ((fun r => r.1) ∘ Completed.functionAssemble
       (Entry.Value.ofAtom (.symbol "if"))) =
       (fun r : Result => (Completed.functionAssemble
@@ -232,9 +210,7 @@ theorem bag_fine (notHost : ¬ dispatch.executable (.symbol "if")) (policy : Pol
   refine fine_bag_calls notHost program bag R Lc (fun _ member => member) shapeR
     bag.booleans _ _ ?_
   intro Q eraseQ
-  apply fine_append
-  apply fine_invocations_nil
-  apply fine_prepend
+  apply fine_append_invocations_last
   refine fine_publish (HENested.clean_of_erase (by simpa using eraseQ) cleanL) ?_
   exact fine_top _ _
 

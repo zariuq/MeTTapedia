@@ -30,6 +30,14 @@ as stable-common identity, the executable translators are already identity on
 that validated fragment, so translation preservation of the operational
 relations reduces to those fixed-point theorems. The state fixed-point lemmas
 below are therefore vacuous until a genuine common state contract is added.
+
+## References
+
+- G. D. Plotkin, *A Structural Approach to Operational Semantics*,
+  Journal of Logic and Algebraic Programming 60–61:17–139, 2004.
+- J. C. Reynolds, *Separation Logic: A Logic for Shared Mutable Data Structures*,
+  LICS 2002; P. W. O'Hearn, *Resources, Concurrency, and Local Reasoning*, TCS 375(1–3), 2007
+  (store handle non-interference and fresh-handle disjointness).
 -/
 
 namespace Mettapedia.Languages.MeTTa.Translation
@@ -101,140 +109,117 @@ duplicate keys, so reads and updates target a unique space. -/
 def SequentialSpaceNonInterference (cfg : SpaceConfig) : Prop :=
   (spaceKeys cfg.store).Nodup
 
-private theorem atom_beq_false_of_ne {a b : Atom} (h : a ≠ b) :
-    (a == b) = false := by
-  by_cases hbeq : a == b
+/-! ### Generic association-store lemmas (`StateStore` and `SpaceStore`) -/
+
+private def lookupAssoc {α : Type _} : List (Atom × α) → Atom → Option α
+  | [], _ => none
+  | (ref, val) :: rest, target => if ref == target then some val else lookupAssoc rest target
+
+private def updateAssoc {α : Type _} : List (Atom × α) → Atom → α → List (Atom × α)
+  | [], _, _ => []
+  | (ref, old) :: rest, target, val =>
+      if ref == target then (ref, val) :: rest else (ref, old) :: updateAssoc rest target val
+
+private theorem lookupState_eq_assoc (s : StateStore) (t : Atom) :
+    lookupState s t = lookupAssoc s t := by
+  induction s with
+  | nil => rfl
+  | cons h r ih => cases h; simp [lookupState, lookupAssoc, ih]
+
+private theorem updateState_eq_assoc (s : StateStore) (t v : Atom) :
+    updateState s t v = updateAssoc s t v := by
+  induction s with
+  | nil => rfl
+  | cons h r ih => cases h; simp [updateState, updateAssoc, ih]
+
+private theorem lookupSpace_eq_assoc (s : SpaceStore) (t : Atom) :
+    lookupSpace s t = lookupAssoc s t := by
+  induction s with
+  | nil => rfl
+  | cons h r ih => cases h; simp [lookupSpace, lookupAssoc, ih]
+
+private theorem updateSpace_eq_assoc (s : SpaceStore) (t : Atom) (v : Atomspace) :
+    updateSpace s t v = updateAssoc s t v := by
+  induction s with
+  | nil => rfl
+  | cons h r ih => cases h; simp [updateSpace, updateAssoc, ih]
+
+private theorem atom_beq_false_of_ne {a b : Atom} (h : a ≠ b) : (a == b) = false := by
+  cases hbeq : (a == b)
+  · rfl
   · exact False.elim (h (Atom.eq_of_beq_eq_true hbeq))
-  · exact Bool.eq_false_iff.mpr hbeq
 
-private theorem lookupState_insert_same (store : StateStore) (ref val : Atom) :
-    lookupState (insertState store ref val) ref = some val := by
-  simp [lookupState, insertState]
-
-private theorem stateKeys_insert (store : StateStore) (ref val : Atom) :
-    stateKeys (insertState store ref val) = ref :: stateKeys store := by
-  rfl
-
-private theorem updateState_preserves_keys (store : StateStore) (ref val : Atom) :
-    stateKeys (updateState store ref val) = stateKeys store := by
+private theorem updateAssoc_preserves_keys {α : Type _} (store : List (Atom × α)) (ref : Atom) (val : α) :
+    (updateAssoc store ref val).map Prod.fst = store.map Prod.fst := by
   induction store with
   | nil => rfl
   | cons head rest ih =>
-      cases head with
-      | mk ref' old =>
-          by_cases h : ref' == ref
-          · simp [updateState, stateKeys, h]
-          · simp [updateState, stateKeys, h]
-            exact ih
+      rcases head with ⟨ref', old⟩
+      cases h : (ref' == ref) <;> simp [updateAssoc, h, ih]
 
-private theorem lookupState_some_of_mem
-    {store : StateStore} {ref val : Atom}
-    (hmem : (ref, val) ∈ store) :
-    ∃ out, lookupState store ref = some out := by
+private theorem lookupAssoc_some_of_mem {α : Type _} {store : List (Atom × α)} {ref : Atom} {val : α}
+    (hmem : (ref, val) ∈ store) : ∃ out, lookupAssoc store ref = some out := by
   induction store with
-  | nil =>
-      cases hmem
+  | nil => cases hmem
   | cons head rest ih =>
-      cases head with
-      | mk ref' val' =>
-          simp at hmem
-          rcases hmem with hEq | htail
-          · rcases hEq with ⟨href, hval⟩
-            subst href hval
-            exact ⟨val, by simp [lookupState]⟩
-          · obtain ⟨out, hout⟩ := ih htail
-            by_cases hbeq : ref' == ref
-            · exact ⟨val', by simp [lookupState, hbeq]⟩
-            · exact ⟨out, by simp [lookupState, hbeq, hout]⟩
+      rcases head with ⟨ref', val'⟩
+      rcases List.mem_cons.mp hmem with hEq | htail
+      · cases hEq; exact ⟨val, by simp [lookupAssoc]⟩
+      · obtain ⟨out, hout⟩ := ih htail
+        cases hbeq : (ref' == ref)
+        · exact ⟨out, by simp [lookupAssoc, hbeq, hout]⟩
+        · exact ⟨val', by simp [lookupAssoc, hbeq]⟩
 
-private theorem lookupState_none_not_mem_keys
-    {store : StateStore} {ref : Atom}
-    (h : lookupState store ref = none) :
-    ref ∉ stateKeys store := by
+private theorem lookupAssoc_none_not_mem_keys {α : Type _} {store : List (Atom × α)} {ref : Atom}
+    (h : lookupAssoc store ref = none) : ref ∉ store.map Prod.fst := by
   intro hmem
-  rcases List.mem_map.mp hmem with ⟨pair, hp, hpref⟩
-  cases pair with
-  | mk ref' val' =>
-      have href : ref' = ref := by simpa using hpref
-      subst href
-      rcases lookupState_some_of_mem hp with ⟨out, hout⟩
-      rw [h] at hout
-      cases hout
+  rcases List.mem_map.mp hmem with ⟨⟨ref', val'⟩, hp, hpref⟩
+  dsimp at hpref; subst hpref
+  rcases lookupAssoc_some_of_mem hp with ⟨out, hout⟩
+  rw [h] at hout; cases hout
 
-private theorem lookupState_update_same
-    (store : StateStore) (ref old val : Atom)
-    (h : lookupState store ref = some old) :
-    lookupState (updateState store ref val) ref = some val := by
-  induction store with
-  | nil =>
-      simp [lookupState] at h
-  | cons head rest ih =>
-      cases head with
-      | mk ref' cur =>
-          by_cases hEq : ref' == ref
-          · have href' : ref' = ref := Atom.eq_of_beq_eq_true hEq
-            subst href'
-            simp [lookupState, updateState]
-          · simp [lookupState, updateState, hEq] at h ⊢
-            exact ih h
-
-private theorem lookupState_update_of_ne
-    (store : StateStore) (target key newVal : Atom)
-    (hneq : target ≠ key) :
-    lookupState (updateState store target newVal) key = lookupState store key := by
+private theorem lookupAssoc_update_of_ne {α : Type _} (store : List (Atom × α)) (target key : Atom)
+    (newVal : α) (hneq : target ≠ key) :
+    lookupAssoc (updateAssoc store target newVal) key = lookupAssoc store key := by
   induction store with
   | nil => rfl
   | cons head rest ih =>
-      cases head with
-      | mk curRef curVal =>
-          by_cases hcur : curRef = target
-          · subst hcur
-            have hbeqFalse : (curRef == key) = false := atom_beq_false_of_ne hneq
-            simp [updateState, lookupState, hbeqFalse]
-          · have htarget : (curRef == target) = false := atom_beq_false_of_ne hcur
-            simp [updateState, lookupState, htarget, ih]
+      rcases head with ⟨curRef, curVal⟩
+      cases hcur : (curRef == target)
+      · simp [updateAssoc, lookupAssoc, hcur, ih]
+      · have hEq := Atom.eq_of_beq_eq_true hcur; subst hEq
+        simp [updateAssoc, lookupAssoc, atom_beq_false_of_ne hneq]
 
-private theorem sequentialStateNonInterference_newState
-    {cfg : StateConfig} {ref init : Atom} {freshTail : List Atom}
-    (hcfg : SequentialStateNonInterference cfg)
-    (hfresh : cfg.fresh = ref :: freshTail)
-    (hmiss : lookupState cfg.store ref = none) :
-    SequentialStateNonInterference
-      { store := insertState cfg.store ref init, fresh := freshTail } := by
-  have hfreshAll : (ref :: freshTail).Nodup := by simpa [hfresh] using hcfg.1
-  have htailNodup : freshTail.Nodup := (List.nodup_cons.mp hfreshAll).2
-  have hrefNotMem : ref ∉ freshTail := (List.nodup_cons.mp hfreshAll).1
-  refine ⟨htailNodup, ?_, ?_⟩
-  · rw [stateKeys_insert]
-    exact List.nodup_cons.mpr ⟨lookupState_none_not_mem_keys hmiss, hcfg.2.1⟩
-  · intro ref' href'
-    have hold : lookupState cfg.store ref' = none := hcfg.2.2 ref' (by
-      rw [hfresh]
-      exact List.mem_cons_of_mem ref href')
-    have hneq : ref ≠ ref' := by
-      intro hEq
-      subst hEq
-      exact hrefNotMem href'
-    have hbeq : (ref == ref') = false := atom_beq_false_of_ne hneq
-    simp [lookupState, insertState, hbeq, hold]
+private theorem nonInterference_alloc {α : Type _} {store : List (Atom × α)} {fresh freshTail : List Atom}
+    {ref : Atom} (init : α)
+    (hni : fresh.Nodup ∧ (store.map Prod.fst).Nodup ∧ ∀ r ∈ fresh, lookupAssoc store r = none)
+    (hfresh : fresh = ref :: freshTail) (hmiss : lookupAssoc store ref = none) :
+    freshTail.Nodup ∧ (((ref, init) :: store).map Prod.fst).Nodup ∧
+      ∀ r ∈ freshTail, lookupAssoc ((ref, init) :: store) r = none := by
+  have hfreshAll : (ref :: freshTail).Nodup := hfresh ▸ hni.1
+  obtain ⟨hrefNotMem, htailNodup⟩ := List.nodup_cons.mp hfreshAll
+  refine ⟨htailNodup, List.nodup_cons.mpr ⟨lookupAssoc_none_not_mem_keys hmiss, hni.2.1⟩, ?_⟩
+  intro ref' href'
+  have hold := hni.2.2 ref' (hfresh ▸ List.mem_cons_of_mem ref href')
+  have hneq : ref ≠ ref' := fun hEq => hrefNotMem (hEq ▸ href')
+  simp [lookupAssoc, atom_beq_false_of_ne hneq, hold]
 
-private theorem sequentialStateNonInterference_update
-    {cfg : StateConfig} {ref old val : Atom}
-    (hcfg : SequentialStateNonInterference cfg)
-    (hlookup : lookupState cfg.store ref = some old) :
-    SequentialStateNonInterference
-      { store := updateState cfg.store ref val, fresh := cfg.fresh } := by
-  refine ⟨hcfg.1, ?_, ?_⟩
-  · simpa [updateState_preserves_keys] using hcfg.2.1
-  · intro ref' href'
-    have hnone : lookupState cfg.store ref' = none := hcfg.2.2 ref' href'
-    have hneq : ref ≠ ref' := by
-      intro hEq
-      subst hEq
-      rw [hlookup] at hnone
-      cases hnone
-    rw [lookupState_update_of_ne cfg.store ref ref' val hneq]
-    exact hnone
+private theorem translateHEList_id_of_forall {P : Atom → Prop}
+    (hfix : ∀ a s, P a → translateHE a s = (a, s)) :
+    ∀ (ops : List Atom) (s : Nat), (∀ a ∈ ops, P a) → translateHE.translateHEList ops s = (ops, s)
+  | [], _, _ => rfl
+  | x :: xs, s, hprog => by
+      simp [translateHE.translateHEList, hfix x s (hprog x List.mem_cons_self),
+        translateHEList_id_of_forall hfix xs s (fun a ha => hprog a (List.mem_cons_of_mem _ ha))]
+
+private theorem translatePeTTaList_id_of_forall {P : Atom → Prop}
+    (hfix : ∀ a s, P a → translatePeTTa a s = (a, s)) :
+    ∀ (ops : List Atom) (s : Nat), (∀ a ∈ ops, P a) →
+      translatePeTTa.translatePeTTaList ops s = (ops, s)
+  | [], _, _ => rfl
+  | x :: xs, s, hprog => by
+      simp [translatePeTTa.translatePeTTaList, hfix x s (hprog x List.mem_cons_self),
+        translatePeTTaList_id_of_forall hfix xs s (fun a ha => hprog a (List.mem_cons_of_mem _ ha))]
 
 /-- A small-step operational relation for the builtin state fragment.
 
@@ -294,37 +279,6 @@ inductive StateTrace : StateConfig → List Atom → StateConfig → List StateO
 def SharedStateProgram (ops : List Atom) : Prop :=
   ∀ a, a ∈ ops → isSharedStateFragment a = true
 
-private theorem sharedStateProgram_tail
-    {x : Atom} {xs : List Atom}
-    (hprog : SharedStateProgram (x :: xs)) :
-    SharedStateProgram xs := by
-  intro a ha
-  exact hprog a (by simp [ha])
-
-private theorem translateHEList_id_of_sharedStateProgram
-    (ops : List Atom) (s : Nat) (hprog : SharedStateProgram ops) :
-    translateHE.translateHEList ops s = (ops, s) := by
-  induction ops generalizing s with
-  | nil => rfl
-  | cons x xs ih =>
-      have hx : translateHE x s = (x, s) :=
-        translateHE_id_of_sharedStateFragment x s (hprog x (by simp))
-      have hxs : translateHE.translateHEList xs s = (xs, s) :=
-        ih s (sharedStateProgram_tail hprog)
-      simp [translateHE.translateHEList, hx, hxs]
-
-private theorem translatePeTTaList_id_of_sharedStateProgram
-    (ops : List Atom) (s : Nat) (hprog : SharedStateProgram ops) :
-    translatePeTTa.translatePeTTaList ops s = (ops, s) := by
-  induction ops generalizing s with
-  | nil => rfl
-  | cons x xs ih =>
-      have hx : translatePeTTa x s = (x, s) :=
-        translatePeTTa_id_of_sharedStateFragment x s (hprog x (by simp))
-      have hxs : translatePeTTa.translatePeTTaList xs s = (xs, s) :=
-        ih s (sharedStateProgram_tail hprog)
-      simp [translatePeTTa.translatePeTTaList, hx, hxs]
-
 theorem stateStep_preserves_nonInterference
     {cfg cfg' : StateConfig} {cmd : Atom} {obs : StateObservation}
     (hcfg : SequentialStateNonInterference cfg)
@@ -332,29 +286,33 @@ theorem stateStep_preserves_nonInterference
     SequentialStateNonInterference cfg' := by
   cases hstep with
   | newState init ref freshTail _ hfresh hmiss =>
-      exact sequentialStateNonInterference_newState hcfg hfresh hmiss
-  | getState =>
-      simpa using hcfg
+      simpa [SequentialStateNonInterference, stateKeys, insertState, lookupState_eq_assoc] using
+        nonInterference_alloc init
+          (by simpa [SequentialStateNonInterference, stateKeys, lookupState_eq_assoc] using hcfg)
+          hfresh (by simpa [lookupState_eq_assoc] using hmiss)
+  | getState => exact hcfg
   | changeState stateRef old val _ _ hlookup =>
-      exact sequentialStateNonInterference_update hcfg hlookup
+      refine ⟨hcfg.1, ?_, ?_⟩
+      · simpa [stateKeys, updateState_eq_assoc, updateAssoc_preserves_keys] using hcfg.2.1
+      · intro ref' href'
+        have hnone := hcfg.2.2 ref' href'
+        have hneq : stateRef ≠ ref' := fun hEq => by subst hEq; rw [hlookup] at hnone; cases hnone
+        simpa [lookupState_eq_assoc, updateState_eq_assoc,
+          lookupAssoc_update_of_ne cfg.store stateRef ref' val hneq] using hnone
 
 theorem translateHE_preserves_stateStep
     {cfg cfg' : StateConfig} {cmd : Atom} {obs : StateObservation} {s : Nat}
     (hcmd : isSharedStateFragment cmd = true)
     (hstep : StateStep cfg cmd cfg' obs) :
     StateStep cfg (translateHE cmd s).1 cfg' obs := by
-  have hfix : translateHE cmd s = (cmd, s) :=
-    translateHE_id_of_sharedStateFragment cmd s hcmd
-  simpa [hfix] using hstep
+  simpa [translateHE_id_of_sharedStateFragment cmd s hcmd] using hstep
 
 theorem translatePeTTa_preserves_stateStep
     {cfg cfg' : StateConfig} {cmd : Atom} {obs : StateObservation} {s : Nat}
     (hcmd : isSharedStateFragment cmd = true)
     (hstep : StateStep cfg cmd cfg' obs) :
     StateStep cfg (translatePeTTa cmd s).1 cfg' obs := by
-  have hfix : translatePeTTa cmd s = (cmd, s) :=
-    translatePeTTa_id_of_sharedStateFragment cmd s hcmd
-  simpa [hfix] using hstep
+  simpa [translatePeTTa_id_of_sharedStateFragment cmd s hcmd] using hstep
 
 theorem translateHE_preserves_stateTrace
     {cfg cfg' : StateConfig} {ops : List Atom} {obs : List StateObservation} {s : Nat}
@@ -362,10 +320,9 @@ theorem translateHE_preserves_stateTrace
     (htrace : StateTrace cfg ops cfg' obs) :
     StateTrace cfg (translateHE.translateHEList ops s).1 cfg' obs ∧
       (translateHE.translateHEList ops s).2 = s := by
-  have hfix := translateHEList_id_of_sharedStateProgram ops s hprog
-  constructor
-  · simpa [hfix] using htrace
-  · simpa using congrArg Prod.snd hfix
+  have hfix := translateHEList_id_of_forall (P := fun a => isSharedStateFragment a = true)
+    translateHE_id_of_sharedStateFragment ops s hprog
+  exact ⟨by simpa [hfix] using htrace, by simpa using congrArg Prod.snd hfix⟩
 
 theorem translatePeTTa_preserves_stateTrace
     {cfg cfg' : StateConfig} {ops : List Atom} {obs : List StateObservation} {s : Nat}
@@ -373,10 +330,9 @@ theorem translatePeTTa_preserves_stateTrace
     (htrace : StateTrace cfg ops cfg' obs) :
     StateTrace cfg (translatePeTTa.translatePeTTaList ops s).1 cfg' obs ∧
       (translatePeTTa.translatePeTTaList ops s).2 = s := by
-  have hfix := translatePeTTaList_id_of_sharedStateProgram ops s hprog
-  constructor
-  · simpa [hfix] using htrace
-  · simpa using congrArg Prod.snd hfix
+  have hfix := translatePeTTaList_id_of_forall (P := fun a => isSharedStateFragment a = true)
+    translatePeTTa_id_of_sharedStateFragment ops s hprog
+  exact ⟨by simpa [hfix] using htrace, by simpa using congrArg Prod.snd hfix⟩
 
 noncomputable def atomspaceSnapshot (space : Atomspace) : List Atom :=
   space.toList
@@ -460,41 +416,8 @@ inductive SpaceAllocStep :
         { store := (ref, Atomspace.empty) :: cfg.store, fresh := freshTail }
         (.values [ref])
 
-private theorem lookupSpace_some_of_mem
-    {store : SpaceStore} {ref : Atom} {space : Atomspace}
-    (hmem : (ref, space) ∈ store) :
-    ∃ out, lookupSpace store ref = some out := by
-  induction store with
-  | nil => cases hmem
-  | cons head rest ih =>
-    cases head with
-    | mk ref' space' =>
-      simp at hmem
-      rcases hmem with hEq | htail
-      · rcases hEq with ⟨href, _⟩
-        subst href
-        exact ⟨space', by simp [lookupSpace]⟩
-      · obtain ⟨out, hout⟩ := ih htail
-        by_cases hbeq : ref' == ref
-        · exact ⟨space', by simp [lookupSpace, hbeq]⟩
-        · exact ⟨out, by simp [lookupSpace, hbeq, hout]⟩
-
-private theorem lookupSpace_none_not_mem_spaceKeys
-    {store : SpaceStore} {ref : Atom}
-    (h : lookupSpace store ref = none) :
-    ref ∉ spaceKeys store := by
-  intro hmem
-  rcases List.mem_map.mp hmem with ⟨pair, hp, hpref⟩
-  cases pair with
-  | mk ref' space' =>
-    have href : ref' = ref := by simpa using hpref
-    subst href
-    rcases lookupSpace_some_of_mem hp with ⟨out, hout⟩
-    rw [h] at hout
-    cases hout
-
 /-- Allocation preserves non-interference: fresh handles remain disjoint
-    from the store after consuming one. Mirrors `sequentialStateNonInterference_newState`. -/
+    from the store after consuming one. -/
 theorem spaceAllocStep_preserves_nonInterference
     {cfg cfg' : SpaceAllocConfig} {cmd : Atom} {obs : SpaceObservation}
     (hcfg : SequentialSpaceAllocNonInterference cfg)
@@ -502,29 +425,10 @@ theorem spaceAllocStep_preserves_nonInterference
     SequentialSpaceAllocNonInterference cfg' := by
   cases hstep with
   | newSpace ref freshTail hfresh hmiss =>
-    have hfreshAll : (ref :: freshTail).Nodup := by simpa [hfresh] using hcfg.1
-    have htailNodup : freshTail.Nodup := (List.nodup_cons.mp hfreshAll).2
-    have hrefNotMem : ref ∉ freshTail := (List.nodup_cons.mp hfreshAll).1
-    refine ⟨htailNodup, ?_, ?_⟩
-    · rw [spaceKeys]
-      exact List.nodup_cons.mpr ⟨lookupSpace_none_not_mem_spaceKeys hmiss, hcfg.2.1⟩
-    · intro ref' href'
-      have hold := hcfg.2.2 ref' (by rw [hfresh]; exact List.mem_cons_of_mem ref href')
-      have hneq : ref ≠ ref' := by intro hEq; subst hEq; exact hrefNotMem href'
-      simp [lookupSpace, atom_beq_false_of_ne hneq, hold]
-
-/-- `(new-space)` is a stable common form: both translators leave it unchanged.
-    The fixed-point follows because `new-space` is not a rewrite head for either
-    translator, and its single-symbol child list is trivially stable. -/
-private theorem translateHE_newSpace_id (s : Nat) :
-    translateHE (.expression [.symbol "new-space"]) s =
-      (.expression [.symbol "new-space"], s) := by
-  simp [translateHE, translateHE.translateHEList]
-
-private theorem translatePeTTa_newSpace_id (s : Nat) :
-    translatePeTTa (.expression [.symbol "new-space"]) s =
-      (.expression [.symbol "new-space"], s) := by
-  simp [translatePeTTa, translatePeTTa.translatePeTTaList]
+      simpa [SequentialSpaceAllocNonInterference, spaceKeys, lookupSpace_eq_assoc] using
+        nonInterference_alloc Atomspace.empty
+          (by simpa [SequentialSpaceAllocNonInterference, spaceKeys, lookupSpace_eq_assoc] using hcfg)
+          hfresh (by simpa [lookupSpace_eq_assoc] using hmiss)
 
 theorem translateHE_preserves_spaceAllocStep
     {cfg cfg' : SpaceAllocConfig} {cmd : Atom} {obs : SpaceObservation} {s : Nat}
@@ -532,7 +436,8 @@ theorem translateHE_preserves_spaceAllocStep
     SpaceAllocStep cfg (translateHE cmd s).1 cfg' obs := by
   cases hstep with
   | newSpace ref freshTail hfresh hmiss =>
-    simpa [translateHE_newSpace_id] using SpaceAllocStep.newSpace cfg ref freshTail hfresh hmiss
+      simpa [translateHE, translateHE.translateHEList] using
+        SpaceAllocStep.newSpace cfg ref freshTail hfresh hmiss
 
 theorem translatePeTTa_preserves_spaceAllocStep
     {cfg cfg' : SpaceAllocConfig} {cmd : Atom} {obs : SpaceObservation} {s : Nat}
@@ -540,7 +445,8 @@ theorem translatePeTTa_preserves_spaceAllocStep
     SpaceAllocStep cfg (translatePeTTa cmd s).1 cfg' obs := by
   cases hstep with
   | newSpace ref freshTail hfresh hmiss =>
-    simpa [translatePeTTa_newSpace_id] using SpaceAllocStep.newSpace cfg ref freshTail hfresh hmiss
+      simpa [translatePeTTa, translatePeTTa.translatePeTTaList] using
+        SpaceAllocStep.newSpace cfg ref freshTail hfresh hmiss
 
 inductive SpaceTrace : SpaceConfig → List Atom → SpaceConfig → List SpaceObservation → Prop where
   | nil (cfg : SpaceConfig) :
@@ -556,81 +462,30 @@ inductive SpaceTrace : SpaceConfig → List Atom → SpaceConfig → List SpaceO
 def SharedAtomSpaceProgram (ops : List Atom) : Prop :=
   ∀ a, a ∈ ops → isSharedAtomSpaceFragment a = true
 
-private theorem sharedAtomSpaceProgram_tail
-    {x : Atom} {xs : List Atom}
-    (hprog : SharedAtomSpaceProgram (x :: xs)) :
-    SharedAtomSpaceProgram xs := by
-  intro a ha
-  exact hprog a (by simp [ha])
-
-private theorem translateHEList_id_of_sharedAtomSpaceProgram
-    (ops : List Atom) (s : Nat) (hprog : SharedAtomSpaceProgram ops) :
-    translateHE.translateHEList ops s = (ops, s) := by
-  induction ops generalizing s with
-  | nil => rfl
-  | cons x xs ih =>
-      have hx : translateHE x s = (x, s) :=
-        translateHE_id_of_sharedAtomSpaceFragment x s (hprog x (by simp))
-      have hxs : translateHE.translateHEList xs s = (xs, s) :=
-        ih s (sharedAtomSpaceProgram_tail hprog)
-      simp [translateHE.translateHEList, hx, hxs]
-
-private theorem translatePeTTaList_id_of_sharedAtomSpaceProgram
-    (ops : List Atom) (s : Nat) (hprog : SharedAtomSpaceProgram ops) :
-    translatePeTTa.translatePeTTaList ops s = (ops, s) := by
-  induction ops generalizing s with
-  | nil => rfl
-  | cons x xs ih =>
-      have hx : translatePeTTa x s = (x, s) :=
-        translatePeTTa_id_of_sharedAtomSpaceFragment x s (hprog x (by simp))
-      have hxs : translatePeTTa.translatePeTTaList xs s = (xs, s) :=
-        ih s (sharedAtomSpaceProgram_tail hprog)
-      simp [translatePeTTa.translatePeTTaList, hx, hxs]
-
-private theorem updateSpace_preserves_keys (store : SpaceStore) (handle : Atom) (space : Atomspace) :
-    spaceKeys (updateSpace store handle space) = spaceKeys store := by
-  induction store with
-  | nil => rfl
-  | cons head rest ih =>
-      cases head with
-      | mk handle' old =>
-          by_cases h : handle' == handle
-          · simp [updateSpace, spaceKeys, h]
-          · simp [updateSpace, spaceKeys, h]
-            exact ih
-
 theorem spaceStep_preserves_nonInterference
     {cfg cfg' : SpaceConfig} {cmd : Atom} {obs : SpaceObservation}
     (hcfg : SequentialSpaceNonInterference cfg)
     (hstep : SpaceStep cfg cmd cfg' obs) :
     SequentialSpaceNonInterference cfg' := by
   cases hstep with
-  | addAtom =>
-      simpa [SequentialSpaceNonInterference, updateSpace_preserves_keys] using hcfg
-  | removeAtom =>
-      simpa [SequentialSpaceNonInterference, updateSpace_preserves_keys] using hcfg
-  | getAtoms =>
-      simpa using hcfg
-  | matchSpace =>
-      simpa using hcfg
+  | addAtom | removeAtom =>
+      simpa [SequentialSpaceNonInterference, spaceKeys, updateSpace_eq_assoc,
+        updateAssoc_preserves_keys] using hcfg
+  | getAtoms | matchSpace => exact hcfg
 
 theorem translateHE_preserves_spaceStep
     {cfg cfg' : SpaceConfig} {cmd : Atom} {obs : SpaceObservation} {s : Nat}
     (hcmd : isSharedAtomSpaceFragment cmd = true)
     (hstep : SpaceStep cfg cmd cfg' obs) :
     SpaceStep cfg (translateHE cmd s).1 cfg' obs := by
-  have hfix : translateHE cmd s = (cmd, s) :=
-    translateHE_id_of_sharedAtomSpaceFragment cmd s hcmd
-  simpa [hfix] using hstep
+  simpa [translateHE_id_of_sharedAtomSpaceFragment cmd s hcmd] using hstep
 
 theorem translatePeTTa_preserves_spaceStep
     {cfg cfg' : SpaceConfig} {cmd : Atom} {obs : SpaceObservation} {s : Nat}
     (hcmd : isSharedAtomSpaceFragment cmd = true)
     (hstep : SpaceStep cfg cmd cfg' obs) :
     SpaceStep cfg (translatePeTTa cmd s).1 cfg' obs := by
-  have hfix : translatePeTTa cmd s = (cmd, s) :=
-    translatePeTTa_id_of_sharedAtomSpaceFragment cmd s hcmd
-  simpa [hfix] using hstep
+  simpa [translatePeTTa_id_of_sharedAtomSpaceFragment cmd s hcmd] using hstep
 
 theorem translateHE_preserves_spaceTrace
     {cfg cfg' : SpaceConfig} {ops : List Atom} {obs : List SpaceObservation} {s : Nat}
@@ -638,10 +493,9 @@ theorem translateHE_preserves_spaceTrace
     (htrace : SpaceTrace cfg ops cfg' obs) :
     SpaceTrace cfg (translateHE.translateHEList ops s).1 cfg' obs ∧
       (translateHE.translateHEList ops s).2 = s := by
-  have hfix := translateHEList_id_of_sharedAtomSpaceProgram ops s hprog
-  constructor
-  · simpa [hfix] using htrace
-  · simpa using congrArg Prod.snd hfix
+  have hfix := translateHEList_id_of_forall (P := fun a => isSharedAtomSpaceFragment a = true)
+    translateHE_id_of_sharedAtomSpaceFragment ops s hprog
+  exact ⟨by simpa [hfix] using htrace, by simpa using congrArg Prod.snd hfix⟩
 
 theorem translatePeTTa_preserves_spaceTrace
     {cfg cfg' : SpaceConfig} {ops : List Atom} {obs : List SpaceObservation} {s : Nat}
@@ -649,10 +503,9 @@ theorem translatePeTTa_preserves_spaceTrace
     (htrace : SpaceTrace cfg ops cfg' obs) :
     SpaceTrace cfg (translatePeTTa.translatePeTTaList ops s).1 cfg' obs ∧
       (translatePeTTa.translatePeTTaList ops s).2 = s := by
-  have hfix := translatePeTTaList_id_of_sharedAtomSpaceProgram ops s hprog
-  constructor
-  · simpa [hfix] using htrace
-  · simpa using congrArg Prod.snd hfix
+  have hfix := translatePeTTaList_id_of_forall (P := fun a => isSharedAtomSpaceFragment a = true)
+    translatePeTTa_id_of_sharedAtomSpaceFragment ops s hprog
+  exact ⟨by simpa [hfix] using htrace, by simpa using congrArg Prod.snd hfix⟩
 
 private theorem sharedAtomSpaceFragment_of_default
     (a : Atom) (h : isDefaultAtomSpaceSharedFragment a = true) :
@@ -660,13 +513,9 @@ private theorem sharedAtomSpaceFragment_of_default
   have hself : isSharedAtomSpaceHandle (.symbol "&self") = true := by
     simp [isSharedAtomSpaceHandle, isStableCommonForm]
   cases defaultAtomSpaceSharedFragment_has_operational_bridge a h with
-  | matchSelf pat tmpl hpat htmpl =>
-      simp [isSharedAtomSpaceFragment, hself, hpat, htmpl]
-  | getAtomsSelf =>
-      simp [isSharedAtomSpaceFragment, hself]
-  | addAtomSelf payload hpayload =>
-      simp [isSharedAtomSpaceFragment, hself, hpayload]
-  | removeAtomSelf payload hpayload =>
+  | matchSelf _ _ hpat htmpl => simp [isSharedAtomSpaceFragment, hself, hpat, htmpl]
+  | getAtomsSelf => simp [isSharedAtomSpaceFragment, hself]
+  | addAtomSelf _ hpayload | removeAtomSelf _ hpayload =>
       simp [isSharedAtomSpaceFragment, hself, hpayload]
 
 /-- The proof-backed operational reading of `&self` is just the shared-handle
@@ -675,27 +524,20 @@ theorem translateHE_preserves_defaultAtomSpaceStep
     {cfg cfg' : SpaceConfig} {cmd : Atom} {obs : SpaceObservation} {s : Nat}
     (hcmd : isDefaultAtomSpaceSharedFragment cmd = true)
     (hstep : SpaceStep cfg cmd cfg' obs) :
-    SpaceStep cfg (translateHE cmd s).1 cfg' obs := by
-  exact translateHE_preserves_spaceStep
-    (sharedAtomSpaceFragment_of_default cmd hcmd) hstep
+    SpaceStep cfg (translateHE cmd s).1 cfg' obs :=
+  translateHE_preserves_spaceStep (sharedAtomSpaceFragment_of_default cmd hcmd) hstep
 
 theorem translatePeTTa_preserves_defaultAtomSpaceStep
     {cfg cfg' : SpaceConfig} {cmd : Atom} {obs : SpaceObservation} {s : Nat}
     (hcmd : isDefaultAtomSpaceSharedFragment cmd = true)
     (hstep : SpaceStep cfg cmd cfg' obs) :
-    SpaceStep cfg (translatePeTTa cmd s).1 cfg' obs := by
-  exact translatePeTTa_preserves_spaceStep
-    (sharedAtomSpaceFragment_of_default cmd hcmd) hstep
+    SpaceStep cfg (translatePeTTa cmd s).1 cfg' obs :=
+  translatePeTTa_preserves_spaceStep (sharedAtomSpaceFragment_of_default cmd hcmd) hstep
 
 /-! ## Module Import Formalization
 
 A module is a list of atoms loaded from a `.metta` file.
-`!(import! &self M)` expands M's atoms into the importing space.
-
-The key theorem: for a module whose atoms are all in the stable common
-fragment, translating before or after import produces the same space
-contents. This follows from the fixed-point property: both translators
-are identity on stable-common atoms. -/
+`!(import! &self M)` expands M's atoms into the importing space. -/
 
 /-- A module is a list of atoms (the contents of a .metta file). -/
 abbrev ModuleAtoms := List Atom
@@ -708,54 +550,30 @@ def StableCommonModule (atoms : ModuleAtoms) : Prop :=
 noncomputable def importModule (space : Atomspace) (atoms : ModuleAtoms) : Atomspace :=
   atoms.foldl (fun s a => s.add a) space
 
-/-- Translating a stable-common module with translateHE is identity.
-    Each atom is unchanged, so the translated list equals the original. -/
+/-- Translating a stable-common module with translateHE is identity. -/
 theorem translateHE_stableCommonModule_id
-    (atoms : ModuleAtoms) (s : Nat)
-    (hmod : StableCommonModule atoms) :
-    (translateHE.translateHEList atoms s).1 = atoms := by
-  induction atoms generalizing s with
-  | nil => rfl
-  | cons x xs ih =>
-    have hx_stable : isStableCommonForm x = true := hmod x (by simp)
-    have hx : translateHE x s = (x, s) :=
-      translateHE_id_of_stableCommonForm x s hx_stable
-    have hxs := ih s (fun a ha => hmod a (by simp [ha]))
-    simp [translateHE.translateHEList, hx, hxs]
+    (atoms : ModuleAtoms) (s : Nat) (hmod : StableCommonModule atoms) :
+    (translateHE.translateHEList atoms s).1 = atoms :=
+  congrArg Prod.fst (translateHEList_id_of_forall (P := fun a => isStableCommonForm a = true)
+    translateHE_id_of_stableCommonForm atoms s hmod)
 
 /-- Translating a stable-common module with translatePeTTa is identity. -/
 theorem translatePeTTa_stableCommonModule_id
-    (atoms : ModuleAtoms) (s : Nat)
-    (hmod : StableCommonModule atoms) :
-    (translatePeTTa.translatePeTTaList atoms s).1 = atoms := by
-  induction atoms generalizing s with
-  | nil => rfl
-  | cons x xs ih =>
-    have hx_stable : isStableCommonForm x = true := hmod x (by simp)
-    have hx : translatePeTTa x s = (x, s) :=
-      translatePeTTa_id_of_stableCommonForm x s hx_stable
-    have hxs := ih s (fun a ha => hmod a (by simp [ha]))
-    simp [translatePeTTa.translatePeTTaList, hx, hxs]
+    (atoms : ModuleAtoms) (s : Nat) (hmod : StableCommonModule atoms) :
+    (translatePeTTa.translatePeTTaList atoms s).1 = atoms :=
+  congrArg Prod.fst (translatePeTTaList_id_of_forall (P := fun a => isStableCommonForm a = true)
+    translatePeTTa_id_of_stableCommonForm atoms s hmod)
 
-/-- Import commutativity for HE: importing a stable-common module then
-    translating produces the same space as translating then importing.
-
-    More precisely: since the translator is identity on stable-common
-    atoms, the translated module IS the original module, so the import
-    result is identical regardless of translation order. -/
+/-- Import commutativity for HE. -/
 theorem importModule_translateHE_commutes
-    (space : Atomspace) (atoms : ModuleAtoms) (s : Nat)
-    (hmod : StableCommonModule atoms) :
-    importModule space (translateHE.translateHEList atoms s).1 =
-    importModule space atoms := by
+    (space : Atomspace) (atoms : ModuleAtoms) (s : Nat) (hmod : StableCommonModule atoms) :
+    importModule space (translateHE.translateHEList atoms s).1 = importModule space atoms := by
   rw [translateHE_stableCommonModule_id atoms s hmod]
 
 /-- Import commutativity for PeTTa. -/
 theorem importModule_translatePeTTa_commutes
-    (space : Atomspace) (atoms : ModuleAtoms) (s : Nat)
-    (hmod : StableCommonModule atoms) :
-    importModule space (translatePeTTa.translatePeTTaList atoms s).1 =
-    importModule space atoms := by
+    (space : Atomspace) (atoms : ModuleAtoms) (s : Nat) (hmod : StableCommonModule atoms) :
+    importModule space (translatePeTTa.translatePeTTaList atoms s).1 = importModule space atoms := by
   rw [translatePeTTa_stableCommonModule_id atoms s hmod]
 
 end Mettapedia.Languages.MeTTa.Translation

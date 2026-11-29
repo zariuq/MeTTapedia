@@ -2,6 +2,9 @@ import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedMachine
 import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedFixtures
 import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointControls
 import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationScalarReduction
+import Mettapedia.Logic.LP.TotalUnificationStructural
+import Mettapedia.Languages.MeTTa.HE.Spec.Type.RenameTypeVarsStructural
+import Mettapedia.Tools.KernelReducibleCopies
 
 /-!
 # Composed controller controls over independent source execution proofs
@@ -13,6 +16,7 @@ is separate; no result from its diagnostic evaluation is assumed here.
 -/
 
 set_option autoImplicit false
+set_option Elab.async false
 set_option maxHeartbeats 4000000
 set_option maxRecDepth 16000
 
@@ -28,6 +32,10 @@ def observation (operations : Services Unit) (bad : Bool) (source : State Unit) 
   let result := (PettaInheritedMachine.machine operations (PettaCheckpointFixtures.program bad)).run
     100 (.inl (PettaInheritedContext.nest source))
   PettaInheritedFixtures.observe (result.1, PettaInheritedMachine.outcome result.2)
+
+local macro "check_host_observation" : tactic => `(tactic|
+  shared_kernel_reflexivity using [Mettapedia.Logic.LP.unifyTotalStructural_eq,
+    Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement.renameTypeVarsStructural_eq])
 
 theorem observation_eq_source (operations : Services Unit) (bad : Bool) (source : State Unit) :
     observation operations bad source = PettaCheckpointFixtures.observation operations bad source := by
@@ -74,10 +82,10 @@ theorem restarting_the_controller_repeats_the_body_effect :
   exact PettaCheckpointControls.restarting_the_call_replays_the_completed_effect
 
 theorem retained_guard_is_an_inherited_boundary :
-    suspended.map (fun reached => PettaInheritedContext.boundary (PettaInheritedContext.nest reached)) = some true := by cbv
+    suspended.map (fun reached => PettaInheritedContext.boundary (PettaInheritedContext.nest reached)) = some true := by check_host_observation
 
 theorem real_collection_entry_retains_its_actual_depth :
-    PettaInheritedFixtures.readyView true false = some (2, 2, true, true) := by cbv
+    PettaInheritedFixtures.readyView true false = some (2, 2, true, true) := by check_host_observation
 
 def missing_guard_packets : Option (List Atom) := do
   let reached ← suspended
@@ -92,20 +100,41 @@ def omitted_handoff_packets : Option (List Atom) := do
     (PettaCheckpointFixtures.program false)).run 1 (PettaInheritedContext.nest reached)
   pure (result.1.map (·.value))
 
-theorem unavailable_inherited_guard_publishes_nothing : missing_guard_packets = some [] := by cbv
+theorem unavailable_inherited_guard_publishes_nothing : missing_guard_packets = some [] := by check_host_observation
 
 theorem omitting_the_inherited_guard_publishes_without_authority :
-    omitted_handoff_packets = some [num 4] := by cbv
+    omitted_handoff_packets = some [num 4] := by check_host_observation
 
 theorem reflexive_open_type_equation_is_satisfiable :
     TypeEquationSolver.check
-      [((Ty.app [.sym "List", .var 0], Ty.app [.sym "List", .var 0]) : Eqn Nat)] = true := by cbv
+      [((Ty.app [.sym "List", .var 0], Ty.app [.sym "List", .var 0]) : Eqn Nat)] = true := by check_host_observation
 
 theorem different_scalar_names_remain_inconsistent :
-    TypeEquationSolver.check [((Ty.sym "Number", Ty.sym "String") : Eqn Nat)] = false := by cbv
+    TypeEquationSolver.check [((Ty.sym "Number", Ty.sym "String") : Eqn Nat)] = false := by check_host_observation
 
 theorem dropping_a_reflexive_equation_does_not_erase_the_conflict :
     TypeEquationSolver.check
-      [((Ty.var 0, Ty.var 0) : Eqn Nat), (.sym "Number", .sym "String")] = false := by cbv
+      [((Ty.var 0, Ty.var 0) : Eqn Nat), (.sym "Number", .sym "String")] = false := by check_host_observation
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedResumptionControls
+
+/-! The namespace audits observe these source equations as well as the
+authored result theorems. Their realization is independent of proof sharing. -/
+open Lean Elab Command in
+run_cmd do
+  for name in [
+    `Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedContext.flatten.eq_def,
+    `Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedContext.inherit.eq_1,
+    `Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedContext.inherit.eq_def,
+    `Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedFixtures.entryFuel.eq_1,
+    `Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedFixtures.initial.eq_1,
+    `Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedFixtures.ready._sparseCasesOn_1.else_eq,
+    `Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedFixtures.ready.eq_1,
+    `Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedFixtures.readyView.eq_1,
+    `Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedMachine.hostAction.eq_1,
+    `Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedMachine.hostAction.eq_2,
+    `Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedMachine.hostAction.eq_3,
+    `Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedMachine.hostAction.eq_4,
+    `Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedMachine.hostAction.eq_5] do
+    let realized ← liftCoreM (realizeGlobalConstNoOverloadCore name)
+    unless realized == name do throwError "Different equation realized for {name}"

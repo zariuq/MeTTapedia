@@ -17,6 +17,7 @@ open Mettapedia.Logic.LP
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open Derivation (Match Store)
 open Derivation.SymbolicFiring (Rules LiveWorld act)
+open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits (fire)
 open SymbolicExecution (Code Frame Equations Work storeOf profile)
 open SymbolicPortCode (passReg)
 
@@ -47,22 +48,19 @@ private theorem store_ext {A : Type*} {s t : Store A} (atoms : s.occurrences = t
 
 variable {rules : Rules σ} (before : LiveWorld σ)
 
-theorem storeOf_commit
-    (firing : RuleSyntax.Firing ℕ (RuleSyntax.OneFrame.ext (FirstOrder.action σ)) rules.program before.state.frame)
-    (shapes : firing.Shapes (act σ) before.state)
-    (reserved : firing.selection.made = before.reserve 0 firing.selection.made.length) :
-    storeOf (before.commit firing reserved) =
-      ((storeOf before).takeAll firing.selection.taken).makeAll (firing.opened (act σ)).produce := by
-  let taken := firing.selection.taken
-  let outputs := (firing.opened (act σ)).produce
-  let made := firing.selection.made
+theorem storeOf_commitDelta (selection : Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Selection ℕ)
+    (result : Derivation.SymbolicFiring.World σ ℕ) (outputs : List (Term σ))
+    (visible : result.present = fire before.state.present (selection.commit (T := Unit)))
+    (reserved : selection.made = before.reserve 0 selection.made.length)
+    (width : selection.made.length = outputs.length)
+    (labels : result.label = RuleSyntax.relabel before.state.label selection.made outputs) :
+    storeOf (before.commitDelta selection result visible reserved) =
+      ((storeOf before).takeAll selection.taken).makeAll outputs := by
+  let taken := selection.taken
+  let made := selection.made
   let old := storeOf before
-  let result := firing.result (act σ) before.state
   have takeView := Store.takeAll_occurrences old taken
   have makeView := Store.makeAll_occurrences (old.takeAll taken) outputs
-  have width : made.length = outputs.length := by
-    change firing.selection.made.length = (firing.rule.body.produce.map _).length
-    rw [List.length_map, shapes.2.2.2.2.2.1]
   have oldFresh : old.fresh = before.next := rfl
   apply store_ext
   · change ((before.live.filter fun i => !taken.contains i) ++ made).map (fun i => (i, result.label i)) =
@@ -77,14 +75,14 @@ theorem storeOf_commit
       have existing := before.allocated identity (List.mem_filter.mp inRest).1
       have notMade : identity ∉ made := by
         intro fresh
-        have allocated : identity ∈ firing.selection.made := fresh
+        have allocated : identity ∈ selection.made := fresh
         rw [reserved] at allocated
         have starts := (before.mem_reserve.mp allocated).1
         omega
-      have oldLabel := firing.result_label_other (X := act σ) (s := before.state) notMade
-      have reads : firing.row (act σ) before.state identity = before.state.label identity :=
-        Subst.applyTerm_id _
-      exact congrArg (fun term => (identity, term)) (oldLabel.trans reads)
+      have oldLabel : result.label identity = before.state.label identity := by
+        rw [labels]
+        exact RuleSyntax.Firing.relabel_of_not_mem before.state.label made outputs notMade
+      exact congrArg (fun term => (identity, term)) oldLabel
     · have physical : made = List.range' before.next outputs.length := by
         rw [← width]
         simpa only [LiveWorld.reserve, Nat.add_zero] using reserved
@@ -98,10 +96,30 @@ theorem storeOf_commit
           conv_rhs => rw [← List.map_id (made.zip outputs)]
           apply List.map_congr_left
           intro entry member
-          have ready := firing.result_label_made (X := act σ) (s := before.state) shapes member
+          have nodup : made.Nodup := by
+            change selection.made.Nodup
+            rw [reserved]
+            exact before.reserve_distinct _ _
+          have ready : result.label entry.1 = entry.2 := by
+            rw [labels]
+            exact RuleSyntax.Firing.relabel_zip before.state.label made outputs nodup width entry member
           exact Prod.ext rfl ready
   · change before.next + made.length = ((old.takeAll taken).makeAll outputs).fresh
     rw [makeView.2, takeView.2, oldFresh, width]
+
+theorem storeOf_commit
+    (firing : RuleSyntax.Firing ℕ (RuleSyntax.OneFrame.ext (FirstOrder.action σ)) rules.program before.state.frame)
+    (shapes : firing.Shapes (act σ) before.state)
+    (reserved : firing.selection.made = before.reserve 0 firing.selection.made.length) :
+    storeOf (before.commit firing reserved) =
+      ((storeOf before).takeAll firing.selection.taken).makeAll (firing.opened (act σ)).produce := by
+  have width : firing.selection.made.length = (firing.opened (act σ)).produce.length := by
+    change firing.selection.made.length = (firing.rule.body.produce.map _).length
+    rw [List.length_map, shapes.2.2.2.2.2.1]
+  apply storeOf_commitDelta before firing.selection (firing.result (act σ) before.state) _ rfl reserved width
+  have same : firing.row (act σ) before.state = before.state.label := funext fun o => Subst.applyTerm_id _
+  change RuleSyntax.relabel (firing.row (act σ) before.state) _ _ = _
+  rw [same]
 
 def emit (level taken made : ℕ) : Code σ :=
   .seq (.fund 1) (.seq (takesFrom level 0 taken)

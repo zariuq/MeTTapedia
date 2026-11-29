@@ -45,6 +45,26 @@ theorem Tape.extend_read {T : Type*} (codes : Codes T) (known : Tape) (head : Ch
     · simp [List.mapM_cons, localRead]
     · simp [List.mapM_cons, localRead, List.flatten_append]
 
+def Tape.extendMany (known : Tape) (heads : List Chain) : Tape :=
+  ⟨known.storage, known.segments ++ heads⟩
+
+theorem Tape.extend_many_read {T : Type*} (codes : Codes T) (known : Tape) {prior : List (T × T)}
+    (old : known.read codes = some prior) {heads : List Chain} {parts : List (List (T × T))}
+    (opened : List.Forall₂ (fun root eqs => PackedEquations.read codes known.storage root = some eqs.reverse)
+      heads parts) :
+    (known.extendMany heads).read codes = some (prior ++ parts.flatten) := by
+  let read := fun root => (PackedEquations.read codes known.storage root).map List.reverse
+  have listed : heads.mapM read = some parts := by
+    induction opened with
+    | nil => rfl
+    | cons known _ ih => simp [List.mapM_cons, read, known, ih]
+  unfold Tape.read at old
+  obtain ⟨entries, haveOld, equal⟩ := Option.map_eq_some_iff.mp old
+  unfold Tape.read Tape.extendMany
+  change ((known.segments ++ heads).mapM read).map List.flatten = _
+  have earlier : known.segments.mapM read = some entries := haveOld
+  simp [List.mapM_append, earlier, listed, List.flatten_append, equal]
+
 universe u p
 variable {σ : LPSignature.{u,u,p,u}} {rules : Rules σ} {before : LiveWorld σ}
 
@@ -76,6 +96,13 @@ theorem extends_without_replacing_an_old_equation :
 
 theorem a_new_segment_does_not_authorize_skipping_a_missing_chain :
     ((⟨bank, [4]⟩ : Tape).extend 3).read codes = none := by decide +kernel
+
+theorem retained_segments_are_not_deduplicated :
+    (known.extendMany [3, 3]).read codes = some [(9, 1), (4, 9), (8, 4), (4, 9), (8, 4)] := by
+  decide +kernel
+
+theorem omitted_segment_changes_a_batch :
+    (known.extendMany [3]).read codes ≠ (known.extendMany [3, 3]).read codes := by decide +kernel
 
 end Examples
 

@@ -15,15 +15,9 @@ namespace Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Spec.Type
 
-/-- A successful metatype check on the authored formal does not query the
-subject's inferred types. Other formals use the complete inferred service. -/
-inductive ArgumentKindCut : Atom → Atom → Prop where
-  | atom (kind : Atom) : ArgumentKindCut Atom.atomType kind
-  | symbol : ArgumentKindCut Atom.symbolType Atom.symbolType
-  | variable : ArgumentKindCut Atom.variableType Atom.variableType
-  | grounded : ArgumentKindCut Atom.groundedType Atom.groundedType
-  | expression : ArgumentKindCut Atom.expressionType Atom.expressionType
-
+/-- HE's argument admission: a formal that admits the subject by kind keeps
+the caller frame without querying the subject's inferred types; any other
+formal uses the complete inferred service. -/
 inductive KindArgumentAdmissionRel (space : Space) (inferred : TypeLookupRel) (policy : Policy)
     (expression subject formal : Atom) (position : Nat) : Frame → List Frame → List Atom → Prop where
   | kind {before kind} : MetaTypeRel subject kind → ArgumentKindCut formal kind →
@@ -188,5 +182,78 @@ theorem queried_role_selection_iff
     exact ⟨candidates, queried, AdmissionScanRel.queried_iff.mp scanned⟩
   · rintro ⟨candidates, queried, scanned⟩
     exact ⟨candidates, queried, AdmissionScanRel.queried_iff.mpr scanned⟩
+
+/-- Every frame kept at one argument position was kept by the admission of
+one incoming frame. -/
+theorem AdmissionFramesRel.source_member
+    {admit space lookup policy expression argument expected position frames outputs errors after}
+    (checked : AdmissionFramesRel admit space lookup policy expression argument expected position
+      frames outputs errors)
+    (present : after ∈ outputs) :
+    ∃ before ∈ frames, ∃ selected rejected,
+      admit space lookup policy expression argument expected position before selected rejected ∧
+        after ∈ selected := by
+  induction checked with
+  | nil => cases present
+  | @cons before rest selected outputs errors later admitted _ ih =>
+      rcases List.mem_append.mp present with member | member
+      · exact ⟨before, List.mem_cons_self, selected, errors, admitted, member⟩
+      · obtain ⟨frame, framePresent, kept, rejected, frameAdmitted, keptPresent⟩ := ih member
+        exact ⟨frame, List.mem_cons_of_mem _ framePresent, kept, rejected, frameAdmitted,
+          keptPresent⟩
+
+/-- A frame kept by HE's argument admission, continued by an applicability
+path of the remaining arguments, is an applicability path from its incoming
+frame. -/
+theorem KindArgumentAdmissionRel.extend
+    {space lookup policy expression argument expected position before selected rejected after}
+    {arguments expecteds : List Atom} {output : Bindings}
+    (admitted : KindArgumentAdmissionRel space lookup policy expression argument expected position
+      before selected rejected)
+    (present : after ∈ selected)
+    (rest : ArgumentsApplicableRel space (lookup := lookup) arguments expecteds after.bindings output) :
+    ArgumentsApplicableRel space (lookup := lookup) (argument :: arguments) (expected :: expecteds)
+      before.bindings output := by
+  cases admitted with
+  | kind kindOf cut =>
+      obtain rfl := List.mem_singleton.mp present
+      exact .kind (by rw [metaTypeRel_iff.mp kindOf]; exact cut) rest
+  | inferred noCut checks =>
+      obtain ⟨frame, member, actual, queried, matched⟩ := checks.source_member present
+      obtain rfl := List.mem_singleton.mp member
+      exact .cons (noCut _ (metaTypeRel_iff.mpr rfl)) queried matched rest
+
+/-- Every frame reached through HE's argument admission is an applicability
+output of an incoming frame. -/
+theorem AdmissionArgumentsRel.kind_source_member
+    {space lookup policy expression position arguments types frames outputs errors after}
+    (checked : AdmissionArgumentsRel KindArgumentAdmissionRel space lookup policy expression position
+      arguments types frames outputs errors)
+    (present : after ∈ outputs) :
+    ∃ before ∈ frames,
+      ArgumentsApplicableRel space (lookup := lookup) arguments types before.bindings after.bindings := by
+  induction checked with
+  | nil => exact ⟨after, present, .nil _⟩
+  | cons head _ ih =>
+      obtain ⟨next, member, tail⟩ := ih present
+      obtain ⟨before, member, selected, _, admitted, kept⟩ := head.source_member member
+      exact ⟨before, member, admitted.extend kept tail⟩
+
+/-- Every frame selected through HE's argument admission is a complete
+successful applicability path of the selected arrow. -/
+theorem AdmissionApplicationRel.kind_source_member
+    {space lookup policy expression expected selected before frames errors after}
+    (checked : AdmissionApplicationRel KindArgumentAdmissionRel space lookup policy expression
+      expected selected before frames errors)
+    (present : after ∈ frames) :
+    ApplicationSuccessRel space (lookup := lookup) expression selected.functionType expected
+      before.bindings after.bindings := by
+  cases checked with
+  | wrongArity => cases present
+  | checked shaped arguments returned =>
+      obtain ⟨afterArguments, member, matched⟩ := TypeCheckRel.return_source_member returned present
+      obtain ⟨initial, member, applicable⟩ := arguments.kind_source_member member
+      obtain rfl := List.mem_singleton.mp member
+      exact .mk shaped selected.isFunction applicable matched
 
 end Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed

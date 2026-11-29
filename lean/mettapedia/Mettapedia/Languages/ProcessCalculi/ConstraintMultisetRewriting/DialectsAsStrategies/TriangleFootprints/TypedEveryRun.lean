@@ -1,3 +1,4 @@
+import Mettapedia.Languages.MeTTa.HE.Spec.ScopedArgumentPlans
 import Mettapedia.Languages.MeTTa.HE.Spec.CompletedInvocation
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TriangleFootprints.DeclaredEveryRun
 
@@ -182,22 +183,11 @@ theorem typed_selection {outcome : Completed.InvocationSelection}
   obtain ⟨candidates, queried, scanned⟩ := chosen
   have same := StorageTypesRel.unique
     (show StorageTypesRel (Space.ofList declaredRows) (.symbol "f") candidates from queried) f_types
-  cases scanned with
-  | nil => cases same
-  | nonFunction notArrow _ =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨rfl, rfl⟩ := same
-      exact absurd ⟨[sym "Number"], sym "Number", rfl⟩ notArrow
-  | selected checks nonempty =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨functionType, rfl⟩ := same
-      obtain ⟨after, rfl⟩ := typed_checks functionType checks
-      exact ⟨_, after, functionType, rfl⟩
-  | rejected checks rest =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨functionType, rfl⟩ := same
-      obtain ⟨after, impossible⟩ := typed_checks functionType checks
-      cases impossible
+  subst candidates
+  obtain ⟨signature, _, _, shape, checks, readout⟩ :=
+    (Completed.InvocationScanRel.singleton_callable_iff ⟨[sym "Number"], sym "Number", rfl⟩).mp scanned
+  obtain ⟨after, rfl⟩ := typed_checks shape checks
+  exact ⟨signature, after, shape, readout⟩
 
 /-! ## The typed query of `(f 4)` -/
 

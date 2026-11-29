@@ -45,6 +45,7 @@ open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
+open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution (orientedRule)
 
 variable (arities : List Nat)
 
@@ -147,12 +148,12 @@ theorem quote_of_drop_of_a_name (base : BasePremiseEvaluator) (process : Pattern
 /-! ## The disciplined theory keeps the two sorts apart
 
 `SortedEquationInstance` supplies the instance relation that reads the
-equation's type context.  Here is what that buys on this presentation: the
-predicate the permissive theory cannot have -- "is headed by the quote" -- is an
-invariant of the disciplined one, and the identification above is therefore
-absent from it.  The argument is the presentation's own grammar and nothing
-else: no rule declares a quote to be a process, and the only rule declaring a
-name is the quote. -/
+equation's type context at the sort of its place.  Here is what that buys on
+this presentation: the predicate the permissive theory cannot have -- "is headed
+by the quote" -- is an invariant of the disciplined theory of closed terms, and
+the identification above is therefore absent from it.  The argument is the
+presentation's own grammar and nothing else: no rule declares a quote to be a
+process, and the only rule declaring a closed name is the quote. -/
 
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
@@ -278,78 +279,111 @@ theorem derived_not_quoteHeaded {source target : Pattern}
             rw [elementProc] at elementTyped
             exact process_not_quoteHeaded quoted elementTyped
 
-/-- **A disciplined authored instance never crosses it either**: both of its
-sides are quotes, because the equation's own type context says its variable is a
-name and the only name-former is the quote. -/
-theorem sortedInstance_quoteHeaded_iff (base : BasePremiseEvaluator)
+/-- **The platform's equation moves no value across a binder**, so its
+disciplined instances are instances of the permissive theory. -/
+theorem platform_depthAligned : EquationsDepthAligned platform := by
+  intro equation member
+  have equationEq : equation = quoteDropEquation := by simpa [rhoPlatform] using member
+  subst equationEq
+  exact ⟨by decide, fun orientation => by cases orientation <;> decide⟩
+
+/-- **A disciplined authored instance at a closed place never crosses it
+either**: both of its sides are quotes, because the equation's own type context
+says its variable is a name, the typing of the orientation puts the variable
+under no binder, and the only former of a closed name is the quote. -/
+theorem sortedInstance_quoteHeaded_iff (base : BasePremiseEvaluator) {type : TypeExpr}
     {source target : Pattern}
-    (sorted : SortedEquationInstance base platform source target) :
+    (sorted : SortedEquationInstance base platform [] type source target) :
     QuoteHeaded source ↔ QuoteHeaded target := by
   obtain ⟨fuel, instance'⟩ := sorted
   cases instance' with
-  | forward member _ matched premises sortedBindings applied =>
-      rename_i equation initialBindings finalBindings _
+  | @oriented equation orientation scope _ _ initialBindings finalBindings member raw sourceObject matched
+      premises typing sortedBindings spliced applied =>
       have memList : equation ∈ platform.equations := member
       have equationEq : equation = quoteDropEquation := by
         simpa [rhoPlatform] using memList
       subst equationEq
-      obtain ⟨object, typed⟩ :=
-        sortedBindings "N" TypeExpr.name (by simp [quoteDropEquation])
-      have sourceQuoted : QuoteHeaded source := by
-        cases source with
-        | apply label arguments =>
-            simp only [quoteDropEquation, matchPattern] at matched
-            split at matched
-            · rename_i condition
-              simp only [Bool.and_eq_true, beq_iff_eq] at condition
-              match arguments, condition with
-              | [argument], ⟨labelEq, _⟩ => exact ⟨argument, by rw [labelEq]⟩
-            · simp at matched
-        | bvar _ => simp [quoteDropEquation, matchPattern] at matched
-        | fvar _ => simp [quoteDropEquation, matchPattern] at matched
-        | lambda _ _ => simp [quoteDropEquation, matchPattern] at matched
-        | multiLambda _ _ _ => simp [quoteDropEquation, matchPattern] at matched
-        | subst _ _ => simp [quoteDropEquation, matchPattern] at matched
-        | collection _ _ _ => simp [quoteDropEquation, matchPattern] at matched
-      have targetQuoted : QuoteHeaded target := by
-        rw [← applied]
-        exact name_is_quoteHeaded object typed
-      exact iff_of_true sourceQuoted targetQuoted
-  | reverse member _ matched premises sortedBindings applied =>
-      rename_i equation initialBindings finalBindings _
-      have memList : equation ∈ platform.equations := member
-      have equationEq : equation = quoteDropEquation := by
-        simpa [rhoPlatform] using memList
-      subst equationEq
-      have bindingsEq : initialBindings = [("N", source)] := by
-        simpa [quoteDropEquation, matchPattern] using matched
       have finalEq : finalBindings = initialBindings := by
         cases premises with
         | nil _ => rfl
-      obtain ⟨object, typed⟩ :=
-        sortedBindings "N" TypeExpr.name (by simp [quoteDropEquation])
-      rw [finalEq, bindingsEq] at object typed
-      simp only [applyBindings, List.find?] at object typed
-      have sourceQuoted : QuoteHeaded source := name_is_quoteHeaded object typed
-      have targetQuoted : QuoteHeaded target := by
-        refine ⟨.apply dropLabel [source], ?_⟩
-        rw [← applied, finalEq, bindingsEq]
-        simp [quoteDropEquation, applyBindings, quoteLabel, dropLabel]
-      exact iff_of_true sourceQuoted targetQuoted
+      have plain := Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRuleUsing_empty_eq_applyBindings
+        (orientedRule quoteDropEquation orientation) finalBindings ((platform_depthAligned _ memList).2 orientation)
+      have produced : applyBindings finalBindings (orientedRule quoteDropEquation orientation).right = target :=
+        plain.symm.trans applied
+      obtain ⟨typed, _, object, _⟩ :=
+        sortedBindings "N" TypeExpr.name (by
+          cases orientation <;> simp [Mettapedia.GSLT.LanguageDef.SortedRewriting.instanceContext,
+            Mettapedia.GSLT.LanguageDef.SortedRewriting.premiseContext,
+            Mettapedia.GSLT.LanguageDef.SortedRewriting.bodyLocalNames, quoteDropEquation, orientedRule])
+      cases orientation with
+      | forward =>
+          have rootScope : scope "N" = [] := by
+            have rightTyped := typing.right
+            simp only [orientedRule, quoteDropEquation] at rightTyped
+            cases rightTyped with
+            | fvar lookup =>
+                obtain ⟨use, -⟩ := Mettapedia.GSLT.LanguageDef.SortedRewriting.ruleUseContext_eq_some lookup
+                simp [Mettapedia.GSLT.LanguageDef.SortedRewriting.scopedUse, captureDepth, captureDepthList] at use
+                exact use
+          rw [rootScope, List.nil_append] at typed
+          have sourceQuoted : QuoteHeaded source := by
+            cases source with
+            | apply label arguments =>
+                simp only [orientedRule, quoteDropEquation, matchPattern] at matched
+                split at matched
+                · rename_i condition
+                  simp only [Bool.and_eq_true, beq_iff_eq] at condition
+                  match arguments, condition with
+                  | [argument], ⟨labelEq, _⟩ => exact ⟨argument, by rw [labelEq]⟩
+                · simp at matched
+            | bvar _ => simp [orientedRule, quoteDropEquation, matchPattern] at matched
+            | fvar _ => simp [orientedRule, quoteDropEquation, matchPattern] at matched
+            | lambda _ _ => simp [orientedRule, quoteDropEquation, matchPattern] at matched
+            | multiLambda _ _ _ => simp [orientedRule, quoteDropEquation, matchPattern] at matched
+            | subst _ _ => simp [orientedRule, quoteDropEquation, matchPattern] at matched
+            | collection _ _ _ => simp [orientedRule, quoteDropEquation, matchPattern] at matched
+          have targetQuoted : QuoteHeaded target := by
+            rw [← produced]
+            exact name_is_quoteHeaded object typed
+          exact iff_of_true sourceQuoted targetQuoted
+      | reverse =>
+          have rootScope : scope "N" = [] := by
+            have leftTyped := typing.left
+            simp only [orientedRule, quoteDropEquation] at leftTyped
+            cases leftTyped with
+            | fvar lookup =>
+                exact (Mettapedia.GSLT.LanguageDef.SortedRewriting.captureContext_eq_some lookup).1.symm
+          rw [rootScope, List.nil_append] at typed
+          have bindingsEq : initialBindings = [("N", source)] := by
+            simpa [orientedRule, quoteDropEquation, matchPattern] using matched
+          rw [finalEq, bindingsEq] at object typed
+          simp only [applyBindings, List.find?] at object typed
+          have sourceQuoted : QuoteHeaded source := name_is_quoteHeaded object typed
+          have targetQuoted : QuoteHeaded target := by
+            refine ⟨.apply dropLabel [source], ?_⟩
+            rw [← produced, finalEq, bindingsEq]
+            simp [orientedRule, quoteDropEquation, applyBindings, quoteLabel, dropLabel]
+          exact iff_of_true sourceQuoted targetQuoted
+  | declared member notRaw => exact absurd (platform_depthAligned _ member).1 (by simp [notRaw])
 
-/-- **So the quote is an invariant of the disciplined theory.** -/
-theorem quoteHeaded_respects (base : BasePremiseEvaluator)
-    (context : OneHoleContext) (redex contractum : Pattern)
-    (generator : SortedEquationGenerator base platform redex contractum) :
-    QuoteHeaded (context.fill redex) ↔ QuoteHeaded (context.fill contractum) := by
-  by_cases isHole : context = .hole
-  · subst isHole
-    simp only [QuoteHeaded, OneHoleContext.fill_hole]
-    rcases generator with sorted | derived
-    · exact sortedInstance_quoteHeaded_iff base sorted
-    · obtain ⟨sourceNot, targetNot⟩ := derived_not_quoteHeaded derived
-      exact iff_of_false sourceNot targetNot
-  · exact headedBy_fill_congr quoteLabel context redex contractum isHole
+/-- **So the quote is an invariant of the disciplined theory of closed terms.**
+At the root of a closed term the generator is read under no binder; below the
+root, the quote is the context's own head. -/
+theorem quoteHeaded_respects (base : BasePremiseEvaluator) (type : TypeExpr)
+    (left right : Pattern) (step : SortedEquationContextStep base platform [] type left right) :
+    QuoteHeaded left ↔ QuoteHeaded right := by
+  cases step with
+  | inContext context selected _ generator =>
+      by_cases isHole : context = .hole
+      · subst isHole
+        obtain ⟨rfl, rfl⟩ := selected.hole_indices
+        simp only [QuoteHeaded, OneHoleContext.fill_hole]
+        rcases generator with sorted | derived
+        · exact sortedInstance_quoteHeaded_iff base sorted
+        · obtain ⟨sourceNot, targetNot⟩ :=
+            derived_not_quoteHeaded (derivedInstance_of_sorted derived)
+          exact iff_of_false sourceNot targetNot
+      · exact headedBy_fill_congr quoteLabel context _ _ isHole
 
 /-- **And the identification the permissive theory makes is absent from the
 disciplined one.**  The terminated process is not equated with the name that

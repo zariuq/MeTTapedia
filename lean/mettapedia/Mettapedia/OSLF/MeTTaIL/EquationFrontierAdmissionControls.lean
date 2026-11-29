@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.EquationFrontierAdmissionControls
 
-open Syntax Engine ScopedRuleMatching
+open Mettapedia.OSLF.MeTTaIL.Syntax Engine ScopedRuleMatching
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open EquationFrontierBinderProfile
 

@@ -1,3 +1,4 @@
+import Mettapedia.Tools.AuditStandardAxioms
 import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
 import Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
 import Mettapedia.OSLF.MeTTaIL.RuleBinding
@@ -1183,60 +1184,4 @@ theorem realize_contextual_one (distinct : decl.quoteConstructor ≠ decl.dropCo
 
 end Mettapedia.OSLF.MeTTaIL.ReceivedNames
 
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.leavesList_eq_flatMap
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.activation?_eq_some
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.activation?_of_ne
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.eliminate_apply_of_ne
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.mem_leaves_isWellScopedAt
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.eliminate_isWellScopedAt
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.eliminate_single_isWellScopedAt
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.liftBVars_bvar
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.leaves_liftBVars
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.receivedIndex?_congr
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.receivedIndex?_liftBVars
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.quotedProcess?_liftBVars
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.lift_shiftIndex
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.activation?_liftBVars
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.eliminate_liftBVars
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.eliminate_lift_comp
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.activation?_nil
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.leaves_eliminate
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.isName_cases
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.isName_liftBVars
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.isName_lift
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.namesAtDropsList_iff
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.eliminate_quote
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.eliminate_drop
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.receivedIndex?_name_ne_bvar
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.eliminate_eliminate
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.lift_single_shiftIndex
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.eliminate_lift_single_liftBVars
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.isName_single
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.eliminate_single_single
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.composition_needs_named_drops
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.resolve_unit
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.resolve_drop
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.resolve_quote_drop
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.resolve_quote_parallel_drop
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.canonicalize_unit_parallel
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.canonicalize_parallel_unit_right
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.eliminate_unit
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.coherent_parallel_unit_right
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.coherent_unit_parallel
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.coherent_quote_drop
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.canonicalize_apply_single_congr
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.receivedIndex?_unit_right
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.coherent_drop_payload_unit
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.wholeName_activates
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.drop_through_unit_activates
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.literal_drop_inert
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.other_drop_inert
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.hole_without_dependency_rejects
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.hole_with_dependency_accepts
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.hole_without_dependency_accepts_independent_code
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.activation?_congr
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.lift_agree
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.eliminate_congr
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.eliminate_id
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.eliminate_closure
-#print axioms Mettapedia.OSLF.MeTTaIL.ReceivedNames.realize_contextual_one
+#audit_current_standard_axioms

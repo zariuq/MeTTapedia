@@ -481,8 +481,8 @@ theorem baseExtends_of_congruencesOnly {language : LanguageDef} (checked : congr
   rw [none] at some
   simp at some
 
-/-- **The engine's evaluator only adds bindings**: a freshness premise keeps them, and a relation query
-merges into them. -/
+/-- **The engine's evaluator only adds bindings**: a freshness or quantified premise keeps them, and a
+relation query merges into them. -/
 theorem engine_extends (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (language : LanguageDef) :
     BaseExtends (Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises relations) language := by
   intro _ _ premise _ _ bindings result member
@@ -499,8 +499,11 @@ theorem engine_extends (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) 
   | congruence => simp [Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises] at member
   | scopedStep => simp [Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises,
       Mettapedia.OSLF.MeTTaIL.Engine.premiseStepWithEnv] at member
-  | forAll => simp [Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises,
+  | forAll =>
+    simp only [Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises,
       Mettapedia.OSLF.MeTTaIL.Engine.premiseStepWithEnv] at member
+    rw [(Mettapedia.OSLF.MeTTaIL.Engine.mem_forAllStep_iff.mp member).1]
+    exact fun _ _ found => found
 
 section Premises
 
@@ -513,7 +516,7 @@ theorem extends_of_premiseAt {bindings result : Bindings} {premise : Premise}
   cases evidence with
   | freshness decided => exact fromBase (by simp [congruencePair?]) _ _ decided
   | relationQuery decided => exact fromBase (by simp [congruencePair?]) _ _ decided
-  | forAll decided => exact fromBase (by simp [congruencePair?]) _ _ decided
+  | forAll _ _ => exact fun _ _ found => found
   | congruence _ _ merged => exact fun _ _ found => mergeBindings_subsumed_left merged found
   | scopedRoot _ _ _ merged => exact fun _ _ found => mergeBindings_subsumed_left merged found
 

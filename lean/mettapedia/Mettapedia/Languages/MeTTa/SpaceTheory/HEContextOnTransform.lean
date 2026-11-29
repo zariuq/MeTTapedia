@@ -163,10 +163,13 @@ theorem current_restricted : currentRule.RangeRestrictedWith := by
   simp only [List.mem_cons, List.not_mem_nil, or_false]
   tauto
 
-theorem enter_exact (code : Presentation Context World) (services : WorldServices Context World) (policy : Policy)
+theorem enter_exact_at (code : Presentation Context World) (services : WorldServices Context World) (policy : Policy)
+    (rel : Relations)
     (request : Request) (world : World) (scope : Context) (stack : List Continuation)
-    (parents : List (Parent Context)) (emitted : List Result) (after : Multiset Expr) :
-    RelationStep (operations code services policy) enterRule
+    (parents : List (Parent Context)) (emitted : List Result) (after : Multiset Expr)
+    (atInput : ∀ reply, rel 1 [atom (taskData request.task)] reply ↔
+      enterRead code services policy [atom (taskData request.task)] reply) :
+    RelationStep rel enterRule
       {requestAtom code request world scope stack parents emitted} after ↔
     ∃ handle task child, request.childTask policy = some (handle, task) ∧ services.contextPayload child = handle ∧
       after = {ordinaryAtom code task world child [] (⟨scope, stack⟩ :: parents) emitted} := by
@@ -177,8 +180,9 @@ theorem enter_exact (code : Presentation Context World) (services : WorldService
       requestAtom, workFields, commonFields, List.cons_append, List.nil_append, List.map_cons,
       List.map_nil, packet_eq_iff, List.cons.injEq, and_true] at matched
     obtain ⟨_, w, s, k, p, h, i⟩ := matched
-    have selected := conditions enterAsk List.mem_cons_self
-    simp only [enterAsk, instance_var, inst_appTerm, List.map_cons, List.map_nil, i] at selected
+    have asked := conditions enterAsk List.mem_cons_self
+    have selected : enterRead code services policy [atom (taskData request.task)] (.app (v 6) (.app (v 7) (v 8))) :=
+      (atInput _).mp (by simpa only [enterAsk, instance_var, inst_appTerm, List.map_cons, List.map_nil, i] using asked)
     obtain ⟨actual, handle, task, child, input, prepared, allowed, result⟩ := selected
     have eq : request = actual := task_injective (taskData_injective (atom_injective (List.cons.inj input).1))
     subst actual
@@ -198,15 +202,29 @@ theorem enter_exact (code : Presentation Context World) (services : WorldService
         commonFields, v, slots]
     · intro condition member
       obtain rfl : condition = enterAsk := List.mem_singleton.mp member
-      refine ⟨request, handle, task, child, ?_, prepared, allowed, ?_⟩
-      all_goals simp [enterAsk, instance_var, v, slots, workFields, commonFields]
+      have provided : enterRead code services policy [atom (taskData request.task)]
+          (.app (atom (code.context child)) (.app (.sym (ordinaryTag task)) (atom (taskData task)))) :=
+        ⟨request, handle, task, child, rfl, prepared, allowed, rfl⟩
+      simpa [enterAsk, instance_var, v, slots, workFields, commonFields] using (atInput _).mpr provided
     · simp [enterOutput, instance_var, ordinaryAtom, packet, workFields, commonFields, v, slots]
       rfl
 
-theorem current_exact (code : Presentation Context World) (services : WorldServices Context World) (policy : Policy)
+theorem enter_exact (code : Presentation Context World) (services : WorldServices Context World) (policy : Policy)
     (request : Request) (world : World) (scope : Context) (stack : List Continuation)
     (parents : List (Parent Context)) (emitted : List Result) (after : Multiset Expr) :
-    RelationStep (operations code services policy) currentRule
+    RelationStep (operations code services policy) enterRule
+      {requestAtom code request world scope stack parents emitted} after ↔
+    ∃ handle task child, request.childTask policy = some (handle, task) ∧ services.contextPayload child = handle ∧
+      after = {ordinaryAtom code task world child [] (⟨scope, stack⟩ :: parents) emitted} :=
+  enter_exact_at code services policy _ request world scope stack parents emitted after (fun _ => Iff.rfl)
+
+theorem current_exact_at (code : Presentation Context World) (services : WorldServices Context World) (policy : Policy)
+    (rel : Relations)
+    (request : Request) (world : World) (scope : Context) (stack : List Continuation)
+    (parents : List (Parent Context)) (emitted : List Result) (after : Multiset Expr)
+    (atInput : ∀ reply, rel 2 [atom (code.context scope), atom (taskData request.task)] reply ↔
+      currentRead code services policy [atom (code.context scope), atom (taskData request.task)] reply) :
+    RelationStep rel currentRule
       {requestAtom code request world scope stack parents emitted} after ↔
     request.childTask policy = none ∧
       after = {returnAtom code world scope [(.grounded (services.contextPayload scope), request.frame)]
@@ -218,8 +236,9 @@ theorem current_exact (code : Presentation Context World) (services : WorldServi
       requestAtom, workFields, commonFields, List.cons_append, List.nil_append, List.map_cons,
       List.map_nil, packet_eq_iff, List.cons.injEq, and_true] at matched
     obtain ⟨_, w, s, k, p, h, i⟩ := matched
-    have selected := conditions currentAsk List.mem_cons_self
-    simp only [currentAsk, instance_var, List.map_cons, List.map_nil, s, i] at selected
+    have asked := conditions currentAsk List.mem_cons_self
+    have selected : currentRead code services policy [atom (code.context scope), atom (taskData request.task)] (v 6) :=
+      (atInput _).mp (by simpa only [currentAsk, instance_var, List.map_cons, List.map_nil, s, i] using asked)
     obtain ⟨localScope, actual, input, prepared, result⟩ := selected
     obtain ⟨scopeEq, taskEq⟩ := List.cons.inj input
     obtain rfl : scope = localScope := code.context_injective (atom_injective scopeEq)
@@ -236,8 +255,19 @@ theorem current_exact (code : Presentation Context World) (services : WorldServi
         workFields, commonFields, v, slots]
     · intro condition member
       obtain rfl : condition = currentAsk := List.mem_singleton.mp member
-      refine ⟨scope, request, ?_, read, ?_⟩
-      all_goals simp [currentAsk, instance_var, v, slots, workFields, commonFields]
+      have provided : currentRead code services policy [atom (code.context scope), atom (taskData request.task)]
+          (answerField [(.grounded (services.contextPayload scope), request.frame)]) := ⟨scope, request, rfl, read, rfl⟩
+      simpa [currentAsk, instance_var, v, slots, workFields, commonFields] using (atInput _).mpr provided
     · simp [currentOutput, instantiate_packet, instance_var, returnAtom, workFields, commonFields, v, slots]
+
+theorem current_exact (code : Presentation Context World) (services : WorldServices Context World) (policy : Policy)
+    (request : Request) (world : World) (scope : Context) (stack : List Continuation)
+    (parents : List (Parent Context)) (emitted : List Result) (after : Multiset Expr) :
+    RelationStep (operations code services policy) currentRule
+      {requestAtom code request world scope stack parents emitted} after ↔
+    request.childTask policy = none ∧
+      after = {returnAtom code world scope [(.grounded (services.contextPayload scope), request.frame)]
+        stack parents emitted} :=
+  current_exact_at code services policy _ request world scope stack parents emitted after (fun _ => Iff.rfl)
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HEContextOnTransform

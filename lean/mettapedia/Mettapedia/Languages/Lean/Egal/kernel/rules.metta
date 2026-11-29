@@ -36,8 +36,8 @@
 ; A typing lemma, or a theorem that a proposition holds: a constructor of a
 ; proposition (C_proof_ok), a proof that Lean cites (X_proof, X_proof_K).  A
 ; recursor of a proposition read as Lean states it (F_rec_proof_ok) is not
-; one: its conclusion is its motive's, so no goal names it; the transport
-; follower cites it where Lean's proof applies the recursor.
+; one: its conclusion is its motive's, so no goal names it; the proof
+; translation cites it where Lean's proof applies the recursor.
 (= (rules:typing-name $source)
    (if (str:ends-with $source "_rec_proof_ok") False
        (if (rules:ends-any $source ("_In" "_typed" "_Prop_prop" "_PropPacked_prop" "_proof_ok" "_proof")) True
@@ -231,10 +231,12 @@
 (= (rules:fixed $E)
    (let* (($computing (rules:declare-names $E lean ("beta" "LeanNum_add" "LeanNum_mul" "LeanSort_0" "LeanSort_S"
                                                     "Lean_Quot_lift_beta_value" "Lean_DecCanon_rec_true" "Lean_DecCanon_rec_false")))
+          ; A product of propositions is a proposition (impredicativity) before it is a member of a
+          ; universe: inference gives the least type, as Lean's Sort (imax u 0) = Prop does.
+          ($product (rules:product-of-propositions $E))
           ($typing (rules:type-names ("nat_0" "nat_ordsucc" "NumD_p" "LeanNum_In" "lam_Pi" "Lean_ProofField_intro"
                                        "LeanProp_In_LeanUniv" "LeanUniv_In_S" "LeanPi_LeanUniv"
                                        "LeanPi_LeanSort_max_In" "LeanPi_LeanSort_In")))
-          ($product (rules:product-of-propositions $E))
           ($checking (rules:checks-only ("LeanPi_LeanSort_max_In" "LeanPi_LeanSort_In")))
           ($strict (rules:strict-names ("Lean_Nat_div" "Lean_Nat_mod" "Lean_Nat_sub" "Lean_Nat_decLe")))
           ($pi (conv:declare-binder (Tm.named (egal:id "Pi")) (egal:id "Pi_family_eq")))

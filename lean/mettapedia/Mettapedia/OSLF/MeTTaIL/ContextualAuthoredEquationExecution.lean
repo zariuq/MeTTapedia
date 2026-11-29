@@ -588,19 +588,19 @@ decreasing_by all_goals simp_wf; all_goals omega
 end
 
 mutual
-/-- A real indexed embedding of rule cores transports the full literal
-reference derivation; rule annotations do not select a new matcher. -/
+/-- A real indexed embedding of rules, with the same matched side, premises and reduct, transports the full
+literal reference derivation; rule annotations do not select a new matcher. -/
 theorem stepValid_reindex {first second : LanguageDef} (rename : Nat → Nat)
     (rows : ∀ index rule, first.rewrites[index]? = some rule →
       ∃ other, second.rewrites[rename index]? = some other ∧
-        rule.left = other.left ∧ rule.right = other.right ∧ rule.premises = other.premises)
+        rule.left = other.left ∧ ruleReduct? rule = ruleReduct? other ∧ rule.premises = other.premises)
     (relEnv : Engine.RelationEnv) {source target : Pattern} {witness : Witness}
     (valid : StepValid relEnv first source witness target) :
     StepValid relEnv second source (witness.reindexRules rename) target :=
   match valid with
   | .rule (index := index) (rule := rule) (initial := initial) (final := final) (witnesses := witnesses)
-      declared matched premises => by
-      obtain ⟨other, selected, left, right, samePremises⟩ := rows index rule declared
+      declared matched premises reduced => by
+      obtain ⟨other, selected, left, reduct, samePremises⟩ := rows index rule declared
       have sites : captureSites rule = captureSites other := by
         simp only [captureSites, left, samePremises]
       have matched' : initial ∈ ReflectiveCanonical.matchPatternForRule second other source := by
@@ -609,15 +609,15 @@ theorem stepValid_reindex {first second : LanguageDef} (rename : Nat → Nat)
       have premises' : PremisesValid relEnv second (captureSites other) initial other.premises
           (reindexWitnesses rename witnesses) final := by
         simpa only [← sites, ← samePremises] using transported
-      have stepped := StepValid.rule selected matched' premises'
-      simpa only [Witness.reindexRules, ← sites, ← right] using stepped
+      have stepped := StepValid.rule selected matched' premises' (reduct ▸ reduced)
+      simpa only [Witness.reindexRules] using stepped
 termination_by sizeOf witness
 decreasing_by all_goals simp_wf
 
 theorem premisesValid_reindex {first second : LanguageDef} (rename : Nat → Nat)
     (rows : ∀ index rule, first.rewrites[index]? = some rule →
       ∃ other, second.rewrites[rename index]? = some other ∧
-        rule.left = other.left ∧ rule.right = other.right ∧ rule.premises = other.premises)
+        rule.left = other.left ∧ ruleReduct? rule = ruleReduct? other ∧ rule.premises = other.premises)
     (relEnv : Engine.RelationEnv) {sites : Pattern} {initial final : Match.Bindings}
     {premises : List Premise} {witnesses : List Witness}
     (valid : PremisesValid relEnv first sites initial premises witnesses final) :
@@ -635,7 +635,7 @@ decreasing_by all_goals simp_wf; all_goals omega
 theorem premiseValid_reindex {first second : LanguageDef} (rename : Nat → Nat)
     (rows : ∀ index rule, first.rewrites[index]? = some rule →
       ∃ other, second.rewrites[rename index]? = some other ∧
-        rule.left = other.left ∧ rule.right = other.right ∧ rule.premises = other.premises)
+        rule.left = other.left ∧ ruleReduct? rule = ruleReduct? other ∧ rule.premises = other.premises)
     (relEnv : Engine.RelationEnv) {sites : Pattern} {initial final : Match.Bindings}
     {premise : Premise} {witness : Witness}
     (valid : PremiseValid relEnv first sites initial premise witness final) :
@@ -644,7 +644,9 @@ theorem premiseValid_reindex {first second : LanguageDef} (rename : Nat → Nat)
   | .base shape member => by
       have languageUnused : Engine.premiseStepWithEnv relEnv first initial premise =
           Engine.premiseStepWithEnv relEnv second initial premise := by
-        cases premise <;> rfl
+        cases premise with
+        | forAll _ _ _ => cases shape
+        | _ => rfl
       simpa only [Witness.reindexRules] using (PremiseValid.base (sites := sites)
         shape (languageUnused ▸ member))
   | .step endpoints child matched merged => by
@@ -659,7 +661,7 @@ decreasing_by all_goals simp_wf; all_goals omega
 theorem forAllValid_reindex {first second : LanguageDef} (rename : Nat → Nat)
     (rows : ∀ index rule, first.rewrites[index]? = some rule →
       ∃ other, second.rewrites[rename index]? = some other ∧
-        rule.left = other.left ∧ rule.right = other.right ∧ rule.premises = other.premises)
+        rule.left = other.left ∧ ruleReduct? rule = ruleReduct? other ∧ rule.premises = other.premises)
     (relEnv : Engine.RelationEnv) {sites : Pattern} {bindings : Match.Bindings}
     {parameter : String} {body : Premise} {items : List Pattern} {witnesses : List Witness}
     (valid : ForAllValid relEnv first sites bindings parameter body items witnesses) :
@@ -710,23 +712,45 @@ theorem compiled_rule_readout (snapshot : Snapshot) (permissions : Permissions)
       (List.mk_mem_zipIdx_iff_getElem?.mp declared)
   · simp only [sourceRuleIndex, position]
 
-/-- Every selected rule core is embedded at its actual source ordinal.
-This is a source-row fact, not an assumption about whole execution. -/
-theorem compiled_rule_embedding (snapshot : Snapshot) (permissions : Permissions) :
+/-- A compiled rule read by the capture convention has the reduct of its authored rule: an authored declaration is
+kept, and an authored rule without one is read by the capture convention. -/
+theorem compiled_rule_reduct {snapshot : Snapshot} {permissions : Permissions} {ordinal : Nat}
+    {declaration : RulePlan} (position : (compile snapshot permissions).rules[ordinal]? = some declaration)
+    (byCapture : ReferenceStep.readsByCapture declaration.rule = true) :
+    ReferenceStep.ruleReduct? declaration.rule = ReferenceStep.ruleReduct? declaration.authored := by
+  obtain ⟨authored, index, _, _, checked⟩ := compiled_rule_origin (List.mem_of_getElem? position)
+  obtain ⟨_, originalRule, compiled, _⟩ := rulePlan_readout checked
+  subst originalRule
+  rcases GeneralRuleBindingInference.compile_origin compiled with ⟨_, kept⟩ | ⟨_, undeclared, _⟩ |
+      ⟨undeclared, _⟩
+  · exact ReferenceStep.ruleReduct?_congr rfl rfl rfl kept.symm
+  all_goals
+    funext final
+    rw [ReferenceStep.ruleReduct?_of_readsByCapture byCapture, ReferenceStep.ruleReduct?_of_undeclared undeclared]
+    rfl
+
+/-- Every selected rule read by the capture convention is embedded at its actual source ordinal, with its matched
+side, premises and reduct. This is a source-row fact, not an assumption about whole execution. -/
+theorem compiled_rule_embedding (snapshot : Snapshot) (permissions : Permissions)
+    (byCapture : ∀ rule ∈ (environment (compile snapshot permissions)).language.rewrites,
+      ReferenceStep.readsByCapture rule = true) :
     ∀ ordinal rule, (environment (compile snapshot permissions)).language.rewrites[ordinal]? =
       some rule →
       ∃ authored, snapshot.language.rewrites[sourceRuleIndex (compile snapshot permissions) ordinal]? =
-        some authored ∧ rule.left = authored.left ∧ rule.right = authored.right ∧
+        some authored ∧ rule.left = authored.left ∧
+          ReferenceStep.ruleReduct? rule = ReferenceStep.ruleReduct? authored ∧
           rule.premises = authored.premises := by
   intro ordinal rule selectedRule
+  have reads := byCapture rule (List.mem_of_getElem? selectedRule)
   simp only [environment, List.getElem?_map] at selectedRule
   obtain ⟨declaration, position, same⟩ := Option.map_eq_some_iff.mp selectedRule
   obtain ⟨sourceRow, _, sourceIndex⟩ := compiled_rule_readout snapshot permissions position
   refine ⟨declaration.authored, sourceIndex ▸ sourceRow, ?_⟩
   subst rule
-  exact ⟨rfl, rfl, rfl⟩
+  exact ⟨rfl, compiled_rule_reduct position reads, rfl⟩
 
 #print axioms compiled_rule_readout
+#print axioms compiled_rule_reduct
 #print axioms compiled_rule_embedding
 
 end Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
@@ -829,7 +853,7 @@ theorem Receipt.original_reference_focus {Schema : Pattern → Prop} [BinderFree
     GeneralPlanEnvironment.compiled_rule_readout snapshot permissions position
   have original := ReferenceStep.stepValid_reindex
     (GeneralPlanEnvironment.sourceRuleIndex (GeneralExecutionAdmission.compile snapshot permissions))
-    (GeneralPlanEnvironment.compiled_rule_embedding snapshot permissions) relEnv focused
+    (GeneralPlanEnvironment.compiled_rule_embedding snapshot permissions profile.byCapture) relEnv focused
   refine ⟨selected, authored, originalPermitted, permitted, typed, filled, target,
     bindings, ReferenceStep.reindexWitnesses
       (GeneralPlanEnvironment.sourceRuleIndex (GeneralExecutionAdmission.compile snapshot permissions)) witnesses, ?_⟩

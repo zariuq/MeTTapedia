@@ -144,7 +144,16 @@
        (if (is-cases-on $c) (wire:cases $c $args $env)
            (wire:application $c $args $env))))
       ($_ (if (is-sort-term $t) (wire:sort $t $env)
-              (Error (LeanTermForm $t) (LeanTerm "a term form with no reading")))))))
+          (if (wire:proof-form $t) (wire:literal 0)
+              (Error (LeanTermForm $t) (LeanTerm "a term form with no reading"))))))))
+; A proof inside a term (Nat.le.refl x where a motive is applied to its index's
+; proof) is 0, as every proof of a proposition is in the reading.
+(= (wire:proof-form $t)
+   (if (== (get-metatype $t) Expression)
+       (let $h (car-atom $t)
+         (if (== $h pctor) True (if (== $h pcite) True (if (== $h phyp) True (if (== $h prec) True
+         (if (== $h plam) True (if (== $h phave) True (if (== $h pproj) True (== $h pquot)))))))))
+       False))
 
 (= (egal:eq $left $right)
    (Tm.app (Tm.app (Tm.typeApp (wire:named "eq") (Tp.base 0)) $left) $right))

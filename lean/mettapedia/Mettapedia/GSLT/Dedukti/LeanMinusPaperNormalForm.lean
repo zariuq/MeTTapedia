@@ -50,6 +50,13 @@ every valuation (`setEval_guardedPaperSet`), so the paper's level theory
 converts the corrected codes of equivalent levels only
 (`equiv_of_conv_code_paperLevelTheory`): the converse of the failure
 `guard_alone_incomplete`, which shows that it does not convert them all.
+## References
+
+* F. Blanqui, *Definitions by rewriting in the Calculus of Constructions*, MSCS 15(1):37–92, 2005.
+* A. Assaf, G. Burel, R. Cauderlier, D. Delahaye, G. Dowek, C. Dubois, F. Gilbert, P. Halmagrand,
+  O. Hermant, R. Saillard, *Dedukti: a Logical Framework based on the λΠ-Calculus Modulo Theory*, 2016.
+* Terese, *Term Rewriting Systems*, Cambridge Tracts in Theoretical Computer Science 55, 2003
+  (signature-restricted rewrite transfer and modularity of reduction).
 -/
 
 set_option autoImplicit false
@@ -66,126 +73,66 @@ open Mettapedia.GSLT.LanguageDef.LFContextualBetaEta (Context)
 theorem constantsOf_lift (term : Term) :
     ∀ amount cutoff : Nat, constantsOf (lift amount cutoff term) = constantsOf term := by
   induction term with
-  | var index => intro amount cutoff; rfl
-  | srt sort => intro amount cutoff; rfl
-  | con name => intro amount cutoff; rfl
-  | pi domain body ihDomain ihBody =>
-      intro amount cutoff; simp [lift, constantsOf, ihDomain, ihBody]
-  | lam domain body ihDomain ihBody =>
-      intro amount cutoff; simp [lift, constantsOf, ihDomain, ihBody]
-  | app function argument ihFunction ihArgument =>
-      intro amount cutoff; simp [lift, constantsOf, ihFunction, ihArgument]
+  | var _ | srt _ | con _ => intro _ _; rfl
+  | pi _ _ ih1 ih2 | lam _ _ ih1 ih2 | app _ _ ih1 ih2 =>
+      intro amount cutoff; simp [lift, constantsOf, ih1, ih2]
 
 /-- A substitution creates no constant. -/
 theorem mem_constantsOf_subst (name : String) (term : Term) :
     ∀ (target : Nat) (replacement : Term), name ∈ constantsOf (subst target replacement term) →
       name ∈ constantsOf replacement ∨ name ∈ constantsOf term := by
   induction term with
-  | var index =>
+  | var _ =>
       intro target replacement member
       simp only [subst] at member
       split at member
       · exact Or.inl member
       · split at member <;> simp [constantsOf] at member
-  | srt sort => intro target replacement member; simp [subst, constantsOf] at member
-  | con other => intro target replacement member; exact Or.inr member
-  | pi domain body ihDomain ihBody =>
+  | srt _ => intro _ _ member; simp [subst, constantsOf] at member
+  | con _ => intro _ _ member; exact Or.inr member
+  | pi _ _ ih1 ih2 | lam _ _ ih1 ih2 =>
       intro target replacement member
       simp only [subst, constantsOf, List.mem_append] at member ⊢
-      rcases member with inDomain | inBody
-      · rcases ihDomain _ _ inDomain with here | there
-        · exact Or.inl here
-        · exact Or.inr (Or.inl there)
-      · rcases ihBody _ _ inBody with here | there
-        · rw [constantsOf_lift] at here
-          exact Or.inl here
-        · exact Or.inr (Or.inr there)
-  | lam domain body ihDomain ihBody =>
+      rcases member with h1 | h2
+      · exact (ih1 _ _ h1).imp_right Or.inl
+      · exact (ih2 _ _ h2).imp (fun h => by rwa [constantsOf_lift] at h) Or.inr
+  | app _ _ ih1 ih2 =>
       intro target replacement member
       simp only [subst, constantsOf, List.mem_append] at member ⊢
-      rcases member with inDomain | inBody
-      · rcases ihDomain _ _ inDomain with here | there
-        · exact Or.inl here
-        · exact Or.inr (Or.inl there)
-      · rcases ihBody _ _ inBody with here | there
-        · rw [constantsOf_lift] at here
-          exact Or.inl here
-        · exact Or.inr (Or.inr there)
-  | app function argument ihFunction ihArgument =>
-      intro target replacement member
-      simp only [subst, constantsOf, List.mem_append] at member ⊢
-      rcases member with inFunction | inArgument
-      · rcases ihFunction _ _ inFunction with here | there
-        · exact Or.inl here
-        · exact Or.inr (Or.inl there)
-      · rcases ihArgument _ _ inArgument with here | there
-        · exact Or.inl here
-        · exact Or.inr (Or.inr there)
+      rcases member with h1 | h2
+      · exact (ih1 _ _ h1).imp_right Or.inl
+      · exact (ih2 _ _ h2).imp_right Or.inr
 
 /-- An instance has the constants of the term and of the assigned terms only. -/
 theorem mem_constantsOf_instantiate (assignment : Nat → Term) (name : String) (term : Term) :
     ∀ depth : Nat, name ∈ constantsOf (instantiate assignment depth term) →
       name ∈ constantsOf term ∨ ∃ index, name ∈ constantsOf (assignment index) := by
   induction term with
-  | var index =>
+  | var _ =>
       intro depth member
       simp only [instantiate] at member
       split at member
       · simp [constantsOf] at member
       · rw [constantsOf_lift] at member
         exact Or.inr ⟨_, member⟩
-  | srt sort => intro depth member; exact Or.inl member
-  | con other => intro depth member; exact Or.inl member
-  | pi domain body ihDomain ihBody =>
+  | srt _ | con _ => intro _ member; exact Or.inl member
+  | pi _ _ ih1 ih2 | lam _ _ ih1 ih2 | app _ _ ih1 ih2 =>
       intro depth member
       simp only [instantiate, constantsOf, List.mem_append] at member ⊢
-      rcases member with inDomain | inBody
-      · rcases ihDomain _ inDomain with here | there
-        · exact Or.inl (Or.inl here)
-        · exact Or.inr there
-      · rcases ihBody _ inBody with here | there
-        · exact Or.inl (Or.inr here)
-        · exact Or.inr there
-  | lam domain body ihDomain ihBody =>
-      intro depth member
-      simp only [instantiate, constantsOf, List.mem_append] at member ⊢
-      rcases member with inDomain | inBody
-      · rcases ihDomain _ inDomain with here | there
-        · exact Or.inl (Or.inl here)
-        · exact Or.inr there
-      · rcases ihBody _ inBody with here | there
-        · exact Or.inl (Or.inr here)
-        · exact Or.inr there
-  | app function argument ihFunction ihArgument =>
-      intro depth member
-      simp only [instantiate, constantsOf, List.mem_append] at member ⊢
-      rcases member with inFunction | inArgument
-      · rcases ihFunction _ inFunction with here | there
-        · exact Or.inl (Or.inl here)
-        · exact Or.inr there
-      · rcases ihArgument _ inArgument with here | there
-        · exact Or.inl (Or.inr here)
-        · exact Or.inr there
+      rcases member with h1 | h2
+      · exact (ih1 _ h1).imp_left Or.inl
+      · exact (ih2 _ h2).imp_left Or.inr
 
 /-- An instance has the constants of the term. -/
 theorem mem_constantsOf_instantiate_of_mem (assignment : Nat → Term) (name : String) (term : Term) :
     ∀ depth : Nat, name ∈ constantsOf term → name ∈ constantsOf (instantiate assignment depth term) := by
   induction term with
-  | var index => intro depth member; simp [constantsOf] at member
-  | srt sort => intro depth member; exact member
-  | con other => intro depth member; exact member
-  | pi domain body ihDomain ihBody =>
+  | var _ => intro _ member; simp [constantsOf] at member
+  | srt _ | con _ => intro _ member; exact member
+  | pi _ _ ih1 ih2 | lam _ _ ih1 ih2 | app _ _ ih1 ih2 =>
       intro depth member
       simp only [instantiate, constantsOf, List.mem_append] at member ⊢
-      exact member.imp (ihDomain _) (ihBody _)
-  | lam domain body ihDomain ihBody =>
-      intro depth member
-      simp only [instantiate, constantsOf, List.mem_append] at member ⊢
-      exact member.imp (ihDomain _) (ihBody _)
-  | app function argument ihFunction ihArgument =>
-      intro depth member
-      simp only [instantiate, constantsOf, List.mem_append] at member ⊢
-      exact member.imp (ihFunction _) (ihArgument _)
+      exact member.imp (ih1 _) (ih2 _)
 
 /-- An instance of a pattern has the constants of the terms assigned to its
 variables. -/
@@ -194,22 +141,18 @@ theorem mem_constantsOf_inst_of_patternVar (assignment : Nat → Term) (name : S
       name ∈ constantsOf (inst assignment pattern) := by
   intro pattern
   induction pattern with
-  | var other =>
+  | var _ =>
       intro inVars member
       simp only [patternVars, List.mem_singleton] at inVars
       rw [inst_var, ← inVars]
       exact member
-  | srt sort => intro inVars; simp [patternVars] at inVars
-  | con other => intro inVars; simp [patternVars] at inVars
-  | pi domain body _ _ => intro inVars; simp [patternVars] at inVars
-  | lam domain body _ _ => intro inVars; simp [patternVars] at inVars
-  | app function argument ihFunction ihArgument =>
+  | srt _ | con _ | pi _ _ _ _ | lam _ _ _ _ => intro inVars; simp [patternVars] at inVars
+  | app _ _ ihFunction ihArgument =>
       intro inVars member
       simp only [patternVars, List.mem_append] at inVars
       rw [inst_app]
       simp only [constantsOf, List.mem_append]
-      exact inVars.imp (fun inFunction => ihFunction inFunction member)
-        (fun inArgument => ihArgument inArgument member)
+      exact inVars.imp (fun h => ihFunction h member) (fun h => ihArgument h member)
 
 /-- The constants of a term in a context are those of the context and those
 of the term. -/
@@ -219,12 +162,9 @@ theorem mem_constantsOf_plug (name : String) (inner : Term) :
   intro context
   induction context with
   | hole => simp [Context.plug, constantsOf]
-  | piDomain rest body ih => simp only [Context.plug, constantsOf, List.mem_append, ih]; tauto
-  | piBody domain rest ih => simp only [Context.plug, constantsOf, List.mem_append, ih]; tauto
-  | lamDomain rest body ih => simp only [Context.plug, constantsOf, List.mem_append, ih]; tauto
-  | lamBody domain rest ih => simp only [Context.plug, constantsOf, List.mem_append, ih]; tauto
-  | appFunction rest argument ih => simp only [Context.plug, constantsOf, List.mem_append, ih]; tauto
-  | appArgument function rest ih => simp only [Context.plug, constantsOf, List.mem_append, ih]; tauto
+  | piDomain _ _ ih | piBody _ _ ih | lamDomain _ _ ih | lamBody _ _ ih
+  | appFunction _ _ ih | appArgument _ _ ih =>
+      simp only [Context.plug, constantsOf, List.mem_append, ih]; tauto
 
 /-! ## Reductions that avoid the constants on which two theories differ -/
 
@@ -483,17 +423,30 @@ theorem paperLevelRule_mem {rule : RewriteRule} (member : rule ∈ paperLevelRul
 theorem paper_if_reduces (code : Term) (choice : Bool) (first second : Term) :
     Reduces paperLevelTheory (ap "if" [code, boolCode choice, first, second])
       (if choice then first else second) := by
-  cases choice with
-  | true =>
-      exact .single (Step.root (rootStep_of_instance (rule := rulesBOrthogonal[4])
-        (paperLevelRule_mem (by decide)) (assign [code, first, second])
-        (by simp [rulesBOrthogonal, mkRule, closePattern, placeholderIndex, nv, assign, ap, apT, boolCode])
-        (by simp [rulesBOrthogonal, mkRule, closePattern, placeholderIndex, nv, assign])))
-  | false =>
-      exact .single (Step.root (rootStep_of_instance (rule := rulesBOrthogonal[5])
-        (paperLevelRule_mem (by decide)) (assign [code, first, second])
-        (by simp [rulesBOrthogonal, mkRule, closePattern, placeholderIndex, nv, assign, ap, apT, boolCode])
-        (by simp [rulesBOrthogonal, mkRule, closePattern, placeholderIndex, nv, assign])))
+  cases choice
+  · exact .single (Step.root (rootStep_of_instance (rule := rulesBOrthogonal[5])
+      (paperLevelRule_mem (by decide)) (assign [code, first, second])
+      (by simp [rulesBOrthogonal, mkRule, closePattern, placeholderIndex, nv, assign, ap, apT, boolCode])
+      (by simp [rulesBOrthogonal, mkRule, closePattern, placeholderIndex, nv, assign])))
+  · exact .single (Step.root (rootStep_of_instance (rule := rulesBOrthogonal[4])
+      (paperLevelRule_mem (by decide)) (assign [code, first, second])
+      (by simp [rulesBOrthogonal, mkRule, closePattern, placeholderIndex, nv, assign, ap, apT, boolCode])
+      (by simp [rulesBOrthogonal, mkRule, closePattern, placeholderIndex, nv, assign])))
+
+/-- Lazy conditional evaluation in `paperLevelTheory`: only the taken branch is reduced. -/
+private theorem paper_if_eval (code : Term) {cond : Term} {b : Bool}
+    (hcond : Reduces paperLevelTheory cond (boolCode b))
+    {t₁ t₂ target : Term}
+    (ht : b = true → Reduces paperLevelTheory t₁ target)
+    (hf : b = false → Reduces paperLevelTheory t₂ target) :
+    Reduces paperLevelTheory (ap "if" [code, cond, t₁, t₂]) target := by
+  have hstep : Reduces paperLevelTheory (ap "if" [code, cond, t₁, t₂])
+      (ap "if" [code, boolCode b, t₁, t₂]) :=
+    Reduces.app (Reduces.app (Reduces.app .refl hcond) .refl) .refl
+  refine hstep.trans ((paper_if_reduces code b t₁ t₂).trans ?_)
+  cases b
+  · exact hf rfl
+  · exact ht rfl
 
 /-! ## The paper's rule on `Add` -/
 
@@ -529,32 +482,54 @@ theorem paper_Add_reduces (sublevel : Sublevel) :
             ap "add" [.con "S_code", .con "cmpS", .var 1, ap "Add" [.var 0, .var 2]]]]) (fuel := 1)
         (by decide +kernel) [sublevelCode sublevel, sublevelCode head, setCode rest]
         (closed_of_mem (by simp [sublevelCode_closed, setCode_closed])) rfl rfl
-      have inner := paper_reduces_values
-        (values := [ap "leS" [sublevelCode sublevel, sublevelCode head],
-          ap "leS" [sublevelCode head, sublevelCode sublevel], ap "Add" [sublevelCode sublevel, setCode rest],
-          sublevelCode sublevel, sublevelCode head, setCode rest])
-        (values' := [boolCode (leSub sublevel head), boolCode (leSub head sublevel),
-          setCode (addSubPaper sublevel rest), sublevelCode sublevel, sublevelCode head, setCode rest])
-        (.cons (paper_leS_reduces sublevel head) (.cons (paper_leS_reduces head sublevel)
-          (.cons (paper_Add_reduces sublevel rest) (.cons .refl (.cons .refl (.cons .refl .nil))))))
-        (ap "if" [ap "set" [.con "S_code"], .var 0, ap "cons" [.con "S_code", .var 4, .var 5],
-          ap "if" [ap "set" [.con "S_code"], .var 1,
-            ap "add" [.con "S_code", .con "cmpS", .var 3, .var 5],
-            ap "add" [.con "S_code", .con "cmpS", .var 4, .var 2]]])
-      inst_simp at computed inner
+      inst_simp at computed
       refine (computed : Reduces paperLevelTheory (ap "Add" [sublevelCode sublevel, setCode (head :: rest)])
-        _).trans (inner.trans ?_)
-      refine (paper_if_reduces _ _ _ _).trans ?_
-      by_cases dominated : leSub sublevel head
-      · simp only [dominated, if_true, addSubPaper]
+        _).trans (paper_if_eval _ (paper_leS_reduces sublevel head) ?_ ?_)
+      · intro hdom
+        simp only [addSubPaper, hdom, if_true]
         exact .refl
-      · simp only [dominated, Bool.false_eq_true, if_false]
-        refine (paper_if_reduces _ _ _ _).trans ?_
-        by_cases dominates : leSub head sublevel
-        · simp only [dominates, if_true, addSubPaper, dominated, Bool.false_eq_true, if_false]
+      · intro hndom
+        refine paper_if_eval _ (paper_leS_reduces head sublevel) ?_ ?_
+        · intro hdom2
+          simp only [addSubPaper, hndom, hdom2, Bool.false_eq_true, if_false, if_true]
           exact paper_insertSub_reduces sublevel rest
-        · simp only [dominates, Bool.false_eq_true, if_false, addSubPaper, dominated]
-          exact paper_insertSub_reduces head (addSubPaper sublevel rest)
+        · intro hndom2
+          simp only [addSubPaper, hndom, hndom2, Bool.false_eq_true, if_false]
+          exact (Reduces.app .refl (paper_Add_reduces sublevel rest)).trans
+            (paper_insertSub_reduces head (addSubPaper sublevel rest))
+
+/-- Generic fold-evaluation schema over sublevel sets in `paperLevelTheory`. -/
+private theorem paper_fold_reduces (opTerm : Term) (opClosed : Closed opTerm)
+    (stepFn : Sublevel → List Sublevel → List Sublevel)
+    (step : ∀ (x : Sublevel) (acc : List Sublevel),
+      Reduces paperLevelTheory (.app (.app opTerm (sublevelCode x)) (setCode acc))
+        (setCode (stepFn x acc))) :
+    ∀ (xs acc : List Sublevel),
+      Reduces paperLevelTheory
+        (ap "fold" [.con "S_code", ap "set" [.con "S_code"], opTerm, setCode xs, setCode acc])
+        (setCode (xs.foldl (fun acc x => stepFn x acc) acc))
+  | [], acc => by
+      have computed := reducesPaper_inst
+        (skeleton := ap "fold" [.con "S_code", ap "set" [.con "S_code"], .var 0,
+          ap "nil" [.con "S_code"], .var 1])
+        (result := .var 1) (fuel := 1) (by decide +kernel) [opTerm, setCode acc]
+        (closed_of_mem (by simp [opClosed, setCode_closed])) rfl rfl
+      inst_simp at computed
+      exact computed
+  | head :: rest, acc => by
+      have computed := reducesPaper_inst
+        (skeleton := ap "fold" [.con "S_code", ap "set" [.con "S_code"], .var 0,
+          ap "cons" [.con "S_code", .var 1, .var 2], .var 3])
+        (result := ap "fold" [.con "S_code", ap "set" [.con "S_code"], .var 0, .var 2,
+          .app (.app (.var 0) (.var 1)) (.var 3)]) (fuel := 1) (by decide +kernel)
+        [opTerm, sublevelCode head, setCode rest, setCode acc]
+        (closed_of_mem (by simp [opClosed, sublevelCode_closed, setCode_closed])) rfl rfl
+      inst_simp at computed
+      exact (computed : Reduces paperLevelTheory
+        (ap "fold" [.con "S_code", ap "set" [.con "S_code"], opTerm, setCode (head :: rest),
+          setCode acc]) _).trans
+        ((Reduces.app .refl (step head acc)).trans
+          (paper_fold_reduces opTerm opClosed stepFn step rest (stepFn head acc)))
 
 /-- `fold … Add` inserts the elements of the first set into the second, by the
 paper's rule. -/
@@ -562,29 +537,8 @@ theorem paper_foldAdd_reduces :
     ∀ first second : List Sublevel,
       Reduces paperLevelTheory
         (ap "fold" [.con "S_code", ap "set" [.con "S_code"], .con "Add", setCode first, setCode second])
-        (setCode (first.foldl (fun accumulated element => addSubPaper element accumulated) second))
-  | [], second => by
-      have computed := reducesPaper_inst (skeleton := ap "fold" [.con "S_code", ap "set" [.con "S_code"],
-          .con "Add", ap "nil" [.con "S_code"], .var 0]) (result := .var 0) (fuel := 1) (by decide +kernel)
-        [setCode second] (closed_of_mem (by simp [setCode_closed])) rfl rfl
-      inst_simp at computed
-      exact computed
-  | head :: rest, second => by
-      have computed := reducesPaper_inst (skeleton := ap "fold" [.con "S_code", ap "set" [.con "S_code"],
-          .con "Add", ap "cons" [.con "S_code", .var 0, .var 1], .var 2])
-        (result := ap "fold" [.con "S_code", ap "set" [.con "S_code"], .con "Add", .var 1,
-          ap "Add" [.var 0, .var 2]]) (fuel := 1) (by decide +kernel)
-        [sublevelCode head, setCode rest, setCode second]
-        (closed_of_mem (by simp [sublevelCode_closed, setCode_closed])) rfl rfl
-      have inner := paper_reduces_values
-        (values := [ap "Add" [sublevelCode head, setCode second], setCode rest])
-        (values' := [setCode (addSubPaper head second), setCode rest])
-        (.cons (paper_Add_reduces head second) (.cons .refl .nil))
-        (ap "fold" [.con "S_code", ap "set" [.con "S_code"], .con "Add", .var 1, .var 0])
-      inst_simp at computed inner
-      exact (computed : Reduces paperLevelTheory
-        (ap "fold" [.con "S_code", ap "set" [.con "S_code"], .con "Add", setCode (head :: rest),
-          setCode second]) _).trans (inner.trans (paper_foldAdd_reduces rest (addSubPaper head second)))
+        (setCode (first.foldl (fun accumulated element => addSubPaper element accumulated) second)) :=
+  paper_fold_reduces (.con "Add") .con addSubPaper paper_Add_reduces
 
 /-- `fold … (Addguard u)` inserts `addguard u v` for every `v`, by the paper's
 rule. -/
@@ -594,46 +548,18 @@ theorem paper_foldAddguard_reduces (sublevel : Sublevel) :
         (ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "Addguard" [sublevelCode sublevel],
           setCode set, setCode accumulated])
         (setCode (set.foldl
-          (fun accumulated' other => addSubPaper (addguardSub sublevel other) accumulated') accumulated))
-  | [], accumulated => by
-      have computed := reducesPaper_inst (skeleton := ap "fold" [.con "S_code", ap "set" [.con "S_code"],
-          ap "Addguard" [.var 0], ap "nil" [.con "S_code"], .var 1]) (result := .var 1) (fuel := 1)
-        (by decide +kernel) [sublevelCode sublevel, setCode accumulated]
-        (closed_of_mem (by simp [sublevelCode_closed, setCode_closed])) rfl rfl
-      inst_simp at computed
-      exact computed
-  | head :: rest, accumulated => by
-      have computed := reducesPaper_inst (skeleton := ap "fold" [.con "S_code", ap "set" [.con "S_code"],
-          ap "Addguard" [.var 0], ap "cons" [.con "S_code", .var 1, .var 2], .var 3])
-        (result := ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "Addguard" [.var 0], .var 2,
-          ap "Addguard" [.var 0, .var 1, .var 3]]) (fuel := 1) (by decide +kernel)
-        [sublevelCode sublevel, sublevelCode head, setCode rest, setCode accumulated]
-        (closed_of_mem (by simp [sublevelCode_closed, setCode_closed])) rfl rfl
+          (fun accumulated' other => addSubPaper (addguardSub sublevel other) accumulated') accumulated)) :=
+  paper_fold_reduces (ap "Addguard" [sublevelCode sublevel])
+    (.app .con (sublevelCode_closed sublevel))
+    (fun other acc => addSubPaper (addguardSub sublevel other) acc)
+    fun head acc => by
       have unfolded := reducesPaper_inst (skeleton := ap "Addguard" [.var 0, .var 1, .var 2])
         (result := ap "Add" [ap "addguard" [.var 0, .var 1], .var 2]) (fuel := 3) (by decide +kernel)
-        [sublevelCode sublevel, sublevelCode head, setCode accumulated]
+        [sublevelCode sublevel, sublevelCode head, setCode acc]
         (closed_of_mem (by simp [sublevelCode_closed, setCode_closed])) rfl rfl
-      have guarded := paper_reduces_values
-        (values := [ap "addguard" [sublevelCode sublevel, sublevelCode head], setCode accumulated])
-        (values' := [sublevelCode (addguardSub sublevel head), setCode accumulated])
-        (.cons (paper_addguard_reduces sublevel head) (.cons .refl .nil)) (ap "Add" [.var 0, .var 1])
-      inst_simp at computed unfolded guarded
-      have step : Reduces paperLevelTheory
-          (ap "Addguard" [sublevelCode sublevel, sublevelCode head, setCode accumulated])
-          (setCode (addSubPaper (addguardSub sublevel head) accumulated)) :=
-        (unfolded.trans guarded).trans (paper_Add_reduces _ _)
-      have inner := paper_reduces_values
-        (values := [ap "Addguard" [sublevelCode sublevel, sublevelCode head, setCode accumulated],
-          sublevelCode sublevel, setCode rest])
-        (values' := [setCode (addSubPaper (addguardSub sublevel head) accumulated), sublevelCode sublevel,
-          setCode rest])
-        (.cons step (.cons .refl (.cons .refl .nil)))
-        (ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "Addguard" [.var 1], .var 2, .var 0])
-      inst_simp at inner
-      exact (computed : Reduces paperLevelTheory
-        (ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "Addguard" [sublevelCode sublevel],
-          setCode (head :: rest), setCode accumulated]) _).trans
-        (inner.trans (paper_foldAddguard_reduces sublevel rest _))
+      inst_simp at unfolded
+      exact (unfolded.trans (Reduces.app (Reduces.app .refl (paper_addguard_reduces sublevel head)) .refl)).trans
+        (paper_Add_reduces _ _)
 
 /-- The nested insertion that the rule on `imax` performs, for an insertion
 `add`: every copy of a sublevel of the first set guarded by a sublevel of the
@@ -662,43 +588,17 @@ theorem paper_foldFoldAddguard_reduces (guards : List Sublevel) :
       Reduces paperLevelTheory
         (ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "FoldAddguard" [setCode guards],
           setCode set, setCode accumulated])
-        (setCode (guardedSetWith addSubPaper set guards accumulated))
-  | [], accumulated => by
-      have computed := reducesPaper_inst (skeleton := ap "fold" [.con "S_code", ap "set" [.con "S_code"],
-          ap "FoldAddguard" [.var 0], ap "nil" [.con "S_code"], .var 1]) (result := .var 1) (fuel := 1)
-        (by decide +kernel) [setCode guards, setCode accumulated]
-        (closed_of_mem (by simp [setCode_closed])) rfl rfl
-      inst_simp at computed
-      exact computed
-  | head :: rest, accumulated => by
-      have computed := reducesPaper_inst (skeleton := ap "fold" [.con "S_code", ap "set" [.con "S_code"],
-          ap "FoldAddguard" [.var 0], ap "cons" [.con "S_code", .var 1, .var 2], .var 3])
-        (result := ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "FoldAddguard" [.var 0], .var 2,
-          ap "FoldAddguard" [.var 0, .var 1, .var 3]]) (fuel := 1) (by decide +kernel)
-        [setCode guards, sublevelCode head, setCode rest, setCode accumulated]
-        (closed_of_mem (by simp [sublevelCode_closed, setCode_closed])) rfl rfl
+        (setCode (guardedSetWith addSubPaper set guards accumulated)) :=
+  paper_fold_reduces (ap "FoldAddguard" [setCode guards])
+    (.app .con (setCode_closed guards))
+    (fun head acc => guards.foldl (fun acc' other => addSubPaper (addguardSub head other) acc') acc)
+    fun head acc => by
       have unfolded := reducesPaper_inst (skeleton := ap "FoldAddguard" [.var 0, .var 1, .var 2])
         (result := ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "Addguard" [.var 1], .var 0, .var 2])
-        (fuel := 4) (by decide +kernel) [setCode guards, sublevelCode head, setCode accumulated]
+        (fuel := 4) (by decide +kernel) [setCode guards, sublevelCode head, setCode acc]
         (closed_of_mem (by simp [sublevelCode_closed, setCode_closed])) rfl rfl
-      inst_simp at computed unfolded
-      have step : Reduces paperLevelTheory
-          (ap "FoldAddguard" [setCode guards, sublevelCode head, setCode accumulated])
-          (setCode (guards.foldl
-            (fun accumulated' other => addSubPaper (addguardSub head other) accumulated') accumulated)) :=
-        unfolded.trans (paper_foldAddguard_reduces head guards accumulated)
-      have inner := paper_reduces_values
-        (values := [ap "FoldAddguard" [setCode guards, sublevelCode head, setCode accumulated],
-          setCode guards, setCode rest])
-        (values' := [setCode (guards.foldl (fun accumulated' other =>
-            addSubPaper (addguardSub head other) accumulated') accumulated), setCode guards, setCode rest])
-        (.cons step (.cons .refl (.cons .refl .nil)))
-        (ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "FoldAddguard" [.var 1], .var 2, .var 0])
-      inst_simp at inner
-      exact (computed : Reduces paperLevelTheory
-        (ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "FoldAddguard" [setCode guards],
-          setCode (head :: rest), setCode accumulated]) _).trans
-        (inner.trans (paper_foldFoldAddguard_reduces guards rest _))
+      inst_simp at unfolded
+      exact unfolded.trans (paper_foldAddguard_reduces head guards acc)
 
 /-! ## The paper's codes of levels -/
 
@@ -754,40 +654,46 @@ theorem paper_imax_reduces (first second : List Sublevel) :
       exact (computed : Reduces paperLevelTheory
         (imax (normalCode first) (normalCode (head :: rest))) _).trans (Reduces.app .refl folded)
 
+/-- Generic normalization of a homomorphic level encoding under `paperLevelTheory`. -/
+private theorem levelCode_reduces_paperSet (encode : LeanLevel → Term) (leaf : Nat → Sublevel)
+    (h0 : encode .zero = zero) (hp : ∀ i, encode (.param i) = normalCode [leaf i])
+    (hs : ∀ l, encode (.succ l) = succ (encode l))
+    (hm : ∀ a b, encode (.max a b) = ap "max" [encode a, encode b])
+    (hi : ∀ a b, encode (.imax a b) = imax (encode a) (encode b)) :
+    ∀ level : LeanLevel,
+      Reduces paperLevelTheory (encode level) (normalCode (normalSetWith addSubPaper leaf level))
+  | .zero => by
+      rw [h0]; simp only [normalSetWith]
+      exact Reduces.of_evaluate paperLevelRules_linear (fuel := 1) (by decide +kernel)
+  | .param i => hp i ▸ .refl
+  | .succ l =>
+      hs l ▸ (Reduces.app .refl (levelCode_reduces_paperSet encode leaf h0 hp hs hm hi l)).trans
+        (paper_succ_reduces _)
+  | .max a b =>
+      hm a b ▸ (Reduces.app (Reduces.app .refl (levelCode_reduces_paperSet encode leaf h0 hp hs hm hi a))
+        (levelCode_reduces_paperSet encode leaf h0 hp hs hm hi b)).trans (paper_max_reduces _ _)
+  | .imax a b =>
+      hi a b ▸ (Reduces.app (Reduces.app .refl (levelCode_reduces_paperSet encode leaf h0 hp hs hm hi a))
+        (levelCode_reduces_paperSet encode leaf h0 hp hs hm hi b)).trans (paper_imax_reduces _ _)
+
 /-- **The normalization theorem for the paper's level theory**: for every
 level, with any level variables, the paper's code reduces to the code of the
 set computed with the paper's `Add` and the empty guard. -/
 theorem paperCode_reduces_paperSet :
     ∀ level : LeanLevel,
       Reduces paperLevelTheory (paperCode level)
-        (normalCode (normalSetWith addSubPaper unguardedLeaf level))
-  | .zero => Reduces.of_evaluate paperLevelRules_linear (fuel := 1) (by decide +kernel)
-  | .param _ => .refl
-  | .succ level =>
-      (Reduces.app .refl (paperCode_reduces_paperSet level)).trans (paper_succ_reduces _)
-  | .max first second =>
-      (Reduces.app (Reduces.app .refl (paperCode_reduces_paperSet first))
-        (paperCode_reduces_paperSet second)).trans (paper_max_reduces _ _)
-  | .imax first second =>
-      (Reduces.app (Reduces.app .refl (paperCode_reduces_paperSet first))
-        (paperCode_reduces_paperSet second)).trans (paper_imax_reduces _ _)
+        (normalCode (normalSetWith addSubPaper unguardedLeaf level)) :=
+  levelCode_reduces_paperSet paperCode unguardedLeaf rfl (fun _ => rfl) (fun _ => rfl)
+    (fun _ _ => rfl) (fun _ _ => rfl)
 
 /-- **The same theorem for the corrected code**: with each level variable in
 its own guard, the code of every level reduces, in the paper's level theory, to
 the code of the set computed with the paper's `Add`. -/
 theorem code_reduces_guardedPaperSet :
     ∀ level : LeanLevel,
-      Reduces paperLevelTheory (code level) (normalCode (normalSetWith addSubPaper guardedLeaf level))
-  | .zero => Reduces.of_evaluate paperLevelRules_linear (fuel := 1) (by decide +kernel)
-  | .param _ => .refl
-  | .succ level =>
-      (Reduces.app .refl (code_reduces_guardedPaperSet level)).trans (paper_succ_reduces _)
-  | .max first second =>
-      (Reduces.app (Reduces.app .refl (code_reduces_guardedPaperSet first))
-        (code_reduces_guardedPaperSet second)).trans (paper_max_reduces _ _)
-  | .imax first second =>
-      (Reduces.app (Reduces.app .refl (code_reduces_guardedPaperSet first))
-        (code_reduces_guardedPaperSet second)).trans (paper_imax_reduces _ _)
+      Reduces paperLevelTheory (code level) (normalCode (normalSetWith addSubPaper guardedLeaf level)) :=
+  levelCode_reduces_paperSet code guardedLeaf rfl (fun _ => rfl) (fun _ => rfl)
+    (fun _ _ => rfl) (fun _ _ => rfl)
 
 /-- In the paper's level theory, two terms that reduce to the codes of two sets
 of sublevels are convertible exactly when the two sets are one set. -/

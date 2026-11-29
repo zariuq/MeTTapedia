@@ -110,6 +110,29 @@ theorem item_candidates : candidates "ProjectItemInto" = [5,6,7,8,9] := by
 theorem relations_candidates : candidates "ProjectRelationsInto" = [10,11] := by
   decide +kernel
 
+/-- Every rule of the projection reads by the capture convention. -/
+theorem language_byCapture : ∀ rule ∈ language.rewrites, ReferenceStep.readsByCapture rule = true :=
+  List.all_eq_true.mp (by decide +kernel)
+
+/-- **A step of the projection, its target the scope-correct applier's instance of the rule's right side**: every rule
+of the projection reads by the capture convention (`language_byCapture`). -/
+theorem step_applier_iff (environment : Engine.RelationEnv) (source target : Pattern) :
+    ReferenceStep.Step environment language source target ↔
+      ∃ (index : Nat) (rule : RewriteRule), language.rewrites[index]? = some rule ∧
+        ∃ initial, initial ∈ matchPattern rule.left source ∧
+          ∃ final, (∃ witnesses, ReferenceStep.PremisesValid environment language
+            (ReferenceStep.captureSites rule) initial rule.premises witnesses final) ∧
+            applyBindingsScoped (ReferenceStep.captureSites rule) final 0 rule.right = target := by
+  rw [ReferenceStep.step_rule_iff]
+  constructor
+  · rintro ⟨index, rule, found, initial, matched, final, premises, reduced⟩
+    rw [ReferenceStep.ruleReduct?_of_readsByCapture (language_byCapture rule (List.mem_of_getElem? found)),
+      Option.some.injEq] at reduced
+    exact ⟨index, rule, found, initial, matched, final, premises, reduced⟩
+  · rintro ⟨index, rule, found, initial, matched, final, premises, reduced⟩
+    refine ⟨index, rule, found, initial, matched, final, premises, ?_⟩
+    rw [ReferenceStep.ruleReduct?_of_readsByCapture (language_byCapture rule (List.mem_of_getElem? found)), reduced]
+
 theorem step_candidates_iff (environment : Engine.RelationEnv) (head : String)
     (arguments : List Pattern) (target : Pattern) :
     ReferenceStep.Step environment language (.apply head arguments) target ↔
@@ -118,7 +141,7 @@ theorem step_candidates_iff (environment : Engine.RelationEnv) (head : String)
           ∃ final, (∃ witnesses, ReferenceStep.PremisesValid environment language
             (ReferenceStep.captureSites rule) initial rule.premises witnesses final) ∧
             applyBindingsScoped (ReferenceStep.captureSites rule) final 0 rule.right = target := by
-  rw [ReferenceStep.step_rule_iff]
+  rw [step_applier_iff]
   constructor
   · rintro ⟨index, rule, found, initial, matched, rest⟩
     exact ⟨index, candidate_of_match found matched, rule, found, initial, matched, rest⟩
@@ -182,6 +205,8 @@ theorem nested_first_argument_constructor_of_match (operation outer inner : Stri
 #print axioms attribute_type_candidates
 #print axioms comparison_operator_candidates
 #print axioms term_candidates
+#print axioms language_byCapture
+#print axioms step_applier_iff
 #print axioms step_candidates_iff
 #print axioms source_constructor_of_match
 

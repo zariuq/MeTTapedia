@@ -8944,9 +8944,10 @@ private theorem inner_type_occurrences :
 private theorem control_argument_checked (domain : Atom)
     (closed : TypeSubst.typeVars domain = [])
     (numberBudget : sizeOf domain + sizeOf numberType + 2 ≤ controlFuel + 6)
-    (booleanBudget : sizeOf domain + sizeOf booleanType + 2 ≤ controlFuel + 6) :
+    (booleanBudget : sizeOf domain + sizeOf booleanType + 2 ≤ controlFuel + 6)
+    (notAtom : domain ≠ Atom.atomType) (notExpression : domain ≠ Atom.expressionType) :
     ArgumentDomainEvidence sourceSpace innerSyntax domain (controlFuel + 6) := by
-  refine .closed closed ?_ ?_
+  refine .closed closed ?_ ?_ (ArgumentKindCut.not_of_ne notAtom notExpression)
   · intro actual member
     rw [inner_type_occurrences] at member
     simp only [List.mem_cons, List.not_mem_nil, or_false] at member
@@ -8992,11 +8993,11 @@ private def outerTyping : ApplicationTyping sourceSpace "outer" [innerSyntax] nu
     ⟨arrow [numberType] booleanType,
     .error [mkError outerSyntax (.badType numberType booleanType)]⟩]
   sourceTypes := by decide
-  rejected := .badArguments (.cons (control_argument_checked textType rfl (by decide) (by decide)) .nil)
+  rejected := .badArguments (.cons (control_argument_checked textType rfl (by decide) (by decide) (by decide) (by decide)) .nil)
     (by decide) (by decide)
-    (.badReturn (.cons (control_argument_checked numberType rfl (by decide) (by decide)) .nil)
+    (.badReturn (.cons (control_argument_checked numberType rfl (by decide) (by decide) (by decide) (by decide)) .nil)
       (by decide) rfl rfl (by decide) .nil)
-  argumentChecks := .cons (control_argument_checked numberType rfl (by decide) (by decide)) .nil
+  argumentChecks := .cons (control_argument_checked numberType rfl (by decide) (by decide) (by decide) (by decide)) .nil
   argumentPaths := by decide
   expectedClosed := rfl
   returnedClosed := rfl
@@ -9057,7 +9058,7 @@ theorem earlier_argument_candidate_rejected (bindings output : Bindings) :
       numberType bindings output :=
   checked_arguments_exclude_success sourceSpace (.symbol "outer") numberType numberType [innerSyntax]
     [textType] bindings output (controlFuel + 6)
-    (.cons (control_argument_checked textType rfl (by decide) (by decide)) .nil) (by decide)
+    (.cons (control_argument_checked textType rfl (by decide) (by decide) (by decide) (by decide)) .nil) (by decide)
 
 theorem checked_duplicate_paths_are_retained (bindings : Bindings) :
     getAtomTypes sourceSpace innerSyntax = [numberType, numberType, booleanType] ∧
@@ -9067,7 +9068,7 @@ theorem checked_duplicate_paths_are_retained (bindings : Bindings) :
   refine ⟨inner_type_occurrences, by decide, ?_⟩
   have checked := checked_applicability_success sourceSpace (.symbol "outer") numberType numberType
     [innerSyntax] [numberType] bindings (controlFuel + 6)
-    (.cons (control_argument_checked numberType rfl (by decide) (by decide)) .nil)
+    (.cons (control_argument_checked numberType rfl (by decide) (by decide) (by decide) (by decide)) .nil)
     (by decide) rfl rfl (by decide) (by decide)
   have count : admittedPathCount sourceSpace [innerSyntax] [numberType] = 2 := by decide
   simpa only [count, List.replicate_succ, List.replicate_zero, outerSyntax, arrow, Nat.add_assoc] using checked
@@ -9080,7 +9081,7 @@ theorem rejected_argument_errors_keep_duplicates (bindings : Bindings) :
         mkError outerSyntax (.badArgType 1 textType booleanType)] := by
   have checked := checked_applicability_argument_failure sourceSpace (.symbol "outer") numberType numberType
     [innerSyntax] [textType] bindings (controlFuel + 6)
-    (.cons (control_argument_checked textType rfl (by decide) (by decide)) .nil) (by decide)
+    (.cons (control_argument_checked textType rfl (by decide) (by decide) (by decide) (by decide)) .nil) (by decide)
   have errors : argumentErrorBlocks sourceSpace outerSyntax [innerSyntax] [textType] 1 1 = [
       mkError outerSyntax (.badArgType 1 textType numberType),
       mkError outerSyntax (.badArgType 1 textType numberType),
@@ -9114,7 +9115,7 @@ theorem argument_errors_follow_surviving_paths (bindings : Bindings) :
     mkError expression (.badArgType 2 textType booleanType)]
   have heldTypes : getAtomTypes sourceSpace heldSyntax = [numberType, booleanType] := by decide
   have heldChecked : ArgumentDomainEvidence sourceSpace heldSyntax textType (controlFuel + 6) := by
-    refine .closed rfl ?_ ?_
+    refine .closed rfl ?_ ?_ (ArgumentKindCut.not_of_ne (by decide) (by decide))
     · intro actual member
       rw [heldTypes] at member
       simp only [List.mem_cons, List.not_mem_nil, or_false] at member
@@ -9126,7 +9127,7 @@ theorem argument_errors_follow_surviving_paths (bindings : Bindings) :
   have checked : List.Forall₂ (fun argument domain =>
       ArgumentDomainEvidence sourceSpace argument domain (controlFuel + 6))
       [innerSyntax, heldSyntax] [numberType, textType] :=
-    .cons (control_argument_checked numberType rfl (by decide) (by decide)) (.cons heldChecked .nil)
+    .cons (control_argument_checked numberType rfl (by decide) (by decide) (by decide) (by decide)) (.cons heldChecked .nil)
   have exhausted : admittedPathCount sourceSpace [innerSyntax, heldSyntax] [numberType, textType] = 0 := by decide
   have orderedErrors : argumentErrorBlocks sourceSpace expression [innerSyntax, heldSyntax]
       [numberType, textType] 1 1 = errors := by decide

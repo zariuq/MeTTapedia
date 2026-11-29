@@ -46,6 +46,8 @@ theorem application_rule_premises : applicationRule.premises =
 
 theorem application_rule_at : language.rewrites[1]? = some applicationRule := by simp [applicationRule]
 
+theorem application_byCapture : ReferenceStep.readsByCapture applicationRule = true := by decide +kernel
+
 theorem application_match (identifier grounding conclusion : Pattern) (premises known : List Pattern) :
     matchPattern applicationRule.left (groundApplication identifier grounding conclusion premises known) =
       [applicationBindings identifier grounding conclusion premises known] := by
@@ -136,7 +138,8 @@ theorem quantified_membership_only_mem (environment : Engine.RelationEnv)
   | forAll found bodies =>
     simp [Bindings.lookup, applicationBindings] at found
     rcases found with ⟨rfl, rfl⟩
-    exact all_membership_bodies_only_mem environment sites identifier grounding conclusion premises known _ bodies
+    exact all_membership_bodies_only_mem environment (ReferenceStep.bodySites sites "B" "element") identifier
+      grounding conclusion premises known _ bodies
 
 theorem application_rhs_instantiated (sites identifier grounding conclusion : Pattern)
     (premises known : List Pattern) :
@@ -152,7 +155,8 @@ theorem application_step_of_all (environment : Engine.RelationEnv)
     ReferenceStep.Step environment language (groundApplication identifier grounding conclusion premises known)
       (groundResult identifier grounding conclusion premises known) := by
   obtain ⟨bodies, validBodies⟩ := all_membership_bodies environment
-    (ReferenceStep.captureSites applicationRule) identifier grounding conclusion premises known premises present
+    (ReferenceStep.bodySites (ReferenceStep.captureSites applicationRule) "B" "element") identifier grounding
+    conclusion premises known premises present
   have allValid : ReferenceStep.PremiseValid environment language (ReferenceStep.captureSites applicationRule)
       (applicationBindings identifier grounding conclusion premises known)
       (.forAll "B" "element" membershipPremise) (.forAll bodies)
@@ -169,7 +173,7 @@ theorem application_step_of_all (environment : Engine.RelationEnv)
     rw [ReflectiveCanonical.matchPatternForRule_eq_syntactic, application_match]
     exact List.mem_singleton_self _
   have valid := ReferenceStep.StepValid.rule application_rule_at
-    matched premisesValid
+    matched premisesValid (ReferenceStep.ruleReduct?_of_readsByCapture application_byCapture _)
   rw [application_rhs_instantiated] at valid
   exact ⟨_, valid⟩
 
@@ -200,7 +204,7 @@ theorem application_step_shape (environment : Engine.RelationEnv)
       ∀ premise ∈ premises, premise ∈ known := by
   obtain ⟨witness, valid⟩ := step
   cases valid with
-  | @rule _ index rule initial final witnesses found matched validPremises =>
+  | @rule _ _ index rule initial final witnesses found matched validPremises reduced =>
     have bound : index < language.rewrites.length := by
       by_contra outside
       rw [List.getElem?_eq_none (by omega)] at found
@@ -226,7 +230,9 @@ theorem application_step_shape (environment : Engine.RelationEnv)
         cases quantified_result_eq environment (ReferenceStep.captureSites applicationRule)
           identifier grounding conclusion premises known quantified
         cases rest
-        exact ⟨application_rhs_instantiated _ _ _ _ _ _, present⟩
+        rw [ReferenceStep.ruleReduct?_of_readsByCapture application_byCapture,
+          application_rhs_instantiated] at reduced
+        exact ⟨(Option.some.inj reduced).symm, present⟩
 
 theorem application_step_only_all (environment : Engine.RelationEnv)
     (identifier grounding conclusion : Pattern) (premises known : List Pattern) {target : Pattern}

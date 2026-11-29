@@ -186,7 +186,9 @@ theorem premiseValid_extends {relEnv : RelationEnv} {language : LanguageDef} {si
       exact fun _ _ found => mergeBindings_subsumed_left merged found
     | congruence _ _ => simp [premiseStepWithEnv] at member
     | scopedStep _ => simp [premiseStepWithEnv] at member
-    | forAll _ _ _ => simp [premiseStepWithEnv] at member
+    | forAll _ _ _ =>
+      rw [(Mettapedia.OSLF.MeTTaIL.Engine.mem_forAllStep_iff.mp member).1]
+      exact fun _ _ found => found
   | step _ _ _ merged => exact fun _ _ found => mergeBindings_subsumed_left merged found
   | forAll _ _ => exact fun _ _ found => found
 

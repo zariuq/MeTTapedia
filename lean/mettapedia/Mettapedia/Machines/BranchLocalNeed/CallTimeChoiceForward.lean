@@ -19,6 +19,14 @@ The motive `Fwd` states this for each judgment form:
   forcing a value.
 
 `forward` proves `Fwd` for every derivation by induction.
+
+## References
+
+- J. Launchbury, *A Natural Semantics for Lazy Evaluation*, POPL 1993.
+- F. J. López-Fraguas, J. Rodríguez-Hortalá, and J. Sánchez-Hernández,
+  *A Simple Rewrite Notion for Call-Time Choice Semantics*, PPDP 2007.
+- S. Fischer, O. Kiselyov, and C.-c. Shan, *Purely Functional Lazy Non-Deterministic
+  Programming*, Journal of Functional Programming 21(4–5):413–465, 2011.
 -/
 
 set_option autoImplicit false
@@ -174,56 +182,67 @@ theorem branchInner_rules {φ : List CellId} (m : MMachine) (c : CellId)
       intro i
       exact .cons ⟨rfl, rfl, by simp [markWorld, recorded, World.record, World.fork, World.setKnownCache], ρs', hρ, rfl⟩ (ih (i + 1))
 
-/-- A cell whose origin has a single alternative. -/
-theorem evalB_of_evalA {σ : Store} {ρ : List (Val Nat)} {M : Comp} {L : List Result}
-    (hA : EvalA P σ ρ M L) (halt : ∀ ρ', alternatives P (M, ρ') = [(.builtin, enter M ρ')]) :
-    EvalB P σ ρ M L := by
+/-- A forced cell whose origin has exactly one alternative, running `M'` in an
+environment derived from the origin's. -/
+theorem evalB_single {σ : Store} {ρ ρs : List (Val Nat)} {M M' : Comp} {L : List Result}
+    (lbl : MRule) (f : MEnv → MEnv) (hf : ∀ φ ρ', EnvRel φ ρ ρ' → EnvRel φ ρs (f ρ'))
+    (halt : ∀ ρ', alternatives P (M, ρ') = [(lbl, enter M' (f ρ'))])
+    (hA : EvalA P σ ρs M' L) : EvalB P σ ρ M L := by
   intro φ ρ' m c rec mode hc hl hs horig hρ hcorr hmode
-  have halts : alternatives P rec.origin = [(.builtin, enter M ρ')] := by rw [horig]; exact halt ρ'
+  have halts : alternatives P rec.origin = [(lbl, enter M' (f ρ'))] := by rw [horig]; exact halt ρ'
   have hstep := step_force_suspended P m c [] hc rec hl hs _ _ halts
   rw [branchAlternatives_eq] at hstep
   set base : MWorld := { m.world with nextEvaluator := m.world.nextEvaluator + 1 }
   set x := finished m (recorded (recorded ((base.fork 0).setKnownCache c rec
     (.evaluating m.world.nextEvaluator)) (.evaluate c m.world.nextEvaluator))
-    (.chooseRule c .builtin)) (.run (enter M ρ') []) 1 1 2 0
-  have hinner : branchInner m base c rec m.world.nextEvaluator 0 [(.builtin, enter M ρ')] = [x] := rfl
+    (.chooseRule c lbl)) (.run (enter M' (f ρ')) []) 1 1 2 0
+  have hinner : branchInner m base c rec m.world.nextEvaluator 0 [(lbl, enter M' (f ρ'))] = [x] :=
+    rfl
   rw [hinner] at hstep
   have hcx : Corr φ σ x.world := hcorr.of_heap_eq rfl rfl (by
     simp [x, base, markWorld, recorded, World.record, World.fork, World.setKnownCache])
-  obtain ⟨n₁, leaves₁, hrun, hrel⟩ := hA φ ρ' x hcx hρ rfl
+  obtain ⟨n₁, leaves₁, hrun, hrel⟩ := hA φ (f ρ') x hcx (hf φ ρ' hρ) rfl
   exact evalB_core P hc hl hs hstep (by simp) hcorr hmode hrun (forall₂_base hrel rfl rfl)
 
-/-- A computation entered through a carrier cell demanded by `callRet`. -/
-theorem evalA_of_evalB {σ : Store} {ρ : List (Val Nat)} {M : Comp} {L : List Result}
-    (hB : EvalB P σ ρ M L) (henter : ∀ ρ', enter M ρ' = .alloc (M, ρ') .callAlloc) :
-    EvalA P σ ρ M L := by
-  intro φ ρ' m₀ hcorr hρ hc
-  rw [henter] at hc
-  obtain ⟨w₁, c, work, hcnot, hnew, hcorr₁, hgrow, hprefix⟩ :=
-    carrier_prefix P (k := .callRet) hc (fun _ => rfl) hcorr
+/-- A cell whose origin has a single alternative. -/
+theorem evalB_of_evalA {σ : Store} {ρ : List (Val Nat)} {M : Comp} {L : List Result}
+    (hA : EvalA P σ ρ M L) (halt : ∀ ρ', alternatives P (M, ρ') = [(.builtin, enter M ρ')]) :
+    EvalB P σ ρ M L :=
+  evalB_single P .builtin id (fun _ _ h => h) halt hA
+
+/-- Allocate a carrier for `(M, ρ')`, force it under continuation `k`, and run the continuation on its leaves. -/
+private theorem fwd_carrier_cont {σ : Store} {ρ : List (Val Nat)} {M : Comp} {L₁ L : List Result}
+    {φ : List CellId} {ρ' : MEnv} {m₀ : MMachine} {k₀ k : MResume}
+    (hB : EvalB P σ ρ M L₁) (hc : m₀.control = .run (.alloc (M, ρ') k₀) [])
+    (hk : ∀ c, afterAllocation k₀ c = .demand c k) (hcorr : Corr φ σ m₀.world) (hρ : EnvRel φ ρ ρ')
+    (hcont : ∀ (w₁ : MWorld) (ms : List MMachine),
+      List.Forall₂ (ResRel φ w₁ [.resume k]) L₁ ms →
+      ∃ j leaves₂, Returns (machineSpec P) [] j ms leaves₂ ∧ List.Forall₂ (ResRel φ w₁ []) L leaves₂) :
+    ∃ n leaves, Returns (machineSpec P) [] n [m₀] leaves ∧
+      List.Forall₂ (ResRel φ m₀.world []) L leaves := by
+  obtain ⟨w₁, c, work, hcnot, hnew, hcorr₁, hgrow, hprefix⟩ := carrier_prefix P (k := k) hc hk hcorr
   set m₂ : MMachine := { world := w₁, control := .force c [], work := work }
   obtain ⟨n₁, leaves₁, hrun, hrel⟩ :=
     hB φ ρ' m₂ c ⟨(M, ρ'), .suspended⟩ .carrier rfl hnew rfl rfl hρ
       (hcorr₁.mark_private hcnot hnew) hcnot
-  have hrel₁ : List.Forall₂ (ResRel φ w₁ []) L leaves₁ := by
-    simpa [Mode.apply] using hrel
-  -- each returned machine passes `callRet` in two transitions
-  have pops : ∀ {L : List Result} {ms : List MMachine},
-      List.Forall₂ (ResRel φ w₁ [.resume .callRet]) L ms →
-      ∃ k ms', Returns (machineSpec P) [] k ms ms' ∧ List.Forall₂ (ResRel φ w₁ []) L ms' := by
-    intro L ms h
+  have hrel₁ : List.Forall₂ (ResRel φ w₁ []) L₁ leaves₁ := by simpa [Mode.apply] using hrel
+  obtain ⟨j, leaves₂, hrun₂, hrel₂⟩ := hcont w₁ _ (ResRel.forall₂_below [.resume k] hrel₁)
+  exact ⟨n₁ + j + 2, leaves₂, hprefix _ _ (by simpa using seq_join (rest := []) (f := .resume k) hrun hrun₂),
+    forall₂_weaken hrel₂ (List.prefix_refl φ) (Fresh.refl φ _) hgrow⟩
+
+/-- A computation entered through a carrier cell demanded by `callRet`. -/
+theorem evalA_of_evalB {σ : Store} {ρ : List (Val Nat)} {M : Comp} {L : List Result}
+    (hB : EvalB P σ ρ M L) (henter : ∀ ρ', enter M ρ' = .alloc (M, ρ') .callAlloc) :
+    EvalA P σ ρ M L := fun φ ρ' _ hcorr hρ hc =>
+  fwd_carrier_cont P hB (by rwa [henter] at hc) (fun _ => rfl) hcorr hρ fun w₁ ms h => by
+    clear hB
     induction h with
     | nil => exact ⟨0, [], .nil, .nil⟩
-    | @cons r x L' xs hr _ ih =>
+    | @cons _ x _ xs hr _ ih =>
         obtain ⟨k, ms', hrun', hrel'⟩ := ih
         obtain ⟨φ', hp, hf, hcx, hg, o, ho, hor⟩ := hr
-        have hx := returns_pop_output P ho rfl
-        refine ⟨2 + k, _ :: ms', by simpa using hx.append hrun', .cons ?_ hrel'⟩
-        exact ⟨φ', hp, hf, hcx, hg, o, rfl, hor⟩
-  obtain ⟨k, leaves₂, hrun₂, hrel₂⟩ := pops (ResRel.forall₂_below [.resume .callRet] hrel₁)
-  have hjoin := seq_join (rest := []) (f := .resume .callRet) hrun hrun₂
-  refine ⟨n₁ + k + 2, leaves₂, hprefix _ _ (by simpa using hjoin), ?_⟩
-  exact forall₂_weaken hrel₂ (List.prefix_refl φ) (Fresh.refl φ _) hgrow
+        exact ⟨2 + k, _ :: ms', (returns_pop_output P ho rfl).append hrun',
+          .cons ⟨φ', hp, hf, hcx, hg, o, rfl, hor⟩ hrel'⟩
 
 /-! ## Cases of the induction -/
 
@@ -233,21 +252,9 @@ theorem fwd_ret (σ : Store) (ρ : List (Val Nat)) (v : VExp) :
   exact ⟨1, _, returns_output P hc, .cons (resRel_output hcorr (.ok (VExp.eval_rel hρ v))) .nil⟩
 
 theorem fwd_seq {σ : Store} {ρ : List (Val Nat)} {m n : Comp} {L₁ L : List Result}
-    (hB : EvalB P σ ρ m L₁) (hK : SeqKF P n ρ L₁ L) : EvalA P σ ρ (.seq m n) L := by
-  intro φ ρ' m₀ hcorr hρ hc
-  obtain ⟨w₁, c, work, hcnot, hnew, hcorr₁, hgrow, hprefix⟩ :=
-    carrier_prefix P (k := .seqRet n ρ') hc (fun _ => rfl) hcorr
-  set m₂ : MMachine := { world := w₁, control := .force c [], work := work }
-  obtain ⟨n₁, leaves₁, hrun, hrel⟩ :=
-    hB φ ρ' m₂ c ⟨(m, ρ'), .suspended⟩ .carrier rfl hnew rfl rfl hρ
-      (hcorr₁.mark_private hcnot hnew) hcnot
-  have hrel₁ : List.Forall₂ (ResRel φ w₁ []) L₁ leaves₁ := by
-    simpa [Mode.apply] using hrel
-  obtain ⟨k, leaves₂, hrun₂, hrel₂⟩ :=
-    hK φ w₁ ρ' _ hρ (ResRel.forall₂_below [.resume (.seqRet n ρ')] hrel₁)
-  have hjoin := seq_join (rest := []) (f := .resume (.seqRet n ρ')) hrun hrun₂
-  refine ⟨n₁ + k + 2, leaves₂, hprefix _ _ (by simpa using hjoin), ?_⟩
-  exact forall₂_weaken hrel₂ (List.prefix_refl φ) (Fresh.refl φ _) hgrow
+    (hB : EvalB P σ ρ m L₁) (hK : SeqKF P n ρ L₁ L) : EvalA P σ ρ (.seq m n) L :=
+  fun φ ρ' _ hcorr hρ hc =>
+    fwd_carrier_cont P hB hc (fun _ => rfl) hcorr hρ fun w₁ ms h => hK φ w₁ ρ' ms hρ h
 
 /-- Allocating a cell bound in the continuation (`need` and `delay`). -/
 theorem fwd_bind_cell {σ : Store} {ρ : List (Val Nat)} {m n : Comp} {L : List Result}
@@ -360,28 +367,6 @@ theorem fwd_quote (σ : Store) (ρ : List (Val Nat)) (m : Comp) :
   · simp [c, World.freshCell]
 
 /-! ## Calls, choice and failure of rules -/
-
-/-- A forced cell whose origin has exactly one alternative, running `M'` in an
-environment derived from the origin's. -/
-theorem evalB_single {σ : Store} {ρ ρs : List (Val Nat)} {M M' : Comp} {L : List Result}
-    (lbl : MRule) (f : MEnv → MEnv) (hf : ∀ φ ρ', EnvRel φ ρ ρ' → EnvRel φ ρs (f ρ'))
-    (halt : ∀ ρ', alternatives P (M, ρ') = [(lbl, enter M' (f ρ'))])
-    (hA : EvalA P σ ρs M' L) : EvalB P σ ρ M L := by
-  intro φ ρ' m c rec mode hc hl hs horig hρ hcorr hmode
-  have halts : alternatives P rec.origin = [(lbl, enter M' (f ρ'))] := by rw [horig]; exact halt ρ'
-  have hstep := step_force_suspended P m c [] hc rec hl hs _ _ halts
-  rw [branchAlternatives_eq] at hstep
-  set base : MWorld := { m.world with nextEvaluator := m.world.nextEvaluator + 1 }
-  set x := finished m (recorded (recorded ((base.fork 0).setKnownCache c rec
-    (.evaluating m.world.nextEvaluator)) (.evaluate c m.world.nextEvaluator))
-    (.chooseRule c lbl)) (.run (enter M' (f ρ')) []) 1 1 2 0
-  have hinner : branchInner m base c rec m.world.nextEvaluator 0 [(lbl, enter M' (f ρ'))] = [x] :=
-    rfl
-  rw [hinner] at hstep
-  have hcx : Corr φ σ x.world := hcorr.of_heap_eq rfl rfl (by
-    simp [x, base, markWorld, recorded, World.record, World.fork, World.setKnownCache])
-  obtain ⟨n₁, leaves₁, hrun, hrel⟩ := hA φ (f ρ') x hcx (hf φ ρ' hρ) rfl
-  exact evalB_core P hc hl hs hstep (by simp) hcorr hmode hrun (forall₂_base hrel rfl rfl)
 
 /-- A forced cell whose origin has no alternative: a no-rule retry, the cell
 left suspended. -/
@@ -597,68 +582,72 @@ theorem fwd_altsCons {σ : Store} {m : Comp} {ρ : List (Val Nat)}
       exact ⟨k₁ + k₂, l₁ ++ l₂, hr₁.append hr₂,
         List.rel_append (forall₂_base hl₁ hheap hnext) hl₂⟩
 
+private theorem fwd_cont_ok {kres : MResume} {v : Val Nat} {σ : Store} {rs L₁ L₂ : List Result}
+    {φ : List CellId} {w : MWorld} {ms : List MMachine}
+    (h : List.Forall₂ (ResRel φ w [.resume kres]) ((.ok v, σ) :: rs) ms)
+    (hhead : ∀ {φ' : List CellId} {v' : MVal} {x : MMachine},
+      φ <+: φ' → Corr φ' σ x.world → ValRel φ' v v' →
+      ∃ k₁ l₁, Returns (machineSpec P) [] k₁
+          [finished x x.world (.run (afterDemand kres (.value v')) []) 0 0 0 0] l₁ ∧
+        List.Forall₂ (ResRel φ' x.world []) L₁ l₁)
+    (htail : ∀ {xs : List MMachine}, List.Forall₂ (ResRel φ w [.resume kres]) rs xs →
+      ∃ k₂ l₂, Returns (machineSpec P) [] k₂ xs l₂ ∧ List.Forall₂ (ResRel φ w []) L₂ l₂) :
+    ∃ k leaves, Returns (machineSpec P) [] k ms leaves ∧
+      List.Forall₂ (ResRel φ w []) (L₁ ++ L₂) leaves := by
+  cases h with
+  | @cons _ x _ xs hx hxs =>
+      obtain ⟨φ', hp, hf, hcx, hg, o, ho, hor⟩ := hx
+      cases hor with
+      | @ok _ v' hv =>
+          have hs := step_returned_resume P x (.value v') kres [] ho
+          obtain ⟨k₁, l₁, hr₁, hl₁⟩ := hhead hp hcx hv
+          obtain ⟨k₂, l₂, hr₂, hl₂⟩ := htail hxs
+          exact ⟨k₁ + 1 + k₂, l₁ ++ l₂,
+            (returns_step P hs (returned_cons_not_returned ho) hr₁).append hr₂,
+            List.rel_append (forall₂_weaken hl₁ hp hf hg) hl₂⟩
+
+private theorem fwd_cont_stop {kres : MResume} {o : Outcome} {σ : Store} {rs L₂ : List Result}
+    {φ : List CellId} {w : MWorld} {ms : List MMachine}
+    (hstop : o.isOk = false)
+    (hfault : ∀ f, afterDemand kres (.retryableFault f) = .output (.retryableFault f))
+    (h : List.Forall₂ (ResRel φ w [.resume kres]) ((o, σ) :: rs) ms)
+    (htail : ∀ {xs : List MMachine}, List.Forall₂ (ResRel φ w [.resume kres]) rs xs →
+      ∃ k₂ l₂, Returns (machineSpec P) [] k₂ xs l₂ ∧ List.Forall₂ (ResRel φ w []) L₂ l₂) :
+    ∃ k leaves, Returns (machineSpec P) [] k ms leaves ∧
+      List.Forall₂ (ResRel φ w []) ((o, σ) :: L₂) leaves := by
+  cases h with
+  | @cons _ x _ xs hx hxs =>
+      obtain ⟨φ', hp, hf, hcx, hg, _, ho, hor⟩ := hx
+      obtain ⟨f, rfl⟩ := hor.isOk_false hstop
+      obtain ⟨k₂, l₂, hr₂, hl₂⟩ := htail hxs
+      exact ⟨2 + k₂, _ :: l₂, (returns_pop_output P ho (hfault f)).append hr₂,
+        .cons ⟨φ', hp, hf, hcx, hg, _, rfl, hor⟩ hl₂⟩
+
 theorem fwd_seqKNil (n : Comp) (ρ : List (Val Nat)) : SeqKF P n ρ [] [] := by
   intro φ w ρ' ms _ h; cases h; exact ⟨0, [], .nil, .nil⟩
 
 theorem fwd_seqKOk {n : Comp} {ρ : List (Val Nat)} {v : Val Nat} {σ : Store}
     {rs L₁ L₂ : List Result} (hA : EvalA P σ (v :: ρ) n L₁) (hK : SeqKF P n ρ rs L₂) :
-    SeqKF P n ρ ((.ok v, σ) :: rs) (L₁ ++ L₂) := by
-  intro φ w ρ' ms hρ h
-  cases h with
-  | @cons _ x _ xs hx hxs =>
-      obtain ⟨φ', hp, hf, hcx, hg, o, ho, hor⟩ := hx
-      cases hor with
-      | @ok _ v' hv =>
-          have hs := step_returned_resume P x (.value v') (.seqRet n ρ') [] ho
-          obtain ⟨k₁, l₁, hr₁, hl₁⟩ := hA φ' (v' :: ρ')
-            (finished x x.world (.run (afterDemand (.seqRet n ρ') (.value v')) []) 0 0 0 0)
-            hcx (.cons hv (hρ.mono hp)) rfl
-          obtain ⟨k₂, l₂, hr₂, hl₂⟩ := hK φ w ρ' xs hρ hxs
-          refine ⟨k₁ + 1 + k₂, l₁ ++ l₂,
-            (returns_step P hs (returned_cons_not_returned ho) hr₁).append hr₂, ?_⟩
-          exact List.rel_append (forall₂_weaken hl₁ hp hf hg) hl₂
+    SeqKF P n ρ ((.ok v, σ) :: rs) (L₁ ++ L₂) := fun φ w ρ' _ hρ h =>
+  fwd_cont_ok P h (fun hp hcx hv => hA _ _ _ hcx (.cons hv (hρ.mono hp)) rfl)
+    (fun hxs => hK φ w ρ' _ hρ hxs)
 
 theorem fwd_seqKStop {n : Comp} {ρ : List (Val Nat)} {o : Outcome} {σ : Store}
     {rs L₂ : List Result} (hstop : o.isOk = false) (hK : SeqKF P n ρ rs L₂) :
-    SeqKF P n ρ ((o, σ) :: rs) ((o, σ) :: L₂) := by
-  intro φ w ρ' ms hρ h
-  cases h with
-  | @cons _ x _ xs hx hxs =>
-      obtain ⟨φ', hp, hf, hcx, hg, o', ho, hor⟩ := hx
-      obtain ⟨reason, rfl⟩ := hor.isOk_false hstop
-      have hx := returns_pop_output P ho rfl
-      obtain ⟨k₂, l₂, hr₂, hl₂⟩ := hK φ w ρ' xs hρ hxs
-      exact ⟨2 + k₂, _ :: l₂, hx.append hr₂, .cons ⟨φ', hp, hf, hcx, hg, _, rfl, hor⟩ hl₂⟩
+    SeqKF P n ρ ((o, σ) :: rs) ((o, σ) :: L₂) := fun φ w ρ' _ hρ h =>
+  fwd_cont_stop P hstop (fun _ => rfl) h (fun hxs => hK φ w ρ' _ hρ hxs)
 
 theorem fwd_followNil : FollowF P [] [] := by
   intro φ w ms h; cases h; exact ⟨0, [], .nil, .nil⟩
 
 theorem fwd_followOk {v : Val Nat} {σ : Store} {rs L₁ L₂ : List Result}
-    (hF : ForceF P σ v L₁) (hK : FollowF P rs L₂) : FollowF P ((.ok v, σ) :: rs) (L₁ ++ L₂) := by
-  intro φ w ms h
-  cases h with
-  | @cons _ x _ xs hx hxs =>
-      obtain ⟨φ', hp, hf, hcx, hg, o, ho, hor⟩ := hx
-      cases hor with
-      | @ok _ v' hv =>
-          have hs := step_returned_resume P x (.value v') .forceRet [] ho
-          obtain ⟨k₁, l₁, hr₁, hl₁⟩ := hF φ' v'
-            (finished x x.world (.run (afterDemand .forceRet (.value v')) []) 0 0 0 0) hcx hv rfl
-          obtain ⟨k₂, l₂, hr₂, hl₂⟩ := hK φ w xs hxs
-          refine ⟨k₁ + 1 + k₂, l₁ ++ l₂,
-            (returns_step P hs (returned_cons_not_returned ho) hr₁).append hr₂, ?_⟩
-          exact List.rel_append (forall₂_weaken hl₁ hp hf hg) hl₂
+    (hF : ForceF P σ v L₁) (hK : FollowF P rs L₂) : FollowF P ((.ok v, σ) :: rs) (L₁ ++ L₂) :=
+  fun φ w _ h =>
+    fwd_cont_ok P h (fun _ hcx hv => hF _ _ _ hcx hv rfl) (fun hxs => hK φ w _ hxs)
 
 theorem fwd_followStop {o : Outcome} {σ : Store} {rs L₂ : List Result}
-    (hstop : o.isOk = false) (hK : FollowF P rs L₂) : FollowF P ((o, σ) :: rs) ((o, σ) :: L₂) := by
-  intro φ w ms h
-  cases h with
-  | @cons _ x _ xs hx hxs =>
-      obtain ⟨φ', hp, hf, hcx, hg, o', ho, hor⟩ := hx
-      obtain ⟨reason, rfl⟩ := hor.isOk_false hstop
-      have hx := returns_pop_output P ho rfl
-      obtain ⟨k₂, l₂, hr₂, hl₂⟩ := hK φ w xs hxs
-      exact ⟨2 + k₂, _ :: l₂, hx.append hr₂, .cons ⟨φ', hp, hf, hcx, hg, _, rfl, hor⟩ hl₂⟩
+    (hstop : o.isOk = false) (hK : FollowF P rs L₂) : FollowF P ((o, σ) :: rs) ((o, σ) :: L₂) :=
+  fun φ w _ h => fwd_cont_stop P hstop (fun _ => rfl) h (fun hxs => hK φ w _ hxs)
 
 theorem fwd_forceWhnf {σ : Store} {v : Val Nat} (hw : v.isCell = false) :
     ForceF P σ v [(.ok v, σ)] := by
@@ -790,64 +779,42 @@ theorem fwd_commitStop {ℓ : Nat} {o : Outcome} {σ : Store} {rs L₂ : List Re
 by the reference machine from every related configuration, with the results
 related one by one, in order and with multiplicity. -/
 theorem forward : ∀ g L, Derives P g L → Fwd P g L := by
+  have ofA : ∀ {σ ρ M L} (hA : EvalA P σ ρ M L),
+      (∀ ρ', alternatives P (M, ρ') = [(.builtin, enter M ρ')]) →
+      EvalA P σ ρ M L ∧ EvalB P σ ρ M L := fun hA halt => ⟨hA, evalB_of_evalA P hA halt⟩
+  have ofB : ∀ {σ ρ M L} (hB : EvalB P σ ρ M L),
+      (∀ ρ', enter M ρ' = .alloc (M, ρ') .callAlloc) →
+      EvalA P σ ρ M L ∧ EvalB P σ ρ M L := fun hB he => ⟨evalA_of_evalB P hB he, hB⟩
   intro g L h
   induction h with
-  | ret => exact ⟨fwd_ret P _ _ _, evalB_of_evalA P (fwd_ret P _ _ _) (fun _ => rfl)⟩
-  | seq _ _ ih₁ ih₂ =>
-      have hA := fwd_seq P ih₁.2 ih₂
-      exact ⟨hA, evalB_of_evalA P hA (fun _ => rfl)⟩
-  | need _ ih =>
-      have hA := fwd_need P ih.1
-      exact ⟨hA, evalB_of_evalA P hA (fun _ => rfl)⟩
-  | delay _ ih =>
-      have hA := fwd_delay P ih.1
-      exact ⟨hA, evalB_of_evalA P hA (fun _ => rfl)⟩
-  | force _ ih =>
-      have hA := fwd_force P ih
-      exact ⟨hA, evalB_of_evalA P hA (fun _ => rfl)⟩
-  | caseConHit hm _ ih =>
-      exact ⟨fwd_caseConHit P hm ih.1, evalB_of_evalA P (fwd_caseConHit P hm ih.1) (fun _ => rfl)⟩
-  | caseConMiss hm _ ih =>
-      exact ⟨fwd_caseConMiss P hm ih.1, evalB_of_evalA P (fwd_caseConMiss P hm ih.1) (fun _ => rfl)⟩
-  | caseAppHit hm _ ih =>
-      exact ⟨fwd_caseAppHit P hm ih.1, evalB_of_evalA P (fwd_caseAppHit P hm ih.1) (fun _ => rfl)⟩
-  | caseAppMiss hm _ ih =>
-      exact ⟨fwd_caseAppMiss P hm ih.1, evalB_of_evalA P (fwd_caseAppMiss P hm ih.1) (fun _ => rfl)⟩
-  | call hne _ ih =>
-      have hB := fwd_call_B P hne ih
-      exact ⟨evalA_of_evalB P hB (fun _ => rfl), hB⟩
+  | ret => exact ofA (fwd_ret P _ _ _) (fun _ => rfl)
+  | seq _ _ ih₁ ih₂ => exact ofA (fwd_seq P ih₁.2 ih₂) (fun _ => rfl)
+  | need _ ih => exact ofA (fwd_need P ih.1) (fun _ => rfl)
+  | delay _ ih => exact ofA (fwd_delay P ih.1) (fun _ => rfl)
+  | force _ ih => exact ofA (fwd_force P ih) (fun _ => rfl)
+  | caseConHit hm _ ih => exact ofA (fwd_caseConHit P hm ih.1) (fun _ => rfl)
+  | caseConMiss hm _ ih => exact ofA (fwd_caseConMiss P hm ih.1) (fun _ => rfl)
+  | caseAppHit hm _ ih => exact ofA (fwd_caseAppHit P hm ih.1) (fun _ => rfl)
+  | caseAppMiss hm _ ih => exact ofA (fwd_caseAppMiss P hm ih.1) (fun _ => rfl)
+  | call hne _ ih => exact ofB (fwd_call_B P hne ih) (fun _ => rfl)
   | @callNone σ ρ f args hc =>
-      have hB : EvalB P σ ρ (.call f args) [(.fail, σ)] :=
-        evalB_noRule P (fun ρ' => by simp [alternatives, hc])
-      exact ⟨evalA_of_evalB P hB (fun _ => rfl), hB⟩
+      exact ofB (evalB_noRule P (fun _ => by simp [alternatives, hc])) (fun _ => rfl)
   | @callRule σ ρ i args r L hr ha _ ih =>
-      have hB : EvalB P σ ρ (.callRule i args) L :=
-        evalB_single P .equation (fun ρ' => args.map (·.eval ρ'))
-          (fun φ ρ' hρ => hρ.map_eval args) (fun ρ' => by simp [alternatives, hr, ha]) ih.1
-      exact ⟨evalA_of_evalB P hB (fun _ => rfl), hB⟩
+      exact ofB (evalB_single P .equation (fun ρ' => args.map (·.eval ρ'))
+        (fun _ _ hρ => hρ.map_eval args) (fun _ => by simp [alternatives, hr, ha]) ih.1)
+        (fun _ => rfl)
   | @callRuleNone σ ρ i args hn =>
-      have hB : EvalB P σ ρ (.callRule i args) [(.fail, σ)] := by
-        apply evalB_noRule P
-        intro ρ'
+      exact ofB (evalB_noRule P fun _ => by
         cases hr : P[i]? with
         | none => simp [alternatives, hr]
-        | some r => simp [alternatives, hr, hn r hr]
-      exact ⟨evalA_of_evalB P hB (fun _ => rfl), hB⟩
-  | choose _ _ ih₁ ih₂ =>
-      have hB := fwd_choose_B P ih₁.1 ih₂.1
-      exact ⟨evalA_of_evalB P hB (fun _ => rfl), hB⟩
-  | fail => exact ⟨fwd_fail P _ _, evalB_of_evalA P (fwd_fail P _ _) (fun _ => rfl)⟩
-  | emit _ ih =>
-      have hA := fwd_emit P ih.1
-      exact ⟨hA, evalB_of_evalA P hA (fun _ => rfl)⟩
-  | quote => exact ⟨fwd_quote P _ _ _, evalB_of_evalA P (fwd_quote P _ _ _) (fun _ => rfl)⟩
-  | runCode hv hs _ _ ih₁ ih₂ =>
-      have hA := fwd_runCode P hv hs ih₁.2 ih₂
-      exact ⟨hA, evalB_of_evalA P hA (fun _ => rfl)⟩
-  | runOther hn =>
-      exact ⟨fwd_runOther P hn, evalB_of_evalA P (fwd_runOther P hn) (fun _ => rfl)⟩
-  | prim =>
-      exact ⟨fwd_prim P _ _ _ _, evalB_of_evalA P (fwd_prim P _ _ _ _) (fun _ => rfl)⟩
+        | some r => simp [alternatives, hr, hn r hr]) (fun _ => rfl)
+  | choose _ _ ih₁ ih₂ => exact ofB (fwd_choose_B P ih₁.1 ih₂.1) (fun _ => rfl)
+  | fail => exact ofA (fwd_fail P _ _) (fun _ => rfl)
+  | emit _ ih => exact ofA (fwd_emit P ih.1) (fun _ => rfl)
+  | quote => exact ofA (fwd_quote P _ _ _) (fun _ => rfl)
+  | runCode hv hs _ _ ih₁ ih₂ => exact ofA (fwd_runCode P hv hs ih₁.2 ih₂) (fun _ => rfl)
+  | runOther hn => exact ofA (fwd_runOther P hn) (fun _ => rfl)
+  | prim => exact ofA (fwd_prim P _ _ _ _) (fun _ => rfl)
   | altsNil => exact fwd_altsNil P _
   | altsCons _ _ ih₁ ih₂ => exact fwd_altsCons P ih₁.1 ih₂
   | seqKNil => exact fwd_seqKNil P _ _

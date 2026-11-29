@@ -53,7 +53,7 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.PresheafNativeType
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
-open CategoryTheory
+open _root_.CategoryTheory
 
 private def internalGrammarRule
     (label category : String)

@@ -303,6 +303,9 @@ def verdicts : List (String × Bool) := [
   ("unresolved source import refuses", !(checkProposal .declaredNullary
     { IndexedNatVecAppend.module with imports := [⟨"Other.module", "other"⟩] }))]
 
-theorem all_verdicts : verdicts.all (·.2) = true := by decide +kernel
+theorem all_verdicts : verdicts.all (·.2) = true :=
+  List.all_eq_true.mpr fun entry member => by
+    simp only [verdicts, List.mem_cons, List.not_mem_nil, or_false] at member
+    rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductive.AppendSource

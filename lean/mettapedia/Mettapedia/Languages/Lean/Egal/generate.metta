@@ -3,7 +3,8 @@
 ; Input: the atoms of artifacts/lean-declarations/families.metta in &self:
 ;   (LeanFamily (Family Name (parameters Ps) (indices Is) Sort (constructors ..)) ..)
 ;   (LeanAdmitted Name ((Ctor (fields F..) (result (I..))) ..))
-;     F = (data Sort) | (rec (I..)) | (guard I);  I = (field p) | (const c) | (app I I)
+;     F = (data Sort) | (rec (I..)) | (guard I);  I = (field p) | (const c) | (proof) | (app I I)
+;     ((proof): an erased proof field, whose value is the proof 0)
 ;   Guards also have (pi binder domain body) and (bound binder); those
 ;   binders are distinct from the constructor's fields.
 ;   A guard is a proof field whose proposition reads earlier fields; its sort
@@ -134,17 +135,22 @@
                     ((a (format-args "(a {})" ($p)))
                      (x (format-args "x{}" ($p)))
                      ((tuple $m $S) (format-args "(TupArgs {} {} {})" ($m $S $p)))
-                     ((mixed $j0) (if (< $p $j0) (format-args "(a {})" ($p)) (format-args "x{}" ($p)))))))
-      ((const $c) (if (full-ctor-app $c 0) (format-args "{}_node" ((egal $c))) (symbol-text $c $params)))
+                     ((mixed $j0) (if (< $p $j0) (format-args "(a {})" ($p)) (format-args "x{}" ($p))))
+                     ((proj-of $r) (format-args "((proj1 {}) {})" ($r $p)))
+                     ((record-of $r) (format-args "(Lean_RecordField {} {})" ($p $r))))))
+      ((const $c)
+       (if (prop-ctor $c) "0" (if (full-ctor-app $c 0) (format-args "{}_node" ((egal $c))) (symbol-text $c $params))))
       ((bound $name) (format-args "{}" ($name)))
+      ((proof) "0")
       ((project $owner $field $record)
        (format-args "((proj1 {}) {})" ((index-text $record $mode $params) $field)))
       ((code $n) (format-args "{}" ($n)))
       ((app $f $x)
        (let* (($h (index-head $i)) ($as (index-args $i)))
+         (if (prop-ctor $h) "0"
          (if (full-ctor-app $h (length-of $as))
              (format-args "({}_node {})" ((egal $h) (join " " (map-atom $as $y (index-text $y $mode $params)))))
-             (format-args "({} {})" ((index-text $f $mode $params) (index-text $x $mode $params)))))))))
+             (format-args "({} {})" ((index-text $f $mode $params) (index-text $x $mode $params))))))))))
 
 ; A closed natural: zero and successors of closed naturals.
 (= (closed-nat $i)
@@ -155,6 +161,10 @@
 (= (index-head $i) (case $i (((app $f $x) (index-head $f)) ((const $c) $c) ($_ None))))
 (= (index-args $i) (case $i (((app $f $x) (append-lists (index-args $f) (cons-atom $x ()))) ($_ ()))))
 ; A constructor applied to its parameters and all its fields.
+;; A constructor of a proposition: applied in an index, it is a proof there, 0.
+(= (prop-ctor $c)
+   (if (== $c None) False
+       (case (ctor-owner $c) (((owner $fam $ctor) (is-prop $fam)) ($_ False)))))
 (= (full-ctor-app $c $n)
    (if (== $c None) False
        (case (ctor-owner $c)
@@ -837,7 +847,7 @@ Qed.
    (if (== $is ()) () (append-lists (fields-read (car-atom $is)) (fields-read-list (cdr-atom $is)))))
 
 (= (fields-read $i)
-   (case $i (((field $p) ($p)) ((const $c) ()) ((code $n) ()) ((bound $name) ())
+   (case $i (((field $p) ($p)) ((const $c) ()) ((code $n) ()) ((bound $name) ()) ((proof) ())
             ((app $f $x) (append-lists (fields-read $f) (fields-read $x)))
             ((project $owner $field $record) (fields-read $record))
             ((pi $binder $domain $body) (append-lists (fields-read $domain) (fields-read $body))))))
@@ -2138,14 +2148,17 @@ Qed.
    (case $i
      (((field $p) (format-args "(Ht V HV (a {}) (ap_Pi {} (fun j => V) a {} Ham {}))" ($p $m $p (inproof $p $m))))
       ((code $n) (format-args "(LeanUniv_nat_In u Hu {} {})" ($n (natproof $n))))
+      ((proof) "H0")
       ((const $c)
+       (if (prop-ctor $c) "H0"
        (let $pi (param-index $c $params 0)
          (if (>= $pi 0) (format-args "HP{}" ($pi))
              (case (ctor-owner $c)
                (((owner $fam $ctor)
-                 (format-args "(Ht {} ({}_type_In u Hu) {}_node {}_typed)" ((egal $fam) (egal $fam) (egal $c) (egal $c)))))))))
+                 (format-args "(Ht {} ({}_type_In u Hu) {}_node {}_typed)" ((egal $fam) (egal $fam) (egal $c) (egal $c))))))))))
       ((app $f $x)
        (let* (($h (index-head $i)) ($as (index-args $i)))
+         (if (prop-ctor $h) "H0"
          (if (full-ctor-app $h (length-of $as))
              (case (ctor-owner $h)
                (((owner $fam $ctor)
@@ -2154,7 +2167,7 @@ Qed.
                      ((egal $h)
                       (join "" (map-atom $ps $y (format-args "{} " ((index-text $y a $params)))))
                       (join "" (map-atom $xs $y (format-args " {} {}" ((index-text $y a $params) (idx-in $y $m $params)))))))))))
-             "index_term_not_read"))))))
+             "index_term_not_read")))))))
 
 ; The constructors some family's index terms apply: their nodes get
 ; universe membership (C_node_In).
@@ -2162,7 +2175,8 @@ Qed.
    (case $i
      (((app $f $x)
        (let $rest (append-lists (ctors-in-index-args (index-args $i)) ())
-         (if (full-ctor-app (index-head $i) (length-of (index-args $i))) (cons-atom (index-head $i) $rest) $rest)))
+         (if (and (full-ctor-app (index-head $i) (length-of (index-args $i))) (not (prop-ctor (index-head $i))))
+             (cons-atom (index-head $i) $rest) $rest)))
       ($_ ()))))
 (= (ctors-in-index-args $as) (if (== $as ()) () (append-lists (ctors-in-index (car-atom $as)) (ctors-in-index-args (cdr-atom $as)))))
 (= (ctors-in-ctor $c)
@@ -2921,28 +2935,48 @@ Qed.
    $E $k (join " " (append-lists $PS $Ms)) $fieldhyps))))
 
 ; ---- a structure's fields in their types ----
-; For a family with one constructor whose fields each have a parameter's type: every member's
-; field i lies in that type (Lean_RecordField i s :e P_j), by the family's induction and the
-; constructor's field lemma.
+; For a record (a family with one constructor and no recursive field): every member's data
+; field i lies in its type (Lean_RecordField i s :e T_i), by the family's induction and the
+; constructor's field lemma.  A proof field lies in its guard at the member's earlier
+; fields, read as a projection is read ({z :e 1 | z :e p (Lean_RecordField 0 s)} for
+; Subtype.property); at the constructor's node the field lemmas of the fields the guard names
+; turn the guard into the constructor's hypothesis.
 (= (field-typed-text $name $cs $params)
    (if (not (== (length-of $cs) 1)) ""
        (let* (($c (car-atom $cs)) ($fs (ctor-fields $c)))
-         (if (not (fields-of-params $fs $params)) ""
+         (if (not (record-fields $fs)) ""
              (let* (($E (egal $name)) ($C (egal (ctor-name $c))) ($m (length-of $fs)) ($js (range-from 0 $m))
                     ($xs (join " " (map-atom $js $j1 (format-args "x{}" ($j1)))))
                     ($intros (join " " (map-atom $js $j2 (format-args "let x{}. assume H{}: x{} :e {}." ($j2 $j2 $j2 (field-type $E 0 (nth $fs $j2) $params)))))))
                (join "" (map-atom $js $i
+                 (let* (($f (nth $fs $i)) ($node (format-args "({}_node {})" ($C $xs)))
+                        ($stated (field-type-of-record $E $f (record-of "s") $params))
+                        ($proved (field-type-of-record $E $f (proj-of $node) $params))
+                        ($earlier (field-rewrites $C $xs $f)))
                  (format-args "Theorem {}_field{}_typed : forall s :e {}, Lean_RecordField {} s :e {}.
 apply {}_ind.
 {}
-prove (proj1 ({}_node {})) {} :e {}.
-rewrite {}_field{} {}. exact H{}.
+prove (proj1 {}) {} :e {}.
+rewrite {}_field{} {}. {}exact H{}.
 Qed.
-" ($E $i $E $i (field-type $E 0 (nth $fs $i) $params) $E $intros $C $xs $i (field-type $E 0 (nth $fs $i) $params) $C $i $xs $i)))))))))
-(= (fields-of-params $fs $params)
+" ($E $i $E $i $stated $E $intros $node $i $proved $C $i $xs $earlier $i))))))))))
+; A field's type, its earlier fields read in the mode given: a parameter's type as it is, a
+; proof field's guard at the earlier fields.
+(= (field-type-of-record $E $f $mode $params)
+   (case $f
+     (((guard $p) (guard-sort $p $mode $params))
+      ($_ (field-type $E 0 $f $params)))))
+; The field lemmas of the earlier fields a proof field's guard names.
+(= (field-rewrites $C $xs $f)
+   (case $f
+     (((guard $p)
+       (join "" (map-atom (distinct-fields (fields-read $p) ()) $j (format-args "rewrite {}_field{} {}. " ($C $j $xs)))))
+      ($_ ""))))
+(= (record-fields $fs)
    (if (== $fs ()) True
        (case (car-atom $fs)
-         (((data $t) (if (== (param-index $t $params 0) -1) False (fields-of-params (cdr-atom $fs) $params)))
+         (((data $t) (record-fields (cdr-atom $fs)))
+          ((guard $p) (record-fields (cdr-atom $fs)))
           ($other False)))))
 
 ; ---- a recursor into one type ----

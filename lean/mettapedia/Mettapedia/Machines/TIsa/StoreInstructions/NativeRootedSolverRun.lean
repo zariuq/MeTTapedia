@@ -65,7 +65,9 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       PackedWorklist.run fuel state = some result ∧ PackedRootedWorklist.run fuel state old = some (result, new) ∧
       PackedWorklist.terminal result = true ∧ (X86FuelPrefix.fetches steps).run before = .ok () after ∧
       X86StateFrame.Frame clobbers (scratch ∪ rootWrites) before after ∧ Writes term map d.solver agenda trail scratch ∧
+      NativeAgendaFloor.Keeps agenda a scratch ∧
       Covered roots rootWrites ∧ (∀ source, arenaOf state = some source → NativeTermArena.Ready term source after) ∧
+      (∀ source, arenaOf state = some source → NativeSolverStep.Extends source result) ∧
       lookup after 13 = lookup before 13 ∧
       Held d roots new after ∧ ValidAt result new ∧ new.size = old.size ∧
       Arrived term map d.solver agenda trail image base start exits a' t' after result := by
@@ -75,7 +77,10 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
   | @terminal fuel a t state terminal =>
     exact ⟨before, 0, ∅, ∅, a, t, state, old, NativeSolverRun.terminal_run fuel state terminal,
       PackedRootedWorklist.terminal_run fuel state old terminal, terminal, X86FuelPrefix.fetches_zero before,
-      X86StateFrame.Frame.refl _ _ _, .idle, Covered.empty _, arrived_terms input, rfl, held, valid, rfl, input⟩
+      X86StateFrame.Frame.refl _ _ _, .idle, NativeAgendaFloor.Keeps.empty _ _, Covered.empty _,
+      arrived_terms input, (fun source prior target later => by
+        obtain rfl := Option.some.inj (prior.symm.trans later)
+        exact NativeRemapSnapshot.Extension.refl source), rfl, held, valid, rfl, input⟩
   | @empty fuel a t terms history =>
     obtain ⟨resident, _, _, ⟨point⟩⟩ := input
     obtain ⟨after, ran, framed, one, terminal⟩ :=
@@ -85,18 +90,24 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     have rooted : PackedRootedWorklist.run (fuel + 1) (.working ⟨terms, [], history⟩) old = some (.solved terms history, old) :=
       PackedRootedWorklist.terminal_run fuel (.solved terms history) old rfl
     exact ⟨after, 2, ∅, ∅, _, _, _, old, reference, rooted, rfl, ran, framed.mono (Finset.Subset.refl _) (Finset.empty_subset _),
-      .idle, Covered.empty _, fun src graph => arrived_terms terminal src graph, one, keep_idle held framed,
+      .idle, NativeAgendaFloor.Keeps.empty _ _, Covered.empty _, fun src graph => arrived_terms terminal src graph,
+      (fun _ earlier _ later => by
+        change some terms = _ at earlier later
+        obtain rfl := Option.some.inj earlier
+        obtain rfl := Option.some.inj later
+        exact NativeRemapSnapshot.Extension.refl _), one, keep_idle held framed,
       valid, rfl, terminal⟩
   | @step fuel a t terms left right pending history lTerm rTerm action next lRead rRead looked advanced room further ih =>
     obtain ⟨resident, aSize, tSize, ⟨point⟩⟩ := input
     have localRoom : Room nc ec mc ac tc terms resident.equations.size resident.bindings.size pending action next := by
       rwa [aSize, tSize]
-    obtain ⟨middle, first, scratch, changes, moved, rooted, ran, framed, workWrites, rootWrites, preserved,
+    obtain ⟨middle, first, scratch, changes, moved, rooted, ran, framed, workWrites, stepsKept, rootWrites, preserved,
       extendsGraph, one, carried, movedValid, movedSize, arrives⟩ :=
       NativeRootedSolverStep.fetched other extra vector code point controls space rootSpace terms left right pending history
         resident symbols lTerm rTerm lRead rRead action looked next advanced localRoom old held (valid terms rfl)
     have received : Arrived term map d.solver agenda trail image base start exits (a + agendaDemand pending action)
         (t + trailDemand action) middle next := by rwa [aSize, tSize] at arrives
+    rw [aSize] at stepsKept
     by_cases stop : PackedWorklist.terminal next = true
     · have ref : PackedWorklist.run (fuel + 1) (.working ⟨terms, (left, right) :: pending, history⟩) = some next := by
         simp only [PackedWorklist.run, PackedWorklist.step, advanced, Option.bind_some, NativeSolverRun.terminal_run fuel next stop]
@@ -104,15 +115,16 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
           some (next, moved) := by
         simp only [PackedRootedWorklist.run, PackedRootedWorklist.step, rooted, Option.bind_some,
           PackedRootedWorklist.terminal_run fuel next moved stop]
-      exact ⟨middle, first, scratch, changes, _, _, next, moved, ref, rootsRef, stop, ran, framed, workWrites, rootWrites,
-        fun _ seen => Option.some.inj seen ▸ preserved, one.trans resident.live.dispatch.one.symm, carried, movedValid, movedSize, received⟩
+      exact ⟨middle, first, scratch, changes, _, _, next, moved, ref, rootsRef, stop, ran, framed, workWrites, stepsKept, rootWrites,
+        fun _ seen => Option.some.inj seen ▸ preserved, fun _ seen => Option.some.inj seen ▸ extendsGraph,
+        one.trans resident.live.dispatch.one.symm, carried, movedValid, movedSize, received⟩
     · obtain ⟨later, rfl⟩ : ∃ work, next = .working work := by
         cases next with
         | working work => exact ⟨work, rfl⟩
         | solved _ _ => exact (stop rfl).elim
         | inconsistent _ => exact (stop rfl).elim
-      obtain ⟨after, second, scratch', changes', a', t', result, new, rest, restRoot, terminal, fetched, finalFrame, work, writes,
-        older, finalOne, ready, finalValid, finalSize, done⟩ :=
+      obtain ⟨after, second, scratch', changes', a', t', result, new, rest, restRoot, terminal, fetched, finalFrame, work, tailKept, writes,
+        older, extendsTail, finalOne, ready, finalValid, finalSize, done⟩ :=
         ih received (controls.transport framed clobbers_data) moved carried movedValid
       have ref : PackedWorklist.run (fuel + 1) (.working ⟨terms, (left, right) :: pending, history⟩) = some result := by
         simp only [PackedWorklist.run, PackedWorklist.step, advanced, Option.bind_some, rest]
@@ -127,7 +139,11 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
         exact fixed
       exact ⟨after, first + second, scratch ∪ scratch', changes ∪ changes', a', t', result, new, ref, rootsRef,
         terminal, X86FuelPrefix.fetches_then first second before middle after ran fetched, whole,
-        .union workWrites work, rootWrites.union writes, fun _ seen => Option.some.inj seen ▸ earlier,
+        .union workWrites work, stepsKept.union (tailKept.weaken (Nat.le_add_right _ _)),
+        rootWrites.union writes, fun _ seen => Option.some.inj seen ▸ earlier,
+        (fun source seen target out => by
+          obtain rfl : terms = source := Option.some.inj seen
+          exact (extendsGraph later.arena rfl).trans (extendsTail later.arena rfl target out)),
         finalOne.trans (one.trans resident.live.dispatch.one.symm), ready, finalValid, finalSize.trans movedSize, done⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedSolverRun

@@ -67,6 +67,9 @@ import Mettapedia.OSLF.StructuralModal.Formula
 import Mettapedia.OSLF.Framework.OSLFCertificateGSLTAuthority
 import Mettapedia.OSLF.StructuralModal.CertificateGSLT
 import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+import Mettapedia.OSLF.MeTTaIL.CoreReductionSortControls
+import Mettapedia.OSLF.MeTTaIL.ExplicitSubstitution
+import Mettapedia.OSLF.MeTTaIL.BinderReading
 import Mettapedia.OSLF.MeTTaIL.BinderSpellingControls
 import Mettapedia.OSLF.MeTTaIL.LanguageProfiles
 import Mettapedia.OSLF.MeTTaIL.CollectionLaws

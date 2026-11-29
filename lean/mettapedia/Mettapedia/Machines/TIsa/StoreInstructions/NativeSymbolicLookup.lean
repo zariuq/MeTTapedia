@@ -18,6 +18,11 @@ local instance : MemoryPrimitives := X86Memory.ordinary
 
 variable {slot candidate : Word} {capacity : ℕ} {arena : Arena}
 
+def clobbers (dst : P1Source.Reg) : Finset Register := NativeCandidateLookup.clobbers ∪ NativeSymbolicPremise.clobbers dst
+
+theorem clobbers_data (dst : P1Source.Reg) : clobbers dst ⊆ dataRegisters :=
+  Finset.union_subset NativeCandidateLookup.clobbers_data (NativeSymbolicPremise.clobbers_data dst)
+
 structure Context {V B : Type*} (layout : NativeSymbolicPremise.Layout slot candidate capacity arena)
     (node : Node) (entry : Match V B) (before : Native) : Prop where
   slot : lookup before 6 = some slot
@@ -66,6 +71,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     letI : VectorOpcodeHandlers := vector
     ∃ after steps abstract,
       (X86FuelPrefix.fetches steps).run before = .ok () after ∧
+      X86StateFrame.Frame (clobbers dst) (if role.allows (st.levels level) id then layout.writes node else ∅) before after ∧
       executeInstructionWith (SymbolicExecution.profile knowledge).step st
         (.transform (.premise role pattern level index dst)) = .ok abstract ∧
       lookup after (X86BoundedLoad.physical dst) = some (abstract.machine.registers dst) ∧
@@ -100,13 +106,13 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       ⟨context.prior.preserved frame (by simp), layout.operands.left.ready_preserved context.left frame (by simp), actualValue⟩,
       context.arena.preserved frame (by intro _ _; simp) context.bankAcrossLookup context.rootAcrossLookup context.handleAcrossLookup,
       context.bankAcrossRole, context.rootAcrossRole, context.handleAcrossRole⟩
-  obtain ⟨after, cost, abstract, ranMatch, executes, value, finish⟩ :=
+  obtain ⟨after, cost, abstract, ranMatch, matchFrame, executes, value, finish⟩ :=
     NativeSymbolicPremise.fetched (X86PlacedFrameAddress.nativeBase other) extra vector atMatch
       (controls.transport frame NativeCandidateLookup.clobbers_data) knowledge codes st formed role pattern level index dst id term
       selected layout node fitHead next placed geometry older lhs decoded
   rw [NativeCandidateLookup.match_handlers] at ranMatch
   refine ⟨after, 6 + cost, abstract, X86FuelPrefix.fetches_then 6 cost before located after ranLookup ranMatch,
-    executes, value, ?_⟩
+    (frame.trans matchFrame).mono (Finset.Subset.refl _) (by simp), executes, value, ?_⟩
   cases allowed : role.allows (st.levels level) id with
   | true => simpa [allowed] using finish
   | false =>

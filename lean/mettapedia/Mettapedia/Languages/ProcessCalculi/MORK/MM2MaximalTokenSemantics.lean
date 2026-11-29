@@ -10,6 +10,17 @@ The generated parser returns occurrence-preserving CSTs.  This module lowers
 the maximal-token grammar directly to the ordinary MM2 atom carrier.  Token
 boundary correctness is carried by the grammar's program and atom-list
 states, so lowering needs no branch filter and no independent reader test.
+
+## References
+
+- D. E. Knuth, *Semantics of Context-Free Languages*, Mathematical Systems
+  Theory 2(2):127–145, 1968 (synthesized attribute evaluation as a fold over
+  concrete syntax trees).
+- E. Visser, *Syntax Definition for Language Prototyping*, PhD thesis,
+  University of Amsterdam, 1997 (scannerless parsing with maximal-munch token
+  boundaries encoded directly in lexical/structural grammar states).
+- D. Grune & C. J. H. Jacobs, *Parsing Techniques: A Practical Guide*,
+  2nd ed., Springer, 2008 (derivation-tree semantics for factored grammars).
 -/
 
 set_option autoImplicit false
@@ -74,69 +85,98 @@ def elaborateNode (label : String)
   match elaborateLexicalNode? label children with
   | some lexical => .ok lexical
   | none =>
-    match label, children with
-    | "mm2:program-empty", [] => .ok (.program [])
-    | "mm2:program-whitespace", [.scalar _, .program rest] =>
-        .ok (.program rest)
-    | "mm2:program-line-comment", [.unit, .program rest] =>
-        .ok (.program rest)
-    | "mm2:program-eof-comment", [.unit] => .ok (.program [])
-    | "mm2:program-closed", [.atom atom, .program rest] =>
-        .ok (.program (atom :: rest))
-    | "mm2:program-open", [.atom atom, .program rest] =>
-        .ok (.program (atom :: rest))
-    | "mm2:program-after-open-end", [] => .ok (.program [])
-    | "mm2:program-after-open-whitespace", [.scalar _, .program rest] =>
-        .ok (.program rest)
-    | "mm2:program-after-open-expression", [.atom atom, .program rest] =>
-        .ok (.program (atom :: rest))
-
-    | "mm2:expression", [.atoms atoms] =>
-        .ok (.atom (.expression atoms))
-    | "mm2:atoms-empty", [] => .ok (.atoms [])
-    | "mm2:atoms-whitespace", [.scalar _, .atoms rest] =>
-        .ok (.atoms rest)
-    | "mm2:atoms-line-comment", [.unit, .atoms rest] =>
-        .ok (.atoms rest)
-    | "mm2:atoms-closed", [.atom atom, .atoms rest] =>
-        .ok (.atoms (atom :: rest))
-    | "mm2:atoms-open", [.atom atom, .atoms rest] =>
-        .ok (.atoms (atom :: rest))
-    | "mm2:atoms-after-open-end", [] => .ok (.atoms [])
-    | "mm2:atoms-after-open-whitespace", [.scalar _, .atoms rest] =>
-        .ok (.atoms rest)
-    | "mm2:atoms-after-open-expression", [.atom atom, .atoms rest] =>
-        .ok (.atoms (atom :: rest))
-
-    | "mm2:closed-atom-quoted", [.codepoints codepoints] =>
-        .ok (.atom (.symbol (codepointsToString codepoints)))
-    | "mm2:closed-atom-expression", [.atom atom] => .ok (.atom atom)
-    | "mm2:open-atom-bare", [.scalar head, .codepoints tail] =>
-        .ok (.atom (.symbol (codepointsToString (head :: tail))))
-    | "mm2:open-atom-variable", [.codepoints codepoints] =>
-        .ok (.atom (.var (codepointsToString codepoints)))
-
-    | "mm2:line-comment", [.codepoints _, .scalar 10] => .ok .unit
-    | "mm2:eof-comment", [.codepoints _] => .ok .unit
-    | "mm2:comment-tail-empty", [] => .ok (.codepoints [])
-    | "mm2:comment-tail-cons", [.scalar head, .codepoints tail] =>
-        .ok (.codepoints (head :: tail))
-    | "mm2:bare-tail-empty", [] => .ok (.codepoints [])
-    | "mm2:bare-tail-cons", [.scalar head, .codepoints tail] =>
-        .ok (.codepoints (head :: tail))
-    | "mm2:variable", [.codepoints codepoints] =>
-        .ok (.codepoints codepoints)
-    | "mm2:variable-chars-empty", [] => .ok (.codepoints [])
-    | "mm2:variable-chars-cons", [.scalar head, .codepoints tail] =>
-        .ok (.codepoints (head :: tail))
-    | "mm2:quoted-symbol", [.codepoints codepoints] =>
-        .ok (.codepoints (34 :: codepoints ++ [34]))
-    | "mm2:quoted-chars-empty", [] => .ok (.codepoints [])
-    | "mm2:quoted-chars-plain", [.scalar head, .codepoints tail] =>
-        .ok (.codepoints (head :: tail))
-    | "mm2:quoted-chars-escaped", [.scalar head, .codepoints tail] =>
-        .ok (.codepoints (92 :: head :: tail))
-    | _, _ => .error .malformedCST
+    match label with
+    | "mm2:program-empty" | "mm2:program-after-open-end" =>
+        match children with
+        | [] => .ok (.program [])
+        | _ => .error .malformedCST
+    | "mm2:program-whitespace" | "mm2:program-after-open-whitespace" =>
+        match children with
+        | [.scalar _, .program rest] => .ok (.program rest)
+        | _ => .error .malformedCST
+    | "mm2:program-line-comment" =>
+        match children with
+        | [.unit, .program rest] => .ok (.program rest)
+        | _ => .error .malformedCST
+    | "mm2:program-eof-comment" =>
+        match children with
+        | [.unit] => .ok (.program [])
+        | _ => .error .malformedCST
+    | "mm2:program-closed" | "mm2:program-open" | "mm2:program-after-open-expression" =>
+        match children with
+        | [.atom atom, .program rest] => .ok (.program (atom :: rest))
+        | _ => .error .malformedCST
+    | "mm2:expression" =>
+        match children with
+        | [.atoms atoms] => .ok (.atom (.expression atoms))
+        | _ => .error .malformedCST
+    | "mm2:atoms-empty" | "mm2:atoms-after-open-end" =>
+        match children with
+        | [] => .ok (.atoms [])
+        | _ => .error .malformedCST
+    | "mm2:atoms-whitespace" | "mm2:atoms-after-open-whitespace" =>
+        match children with
+        | [.scalar _, .atoms rest] => .ok (.atoms rest)
+        | _ => .error .malformedCST
+    | "mm2:atoms-line-comment" =>
+        match children with
+        | [.unit, .atoms rest] => .ok (.atoms rest)
+        | _ => .error .malformedCST
+    | "mm2:atoms-closed" | "mm2:atoms-open" | "mm2:atoms-after-open-expression" =>
+        match children with
+        | [.atom atom, .atoms rest] => .ok (.atoms (atom :: rest))
+        | _ => .error .malformedCST
+    | "mm2:closed-atom-quoted" =>
+        match children with
+        | [.codepoints codepoints] =>
+            .ok (.atom (.symbol (codepointsToString codepoints)))
+        | _ => .error .malformedCST
+    | "mm2:closed-atom-expression" =>
+        match children with
+        | [.atom atom] => .ok (.atom atom)
+        | _ => .error .malformedCST
+    | "mm2:open-atom-bare" =>
+        match children with
+        | [.scalar head, .codepoints tail] =>
+            .ok (.atom (.symbol (codepointsToString (head :: tail))))
+        | _ => .error .malformedCST
+    | "mm2:open-atom-variable" =>
+        match children with
+        | [.codepoints codepoints] =>
+            .ok (.atom (.var (codepointsToString codepoints)))
+        | _ => .error .malformedCST
+    | "mm2:line-comment" =>
+        match children with
+        | [.codepoints _, .scalar 10] => .ok .unit
+        | _ => .error .malformedCST
+    | "mm2:eof-comment" =>
+        match children with
+        | [.codepoints _] => .ok .unit
+        | _ => .error .malformedCST
+    | "mm2:comment-tail-empty" | "mm2:bare-tail-empty"
+    | "mm2:variable-chars-empty" | "mm2:quoted-chars-empty" =>
+        match children with
+        | [] => .ok (.codepoints [])
+        | _ => .error .malformedCST
+    | "mm2:comment-tail-cons" | "mm2:bare-tail-cons"
+    | "mm2:variable-chars-cons" | "mm2:quoted-chars-plain" =>
+        match children with
+        | [.scalar head, .codepoints tail] => .ok (.codepoints (head :: tail))
+        | _ => .error .malformedCST
+    | "mm2:variable" =>
+        match children with
+        | [.codepoints codepoints] => .ok (.codepoints codepoints)
+        | _ => .error .malformedCST
+    | "mm2:quoted-symbol" =>
+        match children with
+        | [.codepoints codepoints] => .ok (.codepoints (34 :: codepoints ++ [34]))
+        | _ => .error .malformedCST
+    | "mm2:quoted-chars-escaped" =>
+        match children with
+        | [.scalar head, .codepoints tail] =>
+            .ok (.codepoints (92 :: head :: tail))
+        | _ => .error .malformedCST
+    | _ => .error .malformedCST
 
 mutual
   def elaborateTrees :
@@ -313,7 +353,7 @@ mutual
     | var name =>
         rw [canonicalAtomScalars, ordinaryAtomString.eq_2]
         simp [stringScalars, String.toList_append]
-    | grounded value =>
+    | grounded _ =>
         simp [atomSafe] at safe
     | expression atoms =>
         simp only [atomSafe, Bool.and_eq_true] at safe
@@ -321,12 +361,10 @@ mutual
         | nil =>
             rw [canonicalAtomScalars, ordinaryAtomString.eq_4,
               ordinaryAtomString.renderAtoms.eq_1]
-            simp [stringScalars]
-            rfl
+            simp [stringScalars]; rfl
         | cons atom rest =>
-            rw [canonicalAtomScalars, ordinaryAtomString.eq_4]
-            rw [canonicalAtomsScalars_eq_rendererScalars
-              (atom :: rest) safe.2]
+            rw [canonicalAtomScalars, ordinaryAtomString.eq_4,
+              canonicalAtomsScalars_eq_rendererScalars (atom :: rest) safe.2]
             simp [stringScalars, String.toList_append]
 
   theorem canonicalAtomsScalars_eq_rendererScalars
@@ -344,12 +382,10 @@ mutual
             rw [canonicalAtomsScalars, ordinaryAtomString.renderAtoms.eq_2]
             simpa using canonicalAtomScalars_eq_rendererScalars atom safe.1
         | cons next tail =>
-            rw [canonicalAtomsScalars]
-            rw [ordinaryAtomString.renderAtoms.eq_3 atom (next :: tail)
-              (by simp)]
-            rw [canonicalAtomScalars_eq_rendererScalars atom safe.1]
-            rw [canonicalAtomsScalars_eq_rendererScalars
-              (next :: tail) safe.2]
+            rw [canonicalAtomsScalars,
+              ordinaryAtomString.renderAtoms.eq_3 atom (next :: tail) (by simp),
+              canonicalAtomScalars_eq_rendererScalars atom safe.1,
+              canonicalAtomsScalars_eq_rendererScalars (next :: tail) safe.2]
             simp [stringScalars, String.toList_append]
 end
 
@@ -360,167 +396,72 @@ theorem canonicalProgramScalars_eq_rendererScalars
   induction program with
   | nil =>
       simp [canonicalProgramScalars, ordinaryProgramString, stringScalars]
-  | cons atom rest induction =>
+  | cons atom rest ih =>
       simp only [atomsSafe, Bool.and_eq_true] at safe
-      rw [canonicalProgramScalars, ordinaryProgramString]
-      rw [canonicalAtomScalars_eq_rendererScalars atom safe.1]
-      rw [induction safe.2]
+      rw [canonicalProgramScalars, ordinaryProgramString,
+        canonicalAtomScalars_eq_rendererScalars atom safe.1, ih safe.2]
       simp [stringScalars, String.toList_append]
 
-private theorem elaborateLexical_bareHead
-    (character : Char) :
-    elaborateNode "mm2:lex-bare-head" [.terminal [character.toNat]] =
-      (Except.ok (.scalar character.toNat) :
-        Except ElaborationError Attribute) := by
-  rfl
+/-! ## Canonical CST lowering -/
 
-private theorem elaborateLexical_bareChar
-    (character : Char) :
-    elaborateNode "mm2:lex-bare-char" [.terminal [character.toNat]] =
-      (Except.ok (.scalar character.toNat) :
-        Except ElaborationError Attribute) := by
-  rfl
+private theorem elaborateTree_node0 {label : String} {start stop : Nat}
+    {val : Attribute} (hn : elaborateNode label [] = .ok val) :
+    elaborateTree (node label start stop []) = .ok val := by
+  simp [node, elaborateTree, elaborateTrees, hn]
 
-private theorem elaborateLexical_variableChar
-    (character : Char) :
-    elaborateNode "mm2:lex-variable-char" [.terminal [character.toNat]] =
-      (Except.ok (.scalar character.toNat) :
-        Except ElaborationError Attribute) := by
-  rfl
+private theorem elaborateTree_node1 {label : String} {start stop : Nat}
+    {t : CST} {a val : Attribute}
+    (ht : elaborateTree t = .ok a) (hn : elaborateNode label [a] = .ok val) :
+    elaborateTree (node label start stop [t]) = .ok val := by
+  simp [node, elaborateTree, elaborateTrees, ht, hn]
 
-private theorem elaborateLexical_space :
-    elaborateNode "mm2:lex-whitespace" [.terminal [32]] =
-      (Except.ok (.scalar 32) : Except ElaborationError Attribute) := by
-  rfl
+private theorem elaborateTree_node2 {label : String} {start stop : Nat}
+    {t₁ t₂ : CST} {a₁ a₂ val : Attribute}
+    (ht₁ : elaborateTree t₁ = .ok a₁) (ht₂ : elaborateTree t₂ = .ok a₂)
+    (hn : elaborateNode label [a₁, a₂] = .ok val) :
+    elaborateTree (node label start stop [t₁, t₂]) = .ok val := by
+  simp [node, elaborateTree, elaborateTrees, ht₁, ht₂, hn]
 
-private theorem elaborateLexical_lineFeed :
-    elaborateNode "mm2:lex-whitespace" [.terminal [10]] =
-      (Except.ok (.scalar 10) : Except ElaborationError Attribute) := by
-  rfl
-
-private theorem elaborateNode_bareTailEmpty :
-    elaborateNode "mm2:bare-tail-empty" [] = .ok (.codepoints []) := by
-  rfl
-
-private theorem elaborateNode_bareTailCons (head : Nat) (tail : List Nat) :
-    elaborateNode "mm2:bare-tail-cons"
-      [.scalar head, .codepoints tail] = .ok (.codepoints (head :: tail)) := by
-  rfl
-
-private theorem elaborateNode_variableCharsEmpty :
-    elaborateNode "mm2:variable-chars-empty" [] =
-      .ok (.codepoints []) := by
-  rfl
-
-private theorem elaborateNode_variableCharsCons
-    (head : Nat) (tail : List Nat) :
-    elaborateNode "mm2:variable-chars-cons"
-      [.scalar head, .codepoints tail] = .ok (.codepoints (head :: tail)) := by
-  rfl
-
-private theorem elaborateNode_variable (values : List Nat) :
-    elaborateNode "mm2:variable" [.codepoints values] =
-      .ok (.codepoints values) := by
-  rfl
-
-private theorem elaborateNode_openBare (head : Nat) (tail : List Nat) :
-    elaborateNode "mm2:open-atom-bare" [.scalar head, .codepoints tail] =
-      .ok (.atom (.symbol (codepointsToString (head :: tail)))) := by
-  rfl
-
-private theorem elaborateNode_openVariable (values : List Nat) :
-    elaborateNode "mm2:open-atom-variable" [.codepoints values] =
-      .ok (.atom (.var (codepointsToString values))) := by
-  rfl
-
-private theorem elaborateNode_expression (values : List Atom) :
-    elaborateNode "mm2:expression" [.atoms values] =
-      .ok (.atom (.expression values)) := by
-  rfl
-
-private theorem elaborateNode_closedExpression (value : Atom) :
-    elaborateNode "mm2:closed-atom-expression" [.atom value] =
-      .ok (.atom value) := by
-  rfl
-
-private theorem elaborateNode_atomsEmpty :
-    elaborateNode "mm2:atoms-empty" [] = .ok (.atoms []) := by
-  rfl
-
-private theorem elaborateNode_atomsOpen (head : Atom) (tail : List Atom) :
-    elaborateNode "mm2:atoms-open" [.atom head, .atoms tail] =
-      .ok (.atoms (head :: tail)) := by
-  rfl
-
-private theorem elaborateNode_atomsClosed (head : Atom) (tail : List Atom) :
-    elaborateNode "mm2:atoms-closed" [.atom head, .atoms tail] =
-      .ok (.atoms (head :: tail)) := by
-  rfl
-
-private theorem elaborateNode_atomsAfterOpenEnd :
-    elaborateNode "mm2:atoms-after-open-end" [] = .ok (.atoms []) := by
-  rfl
-
-private theorem elaborateNode_atomsAfterOpenWhitespace
-    (head : Nat) (tail : List Atom) :
-    elaborateNode "mm2:atoms-after-open-whitespace"
-      [.scalar head, .atoms tail] = .ok (.atoms tail) := by
-  rfl
-
-private theorem elaborateNode_atomsWhitespace
-    (head : Nat) (tail : List Atom) :
-    elaborateNode "mm2:atoms-whitespace" [.scalar head, .atoms tail] =
-      .ok (.atoms tail) := by
-  rfl
-
-private theorem elaborateNode_programEmpty :
-    elaborateNode "mm2:program-empty" [] = .ok (.program []) := by
-  rfl
-
-private theorem elaborateNode_programOpen (head : Atom) (tail : List Atom) :
-    elaborateNode "mm2:program-open" [.atom head, .program tail] =
-      .ok (.program (head :: tail)) := by
-  rfl
-
-private theorem elaborateNode_programClosed
-    (head : Atom) (tail : List Atom) :
-    elaborateNode "mm2:program-closed" [.atom head, .program tail] =
-      .ok (.program (head :: tail)) := by
-  rfl
-
-private theorem elaborateNode_programAfterOpenWhitespace
-    (head : Nat) (tail : List Atom) :
-    elaborateNode "mm2:program-after-open-whitespace"
-      [.scalar head, .program tail] = .ok (.program tail) := by
-  rfl
-
-private theorem elaborateNode_programWhitespace
-    (head : Nat) (tail : List Atom) :
-    elaborateNode "mm2:program-whitespace" [.scalar head, .program tail] =
-      .ok (.program tail) := by
-  rfl
-
-private theorem elaborateBareTail :
-    forall characters cursor,
-      elaborateTree (canonicalBareTail characters cursor) =
+private theorem elaborateCharList
+    (tree : List Char -> Nat -> CST)
+    (emptyLabel consLabel lexLabel : String)
+    (hEmpty : ∀ cursor, tree [] cursor = node emptyLabel cursor cursor)
+    (hCons : ∀ ch rest cursor,
+      tree (ch :: rest) cursor =
+        node consLabel cursor (cursor + (ch :: rest).length)
+          [lexical lexLabel ch cursor, tree rest (cursor + 1)])
+    (hEmptyElab : elaborateNode emptyLabel [] = .ok (.codepoints []))
+    (hConsElab : ∀ h t,
+      elaborateNode consLabel [.scalar h, .codepoints t] =
+        .ok (.codepoints (h :: t)))
+    (hLexElab : ∀ ch : Char,
+      elaborateNode lexLabel [.terminal [ch.toNat]] = .ok (.scalar ch.toNat)) :
+    ∀ characters cursor,
+      elaborateTree (tree characters cursor) =
         .ok (.codepoints (characters.map Char.toNat))
-  | [], _ => by rfl
-  | character :: rest, cursor => by
-      simp [canonicalBareTail, lexical, node, elaborateTree, elaborateTrees,
-        elaborateNode_bareTailCons,
-        elaborateLexical_bareChar character,
-        elaborateBareTail rest (cursor + 1)]
+  | [], cursor => by
+      rw [hEmpty]; exact elaborateTree_node0 hEmptyElab
+  | ch :: rest, cursor => by
+      rw [hCons]
+      have hLex : elaborateTree (lexical lexLabel ch cursor) = .ok (.scalar ch.toNat) :=
+        elaborateTree_node1 rfl (hLexElab ch)
+      have hRec := elaborateCharList tree emptyLabel consLabel lexLabel
+        hEmpty hCons hEmptyElab hConsElab hLexElab rest (cursor + 1)
+      exact elaborateTree_node2 hLex hRec (hConsElab _ _)
 
-private theorem elaborateVariableChars :
-    forall characters cursor,
-      elaborateTree (canonicalVariableChars characters cursor) =
-        .ok (.codepoints (characters.map Char.toNat))
-  | [], _ => by rfl
-  | character :: rest, cursor => by
-      simp [canonicalVariableChars, lexical, node, elaborateTree, elaborateTrees,
-        elaborateNode_variableCharsCons,
-        elaborateLexical_variableChar character,
-        elaborateVariableChars rest (cursor + 1)]
+private theorem elaborateBareTail (characters : List Char) (cursor : Nat) :
+    elaborateTree (canonicalBareTail characters cursor) =
+      .ok (.codepoints (characters.map Char.toNat)) :=
+  elaborateCharList canonicalBareTail "mm2:bare-tail-empty" "mm2:bare-tail-cons"
+    "mm2:lex-bare-char" (fun _ => rfl) (fun _ _ _ => rfl) rfl (fun _ _ => rfl)
+    (fun _ => rfl) characters cursor
+
+private theorem elaborateVariableChars (characters : List Char) (cursor : Nat) :
+    elaborateTree (canonicalVariableChars characters cursor) =
+      .ok (.codepoints (characters.map Char.toNat)) :=
+  elaborateCharList canonicalVariableChars "mm2:variable-chars-empty"
+    "mm2:variable-chars-cons" "mm2:lex-variable-char" (fun _ => rfl)
+    (fun _ _ _ => rfl) rfl (fun _ _ => rfl) (fun _ => rfl) characters cursor
 
 private theorem elaborateCanonicalSymbol
     (value : String) (cursor : Nat)
@@ -531,29 +472,38 @@ private theorem elaborateCanonicalSymbol
   cases characters : value.toList with
   | nil => simp [bareSymbolSafe, characters] at safe
   | cons head tail =>
-      simp only [bareSymbolSafe, characters, Bool.and_eq_true] at safe
-      have decoded :
-          codepointsToString ((head :: tail).map Char.toNat) = value := by
-        calc
-          codepointsToString ((head :: tail).map Char.toNat) =
-              codepointsToString (stringScalars value) := by
-            congr 1
-            simp [stringScalars, characters]
-          _ = value := codepointsToString_stringScalars value
-      simp [canonicalOpenAtom, characters, lexical, node, elaborateTree,
-        elaborateTrees, elaborateNode_openBare,
-        elaborateLexical_bareHead head,
-        elaborateBareTail tail (cursor + 1)]
-      simpa using decoded
+      have decoded : codepointsToString (head.toNat :: tail.map Char.toNat) = value := by
+        simpa [stringScalars, characters] using codepointsToString_stringScalars value
+      rw [canonicalOpenAtom, characters]
+      have hHead : elaborateTree (lexical "mm2:lex-bare-head" head cursor) =
+          .ok (.scalar head.toNat) := elaborateTree_node1 rfl rfl
+      have hStep := elaborateTree_node2 (label := "mm2:open-atom-bare")
+        (start := cursor) (stop := cursor + (head :: tail).length)
+        hHead (elaborateBareTail tail (cursor + 1)) rfl
+      simpa [decoded] using hStep
 
-private theorem elaborateCanonicalVariable
-    (name : String) (cursor : Nat) :
+private theorem elaborateCanonicalVariable (name : String) (cursor : Nat) :
     elaborateTree (canonicalOpenAtom (.var name) cursor) =
       .ok (.atom (.var name)) := by
-  simp [canonicalOpenAtom, node, elaborateTree, elaborateTrees,
-    elaborateNode_variable, elaborateNode_openVariable,
-    elaborateVariableChars name.toList (cursor + 1)]
-  simpa [stringScalars] using codepointsToString_stringScalars name
+  rw [canonicalOpenAtom]
+  have hVar : elaborateTree (node "mm2:variable" cursor (cursor + 1 + name.toList.length)
+      [canonicalVariableChars name.toList (cursor + 1)]) =
+      .ok (.codepoints (name.toList.map Char.toNat)) :=
+    elaborateTree_node1 (elaborateVariableChars name.toList (cursor + 1)) rfl
+  have hOpen := elaborateTree_node1 (label := "mm2:open-atom-variable")
+    (start := cursor) (stop := cursor + 1 + name.toList.length) hVar rfl
+  have hDec : codepointsToString (name.toList.map Char.toNat) = name := by
+    simpa [stringScalars] using codepointsToString_stringScalars name
+  simpa [hDec] using hOpen
+
+private theorem elaborateCanonicalOpenAtom
+    {atom : Atom} (cursor : Nat)
+    (hOpen : (∃ v, atom = .symbol v) ∨ (∃ n, atom = .var n))
+    (safe : atomSafe atom = true) :
+    elaborateTree (canonicalOpenAtom atom cursor) = .ok (.atom atom) := by
+  rcases hOpen with ⟨v, rfl⟩ | ⟨n, rfl⟩
+  · exact elaborateCanonicalSymbol v cursor safe
+  · exact elaborateCanonicalVariable n cursor
 
 mutual
   private theorem elaborateCanonicalExpression
@@ -562,9 +512,12 @@ mutual
       elaborateTree (canonicalClosedAtom (.expression atoms) cursor) =
         .ok (.atom (.expression atoms)) := by
     simp only [atomSafe, Bool.and_eq_true] at safe
-    simp [canonicalClosedAtom, node, elaborateTree, elaborateTrees,
-      elaborateNode_expression, elaborateNode_closedExpression,
-      elaborateCanonicalAtoms atoms (cursor + 1) safe.2]
+    rw [canonicalClosedAtom]
+    have hExpr : elaborateTree (node "mm2:expression" cursor
+        (cursor + (canonicalAtomsScalars atoms).length + 2)
+        [canonicalAtoms atoms (cursor + 1)]) = .ok (.atom (.expression atoms)) :=
+      elaborateTree_node1 (elaborateCanonicalAtoms atoms (cursor + 1) safe.2) rfl
+    exact elaborateTree_node1 hExpr rfl
 
   private theorem elaborateCanonicalAtoms
       (atoms : List Atom) (cursor : Nat) (safe : atomsSafe atoms = true) :
@@ -573,57 +526,31 @@ mutual
     | nil => rfl
     | cons atom rest =>
         simp only [atomsSafe, Bool.and_eq_true] at safe
+        have hSpace : ∀ c, elaborateTree (lexical "mm2:lex-whitespace" ' ' c) =
+            .ok (.scalar 32) := fun _ => elaborateTree_node1 rfl rfl
         cases atom with
-        | symbol value =>
+        | grounded _ => simp [atomSafe] at safe
+        | symbol _ | var _ =>
+            have hAtom : elaborateTree (canonicalOpenAtom _ cursor) = .ok (.atom _) :=
+              elaborateCanonicalOpenAtom cursor (by first | exact .inl ⟨_, rfl⟩ | exact .inr ⟨_, rfl⟩) safe.1
             cases rest with
             | nil =>
                 rw [canonicalAtoms]
-                simp [node, elaborateTree, elaborateTrees,
-                  elaborateNode_atomsAfterOpenEnd, elaborateNode_atomsOpen,
-                  elaborateCanonicalSymbol value cursor safe.1]
+                exact elaborateTree_node2 hAtom (elaborateTree_node0 rfl) rfl
             | cons next tail =>
-                have tailExact := elaborateCanonicalAtoms (next :: tail)
-                  (cursor + (canonicalAtomScalars (.symbol value)).length + 1)
-                  safe.2
                 rw [canonicalAtoms]
-                simp [lexical, node, elaborateTree, elaborateTrees,
-                  elaborateNode_atomsAfterOpenWhitespace,
-                  elaborateNode_atomsOpen, elaborateLexical_space, tailExact,
-                  elaborateCanonicalSymbol value cursor safe.1]
-        | var name =>
-            cases rest with
-            | nil =>
-                rw [canonicalAtoms]
-                simp [node, elaborateTree, elaborateTrees,
-                  elaborateNode_atomsAfterOpenEnd, elaborateNode_atomsOpen,
-                  elaborateCanonicalVariable name cursor]
-            | cons next tail =>
-                have tailExact := elaborateCanonicalAtoms (next :: tail)
-                  (cursor + (canonicalAtomScalars (.var name)).length + 1)
-                  safe.2
-                rw [canonicalAtoms]
-                simp [lexical, node, elaborateTree, elaborateTrees,
-                  elaborateNode_atomsAfterOpenWhitespace,
-                  elaborateNode_atomsOpen, elaborateLexical_space, tailExact,
-                  elaborateCanonicalVariable name cursor]
-        | grounded value => simp [atomSafe] at safe
+                exact elaborateTree_node2 hAtom
+                  (elaborateTree_node2 (hSpace _) (elaborateCanonicalAtoms (next :: tail) _ safe.2) rfl) rfl
         | expression children =>
+            have hAtom := elaborateCanonicalExpression children cursor safe.1
             cases rest with
             | nil =>
                 rw [canonicalAtoms]
-                simp [node, elaborateTree, elaborateTrees,
-                  elaborateNode_atomsEmpty, elaborateNode_atomsClosed,
-                  elaborateCanonicalExpression children cursor safe.1]
+                exact elaborateTree_node2 hAtom (elaborateTree_node0 rfl) rfl
             | cons next tail =>
-                have tailExact := elaborateCanonicalAtoms (next :: tail)
-                  (cursor +
-                    (canonicalAtomScalars (.expression children)).length + 1)
-                  safe.2
                 rw [canonicalAtoms]
-                simp [lexical, node, elaborateTree, elaborateTrees,
-                  elaborateNode_atomsWhitespace, elaborateNode_atomsClosed,
-                  elaborateLexical_space, tailExact,
-                  elaborateCanonicalExpression children cursor safe.1]
+                exact elaborateTree_node2 hAtom
+                  (elaborateTree_node2 (hSpace _) (elaborateCanonicalAtoms (next :: tail) _ safe.2) rfl) rfl
 end
 
 private theorem programAtomsSafe (program : List Atom)
@@ -635,39 +562,32 @@ theorem atomsSafe_eq_all (atoms : List Atom) :
     atomsSafe atoms = atoms.all atomSafe := by
   induction atoms with
   | nil => rfl
-  | cons atom rest induction =>
-      simp [atomsSafe, induction]
+  | cons atom rest ih => simp [atomsSafe, ih]
 
 private theorem elaborateCanonicalProgramTree :
     forall program cursor,
       program.all atomSafe = true ->
         elaborateTree (canonicalProgramCST program cursor) =
           .ok (.program program)
-  | [], _, _ => by rfl
+  | [], _, _ => rfl
   | atom :: rest, cursor, safe => by
       simp only [List.all_cons, Bool.and_eq_true] at safe
-      have tailExact := elaborateCanonicalProgramTree rest
+      have hTail := elaborateCanonicalProgramTree rest
         (cursor + (canonicalAtomScalars atom).length + 1) safe.2
+      have hLf : elaborateTree (lexical "mm2:lex-whitespace" '\n'
+          (cursor + (canonicalAtomScalars atom).length)) = .ok (.scalar 10) :=
+        elaborateTree_node1 rfl rfl
       cases atom with
-      | symbol value =>
+      | grounded _ => simp [atomSafe] at safe
+      | symbol _ | var _ =>
+          have hAtom : elaborateTree (canonicalOpenAtom _ cursor) = .ok (.atom _) :=
+            elaborateCanonicalOpenAtom cursor (by first | exact .inl ⟨_, rfl⟩ | exact .inr ⟨_, rfl⟩) safe.1
           rw [canonicalProgramCST]
-          simp [lexical, node, elaborateTree, elaborateTrees,
-            elaborateNode_programAfterOpenWhitespace,
-            elaborateNode_programOpen, elaborateLexical_lineFeed, tailExact,
-            elaborateCanonicalSymbol value cursor safe.1]
-      | var name =>
-          rw [canonicalProgramCST]
-          simp [lexical, node, elaborateTree, elaborateTrees,
-            elaborateNode_programAfterOpenWhitespace,
-            elaborateNode_programOpen, elaborateLexical_lineFeed, tailExact,
-            elaborateCanonicalVariable name cursor]
-      | grounded value => simp [atomSafe] at safe
+          exact elaborateTree_node2 hAtom (elaborateTree_node2 hLf hTail rfl) rfl
       | expression atoms =>
+          have hAtom := elaborateCanonicalExpression atoms cursor safe.1
           rw [canonicalProgramCST]
-          simp [lexical, node, elaborateTree, elaborateTrees,
-            elaborateNode_programWhitespace, elaborateNode_programClosed,
-            elaborateLexical_lineFeed, tailExact,
-            elaborateCanonicalExpression atoms cursor safe.1]
+          exact elaborateTree_node2 hAtom (elaborateTree_node2 hLf hTail rfl) rfl
 
 /-- Canonical lowering is exact for every program admitted by the compact
 MM2 representation boundary. -/
@@ -677,22 +597,19 @@ theorem elaborateCanonicalProgram
       .program program := by
   have atomsSafe := programAtomsSafe program safe
   simp [elaborateRootCST, finishElaboration,
-    elaborateCanonicalProgramTree program cursor atomsSafe,
-    finishAttribute]
+    elaborateCanonicalProgramTree program cursor atomsSafe, finishAttribute]
 
 /-! ## Canonical derivations in the generated ParserPack -/
 
 private theorem lexicalPositionValid
     (position : Nat) (within : position < 8) :
     position < parserPackPlan.lexical.productions.length := by
-  rw [parser_pack_inventory.1]
-  exact within
+  rw [parser_pack_inventory.1]; exact within
 
 private theorem structuralPositionValid
     (position : Nat) (within : position < 35) :
     position < parserPackPlan.structural.length := by
-  rw [parser_pack_inventory.2]
-  exact within
+  rw [parser_pack_inventory.2]; exact within
 
 private theorem lexicalSignatureAt
     (position : Nat) (within : position < 8)
@@ -709,13 +626,10 @@ private theorem lexicalSignatureAt
   rcases signatures with ⟨row, rowAt, fields⟩
   have valid := lexicalPositionValid position within
   rw [List.getElem?_eq_getElem valid] at rowAt
-  have rowExact :
-      parserPackPlan.lexical.productions.get ⟨position, valid⟩ = row :=
-    Option.some.inj rowAt
+  have := Option.some.inj rowAt
   subst row
-  exact ⟨congrArg (fun signature => signature.1) fields,
-    congrArg (fun signature => signature.2.1) fields,
-    congrArg (fun signature => signature.2.2) fields⟩
+  exact ⟨congrArg Prod.fst fields, congrArg (fun s => s.2.1) fields,
+    congrArg (fun s => s.2.2) fields⟩
 
 private theorem structuralSignatureAt
     (position : Nat) (within : position < 35)
@@ -732,191 +646,119 @@ private theorem structuralSignatureAt
   rcases signatures with ⟨row, rowAt, fields⟩
   have valid := structuralPositionValid position within
   rw [List.getElem?_eq_getElem valid] at rowAt
-  have rowExact : parserPackPlan.structural.get ⟨position, valid⟩ = row :=
-    Option.some.inj rowAt
+  have := Option.some.inj rowAt
   subst row
-  exact ⟨congrArg (fun signature => signature.1) fields,
-    congrArg (fun signature => signature.2.1) fields,
-    congrArg (fun signature => signature.2.2) fields⟩
+  exact ⟨congrArg Prod.fst fields, congrArg (fun s => s.2.1) fields,
+    congrArg (fun s => s.2.2) fields⟩
 
-private def bareHeadDerivation
+private def mkLexical
+    (pos : Nat) (within : pos < 8)
+    (sort label className : String)
+    (hSig : lexicalSignatures[pos]? = some (sort, label, .class className))
     (before after : List Nat) (character : Char)
-    (safe : isBareSymbolHead character = true) :
+    (hClass : mm2ParserProfile.classAccepts? className character.toNat = some true) :
     ParserPackDerivesAt mm2ParserProfile parserPackPlan
-      (before ++ character.toNat :: after) "MM2BareHead"
+      (before ++ character.toNat :: after) sort
       before.length (before.length + 1)
-      (lexical "mm2:lex-bare-head" character before.length) := by
-  have signature := lexicalSignatureAt 1 (by decide)
-    ("MM2BareHead", "mm2:lex-bare-head",
-      TerminalMatcher.class "MM2BareHeadClass") (by decide)
-  refine ParserPackDerivesAt.lexical
-    (matcher := .class "MM2BareHeadClass")
-    (resultSort := "MM2BareHead") (ruleLabel := "mm2:lex-bare-head")
-    (children := [.terminal [character.toNat]
-      before.length (before.length + 1)])
-    1 (lexicalPositionValid 1 (by decide)) signature.2.2
-      signature.1 signature.2.1 ?_
-  exact ⟨.classMember (codepoint := character.toNat) (by simp)
-    ((isBareSymbolHead_eq_true_iff_class character).mp safe), rfl⟩
+      (lexical label character before.length) := by
+  have sig := lexicalSignatureAt pos within (sort, label, .class className) hSig
+  exact ParserPackDerivesAt.lexical
+    (matcher := .class className) (resultSort := sort) (ruleLabel := label)
+    (children := [.terminal [character.toNat] before.length (before.length + 1)])
+    pos (lexicalPositionValid pos within) sig.2.2 sig.1 sig.2.1
+    ⟨.classMember (codepoint := character.toNat) (by simp) hClass, rfl⟩
 
-private def bareCharDerivation
-    (before after : List Nat) (character : Char)
-    (safe : isBareSymbolChar character = true) :
+private def mkStructural
+    (pos : Nat) (within : pos < 35)
+    {input : List Nat} {start stop : Nat} {children : List CST}
+    (sort label : String) (items : List PackItem)
+    (hSig : structuralSignatures[pos]? = some (sort, label, items))
+    (hItems : ParserPackItemsDeriveAt mm2ParserProfile parserPackPlan
+      input items start stop children) :
     ParserPackDerivesAt mm2ParserProfile parserPackPlan
-      (before ++ character.toNat :: after) "MM2BareChar"
-      before.length (before.length + 1)
-      (lexical "mm2:lex-bare-char" character before.length) := by
-  have signature := lexicalSignatureAt 2 (by decide)
-    ("MM2BareChar", "mm2:lex-bare-char",
-      TerminalMatcher.class "MM2BareCharClass") (by decide)
-  refine ParserPackDerivesAt.lexical
-    (matcher := .class "MM2BareCharClass")
-    (resultSort := "MM2BareChar") (ruleLabel := "mm2:lex-bare-char")
-    (children := [.terminal [character.toNat]
-      before.length (before.length + 1)])
-    2 (lexicalPositionValid 2 (by decide)) signature.2.2
-      signature.1 signature.2.1 ?_
-  exact ⟨.classMember (codepoint := character.toNat) (by simp)
-    ((isBareSymbolChar_eq_true_iff_class character).mp safe), rfl⟩
+      input sort start stop (node label start stop children) := by
+  have sig := structuralSignatureAt pos within (sort, label, items) hSig
+  refine ParserPackDerivesAt.structural
+    (resultSort := sort) (ruleLabel := label)
+    pos (structuralPositionValid pos within) sig.1 sig.2.1 ?_
+  rwa [sig.2.2]
 
-private def variableCharDerivation
-    (before after : List Nat) (character : Char)
-    (safe : isVariableChar character = true) :
-    ParserPackDerivesAt mm2ParserProfile parserPackPlan
-      (before ++ character.toNat :: after) "MM2VariableChar"
-      before.length (before.length + 1)
-      (lexical "mm2:lex-variable-char" character before.length) := by
-  have signature := lexicalSignatureAt 3 (by decide)
-    ("MM2VariableChar", "mm2:lex-variable-char",
-      TerminalMatcher.class "MM2VariableCharClass") (by decide)
-  refine ParserPackDerivesAt.lexical
-    (matcher := .class "MM2VariableCharClass")
-    (resultSort := "MM2VariableChar")
-    (ruleLabel := "mm2:lex-variable-char")
-    (children := [.terminal [character.toNat]
-      before.length (before.length + 1)])
-    3 (lexicalPositionValid 3 (by decide)) signature.2.2
-      signature.1 signature.2.1 ?_
-  exact ⟨.classMember (codepoint := character.toNat) (by simp)
-    ((isVariableChar_eq_true_iff_class character).mp safe), rfl⟩
+private def bareHeadDerivation (before after : List Nat) (character : Char)
+    (safe : isBareSymbolHead character = true) :=
+  mkLexical 1 (by decide) "MM2BareHead" "mm2:lex-bare-head" "MM2BareHeadClass"
+    (by decide) before after character ((isBareSymbolHead_eq_true_iff_class character).mp safe)
 
-private def whitespaceDerivation
-    (before after : List Nat) (character : Char)
-    (safe : isWhitespace character = true) :
-    ParserPackDerivesAt mm2ParserProfile parserPackPlan
-      (before ++ character.toNat :: after) "MM2Whitespace"
-      before.length (before.length + 1)
-      (lexical "mm2:lex-whitespace" character before.length) := by
-  have signature := lexicalSignatureAt 0 (by decide)
-    ("MM2Whitespace", "mm2:lex-whitespace",
-      TerminalMatcher.class "MM2WhitespaceClass") (by decide)
-  refine ParserPackDerivesAt.lexical
-    (matcher := .class "MM2WhitespaceClass")
-    (resultSort := "MM2Whitespace") (ruleLabel := "mm2:lex-whitespace")
-    (children := [.terminal [character.toNat]
-      before.length (before.length + 1)])
-    0 (lexicalPositionValid 0 (by decide)) signature.2.2
-      signature.1 signature.2.1 ?_
-  exact ⟨.classMember (codepoint := character.toNat) (by simp)
-    ((isWhitespace_eq_true_iff_class character).mp safe), rfl⟩
+private def bareCharDerivation (before after : List Nat) (character : Char)
+    (safe : isBareSymbolChar character = true) :=
+  mkLexical 2 (by decide) "MM2BareChar" "mm2:lex-bare-char" "MM2BareCharClass"
+    (by decide) before after character ((isBareSymbolChar_eq_true_iff_class character).mp safe)
 
-private def bareTailDerivation :
-    forall (before after : List Nat) (characters : List Char),
-      characters.all isBareSymbolChar = true ->
+private def variableCharDerivation (before after : List Nat) (character : Char)
+    (safe : isVariableChar character = true) :=
+  mkLexical 3 (by decide) "MM2VariableChar" "mm2:lex-variable-char" "MM2VariableCharClass"
+    (by decide) before after character ((isVariableChar_eq_true_iff_class character).mp safe)
+
+private def whitespaceDerivation (before after : List Nat) (character : Char)
+    (safe : isWhitespace character = true) :=
+  mkLexical 0 (by decide) "MM2Whitespace" "mm2:lex-whitespace" "MM2WhitespaceClass"
+    (by decide) before after character ((isWhitespace_eq_true_iff_class character).mp safe)
+
+private def mkCharListDerivation
+    (pred : Char -> Bool) (tree : List Char -> Nat -> CST)
+    (listSort charSort emptyLabel consLabel lexLabel : String)
+    (emptyPos consPos : Nat) (hEmptyLt : emptyPos < 35) (hConsLt : consPos < 35)
+    (hEmptySig : structuralSignatures[emptyPos]? = some (listSort, emptyLabel, []))
+    (hConsSig : structuralSignatures[consPos]? =
+      some (listSort, consLabel, [.nonterminal charSort, .nonterminal listSort]))
+    (hEmptyTree : ∀ c, tree [] c = node emptyLabel c c)
+    (hConsTree : ∀ ch r c,
+      tree (ch :: r) c = node consLabel c (c + (ch :: r).length) [lexical lexLabel ch c, tree r (c + 1)])
+    (hCharDeriv : ∀ before after ch, pred ch = true ->
       ParserPackDerivesAt mm2ParserProfile parserPackPlan
-        (before ++ characters.map Char.toNat ++ after) "MM2BareTail"
+        (before ++ ch.toNat :: after) charSort before.length (before.length + 1)
+        (lexical lexLabel ch before.length)) :
+    ∀ (before after : List Nat) (characters : List Char),
+      characters.all pred = true ->
+      ParserPackDerivesAt mm2ParserProfile parserPackPlan
+        (before ++ characters.map Char.toNat ++ after) listSort
         before.length (before.length + characters.length)
-        (canonicalBareTail characters before.length)
+        (tree characters before.length)
   | before, after, [], _ => by
-      have signature := structuralSignatureAt 26 (by decide)
-        ("MM2BareTail", "mm2:bare-tail-empty", []) (by decide)
-      refine ParserPackDerivesAt.structural
-        (resultSort := "MM2BareTail") (ruleLabel := "mm2:bare-tail-empty")
-        26 (structuralPositionValid 26 (by decide)) signature.1
-          signature.2.1 ?_
-      rw [signature.2.2]
-      exact .nil
-  | before, after, character :: rest, safe => by
+      rw [hEmptyTree]
+      exact mkStructural emptyPos hEmptyLt listSort emptyLabel [] hEmptySig .nil
+  | before, after, ch :: rest, safe => by
       simp only [List.all_cons, Bool.and_eq_true] at safe
-      have head := bareCharDerivation before
-        (rest.map Char.toNat ++ after) character safe.1
-      have tail := bareTailDerivation
-        (before ++ [character.toNat]) after rest safe.2
       have headExact :
           ParserPackDerivesAt mm2ParserProfile parserPackPlan
-            (before ++ (character :: rest).map Char.toNat ++ after)
-            "MM2BareChar" before.length (before.length + 1)
-            (lexical "mm2:lex-bare-char" character before.length) := by
-        simpa [List.append_assoc] using head
+            (before ++ (ch :: rest).map Char.toNat ++ after) charSort
+            before.length (before.length + 1) (lexical lexLabel ch before.length) := by
+        simpa [List.append_assoc] using
+          hCharDeriv before (rest.map Char.toNat ++ after) ch safe.1
       have tailExact :
           ParserPackDerivesAt mm2ParserProfile parserPackPlan
-            (before ++ (character :: rest).map Char.toNat ++ after)
-            "MM2BareTail" (before.length + 1)
-            (before.length + (character :: rest).length)
-            (canonicalBareTail rest (before.length + 1)) := by
-        simpa [List.append_assoc, Nat.add_assoc, Nat.add_comm,
-          Nat.add_left_comm] using tail
-      have signature := structuralSignatureAt 27 (by decide)
-        ("MM2BareTail", "mm2:bare-tail-cons",
-          [.nonterminal "MM2BareChar", .nonterminal "MM2BareTail"])
-        (by decide)
-      rw [canonicalBareTail]
-      refine ParserPackDerivesAt.structural
-        (resultSort := "MM2BareTail") (ruleLabel := "mm2:bare-tail-cons")
-        27 (structuralPositionValid 27 (by decide)) signature.1
-          signature.2.1 ?_
-      rw [signature.2.2]
-      exact .nonterminal headExact (.nonterminal tailExact .nil)
+            (before ++ (ch :: rest).map Char.toNat ++ after) listSort
+            (before.length + 1) (before.length + (ch :: rest).length)
+            (tree rest (before.length + 1)) := by
+        simpa [List.append_assoc, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
+          mkCharListDerivation pred tree listSort charSort emptyLabel consLabel lexLabel
+            emptyPos consPos hEmptyLt hConsLt hEmptySig hConsSig hEmptyTree hConsTree
+            hCharDeriv (before ++ [ch.toNat]) after rest safe.2
+      rw [hConsTree]
+      exact mkStructural consPos hConsLt listSort consLabel
+        [.nonterminal charSort, .nonterminal listSort] hConsSig
+        (.nonterminal headExact (.nonterminal tailExact .nil))
 
-private def variableCharsDerivation :
-    forall (before after : List Nat) (characters : List Char),
-      characters.all isVariableChar = true ->
-      ParserPackDerivesAt mm2ParserProfile parserPackPlan
-        (before ++ characters.map Char.toNat ++ after) "MM2VariableChars"
-        before.length (before.length + characters.length)
-        (canonicalVariableChars characters before.length)
-  | before, after, [], _ => by
-      have signature := structuralSignatureAt 29 (by decide)
-        ("MM2VariableChars", "mm2:variable-chars-empty", []) (by decide)
-      refine ParserPackDerivesAt.structural
-        (resultSort := "MM2VariableChars")
-        (ruleLabel := "mm2:variable-chars-empty")
-        29 (structuralPositionValid 29 (by decide)) signature.1
-          signature.2.1 ?_
-      rw [signature.2.2]
-      exact .nil
-  | before, after, character :: rest, safe => by
-      simp only [List.all_cons, Bool.and_eq_true] at safe
-      have head := variableCharDerivation before
-        (rest.map Char.toNat ++ after) character safe.1
-      have tail := variableCharsDerivation
-        (before ++ [character.toNat]) after rest safe.2
-      have headExact :
-          ParserPackDerivesAt mm2ParserProfile parserPackPlan
-            (before ++ (character :: rest).map Char.toNat ++ after)
-            "MM2VariableChar" before.length (before.length + 1)
-            (lexical "mm2:lex-variable-char" character before.length) := by
-        simpa [List.append_assoc] using head
-      have tailExact :
-          ParserPackDerivesAt mm2ParserProfile parserPackPlan
-            (before ++ (character :: rest).map Char.toNat ++ after)
-            "MM2VariableChars" (before.length + 1)
-            (before.length + (character :: rest).length)
-            (canonicalVariableChars rest (before.length + 1)) := by
-        simpa [List.append_assoc, Nat.add_assoc, Nat.add_comm,
-          Nat.add_left_comm] using tail
-      have signature := structuralSignatureAt 30 (by decide)
-        ("MM2VariableChars", "mm2:variable-chars-cons",
-          [.nonterminal "MM2VariableChar",
-           .nonterminal "MM2VariableChars"]) (by decide)
-      rw [canonicalVariableChars]
-      refine ParserPackDerivesAt.structural
-        (resultSort := "MM2VariableChars")
-        (ruleLabel := "mm2:variable-chars-cons")
-        30 (structuralPositionValid 30 (by decide)) signature.1
-          signature.2.1 ?_
-      rw [signature.2.2]
-      exact .nonterminal headExact (.nonterminal tailExact .nil)
+private def bareTailDerivation :=
+  mkCharListDerivation isBareSymbolChar canonicalBareTail "MM2BareTail" "MM2BareChar"
+    "mm2:bare-tail-empty" "mm2:bare-tail-cons" "mm2:lex-bare-char"
+    26 27 (by decide) (by decide) (by decide) (by decide)
+    (fun _ => rfl) (fun _ _ _ => rfl) bareCharDerivation
+
+private def variableCharsDerivation :=
+  mkCharListDerivation isVariableChar canonicalVariableChars "MM2VariableChars"
+    "MM2VariableChar" "mm2:variable-chars-empty" "mm2:variable-chars-cons"
+    "mm2:lex-variable-char" 29 30 (by decide) (by decide) (by decide) (by decide)
+    (fun _ => rfl) (fun _ _ _ => rfl) variableCharDerivation
 
 private def charMatch (before after : List Nat) (codepoint : Nat) :
     TerminalMatchesAt mm2ParserProfile (before ++ codepoint :: after)
@@ -936,46 +778,24 @@ private def symbolDerivation
   | nil => simp [bareSymbolSafe, characters] at safe
   | cons head tail =>
       simp only [bareSymbolSafe, characters, Bool.and_eq_true] at safe
-      have headDerivation := bareHeadDerivation before
-        (tail.map Char.toNat ++ after) head safe.1.2
-      have tailDerivation := bareTailDerivation
-        (before ++ [head.toNat]) after tail safe.2
       have headExact :
           ParserPackDerivesAt mm2ParserProfile parserPackPlan
-            (before ++ (head :: tail).map Char.toNat ++ after)
-            "MM2BareHead" before.length (before.length + 1)
+            (before ++ (head :: tail).map Char.toNat ++ after) "MM2BareHead"
+            before.length (before.length + 1)
             (lexical "mm2:lex-bare-head" head before.length) := by
-        simpa [List.append_assoc] using headDerivation
+        simpa [List.append_assoc] using
+          bareHeadDerivation before (tail.map Char.toNat ++ after) head safe.1.2
       have tailExact :
           ParserPackDerivesAt mm2ParserProfile parserPackPlan
-            (before ++ (head :: tail).map Char.toNat ++ after)
-            "MM2BareTail" (before.length + 1)
-            (before.length + (head :: tail).length)
+            (before ++ (head :: tail).map Char.toNat ++ after) "MM2BareTail"
+            (before.length + 1) (before.length + (head :: tail).length)
             (canonicalBareTail tail (before.length + 1)) := by
-        simpa [List.append_assoc, Nat.add_assoc, Nat.add_comm,
-          Nat.add_left_comm] using tailDerivation
-      have signature := structuralSignatureAt 20 (by decide)
-        ("MM2OpenAtom", "mm2:open-atom-bare",
-          [.nonterminal "MM2BareHead", .nonterminal "MM2BareTail"])
-        (by decide)
-      have result :
-          ParserPackDerivesAt mm2ParserProfile parserPackPlan
-            (before ++ (head :: tail).map Char.toNat ++ after)
-            "MM2OpenAtom" before.length
-            (before.length + (head :: tail).length)
-            (node "mm2:open-atom-bare" before.length
-              (before.length + (head :: tail).length)
-              [lexical "mm2:lex-bare-head" head before.length,
-               canonicalBareTail tail (before.length + 1)]) := by
-        refine ParserPackDerivesAt.structural
-          (resultSort := "MM2OpenAtom")
-          (ruleLabel := "mm2:open-atom-bare")
-          20 (structuralPositionValid 20 (by decide)) signature.1
-            signature.2.1 ?_
-        rw [signature.2.2]
-        exact .nonterminal headExact (.nonterminal tailExact .nil)
-      simpa [canonicalAtomScalars, stringScalars, characters,
-        canonicalOpenAtom] using result
+        simpa [List.append_assoc, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
+          bareTailDerivation (before ++ [head.toNat]) after tail safe.2
+      have result := mkStructural 20 (by decide) "MM2OpenAtom" "mm2:open-atom-bare"
+        [.nonterminal "MM2BareHead", .nonterminal "MM2BareTail"] (by decide)
+        (.nonterminal headExact (.nonterminal tailExact .nil))
+      simpa [canonicalAtomScalars, stringScalars, characters, canonicalOpenAtom] using result
 
 private def variableDerivation
     (before after : List Nat) (name : String)
@@ -987,97 +807,41 @@ private def variableDerivation
       (canonicalOpenAtom (.var name) before.length) := by
   simp only [atomSafe, variableNameSafe] at safe
   let characters := name.toList
-  have charactersDerivation := variableCharsDerivation
-    (before ++ [36]) after characters safe
+  have hChars := variableCharsDerivation (before ++ [36]) after characters safe
   have charactersExact :
       ParserPackDerivesAt mm2ParserProfile parserPackPlan
-        (before ++ (36 :: characters.map Char.toNat) ++ after)
-        "MM2VariableChars" (before.length + 1)
-        (before.length + 1 + characters.length)
+        (before ++ (36 :: characters.map Char.toNat) ++ after) "MM2VariableChars"
+        (before.length + 1) (before.length + 1 + characters.length)
         (canonicalVariableChars characters (before.length + 1)) := by
-    simpa [List.append_assoc] using charactersDerivation
+    simpa [List.append_assoc] using hChars
   have dollarExact :
       TerminalMatchesAt mm2ParserProfile
         (before ++ (36 :: characters.map Char.toNat) ++ after)
         (.char 36) before.length (before.length + 1) := by
-    simpa [List.append_assoc] using
-      charMatch before (characters.map Char.toNat ++ after) 36
-  have variableSignature := structuralSignatureAt 28 (by decide)
-    ("MM2Variable", "mm2:variable",
-      [.terminal (.char 36), .nonterminal "MM2VariableChars"])
-    (by decide)
-  have variableExact :
-      ParserPackDerivesAt mm2ParserProfile parserPackPlan
-        (before ++ (36 :: characters.map Char.toNat) ++ after)
-        "MM2Variable" before.length
-        (before.length + 1 + characters.length)
-        (node "mm2:variable" before.length
-          (before.length + 1 + characters.length)
-          [canonicalVariableChars characters (before.length + 1)]) := by
-    refine ParserPackDerivesAt.structural
-      (resultSort := "MM2Variable") (ruleLabel := "mm2:variable")
-      28 (structuralPositionValid 28 (by decide)) variableSignature.1
-        variableSignature.2.1 ?_
-    rw [variableSignature.2.2]
-    exact .terminal dollarExact (.nonterminal charactersExact .nil)
-  have openSignature := structuralSignatureAt 21 (by decide)
-    ("MM2OpenAtom", "mm2:open-atom-variable",
-      [.nonterminal "MM2Variable"]) (by decide)
-  have result :
-      ParserPackDerivesAt mm2ParserProfile parserPackPlan
-        (before ++ (36 :: characters.map Char.toNat) ++ after)
-        "MM2OpenAtom" before.length
-        (before.length + 1 + characters.length)
-        (node "mm2:open-atom-variable" before.length
-          (before.length + 1 + characters.length)
-          [node "mm2:variable" before.length
-            (before.length + 1 + characters.length)
-            [canonicalVariableChars characters (before.length + 1)]]) := by
-    refine ParserPackDerivesAt.structural
-      (resultSort := "MM2OpenAtom")
-      (ruleLabel := "mm2:open-atom-variable")
-      21 (structuralPositionValid 21 (by decide)) openSignature.1
-        openSignature.2.1 ?_
-    rw [openSignature.2.2]
-    exact .nonterminal variableExact .nil
-  simpa [characters, canonicalAtomScalars, stringScalars,
-    canonicalOpenAtom, Nat.add_assoc, Nat.add_comm,
-    Nat.add_left_comm] using result
+    simpa [List.append_assoc] using charMatch before (characters.map Char.toNat ++ after) 36
+  have variableExact := mkStructural 28 (by decide) "MM2Variable" "mm2:variable"
+    [.terminal (.char 36), .nonterminal "MM2VariableChars"] (by decide)
+    (.terminal dollarExact (.nonterminal charactersExact .nil))
+  have result := mkStructural 21 (by decide) "MM2OpenAtom" "mm2:open-atom-variable"
+    [.nonterminal "MM2Variable"] (by decide) (.nonterminal variableExact .nil)
+  simpa [characters, canonicalAtomScalars, stringScalars, canonicalOpenAtom,
+    Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using result
 
 private def canonicalAtomSort : Atom -> String
   | .expression _ => "MM2ClosedAtom"
   | _ => "MM2OpenAtom"
 
 private def canonicalClassifiedAtom : Atom -> Nat -> CST
-  | .expression children, cursor =>
-      canonicalClosedAtom (.expression children) cursor
+  | .expression children, cursor => canonicalClosedAtom (.expression children) cursor
   | atom, cursor => canonicalOpenAtom atom cursor
 
-private def emptyAtomsDerivation (input : List Nat) (cursor : Nat) :
-    ParserPackDerivesAt mm2ParserProfile parserPackPlan input "MM2Atoms"
-      cursor cursor (node "mm2:atoms-empty" cursor cursor) := by
-  have signature := structuralSignatureAt 10 (by decide)
-    ("MM2Atoms", "mm2:atoms-empty", []) (by decide)
-  refine ParserPackDerivesAt.structural
-    (resultSort := "MM2Atoms") (ruleLabel := "mm2:atoms-empty")
-    10 (structuralPositionValid 10 (by decide)) signature.1
-      signature.2.1 ?_
-  rw [signature.2.2]
-  exact .nil
+private def emptyAtomsDerivation (input : List Nat) (cursor : Nat) :=
+  mkStructural (input := input) (start := cursor) (stop := cursor)
+    10 (by decide) "MM2Atoms" "mm2:atoms-empty" [] (by decide) .nil
 
-private def emptyAtomsAfterOpenDerivation (input : List Nat) (cursor : Nat) :
-    ParserPackDerivesAt mm2ParserProfile parserPackPlan input
-      "MM2AtomsAfterOpen" cursor cursor
-      (node "mm2:atoms-after-open-end" cursor cursor) := by
-  have signature := structuralSignatureAt 15 (by decide)
-    ("MM2AtomsAfterOpen", "mm2:atoms-after-open-end", []) (by decide)
-  refine ParserPackDerivesAt.structural
-    (resultSort := "MM2AtomsAfterOpen")
-    (ruleLabel := "mm2:atoms-after-open-end")
-    15 (structuralPositionValid 15 (by decide)) signature.1
-      signature.2.1 ?_
-  rw [signature.2.2]
-  exact .nil
+private def emptyAtomsAfterOpenDerivation (input : List Nat) (cursor : Nat) :=
+  mkStructural (input := input) (start := cursor) (stop := cursor)
+    15 (by decide) "MM2AtomsAfterOpen" "mm2:atoms-after-open-end" [] (by decide) .nil
 
 mutual
   private def canonicalAtomDerivation
@@ -1095,7 +859,7 @@ mutual
     | var name =>
         simpa [canonicalAtomSort, canonicalClassifiedAtom] using
           variableDerivation before after name safe
-    | grounded value => simp [atomSafe] at safe
+    | grounded _ => simp [atomSafe] at safe
     | expression children =>
         simp only [atomSafe, Bool.and_eq_true] at safe
         let body := canonicalAtomsScalars children
@@ -1103,64 +867,28 @@ mutual
             TerminalMatchesAt mm2ParserProfile
               (before ++ (40 :: body ++ 41 :: after)) (.char 40)
               before.length (before.length + 1) := by
-          simpa [List.append_assoc] using
-            charMatch before (body ++ 41 :: after) 40
-        have childrenDerivation := canonicalAtomsDerivation
-          (before ++ [40]) (41 :: after) children safe.2
+          simpa [List.append_assoc] using charMatch before (body ++ 41 :: after) 40
+        have hChildren := canonicalAtomsDerivation (before ++ [40]) (41 :: after) children safe.2
         have childrenExact :
             ParserPackDerivesAt mm2ParserProfile parserPackPlan
               (before ++ (40 :: body ++ 41 :: after)) "MM2Atoms"
               (before.length + 1) (before.length + 1 + body.length)
               (canonicalAtoms children (before.length + 1)) := by
-          simpa [body, List.append_assoc] using childrenDerivation
+          simpa [body, List.append_assoc] using hChildren
         have rightExact :
             TerminalMatchesAt mm2ParserProfile
               (before ++ (40 :: body ++ 41 :: after)) (.char 41)
-              (before.length + 1 + body.length)
-              (before.length + body.length + 2) := by
+              (before.length + 1 + body.length) (before.length + body.length + 2) := by
           have right := charMatch (before ++ [40] ++ body) after 41
           convert right using 1 <;> simp [List.append_assoc] <;> omega
-        have expressionSignature := structuralSignatureAt 9 (by decide)
-          ("MM2Expression", "mm2:expression",
-            [.terminal (.char 40), .nonterminal "MM2Atoms",
-             .terminal (.char 41)]) (by decide)
-        have expressionExact :
-            ParserPackDerivesAt mm2ParserProfile parserPackPlan
-              (before ++ (40 :: body ++ 41 :: after)) "MM2Expression"
-              before.length (before.length + body.length + 2)
-              (node "mm2:expression" before.length
-                (before.length + body.length + 2)
-                [canonicalAtoms children (before.length + 1)]) := by
-          refine ParserPackDerivesAt.structural
-            (resultSort := "MM2Expression") (ruleLabel := "mm2:expression")
-            9 (structuralPositionValid 9 (by decide)) expressionSignature.1
-              expressionSignature.2.1 ?_
-          rw [expressionSignature.2.2]
-          exact .terminal leftExact
-            (.nonterminal childrenExact (.terminal rightExact .nil))
-        have closedSignature := structuralSignatureAt 19 (by decide)
-          ("MM2ClosedAtom", "mm2:closed-atom-expression",
-            [.nonterminal "MM2Expression"]) (by decide)
-        have result :
-            ParserPackDerivesAt mm2ParserProfile parserPackPlan
-              (before ++ (40 :: body ++ 41 :: after)) "MM2ClosedAtom"
-              before.length (before.length + body.length + 2)
-              (node "mm2:closed-atom-expression" before.length
-                (before.length + body.length + 2)
-                [node "mm2:expression" before.length
-                  (before.length + body.length + 2)
-                  [canonicalAtoms children (before.length + 1)]]) := by
-          refine ParserPackDerivesAt.structural
-            (resultSort := "MM2ClosedAtom")
-            (ruleLabel := "mm2:closed-atom-expression")
-            19 (structuralPositionValid 19 (by decide)) closedSignature.1
-              closedSignature.2.1 ?_
-          rw [closedSignature.2.2]
-          exact .nonterminal expressionExact .nil
+        have expressionExact := mkStructural 9 (by decide) "MM2Expression" "mm2:expression"
+          [.terminal (.char 40), .nonterminal "MM2Atoms", .terminal (.char 41)] (by decide)
+          (.terminal leftExact (.nonterminal childrenExact (.terminal rightExact .nil)))
+        have result := mkStructural 19 (by decide) "MM2ClosedAtom" "mm2:closed-atom-expression"
+          [.nonterminal "MM2Expression"] (by decide) (.nonterminal expressionExact .nil)
         convert result using 1 <;>
           simp [body, canonicalAtomScalars, canonicalAtomSort,
-            canonicalClassifiedAtom, canonicalClosedAtom,
-            List.append_assoc]
+            canonicalClassifiedAtom, canonicalClosedAtom, List.append_assoc]
         all_goals omega
 
   private def canonicalAtomsDerivation
@@ -1181,80 +909,26 @@ mutual
             let atomScalars := canonicalAtomScalars atom
             have atomExact := canonicalAtomDerivation before after atom safe.1
             cases atom with
-            | grounded value => simp [atomSafe] at safe
-            | expression children =>
+            | grounded _ => simp [atomSafe] at safe
+            | expression _ =>
                 have tailExact := emptyAtomsDerivation
-                  (before ++ atomScalars ++ after)
-                  (before.length + atomScalars.length)
-                have signature := structuralSignatureAt 13 (by decide)
-                  ("MM2Atoms", "mm2:atoms-closed",
-                    [.nonterminal "MM2ClosedAtom",
-                     .nonterminal "MM2Atoms"]) (by decide)
+                  (before ++ atomScalars ++ after) (before.length + atomScalars.length)
                 rw [canonicalAtomsScalars, canonicalAtoms]
                 simp only [canonicalAtomsScalars, List.append_nil]
-                dsimp [atomScalars] at atomExact tailExact
-                refine ParserPackDerivesAt.structural
-                  (resultSort := "MM2Atoms")
-                  (ruleLabel := "mm2:atoms-closed")
-                  13 (structuralPositionValid 13 (by decide)) signature.1
-                    signature.2.1 ?_
-                rw [signature.2.2]
-                have body := ParserPackItemsDeriveAt.nonterminal atomExact
-                  (ParserPackItemsDeriveAt.nonterminal tailExact
-                    ParserPackItemsDeriveAt.nil)
-                simpa [canonicalAtomsScalars, canonicalAtomSort,
-                  canonicalClassifiedAtom, List.append_assoc] using body
-            | symbol value =>
+                exact mkStructural 13 (by decide) "MM2Atoms" "mm2:atoms-closed"
+                  [.nonterminal "MM2ClosedAtom", .nonterminal "MM2Atoms"] (by decide)
+                  (.nonterminal atomExact (.nonterminal tailExact .nil))
+            | symbol _ | var _ =>
                 have tailExact := emptyAtomsAfterOpenDerivation
-                  (before ++ atomScalars ++ after)
-                  (before.length + atomScalars.length)
-                have signature := structuralSignatureAt 14 (by decide)
-                  ("MM2Atoms", "mm2:atoms-open",
-                    [.nonterminal "MM2OpenAtom",
-                     .nonterminal "MM2AtomsAfterOpen"]) (by decide)
+                  (before ++ atomScalars ++ after) (before.length + atomScalars.length)
                 rw [canonicalAtomsScalars, canonicalAtoms]
                 simp only [canonicalAtomsScalars, List.append_nil]
-                dsimp [atomScalars] at atomExact tailExact
-                refine ParserPackDerivesAt.structural
-                  (resultSort := "MM2Atoms") (ruleLabel := "mm2:atoms-open")
-                  14 (structuralPositionValid 14 (by decide)) signature.1
-                    signature.2.1 ?_
-                rw [signature.2.2]
-                have body := ParserPackItemsDeriveAt.nonterminal atomExact
-                  (ParserPackItemsDeriveAt.nonterminal tailExact
-                    ParserPackItemsDeriveAt.nil)
-                simpa [canonicalAtomsScalars, canonicalAtomSort,
-                  canonicalClassifiedAtom, List.append_assoc] using body
-            | var name =>
-                have tailExact := emptyAtomsAfterOpenDerivation
-                  (before ++ atomScalars ++ after)
-                  (before.length + atomScalars.length)
-                have signature := structuralSignatureAt 14 (by decide)
-                  ("MM2Atoms", "mm2:atoms-open",
-                    [.nonterminal "MM2OpenAtom",
-                     .nonterminal "MM2AtomsAfterOpen"]) (by decide)
-                rw [canonicalAtomsScalars, canonicalAtoms]
-                simp only [canonicalAtomsScalars, List.append_nil]
-                dsimp [atomScalars] at atomExact tailExact
-                refine ParserPackDerivesAt.structural
-                  (resultSort := "MM2Atoms") (ruleLabel := "mm2:atoms-open")
-                  14 (structuralPositionValid 14 (by decide)) signature.1
-                    signature.2.1 ?_
-                rw [signature.2.2]
-                have body := ParserPackItemsDeriveAt.nonterminal atomExact
-                  (ParserPackItemsDeriveAt.nonterminal tailExact
-                    ParserPackItemsDeriveAt.nil)
-                simpa [canonicalAtomsScalars, canonicalAtomSort,
-                  canonicalClassifiedAtom, List.append_assoc] using body
+                exact mkStructural 14 (by decide) "MM2Atoms" "mm2:atoms-open"
+                  [.nonterminal "MM2OpenAtom", .nonterminal "MM2AtomsAfterOpen"] (by decide)
+                  (.nonterminal atomExact (.nonterminal tailExact .nil))
         | cons next tail =>
             let atomScalars := canonicalAtomScalars atom
             let restScalars := canonicalAtomsScalars (next :: tail)
-            have atomExact := canonicalAtomDerivation before
-              (32 :: restScalars ++ after) atom safe.1
-            have spaceExact := whitespaceDerivation (before ++ atomScalars)
-              (restScalars ++ after) ' ' (by decide)
-            have restExact := canonicalAtomsDerivation
-              (before ++ atomScalars ++ [32]) after (next :: tail) safe.2
             have atomForBody :
                 ParserPackDerivesAt mm2ParserProfile parserPackPlan
                   (before ++ atomScalars ++ 32 :: restScalars ++ after)
@@ -1262,163 +936,46 @@ mutual
                   (before.length + atomScalars.length)
                   (canonicalClassifiedAtom atom before.length) := by
               simpa [atomScalars, restScalars, List.append_assoc] using
-                atomExact
+                canonicalAtomDerivation before (32 :: restScalars ++ after) atom safe.1
             have spaceForBody :
                 ParserPackDerivesAt mm2ParserProfile parserPackPlan
                   (before ++ atomScalars ++ 32 :: restScalars ++ after)
                   "MM2Whitespace" (before.length + atomScalars.length)
                   (before.length + atomScalars.length + 1)
-                  (lexical "mm2:lex-whitespace" ' '
-                    (before.length + atomScalars.length)) := by
+                  (lexical "mm2:lex-whitespace" ' ' (before.length + atomScalars.length)) := by
               simpa [atomScalars, restScalars, List.append_assoc] using
-                spaceExact
+                whitespaceDerivation (before ++ atomScalars) (restScalars ++ after) ' ' (by decide)
+            have hRest := canonicalAtomsDerivation (before ++ atomScalars ++ [32]) after (next :: tail) safe.2
             have restForBody :
                 ParserPackDerivesAt mm2ParserProfile parserPackPlan
                   (before ++ atomScalars ++ 32 :: restScalars ++ after)
                   "MM2Atoms" (before.length + atomScalars.length + 1)
-                  (before.length + atomScalars.length + 1 +
-                    restScalars.length)
-                  (canonicalAtoms (next :: tail)
-                    (before.length + atomScalars.length + 1)) := by
-              simpa [atomScalars, restScalars, List.append_assoc,
-                Nat.add_assoc] using restExact
+                  (before.length + atomScalars.length + 1 + restScalars.length)
+                  (canonicalAtoms (next :: tail) (before.length + atomScalars.length + 1)) := by
+              simpa [atomScalars, restScalars, List.append_assoc, Nat.add_assoc] using hRest
             cases atom with
-            | grounded value => simp [atomSafe] at safe
-            | expression children =>
-                have tailSignature := structuralSignatureAt 11 (by decide)
-                  ("MM2Atoms", "mm2:atoms-whitespace",
-                    [.nonterminal "MM2Whitespace",
-                     .nonterminal "MM2Atoms"]) (by decide)
-                have tailExact :
-                    ParserPackDerivesAt mm2ParserProfile parserPackPlan
-                      (before ++ atomScalars ++ 32 :: restScalars ++ after)
-                      "MM2Atoms" (before.length + atomScalars.length)
-                      (before.length + atomScalars.length + 1 +
-                        restScalars.length)
-                      (node "mm2:atoms-whitespace"
-                        (before.length + atomScalars.length)
-                        (before.length + atomScalars.length + 1 +
-                          restScalars.length)
-                        [lexical "mm2:lex-whitespace" ' '
-                          (before.length + atomScalars.length),
-                         canonicalAtoms (next :: tail)
-                          (before.length + atomScalars.length + 1)]) := by
-                  refine ParserPackDerivesAt.structural
-                    (resultSort := "MM2Atoms")
-                    (ruleLabel := "mm2:atoms-whitespace")
-                    11 (structuralPositionValid 11 (by decide))
-                      tailSignature.1 tailSignature.2.1 ?_
-                  rw [tailSignature.2.2]
-                  exact .nonterminal spaceForBody
-                    (.nonterminal restForBody .nil)
-                have signature := structuralSignatureAt 13 (by decide)
-                  ("MM2Atoms", "mm2:atoms-closed",
-                    [.nonterminal "MM2ClosedAtom",
-                     .nonterminal "MM2Atoms"]) (by decide)
-                rw [canonicalAtomsScalars, canonicalAtoms]
-                dsimp [atomScalars, restScalars] at atomForBody tailExact
-                refine ParserPackDerivesAt.structural
-                  (resultSort := "MM2Atoms")
-                  (ruleLabel := "mm2:atoms-closed")
-                  13 (structuralPositionValid 13 (by decide)) signature.1
-                    signature.2.1 ?_
-                rw [signature.2.2]
-                have body := ParserPackItemsDeriveAt.nonterminal atomForBody
-                  (ParserPackItemsDeriveAt.nonterminal tailExact
-                    ParserPackItemsDeriveAt.nil)
-                simpa [canonicalAtomSort, canonicalClassifiedAtom,
-                  List.append_assoc, Nat.add_assoc, Nat.add_comm,
-                  Nat.add_left_comm] using body
-            | symbol value =>
-                have tailSignature := structuralSignatureAt 16 (by decide)
-                  ("MM2AtomsAfterOpen", "mm2:atoms-after-open-whitespace",
-                    [.nonterminal "MM2Whitespace",
-                     .nonterminal "MM2Atoms"]) (by decide)
-                have tailExact :
-                    ParserPackDerivesAt mm2ParserProfile parserPackPlan
-                      (before ++ atomScalars ++ 32 :: restScalars ++ after)
-                      "MM2AtomsAfterOpen"
-                      (before.length + atomScalars.length)
-                      (before.length + atomScalars.length + 1 +
-                        restScalars.length)
-                      (node "mm2:atoms-after-open-whitespace"
-                        (before.length + atomScalars.length)
-                        (before.length + atomScalars.length + 1 +
-                          restScalars.length)
-                        [lexical "mm2:lex-whitespace" ' '
-                          (before.length + atomScalars.length),
-                         canonicalAtoms (next :: tail)
-                          (before.length + atomScalars.length + 1)]) := by
-                  refine ParserPackDerivesAt.structural
-                    (resultSort := "MM2AtomsAfterOpen")
-                    (ruleLabel := "mm2:atoms-after-open-whitespace")
-                    16 (structuralPositionValid 16 (by decide))
-                      tailSignature.1 tailSignature.2.1 ?_
-                  rw [tailSignature.2.2]
-                  exact .nonterminal spaceForBody
-                    (.nonterminal restForBody .nil)
-                have signature := structuralSignatureAt 14 (by decide)
-                  ("MM2Atoms", "mm2:atoms-open",
-                    [.nonterminal "MM2OpenAtom",
-                     .nonterminal "MM2AtomsAfterOpen"]) (by decide)
-                rw [canonicalAtomsScalars, canonicalAtoms]
-                dsimp [atomScalars, restScalars] at atomForBody tailExact
-                refine ParserPackDerivesAt.structural
-                  (resultSort := "MM2Atoms") (ruleLabel := "mm2:atoms-open")
-                  14 (structuralPositionValid 14 (by decide)) signature.1
-                    signature.2.1 ?_
-                rw [signature.2.2]
-                have body := ParserPackItemsDeriveAt.nonterminal atomForBody
-                  (ParserPackItemsDeriveAt.nonterminal tailExact
-                    ParserPackItemsDeriveAt.nil)
-                simpa [canonicalAtomSort, canonicalClassifiedAtom,
-                  List.append_assoc, Nat.add_assoc, Nat.add_comm,
-                  Nat.add_left_comm] using body
-            | var name =>
-                have tailSignature := structuralSignatureAt 16 (by decide)
-                  ("MM2AtomsAfterOpen", "mm2:atoms-after-open-whitespace",
-                    [.nonterminal "MM2Whitespace",
-                     .nonterminal "MM2Atoms"]) (by decide)
-                have tailExact :
-                    ParserPackDerivesAt mm2ParserProfile parserPackPlan
-                      (before ++ atomScalars ++ 32 :: restScalars ++ after)
-                      "MM2AtomsAfterOpen"
-                      (before.length + atomScalars.length)
-                      (before.length + atomScalars.length + 1 +
-                        restScalars.length)
-                      (node "mm2:atoms-after-open-whitespace"
-                        (before.length + atomScalars.length)
-                        (before.length + atomScalars.length + 1 +
-                          restScalars.length)
-                        [lexical "mm2:lex-whitespace" ' '
-                          (before.length + atomScalars.length),
-                         canonicalAtoms (next :: tail)
-                          (before.length + atomScalars.length + 1)]) := by
-                  refine ParserPackDerivesAt.structural
-                    (resultSort := "MM2AtomsAfterOpen")
-                    (ruleLabel := "mm2:atoms-after-open-whitespace")
-                    16 (structuralPositionValid 16 (by decide))
-                      tailSignature.1 tailSignature.2.1 ?_
-                  rw [tailSignature.2.2]
-                  exact .nonterminal spaceForBody
-                    (.nonterminal restForBody .nil)
-                have signature := structuralSignatureAt 14 (by decide)
-                  ("MM2Atoms", "mm2:atoms-open",
-                    [.nonterminal "MM2OpenAtom",
-                     .nonterminal "MM2AtomsAfterOpen"]) (by decide)
-                rw [canonicalAtomsScalars, canonicalAtoms]
-                dsimp [atomScalars, restScalars] at atomForBody tailExact
-                refine ParserPackDerivesAt.structural
-                  (resultSort := "MM2Atoms") (ruleLabel := "mm2:atoms-open")
-                  14 (structuralPositionValid 14 (by decide)) signature.1
-                    signature.2.1 ?_
-                rw [signature.2.2]
-                have body := ParserPackItemsDeriveAt.nonterminal atomForBody
-                  (ParserPackItemsDeriveAt.nonterminal tailExact
-                    ParserPackItemsDeriveAt.nil)
-                simpa [canonicalAtomSort, canonicalClassifiedAtom,
-                  List.append_assoc, Nat.add_assoc, Nat.add_comm,
-                  Nat.add_left_comm] using body
+            | grounded _ => simp [atomSafe] at safe
+            | expression _ =>
+                have tailExact := mkStructural 11 (by decide) "MM2Atoms" "mm2:atoms-whitespace"
+                  [.nonterminal "MM2Whitespace", .nonterminal "MM2Atoms"] (by decide)
+                  (.nonterminal spaceForBody (.nonterminal restForBody .nil))
+                have res := mkStructural 13 (by decide) "MM2Atoms" "mm2:atoms-closed"
+                  [.nonterminal "MM2ClosedAtom", .nonterminal "MM2Atoms"] (by decide)
+                  (.nonterminal atomForBody (.nonterminal tailExact .nil))
+                simpa [canonicalAtomsScalars, canonicalAtoms, atomScalars, restScalars,
+                  canonicalAtomSort, canonicalClassifiedAtom,
+                  List.append_assoc, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using res
+            | symbol _ | var _ =>
+                have tailExact := mkStructural 16 (by decide) "MM2AtomsAfterOpen"
+                  "mm2:atoms-after-open-whitespace"
+                  [.nonterminal "MM2Whitespace", .nonterminal "MM2Atoms"] (by decide)
+                  (.nonterminal spaceForBody (.nonterminal restForBody .nil))
+                have res := mkStructural 14 (by decide) "MM2Atoms" "mm2:atoms-open"
+                  [.nonterminal "MM2OpenAtom", .nonterminal "MM2AtomsAfterOpen"] (by decide)
+                  (.nonterminal atomForBody (.nonterminal tailExact .nil))
+                simpa [canonicalAtomsScalars, canonicalAtoms, atomScalars, restScalars,
+                  canonicalAtomSort, canonicalClassifiedAtom,
+                  List.append_assoc, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using res
 end
 
 private def canonicalProgramDerivation :
@@ -1430,25 +987,12 @@ private def canonicalProgramDerivation :
         (before.length + (canonicalProgramScalars program).length)
         (canonicalProgramCST program before.length)
   | before, [], _ => by
-      have signature := structuralSignatureAt 0 (by decide)
-        ("MM2Program", "mm2:program-empty", []) (by decide)
       rw [canonicalProgramScalars, canonicalProgramCST]
-      refine ParserPackDerivesAt.structural
-        (resultSort := "MM2Program") (ruleLabel := "mm2:program-empty")
-        0 (structuralPositionValid 0 (by decide)) signature.1
-          signature.2.1 ?_
-      rw [signature.2.2]
-      exact .nil
+      exact mkStructural 0 (by decide) "MM2Program" "mm2:program-empty" [] (by decide) .nil
   | before, atom :: rest, safe => by
       simp only [List.all_cons, Bool.and_eq_true] at safe
       let atomScalars := canonicalAtomScalars atom
       let restScalars := canonicalProgramScalars rest
-      have atomDerivation := canonicalAtomDerivation before
-        (10 :: restScalars) atom safe.1
-      have lineFeedDerivation := whitespaceDerivation
-        (before ++ atomScalars) restScalars '\n' (by decide)
-      have restDerivation := canonicalProgramDerivation
-        (before ++ atomScalars ++ [10]) rest safe.2
       have atomExact :
           ParserPackDerivesAt mm2ParserProfile parserPackPlan
             (before ++ atomScalars ++ 10 :: restScalars)
@@ -1456,164 +1000,46 @@ private def canonicalProgramDerivation :
             (before.length + atomScalars.length)
             (canonicalClassifiedAtom atom before.length) := by
         simpa [atomScalars, restScalars, List.append_assoc] using
-          atomDerivation
+          canonicalAtomDerivation before (10 :: restScalars) atom safe.1
       have lineFeedExact :
           ParserPackDerivesAt mm2ParserProfile parserPackPlan
             (before ++ atomScalars ++ 10 :: restScalars)
             "MM2Whitespace" (before.length + atomScalars.length)
             (before.length + atomScalars.length + 1)
-            (lexical "mm2:lex-whitespace" '\n'
-              (before.length + atomScalars.length)) := by
+            (lexical "mm2:lex-whitespace" '\n' (before.length + atomScalars.length)) := by
         simpa [atomScalars, restScalars, List.append_assoc] using
-          lineFeedDerivation
+          whitespaceDerivation (before ++ atomScalars) restScalars '\n' (by decide)
+      have hRest := canonicalProgramDerivation (before ++ atomScalars ++ [10]) rest safe.2
       have restExact :
           ParserPackDerivesAt mm2ParserProfile parserPackPlan
             (before ++ atomScalars ++ 10 :: restScalars)
             "MM2Program" (before.length + atomScalars.length + 1)
             (before.length + atomScalars.length + 1 + restScalars.length)
-            (canonicalProgramCST rest
-              (before.length + atomScalars.length + 1)) := by
-        simpa [atomScalars, restScalars, List.append_assoc,
-          Nat.add_assoc] using restDerivation
+            (canonicalProgramCST rest (before.length + atomScalars.length + 1)) := by
+        simpa [atomScalars, restScalars, List.append_assoc, Nat.add_assoc] using hRest
       cases atom with
-      | grounded value => simp [atomSafe] at safe
-      | expression children =>
-          have whitespaceSignature := structuralSignatureAt 1 (by decide)
-            ("MM2Program", "mm2:program-whitespace",
-              [.nonterminal "MM2Whitespace", .nonterminal "MM2Program"])
-            (by decide)
-          have tailExact :
-              ParserPackDerivesAt mm2ParserProfile parserPackPlan
-                (before ++ atomScalars ++ 10 :: restScalars)
-                "MM2Program" (before.length + atomScalars.length)
-                (before.length + atomScalars.length + 1 +
-                  restScalars.length)
-                (node "mm2:program-whitespace"
-                  (before.length + atomScalars.length)
-                  (before.length + atomScalars.length + 1 +
-                    restScalars.length)
-                  [lexical "mm2:lex-whitespace" '\n'
-                    (before.length + atomScalars.length),
-                   canonicalProgramCST rest
-                    (before.length + atomScalars.length + 1)]) := by
-            refine ParserPackDerivesAt.structural
-              (resultSort := "MM2Program")
-              (ruleLabel := "mm2:program-whitespace")
-              1 (structuralPositionValid 1 (by decide))
-                whitespaceSignature.1 whitespaceSignature.2.1 ?_
-            rw [whitespaceSignature.2.2]
-            exact .nonterminal lineFeedExact
-              (.nonterminal restExact .nil)
-          have signature := structuralSignatureAt 4 (by decide)
-            ("MM2Program", "mm2:program-closed",
-              [.nonterminal "MM2ClosedAtom", .nonterminal "MM2Program"])
-            (by decide)
-          rw [canonicalProgramScalars, canonicalProgramCST]
-          dsimp [atomScalars, restScalars] at atomExact tailExact
-          refine ParserPackDerivesAt.structural
-            (resultSort := "MM2Program") (ruleLabel := "mm2:program-closed")
-            4 (structuralPositionValid 4 (by decide)) signature.1
-              signature.2.1 ?_
-          rw [signature.2.2]
-          have body := ParserPackItemsDeriveAt.nonterminal atomExact
-            (ParserPackItemsDeriveAt.nonterminal tailExact
-              ParserPackItemsDeriveAt.nil)
-          simpa [canonicalAtomSort, canonicalClassifiedAtom,
-            canonicalProgramScalars, List.append_assoc,
-            Nat.add_assoc, Nat.add_comm,
-            Nat.add_left_comm] using body
-      | symbol value =>
-          have tailSignature := structuralSignatureAt 7 (by decide)
-            ("MM2ProgramAfterOpen", "mm2:program-after-open-whitespace",
-              [.nonterminal "MM2Whitespace",
-               .nonterminal "MM2Program"]) (by decide)
-          have tailExact :
-              ParserPackDerivesAt mm2ParserProfile parserPackPlan
-                (before ++ atomScalars ++ 10 :: restScalars)
-                "MM2ProgramAfterOpen"
-                (before.length + atomScalars.length)
-                (before.length + atomScalars.length + 1 +
-                  restScalars.length)
-                (node "mm2:program-after-open-whitespace"
-                  (before.length + atomScalars.length)
-                  (before.length + atomScalars.length + 1 +
-                    restScalars.length)
-                  [lexical "mm2:lex-whitespace" '\n'
-                    (before.length + atomScalars.length),
-                   canonicalProgramCST rest
-                    (before.length + atomScalars.length + 1)]) := by
-            refine ParserPackDerivesAt.structural
-              (resultSort := "MM2ProgramAfterOpen")
-              (ruleLabel := "mm2:program-after-open-whitespace")
-              7 (structuralPositionValid 7 (by decide)) tailSignature.1
-                tailSignature.2.1 ?_
-            rw [tailSignature.2.2]
-            exact .nonterminal lineFeedExact (.nonterminal restExact .nil)
-          have signature := structuralSignatureAt 5 (by decide)
-            ("MM2Program", "mm2:program-open",
-              [.nonterminal "MM2OpenAtom",
-               .nonterminal "MM2ProgramAfterOpen"])
-            (by decide)
-          rw [canonicalProgramScalars, canonicalProgramCST]
-          dsimp [atomScalars, restScalars] at atomExact tailExact
-          refine ParserPackDerivesAt.structural
-            (resultSort := "MM2Program") (ruleLabel := "mm2:program-open")
-            5 (structuralPositionValid 5 (by decide)) signature.1
-              signature.2.1 ?_
-          rw [signature.2.2]
-          have body := ParserPackItemsDeriveAt.nonterminal atomExact
-            (ParserPackItemsDeriveAt.nonterminal tailExact
-              ParserPackItemsDeriveAt.nil)
-          simpa [canonicalAtomSort, canonicalClassifiedAtom,
-            canonicalProgramScalars, List.append_assoc,
-            Nat.add_assoc, Nat.add_comm,
-            Nat.add_left_comm] using body
-      | var name =>
-          have tailSignature := structuralSignatureAt 7 (by decide)
-            ("MM2ProgramAfterOpen", "mm2:program-after-open-whitespace",
-              [.nonterminal "MM2Whitespace",
-               .nonterminal "MM2Program"]) (by decide)
-          have tailExact :
-              ParserPackDerivesAt mm2ParserProfile parserPackPlan
-                (before ++ atomScalars ++ 10 :: restScalars)
-                "MM2ProgramAfterOpen"
-                (before.length + atomScalars.length)
-                (before.length + atomScalars.length + 1 +
-                  restScalars.length)
-                (node "mm2:program-after-open-whitespace"
-                  (before.length + atomScalars.length)
-                  (before.length + atomScalars.length + 1 +
-                    restScalars.length)
-                  [lexical "mm2:lex-whitespace" '\n'
-                    (before.length + atomScalars.length),
-                   canonicalProgramCST rest
-                    (before.length + atomScalars.length + 1)]) := by
-            refine ParserPackDerivesAt.structural
-              (resultSort := "MM2ProgramAfterOpen")
-              (ruleLabel := "mm2:program-after-open-whitespace")
-              7 (structuralPositionValid 7 (by decide)) tailSignature.1
-                tailSignature.2.1 ?_
-            rw [tailSignature.2.2]
-            exact .nonterminal lineFeedExact (.nonterminal restExact .nil)
-          have signature := structuralSignatureAt 5 (by decide)
-            ("MM2Program", "mm2:program-open",
-              [.nonterminal "MM2OpenAtom",
-               .nonterminal "MM2ProgramAfterOpen"])
-            (by decide)
-          rw [canonicalProgramScalars, canonicalProgramCST]
-          dsimp [atomScalars, restScalars] at atomExact tailExact
-          refine ParserPackDerivesAt.structural
-            (resultSort := "MM2Program") (ruleLabel := "mm2:program-open")
-            5 (structuralPositionValid 5 (by decide)) signature.1
-              signature.2.1 ?_
-          rw [signature.2.2]
-          have body := ParserPackItemsDeriveAt.nonterminal atomExact
-            (ParserPackItemsDeriveAt.nonterminal tailExact
-              ParserPackItemsDeriveAt.nil)
-          simpa [canonicalAtomSort, canonicalClassifiedAtom,
-            canonicalProgramScalars, List.append_assoc,
-            Nat.add_assoc, Nat.add_comm,
-            Nat.add_left_comm] using body
+      | grounded _ => simp [atomSafe] at safe
+      | expression _ =>
+          have tailExact := mkStructural 1 (by decide) "MM2Program" "mm2:program-whitespace"
+            [.nonterminal "MM2Whitespace", .nonterminal "MM2Program"] (by decide)
+            (.nonterminal lineFeedExact (.nonterminal restExact .nil))
+          have res := mkStructural 4 (by decide) "MM2Program" "mm2:program-closed"
+            [.nonterminal "MM2ClosedAtom", .nonterminal "MM2Program"] (by decide)
+            (.nonterminal atomExact (.nonterminal tailExact .nil))
+          simpa [canonicalProgramScalars, canonicalProgramCST, atomScalars, restScalars,
+            canonicalAtomSort, canonicalClassifiedAtom,
+            List.append_assoc, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using res
+      | symbol _ | var _ =>
+          have tailExact := mkStructural 7 (by decide) "MM2ProgramAfterOpen"
+            "mm2:program-after-open-whitespace"
+            [.nonterminal "MM2Whitespace", .nonterminal "MM2Program"] (by decide)
+            (.nonterminal lineFeedExact (.nonterminal restExact .nil))
+          have res := mkStructural 5 (by decide) "MM2Program" "mm2:program-open"
+            [.nonterminal "MM2OpenAtom", .nonterminal "MM2ProgramAfterOpen"] (by decide)
+            (.nonterminal atomExact (.nonterminal tailExact .nil))
+          simpa [canonicalProgramScalars, canonicalProgramCST, atomScalars, restScalars,
+            canonicalAtomSort, canonicalClassifiedAtom,
+            List.append_assoc, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using res
 
 /-- Every canonically rendered ordinary MM2 program has a whole-input
 derivation in the ParserPack generated from the authored maximal-token
@@ -1676,8 +1102,7 @@ theorem successful_render_has_exact_parser_square
       program.all atomSafe = true ∧ programVariableBudget program = true := by
     simpa only [programSafe, Bool.and_eq_true] using safe
   have recursiveSafe : atomsSafe program = true := by
-    rw [atomsSafe_eq_all]
-    exact safeParts.1
+    rw [atomsSafe_eq_all]; exact safeParts.1
   obtain ⟨derivation⟩ := canonical_program_has_parser_derivation program safe
   rw [canonicalProgramScalars_eq_rendererScalars
     program recursiveSafe] at derivation

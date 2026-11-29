@@ -1,3 +1,4 @@
+import Mettapedia.Languages.MeTTa.HE.Spec.ScopedArgumentPlans
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TriangleFootprints.LetPeTTa
 
 /-!
@@ -40,7 +41,7 @@ namespace LetPlain
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.HE (Space Bindings)
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval
-open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed (Policy Frame)
+open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed (Policy Frame NeutralArgument NeutralArguments)
 open Mettapedia.Languages.MeTTa.HE.Spec.Type (TypeMatchRel StorageTypesRel FunctionTypeRel)
 open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation (TypeSubst)
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge (MatchListAccRel MergeRel
@@ -358,6 +359,19 @@ theorem wildcard_accepts (policy : Policy) {T : Atom}
     ∃ output, policy.matching.Rel T actual frame.bindings output :=
   ⟨_, Completed.Frame.preserved_type_match policy frame (wildcard_match wildcard actual _)⟩
 
+private theorem wildcard_argument_plan {space : Space} : ∀ (args demands : List Atom),
+    SingleTypes space args → Wildcards demands → args.length = demands.length →
+      NeutralArguments Completed.scopedLookup space args demands
+  | [], [], _, _, _ => .nil
+  | [], _ :: _, _, _, arity => by simp at arity
+  | _ :: _, [], _, _, arity => by simp at arity
+  | value :: rest, demand :: demands, single, wild, arity => by
+      obtain ⟨_, stored, closed⟩ := single value List.mem_cons_self
+      exact .cons (.wildcard (Completed.scoped_lookup_singleton stored closed) (wild demand List.mem_cons_self))
+        (wildcard_argument_plan rest demands
+          (fun a member => single a (List.mem_cons_of_mem _ member))
+          (fun d member => wild d (List.mem_cons_of_mem _ member)) (Nat.succ.inj arity))
+
 /-- **The argument checks against wildcard demands keep one frame**, with the bindings and a plain
 environment, and report no error. -/
 theorem wildcard_arguments {space : Space} {P : List String} {policy : Policy} {expression : Atom} :
@@ -367,36 +381,11 @@ theorem wildcard_arguments {space : Space} {P : List String} {policy : Policy} {
       Completed.ApplicabilityArgumentsRel space (Completed.scopedLookup P space) policy expression
         position args Ts [before] after errors →
       ∃ frame : Frame, after = [frame] ∧ frame.bindings = before.bindings ∧
-        (PlainEnv before.environment → PlainEnv frame.environment) ∧ errors = []
-  | [], _, _, before, after, errors, _, _, checked => by
-      cases checked
-      exact ⟨before, rfl, rfl, id, rfl⟩
-  | a :: rest, _, position, before, after, errors, single, wild, checked => by
-      cases checked with
-      | cons head tail =>
-          have wildT := wild _ List.mem_cons_self
-          cases head with
-          | cons queried paired restChecks =>
-              cases restChecks
-              obtain ⟨A, stored, closedA⟩ := single a List.mem_cons_self
-              have same := ScopedIf.scoped_closed_answer stored closedA queried
-              subst same
-              obtain ⟨check, checks, checked, nilChecks, rfl⟩ := List.forall₂_cons_left_iff.mp paired
-              obtain rfl := List.forall₂_nil_left_iff.mp nilChecks
-              cases checked with
-              | rejected rejectedAll =>
-                  obtain ⟨output, matched⟩ := wildcard_accepts policy wildT A before
-                  exact (rejectedAll output matched).elim
-              | accepted renewed =>
-                  simp only [Completed.checkedFrames, Completed.checkedFailures, List.filterMap_cons,
-                    List.filterMap_nil, List.map_nil, List.append_nil, List.nil_append] at tail ⊢
-                  obtain ⟨frame, rfl, sameBindings, plain, rfl⟩ := wildcard_arguments rest _
-                    (position + 1) _ after _
-                    (fun b member => single b (List.mem_cons_of_mem _ member))
-                    (fun T member => wild T (List.mem_cons_of_mem _ member)) tail
-                  refine ⟨frame, rfl, ?_,
-                    fun plainBefore => plain (typeRenew_plain renewed plainBefore), rfl⟩
-                  rw [sameBindings, typeRenew_bindings renewed wildT]
+        (PlainEnv before.environment → PlainEnv frame.environment) ∧ errors = [] := by
+  intro args Ts position before after errors single wild checked
+  have plan := wildcard_argument_plan args Ts single wild checked.length_eq
+  obtain ⟨frame, shape, bindings, noErrors, kept⟩ := plan.readout checked
+  exact ⟨frame, shape, bindings, kept (observe := fun f => PlainEnv f.environment) typeRenew_plain, noErrors⟩
 
 /-- **The checks of a call against a closed arrow with wildcard demands keep one frame.** -/
 theorem wildcard_checks {space : Space} {P : List String} {policy : Policy} {operator : Atom}
@@ -408,27 +397,10 @@ theorem wildcard_checks {space : Space} {P : List String} {policy : Policy} {ope
       (.expression (operator :: args)) Atom.undefinedType signature before frames errors) :
     ∃ frame : Frame, frames = [frame] ∧ frame.bindings = before.bindings ∧
       (PlainEnv before.environment → PlainEnv frame.environment) := by
-  cases checks with
-  | wrongArity shaped badArity =>
-      simp only [Atom.expression.injEq, List.cons.injEq] at shaped
-      obtain ⟨_, rfl⟩ := shaped
-      exact absurd arity badArity
-  | checked shaped arguments returnChecks =>
-      simp only [Atom.expression.injEq, List.cons.injEq] at shaped
-      obtain ⟨_, rfl⟩ := shaped
-      obtain ⟨frame, rfl, sameBindings, plain, _⟩ :=
-        wildcard_arguments _ _ 1 before _ _ single wild arguments
-      obtain ⟨returnCheck, rest, returnChecked, nilReturn, rfl⟩ :=
-        List.forall₂_cons_left_iff.mp returnChecks
-      obtain rfl := List.forall₂_nil_left_iff.mp nilReturn
-      rw [returned] at returnChecked
-      cases returnChecked with
-      | rejected rejectedAll =>
-          obtain ⟨output, matched⟩ := TypedEveryRun.undefined_accepts Atom.undefinedType frame
-          exact (rejectedAll output matched).elim
-      | accepted renewed =>
-          refine ⟨_, rfl, ?_, fun plainBefore => typeRenew_plain renewed (plain plainBefore)⟩
-          rw [typeRenew_bindings renewed (Or.inl rfl), sameBindings]
+  have plan := wildcard_argument_plan args signature.argumentTypes single wild arity
+  obtain ⟨frame, shape, bindings, _, kept⟩ := plan.application_readout
+    (.inr (.inr (.inl returned))) checks
+  exact ⟨frame, shape, bindings, kept (observe := fun f => PlainEnv f.environment) typeRenew_plain⟩
 
 /-- **Every admission of a call of `f` against its one closed arrow with wildcard demands selects that
 arrow with one activation keeping the frame's bindings and a plain environment**, on the scoped lookup
@@ -449,44 +421,22 @@ theorem wildcard_selection {space : Space} {policy : Policy} {live : List Atom} 
       (PlainEnv before.environment → PlainEnv frame.environment) := by
   obtain ⟨candidates, queried, scanned⟩ := chosen
   have same := ScopedIf.scoped_closed_answer stored closed queried
-  cases scanned with
-  | nil => cases same
-  | nonFunction notArrow _ =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨rfl, rfl⟩ := same
-      exact absurd isArrow notArrow
-  | selected checks _ =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨functionType, rfl⟩ := same
-      obtain ⟨wild, arity, returned⟩ := shape functionType
-      obtain ⟨frame, rfl, sameBindings, plain⟩ := wildcard_checks single wild arity returned checks
-      exact ⟨_, frame, functionType, rfl, sameBindings, plain⟩
-  | rejected checks _ =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨functionType, rfl⟩ := same
-      obtain ⟨wild, arity, returned⟩ := shape functionType
-      obtain ⟨frame, impossible, _⟩ := wildcard_checks single wild arity returned checks
-      cases impossible
+  subst candidates
+  obtain ⟨signature, frame, functionType, ⟨bindings, plain⟩, admitted⟩ := scanned.singleton_selected
+    (observe := fun f => f.bindings = before.bindings ∧ (PlainEnv before.environment → PlainEnv f.environment))
+    isArrow (fun head checks => by
+      obtain ⟨wild, arity, returned⟩ := shape head
+      exact wildcard_checks single wild arity returned checks)
+  exact ⟨signature, frame, functionType, admitted, bindings, plain⟩
 
 /-- The argument checks against wildcard demands exist and keep the frame itself. -/
 theorem wildcard_arguments_exist {space : Space} {P : List String} (policy : Policy) {expression : Atom}
     (frame : Frame) : ∀ (args Ts : List Atom) (position : Nat), SingleTypes space args →
       Wildcards Ts → args.length = Ts.length →
       Completed.ApplicabilityArgumentsRel space (Completed.scopedLookup P space) policy expression
-        position args Ts [frame] [frame] []
-  | [], [], _, _, _, _ => .nil
-  | [], _ :: _, _, _, _, arity => by simp at arity
-  | _ :: _, [], _, _, _, arity => by simp at arity
-  | a :: rest, T :: Ts, position, single, wild, arity => by
-      obtain ⟨A, stored, closedA⟩ := single a List.mem_cons_self
-      have head : Completed.ArgumentChecksRel space (Completed.scopedLookup P space) policy expression
-          a T position [frame] [frame] [] :=
-        .cons (ScopedIf.scoped_closed_answers stored closedA)
-          (.cons (.accepted (.unchanged (Completed.Frame.preserved_type_match policy frame
-            (wildcard_match (wild T List.mem_cons_self) A _)))) .nil) .nil
-      exact .cons head (wildcard_arguments_exist policy frame rest Ts (position + 1)
-        (fun b member => single b (List.mem_cons_of_mem _ member))
-        (fun U member => wild U (List.mem_cons_of_mem _ member)) (by simpa using arity))
+        position args Ts [frame] [frame] [] := by
+  intro args Ts position single wild arity
+  exact (wildcard_argument_plan args Ts single wild arity).checks
 
 /-- **The admission against a closed arrow with wildcard demands exists**, selecting the arrow with
 the frame itself as its one activation. -/
@@ -499,19 +449,9 @@ theorem wildcard_selection_exists {space : Space} (policy : Policy) (live : List
     Completed.InvocationSelectionRel space Completed.scopedLookup policy live scope
       (.expression (.symbol f :: args)) (.symbol f) Atom.undefinedType before
       (.selected signature [before]) := by
-  refine ⟨[signature.functionType], ScopedIf.scoped_closed_answers stored closed, ?_⟩
-  have arguments := wildcard_arguments_exist (P := invocationTypeScope scope live
-    (.expression (.symbol f :: args)) Atom.undefinedType before.bindings) (space := space)
-    (expression := .expression (.symbol f :: args)) policy before args signature.argumentTypes 1
-    single wild arity
-  have checks := Completed.ApplicationChecksRel.checked (space := space)
-    (lookup := Completed.scopedLookup (invocationTypeScope scope live
-      (.expression (.symbol f :: args)) Atom.undefinedType before.bindings) space) (policy := policy)
-    (expected := Atom.undefinedType) (selected := signature) (before := before)
-    (operator := .symbol f) (arguments := args) rfl arguments
-    (.cons (.accepted (.unchanged (Completed.Frame.preserved_type_match policy before
-      (by rw [returned]; exact .undefinedLeft _ _)))) .nil)
-  exact .selected checks (List.cons_ne_nil _ _)
+  have plan := wildcard_argument_plan args signature.argumentTypes single wild arity
+  exact ⟨[signature.functionType], ScopedIf.scoped_closed_answers stored closed,
+    .selected (plan.application (.inr (.inr (.inl returned)))) (List.cons_ne_nil _ _)⟩
 
 /-! ## Controls -/
 

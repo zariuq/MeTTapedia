@@ -92,11 +92,12 @@ theorem equationInstance_iff
 /-! ## A sufficient premise-level condition -/
 
 /-- Noncontextual premise lists require no agreement of the program rewrite
-relation. The actual base readout is still required to agree, including for
-`forAll`; calling a premise noncontextual does not erase that dependency. -/
+relation. The base readouts are still required to agree, at every premise the
+step asks the base evaluator about (`baseQueries`), under quantifiers included;
+calling a premise noncontextual does not erase that dependency. -/
 theorem premisesAt_iff_of_noncontextual
     {premises : List Premise} (noncontextual : NoncontextualPremises premises)
-    (baseAgreement : ∀ premise ∈ premises, ∀ bindings,
+    (baseAgreement : ∀ premise ∈ premises.flatMap baseQueries, ∀ bindings,
       sourceBase source bindings premise = targetBase target bindings premise)
     (fuel : Nat) (initial final : Bindings) :
     PremisesAt sourceBase source fuel initial premises final ↔
@@ -104,9 +105,11 @@ theorem premisesAt_iff_of_noncontextual
   induction noncontextual generalizing initial final with
   | nil =>
       constructor <;> intro evidence <;> cases evidence <;> exact .nil _
-  | freshness rest ih =>
-      have first := baseAgreement _ (List.mem_cons_self ..)
-      have tail := ih (fun premise member => baseAgreement premise (by simp [member]))
+  | @freshness condition _ rest ih =>
+      have first := baseAgreement (.freshness condition) (by simp [baseQueries])
+      have tail := ih (fun premise member => baseAgreement premise
+        (List.mem_flatMap.mpr ((List.mem_flatMap.mp member).imp fun _ inside =>
+          ⟨List.mem_cons_of_mem _ inside.1, inside.2⟩)))
       constructor
       · intro evidence
         cases evidence with
@@ -122,9 +125,11 @@ theorem premisesAt_iff_of_noncontextual
             | freshness member =>
                 exact .cons (.freshness (by simpa only [first] using member))
                   ((tail _ _).mpr rest)
-  | relationQuery rest ih =>
-      have first := baseAgreement _ (List.mem_cons_self ..)
-      have tail := ih (fun premise member => baseAgreement premise (by simp [member]))
+  | @relationQuery relation arguments _ rest ih =>
+      have first := baseAgreement (.relationQuery relation arguments) (by simp [baseQueries])
+      have tail := ih (fun premise member => baseAgreement premise
+        (List.mem_flatMap.mpr ((List.mem_flatMap.mp member).imp fun _ inside =>
+          ⟨List.mem_cons_of_mem _ inside.1, inside.2⟩)))
       constructor
       · intro evidence
         cases evidence with
@@ -140,30 +145,47 @@ theorem premisesAt_iff_of_noncontextual
             | relationQuery member =>
                 exact .cons (.relationQuery (by simpa only [first] using member))
                   ((tail _ _).mpr rest)
-  | forAll rest ih =>
-      have first := baseAgreement _ (List.mem_cons_self ..)
-      have tail := ih (fun premise member => baseAgreement premise (by simp [member]))
+  | @forAll _ parameter body _ _ _ bodyIh ih =>
+      have bodySame := bodyIh (fun premise member => baseAgreement premise (by
+        simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil] at member
+        exact List.mem_flatMap.mpr ⟨_, List.mem_cons_self, by simpa only [baseQueries] using member⟩))
+      have single : ∀ bindings result,
+          PremiseAt sourceBase source fuel bindings body result ↔
+            PremiseAt targetBase target fuel bindings body result := by
+        intro bindings result
+        constructor
+        · intro evidence
+          cases (bodySame bindings result).mp (.cons evidence (.nil _)) with
+          | cons head rest => cases rest; exact head
+        · intro evidence
+          cases (bodySame bindings result).mpr (.cons evidence (.nil _)) with
+          | cons head rest => cases rest; exact head
+      have tail := ih (fun premise member => baseAgreement premise
+        (List.mem_flatMap.mpr ((List.mem_flatMap.mp member).imp fun _ inside =>
+          ⟨List.mem_cons_of_mem _ inside.1, inside.2⟩)))
       constructor
       · intro evidence
         cases evidence with
         | cons head rest =>
             cases head with
-            | forAll member =>
-                exact .cons (.forAll (by simpa only [← first] using member))
-                  ((tail _ _).mp rest)
+            | forAll found bodies =>
+                exact .cons (.forAll found (forAllAt_iff.mpr fun element inside =>
+                  (forAllAt_iff.mp bodies element inside).imp fun result =>
+                    (single _ result).mp)) ((tail _ _).mp rest)
       · intro evidence
         cases evidence with
         | cons head rest =>
             cases head with
-            | forAll member =>
-                exact .cons (.forAll (by simpa only [first] using member))
-                  ((tail _ _).mpr rest)
+            | forAll found bodies =>
+                exact .cons (.forAll found (forAllAt_iff.mpr fun element inside =>
+                  (forAllAt_iff.mp bodies element inside).imp fun result =>
+                    (single _ result).mpr)) ((tail _ _).mpr rest)
 
 theorem premisesAgree_of_noncontextual
     (noncontextual : ∀ equation ∈ source.equations,
       NoncontextualPremises equation.premises)
     (baseAgreement : ∀ equation ∈ source.equations,
-      ∀ premise ∈ equation.premises, ∀ bindings,
+      ∀ premise ∈ equation.premises.flatMap baseQueries, ∀ bindings,
         sourceBase source bindings premise = targetBase target bindings premise) :
     PremisesAgree sourceBase targetBase source target := by
   intro equation member fuel initial final
@@ -180,7 +202,7 @@ theorem premisesAgree_of_premise_free
     rw [free equation member]
     exact .nil
   · intro equation member premise premiseMember
-    rw [free equation member] at premiseMember
+    rw [free equation member, List.flatMap_nil] at premiseMember
     exact (List.not_mem_nil premiseMember).elim
 
 /-! ## Retaining the presentation-derived equations as well -/

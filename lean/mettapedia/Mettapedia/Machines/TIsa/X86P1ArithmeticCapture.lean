@@ -1,6 +1,6 @@
 import Mettapedia.Machines.TIsa.X86P1Arithmetic
 import Mettapedia.Machines.TIsa.JsonImport
-import Mettapedia.Tools.KernelReflexivity
+import Mettapedia.Tools.KernelListChecks
 
 /-!
 # Actual p1 ADD/SUB output across the admitted finite operand domain
@@ -68,7 +68,7 @@ theorem row_inventory : captured.2.map NativeImage.TemplateSample.inputs = inven
   have checked : (captured.2.map NativeImage.TemplateSample.inputs == inventory) = true := by kernel_reflexivity
   exact beq_iff_eq.mp checked
 
-theorem every_sample_checked : captured.2.all sampleCheck = true := by kernel_reflexivity
+theorem every_sample_checked : captured.2.all sampleCheck = true := by kernel_all_reflexivity
 
 theorem decode_build (kind : Fin 3) (op : Fin 2) (destination left right : Fin 12) (unlocked : destination ≠ 0) :
     decode? [kind.val,op.val,destination.val,left.val,right.val] = some (build kind op destination left right unlocked) := by

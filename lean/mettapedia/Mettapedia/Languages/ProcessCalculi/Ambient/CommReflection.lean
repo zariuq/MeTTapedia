@@ -4,11 +4,15 @@ import Mettapedia.Languages.ProcessCalculi.Ambient.Comm
 /-!
 # The rule firings of mobile ambients with communication, by occurrence
 
-An independent specification of the eight rules of `ambientCommCalc` (`AmbCommRawStep`): the moves of the pure calculus,
-and communication between an input and an output side by side in a bag — of a name, or of a capability — the input's
-body instantiated with the message. A step descends into a component of a bag, under a restriction or into the content
-of an ambient. The authored rules fire exactly as the specification says (`step_iff_raw`), and every firing of the
-pure calculus is one here (`AmbNuRawStep.toComm`).
+An independent specification of the eight rules of `ambientCommCalc` (`AmbCommRawStep`),
+following Cardelli & Gordon's communicating mobile ambients (*Mobile Ambients*,
+Theoretical Computer Science 240(1), 2000): the moves of the pure calculus,
+and communication between an input and an output side by side in a bag — of a
+name, or of a capability — the input's body instantiated with the message. A
+step descends into a component of a bag, under a restriction or into the content
+of an ambient. The authored rules fire exactly as the specification says
+(`step_iff_raw`), and every firing of the pure calculus is one here
+(`AmbNuRawStep.toComm`).
 -/
 
 set_option autoImplicit false
@@ -18,6 +22,7 @@ namespace Mettapedia.Languages.ProcessCalculi.Ambient.Comm
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec
+open Mettapedia.OSLF.MeTTaIL.MatchReflection
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
@@ -119,40 +124,14 @@ theorem commCap_apply_exact (body capability : Pattern) (rest : List Pattern) :
 /-- An input over an abstraction matches its own terms. -/
 theorem input_match_iff (label : String) (target : Pattern) (bindings : Bindings) :
     MatchRel (.apply label [.lambda none (.fvar "body")]) target bindings ↔
-      ∃ binder body, target = .apply label [.lambda binder body] ∧ bindings = [("body", body)] := by
-  constructor
-  · intro matched
-    cases matched with
-    | apply args _ =>
-      cases args with
-      | cons bodyMatch last merged =>
-        cases bodyMatch with
-        | lambda bodyMatch =>
-          cases bodyMatch
-          cases last
-          simp only [mergeBindings] at merged
-          cases merged
-          exact ⟨_, _, rfl, rfl⟩
-  · rintro ⟨binder, body, rfl, rfl⟩
-    exact .apply (.cons (.lambda .fvar) .nil rfl) rfl
+      ∃ binder body, target = .apply label [.lambda binder body] ∧ bindings = [("body", body)] :=
+  unary_lambda_match_iff label "body" target bindings
 
 /-- An output of one metavariable matches its own terms. -/
 theorem output_match_iff (label slot : String) (target : Pattern) (bindings : Bindings) :
     MatchRel (.apply label [.fvar slot]) target bindings ↔
-      ∃ message, target = .apply label [message] ∧ bindings = [(slot, message)] := by
-  constructor
-  · intro matched
-    cases matched with
-    | apply args _ =>
-      cases args with
-      | cons messageMatch last merged =>
-        cases messageMatch
-        cases last
-        simp only [mergeBindings] at merged
-        cases merged
-        exact ⟨_, rfl, rfl⟩
-  · rintro ⟨message, rfl, rfl⟩
-    exact .apply (.cons .fvar .nil rfl) rfl
+      ∃ message, target = .apply label [message] ∧ bindings = [(slot, message)] :=
+  unary_fvar_match_iff label slot target bindings
 
 /-- **A communication rule matches an input and an output side by side.** -/
 theorem comm_match_inv {input output slot : String} (fresh : slot ≠ "body" ∧ slot ≠ "rest")
@@ -164,7 +143,6 @@ theorem comm_match_inv {input output slot : String} (fresh : slot ≠ "body" ∧
       source = .collection .hashBag elements tail ∧ elements[i] = .apply input [.lambda binder body] ∧
         (elements.eraseIdx i)[j] = .apply output [message] ∧
         bindings = commBindings slot body message ((elements.eraseIdx i).eraseIdx j) := by
-  have slotBody : (slot == "body") = false := beq_eq_false_iff_ne.mpr fresh.1
   have slotRest : (slot == "rest") = false := beq_eq_false_iff_ne.mpr fresh.2
   have bodySlot : ("body" == slot) = false := beq_eq_false_iff_ne.mpr (Ne.symm fresh.1)
   have restSlot : ("rest" == slot) = false := beq_eq_false_iff_ne.mpr (Ne.symm fresh.2)
@@ -179,10 +157,8 @@ theorem comm_match_inv {input output slot : String} (fresh : slot ≠ "body" ∧
         obtain ⟨message, sending, rfl⟩ := (output_match_iff _ _ _ _).mp second
         cases last
         simp only [mergeBindings, List.foldlM_cons, List.foldlM_nil] at mergeRest mergeFirst
-        simp [List.find?, slotRest] at mergeRest
-        subst mergeRest
-        simp [List.find?, restSlot, bodySlot] at mergeFirst
-        subst mergeFirst
+        simp [List.find?, slotRest] at mergeRest; subst mergeRest
+        simp [List.find?, restSlot, bodySlot] at mergeFirst; subst mergeFirst
         exact ⟨_, _, i, hi, j, hj, binder, body, message, rfl, receiving, sending, rfl⟩
 
 /-- **A communication rule matches at a selected input and output.** -/
@@ -193,7 +169,6 @@ theorem comm_matchRel {input output slot : String} (fresh : slot ≠ "body" ∧ 
     (sending : (elements.eraseIdx i)[j] = .apply output [message]) :
     MatchRel (par [.apply input [.lambda none (.fvar "body")], .apply output [.fvar slot]] (some "rest"))
       (.collection .hashBag elements tail) (commBindings slot body message ((elements.eraseIdx i).eraseIdx j)) := by
-  have slotBody : (slot == "body") = false := beq_eq_false_iff_ne.mpr fresh.1
   have slotRest : (slot == "rest") = false := beq_eq_false_iff_ne.mpr fresh.2
   have bodySlot : ("body" == slot) = false := beq_eq_false_iff_ne.mpr (Ne.symm fresh.1)
   have restSlot : ("rest" == slot) = false := beq_eq_false_iff_ne.mpr (Ne.symm fresh.2)
@@ -219,90 +194,36 @@ private theorem raw_of_stepAt {fuel : ℕ} {source target : Pattern}
       rw [matchPatternForRule_eq_syntactic] at matching
       have matchRel := matchPattern_iff_matchRel.mp matching
       rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      · obtain ⟨elements, tail, i, hi, j, hj, name, target, process, host, inner, innerTail, k, hk, rfl, atMover,
-          atCapability, atDestination, rfl⟩ := in_match_inv matchRel
-        change PremisesAt _ _ _ _ [] _ at premises
-        cases premises
-        rw [in_apply_exact] at result
-        cases result
-        exact .enter i hi j hj name target process host k hk atMover atCapability atDestination
-      · obtain ⟨contents, tail, i, hi, name, parent, process, inner, innerTail, k, hk, rfl, atMover, atCapability,
-          rfl⟩ := out_match_inv matchRel
-        change PremisesAt _ _ _ _ [] _ at premises
-        cases premises
-        rw [out_apply_exact] at result
-        cases result
-        exact .exit i hi name parent process k hk atMover atCapability
-      · obtain ⟨elements, tail, i, hi, j, hj, name, process, content, rfl, atCapability, atBoundary, rfl⟩ :=
-          open_match_inv matchRel
-        change PremisesAt _ _ _ _ [] _ at premises
-        cases premises
-        rw [open_apply_exact] at result
-        cases result
-        exact .open i hi j hj name process content atCapability atBoundary
-      · obtain ⟨elements, tail, i, hi, j, hj, binder, body, name, rfl, receiving, sending, rfl⟩ :=
+      · obtain ⟨_, _, i, hi, j, hj, name, target, process, host, _, _, k, hk, rfl, atMover, atCap, atDest, rfl⟩ :=
+          in_match_inv matchRel
+        cases premises; rw [in_apply_exact] at result; cases result
+        exact .enter i hi j hj name target process host k hk atMover atCap atDest
+      · obtain ⟨_, _, i, hi, name, parent, process, _, _, k, hk, rfl, atMover, atCap, rfl⟩ := out_match_inv matchRel
+        cases premises; rw [out_apply_exact] at result; cases result
+        exact .exit i hi name parent process k hk atMover atCap
+      · obtain ⟨_, _, i, hi, j, hj, name, process, content, rfl, atCap, atBnd, rfl⟩ := open_match_inv matchRel
+        cases premises; rw [open_apply_exact] at result; cases result
+        exact .open i hi j hj name process content atCap atBnd
+      · obtain ⟨_, _, i, hi, j, hj, binder, body, name, rfl, receiving, sending, rfl⟩ :=
           comm_match_inv (by decide) matchRel
-        change PremisesAt _ _ _ _ [] _ at premises
-        cases premises
-        rw [commName_apply_exact] at result
-        cases result
+        cases premises; rw [commName_apply_exact] at result; cases result
         exact .comm (by simp [channels]) i hi j hj binder body name receiving sending
-      · obtain ⟨elements, tail, i, hi, j, hj, binder, body, capability, rfl, receiving, sending, rfl⟩ :=
+      · obtain ⟨_, _, i, hi, j, hj, binder, body, capability, rfl, receiving, sending, rfl⟩ :=
           comm_match_inv (by decide) matchRel
-        change PremisesAt _ _ _ _ [] _ at premises
-        cases premises
-        rw [commCap_apply_exact] at result
-        cases result
+        cases premises; rw [commCap_apply_exact] at result; cases result
         exact .comm (by simp [channels]) i hi j hj binder body capability receiving sending
       · obtain ⟨elements, tail, i, hi, rfl, rfl⟩ := parCong_match_inv matchRel
-        change PremisesAt _ _ _ _ [.congruence (.fvar "S") (.fvar "T")] _ at premises
-        cases premises with
-        | cons premise last =>
-          cases last
-          cases premise with
-          | @congruence _ _ premiseBindings _ _ _ candidate inner matched merged =>
-            have bindingsEq : premiseBindings = [("T", candidate)] := by
-              simpa [matchPattern] using matched
-            subst premiseBindings
-            have finalEq : final = [("T", candidate),
-                ("rest", .collection .hashBag (elements.eraseIdx i) none), ("S", elements[i])] := by
-              simpa [mergeBindings] using merged.symm
-            subst final
-            rw [parCong_apply_exact] at result
-            cases result
-            exact .par i hi (ih innerFuel (by omega) (by simpa [applyBindings] using inner))
+        obtain ⟨candidate, inner, rfl⟩ := premisesAt_congruence_ST_inv rfl premises
+        rw [parCong_apply_exact] at result; cases result
+        exact .par i hi (ih innerFuel (by omega) (by simpa [applyBindings] using inner))
       · obtain ⟨binder, body, rfl, rfl⟩ := resCong_match_inv matchRel
-        change PremisesAt _ _ _ _ [.congruence (.fvar "S") (.fvar "T")] _ at premises
-        cases premises with
-        | cons premise last =>
-          cases last
-          cases premise with
-          | @congruence _ _ premiseBindings _ _ _ candidate inner matched merged =>
-            have bindingsEq : premiseBindings = [("T", candidate)] := by
-              simpa [matchPattern] using matched
-            subst premiseBindings
-            have finalEq : final = [("T", candidate), ("S", body)] := by
-              simpa [mergeBindings] using merged.symm
-            subst final
-            rw [resCong_apply_exact] at result
-            cases result
-            exact .res binder (ih innerFuel (by omega) (by simpa [applyBindings] using inner))
+        obtain ⟨candidate, inner, rfl⟩ := premisesAt_congruence_ST_inv rfl premises
+        rw [resCong_apply_exact] at result; cases result
+        exact .res binder (ih innerFuel (by omega) (by simpa [applyBindings] using inner))
       · obtain ⟨name, content, rfl, rfl⟩ := ambCong_match_inv matchRel
-        change PremisesAt _ _ _ _ [.congruence (.fvar "S") (.fvar "T")] _ at premises
-        cases premises with
-        | cons premise last =>
-          cases last
-          cases premise with
-          | @congruence _ _ premiseBindings _ _ _ candidate inner matched merged =>
-            have bindingsEq : premiseBindings = [("T", candidate)] := by
-              simpa [matchPattern] using matched
-            subst premiseBindings
-            have finalEq : final = [("T", candidate), ("S", content), ("n", name)] := by
-              simpa [mergeBindings] using merged.symm
-            subst final
-            rw [ambCong_apply_exact] at result
-            cases result
-            exact .ambient name (ih innerFuel (by omega) (by simpa [applyBindings] using inner))
+        obtain ⟨candidate, inner, rfl⟩ := premisesAt_congruence_ST_inv rfl premises
+        rw [ambCong_apply_exact] at result; cases result
+        exact .ambient name (ih innerFuel (by omega) (by simpa [applyBindings] using inner))
 
 /-- **Every firing of the authored rules is a firing of the specification.** -/
 theorem raw_of_step {source target : Pattern}
@@ -316,73 +237,34 @@ theorem step_of_raw {source target : Pattern} (step : AmbCommRawStep source targ
     Step (engineBasePremises RelationEnv.empty) ambientCommCalc source target := by
   induction step with
   | «open» i hi j hj name process content capability boundary =>
-    refine ⟨1, .rule (rule := openRule) (by rw [ambientCommCalc_rewrites]; simp) ?_ (.nil _)
-      (open_apply_exact name process content _)⟩
-    rw [matchPatternForRule_eq_syntactic]
-    exact matchPattern_iff_matchRel.mpr (open_matchRel i hi j hj name process content capability boundary)
+    exact step_zero_premise_rule (rule := openRule) (by rw [ambientCommCalc_rewrites]; simp) rfl
+      (open_matchRel i hi j hj name process content capability boundary) (open_apply_exact name process content _)
   | enter i hi j hj name target process host k hk mover capability destination =>
-    refine ⟨1, .rule (rule := inRule) (by rw [ambientCommCalc_rewrites]; simp) ?_ (.nil _)
-      (in_apply_exact name target process host _ _)⟩
-    rw [matchPatternForRule_eq_syntactic]
-    exact matchPattern_iff_matchRel.mpr
+    exact step_zero_premise_rule (rule := inRule) (by rw [ambientCommCalc_rewrites]; simp) rfl
       (in_matchRel i hi j hj name target process host k hk mover capability destination)
+      (in_apply_exact name target process host _ _)
   | exit i hi name parent process k hk mover capability =>
-    refine ⟨1, .rule (rule := outRule) (by rw [ambientCommCalc_rewrites]; simp) ?_ (.nil _)
-      (out_apply_exact name parent process _ _)⟩
-    rw [matchPatternForRule_eq_syntactic]
-    exact matchPattern_iff_matchRel.mpr (out_matchRel i hi name parent process k hk mover capability)
+    exact step_zero_premise_rule (rule := outRule) (by rw [ambientCommCalc_rewrites]; simp) rfl
+      (out_matchRel i hi name parent process k hk mover capability) (out_apply_exact name parent process _ _)
   | comm listed i hi j hj binder body message receiving sending =>
     simp only [channels, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed
     rcases listed with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · refine ⟨1, .rule (rule := commNameRule) (by rw [ambientCommCalc_rewrites]; simp) ?_ (.nil _)
-        (commName_apply_exact body message _)⟩
-      rw [matchPatternForRule_eq_syntactic]
-      exact matchPattern_iff_matchRel.mpr (comm_matchRel (by decide) i hi j hj binder body message receiving sending)
-    · refine ⟨1, .rule (rule := commCapRule) (by rw [ambientCommCalc_rewrites]; simp) ?_ (.nil _)
-        (commCap_apply_exact body message _)⟩
-      rw [matchPatternForRule_eq_syntactic]
-      exact matchPattern_iff_matchRel.mpr (comm_matchRel (by decide) i hi j hj binder body message receiving sending)
+    · exact step_zero_premise_rule (rule := commNameRule) (by rw [ambientCommCalc_rewrites]; simp) rfl
+        (comm_matchRel (by decide) i hi j hj binder body message receiving sending) (commName_apply_exact body message _)
+    · exact step_zero_premise_rule (rule := commCapRule) (by rw [ambientCommCalc_rewrites]; simp) rfl
+        (comm_matchRel (by decide) i hi j hj binder body message receiving sending) (commCap_apply_exact body message _)
   | @par elements tail i hi target _ ih =>
-    obtain ⟨fuel, inner⟩ := ih
-    refine ⟨fuel + 1, .rule (rule := parCongRule)
-      (initialBindings := [("rest", .collection .hashBag (elements.eraseIdx i) none), ("S", elements[i])])
-      (finalBindings := [("T", target), ("rest", .collection .hashBag (elements.eraseIdx i) none),
-        ("S", elements[i])]) (by rw [ambientCommCalc_rewrites]; simp) ?_ ?_ (parCong_apply_exact _ _ _)⟩
-    · rw [matchPatternForRule_eq_syntactic]
-      exact matchPattern_iff_matchRel.mpr (.collection (by decide) (.cons i hi .fvar .nilRest rfl))
-    · apply PremisesAt.cons
-      · apply PremiseAt.congruence (premiseBindings := [("T", target)]) (candidate := target)
-        · simpa [applyBindings] using inner
-        · simp [matchPattern]
-        · rfl
-      · exact .nil _
+    exact step_single_congruence_rule (rule := parCongRule) (by rw [ambientCommCalc_rewrites]; simp) rfl
+      (.collection (by decide) (.cons i hi .fvar .nilRest rfl)) (by simp [applyBindings]) rfl ih
+      (parCong_apply_exact _ _ _)
   | @res binder source target _ ih =>
-    obtain ⟨fuel, inner⟩ := ih
-    refine ⟨fuel + 1, .rule (rule := resCongRule)
-      (initialBindings := [("S", source)]) (finalBindings := [("T", target), ("S", source)])
-      ?_ ?_ ?_ (resCong_apply_exact source target)⟩
-    · rw [ambientCommCalc_rewrites]; simp
-    · rw [matchPatternForRule_eq_syntactic]
-      exact matchPattern_iff_matchRel.mpr (.apply (.cons (.lambda .fvar) .nil rfl) rfl)
-    · apply PremisesAt.cons
-      · apply PremiseAt.congruence (premiseBindings := [("T", target)]) (candidate := target)
-        · simpa [applyBindings] using inner
-        · simp [matchPattern]
-        · rfl
-      · exact .nil _
+    exact step_single_congruence_rule (rule := resCongRule) (by rw [ambientCommCalc_rewrites]; simp) rfl
+      (.apply (.cons (.lambda .fvar) .nil rfl) rfl) (by simp [applyBindings]) rfl ih
+      (resCong_apply_exact source target)
   | @ambient name content target _ ih =>
-    obtain ⟨fuel, inner⟩ := ih
-    refine ⟨fuel + 1, .rule (rule := ambCongRule)
-      (initialBindings := [("S", content), ("n", name)]) (finalBindings := [("T", target), ("S", content), ("n", name)])
-      (by rw [ambientCommCalc_rewrites]; simp) ?_ ?_ (ambCong_apply_exact name content target)⟩
-    · rw [matchPatternForRule_eq_syntactic]
-      exact matchPattern_iff_matchRel.mpr ((binary_match_iff "AAmb" "n" "S" (by decide) _ _).mpr ⟨name, content, rfl, rfl⟩)
-    · apply PremisesAt.cons
-      · apply PremiseAt.congruence (premiseBindings := [("T", target)]) (candidate := target)
-        · simpa [applyBindings] using inner
-        · simp [matchPattern]
-        · rfl
-      · exact .nil _
+    exact step_single_congruence_rule (rule := ambCongRule) (by rw [ambientCommCalc_rewrites]; simp) rfl
+      ((binary_match_iff "AAmb" "n" "S" (by decide) _ _).mpr ⟨name, content, rfl, rfl⟩)
+      (by simp [applyBindings]) rfl ih (ambCong_apply_exact name content target)
 
 /-- **The authored rules fire exactly as the specification says.** -/
 theorem step_iff_raw (source target : Pattern) :

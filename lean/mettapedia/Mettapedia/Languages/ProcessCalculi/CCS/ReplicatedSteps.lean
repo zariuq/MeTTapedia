@@ -1,7 +1,6 @@
 import Mettapedia.Languages.ProcessCalculi.CCS.Replicated
 import Mettapedia.Languages.ProcessCalculi.CCS.Reflection
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationPresentations
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMultisets
+import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationGuardedSums
 
 /-!
 # CCS with replication: steps through the canonical form
@@ -12,12 +11,11 @@ silent summand leaves its continuation. The other summands are discarded. A rede
 after the one that acts, so its parts are the sums as they stand. The authored rules are finite CCS's, and they fire
 as `CCSRawStep` says in any language that has them (`step_iff_raw`).
 
-Components read alike to the canonical forms of a redex's parts are sums whose summands read, one for one, as the
-canonical summands of the parts (`plain_reads_alike`), so one of them is an action, a co-action or a silent prefix read
-as the redex's, and they are a redex leaving equivalent processes (`Redex.alike`). A step reaches a block with a redex
+Its guarded-sum normal-form and canonical-reading infrastructure is instantiated directly from the generic
+`RestrictionBlocks.GuardedSums.GuardedSumSpec` theory (`ccsRepGuardedSpec`), following Milner's guarded-summation
+presentation of CCS with restriction and replication (Milner 1989; Milner 1992). A step reaches a block with a redex
 at its front (`step_block`), so some unfolding of its canonical form steps to an equivalent contractum
-(`simulation`), and so does a presentation of the canonical form (`presented`): a replicated sum is one component, so
-within two unfoldings.
+(`simulation`), and so does a presentation of the canonical form (`presented`).
 -/
 
 set_option autoImplicit false
@@ -27,12 +25,12 @@ namespace Mettapedia.Languages.ProcessCalculi.CCS.ReplicatedSteps
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Prenex
-open Mettapedia.OSLF.MeTTaIL.CanonicalBags (FreeIn freeIn_apply freeIn_collection)
+open Mettapedia.GSLT.LanguageDef.RestrictionBlocks.GuardedSums
+open Mettapedia.OSLF.MeTTaIL.CanonicalBags (FreeIn freeIn_apply)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationEquiv DerivedInstance derivedInstance_equivalent)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises)
-open Mettapedia.GSLT.LanguageDef.BagNormalForm (elementsHaveType_iff isObjectPatternList_iff)
 open Mettapedia.Languages.ProcessCalculi.CCS (ccsCalc CCSRawStep ccsReactRewrite ccsTauRewrite ccsParCongRewrite
   ccsResCongRewrite)
 open Mettapedia.Languages.ProcessCalculi.CCS.Blocks (ccsBlock)
@@ -74,25 +72,41 @@ theorem category_of_member {rule : GrammarRule} (member : rule ∈ ccsRepCalc.te
   simp only [ccsRepCalc, List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp [ccsCalc, ccsRepRule]
 
-/-- **The summands of a typed sum are guards.** -/
-theorem sum_guards {free : FreeTypeContext} {bound : List TypeExpr} {guards : List Pattern}
-    (typed : HasType ccsRepCalc free bound (sum guards) (.base "Proc")) :
-    ∀ guard ∈ guards, HasType ccsRepCalc free bound guard (.base "Guard") := by
-  obtain ⟨rule, member, labelIs, -, -, parameterName, elementSort, argument, params, -, argumentsIs, argumentTyped⟩ :=
-    multiset_argument (block := ccsBlock) typed (by simp)
-  have sortIs : elementSort = "Guard" := by
+/-- A typed guard's constructor is an action, a co-action or a silent prefix. -/
+theorem guard_label {free : FreeTypeContext} {bound : List TypeExpr} {label : String} {arguments : List Pattern}
+    (typed : HasType ccsRepCalc free bound (.apply label arguments) (.base "Guard")) :
+    label = "CAct" ∨ label = "CCoAct" ∨ label = "CTau" := by
+  obtain ⟨rule, member, labelIs, -, typeIs, -⟩ := hasType_apply_inversion typed
+  simp only [TypeExpr.base.injEq] at typeIs
+  subst labelIs
+  simp only [ccsRepCalc, List.mem_cons, List.not_mem_nil, or_false] at member
+  rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    first | exact .inl rfl | exact .inr (.inl rfl) | exact .inr (.inr rfl) |
+      exact absurd typeIs (by simp [ccsCalc, ccsRepRule])
+
+/-- Guarded-sum specification for `ccsRepCalc`. -/
+def ccsRepGuardedSpec : GuardedSumSpec ccsRepCalc ccsRepBlock where
+  sumLabel := "CSum"
+  guardSort := "Guard"
+  multisets_eq := rfl
+  emptyUnits_eq := rfl
+  guard_ne_proc := by decide
+  sum_ne_restrict := by decide
+  sum_ne_unit := by decide
+  sum_elementSort := by
+    intro rule parameterName elementSort member labelIs params
     simp only [ccsRepCalc, List.mem_cons, List.not_mem_nil, or_false] at member
     rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       simp_all [ccsCalc, ccsRepRule, TypeExpr.bag]
-  subst sortIs
-  simp only [List.cons.injEq, and_true] at argumentsIs
-  subst argumentsIs
-  rcases hasType_collection_inversion argumentTyped with ⟨elementType, typeIs, elementsTyped⟩ |
-    ⟨rule', -, -, -, -, typeIs, -⟩
-  · simp only [TypeExpr.collection.injEq, true_and] at typeIs
-    subst typeIs
-    exact elementsHaveType_iff.mp elementsTyped
-  · cases typeIs
+  guard_label_not_special := by
+    intro free bound label arguments typed
+    rcases guard_label typed with rfl | rfl | rfl <;> decide
+
+/-- **The summands of a typed sum are guards.** -/
+theorem sum_guards {free : FreeTypeContext} {bound : List TypeExpr} {guards : List Pattern}
+    (typed : HasType ccsRepCalc free bound (sum guards) (.base "Proc")) :
+    ∀ guard ∈ guards, HasType ccsRepCalc free bound guard (.base "Guard") :=
+  ccsRepGuardedSpec.sum_guards typed
 
 /-- **A typed action or co-action** is on a name, followed by a process. -/
 theorem prefix_parts {free : FreeTypeContext} {bound : List TypeExpr} {label : String} {name continuation : Pattern}
@@ -126,16 +140,12 @@ theorem tau_part {free : FreeTypeContext} {bound : List TypeExpr} {continuation 
       exact continuationTyped
 
 theorem object_of_sum {guards : List Pattern} (object : isObjectPattern (sum guards) = true) :
-    ∀ guard ∈ guards, isObjectPattern guard = true := by
-  simp only [sum, isObjectPattern, isObjectPatternList, Bool.and_true, Option.isNone_none,
-    Bool.true_and] at object
-  exact isObjectPatternList_iff.mp object
+    ∀ guard ∈ guards, isObjectPattern guard = true :=
+  ccsRepGuardedSpec.object_of_sum object
 
 theorem binds_of_sum {guards : List Pattern} (binds : restrictionsBind ccsBlock (sum guards) = true) :
-    ∀ guard ∈ guards, restrictionsBind ccsBlock guard = true := by
-  simp only [sum, restrictionsBind, restrictionsBindList, Bool.and_true, Bool.and_eq_true] at binds
-  rw [restrictionsBindList_eq_all, List.all_eq_true] at binds
-  exact binds.2
+    ∀ guard ∈ guards, restrictionsBind ccsBlock guard = true :=
+  ccsRepGuardedSpec.binds_of_sum binds
 
 /-! ## Redexes -/
 
@@ -187,22 +197,20 @@ theorem result_members {free : FreeTypeContext} {bound : List TypeExpr} (redex :
     Members ccsRepCalc ccsBlock free bound redex.result := by
   cases redex with
   | react name continuation continuation' before after before' after' =>
-      have acting := sum_guards (members _ (List.mem_cons_self)) (act name continuation) (by simp)
-      have coacting := sum_guards (members _ (List.mem_cons_of_mem _ List.mem_cons_self))
-        (coact name continuation') (by simp)
-      obtain ⟨-, continuationTyped⟩ := prefix_parts (.inl rfl) acting
-      obtain ⟨-, continuation'Typed⟩ := prefix_parts (.inr rfl) coacting
+      obtain ⟨-, continuationTyped⟩ := prefix_parts (.inl rfl)
+        (sum_guards (members _ List.mem_cons_self) (act name continuation) (by simp))
+      obtain ⟨-, continuation'Typed⟩ := prefix_parts (.inr rfl)
+        (sum_guards (members _ (List.mem_cons_of_mem _ List.mem_cons_self)) (coact name continuation') (by simp))
       intro element member
       simp only [result, List.mem_cons, List.not_mem_nil, or_false] at member
       rcases member with rfl | rfl
       · exact continuationTyped
       · exact continuation'Typed
   | silent continuation before after =>
-      have silentTyped := sum_guards (members _ List.mem_cons_self) (tau continuation) (by simp)
       intro element member
       simp only [result, List.mem_singleton] at member
       subst member
-      exact tau_part silentTyped
+      exact tau_part (sum_guards (members _ List.mem_cons_self) (tau element) (by simp))
 
 theorem result_objects (redex : Redex) (objects : ∀ part ∈ redex.parts, isObjectPattern part = true) :
     ∀ element ∈ redex.result, isObjectPattern element = true := by
@@ -211,8 +219,7 @@ theorem result_objects (redex : Redex) (objects : ∀ part ∈ redex.parts, isOb
       have acting := object_of_sum (objects _ List.mem_cons_self) (act name continuation) (by simp)
       have coacting := object_of_sum (objects _ (List.mem_cons_of_mem _ List.mem_cons_self))
         (coact name continuation') (by simp)
-      simp only [act, isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at acting
-      simp only [coact, isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at coacting
+      simp only [act, coact, isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at acting coacting
       intro element member
       simp only [result, List.mem_cons, List.not_mem_nil, or_false] at member
       rcases member with rfl | rfl
@@ -228,7 +235,7 @@ theorem result_objects (redex : Redex) (objects : ∀ part ∈ redex.parts, isOb
 /-- A variable of a summand is a variable of the sum. -/
 theorem freeIn_sum {index : Nat} {guard : Pattern} {guards : List Pattern} (member : guard ∈ guards)
     (free : FreeIn index guard) : FreeIn index (sum guards) :=
-  freeIn_apply.mpr ⟨.collection .hashBag guards none, by simp, freeIn_collection.mpr ⟨guard, member, free⟩⟩
+  ccsRepGuardedSpec.freeIn_sum member free
 
 theorem freeIn_result (redex : Redex) {index : Nat} {element : Pattern} (member : element ∈ redex.result)
     (free : FreeIn index element) : ∃ part ∈ redex.parts, FreeIn index part := by
@@ -251,83 +258,36 @@ end Redex
 /-! ## Canonical guards and sums -/
 
 theorem sumFresh : ccsRepBlock.replicate ∉ ccsRepBlock.emptyUnits :=
-  replicate_not_emptyUnit (block := ccsRepBlock) (language := ccsRepCalc)
+  ccsRepGuardedSpec.sumFresh
 
 theorem sumRestrictFresh : ccsRepBlock.replicate ≠ ccsRepBlock.restrict :=
-  replicate_ne_restrict (block := ccsRepBlock) (language := ccsRepCalc)
-
-/-- A typed guard's constructor is an action, a co-action or a silent prefix. -/
-theorem guard_label {free : FreeTypeContext} {bound : List TypeExpr} {label : String} {arguments : List Pattern}
-    (typed : HasType ccsRepCalc free bound (.apply label arguments) (.base "Guard")) :
-    label = "CAct" ∨ label = "CCoAct" ∨ label = "CTau" := by
-  obtain ⟨rule, member, labelIs, -, typeIs, -⟩ := hasType_apply_inversion typed
-  simp only [TypeExpr.base.injEq] at typeIs
-  subst labelIs
-  simp only [ccsRepCalc, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact absurd typeIs (by simp [ccsCalc])
-  · exact absurd typeIs (by simp [ccsCalc])
-  · exact absurd typeIs (by simp [ccsCalc])
-  · exact absurd typeIs (by simp [ccsCalc])
-  · exact .inl rfl
-  · exact .inr (.inl rfl)
-  · exact .inr (.inr rfl)
-  · exact absurd typeIs (by simp [ccsRepRule])
+  ccsRepGuardedSpec.sumRestrictFresh
 
 /-- An application of one argument other than restriction and replication reads canonically as one component. -/
 theorem canonP_single (label : String) (argument : Pattern) (notRestrict : label ≠ "CNu")
     (notReplicate : label ≠ "CRep") (notEmpty : label ≠ "CSum") :
     canonP ccsRepBlock (.apply label [argument]) =
-      Prenex.atom (.apply label [argumentOf ccsRepBlock label argument (canonP ccsRepBlock argument)]) := by
-  rw [canonP_apply (by simp) (fun _ _ same => notRestrict same.1) (fun _ _ same => notReplicate same.1)
-    (fun _ _ _ listed => absurd (by simpa using listed) notEmpty)]
-  rw [canonsP, canonsP]
-  rfl
+      Prenex.atom (.apply label [argumentOf ccsRepBlock label argument (canonP ccsRepBlock argument)]) :=
+  GuardedSums.canonP_single ccsRepBlock label argument notRestrict notReplicate (by simpa using notEmpty)
 
 theorem canonP_pair (label : String) (first second : Pattern) :
     canonP ccsRepBlock (.apply label [first, second]) =
       Prenex.atom (.apply label (List.zipWith (argumentOf ccsRepBlock label) [first, second]
         (canonsP ccsRepBlock [first, second]))) :=
-  canonP_apply (by simp) (by simp) (by simp) (by simp)
+  GuardedSums.canonP_pair ccsRepBlock label first second
 
 /-- **A typed guard is its own block, not replicated, and reads canonically as one component.** -/
 theorem guard_facts {free : FreeTypeContext} {bound : List TypeExpr} {guard : Pattern}
     (typed : HasType ccsRepCalc free bound guard (.base "Guard")) (object : isObjectPattern guard = true) :
     decompose ccsBlock guard = Prenex.atom guard ∧ isReplicated ccsRepBlock guard = false ∧
-      canonP ccsRepBlock guard = Prenex.atom (canonR ccsRepBlock guard) := by
-  refine ⟨decompose_other typed (by simp), ?_, ?_⟩
-  · cases replicated : isReplicated ccsRepBlock guard
-    · rfl
-    · obtain ⟨argument, rfl⟩ := isReplicated_shape replicated
-      rcases guard_label typed with labelIs | labelIs | labelIs <;> simp at labelIs
-  · cases guard with
-    | bvar => rfl
-    | fvar => rfl
-    | apply label arguments =>
-        have labels := guard_label typed
-        unfold canonR
-        rw [canonP_apply (fun same => by rcases labels with rfl | rfl | rfl <;> simp_all)
-          (fun _ _ same => by rcases labels with rfl | rfl | rfl <;> simp_all)
-          (fun _ _ same => by rcases labels with rfl | rfl | rfl <;> simp_all)
-          (fun _ _ _ listed => by rcases labels with rfl | rfl | rfl <;> simp_all)]
-        rfl
-    | lambda => cases typed
-    | multiLambda => cases typed
-    | subst => simp [isObjectPattern] at object
-    | collection =>
-        have sortIs := (ccsRepBlockSignature.bag_members typed).2.1
-        simp at sortIs
+      canonP ccsRepBlock guard = Prenex.atom (canonR ccsRepBlock guard) :=
+  ccsRepGuardedSpec.guard_facts typed object
 
-theorem canonsP_guards {free : FreeTypeContext} {bound : List TypeExpr} : ∀ {guards : List Pattern},
-    (∀ guard ∈ guards, HasType ccsRepCalc free bound guard (.base "Guard")) →
-    (∀ guard ∈ guards, isObjectPattern guard = true) →
-    canonsP ccsRepBlock guards = (guards.map (canonR ccsRepBlock)).map Prenex.atom
-  | [], _, _ => rfl
-  | guard :: guards, typed, objects => by
-      rw [canonsP, (guard_facts (typed guard List.mem_cons_self) (objects guard List.mem_cons_self)).2.2,
-        canonsP_guards (fun other member => typed other (List.mem_cons_of_mem _ member))
-          (fun other member => objects other (List.mem_cons_of_mem _ member))]
-      rfl
+theorem canonsP_guards {free : FreeTypeContext} {bound : List TypeExpr} {guards : List Pattern}
+    (typed : ∀ guard ∈ guards, HasType ccsRepCalc free bound guard (.base "Guard"))
+    (objects : ∀ guard ∈ guards, isObjectPattern guard = true) :
+    canonsP ccsRepBlock guards = (guards.map (canonR ccsRepBlock)).map Prenex.atom :=
+  ccsRepGuardedSpec.canonsP_guards typed objects
 
 /-- **A typed sum with a summand reads canonically as the sum of the canonical block of its summands read
 canonically.** -/
@@ -335,122 +295,36 @@ theorem canonR_sum {free : FreeTypeContext} {bound : List TypeExpr} {guards : Li
     (typed : HasType ccsRepCalc free bound (sum guards) (.base "Proc")) (object : isObjectPattern (sum guards) = true)
     (nonempty : guards ≠ []) :
     canonR ccsRepBlock (sum guards) =
-      sum (normal ccsRepBlock ⟨0, guards.map (canonR ccsRepBlock)⟩).components := by
-  have guardsTyped := sum_guards typed
-  have guardsObject := object_of_sum object
-  have guardsBind := binds_of_sum (restrictionsBind_of_typed (block := ccsRepBlock) _ typed)
-  have bagIs : canonP ccsRepBlock (.collection .hashBag guards none) =
-      normal ccsRepBlock ⟨0, guards.map (canonR ccsRepBlock)⟩ := by
-    simp only [canonP]
-    rw [canonsP_guards guardsTyped guardsObject, foldr_par_atoms]
-  obtain ⟨guard, member⟩ := List.exists_mem_of_ne_nil guards nonempty
-  have bagNotNil : canonP ccsRepBlock (.collection .hashBag guards none) ≠ Prenex.nil :=
-    canonP_bag_ne_nil sumFresh sumRestrictFresh guardsObject guardsBind
-      ⟨guard, member, by
-        rw [(guard_facts (guardsTyped guard member) (guardsObject guard member)).2.2]
-        simp [Prenex.atom, Prenex.nil]⟩
-  unfold canonR
-  rw [sum, canonP_apply (by simp) (by simp) (by simp) (fun argument _ same _ => by
-    simp only [List.cons.injEq, and_true] at same
-    subst same
-    exact bagNotNil)]
-  simp only [canonsP, List.zipWith_cons_cons, List.zipWith_nil_right, argumentOf, bagIs]
-  simp only [List.mem_singleton, if_true, multisetOf, normal_count_zero]
-  rfl
+      sum (normal ccsRepBlock ⟨0, guards.map (canonR ccsRepBlock)⟩).components :=
+  ccsRepGuardedSpec.canonR_sum typed object nonempty
 
 /-- **A sum of atoms read again** is the sum of their canonical block. -/
 theorem recanon_sum {guards : List Pattern} (atomic : ∀ guard ∈ guards, decompose ccsBlock guard = Prenex.atom guard) :
-    recanon ccsRepBlock (sum guards) = sum (normal ccsRepBlock ⟨0, guards⟩).components := by
-  rw [sum, recanon_apply_multiset (by decide) (by simp)]
-  simp only [List.map_cons, List.map_nil]
-  rw [multisetPart_other (by simp) (by simp), decompose_bag, decomposeList_atoms atomic]
-  simp [multisetOf, normal_count_zero, sum]
+    recanon ccsRepBlock (sum guards) = sum (normal ccsRepBlock ⟨0, guards⟩).components :=
+  ccsRepGuardedSpec.recanon_sum atomic
 
 theorem prenex_ext {first second : Prenex} (count : first.count = second.count)
-    (components : first.components = second.components) : first = second := by
-  cases first
-  cases second
-  simp_all
+    (components : first.components = second.components) : first = second :=
+  GuardedSums.prenex_ext count components
 
 /-- Alike components read again alike. -/
 theorem recanon_eq_of_alike {first second : Pattern} (alike : AlikeR ccsRepBlock first second) :
-    recanon ccsRepBlock first = recanon ccsRepBlock second := by
-  have read := alike.2.2.1 id Function.injective_id
-  rwa [rename_id, rename_id] at read
+    recanon ccsRepBlock first = recanon ccsRepBlock second :=
+  GuardedSums.recanon_eq_of_alike alike
 
 /-- A typed argument of a collection type is a collection, its members as they stand. -/
 theorem collection_of_typed {free : FreeTypeContext} {bound : List TypeExpr} (context : BaseContext free bound)
     {argument : Pattern} {kind : CollType} {elementType : TypeExpr}
     (typed : HasType ccsRepCalc free bound argument (.collection kind elementType))
-    (object : isObjectPattern argument = true) : ∃ elements, argument = .collection kind elements none := by
-  cases argument with
-  | bvar index =>
-      cases typed with
-      | bvar lookup =>
-          obtain ⟨sort, sortIs⟩ := context.bound _ (List.mem_of_getElem? lookup)
-          cases sortIs
-  | fvar name =>
-      cases typed with
-      | fvar lookup =>
-          obtain ⟨sort, sortIs⟩ := context.free _ _ lookup
-          cases sortIs
-  | apply label arguments =>
-      obtain ⟨rule, -, -, -, typeIs, -⟩ := hasType_apply_inversion typed
-      cases typeIs
-  | lambda => cases typed
-  | multiLambda => cases typed
-  | subst => simp [isObjectPattern] at object
-  | collection kind' elements rest =>
-      rcases hasType_collection_inversion typed with ⟨elementType', typeIs, -⟩ | ⟨rule, -, -, -, -, typeIs, -⟩
-      · simp only [TypeExpr.collection.injEq] at typeIs
-        obtain ⟨rfl, -⟩ := typeIs
-        have restNone : rest = none := by
-          simp only [isObjectPattern, Bool.and_eq_true, Option.isNone_iff_eq_none] at object
-          exact object.1
-        subst restNone
-        exact ⟨elements, rfl⟩
-      · cases typeIs
+    (object : isObjectPattern argument = true) : ∃ elements, argument = .collection kind elements none :=
+  GuardedSums.collection_none_of_typed context typed object
 
 /-- **A typed process whose reading again is a sum is a sum.** -/
 theorem sum_of_recanon {free : FreeTypeContext} {bound : List TypeExpr} (context : BaseContext free bound)
     {shown : Pattern} {guards : List Pattern} (typed : HasType ccsRepCalc free bound shown (.base "Proc"))
     (object : isObjectPattern shown = true) (read : recanon ccsRepBlock shown = sum guards) :
-    ∃ shownGuards, shown = sum shownGuards := by
-  cases shown with
-  | apply label arguments =>
-      by_cases isRestrict : label = ccsRepBlock.restrict
-      · subst isRestrict
-        rw [recanon_apply_restrict] at read
-        simp [sum] at read
-      by_cases listed : label ∈ ccsRepBlock.multisets
-      · have labelIs : label = "CSum" := by simpa using listed
-        subst labelIs
-        obtain ⟨rule, -, -, -, -, parameterName, elementSort, argument, -, -, argumentsIs, argumentTyped⟩ :=
-          multiset_argument (block := ccsBlock) typed (by simp)
-        subst argumentsIs
-        have argumentObject : isObjectPattern argument = true := by
-          simpa [isObjectPattern, isObjectPatternList] using object
-        obtain ⟨elements, rfl⟩ := collection_of_typed context argumentTyped argumentObject
-        exact ⟨elements, rfl⟩
-      · rw [recanon_apply_other isRestrict listed] at read
-        simp only [sum, Pattern.apply.injEq] at read
-        exact absurd (by rw [read.1]; simp) listed
-  | collection kind elements rest =>
-      rw [recanon_collection] at read
-      cases read
-  | lambda binder body =>
-      rw [recanon_lambda] at read
-      cases read
-  | bvar index =>
-      rw [recanon_bvar] at read
-      cases read
-  | fvar name =>
-      rw [recanon_fvar] at read
-      cases read
-  | subst body replacement =>
-      rw [recanon_subst] at read
-      cases read
-  | multiLambda => cases typed
+    ∃ shownGuards, shown = sum shownGuards :=
+  ccsRepGuardedSpec.sum_of_recanon context typed object read
 
 /-- **A component read alike to a typed sum's canonical form is a sum with a summand read again as each summand of
 the sum read canonically.** -/
@@ -461,81 +335,26 @@ theorem matched_summand {free : FreeTypeContext} {bound : List TypeExpr} (contex
     (sumObject : isObjectPattern (sum guards) = true) (member : guard ∈ guards)
     (alike : AlikeR ccsRepBlock shown (canonR ccsRepBlock (sum guards))) :
     ∃ shownGuards, shown = sum shownGuards ∧ ∃ shownGuard ∈ shownGuards,
-      recanon ccsRepBlock shownGuard = recanon ccsRepBlock (canonR ccsRepBlock guard) := by
-  have guardsTyped := sum_guards sumTyped
-  have guardsObject := object_of_sum sumObject
-  -- the canonical summands
-  have canonIs := canonR_sum sumTyped sumObject (List.ne_nil_of_mem member)
-  set canonical := (normal ccsRepBlock ⟨0, guards.map (canonR ccsRepBlock)⟩).components with canonicalIs
-  have mappedFacts : ∀ component ∈ guards.map (canonR ccsRepBlock),
-      decompose ccsBlock component = Prenex.atom component ∧ isReplicated ccsRepBlock component = false := by
-    intro component inMapped
-    obtain ⟨original, inGuards, rfl⟩ := List.mem_map.mp inMapped
-    obtain ⟨atomic, plain, -⟩ := guard_facts (canonR_sound (block := ccsRepBlock) context
-      (guardsTyped original inGuards)).1 (isObject_canonR (block := ccsRepBlock) (guardsObject original inGuards))
-    exact ⟨atomic, plain⟩
-  have mappedAtomic : (Prenex.mk 0 (guards.map (canonR ccsRepBlock))).Atomic ccsBlock :=
-    fun component inMapped => (mappedFacts component inMapped).1
-  have canonicalPerm : canonical.Perm ((guards.map (canonR ccsRepBlock)).map (recanon ccsRepBlock)) :=
-    normal_plain_perm sumFresh sumRestrictFresh mappedAtomic fun component inMapped => (mappedFacts component inMapped).2
-  have canonicalAtomic : (Prenex.mk 0 canonical).Atomic ccsBlock :=
-    normal_atomic sumFresh sumRestrictFresh mappedAtomic
-  have canonicalPlain : ∀ component ∈ canonical, isReplicated ccsRepBlock component = false := by
-    intro component inCanonical
-    obtain ⟨original, inMapped, rfl⟩ := List.mem_map.mp (canonicalPerm.subset inCanonical)
-    rw [isReplicated_recanon]
-    exact (mappedFacts original inMapped).2
-  -- the shown component is a sum read as the canonical summands
-  have readSame := recanon_eq_of_alike alike
-  rw [canonIs, recanon_sum canonicalAtomic] at readSame
-  obtain ⟨shownGuards, rfl⟩ := sum_of_recanon context shownTyped shownObject readSame
-  have shownGuardsTyped := sum_guards shownTyped
-  have shownGuardsObject := object_of_sum shownObject
-  have shownAtomic : (Prenex.mk 0 shownGuards).Atomic ccsBlock := fun component inShown =>
-    (guard_facts (shownGuardsTyped component inShown) (shownGuardsObject component inShown)).1
-  have shownPlain : ∀ component ∈ shownGuards, isReplicated ccsRepBlock component = false :=
-    fun component inShown => (guard_facts (shownGuardsTyped component inShown) (shownGuardsObject component inShown)).2.1
-  rw [recanon_sum shownAtomic] at readSame
-  have sameNormal : normal ccsRepBlock ⟨0, shownGuards⟩ = normal ccsRepBlock ⟨0, canonical⟩ :=
-    prenex_ext (by rw [normal_count_zero, normal_count_zero]) (by simpa [sum] using readSame)
-  have readPerm := plain_reads_alike sumFresh sumRestrictFresh shownAtomic canonicalAtomic shownPlain canonicalPlain
-    sameNormal
-  -- the summand read as the given one
-  have inCanonical : recanon ccsRepBlock (canonR ccsRepBlock guard) ∈ canonical :=
-    canonicalPerm.symm.subset (List.mem_map_of_mem (List.mem_map_of_mem member))
-  obtain ⟨shownGuard, inShownGuards, readIs⟩ :=
-    List.mem_map.mp (readPerm.symm.subset (List.mem_map_of_mem inCanonical))
-  refine ⟨shownGuards, rfl, shownGuard, inShownGuards, ?_⟩
-  rw [readIs, recanon_recanon sumFresh sumRestrictFresh (idemUpTo_all sumFresh sumRestrictFresh _)]
+      recanon ccsRepBlock shownGuard = recanon ccsRepBlock (canonR ccsRepBlock guard) :=
+  ccsRepGuardedSpec.matched_summand context shownTyped shownObject sumTyped sumObject member alike
 
 /-! ## Components alike to the canonical parts -/
 
 /-- **A typed object name is a variable**: CCS has no constructor of names. -/
 theorem name_cases {free : FreeTypeContext} {bound : List TypeExpr} {name : Pattern}
     (typed : HasType ccsRepCalc free bound name (.base "Name")) (object : isObjectPattern name = true) :
-    (∃ index, name = .bvar index) ∨ ∃ name', name = .fvar name' := by
-  cases name with
-  | bvar index => exact .inl ⟨index, rfl⟩
-  | fvar name' => exact .inr ⟨name', rfl⟩
-  | lambda => cases typed
-  | multiLambda => cases typed
-  | subst => simp [isObjectPattern] at object
-  | apply =>
-      obtain ⟨rule, member, -, -, typeIs, -⟩ := hasType_apply_inversion typed
-      simp only [TypeExpr.base.injEq] at typeIs
-      rcases category_of_member member with categoryIs | categoryIs <;>
-        exact absurd (typeIs.trans categoryIs) (by decide)
-  | collection =>
-      have sortIs := (ccsRepBlockSignature.bag_members typed).2.1
-      exact absurd sortIs (by simp)
+    (∃ index, name = .bvar index) ∨ ∃ name', name = .fvar name' :=
+  GuardedSums.var_of_typed_no_ctor (block := ccsBlock) (by decide)
+    (fun rule member h => by rcases category_of_member member with hc | hc <;> exact absurd (h.symm.trans hc) (by decide))
+    typed object
 
 theorem canonP_name {name : Pattern} (isName : (∃ index, name = .bvar index) ∨ ∃ name', name = .fvar name') :
-    canonP ccsRepBlock name = Prenex.atom name := by
-  rcases isName with ⟨index, rfl⟩ | ⟨name', rfl⟩ <;> rfl
+    canonP ccsRepBlock name = Prenex.atom name :=
+  GuardedSums.canonP_var ccsRepBlock isName
 
 theorem canonArgument_var {name : Pattern} (isName : (∃ index, name = .bvar index) ∨ ∃ name', name = .fvar name') :
-    canonArgument (canonicalOf ccsRepBlock) name = name := by
-  rcases isName with ⟨index, rfl⟩ | ⟨name', rfl⟩ <;> rfl
+    canonArgument (canonicalOf ccsRepBlock) name = name :=
+  GuardedSums.canonArgument_var ccsRepBlock isName
 
 theorem canonR_act {name continuation : Pattern}
     (nameIs : (∃ index, name = .bvar index) ∨ ∃ name', name = .fvar name') :
@@ -577,10 +396,8 @@ theorem recanon_tau (reading : Pattern) :
 theorem recanon_guard {free : FreeTypeContext} {bound : List TypeExpr} {label : String} {arguments : List Pattern}
     (typed : HasType ccsRepCalc free bound (.apply label arguments) (.base "Guard")) :
     recanon ccsRepBlock (.apply label arguments) =
-      .apply label (arguments.map (canonArgument (canonicalOf ccsRepBlock))) := by
-  have labels := guard_label typed
-  exact recanon_apply_other (by rcases labels with rfl | rfl | rfl <;> simp)
-    (by rcases labels with rfl | rfl | rfl <;> simp)
+      .apply label (arguments.map (canonArgument (canonicalOf ccsRepBlock))) :=
+  ccsRepGuardedSpec.recanon_guard typed
 
 /-- **A guard read again as an action or a co-action reads is that prefix on that name**, its continuation read
 canonically as that prefix's continuation. -/
@@ -590,36 +407,14 @@ theorem shown_prefix {free : FreeTypeContext} {bound : List TypeExpr} {label : S
     (read : recanon ccsRepBlock shown = .apply label [name, reading]) :
     ∃ continuation, shown = .apply label [name, continuation] ∧
       canonArgument (canonicalOf ccsRepBlock) continuation = reading := by
-  cases shown with
-  | apply label' arguments =>
-      rw [recanon_guard typed] at read
-      simp only [Pattern.apply.injEq] at read
-      obtain ⟨rfl, mapped⟩ := read
-      have lengthTwo : arguments.length = 2 := by simpa using congrArg List.length mapped
-      obtain ⟨first, second, rfl⟩ := List.length_eq_two.mp lengthTwo
-      simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true] at mapped
-      obtain ⟨nameIs, continuationIs⟩ := mapped
-      obtain ⟨nameTyped, -⟩ := prefix_parts labelIs typed
-      simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at object
-      rw [canonArgument_var (name_cases nameTyped object.1)] at nameIs
-      subst nameIs
-      exact ⟨second, rfl, continuationIs⟩
-  | collection kind elements rest =>
-      rw [recanon_collection] at read
-      cases read
-  | lambda binder body =>
-      rw [recanon_lambda] at read
-      cases read
-  | bvar index =>
-      rw [recanon_bvar] at read
-      cases read
-  | fvar name' =>
-      rw [recanon_fvar] at read
-      cases read
-  | subst body replacement =>
-      rw [recanon_subst] at read
-      cases read
-  | multiLambda => cases typed
+  obtain ⟨first, second, rfl, nameIs, continuationIs⟩ :=
+    GuardedSums.recanon_apply_inversion₂ typed
+      (by rcases labelIs with rfl | rfl <;> decide) (by rcases labelIs with rfl | rfl <;> decide) read
+  obtain ⟨nameTyped, -⟩ := prefix_parts labelIs typed
+  simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at object
+  rw [canonArgument_var (name_cases nameTyped object.1)] at nameIs
+  subst nameIs
+  exact ⟨second, rfl, continuationIs⟩
 
 /-- **A guard read again as a silent prefix reads is a silent prefix**, its continuation read canonically as that
 prefix's continuation. -/
@@ -627,47 +422,16 @@ theorem shown_tau {free : FreeTypeContext} {bound : List TypeExpr} {shown readin
     (typed : HasType ccsRepCalc free bound shown (.base "Guard"))
     (read : recanon ccsRepBlock shown = .apply "CTau" [reading]) :
     ∃ continuation, shown = .apply "CTau" [continuation] ∧
-      canonArgument (canonicalOf ccsRepBlock) continuation = reading := by
-  cases shown with
-  | apply label arguments =>
-      rw [recanon_guard typed] at read
-      simp only [Pattern.apply.injEq] at read
-      obtain ⟨rfl, mapped⟩ := read
-      have lengthOne : arguments.length = 1 := by simpa using congrArg List.length mapped
-      obtain ⟨first, rfl⟩ := List.length_eq_one_iff.mp lengthOne
-      simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true] at mapped
-      exact ⟨first, rfl, mapped⟩
-  | collection kind elements rest =>
-      rw [recanon_collection] at read
-      cases read
-  | lambda binder body =>
-      rw [recanon_lambda] at read
-      cases read
-  | bvar index =>
-      rw [recanon_bvar] at read
-      cases read
-  | fvar name' =>
-      rw [recanon_fvar] at read
-      cases read
-  | subst body replacement =>
-      rw [recanon_subst] at read
-      cases read
-  | multiLambda => cases typed
+      canonArgument (canonicalOf ccsRepBlock) continuation = reading :=
+  GuardedSums.recanon_apply_inversion₁ typed (by decide) (by decide) read
 
 /-- **A typed argument read canonically is equivalent to it.** -/
 theorem canonArgument_canonicalOf_equivalent {free : FreeTypeContext} {bound : List TypeExpr}
     (context : BaseContext free bound) {argument : Pattern} {sort : String}
     (typed : HasType ccsRepCalc free bound argument (.base sort)) :
     EquationEquiv (engineBasePremises RelationEnv.empty) ccsRepCalc
-      (canonArgument (canonicalOf ccsRepBlock) argument) argument := by
-  cases argument with
-  | lambda => cases typed
-  | multiLambda => cases typed
-  | bvar => exact .refl _
-  | fvar => exact .refl _
-  | subst => exact .refl _
-  | apply => exact .symm _ _ (canonicalOf_sound (block := ccsRepBlock) context typed).2.toEquationEquiv
-  | collection => exact .symm _ _ (canonicalOf_sound (block := ccsRepBlock) context typed).2.toEquationEquiv
+      (canonArgument (canonicalOf ccsRepBlock) argument) argument :=
+  GuardedSums.canonArgument_canonicalOf_equivalent (block := ccsRepBlock) context typed
 
 /-- Processes whose canonical arguments read alike are equivalent. -/
 theorem continuation_equivalent {free : FreeTypeContext} {bound : List TypeExpr} (context : BaseContext free bound)
@@ -675,21 +439,17 @@ theorem continuation_equivalent {free : FreeTypeContext} {bound : List TypeExpr}
     (originalTyped : HasType ccsRepCalc free bound original (.base "Proc"))
     (read : canonArgument (canonicalOf ccsRepBlock) shown =
       canonArgument (canonicalOf ccsRepBlock) (canonR ccsRepBlock original)) :
-    EquationEquiv (engineBasePremises RelationEnv.empty) ccsRepCalc shown original := by
-  obtain ⟨canonTyped, toCanon⟩ := canonR_sound (block := ccsRepBlock) context originalTyped
-  have shownSide := canonArgument_canonicalOf_equivalent context shownTyped
-  have originalSide := canonArgument_canonicalOf_equivalent context canonTyped
-  rw [read] at shownSide
-  exact .trans _ _ _ (.symm _ _ shownSide) (.trans _ _ _ originalSide (.symm _ _ toCanon.toEquationEquiv))
+    EquationEquiv (engineBasePremises RelationEnv.empty) ccsRepCalc shown original :=
+  GuardedSums.continuation_equivalent (block := ccsRepBlock) context shownTyped originalTyped read
 
 /-- A list split around its member at an index. -/
 theorem split_at {α : Type} (elements : List α) (index : Nat) (inside : index < elements.length) :
-    elements = elements.take index ++ elements[index] :: elements.drop (index + 1) := by
-  rw [List.getElem_cons_drop inside, List.take_append_drop]
+    elements = elements.take index ++ elements[index] :: elements.drop (index + 1) :=
+  GuardedSums.split_at elements index inside
 
 theorem getElem_split {α : Type} (before after : List α) (element : α) :
-    (before ++ element :: after)[before.length]'(by simp) = element := by
-  simp
+    (before ++ element :: after)[before.length]'(by simp) = element :=
+  GuardedSums.getElem_split before after element
 
 /-- **Components read alike to the canonical forms of a redex's parts are a redex** leaving processes equivalent to
 what the redex leaves. -/
@@ -714,14 +474,13 @@ theorem Redex.alike {free : FreeTypeContext} {bound : List TypeExpr} (context : 
               have secondTyped := partsMembers _ (List.mem_cons_of_mem _ List.mem_cons_self)
               have firstObject := partsObjects _ List.mem_cons_self
               have secondObject := partsObjects _ (List.mem_cons_of_mem _ List.mem_cons_self)
-              have acting := sum_guards firstTyped (act name continuation) (by simp)
-              have coacting := sum_guards secondTyped (coact name continuation') (by simp)
               have actingObject := object_of_sum firstObject (act name continuation) (by simp)
-              obtain ⟨nameTyped, continuationTyped⟩ := prefix_parts (.inl rfl) acting
-              obtain ⟨-, continuation'Typed⟩ := prefix_parts (.inr rfl) coacting
+              obtain ⟨nameTyped, continuationTyped⟩ := prefix_parts (.inl rfl)
+                (sum_guards firstTyped (act name continuation) (by simp))
+              obtain ⟨-, continuation'Typed⟩ := prefix_parts (.inr rfl)
+                (sum_guards secondTyped (coact name continuation') (by simp))
               simp only [act, isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at actingObject
               have nameIs := name_cases nameTyped actingObject.1
-              -- the summands read as the action and the co-action
               have firstShownTyped := shownMembers _ List.mem_cons_self
               have secondShownTyped := shownMembers _ (List.mem_cons_of_mem _ List.mem_cons_self)
               have firstShownObject := shownObjects _ List.mem_cons_self
@@ -742,13 +501,12 @@ theorem Redex.alike {free : FreeTypeContext} {bound : List TypeExpr} (context : 
                 (object_of_sum secondShownObject _ coactorIn) coactorRead
               obtain ⟨before1, after1, firstSplit⟩ := List.append_of_mem actorIn
               obtain ⟨before2, after2, secondSplit⟩ := List.append_of_mem coactorIn
-              refine ⟨.react name shownContinuation shownContinuation' before1 after1 before2 after2, ?_, ?_⟩
-              · rw [firstSplit, secondSplit]
-                rfl
-              obtain ⟨-, shownTyped⟩ := prefix_parts (.inl rfl) actorTyped
-              obtain ⟨-, shownTyped'⟩ := prefix_parts (.inr rfl) coactorTyped
-              exact .cons (continuation_equivalent context shownTyped continuationTyped continuationRead)
-                (.cons (continuation_equivalent context shownTyped' continuation'Typed continuation'Read) .nil)
+              exact ⟨.react name shownContinuation shownContinuation' before1 after1 before2 after2,
+                by rw [firstSplit, secondSplit]; rfl,
+                .cons (continuation_equivalent context (prefix_parts (.inl rfl) actorTyped).2 continuationTyped
+                  continuationRead)
+                  (.cons (continuation_equivalent context (prefix_parts (.inr rfl) coactorTyped).2 continuation'Typed
+                    continuation'Read) .nil)⟩
   | silent continuation before after =>
       cases related with
       | cons silentAlike last =>
@@ -766,42 +524,28 @@ theorem Redex.alike {free : FreeTypeContext} {bound : List TypeExpr} (context : 
           have guardTyped := sum_guards shownTyped guard guardIn
           obtain ⟨continuation', rfl, continuationRead⟩ := shown_tau guardTyped guardRead
           obtain ⟨before1, after1, split⟩ := List.append_of_mem guardIn
-          refine ⟨.silent continuation' before1 after1, ?_, ?_⟩
-          · rw [split]
-            rfl
-          exact .cons (continuation_equivalent context (tau_part guardTyped) continuationTyped continuationRead) .nil
+          exact ⟨.silent continuation' before1 after1, by rw [split]; rfl,
+            .cons (continuation_equivalent context (tau_part guardTyped) continuationTyped continuationRead) .nil⟩
 
 /-! ## The reactions of CCS with replication -/
 
-theorem canonP_act_ne_nil (name continuation : Pattern) : canonP ccsRepBlock (act name continuation) ≠ Prenex.nil := by
-  rw [act, canonP_pair]
-  simp [Prenex.atom, Prenex.nil]
+theorem canonP_act_ne_nil (name continuation : Pattern) : canonP ccsRepBlock (act name continuation) ≠ Prenex.nil :=
+  GuardedSums.canonP_pair_ne_nil ccsRepBlock "CAct" name continuation
 
 theorem canonP_coact_ne_nil (name continuation : Pattern) :
-    canonP ccsRepBlock (coact name continuation) ≠ Prenex.nil := by
-  rw [coact, canonP_pair]
-  simp [Prenex.atom, Prenex.nil]
+    canonP ccsRepBlock (coact name continuation) ≠ Prenex.nil :=
+  GuardedSums.canonP_pair_ne_nil ccsRepBlock "CCoAct" name continuation
 
-theorem canonP_tau_ne_nil (continuation : Pattern) : canonP ccsRepBlock (tau continuation) ≠ Prenex.nil := by
-  rw [tau, canonP_single "CTau" continuation (by decide) (by decide) (by decide)]
-  simp [Prenex.atom, Prenex.nil]
+theorem canonP_tau_ne_nil (continuation : Pattern) : canonP ccsRepBlock (tau continuation) ≠ Prenex.nil :=
+  GuardedSums.canonP_single_ne_nil ccsRepBlock "CTau" continuation (by decide) (by decide) (by decide)
 
 /-- **A sum with a guard reading as one component is one component**, read canonically as itself. -/
 theorem canonP_sum_atom {guards : List Pattern} {guard : Pattern} (member : guard ∈ guards)
     (guardNotNil : canonP ccsRepBlock guard ≠ Prenex.nil) (object : isObjectPattern (sum guards) = true)
     (binds : restrictionsBind ccsBlock (sum guards) = true) :
     canonP ccsRepBlock (sum guards) = Prenex.atom (canonR ccsRepBlock (sum guards)) ∧
-      isReplicated ccsRepBlock (canonR ccsRepBlock (sum guards)) = false := by
-  have bagNotNil := canonP_bag_ne_nil sumFresh sumRestrictFresh (object_of_sum object) (binds_of_sum binds)
-    ⟨guard, member, guardNotNil⟩
-  unfold canonR
-  rw [sum, canonP_apply (by simp) (by simp) (by simp) (fun argument _ same _ => by
-    simp only [List.cons.injEq, and_true] at same
-    subst same
-    exact bagNotNil)]
-  refine ⟨rfl, ?_⟩
-  simp only [canonsP, List.zipWith_cons_cons, List.zipWith_nil_right]
-  rfl
+      isReplicated ccsRepBlock (canonR ccsRepBlock (sum guards)) = false :=
+  ccsRepGuardedSpec.canonP_sum_atom member guardNotNil object binds
 
 theorem Redex.atoms (redex : Redex) : ∀ part ∈ redex.parts, isObjectPattern part = true →
     restrictionsBind ccsBlock part = true →
@@ -833,20 +577,12 @@ theorem Redex.fires {free : FreeTypeContext} {bound : List TypeExpr} (redex : Re
       simp only [Redex.parts, List.cons_append, List.nil_append] at permutation
       have long : 2 ≤ components.length := by rw [permutation.length_eq]; simp
       obtain ⟨i, hi, j, hj, firstAt, secondAt, restPerm⟩ := indices_of_perm_two permutation
-      refine ⟨.collection .hashBag (continuation :: continuation' :: (components.eraseIdx i).eraseIdx j) none, ?_, ?_⟩
-      · rw [body_of_long long]
-        exact .react i hi j hj before.length (by simp) before'.length (by simp) name continuation continuation'
-          firstAt secondAt (getElem_split _ _ _) (getElem_split _ _ _)
-      · have contractumMembers : Members ccsRepCalc ccsBlock free bound
-            (continuation :: continuation' :: (components.eraseIdx i).eraseIdx j) := by
-          intro element member
-          simp only [List.mem_cons] at member
-          rcases member with rfl | rfl | inRest
-          · exact released _ (by simp [Redex.result])
-          · exact released _ (by simp [Redex.result])
-          · exact members element (List.mem_of_mem_eraseIdx (List.mem_of_mem_eraseIdx inRest))
-        exact derivedInstance_equivalent (DerivedInstance.bagPerm_of_sorted
-          ⟨free, bound, bag_typed (rest := none) contractumMembers⟩ ((restPerm.cons _).cons _))
+      refine ⟨.collection .hashBag (continuation :: continuation' :: (components.eraseIdx i).eraseIdx j) none, ?_,
+        GuardedSums.bagPerm_cons2_equiv members (released _ (by simp [Redex.result]))
+          (released _ (by simp [Redex.result])) restPerm⟩
+      rw [body_of_long long]
+      exact .react i hi j hj before.length (by simp) before'.length (by simp) name continuation continuation'
+        firstAt secondAt (getElem_split _ _ _) (getElem_split _ _ _)
   | silent continuation before after =>
       simp only [Redex.parts, List.cons_append, List.nil_append] at permutation
       have continuationTyped := released continuation (by simp [Redex.result])
@@ -858,17 +594,10 @@ theorem Redex.fires {free : FreeTypeContext} {bound : List TypeExpr} (redex : Re
       | cons other others =>
           have long : 2 ≤ components.length := by rw [permutation.length_eq]; simp
           obtain ⟨i, hi, firstAt, restPerm⟩ := index_of_perm_one permutation
-          refine ⟨.collection .hashBag (continuation :: components.eraseIdx i) none, ?_, ?_⟩
-          · rw [body_of_long long]
-            exact .par i hi (by rw [firstAt]; exact .tau before.length (by simp) continuation (getElem_split _ _ _))
-          · have contractumMembers : Members ccsRepCalc ccsBlock free bound
-                (continuation :: components.eraseIdx i) := by
-              intro element member
-              rcases List.mem_cons.mp member with rfl | inRest
-              · exact continuationTyped
-              · exact members element (List.mem_of_mem_eraseIdx inRest)
-            exact derivedInstance_equivalent (DerivedInstance.bagPerm_of_sorted
-              ⟨free, bound, bag_typed (rest := none) contractumMembers⟩ (restPerm.cons _))
+          refine ⟨.collection .hashBag (continuation :: components.eraseIdx i) none, ?_,
+            GuardedSums.bagPerm_cons1_equiv members continuationTyped restPerm⟩
+          rw [body_of_long long]
+          exact .par i hi (by rw [firstAt]; exact .tau before.length (by simp) continuation (getElem_split _ _ _))
 
 /-- **The reactions of CCS with replication**: an action and the co-action on its name in two sums, or a silent
 summand. -/
@@ -918,8 +647,7 @@ theorem step_block {source target : Pattern} (step : CCSRawStep source target) :
       have secondIs : (elements.eraseIdx i)[j] =
           sum (guards'.take l ++ coact name continuation' :: guards'.drop (l + 1)) := by
         rw [second, sum, coact, ← coacting, ← split_at guards' l hl]
-      have permutation := (perm_getElem_eraseIdx elements i hi).trans
-        ((perm_getElem_eraseIdx (elements.eraseIdx i) j hj).cons _)
+      have permutation := GuardedSums.perm_two elements i hi j hj
       rw [firstIs, secondIs] at permutation
       exact ⟨0, redex, (elements.eraseIdx i).eraseIdx j,
         ReactsAt.ofPerm typed members objects permutation (.refl _)⟩
@@ -936,19 +664,10 @@ theorem step_block {source target : Pattern} (step : CCSRawStep source target) :
         (.symm _ _ (derivedInstance_equivalent (ccsRepBlockSignature.singleton continuationTyped)))⟩
   | @par elements tail i hi target inner recurse =>
       intro free bound context typed object
-      cases bag_tail_none object
-      have members := members_of_bag (block := ccsBlock) typed
-      have objects := bag_objects object
-      obtain ⟨count, redex, rest, stepBlock⟩ :=
-        recurse context (members _ (List.getElem_mem hi)) (objects _ (List.getElem_mem hi))
-      exact ⟨count, redex, _, ReactsAt.inBag i hi (ccsRepReactions.result_members redex) typed objects stepBlock⟩
+      exact GuardedSums.step_block_par ccsRepReactions context hi typed object recurse
   | @res binder source target inner recurse =>
       intro free bound context typed object
-      cases restriction_binder (block := ccsBlock) typed
-      have bodyTyped := (ccsRepBlockSignature.restriction_typed typed).1
-      have bodyObject : isObjectPattern source = true := by rwa [isObject_restriction] at object
-      obtain ⟨count, redex, rest, stepBlock⟩ := recurse (context.cons "Name") bodyTyped bodyObject
-      exact ⟨count + 1, redex, rest, ReactsAt.restrict stepBlock⟩
+      exact GuardedSums.step_block_res ccsRepReactions context typed object recurse
 
 /-- **A step of a process is matched by a step of an unfolding of its canonical form**, within twice the ceiling read
 off that form, to an equivalent contractum. -/
@@ -989,66 +708,25 @@ theorem typed_of_raw {source target : Pattern} (step : CCSRawStep source target)
       have secondObject := objects _ (List.mem_of_mem_eraseIdx (List.getElem_mem hj))
       rw [first] at firstTyped firstObject
       rw [second] at secondTyped secondObject
-      cases bag_tail_none (kind := .hashBag) (elements := guards) (tail := sumTail)
-        (by simpa [isObjectPattern, isObjectPatternList] using firstObject)
-      cases bag_tail_none (kind := .hashBag) (elements := guards') (tail := sumTail')
-        (by simpa [isObjectPattern, isObjectPatternList] using secondObject)
-      have actorTyped := sum_guards firstTyped _ (List.getElem_mem hk)
-      have coactorTyped := sum_guards secondTyped _ (List.getElem_mem hl)
-      have actorObject := object_of_sum firstObject _ (List.getElem_mem hk)
-      have coactorObject := object_of_sum secondObject _ (List.getElem_mem hl)
+      obtain ⟨rfl, actorTyped, actorObject⟩ := ccsRepGuardedSpec.sum_guard_at hk firstTyped firstObject
+      obtain ⟨rfl, coactorTyped, coactorObject⟩ := ccsRepGuardedSpec.sum_guard_at hl secondTyped secondObject
       rw [acting] at actorTyped actorObject
       rw [coacting] at coactorTyped coactorObject
       obtain ⟨-, continuationTyped⟩ := prefix_parts (.inl rfl) actorTyped
       obtain ⟨-, continuation'Typed⟩ := prefix_parts (.inr rfl) coactorTyped
       simp only [isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at actorObject coactorObject
-      have contractumMembers : Members ccsRepCalc ccsBlock free bound
-          (continuation :: continuation' :: (elements.eraseIdx i).eraseIdx j) := by
-        intro element member
-        simp only [List.mem_cons] at member
-        rcases member with rfl | rfl | inRest
-        · exact continuationTyped
-        · exact continuation'Typed
-        · exact members element (List.mem_of_mem_eraseIdx (List.mem_of_mem_eraseIdx inRest))
-      refine ⟨bag_typed (rest := none) contractumMembers, ?_⟩
-      rw [isObject_bag]
-      intro element member
-      simp only [List.mem_cons] at member
-      rcases member with rfl | rfl | inRest
-      · exact actorObject.2
-      · exact coactorObject.2
-      · exact objects element (List.mem_of_mem_eraseIdx (List.mem_of_mem_eraseIdx inRest))
+      exact GuardedSums.raw_cons2_bag_typed_object (block := ccsBlock) typed object
+        continuationTyped continuation'Typed actorObject.2 coactorObject.2
   | @tau guards sumTail k hk continuation silent =>
       intro free bound typed object
-      cases bag_tail_none (kind := .hashBag) (elements := guards) (tail := sumTail)
-        (by simpa [isObjectPattern, isObjectPatternList] using object)
-      have guardTyped := sum_guards typed _ (List.getElem_mem hk)
-      have guardObject := object_of_sum object _ (List.getElem_mem hk)
+      obtain ⟨rfl, guardTyped, guardObject⟩ := ccsRepGuardedSpec.sum_guard_at hk typed object
       rw [silent] at guardTyped guardObject
       exact ⟨tau_part guardTyped, by simpa [isObjectPattern, isObjectPatternList] using guardObject⟩
   | @par elements tail i hi target inner recurse =>
       intro free bound typed object
-      have members := members_of_bag (block := ccsBlock) typed
-      have objects := bag_objects object
-      obtain ⟨targetTyped, targetObject⟩ :=
-        recurse (members _ (List.getElem_mem hi)) (objects _ (List.getElem_mem hi))
-      have contractumMembers : Members ccsRepCalc ccsBlock free bound (target :: elements.eraseIdx i) := by
-        intro element member
-        rcases List.mem_cons.mp member with rfl | inRest
-        · exact targetTyped
-        · exact members element (List.mem_of_mem_eraseIdx inRest)
-      refine ⟨bag_typed (rest := none) contractumMembers, ?_⟩
-      rw [isObject_bag]
-      intro element member
-      rcases List.mem_cons.mp member with rfl | inRest
-      · exact targetObject
-      · exact objects element (List.mem_of_mem_eraseIdx inRest)
+      exact GuardedSums.raw_par_typed_object (block := ccsBlock) hi typed object recurse
   | @res binder source target inner recurse =>
       intro free bound typed object
-      have bodyTyped := (ccsRepBlockSignature.restriction_typed typed).1
-      have bodyObject : isObjectPattern source = true := by rwa [isObject_restriction] at object
-      obtain ⟨targetTyped, targetObject⟩ := recurse bodyTyped bodyObject
-      exact ⟨restricts_typed (block := ccsBlock) 1 (by simpa [Prenex.restricts] using targetTyped),
-        by rw [isObject_restriction]; exact targetObject⟩
+      exact GuardedSums.raw_res_typed_object (block := ccsBlock) typed object recurse
 
 end Mettapedia.Languages.ProcessCalculi.CCS.ReplicatedSteps

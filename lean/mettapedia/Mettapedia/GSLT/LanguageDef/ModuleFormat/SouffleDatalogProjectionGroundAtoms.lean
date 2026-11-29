@@ -52,7 +52,7 @@ theorem result_instantiated (sites name before after constants : Pattern) (value
 theorem step (environment : Engine.RelationEnv) (name before after constants : Pattern) (values : List Pattern)
     (projected : Reference.constants? constants = some values) :
     ReferenceStep.Step environment language (call (source name before after constants)) (result name values) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨27,rule,rule_at,initial name before after constants,?_,extended name before after constants values,?_,
     result_instantiated _ _ _ _ _ _⟩
   · rw [match_source]

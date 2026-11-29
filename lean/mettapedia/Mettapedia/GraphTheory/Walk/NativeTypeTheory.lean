@@ -59,7 +59,7 @@ theorem language_nonrecursive : LanguageDefNonrecursive language := by
       mapRebuildConsRule, mapRebuildNilRule,
       sourceAdjacent, targetAdjacent, mapVertex]
   rcases premiseMembership with rfl | rfl | rfl <;>
-    simp
+    simp [PremiseNonrecursive]
 
 /-- The least walk reduction relation is exactly one execution of the authored
 row table. -/

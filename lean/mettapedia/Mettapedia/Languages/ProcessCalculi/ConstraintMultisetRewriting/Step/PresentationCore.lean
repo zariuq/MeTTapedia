@@ -25,6 +25,7 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open scoped Commands
 
+#module_file "../../../../../../../metta/gslt/module/TcalcCatalogue.module"
 #module_file "../../../../../../../metta/gslt/module/tcalc.module"
 #module_roundtrip Tcalc
 

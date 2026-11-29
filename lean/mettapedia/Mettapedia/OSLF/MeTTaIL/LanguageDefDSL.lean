@@ -113,12 +113,14 @@ scoped syntax "-" num : langDefPattern
 scoped syntax "eval(" langDefPattern "," langDefPattern ")" : langDefPattern
 scoped syntax "(" "eval" ident langDefPattern ")" : langDefPattern
 scoped syntax "(" "eval" langDefPattern langDefPattern ")" : langDefPattern
-scoped syntax "(" "subst" langDefPattern langDefPattern ")" : langDefPattern
 scoped syntax "subst" langDefPattern langDefPattern : langDefPattern
 scoped syntax str "(" langDefPattern,* ")" : langDefPattern
-scoped syntax ident "(" langDefPattern,* ")" : langDefPattern
+/-- A call `C(a, b)`. `C(a)` also reads as the juxtaposition `C (a)`, with the same meaning; the call is
+preferred, so the text has one parse. -/
+scoped syntax (priority := high) ident "(" langDefPattern,* ")" : langDefPattern
 scoped syntax ident langDefPattern+ : langDefPattern
-scoped syntax "(" ident langDefPattern+ ")" : langDefPattern
+/-- A pattern in parentheses. `(C a b)` reads as the application `C a b` and `(subst b r)` as `subst b r`;
+neither has a second, parenthesized form, so a text has one parse. -/
 scoped syntax "(" langDefPattern ")" : langDefPattern
 scoped syntax "^" ident "." langDefPattern : langDefPattern
 scoped syntax "^" ident ".(" langDefPattern ")" : langDefPattern
@@ -294,11 +296,10 @@ private partial def normalizeChoiceSyntax (stx : Syntax) : Syntax :=
 private def flattenLists (xs : List (List α)) : List α :=
   xs.foldr List.append []
 
-private def mkTermList : List (TSyntax `term) → MacroM (TSyntax `term)
-  | [] => `([])
-  | x :: xs => do
-      let xs' ← mkTermList xs
-      `($x :: $xs')
+/-- The list of the given terms, written as a list literal rather than as nested `::`, so that a long
+block of rows elaborates without deep recursion. -/
+private def mkTermList (items : List (TSyntax `term)) : MacroM (TSyntax `term) :=
+  `([$(items.toArray),*])
 
 /-- Expand the shared type syntax for declaration quotations. -/
 partial def expandTypeExpr : TSyntax `langDefTypeExpr → MacroM (TSyntax `term)
@@ -589,7 +590,6 @@ private partial def expandPatternInfo (stx0 : TSyntax `langDefPattern) : MacroM 
   | `(langDefPattern| ($inner:langDefPattern)) => do
       let inner' ← expandPatternInfo inner
       pure (mkExpandedPattern inner'.term s!"({inner'.sourceText})")
-  | `(langDefPattern| (subst $body:langDefPattern $repl:langDefPattern))
   | `(langDefPattern| subst $body:langDefPattern $repl:langDefPattern) => do
       let body' ← expandPatternInfo body
       let repl' ← expandPatternInfo repl
@@ -692,14 +692,6 @@ private partial def expandPatternInfo (stx0 : TSyntax `langDefPattern) : MacroM 
       expandCollectionInfo .vec "[" "]" elems.getElems.toList
   | `(langDefPattern| #{ $elems:langDefPattern,* }) =>
       expandCollectionInfo .hashSet "#{" "}" elems.getElems.toList
-  | `(langDefPattern| ($ctor:ident $args:langDefPattern*)) => do
-      let argSyntax ← args.toList.mapM (fun arg => splitPrefixPatternArgs ⟨arg⟩)
-      let args' ← (flattenLists argSyntax).mapM expandPatternInfo
-      let argsTerm ← mkTermList (args'.map (·.term))
-      let ctorName := coreName ctor.getId
-      let sourceArgs := String.intercalate " " (args'.map (·.sourceText))
-      let term ← `(Pattern.apply $(mkStrTerm ctorName) $argsTerm)
-      pure (mkExpandedPattern term s!"({ctor.getId.toString} {sourceArgs})")
   | stx => do
       let args := stx.raw.getArgs
       match args.size with

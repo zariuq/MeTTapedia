@@ -174,6 +174,85 @@ import Mettapedia.Machines.TIsa.StoreInstructions.NativeWorldPublication
 import Mettapedia.Machines.TIsa.StoreInstructions.NativeFirstCollect
 import Mettapedia.Machines.TIsa.StoreInstructions.ObserverCandidateCover
 import Mettapedia.Machines.TIsa.StoreInstructions.NativeFundedWorld
+import Mettapedia.Machines.TIsa.StoreInstructions.ObserverTape
+import Mettapedia.Machines.TIsa.StoreInstructions.ObserverTapeExamples
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeEqualityObserver
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeMaskOutput
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverScratch
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverInstruction
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverStep
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverCode
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverTape
+import Mettapedia.Machines.TIsa.StoreInstructions.FiringObserverProgram
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePublicationInputs
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringObservation
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationFrame
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationHandoff
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservedWorld
+import Mettapedia.Machines.TIsa.StoreInstructions.FiringResolutionInput
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolvedWorldCode
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePublicationState
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolvedWorld
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationAgenda
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaEntrySeal
+import Mettapedia.Machines.TIsa.StoreInstructions.FiringPremiseTape
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseBytes
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicOpen
+import Mettapedia.Machines.TIsa.StoreInstructions.PackedPremiseTape
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseProgram
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterLiterals
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseStep
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringImage
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaBindingEntry
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseToResolve
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseInputs
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseInstruction
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccurrenceFrame
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePremisePlan
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseRun
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseSeed
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseHandoff
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseScriptRun
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringRun
+import Mettapedia.Machines.TIsa.StoreInstructions.IndexedPremisePostings
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingWindow
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingCursor
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingOpen
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingVisit
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingEnumeration
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedPremiseScan
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingMatch
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeCursorMatch
+import Mettapedia.Machines.TIsa.StoreInstructions.PostingChoiceFamilies
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeBacktrackArena
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingResume
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePortScope
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePortRebase
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeChoiceTrace
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePortLoop
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePortEnter
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedPlan
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedPlaced
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedMemory
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedSearch
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedSearchMeaning
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaFloor
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveLeaf
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiteralBlock
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeLeafReset
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolverFootprint
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolvedSearch
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeScheduledPublication
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeTellSuffix
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeTellContinuation
+import Mettapedia.Machines.TIsa.StoreInstructions.PackedSnapshotAppend
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeLeafObserver
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeAdmittedSearch
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardedPlan
+import Mettapedia.Machines.TIsa.StoreInstructions.NativePreparedEquations
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeScheduledFiring
+import Mettapedia.Machines.TIsa.StoreInstructions.NativeScheduledExecution
+import Mettapedia.Machines.TIsa.StoreInstructions.GroundSpecialization
 
 /-!
 # t-ISA with store instructions
@@ -500,5 +579,74 @@ namespace Mettapedia.Machines.TIsa.StoreInstructions
 #print axioms ObserverCandidateCover.pruned_scan
 #print axioms ObserverCandidateCover.source_collect
 #print axioms NativeFundedWorld.fetched
+#print axioms NativeResolvedWorld.fetched
+#print axioms FiringPremiseTape.information_exact
+#print axioms NativePremiseStep.selected
+#print axioms NativePremiseStep.told
+#print axioms NativePremiseToResolve.fetched
+#print axioms NativePremiseInputs.fetched_selection
+#print axioms NativePremiseInstruction.fetched_select
+#print axioms NativePremiseInstruction.fetched_tell
+#print axioms NativeFiringImage.Program.placed_of_emitted
+#print axioms NativePremiseRun.fetched
+#print axioms NativePremiseSeed.shape
+#print axioms NativePremiseScriptRun.fetched
+#print axioms NativeFiringRun.fetched
+#print axioms IndexedPremisePostings.candidates
+#print axioms NativePostingEnumeration.fetched
+#print axioms NativeIndexedPremiseScan.fetched
+#print axioms NativeCursorMatch.fetched
+#print axioms PostingChoiceFamilies.evaluated
+#print axioms NativePortScope.attempt
+#print axioms NativePortLoop.fetched
+#print axioms NativeNestedPlan.placed_of_emitted
+#print axioms NativeNestedPlan.placedTo_of_emitted
+#print axioms NativeNestedPlan.fetched
+#print axioms NativeNestedPlan.fetchedTo
+#print axioms NativeNestedPlan.Plan.observed_tip
+#print axioms NativeNestedPlan.Plan.solved_answers_perm
+#print axioms NativeBacktrackArena.Extends.read
+#print axioms NativeAgendaFloor.saved
+#print axioms NativeResolveLeaf.chains_at_observation
+#print axioms NativeResolveLeaf.fetched
+#print axioms NativeLiteralBlock.fetched_sequence
+#print axioms NativeLeafReset.fetched
+#print axioms NativeLeafReset.Workspace.reset_cost
+#print axioms NativeResolverFootprint.closing_keeps
+#print axioms NativeSolvedSearch.fetched
+#print axioms NativeNestedPlan.fetchedFiltered
+#print axioms NativeObservationEntry.route
+#print axioms NativeObservationEntry.routeBorrowed
+#print axioms NativeScheduledPublication.planned_exact
+#print axioms NativeScheduledPublication.fetched
+#print axioms NativeLeafObserver.probe_seed_aliases_live_prefix
+#print axioms NativeLeafObserver.separate_probe_seed
+#print axioms NativeLeafObserver.from_routed
+#print axioms NativeLeafObserver.Examples.equal_values_keep_both_collected_occurrences
+#print axioms NativeLeafObserver.Examples.a_successful_resolution_does_not_make_an_uncertain_count_certain
+#print axioms NativeAdmittedSearch.closing
+#print axioms NativeGuardedPlan.fetched
+#print axioms NativePreparedEquations.header_kept
+#print axioms NativePreparedEquations.fetched
+#print axioms NativeScheduledFiring.fetched
+#print axioms NativeScheduledExecution.fetched_planned
+#print axioms NativeScheduledExecution.fetched_no_batch
+#print axioms NativeScheduledExecution.fetched_no_space
+#print axioms Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Knowledge.both_admitted
+#print axioms Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Knowledge.both_refused_own
+#print axioms GroundSpecialization.symbolic_test_recovers_ground
+#print axioms GroundSpecialization.output_agrees
+#print axioms GroundSpecialization.Examples.a_repeated_ground_value_resolves
+#print axioms GroundSpecialization.Examples.conflicting_ground_values_fail_the_same_match
+#print axioms PackedSnapshotAppend.compiled
+#print axioms PackedSnapshotAppend.fits
+#print axioms PackedSnapshotAppend.Examples.two_mentions_append_two_records_without_copying_the_old_segment
+#print axioms PackedSnapshotAppend.Examples.new_equations_do_not_repair_an_invalid_old_root
+#print axioms NativeTellSuffix.fetched
+#print axioms NativeTellContinuation.prepend
+#print axioms PackedSymbolicKnowledge.Examples.retained_segments_are_not_deduplicated
+#print axioms PackedSymbolicKnowledge.Examples.omitted_segment_changes_a_batch
+#print axioms NativeNestedPlan.Examples.siblings_reuse_only_the_unclaimed_occurrence
+#print axioms NativeNestedPlan.Examples.the_same_atom_does_not_supply_two_takes
 
 end Mettapedia.Machines.TIsa.StoreInstructions

@@ -390,21 +390,15 @@ theorem exists_finals {base : BasePremiseEvaluator} {lang : LanguageDef}
               obtain ⟨other, otherMember, otherRelated⟩ :=
                 Classical.choose_spec (tails middle) middleRelated tail
               exact ⟨other, List.mem_flatMap.mpr ⟨middle, middleMember, otherMember⟩, otherRelated⟩
-  | @forAll collection parameter body premises _ ih =>
+  | @forAll collection parameter body premises _ _ _ ih =>
       intro presented start
-      have tails := fun middle =>
-        ih (fun premise member => presented premise (List.mem_cons_of_mem _ member)) middle
-      refine ⟨(base lang start (.forAll collection parameter body)).flatMap fun middle =>
-        Classical.choose (tails middle), fun related evidence => ?_⟩
+      have tails :=
+        ih (fun premise member => presented premise (List.mem_cons_of_mem _ member)) start
+      refine ⟨Classical.choose tails, fun related evidence => ?_⟩
       cases evidence with
       | cons head tail =>
           cases head with
-          | forAll answered =>
-              obtain ⟨middle, middleMember, middleRelated⟩ :=
-                respects _ (presented _ (List.mem_cons_self ..)) related _ answered
-              obtain ⟨other, otherMember, otherRelated⟩ :=
-                Classical.choose_spec (tails middle) middleRelated tail
-              exact ⟨other, List.mem_flatMap.mpr ⟨middle, middleMember, otherMember⟩, otherRelated⟩
+          | forAll _ _ => exact Classical.choose_spec tails related tail
 
 /-- **A rule whose left side reads its redex up to the static equivalence
 sends the redexes of one class to finitely many classes.** -/

@@ -10,9 +10,9 @@ asks about its instantiated source, and a quantified premise asks what its body 
 the collection. A premise evaluated against any stepper that agrees with another on these questions
 gives the same result (`premiseAtUsing_congr`).
 
-A table of answers is read as a stepper (`lookupTable`). For a fixed premise, evaluating it against a
-table is computable on codes in the table and the bindings (`premiseAtTable_computable`), when the
-relation environment is computable on codes.
+For a fixed premise, evaluating it against a table of answers read as a stepper (`lookupTable`) is
+computable on codes in the table and the bindings (`premiseAtTable_computable`), when the relation
+environment is computable on codes.
 -/
 
 set_option autoImplicit false
@@ -80,42 +80,16 @@ theorem forAll_computable : CodeComputable Witness.forAll :=
     show Nat.pair 3 (witnessListCode bodies) = _
     rw [witnessListCode_eq]
 
-/-! ## Collections and parameters -/
-
-/-- The elements of a closed collection. -/
-def collectionElements : Option Pattern → Option (List Pattern)
-  | some (.collection _ elements none) => some elements
-  | _ => none
-
-theorem collectionElements_computable : CodeComputable collectionElements := by
-  have onValue : CodeComputable₂ fun (_ : Option Pattern) (value : Pattern) =>
-      @Pattern.casesOn (fun _ => Option (List Pattern)) value (fun _ => none) (fun _ => none) (fun _ _ => none)
-        (fun _ _ => none) (fun _ _ _ => none) (fun _ _ => none)
-        (fun _ elements rest => Option.casesOn (motive := fun _ => Option (List Pattern)) rest (some elements)
-          fun _ => none) :=
-    (casesOn (pattern := fun input : Option Pattern × Pattern => input.2) snd (const none) (const none)
-      (const none) (const none) (const none) (const none)
-      (optionString_casesOn (snd.comp (snd.comp snd)) (option_some (fst.comp (snd.comp snd))) (const none))).of_eq
-      fun _ => rfl
-  refine (option_casesOn id (const none) onValue).of_eq fun option => ?_
-  rcases option with _ | ⟨_ | _ | _ | _ | _ | _ | ⟨_, _, _ | _⟩⟩ <;> rfl
-
-theorem bindParameter_computable (parameter : String) :
-    CodeComputable fun input : Bindings × Pattern => bindParameter input.1 parameter input.2 := by
-  have kept : CodeComputable fun input : Bindings × Pattern => input.1.filter (·.1 != parameter) :=
-    list_filter fst (CodeComputable.not (stringBEq.comp (pair (fst.comp snd) (const parameter))))
-  exact (list_cons (pair (const parameter) snd) kept).of_eq fun _ => rfl
-
 /-! ## The questions of a premise -/
 
 /-- **What a premise asks the step**: the instantiated source of a step premise, and what a quantified
-premise's body asks at each element of the collection. -/
+premise's body asks, at the body's binding sites, at each element of the collection. -/
 def questionsOf (sites : Pattern) : Bindings → Premise → List Pattern
   | bindings, .forAll collection parameter body =>
       match collectionElements (bindings.lookup collection) with
       | none => []
       | some elements => elements.flatMap fun element =>
-          questionsOf sites (bindParameter bindings parameter element) body
+          questionsOf (bodySites sites collection parameter) (bindParameter bindings parameter element) body
   | bindings, .congruence source target =>
       [applyBindingsScoped sites bindings (stepDepth sites (.congruence source target)) source]
   | bindings, .scopedStep step =>
@@ -156,7 +130,8 @@ theorem premiseAtUsing_forAll (recursive : Pattern → List (Witness × Pattern)
       Option.casesOn (motive := fun _ => List (Witness × Bindings)) (collectionElements (bindings.lookup collection))
         [] fun elements =>
           (elements.foldr (fun element rest =>
-              (premiseAtUsing relEnv language recursive sites (bindParameter bindings parameter element) body).flatMap
+              (premiseAtUsing relEnv language recursive (bodySites sites collection parameter)
+                (bindParameter bindings parameter element) body).flatMap
                 fun entry => rest.map (entry.1 :: ·)) [[]]).map fun bodies => (.forAll bodies, bindings) := by
   rw [premiseAtUsing.eq_1]
   rcases bindings.lookup collection with _ | ⟨_ | _ | _ | _ | _ | _ | ⟨_, _, _ | _⟩⟩ <;> rfl
@@ -199,74 +174,44 @@ theorem premiseAtUsing_congr (sites : Pattern) {recursive other : Pattern → Li
           congr 1
           refine foldr_congr_mem (fun (choices : List (Witness × Bindings)) rest =>
             choices.flatMap fun entry => rest.map (entry.1 :: ·)) [[]] elements fun element member => ?_
-          refine premiseAtUsing_congr sites body _ fun question asked => agree question ?_
+          refine premiseAtUsing_congr (bodySites sites collection parameter) body _
+            fun question asked => agree question ?_
           simp only [questionsOf, found, List.mem_flatMap]
           exact ⟨element, member, asked⟩
-
-/-! ## Tables of answers -/
-
-/-- Answers listed for terms. -/
-abbrev Table := List (Pattern × List (Witness × Pattern))
-
-/-- **A table read as a stepper**: the answers listed for a term, or none. -/
-def lookupTable (table : Table) (term : Pattern) : List (Witness × Pattern) :=
-  ((table.find? fun entry => entry.1 == term).map Prod.snd).getD []
-
-theorem lookupTable_computable : CodeComputable₂ lookupTable :=
-  (option_getD (option_map (list_find? fst (patternBEq.comp (pair (fst.comp snd) (snd.comp fst))))
-    (snd.comp snd)) (const [])).of_eq fun _ => rfl
-
-/-- A table listing a stepper's answers for some terms reads as the stepper at those terms. -/
-theorem lookupTable_zip (recursive : Pattern → List (Witness × Pattern)) (questions : List Pattern)
-    {question : Pattern} (asked : question ∈ questions) :
-    lookupTable (questions.zip (questions.map recursive)) question = recursive question := by
-  unfold lookupTable
-  cases found : (questions.zip (questions.map recursive)).find? fun entry => entry.1 == question with
-  | none =>
-      exfalso
-      have absent := List.find?_eq_none.mp found (question, recursive question)
-        (List.mem_iff_getElem.mpr (by
-          obtain ⟨index, bound, same⟩ := List.mem_iff_getElem.mp asked
-          exact ⟨index, by simpa using bound, by simp [same]⟩))
-      simp at absent
-  | some entry =>
-      have keyed := List.find?_some found
-      have member := List.mem_of_find?_eq_some found
-      obtain ⟨index, bound, same⟩ := List.mem_iff_getElem.mp member
-      have key : entry.1 = question := by simpa using keyed
-      simp only [Option.map_some, Option.getD_some]
-      rw [← same, ← key, ← same]
-      simp
 
 /-! ## Premises against a table -/
 
 theorem stepPremiseAt_computable (sites : Pattern) (depth : ℕ) (source target : Pattern) :
-    CodeComputable fun input : Table × Bindings => stepPremiseAt (lookupTable input.1) sites depth source target input.2 := by
-  have question : CodeComputable fun input : Table × Bindings => applyBindingsScoped sites input.2 depth source :=
+    CodeComputable fun input : Table (Witness × Pattern) × Bindings =>
+      stepPremiseAt (lookupTable input.1) sites depth source target input.2 := by
+  have question : CodeComputable fun input : Table (Witness × Pattern) × Bindings =>
+      applyBindingsScoped sites input.2 depth source :=
     applyBindingsScoped_computable.comp (pair (pair (const sites) (pair snd (const depth))) (const source))
-  have answers : CodeComputable fun input : Table × Bindings =>
+  have answers : CodeComputable fun input : Table (Witness × Pattern) × Bindings =>
       lookupTable input.1 (applyBindingsScoped sites input.2 depth source) :=
     lookupTable_computable.comp (pair fst question)
-  have witnessed : CodeComputable fun w : (((Table × Bindings) × (Witness × Pattern)) × Bindings) × Bindings =>
+  have witnessed : CodeComputable fun w : (((Table (Witness × Pattern) × Bindings) × (Witness × Pattern)) × Bindings) ×
+      Bindings =>
       ((Witness.premiseStep w.1.1.2.1 w.1.1.2.2 w.1.2 w.2 : Witness), w.2) :=
     pair (premiseStep_computable.comp (pair (fst.comp (snd.comp (fst.comp fst)))
       (pair (snd.comp (snd.comp (fst.comp fst))) (pair (snd.comp fst) snd)))) snd
-  have merged : CodeComputable₂ fun (z : ((Table × Bindings) × (Witness × Pattern))) (matched : Bindings) =>
+  have merged : CodeComputable₂ fun (z : ((Table (Witness × Pattern) × Bindings) × (Witness × Pattern)))
+      (matched : Bindings) =>
       (mergeBindings z.1.2 matched).map fun result => ((Witness.premiseStep z.2.1 z.2.2 matched result : Witness), result) :=
     option_map (mergeBindings_computable.comp (pair (snd.comp (fst.comp fst)) snd)) witnessed
-  have each : CodeComputable₂ fun (input : Table × Bindings) (entry : Witness × Pattern) =>
+  have each : CodeComputable₂ fun (input : Table (Witness × Pattern) × Bindings) (entry : Witness × Pattern) =>
       (matchPattern target entry.2).filterMap fun matched =>
         (mergeBindings input.2 matched).map fun result => ((Witness.premiseStep entry.1 entry.2 matched result : Witness), result) :=
     list_filterMap (matchPattern_computable.comp (pair (const target) (snd.comp snd))) merged
   exact (list_flatMap answers each).of_eq fun _ => rfl
 
-theorem tagBase_computable : CodeComputable₂ fun (_ : Table × Bindings) (result : Bindings) =>
+theorem tagBase_computable : CodeComputable₂ fun (_ : Table (Witness × Pattern) × Bindings) (result : Bindings) =>
     ((Witness.base result : Witness), result) :=
   pair (base_computable.comp snd) snd
 
 /-- **A fixed premise against a table is computable on codes** in the table and the bindings. -/
 theorem premiseAtTable_computable (relations : CodeComputable₂ relEnv.tuples) (sites : Pattern) :
-    ∀ premise : Premise, CodeComputable fun input : Table × Bindings =>
+    ∀ premise : Premise, CodeComputable fun input : Table (Witness × Pattern) × Bindings =>
       premiseAtUsing relEnv language (lookupTable input.1) sites input.2 premise
   | .freshness condition => by
       refine (list_map ((freshness_computable relEnv language condition).comp snd) tagBase_computable).of_eq
@@ -284,21 +229,24 @@ theorem premiseAtTable_computable (relations : CodeComputable₂ relEnv.tuples) 
       (stepPremiseAt_computable sites _ step.source step.target).of_eq fun input =>
         (premiseAtUsing_scopedStep relEnv language _ sites input.2 step).symm
   | .forAll collection parameter body => by
-      have inner := premiseAtTable_computable relations sites body
-      have elementsOf : CodeComputable fun input : Table × Bindings =>
+      have inner := premiseAtTable_computable relations (bodySites sites collection parameter) body
+      have elementsOf : CodeComputable fun input : Table (Witness × Pattern) × Bindings =>
           collectionElements (input.2.lookup collection) :=
         collectionElements_computable.comp (lookup_computable.comp (pair snd (const collection)))
-      have bodyAt : CodeComputable fun x : ((Table × Bindings) × List Pattern) × Pattern × List (List Witness) =>
-          premiseAtUsing relEnv language (lookupTable x.1.1.1) sites (bindParameter x.1.1.2 parameter x.2.1) body :=
+      have bodyAt : CodeComputable fun x : ((Table (Witness × Pattern) × Bindings) × List Pattern) × Pattern ×
+          List (List Witness) =>
+          premiseAtUsing relEnv language (lookupTable x.1.1.1) (bodySites sites collection parameter)
+            (bindParameter x.1.1.2 parameter x.2.1) body :=
         inner.comp (pair (fst.comp (fst.comp fst)) ((bindParameter_computable parameter).comp
           (pair (snd.comp (fst.comp fst)) (fst.comp snd))))
-      have extend : CodeComputable₂ fun (x : ((Table × Bindings) × List Pattern) × Pattern × List (List Witness))
+      have extend : CodeComputable₂ fun (x : ((Table (Witness × Pattern) × Bindings) × List Pattern) × Pattern ×
+          List (List Witness))
           (entry : Witness × Bindings) => x.2.2.map (entry.1 :: ·) :=
         list_map (snd.comp (snd.comp fst)) (list_cons (fst.comp (snd.comp fst)) snd)
-      have folded : CodeComputable₂ fun (input : Table × Bindings) (elements : List Pattern) =>
+      have folded : CodeComputable₂ fun (input : Table (Witness × Pattern) × Bindings) (elements : List Pattern) =>
           (elements.foldr (fun element rest =>
-              (premiseAtUsing relEnv language (lookupTable input.1) sites (bindParameter input.2 parameter element)
-                body).flatMap fun entry => rest.map (entry.1 :: ·)) [[]]).map
+              (premiseAtUsing relEnv language (lookupTable input.1) (bodySites sites collection parameter)
+                (bindParameter input.2 parameter element) body).flatMap fun entry => rest.map (entry.1 :: ·)) [[]]).map
             fun bodies => ((Witness.forAll bodies : Witness), input.2) :=
         list_map (list_foldr snd (const [[]]) (list_flatMap bodyAt extend))
           (pair (forAll_computable.comp snd) (snd.comp (fst.comp fst)))

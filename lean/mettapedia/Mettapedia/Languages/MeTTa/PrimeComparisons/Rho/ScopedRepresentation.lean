@@ -15,7 +15,13 @@ import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniversePr
 /-!
 # Optional declared-calculus representation of scoped rho syntax
 
-This is a structural encoding of the complete intrinsic rho binding syntax.
+This is a structural encoding of the complete intrinsic rho binding syntax
+(Meredith & Radestock 2005, *A Reflective Higher-Order Calculus*, ENTCS 141(5), 49–67)
+over multi-sorted binding signatures (Fiore, Plotkin & Turi 1999, *Abstract Syntax and
+Variable Binding*, LICS 1999) into a declared logical-framework presentation with native
+binders (Harper, Honsell & Plotkin 1993, *A Framework for Defining Logics*, JACM 40(1),
+143–184; Pfenning & Elliott 1988, *Higher-Order Abstract Syntax*, PLDI 1988).
+
 Source variables become native variables and the input continuation becomes a
 native lambda. The six rho constructors have distinct declared constant names
 and explicit application spines. Object-level rho quotation is one of those
@@ -23,9 +29,10 @@ constructors, not the native interpreter-staging quotation operation.
 
 The raw staged comparison preserves renaming and substitution and admits
 sorted readback. A separate concrete declaration package installs the source
-sorts and constructor types in the cumulative native calculus. Directed parallel execution and the declared structural observer are compared
-independently with the original scoped source judgments on the full image.
-They do not change an ambient native kernel's conversion policy.
+sorts and constructor types in the cumulative native calculus. Directed parallel
+execution and the declared structural observer are compared independently with
+the original scoped source judgments on the full image. They do not change an
+ambient native kernel's conversion policy.
 -/
 
 set_option autoImplicit false
@@ -73,28 +80,24 @@ theorem encodeRen_at_variable : ∀ {Γ Δ : Ctx sig} (action : Ren sig Γ Δ)
   | _, _, action, _, .succ v =>
       encodeRen_at_variable (fun t w => action t (.succ w)) v
 
-theorem encodeRen_weaken {Γ : Ctx sig} {s : Srt} :
-    encodeRen (fun _ v => Var.succ v : Ren sig Γ (s :: Γ)) = nativeWk := by
+private theorem fin_ext_of_var {Γ : Ctx sig} {α : Type _} {f g : Fin Γ.length → α}
+    (h : ∀ {s : Srt} (v : Var Γ s), f (varIdx (S := sig) v) = g (varIdx (S := sig) v)) :
+    f = g := by
   funext index
-  have positionLaw := encodeRen_at_variable
-    (fun _ v => Var.succ v : Ren sig Γ (s :: Γ)) (varOfIdx (S := sig) Γ index)
-  simpa only [varIdx, varIdx_varOfIdx, nativeWk] using positionLaw
+  simpa only [varIdx_varOfIdx (S := sig) Γ index] using h (varOfIdx (S := sig) Γ index)
+
+theorem encodeRen_weaken {Γ : Ctx sig} {s : Srt} :
+    encodeRen (fun _ v => Var.succ v : Ren sig Γ (s :: Γ)) = nativeWk :=
+  fin_ext_of_var fun v => by
+    simpa only [varIdx, nativeWk] using encodeRen_at_variable (fun _ w => Var.succ w : Ren sig Γ (s :: Γ)) v
 
 theorem encodeRen_lift {Γ Δ : Ctx sig} (action : Ren sig Γ Δ) (bound : Srt) :
-    encodeRen (liftRen action [bound]) = nativeLiftRen (encodeRen action) := by
-  funext index
-  have positionLaw : ∀ {s : Srt} (v : Var (bound :: Γ) s),
-      encodeRen (liftRen action [bound]) (varIdx (S := sig) v) =
-        nativeLiftRen (encodeRen action) (varIdx (S := sig) v) := by
-    intro s v
-    cases v with
-    | zero => rfl
-    | succ v =>
-        rw [encodeRen_at_variable (liftRen action [bound]) (Var.succ v)]
+    encodeRen (liftRen action [bound]) = nativeLiftRen (encodeRen action) :=
+  fin_ext_of_var fun
+    | .zero => rfl
+    | .succ v => by
+        rw [encodeRen_at_variable (liftRen action [bound]) (.succ v)]
         simp only [liftRen, varIdx, nativeLiftRen, Fin.cases_succ, encodeRen_at_variable]
-  have result := positionLaw (varOfIdx (S := sig) (bound :: Γ) index)
-  rw [varIdx_varOfIdx (S := sig) (bound :: Γ) index] at result
-  exact result
 
 /-- The complete source renaming commutes with the native action, including
 the binder extension on every input continuation. -/
@@ -116,11 +119,9 @@ theorem encode_rename : ∀ {Γ Δ : Ctx sig} {s : Srt} (action : Ren sig Γ Δ)
       rw [encode_rename action n stage, ← encodeRen_lift action Srt.nm,
         encode_rename (liftRen action [Srt.nm]) p stage]
   | _, _, _, action, .op .quo (.cons p .nil), stage => by
-      simp only [encode, nativeRename, rename, renameArgs,
-        encode_rename action p stage, liftRen]
+      simp only [encode, nativeRename, rename, renameArgs, encode_rename action p stage, liftRen]
   | _, _, _, action, .op .drp (.cons n .nil), stage => by
-      simp only [encode, nativeRename, rename, renameArgs,
-        encode_rename action n stage, liftRen]
+      simp only [encode, nativeRename, rename, renameArgs, encode_rename action n stage, liftRen]
 
 /-- Encode every source substitution image at its actual native stage. -/
 def encodeSub : {Γ Δ : Ctx sig} → Sub sig Γ Δ → NativeSub Γ.length Δ.length
@@ -138,24 +139,15 @@ theorem encodeSub_at_variable : ∀ {Γ Δ : Ctx sig} (action : Sub sig Γ Δ)
 
 theorem encodeSub_lift {Γ Δ : Ctx sig} (action : Sub sig Γ Δ) (bound : Srt) :
     encodeSub (liftSub action [bound]) = nativeLiftSub (encodeSub action) := by
-  funext stage index
-  have positionLaw : ∀ {s : Srt} (v : Var (bound :: Γ) s),
-      encodeSub (liftSub action [bound]) stage (varIdx (S := sig) v) =
-        nativeLiftSub (encodeSub action) stage (varIdx (S := sig) v) := by
-    intro s v
-    cases v with
-    | zero => rfl
-    | succ v =>
-        rw [encodeSub_at_variable (liftSub action [bound]) stage (Var.succ v)]
-        change encode stage (weaken (t := bound) (action s v)) =
+  funext stage
+  exact fin_ext_of_var fun
+    | .zero => rfl
+    | .succ v => by
+        rw [encodeSub_at_variable (liftSub action [bound]) stage (.succ v)]
+        change encode stage (weaken (t := bound) (action _ v)) =
           nativeRename nativeWk (encodeSub action stage (varIdx (S := sig) v))
-        rw [encodeSub_at_variable]
-        have renamed := encode_rename
-          (fun _ w => Var.succ w : Ren sig Δ (bound :: Δ)) (action s v) stage
-        simpa only [encodeRen_weaken, weaken] using renamed.symm
-  have result := positionLaw (varOfIdx (S := sig) (bound :: Γ) index)
-  rw [varIdx_varOfIdx (S := sig) (bound :: Γ) index] at result
-  exact result
+        rw [encodeSub_at_variable, ← encodeRen_weaken (s := bound), encode_rename]
+        rfl
 
 /-- Simultaneous source substitution and native substitution agree on every
 sorted term and every context change, without sealing object quotation. -/
@@ -227,41 +219,29 @@ under object quotation and arbitrary input nesting. -/
 theorem decode_encode : ∀ {context : Ctx sig} {sort : Srt}
     (term : Term sig context sort) (stage : Nat),
     decode context sort (encode stage term) = some term
-  | _, sort, .var position, _ => by
+  | _, sort, .var _, _ => by
       cases sort <;> simp only [decode, encode,
         Mettapedia.OSLF.Binding.RhoIntrinsicReadback.variableAt_index, Option.map_some]
   | _, _, .op .nil .nil, _ => by simp [decode, encode]
-  | context, _, .op .par (.cons p (.cons q .nil)), stage => by
-      have first := decode_encode p stage
-      have second := decode_encode q stage
-      simp only [List.nil_append] at first second
+  | _, _, .op .par (.cons p (.cons q .nil)), stage => by
+      have hp := decode_encode p stage; have hq := decode_encode q stage
+      simp only [List.nil_append] at hp hq
+      rw [encode, decode.eq_def]; simp only [↓reduceIte, hp, hq]; rfl
+  | _, _, .op .out (.cons n (.cons p .nil)), stage => by
+      have hn := decode_encode n stage; have hp := decode_encode p stage
+      simp only [List.nil_append] at hn hp
+      rw [encode, decode.eq_def]; simp only [outputName, parallelName, ↓reduceIte, hn, hp]; rfl
+  | _, _, .op .inp (.cons n (.cons p .nil)), stage => by
+      have hn := decode_encode n stage; have hp := decode_encode p stage
+      simp only [List.nil_append, List.cons_append] at hn hp
       rw [encode, decode.eq_def]
-      simp only [↓reduceIte, first, second]
-      rfl
-  | context, _, .op .out (.cons n (.cons p .nil)), stage => by
-      have first := decode_encode n stage
-      have second := decode_encode p stage
-      simp only [List.nil_append] at first second
-      rw [encode, decode.eq_def]
-      simp only [↓reduceIte, first, second]
-      rfl
-  | context, _, .op .inp (.cons n (.cons p .nil)), stage => by
-      have first := decode_encode n stage
-      have second := decode_encode p stage
-      simp only [List.nil_append, List.cons_append] at first second
-      rw [encode, decode.eq_def]
-      simp only [↓reduceIte, first, second]
-      rfl
-  | context, _, .op .quo (.cons p .nil), stage => by
-      have child := decode_encode p stage
-      simp only [List.nil_append] at child
-      rw [encode, decode.eq_def]
-      simp only [↓reduceIte, child, Option.map_some]
-  | context, _, .op .drp (.cons n .nil), stage => by
-      have child := decode_encode n stage
-      simp only [List.nil_append] at child
-      rw [encode, decode.eq_def]
-      simp only [↓reduceIte, child, Option.map_some]
+      simp only [inputName, parallelName, outputName, ↓reduceIte, hn, hp]; rfl
+  | _, _, .op .quo (.cons p .nil), stage => by
+      have hp := decode_encode p stage; simp only [List.nil_append] at hp
+      rw [encode, decode.eq_def]; simp only [↓reduceIte, hp, Option.map_some]
+  | _, _, .op .drp (.cons n .nil), stage => by
+      have hn := decode_encode n stage; simp only [List.nil_append] at hn
+      rw [encode, decode.eq_def]; simp only [↓reduceIte, hn, Option.map_some]
 
 /-- The scoped native encoding retains every source constructor and binder,
 not just the source equation class. -/
@@ -446,51 +426,37 @@ under object quotation and arbitrary input nesting. -/
 theorem readback_encode : ∀ {context : Ctx sig} {sort : Srt}
     (term : Term sig context sort),
     readback context sort (BindingSignatureEmbedding.encode names term) = some term
-  | _, sort, .var position => by
+  | _, sort, .var _ => by
       cases sort <;> simp only [readback, BindingSignatureEmbedding.encode,
         Mettapedia.OSLF.Binding.RhoIntrinsicReadback.variableAt_index, Option.map_some]
   | _, _, .op .nil .nil => by simp [readback, BindingSignatureEmbedding.encode, BindingSignatureEmbedding.applyArguments, names]
-  | context, _, .op .par (.cons p (.cons q .nil)) => by
-      have first := readback_encode p
-      have second := readback_encode q
-      simp only [List.nil_append] at first second
-      simp only [BindingSignatureEmbedding.encode, BindingSignatureEmbedding.applyArguments,
-        BindingSignatureEmbedding.abstract, names] at *
+  | _, _, .op .par (.cons p (.cons q .nil)) => by
+      have hp := readback_encode p; have hq := readback_encode q
+      simp only [List.nil_append] at hp hq
+      change readback _ .pr (.app (.app (.const parallelName) (BindingSignatureEmbedding.encode names p))
+        (BindingSignatureEmbedding.encode names q)) = _
+      rw [readback.eq_def]; simp only [↓reduceIte, hp, hq]; rfl
+  | _, _, .op .out (.cons n (.cons p .nil)) => by
+      have hn := readback_encode n; have hp := readback_encode p
+      simp only [List.nil_append] at hn hp
+      change readback _ .pr (.app (.app (.const outputName) (BindingSignatureEmbedding.encode names n))
+        (BindingSignatureEmbedding.encode names p)) = _
+      rw [readback.eq_def]; simp only [outputName, parallelName, ↓reduceIte, hn, hp]; rfl
+  | _, _, .op .inp (.cons n (.cons p .nil)) => by
+      have hn := readback_encode n; have hp := readback_encode p
+      simp only [List.nil_append, List.cons_append] at hn hp
+      change readback _ .pr (.app (.app (.const inputName) (BindingSignatureEmbedding.encode names n))
+        (.lam (BindingSignatureEmbedding.encode names p))) = _
       rw [readback.eq_def]
-      simp only [↓reduceIte, first, second]
-      rfl
-  | context, _, .op .out (.cons n (.cons p .nil)) => by
-      have first := readback_encode n
-      have second := readback_encode p
-      simp only [List.nil_append] at first second
-      simp only [BindingSignatureEmbedding.encode, BindingSignatureEmbedding.applyArguments,
-        BindingSignatureEmbedding.abstract, names] at *
-      rw [readback.eq_def]
-      simp only [↓reduceIte, first, second]
-      rfl
-  | context, _, .op .inp (.cons n (.cons p .nil)) => by
-      have first := readback_encode n
-      have second := readback_encode p
-      simp only [List.nil_append, List.cons_append] at first second
-      simp only [BindingSignatureEmbedding.encode, BindingSignatureEmbedding.applyArguments,
-        BindingSignatureEmbedding.abstract, names] at *
-      rw [readback.eq_def]
-      simp only [↓reduceIte, first, second]
-      rfl
-  | context, _, .op .quo (.cons p .nil) => by
-      have child := readback_encode p
-      simp only [List.nil_append] at child
-      simp only [BindingSignatureEmbedding.encode, BindingSignatureEmbedding.applyArguments,
-        BindingSignatureEmbedding.abstract, names] at *
-      rw [readback.eq_def]
-      simp only [↓reduceIte, child, Option.map_some]
-  | context, _, .op .drp (.cons n .nil) => by
-      have child := readback_encode n
-      simp only [List.nil_append] at child
-      simp only [BindingSignatureEmbedding.encode, BindingSignatureEmbedding.applyArguments,
-        BindingSignatureEmbedding.abstract, names] at *
-      rw [readback.eq_def]
-      simp only [↓reduceIte, child, Option.map_some]
+      simp only [inputName, parallelName, outputName, ↓reduceIte, hn, hp]; rfl
+  | _, _, .op .quo (.cons p .nil) => by
+      have hp := readback_encode p; simp only [List.nil_append] at hp
+      change readback _ .nm (.app (.const quoteName) (BindingSignatureEmbedding.encode names p)) = _
+      rw [readback.eq_def]; simp only [↓reduceIte, hp, Option.map_some]
+  | _, _, .op .drp (.cons n .nil) => by
+      have hn := readback_encode n; simp only [List.nil_append] at hn
+      change readback _ .pr (.app (.const dropName) (BindingSignatureEmbedding.encode names n)) = _
+      rw [readback.eq_def]; simp only [↓reduceIte, hn, Option.map_some]
 
 /-- The scoped native encoding retains every source constructor and binder,
 not just the source equation class. -/
@@ -556,95 +522,81 @@ abbrev E {context : Mettapedia.OSLF.Binding.Ctx sig} {sort : Srt}
     (term : Mettapedia.OSLF.Binding.Term sig context sort) : Presentation.Tm Tower.Head context.length :=
   BindingSignatureEmbedding.encode names term
 
+private theorem encode_par {context : Ctx sig} (p q : Term sig context .pr) :
+    E (.op Op.par (.cons p (.cons q .nil))) = .app (.app (.const parallelName) (E p)) (E q) := rfl
+
+private theorem encode_out {context : Ctx sig} (n : Term sig context .nm) (p : Term sig context .pr) :
+    E (.op Op.out (.cons n (.cons p .nil))) = .app (.app (.const outputName) (E n)) (E p) := rfl
+
+private theorem encode_inp {context : Ctx sig} (n : Term sig context .nm) (p : Term sig (.nm :: context) .pr) :
+    E (.op Op.inp (.cons n (.cons p .nil))) = .app (.app (.const inputName) (E n)) (.lam (E p)) := rfl
+
+private theorem encode_drp {context : Ctx sig} (n : Term sig context .nm) :
+    E (.op Op.drp (.cons n .nil)) = .app (.const dropName) (E n) := rfl
+
+private theorem encode_quo {context : Ctx sig} (p : Term sig context .pr) :
+    E (.op Op.quo (.cons p .nil)) = .app (.const quoteName) (E p) := rfl
+
 theorem parallel_shape {context : Mettapedia.OSLF.Binding.Ctx sig}
-    (left right : Presentation.Tm Tower.Head context.length) :
-    (term : Mettapedia.OSLF.Binding.Term sig context Srt.pr) →
-      E term = .app (.app (.const parallelName) left) right →
-      ∃ first second, term = .op Op.par (.cons first (.cons second .nil)) ∧
-        E first = left ∧ E second = right
-  | .var _, same => by cases same
-  | .op .nil .nil, same => by cases same
-  | .op .par (.cons first (.cons second .nil)), same => by
-      refine ⟨first, second, rfl, ?_⟩
-      simpa only [E, BindingSignatureEmbedding.encode, BindingSignatureEmbedding.applyArguments,
-        BindingSignatureEmbedding.abstract, names, Presentation.Tm.app.injEq, true_and] using same
-  | .op .out (.cons _ (.cons _ .nil)), same => by
-      simp [E, BindingSignatureEmbedding.encode, BindingSignatureEmbedding.applyArguments,
-        BindingSignatureEmbedding.abstract, names, parallelName, outputName] at same
-  | .op .inp (.cons _ (.cons _ .nil)), same => by
-      simp [E, BindingSignatureEmbedding.encode, BindingSignatureEmbedding.applyArguments,
-        BindingSignatureEmbedding.abstract, names, parallelName, inputName] at same
-  | .op .drp (.cons _ .nil), same => by cases same
+    (left right : Presentation.Tm Tower.Head context.length)
+    (term : Mettapedia.OSLF.Binding.Term sig context Srt.pr)
+    (same : E term = .app (.app (.const parallelName) left) right) :
+    ∃ first second, term = .op Op.par (.cons first (.cons second .nil)) ∧
+      E first = left ∧ E second = right := by
+  have h := (congrArg (readback context .pr) same).symm.trans (readback_encode term)
+  rw [readback.eq_def] at h
+  simp only [↓reduceIte, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at h
+  obtain ⟨first, _, second, _, rfl⟩ := h
+  exact ⟨first, second, rfl, by simpa only [encode_par, Presentation.Tm.app.injEq, true_and] using same⟩
+
 theorem output_shape {context : Mettapedia.OSLF.Binding.Ctx sig}
-    (channel payload : Presentation.Tm Tower.Head context.length) :
-    (term : Mettapedia.OSLF.Binding.Term sig context Srt.pr) →
-      E term = .app (.app (.const outputName) channel) payload →
-      ∃ name body, term = .op Op.out (.cons name (.cons body .nil)) ∧ E name = channel ∧ E body = payload
-  | .var _, same => by
-      cases same
-  | .op .nil .nil, same => by
-      cases same
-  | .op .par (.cons first (.cons second .nil)), same => by
-      simp [E, BindingSignatureEmbedding.encode, BindingSignatureEmbedding.applyArguments, BindingSignatureEmbedding.abstract, names, parallelName, outputName, inputName, dropName, zeroName, quoteName] at same
-  | .op .out (.cons channel (.cons payload .nil)), same => by
-      refine ⟨channel, payload, rfl, ?_⟩
-      simpa only [E, BindingSignatureEmbedding.encode, BindingSignatureEmbedding.applyArguments,
-        BindingSignatureEmbedding.abstract, names, Presentation.Tm.app.injEq, true_and] using same
-  | .op .inp (.cons channel (.cons body .nil)), same => by
-      simp [E, BindingSignatureEmbedding.encode, BindingSignatureEmbedding.applyArguments, BindingSignatureEmbedding.abstract, names, parallelName, outputName, inputName, dropName, zeroName, quoteName] at same
-  | .op .drp (.cons name .nil), same => by
-      cases same
+    (channel payload : Presentation.Tm Tower.Head context.length)
+    (term : Mettapedia.OSLF.Binding.Term sig context Srt.pr)
+    (same : E term = .app (.app (.const outputName) channel) payload) :
+    ∃ name body, term = .op Op.out (.cons name (.cons body .nil)) ∧ E name = channel ∧ E body = payload := by
+  have h := (congrArg (readback context .pr) same).symm.trans (readback_encode term)
+  rw [readback.eq_def] at h
+  simp only [outputName, parallelName, ↓reduceIte] at h
+  cases hc : readback context .nm channel <;> simp [hc] at h
+  cases hp : readback context .pr payload <;> simp [hp] at h
+  subst h
+  exact ⟨_, _, rfl, by simpa only [encode_out, Presentation.Tm.app.injEq, true_and] using same⟩
 
 theorem input_shape {context : Mettapedia.OSLF.Binding.Ctx sig}
-    (channel : Presentation.Tm Tower.Head context.length) (body : Presentation.Tm Tower.Head (context.length+1)) :
-    (term : Mettapedia.OSLF.Binding.Term sig context Srt.pr) →
-      E term = .app (.app (.const inputName) channel) (.lam body) →
-      ∃ name continuation, term = .op Op.inp (.cons name (.cons continuation .nil)) ∧ E name = channel ∧ E continuation = body
-  | .var _, same => by
-      cases same
-  | .op .nil .nil, same => by
-      cases same
-  | .op .par (.cons first (.cons second .nil)), same => by
-      simp [E, BindingSignatureEmbedding.encode, BindingSignatureEmbedding.applyArguments, BindingSignatureEmbedding.abstract, names, parallelName, outputName, inputName, dropName, zeroName, quoteName] at same
-  | .op .out (.cons channel (.cons payload .nil)), same => by
-      simp [E, BindingSignatureEmbedding.encode, BindingSignatureEmbedding.applyArguments, BindingSignatureEmbedding.abstract, names, parallelName, outputName, inputName, dropName, zeroName, quoteName] at same
-  | .op .inp (.cons channel (.cons body .nil)), same => by
-      refine ⟨channel, body, rfl, ?_⟩
-      simpa only [E, BindingSignatureEmbedding.encode, BindingSignatureEmbedding.applyArguments,
-        BindingSignatureEmbedding.abstract, names, Presentation.Tm.app.injEq, Presentation.Tm.lam.injEq, true_and] using same
-  | .op .drp (.cons name .nil), same => by
-      cases same
+    (channel : Presentation.Tm Tower.Head context.length) (body : Presentation.Tm Tower.Head (context.length+1))
+    (term : Mettapedia.OSLF.Binding.Term sig context Srt.pr)
+    (same : E term = .app (.app (.const inputName) channel) (.lam body)) :
+    ∃ name continuation, term = .op Op.inp (.cons name (.cons continuation .nil)) ∧ E name = channel ∧ E continuation = body := by
+  have h := (congrArg (readback context .pr) same).symm.trans (readback_encode term)
+  rw [readback.eq_def] at h
+  simp only [inputName, parallelName, outputName, ↓reduceIte] at h
+  cases hc : readback context .nm channel <;> simp [hc] at h
+  cases hb : readback (.nm :: context) .pr body <;> simp [hb] at h
+  subst h
+  exact ⟨_, _, rfl, by
+    simpa only [encode_inp, Presentation.Tm.app.injEq, Presentation.Tm.lam.injEq, true_and] using same⟩
 
 theorem drop_shape {context : Mettapedia.OSLF.Binding.Ctx sig}
-    (name : Presentation.Tm Tower.Head context.length) :
-    (term : Mettapedia.OSLF.Binding.Term sig context Srt.pr) →
-      E term = .app (.const dropName) name →
-      ∃ sourceName, term = .op Op.drp (.cons sourceName .nil) ∧ E sourceName = name
-  | .var _, same => by
-      cases same
-  | .op .nil .nil, same => by
-      cases same
-  | .op .par (.cons first (.cons second .nil)), same => by
-      cases same
-  | .op .out (.cons channel (.cons payload .nil)), same => by
-      cases same
-  | .op .inp (.cons channel (.cons body .nil)), same => by
-      cases same
-  | .op .drp (.cons name .nil), same => by
-      refine ⟨name, rfl, ?_⟩
-      simpa only [E, BindingSignatureEmbedding.encode, BindingSignatureEmbedding.applyArguments,
-        BindingSignatureEmbedding.abstract, names, Presentation.Tm.app.injEq, true_and] using same
+    (name : Presentation.Tm Tower.Head context.length)
+    (term : Mettapedia.OSLF.Binding.Term sig context Srt.pr)
+    (same : E term = .app (.const dropName) name) :
+    ∃ sourceName, term = .op Op.drp (.cons sourceName .nil) ∧ E sourceName = name := by
+  have h := (congrArg (readback context .pr) same).symm.trans (readback_encode term)
+  rw [readback.eq_def] at h
+  simp only [↓reduceIte, Option.map_eq_some_iff] at h
+  obtain ⟨sourceName, _, rfl⟩ := h
+  exact ⟨sourceName, rfl, by simpa only [encode_drp, Presentation.Tm.app.injEq, true_and] using same⟩
 
 theorem quote_shape {context : Mettapedia.OSLF.Binding.Ctx sig}
-    (payload : Presentation.Tm Tower.Head context.length) :
-    (term : Mettapedia.OSLF.Binding.Term sig context Srt.nm) →
-      E term = .app (.const quoteName) payload →
-      ∃ sourcePayload, term = .op Op.quo (.cons sourcePayload .nil) ∧ E sourcePayload = payload
-  | .var _, same => by cases same
-  | .op .quo (.cons body .nil), same => by
-      refine ⟨body, rfl, ?_⟩
-      simpa only [E, BindingSignatureEmbedding.encode, BindingSignatureEmbedding.applyArguments,
-        BindingSignatureEmbedding.abstract, names, Presentation.Tm.app.injEq, true_and] using same
+    (payload : Presentation.Tm Tower.Head context.length)
+    (term : Mettapedia.OSLF.Binding.Term sig context Srt.nm)
+    (same : E term = .app (.const quoteName) payload) :
+    ∃ sourcePayload, term = .op Op.quo (.cons sourcePayload .nil) ∧ E sourcePayload = payload := by
+  have h := (congrArg (readback context .nm) same).symm.trans (readback_encode term)
+  rw [readback.eq_def] at h
+  simp only [↓reduceIte, Option.map_eq_some_iff] at h
+  obtain ⟨sourcePayload, _, rfl⟩ := h
+  exact ⟨sourcePayload, rfl, by simpa only [encode_quo, Presentation.Tm.app.injEq, true_and] using same⟩
 
 end Inversion
 namespace Operations
@@ -1153,118 +1105,74 @@ open Mettapedia.OSLF.Binding.RhoEquationConstructorControls (parallel_null_equat
 private theorem reads_comm {context : Ctx sig} (first second : NativeTerm context.length) :
     Reads context .pr (parallel first second) (parallel second first) := by
   intro source same
-  obtain ⟨p, q, rfl, firstRead, secondRead⟩ := Inversion.parallel_shape first second source same
-  refine ⟨.op Op.par (.cons q (.cons p .nil)), ?_, parallel_commutes p q⟩
-  change parallel (Inversion.E q) (Inversion.E p) = parallel second first
-  rw [firstRead, secondRead]
+  obtain ⟨p, q, rfl, h1, h2⟩ := Inversion.parallel_shape first second source same
+  exact ⟨.op Op.par (.cons q (.cons p .nil)), congrArg₂ parallel h2 h1, parallel_commutes p q⟩
 
 private theorem reads_assoc_forward {context : Ctx sig} (first second third : NativeTerm context.length) :
     Reads context .pr (parallel (parallel first second) third) (parallel first (parallel second third)) := by
   intro source same
-  obtain ⟨pq, r, rfl, pairRead, thirdRead⟩ := Inversion.parallel_shape (parallel first second) third source same
-  obtain ⟨p, q, rfl, firstRead, secondRead⟩ := Inversion.parallel_shape first second pq pairRead
-  refine ⟨.op Op.par (.cons p (.cons (.op Op.par (.cons q (.cons r .nil))) .nil)), ?_,
+  obtain ⟨pq, r, rfl, hpq, h3⟩ := Inversion.parallel_shape (parallel first second) third source same
+  obtain ⟨p, q, rfl, h1, h2⟩ := Inversion.parallel_shape first second pq hpq
+  exact ⟨.op Op.par (.cons p (.cons (.op Op.par (.cons q (.cons r .nil))) .nil)),
+    congrArg₂ parallel h1 (congrArg₂ parallel h2 h3),
     Mettapedia.OSLF.Binding.RhoIntrinsicReadback.parallel_associates_raw p q r⟩
-  change parallel (Inversion.E p) (parallel (Inversion.E q) (Inversion.E r)) = _
-  rw [firstRead, secondRead, thirdRead]
 
 private theorem reads_assoc_backward {context : Ctx sig} (first second third : NativeTerm context.length) :
     Reads context .pr (parallel first (parallel second third)) (parallel (parallel first second) third) := by
   intro source same
-  obtain ⟨p, qr, rfl, firstRead, pairRead⟩ := Inversion.parallel_shape first (parallel second third) source same
-  obtain ⟨q, r, rfl, secondRead, thirdRead⟩ := Inversion.parallel_shape second third qr pairRead
-  refine ⟨.op Op.par (.cons (.op Op.par (.cons p (.cons q .nil))) (.cons r .nil)), ?_,
+  obtain ⟨p, qr, rfl, h1, hqr⟩ := Inversion.parallel_shape first (parallel second third) source same
+  obtain ⟨q, r, rfl, h2, h3⟩ := Inversion.parallel_shape second third qr hqr
+  exact ⟨.op Op.par (.cons (.op Op.par (.cons p (.cons q .nil))) (.cons r .nil)),
+    congrArg₂ parallel (congrArg₂ parallel h1 h2) h3,
     (Mettapedia.OSLF.Binding.RhoIntrinsicReadback.parallel_associates_raw p q r).symm⟩
-  change parallel (parallel (Inversion.E p) (Inversion.E q)) (Inversion.E r) = _
-  rw [firstRead, secondRead, thirdRead]
 
-private theorem reads_unit_forward {context : Ctx sig} (term : NativeTerm context.length) :
-    Reads context .pr (parallel term (.const zeroName)) term := by
-  intro source same
-  obtain ⟨p, q, rfl, processRead, zeroRead⟩ := Inversion.parallel_shape term (.const zeroName) source same
-  have sourceZero : q = (.op Op.nil .nil : Term sig context Srt.pr) := by
-    apply declared_encode_injective
-    exact zeroRead
-  subst q
-  exact ⟨p, processRead, parallel_null_equation p⟩
+private theorem reads_unit {context : Ctx sig} (term : NativeTerm context.length) :
+    Reads context .pr (parallel term (.const zeroName)) term ∧
+      Reads context .pr term (parallel term (.const zeroName)) :=
+  ⟨fun source same => by
+    obtain ⟨p, q, rfl, hp, h0⟩ := Inversion.parallel_shape term (.const zeroName) source same
+    have : q = .op Op.nil .nil := declared_encode_injective h0
+    subst q; exact ⟨p, hp, parallel_null_equation p⟩,
+   fun source same => ⟨.op Op.par (.cons source (.cons (.op Op.nil .nil) .nil)),
+    congrArg (parallel · (.const zeroName)) same, (parallel_null_equation source).symm⟩⟩
 
-private theorem reads_unit_backward {context : Ctx sig} (term : NativeTerm context.length) :
-    Reads context .pr term (parallel term (.const zeroName)) := by
-  intro source same
-  refine ⟨.op Op.par (.cons source (.cons (.op Op.nil .nil) .nil)), ?_,
-    (parallel_null_equation source).symm⟩
-  change parallel (Inversion.E source) (.const zeroName) = _
-  rw [same]
+private theorem reads_eta {context : Ctx sig} (term : NativeTerm context.length) :
+    Reads context .nm (quote (drop term)) term ∧ Reads context .nm term (quote (drop term)) :=
+  ⟨fun source same => by
+    obtain ⟨p, rfl, hd⟩ := Inversion.quote_shape (drop term) source same
+    obtain ⟨n, rfl, hn⟩ := Inversion.drop_shape term p hd
+    exact ⟨n, hn, quote_drop_raw n⟩,
+   fun source same => ⟨.op Op.quo (.cons (.op Op.drp (.cons source .nil)) .nil),
+    congrArg (fun x => Operations.quote (Operations.drop x)) same, (quote_drop_raw source).symm⟩⟩
 
-private theorem reads_eta_forward {context : Ctx sig} (term : NativeTerm context.length) :
-    Reads context .nm (quote (drop term)) term := by
-  intro source same
-  obtain ⟨p, rfl, dropRead⟩ := Inversion.quote_shape (drop term) source same
-  obtain ⟨name, rfl, nameRead⟩ := Inversion.drop_shape term p dropRead
-  exact ⟨name, nameRead, quote_drop_raw name⟩
+private theorem reads_binary_cong {context : Ctx sig} {s₁ s₂ s : Srt} {b₂ : Ctx sig}
+    {mkN : NativeTerm context.length → NativeTerm (b₂ ++ context).length → NativeTerm context.length}
+    {mkS : Term sig context s₁ → Term sig (b₂ ++ context) s₂ → Term sig context s}
+    (hE : ∀ a b, Inversion.E (mkS a b) = mkN (Inversion.E a) (Inversion.E b))
+    (hCong : ∀ {a a' b b'}, EqClosure rhoSourceE a a' → EqClosure rhoSourceE b b' →
+      EqClosure rhoSourceE (mkS a b) (mkS a' b'))
+    {x x' : NativeTerm context.length} {y y' : NativeTerm (b₂ ++ context).length}
+    (hShape : ∀ src, Inversion.E src = mkN x y → ∃ a b, src = mkS a b ∧ Inversion.E a = x ∧ Inversion.E b = y)
+    (hx : Reads context s₁ x x') (hy : Reads (b₂ ++ context) s₂ y y') :
+    Reads context s (mkN x y) (mkN x' y') := by
+  intro src same
+  obtain ⟨a, b, rfl, ha, hb⟩ := hShape src same
+  obtain ⟨a', ha', hEqA⟩ := hx a ha
+  obtain ⟨b', hb', hEqB⟩ := hy b hb
+  exact ⟨mkS a' b', by rw [hE, ha', hb'], hCong hEqA hEqB⟩
 
-private theorem reads_eta_backward {context : Ctx sig} (term : NativeTerm context.length) :
-    Reads context .nm term (quote (drop term)) := by
-  intro source same
-  refine ⟨.op Op.quo (.cons (.op Op.drp (.cons source .nil)) .nil), ?_, (quote_drop_raw source).symm⟩
-  change quote (drop (Inversion.E source)) = _
-  rw [same]
-
-private theorem reads_parallel_cong {context : Ctx sig}
-    {first first' second second' : NativeTerm context.length}
-    (firstReads : Reads context .pr first first') (secondReads : Reads context .pr second second') :
-    Reads context .pr (parallel first second) (parallel first' second') := by
-  intro source same
-  obtain ⟨p, q, rfl, firstRead, secondRead⟩ := Inversion.parallel_shape first second source same
-  obtain ⟨p', pRead, pEq⟩ := firstReads p firstRead
-  obtain ⟨q', qRead, qEq⟩ := secondReads q secondRead
-  refine ⟨.op Op.par (.cons p' (.cons q' .nil)), ?_, EqClosure.cong (S := sig) (E := rhoSourceE) Op.par (.cons pEq (.cons qEq .nil))⟩
-  change parallel (Inversion.E p') (Inversion.E q') = _
-  rw [pRead, qRead]
-
-private theorem reads_output_cong {context : Ctx sig}
-    {name name' payload payload' : NativeTerm context.length}
-    (nameReads : Reads context .nm name name') (payloadReads : Reads context .pr payload payload') :
-    Reads context .pr (output name payload) (output name' payload') := by
-  intro source same
-  obtain ⟨n, p, rfl, nameRead, payloadRead⟩ := Inversion.output_shape name payload source same
-  obtain ⟨n', nRead, nEq⟩ := nameReads n nameRead
-  obtain ⟨p', pRead, pEq⟩ := payloadReads p payloadRead
-  refine ⟨.op Op.out (.cons n' (.cons p' .nil)), ?_, EqClosure.cong (S := sig) (E := rhoSourceE) Op.out (.cons nEq (.cons pEq .nil))⟩
-  change output (Inversion.E n') (Inversion.E p') = _
-  rw [nRead, pRead]
-
-private theorem reads_input_cong {context : Ctx sig}
-    {name name' : NativeTerm context.length} {body body' : NativeTerm (context.length+1)}
-    (nameReads : Reads context .nm name name') (bodyReads : Reads (.nm :: context) .pr body body') :
-    Reads context .pr (input name body) (input name' body') := by
-  intro source same
-  obtain ⟨n, p, rfl, nameRead, bodyRead⟩ := Inversion.input_shape name body source same
-  obtain ⟨n', nRead, nEq⟩ := nameReads n nameRead
-  obtain ⟨p', pRead, pEq⟩ := bodyReads p bodyRead
-  refine ⟨.op Op.inp (.cons n' (.cons p' .nil)), ?_,
-    EqClosure.cong (S := sig) (E := rhoSourceE) Op.inp (.cons (bs := []) nEq
-      (EqArgs.cons (S := sig) (E := rhoSourceE) (bs := [Srt.nm]) pEq .nil))⟩
-  change input (Inversion.E n') (Inversion.E p') = _
-  rw [nRead, pRead]
-
-private theorem reads_quote_cong {context : Ctx sig} {first second : NativeTerm context.length}
-    (reads : Reads context .pr first second) : Reads context .nm (quote first) (quote second) := by
-  intro source same
-  obtain ⟨p, rfl, processRead⟩ := Inversion.quote_shape first source same
-  obtain ⟨p', pRead, pEq⟩ := reads p processRead
-  refine ⟨.op Op.quo (.cons p' .nil), ?_, EqClosure.cong (S := sig) (E := rhoSourceE) Op.quo (.cons pEq .nil)⟩
-  change quote (Inversion.E p') = _
-  rw [pRead]
-
-private theorem reads_drop_cong {context : Ctx sig} {first second : NativeTerm context.length}
-    (reads : Reads context .nm first second) : Reads context .pr (drop first) (drop second) := by
-  intro source same
-  obtain ⟨name, rfl, nameRead⟩ := Inversion.drop_shape first source same
-  obtain ⟨name', targetRead, nameEq⟩ := reads name nameRead
-  refine ⟨.op Op.drp (.cons name' .nil), ?_, EqClosure.cong (S := sig) (E := rhoSourceE) Op.drp (.cons nameEq .nil)⟩
-  change drop (Inversion.E name') = _
-  rw [targetRead]
+private theorem reads_unary_cong {context : Ctx sig} {s₁ s : Srt}
+    {mkN : NativeTerm context.length → NativeTerm context.length}
+    {mkS : Term sig context s₁ → Term sig context s}
+    (hE : ∀ a, Inversion.E (mkS a) = mkN (Inversion.E a))
+    (hCong : ∀ {a a'}, EqClosure rhoSourceE a a' → EqClosure rhoSourceE (mkS a) (mkS a'))
+    {x x' : NativeTerm context.length}
+    (hShape : ∀ src, Inversion.E src = mkN x → ∃ a, src = mkS a ∧ Inversion.E a = x)
+    (hx : Reads context s₁ x x') : Reads context s (mkN x) (mkN x') := by
+  intro src same
+  obtain ⟨a, rfl, ha⟩ := hShape src same
+  obtain ⟨a', ha', hEqA⟩ := hx a ha
+  exact ⟨mkS a', by rw [hE, ha'], hCong hEqA⟩
 
 /-- Both endpoints of an equation remain in the source image whenever the
 other endpoint is in it; every equation reconstructs source evidence. -/
@@ -1272,24 +1180,46 @@ private theorem structural_reads {context : Ctx sig} {sort : Srt}
     {first second : NativeTerm context.length} (equation : Structural context sort first second) :
     Reads context sort first second ∧ Reads context sort second first := by
   induction equation with
-  | refl term => exact ⟨fun source same => ⟨source, same, .refl _⟩,
-      fun source same => ⟨source, same, .refl _⟩⟩
-  | symm proof ih => exact ⟨ih.2, ih.1⟩
-  | trans before after ihBefore ihAfter =>
-      exact ⟨reads_trans ihBefore.1 ihAfter.1, reads_trans ihAfter.2 ihBefore.2⟩
-  | parallelComm first second => exact ⟨reads_comm first second, reads_comm second first⟩
-  | parallelAssoc first second third =>
-      exact ⟨reads_assoc_forward first second third, reads_assoc_backward first second third⟩
-  | parallelUnit term => exact ⟨reads_unit_forward term, reads_unit_backward term⟩
-  | nameEta term => exact ⟨reads_eta_forward term, reads_eta_backward term⟩
-  | parallelCong first second ihFirst ihSecond =>
-      exact ⟨reads_parallel_cong ihFirst.1 ihSecond.1, reads_parallel_cong ihFirst.2 ihSecond.2⟩
-  | outputCong name payload ihName ihPayload =>
-      exact ⟨reads_output_cong ihName.1 ihPayload.1, reads_output_cong ihName.2 ihPayload.2⟩
-  | inputCong name body ihName ihBody =>
-      exact ⟨reads_input_cong ihName.1 ihBody.1, reads_input_cong ihName.2 ihBody.2⟩
-  | quoteCong proof ih => exact ⟨reads_quote_cong ih.1, reads_quote_cong ih.2⟩
-  | dropCong proof ih => exact ⟨reads_drop_cong ih.1, reads_drop_cong ih.2⟩
+  | refl _ => exact ⟨fun s h => ⟨s, h, .refl _⟩, fun s h => ⟨s, h, .refl _⟩⟩
+  | symm _ ih => exact ⟨ih.2, ih.1⟩
+  | trans _ _ ihB ihA => exact ⟨reads_trans ihB.1 ihA.1, reads_trans ihA.2 ihB.2⟩
+  | parallelComm f s => exact ⟨reads_comm f s, reads_comm s f⟩
+  | parallelAssoc f s t => exact ⟨reads_assoc_forward f s t, reads_assoc_backward f s t⟩
+  | parallelUnit t => exact reads_unit t
+  | nameEta t => exact reads_eta t
+  | parallelCong _ _ ih1 ih2 =>
+      exact ⟨reads_binary_cong (b₂ := []) (mkS := fun a b => .op Op.par (.cons a (.cons b .nil))) (fun _ _ => rfl)
+        (fun h1 h2 => EqClosure.cong (S := sig) (E := rhoSourceE) Op.par (.cons h1 (.cons h2 .nil)))
+        (Inversion.parallel_shape _ _) ih1.1 ih2.1,
+        reads_binary_cong (b₂ := []) (mkS := fun a b => .op Op.par (.cons a (.cons b .nil))) (fun _ _ => rfl)
+        (fun h1 h2 => EqClosure.cong (S := sig) (E := rhoSourceE) Op.par (.cons h1 (.cons h2 .nil)))
+        (Inversion.parallel_shape _ _) ih1.2 ih2.2⟩
+  | outputCong _ _ ih1 ih2 =>
+      exact ⟨reads_binary_cong (b₂ := []) (mkS := fun a b => .op Op.out (.cons a (.cons b .nil))) (fun _ _ => rfl)
+        (fun h1 h2 => EqClosure.cong (S := sig) (E := rhoSourceE) Op.out (.cons h1 (.cons h2 .nil)))
+        (Inversion.output_shape _ _) ih1.1 ih2.1,
+        reads_binary_cong (b₂ := []) (mkS := fun a b => .op Op.out (.cons a (.cons b .nil))) (fun _ _ => rfl)
+        (fun h1 h2 => EqClosure.cong (S := sig) (E := rhoSourceE) Op.out (.cons h1 (.cons h2 .nil)))
+        (Inversion.output_shape _ _) ih1.2 ih2.2⟩
+  | inputCong _ _ ih1 ih2 =>
+      exact ⟨reads_binary_cong (b₂ := [.nm]) (mkS := fun a b => .op Op.inp (.cons a (.cons b .nil))) (fun _ _ => rfl)
+        (fun h1 h2 => EqClosure.cong (S := sig) (E := rhoSourceE) Op.inp
+          (.cons (bs := []) h1 (EqArgs.cons (S := sig) (E := rhoSourceE) (bs := [.nm]) h2 .nil)))
+        (Inversion.input_shape _ _) ih1.1 ih2.1,
+        reads_binary_cong (b₂ := [.nm]) (mkS := fun a b => .op Op.inp (.cons a (.cons b .nil))) (fun _ _ => rfl)
+        (fun h1 h2 => EqClosure.cong (S := sig) (E := rhoSourceE) Op.inp
+          (.cons (bs := []) h1 (EqArgs.cons (S := sig) (E := rhoSourceE) (bs := [.nm]) h2 .nil)))
+        (Inversion.input_shape _ _) ih1.2 ih2.2⟩
+  | quoteCong _ ih =>
+      exact ⟨reads_unary_cong (mkS := fun a => .op Op.quo (.cons a .nil)) (fun _ => rfl)
+        (fun h => EqClosure.cong (S := sig) (E := rhoSourceE) Op.quo (.cons h .nil)) (Inversion.quote_shape _) ih.1,
+        reads_unary_cong (mkS := fun a => .op Op.quo (.cons a .nil)) (fun _ => rfl)
+        (fun h => EqClosure.cong (S := sig) (E := rhoSourceE) Op.quo (.cons h .nil)) (Inversion.quote_shape _) ih.2⟩
+  | dropCong _ ih =>
+      exact ⟨reads_unary_cong (mkS := fun a => .op Op.drp (.cons a .nil)) (fun _ => rfl)
+        (fun h => EqClosure.cong (S := sig) (E := rhoSourceE) Op.drp (.cons h .nil)) (Inversion.drop_shape _) ih.1,
+        reads_unary_cong (mkS := fun a => .op Op.drp (.cons a .nil)) (fun _ => rfl)
+        (fun h => EqClosure.cong (S := sig) (E := rhoSourceE) Op.drp (.cons h .nil)) (Inversion.drop_shape _) ih.2⟩
 
 /-- Actual target structural conversion, not a source-decoder definition,
 preserves and reflects the entire authored equation theory on the full image. -/
@@ -1503,70 +1433,119 @@ def check (claim : Claim) (certificate : Certificate) : Bool :=
 theorem rule_sound (rule : Rule)
     (children : ∀ claim ∈ premises rule, Meaning claim) : Meaning (conclusion rule) := by
   cases rule with
-  | refl context sort term => exact .refl term
-  | symm context sort first second =>
-      exact .symm (children ⟨context, sort, first, second⟩ (by simp [premises]))
-  | trans context sort first middle last =>
-      exact .trans (children ⟨context, sort, first, middle⟩ (by simp [premises]))
-        (children ⟨context, sort, middle, last⟩ (by simp [premises]))
-  | parallelComm context first second => exact .parallelComm first second
-  | parallelAssoc context first second third => exact .parallelAssoc first second third
-  | parallelUnit context term => exact .parallelUnit term
-  | nameEta context term => exact .nameEta term
-  | parallelCong context first first' second second' =>
-      exact .parallelCong (children ⟨context, .pr, first, first'⟩ (by simp [premises]))
-        (children ⟨context, .pr, second, second'⟩ (by simp [premises]))
-  | outputCong context name name' payload payload' =>
-      exact .outputCong (children ⟨context, .nm, name, name'⟩ (by simp [premises]))
-        (children ⟨context, .pr, payload, payload'⟩ (by simp [premises]))
-  | inputCong context name name' body body' =>
-      exact .inputCong (children ⟨context, .nm, name, name'⟩ (by simp [premises]))
-        (children ⟨.nm :: context, .pr, body, body'⟩ (by simp [premises]))
-  | quoteCong context first second =>
-      exact .quoteCong (children ⟨context, .pr, first, second⟩ (by simp [premises]))
-  | dropCong context first second =>
-      exact .dropCong (children ⟨context, .nm, first, second⟩ (by simp [premises]))
+  | refl _ _ term => exact .refl term
+  | parallelComm _ first second => exact .parallelComm first second
+  | parallelAssoc _ first second third => exact .parallelAssoc first second third
+  | parallelUnit _ term => exact .parallelUnit term
+  | nameEta _ term => exact .nameEta term
+  | symm _ _ _ _ => exact .symm (children _ (.head _))
+  | quoteCong _ _ _ => exact .quoteCong (children _ (.head _))
+  | dropCong _ _ _ => exact .dropCong (children _ (.head _))
+  | trans context sort first middle _ =>
+      exact .trans (children ⟨context, sort, first, middle⟩ (.head _)) (children _ (.tail _ (.head _)))
+  | parallelCong _ _ _ _ _ => exact .parallelCong (children _ (.head _)) (children _ (.tail _ (.head _)))
+  | outputCong _ _ _ _ _ => exact .outputCong (children _ (.head _)) (children _ (.tail _ (.head _)))
+  | inputCong _ _ _ _ _ => exact .inputCong (children _ (.head _)) (children _ (.tail _ (.head _)))
 
 theorem derivation_sound {claim : Claim} (derivation : Derivation claim) : Meaning claim := by
   apply JudgmentDerivation.Derivation.rec
     (motive := fun claim _ => Meaning claim) (t := derivation)
-  intro claim rule children ih
-  rcases rule with ⟨rule, same⟩
+  intro claim ⟨rule, same⟩ children ih
   cases same
-  apply rule_sound rule
-  intro child member
-  obtain ⟨index, equal⟩ := List.get_of_mem member
-  have result : Meaning ((premises rule).get index) := ih ⟨index⟩
-  simpa only [equal] using result
+  exact rule_sound rule fun child member => by
+    obtain ⟨index, rfl⟩ := List.get_of_mem member
+    exact ih ⟨index⟩
 
-private theorem derive (rule : Rule)
-    (children : ∀ claim ∈ premises rule, Nonempty (Derivation claim)) :
-    Nonempty (Derivation (conclusion rule)) := by
-  classical
-  exact ⟨.node ⟨rule, rfl⟩ (fun position =>
-    Classical.choice (children _ (List.get_mem _ _)))⟩
+private def oneChild {claim : Claim} (proof : Derivation claim) :
+    (position : Fin 1) → Derivation (([claim] : List Claim).get position) :=
+  Fin.cases proof (fun impossible => Fin.elim0 impossible)
+
+private def twoChildren {first second : Claim}
+    (before : Derivation first) (after : Derivation second) :
+    (position : Fin 2) → Derivation (([first, second] : List Claim).get position) :=
+  Fin.cases before (fun smaller => Fin.cases after (fun impossible => Fin.elim0 impossible) smaller)
+
+/-- Explicit constructor functions retain the exact proof occurrences. -/
+def reflexivity {context : Ctx sig} {sort : Srt} (term : NativeTerm context.length) :
+    Derivation ⟨context, sort, term, term⟩ :=
+  .node ⟨.refl context sort term, rfl⟩ fun p => Fin.elim0 p.down
+
+def symmetry {context : Ctx sig} {sort : Srt} {first second : NativeTerm context.length}
+    (proof : Derivation ⟨context, sort, first, second⟩) :
+    Derivation ⟨context, sort, second, first⟩ :=
+  .node ⟨.symm context sort first second, rfl⟩ fun p => oneChild proof p.down
+
+def transitivity {context : Ctx sig} {sort : Srt}
+    {first middle last : NativeTerm context.length}
+    (before : Derivation ⟨context, sort, first, middle⟩)
+    (after : Derivation ⟨context, sort, middle, last⟩) :
+    Derivation ⟨context, sort, first, last⟩ :=
+  .node ⟨.trans context sort first middle last, rfl⟩ fun p => twoChildren before after p.down
+
+def commutativity {context : Ctx sig} (first second : NativeTerm context.length) :
+    Derivation ⟨context, .pr, parallel first second, parallel second first⟩ :=
+  .node ⟨.parallelComm context first second, rfl⟩ fun p => Fin.elim0 p.down
+
+def associativity {context : Ctx sig} (first second third : NativeTerm context.length) :
+    Derivation ⟨context, .pr, parallel (parallel first second) third,
+      parallel first (parallel second third)⟩ :=
+  .node ⟨.parallelAssoc context first second third, rfl⟩ fun p => Fin.elim0 p.down
+
+def unit {context : Ctx sig} (term : NativeTerm context.length) :
+    Derivation ⟨context, .pr, parallel term (.const zeroName), term⟩ :=
+  .node ⟨.parallelUnit context term, rfl⟩ fun p => Fin.elim0 p.down
+
+def eta {context : Ctx sig} (term : NativeTerm context.length) :
+    Derivation ⟨context, .nm, quote (drop term), term⟩ :=
+  .node ⟨.nameEta context term, rfl⟩ fun p => Fin.elim0 p.down
+
+def parallelCongruence {context : Ctx sig}
+    {first first' second second' : NativeTerm context.length}
+    (before : Derivation ⟨context, .pr, first, first'⟩)
+    (after : Derivation ⟨context, .pr, second, second'⟩) :
+    Derivation ⟨context, .pr, parallel first second, parallel first' second'⟩ :=
+  .node ⟨.parallelCong context first first' second second', rfl⟩ fun p => twoChildren before after p.down
+
+def outputCongruence {context : Ctx sig}
+    {name name' payload payload' : NativeTerm context.length}
+    (before : Derivation ⟨context, .nm, name, name'⟩)
+    (after : Derivation ⟨context, .pr, payload, payload'⟩) :
+    Derivation ⟨context, .pr, output name payload, output name' payload'⟩ :=
+  .node ⟨.outputCong context name name' payload payload', rfl⟩ fun p => twoChildren before after p.down
+
+def inputCongruence {context : Ctx sig}
+    {name name' : NativeTerm context.length} {body body' : NativeTerm (context.length + 1)}
+    (before : Derivation ⟨context, .nm, name, name'⟩)
+    (after : Derivation ⟨.nm :: context, .pr, body, body'⟩) :
+    Derivation ⟨context, .pr, input name body, input name' body'⟩ :=
+  .node ⟨.inputCong context name name' body body', rfl⟩ fun p => twoChildren before after p.down
+
+def quoteCongruence {context : Ctx sig} {first second : NativeTerm context.length}
+    (proof : Derivation ⟨context, .pr, first, second⟩) :
+    Derivation ⟨context, .nm, quote first, quote second⟩ :=
+  .node ⟨.quoteCong context first second, rfl⟩ fun p => oneChild proof p.down
+
+def dropCongruence {context : Ctx sig} {first second : NativeTerm context.length}
+    (proof : Derivation ⟨context, .nm, first, second⟩) :
+    Derivation ⟨context, .pr, drop first, drop second⟩ :=
+  .node ⟨.dropCong context first second, rfl⟩ fun p => oneChild proof p.down
 
 theorem derivation_complete {context : Ctx sig} {sort : Srt}
     {first second : NativeTerm context.length} (proof : Structural context sort first second) :
     Nonempty (Derivation ⟨context, sort, first, second⟩) := by
   induction proof with
-  | refl term => exact derive (.refl _ _ term) (by simp [premises])
-  | symm proof ih => exact derive (.symm _ _ _ _) (by simpa [premises] using ih)
-  | trans first second ihFirst ihSecond =>
-      exact derive (.trans _ _ _ _ _) (by simpa [premises] using And.intro ihFirst ihSecond)
-  | parallelComm first second => exact derive (.parallelComm _ first second) (by simp [premises])
-  | parallelAssoc first second third =>
-      exact derive (.parallelAssoc _ first second third) (by simp [premises])
-  | parallelUnit term => exact derive (.parallelUnit _ term) (by simp [premises])
-  | nameEta term => exact derive (.nameEta _ term) (by simp [premises])
-  | parallelCong first second ihFirst ihSecond =>
-      exact derive (.parallelCong _ _ _ _ _) (by simpa [premises] using And.intro ihFirst ihSecond)
-  | outputCong name payload ihName ihPayload =>
-      exact derive (.outputCong _ _ _ _ _) (by simpa [premises] using And.intro ihName ihPayload)
-  | inputCong name body ihName ihBody =>
-      exact derive (.inputCong _ _ _ _ _) (by simpa [premises] using And.intro ihName ihBody)
-  | quoteCong proof ih => exact derive (.quoteCong _ _ _) (by simpa [premises] using ih)
-  | dropCong proof ih => exact derive (.dropCong _ _ _) (by simpa [premises] using ih)
+  | refl term => exact ⟨reflexivity term⟩
+  | symm _ ih => exact ih.map symmetry
+  | trans _ _ ih1 ih2 => exact ih1.elim fun d1 => ih2.map (transitivity d1)
+  | parallelComm f s => exact ⟨commutativity f s⟩
+  | parallelAssoc f s t => exact ⟨associativity f s t⟩
+  | parallelUnit term => exact ⟨unit term⟩
+  | nameEta term => exact ⟨eta term⟩
+  | parallelCong _ _ ih1 ih2 => exact ih1.elim fun d1 => ih2.map (parallelCongruence d1)
+  | outputCong _ _ ih1 ih2 => exact ih1.elim fun d1 => ih2.map (outputCongruence d1)
+  | inputCong _ _ ih1 ih2 => exact ih1.elim fun d1 => ih2.map (inputCongruence d1)
+  | quoteCong _ ih => exact ih.map quoteCongruence
+  | dropCong _ ih => exact ih.map dropCongruence
 
 /-- Acceptance reconstructs the original native structural relation. -/
 theorem check_sound (claim : Claim) (certificate : Certificate)
@@ -1590,105 +1569,6 @@ theorem check_exact (claim : Claim) (certificate : Certificate) :
       ∃ derivation : Derivation claim, Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase derivation = certificate :=
   Mettapedia.OSLF.NativeTypes.Certificates.Tree.check_exact certificate claim
 
-
-private def oneChild {claim : Claim} (proof : Derivation claim) :
-    (position : Fin 1) → Derivation (([claim] : List Claim).get position) :=
-  Fin.cases proof (fun impossible => Fin.elim0 impossible)
-
-private def twoChildren {first second : Claim}
-    (before : Derivation first) (after : Derivation second) :
-    (position : Fin 2) → Derivation (([first, second] : List Claim).get position) :=
-  Fin.cases before (fun smaller => Fin.cases after (fun impossible => Fin.elim0 impossible) smaller)
-
-/-- Explicit constructor functions retain the exact proof occurrences. -/
-def reflexivity {context : Ctx sig} {sort : Srt} (term : NativeTerm context.length) :
-    Derivation ⟨context, sort, term, term⟩ := by
-  refine .node ⟨.refl context sort term, rfl⟩ ?_
-  intro position
-  exact Fin.elim0 position.down
-
-def symmetry {context : Ctx sig} {sort : Srt} {first second : NativeTerm context.length}
-    (proof : Derivation ⟨context, sort, first, second⟩) :
-    Derivation ⟨context, sort, second, first⟩ := by
-  refine .node ⟨.symm context sort first second, rfl⟩ ?_
-  intro position
-  exact oneChild proof position.down
-
-def transitivity {context : Ctx sig} {sort : Srt}
-    {first middle last : NativeTerm context.length}
-    (before : Derivation ⟨context, sort, first, middle⟩)
-    (after : Derivation ⟨context, sort, middle, last⟩) :
-    Derivation ⟨context, sort, first, last⟩ := by
-  refine .node ⟨.trans context sort first middle last, rfl⟩ ?_
-  intro position
-  exact twoChildren before after position.down
-
-def commutativity {context : Ctx sig} (first second : NativeTerm context.length) :
-    Derivation ⟨context, .pr, parallel first second, parallel second first⟩ := by
-  refine .node ⟨.parallelComm context first second, rfl⟩ ?_
-  intro position
-  exact Fin.elim0 position.down
-
-def associativity {context : Ctx sig} (first second third : NativeTerm context.length) :
-    Derivation ⟨context, .pr, parallel (parallel first second) third,
-      parallel first (parallel second third)⟩ := by
-  refine .node ⟨.parallelAssoc context first second third, rfl⟩ ?_
-  intro position
-  exact Fin.elim0 position.down
-
-def unit {context : Ctx sig} (term : NativeTerm context.length) :
-    Derivation ⟨context, .pr, parallel term (.const zeroName), term⟩ := by
-  refine .node ⟨.parallelUnit context term, rfl⟩ ?_
-  intro position
-  exact Fin.elim0 position.down
-
-def eta {context : Ctx sig} (term : NativeTerm context.length) :
-    Derivation ⟨context, .nm, quote (drop term), term⟩ := by
-  refine .node ⟨.nameEta context term, rfl⟩ ?_
-  intro position
-  exact Fin.elim0 position.down
-
-def parallelCongruence {context : Ctx sig}
-    {first first' second second' : NativeTerm context.length}
-    (before : Derivation ⟨context, .pr, first, first'⟩)
-    (after : Derivation ⟨context, .pr, second, second'⟩) :
-    Derivation ⟨context, .pr, parallel first second, parallel first' second'⟩ := by
-  refine .node ⟨.parallelCong context first first' second second', rfl⟩ ?_
-  intro position
-  exact twoChildren before after position.down
-
-def outputCongruence {context : Ctx sig}
-    {name name' payload payload' : NativeTerm context.length}
-    (before : Derivation ⟨context, .nm, name, name'⟩)
-    (after : Derivation ⟨context, .pr, payload, payload'⟩) :
-    Derivation ⟨context, .pr, output name payload, output name' payload'⟩ := by
-  refine .node ⟨.outputCong context name name' payload payload', rfl⟩ ?_
-  intro position
-  exact twoChildren before after position.down
-
-def inputCongruence {context : Ctx sig}
-    {name name' : NativeTerm context.length} {body body' : NativeTerm (context.length + 1)}
-    (before : Derivation ⟨context, .nm, name, name'⟩)
-    (after : Derivation ⟨.nm :: context, .pr, body, body'⟩) :
-    Derivation ⟨context, .pr, input name body, input name' body'⟩ := by
-  refine .node ⟨.inputCong context name name' body body', rfl⟩ ?_
-  intro position
-  exact twoChildren before after position.down
-
-def quoteCongruence {context : Ctx sig} {first second : NativeTerm context.length}
-    (proof : Derivation ⟨context, .pr, first, second⟩) :
-    Derivation ⟨context, .nm, quote first, quote second⟩ := by
-  refine .node ⟨.quoteCong context first second, rfl⟩ ?_
-  intro position
-  exact oneChild proof position.down
-
-def dropCongruence {context : Ctx sig} {first second : NativeTerm context.length}
-    (proof : Derivation ⟨context, .nm, first, second⟩) :
-    Derivation ⟨context, .pr, drop first, drop second⟩ := by
-  refine .node ⟨.dropCong context first second, rfl⟩ ?_
-  intro position
-  exact oneChild proof position.down
-
 /-- A substituted derivation is a finite explicit derivation, not a request
 that the explicit checker should compute a substitution. -/
 def Substituted (claim : Claim) : Type :=
@@ -1699,35 +1579,29 @@ def Substituted (claim : Claim) : Type :=
 
 private def substitutionAlgebra : JudgmentDerivation.Algebra presentation.signature where
   Carrier := Substituted
-  conclude := by
-    intro claim rule children
-    rcases rule with ⟨rule, same⟩
+  conclude := fun ⟨rule, same⟩ children destination action => by
     cases same
-    intro destination action
     cases rule with
-    | refl context sort term => exact reflexivity _
-    | symm context sort first second =>
-        exact symmetry (children ⟨⟨0, by simp [presentation, premises]⟩⟩ destination action)
-    | trans context sort first middle last =>
-        exact transitivity (children ⟨⟨0, by simp [presentation, premises]⟩⟩ destination action)
-          (children ⟨⟨1, by simp [presentation, premises]⟩⟩ destination action)
-    | parallelComm context first second => exact commutativity _ _
-    | parallelAssoc context first second third => exact associativity _ _ _
-    | parallelUnit context term => exact unit _
-    | nameEta context term => exact eta _
-    | parallelCong context first first' second second' =>
-        exact parallelCongruence (children ⟨⟨0, by simp [presentation, premises]⟩⟩ destination action)
-          (children ⟨⟨1, by simp [presentation, premises]⟩⟩ destination action)
-    | outputCong context name name' payload payload' =>
-        exact outputCongruence (children ⟨⟨0, by simp [presentation, premises]⟩⟩ destination action)
-          (children ⟨⟨1, by simp [presentation, premises]⟩⟩ destination action)
-    | inputCong context name name' body body' =>
-        exact inputCongruence (children ⟨⟨0, by simp [presentation, premises]⟩⟩ destination action)
-          (children ⟨⟨1, by simp [presentation, premises]⟩⟩ (.nm :: destination) (liftSub action))
-    | quoteCong context first second =>
-        exact quoteCongruence (children ⟨⟨0, by simp [presentation, premises]⟩⟩ destination action)
-    | dropCong context first second =>
-        exact dropCongruence (children ⟨⟨0, by simp [presentation, premises]⟩⟩ destination action)
+    | refl _ _ _ => exact reflexivity _
+    | parallelComm _ _ _ => exact commutativity _ _
+    | parallelAssoc _ _ _ _ => exact associativity _ _ _
+    | parallelUnit _ _ => exact unit _
+    | nameEta _ _ => exact eta _
+    | symm _ _ _ _ => exact symmetry (children ⟨⟨0, Nat.zero_lt_one⟩⟩ destination action)
+    | quoteCong _ _ _ => exact quoteCongruence (children ⟨⟨0, Nat.zero_lt_one⟩⟩ destination action)
+    | dropCong _ _ _ => exact dropCongruence (children ⟨⟨0, Nat.zero_lt_one⟩⟩ destination action)
+    | trans _ _ _ _ _ =>
+        exact transitivity (children ⟨⟨0, Nat.zero_lt_two⟩⟩ destination action)
+          (children ⟨⟨1, Nat.one_lt_two⟩⟩ destination action)
+    | parallelCong _ _ _ _ _ =>
+        exact parallelCongruence (children ⟨⟨0, Nat.zero_lt_two⟩⟩ destination action)
+          (children ⟨⟨1, Nat.one_lt_two⟩⟩ destination action)
+    | outputCong _ _ _ _ _ =>
+        exact outputCongruence (children ⟨⟨0, Nat.zero_lt_two⟩⟩ destination action)
+          (children ⟨⟨1, Nat.one_lt_two⟩⟩ destination action)
+    | inputCong _ _ _ _ _ =>
+        exact inputCongruence (children ⟨⟨0, Nat.zero_lt_two⟩⟩ destination action)
+          (children ⟨⟨1, Nat.one_lt_two⟩⟩ (.nm :: destination) (liftSub action))
 
 /-- Compute all substituted rule payloads, lifting beneath every input binder. -/
 def substitute {claim : Claim} (proof : Derivation claim)
@@ -1747,8 +1621,6 @@ theorem substitute_checked {claim : Claim} (proof : Derivation claim)
         (substitute proof destination action)) = true :=
   Mettapedia.OSLF.NativeTypes.Certificates.Tree.check_erase _
 
-
-
 /-- Expanding substitution changes payloads but retains every inference
 occurrence. This structural count does not bound the changed term payloads. -/
 theorem substitute_nodeCount {claim : Claim} (proof : Derivation claim)
@@ -1763,73 +1635,18 @@ theorem substitute_nodeCount {claim : Claim} (proof : Derivation claim)
         (substitute proof destination action)).nodeCount =
         (Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase proof).nodeCount)
     (t := proof)
-  intro claim rule children ih destination action
-  rcases rule with ⟨rule, same⟩
+  intro claim ⟨rule, same⟩ children ih destination action
   cases same
   cases rule with
-  | refl context sort term => rfl
-  | parallelComm context first second => rfl
-  | parallelAssoc context first second third => rfl
-  | parallelUnit context term => rfl
-  | nameEta context term => rfl
-  | symm context sort first second =>
-      let position := (⟨⟨0, by change 0 < 1; decide⟩⟩ : presentation.signature.Premise ⟨.symm context sort first second, rfl⟩)
-      change 1 + (Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase
-        (substitute (children position) destination action)).nodeCount =
-        1 + (Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase (children position)).nodeCount
-      rw [ih position destination action]
-  | quoteCong context first second =>
-      let position := (⟨⟨0, by change 0 < 1; decide⟩⟩ : presentation.signature.Premise ⟨.quoteCong context first second, rfl⟩)
-      change 1 + (Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase
-        (substitute (children position) destination action)).nodeCount =
-        1 + (Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase (children position)).nodeCount
-      rw [ih position destination action]
-  | dropCong context first second =>
-      let position := (⟨⟨0, by change 0 < 1; decide⟩⟩ : presentation.signature.Premise ⟨.dropCong context first second, rfl⟩)
-      change 1 + (Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase
-        (substitute (children position) destination action)).nodeCount =
-        1 + (Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase (children position)).nodeCount
-      rw [ih position destination action]
-  | trans context sort first middle last =>
-      let before := (⟨⟨0, by change 0 < 2; decide⟩⟩ : presentation.signature.Premise ⟨.trans context sort first middle last, rfl⟩)
-      let after := (⟨⟨1, by change 1 < 2; decide⟩⟩ : presentation.signature.Premise ⟨.trans context sort first middle last, rfl⟩)
-      change 1 + ((Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase
-        (substitute (children before) destination action)).nodeCount +
-        (Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase
-          (substitute (children after) destination action)).nodeCount) =
-        1 + ((Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase (children before)).nodeCount +
-          (Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase (children after)).nodeCount)
-      rw [ih before destination action, ih after destination action]
-  | parallelCong context first first' second second' =>
-      let before := (⟨⟨0, by change 0 < 2; decide⟩⟩ : presentation.signature.Premise ⟨.parallelCong context first first' second second', rfl⟩)
-      let after := (⟨⟨1, by change 1 < 2; decide⟩⟩ : presentation.signature.Premise ⟨.parallelCong context first first' second second', rfl⟩)
-      change 1 + ((Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase
-        (substitute (children before) destination action)).nodeCount +
-        (Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase
-          (substitute (children after) destination action)).nodeCount) =
-        1 + ((Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase (children before)).nodeCount +
-          (Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase (children after)).nodeCount)
-      rw [ih before destination action, ih after destination action]
-  | outputCong context name name' payload payload' =>
-      let before := (⟨⟨0, by change 0 < 2; decide⟩⟩ : presentation.signature.Premise ⟨.outputCong context name name' payload payload', rfl⟩)
-      let after := (⟨⟨1, by change 1 < 2; decide⟩⟩ : presentation.signature.Premise ⟨.outputCong context name name' payload payload', rfl⟩)
-      change 1 + ((Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase
-        (substitute (children before) destination action)).nodeCount +
-        (Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase
-          (substitute (children after) destination action)).nodeCount) =
-        1 + ((Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase (children before)).nodeCount +
-          (Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase (children after)).nodeCount)
-      rw [ih before destination action, ih after destination action]
-  | inputCong context name name' body body' =>
-      let before := (⟨⟨0, by change 0 < 2; decide⟩⟩ : presentation.signature.Premise ⟨.inputCong context name name' body body', rfl⟩)
-      let after := (⟨⟨1, by change 1 < 2; decide⟩⟩ : presentation.signature.Premise ⟨.inputCong context name name' body body', rfl⟩)
-      change 1 + ((Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase
-        (substitute (children before) destination action)).nodeCount +
-        (Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase
-          (substitute (children after) (.nm :: destination) (liftSub action))).nodeCount) =
-        1 + ((Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase (children before)).nodeCount +
-          (Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase (children after)).nodeCount)
-      rw [ih before destination action, ih after (.nm :: destination) (liftSub action)]
+  | refl _ _ _ | parallelComm _ _ _ | parallelAssoc _ _ _ _ | parallelUnit _ _ | nameEta _ _ => rfl
+  | symm _ _ _ _ | quoteCong _ _ _ | dropCong _ _ _ =>
+      exact congrArg (1 + ·) (ih ⟨⟨0, Nat.zero_lt_one⟩⟩ destination action)
+  | trans _ _ _ _ _ | parallelCong _ _ _ _ _ | outputCong _ _ _ _ _ =>
+      exact congrArg (1 + ·) (congrArg₂ (· + ·) (ih ⟨⟨0, Nat.zero_lt_two⟩⟩ destination action)
+        (ih ⟨⟨1, Nat.one_lt_two⟩⟩ destination action))
+  | inputCong _ _ _ _ _ =>
+      exact congrArg (1 + ·) (congrArg₂ (· + ·) (ih ⟨⟨0, Nat.zero_lt_two⟩⟩ destination action)
+        (ih ⟨⟨1, Nat.one_lt_two⟩⟩ (.nm :: destination) (liftSub action)))
 
 /-- The source endpoints remain actual existing sorted terms. -/
 def sourceClaim {context : Ctx sig} {sort : Srt}
@@ -1889,69 +1706,58 @@ def expand : {context : Ctx sig} → {sort : Srt} →
     EqualityCertificates.replay certificate = some result →
       Derivation (sourceClaim result.left result.right)
   | _, _, .axiom index bodies environment ordinary, result, success => by
-      simp only [EqualityCertificates.replay, Option.some.injEq] at success
-      cases success
-      exact axiomInstance index bodies environment ordinary
-  | _, _, .refl term, result, success => by
-      simp only [EqualityCertificates.replay, Option.some.injEq] at success
-      cases success
-      exact reflexivity _
+      cases Option.some.inj success; exact axiomInstance index bodies environment ordinary
+  | _, _, .refl _, result, success => by
+      cases Option.some.inj success; exact reflexivity _
   | _, _, .symm certificate, result, success => by
-      cases outcome : EqualityCertificates.replay certificate with
-      | none => simp [EqualityCertificates.replay, outcome] at success
+      cases h : EqualityCertificates.replay certificate with
+      | none => simp [EqualityCertificates.replay, h] at success
       | some before =>
-          simp [EqualityCertificates.replay, outcome] at success
-          cases success
-          exact symmetry (expand certificate before outcome)
+          simp [EqualityCertificates.replay, h] at success
+          cases success; exact symmetry (expand certificate before h)
   | _, _, .trans first second, result, success => by
-      cases beforeRun : EqualityCertificates.replay first with
-      | none => simp [EqualityCertificates.replay, beforeRun] at success
+      cases h1 : EqualityCertificates.replay first with
+      | none => simp [EqualityCertificates.replay, h1] at success
       | some before =>
-          cases afterRun : EqualityCertificates.replay second with
-          | none => simp [EqualityCertificates.replay, beforeRun, afterRun] at success
+          cases h2 : EqualityCertificates.replay second with
+          | none => simp [EqualityCertificates.replay, h1, h2] at success
           | some after =>
               by_cases same : before.right = after.left
-              · simp [EqualityCertificates.replay, beforeRun, afterRun, same] at success
+              · simp [EqualityCertificates.replay, h1, h2, same] at success
                 cases success
-                exact transitivity (expand first before beforeRun)
-                  (by simpa only [sourceClaim, same] using expand second after afterRun)
-              · simp [EqualityCertificates.replay, beforeRun, afterRun, same] at success
+                exact transitivity (expand first before h1)
+                  (by simpa only [sourceClaim, same] using expand second after h2)
+              · simp [EqualityCertificates.replay, h1, h2, same] at success
   | _, _, .cong operator arguments, result, success => by
-      cases outcome : EqualityCertificates.replayArguments arguments with
-      | none => simp [EqualityCertificates.replay, outcome] at success
+      cases h : EqualityCertificates.replayArguments arguments with
+      | none => simp [EqualityCertificates.replay, h] at success
       | some before =>
-          simp [EqualityCertificates.replay, outcome] at success
-          cases success
-          exact congruence operator (expandArguments arguments before outcome)
+          simp [EqualityCertificates.replay, h] at success
+          cases success; exact congruence operator (expandArguments arguments before h)
   | _, _, .substitute sigma certificate, result, success => by
-      cases outcome : EqualityCertificates.replay certificate with
-      | none => simp [EqualityCertificates.replay, outcome] at success
+      cases h : EqualityCertificates.replay certificate with
+      | none => simp [EqualityCertificates.replay, h] at success
       | some before =>
-          simp [EqualityCertificates.replay, outcome] at success
+          simp [EqualityCertificates.replay, h] at success
           cases success
-          have computed := substitute (expand certificate before outcome) _
-            (BindingSignatureEmbedding.encodeSub names sigma.read)
-          simpa only [sourceClaim, BindingSignatureEmbedding.encode_substitution] using computed
+          simpa only [sourceClaim, BindingSignatureEmbedding.encode_substitution] using
+            substitute (expand certificate before h) _ (BindingSignatureEmbedding.encodeSub names sigma.read)
 
 def expandArguments : {arity : List (List Srt × Srt)} → {context : Ctx sig} →
     (certificates : EqualityCertificates.ArgumentCertificates sig metas rhoSourceE arity context) →
     (result : EqualityCertificates.ArgumentResult rhoSourceE arity context) →
     EqualityCertificates.replayArguments certificates = some result →
       ArgumentDerivations result.left result.right
-  | _, _, .nil, result, success => by
-      simp only [EqualityCertificates.replayArguments, Option.some.injEq] at success
-      cases success
-      exact .nil
+  | _, _, .nil, result, success => by cases Option.some.inj success; exact .nil
   | _, _, .cons head tail, result, success => by
-      cases headRun : EqualityCertificates.replay head with
-      | none => simp [EqualityCertificates.replayArguments, headRun] at success
+      cases h1 : EqualityCertificates.replay head with
+      | none => simp [EqualityCertificates.replayArguments, h1] at success
       | some headResult =>
-          cases tailRun : EqualityCertificates.replayArguments tail with
-          | none => simp [EqualityCertificates.replayArguments, headRun, tailRun] at success
+          cases h2 : EqualityCertificates.replayArguments tail with
+          | none => simp [EqualityCertificates.replayArguments, h1, h2] at success
           | some tailResult =>
-              simp [EqualityCertificates.replayArguments, headRun, tailRun] at success
-              cases success
-              exact .cons (expand head headResult headRun) (expandArguments tail tailResult tailRun)
+              simp [EqualityCertificates.replayArguments, h1, h2] at success
+              cases success; exact .cons (expand head headResult h1) (expandArguments tail tailResult h2)
 end
 
 /-- An explicit output is constructed only after the original compact replay
@@ -1969,15 +1775,9 @@ theorem expand_replay {context : Ctx sig} {sort : Srt}
     (success : EqualityCertificates.replay certificate = some result) :
     expand? certificate = some (Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase
       (expand certificate result success)) := by
-  unfold expand?
-  split
-  · rename_i failure
-    rw [failure] at success
-    contradiction
-  · rename_i value equation
-    have same : value = result := Option.some.inj (equation.symm.trans success)
-    subst value
-    rfl
+  unfold expand?; split
+  · rename_i failure; rw [failure] at success; contradiction
+  · rename_i value eq; cases Option.some.inj (eq.symm.trans success); rfl
 
 theorem expand_replay_checked {context : Ctx sig} {sort : Srt}
     (certificate : EquationEvidence context sort)
@@ -2003,17 +1803,14 @@ theorem expand_checked {context : Ctx sig} {sort : Srt}
       refine ⟨_, expand_replay certificate result outcome, ?_⟩
       simpa only [endpoints.1, endpoints.2] using expand_replay_checked certificate result outcome
 
-
 private theorem checked_claim_unique (certificate : Certificate) (first second : Claim)
     (before : check first certificate = true) (after : check second certificate = true) :
     first = second := by
   cases certificate with
-  | node rule children =>
-      have beforeRoot : conclusion rule = first :=
-        of_decide_eq_true (Bool.and_eq_true_iff.mp before).1
-      have afterRoot : conclusion rule = second :=
-        of_decide_eq_true (Bool.and_eq_true_iff.mp after).1
-      exact beforeRoot.symm.trans afterRoot
+  | node rule _ =>
+      have h1 : conclusion rule = first := of_decide_eq_true (Bool.and_eq_true_iff.mp before).1
+      have h2 : conclusion rule = second := of_decide_eq_true (Bool.and_eq_true_iff.mp after).1
+      exact h1.symm.trans h2
 
 /-- Expansion neither repairs a refused compact certificate nor changes its
 literal requested endpoints. This is about this compiler's actual output. -/
@@ -2026,25 +1823,15 @@ theorem expand_checked_iff {context : Ctx sig} {sort : Srt}
   · rintro ⟨output, expanded, accepted⟩
     cases outcome : EqualityCertificates.replay certificate with
     | none =>
-        unfold expand? at expanded
-        split at expanded
+        unfold expand? at expanded; split at expanded
         · contradiction
-        · rename_i value equation
-          rw [outcome] at equation
-          contradiction
+        · rename_i _ eq; rw [outcome] at eq; contradiction
     | some result =>
-        have sameOutput : output = Mettapedia.OSLF.NativeTypes.Certificates.Tree.erase
-            (expand certificate result outcome) :=
-          Option.some.inj (expanded.symm.trans (expand_replay certificate result outcome))
+        have sameOutput := Option.some.inj (expanded.symm.trans (expand_replay certificate result outcome))
         subst output
-        have sameClaims := checked_claim_unique _ _ _
-          (expand_replay_checked certificate result outcome) accepted
-        have fields : Inversion.E result.left = Inversion.E first ∧
-            Inversion.E result.right = Inversion.E second := by
-          simpa [sourceClaim] using sameClaims
-        have sameLeft := declared_encode_injective fields.1
-        have sameRight := declared_encode_injective fields.2
-        simp [EqualityCertificates.check, outcome, sameLeft, sameRight]
+        have fields : Inversion.E result.left = Inversion.E first ∧ Inversion.E result.right = Inversion.E second := by
+          simpa [sourceClaim] using checked_claim_unique _ _ _ (expand_replay_checked certificate result outcome) accepted
+        simp [EqualityCertificates.check, outcome, declared_encode_injective fields.1, declared_encode_injective fields.2]
   · exact expand_checked certificate first second
 
 /-- Directed process Drop cannot enter the explicit structural proof service. -/

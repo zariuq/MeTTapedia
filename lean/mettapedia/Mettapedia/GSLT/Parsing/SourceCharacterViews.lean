@@ -47,4 +47,36 @@ elab_rules : command
         (List.flatten_flatten (L := $allBlocks)).symm))
 
 
+/-- Declare exact character lists at the supplied positions in the joined text.
+Cuts count characters and must partition the complete text in order. -/
+syntax (name := characterSlices) "source_character_slices " ident " from " "[" str,* "]"
+    " cuts " "[" num,* "]" : command
+
+private def characterName (anchor : Syntax) (code : Nat) : Ident :=
+  mkIdentFrom anchor (Name.mkSimple ("character_" ++ toString code))
+
+elab_rules : command
+  | `(command| source_character_slices $name:ident from [$text:str,*] cuts [$ends:num,*]) => do
+      let characters := (String.join (text.getElems.toList.map (·.getString))).toList.toArray
+      let mut start := 0
+      for cut in ends.getElems do
+        unless start < cut.getNat && cut.getNat ≤ characters.size do
+          throwErrorAt cut "expected a later cut within the source text"
+        start := cut.getNat
+      unless start = characters.size do
+        throwErrorAt name "cuts must cover the complete source text"
+      let codes := ((characters.toList.map Char.toNat).mergeSort (· ≤ ·)).eraseDups
+      for code in codes do
+        let character := characterName name code
+        let value := Syntax.mkNumLit (toString code)
+        elabCommand (← `(private def $character : Char := Char.ofNat $value:num))
+      start := 0
+      for (cut, index) in ends.getElems.zipIdx do
+        let slice := mkIdentFrom name (name.getId.appendAfter (indexLabel index))
+        let pieces : Array (TSyntax `term) := (characters.extract start cut.getNat).map fun character =>
+          ⟨(characterName name character.toNat).raw⟩
+        elabCommand (← `(def $slice : List Char := [$pieces,*]))
+        start := cut.getNat
+
+
 end Mettapedia.GSLT.Parsing.SourceCharacterViews

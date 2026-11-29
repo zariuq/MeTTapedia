@@ -33,10 +33,22 @@ demonstrate the three encoding strategies:
 This file formalizes the *fragment boundary* and the compilation scheme.
 The main theorem (`staged_inverse_sound`) proves that the staged MORK
 execution produces results consistent with forward evaluation of the
-head function.
+head function, and `staged_inverse_exec_sound` refines it to concrete
+`fireExecFact` transitions.
 
-The bridge to `matchHeadArgWithEval` (Dispatch.lean) is Step 5 of the
-plan, to be added after the core soundness proof is established.
+## References
+
+* R. Glück and M. Kawabe, "A Method for Automatic Program Inversion Based on LR(0) Parsing",
+  *Fundamenta Informaticae* 66(4):367–395, 2005 (constructor-guarded injectivity and syntactic
+  program inversion).
+* S. Abramov and R. Glück, "The Universal Resolving Algorithm and its Correctness: Inverse
+  Computation in a Functional Language", *Science of Computer Programming* 43(2–3):193–229, 2002
+  (soundness and completeness of inverse evaluation for first-order term rewriting).
+* K. Matsuda, Z. Hu, K. Nakano, M. Hamana, and M. Takeichi, "Bidirectionalization Transformation
+  Based on Automatic Derivation of View Complement Functions", *ICFP* 2007 (complement/shell
+  preservation across recursive inversion).
+* F. Baader and T. Nipkow, *Term Rewriting and All That*, Cambridge University Press, 1998
+  (first-order term matching, ground substitutions, and variable coverage).
 -/
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
@@ -537,7 +549,7 @@ def reverseEval (def_ : HeadFuncDef) : Nat → Atom → Option Atom
           | none => none
         else none
 
-/-! ## Step 4b: Structural helpers for recursive inversion -/
+/-! ## Structural helpers for recursive inversion -/
 
 /-- `findRecursiveCallPos` locates a unique position: if it returns
     `some (pre, recArgs, post)`, then
@@ -549,77 +561,31 @@ theorem findRecursiveCallPos_spec (f : String) (args : List Atom)
   induction args generalizing pre recArgs post with
   | nil => simp [findRecursiveCallPos] at h
   | cons a as ih =>
-    match a with
-    | .expression (.symbol s :: sArgs) =>
-      simp only [findRecursiveCallPos] at h
-      by_cases hsf : s == f
-      · simp only [hsf, ite_true] at h
-        simp only [Option.some.injEq, Prod.mk.injEq] at h
-        obtain ⟨rfl, rfl, rfl⟩ := h
-        have := eq_of_beq hsf; subst this; rfl
-      · simp only [hsf] at h
-        match hrest : findRecursiveCallPos f as with
-        | none => simp [hrest] at h
-        | some (pre', rArgs', post') =>
-          simp [hrest] at h
-          obtain ⟨rfl, rfl, rfl⟩ := h
-          simp [ih _ _ _ hrest]
-    | .var _ =>
-      simp only [findRecursiveCallPos] at h
-      match hrest : findRecursiveCallPos f as with
-      | none => simp [hrest] at h
-      | some (pre', rArgs', post') =>
-        simp [hrest] at h
-        obtain ⟨rfl, rfl, rfl⟩ := h
-        simp [ih _ _ _ hrest]
-    | .symbol _ =>
-      simp only [findRecursiveCallPos] at h
-      match hrest : findRecursiveCallPos f as with
-      | none => simp [hrest] at h
-      | some (pre', rArgs', post') =>
-        simp [hrest] at h
-        obtain ⟨rfl, rfl, rfl⟩ := h
-        simp [ih _ _ _ hrest]
-    | .grounded _ =>
-      simp only [findRecursiveCallPos] at h
-      match hrest : findRecursiveCallPos f as with
-      | none => simp [hrest] at h
-      | some (pre', rArgs', post') =>
-        simp [hrest] at h
-        obtain ⟨rfl, rfl, rfl⟩ := h
-        simp [ih _ _ _ hrest]
-    | .expression [] =>
-      simp only [findRecursiveCallPos] at h
-      match hrest : findRecursiveCallPos f as with
-      | none => simp [hrest] at h
-      | some (pre', rArgs', post') =>
-        simp [hrest] at h
-        obtain ⟨rfl, rfl, rfl⟩ := h
-        simp [ih _ _ _ hrest]
-    | .expression ((.var _) :: _) =>
-      simp only [findRecursiveCallPos] at h
-      match hrest : findRecursiveCallPos f as with
-      | none => simp [hrest] at h
-      | some (pre', rArgs', post') =>
-        simp [hrest] at h
-        obtain ⟨rfl, rfl, rfl⟩ := h
-        simp [ih _ _ _ hrest]
-    | .expression ((.grounded _) :: _) =>
-      simp only [findRecursiveCallPos] at h
-      match hrest : findRecursiveCallPos f as with
-      | none => simp [hrest] at h
-      | some (pre', rArgs', post') =>
-        simp [hrest] at h
-        obtain ⟨rfl, rfl, rfl⟩ := h
-        simp [ih _ _ _ hrest]
-    | .expression ((.expression _) :: _) =>
-      simp only [findRecursiveCallPos] at h
-      match hrest : findRecursiveCallPos f as with
-      | none => simp [hrest] at h
-      | some (pre', rArgs', post') =>
-        simp [hrest] at h
-        obtain ⟨rfl, rfl, rfl⟩ := h
-        simp [ih _ _ _ hrest]
+      have htail {x : Atom}
+          (ht : (match findRecursiveCallPos f as with
+            | some (pre', rArgs', post') => some (x :: pre', rArgs', post')
+            | none => none) = some (pre, recArgs, post)) :
+          x :: as = pre ++ [.expression (.symbol f :: recArgs)] ++ post := by
+        cases hrest : findRecursiveCallPos f as with
+        | none => simp [hrest] at ht
+        | some val =>
+            rcases val with ⟨pre', rArgs', post'⟩
+            simp [hrest] at ht
+            obtain ⟨rfl, rfl, rfl⟩ := ht
+            simp [ih _ _ _ hrest]
+      match a with
+      | .expression (.symbol s :: sArgs) =>
+          simp only [findRecursiveCallPos] at h
+          by_cases hsf : (s == f) = true
+          · simp only [hsf, ite_true, Option.some.injEq, Prod.mk.injEq] at h
+            obtain ⟨rfl, rfl, rfl⟩ := h
+            rw [eq_of_beq hsf]; rfl
+          · simp only [hsf, Bool.false_eq_true, ↓reduceIte] at h
+            exact htail h
+      | .var _ | .symbol _ | .grounded _ | .expression []
+      | .expression (.var _ :: _) | .expression (.grounded _ :: _) | .expression (.expression _ :: _) =>
+          simp only [findRecursiveCallPos] at h
+          exact htail h
 
 /-- `listGetAt` returns a member of the list. -/
 theorem listGetAt_mem {l : List α} {n : Nat} {a : α}
@@ -627,57 +593,34 @@ theorem listGetAt_mem {l : List α} {n : Nat} {a : α}
   induction l generalizing n with
   | nil => simp [listGetAt] at h
   | cons x xs ih =>
-    cases n with
-    | zero =>
-      simp [listGetAt] at h; subst h
-      exact List.Mem.head _
-    | succ n =>
-      simp [listGetAt] at h
-      exact List.Mem.tail _ (ih h)
+      cases n with
+      | zero => simp [listGetAt] at h; subst h; exact List.Mem.head _
+      | succ n => simp [listGetAt] at h; exact List.Mem.tail _ (ih h)
 
 /-! ## Canary: compileInverse on the non-recursive example -/
 
 section CompileCanary
+
+private theorem mkEq_not_step : mkEq.isStep = false := by
+  simp [HeadEquation.isStep, mkEq, atomHeadCallCount, atomHeadCallCount.atomHeadCallCountList]
 
 private theorem mkDef_invertible : InvertibleHead mkDef where
   hasBase := ⟨mkEq, by simp [mkDef], mkDef_base⟩
   varsCovered := by
     intro eq hmem v hv
     simp [mkDef] at hmem; subst hmem
-    simp [mkEq, atomFreeVars, atomFreeVars.atomFreeVarsList, lhsArgVars] at hv ⊢; exact hv
+    simpa [mkEq, atomFreeVars, atomFreeVars.atomFreeVarsList, lhsArgVars] using hv
   basesAreCtorApps := by
-    intro eq hmem _
-    simp [mkDef] at hmem; subst hmem
-    exact ⟨"wrap", [.var "x"], by simp [mkEq]⟩
-  stepsWrapRecursion := by
-    intro eq hmem hstep
-    simp [mkDef] at hmem; subst hmem
-    simp [HeadEquation.isStep, mkEq, atomHeadCallCount,
-          atomHeadCallCount.atomHeadCallCountList] at hstep
+    intro eq hmem _; simp [mkDef] at hmem; subst hmem; exact ⟨"wrap", [.var "x"], rfl⟩
+  stepsWrapRecursion := by intro eq hmem hstep; simp [mkDef] at hmem; subst hmem; simp [mkEq_not_step] at hstep
   lhsVarsRecoverableBase := by
-    intro eq hmem _hbase lhsPat hlhsPat v hv
-    simp [mkDef] at hmem; subst hmem
-    -- mkEq has lhsArgs = [.var "x"], rhs = .expression [.symbol "wrap", .var "x"]
-    simp [mkEq] at hlhsPat; subst hlhsPat
-    -- v ∈ atomFreeVars (.var "x") means v = "x"
-    simp [atomFreeVars] at hv; subst hv
-    -- "x" ∈ atomFreeVars (.expression [.symbol "wrap", .var "x"])
-    simp [mkEq, atomFreeVars, atomFreeVars.atomFreeVarsList]
-  lhsVarsRecoverableStep := by
-    intro eq hmem hstep
-    simp [mkDef] at hmem; subst hmem
-    simp [HeadEquation.isStep, mkEq, atomHeadCallCount,
-          atomHeadCallCount.atomHeadCallCountList] at hstep
-  positionStable := by
-    intro eq hmem hstep
-    simp [mkDef] at hmem; subst hmem
-    simp [HeadEquation.isStep, mkEq, atomHeadCallCount,
-          atomHeadCallCount.atomHeadCallCountList] at hstep
+    intro eq hmem _ lhsPat hlhsPat v hv
+    simp [mkDef] at hmem; subst hmem; simp [mkEq] at hlhsPat; subst hlhsPat
+    simp [atomFreeVars] at hv; subst hv; simp [mkEq, atomFreeVars, atomFreeVars.atomFreeVarsList]
+  lhsVarsRecoverableStep := by intro eq hmem hstep; simp [mkDef] at hmem; subst hmem; simp [mkEq_not_step] at hstep
+  positionStable := by intro eq hmem hstep; simp [mkDef] at hmem; subst hmem; simp [mkEq_not_step] at hstep
   baseStepCtorDisjoint := by
-    intro beq hmemb _hbase seq hmems hstep
-    simp [mkDef] at hmemb hmems; subst hmemb; subst hmems
-    simp [HeadEquation.isStep, mkEq, atomHeadCallCount,
-          atomHeadCallCount.atomHeadCallCountList] at hstep
+    intro beq hmemb _ seq hmems hstep; simp [mkDef] at hmemb hmems; subst hmemb; subst hmems; simp [mkEq_not_step] at hstep
 
 #check compileInverse mkDef mkDef_invertible
 
@@ -687,101 +630,72 @@ end CompileCanary
 
 section RecInvertible
 
+private theorem mkRecEq0_not_step : mkRecEq0.isStep = false := by
+  simp [HeadEquation.isStep, mkRecEq0, atomHeadCallCount, atomHeadCallCount.atomHeadCallCountList]
+
+private theorem mkRecEqS_not_base : mkRecEqS.isBase = false := by
+  simp [HeadEquation.isBase, mkRecEqS, atomHeadCallCount, atomHeadCallCount.atomHeadCallCountList, BEq.beq, decide_true]
+
 private theorem mkRecDef_invertible : InvertibleHead mkRecDef where
   hasBase := ⟨mkRecEq0, by simp [mkRecDef], mkRecDef_eq0_isBase⟩
   varsCovered := by
-    intro eq hmem v hv
-    simp [mkRecDef] at hmem
+    intro eq hmem v hv; simp [mkRecDef] at hmem
     rcases hmem with rfl | rfl
     · simp [mkRecEq0, atomFreeVars, atomFreeVars.atomFreeVarsList] at hv
-    · simp [mkRecEqS, atomFreeVars, atomFreeVars.atomFreeVarsList, lhsArgVars] at hv ⊢
-      exact hv
+    · simpa [mkRecEqS, atomFreeVars, atomFreeVars.atomFreeVarsList, lhsArgVars] using hv
   basesAreCtorApps := by
-    intro eq hmem hbase
-    simp [mkRecDef] at hmem
+    intro eq hmem hbase; simp [mkRecDef] at hmem
     rcases hmem with rfl | rfl
-    · exact ⟨"z", [], by simp [mkRecEq0]⟩
-    · simp [HeadEquation.isBase, mkRecEqS, atomHeadCallCount,
-            atomHeadCallCount.atomHeadCallCountList, BEq.beq, decide_true] at hbase
+    · exact ⟨"z", [], rfl⟩
+    · simp [mkRecEqS_not_base] at hbase
   stepsWrapRecursion := by
-    intro eq hmem hstep
-    simp [mkRecDef] at hmem
+    intro eq hmem hstep; simp [mkRecDef] at hmem
     rcases hmem with rfl | rfl
-    · simp [HeadEquation.isStep, mkRecEq0, atomHeadCallCount,
-            atomHeadCallCount.atomHeadCallCountList] at hstep
-    · exact ⟨"s", [.expression [.symbol "mk", .var "n"]], by simp [mkRecEqS], by
-        simp [mkRecDef, findRecursiveCallPos, BEq.beq]⟩
+    · simp [mkRecEq0_not_step] at hstep
+    · exact ⟨"s", [.expression [.symbol "mk", .var "n"]], rfl, by simp [mkRecDef, findRecursiveCallPos, BEq.beq]⟩
   lhsVarsRecoverableBase := by
-    intro eq hmem hbase lhsPat hlhsPat v hv
-    simp [mkRecDef] at hmem
+    intro eq hmem hbase lhsPat hlhsPat v hv; simp [mkRecDef] at hmem
     rcases hmem with rfl | rfl
-    · simp [mkRecEq0] at hlhsPat; subst hlhsPat
-      simp [atomFreeVars] at hv
-    · simp [HeadEquation.isBase, mkRecEqS, atomHeadCallCount,
-            atomHeadCallCount.atomHeadCallCountList, BEq.beq, decide_true] at hbase
+    · simp [mkRecEq0] at hlhsPat; subst hlhsPat; simp [atomFreeVars] at hv
+    · simp [mkRecEqS_not_base] at hbase
   lhsVarsRecoverableStep := by
-    intro eq hmem hstep lhsPat hlhsPat v hv
-    simp [mkRecDef] at hmem
+    intro eq hmem hstep lhsPat hlhsPat v hv; simp [mkRecDef] at hmem
     rcases hmem with rfl | rfl
-    · simp [HeadEquation.isStep, mkRecEq0, atomHeadCallCount,
-            atomHeadCallCount.atomHeadCallCountList] at hstep
+    · simp [mkRecEq0_not_step] at hstep
     · simp [mkRecEqS] at hlhsPat; subst hlhsPat
       simp [atomFreeVars, atomFreeVars.atomFreeVarsList] at hv; subst hv
-      simp [mkRecDef, mkRecEqS, findRecursiveCallPos, BEq.beq,
-            lhsArgVars, atomFreeVars]
+      simp [mkRecDef, mkRecEqS, findRecursiveCallPos, BEq.beq, lhsArgVars, atomFreeVars]
   positionStable := by
-    intro eq hmem hstep ctor outerArgs pre recArgs post hrhs hpos σ _hbinds
+    intro eq hmem hstep ctor outerArgs pre recArgs post hrhs hpos σ _
     simp [mkRecDef] at hmem
     rcases hmem with rfl | rfl
-    · simp [HeadEquation.isStep, mkRecEq0, atomHeadCallCount,
-            atomHeadCallCount.atomHeadCallCountList] at hstep
-    · -- mkRecEqS: rhs = (s (mk $n)), outerArgs = [(mk $n)], pre = [], post = []
-      simp [mkRecEqS] at hrhs
-      obtain ⟨rfl, rfl⟩ := hrhs
-      simp [mkRecDef, findRecursiveCallPos, BEq.beq] at hpos
-      obtain ⟨rfl, rfl, rfl⟩ := hpos
-      simp [mkRecDef, findRecursiveCallPos, applySubst.applySubstList, applySubst,
-            BEq.beq]
+    · simp [mkRecEq0_not_step] at hstep
+    · simp [mkRecEqS] at hrhs; obtain ⟨rfl, rfl⟩ := hrhs
+      simp [mkRecDef, findRecursiveCallPos, BEq.beq] at hpos; obtain ⟨rfl, rfl, rfl⟩ := hpos
+      simp [mkRecDef, findRecursiveCallPos, applySubst.applySubstList, applySubst, BEq.beq]
   baseStepCtorDisjoint := by
     intro beq hmemb hbase seq hmems hstep bctor bargs sctor sargs hrhs_b hrhs_s
     simp [mkRecDef] at hmemb hmems
     rcases hmemb with rfl | rfl <;> rcases hmems with rfl | rfl
-    · -- beq = mkRecEq0 (base), seq = mkRecEq0 — but mkRecEq0 is not a step
-      simp [HeadEquation.isStep, mkRecEq0, atomHeadCallCount,
-            atomHeadCallCount.atomHeadCallCountList] at hstep
-    · -- beq = mkRecEq0 (base), seq = mkRecEqS (step): bctor = "z", sctor = "s"
-      simp [mkRecEq0] at hrhs_b; simp [mkRecEqS] at hrhs_s
-      obtain ⟨rfl, _⟩ := hrhs_b; obtain ⟨rfl, _⟩ := hrhs_s
-      decide
-    · -- beq = mkRecEqS — but it's not a base
-      simp [HeadEquation.isBase, mkRecEqS, atomHeadCallCount,
-            atomHeadCallCount.atomHeadCallCountList, BEq.beq, decide_true] at hbase
-    · -- beq = mkRecEqS — but it's not a base
-      simp [HeadEquation.isBase, mkRecEqS, atomHeadCallCount,
-            atomHeadCallCount.atomHeadCallCountList, BEq.beq, decide_true] at hbase
+    · simp [mkRecEq0_not_step] at hstep
+    · simp [mkRecEq0] at hrhs_b; simp [mkRecEqS] at hrhs_s
+      obtain ⟨rfl, _⟩ := hrhs_b; obtain ⟨rfl, _⟩ := hrhs_s; decide
+    · simp [mkRecEqS_not_base] at hbase
+    · simp [mkRecEqS_not_base] at hbase
 
 #check @mkRecDef_invertible
 
 end RecInvertible
 
-/-! ## Step 4b/4c: Roundtrip theorems
+/-! ## Roundtrip theorems
 
 The semantic correctness of the inverse: if forward evaluation produces a result,
 reverse evaluation on that result recovers the original input.
 
-### Approach
-
-Rather than proving the most general roundtrip theorem immediately, we build up:
-
-1. **matchAtom roundtrip** (already proven): `matchAtom [] pat conc = some σ → applySubst σ pat = conc`
-2. **Non-overlap**: At most one equation matches any ground input
-3. **Base roundtrip**: If `forwardEval` uses a base equation, `reverseEval` recovers the input
-4. **Recursive roundtrip**: Induction on fuel, using base + step cases
-
-### Non-overlap predicate
-
-For a well-defined function, at most one equation matches any ground input.
-This is stated as: if two equations both match the same input, they are the same. -/
+1. **matchAtom roundtrip** (imported from `MatchSpec`): `matchAtom [] pat conc = some σ → applySubst σ pat = conc`
+2. **Non-overlap**: at most one equation matches any ground output
+3. **Base roundtrip**: if `forwardEval` uses a base equation, `reverseEval` recovers the input
+4. **Recursive roundtrip**: induction on fuel, combining base and step cases. -/
 
 /-- Self-matching with compatible accumulator: a pattern matches its own ground
     substitution, starting from any initial `σ₀` that is consistent with `σ`
@@ -800,6 +714,19 @@ This is stated as: if two equations both match the same input, they are the same
 def Subst.compatWith (σ₀ σ : Subst) : Prop :=
   ∀ v a, Subst.lookup σ₀ v = some a → applySubst σ (.var v) = a
 
+private theorem Subst.lookup_cons (v : String) (b : Atom) (σ : Subst) (w : String) :
+    Subst.lookup ((v, b) :: σ) w = if v == w then some b else Subst.lookup σ w := by
+  unfold Subst.lookup; simp only [List.find?_cons]; split <;> simp [*]
+
+private theorem Subst.compatWith_cons {σ₀ σ : Subst} {v : String} {b : Atom}
+    (hv : applySubst σ (.var v) = b) (hcompat : σ₀.compatWith σ) :
+    Subst.compatWith ((v, b) :: σ₀) σ := by
+  intro w a hw
+  rw [Subst.lookup_cons] at hw
+  by_cases hvw : v = w
+  · subst hvw; simp at hw; exact hw ▸ hv
+  · simp [beq_eq_false_iff_ne.mpr hvw] at hw; exact hcompat w a hw
+
 /-- Construct a `MatchAtomRel` derivation for self-matching with compatible accumulator.
     Uses the MatchAtomRel inductive to avoid fighting with executable `matchAtom` unfolding. -/
 theorem matchAtomRel_self_compat :
@@ -812,48 +739,25 @@ theorem matchAtomRel_self_compat :
   intro σ₀ pat σ hcompat hg
   match pat with
   | .var v =>
-    simp only [applySubst] at hg ⊢
-    cases hlookup : Subst.lookup σ v with
-    | none => simp [hlookup, isGroundAtom] at hg
-    | some b =>
-      simp only [hlookup, Option.getD] at hg ⊢
-      cases hlookup₀ : Subst.lookup σ₀ v with
-      | none =>
-        -- Fresh: use var_fresh, output σ' = (v,b) :: σ₀
-        exact ⟨(v, b) :: σ₀,
-          MatchAtomRel.var_fresh hlookup₀,
-          fun w a hw => by
-            -- Subst.lookup ((v,b) :: σ₀) w = some a
-            -- If w = v, then a = b and applySubst σ (.var v) = b
-            -- If w ≠ v, falls through to σ₀
-            by_cases hvw : v = w
-            · subst hvw
-              have : Subst.lookup ((v, b) :: σ₀) v = some b := by
-                simp [Subst.lookup]
-              rw [this] at hw; cases hw
-              simp [applySubst, hlookup]
-            · have hneq : Subst.lookup ((v, b) :: σ₀) w = Subst.lookup σ₀ w := by
-                simp [Subst.lookup, beq_eq_false_iff_ne.mpr hvw]
-              rw [hneq] at hw; exact hcompat w a hw,
-          by simp [Subst.lookup]⟩
-      | some b' =>
-        -- Already bound: b' must equal b by compatibility
-        have hb : b = b' := by
-          have := hcompat v b' hlookup₀
-          simp [applySubst, hlookup] at this; exact this
-        subst hb
-        exact ⟨σ₀,
-          MatchAtomRel.var_bound hlookup₀,
-          hcompat,
-          by simp [hlookup₀]⟩
-  | .symbol s =>
-    exact ⟨σ₀, MatchAtomRel.symbol, hcompat, rfl⟩
-  | .grounded g =>
-    exact ⟨σ₀, MatchAtomRel.grounded, hcompat, rfl⟩
+      simp only [applySubst] at hg ⊢
+      cases hlookup : Subst.lookup σ v with
+      | none => simp [hlookup, isGroundAtom] at hg
+      | some b =>
+          simp only [hlookup, Option.getD] at hg ⊢
+          cases hlookup₀ : Subst.lookup σ₀ v with
+          | none =>
+              exact ⟨(v, b) :: σ₀, MatchAtomRel.var_fresh hlookup₀,
+                Subst.compatWith_cons (by simp [applySubst, hlookup]) hcompat, by simp [Subst.lookup]⟩
+          | some b' =>
+              have hb : b = b' := by have := hcompat v b' hlookup₀; simp [applySubst, hlookup] at this; exact this
+              subst hb
+              exact ⟨σ₀, MatchAtomRel.var_bound hlookup₀, hcompat, by simp [hlookup₀]⟩
+  | .symbol _ => exact ⟨σ₀, MatchAtomRel.symbol, hcompat, rfl⟩
+  | .grounded _ => exact ⟨σ₀, MatchAtomRel.grounded, hcompat, rfl⟩
   | .expression es =>
-    simp only [applySubst] at hg ⊢
-    obtain ⟨σ', hrel, hc, happly⟩ := matchAtomRelList_self_compat σ₀ es σ hcompat hg
-    exact ⟨σ', hrel, hc, by congr 1⟩
+      simp only [applySubst] at hg ⊢
+      obtain ⟨σ', hrel, hc, happly⟩ := matchAtomRelList_self_compat σ₀ es σ hcompat hg
+      exact ⟨σ', hrel, hc, by congr 1⟩
 where
   matchAtomRelList_self_compat :
       ∀ (σ₀ : Subst) (es : List Atom) (σ : Subst),
@@ -864,23 +768,15 @@ where
         applySubst.applySubstList σ' es = applySubst.applySubstList σ es := by
     intro σ₀ es σ hcompat hg
     match es with
-    | [] =>
-      exact ⟨σ₀, MatchAtomRel.expr_nil, hcompat, rfl⟩
+    | [] => exact ⟨σ₀, MatchAtomRel.expr_nil, hcompat, rfl⟩
     | e :: es =>
-      simp only [applySubst.applySubstList] at hg ⊢
-      simp only [isGroundAtom.isGroundList, Bool.and_eq_true] at hg
-      -- Head: match e against applySubst σ e
-      obtain ⟨σ1, hrel1, hcompat1, happly1⟩ := matchAtomRel_self_compat σ₀ e σ hcompat hg.1
-      -- Tail: match es against applySubst.applySubstList σ es, starting from σ1
-      obtain ⟨σ2, hrel2, hcompat2, happly2⟩ := matchAtomRelList_self_compat σ1 es σ hcompat1 hg.2
-      refine ⟨σ2, MatchAtomRel.expr_cons hrel1 hrel2, hcompat2, ?_⟩
-      congr 1
-      -- Head stable under extension from σ1 to σ2
-      have hg1 : isGroundAtom (applySubst σ1 e) = true := by rw [happly1]; exact hg.1
-      have hm2 := matchAtom_complete hrel2
-      have hext := matchAtom_lookupExtends.matchAtomList_lookupExtends (by
-        simp only [matchAtom] at hm2; exact hm2)
-      rw [applySubst_ground_ext hext hg1, happly1]
+        simp only [applySubst.applySubstList, isGroundAtom.isGroundList, Bool.and_eq_true] at hg ⊢
+        obtain ⟨σ1, hrel1, hcompat1, happly1⟩ := matchAtomRel_self_compat σ₀ e σ hcompat hg.1
+        obtain ⟨σ2, hrel2, hcompat2, happly2⟩ := matchAtomRelList_self_compat σ1 es σ hcompat1 hg.2
+        refine ⟨σ2, MatchAtomRel.expr_cons hrel1 hrel2, hcompat2, congrArg₂ List.cons ?_ happly2⟩
+        have hm2 := matchAtom_complete hrel2
+        have hext := matchAtom_lookupExtends.matchAtomList_lookupExtends (by simpa only [matchAtom] using hm2)
+        rw [applySubst_ground_ext hext (happly1 ▸ hg.1), happly1]
 
 /-- Self-matching from empty accumulator: a pattern matches its own ground substitution. -/
 theorem matchAtom_self_ground (pat : Atom) (σ : Subst)
@@ -888,9 +784,7 @@ theorem matchAtom_self_ground (pat : Atom) (σ : Subst)
     ∃ σ', matchAtom [] pat (applySubst σ pat) = some σ' ∧
       σ'.compatWith σ ∧
       applySubst σ' pat = applySubst σ pat := by
-  have hempty : Subst.compatWith [] σ := by
-    intro v a h; simp [Subst.lookup, List.find?] at h
-  obtain ⟨σ', hrel, hc, happly⟩ := matchAtomRel_self_compat [] pat σ hempty hg
+  obtain ⟨σ', hrel, hc, happly⟩ := matchAtomRel_self_compat [] pat σ (fun _ _ h => by simp [Subst.lookup] at h) hg
   exact ⟨σ', matchAtom_complete hrel, hc, happly⟩
 
 /-- If σ' is compatible with σ (every binding in σ' agrees with σ),
@@ -900,33 +794,24 @@ theorem applySubst_compatWith_ground (σ' σ : Subst) (a : Atom)
     applySubst σ' a = applySubst σ a := by
   match a with
   | .var v =>
-    unfold applySubst at hg ⊢
-    cases hlookup : Subst.lookup σ' v with
-    | some b =>
-      simp only [Option.getD] at hg ⊢
-      exact (hc v b hlookup).symm
-    | none =>
-      rw [hlookup] at hg; simp [Option.getD, isGroundAtom] at hg
-  | .symbol _ => rfl
-  | .grounded _ => rfl
+      unfold applySubst at hg ⊢
+      cases hlookup : Subst.lookup σ' v with
+      | some b => exact (hc v b hlookup).symm
+      | none => rw [hlookup] at hg; simp [Option.getD, isGroundAtom] at hg
+  | .symbol _ | .grounded _ => rfl
   | .expression es =>
-    simp only [applySubst] at hg ⊢
-    congr 1
-    exact applySubstList_compatWith_ground σ' σ es hc hg
+      simp only [applySubst] at hg ⊢
+      exact congrArg Atom.expression (applySubstList_compatWith_ground σ' σ es hc hg)
 where
   applySubstList_compatWith_ground (σ' σ : Subst) :
       (es : List Atom) → σ'.compatWith σ →
       isGroundAtom.isGroundList (applySubst.applySubstList σ' es) = true →
-      applySubst.applySubstList σ' es = applySubst.applySubstList σ es := by
-    intro es hc hg
-    match es with
-    | [] => rfl
-    | e :: rest =>
-      simp only [applySubst.applySubstList] at hg ⊢
-      simp only [isGroundAtom.isGroundList, Bool.and_eq_true] at hg
-      congr 1
-      · exact applySubst_compatWith_ground σ' σ e hc hg.1
-      · exact applySubstList_compatWith_ground σ' σ rest hc hg.2
+      applySubst.applySubstList σ' es = applySubst.applySubstList σ es
+    | [], _, _ => rfl
+    | e :: rest, hc, hg => by
+        simp only [applySubst.applySubstList, isGroundAtom.isGroundList, Bool.and_eq_true] at hg ⊢
+        exact congrArg₂ List.cons (applySubst_compatWith_ground σ' σ e hc hg.1)
+          (applySubstList_compatWith_ground σ' σ rest hc hg.2)
 
 /-- If `applySubst σ a` is ground, then every free variable of `a` has a
     ground binding in σ. -/
@@ -937,36 +822,24 @@ theorem applySubst_ground_var_bound :
   intro σ a hg v hv
   match a with
   | .var w =>
-    simp only [atomFreeVars, List.mem_cons, List.mem_nil_iff, or_false] at hv
-    subst hv
-    unfold applySubst at hg
-    cases hlookup : Subst.lookup σ v with
-    | some b =>
-      rw [hlookup] at hg; simp only [Option.getD] at hg
-      exact ⟨b, rfl, hg⟩
-    | none =>
-      rw [hlookup] at hg; simp [Option.getD, isGroundAtom] at hg
-  | .symbol _ => simp only [atomFreeVars, List.not_mem_nil] at hv
-  | .grounded _ => simp only [atomFreeVars, List.not_mem_nil] at hv
-  | .expression es =>
-    simp only [applySubst, isGroundAtom] at hg
-    simp only [atomFreeVars] at hv
-    exact applySubstList_ground_var_bound σ es hg v hv
+      simp only [atomFreeVars, List.mem_singleton] at hv; subst hv
+      unfold applySubst at hg
+      cases hlookup : Subst.lookup σ v with
+      | some b => rw [hlookup] at hg; exact ⟨b, rfl, hg⟩
+      | none => rw [hlookup] at hg; simp [Option.getD, isGroundAtom] at hg
+  | .symbol _ | .grounded _ => simp [atomFreeVars] at hv
+  | .expression es => exact applySubstList_ground_var_bound σ es hg v hv
 where
   applySubstList_ground_var_bound :
       ∀ (σ : Subst) (es : List Atom),
       isGroundAtom.isGroundList (applySubst.applySubstList σ es) = true →
       ∀ v ∈ atomFreeVars.atomFreeVarsList es,
-      ∃ b, Subst.lookup σ v = some b ∧ isGroundAtom b = true := by
-    intro σ es hg v hv
-    match es with
-    | [] => simp only [atomFreeVars.atomFreeVarsList, List.not_mem_nil] at hv
-    | e :: rest =>
-      simp only [applySubst.applySubstList, isGroundAtom.isGroundList, Bool.and_eq_true] at hg
-      simp only [atomFreeVars.atomFreeVarsList, List.mem_append] at hv
-      cases hv with
-      | inl hv => exact applySubst_ground_var_bound σ e hg.1 v hv
-      | inr hv => exact applySubstList_ground_var_bound σ rest hg.2 v hv
+      ∃ b, Subst.lookup σ v = some b ∧ isGroundAtom b = true
+    | _, [], _, _, hv => by simp [atomFreeVars.atomFreeVarsList] at hv
+    | σ, e :: rest, hg, v, hv => by
+        simp only [applySubst.applySubstList, isGroundAtom.isGroundList, Bool.and_eq_true] at hg
+        simp only [atomFreeVars.atomFreeVarsList, List.mem_append] at hv
+        exact hv.elim (applySubst_ground_var_bound σ e hg.1 v) (applySubstList_ground_var_bound σ rest hg.2 v)
 
 /-- If every free variable of `a` has a ground binding in σ, then
     `applySubst σ a` is ground. -/
@@ -977,42 +850,24 @@ theorem applySubst_ground_of_bindings :
   intro σ a hbinds
   match a with
   | .var v =>
-    simp only [applySubst]
-    obtain ⟨b, hlookup, hg⟩ := hbinds v (by simp [atomFreeVars])
-    simp only [hlookup]; exact hg
-  | .symbol _ => rfl
-  | .grounded _ => rfl
-  | .expression es =>
-    simp only [applySubst, isGroundAtom]
-    exact applySubstList_ground_of_bindings σ es (by
-      intro v hv; exact hbinds v (by simp [atomFreeVars]; exact hv))
+      obtain ⟨b, hlookup, hg⟩ := hbinds v (by simp [atomFreeVars])
+      simp only [applySubst, hlookup]; exact hg
+  | .symbol _ | .grounded _ => rfl
+  | .expression es => exact applySubstList_ground_of_bindings σ es hbinds
 where
   applySubstList_ground_of_bindings :
       ∀ (σ : Subst) (es : List Atom),
       (∀ v ∈ atomFreeVars.atomFreeVarsList es,
         ∃ b, Subst.lookup σ v = some b ∧ isGroundAtom b = true) →
-      isGroundAtom.isGroundList (applySubst.applySubstList σ es) = true := by
-    intro σ es hbinds
-    match es with
-    | [] => rfl
-    | e :: rest =>
-      simp only [applySubst.applySubstList, isGroundAtom.isGroundList, Bool.and_eq_true]
-      constructor
-      · exact applySubst_ground_of_bindings σ e (fun v hv =>
-          hbinds v (by simp [atomFreeVars.atomFreeVarsList, List.mem_append]; left; exact hv))
-      · exact applySubstList_ground_of_bindings σ rest (fun v hv =>
-          hbinds v (by simp [atomFreeVars.atomFreeVarsList, List.mem_append]; right; exact hv))
+      isGroundAtom.isGroundList (applySubst.applySubstList σ es) = true
+    | _, [], _ => rfl
+    | σ, e :: rest, hbinds => by
+        simp only [applySubst.applySubstList, isGroundAtom.isGroundList, Bool.and_eq_true]
+        exact ⟨applySubst_ground_of_bindings σ e fun v hv => hbinds v (List.mem_append_left _ hv),
+               applySubstList_ground_of_bindings σ rest fun v hv => hbinds v (List.mem_append_right _ hv)⟩
 
 /-- Equation-local base inversion: if a base equation forward-evaluates an input
-    to produce output, then `reverseMatchBase` on that output recovers the input.
-
-    Hypotheses:
-    - Single LHS pattern
-    - Forward match succeeds: `matchAtom [] lhsPat inputArg = some σ`
-    - Input is ground
-    - Output (`applySubst σ rhs`) is ground
-    - All LHS variables appear in the RHS (so reverse-matching the RHS
-      recovers enough bindings to reconstruct the LHS) -/
+    to produce output, then `reverseMatchBase` on that output recovers the input. -/
 theorem reverseMatchBase_inverts_forward
     (eq : HeadEquation) (lhsPat inputArg : Atom) (σ : Subst)
     (hlhs : eq.lhsArgs = [lhsPat])
@@ -1021,46 +876,29 @@ theorem reverseMatchBase_inverts_forward
     (hground_out : isGroundAtom (applySubst σ eq.rhs) = true)
     (hlhsVarsCovered : ∀ v ∈ atomFreeVars lhsPat, v ∈ atomFreeVars eq.rhs) :
     reverseMatchBase eq (applySubst σ eq.rhs) = some inputArg := by
-  -- Forward: σ recovers inputArg from lhsPat
-  have hinput : applySubst σ lhsPat = inputArg :=
-    matchAtom_applySubst_ground [] lhsPat inputArg σ hmatch hground_in
-  -- Reverse: matchAtom on RHS pattern against ground output, with compatibility
+  have hinput := matchAtom_applySubst_ground [] lhsPat inputArg σ hmatch hground_in
   obtain ⟨σ', hrev, hcompat, happly_rhs⟩ := matchAtom_self_ground eq.rhs σ hground_out
-  -- Step 1: applySubst σ' rhs is ground (rewrite via happly_rhs)
-  have hg_rhs' : isGroundAtom (applySubst σ' eq.rhs) = true := by
-    rw [happly_rhs]; exact hground_out
-  -- Step 2: σ' binds all RHS free vars to ground atoms
-  have hbinds_rhs := applySubst_ground_var_bound σ' eq.rhs hg_rhs'
-  -- Step 3: all lhsPat vars are in rhs, so σ' binds them too
-  have hbinds_lhs : ∀ v ∈ atomFreeVars lhsPat,
-      ∃ b, Subst.lookup σ' v = some b ∧ isGroundAtom b = true :=
-    fun v hv => hbinds_rhs v (hlhsVarsCovered v hv)
-  -- Step 4: applySubst σ' lhsPat is ground
-  have hg_lhs' : isGroundAtom (applySubst σ' lhsPat) = true :=
-    applySubst_ground_of_bindings σ' lhsPat hbinds_lhs
-  -- Step 5: by compatibility, applySubst σ' lhsPat = applySubst σ lhsPat = inputArg
+  have hbinds_rhs := applySubst_ground_var_bound σ' eq.rhs (happly_rhs ▸ hground_out)
+  have hg_lhs' := applySubst_ground_of_bindings σ' lhsPat fun v hv => hbinds_rhs v (hlhsVarsCovered v hv)
   have heq_lhs : applySubst σ' lhsPat = inputArg := by
     rw [applySubst_compatWith_ground σ' σ lhsPat hcompat hg_lhs', hinput]
-  -- Step 6: reverseMatchBase uses matchAtom on rhs, which gives σ', yielding applySubst σ' lhsPat
   simp only [reverseMatchBase, hlhs, hrev, heq_lhs]
 
-/-! ## Step 4c1: Step-local inversion theorem -/
+/-! ## Step-local inversion theorem -/
 
 /-- List indexing: `pre ++ [x] ++ post` at position `pre.length` gives `x`. -/
 theorem listGetAt_middle {α : Type*} (pre : List α) (x : α) (post : List α) :
     listGetAt (pre ++ [x] ++ post) pre.length = some x := by
   induction pre with
   | nil => simp [listGetAt]
-  | cons h t ih =>
-    simp only [List.cons_append, List.length_cons, listGetAt]
-    exact ih
+  | cons _ _ ih => simp only [List.cons_append, List.length_cons, listGetAt]; exact ih
 
 /-- Applying a substitution to a list preserves length. -/
 theorem applySubstList_length (σ : Subst) (ps : List Atom) :
     (applySubst.applySubstList σ ps).length = ps.length := by
   induction ps with
   | nil => rfl
-  | cons p rest ih => simp [applySubst.applySubstList, ih]
+  | cons _ _ ih => simp [applySubst.applySubstList, ih]
 
 /-- List version of `matchAtom_self_ground`: matching a list of patterns against
     their own ground substitution succeeds, and the result is compatible with σ. -/
@@ -1069,16 +907,10 @@ theorem matchAtomList_self_ground (ps : List Atom) (σ : Subst)
     ∃ σ', matchAtom.matchAtomList [] ps (applySubst.applySubstList σ ps) = some σ' ∧
       σ'.compatWith σ ∧
       applySubst.applySubstList σ' ps = applySubst.applySubstList σ ps := by
-  have hempty : Subst.compatWith [] σ := fun v a h => by
-    simp [Subst.lookup, List.find?] at h
   obtain ⟨σ', hrel, hcompat, happly⟩ :=
-    matchAtomRel_self_compat [] (.expression ps) σ hempty hg
-  refine ⟨σ', ?_, hcompat, ?_⟩
-  · have hm := matchAtom_complete hrel
-    simp only [matchAtom] at hm; exact hm
-  · -- happly : .expression (applySubst.applySubstList σ' ps) = .expression (applySubst.applySubstList σ ps)
-    simp only [applySubst] at happly
-    exact Atom.expression.inj happly
+    matchAtomRel_self_compat [] (.expression ps) σ (fun _ _ h => by simp [Subst.lookup] at h) hg
+  exact ⟨σ', by simpa only [matchAtom, applySubst] using matchAtom_complete hrel, hcompat,
+    Atom.expression.inj (by simpa only [applySubst] using happly)⟩
 
 /-- applySubstList distributes over append. -/
 theorem applySubstList_append (σ : Subst) (as bs : List Atom) :
@@ -1086,29 +918,28 @@ theorem applySubstList_append (σ : Subst) (as bs : List Atom) :
     applySubst.applySubstList σ as ++ applySubst.applySubstList σ bs := by
   induction as with
   | nil => simp [applySubst.applySubstList]
-  | cons h t ih => simp [applySubst.applySubstList, ih]
+  | cons _ _ ih => simp [applySubst.applySubstList, ih]
 
-/-- `lhsArgVars` equals `atomFreeVars.atomFreeVarsList` pointwise — both collect free variables
-    from each atom in a list and concatenate the results. -/
+/-- `lhsArgVars` equals `atomFreeVars.atomFreeVarsList` pointwise. -/
 theorem lhsArgVars_eq_atomFreeVarsList (as : List Atom) :
     lhsArgVars as = atomFreeVars.atomFreeVarsList as := by
   induction as with
   | nil => rfl
-  | cons h t ih => simp [lhsArgVars, atomFreeVars.atomFreeVarsList, ih]
+  | cons _ _ ih => simp [lhsArgVars, atomFreeVars.atomFreeVarsList, ih]
 
 /-- take of prefix length recovers the prefix. -/
 theorem List.take_prefix {α : Type*} (as bs : List α) :
     (as ++ bs).take as.length = as := by
   induction as with
   | nil => simp
-  | cons h t ih => simp [List.take_succ_cons, ih]
+  | cons _ _ ih => simp [List.take_succ_cons, ih]
 
 /-- drop middle: dropping pre.length + 1 from (pre ++ [x] ++ post) gives post. -/
 theorem List.drop_middle {α : Type*} (pre : List α) (x : α) (post : List α) :
     (pre ++ [x] ++ post).drop (pre.length + 1) = post := by
   induction pre with
   | nil => simp
-  | cons _ t ih => simp [List.drop_succ_cons]
+  | cons _ _ _ => simp [List.drop_succ_cons]
 
 theorem reverseMatchStep_inverts_forward
     (eq : HeadEquation) (funcName : String) (lhsPat arg : Atom) (σ : Subst)
@@ -1120,7 +951,6 @@ theorem reverseMatchStep_inverts_forward
     (hmatch : matchAtom [] lhsPat arg = some σ)
     (hground_arg : isGroundAtom arg = true)
     (_hground_inner : isGroundAtom innerResult = true)
-    /- All vars in pre ++ post are LHS vars (from varsCovered, ensures outer shell is ground) -/
     (houter_vars : ∀ v ∈ lhsArgVars (pre ++ post), v ∈ lhsArgVars eq.lhsArgs) :
     let preS := applySubst.applySubstList σ pre
     let postS := applySubst.applySubstList σ post
@@ -1131,66 +961,31 @@ theorem reverseMatchStep_inverts_forward
       applySubst.applySubstList σ_outer (pre ++ post) =
         applySubst.applySubstList σ (pre ++ post) := by
   simp only
-  -- Shape facts
+  set preS := applySubst.applySubstList σ pre
+  set postS := applySubst.applySubstList σ post
   have hspec := findRecursiveCallPos_spec funcName outerArgs pre [recArgPat] post hpos
-  have hpreS_len : (applySubst.applySubstList σ pre).length = pre.length := applySubstList_length σ pre
-  -- Length of queryOuter = length of outerArgs
-  have hlen : (applySubst.applySubstList σ pre ++ [innerResult] ++ applySubst.applySubstList σ post).length
-              = outerArgs.length := by
-    simp only [List.length_append, List.length_singleton, hpreS_len, applySubstList_length]
+  have hpreS_len : preS.length = pre.length := applySubstList_length σ pre
+  have hlen : (preS ++ [innerResult] ++ postS).length = outerArgs.length := by
+    simp only [List.length_append, List.length_singleton, hpreS_len, postS, applySubstList_length]
     rw [hspec]; simp [List.length_append]; omega
-  -- listGetAt at pre.length gives innerResult
-  have hget : listGetAt (applySubst.applySubstList σ pre ++ [innerResult] ++ applySubst.applySubstList σ post)
-              pre.length = some innerResult := by
-    rw [← hpreS_len]; exact listGetAt_middle _ innerResult _
-  -- take pre.length recovers σ(pre)
-  have htake : (applySubst.applySubstList σ pre ++ [innerResult] ++ applySubst.applySubstList σ post).take
-               pre.length = applySubst.applySubstList σ pre := by
-    rw [← hpreS_len, List.append_assoc]; exact List.take_prefix _ _
-  -- drop (pre.length + 1) recovers σ(post)
-  have hdrop : (applySubst.applySubstList σ pre ++ [innerResult] ++ applySubst.applySubstList σ post).drop
-               (pre.length + 1) = applySubst.applySubstList σ post := by
-    rw [← hpreS_len]; exact List.drop_middle _ innerResult _
-  -- σ binds all LHS vars to ground atoms
+  have hget : listGetAt (preS ++ [innerResult] ++ postS) pre.length = some innerResult := by
+    rw [← hpreS_len]; exact listGetAt_middle preS innerResult postS
+  have htake : (preS ++ [innerResult] ++ postS).take pre.length = preS := by
+    rw [← hpreS_len, List.append_assoc]; exact List.take_prefix preS _
+  have hdrop : (preS ++ [innerResult] ++ postS).drop (pre.length + 1) = postS := by
+    rw [← hpreS_len]; exact List.drop_middle preS innerResult postS
   have hlhsvars : ∀ v ∈ lhsArgVars eq.lhsArgs, ∃ b, Subst.lookup σ v = some b ∧ isGroundAtom b = true := by
-    intro v hv
-    simp only [lhsArgVars, hlhs, List.append_nil] at hv
+    intro v hv; simp only [lhsArgVars, hlhs, List.append_nil] at hv
     exact applySubst_ground_var_bound σ lhsPat
       (matchAtom_applySubst_ground [] lhsPat arg σ hmatch hground_arg ▸ hground_arg) v hv
-  -- Outer shell σ(pre ++ post) is ground
   have hground_outer : isGroundAtom.isGroundList (applySubst.applySubstList σ (pre ++ post)) = true :=
     applySubst_ground_of_bindings.applySubstList_ground_of_bindings σ (pre ++ post)
       fun v hv => hlhsvars v (houter_vars v (lhsArgVars_eq_atomFreeVarsList _ ▸ hv))
-  -- Self-match the outer shell pre ++ post against σ(pre ++ post)
-  obtain ⟨σ_outer, hmatch_outer, hcompat, happly_outer⟩ :=
-    matchAtomList_self_ground (pre ++ post) σ hground_outer
+  obtain ⟨σ_outer, hmatch_outer, hcompat, happly_outer⟩ := matchAtomList_self_ground (pre ++ post) σ hground_outer
   rw [applySubstList_append σ pre post] at hmatch_outer
-  -- Show reverseMatchStep produces the right result
-  refine ⟨σ_outer, ?_, hcompat, ?_⟩
-  simp only [reverseMatchStep, hrhs, hpos]
-  -- The goal has `match Atom.expression X with | Atom.expression (Atom.symbol qctor :: qo) => ...`
-  -- Reduce by definitional equality (iota on the constructor match).
-  show (if (ctor == ctor &&
-          (applySubst.applySubstList σ pre ++ [innerResult] ++
-           applySubst.applySubstList σ post).length == outerArgs.length) = true then
-         match listGetAt (applySubst.applySubstList σ pre ++ [innerResult] ++
-               applySubst.applySubstList σ post) pre.length with
-         | some innerQuery =>
-           match matchAtom.matchAtomList [] (pre ++ post)
-               (List.take pre.length (applySubst.applySubstList σ pre ++ [innerResult] ++
-                  applySubst.applySubstList σ post) ++
-                List.drop (pre.length + 1) (applySubst.applySubstList σ pre ++ [innerResult] ++
-                  applySubst.applySubstList σ post)) with
-           | some σ' => some (σ', innerQuery)
-           | none => none
-         | none => none
-       else none) = some (σ_outer, innerResult)
-  -- Prove the boolean guard condition
-  have hcond : (ctor == ctor && (applySubst.applySubstList σ pre ++ [innerResult] ++
-      applySubst.applySubstList σ post).length == outerArgs.length) = true := by
-    rw [beq_self_eq_true, Bool.true_and, hlen, beq_self_eq_true]
-  simp only [hcond, ite_true, hget, htake, hdrop, hmatch_outer]
-  simpa [applySubstList_append] using happly_outer
+  refine ⟨σ_outer, ?_, hcompat, happly_outer⟩
+  simp only [reverseMatchStep, hrhs, hpos, List.cons_append, beq_self_eq_true, Bool.true_and,
+    hlen, ↓reduceIte, hget, htake, hdrop, preS, postS, hmatch_outer]
 
 /-! ## Canary: forward/reverse eval on recursive example -/
 
@@ -1221,7 +1016,7 @@ example : reverseEval mkRecDef 3 (ss (ss sz)) = some (sS (sS s0)) := by decide
 
 end RecCanary
 
-/-! ## Step 4c2: Helper lemmas for the roundtrip theorem -/
+/-! ## Helper lemmas for the roundtrip theorem -/
 
 /-- If all elements map to either `none` or `some b`, and some element maps to `some b`,
     then `findSome?` returns `some b`. -/
@@ -1230,38 +1025,30 @@ theorem List.findSome?_unique {α β : Type*} {f : α → Option β} {l : List �
     (huniq : ∀ a ∈ l, f a = none ∨ f a = some b) :
     l.findSome? f = some b := by
   induction l with
-  | nil =>
-    obtain ⟨_, ha, _⟩ := hmem
-    cases ha
+  | nil => obtain ⟨_, ha, _⟩ := hmem; cases ha
   | cons x xs ih =>
-    simp only [List.findSome?_cons]
-    cases hfx : f x with
-    | some val =>
-      -- f x = some val, and huniq says f x = none ∨ f x = some b
-      have := huniq x (by simp)
-      rcases this with h | h
-      · rw [hfx] at h; cases h
-      · rw [hfx] at h; exact Option.some.inj h ▸ rfl
-    | none =>
-      exact ih
-        (by obtain ⟨a, ha, hfa⟩ := hmem
-            cases ha with
-            | head => rw [hfa] at hfx; cases hfx
-            | tail _ h => exact ⟨a, h, hfa⟩)
-        (fun a ha => huniq a (List.mem_cons_of_mem _ ha))
+      simp only [List.findSome?_cons]
+      cases hfx : f x with
+      | some val =>
+          rcases huniq x List.mem_cons_self with h | h <;> rw [hfx] at h
+          · cases h
+          · exact h
+      | none =>
+          obtain ⟨a, ha, hfa⟩ := hmem
+          exact ih (by rcases List.mem_cons.mp ha with rfl | h
+                       · rw [hfa] at hfx; cases hfx
+                       · exact ⟨a, h, hfa⟩)
+            (fun a ha => huniq a (List.mem_cons_of_mem _ ha))
 
 /-- If `matchAtom [] (.expression (.symbol s :: ps)) (.expression (.symbol ctor :: qs))`
     succeeds, then `s = ctor`. -/
 theorem matchAtom_expression_symbol_head {s ctor : String} {ps qs : List Atom} {σ : Subst}
     (h : matchAtom [] (.expression (.symbol s :: ps)) (.expression (.symbol ctor :: qs)) = some σ) :
     s = ctor := by
-  by_cases hs : s = ctor
-  · exact hs
-  · simp [matchAtom] at h
-    simp [matchAtom.matchAtomList, matchAtom, hs] at h
+  by_contra hs
+  simp [matchAtom, matchAtom.matchAtomList, hs] at h
 
-/-- Substitution preserves symbol heads: `applySubst σ (.expression (.symbol s :: args))`
-    equals `.expression (.symbol s :: applySubstList σ args)`. -/
+/-- Substitution preserves symbol heads. -/
 theorem applySubst_expression_symbol (σ : Subst) (s : String) (args : List Atom) :
     applySubst σ (.expression (.symbol s :: args)) =
     .expression (.symbol s :: applySubst.applySubstList σ args) := by
@@ -1278,21 +1065,14 @@ theorem reverseMatchBase_implies_same_ctor
     (hrm : reverseMatchBase eq' (.expression (.symbol ctor :: qargs)) = some x) :
     ∃ args, eq'.rhs = .expression (.symbol ctor :: args) := by
   obtain ⟨ctor', args', hrhs'⟩ := hinv.basesAreCtorApps eq' hmem' hbase'
-  unfold reverseMatchBase at hrm
-  rw [hrhs'] at hrm
-  cases heq : eq'.lhsArgs with
-  | nil => simp [heq] at hrm
-  | cons lhsPat rest =>
-    cases rest with
-    | nil =>
+  unfold reverseMatchBase at hrm; rw [hrhs'] at hrm
+  match heq : eq'.lhsArgs with
+  | [_] =>
       simp only [heq] at hrm
-      cases hmatch : matchAtom [] (.expression (.symbol ctor' :: args'))
-          (.expression (.symbol ctor :: qargs)) with
+      cases hmatch : matchAtom [] (.expression (.symbol ctor' :: args')) (.expression (.symbol ctor :: qargs)) with
       | none => simp [hmatch] at hrm
-      | some σ =>
-        have := matchAtom_expression_symbol_head hmatch
-        subst this; exact ⟨args', hrhs'⟩
-    | cons _ _ => simp [heq] at hrm
+      | some _ => rw [matchAtom_expression_symbol_head hmatch] at hrhs'; exact ⟨args', hrhs'⟩
+  | [] | _ :: _ :: _ => simp [heq] at hrm
 
 /-- `isGroundList` distributes over append. -/
 theorem isGroundList_append (xs ys : List Atom) :
@@ -1300,8 +1080,7 @@ theorem isGroundList_append (xs ys : List Atom) :
     (isGroundAtom.isGroundList xs && isGroundAtom.isGroundList ys) := by
   induction xs with
   | nil => simp [isGroundAtom.isGroundList]
-  | cons x xs ih =>
-    simp only [List.cons_append, isGroundAtom.isGroundList, ih, Bool.and_assoc]
+  | cons _ _ ih => simp only [List.cons_append, isGroundAtom.isGroundList, ih, Bool.and_assoc]
 
 /-- `atomFreeVarsList` distributes over append. -/
 theorem atomFreeVarsList_append (xs ys : List Atom) :
@@ -1309,42 +1088,26 @@ theorem atomFreeVarsList_append (xs ys : List Atom) :
     atomFreeVars.atomFreeVarsList xs ++ atomFreeVars.atomFreeVarsList ys := by
   induction xs with
   | nil => simp [atomFreeVars.atomFreeVarsList]
-  | cons x xs ih =>
-    simp only [List.cons_append, atomFreeVars.atomFreeVarsList, ih, List.append_assoc]
+  | cons _ _ ih => simp only [List.cons_append, atomFreeVars.atomFreeVarsList, ih, List.append_assoc]
 
 /-- If `v ∈ atomFreeVars a` and `a ∈ as`, then `v ∈ atomFreeVarsList as`. -/
 theorem mem_atomFreeVarsList_of_mem {v : String} {a : Atom} {as : List Atom}
     (ha : a ∈ as) (hv : v ∈ atomFreeVars a) :
     v ∈ atomFreeVars.atomFreeVarsList as := by
   induction as with
-  | nil => exact absurd ha List.not_mem_nil
-  | cons x xs ih =>
-    simp only [atomFreeVars.atomFreeVarsList, List.mem_append]
-    simp only [List.mem_cons] at ha
-    rcases ha with rfl | ha
-    · left; exact hv
-    · right; exact ih ha
+  | nil => cases ha
+  | cons _ _ ih =>
+      simp only [atomFreeVars.atomFreeVarsList, List.mem_append]
+      exact (List.mem_cons.mp ha).elim (fun h => Or.inl (h ▸ hv)) (fun h => Or.inr (ih h))
 
-/-- A recursive call variable appears in the free variables of the RHS.
-    Specifically, if `findRecursiveCallPos` finds `(pre, recArgs, post)` in `outerArgs`,
-    and `v ∈ lhsArgVars recArgs`, then `v ∈ atomFreeVarsList outerArgs`. -/
+/-- A recursive call variable appears in the free variables of the RHS. -/
 theorem recArgVar_in_outerFreeVars {funcName : String} {outerArgs pre recArgs post : List Atom}
     (hpos : findRecursiveCallPos funcName outerArgs = some (pre, recArgs, post))
     {v : String} (hv : v ∈ lhsArgVars recArgs) :
     v ∈ atomFreeVars.atomFreeVarsList outerArgs := by
-  have hdecomp := findRecursiveCallPos_spec funcName outerArgs pre recArgs post hpos
-  rw [hdecomp]
-  -- outerArgs = pre ++ [.expression (.symbol funcName :: recArgs)] ++ post
-  -- v ∈ atomFreeVarsList of the middle element
-  apply mem_atomFreeVarsList_of_mem
-  · simp [List.mem_append]; right; left; rfl
-  · -- v ∈ atomFreeVars (.expression (.symbol funcName :: recArgs))
-    simp only [atomFreeVars, atomFreeVars.atomFreeVarsList]
-    -- = atomFreeVarsList (.symbol funcName :: recArgs)
-    -- = atomFreeVars (.symbol funcName) ++ atomFreeVarsList recArgs
-    -- = [] ++ atomFreeVarsList recArgs
-    simp only [List.nil_append]
-    exact lhsArgVars_eq_atomFreeVarsList recArgs ▸ hv
+  rw [findRecursiveCallPos_spec funcName outerArgs pre recArgs post hpos]
+  apply mem_atomFreeVarsList_of_mem (a := .expression (.symbol funcName :: recArgs)) (by simp)
+  simpa only [atomFreeVars, atomFreeVars.atomFreeVarsList, List.nil_append, lhsArgVars_eq_atomFreeVarsList] using hv
 
 /-- If every element maps to `none`, then `findSome?` returns `none`. -/
 theorem List.findSome?_eq_none_of_all {α β : Type*} {f : α → Option β} {l : List α}
@@ -1352,9 +1115,8 @@ theorem List.findSome?_eq_none_of_all {α β : Type*} {f : α → Option β} {l 
   induction l with
   | nil => rfl
   | cons x xs ih =>
-    simp only [List.findSome?_cons]
-    rw [h x List.mem_cons_self]
-    exact ih fun a ha => h a (List.mem_cons_of_mem _ ha)
+      simp only [List.findSome?_cons, h x List.mem_cons_self]
+      exact ih fun a ha => h a (List.mem_cons_of_mem _ ha)
 
 /-- A base equation's `reverseMatchBase` returns `none` when the query has a
     different outer constructor. -/
@@ -1364,20 +1126,13 @@ theorem reverseMatchBase_none_of_ctor_ne (eq' : HeadEquation)
     (hne : ∀ bctor bargs, eq'.rhs = .expression (.symbol bctor :: bargs) → bctor ≠ ctor) :
     reverseMatchBase eq' (.expression (.symbol ctor :: queryParts)) = none := by
   obtain ⟨bctor, bargs, hrhs'⟩ := hinv_base
-  unfold reverseMatchBase
-  rw [hrhs']
-  cases heq_lhs : eq'.lhsArgs with
-  | nil => simp
-  | cons lhsPat rest =>
-    cases rest with
-    | cons _ _ => simp
-    | nil =>
-      simp only []
-      cases hmatch : matchAtom [] (.expression (.symbol bctor :: bargs))
-          (.expression (.symbol ctor :: queryParts)) with
+  unfold reverseMatchBase; rw [hrhs']
+  match eq'.lhsArgs with
+  | [_] =>
+      cases hmatch : matchAtom [] (.expression (.symbol bctor :: bargs)) (.expression (.symbol ctor :: queryParts)) with
       | none => rfl
-      | some σ' =>
-        exfalso; exact hne bctor bargs hrhs' (matchAtom_expression_symbol_head hmatch)
+      | some _ => exact (hne bctor bargs hrhs' (matchAtom_expression_symbol_head hmatch)).elim
+  | [] | _ :: _ :: _ => rfl
 
 theorem reverseEval_base_sweep_none_of_step_ctor
     (def_ : HeadFuncDef) (hinv : InvertibleHead def_)
@@ -1391,11 +1146,8 @@ theorem reverseEval_base_sweep_none_of_step_ctor
   intro eq' hmem'
   by_cases hbase' : eq'.isBase = true
   · simp only [hbase', ite_true]
-    apply reverseMatchBase_none_of_ctor_ne eq'
-      (hinv.basesAreCtorApps eq' hmem' hbase') ctor queryParts
-    intro bctor bargs hrhs'
-    exact hinv.baseStepCtorDisjoint eq' hmem' hbase' seq hseq_mem hstep bctor bargs
-      ctor sargs hrhs' hrhs
+    exact reverseMatchBase_none_of_ctor_ne eq' (hinv.basesAreCtorApps eq' hmem' hbase') ctor queryParts
+      fun bctor bargs hrhs' => hinv.baseStepCtorDisjoint eq' hmem' hbase' seq hseq_mem hstep bctor bargs ctor sargs hrhs' hrhs
   · simp [hbase']
 
 /-- If `reverseMatchStep` succeeds on an expression with outer ctor `c`,
@@ -1405,60 +1157,28 @@ theorem reverseMatchStep_implies_ctor (eq' : HeadEquation) (funcName : String)
     (h : reverseMatchStep eq' funcName (.expression (.symbol c :: qs)) = some (σ', innerQ)) :
     ∃ outerArgs, eq'.rhs = .expression (.symbol c :: outerArgs) := by
   unfold reverseMatchStep at h
-  cases hrhs' : eq'.rhs with
-  | var _ => rw [hrhs'] at h; simp at h
-  | symbol _ => rw [hrhs'] at h; simp at h
-  | grounded _ => rw [hrhs'] at h; simp at h
-  | expression es =>
-    rw [hrhs'] at h
-    cases es with
-    | nil => simp at h
-    | cons hd tl =>
-      cases hd with
-      | symbol s =>
-        simp only [] at h
-        cases hfr : findRecursiveCallPos funcName tl with
-        | none => simp [hfr] at h
-        | some val =>
+  match hrhs' : eq'.rhs with
+  | .expression (.symbol s :: tl) =>
+      rw [hrhs'] at h
+      cases hfr : findRecursiveCallPos funcName tl with
+      | none => simp [hfr] at h
+      | some val =>
           simp only [hfr] at h
-          -- h has: if (s == c && ...) then ... else none = some ...
           split at h
           · rename_i hcond
-            -- s == c is true
             simp only [Bool.and_eq_true, beq_iff_eq] at hcond
-            obtain ⟨hsc, _⟩ := hcond; subst hsc
-            exact ⟨tl, rfl⟩
+            exact ⟨tl, hcond.1 ▸ rfl⟩
           · simp at h
-      | _ => simp at h
+  | .var _ | .symbol _ | .grounded _ | .expression []
+  | .expression (.var _ :: _) | .expression (.grounded _ :: _) | .expression (.expression _ :: _) =>
+      simp [hrhs'] at h
 
-/-! ## Step 4c2: Full roundtrip theorem
+/-! ## Full roundtrip theorem
 
-The main semantic correctness result: if `forwardEval` produces an output,
-`reverseEval` recovers the original input.
-
-### Hypotheses beyond `InvertibleHead`
-
-- `singleLhsArg`: each equation has exactly one LHS pattern
-- `distinctOuterCtors`: different equations have different outer RHS constructors,
-  so the source equation can be uniquely identified from the output shape
-- `singleRecArg`: step equations have a single recursive-call argument variable
-  (matches the `[.var recVar]` case in `reverseEval`)
-
-These are structural well-formedness conditions satisfied by every PoC example. -/
+If `forwardEval` produces an output, `reverseEval` recovers the original input. -/
 
 /-- Additional shape hypotheses making the current invertible fragment
-explicitly deterministic and singleton-valued at the backend boundary.
-
-`InvertibleHead` captures the core semantic invertibility conditions. This
-structure packages the extra assumptions used by the current theorem stack:
-- each equation has exactly one LHS pattern
-- outer RHS constructors determine the source equation uniquely
-- each recursive call carries exactly one recursive argument variable
-- every equation is either a base case or a step case
-
-Keeping these assumptions bundled makes the fragment boundary explicit and helps
-avoid silently widening the current theorems beyond the intended deterministic
-PoC fragment. -/
+explicitly deterministic and singleton-valued at the backend boundary. -/
 structure DeterministicInvertibleFragment (def_ : HeadFuncDef) : Prop where
   hinv : InvertibleHead def_
   singleLhsArg : ∀ eq ∈ def_.equations, ∃ lhsPat, eq.lhsArgs = [lhsPat]
@@ -1474,6 +1194,21 @@ structure DeterministicInvertibleFragment (def_ : HeadFuncDef) : Prop where
       ∃ rv, recArgs = [.var rv]
   allBaseOrStep : ∀ eq ∈ def_.equations, eq.isBase = true ∨ eq.isStep = true
 
+/-- Groundness consequences of a successful single-pattern forward match under `varsCovered`. -/
+private theorem forward_match_ground_vars {def_ : HeadFuncDef} (hinv : InvertibleHead def_)
+    {eq : HeadEquation} (heq_mem : eq ∈ def_.equations) {lhsPat arg : Atom} {σ : Subst}
+    (hlhs : eq.lhsArgs = [lhsPat]) (hm : matchAtom [] lhsPat arg = some σ)
+    (hground : isGroundAtom arg = true) :
+    applySubst σ lhsPat = arg ∧
+      (∀ v ∈ lhsArgVars eq.lhsArgs, ∃ b, Subst.lookup σ v = some b ∧ isGroundAtom b = true) ∧
+      isGroundAtom (applySubst σ eq.rhs) = true := by
+  have hinput := matchAtom_applySubst_ground [] lhsPat arg σ hm hground
+  have hlhsvars : ∀ v ∈ lhsArgVars eq.lhsArgs, ∃ b, Subst.lookup σ v = some b ∧ isGroundAtom b = true := by
+    intro v hv; simp only [lhsArgVars, hlhs, List.append_nil] at hv
+    exact applySubst_ground_var_bound σ lhsPat (hinput ▸ hground) v hv
+  exact ⟨hinput, hlhsvars, applySubst_ground_of_bindings σ eq.rhs fun v hv =>
+    hlhsvars v (hinv.varsCovered eq heq_mem v hv)⟩
+
 /-- Forward evaluation preserves groundness: if the input is ground and all equations
     have variables covered, then the output is ground. -/
 theorem forwardEval_ground
@@ -1486,86 +1221,39 @@ theorem forwardEval_ground
   induction fuel generalizing arg out with
   | zero => simp [forwardEval] at hfwd
   | succ k ih =>
-    simp only [forwardEval] at hfwd
-    obtain ⟨eq, heq_mem, heq_match⟩ := List.exists_of_findSome?_eq_some hfwd
-    obtain ⟨lhsPat, hlhs⟩ := hsingle eq heq_mem
-    simp only [hlhs] at heq_match
-    cases hm : matchAtom [] lhsPat arg with
-    | none => simp [hm] at heq_match
-    | some σ =>
-      simp [hm] at heq_match
-      have hinput : applySubst σ lhsPat = arg :=
-        matchAtom_applySubst_ground [] lhsPat arg σ hm hground
-      have hlhsvars : ∀ v ∈ lhsArgVars eq.lhsArgs,
-          ∃ b, Subst.lookup σ v = some b ∧ isGroundAtom b = true := by
-        intro v hv
-        simp only [lhsArgVars, hlhs, List.append_nil] at hv
-        exact applySubst_ground_var_bound σ lhsPat (hinput ▸ hground) v hv
-      have hrhsvars : ∀ v ∈ atomFreeVars eq.rhs,
-          ∃ b, Subst.lookup σ v = some b ∧ isGroundAtom b = true :=
-        fun v hv => hlhsvars v (hinv.varsCovered eq heq_mem v hv)
-      have hground_rhs : isGroundAtom (applySubst σ eq.rhs) = true :=
-        applySubst_ground_of_bindings σ eq.rhs hrhsvars
-      by_cases hbase : eq.isBase = true
-      · -- BASE: out = applySubst σ eq.rhs which is ground
-        simp [hbase] at heq_match; subst heq_match; exact hground_rhs
-      · -- STEP: out = .expression (ctor :: preS ++ [innerResult] ++ postS)
-        have hbase_false : eq.isBase = false := by cases h : eq.isBase <;> simp_all
-        simp only [hbase_false] at heq_match
-        -- Match on the structure of applySubst σ eq.rhs
-        cases hrhs_eq : applySubst σ eq.rhs with
-        | var => rw [hrhs_eq] at hground_rhs; simp [isGroundAtom] at hground_rhs
-        | symbol s => rw [hrhs_eq] at heq_match; simp at heq_match
-        | grounded => rw [hrhs_eq] at heq_match; simp at heq_match
-        | expression es =>
-          rw [hrhs_eq] at heq_match
-          cases es with
-          | nil => simp at heq_match
-          | cons hd tl =>
-            cases hd with
-            | symbol ctor =>
-              simp only [] at heq_match
-              cases hfr : findRecursiveCallPos def_.funcName tl with
-              | none => simp [hfr] at heq_match
-              | some val =>
-                simp only [hfr] at heq_match
-                cases val with
-                | mk pre rest =>
-                  cases rest with
-                  | mk recArgsVal post =>
-                    cases recArgsVal with
-                    | nil => simp at heq_match
-                    | cons recArg rest =>
-                      cases rest with
-                      | cons _ _ => simp at heq_match
-                      | nil =>
-                        simp only [] at heq_match
-                        cases hfwd' : forwardEval def_ k recArg with
-                        | none => simp [hfwd', Option.map] at heq_match
-                        | some innerResult =>
-                          simp [hfwd', Option.map] at heq_match; subst heq_match
-                          -- out = .expression (ctor :: pre ++ [innerResult] ++ post)
-                          -- pre and post are ground (from hground_rhs decomposed)
-                          rw [hrhs_eq] at hground_rhs
-                          simp only [isGroundAtom, isGroundAtom.isGroundList] at hground_rhs ⊢
-                          -- recArg is part of the ground substituted RHS
-                          have hdecomp := findRecursiveCallPos_spec def_.funcName tl pre [recArg] post hfr
-                          rw [hdecomp] at hground_rhs
-                          -- Decompose groundness across the append
-                          simp only [isGroundAtom, isGroundAtom.isGroundList,
-                            isGroundList_append, Bool.and_eq_true] at hground_rhs ⊢
-                          -- Extract recArg groundness
-                          have hrecarg_ground : isGroundAtom recArg = true :=
-                            hground_rhs.2.1.2.1.2.1
-                          have hinner_ground := ih recArg innerResult hfwd' hrecarg_ground
-                          exact ⟨trivial, hground_rhs.2.1.1, hinner_ground, hground_rhs.2.2⟩
-            | _ => simp at heq_match
+      simp only [forwardEval] at hfwd
+      obtain ⟨eq, heq_mem, heq_match⟩ := List.exists_of_findSome?_eq_some hfwd
+      obtain ⟨lhsPat, hlhs⟩ := hsingle eq heq_mem
+      simp only [hlhs] at heq_match
+      cases hm : matchAtom [] lhsPat arg with
+      | none => simp [hm] at heq_match
+      | some σ =>
+          simp only [hm] at heq_match
+          obtain ⟨_, _, hground_rhs⟩ := forward_match_ground_vars hinv heq_mem hlhs hm hground
+          by_cases hbase : eq.isBase = true
+          · simp [hbase] at heq_match; exact heq_match ▸ hground_rhs
+          · simp only [Bool.eq_false_iff.mpr hbase, Bool.false_eq_true, ↓reduceIte] at heq_match
+            match hrhs_eq : applySubst σ eq.rhs with
+            | .expression (.symbol ctor :: tl) =>
+                rw [hrhs_eq] at heq_match hground_rhs
+                match hfr : findRecursiveCallPos def_.funcName tl with
+                | some (pre, [recArg], post) =>
+                    simp only [hfr] at heq_match
+                    cases hfwd' : forwardEval def_ k recArg with
+                    | none => simp [hfwd'] at heq_match
+                    | some innerResult =>
+                        simp [hfwd'] at heq_match; subst heq_match
+                        rw [findRecursiveCallPos_spec def_.funcName tl pre [recArg] post hfr] at hground_rhs
+                        simp only [isGroundAtom, isGroundAtom.isGroundList, isGroundList_append, Bool.and_eq_true] at hground_rhs ⊢
+                        exact ⟨trivial, hground_rhs.2.1.1, ih recArg innerResult hfwd' hground_rhs.2.1.2.1.2.1, hground_rhs.2.2⟩
+                | none | some (_, [], _) | some (_, _ :: _ :: _, _) => simp [hfr] at heq_match
+            | .var _ | .symbol _ | .grounded _ | .expression []
+            | .expression (.var _ :: _) | .expression (.grounded _ :: _) | .expression (.expression _ :: _) =>
+                simp [hrhs_eq] at heq_match
 
 /-- If `forwardEval` produces a ground output from a ground input under an
     `InvertibleHead` function definition with distinct outer constructors,
-    then `reverseEval` recovers the original input.
-
-    This is the core soundness theorem for the staged inverse compilation. -/
+    then `reverseEval` recovers the original input. -/
 theorem reverseEval_inverts_forwardEval
     (def_ : HeadFuncDef) (hinv : InvertibleHead def_)
     (hsingle : ∀ eq ∈ def_.equations, ∃ lhsPat, eq.lhsArgs = [lhsPat])
@@ -1587,319 +1275,118 @@ theorem reverseEval_inverts_forwardEval
   induction fuel generalizing arg out with
   | zero => simp [forwardEval] at hfwd
   | succ k ih =>
-    -- forwardEval found some equation via findSome?
-    simp only [forwardEval] at hfwd
-    obtain ⟨eq, heq_mem, heq_match⟩ := List.exists_of_findSome?_eq_some hfwd
-    -- eq has a single LHS pattern
-    obtain ⟨lhsPat, hlhs⟩ := hsingle eq heq_mem
-    simp only [hlhs] at heq_match
-    -- matchAtom succeeded
-    cases hm : matchAtom [] lhsPat arg with
-    | none => simp [hm] at heq_match
-    | some σ =>
-      simp [hm] at heq_match
-      -- The forward roundtrip: applySubst σ lhsPat = arg
-      have hinput : applySubst σ lhsPat = arg :=
-        matchAtom_applySubst_ground [] lhsPat arg σ hm hground
-      -- σ binds all LHS vars to ground atoms
-      have hlhsvars : ∀ v ∈ lhsArgVars eq.lhsArgs,
-          ∃ b, Subst.lookup σ v = some b ∧ isGroundAtom b = true := by
-        intro v hv
-        simp only [lhsArgVars, hlhs, List.append_nil] at hv
-        exact applySubst_ground_var_bound σ lhsPat (hinput ▸ hground) v hv
-      -- σ binds all RHS free vars (by varsCovered)
-      have hrhsvars : ∀ v ∈ atomFreeVars eq.rhs,
-          ∃ b, Subst.lookup σ v = some b ∧ isGroundAtom b = true :=
-        fun v hv => hlhsvars v (hinv.varsCovered eq heq_mem v hv)
-      -- applySubst σ rhs is ground
-      have hground_out : isGroundAtom (applySubst σ eq.rhs) = true :=
-        applySubst_ground_of_bindings σ eq.rhs hrhsvars
-      -- Split on base vs step
-      by_cases hbase : eq.isBase = true
-      · -- BASE CASE
-        -- out = applySubst σ eq.rhs
-        simp [hbase] at heq_match
-        subst heq_match
-        -- reverseMatchBase recovers arg
-        have hrb := reverseMatchBase_inverts_forward eq lhsPat arg σ hlhs hm hground
-          hground_out (hinv.lhsVarsRecoverableBase eq heq_mem hbase lhsPat
-            (by simp [hlhs]))
-        -- eq.rhs has constructor form
-        obtain ⟨ctor, rhs_args, hrhs⟩ := hinv.basesAreCtorApps eq heq_mem hbase
-        -- reverseEval's base sweep finds eq and returns arg
-        simp only [reverseEval]
-        suffices hsuff :
-            (def_.equations.findSome? fun eq' =>
-              if eq'.isBase then reverseMatchBase eq' (applySubst σ eq.rhs) else none) =
-            some arg by
-          simp [hsuff]
-        -- Use findSome?_unique: all base eqs return none or some arg
-        apply List.findSome?_unique
-        · exact ⟨eq, heq_mem, by simp [hbase, hrb]⟩
-        · intro eq' hmem'
-          by_cases hbase' : eq'.isBase = true
-          · simp only [hbase', ite_true]
-            -- reverseMatchBase eq' (applySubst σ eq.rhs) is either none or some arg
-            cases hrm' : reverseMatchBase eq' (applySubst σ eq.rhs) with
-            | none => left; rfl
-            | some x =>
-              right
-              -- Rewrite eq.rhs to expose its constructor form
-              rw [hrhs, applySubst_expression_symbol] at hrm' hrb
-              -- eq'.rhs must have the same outer ctor
-              obtain ⟨args', hrhs'⟩ :=
-                reverseMatchBase_implies_same_ctor def_ hinv eq' hbase' hmem'
-                  ctor _ x hrm'
-              -- By hdistinct, eq' = eq
-              have heq_eq := hdistinct eq heq_mem eq' hmem' ctor rhs_args args' hrhs hrhs'
-              subst heq_eq
-              rw [hrb] at hrm'
-              exact hrm'.symm
-          · simp [hbase']
-      · -- STEP CASE: eq is a step equation
-        have hstep : eq.isStep = true := by
-          rcases hallBaseOrStep eq heq_mem with h | h
-          · exact absurd h hbase
-          · exact h
-        -- Extract RHS structure from stepsWrapRecursion
-        obtain ⟨ctor, outerArgs, hrhs, hpos_ne⟩ :=
-          hinv.stepsWrapRecursion eq heq_mem hstep
-        -- findRecursiveCallPos succeeds
-        obtain ⟨pre, recArgs, post, hpos⟩ : ∃ pre recArgs post,
-            findRecursiveCallPos def_.funcName outerArgs = some (pre, recArgs, post) := by
-          cases hfr : findRecursiveCallPos def_.funcName outerArgs with
-          | none => exact (hpos_ne hfr).elim
-          | some val => exact ⟨val.1, val.2.1, val.2.2, rfl⟩
-        -- recArgs is a single variable
-        obtain ⟨rv, hrv⟩ := hsingleRec eq heq_mem hstep ctor outerArgs pre recArgs post hrhs hpos
-        subst hrv
-        -- rv is an LHS variable (via varsCovered)
-        have hrv_lhs : rv ∈ lhsArgVars eq.lhsArgs := by
-          apply hinv.varsCovered eq heq_mem rv
-          rw [hrhs]; simp only [atomFreeVars]
-          exact recArgVar_in_outerFreeVars hpos
-            (by simp [lhsArgVars, atomFreeVars])
-        -- applySubst σ eq.rhs structure
-        have hrhs_subst : applySubst σ eq.rhs =
-            .expression (.symbol ctor :: applySubst.applySubstList σ outerArgs) := by
-          rw [hrhs, applySubst_expression_symbol]
-        -- positionStable on substituted args
-        have hpos_subst : findRecursiveCallPos def_.funcName
-            (applySubst.applySubstList σ outerArgs) =
-            some (applySubst.applySubstList σ pre,
-                  [applySubst σ (.var rv)],
-                  applySubst.applySubstList σ post) := by
-          have := hinv.positionStable eq heq_mem hstep ctor outerArgs pre [.var rv] post
-            hrhs hpos σ hlhsvars
-          simp only [applySubst.applySubstList] at this
-          exact this
-        -- Simplify heq_match: since ¬isBase, the else branch is taken
-        have hbase_false : eq.isBase = false := by
-          cases h : eq.isBase <;> simp_all
-        simp only [hbase_false] at heq_match
-        rw [hrhs_subst] at heq_match
-        simp only [hpos_subst] at heq_match
-        -- Now heq_match has: Option.map ... (forwardEval def_ k (applySubst σ (.var rv))) = some out
-        cases hfwd_inner : forwardEval def_ k (applySubst σ (.var rv)) with
-        | none => simp [hfwd_inner, Option.map] at heq_match
-        | some innerResult =>
-          simp [hfwd_inner, Option.map] at heq_match
-          -- heq_match : Atom.expression (...) = out
-          -- Substitute out
-          subst heq_match
-          -- Goal: reverseEval def_ (k+1) (.expression (.symbol ctor :: preS ++ innerResult :: postS)) = some arg
-          -- Unfold reverseEval
-          simp only [reverseEval]
-          -- Base sweep returns none (step ctor ≠ any base ctor)
-          have hbase_none := reverseEval_base_sweep_none_of_step_ctor def_ hinv
-            ctor (applySubst.applySubstList σ pre ++ innerResult ::
-              applySubst.applySubstList σ post)
-            outerArgs eq heq_mem hstep hrhs
-          rw [hbase_none]
-          simp only []
-          -- Outer shell vars are LHS vars
-          have houter_vars : ∀ v ∈ lhsArgVars (pre ++ post), v ∈ lhsArgVars eq.lhsArgs := by
-            intro v hv
-            apply hinv.varsCovered eq heq_mem v
-            rw [hrhs]
-            -- atomFreeVars (.expression (.symbol ctor :: outerArgs)) = atomFreeVarsList outerArgs
-            simp only [atomFreeVars, atomFreeVars.atomFreeVarsList, List.nil_append]
-            have hdecomp := findRecursiveCallPos_spec def_.funcName outerArgs pre [.var rv] post hpos
-            rw [hdecomp]
-            -- atomFreeVarsList (pre ++ [...] ++ post) contains vars from pre and post
-            simp only [atomFreeVarsList_append, List.mem_append]
-            rw [lhsArgVars_eq_atomFreeVarsList] at hv
-            simp only [atomFreeVarsList_append, List.mem_append] at hv
-            rcases hv with hv | hv
-            · left; left; exact hv
-            · right; exact hv
-          -- recArg is ground
-          have hrecarg_ground : isGroundAtom (applySubst σ (.var rv)) = true := by
-            obtain ⟨b, hlookup, hb⟩ := hlhsvars rv hrv_lhs
-            simp only [applySubst, Subst.lookup] at hlookup ⊢
-            rw [hlookup]; exact hb
-          -- innerResult is ground (by forwardEval_ground)
-          have hinner_ground : isGroundAtom innerResult = true :=
-            forwardEval_ground def_ hinv hsingle k _ _ hfwd_inner hrecarg_ground
-          -- Apply IH: reverseEval def_ k innerResult = some (applySubst σ (.var rv))
-          have hih := ih (applySubst σ (.var rv)) innerResult hfwd_inner hrecarg_ground
-          -- Use reverseMatchStep_inverts_forward
-          obtain ⟨σ_outer, hrms, hcompat, houter_apply⟩ := reverseMatchStep_inverts_forward
-            eq def_.funcName lhsPat arg σ ctor outerArgs pre post (.var rv) innerResult
-            hlhs hrhs hpos hm hground hinner_ground houter_vars
-          -- stepRecArgs eq def_.funcName = some [.var rv]
-          have hstepRecArgs : stepRecArgs eq def_.funcName = some [.var rv] := by
-            simp only [stepRecArgs, hrhs, hpos]
-          have hground_input : isGroundAtom (applySubst σ lhsPat) = true := by
-            simpa [hinput] using hground
-          have hground_outer :
-              isGroundAtom.isGroundList (applySubst.applySubstList σ (pre ++ post)) = true := by
-            exact applySubst_ground_of_bindings.applySubstList_ground_of_bindings σ (pre ++ post)
-              (fun v hv => hlhsvars v (houter_vars v (lhsArgVars_eq_atomFreeVarsList _ ▸ hv)))
-          have houter_ground' :
-              isGroundAtom (.expression (applySubst.applySubstList σ_outer (pre ++ post))) = true := by
-            simpa [isGroundAtom, houter_apply] using hground_outer
-          have houter_ext_binds :
-              ∀ w ∈ lhsArgVars (pre ++ post),
-                ∃ b, Subst.lookup ((rv, applySubst σ (.var rv)) :: σ_outer) w = some b ∧
-                  isGroundAtom b = true := by
-            intro w hw
-            have hw_expr : w ∈ atomFreeVars (.expression (pre ++ post)) := by
-              simpa [atomFreeVars, lhsArgVars_eq_atomFreeVarsList] using hw
-            obtain ⟨b, hlookup, hb⟩ :=
-              applySubst_ground_var_bound σ_outer (.expression (pre ++ post)) houter_ground' w hw_expr
-            by_cases hwr : w = rv
-            ·
-              refine ⟨applySubst σ (.var rv), ?_, hrecarg_ground⟩
-              simp [Subst.lookup, hwr]
-            · refine ⟨b, ?_, hb⟩
-              unfold Subst.lookup at hlookup
-              unfold Subst.lookup
-              simp only [List.find?_cons]
-              have hneq : (rv == w) = false :=
-                beq_eq_false_iff_ne.mpr (by intro h; exact hwr h.symm)
-              simpa [hneq] using hlookup
-          have hlhs_ext_binds :
-              ∀ w ∈ atomFreeVars lhsPat,
-                ∃ b, Subst.lookup ((rv, applySubst σ (.var rv)) :: σ_outer) w = some b ∧
-                  isGroundAtom b = true := by
-            intro w hw
-            have hrecov :=
-              hinv.lhsVarsRecoverableStep eq heq_mem hstep lhsPat (by simp [hlhs]) w hw
-            rw [hrhs] at hrecov
-            rw [hpos] at hrecov
-            rcases hrecov with hw_outer | hw_rec
-            · exact houter_ext_binds w hw_outer
-            · have hw_eq_or : w = rv ∨ False := by
-                simpa [lhsArgVars, atomFreeVars] using hw_rec
-              have hw_eq : w = rv := hw_eq_or.elim id False.elim
-              refine ⟨applySubst σ (.var rv), ?_, hrecarg_ground⟩
-              simp [Subst.lookup, hw_eq]
-          -- Extended compatibility: ((rv, σ(rv)) :: σ_outer) agrees with σ
-          have hcompat_ext : Subst.compatWith ((rv, applySubst σ (.var rv)) :: σ_outer) σ := by
-            intro w a hlook
-            by_cases hwr : w = rv
-            ·
-              have hrv_lookup : Subst.lookup σ rv = some (applySubst σ (.var rv)) := by
-                obtain ⟨b, hlookup, _hb⟩ := hlhsvars rv hrv_lhs
-                rw [applySubst, hlookup]
-                simp
-              have ha : a = applySubst σ (.var rv) := by
-                have ha' : applySubst σ (.var rv) = a := by
-                  simpa [Subst.lookup, hwr] using hlook
-                exact ha'.symm
-              rw [hwr, ha]
-            · have hlook_outer : Subst.lookup σ_outer w = some a := by
-                unfold Subst.lookup at hlook ⊢
-                simp only [List.find?_cons] at hlook ⊢
-                have hneq : (rv == w) = false :=
-                  beq_eq_false_iff_ne.mpr (by intro h; exact hwr h.symm)
-                simp [hneq] at hlook ⊢
-                exact hlook
-              exact hcompat w a hlook_outer
-          -- applySubst with extended compat gives same result as σ
-          have hground_ext : isGroundAtom (applySubst ((rv, applySubst σ (.var rv)) :: σ_outer) lhsPat) = true := by
-            exact applySubst_ground_of_bindings ((rv, applySubst σ (.var rv)) :: σ_outer) lhsPat hlhs_ext_binds
-          have happly_eq : applySubst ((rv, applySubst σ (.var rv)) :: σ_outer) lhsPat = arg := by
-            rw [applySubst_compatWith_ground _ σ lhsPat hcompat_ext hground_ext, hinput]
-          -- Define the step sweep function for clarity
-          let stepFn := fun (eq' : HeadEquation) =>
-            if eq'.isStep then
-              match reverseMatchStep eq' def_.funcName
-                  (.expression (.symbol ctor :: applySubst.applySubstList σ pre ++
-                    [innerResult] ++ applySubst.applySubstList σ post)) with
-              | some (σ', innerQuery) =>
-                match eq'.lhsArgs with
-                | [lhsPat'] =>
-                  (reverseEval def_ k innerQuery).bind fun innerInput =>
-                    match stepRecArgs eq' def_.funcName with
-                    | some [.var recVar] =>
-                      some (applySubst ((recVar, innerInput) :: σ') lhsPat')
-                    | _ => none
-                | _ => none
-              | none => none
-            else none
-          -- Show the function applied to eq gives some arg
-          have hfeq : stepFn eq = some arg := by
-            unfold stepFn
-            rw [if_pos hstep, hrms, hlhs, hstepRecArgs]
-            simp [Option.bind]
-            rw [hih]
-            simp [happly_eq]
-          -- Step sweep: use findSome?_unique
-          apply List.findSome?_unique
-          · exact ⟨eq, heq_mem, by simpa [stepFn] using hfeq⟩
-          · -- Uniqueness: any eq' that returns some must return some arg
-            intro eq' hmem'
-            by_cases hstep' : eq'.isStep = true
-            · -- eq' is a step equation
-              simp only [hstep', ite_true]
-              cases hrms' : reverseMatchStep eq' def_.funcName
-                  (.expression (.symbol ctor :: applySubst.applySubstList σ pre ++
-                    [innerResult] ++ applySubst.applySubstList σ post)) with
-              | none =>
-                left
-                rw [show
-                  reverseMatchStep eq' def_.funcName
-                      (.expression
-                        (Atom.symbol ctor ::
-                          (applySubst.applySubstList σ pre ++ innerResult ::
-                            applySubst.applySubstList σ post))) = none by
-                    simpa [List.cons_append, List.append_assoc] using hrms']
-              | some val =>
-                -- eq' matched, so eq'.rhs has ctor = ctor
-                obtain ⟨outerArgs', hrhs'⟩ :=
-                  reverseMatchStep_implies_ctor eq' def_.funcName ctor _ val.1 val.2 hrms'
-                -- By hdistinct, eq' = eq
-                have heq_eq := hdistinct eq heq_mem eq' hmem' ctor outerArgs outerArgs' hrhs hrhs'
-                subst heq_eq
-                -- Now eq' = eq, so the function gives the same result
-                right
-                rw [show
-                  reverseMatchStep eq def_.funcName
-                      (.expression
-                        (Atom.symbol ctor ::
-                          (applySubst.applySubstList σ pre ++ innerResult ::
-                            applySubst.applySubstList σ post))) = some (σ_outer, innerResult) by
-                    simpa [List.cons_append, List.append_assoc] using hrms]
-                simp [hlhs, Option.bind, hih, hstepRecArgs, happly_eq]
-            · left
-              simp [hstep']
+      simp only [forwardEval] at hfwd
+      obtain ⟨eq, heq_mem, heq_match⟩ := List.exists_of_findSome?_eq_some hfwd
+      obtain ⟨lhsPat, hlhs⟩ := hsingle eq heq_mem
+      simp only [hlhs] at heq_match
+      cases hm : matchAtom [] lhsPat arg with
+      | none => simp [hm] at heq_match
+      | some σ =>
+          simp only [hm] at heq_match
+          obtain ⟨hinput, hlhsvars, hground_out⟩ := forward_match_ground_vars hinv heq_mem hlhs hm hground
+          by_cases hbase : eq.isBase = true
+          · simp [hbase] at heq_match; subst heq_match
+            have hrb := reverseMatchBase_inverts_forward eq lhsPat arg σ hlhs hm hground
+              hground_out (hinv.lhsVarsRecoverableBase eq heq_mem hbase lhsPat (by simp [hlhs]))
+            obtain ⟨ctor, rhs_args, hrhs⟩ := hinv.basesAreCtorApps eq heq_mem hbase
+            simp only [reverseEval]
+            suffices hsuff :
+                (def_.equations.findSome? fun eq' =>
+                  if eq'.isBase then reverseMatchBase eq' (applySubst σ eq.rhs) else none) = some arg by
+              simp [hsuff]
+            refine List.findSome?_unique ⟨eq, heq_mem, by simp [hbase, hrb]⟩ fun eq' hmem' => ?_
+            by_cases hbase' : eq'.isBase = true
+            · simp only [hbase', ite_true]
+              cases hrm' : reverseMatchBase eq' (applySubst σ eq.rhs) with
+              | none => exact Or.inl rfl
+              | some x =>
+                  rw [hrhs, applySubst_expression_symbol] at hrm' hrb
+                  obtain ⟨args', hrhs'⟩ := reverseMatchBase_implies_same_ctor def_ hinv eq' hbase' hmem' ctor _ x hrm'
+                  have := hdistinct eq heq_mem eq' hmem' ctor rhs_args args' hrhs hrhs'
+                  subst this; rw [hrb] at hrm'; exact Or.inr hrm'.symm
+            · exact Or.inl (by simp [hbase'])
+          · have hstep : eq.isStep = true := (hallBaseOrStep eq heq_mem).resolve_left hbase
+            obtain ⟨ctor, outerArgs, hrhs, hpos_ne⟩ := hinv.stepsWrapRecursion eq heq_mem hstep
+            obtain ⟨⟨pre, recArgs, post⟩, hpos⟩ := Option.ne_none_iff_exists'.mp hpos_ne
+            obtain ⟨rv, rfl⟩ := hsingleRec eq heq_mem hstep ctor outerArgs pre recArgs post hrhs hpos
+            have hrv_lhs : rv ∈ lhsArgVars eq.lhsArgs :=
+              hinv.varsCovered eq heq_mem rv (by
+                rw [hrhs]; exact recArgVar_in_outerFreeVars hpos (by simp [lhsArgVars, atomFreeVars]))
+            have hrhs_subst : applySubst σ eq.rhs = .expression (.symbol ctor :: applySubst.applySubstList σ outerArgs) := by
+              rw [hrhs, applySubst_expression_symbol]
+            have hpos_subst : findRecursiveCallPos def_.funcName (applySubst.applySubstList σ outerArgs) =
+                some (applySubst.applySubstList σ pre, [applySubst σ (.var rv)], applySubst.applySubstList σ post) := by
+              simpa only [applySubst.applySubstList] using
+                hinv.positionStable eq heq_mem hstep ctor outerArgs pre [.var rv] post hrhs hpos σ hlhsvars
+            simp only [Bool.eq_false_iff.mpr hbase, Bool.false_eq_true, ↓reduceIte, hrhs_subst, hpos_subst] at heq_match
+            cases hfwd_inner : forwardEval def_ k (applySubst σ (.var rv)) with
+            | none => simp [hfwd_inner] at heq_match
+            | some innerResult =>
+                simp [hfwd_inner] at heq_match; subst heq_match
+                set preS := applySubst.applySubstList σ pre
+                set postS := applySubst.applySubstList σ post
+                set res := Atom.expression (.symbol ctor :: preS ++ [innerResult] ++ postS)
+                have houter_vars : ∀ v ∈ lhsArgVars (pre ++ post), v ∈ lhsArgVars eq.lhsArgs := fun v hv => by
+                  apply hinv.varsCovered eq heq_mem v
+                  rw [hrhs, findRecursiveCallPos_spec def_.funcName outerArgs pre [.var rv] post hpos]
+                  simp only [atomFreeVars, atomFreeVars.atomFreeVarsList, List.nil_append, atomFreeVarsList_append, List.mem_append]
+                  rw [lhsArgVars_eq_atomFreeVarsList, atomFreeVarsList_append, List.mem_append] at hv
+                  exact hv.elim (Or.inl ∘ Or.inl) Or.inr
+                have hrecarg_ground : isGroundAtom (applySubst σ (.var rv)) = true := by
+                  obtain ⟨b, hlookup, hb⟩ := hlhsvars rv hrv_lhs
+                  simpa only [applySubst, hlookup, Option.getD] using hb
+                have hinner_ground := forwardEval_ground def_ hinv hsingle k _ _ hfwd_inner hrecarg_ground
+                have hih := ih (applySubst σ (.var rv)) innerResult hfwd_inner hrecarg_ground
+                obtain ⟨σ_outer, hrms, hcompat, houter_apply⟩ := reverseMatchStep_inverts_forward
+                  eq def_.funcName lhsPat arg σ ctor outerArgs pre post (.var rv) innerResult
+                  hlhs hrhs hpos hm hground hinner_ground houter_vars
+                have hstepRecArgs : stepRecArgs eq def_.funcName = some [.var rv] := by simp only [stepRecArgs, hrhs, hpos]
+                have hground_outer : isGroundAtom.isGroundList (applySubst.applySubstList σ (pre ++ post)) = true :=
+                  applySubst_ground_of_bindings.applySubstList_ground_of_bindings σ (pre ++ post)
+                    fun v hv => hlhsvars v (houter_vars v (lhsArgVars_eq_atomFreeVarsList _ ▸ hv))
+                have houter_binds := applySubst_ground_var_bound σ_outer (.expression (pre ++ post))
+                  (by simpa [applySubst, isGroundAtom, houter_apply] using hground_outer)
+                have hlhs_ext_binds : ∀ w ∈ atomFreeVars lhsPat,
+                    ∃ b, Subst.lookup ((rv, applySubst σ (.var rv)) :: σ_outer) w = some b ∧ isGroundAtom b = true := by
+                  intro w hw
+                  have hrecov := hinv.lhsVarsRecoverableStep eq heq_mem hstep lhsPat (by simp [hlhs]) w hw
+                  rw [hrhs, hpos] at hrecov
+                  by_cases hwr : w = rv
+                  · exact ⟨applySubst σ (.var rv), by simp [Subst.lookup_cons, hwr], hrecarg_ground⟩
+                  · rcases hrecov with hw_outer | hw_rec
+                    · obtain ⟨b, hlook, hb⟩ := houter_binds w (by simpa [atomFreeVars, lhsArgVars_eq_atomFreeVarsList] using hw_outer)
+                      exact ⟨b, by rw [Subst.lookup_cons, if_neg (by simp [Ne.symm hwr])]; exact hlook, hb⟩
+                    · simp [lhsArgVars, atomFreeVars, hwr] at hw_rec
+                have happly_eq : applySubst ((rv, applySubst σ (.var rv)) :: σ_outer) lhsPat = arg := by
+                  rw [applySubst_compatWith_ground _ σ lhsPat (Subst.compatWith_cons rfl hcompat)
+                    (applySubst_ground_of_bindings _ lhsPat hlhs_ext_binds), hinput]
+                have hbase_none := reverseEval_base_sweep_none_of_step_ctor def_ hinv
+                  ctor (preS ++ innerResult :: postS) outerArgs eq heq_mem hstep hrhs
+                have hrms' : reverseMatchStep eq def_.funcName (.expression (.symbol ctor :: (preS ++ innerResult :: postS))) =
+                    some (σ_outer, innerResult) := by
+                  simpa only [preS, postS, List.cons_append, List.nil_append, List.append_assoc, List.singleton_append] using hrms
+                simp only [reverseEval, hbase_none]
+                refine List.findSome?_unique ⟨eq, heq_mem, by simp [hstep, hrms', hlhs, hih, hstepRecArgs, happly_eq]⟩ ?_
+                intro eq' hmem'
+                by_cases hstep' : eq'.isStep = true
+                · simp only [hstep', ite_true]
+                  cases hrms'' : reverseMatchStep eq' def_.funcName (.expression (.symbol ctor :: (preS ++ innerResult :: postS))) with
+                  | none => exact Or.inl rfl
+                  | some val =>
+                      obtain ⟨outerArgs', hrhs'⟩ := reverseMatchStep_implies_ctor eq' def_.funcName ctor _ val.1 val.2 hrms''
+                      have := hdistinct eq heq_mem eq' hmem' ctor outerArgs outerArgs' hrhs hrhs'
+                      subst this
+                      rw [hrms'] at hrms''; cases hrms''
+                      exact Or.inr (by simp [hlhs, hih, hstepRecArgs, happly_eq])
+                · exact Or.inl (by simp [hstep'])
 
 
-/-! ## Step 4d: staged inverse soundness over instantiated runtime steps
+/-! ## Staged inverse soundness over instantiated runtime steps
 
 The `compile*Step` functions above record only the *shape* of the inverse
-program.  To connect them to the now-stable semantic inverse `reverseEval`,
-we instantiate those shapes with the concrete query/result atoms that arise
-at runtime and then prove a staged execution trace exists.
-
-This keeps the theorem honest:
-- `compile*Step` remains query-agnostic shape compilation
-- `instantiate*Step` supplies the runtime atoms
-- `StagedInverseTrace` records that the instantiated UNFOLD/BASE/FOLD steps
-  reconstruct the original input exactly
--/
+program.  To connect them to the semantic inverse `reverseEval`, we instantiate
+those shapes with the concrete query/result atoms that arise at runtime and
+prove a staged execution trace exists. -/
 
 /-- The canonical wait token shared by the compiled unfold/fold skeletons. -/
 def defaultWaitAtom (eq : HeadEquation) : Atom :=
@@ -1965,16 +1452,9 @@ theorem instantiateBaseExecFact_toBaseStep?
     (instantiateBaseExecFact execAtom step).toBaseStep? = some step := by
   cases step with
   | mk qid result priority inBase =>
-      have hinBase : 32 ≤ priority ∧ priority ≤ 63 := by
-        simpa [inPhase, phaseRange] using inBase
-      have hd1 : Nat.decLe 32 priority = isTrue hinBase.1 := by
-        cases h : Nat.decLe 32 priority with
-        | isTrue h' => simp
-        | isFalse h' => exact (False.elim (h' hinBase.1))
-      have hd2 : Nat.decLe priority 63 = isTrue hinBase.2 := by
-        cases h : Nat.decLe priority 63 with
-        | isTrue h' => simp
-        | isFalse h' => exact (False.elim (h' hinBase.2))
+      have hinBase : 32 ≤ priority ∧ priority ≤ 63 := by simpa [inPhase, phaseRange] using inBase
+      have hd1 : Nat.decLe 32 priority = isTrue hinBase.1 := Subsingleton.elim _ _
+      have hd2 : Nat.decLe priority 63 = isTrue hinBase.2 := Subsingleton.elim _ _
       simp [instantiateBaseExecFact, ExecFact.toBaseStep?, mkExecRule, mkPattern, mkTemplate, hd1, hd2]
 
 /-- The encoded unfold exec fact has exactly the unfold template shape needed by
@@ -1996,137 +1476,79 @@ theorem instantiateFoldExecFact_tmpl
 /-- Removing the encoded base exec fact from its singleton runtime workspace
     leaves only the query atom. -/
 theorem consumeExec_instantiateBaseExecFact_singleton
-    (execAtom : Atom) (step : BaseStep)
-    (hneq : execAtom ≠ step.qid) :
+    (execAtom : Atom) (step : BaseStep) (hneq : execAtom ≠ step.qid) :
     consumeExec ({execAtom, step.qid} : Space) (instantiateBaseExecFact execAtom step) = {step.qid} := by
-  ext a
-  simp [consumeExec, instantiateBaseExecFact, hneq]
+  ext a; simp [consumeExec, instantiateBaseExecFact, hneq]
 
 /-- Removing the encoded unfold exec fact from its singleton runtime workspace
     leaves only the outer query atom. -/
 theorem consumeExec_instantiateUnfoldExecFact_singleton
-    (execAtom : Atom) (step : UnfoldStep)
-    (hneq : execAtom ≠ step.qid) :
+    (execAtom : Atom) (step : UnfoldStep) (hneq : execAtom ≠ step.qid) :
     consumeExec ({execAtom, step.qid} : Space) (instantiateUnfoldExecFact execAtom step) = {step.qid} := by
-  ext a
-  simp [consumeExec, instantiateUnfoldExecFact, hneq]
+  ext a; simp [consumeExec, instantiateUnfoldExecFact, hneq]
 
 /-- Removing the encoded fold exec fact from its singleton runtime workspace
     leaves the wait token and the single sub-result. -/
 theorem consumeExec_instantiateFoldExecFact_singleton
     (eq : HeadEquation) (queryArg innerInput inputArg execAtom : Atom)
-    (hneq_wait : execAtom ≠ defaultWaitAtom eq)
-    (hneq_inner : execAtom ≠ innerInput) :
+    (hneq_wait : execAtom ≠ defaultWaitAtom eq) (hneq_inner : execAtom ≠ innerInput) :
     consumeExec ({execAtom, defaultWaitAtom eq, innerInput} : Space)
       (instantiateFoldExecFact execAtom (instantiateFoldStep eq queryArg innerInput inputArg)) =
         {defaultWaitAtom eq, innerInput} := by
-  ext a
-  simp [consumeExec, instantiateFoldExecFact, instantiateFoldStep, hneq_wait, hneq_inner]
+  ext a; simp [consumeExec, instantiateFoldExecFact, instantiateFoldStep, hneq_wait, hneq_inner]
 
 /-- Scheduler-level exactness for the singleton instantiated base step. -/
 theorem instantiateBaseStep_fireExecFact_exact
     (eq : HeadEquation) (queryArg inputArg execAtom : Atom)
-    (hneq : execAtom ≠ queryArg)
-    (hg_result : isGroundAtom inputArg = true)
-    (consumed : Finset Atom)
-    (hunique :
-      matchPattern [] ({execAtom, queryArg} : Space)
-        (instantiateBaseExecFact execAtom (instantiateBaseStep eq queryArg inputArg)).rule.pat =
-          [([], consumed)]) :
+    (hneq : execAtom ≠ queryArg) (hg_result : isGroundAtom inputArg = true) (consumed : Finset Atom)
+    (hunique : matchPattern [] ({execAtom, queryArg} : Space)
+      (instantiateBaseExecFact execAtom (instantiateBaseStep eq queryArg inputArg)).rule.pat = [([], consumed)]) :
     fireExecFact ({execAtom, queryArg} : Space)
       (instantiateBaseExecFact execAtom (instantiateBaseStep eq queryArg inputArg)) = {inputArg} := by
   let step := instantiateBaseStep eq queryArg inputArg
   let ef := instantiateBaseExecFact execAtom step
-  have hm : ef.atom ∈ ({execAtom, queryArg} : Space) := by
-    change execAtom ∈ ({execAtom, queryArg} : Space)
-    simp
-  have hstep : ef.toBaseStep? = some step := by
-    simpa [ef, step] using instantiateBaseExecFact_toBaseStep? execAtom step
-  have hexact :=
-    base_step_exactness ({execAtom, queryArg} : Space) ef step hm hstep hg_result consumed hunique
-  have hcons :
-      consumeExec ({execAtom, queryArg} : Space) ef = {queryArg} := by
-    simpa [ef, step, instantiateBaseStep] using
-      consumeExec_instantiateBaseExecFact_singleton execAtom step hneq
+  have hexact := base_step_exactness ({execAtom, queryArg} : Space) ef step (by simp [ef, instantiateBaseExecFact])
+    (instantiateBaseExecFact_toBaseStep? execAtom step) hg_result consumed hunique
+  have hcons : consumeExec ({execAtom, queryArg} : Space) ef = {queryArg} :=
+    consumeExec_instantiateBaseExecFact_singleton execAtom step hneq
   rw [hcons] at hexact
   simpa [ef, step, instantiateBaseStep, instantiateBaseExecFact, applyBase, compileBaseStep] using hexact
 
 /-- Scheduler-level exactness for the singleton instantiated unfold step. -/
 theorem instantiateUnfoldStep_fireExecFact_exact
     (eq : HeadEquation) (queryArg innerQuery execAtom : Atom)
-    (hneq : execAtom ≠ queryArg)
-    (hg_inner : isGroundAtom innerQuery = true)
-    (hg_wait : isGroundAtom (defaultWaitAtom eq) = true)
-    (consumed : Finset Atom)
-    (hunique :
-      matchPattern [] ({execAtom, queryArg} : Space)
-        (instantiateUnfoldExecFact execAtom (instantiateUnfoldStep eq queryArg innerQuery)).rule.pat =
-          [([], consumed)]) :
+    (hneq : execAtom ≠ queryArg) (hg_inner : isGroundAtom innerQuery = true)
+    (hg_wait : isGroundAtom (defaultWaitAtom eq) = true) (consumed : Finset Atom)
+    (hunique : matchPattern [] ({execAtom, queryArg} : Space)
+      (instantiateUnfoldExecFact execAtom (instantiateUnfoldStep eq queryArg innerQuery)).rule.pat = [([], consumed)]) :
     fireExecFact ({execAtom, queryArg} : Space)
       (instantiateUnfoldExecFact execAtom (instantiateUnfoldStep eq queryArg innerQuery)) =
         ({innerQuery} ∪ {defaultWaitAtom eq}) := by
   let step := instantiateUnfoldStep eq queryArg innerQuery
   let ef := instantiateUnfoldExecFact execAtom step
-  have hm : ef.atom ∈ ({execAtom, queryArg} : Space) := by
-    change execAtom ∈ ({execAtom, queryArg} : Space)
-    simp
-  have htmpl :
-      ef.rule.tmpl.sinks =
-        [.remove step.qid] ++ step.subQids.map .add ++ [.add step.waitAtom] := by
-    simpa [ef, step] using instantiateUnfoldExecFact_tmpl execAtom step
-  have hg_subs : ∀ a ∈ step.subQids, isGroundAtom a = true := by
-    intro a ha
-    simp [step, instantiateUnfoldStep] at ha
-    rcases ha with rfl
-    exact hg_inner
-  have hexact :=
-    unfold_step_exactness ({execAtom, queryArg} : Space) ef step hm htmpl hg_subs hg_wait consumed hunique
-  have hcons :
-      consumeExec ({execAtom, queryArg} : Space) ef = {queryArg} := by
-    simpa [ef, step, instantiateUnfoldStep] using
-      consumeExec_instantiateUnfoldExecFact_singleton execAtom step hneq
+  have hexact := unfold_step_exactness ({execAtom, queryArg} : Space) ef step (by simp [ef, instantiateUnfoldExecFact])
+    (instantiateUnfoldExecFact_tmpl execAtom step) (by simpa [step, instantiateUnfoldStep] using hg_inner)
+    hg_wait consumed hunique
+  have hcons : consumeExec ({execAtom, queryArg} : Space) ef = {queryArg} :=
+    consumeExec_instantiateUnfoldExecFact_singleton execAtom step hneq
   rw [hcons] at hexact
-  simpa [ef, step, instantiateUnfoldStep, instantiateUnfoldExecFact, defaultWaitAtom,
-    applyUnfold, compileUnfoldStep] using hexact
+  simpa [ef, step, instantiateUnfoldStep, instantiateUnfoldExecFact, defaultWaitAtom, applyUnfold, compileUnfoldStep] using hexact
 
 /-- Scheduler-level exactness for the singleton instantiated fold step. -/
 theorem instantiateFoldStep_fireExecFact_exact
     (eq : HeadEquation) (queryArg innerInput inputArg execAtom : Atom)
-    (hneq_wait : execAtom ≠ defaultWaitAtom eq)
-    (hneq_inner : execAtom ≠ innerInput)
-    (hg_assembled : isGroundAtom inputArg = true)
-    (consumed : Finset Atom)
-    (hunique :
-      matchPattern [] ({execAtom, defaultWaitAtom eq, innerInput} : Space)
-        (instantiateFoldExecFact execAtom (instantiateFoldStep eq queryArg innerInput inputArg)).rule.pat =
-          [([], consumed)]) :
+    (hneq_wait : execAtom ≠ defaultWaitAtom eq) (hneq_inner : execAtom ≠ innerInput)
+    (hg_assembled : isGroundAtom inputArg = true) (consumed : Finset Atom)
+    (hunique : matchPattern [] ({execAtom, defaultWaitAtom eq, innerInput} : Space)
+      (instantiateFoldExecFact execAtom (instantiateFoldStep eq queryArg innerInput inputArg)).rule.pat = [([], consumed)]) :
     fireExecFact ({execAtom, defaultWaitAtom eq, innerInput} : Space)
-      (instantiateFoldExecFact execAtom (instantiateFoldStep eq queryArg innerInput inputArg)) =
-        {inputArg} := by
+      (instantiateFoldExecFact execAtom (instantiateFoldStep eq queryArg innerInput inputArg)) = {inputArg} := by
   let step := instantiateFoldStep eq queryArg innerInput inputArg
   let ef := instantiateFoldExecFact execAtom step
-  have hm : ef.atom ∈ ({execAtom, defaultWaitAtom eq, innerInput} : Space) := by
-    change execAtom ∈ ({execAtom, defaultWaitAtom eq, innerInput} : Space)
-    simp
-  have htmpl :
-      ef.rule.tmpl.sinks =
-        [.remove step.waitAtom] ++ step.subResults.map .remove ++ [.add step.assembled] := by
-    simpa [ef, step] using instantiateFoldExecFact_tmpl execAtom step
-  have hbin : step.subResults.length = 1 := by
-    simp [step, instantiateFoldStep]
-  have hexact :=
-    fold_step_exactness ({execAtom, defaultWaitAtom eq, innerInput} : Space) ef step hm htmpl hg_assembled consumed hunique
-  have hcons :
-      consumeExec ({execAtom, defaultWaitAtom eq, innerInput} : Space) ef =
-        {defaultWaitAtom eq, innerInput} := by
-    simpa [ef, step, instantiateFoldStep] using
-      consumeExec_instantiateFoldExecFact_singleton eq queryArg innerInput inputArg execAtom hneq_wait hneq_inner
-  rw [hcons] at hexact
-  have happly :
-      applyFold ({defaultWaitAtom eq, innerInput} : Space) step = ({inputArg} : Space) := by
-    ext x
-    simp [step, instantiateFoldStep, defaultWaitAtom, applyFold, compileFoldStep, compileUnfoldStep]
-  exact hexact.trans happly
+  have hexact := fold_step_exactness ({execAtom, defaultWaitAtom eq, innerInput} : Space) ef step
+    (by simp [ef, instantiateFoldExecFact]) (instantiateFoldExecFact_tmpl execAtom step) hg_assembled consumed hunique
+  rw [consumeExec_instantiateFoldExecFact_singleton eq queryArg innerInput inputArg execAtom hneq_wait hneq_inner] at hexact
+  exact hexact.trans (by ext x; simp [step, instantiateFoldStep, defaultWaitAtom, applyFold, compileFoldStep, compileUnfoldStep])
 
 /-- Running an instantiated base step on a singleton query space produces the
     singleton recovered input space. -/
@@ -2330,82 +1752,43 @@ theorem reverseEval_implies_stagedTrace (def_ : HeadFuncDef) :
     ∀ fuel queryArg inputArg,
       reverseEval def_ fuel queryArg = some inputArg →
       StagedInverseTrace def_ fuel queryArg inputArg
-  | 0, _, _, h => by
-      simp [reverseEval] at h
+  | 0, _, _, h => by simp [reverseEval] at h
   | fuel + 1, queryArg, inputArg, hrev => by
       simp only [reverseEval] at hrev
       cases hbase : def_.equations.findSome? (fun eq =>
-        if eq.isBase then reverseMatchBase eq queryArg else none) with
+          if eq.isBase then reverseMatchBase eq queryArg else none) with
       | some baseArg =>
-          simp [hbase] at hrev
-          subst baseArg
-          obtain ⟨eq, heq_mem, heq_match⟩ :=
-            List.exists_of_findSome?_eq_some hbase
-          have hbase_true : eq.isBase = true := by
-            by_cases hb : eq.isBase = true
-            · exact hb
-            · simp [hb] at heq_match
-          simp [hbase_true] at heq_match
-          exact StagedInverseTrace.base fuel eq queryArg inputArg heq_match
-            (instantiateBaseStep_apply_singleton eq queryArg inputArg)
+          simp [hbase] at hrev; subst baseArg
+          obtain ⟨eq, _, heq_match⟩ := List.exists_of_findSome?_eq_some hbase
+          split at heq_match
+          · exact .base fuel eq queryArg inputArg heq_match (instantiateBaseStep_apply_singleton eq queryArg inputArg)
+          · cases heq_match
       | none =>
           simp [hbase] at hrev
-          obtain ⟨eq, heq_mem, heq_match⟩ :=
-            List.exists_of_findSome?_eq_some hrev
-          have hstep_true : eq.isStep = true := by
-            by_cases hs : eq.isStep = true
-            · exact hs
-            · simp [hs] at heq_match
-          simp [hstep_true] at heq_match
-          cases hrms : reverseMatchStep eq def_.funcName queryArg with
-          | none =>
-              simp [hrms] at heq_match
-          | some pair =>
-              cases pair with
-              | mk σ_outer innerQuery =>
-                  simp [hrms] at heq_match
-                  cases hlhs : eq.lhsArgs with
-                  | nil =>
-                      simp [hlhs] at heq_match
-                  | cons lhsPat rest =>
-                      cases rest with
-                      | nil =>
-                          simp [hlhs] at heq_match
-                          cases hinner : reverseEval def_ fuel innerQuery with
-                          | none =>
-                              simp [hinner, Option.bind] at heq_match
-                          | some innerInput =>
-                              simp [hinner, Option.bind] at heq_match
-                              cases hrec : stepRecArgs eq def_.funcName with
-                              | none =>
-                                  simp [hrec] at heq_match
-                              | some recArgs =>
-                                  cases recArgs with
-                                  | nil =>
-                                      simp [hrec] at heq_match
-                                  | cons recArg rest' =>
-                                      cases recArg with
-                                      | symbol _ =>
-                                          simp [hrec] at heq_match
-                                      | grounded _ =>
-                                          simp [hrec] at heq_match
-                                      | expression _ =>
-                                          simp [hrec] at heq_match
-                                      | var recVar =>
-                                          cases rest' with
-                                          | nil =>
-                                              simp [hrec] at heq_match
-                                              have hinnerTrace :=
-                                                reverseEval_implies_stagedTrace def_ fuel innerQuery innerInput hinner
-                                              exact StagedInverseTrace.step fuel eq queryArg innerQuery innerInput inputArg
-                                                ⟨σ_outer, hrms⟩
-                                                (instantiateUnfoldStep_apply_singleton eq queryArg innerQuery)
-                                                hinnerTrace
-                                                (instantiateFoldStep_apply_singleton eq queryArg innerInput inputArg)
-                                          | cons _ _ =>
-                                              simp [hrec] at heq_match
-                      | cons _ _ =>
-                          simp [hlhs] at heq_match
+          obtain ⟨eq, _, heq_match⟩ := List.exists_of_findSome?_eq_some hrev
+          split at heq_match
+          · match hrms : reverseMatchStep eq def_.funcName queryArg with
+            | none => simp [hrms] at heq_match
+            | some (σ_outer, innerQuery) =>
+                simp only [hrms] at heq_match
+                match hlhs : eq.lhsArgs with
+                | [_] =>
+                    simp only [hlhs] at heq_match
+                    cases hinner : reverseEval def_ fuel innerQuery with
+                    | none => simp [hinner] at heq_match
+                    | some innerInput =>
+                        simp only [hinner, Option.bind] at heq_match
+                        match hrec : stepRecArgs eq def_.funcName with
+                        | some [.var _] =>
+                            simp only [hrec] at heq_match
+                            exact .step fuel eq queryArg innerQuery innerInput inputArg ⟨σ_outer, hrms⟩
+                              (instantiateUnfoldStep_apply_singleton eq queryArg innerQuery)
+                              (reverseEval_implies_stagedTrace def_ fuel innerQuery innerInput hinner)
+                              (instantiateFoldStep_apply_singleton eq queryArg innerInput inputArg)
+                        | none | some [] | some (.symbol _ :: _) | some (.grounded _ :: _)
+                        | some (.expression _ :: _) | some (.var _ :: _ :: _) => simp [hrec] at heq_match
+                | [] | _ :: _ :: _ => simp [hlhs] at heq_match
+          · cases heq_match
 
 /-- The staged inverse compilation is sound with respect to the semantic
     roundtrip layer: every successful forward evaluation gives rise to a staged

@@ -35,6 +35,118 @@ let l_u. assume H_l_u: nat_p l_u. let v_u945. assume H_v_u945: v_u945 :e LeanUni
     v_u945. let v_b. assume H_v_b: v_b :e v_u945. assume v_x4. exact (Lean_Quot_mk_sound v_u945 v_r v_a H_v_a v_b H_v_b v_x4).
 Qed.
 
+(** Projection: Inhabited.default, field 0 of Inhabited. **)
+Definition Lean_Inhabited_default : set -> set -> set := fun a0 s => Lean_RecordField 0 s.
+Theorem Lean_Inhabited_default_In : forall a0, forall s :e (Lean_Inhabited a0), Lean_Inhabited_default a0 s :e a0.
+let a0. let s. assume Hs: s :e (Lean_Inhabited a0).
+exact Lean_Inhabited_field0_typed a0 s Hs.
+Qed.
+Theorem Lean_Inhabited_default_mk : forall a0, forall y0 :e a0, Lean_Inhabited_default a0 (Lean_Inhabited_mk_node a0 y0) = y0.
+let a0. let y0. assume Hy0: y0 :e a0. prove (proj1 (Lean_Inhabited_mk_node a0 y0)) 0 = y0.
+exact Lean_Inhabited_mk_field0 a0 y0.
+Qed.
+
+(** Projection: Subtype.val, field 0 of Subtype. **)
+Definition Lean_Subtype_val : set -> set -> set -> set := fun a0 a1 s => Lean_RecordField 0 s.
+Theorem Lean_Subtype_val_In : forall a0 a1, forall s :e (Lean_Subtype a0 a1), Lean_Subtype_val a0 a1 s :e a0.
+let a0 a1. let s. assume Hs: s :e (Lean_Subtype a0 a1).
+exact Lean_Subtype_field0_typed a0 a1 s Hs.
+Qed.
+Theorem Lean_Subtype_val_mk : forall a0 a1, forall y0 :e a0, forall y1 :e (Lean_ProofField (a1 y0)), Lean_Subtype_val a0 a1 (Lean_Subtype_mk_node a0 a1 y0 y1) = y0.
+let a0 a1. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e (Lean_ProofField (a1 y0)). prove (proj1 (Lean_Subtype_mk_node a0 a1 y0 y1)) 0 = y0.
+exact Lean_Subtype_mk_field0 a0 a1 y0 y1.
+Qed.
+
+(** Projection: Prod.fst, field 0 of Prod. **)
+Definition Lean_Prod_fst : set -> set -> set -> set := fun a0 a1 s => Lean_RecordField 0 s.
+Theorem Lean_Prod_fst_In : forall a0 a1, forall s :e (Lean_Prod a0 a1), Lean_Prod_fst a0 a1 s :e a0.
+let a0 a1. let s. assume Hs: s :e (Lean_Prod a0 a1).
+exact Lean_Prod_field0_typed a0 a1 s Hs.
+Qed.
+Theorem Lean_Prod_fst_mk : forall a0 a1, forall y0 :e a0, forall y1 :e a1, Lean_Prod_fst a0 a1 (Lean_Prod_mk_node a0 a1 y0 y1) = y0.
+let a0 a1. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e a1. prove (proj1 (Lean_Prod_mk_node a0 a1 y0 y1)) 0 = y0.
+exact Lean_Prod_mk_field0 a0 a1 y0 y1.
+Qed.
+
+(** Projection: Prod.snd, field 1 of Prod. **)
+Definition Lean_Prod_snd : set -> set -> set -> set := fun a0 a1 s => Lean_RecordField 1 s.
+Theorem Lean_Prod_snd_In : forall a0 a1, forall s :e (Lean_Prod a0 a1), Lean_Prod_snd a0 a1 s :e a1.
+let a0 a1. let s. assume Hs: s :e (Lean_Prod a0 a1).
+exact Lean_Prod_field1_typed a0 a1 s Hs.
+Qed.
+Theorem Lean_Prod_snd_mk : forall a0 a1, forall y0 :e a0, forall y1 :e a1, Lean_Prod_snd a0 a1 (Lean_Prod_mk_node a0 a1 y0 y1) = y1.
+let a0 a1. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e a1. prove (proj1 (Lean_Prod_mk_node a0 a1 y0 y1)) 1 = y1.
+exact Lean_Prod_mk_field1 a0 a1 y0 y1.
+Qed.
+
+(** Projection: LE.le, field 0 of LE. **)
+Definition Lean_LE_le : set -> set -> set := fun a0 s => Lean_RecordField 0 s.
+Theorem Lean_LE_le_In : forall a0, forall s :e (Lean_LE a0), Lean_LE_le a0 s :e (Pi_ ux :e a0, (Pi_ ux :e a0, LeanProp)).
+let a0. let s. assume Hs: s :e (Lean_LE a0).
+exact Lean_LE_field0_typed a0 s Hs.
+Qed.
+Theorem Lean_LE_le_mk : forall a0, forall y0 :e (Pi_ ux :e a0, (Pi_ ux :e a0, LeanProp)), Lean_LE_le a0 (Lean_LE_mk_node a0 y0) = y0.
+let a0. let y0. assume Hy0: y0 :e (Pi_ ux :e a0, (Pi_ ux :e a0, LeanProp)). prove (proj1 (Lean_LE_mk_node a0 y0)) 0 = y0.
+exact Lean_LE_mk_field0 a0 y0.
+Qed.
+
+(** Projection: Lean.Omega.LinearCombo.const, field 0 of Lean.Omega.LinearCombo. **)
+Definition Lean_Lean_Omega_LinearCombo_const : set -> set := fun  s => Lean_RecordField 0 s.
+Theorem Lean_Lean_Omega_LinearCombo_const_In : forall s :e Lean_Lean_Omega_LinearCombo, Lean_Lean_Omega_LinearCombo_const s :e Lean_Int.
+let s. assume Hs: s :e Lean_Lean_Omega_LinearCombo.
+exact Lean_Lean_Omega_LinearCombo_field0_typed s Hs.
+Qed.
+Theorem Lean_Lean_Omega_LinearCombo_const_mk : forall y0 :e Lean_Int, forall y1 :e (Lean_List Lean_Int), Lean_Lean_Omega_LinearCombo_const (Lean_Lean_Omega_LinearCombo_mk_node y0 y1) = y0.
+let y0. assume Hy0: y0 :e Lean_Int. let y1. assume Hy1: y1 :e (Lean_List Lean_Int). prove (proj1 (Lean_Lean_Omega_LinearCombo_mk_node y0 y1)) 0 = y0.
+exact Lean_Lean_Omega_LinearCombo_mk_field0 y0 y1.
+Qed.
+
+(** Projection: Lean.Omega.LinearCombo.coeffs, field 1 of Lean.Omega.LinearCombo. **)
+Definition Lean_Lean_Omega_LinearCombo_coeffs : set -> set := fun  s => Lean_RecordField 1 s.
+Theorem Lean_Lean_Omega_LinearCombo_coeffs_In : forall s :e Lean_Lean_Omega_LinearCombo, Lean_Lean_Omega_LinearCombo_coeffs s :e (Lean_List Lean_Int).
+let s. assume Hs: s :e Lean_Lean_Omega_LinearCombo.
+exact Lean_Lean_Omega_LinearCombo_field1_typed s Hs.
+Qed.
+Theorem Lean_Lean_Omega_LinearCombo_coeffs_mk : forall y0 :e Lean_Int, forall y1 :e (Lean_List Lean_Int), Lean_Lean_Omega_LinearCombo_coeffs (Lean_Lean_Omega_LinearCombo_mk_node y0 y1) = y1.
+let y0. assume Hy0: y0 :e Lean_Int. let y1. assume Hy1: y1 :e (Lean_List Lean_Int). prove (proj1 (Lean_Lean_Omega_LinearCombo_mk_node y0 y1)) 1 = y1.
+exact Lean_Lean_Omega_LinearCombo_mk_field1 y0 y1.
+Qed.
+
+(** Projection: Lean.Omega.Constraint.lowerBound, field 0 of Lean.Omega.Constraint. **)
+Definition Lean_Lean_Omega_Constraint_lowerBound : set -> set := fun  s => Lean_RecordField 0 s.
+Theorem Lean_Lean_Omega_Constraint_lowerBound_In : forall s :e Lean_Lean_Omega_Constraint, Lean_Lean_Omega_Constraint_lowerBound s :e (Lean_Option Lean_Int).
+let s. assume Hs: s :e Lean_Lean_Omega_Constraint.
+exact Lean_Lean_Omega_Constraint_field0_typed s Hs.
+Qed.
+Theorem Lean_Lean_Omega_Constraint_lowerBound_mk : forall y0 :e (Lean_Option Lean_Int), forall y1 :e (Lean_Option Lean_Int), Lean_Lean_Omega_Constraint_lowerBound (Lean_Lean_Omega_Constraint_mk_node
+    y0 y1) = y0.
+let y0. assume Hy0: y0 :e (Lean_Option Lean_Int). let y1. assume Hy1: y1 :e (Lean_Option Lean_Int). prove (proj1 (Lean_Lean_Omega_Constraint_mk_node y0 y1)) 0 = y0.
+exact Lean_Lean_Omega_Constraint_mk_field0 y0 y1.
+Qed.
+
+(** Projection: Lean.Omega.Constraint.upperBound, field 1 of Lean.Omega.Constraint. **)
+Definition Lean_Lean_Omega_Constraint_upperBound : set -> set := fun  s => Lean_RecordField 1 s.
+Theorem Lean_Lean_Omega_Constraint_upperBound_In : forall s :e Lean_Lean_Omega_Constraint, Lean_Lean_Omega_Constraint_upperBound s :e (Lean_Option Lean_Int).
+let s. assume Hs: s :e Lean_Lean_Omega_Constraint.
+exact Lean_Lean_Omega_Constraint_field1_typed s Hs.
+Qed.
+Theorem Lean_Lean_Omega_Constraint_upperBound_mk : forall y0 :e (Lean_Option Lean_Int), forall y1 :e (Lean_Option Lean_Int), Lean_Lean_Omega_Constraint_upperBound (Lean_Lean_Omega_Constraint_mk_node
+    y0 y1) = y1.
+let y0. assume Hy0: y0 :e (Lean_Option Lean_Int). let y1. assume Hy1: y1 :e (Lean_Option Lean_Int). prove (proj1 (Lean_Lean_Omega_Constraint_mk_node y0 y1)) 1 = y1.
+exact Lean_Lean_Omega_Constraint_mk_field1 y0 y1.
+Qed.
+
+(** Projection: NatCast.natCast, field 0 of NatCast. **)
+Definition Lean_NatCast_natCast : set -> set -> set := fun a0 s => Lean_RecordField 0 s.
+Theorem Lean_NatCast_natCast_In : forall a0, forall s :e (Lean_NatCast a0), Lean_NatCast_natCast a0 s :e (Pi_ ux :e Lean_Nat, a0).
+let a0. let s. assume Hs: s :e (Lean_NatCast a0).
+exact Lean_NatCast_field0_typed a0 s Hs.
+Qed.
+Theorem Lean_NatCast_natCast_mk : forall a0, forall y0 :e (Pi_ ux :e Lean_Nat, a0), Lean_NatCast_natCast a0 (Lean_NatCast_mk_node a0 y0) = y0.
+let a0. let y0. assume Hy0: y0 :e (Pi_ ux :e Lean_Nat, a0). prove (proj1 (Lean_NatCast_mk_node a0 y0)) 0 = y0.
+exact Lean_NatCast_mk_field0 a0 y0.
+Qed.
+
 (** Eq.rec: Eq is a proposition with one constructor that may eliminate into any sort; with proofs
     irrelevant, eliminating a proof returns the minor premise. **)
 Definition Lean_Eq_elim : set -> set -> set -> set -> set -> set -> set := fun a0 a1 a2 a3 a4 a5 => a3.
@@ -567,6 +679,61 @@ Theorem Lean_ite_unfold : forall a0 a1 a2 a3 a4, Lean_ite a0 a1 a2 a3 a4 = (Lean
 let a0 a1 a2 a3 a4. reflexivity.
 Qed.
 
+(** cast, from its equation theorem **)
+Definition Lean_cast : set -> set -> set -> set -> set := fun a0 a1 a2 a3 => a3.
+Theorem Lean_cast_eq_1 : forall l_u, nat_p l_u -> forall v_u945 :e LeanSort l_u, forall v_u946 :e LeanSort l_u, (v_u945 = v_u946) -> forall v_a :e v_u945, (Lean_cast v_u945 v_u946 0 v_a) =
+    (Lean_Eq_elim (LeanSort l_u) v_u945 (fun v_x :e LeanSort l_u => (fun v_x5 :e (Lean_Eq_Prop (LeanSort l_u) v_u945 v_x) => v_x)) v_a v_u946 0).
+let l_u. assume H_l_u: nat_p l_u. let v_u945. assume H_v_u945: v_u945 :e LeanSort l_u. let v_u946. assume H_v_u946: v_u946 :e LeanSort l_u. assume v_h. let v_a. assume H_v_a: v_a :e v_u945.
+reflexivity.
+Qed.
+Theorem Lean_cast_unfold : forall a0 a1 a2 a3, Lean_cast a0 a1 a2 a3 = a3.
+let a0 a1 a2 a3. reflexivity.
+Qed.
+(** cast's type: the statement generated from Lean's, proved in Egal. **)
+Theorem Lean_cast_In : forall l_u, nat_p l_u -> forall v_u945, forall v_u946, forall a2 :e (Lean_Eq_Prop (LeanSort l_u) v_u945 v_u946), forall a3 :e v_u945, Lean_cast v_u945 v_u946 a2 a3 :e v_u946.
+let u. assume Hu: nat_p u.
+let A. let B. let h. assume Hh: h :e Lean_Eq_Prop (LeanSort u) A B. let a. assume Ha: a :e A.
+claim E: A = B.
+{ exact LeanEq_sound (LeanSort u) A B h Hh. }
+rewrite Lean_cast_unfold.
+rewrite <- E. exact Ha.
+Qed.
+
+(** instDecidableTrue, from its equation theorem **)
+Definition Lean_instDecidableTrue : set := (Lean_Decidable_isTrue_node Lean_True_Prop 0).
+Theorem Lean_instDecidableTrue_eq_1 : Lean_instDecidableTrue = (Lean_Decidable_isTrue_node Lean_True_Prop 0).
+
+reflexivity.
+Qed.
+Theorem Lean_instDecidableTrue_unfold : Lean_instDecidableTrue = (Lean_Decidable_isTrue_node Lean_True_Prop 0).
+reflexivity.
+Qed.
+(** instDecidableTrue's type: the statement generated from Lean's, proved in Egal. **)
+Theorem Lean_instDecidableTrue_In : Lean_instDecidableTrue  :e (Lean_Decidable Lean_True_Prop).
+exact Lean_Decidable_isTrue_typed Lean_True_Prop 0 Lean_True_intro_proof_ok.
+Qed.
+Theorem Lean_instDecidableTrue_canonical : Lean_instDecidableTrue  = Lean_DecCanon Lean_True_Prop.
+exact Lean_Decidable_unique Lean_True_Prop (Lean_True_Prop_prop ) (Lean_instDecidableTrue ) (Lean_instDecidableTrue_In ).
+Qed.
+
+(** instDecidableFalse, from its equation theorem **)
+Definition Lean_instDecidableFalse : set := (Lean_Decidable_isFalse_node Lean_False_Prop 0).
+Theorem Lean_instDecidableFalse_eq_1 : Lean_instDecidableFalse = (Lean_Decidable_isFalse_node Lean_False_Prop 0).
+
+reflexivity.
+Qed.
+Theorem Lean_instDecidableFalse_unfold : Lean_instDecidableFalse = (Lean_Decidable_isFalse_node Lean_False_Prop 0).
+reflexivity.
+Qed.
+(** instDecidableFalse's type: the statement generated from Lean's, proved in Egal. **)
+Theorem Lean_instDecidableFalse_In : Lean_instDecidableFalse  :e (Lean_Decidable Lean_False_Prop).
+exact Lean_Decidable_isFalse_typed Lean_False_Prop 0
+  (Lean_refute_0 Lean_False_Prop Lean_False_Prop_prop (Lean_False_Prop_false 0)).
+Qed.
+Theorem Lean_instDecidableFalse_canonical : Lean_instDecidableFalse  = Lean_DecCanon Lean_False_Prop.
+exact Lean_Decidable_unique Lean_False_Prop (Lean_False_Prop_prop ) (Lean_instDecidableFalse ) (Lean_instDecidableFalse_In ).
+Qed.
+
 (** List.append, from its equation theorems **)
 Definition Lean_List_append_method1_2 : set -> set -> set -> set -> set := fun a0 a2 y0 y1 => (fun r1 :e (Lean_List a0) => (Lean_List_cons_node a0 y0 r1)).
 Theorem Lean_List_append_method1_2_ap : forall a0 a2 y0 y1, forall r1 :e (Lean_List a0), (Lean_List_append_method1_2 a0 a2 y0 y1) r1 = (Lean_List_cons_node a0 y0 r1).
@@ -646,6 +813,1355 @@ claim LC: Lean_List_rec a0 0 (fun y0 :e a0 => (fun y1 :e (Lean_List a0) => (fun 
     Lean_List_append a0 (Lean_List_cons_node a0 y0 y1) a2}) (fun r1 => 0) (fun r1 Hr1 => (L1 y0 Hy0 y1 Hy1 r1 Hr1))))))) a1 H1. }
 exact SepE2 1 (fun z:set => g a0 a1 a2 = Lean_List_append a0 a1 a2) (Lean_List_rec a0 0 (fun y0 :e a0 => (fun y1 :e (Lean_List a0) => (fun r1 :e {z :e 1 | g a0 y1 a2 = Lean_List_append a0 y1 a2} =>
     0))) a1) LC.
+Qed.
+
+(** Int.negOfNat, from its equation theorems **)
+Definition Lean_Int_negOfNat_method1_1 : set -> set := fun y0 => (fun r0 :e Lean_Int => (Lean_Int_negSucc_node y0)).
+Theorem Lean_Int_negOfNat_method1_1_ap : forall y0, forall r0 :e Lean_Int, (Lean_Int_negOfNat_method1_1 y0) r0 = (Lean_Int_negSucc_node y0).
+let y0. let r0. assume H: r0 :e Lean_Int.
+exact beta Lean_Int (fun r0 => (Lean_Int_negSucc_node y0)) r0 H.
+Qed.
+Theorem Lean_Int_negOfNat_method1_1_In : forall y0 :e Lean_Nat, (Lean_Int_negOfNat_method1_1 y0) :e (Pi_ r0 :e Lean_Int, Lean_Int).
+let y0. assume Hy0: y0 :e Lean_Nat. exact lam_Pi Lean_Int (fun r0 => Lean_Int) (fun r0 => (Lean_Int_negSucc_node y0)) (fun r0 Hr0 => (Lean_Int_negSucc_typed y0 Hy0)).
+Qed.
+Definition Lean_Int_negOfNat_method1_0 : set := (fun y0 :e Lean_Nat => (Lean_Int_negOfNat_method1_1 y0)).
+Theorem Lean_Int_negOfNat_method1_0_ap : forall y0 :e Lean_Nat, Lean_Int_negOfNat_method1_0 y0 = (Lean_Int_negOfNat_method1_1 y0).
+let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Int_negOfNat_method1_1 y0)) y0 H.
+Qed.
+Theorem Lean_Int_negOfNat_method1_0_In : Lean_Int_negOfNat_method1_0 :e (Pi_ y0 :e Lean_Nat, (Pi_ r0 :e Lean_Int, Lean_Int)).
+exact lam_Pi Lean_Nat (fun y0 => (Pi_ r0 :e Lean_Int, Lean_Int)) (fun y0 => (Lean_Int_negOfNat_method1_1 y0)) (fun y0 Hy0 => (Lean_Int_negOfNat_method1_1_In y0 Hy0)).
+Qed.
+Definition Lean_Int_negOfNat : set -> set := fun a0 => Lean_Nat_rec (Lean_Int_ofNat_node (LeanNum 0)) Lean_Int_negOfNat_method1_0 a0.
+Theorem Lean_Int_negOfNat_In : forall a0 :e Lean_Nat, Lean_Int_negOfNat a0 :e Lean_Int.
+let a0. assume H0: a0 :e Lean_Nat. exact Lean_Nat_rec_type (fun _ => Lean_Int) (Lean_Int_ofNat_node (LeanNum 0)) (Lean_Int_ofNat_typed (LeanNum 0) (LeanNum_In 0 nat_0)) Lean_Int_negOfNat_method1_0
+    (Lean_Int_negOfNat_method1_0_In) a0 H0.
+Qed.
+Theorem Lean_Int_negOfNat_eq_1 : (Lean_Int_negOfNat (LeanNum 0)) = (Lean_Int_ofNat_node (LeanNum 0)).
+
+apply LeanNum_0_at (fun zpat => (Lean_Int_negOfNat zpat)) (Lean_Int_ofNat_node (LeanNum 0)).
+prove (Lean_Nat_rec (Lean_Int_ofNat_node (LeanNum 0)) Lean_Int_negOfNat_method1_0 Lean_Nat_zero_node) = (Lean_Int_ofNat_node (LeanNum 0)).
+rewrite Lean_Nat_iota0 (Lean_Int_ofNat_node (LeanNum 0)) Lean_Int_negOfNat_method1_0.
+reflexivity.
+Qed.
+Theorem Lean_Int_negOfNat_eq_2 : forall v_m :e Lean_Nat, (Lean_Int_negOfNat (Lean_Nat_succ_node v_m)) = (Lean_Int_negSucc_node v_m).
+let v_m. assume H_v_m: v_m :e Lean_Nat.
+prove (Lean_Nat_rec (Lean_Int_ofNat_node (LeanNum 0)) Lean_Int_negOfNat_method1_0 (Lean_Nat_succ_node v_m)) = (Lean_Int_negSucc_node v_m).
+rewrite Lean_Nat_iota1 (Lean_Int_ofNat_node (LeanNum 0)) Lean_Int_negOfNat_method1_0 v_m H_v_m.
+rewrite Lean_Int_negOfNat_method1_0_ap v_m H_v_m.
+rewrite Lean_Int_negOfNat_method1_1_ap v_m (Lean_Nat_rec (Lean_Int_ofNat_node (LeanNum 0)) Lean_Int_negOfNat_method1_0 v_m) (Lean_Int_negOfNat_In v_m H_v_m).
+reflexivity.
+Qed.
+Theorem Lean_Int_negOfNat_unique : forall g:set -> set, ((g (LeanNum 0)) = (Lean_Int_ofNat_node (LeanNum 0))) -> (forall v_m :e Lean_Nat, (g (Lean_Nat_succ_node v_m)) = (Lean_Int_negSucc_node
+    v_m)) -> forall u, nat_p u -> forall a0 :e Lean_Nat, g a0 = Lean_Int_negOfNat a0.
+let g. assume Hg0. assume Hg1. let u. assume Hu: nat_p u. let a0. assume H0: a0 :e Lean_Nat.
+claim L0: 0 :e {z :e 1 | g Lean_Nat_zero_node = Lean_Int_negOfNat Lean_Nat_zero_node}.
+{ apply SepI 1 (fun z:set => g Lean_Nat_zero_node = Lean_Int_negOfNat Lean_Nat_zero_node) 0 In_0_1.
+  prove g Lean_Nat_zero_node = Lean_Int_negOfNat Lean_Nat_zero_node.
+  rewrite <- LeanNum_0. rewrite Hg0. rewrite Lean_Int_negOfNat_eq_1. reflexivity. }
+claim L1: forall y0 :e Lean_Nat, forall r0 :e {z :e 1 | g y0 = Lean_Int_negOfNat y0}, 0 :e {z :e 1 | g (Lean_Nat_succ_node y0) = Lean_Int_negOfNat (Lean_Nat_succ_node y0)}.
+{ let y0. assume Hy0: y0 :e Lean_Nat. let r0. assume Hr0: r0 :e {z :e 1 | g y0 = Lean_Int_negOfNat y0}. apply SepI 1 (fun z:set => g (Lean_Nat_succ_node y0) = Lean_Int_negOfNat (Lean_Nat_succ_node
+    y0)) 0 In_0_1.
+  prove g (Lean_Nat_succ_node y0) = Lean_Int_negOfNat (Lean_Nat_succ_node y0).
+  rewrite Hg1 y0 Hy0. rewrite Lean_Int_negOfNat_eq_2 y0 Hy0. reflexivity. }
+claim LC: Lean_Nat_rec 0 (fun y0 :e Lean_Nat => (fun r0 :e {z :e 1 | g y0 = Lean_Int_negOfNat y0} => 0)) a0 :e (fun t:set => {z :e 1 | g t = Lean_Int_negOfNat t}) a0.
+{ exact Lean_Nat_rec_type (fun t:set => {z :e 1 | g t = Lean_Int_negOfNat t}) 0 (L0) (fun y0 :e Lean_Nat => (fun r0 :e {z :e 1 | g y0 = Lean_Int_negOfNat y0} => 0)) (lam_Pi Lean_Nat (fun y0 => (Pi_
+    r0 :e {z :e 1 | g y0 = Lean_Int_negOfNat y0}, {z :e 1 | g (Lean_Nat_succ_node y0) = Lean_Int_negOfNat (Lean_Nat_succ_node y0)})) (fun y0 => (fun r0 :e {z :e 1 | g y0 = Lean_Int_negOfNat y0} =>
+    0)) (fun y0 Hy0 => (lam_Pi {z :e 1 | g y0 = Lean_Int_negOfNat y0} (fun r0 => {z :e 1 | g (Lean_Nat_succ_node y0) = Lean_Int_negOfNat (Lean_Nat_succ_node y0)}) (fun r0 => 0) (fun r0 Hr0 => (L1 y0
+    Hy0 r0 Hr0))))) a0 H0. }
+exact SepE2 1 (fun z:set => g a0 = Lean_Int_negOfNat a0) (Lean_Nat_rec 0 (fun y0 :e Lean_Nat => (fun r0 :e {z :e 1 | g y0 = Lean_Int_negOfNat y0} => 0)) a0) LC.
+Qed.
+
+(** Int.natAbs, from its equation theorems **)
+Definition Lean_Int_natAbs_method0_0 : set := (fun y0 :e Lean_Nat => y0).
+Theorem Lean_Int_natAbs_method0_0_ap : forall y0 :e Lean_Nat, Lean_Int_natAbs_method0_0 y0 = y0.
+let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => y0) y0 H.
+Qed.
+Theorem Lean_Int_natAbs_method0_0_In : Lean_Int_natAbs_method0_0 :e (Pi_ y0 :e Lean_Nat, Lean_Nat).
+exact lam_Pi Lean_Nat (fun y0 => Lean_Nat) (fun y0 => y0) (fun y0 Hy0 => Hy0).
+Qed.
+Definition Lean_Int_natAbs_method1_0 : set := (fun y0 :e Lean_Nat => (Lean_Nat_succ_node y0)).
+Theorem Lean_Int_natAbs_method1_0_ap : forall y0 :e Lean_Nat, Lean_Int_natAbs_method1_0 y0 = (Lean_Nat_succ_node y0).
+let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Nat_succ_node y0)) y0 H.
+Qed.
+Theorem Lean_Int_natAbs_method1_0_In : Lean_Int_natAbs_method1_0 :e (Pi_ y0 :e Lean_Nat, Lean_Nat).
+exact lam_Pi Lean_Nat (fun y0 => Lean_Nat) (fun y0 => (Lean_Nat_succ_node y0)) (fun y0 Hy0 => (Lean_Nat_succ_typed y0 Hy0)).
+Qed.
+Definition Lean_Int_natAbs : set -> set := fun a0 => Lean_Int_rec Lean_Int_natAbs_method0_0 Lean_Int_natAbs_method1_0 a0.
+Theorem Lean_Int_natAbs_In : forall a0 :e Lean_Int, Lean_Int_natAbs a0 :e Lean_Nat.
+let a0. assume H0: a0 :e Lean_Int. exact Lean_Int_rec_type (fun _ => Lean_Nat) Lean_Int_natAbs_method0_0 (Lean_Int_natAbs_method0_0_In) Lean_Int_natAbs_method1_0 (Lean_Int_natAbs_method1_0_In) a0 H0.
+Qed.
+Theorem Lean_Int_natAbs_eq_1 : forall v_n_1 :e Lean_Nat, (Lean_Int_natAbs (Lean_Int_ofNat_node v_n_1)) = v_n_1.
+let v_n_1. assume H_v_n_1: v_n_1 :e Lean_Nat.
+prove (Lean_Int_rec Lean_Int_natAbs_method0_0 Lean_Int_natAbs_method1_0 (Lean_Int_ofNat_node v_n_1)) = v_n_1.
+rewrite Lean_Int_iota0 Lean_Int_natAbs_method0_0 Lean_Int_natAbs_method1_0 v_n_1 H_v_n_1.
+rewrite Lean_Int_natAbs_method0_0_ap v_n_1 H_v_n_1.
+reflexivity.
+Qed.
+Theorem Lean_Int_natAbs_eq_2 : forall v_n_1 :e Lean_Nat, (Lean_Int_natAbs (Lean_Int_negSucc_node v_n_1)) = (Lean_Nat_succ_node v_n_1).
+let v_n_1. assume H_v_n_1: v_n_1 :e Lean_Nat.
+prove (Lean_Int_rec Lean_Int_natAbs_method0_0 Lean_Int_natAbs_method1_0 (Lean_Int_negSucc_node v_n_1)) = (Lean_Nat_succ_node v_n_1).
+rewrite Lean_Int_iota1 Lean_Int_natAbs_method0_0 Lean_Int_natAbs_method1_0 v_n_1 H_v_n_1.
+rewrite Lean_Int_natAbs_method1_0_ap v_n_1 H_v_n_1.
+reflexivity.
+Qed.
+Theorem Lean_Int_natAbs_unique : forall g:set -> set, (forall v_n_1 :e Lean_Nat, (g (Lean_Int_ofNat_node v_n_1)) = v_n_1) -> (forall v_n_1 :e Lean_Nat, (g (Lean_Int_negSucc_node v_n_1)) =
+    (Lean_Nat_succ_node v_n_1)) -> forall u, nat_p u -> forall a0 :e Lean_Int, g a0 = Lean_Int_natAbs a0.
+let g. assume Hg0. assume Hg1. let u. assume Hu: nat_p u. let a0. assume H0: a0 :e Lean_Int.
+claim L0: forall y0 :e Lean_Nat, 0 :e {z :e 1 | g (Lean_Int_ofNat_node y0) = Lean_Int_natAbs (Lean_Int_ofNat_node y0)}.
+{ let y0. assume Hy0: y0 :e Lean_Nat. apply SepI 1 (fun z:set => g (Lean_Int_ofNat_node y0) = Lean_Int_natAbs (Lean_Int_ofNat_node y0)) 0 In_0_1.
+  prove g (Lean_Int_ofNat_node y0) = Lean_Int_natAbs (Lean_Int_ofNat_node y0).
+  rewrite Hg0 y0 Hy0. rewrite Lean_Int_natAbs_eq_1 y0 Hy0. reflexivity. }
+claim L1: forall y0 :e Lean_Nat, 0 :e {z :e 1 | g (Lean_Int_negSucc_node y0) = Lean_Int_natAbs (Lean_Int_negSucc_node y0)}.
+{ let y0. assume Hy0: y0 :e Lean_Nat. apply SepI 1 (fun z:set => g (Lean_Int_negSucc_node y0) = Lean_Int_natAbs (Lean_Int_negSucc_node y0)) 0 In_0_1.
+  prove g (Lean_Int_negSucc_node y0) = Lean_Int_natAbs (Lean_Int_negSucc_node y0).
+  rewrite Hg1 y0 Hy0. rewrite Lean_Int_natAbs_eq_2 y0 Hy0. reflexivity. }
+claim LC: Lean_Int_rec (fun y0 :e Lean_Nat => 0) (fun y0 :e Lean_Nat => 0) a0 :e (fun t:set => {z :e 1 | g t = Lean_Int_natAbs t}) a0.
+{ exact Lean_Int_rec_type (fun t:set => {z :e 1 | g t = Lean_Int_natAbs t}) (fun y0 :e Lean_Nat => 0) (lam_Pi Lean_Nat (fun y0 => {z :e 1 | g (Lean_Int_ofNat_node y0) = Lean_Int_natAbs
+    (Lean_Int_ofNat_node y0)}) (fun y0 => 0) (fun y0 Hy0 => (L0 y0 Hy0))) (fun y0 :e Lean_Nat => 0) (lam_Pi Lean_Nat (fun y0 => {z :e 1 | g (Lean_Int_negSucc_node y0) = Lean_Int_natAbs
+    (Lean_Int_negSucc_node y0)}) (fun y0 => 0) (fun y0 Hy0 => (L1 y0 Hy0))) a0 H0. }
+exact SepE2 1 (fun z:set => g a0 = Lean_Int_natAbs a0) (Lean_Int_rec (fun y0 :e Lean_Nat => 0) (fun y0 :e Lean_Nat => 0) a0) LC.
+Qed.
+
+(** Int.decNonneg, from its equation theorems **)
+Definition Lean_Int_decNonneg_method0_0 : set := (fun y0 :e Lean_Nat => (Lean_Decidable_isTrue_node (Lean_Int_NonNeg_Prop (Lean_Int_ofNat_node y0)) 0)).
+Theorem Lean_Int_decNonneg_method0_0_ap : forall y0 :e Lean_Nat, Lean_Int_decNonneg_method0_0 y0 = (Lean_Decidable_isTrue_node (Lean_Int_NonNeg_Prop (Lean_Int_ofNat_node y0)) 0).
+let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Decidable_isTrue_node (Lean_Int_NonNeg_Prop (Lean_Int_ofNat_node y0)) 0)) y0 H.
+Qed.
+Theorem Lean_Int_decNonneg_method0_0_In : Lean_Int_decNonneg_method0_0 :e (Pi_ y0 :e Lean_Nat, (Lean_Decidable (Lean_Int_NonNeg_Prop (Lean_Int_ofNat_node y0)))).
+exact lam_Pi Lean_Nat (fun y0 => (Lean_Decidable (Lean_Int_NonNeg_Prop (Lean_Int_ofNat_node y0))))
+  (fun y0 => (Lean_Decidable_isTrue_node (Lean_Int_NonNeg_Prop (Lean_Int_ofNat_node y0)) 0))
+  (fun y0 Hy0 => (Lean_Decidable_isTrue_typed (Lean_Int_NonNeg_Prop (Lean_Int_ofNat_node y0)) 0
+    (Lean_Int_NonNeg_mk_proof_ok y0 Hy0))).
+Qed.
+Definition Lean_Int_decNonneg_method1_0 : set := (fun y0 :e Lean_Nat => (Lean_Decidable_isFalse_node (Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node y0)) 0)).
+Theorem Lean_Int_decNonneg_method1_0_ap : forall y0 :e Lean_Nat, Lean_Int_decNonneg_method1_0 y0 = (Lean_Decidable_isFalse_node (Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node y0)) 0).
+let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Decidable_isFalse_node (Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node y0)) 0)) y0 H.
+Qed.
+Theorem Lean_Int_decNonneg_method1_0_In : Lean_Int_decNonneg_method1_0 :e (Pi_ y0 :e Lean_Nat, (Lean_Decidable (Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node y0)))).
+apply lam_Pi Lean_Nat (fun y0 => (Lean_Decidable (Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node y0))))
+  (fun y0 => (Lean_Decidable_isFalse_node (Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node y0)) 0)).
+let y0. assume Hy0: y0 :e Lean_Nat.
+claim Not: 0 :e Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node y0) -> False.
+{ assume H: 0 :e Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node y0).
+  apply SepE2 1 (fun x => exists w, w :e Lean_Int_NonNeg (Lean_Int_negSucc_node y0)) 0 H.
+  let w. assume Hw: w :e Lean_Int_NonNeg (Lean_Int_negSucc_node y0).
+  apply Lean_Int_NonNeg_ind (fun i t => i <> Lean_Int_negSucc_node y0)
+    (fun x0 Hx0 => Lean_Int_noconf0_1 x0 y0) (Lean_Int_negSucc_node y0) w Hw.
+  reflexivity. }
+exact Lean_Decidable_isFalse_typed (Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node y0)) 0
+  (Lean_refute_0 (Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node y0))
+    (Lean_Int_NonNeg_Prop_prop (Lean_Int_negSucc_node y0)) Not).
+Qed.
+Definition Lean_Int_decNonneg : set -> set := fun a0 => Lean_Int_rec Lean_Int_decNonneg_method0_0 Lean_Int_decNonneg_method1_0 a0.
+Theorem Lean_Int_decNonneg_recIn : forall t :e Lean_Int, Lean_Int_rec Lean_Int_decNonneg_method0_0 Lean_Int_decNonneg_method1_0 t :e (Lean_Decidable (Lean_Int_NonNeg_Prop t)).
+let t. assume Ht: t :e Lean_Int.
+exact Lean_Int_rec_type (fun t => (Lean_Decidable (Lean_Int_NonNeg_Prop t))) Lean_Int_decNonneg_method0_0 (Lean_Int_decNonneg_method0_0_In) Lean_Int_decNonneg_method1_0
+    (Lean_Int_decNonneg_method1_0_In) t Ht.
+Qed.
+Theorem Lean_Int_decNonneg_eq_1 : forall v_n_1 :e Lean_Nat, (Lean_Int_decNonneg (Lean_Int_ofNat_node v_n_1)) = (Lean_Decidable_isTrue_node (Lean_Int_NonNeg_Prop (Lean_Int_ofNat_node v_n_1)) 0).
+let v_n_1. assume H_v_n_1: v_n_1 :e Lean_Nat.
+prove (Lean_Int_rec Lean_Int_decNonneg_method0_0 Lean_Int_decNonneg_method1_0 (Lean_Int_ofNat_node v_n_1)) = (Lean_Decidable_isTrue_node (Lean_Int_NonNeg_Prop (Lean_Int_ofNat_node v_n_1)) 0).
+rewrite Lean_Int_iota0 Lean_Int_decNonneg_method0_0 Lean_Int_decNonneg_method1_0 v_n_1 H_v_n_1.
+rewrite Lean_Int_decNonneg_method0_0_ap v_n_1 H_v_n_1.
+reflexivity.
+Qed.
+Theorem Lean_Int_decNonneg_eq_2 : forall v_n_1 :e Lean_Nat, (Lean_Int_decNonneg (Lean_Int_negSucc_node v_n_1)) = (Lean_Decidable_isFalse_node (Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node v_n_1)) 0).
+let v_n_1. assume H_v_n_1: v_n_1 :e Lean_Nat.
+prove (Lean_Int_rec Lean_Int_decNonneg_method0_0 Lean_Int_decNonneg_method1_0 (Lean_Int_negSucc_node v_n_1)) = (Lean_Decidable_isFalse_node (Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node v_n_1)) 0).
+rewrite Lean_Int_iota1 Lean_Int_decNonneg_method0_0 Lean_Int_decNonneg_method1_0 v_n_1 H_v_n_1.
+rewrite Lean_Int_decNonneg_method1_0_ap v_n_1 H_v_n_1.
+reflexivity.
+Qed.
+(** Int.decNonneg's type: the statement generated from Lean's, proved in Egal. **)
+Theorem Lean_Int_decNonneg_In : forall v_m :e Lean_Int, Lean_Int_decNonneg v_m :e (Lean_Decidable (Lean_Int_NonNeg_Prop v_m)).
+let m. assume Hm: m :e Lean_Int.
+exact Lean_Int_decNonneg_recIn m Hm.
+Qed.
+Theorem Lean_Int_decNonneg_canonical : forall v_m :e Lean_Int, Lean_Int_decNonneg v_m = Lean_DecCanon (Lean_Int_NonNeg_Prop v_m).
+let v_m. assume H_v_m: v_m :e Lean_Int. exact Lean_Decidable_unique (Lean_Int_NonNeg_Prop v_m) (Lean_Int_NonNeg_Prop_prop v_m) (Lean_Int_decNonneg v_m) (Lean_Int_decNonneg_In v_m H_v_m).
+Qed.
+Theorem Lean_Int_decNonneg_unique : forall g:set -> set, (forall v_n_1 :e Lean_Nat, (g (Lean_Int_ofNat_node v_n_1)) = (Lean_Decidable_isTrue_node (Lean_Int_NonNeg_Prop (Lean_Int_ofNat_node v_n_1))
+    0)) -> (forall v_n_1 :e Lean_Nat, (g (Lean_Int_negSucc_node v_n_1)) = (Lean_Decidable_isFalse_node (Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node v_n_1)) 0)) -> forall u, nat_p u -> forall a0 :e
+    Lean_Int, g a0 = Lean_Int_decNonneg a0.
+let g. assume Hg0. assume Hg1. let u. assume Hu: nat_p u. let a0. assume H0: a0 :e Lean_Int.
+claim L0: forall y0 :e Lean_Nat, 0 :e {z :e 1 | g (Lean_Int_ofNat_node y0) = Lean_Int_decNonneg (Lean_Int_ofNat_node y0)}.
+{ let y0. assume Hy0: y0 :e Lean_Nat. apply SepI 1 (fun z:set => g (Lean_Int_ofNat_node y0) = Lean_Int_decNonneg (Lean_Int_ofNat_node y0)) 0 In_0_1.
+  prove g (Lean_Int_ofNat_node y0) = Lean_Int_decNonneg (Lean_Int_ofNat_node y0).
+  rewrite Hg0 y0 Hy0. rewrite Lean_Int_decNonneg_eq_1 y0 Hy0. reflexivity. }
+claim L1: forall y0 :e Lean_Nat, 0 :e {z :e 1 | g (Lean_Int_negSucc_node y0) = Lean_Int_decNonneg (Lean_Int_negSucc_node y0)}.
+{ let y0. assume Hy0: y0 :e Lean_Nat. apply SepI 1 (fun z:set => g (Lean_Int_negSucc_node y0) = Lean_Int_decNonneg (Lean_Int_negSucc_node y0)) 0 In_0_1.
+  prove g (Lean_Int_negSucc_node y0) = Lean_Int_decNonneg (Lean_Int_negSucc_node y0).
+  rewrite Hg1 y0 Hy0. rewrite Lean_Int_decNonneg_eq_2 y0 Hy0. reflexivity. }
+claim LC: Lean_Int_rec (fun y0 :e Lean_Nat => 0) (fun y0 :e Lean_Nat => 0) a0 :e (fun t:set => {z :e 1 | g t = Lean_Int_decNonneg t}) a0.
+{ exact Lean_Int_rec_type (fun t:set => {z :e 1 | g t = Lean_Int_decNonneg t}) (fun y0 :e Lean_Nat => 0) (lam_Pi Lean_Nat (fun y0 => {z :e 1 | g (Lean_Int_ofNat_node y0) = Lean_Int_decNonneg
+    (Lean_Int_ofNat_node y0)}) (fun y0 => 0) (fun y0 Hy0 => (L0 y0 Hy0))) (fun y0 :e Lean_Nat => 0) (lam_Pi Lean_Nat (fun y0 => {z :e 1 | g (Lean_Int_negSucc_node y0) = Lean_Int_decNonneg
+    (Lean_Int_negSucc_node y0)}) (fun y0 => 0) (fun y0 Hy0 => (L1 y0 Hy0))) a0 H0. }
+exact SepE2 1 (fun z:set => g a0 = Lean_Int_decNonneg a0) (Lean_Int_rec (fun y0 :e Lean_Nat => 0) (fun y0 :e Lean_Nat => 0) a0) LC.
+Qed.
+
+(** Option.getD, from its equation theorems **)
+Definition Lean_Option_getD_method1_0 : set -> set -> set := fun a0 a2 => (fun y0 :e a0 => y0).
+Theorem Lean_Option_getD_method1_0_ap : forall a0 a2, forall y0 :e a0, (Lean_Option_getD_method1_0 a0 a2) y0 = y0.
+let a0. let a2. let y0. assume H: y0 :e a0.
+exact beta a0 (fun y0 => y0) y0 H.
+Qed.
+Theorem Lean_Option_getD_method1_0_In : forall a0, forall a2 :e a0, (Lean_Option_getD_method1_0 a0 a2) :e (Pi_ y0 :e a0, a0).
+let a0. let a2. assume H2: a2 :e a0. exact lam_Pi a0 (fun y0 => a0) (fun y0 => y0) (fun y0 Hy0 => Hy0).
+Qed.
+Definition Lean_Option_getD : set -> set -> set -> set := fun a0 a1 a2 => Lean_Option_rec a0 a2 (Lean_Option_getD_method1_0 a0 a2) a1.
+Theorem Lean_Option_getD_In : forall a0, forall a1 :e (Lean_Option a0), forall a2 :e a0, Lean_Option_getD a0 a1 a2 :e a0.
+let a0. let a1. assume H1: a1 :e (Lean_Option a0). let a2. assume H2: a2 :e a0. exact Lean_Option_rec_type a0 (fun _ => a0) a2 H2 (Lean_Option_getD_method1_0 a0 a2) (Lean_Option_getD_method1_0_In a0
+    a2 H2) a1 H1.
+Qed.
+Theorem Lean_Option_getD_eq_2 : forall l_u_1, nat_p l_u_1 -> forall v_u945 :e LeanUniv l_u_1, forall v_dflt :e v_u945, (Lean_Option_getD v_u945 (Lean_Option_none_node v_u945) v_dflt) = v_dflt.
+let l_u_1. assume H_l_u_1: nat_p l_u_1. let v_u945. assume H_v_u945: v_u945 :e LeanUniv l_u_1. let v_dflt. assume H_v_dflt: v_dflt :e v_u945.
+prove (Lean_Option_rec v_u945 v_dflt (Lean_Option_getD_method1_0 v_u945 v_dflt) (Lean_Option_none_node v_u945)) = v_dflt.
+rewrite Lean_Option_iota0 v_u945 v_dflt (Lean_Option_getD_method1_0 v_u945 v_dflt).
+reflexivity.
+Qed.
+Theorem Lean_Option_getD_eq_1 : forall l_u_1, nat_p l_u_1 -> forall v_u945 :e LeanUniv l_u_1, forall v_dflt :e v_u945, forall v_x :e v_u945, (Lean_Option_getD v_u945 (Lean_Option_some_node v_u945
+    v_x) v_dflt) = v_x.
+let l_u_1. assume H_l_u_1: nat_p l_u_1. let v_u945. assume H_v_u945: v_u945 :e LeanUniv l_u_1. let v_dflt. assume H_v_dflt: v_dflt :e v_u945. let v_x. assume H_v_x: v_x :e v_u945.
+prove (Lean_Option_rec v_u945 v_dflt (Lean_Option_getD_method1_0 v_u945 v_dflt) (Lean_Option_some_node v_u945 v_x)) = v_x.
+rewrite Lean_Option_iota1 v_u945 v_dflt (Lean_Option_getD_method1_0 v_u945 v_dflt) v_x H_v_x.
+rewrite Lean_Option_getD_method1_0_ap v_u945 v_dflt v_x H_v_x.
+reflexivity.
+Qed.
+Theorem Lean_Option_getD_unique : forall g:set -> set -> set -> set, (forall l_u_1, nat_p l_u_1 -> forall v_u945 :e LeanUniv l_u_1, forall v_dflt :e v_u945, (g v_u945 (Lean_Option_none_node v_u945)
+    v_dflt) = v_dflt) -> (forall l_u_1, nat_p l_u_1 -> forall v_u945 :e LeanUniv l_u_1, forall v_dflt :e v_u945, forall v_x :e v_u945, (g v_u945 (Lean_Option_some_node v_u945 v_x) v_dflt) = v_x) ->
+    forall u, nat_p u -> forall a0 :e LeanUniv u, forall a1 :e (Lean_Option a0), forall a2 :e a0, g a0 a1 a2 = Lean_Option_getD a0 a1 a2.
+let g. assume Hg0. assume Hg1. let u. assume Hu: nat_p u. let a0. assume H0: a0 :e LeanUniv u. let a1. assume H1: a1 :e (Lean_Option a0). let a2. assume H2: a2 :e a0.
+claim L0: 0 :e {z :e 1 | g a0 (Lean_Option_none_node a0) a2 = Lean_Option_getD a0 (Lean_Option_none_node a0) a2}.
+{ apply SepI 1 (fun z:set => g a0 (Lean_Option_none_node a0) a2 = Lean_Option_getD a0 (Lean_Option_none_node a0) a2) 0 In_0_1.
+  prove g a0 (Lean_Option_none_node a0) a2 = Lean_Option_getD a0 (Lean_Option_none_node a0) a2.
+  rewrite Hg0 u Hu a0 H0 a2 H2. rewrite Lean_Option_getD_eq_2 u Hu a0 H0 a2 H2. reflexivity. }
+claim L1: forall y0 :e a0, 0 :e {z :e 1 | g a0 (Lean_Option_some_node a0 y0) a2 = Lean_Option_getD a0 (Lean_Option_some_node a0 y0) a2}.
+{ let y0. assume Hy0: y0 :e a0. apply SepI 1 (fun z:set => g a0 (Lean_Option_some_node a0 y0) a2 = Lean_Option_getD a0 (Lean_Option_some_node a0 y0) a2) 0 In_0_1.
+  prove g a0 (Lean_Option_some_node a0 y0) a2 = Lean_Option_getD a0 (Lean_Option_some_node a0 y0) a2.
+  rewrite Hg1 u Hu a0 H0 a2 H2 y0 Hy0. rewrite Lean_Option_getD_eq_1 u Hu a0 H0 a2 H2 y0 Hy0. reflexivity. }
+claim LC: Lean_Option_rec a0 0 (fun y0 :e a0 => 0) a1 :e (fun t:set => {z :e 1 | g a0 t a2 = Lean_Option_getD a0 t a2}) a1.
+{ exact Lean_Option_rec_type a0 (fun t:set => {z :e 1 | g a0 t a2 = Lean_Option_getD a0 t a2}) 0 (L0) (fun y0 :e a0 => 0) (lam_Pi a0 (fun y0 => {z :e 1 | g a0 (Lean_Option_some_node a0 y0) a2 =
+    Lean_Option_getD a0 (Lean_Option_some_node a0 y0) a2}) (fun y0 => 0) (fun y0 Hy0 => (L1 y0 Hy0))) a1 H1. }
+exact SepE2 1 (fun z:set => g a0 a1 a2 = Lean_Option_getD a0 a1 a2) (Lean_Option_rec a0 0 (fun y0 :e a0 => 0) a1) LC.
+Qed.
+
+(** Option.all, from its equation theorems **)
+Definition Lean_Option_all_method1_0 : set -> set -> set := fun a0 a1 => (fun y0 :e a0 => (a1 y0)).
+Theorem Lean_Option_all_method1_0_ap : forall a0 a1, forall y0 :e a0, (Lean_Option_all_method1_0 a0 a1) y0 = (a1 y0).
+let a0. let a1. let y0. assume H: y0 :e a0.
+exact beta a0 (fun y0 => (a1 y0)) y0 H.
+Qed.
+Theorem Lean_Option_all_method1_0_In : forall a0, forall a1 :e (Pi_ ux :e a0, Lean_Bool), (Lean_Option_all_method1_0 a0 a1) :e (Pi_ y0 :e a0, Lean_Bool).
+let a0. let a1. assume H1: a1 :e (Pi_ ux :e a0, Lean_Bool). exact lam_Pi a0 (fun y0 => Lean_Bool) (fun y0 => (a1 y0)) (fun y0 Hy0 => (ap_Pi a0 (fun _ => Lean_Bool) a1 y0 H1 Hy0)).
+Qed.
+Definition Lean_Option_all : set -> set -> set -> set := fun a0 a1 a2 => Lean_Option_rec a0 Lean_Bool_true_node (Lean_Option_all_method1_0 a0 a1) a2.
+Theorem Lean_Option_all_In : forall a0, forall a1 :e (Pi_ ux :e a0, Lean_Bool), forall a2 :e (Lean_Option a0), Lean_Option_all a0 a1 a2 :e Lean_Bool.
+let a0. let a1. assume H1: a1 :e (Pi_ ux :e a0, Lean_Bool). let a2. assume H2: a2 :e (Lean_Option a0). exact Lean_Option_rec_type a0 (fun _ => Lean_Bool) Lean_Bool_true_node Lean_Bool_true_typed
+    (Lean_Option_all_method1_0 a0 a1) (Lean_Option_all_method1_0_In a0 a1 H1) a2 H2.
+Qed.
+Theorem Lean_Option_all_eq_2 : forall l_u_1, nat_p l_u_1 -> forall v_u945 :e LeanUniv l_u_1, forall v_p :e (Pi_ ux :e v_u945, Lean_Bool), (Lean_Option_all v_u945 v_p (Lean_Option_none_node v_u945)) =
+    Lean_Bool_true_node.
+let l_u_1. assume H_l_u_1: nat_p l_u_1. let v_u945. assume H_v_u945: v_u945 :e LeanUniv l_u_1. let v_p. assume H_v_p: v_p :e (Pi_ ux :e v_u945, Lean_Bool).
+prove (Lean_Option_rec v_u945 Lean_Bool_true_node (Lean_Option_all_method1_0 v_u945 v_p) (Lean_Option_none_node v_u945)) = Lean_Bool_true_node.
+rewrite Lean_Option_iota0 v_u945 Lean_Bool_true_node (Lean_Option_all_method1_0 v_u945 v_p).
+reflexivity.
+Qed.
+Theorem Lean_Option_all_eq_1 : forall l_u_1, nat_p l_u_1 -> forall v_u945 :e LeanUniv l_u_1, forall v_p :e (Pi_ ux :e v_u945, Lean_Bool), forall v_val :e v_u945, (Lean_Option_all v_u945 v_p
+    (Lean_Option_some_node v_u945 v_val)) = (v_p v_val).
+let l_u_1. assume H_l_u_1: nat_p l_u_1. let v_u945. assume H_v_u945: v_u945 :e LeanUniv l_u_1. let v_p. assume H_v_p: v_p :e (Pi_ ux :e v_u945, Lean_Bool). let v_val. assume H_v_val: v_val :e v_u945.
+prove (Lean_Option_rec v_u945 Lean_Bool_true_node (Lean_Option_all_method1_0 v_u945 v_p) (Lean_Option_some_node v_u945 v_val)) = (v_p v_val).
+rewrite Lean_Option_iota1 v_u945 Lean_Bool_true_node (Lean_Option_all_method1_0 v_u945 v_p) v_val H_v_val.
+rewrite Lean_Option_all_method1_0_ap v_u945 v_p v_val H_v_val.
+reflexivity.
+Qed.
+Theorem Lean_Option_all_unique : forall g:set -> set -> set -> set, (forall l_u_1, nat_p l_u_1 -> forall v_u945 :e LeanUniv l_u_1, forall v_p :e (Pi_ ux :e v_u945, Lean_Bool), (g v_u945 v_p
+    (Lean_Option_none_node v_u945)) = Lean_Bool_true_node) -> (forall l_u_1, nat_p l_u_1 -> forall v_u945 :e LeanUniv l_u_1, forall v_p :e (Pi_ ux :e v_u945, Lean_Bool), forall v_val :e v_u945, (g
+    v_u945 v_p (Lean_Option_some_node v_u945 v_val)) = (v_p v_val)) -> forall u, nat_p u -> forall a0 :e LeanUniv u, forall a1 :e (Pi_ ux :e a0, Lean_Bool), forall a2 :e (Lean_Option a0), g a0 a1 a2
+    = Lean_Option_all a0 a1 a2.
+let g. assume Hg0. assume Hg1. let u. assume Hu: nat_p u. let a0. assume H0: a0 :e LeanUniv u. let a1. assume H1: a1 :e (Pi_ ux :e a0, Lean_Bool). let a2. assume H2: a2 :e (Lean_Option a0).
+claim L0: 0 :e {z :e 1 | g a0 a1 (Lean_Option_none_node a0) = Lean_Option_all a0 a1 (Lean_Option_none_node a0)}.
+{ apply SepI 1 (fun z:set => g a0 a1 (Lean_Option_none_node a0) = Lean_Option_all a0 a1 (Lean_Option_none_node a0)) 0 In_0_1.
+  prove g a0 a1 (Lean_Option_none_node a0) = Lean_Option_all a0 a1 (Lean_Option_none_node a0).
+  rewrite Hg0 u Hu a0 H0 a1 H1. rewrite Lean_Option_all_eq_2 u Hu a0 H0 a1 H1. reflexivity. }
+claim L1: forall y0 :e a0, 0 :e {z :e 1 | g a0 a1 (Lean_Option_some_node a0 y0) = Lean_Option_all a0 a1 (Lean_Option_some_node a0 y0)}.
+{ let y0. assume Hy0: y0 :e a0. apply SepI 1 (fun z:set => g a0 a1 (Lean_Option_some_node a0 y0) = Lean_Option_all a0 a1 (Lean_Option_some_node a0 y0)) 0 In_0_1.
+  prove g a0 a1 (Lean_Option_some_node a0 y0) = Lean_Option_all a0 a1 (Lean_Option_some_node a0 y0).
+  rewrite Hg1 u Hu a0 H0 a1 H1 y0 Hy0. rewrite Lean_Option_all_eq_1 u Hu a0 H0 a1 H1 y0 Hy0. reflexivity. }
+claim LC: Lean_Option_rec a0 0 (fun y0 :e a0 => 0) a2 :e (fun t:set => {z :e 1 | g a0 a1 t = Lean_Option_all a0 a1 t}) a2.
+{ exact Lean_Option_rec_type a0 (fun t:set => {z :e 1 | g a0 a1 t = Lean_Option_all a0 a1 t}) 0 (L0) (fun y0 :e a0 => 0) (lam_Pi a0 (fun y0 => {z :e 1 | g a0 a1 (Lean_Option_some_node a0 y0) =
+    Lean_Option_all a0 a1 (Lean_Option_some_node a0 y0)}) (fun y0 => 0) (fun y0 Hy0 => (L1 y0 Hy0))) a2 H2. }
+exact SepE2 1 (fun z:set => g a0 a1 a2 = Lean_Option_all a0 a1 a2) (Lean_Option_rec a0 0 (fun y0 :e a0 => 0) a2) LC.
+Qed.
+
+(** List.zipWith, from its equation theorems, split at argument 4 **)
+Definition Lean_List_zipWith_method0_0 : set -> set -> set -> set -> set := fun a0 a1 a2 a3 => (fun a5 :e (Lean_List a1) => (Lean_List_nil_node a2)).
+Theorem Lean_List_zipWith_method0_0_ap : forall a0 a1 a2 a3, forall a5 :e (Lean_List a1), (Lean_List_zipWith_method0_0 a0 a1 a2 a3) a5 = (Lean_List_nil_node a2).
+let a0. let a1. let a2. let a3. let a5. assume H: a5 :e (Lean_List a1).
+exact beta (Lean_List a1) (fun a5 => (Lean_List_nil_node a2)) a5 H.
+Qed.
+Theorem Lean_List_zipWith_method0_0_In : forall a0, forall a1, forall a2, forall a3 :e (Pi_ ux :e a0, (Pi_ ux :e a1, a2)), (Lean_List_zipWith_method0_0 a0 a1 a2 a3) :e (Pi_ a5 :e (Lean_List a1),
+    (Lean_List a2)).
+let a0. let a1. let a2. let a3. assume H3: a3 :e (Pi_ ux :e a0, (Pi_ ux :e a1, a2)). exact lam_Pi (Lean_List a1) (fun a5 => (Lean_List a2)) (fun a5 => (Lean_List_nil_node a2)) (fun a5 Ha5 =>
+    (Lean_List_nil_typed a2)).
+Qed.
+Definition Lean_List_zipWith_method1_3 : set -> set -> set -> set -> set -> set -> set -> set := fun a0 a1 a2 a3 y0 y1 r1 => (fun a5 :e (Lean_List a1) => (Lean_List_casesOn a1 (Lean_List_nil_node a2)
+    (fun c1_1_0 :e a1 => (fun c1_1_1 :e (Lean_List a1) => (Lean_List_cons_node a2 (a3 y0 c1_1_0) (r1 c1_1_1)))) a5)).
+Theorem Lean_List_zipWith_method1_3_ap : forall a0 a1 a2 a3 y0 y1 r1, forall a5 :e (Lean_List a1), (Lean_List_zipWith_method1_3 a0 a1 a2 a3 y0 y1 r1) a5 = (Lean_List_casesOn a1 (Lean_List_nil_node
+    a2) (fun c1_1_0 :e a1 => (fun c1_1_1 :e (Lean_List a1) => (Lean_List_cons_node a2 (a3 y0 c1_1_0) (r1 c1_1_1)))) a5).
+let a0. let a1. let a2. let a3. let y0. let y1. let r1. let a5. assume H: a5 :e (Lean_List a1).
+exact beta (Lean_List a1) (fun a5 => (Lean_List_casesOn a1 (Lean_List_nil_node a2) (fun c1_1_0 :e a1 => (fun c1_1_1 :e (Lean_List a1) => (Lean_List_cons_node a2 (a3 y0 c1_1_0) (r1 c1_1_1)))) a5)) a5
+    H.
+Qed.
+Theorem Lean_List_zipWith_method1_3_In : forall a0, forall a1, forall a2, forall a3 :e (Pi_ ux :e a0, (Pi_ ux :e a1, a2)), forall y0 :e a0, forall y1 :e (Lean_List a0), forall r1 :e (Pi_ ux :e
+    (Lean_List a1), (Lean_List a2)), (Lean_List_zipWith_method1_3 a0 a1 a2 a3 y0 y1 r1) :e (Pi_ a5 :e (Lean_List a1), (Lean_List a2)).
+let a0. let a1. let a2. let a3. assume H3: a3 :e (Pi_ ux :e a0, (Pi_ ux :e a1, a2)). let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e (Lean_List a0). let r1. assume Hr1: r1 :e (Pi_ ux :e
+    (Lean_List a1), (Lean_List a2)). exact lam_Pi (Lean_List a1) (fun a5 => (Lean_List a2)) (fun a5 => (Lean_List_casesOn a1 (Lean_List_nil_node a2) (fun c1_1_0 :e a1 => (fun c1_1_1 :e (Lean_List a1)
+    => (Lean_List_cons_node a2 (a3 y0 c1_1_0) (r1 c1_1_1)))) a5)) (fun a5 Ha5 => (Lean_List_casesOn_type a1 (fun _ => (Lean_List a2)) (Lean_List_nil_node a2) (Lean_List_nil_typed a2) (fun c1_1_0 :e
+    a1 => (fun c1_1_1 :e (Lean_List a1) => (Lean_List_cons_node a2 (a3 y0 c1_1_0) (r1 c1_1_1)))) (lam_Pi a1 (fun c1_1_0 => (Pi_ ux :e (Lean_List a1), (Lean_List a2))) (fun c1_1_0 => (fun c1_1_1 :e
+    (Lean_List a1) => (Lean_List_cons_node a2 (a3 y0 c1_1_0) (r1 c1_1_1)))) (fun c1_1_0 Hc1_1_0 => (lam_Pi (Lean_List a1) (fun c1_1_1 => (Lean_List a2)) (fun c1_1_1 => (Lean_List_cons_node a2 (a3 y0
+    c1_1_0) (r1 c1_1_1))) (fun c1_1_1 Hc1_1_1 => (Lean_List_cons_typed a2 (a3 y0 c1_1_0) (ap_Pi a1 (fun _ => a2) (a3 y0) c1_1_0 (ap_Pi a0 (fun _ => (Pi_ ux :e a1, a2)) a3 y0 H3 Hy0) Hc1_1_0) (r1
+    c1_1_1) (ap_Pi (Lean_List a1) (fun _ => (Lean_List a2)) r1 c1_1_1 Hr1 Hc1_1_1)))))) a5 Ha5)).
+Qed.
+Definition Lean_List_zipWith_method1_2 : set -> set -> set -> set -> set -> set -> set := fun a0 a1 a2 a3 y0 y1 => (fun r1 :e (Pi_ ux :e (Lean_List a1), (Lean_List a2)) =>
+    (Lean_List_zipWith_method1_3 a0 a1 a2 a3 y0 y1 r1)).
+Theorem Lean_List_zipWith_method1_2_ap : forall a0 a1 a2 a3 y0 y1, forall r1 :e (Pi_ ux :e (Lean_List a1), (Lean_List a2)), (Lean_List_zipWith_method1_2 a0 a1 a2 a3 y0 y1) r1 =
+    (Lean_List_zipWith_method1_3 a0 a1 a2 a3 y0 y1 r1).
+let a0. let a1. let a2. let a3. let y0. let y1. let r1. assume H: r1 :e (Pi_ ux :e (Lean_List a1), (Lean_List a2)).
+exact beta (Pi_ ux :e (Lean_List a1), (Lean_List a2)) (fun r1 => (Lean_List_zipWith_method1_3 a0 a1 a2 a3 y0 y1 r1)) r1 H.
+Qed.
+Theorem Lean_List_zipWith_method1_2_In : forall a0, forall a1, forall a2, forall a3 :e (Pi_ ux :e a0, (Pi_ ux :e a1, a2)), forall y0 :e a0, forall y1 :e (Lean_List a0), (Lean_List_zipWith_method1_2
+    a0 a1 a2 a3 y0 y1) :e (Pi_ r1 :e (Pi_ ux :e (Lean_List a1), (Lean_List a2)), (Pi_ a5 :e (Lean_List a1), (Lean_List a2))).
+let a0. let a1. let a2. let a3. assume H3: a3 :e (Pi_ ux :e a0, (Pi_ ux :e a1, a2)). let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e (Lean_List a0). exact lam_Pi (Pi_ ux :e (Lean_List a1),
+    (Lean_List a2)) (fun r1 => (Pi_ a5 :e (Lean_List a1), (Lean_List a2))) (fun r1 => (Lean_List_zipWith_method1_3 a0 a1 a2 a3 y0 y1 r1)) (fun r1 Hr1 => (Lean_List_zipWith_method1_3_In a0 a1 a2 a3 H3
+    y0 Hy0 y1 Hy1 r1 Hr1)).
+Qed.
+Definition Lean_List_zipWith_method1_1 : set -> set -> set -> set -> set -> set := fun a0 a1 a2 a3 y0 => (fun y1 :e (Lean_List a0) => (Lean_List_zipWith_method1_2 a0 a1 a2 a3 y0 y1)).
+Theorem Lean_List_zipWith_method1_1_ap : forall a0 a1 a2 a3 y0, forall y1 :e (Lean_List a0), (Lean_List_zipWith_method1_1 a0 a1 a2 a3 y0) y1 = (Lean_List_zipWith_method1_2 a0 a1 a2 a3 y0 y1).
+let a0. let a1. let a2. let a3. let y0. let y1. assume H: y1 :e (Lean_List a0).
+exact beta (Lean_List a0) (fun y1 => (Lean_List_zipWith_method1_2 a0 a1 a2 a3 y0 y1)) y1 H.
+Qed.
+Theorem Lean_List_zipWith_method1_1_In : forall a0, forall a1, forall a2, forall a3 :e (Pi_ ux :e a0, (Pi_ ux :e a1, a2)), forall y0 :e a0, (Lean_List_zipWith_method1_1 a0 a1 a2 a3 y0) :e (Pi_ y1 :e
+    (Lean_List a0), (Pi_ r1 :e (Pi_ ux :e (Lean_List a1), (Lean_List a2)), (Pi_ a5 :e (Lean_List a1), (Lean_List a2)))).
+let a0. let a1. let a2. let a3. assume H3: a3 :e (Pi_ ux :e a0, (Pi_ ux :e a1, a2)). let y0. assume Hy0: y0 :e a0. exact lam_Pi (Lean_List a0) (fun y1 => (Pi_ r1 :e (Pi_ ux :e (Lean_List a1),
+    (Lean_List a2)), (Pi_ a5 :e (Lean_List a1), (Lean_List a2)))) (fun y1 => (Lean_List_zipWith_method1_2 a0 a1 a2 a3 y0 y1)) (fun y1 Hy1 => (Lean_List_zipWith_method1_2_In a0 a1 a2 a3 H3 y0 Hy0 y1
+    Hy1)).
+Qed.
+Definition Lean_List_zipWith_method1_0 : set -> set -> set -> set -> set := fun a0 a1 a2 a3 => (fun y0 :e a0 => (Lean_List_zipWith_method1_1 a0 a1 a2 a3 y0)).
+Theorem Lean_List_zipWith_method1_0_ap : forall a0 a1 a2 a3, forall y0 :e a0, (Lean_List_zipWith_method1_0 a0 a1 a2 a3) y0 = (Lean_List_zipWith_method1_1 a0 a1 a2 a3 y0).
+let a0. let a1. let a2. let a3. let y0. assume H: y0 :e a0.
+exact beta a0 (fun y0 => (Lean_List_zipWith_method1_1 a0 a1 a2 a3 y0)) y0 H.
+Qed.
+Theorem Lean_List_zipWith_method1_0_In : forall a0, forall a1, forall a2, forall a3 :e (Pi_ ux :e a0, (Pi_ ux :e a1, a2)), (Lean_List_zipWith_method1_0 a0 a1 a2 a3) :e (Pi_ y0 :e a0, (Pi_ y1 :e
+    (Lean_List a0), (Pi_ r1 :e (Pi_ ux :e (Lean_List a1), (Lean_List a2)), (Pi_ a5 :e (Lean_List a1), (Lean_List a2))))).
+let a0. let a1. let a2. let a3. assume H3: a3 :e (Pi_ ux :e a0, (Pi_ ux :e a1, a2)). exact lam_Pi a0 (fun y0 => (Pi_ y1 :e (Lean_List a0), (Pi_ r1 :e (Pi_ ux :e (Lean_List a1), (Lean_List a2)), (Pi_
+    a5 :e (Lean_List a1), (Lean_List a2))))) (fun y0 => (Lean_List_zipWith_method1_1 a0 a1 a2 a3 y0)) (fun y0 Hy0 => (Lean_List_zipWith_method1_1_In a0 a1 a2 a3 H3 y0 Hy0)).
+Qed.
+Definition Lean_List_zipWith : set -> set -> set -> set -> set -> set -> set := fun a0 a1 a2 a3 a4 a5 => (Lean_List_rec a0 (Lean_List_zipWith_method0_0 a0 a1 a2 a3) (Lean_List_zipWith_method1_0 a0 a1
+    a2 a3) a4 a5).
+Theorem Lean_List_zipWith_recIn : forall a0, forall a1, forall a2, forall a3 :e (Pi_ ux :e a0, (Pi_ ux :e a1, a2)), forall t :e (Lean_List a0), Lean_List_rec a0 (Lean_List_zipWith_method0_0 a0 a1 a2
+    a3) (Lean_List_zipWith_method1_0 a0 a1 a2 a3) t :e (Pi_ ux :e (Lean_List a1), (Lean_List a2)).
+let a0. let a1. let a2. let a3. assume H3: a3 :e (Pi_ ux :e a0, (Pi_ ux :e a1, a2)). let t. assume Ht: t :e (Lean_List a0).
+exact Lean_List_rec_type a0 (fun _ => (Pi_ ux :e (Lean_List a1), (Lean_List a2))) (Lean_List_zipWith_method0_0 a0 a1 a2 a3) (Lean_List_zipWith_method0_0_In a0 a1 a2 a3 H3)
+    (Lean_List_zipWith_method1_0 a0 a1 a2 a3) (Lean_List_zipWith_method1_0_In a0 a1 a2 a3 H3) t Ht.
+Qed.
+Theorem Lean_List_zipWith_In : forall a0, forall a1, forall a2, forall a3 :e (Pi_ ux :e a0, (Pi_ ux :e a1, a2)), forall a4 :e (Lean_List a0), forall a5 :e (Lean_List a1), Lean_List_zipWith a0 a1 a2
+    a3 a4 a5 :e (Lean_List a2).
+let a0. let a1. let a2. let a3. assume H3: a3 :e (Pi_ ux :e a0, (Pi_ ux :e a1, a2)). let a4. assume H4: a4 :e (Lean_List a0). let a5. assume H5: a5 :e (Lean_List a1). exact (ap_Pi (Lean_List a1) (fun
+    _ => (Lean_List a2)) (Lean_List_rec a0 (Lean_List_zipWith_method0_0 a0 a1 a2 a3) (Lean_List_zipWith_method1_0 a0 a1 a2 a3) a4) a5 (Lean_List_zipWith_recIn a0 a1 a2 a3 H3 a4 H4) H5).
+Qed.
+Theorem Lean_List_zipWith_split0 : forall l_u, nat_p l_u -> forall s0 :e LeanUniv l_u, forall l_v, nat_p l_v -> forall s1 :e LeanUniv l_v, forall l_w, nat_p l_w -> forall s2 :e LeanUniv l_w, forall
+    s3 :e (Pi_ ux :e s0, (Pi_ ux :e s1, s2)), forall s5 :e (Lean_List s1), (Lean_List_zipWith s0 s1 s2 s3 (Lean_List_nil_node s0) s5) = (Lean_List_nil_node s2).
+let l_u. assume H_l_u: nat_p l_u. let s0. assume H_s0: s0 :e LeanUniv l_u. let l_v. assume H_l_v: nat_p l_v. let s1. assume H_s1: s1 :e LeanUniv l_v. let l_w. assume H_l_w: nat_p l_w. let s2. assume
+    H_s2: s2 :e LeanUniv l_w. let s3. assume H_s3: s3 :e (Pi_ ux :e s0, (Pi_ ux :e s1, s2)). let s5. assume H_s5: s5 :e (Lean_List s1).
+prove ((Lean_List_rec s0 (Lean_List_zipWith_method0_0 s0 s1 s2 s3) (Lean_List_zipWith_method1_0 s0 s1 s2 s3) (Lean_List_nil_node s0)) s5) = (Lean_List_nil_node s2).
+rewrite Lean_List_iota0 s0 (Lean_List_zipWith_method0_0 s0 s1 s2 s3) (Lean_List_zipWith_method1_0 s0 s1 s2 s3).
+rewrite Lean_List_zipWith_method0_0_ap s0 s1 s2 s3 s5 H_s5.
+reflexivity.
+Qed.
+Theorem Lean_List_zipWith_split1 : forall l_u, nat_p l_u -> forall s0 :e LeanUniv l_u, forall l_v, nat_p l_v -> forall s1 :e LeanUniv l_v, forall l_w, nat_p l_w -> forall s2 :e LeanUniv l_w, forall
+    s3 :e (Pi_ ux :e s0, (Pi_ ux :e s1, s2)), forall t0 :e s0, forall t1 :e (Lean_List s0), forall s5 :e (Lean_List s1), (Lean_List_zipWith s0 s1 s2 s3 (Lean_List_cons_node s0 t0 t1) s5) =
+    (Lean_List_casesOn s1 (Lean_List_nil_node s2) (fun c1_1_0 :e s1 => (fun c1_1_1 :e (Lean_List s1) => (Lean_List_cons_node s2 (s3 t0 c1_1_0) (Lean_List_zipWith s0 s1 s2 s3 t1 c1_1_1)))) s5).
+let l_u. assume H_l_u: nat_p l_u. let s0. assume H_s0: s0 :e LeanUniv l_u. let l_v. assume H_l_v: nat_p l_v. let s1. assume H_s1: s1 :e LeanUniv l_v. let l_w. assume H_l_w: nat_p l_w. let s2. assume
+    H_s2: s2 :e LeanUniv l_w. let s3. assume H_s3: s3 :e (Pi_ ux :e s0, (Pi_ ux :e s1, s2)). let t0. assume H_t0: t0 :e s0. let t1. assume H_t1: t1 :e (Lean_List s0). let s5. assume H_s5: s5 :e
+    (Lean_List s1).
+prove ((Lean_List_rec s0 (Lean_List_zipWith_method0_0 s0 s1 s2 s3) (Lean_List_zipWith_method1_0 s0 s1 s2 s3) (Lean_List_cons_node s0 t0 t1)) s5) = (Lean_List_casesOn s1 (Lean_List_nil_node s2) (fun
+    c1_1_0 :e s1 => (fun c1_1_1 :e (Lean_List s1) => (Lean_List_cons_node s2 (s3 t0 c1_1_0) ((Lean_List_rec s0 (Lean_List_zipWith_method0_0 s0 s1 s2 s3) (Lean_List_zipWith_method1_0 s0 s1 s2 s3) t1)
+    c1_1_1)))) s5).
+rewrite Lean_List_iota1 s0 (Lean_List_zipWith_method0_0 s0 s1 s2 s3) (Lean_List_zipWith_method1_0 s0 s1 s2 s3) t0 H_t0 t1 H_t1.
+rewrite Lean_List_zipWith_method1_0_ap s0 s1 s2 s3 t0 H_t0.
+rewrite Lean_List_zipWith_method1_1_ap s0 s1 s2 s3 t0 t1 H_t1.
+rewrite Lean_List_zipWith_method1_2_ap s0 s1 s2 s3 t0 t1 (Lean_List_rec s0 (Lean_List_zipWith_method0_0 s0 s1 s2 s3) (Lean_List_zipWith_method1_0 s0 s1 s2 s3) t1) (Lean_List_zipWith_recIn s0 s1 s2 s3
+    H_s3 t1 H_t1).
+rewrite Lean_List_zipWith_method1_3_ap s0 s1 s2 s3 t0 t1 (Lean_List_rec s0 (Lean_List_zipWith_method0_0 s0 s1 s2 s3) (Lean_List_zipWith_method1_0 s0 s1 s2 s3) t1) s5 H_s5.
+reflexivity.
+Qed.
+Theorem Lean_List_zipWith_eq_1 : forall l_u, nat_p l_u -> forall v_u945 :e LeanUniv l_u, forall l_v, nat_p l_v -> forall v_u946 :e LeanUniv l_v, forall l_w, nat_p l_w -> forall v_u947 :e LeanUniv
+    l_w, forall v_f :e (Pi_ ux :e v_u945, (Pi_ ux :e v_u946, v_u947)), forall v_x_2 :e v_u945, forall v_xs :e (Lean_List v_u945), forall v_y :e v_u946, forall v_ys :e (Lean_List v_u946),
+    (Lean_List_zipWith v_u945 v_u946 v_u947 v_f (Lean_List_cons_node v_u945 v_x_2 v_xs) (Lean_List_cons_node v_u946 v_y v_ys)) = (Lean_List_cons_node v_u947 (v_f v_x_2 v_y) (Lean_List_zipWith v_u945
+    v_u946 v_u947 v_f v_xs v_ys)).
+let l_u. assume H_l_u: nat_p l_u. let v_u945. assume H_v_u945: v_u945 :e LeanUniv l_u. let l_v. assume H_l_v: nat_p l_v. let v_u946. assume H_v_u946: v_u946 :e LeanUniv l_v. let l_w. assume H_l_w:
+    nat_p l_w. let v_u947. assume H_v_u947: v_u947 :e LeanUniv l_w. let v_f. assume H_v_f: v_f :e (Pi_ ux :e v_u945, (Pi_ ux :e v_u946, v_u947)). let v_x_2. assume H_v_x_2: v_x_2 :e v_u945. let v_xs.
+    assume H_v_xs: v_xs :e (Lean_List v_u945). let v_y. assume H_v_y: v_y :e v_u946. let v_ys. assume H_v_ys: v_ys :e (Lean_List v_u946).
+rewrite Lean_List_zipWith_split1 l_u H_l_u v_u945 H_v_u945 l_v H_l_v v_u946 H_v_u946 l_w H_l_w v_u947 H_v_u947 v_f H_v_f v_x_2 H_v_x_2 v_xs H_v_xs (Lean_List_cons_node v_u946 v_y v_ys)
+    (Lean_List_cons_typed v_u946 v_y H_v_y v_ys H_v_ys).
+rewrite Lean_List_casesOn_iota1 v_u946 (Lean_List_nil_node v_u947) (fun c1_1_0 :e v_u946 => (fun c1_1_1 :e (Lean_List v_u946) => (Lean_List_cons_node v_u947 (v_f v_x_2 c1_1_0) (Lean_List_zipWith
+    v_u945 v_u946 v_u947 v_f v_xs c1_1_1)))) v_y H_v_y v_ys H_v_ys.
+rewrite (eq_i_tra ((fun c1_1_0 :e v_u946 => (fun c1_1_1 :e (Lean_List v_u946) => (Lean_List_cons_node v_u947 (v_f v_x_2 c1_1_0) (Lean_List_zipWith v_u945 v_u946 v_u947 v_f v_xs c1_1_1)))) v_y) (fun
+    c1_1_1 :e (Lean_List v_u946) => (Lean_List_cons_node v_u947 (v_f v_x_2 v_y) (Lean_List_zipWith v_u945 v_u946 v_u947 v_f v_xs c1_1_1))) (fun c1_1_1 :e (Lean_List v_u946) => (Lean_List_cons_node
+    v_u947 (v_f v_x_2 v_y) (Lean_List_zipWith v_u945 v_u946 v_u947 v_f v_xs c1_1_1))) (beta v_u946 (fun c1_1_0 => (fun c1_1_1 :e (Lean_List v_u946) => (Lean_List_cons_node v_u947 (v_f v_x_2 c1_1_0)
+    (Lean_List_zipWith v_u945 v_u946 v_u947 v_f v_xs c1_1_1)))) v_y H_v_y) (Lean_eq_refl (fun c1_1_1 :e (Lean_List v_u946) => (Lean_List_cons_node v_u947 (v_f v_x_2 v_y) (Lean_List_zipWith v_u945
+    v_u946 v_u947 v_f v_xs c1_1_1))))).
+rewrite (eq_i_tra ((fun c1_1_1 :e (Lean_List v_u946) => (Lean_List_cons_node v_u947 (v_f v_x_2 v_y) (Lean_List_zipWith v_u945 v_u946 v_u947 v_f v_xs c1_1_1))) v_ys) (Lean_List_cons_node v_u947 (v_f
+    v_x_2 v_y) (Lean_List_zipWith v_u945 v_u946 v_u947 v_f v_xs v_ys)) (Lean_List_cons_node v_u947 (v_f v_x_2 v_y) (Lean_List_zipWith v_u945 v_u946 v_u947 v_f v_xs v_ys)) (beta (Lean_List v_u946)
+    (fun c1_1_1 => (Lean_List_cons_node v_u947 (v_f v_x_2 v_y) (Lean_List_zipWith v_u945 v_u946 v_u947 v_f v_xs c1_1_1))) v_ys H_v_ys) (Lean_eq_refl (Lean_List_cons_node v_u947 (v_f v_x_2 v_y)
+    (Lean_List_zipWith v_u945 v_u946 v_u947 v_f v_xs v_ys)))).
+reflexivity.
+Qed.
+(** List.zipWith.eq_2: stated under the hypotheses that earlier patterns do not apply; proved by cases. **)
+Theorem Lean_List_zipWith_eq_2 : forall l_u, nat_p l_u -> forall v_u945 :e LeanUniv l_u, forall l_v, nat_p l_v -> forall v_u946 :e LeanUniv l_v, forall l_w, nat_p l_w -> forall v_u947 :e LeanUniv
+    l_w, forall v_f :e (Pi_ ux :e v_u945, (Pi_ ux :e v_u946, v_u947)), forall v_x :e (Lean_List v_u945), forall v_x5 :e (Lean_List v_u946), (forall v_x7 :e v_u945, forall v_xs :e (Lean_List v_u945),
+    forall v_y :e v_u946, forall v_ys :e (Lean_List v_u946), (v_x = (Lean_List_cons_node v_u945 v_x7 v_xs)) -> (v_x5 = (Lean_List_cons_node v_u946 v_y v_ys)) -> False) -> (Lean_List_zipWith v_u945
+    v_u946 v_u947 v_f v_x v_x5) = (Lean_List_nil_node v_u947).
+let l_u. assume H_l_u: nat_p l_u. let v_u945. assume H_v_u945: v_u945 :e LeanUniv l_u. let l_v. assume H_l_v: nat_p l_v. let v_u946. assume H_v_u946: v_u946 :e LeanUniv l_v. let l_w. assume H_l_w:
+    nat_p l_w. let v_u947. assume H_v_u947: v_u947 :e LeanUniv l_w.
+let v_f. assume H_v_f: v_f :e (Pi_ ux :e v_u945, (Pi_ ux :e v_u946, v_u947)). apply Lean_List_ind v_u945.
+{ let v_x5. assume H_v_x5: v_x5 :e (Lean_List v_u946). assume v_x_4. rewrite Lean_List_zipWith_split0 l_u H_l_u v_u945 H_v_u945 l_v H_l_v v_u946 H_v_u946 l_w H_l_w v_u947 H_v_u947 v_f H_v_f v_x5
+    H_v_x5.
+reflexivity.
+}
+{ let v_x_0. assume H_v_x_0: v_x_0 :e v_u945. let v_x_1. assume H_v_x_1: v_x_1 :e (Lean_List v_u945). assume IH_v_x_1. apply Lean_List_ind v_u946.
+{ assume v_x_4. rewrite Lean_List_zipWith_split1 l_u H_l_u v_u945 H_v_u945 l_v H_l_v v_u946 H_v_u946 l_w H_l_w v_u947 H_v_u947 v_f H_v_f v_x_0 H_v_x_0 v_x_1 H_v_x_1 (Lean_List_nil_node v_u946)
+    (Lean_List_nil_typed v_u946).
+rewrite Lean_List_casesOn_iota0 v_u946 (Lean_List_nil_node v_u947) (fun c1_1_0 :e v_u946 => (fun c1_1_1 :e (Lean_List v_u946) => (Lean_List_cons_node v_u947 (v_f v_x_0 c1_1_0) (Lean_List_zipWith
+    v_u945 v_u946 v_u947 v_f v_x_1 c1_1_1)))).
+reflexivity.
+}
+{ let v_x5_0. assume H_v_x5_0: v_x5_0 :e v_u946. let v_x5_1. assume H_v_x5_1: v_x5_1 :e (Lean_List v_u946). assume IH_v_x5_1. assume v_x_4. apply FalseE. apply v_x_4 v_x_0 H_v_x_0 v_x_1 H_v_x_1
+    v_x5_0 H_v_x5_0 v_x5_1 H_v_x5_1.
+reflexivity.
+reflexivity.
+}
+}
+Qed.
+
+(** List.zipWithAll, from its equation theorems, split at argument 4 **)
+Definition Lean_List_zipWithAll_method0_0 : set -> set -> set -> set -> set := fun a0 a1 a2 a3 => (fun a5 :e (Lean_List a1) => (Lean_List_map a1 a2 (fun v_b :e a1 => (a3 (Lean_Option_none_node a0)
+    (Lean_Option_some_node a1 v_b))) a5)).
+Theorem Lean_List_zipWithAll_method0_0_ap : forall a0 a1 a2 a3, forall a5 :e (Lean_List a1), (Lean_List_zipWithAll_method0_0 a0 a1 a2 a3) a5 = (Lean_List_map a1 a2 (fun v_b :e a1 => (a3
+    (Lean_Option_none_node a0) (Lean_Option_some_node a1 v_b))) a5).
+let a0. let a1. let a2. let a3. let a5. assume H: a5 :e (Lean_List a1).
+exact beta (Lean_List a1) (fun a5 => (Lean_List_map a1 a2 (fun v_b :e a1 => (a3 (Lean_Option_none_node a0) (Lean_Option_some_node a1 v_b))) a5)) a5 H.
+Qed.
+Theorem Lean_List_zipWithAll_method0_0_In : forall a0, forall a1, forall a2, forall a3 :e (Pi_ ux :e (Lean_Option a0), (Pi_ ux :e (Lean_Option a1), a2)), (Lean_List_zipWithAll_method0_0 a0 a1 a2 a3)
+    :e (Pi_ a5 :e (Lean_List a1), (Lean_List a2)).
+let a0. let a1. let a2. let a3. assume H3: a3 :e (Pi_ ux :e (Lean_Option a0), (Pi_ ux :e (Lean_Option a1), a2)). exact lam_Pi (Lean_List a1) (fun a5 => (Lean_List a2)) (fun a5 => (Lean_List_map a1 a2
+    (fun v_b :e a1 => (a3 (Lean_Option_none_node a0) (Lean_Option_some_node a1 v_b))) a5)) (fun a5 Ha5 => (Lean_List_map_In a1 a2 (fun v_b :e a1 => (a3 (Lean_Option_none_node a0)
+    (Lean_Option_some_node a1 v_b))) (lam_Pi a1 (fun v_b => a2) (fun v_b => (a3 (Lean_Option_none_node a0) (Lean_Option_some_node a1 v_b))) (fun v_b Hv_b => (ap_Pi (Lean_Option a1) (fun _ => a2) (a3
+    (Lean_Option_none_node a0)) (Lean_Option_some_node a1 v_b) (ap_Pi (Lean_Option a0) (fun _ => (Pi_ ux :e (Lean_Option a1), a2)) a3 (Lean_Option_none_node a0) H3 (Lean_Option_none_typed a0))
+    (Lean_Option_some_typed a1 v_b Hv_b)))) a5 Ha5)).
+Qed.
+Definition Lean_List_zipWithAll_method1_3 : set -> set -> set -> set -> set -> set -> set -> set := fun a0 a1 a2 a3 y0 y1 r1 => (fun a5 :e (Lean_List a1) => (Lean_List_casesOn a1 (Lean_List_map a0 a2
+    (fun v_x6 :e a0 => (a3 (Lean_Option_some_node a0 v_x6) (Lean_Option_none_node a1))) (Lean_List_cons_node a0 y0 y1)) (fun c1_1_0 :e a1 => (fun c1_1_1 :e (Lean_List a1) => (Lean_List_cons_node a2
+    (a3 (Lean_Option_some_node a0 y0) (Lean_Option_some_node a1 c1_1_0)) (r1 c1_1_1)))) a5)).
+Theorem Lean_List_zipWithAll_method1_3_ap : forall a0 a1 a2 a3 y0 y1 r1, forall a5 :e (Lean_List a1), (Lean_List_zipWithAll_method1_3 a0 a1 a2 a3 y0 y1 r1) a5 = (Lean_List_casesOn a1 (Lean_List_map
+    a0 a2 (fun v_x6 :e a0 => (a3 (Lean_Option_some_node a0 v_x6) (Lean_Option_none_node a1))) (Lean_List_cons_node a0 y0 y1)) (fun c1_1_0 :e a1 => (fun c1_1_1 :e (Lean_List a1) =>
+    (Lean_List_cons_node a2 (a3 (Lean_Option_some_node a0 y0) (Lean_Option_some_node a1 c1_1_0)) (r1 c1_1_1)))) a5).
+let a0. let a1. let a2. let a3. let y0. let y1. let r1. let a5. assume H: a5 :e (Lean_List a1).
+exact beta (Lean_List a1) (fun a5 => (Lean_List_casesOn a1 (Lean_List_map a0 a2 (fun v_x6 :e a0 => (a3 (Lean_Option_some_node a0 v_x6) (Lean_Option_none_node a1))) (Lean_List_cons_node a0 y0 y1))
+    (fun c1_1_0 :e a1 => (fun c1_1_1 :e (Lean_List a1) => (Lean_List_cons_node a2 (a3 (Lean_Option_some_node a0 y0) (Lean_Option_some_node a1 c1_1_0)) (r1 c1_1_1)))) a5)) a5 H.
+Qed.
+Theorem Lean_List_zipWithAll_method1_3_In : forall a0, forall a1, forall a2, forall a3 :e (Pi_ ux :e (Lean_Option a0), (Pi_ ux :e (Lean_Option a1), a2)), forall y0 :e a0, forall y1 :e (Lean_List a0),
+    forall r1 :e (Pi_ ux :e (Lean_List a1), (Lean_List a2)), (Lean_List_zipWithAll_method1_3 a0 a1 a2 a3 y0 y1 r1) :e (Pi_ a5 :e (Lean_List a1), (Lean_List a2)).
+let a0. let a1. let a2. let a3. assume H3: a3 :e (Pi_ ux :e (Lean_Option a0), (Pi_ ux :e (Lean_Option a1), a2)). let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e (Lean_List a0). let r1. assume
+    Hr1: r1 :e (Pi_ ux :e (Lean_List a1), (Lean_List a2)). exact lam_Pi (Lean_List a1) (fun a5 => (Lean_List a2)) (fun a5 => (Lean_List_casesOn a1 (Lean_List_map a0 a2 (fun v_x6 :e a0 => (a3
+    (Lean_Option_some_node a0 v_x6) (Lean_Option_none_node a1))) (Lean_List_cons_node a0 y0 y1)) (fun c1_1_0 :e a1 => (fun c1_1_1 :e (Lean_List a1) => (Lean_List_cons_node a2 (a3
+    (Lean_Option_some_node a0 y0) (Lean_Option_some_node a1 c1_1_0)) (r1 c1_1_1)))) a5)) (fun a5 Ha5 => (Lean_List_casesOn_type a1 (fun _ => (Lean_List a2)) (Lean_List_map a0 a2 (fun v_x6 :e a0 =>
+    (a3 (Lean_Option_some_node a0 v_x6) (Lean_Option_none_node a1))) (Lean_List_cons_node a0 y0 y1)) (Lean_List_map_In a0 a2 (fun v_x6 :e a0 => (a3 (Lean_Option_some_node a0 v_x6)
+    (Lean_Option_none_node a1))) (lam_Pi a0 (fun v_x6 => a2) (fun v_x6 => (a3 (Lean_Option_some_node a0 v_x6) (Lean_Option_none_node a1))) (fun v_x6 Hv_x6 => (ap_Pi (Lean_Option a1) (fun _ => a2) (a3
+    (Lean_Option_some_node a0 v_x6)) (Lean_Option_none_node a1) (ap_Pi (Lean_Option a0) (fun _ => (Pi_ ux :e (Lean_Option a1), a2)) a3 (Lean_Option_some_node a0 v_x6) H3 (Lean_Option_some_typed a0
+    v_x6 Hv_x6)) (Lean_Option_none_typed a1)))) (Lean_List_cons_node a0 y0 y1) (Lean_List_cons_typed a0 y0 Hy0 y1 Hy1)) (fun c1_1_0 :e a1 => (fun c1_1_1 :e (Lean_List a1) => (Lean_List_cons_node a2
+    (a3 (Lean_Option_some_node a0 y0) (Lean_Option_some_node a1 c1_1_0)) (r1 c1_1_1)))) (lam_Pi a1 (fun c1_1_0 => (Pi_ ux :e (Lean_List a1), (Lean_List a2))) (fun c1_1_0 => (fun c1_1_1 :e (Lean_List
+    a1) => (Lean_List_cons_node a2 (a3 (Lean_Option_some_node a0 y0) (Lean_Option_some_node a1 c1_1_0)) (r1 c1_1_1)))) (fun c1_1_0 Hc1_1_0 => (lam_Pi (Lean_List a1) (fun c1_1_1 => (Lean_List a2))
+    (fun c1_1_1 => (Lean_List_cons_node a2 (a3 (Lean_Option_some_node a0 y0) (Lean_Option_some_node a1 c1_1_0)) (r1 c1_1_1))) (fun c1_1_1 Hc1_1_1 => (Lean_List_cons_typed a2 (a3
+    (Lean_Option_some_node a0 y0) (Lean_Option_some_node a1 c1_1_0)) (ap_Pi (Lean_Option a1) (fun _ => a2) (a3 (Lean_Option_some_node a0 y0)) (Lean_Option_some_node a1 c1_1_0) (ap_Pi (Lean_Option a0)
+    (fun _ => (Pi_ ux :e (Lean_Option a1), a2)) a3 (Lean_Option_some_node a0 y0) H3 (Lean_Option_some_typed a0 y0 Hy0)) (Lean_Option_some_typed a1 c1_1_0 Hc1_1_0)) (r1 c1_1_1) (ap_Pi (Lean_List a1)
+    (fun _ => (Lean_List a2)) r1 c1_1_1 Hr1 Hc1_1_1)))))) a5 Ha5)).
+Qed.
+Definition Lean_List_zipWithAll_method1_2 : set -> set -> set -> set -> set -> set -> set := fun a0 a1 a2 a3 y0 y1 => (fun r1 :e (Pi_ ux :e (Lean_List a1), (Lean_List a2)) =>
+    (Lean_List_zipWithAll_method1_3 a0 a1 a2 a3 y0 y1 r1)).
+Theorem Lean_List_zipWithAll_method1_2_ap : forall a0 a1 a2 a3 y0 y1, forall r1 :e (Pi_ ux :e (Lean_List a1), (Lean_List a2)), (Lean_List_zipWithAll_method1_2 a0 a1 a2 a3 y0 y1) r1 =
+    (Lean_List_zipWithAll_method1_3 a0 a1 a2 a3 y0 y1 r1).
+let a0. let a1. let a2. let a3. let y0. let y1. let r1. assume H: r1 :e (Pi_ ux :e (Lean_List a1), (Lean_List a2)).
+exact beta (Pi_ ux :e (Lean_List a1), (Lean_List a2)) (fun r1 => (Lean_List_zipWithAll_method1_3 a0 a1 a2 a3 y0 y1 r1)) r1 H.
+Qed.
+Theorem Lean_List_zipWithAll_method1_2_In : forall a0, forall a1, forall a2, forall a3 :e (Pi_ ux :e (Lean_Option a0), (Pi_ ux :e (Lean_Option a1), a2)), forall y0 :e a0, forall y1 :e (Lean_List a0),
+    (Lean_List_zipWithAll_method1_2 a0 a1 a2 a3 y0 y1) :e (Pi_ r1 :e (Pi_ ux :e (Lean_List a1), (Lean_List a2)), (Pi_ a5 :e (Lean_List a1), (Lean_List a2))).
+let a0. let a1. let a2. let a3. assume H3: a3 :e (Pi_ ux :e (Lean_Option a0), (Pi_ ux :e (Lean_Option a1), a2)). let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e (Lean_List a0). exact lam_Pi
+    (Pi_ ux :e (Lean_List a1), (Lean_List a2)) (fun r1 => (Pi_ a5 :e (Lean_List a1), (Lean_List a2))) (fun r1 => (Lean_List_zipWithAll_method1_3 a0 a1 a2 a3 y0 y1 r1)) (fun r1 Hr1 =>
+    (Lean_List_zipWithAll_method1_3_In a0 a1 a2 a3 H3 y0 Hy0 y1 Hy1 r1 Hr1)).
+Qed.
+Definition Lean_List_zipWithAll_method1_1 : set -> set -> set -> set -> set -> set := fun a0 a1 a2 a3 y0 => (fun y1 :e (Lean_List a0) => (Lean_List_zipWithAll_method1_2 a0 a1 a2 a3 y0 y1)).
+Theorem Lean_List_zipWithAll_method1_1_ap : forall a0 a1 a2 a3 y0, forall y1 :e (Lean_List a0), (Lean_List_zipWithAll_method1_1 a0 a1 a2 a3 y0) y1 = (Lean_List_zipWithAll_method1_2 a0 a1 a2 a3 y0 y1).
+let a0. let a1. let a2. let a3. let y0. let y1. assume H: y1 :e (Lean_List a0).
+exact beta (Lean_List a0) (fun y1 => (Lean_List_zipWithAll_method1_2 a0 a1 a2 a3 y0 y1)) y1 H.
+Qed.
+Theorem Lean_List_zipWithAll_method1_1_In : forall a0, forall a1, forall a2, forall a3 :e (Pi_ ux :e (Lean_Option a0), (Pi_ ux :e (Lean_Option a1), a2)), forall y0 :e a0,
+    (Lean_List_zipWithAll_method1_1 a0 a1 a2 a3 y0) :e (Pi_ y1 :e (Lean_List a0), (Pi_ r1 :e (Pi_ ux :e (Lean_List a1), (Lean_List a2)), (Pi_ a5 :e (Lean_List a1), (Lean_List a2)))).
+let a0. let a1. let a2. let a3. assume H3: a3 :e (Pi_ ux :e (Lean_Option a0), (Pi_ ux :e (Lean_Option a1), a2)). let y0. assume Hy0: y0 :e a0. exact lam_Pi (Lean_List a0) (fun y1 => (Pi_ r1 :e (Pi_
+    ux :e (Lean_List a1), (Lean_List a2)), (Pi_ a5 :e (Lean_List a1), (Lean_List a2)))) (fun y1 => (Lean_List_zipWithAll_method1_2 a0 a1 a2 a3 y0 y1)) (fun y1 Hy1 =>
+    (Lean_List_zipWithAll_method1_2_In a0 a1 a2 a3 H3 y0 Hy0 y1 Hy1)).
+Qed.
+Definition Lean_List_zipWithAll_method1_0 : set -> set -> set -> set -> set := fun a0 a1 a2 a3 => (fun y0 :e a0 => (Lean_List_zipWithAll_method1_1 a0 a1 a2 a3 y0)).
+Theorem Lean_List_zipWithAll_method1_0_ap : forall a0 a1 a2 a3, forall y0 :e a0, (Lean_List_zipWithAll_method1_0 a0 a1 a2 a3) y0 = (Lean_List_zipWithAll_method1_1 a0 a1 a2 a3 y0).
+let a0. let a1. let a2. let a3. let y0. assume H: y0 :e a0.
+exact beta a0 (fun y0 => (Lean_List_zipWithAll_method1_1 a0 a1 a2 a3 y0)) y0 H.
+Qed.
+Theorem Lean_List_zipWithAll_method1_0_In : forall a0, forall a1, forall a2, forall a3 :e (Pi_ ux :e (Lean_Option a0), (Pi_ ux :e (Lean_Option a1), a2)), (Lean_List_zipWithAll_method1_0 a0 a1 a2 a3)
+    :e (Pi_ y0 :e a0, (Pi_ y1 :e (Lean_List a0), (Pi_ r1 :e (Pi_ ux :e (Lean_List a1), (Lean_List a2)), (Pi_ a5 :e (Lean_List a1), (Lean_List a2))))).
+let a0. let a1. let a2. let a3. assume H3: a3 :e (Pi_ ux :e (Lean_Option a0), (Pi_ ux :e (Lean_Option a1), a2)). exact lam_Pi a0 (fun y0 => (Pi_ y1 :e (Lean_List a0), (Pi_ r1 :e (Pi_ ux :e (Lean_List
+    a1), (Lean_List a2)), (Pi_ a5 :e (Lean_List a1), (Lean_List a2))))) (fun y0 => (Lean_List_zipWithAll_method1_1 a0 a1 a2 a3 y0)) (fun y0 Hy0 => (Lean_List_zipWithAll_method1_1_In a0 a1 a2 a3 H3 y0
+    Hy0)).
+Qed.
+Definition Lean_List_zipWithAll : set -> set -> set -> set -> set -> set -> set := fun a0 a1 a2 a3 a4 a5 => (Lean_List_rec a0 (Lean_List_zipWithAll_method0_0 a0 a1 a2 a3)
+    (Lean_List_zipWithAll_method1_0 a0 a1 a2 a3) a4 a5).
+Theorem Lean_List_zipWithAll_recIn : forall a0, forall a1, forall a2, forall a3 :e (Pi_ ux :e (Lean_Option a0), (Pi_ ux :e (Lean_Option a1), a2)), forall t :e (Lean_List a0), Lean_List_rec a0
+    (Lean_List_zipWithAll_method0_0 a0 a1 a2 a3) (Lean_List_zipWithAll_method1_0 a0 a1 a2 a3) t :e (Pi_ ux :e (Lean_List a1), (Lean_List a2)).
+let a0. let a1. let a2. let a3. assume H3: a3 :e (Pi_ ux :e (Lean_Option a0), (Pi_ ux :e (Lean_Option a1), a2)). let t. assume Ht: t :e (Lean_List a0).
+exact Lean_List_rec_type a0 (fun _ => (Pi_ ux :e (Lean_List a1), (Lean_List a2))) (Lean_List_zipWithAll_method0_0 a0 a1 a2 a3) (Lean_List_zipWithAll_method0_0_In a0 a1 a2 a3 H3)
+    (Lean_List_zipWithAll_method1_0 a0 a1 a2 a3) (Lean_List_zipWithAll_method1_0_In a0 a1 a2 a3 H3) t Ht.
+Qed.
+Theorem Lean_List_zipWithAll_In : forall a0, forall a1, forall a2, forall a3 :e (Pi_ ux :e (Lean_Option a0), (Pi_ ux :e (Lean_Option a1), a2)), forall a4 :e (Lean_List a0), forall a5 :e (Lean_List
+    a1), Lean_List_zipWithAll a0 a1 a2 a3 a4 a5 :e (Lean_List a2).
+let a0. let a1. let a2. let a3. assume H3: a3 :e (Pi_ ux :e (Lean_Option a0), (Pi_ ux :e (Lean_Option a1), a2)). let a4. assume H4: a4 :e (Lean_List a0). let a5. assume H5: a5 :e (Lean_List a1).
+    exact (ap_Pi (Lean_List a1) (fun _ => (Lean_List a2)) (Lean_List_rec a0 (Lean_List_zipWithAll_method0_0 a0 a1 a2 a3) (Lean_List_zipWithAll_method1_0 a0 a1 a2 a3) a4) a5
+    (Lean_List_zipWithAll_recIn a0 a1 a2 a3 H3 a4 H4) H5).
+Qed.
+Theorem Lean_List_zipWithAll_split0 : forall l_u, nat_p l_u -> forall s0 :e LeanUniv l_u, forall l_v, nat_p l_v -> forall s1 :e LeanUniv l_v, forall l_w, nat_p l_w -> forall s2 :e LeanUniv l_w,
+    forall s3 :e (Pi_ ux :e (Lean_Option s0), (Pi_ ux :e (Lean_Option s1), s2)), forall s5 :e (Lean_List s1), (Lean_List_zipWithAll s0 s1 s2 s3 (Lean_List_nil_node s0) s5) = (Lean_List_map s1 s2 (fun
+    v_b :e s1 => (s3 (Lean_Option_none_node s0) (Lean_Option_some_node s1 v_b))) s5).
+let l_u. assume H_l_u: nat_p l_u. let s0. assume H_s0: s0 :e LeanUniv l_u. let l_v. assume H_l_v: nat_p l_v. let s1. assume H_s1: s1 :e LeanUniv l_v. let l_w. assume H_l_w: nat_p l_w. let s2. assume
+    H_s2: s2 :e LeanUniv l_w. let s3. assume H_s3: s3 :e (Pi_ ux :e (Lean_Option s0), (Pi_ ux :e (Lean_Option s1), s2)). let s5. assume H_s5: s5 :e (Lean_List s1).
+prove ((Lean_List_rec s0 (Lean_List_zipWithAll_method0_0 s0 s1 s2 s3) (Lean_List_zipWithAll_method1_0 s0 s1 s2 s3) (Lean_List_nil_node s0)) s5) = (Lean_List_map s1 s2 (fun v_b :e s1 => (s3
+    (Lean_Option_none_node s0) (Lean_Option_some_node s1 v_b))) s5).
+rewrite Lean_List_iota0 s0 (Lean_List_zipWithAll_method0_0 s0 s1 s2 s3) (Lean_List_zipWithAll_method1_0 s0 s1 s2 s3).
+rewrite Lean_List_zipWithAll_method0_0_ap s0 s1 s2 s3 s5 H_s5.
+reflexivity.
+Qed.
+Theorem Lean_List_zipWithAll_split1 : forall l_u, nat_p l_u -> forall s0 :e LeanUniv l_u, forall l_v, nat_p l_v -> forall s1 :e LeanUniv l_v, forall l_w, nat_p l_w -> forall s2 :e LeanUniv l_w,
+    forall s3 :e (Pi_ ux :e (Lean_Option s0), (Pi_ ux :e (Lean_Option s1), s2)), forall t0 :e s0, forall t1 :e (Lean_List s0), forall s5 :e (Lean_List s1), (Lean_List_zipWithAll s0 s1 s2 s3
+    (Lean_List_cons_node s0 t0 t1) s5) = (Lean_List_casesOn s1 (Lean_List_map s0 s2 (fun v_x6 :e s0 => (s3 (Lean_Option_some_node s0 v_x6) (Lean_Option_none_node s1))) (Lean_List_cons_node s0 t0 t1))
+    (fun c1_1_0 :e s1 => (fun c1_1_1 :e (Lean_List s1) => (Lean_List_cons_node s2 (s3 (Lean_Option_some_node s0 t0) (Lean_Option_some_node s1 c1_1_0)) (Lean_List_zipWithAll s0 s1 s2 s3 t1 c1_1_1))))
+    s5).
+let l_u. assume H_l_u: nat_p l_u. let s0. assume H_s0: s0 :e LeanUniv l_u. let l_v. assume H_l_v: nat_p l_v. let s1. assume H_s1: s1 :e LeanUniv l_v. let l_w. assume H_l_w: nat_p l_w. let s2. assume
+    H_s2: s2 :e LeanUniv l_w. let s3. assume H_s3: s3 :e (Pi_ ux :e (Lean_Option s0), (Pi_ ux :e (Lean_Option s1), s2)). let t0. assume H_t0: t0 :e s0. let t1. assume H_t1: t1 :e (Lean_List s0). let
+    s5. assume H_s5: s5 :e (Lean_List s1).
+prove ((Lean_List_rec s0 (Lean_List_zipWithAll_method0_0 s0 s1 s2 s3) (Lean_List_zipWithAll_method1_0 s0 s1 s2 s3) (Lean_List_cons_node s0 t0 t1)) s5) = (Lean_List_casesOn s1 (Lean_List_map s0 s2
+    (fun v_x6 :e s0 => (s3 (Lean_Option_some_node s0 v_x6) (Lean_Option_none_node s1))) (Lean_List_cons_node s0 t0 t1)) (fun c1_1_0 :e s1 => (fun c1_1_1 :e (Lean_List s1) => (Lean_List_cons_node s2
+    (s3 (Lean_Option_some_node s0 t0) (Lean_Option_some_node s1 c1_1_0)) ((Lean_List_rec s0 (Lean_List_zipWithAll_method0_0 s0 s1 s2 s3) (Lean_List_zipWithAll_method1_0 s0 s1 s2 s3) t1) c1_1_1))))
+    s5).
+rewrite Lean_List_iota1 s0 (Lean_List_zipWithAll_method0_0 s0 s1 s2 s3) (Lean_List_zipWithAll_method1_0 s0 s1 s2 s3) t0 H_t0 t1 H_t1.
+rewrite Lean_List_zipWithAll_method1_0_ap s0 s1 s2 s3 t0 H_t0.
+rewrite Lean_List_zipWithAll_method1_1_ap s0 s1 s2 s3 t0 t1 H_t1.
+rewrite Lean_List_zipWithAll_method1_2_ap s0 s1 s2 s3 t0 t1 (Lean_List_rec s0 (Lean_List_zipWithAll_method0_0 s0 s1 s2 s3) (Lean_List_zipWithAll_method1_0 s0 s1 s2 s3) t1) (Lean_List_zipWithAll_recIn
+    s0 s1 s2 s3 H_s3 t1 H_t1).
+rewrite Lean_List_zipWithAll_method1_3_ap s0 s1 s2 s3 t0 t1 (Lean_List_rec s0 (Lean_List_zipWithAll_method0_0 s0 s1 s2 s3) (Lean_List_zipWithAll_method1_0 s0 s1 s2 s3) t1) s5 H_s5.
+reflexivity.
+Qed.
+Theorem Lean_List_zipWithAll_eq_1 : forall l_u, nat_p l_u -> forall v_u945 :e LeanUniv l_u, forall l_v, nat_p l_v -> forall v_u946 :e LeanUniv l_v, forall l_w, nat_p l_w -> forall v_u947 :e LeanUniv
+    l_w, forall v_f :e (Pi_ ux :e (Lean_Option v_u945), (Pi_ ux :e (Lean_Option v_u946), v_u947)), forall v_x :e (Lean_List v_u946), (Lean_List_zipWithAll v_u945 v_u946 v_u947 v_f (Lean_List_nil_node
+    v_u945) v_x) = (Lean_List_map v_u946 v_u947 (fun v_b :e v_u946 => (v_f (Lean_Option_none_node v_u945) (Lean_Option_some_node v_u946 v_b))) v_x).
+let l_u. assume H_l_u: nat_p l_u. let v_u945. assume H_v_u945: v_u945 :e LeanUniv l_u. let l_v. assume H_l_v: nat_p l_v. let v_u946. assume H_v_u946: v_u946 :e LeanUniv l_v. let l_w. assume H_l_w:
+    nat_p l_w. let v_u947. assume H_v_u947: v_u947 :e LeanUniv l_w. let v_f. assume H_v_f: v_f :e (Pi_ ux :e (Lean_Option v_u945), (Pi_ ux :e (Lean_Option v_u946), v_u947)). let v_x. assume H_v_x:
+    v_x :e (Lean_List v_u946).
+rewrite Lean_List_zipWithAll_split0 l_u H_l_u v_u945 H_v_u945 l_v H_l_v v_u946 H_v_u946 l_w H_l_w v_u947 H_v_u947 v_f H_v_f v_x H_v_x.
+reflexivity.
+Qed.
+Theorem Lean_List_zipWithAll_eq_2 : forall l_u, nat_p l_u -> forall v_u945 :e LeanUniv l_u, forall l_v, nat_p l_v -> forall v_u946 :e LeanUniv l_v, forall l_w, nat_p l_w -> forall v_u947 :e LeanUniv
+    l_w, forall v_f :e (Pi_ ux :e (Lean_Option v_u945), (Pi_ ux :e (Lean_Option v_u946), v_u947)), forall v_a :e v_u945, forall v_as :e (Lean_List v_u945), (Lean_List_zipWithAll v_u945 v_u946 v_u947
+    v_f (Lean_List_cons_node v_u945 v_a v_as) (Lean_List_nil_node v_u946)) = (Lean_List_map v_u945 v_u947 (fun v_x6 :e v_u945 => (v_f (Lean_Option_some_node v_u945 v_x6) (Lean_Option_none_node
+    v_u946))) (Lean_List_cons_node v_u945 v_a v_as)).
+let l_u. assume H_l_u: nat_p l_u. let v_u945. assume H_v_u945: v_u945 :e LeanUniv l_u. let l_v. assume H_l_v: nat_p l_v. let v_u946. assume H_v_u946: v_u946 :e LeanUniv l_v. let l_w. assume H_l_w:
+    nat_p l_w. let v_u947. assume H_v_u947: v_u947 :e LeanUniv l_w. let v_f. assume H_v_f: v_f :e (Pi_ ux :e (Lean_Option v_u945), (Pi_ ux :e (Lean_Option v_u946), v_u947)). let v_a. assume H_v_a:
+    v_a :e v_u945. let v_as. assume H_v_as: v_as :e (Lean_List v_u945).
+rewrite Lean_List_zipWithAll_split1 l_u H_l_u v_u945 H_v_u945 l_v H_l_v v_u946 H_v_u946 l_w H_l_w v_u947 H_v_u947 v_f H_v_f v_a H_v_a v_as H_v_as (Lean_List_nil_node v_u946) (Lean_List_nil_typed
+    v_u946).
+rewrite Lean_List_casesOn_iota0 v_u946 (Lean_List_map v_u945 v_u947 (fun v_x6 :e v_u945 => (v_f (Lean_Option_some_node v_u945 v_x6) (Lean_Option_none_node v_u946))) (Lean_List_cons_node v_u945 v_a
+    v_as)) (fun c1_1_0 :e v_u946 => (fun c1_1_1 :e (Lean_List v_u946) => (Lean_List_cons_node v_u947 (v_f (Lean_Option_some_node v_u945 v_a) (Lean_Option_some_node v_u946 c1_1_0))
+    (Lean_List_zipWithAll v_u945 v_u946 v_u947 v_f v_as c1_1_1)))).
+reflexivity.
+Qed.
+Theorem Lean_List_zipWithAll_eq_3 : forall l_u, nat_p l_u -> forall v_u945 :e LeanUniv l_u, forall l_v, nat_p l_v -> forall v_u946 :e LeanUniv l_v, forall l_w, nat_p l_w -> forall v_u947 :e LeanUniv
+    l_w, forall v_f :e (Pi_ ux :e (Lean_Option v_u945), (Pi_ ux :e (Lean_Option v_u946), v_u947)), forall v_a :e v_u945, forall v_as :e (Lean_List v_u945), forall v_b :e v_u946, forall v_bs :e
+    (Lean_List v_u946), (Lean_List_zipWithAll v_u945 v_u946 v_u947 v_f (Lean_List_cons_node v_u945 v_a v_as) (Lean_List_cons_node v_u946 v_b v_bs)) = (Lean_List_cons_node v_u947 (v_f
+    (Lean_Option_some_node v_u945 v_a) (Lean_Option_some_node v_u946 v_b)) (Lean_List_zipWithAll v_u945 v_u946 v_u947 v_f v_as v_bs)).
+let l_u. assume H_l_u: nat_p l_u. let v_u945. assume H_v_u945: v_u945 :e LeanUniv l_u. let l_v. assume H_l_v: nat_p l_v. let v_u946. assume H_v_u946: v_u946 :e LeanUniv l_v. let l_w. assume H_l_w:
+    nat_p l_w. let v_u947. assume H_v_u947: v_u947 :e LeanUniv l_w. let v_f. assume H_v_f: v_f :e (Pi_ ux :e (Lean_Option v_u945), (Pi_ ux :e (Lean_Option v_u946), v_u947)). let v_a. assume H_v_a:
+    v_a :e v_u945. let v_as. assume H_v_as: v_as :e (Lean_List v_u945). let v_b. assume H_v_b: v_b :e v_u946. let v_bs. assume H_v_bs: v_bs :e (Lean_List v_u946).
+rewrite Lean_List_zipWithAll_split1 l_u H_l_u v_u945 H_v_u945 l_v H_l_v v_u946 H_v_u946 l_w H_l_w v_u947 H_v_u947 v_f H_v_f v_a H_v_a v_as H_v_as (Lean_List_cons_node v_u946 v_b v_bs)
+    (Lean_List_cons_typed v_u946 v_b H_v_b v_bs H_v_bs).
+rewrite Lean_List_casesOn_iota1 v_u946 (Lean_List_map v_u945 v_u947 (fun v_x6 :e v_u945 => (v_f (Lean_Option_some_node v_u945 v_x6) (Lean_Option_none_node v_u946))) (Lean_List_cons_node v_u945 v_a
+    v_as)) (fun c1_1_0 :e v_u946 => (fun c1_1_1 :e (Lean_List v_u946) => (Lean_List_cons_node v_u947 (v_f (Lean_Option_some_node v_u945 v_a) (Lean_Option_some_node v_u946 c1_1_0))
+    (Lean_List_zipWithAll v_u945 v_u946 v_u947 v_f v_as c1_1_1)))) v_b H_v_b v_bs H_v_bs.
+rewrite (eq_i_tra ((fun c1_1_0 :e v_u946 => (fun c1_1_1 :e (Lean_List v_u946) => (Lean_List_cons_node v_u947 (v_f (Lean_Option_some_node v_u945 v_a) (Lean_Option_some_node v_u946 c1_1_0))
+    (Lean_List_zipWithAll v_u945 v_u946 v_u947 v_f v_as c1_1_1)))) v_b) (fun c1_1_1 :e (Lean_List v_u946) => (Lean_List_cons_node v_u947 (v_f (Lean_Option_some_node v_u945 v_a) (Lean_Option_some_node
+    v_u946 v_b)) (Lean_List_zipWithAll v_u945 v_u946 v_u947 v_f v_as c1_1_1))) (fun c1_1_1 :e (Lean_List v_u946) => (Lean_List_cons_node v_u947 (v_f (Lean_Option_some_node v_u945 v_a)
+    (Lean_Option_some_node v_u946 v_b)) (Lean_List_zipWithAll v_u945 v_u946 v_u947 v_f v_as c1_1_1))) (beta v_u946 (fun c1_1_0 => (fun c1_1_1 :e (Lean_List v_u946) => (Lean_List_cons_node v_u947 (v_f
+    (Lean_Option_some_node v_u945 v_a) (Lean_Option_some_node v_u946 c1_1_0)) (Lean_List_zipWithAll v_u945 v_u946 v_u947 v_f v_as c1_1_1)))) v_b H_v_b) (Lean_eq_refl (fun c1_1_1 :e (Lean_List v_u946)
+    => (Lean_List_cons_node v_u947 (v_f (Lean_Option_some_node v_u945 v_a) (Lean_Option_some_node v_u946 v_b)) (Lean_List_zipWithAll v_u945 v_u946 v_u947 v_f v_as c1_1_1))))).
+rewrite (eq_i_tra ((fun c1_1_1 :e (Lean_List v_u946) => (Lean_List_cons_node v_u947 (v_f (Lean_Option_some_node v_u945 v_a) (Lean_Option_some_node v_u946 v_b)) (Lean_List_zipWithAll v_u945 v_u946
+    v_u947 v_f v_as c1_1_1))) v_bs) (Lean_List_cons_node v_u947 (v_f (Lean_Option_some_node v_u945 v_a) (Lean_Option_some_node v_u946 v_b)) (Lean_List_zipWithAll v_u945 v_u946 v_u947 v_f v_as v_bs))
+    (Lean_List_cons_node v_u947 (v_f (Lean_Option_some_node v_u945 v_a) (Lean_Option_some_node v_u946 v_b)) (Lean_List_zipWithAll v_u945 v_u946 v_u947 v_f v_as v_bs)) (beta (Lean_List v_u946) (fun
+    c1_1_1 => (Lean_List_cons_node v_u947 (v_f (Lean_Option_some_node v_u945 v_a) (Lean_Option_some_node v_u946 v_b)) (Lean_List_zipWithAll v_u945 v_u946 v_u947 v_f v_as c1_1_1))) v_bs H_v_bs)
+    (Lean_eq_refl (Lean_List_cons_node v_u947 (v_f (Lean_Option_some_node v_u945 v_a) (Lean_Option_some_node v_u946 v_b)) (Lean_List_zipWithAll v_u945 v_u946 v_u947 v_f v_as v_bs)))).
+reflexivity.
+Qed.
+
+(** List.get?Internal, from its equation theorems, split at argument 1 **)
+Definition Lean_List_getu63Internal_method0_0 : set -> set := fun a0 => (fun a2 :e Lean_Nat => (Lean_Option_none_node a0)).
+Theorem Lean_List_getu63Internal_method0_0_ap : forall a0, forall a2 :e Lean_Nat, (Lean_List_getu63Internal_method0_0 a0) a2 = (Lean_Option_none_node a0).
+let a0. let a2. assume H: a2 :e Lean_Nat.
+exact beta Lean_Nat (fun a2 => (Lean_Option_none_node a0)) a2 H.
+Qed.
+Theorem Lean_List_getu63Internal_method0_0_In : forall a0, (Lean_List_getu63Internal_method0_0 a0) :e (Pi_ a2 :e Lean_Nat, (Lean_Option a0)).
+let a0. exact lam_Pi Lean_Nat (fun a2 => (Lean_Option a0)) (fun a2 => (Lean_Option_none_node a0)) (fun a2 Ha2 => (Lean_Option_none_typed a0)).
+Qed.
+Definition Lean_List_getu63Internal_method1_3 : set -> set -> set -> set -> set := fun a0 y0 y1 r1 => (fun a2 :e Lean_Nat => (Lean_Nat_casesOn (Lean_Option_some_node a0 y0) (Sigma Lean_Nat (ap r1))
+    a2)).
+Theorem Lean_List_getu63Internal_method1_3_ap : forall a0 y0 y1 r1, forall a2 :e Lean_Nat, (Lean_List_getu63Internal_method1_3 a0 y0 y1 r1) a2 = (Lean_Nat_casesOn (Lean_Option_some_node a0 y0) (Sigma
+    Lean_Nat (ap r1)) a2).
+let a0. let y0. let y1. let r1. let a2. assume H: a2 :e Lean_Nat.
+exact beta Lean_Nat (fun a2 => (Lean_Nat_casesOn (Lean_Option_some_node a0 y0) (Sigma Lean_Nat (ap r1)) a2)) a2 H.
+Qed.
+Theorem Lean_List_getu63Internal_method1_3_In : forall a0, forall y0 :e a0, forall y1 :e (Lean_List a0), forall r1 :e (Pi_ ux :e Lean_Nat, (Lean_Option a0)), (Lean_List_getu63Internal_method1_3 a0 y0
+    y1 r1) :e (Pi_ a2 :e Lean_Nat, (Lean_Option a0)).
+let a0. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e (Lean_List a0). let r1. assume Hr1: r1 :e (Pi_ ux :e Lean_Nat, (Lean_Option a0)). exact lam_Pi Lean_Nat (fun a2 => (Lean_Option a0))
+    (fun a2 => (Lean_Nat_casesOn (Lean_Option_some_node a0 y0) (Sigma Lean_Nat (ap r1)) a2)) (fun a2 Ha2 => (Lean_Nat_casesOn_type (fun _ => (Lean_Option a0)) (Lean_Option_some_node a0 y0)
+    (Lean_Option_some_typed a0 y0 Hy0) (Sigma Lean_Nat (ap r1)) (lam_Pi Lean_Nat (fun c1_1_0 => (Lean_Option a0)) (fun c1_1_0 => (r1 c1_1_0)) (fun c1_1_0 Hc1_1_0 => (ap_Pi Lean_Nat (fun _ =>
+    (Lean_Option a0)) r1 c1_1_0 Hr1 Hc1_1_0))) a2 Ha2)).
+Qed.
+Definition Lean_List_getu63Internal_method1_2 : set -> set -> set -> set := fun a0 y0 y1 => (fun r1 :e (Pi_ ux :e Lean_Nat, (Lean_Option a0)) => (Lean_List_getu63Internal_method1_3 a0 y0 y1 r1)).
+Theorem Lean_List_getu63Internal_method1_2_ap : forall a0 y0 y1, forall r1 :e (Pi_ ux :e Lean_Nat, (Lean_Option a0)), (Lean_List_getu63Internal_method1_2 a0 y0 y1) r1 =
+    (Lean_List_getu63Internal_method1_3 a0 y0 y1 r1).
+let a0. let y0. let y1. let r1. assume H: r1 :e (Pi_ ux :e Lean_Nat, (Lean_Option a0)).
+exact beta (Pi_ ux :e Lean_Nat, (Lean_Option a0)) (fun r1 => (Lean_List_getu63Internal_method1_3 a0 y0 y1 r1)) r1 H.
+Qed.
+Theorem Lean_List_getu63Internal_method1_2_In : forall a0, forall y0 :e a0, forall y1 :e (Lean_List a0), (Lean_List_getu63Internal_method1_2 a0 y0 y1) :e (Pi_ r1 :e (Pi_ ux :e Lean_Nat, (Lean_Option
+    a0)), (Pi_ a2 :e Lean_Nat, (Lean_Option a0))).
+let a0. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e (Lean_List a0). exact lam_Pi (Pi_ ux :e Lean_Nat, (Lean_Option a0)) (fun r1 => (Pi_ a2 :e Lean_Nat, (Lean_Option a0))) (fun r1 =>
+    (Lean_List_getu63Internal_method1_3 a0 y0 y1 r1)) (fun r1 Hr1 => (Lean_List_getu63Internal_method1_3_In a0 y0 Hy0 y1 Hy1 r1 Hr1)).
+Qed.
+Definition Lean_List_getu63Internal_method1_1 : set -> set -> set := fun a0 y0 => (fun y1 :e (Lean_List a0) => (Lean_List_getu63Internal_method1_2 a0 y0 y1)).
+Theorem Lean_List_getu63Internal_method1_1_ap : forall a0 y0, forall y1 :e (Lean_List a0), (Lean_List_getu63Internal_method1_1 a0 y0) y1 = (Lean_List_getu63Internal_method1_2 a0 y0 y1).
+let a0. let y0. let y1. assume H: y1 :e (Lean_List a0).
+exact beta (Lean_List a0) (fun y1 => (Lean_List_getu63Internal_method1_2 a0 y0 y1)) y1 H.
+Qed.
+Theorem Lean_List_getu63Internal_method1_1_In : forall a0, forall y0 :e a0, (Lean_List_getu63Internal_method1_1 a0 y0) :e (Pi_ y1 :e (Lean_List a0), (Pi_ r1 :e (Pi_ ux :e Lean_Nat, (Lean_Option a0)),
+    (Pi_ a2 :e Lean_Nat, (Lean_Option a0)))).
+let a0. let y0. assume Hy0: y0 :e a0. exact lam_Pi (Lean_List a0) (fun y1 => (Pi_ r1 :e (Pi_ ux :e Lean_Nat, (Lean_Option a0)), (Pi_ a2 :e Lean_Nat, (Lean_Option a0)))) (fun y1 =>
+    (Lean_List_getu63Internal_method1_2 a0 y0 y1)) (fun y1 Hy1 => (Lean_List_getu63Internal_method1_2_In a0 y0 Hy0 y1 Hy1)).
+Qed.
+Definition Lean_List_getu63Internal_method1_0 : set -> set := fun a0 => (fun y0 :e a0 => (Lean_List_getu63Internal_method1_1 a0 y0)).
+Theorem Lean_List_getu63Internal_method1_0_ap : forall a0, forall y0 :e a0, (Lean_List_getu63Internal_method1_0 a0) y0 = (Lean_List_getu63Internal_method1_1 a0 y0).
+let a0. let y0. assume H: y0 :e a0.
+exact beta a0 (fun y0 => (Lean_List_getu63Internal_method1_1 a0 y0)) y0 H.
+Qed.
+Theorem Lean_List_getu63Internal_method1_0_In : forall a0, (Lean_List_getu63Internal_method1_0 a0) :e (Pi_ y0 :e a0, (Pi_ y1 :e (Lean_List a0), (Pi_ r1 :e (Pi_ ux :e Lean_Nat, (Lean_Option a0)), (Pi_
+    a2 :e Lean_Nat, (Lean_Option a0))))).
+let a0. exact lam_Pi a0 (fun y0 => (Pi_ y1 :e (Lean_List a0), (Pi_ r1 :e (Pi_ ux :e Lean_Nat, (Lean_Option a0)), (Pi_ a2 :e Lean_Nat, (Lean_Option a0))))) (fun y0 =>
+    (Lean_List_getu63Internal_method1_1 a0 y0)) (fun y0 Hy0 => (Lean_List_getu63Internal_method1_1_In a0 y0 Hy0)).
+Qed.
+Definition Lean_List_getu63Internal : set -> set -> set -> set := fun a0 a1 a2 => (Lean_List_rec a0 (Lean_List_getu63Internal_method0_0 a0) (Lean_List_getu63Internal_method1_0 a0) a1 a2).
+Theorem Lean_List_getu63Internal_recIn : forall a0, forall t :e (Lean_List a0), Lean_List_rec a0 (Lean_List_getu63Internal_method0_0 a0) (Lean_List_getu63Internal_method1_0 a0) t :e (Pi_ ux :e
+    Lean_Nat, (Lean_Option a0)).
+let a0. let t. assume Ht: t :e (Lean_List a0).
+exact Lean_List_rec_type a0 (fun _ => (Pi_ ux :e Lean_Nat, (Lean_Option a0))) (Lean_List_getu63Internal_method0_0 a0) (Lean_List_getu63Internal_method0_0_In a0) (Lean_List_getu63Internal_method1_0
+    a0) (Lean_List_getu63Internal_method1_0_In a0) t Ht.
+Qed.
+Theorem Lean_List_getu63Internal_In : forall a0, forall a1 :e (Lean_List a0), forall a2 :e Lean_Nat, Lean_List_getu63Internal a0 a1 a2 :e (Lean_Option a0).
+let a0. let a1. assume H1: a1 :e (Lean_List a0). let a2. assume H2: a2 :e Lean_Nat. exact (ap_Pi Lean_Nat (fun _ => (Lean_Option a0)) (Lean_List_rec a0 (Lean_List_getu63Internal_method0_0 a0)
+    (Lean_List_getu63Internal_method1_0 a0) a1) a2 (Lean_List_getu63Internal_recIn a0 a1 H1) H2).
+Qed.
+Theorem Lean_List_getu63Internal_split0 : forall l_u_1, nat_p l_u_1 -> forall s0 :e LeanUniv l_u_1, forall s2 :e Lean_Nat, (Lean_List_getu63Internal s0 (Lean_List_nil_node s0) s2) =
+    (Lean_Option_none_node s0).
+let l_u_1. assume H_l_u_1: nat_p l_u_1. let s0. assume H_s0: s0 :e LeanUniv l_u_1. let s2. assume H_s2: s2 :e Lean_Nat.
+prove ((Lean_List_rec s0 (Lean_List_getu63Internal_method0_0 s0) (Lean_List_getu63Internal_method1_0 s0) (Lean_List_nil_node s0)) s2) = (Lean_Option_none_node s0).
+rewrite Lean_List_iota0 s0 (Lean_List_getu63Internal_method0_0 s0) (Lean_List_getu63Internal_method1_0 s0).
+rewrite Lean_List_getu63Internal_method0_0_ap s0 s2 H_s2.
+reflexivity.
+Qed.
+Theorem Lean_List_getu63Internal_split1 : forall l_u_1, nat_p l_u_1 -> forall s0 :e LeanUniv l_u_1, forall t0 :e s0, forall t1 :e (Lean_List s0), forall s2 :e Lean_Nat, (Lean_List_getu63Internal s0
+    (Lean_List_cons_node s0 t0 t1) s2) = (Lean_Nat_casesOn (Lean_Option_some_node s0 t0) (Sigma Lean_Nat (Lean_List_getu63Internal s0 t1)) s2).
+let l_u_1. assume H_l_u_1: nat_p l_u_1. let s0. assume H_s0: s0 :e LeanUniv l_u_1. let t0. assume H_t0: t0 :e s0. let t1. assume H_t1: t1 :e (Lean_List s0). let s2. assume H_s2: s2 :e Lean_Nat.
+prove ((Lean_List_rec s0 (Lean_List_getu63Internal_method0_0 s0) (Lean_List_getu63Internal_method1_0 s0) (Lean_List_cons_node s0 t0 t1)) s2) = (Lean_Nat_casesOn (Lean_Option_some_node s0 t0) (fun
+    c1_1_0 :e Lean_Nat => ((Lean_List_rec s0 (Lean_List_getu63Internal_method0_0 s0) (Lean_List_getu63Internal_method1_0 s0) t1) c1_1_0)) s2).
+rewrite Lean_List_iota1 s0 (Lean_List_getu63Internal_method0_0 s0) (Lean_List_getu63Internal_method1_0 s0) t0 H_t0 t1 H_t1.
+rewrite Lean_List_getu63Internal_method1_0_ap s0 t0 H_t0.
+rewrite Lean_List_getu63Internal_method1_1_ap s0 t0 t1 H_t1.
+rewrite Lean_List_getu63Internal_method1_2_ap s0 t0 t1 (Lean_List_rec s0 (Lean_List_getu63Internal_method0_0 s0) (Lean_List_getu63Internal_method1_0 s0) t1) (Lean_List_getu63Internal_recIn s0 t1
+    H_t1).
+rewrite Lean_List_getu63Internal_method1_3_ap s0 t0 t1 (Lean_List_rec s0 (Lean_List_getu63Internal_method0_0 s0) (Lean_List_getu63Internal_method1_0 s0) t1) s2 H_s2.
+reflexivity.
+Qed.
+Theorem Lean_List_getu63Internal_eq_1 : forall l_u_1, nat_p l_u_1 -> forall v_u945 :e LeanUniv l_u_1, forall v_a :e v_u945, forall v_tail :e (Lean_List v_u945), (Lean_List_getu63Internal v_u945
+    (Lean_List_cons_node v_u945 v_a v_tail) (LeanNum 0)) = (Lean_Option_some_node v_u945 v_a).
+let l_u_1. assume H_l_u_1: nat_p l_u_1. let v_u945. assume H_v_u945: v_u945 :e LeanUniv l_u_1. let v_a. assume H_v_a: v_a :e v_u945. let v_tail. assume H_v_tail: v_tail :e (Lean_List v_u945).
+rewrite Lean_List_getu63Internal_split1 l_u_1 H_l_u_1 v_u945 H_v_u945 v_a H_v_a v_tail H_v_tail (LeanNum 0) (LeanNum_In 0 nat_0).
+rewrite LeanNum_0.
+rewrite Lean_Nat_casesOn_iota0 (Lean_Option_some_node v_u945 v_a) (Sigma Lean_Nat (Lean_List_getu63Internal v_u945 v_tail)).
+reflexivity.
+Qed.
+Theorem Lean_List_getu63Internal_eq_2 : forall l_u_1, nat_p l_u_1 -> forall v_u945 :e LeanUniv l_u_1, forall v_head :e v_u945, forall v_as :e (Lean_List v_u945), forall v_n :e Lean_Nat,
+    (Lean_List_getu63Internal v_u945 (Lean_List_cons_node v_u945 v_head v_as) (Lean_Nat_succ_node v_n)) = (Lean_List_getu63Internal v_u945 v_as v_n).
+let l_u_1. assume H_l_u_1: nat_p l_u_1. let v_u945. assume H_v_u945: v_u945 :e LeanUniv l_u_1. let v_head. assume H_v_head: v_head :e v_u945. let v_as. assume H_v_as: v_as :e (Lean_List v_u945). let
+    v_n. assume H_v_n: v_n :e Lean_Nat.
+rewrite Lean_List_getu63Internal_split1 l_u_1 H_l_u_1 v_u945 H_v_u945 v_head H_v_head v_as H_v_as (Lean_Nat_succ_node v_n) (Lean_Nat_succ_typed v_n H_v_n).
+rewrite Lean_Nat_casesOn_iota1 (Lean_Option_some_node v_u945 v_head) (Sigma Lean_Nat (Lean_List_getu63Internal v_u945 v_as)) v_n H_v_n.
+rewrite (eq_i_tra ((Sigma Lean_Nat (Lean_List_getu63Internal v_u945 v_as)) v_n) (Lean_List_getu63Internal v_u945 v_as v_n) (Lean_List_getu63Internal v_u945 v_as v_n) (beta Lean_Nat
+    (Lean_List_getu63Internal v_u945 v_as) v_n H_v_n) (Lean_eq_refl (Lean_List_getu63Internal v_u945 v_as v_n))).
+reflexivity.
+Qed.
+(** List.get?Internal.eq_3: stated under the hypotheses that earlier patterns do not apply; proved by cases. **)
+Theorem Lean_List_getu63Internal_eq_3 : forall l_u_1, nat_p l_u_1 -> forall v_u945 :e LeanUniv l_u_1, forall v_x :e (Lean_List v_u945), forall v_x2 :e Lean_Nat, (forall v_a :e v_u945, forall v_tail
+    :e (Lean_List v_u945), (v_x = (Lean_List_cons_node v_u945 v_a v_tail)) -> (v_x2 = (LeanNum 0)) -> False) -> (forall v_head :e v_u945, forall v_as :e (Lean_List v_u945), forall v_n :e Lean_Nat,
+    (v_x = (Lean_List_cons_node v_u945 v_head v_as)) -> (v_x2 = (Lean_Nat_succ_node v_n)) -> False) -> (Lean_List_getu63Internal v_u945 v_x v_x2) = (Lean_Option_none_node v_u945).
+let l_u_1. assume H_l_u_1: nat_p l_u_1. let v_u945. assume H_v_u945: v_u945 :e LeanUniv l_u_1.
+apply Lean_List_ind v_u945.
+{ let v_x2. assume H_v_x2: v_x2 :e Lean_Nat. assume v_x_4. assume v_x_5. rewrite Lean_List_getu63Internal_split0 l_u_1 H_l_u_1 v_u945 H_v_u945 v_x2 H_v_x2.
+reflexivity.
+}
+{ let v_x_0. assume H_v_x_0: v_x_0 :e v_u945. let v_x_1. assume H_v_x_1: v_x_1 :e (Lean_List v_u945). assume IH_v_x_1. apply Lean_Nat_ind.
+{ assume v_x_4. assume v_x_5. apply FalseE. apply v_x_4 v_x_0 H_v_x_0 v_x_1 H_v_x_1.
+reflexivity.
+rewrite LeanNum_0. reflexivity.
+}
+{ let v_x2_0. assume H_v_x2_0: v_x2_0 :e Lean_Nat. assume IH_v_x2_0. assume v_x_4. assume v_x_5. apply FalseE. apply v_x_5 v_x_0 H_v_x_0 v_x_1 H_v_x_1 v_x2_0 H_v_x2_0.
+reflexivity.
+reflexivity.
+}
+}
+Qed.
+
+(** Lean.Omega.IntList.get, from its equation theorem **)
+Definition Lean_Lean_Omega_IntList_get : set -> set -> set := fun a0 a1 => (Lean_Option_getD Lean_Int (Lean_List_getu63Internal Lean_Int a0 a1) (Lean_Int_ofNat_node (LeanNum 0))).
+Theorem Lean_Lean_Omega_IntList_get_In : forall a0 :e (Lean_List Lean_Int), forall a1 :e Lean_Nat, Lean_Lean_Omega_IntList_get a0 a1 :e Lean_Int.
+let a0. assume H0: a0 :e (Lean_List Lean_Int). let a1. assume H1: a1 :e Lean_Nat. exact (Lean_Option_getD_In Lean_Int (Lean_List_getu63Internal Lean_Int a0 a1) (Lean_List_getu63Internal_In Lean_Int
+    a0 H0 a1 H1) (Lean_Int_ofNat_node (LeanNum 0)) (Lean_Int_ofNat_typed (LeanNum 0) (LeanNum_In 0 nat_0))).
+Qed.
+Theorem Lean_Lean_Omega_IntList_get_eq_1 : forall v_xs :e (Lean_List Lean_Int), forall v_i :e Lean_Nat, (Lean_Lean_Omega_IntList_get v_xs v_i) = (Lean_Option_getD Lean_Int (Lean_List_getu63Internal
+    Lean_Int v_xs v_i) (Lean_Int_ofNat_node (LeanNum 0))).
+let v_xs. assume H_v_xs: v_xs :e (Lean_List Lean_Int). let v_i. assume H_v_i: v_i :e Lean_Nat.
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_IntList_get_unfold : forall a0 a1, Lean_Lean_Omega_IntList_get a0 a1 = (Lean_Option_getD Lean_Int (Lean_List_getu63Internal Lean_Int a0 a1) (Lean_Int_ofNat_node (LeanNum 0))).
+let a0 a1. reflexivity.
+Qed.
+
+(** Lean.Omega.IntList.set, from its equation theorems, split at argument 1 **)
+Definition Lean_Lean_Omega_IntList_set_method0_0 : set -> set := fun a2 => (fun a0 :e (Lean_List Lean_Int) => (Lean_List_casesOn Lean_Int (Lean_List_cons_node Lean_Int a2 (Lean_List_nil_node
+    Lean_Int)) (fun c1_1_0 :e Lean_Int => (Sigma (Lean_List Lean_Int) (Lean_List_cons_node Lean_Int a2))) a0)).
+Theorem Lean_Lean_Omega_IntList_set_method0_0_ap : forall a2, forall a0 :e (Lean_List Lean_Int), (Lean_Lean_Omega_IntList_set_method0_0 a2) a0 = (Lean_List_casesOn Lean_Int (Lean_List_cons_node
+    Lean_Int a2 (Lean_List_nil_node Lean_Int)) (fun c1_1_0 :e Lean_Int => (Sigma (Lean_List Lean_Int) (Lean_List_cons_node Lean_Int a2))) a0).
+let a2. let a0. assume H: a0 :e (Lean_List Lean_Int).
+exact beta (Lean_List Lean_Int) (fun a0 => (Lean_List_casesOn Lean_Int (Lean_List_cons_node Lean_Int a2 (Lean_List_nil_node Lean_Int)) (fun c1_1_0 :e Lean_Int => (Sigma (Lean_List Lean_Int)
+    (Lean_List_cons_node Lean_Int a2))) a0)) a0 H.
+Qed.
+Theorem Lean_Lean_Omega_IntList_set_method0_0_In : forall a2 :e Lean_Int, (Lean_Lean_Omega_IntList_set_method0_0 a2) :e (Pi_ a0 :e (Lean_List Lean_Int), (Lean_List Lean_Int)).
+let a2. assume H2: a2 :e Lean_Int. exact lam_Pi (Lean_List Lean_Int) (fun a0 => (Lean_List Lean_Int)) (fun a0 => (Lean_List_casesOn Lean_Int (Lean_List_cons_node Lean_Int a2 (Lean_List_nil_node
+    Lean_Int)) (fun c1_1_0 :e Lean_Int => (Sigma (Lean_List Lean_Int) (Lean_List_cons_node Lean_Int a2))) a0)) (fun a0 Ha0 => (Lean_List_casesOn_type Lean_Int (fun _ => (Lean_List Lean_Int))
+    (Lean_List_cons_node Lean_Int a2 (Lean_List_nil_node Lean_Int)) (Lean_List_cons_typed Lean_Int a2 H2 (Lean_List_nil_node Lean_Int) (Lean_List_nil_typed Lean_Int)) (fun c1_1_0 :e Lean_Int =>
+    (Sigma (Lean_List Lean_Int) (Lean_List_cons_node Lean_Int a2))) (lam_Pi Lean_Int (fun c1_1_0 => (Pi_ ux :e (Lean_List Lean_Int), (Lean_List Lean_Int))) (fun c1_1_0 => (Sigma (Lean_List Lean_Int)
+    (Lean_List_cons_node Lean_Int a2))) (fun c1_1_0 Hc1_1_0 => (lam_Pi (Lean_List Lean_Int) (fun c1_1_1 => (Lean_List Lean_Int)) (fun c1_1_1 => (Lean_List_cons_node Lean_Int a2 c1_1_1)) (fun c1_1_1
+    Hc1_1_1 => (Lean_List_cons_typed Lean_Int a2 H2 c1_1_1 Hc1_1_1))))) a0 Ha0)).
+Qed.
+Definition Lean_Lean_Omega_IntList_set_method1_2 : set -> set -> set -> set := fun a2 y0 r0 => (fun a0 :e (Lean_List Lean_Int) => (Lean_List_casesOn Lean_Int (Lean_List_cons_node Lean_Int
+    (Lean_Int_ofNat_node (LeanNum 0)) (r0 (Lean_List_nil_node Lean_Int))) (fun c1_1_0 :e Lean_Int => (fun c1_1_1 :e (Lean_List Lean_Int) => (Lean_List_cons_node Lean_Int c1_1_0 (r0 c1_1_1)))) a0)).
+Theorem Lean_Lean_Omega_IntList_set_method1_2_ap : forall a2 y0 r0, forall a0 :e (Lean_List Lean_Int), (Lean_Lean_Omega_IntList_set_method1_2 a2 y0 r0) a0 = (Lean_List_casesOn Lean_Int
+    (Lean_List_cons_node Lean_Int (Lean_Int_ofNat_node (LeanNum 0)) (r0 (Lean_List_nil_node Lean_Int))) (fun c1_1_0 :e Lean_Int => (fun c1_1_1 :e (Lean_List Lean_Int) => (Lean_List_cons_node Lean_Int
+    c1_1_0 (r0 c1_1_1)))) a0).
+let a2. let y0. let r0. let a0. assume H: a0 :e (Lean_List Lean_Int).
+exact beta (Lean_List Lean_Int) (fun a0 => (Lean_List_casesOn Lean_Int (Lean_List_cons_node Lean_Int (Lean_Int_ofNat_node (LeanNum 0)) (r0 (Lean_List_nil_node Lean_Int))) (fun c1_1_0 :e Lean_Int =>
+    (fun c1_1_1 :e (Lean_List Lean_Int) => (Lean_List_cons_node Lean_Int c1_1_0 (r0 c1_1_1)))) a0)) a0 H.
+Qed.
+Theorem Lean_Lean_Omega_IntList_set_method1_2_In : forall a2 :e Lean_Int, forall y0 :e Lean_Nat, forall r0 :e (Pi_ ux :e (Lean_List Lean_Int), (Lean_List Lean_Int)),
+    (Lean_Lean_Omega_IntList_set_method1_2 a2 y0 r0) :e (Pi_ a0 :e (Lean_List Lean_Int), (Lean_List Lean_Int)).
+let a2. assume H2: a2 :e Lean_Int. let y0. assume Hy0: y0 :e Lean_Nat. let r0. assume Hr0: r0 :e (Pi_ ux :e (Lean_List Lean_Int), (Lean_List Lean_Int)). exact lam_Pi (Lean_List Lean_Int) (fun a0 =>
+    (Lean_List Lean_Int)) (fun a0 => (Lean_List_casesOn Lean_Int (Lean_List_cons_node Lean_Int (Lean_Int_ofNat_node (LeanNum 0)) (r0 (Lean_List_nil_node Lean_Int))) (fun c1_1_0 :e Lean_Int => (fun
+    c1_1_1 :e (Lean_List Lean_Int) => (Lean_List_cons_node Lean_Int c1_1_0 (r0 c1_1_1)))) a0)) (fun a0 Ha0 => (Lean_List_casesOn_type Lean_Int (fun _ => (Lean_List Lean_Int)) (Lean_List_cons_node
+    Lean_Int (Lean_Int_ofNat_node (LeanNum 0)) (r0 (Lean_List_nil_node Lean_Int))) (Lean_List_cons_typed Lean_Int (Lean_Int_ofNat_node (LeanNum 0)) (Lean_Int_ofNat_typed (LeanNum 0) (LeanNum_In 0
+    nat_0)) (r0 (Lean_List_nil_node Lean_Int)) (ap_Pi (Lean_List Lean_Int) (fun _ => (Lean_List Lean_Int)) r0 (Lean_List_nil_node Lean_Int) Hr0 (Lean_List_nil_typed Lean_Int))) (fun c1_1_0 :e
+    Lean_Int => (fun c1_1_1 :e (Lean_List Lean_Int) => (Lean_List_cons_node Lean_Int c1_1_0 (r0 c1_1_1)))) (lam_Pi Lean_Int (fun c1_1_0 => (Pi_ ux :e (Lean_List Lean_Int), (Lean_List Lean_Int))) (fun
+    c1_1_0 => (fun c1_1_1 :e (Lean_List Lean_Int) => (Lean_List_cons_node Lean_Int c1_1_0 (r0 c1_1_1)))) (fun c1_1_0 Hc1_1_0 => (lam_Pi (Lean_List Lean_Int) (fun c1_1_1 => (Lean_List Lean_Int)) (fun
+    c1_1_1 => (Lean_List_cons_node Lean_Int c1_1_0 (r0 c1_1_1))) (fun c1_1_1 Hc1_1_1 => (Lean_List_cons_typed Lean_Int c1_1_0 Hc1_1_0 (r0 c1_1_1) (ap_Pi (Lean_List Lean_Int) (fun _ => (Lean_List
+    Lean_Int)) r0 c1_1_1 Hr0 Hc1_1_1)))))) a0 Ha0)).
+Qed.
+Definition Lean_Lean_Omega_IntList_set_method1_1 : set -> set -> set := fun a2 y0 => (fun r0 :e (Pi_ ux :e (Lean_List Lean_Int), (Lean_List Lean_Int)) => (Lean_Lean_Omega_IntList_set_method1_2 a2 y0
+    r0)).
+Theorem Lean_Lean_Omega_IntList_set_method1_1_ap : forall a2 y0, forall r0 :e (Pi_ ux :e (Lean_List Lean_Int), (Lean_List Lean_Int)), (Lean_Lean_Omega_IntList_set_method1_1 a2 y0) r0 =
+    (Lean_Lean_Omega_IntList_set_method1_2 a2 y0 r0).
+let a2. let y0. let r0. assume H: r0 :e (Pi_ ux :e (Lean_List Lean_Int), (Lean_List Lean_Int)).
+exact beta (Pi_ ux :e (Lean_List Lean_Int), (Lean_List Lean_Int)) (fun r0 => (Lean_Lean_Omega_IntList_set_method1_2 a2 y0 r0)) r0 H.
+Qed.
+Theorem Lean_Lean_Omega_IntList_set_method1_1_In : forall a2 :e Lean_Int, forall y0 :e Lean_Nat, (Lean_Lean_Omega_IntList_set_method1_1 a2 y0) :e (Pi_ r0 :e (Pi_ ux :e (Lean_List Lean_Int),
+    (Lean_List Lean_Int)), (Pi_ a0 :e (Lean_List Lean_Int), (Lean_List Lean_Int))).
+let a2. assume H2: a2 :e Lean_Int. let y0. assume Hy0: y0 :e Lean_Nat. exact lam_Pi (Pi_ ux :e (Lean_List Lean_Int), (Lean_List Lean_Int)) (fun r0 => (Pi_ a0 :e (Lean_List Lean_Int), (Lean_List
+    Lean_Int))) (fun r0 => (Lean_Lean_Omega_IntList_set_method1_2 a2 y0 r0)) (fun r0 Hr0 => (Lean_Lean_Omega_IntList_set_method1_2_In a2 H2 y0 Hy0 r0 Hr0)).
+Qed.
+Definition Lean_Lean_Omega_IntList_set_method1_0 : set -> set := fun a2 => (fun y0 :e Lean_Nat => (Lean_Lean_Omega_IntList_set_method1_1 a2 y0)).
+Theorem Lean_Lean_Omega_IntList_set_method1_0_ap : forall a2, forall y0 :e Lean_Nat, (Lean_Lean_Omega_IntList_set_method1_0 a2) y0 = (Lean_Lean_Omega_IntList_set_method1_1 a2 y0).
+let a2. let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Lean_Omega_IntList_set_method1_1 a2 y0)) y0 H.
+Qed.
+Theorem Lean_Lean_Omega_IntList_set_method1_0_In : forall a2 :e Lean_Int, (Lean_Lean_Omega_IntList_set_method1_0 a2) :e (Pi_ y0 :e Lean_Nat, (Pi_ r0 :e (Pi_ ux :e (Lean_List Lean_Int), (Lean_List
+    Lean_Int)), (Pi_ a0 :e (Lean_List Lean_Int), (Lean_List Lean_Int)))).
+let a2. assume H2: a2 :e Lean_Int. exact lam_Pi Lean_Nat (fun y0 => (Pi_ r0 :e (Pi_ ux :e (Lean_List Lean_Int), (Lean_List Lean_Int)), (Pi_ a0 :e (Lean_List Lean_Int), (Lean_List Lean_Int)))) (fun y0
+    => (Lean_Lean_Omega_IntList_set_method1_1 a2 y0)) (fun y0 Hy0 => (Lean_Lean_Omega_IntList_set_method1_1_In a2 H2 y0 Hy0)).
+Qed.
+Definition Lean_Lean_Omega_IntList_set : set -> set -> set -> set := fun a0 a1 a2 => (Lean_Nat_rec (Lean_Lean_Omega_IntList_set_method0_0 a2) (Lean_Lean_Omega_IntList_set_method1_0 a2) a1 a0).
+Theorem Lean_Lean_Omega_IntList_set_recIn : forall a2 :e Lean_Int, forall t :e Lean_Nat, Lean_Nat_rec (Lean_Lean_Omega_IntList_set_method0_0 a2) (Lean_Lean_Omega_IntList_set_method1_0 a2) t :e (Pi_
+    ux :e (Lean_List Lean_Int), (Lean_List Lean_Int)).
+let a2. assume H2: a2 :e Lean_Int. let t. assume Ht: t :e Lean_Nat.
+exact Lean_Nat_rec_type (fun _ => (Pi_ ux :e (Lean_List Lean_Int), (Lean_List Lean_Int))) (Lean_Lean_Omega_IntList_set_method0_0 a2) (Lean_Lean_Omega_IntList_set_method0_0_In a2 H2)
+    (Lean_Lean_Omega_IntList_set_method1_0 a2) (Lean_Lean_Omega_IntList_set_method1_0_In a2 H2) t Ht.
+Qed.
+Theorem Lean_Lean_Omega_IntList_set_In : forall a0 :e (Lean_List Lean_Int), forall a1 :e Lean_Nat, forall a2 :e Lean_Int, Lean_Lean_Omega_IntList_set a0 a1 a2 :e (Lean_List Lean_Int).
+let a0. assume H0: a0 :e (Lean_List Lean_Int). let a1. assume H1: a1 :e Lean_Nat. let a2. assume H2: a2 :e Lean_Int. exact (ap_Pi (Lean_List Lean_Int) (fun _ => (Lean_List Lean_Int)) (Lean_Nat_rec
+    (Lean_Lean_Omega_IntList_set_method0_0 a2) (Lean_Lean_Omega_IntList_set_method1_0 a2) a1) a0 (Lean_Lean_Omega_IntList_set_recIn a2 H2 a1 H1) H0).
+Qed.
+Theorem Lean_Lean_Omega_IntList_set_split0 : forall s0 :e (Lean_List Lean_Int), forall s2 :e Lean_Int, (Lean_Lean_Omega_IntList_set s0 Lean_Nat_zero_node s2) = (Lean_List_casesOn Lean_Int
+    (Lean_List_cons_node Lean_Int s2 (Lean_List_nil_node Lean_Int)) (fun c1_1_0 :e Lean_Int => (Sigma (Lean_List Lean_Int) (Lean_List_cons_node Lean_Int s2))) s0).
+let s0. assume H_s0: s0 :e (Lean_List Lean_Int). let s2. assume H_s2: s2 :e Lean_Int.
+prove ((Lean_Nat_rec (Lean_Lean_Omega_IntList_set_method0_0 s2) (Lean_Lean_Omega_IntList_set_method1_0 s2) Lean_Nat_zero_node) s0) = (Lean_List_casesOn Lean_Int (Lean_List_cons_node Lean_Int s2
+    (Lean_List_nil_node Lean_Int)) (fun c1_1_0 :e Lean_Int => (Sigma (Lean_List Lean_Int) (Lean_List_cons_node Lean_Int s2))) s0).
+rewrite Lean_Nat_iota0 (Lean_Lean_Omega_IntList_set_method0_0 s2) (Lean_Lean_Omega_IntList_set_method1_0 s2).
+rewrite Lean_Lean_Omega_IntList_set_method0_0_ap s2 s0 H_s0.
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_IntList_set_split1 : forall s0 :e (Lean_List Lean_Int), forall t0 :e Lean_Nat, forall s2 :e Lean_Int, (Lean_Lean_Omega_IntList_set s0 (Lean_Nat_succ_node t0) s2) =
+    (Lean_List_casesOn Lean_Int (Lean_List_cons_node Lean_Int (Lean_Int_ofNat_node (LeanNum 0)) (Lean_Lean_Omega_IntList_set (Lean_List_nil_node Lean_Int) t0 s2)) (fun c1_1_0 :e Lean_Int => (fun
+    c1_1_1 :e (Lean_List Lean_Int) => (Lean_List_cons_node Lean_Int c1_1_0 (Lean_Lean_Omega_IntList_set c1_1_1 t0 s2)))) s0).
+let s0. assume H_s0: s0 :e (Lean_List Lean_Int). let t0. assume H_t0: t0 :e Lean_Nat. let s2. assume H_s2: s2 :e Lean_Int.
+prove ((Lean_Nat_rec (Lean_Lean_Omega_IntList_set_method0_0 s2) (Lean_Lean_Omega_IntList_set_method1_0 s2) (Lean_Nat_succ_node t0)) s0) = (Lean_List_casesOn Lean_Int (Lean_List_cons_node Lean_Int
+    (Lean_Int_ofNat_node (LeanNum 0)) ((Lean_Nat_rec (Lean_Lean_Omega_IntList_set_method0_0 s2) (Lean_Lean_Omega_IntList_set_method1_0 s2) t0) (Lean_List_nil_node Lean_Int))) (fun c1_1_0 :e Lean_Int
+    => (fun c1_1_1 :e (Lean_List Lean_Int) => (Lean_List_cons_node Lean_Int c1_1_0 ((Lean_Nat_rec (Lean_Lean_Omega_IntList_set_method0_0 s2) (Lean_Lean_Omega_IntList_set_method1_0 s2) t0) c1_1_1))))
+    s0).
+rewrite Lean_Nat_iota1 (Lean_Lean_Omega_IntList_set_method0_0 s2) (Lean_Lean_Omega_IntList_set_method1_0 s2) t0 H_t0.
+rewrite Lean_Lean_Omega_IntList_set_method1_0_ap s2 t0 H_t0.
+rewrite Lean_Lean_Omega_IntList_set_method1_1_ap s2 t0 (Lean_Nat_rec (Lean_Lean_Omega_IntList_set_method0_0 s2) (Lean_Lean_Omega_IntList_set_method1_0 s2) t0) (Lean_Lean_Omega_IntList_set_recIn s2
+    H_s2 t0 H_t0).
+rewrite Lean_Lean_Omega_IntList_set_method1_2_ap s2 t0 (Lean_Nat_rec (Lean_Lean_Omega_IntList_set_method0_0 s2) (Lean_Lean_Omega_IntList_set_method1_0 s2) t0) s0 H_s0.
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_IntList_set_eq_1 : forall v_y :e Lean_Int, (Lean_Lean_Omega_IntList_set (Lean_List_nil_node Lean_Int) (LeanNum 0) v_y) = (Lean_List_cons_node Lean_Int v_y (Lean_List_nil_node
+    Lean_Int)).
+let v_y. assume H_v_y: v_y :e Lean_Int.
+apply LeanNum_0_at (fun zpat => (Lean_Lean_Omega_IntList_set (Lean_List_nil_node Lean_Int) zpat v_y)) (Lean_List_cons_node Lean_Int v_y (Lean_List_nil_node Lean_Int)).
+rewrite Lean_Lean_Omega_IntList_set_split0 (Lean_List_nil_node Lean_Int) (Lean_List_nil_typed Lean_Int) v_y H_v_y.
+rewrite Lean_List_casesOn_iota0 Lean_Int (Lean_List_cons_node Lean_Int v_y (Lean_List_nil_node Lean_Int)) (fun c1_1_0 :e Lean_Int => (Sigma (Lean_List Lean_Int) (Lean_List_cons_node Lean_Int v_y))).
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_IntList_set_eq_2 : forall v_y :e Lean_Int, forall v_i_2 :e Lean_Nat, (Lean_Lean_Omega_IntList_set (Lean_List_nil_node Lean_Int) (Lean_Nat_succ_node v_i_2) v_y) =
+    (Lean_List_cons_node Lean_Int (Lean_Int_ofNat_node (LeanNum 0)) (Lean_Lean_Omega_IntList_set (Lean_List_nil_node Lean_Int) v_i_2 v_y)).
+let v_y. assume H_v_y: v_y :e Lean_Int. let v_i_2. assume H_v_i_2: v_i_2 :e Lean_Nat.
+rewrite Lean_Lean_Omega_IntList_set_split1 (Lean_List_nil_node Lean_Int) (Lean_List_nil_typed Lean_Int) v_i_2 H_v_i_2 v_y H_v_y.
+rewrite Lean_List_casesOn_iota0 Lean_Int (Lean_List_cons_node Lean_Int (Lean_Int_ofNat_node (LeanNum 0)) (Lean_Lean_Omega_IntList_set (Lean_List_nil_node Lean_Int) v_i_2 v_y)) (fun c1_1_0 :e Lean_Int
+    => (fun c1_1_1 :e (Lean_List Lean_Int) => (Lean_List_cons_node Lean_Int c1_1_0 (Lean_Lean_Omega_IntList_set c1_1_1 v_i_2 v_y)))).
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_IntList_set_eq_3 : forall v_y :e Lean_Int, forall v_head :e Lean_Int, forall v_xs_2 :e (Lean_List Lean_Int), (Lean_Lean_Omega_IntList_set (Lean_List_cons_node Lean_Int v_head
+    v_xs_2) (LeanNum 0) v_y) = (Lean_List_cons_node Lean_Int v_y v_xs_2).
+let v_y. assume H_v_y: v_y :e Lean_Int. let v_head. assume H_v_head: v_head :e Lean_Int. let v_xs_2. assume H_v_xs_2: v_xs_2 :e (Lean_List Lean_Int).
+apply LeanNum_0_at (fun zpat => (Lean_Lean_Omega_IntList_set (Lean_List_cons_node Lean_Int v_head v_xs_2) zpat v_y)) (Lean_List_cons_node Lean_Int v_y v_xs_2).
+rewrite Lean_Lean_Omega_IntList_set_split0 (Lean_List_cons_node Lean_Int v_head v_xs_2) (Lean_List_cons_typed Lean_Int v_head H_v_head v_xs_2 H_v_xs_2) v_y H_v_y.
+rewrite Lean_List_casesOn_iota1 Lean_Int (Lean_List_cons_node Lean_Int v_y (Lean_List_nil_node Lean_Int)) (fun c1_1_0 :e Lean_Int => (Sigma (Lean_List Lean_Int) (Lean_List_cons_node Lean_Int v_y)))
+    v_head H_v_head v_xs_2 H_v_xs_2.
+rewrite (eq_i_tra ((fun c1_1_0 :e Lean_Int => (Sigma (Lean_List Lean_Int) (Lean_List_cons_node Lean_Int v_y))) v_head) (Sigma (Lean_List Lean_Int) (Lean_List_cons_node Lean_Int v_y)) (Sigma
+    (Lean_List Lean_Int) (Lean_List_cons_node Lean_Int v_y)) (beta Lean_Int (fun c1_1_0 => (Sigma (Lean_List Lean_Int) (Lean_List_cons_node Lean_Int v_y))) v_head H_v_head) (Lean_eq_refl (Sigma
+    (Lean_List Lean_Int) (Lean_List_cons_node Lean_Int v_y)))).
+rewrite (eq_i_tra ((Sigma (Lean_List Lean_Int) (Lean_List_cons_node Lean_Int v_y)) v_xs_2) (Lean_List_cons_node Lean_Int v_y v_xs_2) (Lean_List_cons_node Lean_Int v_y v_xs_2) (beta (Lean_List
+    Lean_Int) (Lean_List_cons_node Lean_Int v_y) v_xs_2 H_v_xs_2) (Lean_eq_refl (Lean_List_cons_node Lean_Int v_y v_xs_2))).
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_IntList_set_eq_4 : forall v_y :e Lean_Int, forall v_x :e Lean_Int, forall v_xs_2 :e (Lean_List Lean_Int), forall v_i_2 :e Lean_Nat, (Lean_Lean_Omega_IntList_set
+    (Lean_List_cons_node Lean_Int v_x v_xs_2) (Lean_Nat_succ_node v_i_2) v_y) = (Lean_List_cons_node Lean_Int v_x (Lean_Lean_Omega_IntList_set v_xs_2 v_i_2 v_y)).
+let v_y. assume H_v_y: v_y :e Lean_Int. let v_x. assume H_v_x: v_x :e Lean_Int. let v_xs_2. assume H_v_xs_2: v_xs_2 :e (Lean_List Lean_Int). let v_i_2. assume H_v_i_2: v_i_2 :e Lean_Nat.
+rewrite Lean_Lean_Omega_IntList_set_split1 (Lean_List_cons_node Lean_Int v_x v_xs_2) (Lean_List_cons_typed Lean_Int v_x H_v_x v_xs_2 H_v_xs_2) v_i_2 H_v_i_2 v_y H_v_y.
+rewrite Lean_List_casesOn_iota1 Lean_Int (Lean_List_cons_node Lean_Int (Lean_Int_ofNat_node (LeanNum 0)) (Lean_Lean_Omega_IntList_set (Lean_List_nil_node Lean_Int) v_i_2 v_y)) (fun c1_1_0 :e Lean_Int
+    => (fun c1_1_1 :e (Lean_List Lean_Int) => (Lean_List_cons_node Lean_Int c1_1_0 (Lean_Lean_Omega_IntList_set c1_1_1 v_i_2 v_y)))) v_x H_v_x v_xs_2 H_v_xs_2.
+rewrite (eq_i_tra ((fun c1_1_0 :e Lean_Int => (fun c1_1_1 :e (Lean_List Lean_Int) => (Lean_List_cons_node Lean_Int c1_1_0 (Lean_Lean_Omega_IntList_set c1_1_1 v_i_2 v_y)))) v_x) (fun c1_1_1 :e
+    (Lean_List Lean_Int) => (Lean_List_cons_node Lean_Int v_x (Lean_Lean_Omega_IntList_set c1_1_1 v_i_2 v_y))) (fun c1_1_1 :e (Lean_List Lean_Int) => (Lean_List_cons_node Lean_Int v_x
+    (Lean_Lean_Omega_IntList_set c1_1_1 v_i_2 v_y))) (beta Lean_Int (fun c1_1_0 => (fun c1_1_1 :e (Lean_List Lean_Int) => (Lean_List_cons_node Lean_Int c1_1_0 (Lean_Lean_Omega_IntList_set c1_1_1
+    v_i_2 v_y)))) v_x H_v_x) (Lean_eq_refl (fun c1_1_1 :e (Lean_List Lean_Int) => (Lean_List_cons_node Lean_Int v_x (Lean_Lean_Omega_IntList_set c1_1_1 v_i_2 v_y))))).
+rewrite (eq_i_tra ((fun c1_1_1 :e (Lean_List Lean_Int) => (Lean_List_cons_node Lean_Int v_x (Lean_Lean_Omega_IntList_set c1_1_1 v_i_2 v_y))) v_xs_2) (Lean_List_cons_node Lean_Int v_x
+    (Lean_Lean_Omega_IntList_set v_xs_2 v_i_2 v_y)) (Lean_List_cons_node Lean_Int v_x (Lean_Lean_Omega_IntList_set v_xs_2 v_i_2 v_y)) (beta (Lean_List Lean_Int) (fun c1_1_1 => (Lean_List_cons_node
+    Lean_Int v_x (Lean_Lean_Omega_IntList_set c1_1_1 v_i_2 v_y))) v_xs_2 H_v_xs_2) (Lean_eq_refl (Lean_List_cons_node Lean_Int v_x (Lean_Lean_Omega_IntList_set v_xs_2 v_i_2 v_y)))).
+reflexivity.
+Qed.
+
+(** Lean.Omega.Coeffs.ofList, from its equation theorem **)
+Definition Lean_Lean_Omega_Coeffs_ofList : set -> set := fun a0 => a0.
+Theorem Lean_Lean_Omega_Coeffs_ofList_In : forall a0 :e (Lean_List Lean_Int), Lean_Lean_Omega_Coeffs_ofList a0 :e (Lean_List Lean_Int).
+let a0. assume H0: a0 :e (Lean_List Lean_Int). exact H0.
+Qed.
+Theorem Lean_Lean_Omega_Coeffs_ofList_eq_1 : forall v_xs :e (Lean_List Lean_Int), (Lean_Lean_Omega_Coeffs_ofList v_xs) = v_xs.
+let v_xs. assume H_v_xs: v_xs :e (Lean_List Lean_Int).
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_Coeffs_ofList_unfold : forall a0, Lean_Lean_Omega_Coeffs_ofList a0 = a0.
+let a0. reflexivity.
+Qed.
+
+(** Lean.Omega.Coeffs.get, from its equation theorem **)
+Definition Lean_Lean_Omega_Coeffs_get : set -> set -> set := fun a0 a1 => (Lean_Lean_Omega_IntList_get a0 a1).
+Theorem Lean_Lean_Omega_Coeffs_get_In : forall a0 :e (Lean_List Lean_Int), forall a1 :e Lean_Nat, Lean_Lean_Omega_Coeffs_get a0 a1 :e Lean_Int.
+let a0. assume H0: a0 :e (Lean_List Lean_Int). let a1. assume H1: a1 :e Lean_Nat. exact (Lean_Lean_Omega_IntList_get_In a0 H0 a1 H1).
+Qed.
+Theorem Lean_Lean_Omega_Coeffs_get_eq_1 : forall v_xs :e (Lean_List Lean_Int), forall v_i :e Lean_Nat, (Lean_Lean_Omega_Coeffs_get v_xs v_i) = (Lean_Lean_Omega_IntList_get v_xs v_i).
+let v_xs. assume H_v_xs: v_xs :e (Lean_List Lean_Int). let v_i. assume H_v_i: v_i :e Lean_Nat.
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_Coeffs_get_unfold : forall a0 a1, Lean_Lean_Omega_Coeffs_get a0 a1 = (Lean_Lean_Omega_IntList_get a0 a1).
+let a0 a1. reflexivity.
+Qed.
+
+(** Lean.Omega.Coeffs.set, from its equation theorem **)
+Definition Lean_Lean_Omega_Coeffs_set : set -> set -> set -> set := fun a0 a1 a2 => (Lean_Lean_Omega_IntList_set a0 a1 a2).
+Theorem Lean_Lean_Omega_Coeffs_set_In : forall a0 :e (Lean_List Lean_Int), forall a1 :e Lean_Nat, forall a2 :e Lean_Int, Lean_Lean_Omega_Coeffs_set a0 a1 a2 :e (Lean_List Lean_Int).
+let a0. assume H0: a0 :e (Lean_List Lean_Int). let a1. assume H1: a1 :e Lean_Nat. let a2. assume H2: a2 :e Lean_Int. exact (Lean_Lean_Omega_IntList_set_In a0 H0 a1 H1 a2 H2).
+Qed.
+Theorem Lean_Lean_Omega_Coeffs_set_eq_1 : forall v_xs :e (Lean_List Lean_Int), forall v_i :e Lean_Nat, forall v_y :e Lean_Int, (Lean_Lean_Omega_Coeffs_set v_xs v_i v_y) = (Lean_Lean_Omega_IntList_set
+    v_xs v_i v_y).
+let v_xs. assume H_v_xs: v_xs :e (Lean_List Lean_Int). let v_i. assume H_v_i: v_i :e Lean_Nat. let v_y. assume H_v_y: v_y :e Lean_Int.
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_Coeffs_set_unfold : forall a0 a1 a2, Lean_Lean_Omega_Coeffs_set a0 a1 a2 = (Lean_Lean_Omega_IntList_set a0 a1 a2).
+let a0 a1 a2. reflexivity.
+Qed.
+
+(** Lean.Omega.LinearCombo.coordinate, from its equation theorem **)
+Definition Lean_Lean_Omega_LinearCombo_coordinate : set -> set := fun a0 => (Lean_Lean_Omega_LinearCombo_mk_node (Lean_Int_ofNat_node (LeanNum 0)) (Lean_Lean_Omega_Coeffs_set (Lean_List_nil_node
+    Lean_Int) a0 (Lean_Int_ofNat_node (LeanNum 1)))).
+Theorem Lean_Lean_Omega_LinearCombo_coordinate_In : forall a0 :e Lean_Nat, Lean_Lean_Omega_LinearCombo_coordinate a0 :e Lean_Lean_Omega_LinearCombo.
+let a0. assume H0: a0 :e Lean_Nat. exact (Lean_Lean_Omega_LinearCombo_mk_typed (Lean_Int_ofNat_node (LeanNum 0)) (Lean_Int_ofNat_typed (LeanNum 0) (LeanNum_In 0 nat_0)) (Lean_Lean_Omega_Coeffs_set
+    (Lean_List_nil_node Lean_Int) a0 (Lean_Int_ofNat_node (LeanNum 1))) (Lean_Lean_Omega_Coeffs_set_In (Lean_List_nil_node Lean_Int) (Lean_List_nil_typed Lean_Int) a0 H0 (Lean_Int_ofNat_node (LeanNum
+    1)) (Lean_Int_ofNat_typed (LeanNum 1) (LeanNum_In 1 (nat_ordsucc 0 nat_0))))).
+Qed.
+Theorem Lean_Lean_Omega_LinearCombo_coordinate_eq_1 : forall v_i :e Lean_Nat, (Lean_Lean_Omega_LinearCombo_coordinate v_i) = (Lean_Lean_Omega_LinearCombo_mk_node (Lean_Int_ofNat_node (LeanNum 0))
+    (Lean_Lean_Omega_Coeffs_set (Lean_List_nil_node Lean_Int) v_i (Lean_Int_ofNat_node (LeanNum 1)))).
+let v_i. assume H_v_i: v_i :e Lean_Nat.
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_LinearCombo_coordinate_unfold : forall a0, Lean_Lean_Omega_LinearCombo_coordinate a0 = (Lean_Lean_Omega_LinearCombo_mk_node (Lean_Int_ofNat_node (LeanNum 0))
+    (Lean_Lean_Omega_Coeffs_set (Lean_List_nil_node Lean_Int) a0 (Lean_Int_ofNat_node (LeanNum 1)))).
+let a0. reflexivity.
+Qed.
+
+(** instDecidableAnd, from its equation theorems, split at argument 2 **)
+Definition Lean_instDecidableAnd_method0_0 : set -> set -> set -> set := fun a0 a1 a3 => (fun y0 :e (Pi_ ux :e a0, Lean_False_Prop) => (Lean_Decidable_isFalse_node (Lean_And_Prop a0 a1) 0)).
+Theorem Lean_instDecidableAnd_method0_0_ap : forall a0 a1 a3, forall y0 :e (Pi_ ux :e a0, Lean_False_Prop), (Lean_instDecidableAnd_method0_0 a0 a1 a3) y0 = (Lean_Decidable_isFalse_node (Lean_And_Prop
+    a0 a1) 0).
+let a0. let a1. let a3. let y0. assume H: y0 :e (Pi_ ux :e a0, Lean_False_Prop).
+exact beta (Pi_ ux :e a0, Lean_False_Prop) (fun y0 => (Lean_Decidable_isFalse_node (Lean_And_Prop a0 a1) 0)) y0 H.
+Qed.
+Theorem Lean_instDecidableAnd_method0_0_In : forall a0 :e LeanProp, forall a1 :e LeanProp, forall a3 :e (Lean_Decidable a1), (Lean_instDecidableAnd_method0_0 a0 a1 a3) :e (Pi_ y0 :e (Pi_ ux :e a0,
+    Lean_False_Prop), (Lean_Decidable (Lean_And_Prop a0 a1))).
+let a0. assume H0: a0 :e LeanProp. let a1. assume H1: a1 :e LeanProp. let a3. assume H3: a3 :e (Lean_Decidable a1). exact lam_Pi (Pi_ ux :e a0, Lean_False_Prop) (fun y0 => (Lean_Decidable
+    (Lean_And_Prop a0 a1))) (fun y0 => (Lean_Decidable_isFalse_node (Lean_And_Prop a0 a1) 0)) (fun y0 Hy0 => (Lean_Decidable_isFalse_typed (Lean_And_Prop a0 a1) 0 (LeanAnd_refute_left a0 H0 a1 H1 y0
+    Hy0))).
+Qed.
+Definition Lean_instDecidableAnd_method1_0 : set -> set -> set -> set := fun a0 a1 a3 => (fun y0 :e a0 => (Lean_Decidable_rec a1 (fun c1_0_0 :e (Pi_ ux :e a1, Lean_False_Prop) =>
+    (Lean_Decidable_isFalse_node (Lean_And_Prop a0 a1) 0)) (fun c1_1_0 :e a1 => (Lean_Decidable_isTrue_node (Lean_And_Prop a0 a1) 0)) a3)).
+Theorem Lean_instDecidableAnd_method1_0_ap : forall a0 a1 a3, forall y0 :e a0, (Lean_instDecidableAnd_method1_0 a0 a1 a3) y0 = (Lean_Decidable_rec a1 (fun c1_0_0 :e (Pi_ ux :e a1, Lean_False_Prop) =>
+    (Lean_Decidable_isFalse_node (Lean_And_Prop a0 a1) 0)) (fun c1_1_0 :e a1 => (Lean_Decidable_isTrue_node (Lean_And_Prop a0 a1) 0)) a3).
+let a0. let a1. let a3. let y0. assume H: y0 :e a0.
+exact beta a0 (fun y0 => (Lean_Decidable_rec a1 (fun c1_0_0 :e (Pi_ ux :e a1, Lean_False_Prop) => (Lean_Decidable_isFalse_node (Lean_And_Prop a0 a1) 0)) (fun c1_1_0 :e a1 =>
+    (Lean_Decidable_isTrue_node (Lean_And_Prop a0 a1) 0)) a3)) y0 H.
+Qed.
+Theorem Lean_instDecidableAnd_method1_0_In : forall a0 :e LeanProp, forall a1 :e LeanProp, forall a3 :e (Lean_Decidable a1), (Lean_instDecidableAnd_method1_0 a0 a1 a3) :e (Pi_ y0 :e a0,
+    (Lean_Decidable (Lean_And_Prop a0 a1))).
+let a0. assume H0: a0 :e LeanProp. let a1. assume H1: a1 :e LeanProp. let a3. assume H3: a3 :e (Lean_Decidable a1). exact lam_Pi a0 (fun y0 => (Lean_Decidable (Lean_And_Prop a0 a1))) (fun y0 =>
+    (Lean_Decidable_rec a1 (fun c1_0_0 :e (Pi_ ux :e a1, Lean_False_Prop) => (Lean_Decidable_isFalse_node (Lean_And_Prop a0 a1) 0)) (fun c1_1_0 :e a1 => (Lean_Decidable_isTrue_node (Lean_And_Prop a0
+    a1) 0)) a3)) (fun y0 Hy0 => (Lean_Decidable_rec_type a1 (fun _ => (Lean_Decidable (Lean_And_Prop a0 a1))) (fun c1_0_0 :e (Pi_ ux :e a1, Lean_False_Prop) => (Lean_Decidable_isFalse_node
+    (Lean_And_Prop a0 a1) 0)) (lam_Pi (Pi_ ux :e a1, Lean_False_Prop) (fun c1_0_0 => (Lean_Decidable (Lean_And_Prop a0 a1))) (fun c1_0_0 => (Lean_Decidable_isFalse_node (Lean_And_Prop a0 a1) 0)) (fun
+    c1_0_0 Hc1_0_0 => (Lean_Decidable_isFalse_typed (Lean_And_Prop a0 a1) 0 (LeanAnd_refute_right a0 H0 a1 H1 c1_0_0 Hc1_0_0)))) (fun c1_1_0 :e a1 => (Lean_Decidable_isTrue_node (Lean_And_Prop a0 a1)
+    0)) (lam_Pi a1 (fun c1_1_0 => (Lean_Decidable (Lean_And_Prop a0 a1))) (fun c1_1_0 => (Lean_Decidable_isTrue_node (Lean_And_Prop a0 a1) 0)) (fun c1_1_0 Hc1_1_0 => (Lean_Decidable_isTrue_typed
+    (Lean_And_Prop a0 a1) 0 (Lean_And_intro_proof_ok a0 a1 0 (Lean_prop_0_of a0 H0 y0 Hy0) 0 (Lean_prop_0_of a1 H1 c1_1_0 Hc1_1_0))))) a3 H3)).
+Qed.
+Definition Lean_instDecidableAnd : set -> set -> set -> set -> set := fun a0 a1 a2 a3 => Lean_Decidable_rec a0 (Lean_instDecidableAnd_method0_0 a0 a1 a3) (Lean_instDecidableAnd_method1_0 a0 a1 a3) a2.
+Theorem Lean_instDecidableAnd_In : forall a0 :e LeanProp, forall a1 :e LeanProp, forall a2 :e (Lean_Decidable a0), forall a3 :e (Lean_Decidable a1), Lean_instDecidableAnd a0 a1 a2 a3 :e
+    (Lean_Decidable (Lean_And_Prop a0 a1)).
+let a0. assume H0: a0 :e LeanProp. let a1. assume H1: a1 :e LeanProp. let a2. assume H2: a2 :e (Lean_Decidable a0). let a3. assume H3: a3 :e (Lean_Decidable a1). exact Lean_Decidable_rec_type a0 (fun
+    _ => (Lean_Decidable (Lean_And_Prop a0 a1))) (Lean_instDecidableAnd_method0_0 a0 a1 a3) (Lean_instDecidableAnd_method0_0_In a0 H0 a1 H1 a3 H3) (Lean_instDecidableAnd_method1_0 a0 a1 a3)
+    (Lean_instDecidableAnd_method1_0_In a0 H0 a1 H1 a3 H3) a2 H2.
+Qed.
+Theorem Lean_instDecidableAnd_split0 : forall s0 :e LeanProp, forall s1 :e LeanProp, forall t0 :e (Pi_ ux :e s0, Lean_False_Prop), forall s3 :e (Lean_Decidable s1), (Lean_instDecidableAnd s0 s1
+    (Lean_Decidable_isFalse_node s0 t0) s3) = (Lean_Decidable_isFalse_node (Lean_And_Prop s0 s1) 0).
+let s0. assume H_s0: s0 :e LeanProp. let s1. assume H_s1: s1 :e LeanProp. let t0. assume H_t0: t0 :e (Pi_ ux :e s0, Lean_False_Prop). let s3. assume H_s3: s3 :e (Lean_Decidable s1).
+prove (Lean_Decidable_rec s0 (Lean_instDecidableAnd_method0_0 s0 s1 s3) (Lean_instDecidableAnd_method1_0 s0 s1 s3) (Lean_Decidable_isFalse_node s0 t0)) = (Lean_Decidable_isFalse_node (Lean_And_Prop
+    s0 s1) 0).
+rewrite Lean_Decidable_iota0 s0 (Lean_instDecidableAnd_method0_0 s0 s1 s3) (Lean_instDecidableAnd_method1_0 s0 s1 s3) t0 H_t0.
+rewrite Lean_instDecidableAnd_method0_0_ap s0 s1 s3 t0 H_t0.
+reflexivity.
+Qed.
+Theorem Lean_instDecidableAnd_split1 : forall s0 :e LeanProp, forall s1 :e LeanProp, forall t0 :e s0, forall s3 :e (Lean_Decidable s1), (Lean_instDecidableAnd s0 s1 (Lean_Decidable_isTrue_node s0 t0)
+    s3) = (Lean_Decidable_rec s1 (fun c1_0_0 :e (Pi_ ux :e s1, Lean_False_Prop) => (Lean_Decidable_isFalse_node (Lean_And_Prop s0 s1) 0)) (fun c1_1_0 :e s1 => (Lean_Decidable_isTrue_node
+    (Lean_And_Prop s0 s1) 0)) s3).
+let s0. assume H_s0: s0 :e LeanProp. let s1. assume H_s1: s1 :e LeanProp. let t0. assume H_t0: t0 :e s0. let s3. assume H_s3: s3 :e (Lean_Decidable s1).
+prove (Lean_Decidable_rec s0 (Lean_instDecidableAnd_method0_0 s0 s1 s3) (Lean_instDecidableAnd_method1_0 s0 s1 s3) (Lean_Decidable_isTrue_node s0 t0)) = (Lean_Decidable_rec s1 (fun c1_0_0 :e (Pi_ ux
+    :e s1, Lean_False_Prop) => (Lean_Decidable_isFalse_node (Lean_And_Prop s0 s1) 0)) (fun c1_1_0 :e s1 => (Lean_Decidable_isTrue_node (Lean_And_Prop s0 s1) 0)) s3).
+rewrite Lean_Decidable_iota1 s0 (Lean_instDecidableAnd_method0_0 s0 s1 s3) (Lean_instDecidableAnd_method1_0 s0 s1 s3) t0 H_t0.
+rewrite Lean_instDecidableAnd_method1_0_ap s0 s1 s3 t0 H_t0.
+reflexivity.
+Qed.
+Theorem Lean_instDecidableAnd_eq_1 : forall v_p :e LeanProp, forall v_q :e LeanProp, (0 :e v_p) -> (0 :e v_q) -> (Lean_instDecidableAnd v_p v_q (Lean_Decidable_isTrue_node v_p 0)
+    (Lean_Decidable_isTrue_node v_q 0)) = (Lean_Decidable_isTrue_node (Lean_And_Prop v_p v_q) 0).
+let v_p. assume H_v_p: v_p :e LeanProp. let v_q. assume H_v_q: v_q :e LeanProp. assume v_hq. assume v_hq_1.
+rewrite Lean_instDecidableAnd_split1 v_p H_v_p v_q H_v_q 0 v_hq (Lean_Decidable_isTrue_node v_q 0) (Lean_Decidable_isTrue_typed v_q 0 v_hq_1).
+rewrite Lean_Decidable_iota1 v_q (fun c1_0_0 :e (Pi_ ux :e v_q, Lean_False_Prop) => (Lean_Decidable_isFalse_node (Lean_And_Prop v_p v_q) 0)) (fun c1_1_0 :e v_q => (Lean_Decidable_isTrue_node
+    (Lean_And_Prop v_p v_q) 0)) 0 v_hq_1.
+rewrite (eq_i_tra ((fun c1_1_0 :e v_q => (Lean_Decidable_isTrue_node (Lean_And_Prop v_p v_q) 0)) 0) (Lean_Decidable_isTrue_node (Lean_And_Prop v_p v_q) 0) (Lean_Decidable_isTrue_node (Lean_And_Prop
+    v_p v_q) 0) (beta v_q (fun c1_1_0 => (Lean_Decidable_isTrue_node (Lean_And_Prop v_p v_q) 0)) 0 v_hq_1) (Lean_eq_refl (Lean_Decidable_isTrue_node (Lean_And_Prop v_p v_q) 0))).
+reflexivity.
+Qed.
+Theorem Lean_instDecidableAnd_eq_2 : forall v_p :e LeanProp, forall v_q :e LeanProp, (0 :e v_p) -> ((0 :e v_q) -> False) -> (Lean_instDecidableAnd v_p v_q (Lean_Decidable_isTrue_node v_p 0)
+    (Lean_Decidable_isFalse_node v_q 0)) = (Lean_Decidable_isFalse_node (Lean_And_Prop v_p v_q) 0).
+let v_p. assume H_v_p: v_p :e LeanProp. let v_q. assume H_v_q: v_q :e LeanProp. assume v_hq. assume v_hq_1.
+rewrite Lean_instDecidableAnd_split1 v_p H_v_p v_q H_v_q 0 v_hq (Lean_Decidable_isFalse_node v_q 0) (Lean_Decidable_isFalse_typed v_q 0 (Pi_0_In v_q (fun _ => Lean_False_Prop) (fun bridge_x_0
+    bridge_h_0 => (FalseE (v_hq_1 (Lean_prop_0_of v_q H_v_q bridge_x_0 bridge_h_0)) (0 :e Lean_False_Prop))))).
+rewrite Lean_Decidable_iota0 v_q (fun c1_0_0 :e (Pi_ ux :e v_q, Lean_False_Prop) => (Lean_Decidable_isFalse_node (Lean_And_Prop v_p v_q) 0)) (fun c1_1_0 :e v_q => (Lean_Decidable_isTrue_node
+    (Lean_And_Prop v_p v_q) 0)) 0 (Pi_0_In v_q (fun _ => Lean_False_Prop) (fun bridge_x_0 bridge_h_0 => (FalseE (v_hq_1 (Lean_prop_0_of v_q H_v_q bridge_x_0 bridge_h_0)) (0 :e Lean_False_Prop)))).
+rewrite (eq_i_tra ((fun c1_0_0 :e (Pi_ ux :e v_q, Lean_False_Prop) => (Lean_Decidable_isFalse_node (Lean_And_Prop v_p v_q) 0)) 0) (Lean_Decidable_isFalse_node (Lean_And_Prop v_p v_q) 0)
+    (Lean_Decidable_isFalse_node (Lean_And_Prop v_p v_q) 0) (beta (Pi_ ux :e v_q, Lean_False_Prop) (fun c1_0_0 => (Lean_Decidable_isFalse_node (Lean_And_Prop v_p v_q) 0)) 0 (Pi_0_In v_q (fun _ =>
+    Lean_False_Prop) (fun bridge_x_0 bridge_h_0 => (FalseE (v_hq_1 (Lean_prop_0_of v_q H_v_q bridge_x_0 bridge_h_0)) (0 :e Lean_False_Prop))))) (Lean_eq_refl (Lean_Decidable_isFalse_node
+    (Lean_And_Prop v_p v_q) 0))).
+reflexivity.
+Qed.
+Theorem Lean_instDecidableAnd_eq_3 : forall v_p :e LeanProp, forall v_q :e LeanProp, forall v_dq :e (Lean_Decidable v_q), ((0 :e v_p) -> False) -> (Lean_instDecidableAnd v_p v_q
+    (Lean_Decidable_isFalse_node v_p 0) v_dq) = (Lean_Decidable_isFalse_node (Lean_And_Prop v_p v_q) 0).
+let v_p. assume H_v_p: v_p :e LeanProp. let v_q. assume H_v_q: v_q :e LeanProp. let v_dq. assume H_v_dq: v_dq :e (Lean_Decidable v_q). assume v_hq.
+rewrite Lean_instDecidableAnd_split0 v_p H_v_p v_q H_v_q 0 (Pi_0_In v_p (fun _ => Lean_False_Prop) (fun bridge_x_0 bridge_h_0 => (FalseE (v_hq (Lean_prop_0_of v_p H_v_p bridge_x_0 bridge_h_0)) (0 :e
+    Lean_False_Prop)))) v_dq H_v_dq.
+reflexivity.
+Qed.
+
+(** Lean.Omega.Constraint.trivial, from its equation theorem **)
+Definition Lean_Lean_Omega_Constraint_trivial : set := (Lean_Lean_Omega_Constraint_mk_node (Lean_Option_none_node Lean_Int) (Lean_Option_none_node Lean_Int)).
+Theorem Lean_Lean_Omega_Constraint_trivial_In : Lean_Lean_Omega_Constraint_trivial :e Lean_Lean_Omega_Constraint.
+exact (Lean_Lean_Omega_Constraint_mk_typed (Lean_Option_none_node Lean_Int) (Lean_Option_none_typed Lean_Int) (Lean_Option_none_node Lean_Int) (Lean_Option_none_typed Lean_Int)).
+Qed.
+Theorem Lean_Lean_Omega_Constraint_trivial_eq_1 : Lean_Lean_Omega_Constraint_trivial = (Lean_Lean_Omega_Constraint_mk_node (Lean_Option_none_node Lean_Int) (Lean_Option_none_node Lean_Int)).
+
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_Constraint_trivial_unfold : Lean_Lean_Omega_Constraint_trivial = (Lean_Lean_Omega_Constraint_mk_node (Lean_Option_none_node Lean_Int) (Lean_Option_none_node Lean_Int)).
+reflexivity.
+Qed.
+
+(** instDecidableNot, from its equation theorems, split at argument 1 **)
+Definition Lean_instDecidableNot_method0_0 : set -> set := fun a0 => (fun y0 :e (Pi_ ux :e a0, Lean_False_Prop) => (Lean_Decidable_isTrue_node (Pi_ ux :e a0, Lean_False_Prop) 0)).
+Theorem Lean_instDecidableNot_method0_0_ap : forall a0, forall y0 :e (Pi_ ux :e a0, Lean_False_Prop), (Lean_instDecidableNot_method0_0 a0) y0 = (Lean_Decidable_isTrue_node (Pi_ ux :e a0,
+    Lean_False_Prop) 0).
+let a0. let y0. assume H: y0 :e (Pi_ ux :e a0, Lean_False_Prop).
+exact beta (Pi_ ux :e a0, Lean_False_Prop) (fun y0 => (Lean_Decidable_isTrue_node (Pi_ ux :e a0, Lean_False_Prop) 0)) y0 H.
+Qed.
+Theorem Lean_instDecidableNot_method0_0_In : forall a0 :e LeanProp, (Lean_instDecidableNot_method0_0 a0) :e (Pi_ y0 :e (Pi_ ux :e a0, Lean_False_Prop), (Lean_Decidable (Pi_ ux :e a0,
+    Lean_False_Prop))).
+let a0. assume H0: a0 :e LeanProp. exact lam_Pi (Pi_ ux :e a0, Lean_False_Prop) (fun y0 => (Lean_Decidable (Pi_ ux :e a0, Lean_False_Prop))) (fun y0 => (Lean_Decidable_isTrue_node (Pi_ ux :e a0,
+    Lean_False_Prop) 0)) (fun y0 Hy0 => (Lean_Decidable_isTrue_typed (Pi_ ux :e a0, Lean_False_Prop) 0 (Lean_prop_0_of (Pi_ ux :e a0, Lean_False_Prop) (LeanPi_prop a0 (fun ux => Lean_False_Prop) (fun
+    ux Hux => (Lean_False_Prop_prop ))) y0 Hy0))).
+Qed.
+Definition Lean_instDecidableNot_method1_0 : set -> set := fun a0 => (fun y0 :e a0 => (Lean_Decidable_isFalse_node (Pi_ ux :e a0, Lean_False_Prop) 0)).
+Theorem Lean_instDecidableNot_method1_0_ap : forall a0, forall y0 :e a0, (Lean_instDecidableNot_method1_0 a0) y0 = (Lean_Decidable_isFalse_node (Pi_ ux :e a0, Lean_False_Prop) 0).
+let a0. let y0. assume H: y0 :e a0.
+exact beta a0 (fun y0 => (Lean_Decidable_isFalse_node (Pi_ ux :e a0, Lean_False_Prop) 0)) y0 H.
+Qed.
+Theorem Lean_instDecidableNot_method1_0_In : forall a0 :e LeanProp, (Lean_instDecidableNot_method1_0 a0) :e (Pi_ y0 :e a0, (Lean_Decidable (Pi_ ux :e a0, Lean_False_Prop))).
+let a0. assume H0: a0 :e LeanProp. exact lam_Pi a0 (fun y0 => (Lean_Decidable (Pi_ ux :e a0, Lean_False_Prop))) (fun y0 => (Lean_Decidable_isFalse_node (Pi_ ux :e a0, Lean_False_Prop) 0)) (fun y0 Hy0
+    => (Lean_Decidable_isFalse_typed (Pi_ ux :e a0, Lean_False_Prop) 0 (LeanNot_double a0 H0 (Lean_prop_0_of a0 H0 y0 Hy0)))).
+Qed.
+Definition Lean_instDecidableNot : set -> set -> set := fun a0 a1 => Lean_Decidable_rec a0 (Lean_instDecidableNot_method0_0 a0) (Lean_instDecidableNot_method1_0 a0) a1.
+Theorem Lean_instDecidableNot_In : forall a0 :e LeanProp, forall a1 :e (Lean_Decidable a0), Lean_instDecidableNot a0 a1 :e (Lean_Decidable (Pi_ ux :e a0, Lean_False_Prop)).
+let a0. assume H0: a0 :e LeanProp. let a1. assume H1: a1 :e (Lean_Decidable a0). exact Lean_Decidable_rec_type a0 (fun _ => (Lean_Decidable (Pi_ ux :e a0, Lean_False_Prop)))
+    (Lean_instDecidableNot_method0_0 a0) (Lean_instDecidableNot_method0_0_In a0 H0) (Lean_instDecidableNot_method1_0 a0) (Lean_instDecidableNot_method1_0_In a0 H0) a1 H1.
+Qed.
+Theorem Lean_instDecidableNot_split0 : forall s0 :e LeanProp, forall t0 :e (Pi_ ux :e s0, Lean_False_Prop), (Lean_instDecidableNot s0 (Lean_Decidable_isFalse_node s0 t0)) =
+    (Lean_Decidable_isTrue_node (Pi_ ux :e s0, Lean_False_Prop) 0).
+let s0. assume H_s0: s0 :e LeanProp. let t0. assume H_t0: t0 :e (Pi_ ux :e s0, Lean_False_Prop).
+prove (Lean_Decidable_rec s0 (Lean_instDecidableNot_method0_0 s0) (Lean_instDecidableNot_method1_0 s0) (Lean_Decidable_isFalse_node s0 t0)) = (Lean_Decidable_isTrue_node (Pi_ ux :e s0,
+    Lean_False_Prop) 0).
+rewrite Lean_Decidable_iota0 s0 (Lean_instDecidableNot_method0_0 s0) (Lean_instDecidableNot_method1_0 s0) t0 H_t0.
+rewrite Lean_instDecidableNot_method0_0_ap s0 t0 H_t0.
+reflexivity.
+Qed.
+Theorem Lean_instDecidableNot_split1 : forall s0 :e LeanProp, forall t0 :e s0, (Lean_instDecidableNot s0 (Lean_Decidable_isTrue_node s0 t0)) = (Lean_Decidable_isFalse_node (Pi_ ux :e s0,
+    Lean_False_Prop) 0).
+let s0. assume H_s0: s0 :e LeanProp. let t0. assume H_t0: t0 :e s0.
+prove (Lean_Decidable_rec s0 (Lean_instDecidableNot_method0_0 s0) (Lean_instDecidableNot_method1_0 s0) (Lean_Decidable_isTrue_node s0 t0)) = (Lean_Decidable_isFalse_node (Pi_ ux :e s0,
+    Lean_False_Prop) 0).
+rewrite Lean_Decidable_iota1 s0 (Lean_instDecidableNot_method0_0 s0) (Lean_instDecidableNot_method1_0 s0) t0 H_t0.
+rewrite Lean_instDecidableNot_method1_0_ap s0 t0 H_t0.
+reflexivity.
+Qed.
+Theorem Lean_instDecidableNot_eq_1 : forall v_p :e LeanProp, (0 :e v_p) -> (Lean_instDecidableNot v_p (Lean_Decidable_isTrue_node v_p 0)) = (Lean_Decidable_isFalse_node (Pi_ ux :e v_p,
+    Lean_False_Prop) 0).
+let v_p. assume H_v_p: v_p :e LeanProp. assume v_hq.
+rewrite Lean_instDecidableNot_split1 v_p H_v_p 0 v_hq.
+reflexivity.
+Qed.
+Theorem Lean_instDecidableNot_eq_2 : forall v_p :e LeanProp, ((0 :e v_p) -> False) -> (Lean_instDecidableNot v_p (Lean_Decidable_isFalse_node v_p 0)) = (Lean_Decidable_isTrue_node (Pi_ ux :e v_p,
+    Lean_False_Prop) 0).
+let v_p. assume H_v_p: v_p :e LeanProp. assume v_hq.
+rewrite Lean_instDecidableNot_split0 v_p H_v_p 0 (Pi_0_In v_p (fun _ => Lean_False_Prop) (fun bridge_x_0 bridge_h_0 => (FalseE (v_hq (Lean_prop_0_of v_p H_v_p bridge_x_0 bridge_h_0)) (0 :e
+    Lean_False_Prop)))).
+reflexivity.
+Qed.
+
+(** Nat.cast, from its equation theorem **)
+Definition Lean_Nat_cast : set -> set -> set -> set := fun a0 a1 a2 => ((Lean_NatCast_natCast a0 a1) a2).
+Theorem Lean_Nat_cast_In : forall a0, forall a1 :e (Lean_NatCast a0), forall a2 :e Lean_Nat, Lean_Nat_cast a0 a1 a2 :e a0.
+let a0. let a1. assume H1: a1 :e (Lean_NatCast a0). let a2. assume H2: a2 :e Lean_Nat. exact (ap_Pi Lean_Nat (fun _ => a0) (Lean_NatCast_natCast a0 a1) a2 (Lean_NatCast_natCast_In a0 a1 H1) H2).
+Qed.
+Theorem Lean_Nat_cast_eq_1 : forall l_u, nat_p l_u -> forall v_R :e LeanUniv l_u, forall v_inst :e (Lean_NatCast v_R), forall v_a :e Lean_Nat, (Lean_Nat_cast v_R v_inst v_a) = ((Lean_NatCast_natCast
+    v_R v_inst) v_a).
+let l_u. assume H_l_u: nat_p l_u. let v_R. assume H_v_R: v_R :e LeanUniv l_u. let v_inst. assume H_v_inst: v_inst :e (Lean_NatCast v_R). let v_a. assume H_v_a: v_a :e Lean_Nat.
+reflexivity.
+Qed.
+Theorem Lean_Nat_cast_unfold : forall a0 a1 a2, Lean_Nat_cast a0 a1 a2 = ((Lean_NatCast_natCast a0 a1) a2).
+let a0 a1 a2. reflexivity.
+Qed.
+
+(** instNatCastInt, from its equation theorem **)
+Definition Lean_instNatCastInt : set := (Lean_NatCast_mk_node Lean_Int (Sigma Lean_Nat Lean_Int_ofNat_node)).
+Theorem Lean_instNatCastInt_In : Lean_instNatCastInt :e (Lean_NatCast Lean_Int).
+exact (Lean_NatCast_mk_typed Lean_Int (Sigma Lean_Nat Lean_Int_ofNat_node) (lam_Pi Lean_Nat (fun v_n => Lean_Int) (fun v_n => (Lean_Int_ofNat_node v_n)) (fun v_n Hv_n => (Lean_Int_ofNat_typed v_n
+    Hv_n)))).
+Qed.
+Theorem Lean_instNatCastInt_eq_1 : Lean_instNatCastInt = (Lean_NatCast_mk_node Lean_Int (Sigma Lean_Nat Lean_Int_ofNat_node)).
+
+reflexivity.
+Qed.
+Theorem Lean_instNatCastInt_unfold : Lean_instNatCastInt = (Lean_NatCast_mk_node Lean_Int (Sigma Lean_Nat Lean_Int_ofNat_node)).
+reflexivity.
+Qed.
+
+(** Int.neg, from its equation theorems **)
+Definition Lean_Int_neg_method0_0 : set := (fun y0 :e Lean_Nat => (Lean_Int_negOfNat y0)).
+Theorem Lean_Int_neg_method0_0_ap : forall y0 :e Lean_Nat, Lean_Int_neg_method0_0 y0 = (Lean_Int_negOfNat y0).
+let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Int_negOfNat y0)) y0 H.
+Qed.
+Theorem Lean_Int_neg_method0_0_In : Lean_Int_neg_method0_0 :e (Pi_ y0 :e Lean_Nat, Lean_Int).
+exact lam_Pi Lean_Nat (fun y0 => Lean_Int) (fun y0 => (Lean_Int_negOfNat y0)) (fun y0 Hy0 => (Lean_Int_negOfNat_In y0 Hy0)).
+Qed.
+Definition Lean_Int_neg_method1_0 : set := (fun y0 :e Lean_Nat => (Lean_Nat_cast Lean_Int Lean_instNatCastInt (Lean_Nat_succ_node y0))).
+Theorem Lean_Int_neg_method1_0_ap : forall y0 :e Lean_Nat, Lean_Int_neg_method1_0 y0 = (Lean_Nat_cast Lean_Int Lean_instNatCastInt (Lean_Nat_succ_node y0)).
+let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Nat_cast Lean_Int Lean_instNatCastInt (Lean_Nat_succ_node y0))) y0 H.
+Qed.
+Theorem Lean_Int_neg_method1_0_In : Lean_Int_neg_method1_0 :e (Pi_ y0 :e Lean_Nat, Lean_Int).
+exact lam_Pi Lean_Nat (fun y0 => Lean_Int) (fun y0 => (Lean_Nat_cast Lean_Int Lean_instNatCastInt (Lean_Nat_succ_node y0))) (fun y0 Hy0 => (Lean_Nat_cast_In Lean_Int Lean_instNatCastInt
+    (Lean_instNatCastInt_In ) (Lean_Nat_succ_node y0) (Lean_Nat_succ_typed y0 Hy0))).
+Qed.
+Definition Lean_Int_neg : set -> set := fun a0 => Lean_Int_rec Lean_Int_neg_method0_0 Lean_Int_neg_method1_0 a0.
+Theorem Lean_Int_neg_In : forall a0 :e Lean_Int, Lean_Int_neg a0 :e Lean_Int.
+let a0. assume H0: a0 :e Lean_Int. exact Lean_Int_rec_type (fun _ => Lean_Int) Lean_Int_neg_method0_0 (Lean_Int_neg_method0_0_In) Lean_Int_neg_method1_0 (Lean_Int_neg_method1_0_In) a0 H0.
+Qed.
+Theorem Lean_Int_neg_eq_1 : forall v_n_2 :e Lean_Nat, (Lean_Int_neg (Lean_Int_ofNat_node v_n_2)) = (Lean_Int_negOfNat v_n_2).
+let v_n_2. assume H_v_n_2: v_n_2 :e Lean_Nat.
+prove (Lean_Int_rec Lean_Int_neg_method0_0 Lean_Int_neg_method1_0 (Lean_Int_ofNat_node v_n_2)) = (Lean_Int_negOfNat v_n_2).
+rewrite Lean_Int_iota0 Lean_Int_neg_method0_0 Lean_Int_neg_method1_0 v_n_2 H_v_n_2.
+rewrite Lean_Int_neg_method0_0_ap v_n_2 H_v_n_2.
+reflexivity.
+Qed.
+Theorem Lean_Int_neg_eq_2 : forall v_n_2 :e Lean_Nat, (Lean_Int_neg (Lean_Int_negSucc_node v_n_2)) = (Lean_Nat_cast Lean_Int Lean_instNatCastInt (Lean_Nat_succ_node v_n_2)).
+let v_n_2. assume H_v_n_2: v_n_2 :e Lean_Nat.
+prove (Lean_Int_rec Lean_Int_neg_method0_0 Lean_Int_neg_method1_0 (Lean_Int_negSucc_node v_n_2)) = (Lean_Nat_cast Lean_Int Lean_instNatCastInt (Lean_Nat_succ_node v_n_2)).
+rewrite Lean_Int_iota1 Lean_Int_neg_method0_0 Lean_Int_neg_method1_0 v_n_2 H_v_n_2.
+rewrite Lean_Int_neg_method1_0_ap v_n_2 H_v_n_2.
+reflexivity.
+Qed.
+Theorem Lean_Int_neg_unique : forall g:set -> set, (forall v_n_2 :e Lean_Nat, (g (Lean_Int_ofNat_node v_n_2)) = (Lean_Int_negOfNat v_n_2)) -> (forall v_n_2 :e Lean_Nat, (g (Lean_Int_negSucc_node
+    v_n_2)) = (Lean_Nat_cast Lean_Int Lean_instNatCastInt (Lean_Nat_succ_node v_n_2))) -> forall u, nat_p u -> forall a0 :e Lean_Int, g a0 = Lean_Int_neg a0.
+let g. assume Hg0. assume Hg1. let u. assume Hu: nat_p u. let a0. assume H0: a0 :e Lean_Int.
+claim L0: forall y0 :e Lean_Nat, 0 :e {z :e 1 | g (Lean_Int_ofNat_node y0) = Lean_Int_neg (Lean_Int_ofNat_node y0)}.
+{ let y0. assume Hy0: y0 :e Lean_Nat. apply SepI 1 (fun z:set => g (Lean_Int_ofNat_node y0) = Lean_Int_neg (Lean_Int_ofNat_node y0)) 0 In_0_1.
+  prove g (Lean_Int_ofNat_node y0) = Lean_Int_neg (Lean_Int_ofNat_node y0).
+  rewrite Hg0 y0 Hy0. rewrite Lean_Int_neg_eq_1 y0 Hy0. reflexivity. }
+claim L1: forall y0 :e Lean_Nat, 0 :e {z :e 1 | g (Lean_Int_negSucc_node y0) = Lean_Int_neg (Lean_Int_negSucc_node y0)}.
+{ let y0. assume Hy0: y0 :e Lean_Nat. apply SepI 1 (fun z:set => g (Lean_Int_negSucc_node y0) = Lean_Int_neg (Lean_Int_negSucc_node y0)) 0 In_0_1.
+  prove g (Lean_Int_negSucc_node y0) = Lean_Int_neg (Lean_Int_negSucc_node y0).
+  rewrite Hg1 y0 Hy0. rewrite Lean_Int_neg_eq_2 y0 Hy0. reflexivity. }
+claim LC: Lean_Int_rec (fun y0 :e Lean_Nat => 0) (fun y0 :e Lean_Nat => 0) a0 :e (fun t:set => {z :e 1 | g t = Lean_Int_neg t}) a0.
+{ exact Lean_Int_rec_type (fun t:set => {z :e 1 | g t = Lean_Int_neg t}) (fun y0 :e Lean_Nat => 0) (lam_Pi Lean_Nat (fun y0 => {z :e 1 | g (Lean_Int_ofNat_node y0) = Lean_Int_neg (Lean_Int_ofNat_node
+    y0)}) (fun y0 => 0) (fun y0 Hy0 => (L0 y0 Hy0))) (fun y0 :e Lean_Nat => 0) (lam_Pi Lean_Nat (fun y0 => {z :e 1 | g (Lean_Int_negSucc_node y0) = Lean_Int_neg (Lean_Int_negSucc_node y0)}) (fun y0
+    => 0) (fun y0 Hy0 => (L1 y0 Hy0))) a0 H0. }
+exact SepE2 1 (fun z:set => g a0 = Lean_Int_neg a0) (Lean_Int_rec (fun y0 :e Lean_Nat => 0) (fun y0 :e Lean_Nat => 0) a0) LC.
+Qed.
+
+(** Lean.Omega.IntList.neg, from its equation theorem **)
+Definition Lean_Lean_Omega_IntList_neg : set -> set := fun a0 => (Lean_List_map Lean_Int Lean_Int (Sigma Lean_Int Lean_Int_neg) a0).
+Theorem Lean_Lean_Omega_IntList_neg_In : forall a0 :e (Lean_List Lean_Int), Lean_Lean_Omega_IntList_neg a0 :e (Lean_List Lean_Int).
+let a0. assume H0: a0 :e (Lean_List Lean_Int). exact (Lean_List_map_In Lean_Int Lean_Int (Sigma Lean_Int Lean_Int_neg) (lam_Pi Lean_Int (fun v_x => Lean_Int) (fun v_x => (Lean_Int_neg v_x)) (fun v_x
+    Hv_x => (Lean_Int_neg_In v_x Hv_x))) a0 H0).
+Qed.
+Theorem Lean_Lean_Omega_IntList_neg_eq_1 : forall v_xs :e (Lean_List Lean_Int), (Lean_Lean_Omega_IntList_neg v_xs) = (Lean_List_map Lean_Int Lean_Int (Sigma Lean_Int Lean_Int_neg) v_xs).
+let v_xs. assume H_v_xs: v_xs :e (Lean_List Lean_Int).
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_IntList_neg_unfold : forall a0, Lean_Lean_Omega_IntList_neg a0 = (Lean_List_map Lean_Int Lean_Int (Sigma Lean_Int Lean_Int_neg) a0).
+let a0. reflexivity.
+Qed.
+
+(** Lean.Omega.LinearCombo.neg, from its equation theorem **)
+Definition Lean_Lean_Omega_LinearCombo_neg : set -> set := fun a0 => (Lean_Lean_Omega_LinearCombo_mk_node (Lean_Int_neg (Lean_Lean_Omega_LinearCombo_const a0)) (Lean_Lean_Omega_IntList_neg
+    (Lean_Lean_Omega_LinearCombo_coeffs a0))).
+Theorem Lean_Lean_Omega_LinearCombo_neg_In : forall a0 :e Lean_Lean_Omega_LinearCombo, Lean_Lean_Omega_LinearCombo_neg a0 :e Lean_Lean_Omega_LinearCombo.
+let a0. assume H0: a0 :e Lean_Lean_Omega_LinearCombo. exact (Lean_Lean_Omega_LinearCombo_mk_typed (Lean_Int_neg (Lean_Lean_Omega_LinearCombo_const a0)) (Lean_Int_neg_In
+    (Lean_Lean_Omega_LinearCombo_const a0) (Lean_Lean_Omega_LinearCombo_const_In a0 H0)) (Lean_Lean_Omega_IntList_neg (Lean_Lean_Omega_LinearCombo_coeffs a0)) (Lean_Lean_Omega_IntList_neg_In
+    (Lean_Lean_Omega_LinearCombo_coeffs a0) (Lean_Lean_Omega_LinearCombo_coeffs_In a0 H0))).
+Qed.
+Theorem Lean_Lean_Omega_LinearCombo_neg_eq_1 : forall v_lc :e Lean_Lean_Omega_LinearCombo, (Lean_Lean_Omega_LinearCombo_neg v_lc) = (Lean_Lean_Omega_LinearCombo_mk_node (Lean_Int_neg
+    (Lean_Lean_Omega_LinearCombo_const v_lc)) (Lean_Lean_Omega_IntList_neg (Lean_Lean_Omega_LinearCombo_coeffs v_lc))).
+let v_lc. assume H_v_lc: v_lc :e Lean_Lean_Omega_LinearCombo.
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_LinearCombo_neg_unfold : forall a0, Lean_Lean_Omega_LinearCombo_neg a0 = (Lean_Lean_Omega_LinearCombo_mk_node (Lean_Int_neg (Lean_Lean_Omega_LinearCombo_const a0))
+    (Lean_Lean_Omega_IntList_neg (Lean_Lean_Omega_LinearCombo_coeffs a0))).
+let a0. reflexivity.
+Qed.
+
+(** Nat.decEq, from its equation theorem **)
+Definition Lean_Nat_decEq : set -> set -> set := fun a0 a1 => ((Lean_Bool_rec (fun v_h :e (Lean_Eq_Prop Lean_Bool (Lean_Nat_beq a0 a1) Lean_Bool_false_node) => (Lean_Decidable_isFalse_node
+    (Lean_Eq_Prop Lean_Nat a0 a1) 0)) (fun v_h :e (Lean_Eq_Prop Lean_Bool (Lean_Nat_beq a0 a1) Lean_Bool_true_node) => (Lean_Decidable_isTrue_node (Lean_Eq_Prop Lean_Nat a0 a1) 0)) (Lean_Nat_beq a0
+    a1)) 0).
+Theorem Lean_Nat_decEq_eq_1 : forall v_n :e Lean_Nat, forall v_m :e Lean_Nat, (Lean_Nat_decEq v_n v_m) = ((Lean_Bool_rec (fun v_h :e (Lean_Eq_Prop Lean_Bool (Lean_Nat_beq v_n v_m)
+    Lean_Bool_false_node) => (Lean_Decidable_isFalse_node (Lean_Eq_Prop Lean_Nat v_n v_m) 0)) (fun v_h :e (Lean_Eq_Prop Lean_Bool (Lean_Nat_beq v_n v_m) Lean_Bool_true_node) =>
+    (Lean_Decidable_isTrue_node (Lean_Eq_Prop Lean_Nat v_n v_m) 0)) (Lean_Nat_beq v_n v_m)) 0).
+let v_n. assume H_v_n: v_n :e Lean_Nat. let v_m. assume H_v_m: v_m :e Lean_Nat.
+reflexivity.
+Qed.
+Theorem Lean_Nat_decEq_unfold : forall a0 a1, Lean_Nat_decEq a0 a1 = ((Lean_Bool_rec (fun v_h :e (Lean_Eq_Prop Lean_Bool (Lean_Nat_beq a0 a1) Lean_Bool_false_node) => (Lean_Decidable_isFalse_node
+    (Lean_Eq_Prop Lean_Nat a0 a1) 0)) (fun v_h :e (Lean_Eq_Prop Lean_Bool (Lean_Nat_beq a0 a1) Lean_Bool_true_node) => (Lean_Decidable_isTrue_node (Lean_Eq_Prop Lean_Nat a0 a1) 0)) (Lean_Nat_beq a0
+    a1)) 0).
+let a0 a1. reflexivity.
+Qed.
+(** Nat.decEq's type: the statement generated from Lean's, proved in Egal. **)
+Theorem Lean_Nat_decEq_In : forall v_n :e Lean_Nat, forall v_m :e Lean_Nat, Lean_Nat_decEq v_n v_m :e (Lean_Decidable (Lean_Eq_Prop Lean_Nat v_n v_m)).
+claim Refl: forall m :e Lean_Nat, Lean_Nat_beq m m = Lean_Bool_true_node.
+{ apply Lean_Nat_ind.
+  - exact Lean_Nat_beq_eq_1.
+  - let m. assume Hm: m :e Lean_Nat. assume IH: Lean_Nat_beq m m = Lean_Bool_true_node.
+    rewrite Lean_Nat_beq_eq_4 m Hm m Hm. exact IH. }
+claim Sound: forall n :e Lean_Nat, forall m :e Lean_Nat, Lean_Nat_beq n m = Lean_Bool_true_node -> n = m.
+{ apply Lean_Nat_ind.
+  - apply Lean_Nat_ind.
+    + assume H. reflexivity.
+    + let m. assume Hm: m :e Lean_Nat. assume IH.
+      assume H: Lean_Nat_beq Lean_Nat_zero_node (Lean_Nat_succ_node m) = Lean_Bool_true_node.
+      apply FalseE. apply Lean_Bool_noconf0_1.
+      rewrite <- Lean_Nat_beq_eq_2 m Hm. exact H.
+  - let n. assume Hn: n :e Lean_Nat.
+    assume IH: forall m :e Lean_Nat, Lean_Nat_beq n m = Lean_Bool_true_node -> n = m.
+    apply Lean_Nat_ind.
+    + assume H: Lean_Nat_beq (Lean_Nat_succ_node n) Lean_Nat_zero_node = Lean_Bool_true_node.
+      apply FalseE. apply Lean_Bool_noconf0_1.
+      rewrite <- Lean_Nat_beq_eq_3 n Hn. exact H.
+    + let m. assume Hm: m :e Lean_Nat. assume IHm.
+      assume H: Lean_Nat_beq (Lean_Nat_succ_node n) (Lean_Nat_succ_node m) = Lean_Bool_true_node.
+      claim E: n = m.
+      { apply IH m Hm. rewrite <- Lean_Nat_beq_eq_4 n Hn m Hm. exact H. }
+      rewrite E. reflexivity. }
+let n. assume Hn: n :e Lean_Nat. let m. assume Hm: m :e Lean_Nat.
+rewrite Lean_Nat_decEq_eq_1 n Hn m Hm.
+claim Cases: forall b :e Lean_Bool, Lean_Nat_beq n m = b ->
+  ((Lean_Bool_rec (fun v_h :e (Lean_Eq_Prop Lean_Bool (Lean_Nat_beq n m) Lean_Bool_false_node) =>
+      (Lean_Decidable_isFalse_node (Lean_Eq_Prop Lean_Nat n m) 0))
+    (fun v_h :e (Lean_Eq_Prop Lean_Bool (Lean_Nat_beq n m) Lean_Bool_true_node) =>
+      (Lean_Decidable_isTrue_node (Lean_Eq_Prop Lean_Nat n m) 0)) b) 0)
+  :e Lean_Decidable (Lean_Eq_Prop Lean_Nat n m).
+{ apply Lean_Bool_ind.
+  - assume Hb: Lean_Nat_beq n m = Lean_Bool_false_node.
+    claim Hh: 0 :e Lean_Eq_Prop Lean_Bool (Lean_Nat_beq n m) Lean_Bool_false_node.
+    { rewrite Hb. exact Lean_Eq_refl_proof_ok Lean_Bool Lean_Bool_false_node. }
+    claim Ne: 0 :e Lean_Eq_Prop Lean_Nat n m -> False.
+    { assume H. apply Lean_Bool_noconf0_1. rewrite <- Hb.
+      rewrite LeanEq_sound Lean_Nat n m 0 H. exact Refl m Hm. }
+    rewrite Lean_Bool_iota0
+      (fun v_h :e (Lean_Eq_Prop Lean_Bool (Lean_Nat_beq n m) Lean_Bool_false_node) =>
+        (Lean_Decidable_isFalse_node (Lean_Eq_Prop Lean_Nat n m) 0))
+      (fun v_h :e (Lean_Eq_Prop Lean_Bool (Lean_Nat_beq n m) Lean_Bool_true_node) =>
+        (Lean_Decidable_isTrue_node (Lean_Eq_Prop Lean_Nat n m) 0)).
+    rewrite beta (Lean_Eq_Prop Lean_Bool (Lean_Nat_beq n m) Lean_Bool_false_node)
+      (fun v_h => Lean_Decidable_isFalse_node (Lean_Eq_Prop Lean_Nat n m) 0) 0 Hh.
+    exact Lean_Decidable_isFalse_typed (Lean_Eq_Prop Lean_Nat n m) 0
+      (Lean_refute_0 (Lean_Eq_Prop Lean_Nat n m) (Lean_Eq_Prop_prop Lean_Nat n m) Ne).
+  - assume Hb: Lean_Nat_beq n m = Lean_Bool_true_node.
+    claim Hh: 0 :e Lean_Eq_Prop Lean_Bool (Lean_Nat_beq n m) Lean_Bool_true_node.
+    { rewrite Hb. exact Lean_Eq_refl_proof_ok Lean_Bool Lean_Bool_true_node. }
+    claim Ok: 0 :e Lean_Eq_Prop Lean_Nat n m.
+    { rewrite Sound n Hn m Hm Hb. exact Lean_Eq_refl_proof_ok Lean_Nat m. }
+    rewrite Lean_Bool_iota1
+      (fun v_h :e (Lean_Eq_Prop Lean_Bool (Lean_Nat_beq n m) Lean_Bool_false_node) =>
+        (Lean_Decidable_isFalse_node (Lean_Eq_Prop Lean_Nat n m) 0))
+      (fun v_h :e (Lean_Eq_Prop Lean_Bool (Lean_Nat_beq n m) Lean_Bool_true_node) =>
+        (Lean_Decidable_isTrue_node (Lean_Eq_Prop Lean_Nat n m) 0)).
+    rewrite beta (Lean_Eq_Prop Lean_Bool (Lean_Nat_beq n m) Lean_Bool_true_node)
+      (fun v_h => Lean_Decidable_isTrue_node (Lean_Eq_Prop Lean_Nat n m) 0) 0 Hh.
+    exact Lean_Decidable_isTrue_typed (Lean_Eq_Prop Lean_Nat n m) 0 Ok. }
+apply Cases (Lean_Nat_beq n m) (Lean_Nat_beq_In n Hn m Hm). reflexivity.
+Qed.
+Theorem Lean_Nat_decEq_canonical : forall v_n :e Lean_Nat, forall v_m :e Lean_Nat, Lean_Nat_decEq v_n v_m = Lean_DecCanon (Lean_Eq_Prop Lean_Nat v_n v_m).
+let v_n. assume H_v_n: v_n :e Lean_Nat. let v_m. assume H_v_m: v_m :e Lean_Nat. exact Lean_Decidable_unique (Lean_Eq_Prop Lean_Nat v_n v_m) (Lean_Eq_Prop_prop Lean_Nat v_n v_m) (Lean_Nat_decEq v_n
+    v_m) (Lean_Nat_decEq_In v_n H_v_n v_m H_v_m).
+Qed.
+
+(** instDecidableEqNat, from its equation theorem **)
+Definition Lean_instDecidableEqNat : set -> set -> set := fun a0 a1 => (Lean_Nat_decEq a0 a1).
+Theorem Lean_instDecidableEqNat_In : forall a0 :e Lean_Nat, forall a1 :e Lean_Nat, Lean_instDecidableEqNat a0 a1 :e (Lean_Decidable (Lean_Eq_Prop Lean_Nat a0 a1)).
+let a0. assume H0: a0 :e Lean_Nat. let a1. assume H1: a1 :e Lean_Nat. exact (Lean_Nat_decEq_In a0 H0 a1 H1).
+Qed.
+Theorem Lean_instDecidableEqNat_eq_1 : forall v_a :e Lean_Nat, forall v_b :e Lean_Nat, (Lean_instDecidableEqNat v_a v_b) = (Lean_Nat_decEq v_a v_b).
+let v_a. assume H_v_a: v_a :e Lean_Nat. let v_b. assume H_v_b: v_b :e Lean_Nat.
+reflexivity.
+Qed.
+Theorem Lean_instDecidableEqNat_unfold : forall a0 a1, Lean_instDecidableEqNat a0 a1 = (Lean_Nat_decEq a0 a1).
+let a0 a1. reflexivity.
+Qed.
+
+(** InvImage, from its equation theorem **)
+Definition Lean_InvImage : set -> set -> set -> set -> set -> set -> set := fun a0 a1 a2 a3 a4 a5 => (a2 (a3 a4) (a3 a5)).
+Theorem Lean_InvImage_In : forall a0, forall a1, forall a2 :e (Pi_ ux :e a1, (Pi_ ux :e a1, LeanProp)), forall a3 :e (Pi_ ux :e a0, a1), forall a4 :e a0, forall a5 :e a0, Lean_InvImage a0 a1 a2 a3 a4
+    a5 :e LeanProp.
+let a0. let a1. let a2. assume H2: a2 :e (Pi_ ux :e a1, (Pi_ ux :e a1, LeanProp)). let a3. assume H3: a3 :e (Pi_ ux :e a0, a1). let a4. assume H4: a4 :e a0. let a5. assume H5: a5 :e a0. exact (ap_Pi
+    a1 (fun _ => LeanProp) (a2 (a3 a4)) (a3 a5) (ap_Pi a1 (fun _ => (Pi_ ux :e a1, LeanProp)) a2 (a3 a4) H2 (ap_Pi a0 (fun _ => a1) a3 a4 H3 H4)) (ap_Pi a0 (fun _ => a1) a3 a5 H3 H5)).
+Qed.
+Theorem Lean_InvImage_eq_1 : forall l_u, nat_p l_u -> forall v_u945 :e LeanSort l_u, forall l_v, nat_p l_v -> forall v_u946 :e LeanSort l_v, forall v_r :e (Pi_ ux :e v_u946, (Pi_ ux :e v_u946,
+    LeanProp)), forall v_f :e (Pi_ ux :e v_u945, v_u946), forall v_au8321 :e v_u945, forall v_au8322 :e v_u945, (Lean_InvImage v_u945 v_u946 v_r v_f v_au8321 v_au8322) = (v_r (v_f v_au8321) (v_f
+    v_au8322)).
+let l_u. assume H_l_u: nat_p l_u. let v_u945. assume H_v_u945: v_u945 :e LeanSort l_u. let l_v. assume H_l_v: nat_p l_v. let v_u946. assume H_v_u946: v_u946 :e LeanSort l_v. let v_r. assume H_v_r:
+    v_r :e (Pi_ ux :e v_u946, (Pi_ ux :e v_u946, LeanProp)). let v_f. assume H_v_f: v_f :e (Pi_ ux :e v_u945, v_u946). let v_au8321. assume H_v_au8321: v_au8321 :e v_u945. let v_au8322. assume
+    H_v_au8322: v_au8322 :e v_u945.
+reflexivity.
+Qed.
+Theorem Lean_InvImage_unfold : forall a0 a1 a2 a3 a4 a5, Lean_InvImage a0 a1 a2 a3 a4 a5 = (a2 (a3 a4) (a3 a5)).
+let a0 a1 a2 a3 a4 a5. reflexivity.
+Qed.
+
+(** instInhabitedNat, from its equation theorem **)
+Definition Lean_instInhabitedNat : set := (Lean_Inhabited_mk_node Lean_Nat Lean_Nat_zero_node).
+Theorem Lean_instInhabitedNat_In : Lean_instInhabitedNat :e (Lean_Inhabited Lean_Nat).
+exact (Lean_Inhabited_mk_typed Lean_Nat Lean_Nat_zero_node Lean_Nat_zero_typed).
+Qed.
+Theorem Lean_instInhabitedNat_eq_1 : Lean_instInhabitedNat = (Lean_Inhabited_mk_node Lean_Nat Lean_Nat_zero_node).
+
+reflexivity.
+Qed.
+Theorem Lean_instInhabitedNat_unfold : Lean_instInhabitedNat = (Lean_Inhabited_mk_node Lean_Nat Lean_Nat_zero_node).
+reflexivity.
 Qed.
 
 (** Nat.add, from its equation theorems **)
@@ -1103,6 +2619,37 @@ Theorem Lean_Option_guard_unfold : forall a0 a1 a2, Lean_Option_guard a0 a1 a2 =
 let a0 a1 a2. reflexivity.
 Qed.
 
+(** WellFounded.Nat.eager, from its equation theorem **)
+Definition Lean_WellFounded_Nat_eager : set -> set := fun a0 => (Lean_ite Lean_Nat (Lean_Eq_Prop Lean_Bool (Lean_Nat_beq a0 a0) Lean_Bool_true_node) (Lean_instDecidableEqBool (Lean_Nat_beq a0 a0)
+    Lean_Bool_true_node) a0 a0).
+Theorem Lean_WellFounded_Nat_eager_In : forall a0 :e Lean_Nat, Lean_WellFounded_Nat_eager a0 :e Lean_Nat.
+let a0. assume H0: a0 :e Lean_Nat. exact (Lean_ite_In Lean_Nat (Lean_Eq_Prop Lean_Bool (Lean_Nat_beq a0 a0) Lean_Bool_true_node) (Lean_Eq_Prop_prop Lean_Bool (Lean_Nat_beq a0 a0) Lean_Bool_true_node)
+    (Lean_instDecidableEqBool (Lean_Nat_beq a0 a0) Lean_Bool_true_node) (Lean_instDecidableEqBool_In (Lean_Nat_beq a0 a0) (Lean_Nat_beq_In a0 H0 a0 H0) Lean_Bool_true_node Lean_Bool_true_typed) a0 H0
+    a0 H0).
+Qed.
+Theorem Lean_WellFounded_Nat_eager_eq_1 : forall v_n :e Lean_Nat, (Lean_WellFounded_Nat_eager v_n) = (Lean_ite Lean_Nat (Lean_Eq_Prop Lean_Bool (Lean_Nat_beq v_n v_n) Lean_Bool_true_node)
+    (Lean_instDecidableEqBool (Lean_Nat_beq v_n v_n) Lean_Bool_true_node) v_n v_n).
+let v_n. assume H_v_n: v_n :e Lean_Nat.
+reflexivity.
+Qed.
+Theorem Lean_WellFounded_Nat_eager_unfold : forall a0, Lean_WellFounded_Nat_eager a0 = (Lean_ite Lean_Nat (Lean_Eq_Prop Lean_Bool (Lean_Nat_beq a0 a0) Lean_Bool_true_node) (Lean_instDecidableEqBool
+    (Lean_Nat_beq a0 a0) Lean_Bool_true_node) a0 a0).
+let a0. reflexivity.
+Qed.
+
+(** Unit.unit, from its equation theorem **)
+Definition Lean_Unit_unit : set := Lean_PUnit_unit_node.
+Theorem Lean_Unit_unit_In : Lean_Unit_unit :e Lean_PUnit.
+exact Lean_PUnit_unit_typed.
+Qed.
+Theorem Lean_Unit_unit_eq_1 : Lean_Unit_unit = Lean_PUnit_unit_node.
+
+reflexivity.
+Qed.
+Theorem Lean_Unit_unit_unfold : Lean_Unit_unit = Lean_PUnit_unit_node.
+reflexivity.
+Qed.
+
 (** Multiset, from its equation theorem **)
 Definition Lean_Multiset : set -> set := fun a0 => (Lean_Quot (Lean_List a0) (fun v_a :e (Lean_List a0) => (Sigma (Lean_List a0) (Lean_List_Perm_Prop a0 v_a)))).
 Theorem Lean_Multiset_type_In : forall a0, forall u, nat_p u -> a0 :e LeanUniv u -> Lean_Multiset a0 :e LeanUniv u.
@@ -1118,17 +2665,195 @@ Theorem Lean_Multiset_unfold : forall a0, Lean_Multiset a0 = (Lean_Quot (Lean_Li
 let a0. reflexivity.
 Qed.
 
-(** Unit.unit, from its equation theorem **)
-Definition Lean_Unit_unit : set := Lean_PUnit_unit_node.
-Theorem Lean_Unit_unit_In : Lean_Unit_unit :e Lean_PUnit.
-exact Lean_PUnit_unit_typed.
+(** Nat.mul, from its equation theorems **)
+Definition Lean_Nat_mul_method1_1 : set -> set -> set := fun a0 y0 => (fun r0 :e Lean_Nat => (Lean_Nat_add r0 a0)).
+Theorem Lean_Nat_mul_method1_1_ap : forall a0 y0, forall r0 :e Lean_Nat, (Lean_Nat_mul_method1_1 a0 y0) r0 = (Lean_Nat_add r0 a0).
+let a0. let y0. let r0. assume H: r0 :e Lean_Nat.
+exact beta Lean_Nat (fun r0 => (Lean_Nat_add r0 a0)) r0 H.
 Qed.
-Theorem Lean_Unit_unit_eq_1 : Lean_Unit_unit = Lean_PUnit_unit_node.
+Theorem Lean_Nat_mul_method1_1_In : forall a0 :e Lean_Nat, forall y0 :e Lean_Nat, (Lean_Nat_mul_method1_1 a0 y0) :e (Pi_ r0 :e Lean_Nat, Lean_Nat).
+let a0. assume H0: a0 :e Lean_Nat. let y0. assume Hy0: y0 :e Lean_Nat. exact lam_Pi Lean_Nat (fun r0 => Lean_Nat) (fun r0 => (Lean_Nat_add r0 a0)) (fun r0 Hr0 => (Lean_Nat_add_In r0 Hr0 a0 H0)).
+Qed.
+Definition Lean_Nat_mul_method1_0 : set -> set := fun a0 => (fun y0 :e Lean_Nat => (Lean_Nat_mul_method1_1 a0 y0)).
+Theorem Lean_Nat_mul_method1_0_ap : forall a0, forall y0 :e Lean_Nat, (Lean_Nat_mul_method1_0 a0) y0 = (Lean_Nat_mul_method1_1 a0 y0).
+let a0. let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Nat_mul_method1_1 a0 y0)) y0 H.
+Qed.
+Theorem Lean_Nat_mul_method1_0_In : forall a0 :e Lean_Nat, (Lean_Nat_mul_method1_0 a0) :e (Pi_ y0 :e Lean_Nat, (Pi_ r0 :e Lean_Nat, Lean_Nat)).
+let a0. assume H0: a0 :e Lean_Nat. exact lam_Pi Lean_Nat (fun y0 => (Pi_ r0 :e Lean_Nat, Lean_Nat)) (fun y0 => (Lean_Nat_mul_method1_1 a0 y0)) (fun y0 Hy0 => (Lean_Nat_mul_method1_1_In a0 H0 y0 Hy0)).
+Qed.
+Definition Lean_Nat_mul : set -> set -> set := fun a0 a1 => Lean_Nat_rec (LeanNum 0) (Lean_Nat_mul_method1_0 a0) a1.
+Theorem Lean_Nat_mul_In : forall a0 :e Lean_Nat, forall a1 :e Lean_Nat, Lean_Nat_mul a0 a1 :e Lean_Nat.
+let a0. assume H0: a0 :e Lean_Nat. let a1. assume H1: a1 :e Lean_Nat. exact Lean_Nat_rec_type (fun _ => Lean_Nat) (LeanNum 0) (LeanNum_In 0 nat_0) (Lean_Nat_mul_method1_0 a0)
+    (Lean_Nat_mul_method1_0_In a0 H0) a1 H1.
+Qed.
+Theorem Lean_Nat_mul_eq_1 : forall v_x :e Lean_Nat, (Lean_Nat_mul v_x (LeanNum 0)) = (LeanNum 0).
+let v_x. assume H_v_x: v_x :e Lean_Nat.
+apply LeanNum_0_at (fun zpat => (Lean_Nat_mul v_x zpat)) (LeanNum 0).
+prove (Lean_Nat_rec (LeanNum 0) (Lean_Nat_mul_method1_0 v_x) Lean_Nat_zero_node) = (LeanNum 0).
+rewrite Lean_Nat_iota0 (LeanNum 0) (Lean_Nat_mul_method1_0 v_x).
+reflexivity.
+Qed.
+Theorem Lean_Nat_mul_eq_2 : forall v_x :e Lean_Nat, forall v_b :e Lean_Nat, (Lean_Nat_mul v_x (Lean_Nat_succ_node v_b)) = (Lean_Nat_add (Lean_Nat_mul v_x v_b) v_x).
+let v_x. assume H_v_x: v_x :e Lean_Nat. let v_b. assume H_v_b: v_b :e Lean_Nat.
+prove (Lean_Nat_rec (LeanNum 0) (Lean_Nat_mul_method1_0 v_x) (Lean_Nat_succ_node v_b)) = (Lean_Nat_add (Lean_Nat_rec (LeanNum 0) (Lean_Nat_mul_method1_0 v_x) v_b) v_x).
+rewrite Lean_Nat_iota1 (LeanNum 0) (Lean_Nat_mul_method1_0 v_x) v_b H_v_b.
+rewrite Lean_Nat_mul_method1_0_ap v_x v_b H_v_b.
+rewrite Lean_Nat_mul_method1_1_ap v_x v_b (Lean_Nat_rec (LeanNum 0) (Lean_Nat_mul_method1_0 v_x) v_b) (Lean_Nat_mul_In v_x H_v_x v_b H_v_b).
+reflexivity.
+Qed.
+Theorem Lean_Nat_mul_unique : forall g:set -> set -> set, (forall v_x :e Lean_Nat, (g v_x (LeanNum 0)) = (LeanNum 0)) -> (forall v_x :e Lean_Nat, forall v_b :e Lean_Nat, (g v_x (Lean_Nat_succ_node
+    v_b)) = (Lean_Nat_add (g v_x v_b) v_x)) -> forall u, nat_p u -> forall a0 :e Lean_Nat, forall a1 :e Lean_Nat, g a0 a1 = Lean_Nat_mul a0 a1.
+let g. assume Hg0. assume Hg1. let u. assume Hu: nat_p u. let a0. assume H0: a0 :e Lean_Nat. let a1. assume H1: a1 :e Lean_Nat.
+claim L0: 0 :e {z :e 1 | g a0 Lean_Nat_zero_node = Lean_Nat_mul a0 Lean_Nat_zero_node}.
+{ apply SepI 1 (fun z:set => g a0 Lean_Nat_zero_node = Lean_Nat_mul a0 Lean_Nat_zero_node) 0 In_0_1.
+  prove g a0 Lean_Nat_zero_node = Lean_Nat_mul a0 Lean_Nat_zero_node.
+  rewrite <- LeanNum_0. rewrite Hg0 a0 H0. rewrite Lean_Nat_mul_eq_1 a0 H0. reflexivity. }
+claim L1: forall y0 :e Lean_Nat, forall r0 :e {z :e 1 | g a0 y0 = Lean_Nat_mul a0 y0}, 0 :e {z :e 1 | g a0 (Lean_Nat_succ_node y0) = Lean_Nat_mul a0 (Lean_Nat_succ_node y0)}.
+{ let y0. assume Hy0: y0 :e Lean_Nat. let r0. assume Hr0: r0 :e {z :e 1 | g a0 y0 = Lean_Nat_mul a0 y0}. apply SepI 1 (fun z:set => g a0 (Lean_Nat_succ_node y0) = Lean_Nat_mul a0 (Lean_Nat_succ_node
+    y0)) 0 In_0_1.
+  prove g a0 (Lean_Nat_succ_node y0) = Lean_Nat_mul a0 (Lean_Nat_succ_node y0).
+  rewrite Hg1 a0 H0 y0 Hy0. rewrite Lean_Nat_mul_eq_2 a0 H0 y0 Hy0. rewrite SepE2 1 (fun z:set => g a0 y0 = Lean_Nat_mul a0 y0) r0 Hr0. reflexivity. }
+claim LC: Lean_Nat_rec 0 (fun y0 :e Lean_Nat => (fun r0 :e {z :e 1 | g a0 y0 = Lean_Nat_mul a0 y0} => 0)) a1 :e (fun t:set => {z :e 1 | g a0 t = Lean_Nat_mul a0 t}) a1.
+{ exact Lean_Nat_rec_type (fun t:set => {z :e 1 | g a0 t = Lean_Nat_mul a0 t}) 0 (L0) (fun y0 :e Lean_Nat => (fun r0 :e {z :e 1 | g a0 y0 = Lean_Nat_mul a0 y0} => 0)) (lam_Pi Lean_Nat (fun y0 => (Pi_
+    r0 :e {z :e 1 | g a0 y0 = Lean_Nat_mul a0 y0}, {z :e 1 | g a0 (Lean_Nat_succ_node y0) = Lean_Nat_mul a0 (Lean_Nat_succ_node y0)})) (fun y0 => (fun r0 :e {z :e 1 | g a0 y0 = Lean_Nat_mul a0 y0} =>
+    0)) (fun y0 Hy0 => (lam_Pi {z :e 1 | g a0 y0 = Lean_Nat_mul a0 y0} (fun r0 => {z :e 1 | g a0 (Lean_Nat_succ_node y0) = Lean_Nat_mul a0 (Lean_Nat_succ_node y0)}) (fun r0 => 0) (fun r0 Hr0 => (L1
+    y0 Hy0 r0 Hr0))))) a1 H1. }
+exact SepE2 1 (fun z:set => g a0 a1 = Lean_Nat_mul a0 a1) (Lean_Nat_rec 0 (fun y0 :e Lean_Nat => (fun r0 :e {z :e 1 | g a0 y0 = Lean_Nat_mul a0 y0} => 0)) a1) LC.
+Qed.
 
+(** Int.mul, from its equation theorems, split at argument 0 **)
+Definition Lean_Int_mul_method0_0 : set -> set := fun a1 => (fun y0 :e Lean_Nat => (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mul y0 c1_0_0))) (fun c1_1_0 :e Lean_Nat =>
+    (Lean_Int_negOfNat (Lean_Nat_mul y0 (Lean_Nat_succ_node c1_1_0)))) a1)).
+Theorem Lean_Int_mul_method0_0_ap : forall a1, forall y0 :e Lean_Nat, (Lean_Int_mul_method0_0 a1) y0 = (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mul y0 c1_0_0))) (fun
+    c1_1_0 :e Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul y0 (Lean_Nat_succ_node c1_1_0)))) a1).
+let a1. let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mul y0 c1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul y0
+    (Lean_Nat_succ_node c1_1_0)))) a1)) y0 H.
+Qed.
+Theorem Lean_Int_mul_method0_0_In : forall a1 :e Lean_Int, (Lean_Int_mul_method0_0 a1) :e (Pi_ y0 :e Lean_Nat, Lean_Int).
+let a1. assume H1: a1 :e Lean_Int. exact lam_Pi Lean_Nat (fun y0 => Lean_Int) (fun y0 => (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mul y0 c1_0_0))) (fun c1_1_0 :e
+    Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul y0 (Lean_Nat_succ_node c1_1_0)))) a1)) (fun y0 Hy0 => (Lean_Int_rec_type (fun _ => Lean_Int) (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node
+    (Lean_Nat_mul y0 c1_0_0))) (lam_Pi Lean_Nat (fun c1_0_0 => Lean_Int) (fun c1_0_0 => (Lean_Int_ofNat_node (Lean_Nat_mul y0 c1_0_0))) (fun c1_0_0 Hc1_0_0 => (Lean_Int_ofNat_typed (Lean_Nat_mul y0
+    c1_0_0) (Lean_Nat_mul_In y0 Hy0 c1_0_0 Hc1_0_0)))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul y0 (Lean_Nat_succ_node c1_1_0)))) (lam_Pi Lean_Nat (fun c1_1_0 => Lean_Int) (fun
+    c1_1_0 => (Lean_Int_negOfNat (Lean_Nat_mul y0 (Lean_Nat_succ_node c1_1_0)))) (fun c1_1_0 Hc1_1_0 => (Lean_Int_negOfNat_In (Lean_Nat_mul y0 (Lean_Nat_succ_node c1_1_0)) (Lean_Nat_mul_In y0 Hy0
+    (Lean_Nat_succ_node c1_1_0) (Lean_Nat_succ_typed c1_1_0 Hc1_1_0))))) a1 H1)).
+Qed.
+Definition Lean_Int_mul_method1_0 : set -> set := fun a1 => (fun y0 :e Lean_Nat => (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul (Lean_Nat_succ_node y0) c1_0_0))) (fun
+    c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mul (Lean_Nat_succ_node y0) (Lean_Nat_succ_node c1_1_0)))) a1)).
+Theorem Lean_Int_mul_method1_0_ap : forall a1, forall y0 :e Lean_Nat, (Lean_Int_mul_method1_0 a1) y0 = (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul (Lean_Nat_succ_node
+    y0) c1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mul (Lean_Nat_succ_node y0) (Lean_Nat_succ_node c1_1_0)))) a1).
+let a1. let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul (Lean_Nat_succ_node y0) c1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node
+    (Lean_Nat_mul (Lean_Nat_succ_node y0) (Lean_Nat_succ_node c1_1_0)))) a1)) y0 H.
+Qed.
+Theorem Lean_Int_mul_method1_0_In : forall a1 :e Lean_Int, (Lean_Int_mul_method1_0 a1) :e (Pi_ y0 :e Lean_Nat, Lean_Int).
+let a1. assume H1: a1 :e Lean_Int. exact lam_Pi Lean_Nat (fun y0 => Lean_Int) (fun y0 => (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul (Lean_Nat_succ_node y0) c1_0_0)))
+    (fun c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mul (Lean_Nat_succ_node y0) (Lean_Nat_succ_node c1_1_0)))) a1)) (fun y0 Hy0 => (Lean_Int_rec_type (fun _ => Lean_Int) (fun c1_0_0 :e
+    Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul (Lean_Nat_succ_node y0) c1_0_0))) (lam_Pi Lean_Nat (fun c1_0_0 => Lean_Int) (fun c1_0_0 => (Lean_Int_negOfNat (Lean_Nat_mul (Lean_Nat_succ_node y0)
+    c1_0_0))) (fun c1_0_0 Hc1_0_0 => (Lean_Int_negOfNat_In (Lean_Nat_mul (Lean_Nat_succ_node y0) c1_0_0) (Lean_Nat_mul_In (Lean_Nat_succ_node y0) (Lean_Nat_succ_typed y0 Hy0) c1_0_0 Hc1_0_0)))) (fun
+    c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mul (Lean_Nat_succ_node y0) (Lean_Nat_succ_node c1_1_0)))) (lam_Pi Lean_Nat (fun c1_1_0 => Lean_Int) (fun c1_1_0 => (Lean_Int_ofNat_node
+    (Lean_Nat_mul (Lean_Nat_succ_node y0) (Lean_Nat_succ_node c1_1_0)))) (fun c1_1_0 Hc1_1_0 => (Lean_Int_ofNat_typed (Lean_Nat_mul (Lean_Nat_succ_node y0) (Lean_Nat_succ_node c1_1_0))
+    (Lean_Nat_mul_In (Lean_Nat_succ_node y0) (Lean_Nat_succ_typed y0 Hy0) (Lean_Nat_succ_node c1_1_0) (Lean_Nat_succ_typed c1_1_0 Hc1_1_0))))) a1 H1)).
+Qed.
+Definition Lean_Int_mul : set -> set -> set := fun a0 a1 => Lean_Int_rec (Lean_Int_mul_method0_0 a1) (Lean_Int_mul_method1_0 a1) a0.
+Theorem Lean_Int_mul_In : forall a0 :e Lean_Int, forall a1 :e Lean_Int, Lean_Int_mul a0 a1 :e Lean_Int.
+let a0. assume H0: a0 :e Lean_Int. let a1. assume H1: a1 :e Lean_Int. exact Lean_Int_rec_type (fun _ => Lean_Int) (Lean_Int_mul_method0_0 a1) (Lean_Int_mul_method0_0_In a1 H1) (Lean_Int_mul_method1_0
+    a1) (Lean_Int_mul_method1_0_In a1 H1) a0 H0.
+Qed.
+Theorem Lean_Int_mul_split0 : forall t0 :e Lean_Nat, forall s1 :e Lean_Int, (Lean_Int_mul (Lean_Int_ofNat_node t0) s1) = (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mul t0
+    c1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul t0 (Lean_Nat_succ_node c1_1_0)))) s1).
+let t0. assume H_t0: t0 :e Lean_Nat. let s1. assume H_s1: s1 :e Lean_Int.
+prove (Lean_Int_rec (Lean_Int_mul_method0_0 s1) (Lean_Int_mul_method1_0 s1) (Lean_Int_ofNat_node t0)) = (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mul t0 c1_0_0))) (fun
+    c1_1_0 :e Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul t0 (Lean_Nat_succ_node c1_1_0)))) s1).
+rewrite Lean_Int_iota0 (Lean_Int_mul_method0_0 s1) (Lean_Int_mul_method1_0 s1) t0 H_t0.
+rewrite Lean_Int_mul_method0_0_ap s1 t0 H_t0.
 reflexivity.
 Qed.
-Theorem Lean_Unit_unit_unfold : Lean_Unit_unit = Lean_PUnit_unit_node.
+Theorem Lean_Int_mul_split1 : forall t0 :e Lean_Nat, forall s1 :e Lean_Int, (Lean_Int_mul (Lean_Int_negSucc_node t0) s1) = (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul
+    (Lean_Nat_succ_node t0) c1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mul (Lean_Nat_succ_node t0) (Lean_Nat_succ_node c1_1_0)))) s1).
+let t0. assume H_t0: t0 :e Lean_Nat. let s1. assume H_s1: s1 :e Lean_Int.
+prove (Lean_Int_rec (Lean_Int_mul_method0_0 s1) (Lean_Int_mul_method1_0 s1) (Lean_Int_negSucc_node t0)) = (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul (Lean_Nat_succ_node
+    t0) c1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mul (Lean_Nat_succ_node t0) (Lean_Nat_succ_node c1_1_0)))) s1).
+rewrite Lean_Int_iota1 (Lean_Int_mul_method0_0 s1) (Lean_Int_mul_method1_0 s1) t0 H_t0.
+rewrite Lean_Int_mul_method1_0_ap s1 t0 H_t0.
 reflexivity.
+Qed.
+Theorem Lean_Int_mul_eq_1 : forall v_m_2 :e Lean_Nat, forall v_n_2 :e Lean_Nat, (Lean_Int_mul (Lean_Int_ofNat_node v_m_2) (Lean_Int_ofNat_node v_n_2)) = (Lean_Int_ofNat_node (Lean_Nat_mul v_m_2
+    v_n_2)).
+let v_m_2. assume H_v_m_2: v_m_2 :e Lean_Nat. let v_n_2. assume H_v_n_2: v_n_2 :e Lean_Nat.
+rewrite Lean_Int_mul_split0 v_m_2 H_v_m_2 (Lean_Int_ofNat_node v_n_2) (Lean_Int_ofNat_typed v_n_2 H_v_n_2).
+rewrite Lean_Int_iota0 (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mul v_m_2 c1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul v_m_2 (Lean_Nat_succ_node c1_1_0))))
+    v_n_2 H_v_n_2.
+rewrite (eq_i_tra ((fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mul v_m_2 c1_0_0))) v_n_2) (Lean_Int_ofNat_node (Lean_Nat_mul v_m_2 v_n_2)) (Lean_Int_ofNat_node (Lean_Nat_mul v_m_2
+    v_n_2)) (beta Lean_Nat (fun c1_0_0 => (Lean_Int_ofNat_node (Lean_Nat_mul v_m_2 c1_0_0))) v_n_2 H_v_n_2) (Lean_eq_refl (Lean_Int_ofNat_node (Lean_Nat_mul v_m_2 v_n_2)))).
+reflexivity.
+Qed.
+Theorem Lean_Int_mul_eq_2 : forall v_m_2 :e Lean_Nat, forall v_n_2 :e Lean_Nat, (Lean_Int_mul (Lean_Int_ofNat_node v_m_2) (Lean_Int_negSucc_node v_n_2)) = (Lean_Int_negOfNat (Lean_Nat_mul v_m_2
+    (Lean_Nat_succ_node v_n_2))).
+let v_m_2. assume H_v_m_2: v_m_2 :e Lean_Nat. let v_n_2. assume H_v_n_2: v_n_2 :e Lean_Nat.
+rewrite Lean_Int_mul_split0 v_m_2 H_v_m_2 (Lean_Int_negSucc_node v_n_2) (Lean_Int_negSucc_typed v_n_2 H_v_n_2).
+rewrite Lean_Int_iota1 (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mul v_m_2 c1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul v_m_2 (Lean_Nat_succ_node c1_1_0))))
+    v_n_2 H_v_n_2.
+rewrite (eq_i_tra ((fun c1_1_0 :e Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul v_m_2 (Lean_Nat_succ_node c1_1_0)))) v_n_2) (Lean_Int_negOfNat (Lean_Nat_mul v_m_2 (Lean_Nat_succ_node v_n_2)))
+    (Lean_Int_negOfNat (Lean_Nat_mul v_m_2 (Lean_Nat_succ_node v_n_2))) (beta Lean_Nat (fun c1_1_0 => (Lean_Int_negOfNat (Lean_Nat_mul v_m_2 (Lean_Nat_succ_node c1_1_0)))) v_n_2 H_v_n_2)
+    (Lean_eq_refl (Lean_Int_negOfNat (Lean_Nat_mul v_m_2 (Lean_Nat_succ_node v_n_2))))).
+reflexivity.
+Qed.
+Theorem Lean_Int_mul_eq_3 : forall v_m_2 :e Lean_Nat, forall v_n_2 :e Lean_Nat, (Lean_Int_mul (Lean_Int_negSucc_node v_m_2) (Lean_Int_ofNat_node v_n_2)) = (Lean_Int_negOfNat (Lean_Nat_mul
+    (Lean_Nat_succ_node v_m_2) v_n_2)).
+let v_m_2. assume H_v_m_2: v_m_2 :e Lean_Nat. let v_n_2. assume H_v_n_2: v_n_2 :e Lean_Nat.
+rewrite Lean_Int_mul_split1 v_m_2 H_v_m_2 (Lean_Int_ofNat_node v_n_2) (Lean_Int_ofNat_typed v_n_2 H_v_n_2).
+rewrite Lean_Int_iota0 (fun c1_0_0 :e Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul (Lean_Nat_succ_node v_m_2) c1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mul
+    (Lean_Nat_succ_node v_m_2) (Lean_Nat_succ_node c1_1_0)))) v_n_2 H_v_n_2.
+rewrite (eq_i_tra ((fun c1_0_0 :e Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul (Lean_Nat_succ_node v_m_2) c1_0_0))) v_n_2) (Lean_Int_negOfNat (Lean_Nat_mul (Lean_Nat_succ_node v_m_2) v_n_2))
+    (Lean_Int_negOfNat (Lean_Nat_mul (Lean_Nat_succ_node v_m_2) v_n_2)) (beta Lean_Nat (fun c1_0_0 => (Lean_Int_negOfNat (Lean_Nat_mul (Lean_Nat_succ_node v_m_2) c1_0_0))) v_n_2 H_v_n_2)
+    (Lean_eq_refl (Lean_Int_negOfNat (Lean_Nat_mul (Lean_Nat_succ_node v_m_2) v_n_2)))).
+reflexivity.
+Qed.
+Theorem Lean_Int_mul_eq_4 : forall v_m_2 :e Lean_Nat, forall v_n_2 :e Lean_Nat, (Lean_Int_mul (Lean_Int_negSucc_node v_m_2) (Lean_Int_negSucc_node v_n_2)) = (Lean_Int_ofNat_node (Lean_Nat_mul
+    (Lean_Nat_succ_node v_m_2) (Lean_Nat_succ_node v_n_2))).
+let v_m_2. assume H_v_m_2: v_m_2 :e Lean_Nat. let v_n_2. assume H_v_n_2: v_n_2 :e Lean_Nat.
+rewrite Lean_Int_mul_split1 v_m_2 H_v_m_2 (Lean_Int_negSucc_node v_n_2) (Lean_Int_negSucc_typed v_n_2 H_v_n_2).
+rewrite Lean_Int_iota1 (fun c1_0_0 :e Lean_Nat => (Lean_Int_negOfNat (Lean_Nat_mul (Lean_Nat_succ_node v_m_2) c1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mul
+    (Lean_Nat_succ_node v_m_2) (Lean_Nat_succ_node c1_1_0)))) v_n_2 H_v_n_2.
+rewrite (eq_i_tra ((fun c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mul (Lean_Nat_succ_node v_m_2) (Lean_Nat_succ_node c1_1_0)))) v_n_2) (Lean_Int_ofNat_node (Lean_Nat_mul
+    (Lean_Nat_succ_node v_m_2) (Lean_Nat_succ_node v_n_2))) (Lean_Int_ofNat_node (Lean_Nat_mul (Lean_Nat_succ_node v_m_2) (Lean_Nat_succ_node v_n_2))) (beta Lean_Nat (fun c1_1_0 =>
+    (Lean_Int_ofNat_node (Lean_Nat_mul (Lean_Nat_succ_node v_m_2) (Lean_Nat_succ_node c1_1_0)))) v_n_2 H_v_n_2) (Lean_eq_refl (Lean_Int_ofNat_node (Lean_Nat_mul (Lean_Nat_succ_node v_m_2)
+    (Lean_Nat_succ_node v_n_2))))).
+reflexivity.
+Qed.
+
+(** Lean.Omega.IntList.mul, from its equation theorem **)
+Definition Lean_Lean_Omega_IntList_mul : set -> set -> set := fun a0 a1 => (Lean_List_zipWith Lean_Int Lean_Int Lean_Int (fun v_x1 :e Lean_Int => (Sigma Lean_Int (Lean_Int_mul v_x1))) a0 a1).
+Theorem Lean_Lean_Omega_IntList_mul_In : forall a0 :e (Lean_List Lean_Int), forall a1 :e (Lean_List Lean_Int), Lean_Lean_Omega_IntList_mul a0 a1 :e (Lean_List Lean_Int).
+let a0. assume H0: a0 :e (Lean_List Lean_Int). let a1. assume H1: a1 :e (Lean_List Lean_Int). exact (Lean_List_zipWith_In Lean_Int Lean_Int Lean_Int (fun v_x1 :e Lean_Int => (Sigma Lean_Int
+    (Lean_Int_mul v_x1))) (lam_Pi Lean_Int (fun v_x1 => (Pi_ ux :e Lean_Int, Lean_Int)) (fun v_x1 => (Sigma Lean_Int (Lean_Int_mul v_x1))) (fun v_x1 Hv_x1 => (lam_Pi Lean_Int (fun v_x2 => Lean_Int)
+    (fun v_x2 => (Lean_Int_mul v_x1 v_x2)) (fun v_x2 Hv_x2 => (Lean_Int_mul_In v_x1 Hv_x1 v_x2 Hv_x2))))) a0 H0 a1 H1).
+Qed.
+Theorem Lean_Lean_Omega_IntList_mul_eq_1 : forall v_xs :e (Lean_List Lean_Int), forall v_ys :e (Lean_List Lean_Int), (Lean_Lean_Omega_IntList_mul v_xs v_ys) = (Lean_List_zipWith Lean_Int Lean_Int
+    Lean_Int (fun v_x1 :e Lean_Int => (Sigma Lean_Int (Lean_Int_mul v_x1))) v_xs v_ys).
+let v_xs. assume H_v_xs: v_xs :e (Lean_List Lean_Int). let v_ys. assume H_v_ys: v_ys :e (Lean_List Lean_Int).
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_IntList_mul_unfold : forall a0 a1, Lean_Lean_Omega_IntList_mul a0 a1 = (Lean_List_zipWith Lean_Int Lean_Int Lean_Int (fun v_x1 :e Lean_Int => (Sigma Lean_Int (Lean_Int_mul
+    v_x1))) a0 a1).
+let a0 a1. reflexivity.
+Qed.
+
+(** Lean.Omega.IntList.smul, from its equation theorem **)
+Definition Lean_Lean_Omega_IntList_smul : set -> set -> set := fun a0 a1 => (Lean_List_map Lean_Int Lean_Int (Sigma Lean_Int (Lean_Int_mul a1)) a0).
+Theorem Lean_Lean_Omega_IntList_smul_In : forall a0 :e (Lean_List Lean_Int), forall a1 :e Lean_Int, Lean_Lean_Omega_IntList_smul a0 a1 :e (Lean_List Lean_Int).
+let a0. assume H0: a0 :e (Lean_List Lean_Int). let a1. assume H1: a1 :e Lean_Int. exact (Lean_List_map_In Lean_Int Lean_Int (Sigma Lean_Int (Lean_Int_mul a1)) (lam_Pi Lean_Int (fun v_x => Lean_Int)
+    (fun v_x => (Lean_Int_mul a1 v_x)) (fun v_x Hv_x => (Lean_Int_mul_In a1 H1 v_x Hv_x))) a0 H0).
+Qed.
+Theorem Lean_Lean_Omega_IntList_smul_eq_1 : forall v_xs :e (Lean_List Lean_Int), forall v_i :e Lean_Int, (Lean_Lean_Omega_IntList_smul v_xs v_i) = (Lean_List_map Lean_Int Lean_Int (Sigma Lean_Int
+    (Lean_Int_mul v_i)) v_xs).
+let v_xs. assume H_v_xs: v_xs :e (Lean_List Lean_Int). let v_i. assume H_v_i: v_i :e Lean_Int.
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_IntList_smul_unfold : forall a0 a1, Lean_Lean_Omega_IntList_smul a0 a1 = (Lean_List_map Lean_Int Lean_Int (Sigma Lean_Int (Lean_Int_mul a1)) a0).
+let a0 a1. reflexivity.
 Qed.
 
 (** dite, from its equation theorem **)
@@ -1146,6 +2871,163 @@ reflexivity.
 Qed.
 Theorem Lean_dite_unfold : forall a0 a1 a2 a3 a4, Lean_dite a0 a1 a2 a3 a4 = (Lean_Decidable_rec a1 a4 a3 a2).
 let a0 a1 a2 a3 a4. reflexivity.
+Qed.
+
+(** Option.bind, from its equation theorems **)
+Definition Lean_Option_bind_method1_0 : set -> set -> set -> set := fun a0 a1 a3 => (fun y0 :e a0 => (a3 y0)).
+Theorem Lean_Option_bind_method1_0_ap : forall a0 a1 a3, forall y0 :e a0, (Lean_Option_bind_method1_0 a0 a1 a3) y0 = (a3 y0).
+let a0. let a1. let a3. let y0. assume H: y0 :e a0.
+exact beta a0 (fun y0 => (a3 y0)) y0 H.
+Qed.
+Theorem Lean_Option_bind_method1_0_In : forall a0, forall a1, forall a3 :e (Pi_ ux :e a0, (Lean_Option a1)), (Lean_Option_bind_method1_0 a0 a1 a3) :e (Pi_ y0 :e a0, (Lean_Option a1)).
+let a0. let a1. let a3. assume H3: a3 :e (Pi_ ux :e a0, (Lean_Option a1)). exact lam_Pi a0 (fun y0 => (Lean_Option a1)) (fun y0 => (a3 y0)) (fun y0 Hy0 => (ap_Pi a0 (fun _ => (Lean_Option a1)) a3 y0
+    H3 Hy0)).
+Qed.
+Definition Lean_Option_bind : set -> set -> set -> set -> set := fun a0 a1 a2 a3 => Lean_Option_rec a0 (Lean_Option_none_node a1) (Lean_Option_bind_method1_0 a0 a1 a3) a2.
+Theorem Lean_Option_bind_In : forall a0, forall a1, forall a2 :e (Lean_Option a0), forall a3 :e (Pi_ ux :e a0, (Lean_Option a1)), Lean_Option_bind a0 a1 a2 a3 :e (Lean_Option a1).
+let a0. let a1. let a2. assume H2: a2 :e (Lean_Option a0). let a3. assume H3: a3 :e (Pi_ ux :e a0, (Lean_Option a1)). exact Lean_Option_rec_type a0 (fun _ => (Lean_Option a1)) (Lean_Option_none_node
+    a1) (Lean_Option_none_typed a1) (Lean_Option_bind_method1_0 a0 a1 a3) (Lean_Option_bind_method1_0_In a0 a1 a3 H3) a2 H2.
+Qed.
+Theorem Lean_Option_bind_eq_1 : forall l_u_1, nat_p l_u_1 -> forall v_u945 :e LeanUniv l_u_1, forall l_u_2, nat_p l_u_2 -> forall v_u946 :e LeanUniv l_u_2, forall v_x :e (Pi_ ux :e v_u945,
+    (Lean_Option v_u946)), (Lean_Option_bind v_u945 v_u946 (Lean_Option_none_node v_u945) v_x) = (Lean_Option_none_node v_u946).
+let l_u_1. assume H_l_u_1: nat_p l_u_1. let v_u945. assume H_v_u945: v_u945 :e LeanUniv l_u_1. let l_u_2. assume H_l_u_2: nat_p l_u_2. let v_u946. assume H_v_u946: v_u946 :e LeanUniv l_u_2. let v_x.
+    assume H_v_x: v_x :e (Pi_ ux :e v_u945, (Lean_Option v_u946)).
+prove (Lean_Option_rec v_u945 (Lean_Option_none_node v_u946) (Lean_Option_bind_method1_0 v_u945 v_u946 v_x) (Lean_Option_none_node v_u945)) = (Lean_Option_none_node v_u946).
+rewrite Lean_Option_iota0 v_u945 (Lean_Option_none_node v_u946) (Lean_Option_bind_method1_0 v_u945 v_u946 v_x).
+reflexivity.
+Qed.
+Theorem Lean_Option_bind_eq_2 : forall l_u_1, nat_p l_u_1 -> forall v_u945 :e LeanUniv l_u_1, forall l_u_2, nat_p l_u_2 -> forall v_u946 :e LeanUniv l_u_2, forall v_x :e (Pi_ ux :e v_u945,
+    (Lean_Option v_u946)), forall v_a :e v_u945, (Lean_Option_bind v_u945 v_u946 (Lean_Option_some_node v_u945 v_a) v_x) = (v_x v_a).
+let l_u_1. assume H_l_u_1: nat_p l_u_1. let v_u945. assume H_v_u945: v_u945 :e LeanUniv l_u_1. let l_u_2. assume H_l_u_2: nat_p l_u_2. let v_u946. assume H_v_u946: v_u946 :e LeanUniv l_u_2. let v_x.
+    assume H_v_x: v_x :e (Pi_ ux :e v_u945, (Lean_Option v_u946)). let v_a. assume H_v_a: v_a :e v_u945.
+prove (Lean_Option_rec v_u945 (Lean_Option_none_node v_u946) (Lean_Option_bind_method1_0 v_u945 v_u946 v_x) (Lean_Option_some_node v_u945 v_a)) = (v_x v_a).
+rewrite Lean_Option_iota1 v_u945 (Lean_Option_none_node v_u946) (Lean_Option_bind_method1_0 v_u945 v_u946 v_x) v_a H_v_a.
+rewrite Lean_Option_bind_method1_0_ap v_u945 v_u946 v_x v_a H_v_a.
+reflexivity.
+Qed.
+Theorem Lean_Option_bind_unique : forall g:set -> set -> set -> set -> set, (forall l_u_1, nat_p l_u_1 -> forall v_u945 :e LeanUniv l_u_1, forall l_u_2, nat_p l_u_2 -> forall v_u946 :e LeanUniv
+    l_u_2, forall v_x :e (Pi_ ux :e v_u945, (Lean_Option v_u946)), (g v_u945 v_u946 (Lean_Option_none_node v_u945) v_x) = (Lean_Option_none_node v_u946)) -> (forall l_u_1, nat_p l_u_1 -> forall
+    v_u945 :e LeanUniv l_u_1, forall l_u_2, nat_p l_u_2 -> forall v_u946 :e LeanUniv l_u_2, forall v_x :e (Pi_ ux :e v_u945, (Lean_Option v_u946)), forall v_a :e v_u945, (g v_u945 v_u946
+    (Lean_Option_some_node v_u945 v_a) v_x) = (v_x v_a)) -> forall u, nat_p u -> forall a0 :e LeanUniv u, forall a1 :e LeanUniv u, forall a2 :e (Lean_Option a0), forall a3 :e (Pi_ ux :e a0,
+    (Lean_Option a1)), g a0 a1 a2 a3 = Lean_Option_bind a0 a1 a2 a3.
+let g. assume Hg0. assume Hg1. let u. assume Hu: nat_p u. let a0. assume H0: a0 :e LeanUniv u. let a1. assume H1: a1 :e LeanUniv u. let a2. assume H2: a2 :e (Lean_Option a0). let a3. assume H3: a3 :e
+    (Pi_ ux :e a0, (Lean_Option a1)).
+claim L0: 0 :e {z :e 1 | g a0 a1 (Lean_Option_none_node a0) a3 = Lean_Option_bind a0 a1 (Lean_Option_none_node a0) a3}.
+{ apply SepI 1 (fun z:set => g a0 a1 (Lean_Option_none_node a0) a3 = Lean_Option_bind a0 a1 (Lean_Option_none_node a0) a3) 0 In_0_1.
+  prove g a0 a1 (Lean_Option_none_node a0) a3 = Lean_Option_bind a0 a1 (Lean_Option_none_node a0) a3.
+  rewrite Hg0 u Hu a0 H0 u Hu a1 H1 a3 H3. rewrite Lean_Option_bind_eq_1 u Hu a0 H0 u Hu a1 H1 a3 H3. reflexivity. }
+claim L1: forall y0 :e a0, 0 :e {z :e 1 | g a0 a1 (Lean_Option_some_node a0 y0) a3 = Lean_Option_bind a0 a1 (Lean_Option_some_node a0 y0) a3}.
+{ let y0. assume Hy0: y0 :e a0. apply SepI 1 (fun z:set => g a0 a1 (Lean_Option_some_node a0 y0) a3 = Lean_Option_bind a0 a1 (Lean_Option_some_node a0 y0) a3) 0 In_0_1.
+  prove g a0 a1 (Lean_Option_some_node a0 y0) a3 = Lean_Option_bind a0 a1 (Lean_Option_some_node a0 y0) a3.
+  rewrite Hg1 u Hu a0 H0 u Hu a1 H1 a3 H3 y0 Hy0. rewrite Lean_Option_bind_eq_2 u Hu a0 H0 u Hu a1 H1 a3 H3 y0 Hy0. reflexivity. }
+claim LC: Lean_Option_rec a0 0 (fun y0 :e a0 => 0) a2 :e (fun t:set => {z :e 1 | g a0 a1 t a3 = Lean_Option_bind a0 a1 t a3}) a2.
+{ exact Lean_Option_rec_type a0 (fun t:set => {z :e 1 | g a0 a1 t a3 = Lean_Option_bind a0 a1 t a3}) 0 (L0) (fun y0 :e a0 => 0) (lam_Pi a0 (fun y0 => {z :e 1 | g a0 a1 (Lean_Option_some_node a0 y0)
+    a3 = Lean_Option_bind a0 a1 (Lean_Option_some_node a0 y0) a3}) (fun y0 => 0) (fun y0 Hy0 => (L1 y0 Hy0))) a2 H2. }
+exact SepE2 1 (fun z:set => g a0 a1 a2 a3 = Lean_Option_bind a0 a1 a2 a3) (Lean_Option_rec a0 0 (fun y0 :e a0 => 0) a2) LC.
+Qed.
+
+(** Option.map, from its equation theorems **)
+Definition Lean_Option_map_method1_0 : set -> set -> set -> set := fun a0 a1 a2 => (fun y0 :e a0 => (Lean_Option_some_node a1 (a2 y0))).
+Theorem Lean_Option_map_method1_0_ap : forall a0 a1 a2, forall y0 :e a0, (Lean_Option_map_method1_0 a0 a1 a2) y0 = (Lean_Option_some_node a1 (a2 y0)).
+let a0. let a1. let a2. let y0. assume H: y0 :e a0.
+exact beta a0 (fun y0 => (Lean_Option_some_node a1 (a2 y0))) y0 H.
+Qed.
+Theorem Lean_Option_map_method1_0_In : forall a0, forall a1, forall a2 :e (Pi_ ux :e a0, a1), (Lean_Option_map_method1_0 a0 a1 a2) :e (Pi_ y0 :e a0, (Lean_Option a1)).
+let a0. let a1. let a2. assume H2: a2 :e (Pi_ ux :e a0, a1). exact lam_Pi a0 (fun y0 => (Lean_Option a1)) (fun y0 => (Lean_Option_some_node a1 (a2 y0))) (fun y0 Hy0 => (Lean_Option_some_typed a1 (a2
+    y0) (ap_Pi a0 (fun _ => a1) a2 y0 H2 Hy0))).
+Qed.
+Definition Lean_Option_map : set -> set -> set -> set -> set := fun a0 a1 a2 a3 => Lean_Option_rec a0 (Lean_Option_none_node a1) (Lean_Option_map_method1_0 a0 a1 a2) a3.
+Theorem Lean_Option_map_In : forall a0, forall a1, forall a2 :e (Pi_ ux :e a0, a1), forall a3 :e (Lean_Option a0), Lean_Option_map a0 a1 a2 a3 :e (Lean_Option a1).
+let a0. let a1. let a2. assume H2: a2 :e (Pi_ ux :e a0, a1). let a3. assume H3: a3 :e (Lean_Option a0). exact Lean_Option_rec_type a0 (fun _ => (Lean_Option a1)) (Lean_Option_none_node a1)
+    (Lean_Option_none_typed a1) (Lean_Option_map_method1_0 a0 a1 a2) (Lean_Option_map_method1_0_In a0 a1 a2 H2) a3 H3.
+Qed.
+Theorem Lean_Option_map_eq_2 : forall l_u_1, nat_p l_u_1 -> forall v_u945 :e LeanUniv l_u_1, forall l_u_2, nat_p l_u_2 -> forall v_u946 :e LeanUniv l_u_2, forall v_f :e (Pi_ ux :e v_u945, v_u946),
+    (Lean_Option_map v_u945 v_u946 v_f (Lean_Option_none_node v_u945)) = (Lean_Option_none_node v_u946).
+let l_u_1. assume H_l_u_1: nat_p l_u_1. let v_u945. assume H_v_u945: v_u945 :e LeanUniv l_u_1. let l_u_2. assume H_l_u_2: nat_p l_u_2. let v_u946. assume H_v_u946: v_u946 :e LeanUniv l_u_2. let v_f.
+    assume H_v_f: v_f :e (Pi_ ux :e v_u945, v_u946).
+prove (Lean_Option_rec v_u945 (Lean_Option_none_node v_u946) (Lean_Option_map_method1_0 v_u945 v_u946 v_f) (Lean_Option_none_node v_u945)) = (Lean_Option_none_node v_u946).
+rewrite Lean_Option_iota0 v_u945 (Lean_Option_none_node v_u946) (Lean_Option_map_method1_0 v_u945 v_u946 v_f).
+reflexivity.
+Qed.
+Theorem Lean_Option_map_eq_1 : forall l_u_1, nat_p l_u_1 -> forall v_u945 :e LeanUniv l_u_1, forall l_u_2, nat_p l_u_2 -> forall v_u946 :e LeanUniv l_u_2, forall v_f :e (Pi_ ux :e v_u945, v_u946),
+    forall v_x :e v_u945, (Lean_Option_map v_u945 v_u946 v_f (Lean_Option_some_node v_u945 v_x)) = (Lean_Option_some_node v_u946 (v_f v_x)).
+let l_u_1. assume H_l_u_1: nat_p l_u_1. let v_u945. assume H_v_u945: v_u945 :e LeanUniv l_u_1. let l_u_2. assume H_l_u_2: nat_p l_u_2. let v_u946. assume H_v_u946: v_u946 :e LeanUniv l_u_2. let v_f.
+    assume H_v_f: v_f :e (Pi_ ux :e v_u945, v_u946). let v_x. assume H_v_x: v_x :e v_u945.
+prove (Lean_Option_rec v_u945 (Lean_Option_none_node v_u946) (Lean_Option_map_method1_0 v_u945 v_u946 v_f) (Lean_Option_some_node v_u945 v_x)) = (Lean_Option_some_node v_u946 (v_f v_x)).
+rewrite Lean_Option_iota1 v_u945 (Lean_Option_none_node v_u946) (Lean_Option_map_method1_0 v_u945 v_u946 v_f) v_x H_v_x.
+rewrite Lean_Option_map_method1_0_ap v_u945 v_u946 v_f v_x H_v_x.
+reflexivity.
+Qed.
+Theorem Lean_Option_map_unique : forall g:set -> set -> set -> set -> set, (forall l_u_1, nat_p l_u_1 -> forall v_u945 :e LeanUniv l_u_1, forall l_u_2, nat_p l_u_2 -> forall v_u946 :e LeanUniv l_u_2,
+    forall v_f :e (Pi_ ux :e v_u945, v_u946), (g v_u945 v_u946 v_f (Lean_Option_none_node v_u945)) = (Lean_Option_none_node v_u946)) -> (forall l_u_1, nat_p l_u_1 -> forall v_u945 :e LeanUniv l_u_1,
+    forall l_u_2, nat_p l_u_2 -> forall v_u946 :e LeanUniv l_u_2, forall v_f :e (Pi_ ux :e v_u945, v_u946), forall v_x :e v_u945, (g v_u945 v_u946 v_f (Lean_Option_some_node v_u945 v_x)) =
+    (Lean_Option_some_node v_u946 (v_f v_x))) -> forall u, nat_p u -> forall a0 :e LeanUniv u, forall a1 :e LeanUniv u, forall a2 :e (Pi_ ux :e a0, a1), forall a3 :e (Lean_Option a0), g a0 a1 a2 a3 =
+    Lean_Option_map a0 a1 a2 a3.
+let g. assume Hg0. assume Hg1. let u. assume Hu: nat_p u. let a0. assume H0: a0 :e LeanUniv u. let a1. assume H1: a1 :e LeanUniv u. let a2. assume H2: a2 :e (Pi_ ux :e a0, a1). let a3. assume H3: a3
+    :e (Lean_Option a0).
+claim L0: 0 :e {z :e 1 | g a0 a1 a2 (Lean_Option_none_node a0) = Lean_Option_map a0 a1 a2 (Lean_Option_none_node a0)}.
+{ apply SepI 1 (fun z:set => g a0 a1 a2 (Lean_Option_none_node a0) = Lean_Option_map a0 a1 a2 (Lean_Option_none_node a0)) 0 In_0_1.
+  prove g a0 a1 a2 (Lean_Option_none_node a0) = Lean_Option_map a0 a1 a2 (Lean_Option_none_node a0).
+  rewrite Hg0 u Hu a0 H0 u Hu a1 H1 a2 H2. rewrite Lean_Option_map_eq_2 u Hu a0 H0 u Hu a1 H1 a2 H2. reflexivity. }
+claim L1: forall y0 :e a0, 0 :e {z :e 1 | g a0 a1 a2 (Lean_Option_some_node a0 y0) = Lean_Option_map a0 a1 a2 (Lean_Option_some_node a0 y0)}.
+{ let y0. assume Hy0: y0 :e a0. apply SepI 1 (fun z:set => g a0 a1 a2 (Lean_Option_some_node a0 y0) = Lean_Option_map a0 a1 a2 (Lean_Option_some_node a0 y0)) 0 In_0_1.
+  prove g a0 a1 a2 (Lean_Option_some_node a0 y0) = Lean_Option_map a0 a1 a2 (Lean_Option_some_node a0 y0).
+  rewrite Hg1 u Hu a0 H0 u Hu a1 H1 a2 H2 y0 Hy0. rewrite Lean_Option_map_eq_1 u Hu a0 H0 u Hu a1 H1 a2 H2 y0 Hy0. reflexivity. }
+claim LC: Lean_Option_rec a0 0 (fun y0 :e a0 => 0) a3 :e (fun t:set => {z :e 1 | g a0 a1 a2 t = Lean_Option_map a0 a1 a2 t}) a3.
+{ exact Lean_Option_rec_type a0 (fun t:set => {z :e 1 | g a0 a1 a2 t = Lean_Option_map a0 a1 a2 t}) 0 (L0) (fun y0 :e a0 => 0) (lam_Pi a0 (fun y0 => {z :e 1 | g a0 a1 a2 (Lean_Option_some_node a0 y0)
+    = Lean_Option_map a0 a1 a2 (Lean_Option_some_node a0 y0)}) (fun y0 => 0) (fun y0 Hy0 => (L1 y0 Hy0))) a3 H3. }
+exact SepE2 1 (fun z:set => g a0 a1 a2 a3 = Lean_Option_map a0 a1 a2 a3) (Lean_Option_rec a0 0 (fun y0 :e a0 => 0) a3) LC.
+Qed.
+
+(** Lean.Omega.Constraint.map, from its equation theorem **)
+Definition Lean_Lean_Omega_Constraint_map : set -> set -> set := fun a0 a1 => (Lean_Lean_Omega_Constraint_mk_node (Lean_Option_map Lean_Int Lean_Int a1 (Lean_Lean_Omega_Constraint_lowerBound a0))
+    (Lean_Option_map Lean_Int Lean_Int a1 (Lean_Lean_Omega_Constraint_upperBound a0))).
+Theorem Lean_Lean_Omega_Constraint_map_In : forall a0 :e Lean_Lean_Omega_Constraint, forall a1 :e (Pi_ ux :e Lean_Int, Lean_Int), Lean_Lean_Omega_Constraint_map a0 a1 :e Lean_Lean_Omega_Constraint.
+let a0. assume H0: a0 :e Lean_Lean_Omega_Constraint. let a1. assume H1: a1 :e (Pi_ ux :e Lean_Int, Lean_Int). exact (Lean_Lean_Omega_Constraint_mk_typed (Lean_Option_map Lean_Int Lean_Int a1
+    (Lean_Lean_Omega_Constraint_lowerBound a0)) (Lean_Option_map_In Lean_Int Lean_Int a1 H1 (Lean_Lean_Omega_Constraint_lowerBound a0) (Lean_Lean_Omega_Constraint_lowerBound_In a0 H0))
+    (Lean_Option_map Lean_Int Lean_Int a1 (Lean_Lean_Omega_Constraint_upperBound a0)) (Lean_Option_map_In Lean_Int Lean_Int a1 H1 (Lean_Lean_Omega_Constraint_upperBound a0)
+    (Lean_Lean_Omega_Constraint_upperBound_In a0 H0))).
+Qed.
+Theorem Lean_Lean_Omega_Constraint_map_eq_1 : forall v_c :e Lean_Lean_Omega_Constraint, forall v_f :e (Pi_ ux :e Lean_Int, Lean_Int), (Lean_Lean_Omega_Constraint_map v_c v_f) =
+    (Lean_Lean_Omega_Constraint_mk_node (Lean_Option_map Lean_Int Lean_Int v_f (Lean_Lean_Omega_Constraint_lowerBound v_c)) (Lean_Option_map Lean_Int Lean_Int v_f
+    (Lean_Lean_Omega_Constraint_upperBound v_c))).
+let v_c. assume H_v_c: v_c :e Lean_Lean_Omega_Constraint. let v_f. assume H_v_f: v_f :e (Pi_ ux :e Lean_Int, Lean_Int).
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_Constraint_map_unfold : forall a0 a1, Lean_Lean_Omega_Constraint_map a0 a1 = (Lean_Lean_Omega_Constraint_mk_node (Lean_Option_map Lean_Int Lean_Int a1
+    (Lean_Lean_Omega_Constraint_lowerBound a0)) (Lean_Option_map Lean_Int Lean_Int a1 (Lean_Lean_Omega_Constraint_upperBound a0))).
+let a0 a1. reflexivity.
+Qed.
+
+(** Lean.Omega.Constraint.flip, from its equation theorem **)
+Definition Lean_Lean_Omega_Constraint_flip : set -> set := fun a0 => (Lean_Lean_Omega_Constraint_mk_node (Lean_Lean_Omega_Constraint_upperBound a0) (Lean_Lean_Omega_Constraint_lowerBound a0)).
+Theorem Lean_Lean_Omega_Constraint_flip_In : forall a0 :e Lean_Lean_Omega_Constraint, Lean_Lean_Omega_Constraint_flip a0 :e Lean_Lean_Omega_Constraint.
+let a0. assume H0: a0 :e Lean_Lean_Omega_Constraint. exact (Lean_Lean_Omega_Constraint_mk_typed (Lean_Lean_Omega_Constraint_upperBound a0) (Lean_Lean_Omega_Constraint_upperBound_In a0 H0)
+    (Lean_Lean_Omega_Constraint_lowerBound a0) (Lean_Lean_Omega_Constraint_lowerBound_In a0 H0)).
+Qed.
+Theorem Lean_Lean_Omega_Constraint_flip_eq_1 : forall v_c :e Lean_Lean_Omega_Constraint, (Lean_Lean_Omega_Constraint_flip v_c) = (Lean_Lean_Omega_Constraint_mk_node
+    (Lean_Lean_Omega_Constraint_upperBound v_c) (Lean_Lean_Omega_Constraint_lowerBound v_c)).
+let v_c. assume H_v_c: v_c :e Lean_Lean_Omega_Constraint.
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_Constraint_flip_unfold : forall a0, Lean_Lean_Omega_Constraint_flip a0 = (Lean_Lean_Omega_Constraint_mk_node (Lean_Lean_Omega_Constraint_upperBound a0)
+    (Lean_Lean_Omega_Constraint_lowerBound a0)).
+let a0. reflexivity.
+Qed.
+
+(** Lean.Omega.Constraint.neg, from its equation theorem **)
+Definition Lean_Lean_Omega_Constraint_neg : set -> set := fun a0 => (Lean_Lean_Omega_Constraint_map (Lean_Lean_Omega_Constraint_flip a0) (Sigma Lean_Int Lean_Int_neg)).
+Theorem Lean_Lean_Omega_Constraint_neg_In : forall a0 :e Lean_Lean_Omega_Constraint, Lean_Lean_Omega_Constraint_neg a0 :e Lean_Lean_Omega_Constraint.
+let a0. assume H0: a0 :e Lean_Lean_Omega_Constraint. exact (Lean_Lean_Omega_Constraint_map_In (Lean_Lean_Omega_Constraint_flip a0) (Lean_Lean_Omega_Constraint_flip_In a0 H0) (Sigma Lean_Int
+    Lean_Int_neg) (lam_Pi Lean_Int (fun v_x => Lean_Int) (fun v_x => (Lean_Int_neg v_x)) (fun v_x Hv_x => (Lean_Int_neg_In v_x Hv_x)))).
+Qed.
+Theorem Lean_Lean_Omega_Constraint_neg_eq_1 : forall v_c :e Lean_Lean_Omega_Constraint, (Lean_Lean_Omega_Constraint_neg v_c) = (Lean_Lean_Omega_Constraint_map (Lean_Lean_Omega_Constraint_flip v_c)
+    (Sigma Lean_Int Lean_Int_neg)).
+let v_c. assume H_v_c: v_c :e Lean_Lean_Omega_Constraint.
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_Constraint_neg_unfold : forall a0, Lean_Lean_Omega_Constraint_neg a0 = (Lean_Lean_Omega_Constraint_map (Lean_Lean_Omega_Constraint_flip a0) (Sigma Lean_Int Lean_Int_neg)).
+let a0. reflexivity.
 Qed.
 
 (** Nat.ble, from its equation theorems, split at argument 0 **)
@@ -1392,6 +3274,1350 @@ reflexivity.
 Qed.
 Theorem Lean_Nat_decLt_unfold : forall a0 a1, Lean_Nat_decLt a0 a1 = (Lean_Nat_decLe (Lean_Nat_succ_node a0) a1).
 let a0 a1. reflexivity.
+Qed.
+
+(** Nat.pred, from its equation theorems **)
+Definition Lean_Nat_pred_method1_1 : set -> set := fun y0 => (fun r0 :e Lean_Nat => y0).
+Theorem Lean_Nat_pred_method1_1_ap : forall y0, forall r0 :e Lean_Nat, (Lean_Nat_pred_method1_1 y0) r0 = y0.
+let y0. let r0. assume H: r0 :e Lean_Nat.
+exact beta Lean_Nat (fun r0 => y0) r0 H.
+Qed.
+Theorem Lean_Nat_pred_method1_1_In : forall y0 :e Lean_Nat, (Lean_Nat_pred_method1_1 y0) :e (Pi_ r0 :e Lean_Nat, Lean_Nat).
+let y0. assume Hy0: y0 :e Lean_Nat. exact lam_Pi Lean_Nat (fun r0 => Lean_Nat) (fun r0 => y0) (fun r0 Hr0 => Hy0).
+Qed.
+Definition Lean_Nat_pred_method1_0 : set := (fun y0 :e Lean_Nat => (Lean_Nat_pred_method1_1 y0)).
+Theorem Lean_Nat_pred_method1_0_ap : forall y0 :e Lean_Nat, Lean_Nat_pred_method1_0 y0 = (Lean_Nat_pred_method1_1 y0).
+let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Nat_pred_method1_1 y0)) y0 H.
+Qed.
+Theorem Lean_Nat_pred_method1_0_In : Lean_Nat_pred_method1_0 :e (Pi_ y0 :e Lean_Nat, (Pi_ r0 :e Lean_Nat, Lean_Nat)).
+exact lam_Pi Lean_Nat (fun y0 => (Pi_ r0 :e Lean_Nat, Lean_Nat)) (fun y0 => (Lean_Nat_pred_method1_1 y0)) (fun y0 Hy0 => (Lean_Nat_pred_method1_1_In y0 Hy0)).
+Qed.
+Definition Lean_Nat_pred : set -> set := fun a0 => Lean_Nat_rec (LeanNum 0) Lean_Nat_pred_method1_0 a0.
+Theorem Lean_Nat_pred_In : forall a0 :e Lean_Nat, Lean_Nat_pred a0 :e Lean_Nat.
+let a0. assume H0: a0 :e Lean_Nat. exact Lean_Nat_rec_type (fun _ => Lean_Nat) (LeanNum 0) (LeanNum_In 0 nat_0) Lean_Nat_pred_method1_0 (Lean_Nat_pred_method1_0_In) a0 H0.
+Qed.
+Theorem Lean_Nat_pred_eq_1 : (Lean_Nat_pred (LeanNum 0)) = (LeanNum 0).
+
+apply LeanNum_0_at (fun zpat => (Lean_Nat_pred zpat)) (LeanNum 0).
+prove (Lean_Nat_rec (LeanNum 0) Lean_Nat_pred_method1_0 Lean_Nat_zero_node) = (LeanNum 0).
+rewrite Lean_Nat_iota0 (LeanNum 0) Lean_Nat_pred_method1_0.
+reflexivity.
+Qed.
+Theorem Lean_Nat_pred_eq_2 : forall v_n :e Lean_Nat, (Lean_Nat_pred (Lean_Nat_succ_node v_n)) = v_n.
+let v_n. assume H_v_n: v_n :e Lean_Nat.
+prove (Lean_Nat_rec (LeanNum 0) Lean_Nat_pred_method1_0 (Lean_Nat_succ_node v_n)) = v_n.
+rewrite Lean_Nat_iota1 (LeanNum 0) Lean_Nat_pred_method1_0 v_n H_v_n.
+rewrite Lean_Nat_pred_method1_0_ap v_n H_v_n.
+rewrite Lean_Nat_pred_method1_1_ap v_n (Lean_Nat_rec (LeanNum 0) Lean_Nat_pred_method1_0 v_n) (Lean_Nat_pred_In v_n H_v_n).
+reflexivity.
+Qed.
+Theorem Lean_Nat_pred_unique : forall g:set -> set, ((g (LeanNum 0)) = (LeanNum 0)) -> (forall v_n :e Lean_Nat, (g (Lean_Nat_succ_node v_n)) = v_n) -> forall u, nat_p u -> forall a0 :e Lean_Nat, g a0
+    = Lean_Nat_pred a0.
+let g. assume Hg0. assume Hg1. let u. assume Hu: nat_p u. let a0. assume H0: a0 :e Lean_Nat.
+claim L0: 0 :e {z :e 1 | g Lean_Nat_zero_node = Lean_Nat_pred Lean_Nat_zero_node}.
+{ apply SepI 1 (fun z:set => g Lean_Nat_zero_node = Lean_Nat_pred Lean_Nat_zero_node) 0 In_0_1.
+  prove g Lean_Nat_zero_node = Lean_Nat_pred Lean_Nat_zero_node.
+  rewrite <- LeanNum_0. rewrite Hg0. rewrite Lean_Nat_pred_eq_1. reflexivity. }
+claim L1: forall y0 :e Lean_Nat, forall r0 :e {z :e 1 | g y0 = Lean_Nat_pred y0}, 0 :e {z :e 1 | g (Lean_Nat_succ_node y0) = Lean_Nat_pred (Lean_Nat_succ_node y0)}.
+{ let y0. assume Hy0: y0 :e Lean_Nat. let r0. assume Hr0: r0 :e {z :e 1 | g y0 = Lean_Nat_pred y0}. apply SepI 1 (fun z:set => g (Lean_Nat_succ_node y0) = Lean_Nat_pred (Lean_Nat_succ_node y0)) 0
+    In_0_1.
+  prove g (Lean_Nat_succ_node y0) = Lean_Nat_pred (Lean_Nat_succ_node y0).
+  rewrite Hg1 y0 Hy0. rewrite Lean_Nat_pred_eq_2 y0 Hy0. reflexivity. }
+claim LC: Lean_Nat_rec 0 (fun y0 :e Lean_Nat => (fun r0 :e {z :e 1 | g y0 = Lean_Nat_pred y0} => 0)) a0 :e (fun t:set => {z :e 1 | g t = Lean_Nat_pred t}) a0.
+{ exact Lean_Nat_rec_type (fun t:set => {z :e 1 | g t = Lean_Nat_pred t}) 0 (L0) (fun y0 :e Lean_Nat => (fun r0 :e {z :e 1 | g y0 = Lean_Nat_pred y0} => 0)) (lam_Pi Lean_Nat (fun y0 => (Pi_ r0 :e {z
+    :e 1 | g y0 = Lean_Nat_pred y0}, {z :e 1 | g (Lean_Nat_succ_node y0) = Lean_Nat_pred (Lean_Nat_succ_node y0)})) (fun y0 => (fun r0 :e {z :e 1 | g y0 = Lean_Nat_pred y0} => 0)) (fun y0 Hy0 =>
+    (lam_Pi {z :e 1 | g y0 = Lean_Nat_pred y0} (fun r0 => {z :e 1 | g (Lean_Nat_succ_node y0) = Lean_Nat_pred (Lean_Nat_succ_node y0)}) (fun r0 => 0) (fun r0 Hr0 => (L1 y0 Hy0 r0 Hr0))))) a0 H0. }
+exact SepE2 1 (fun z:set => g a0 = Lean_Nat_pred a0) (Lean_Nat_rec 0 (fun y0 :e Lean_Nat => (fun r0 :e {z :e 1 | g y0 = Lean_Nat_pred y0} => 0)) a0) LC.
+Qed.
+
+(** Nat.sub, from its equation theorems **)
+Definition Lean_Nat_sub_method1_1 : set -> set -> set := fun a0 y0 => (fun r0 :e Lean_Nat => (Lean_Nat_pred r0)).
+Theorem Lean_Nat_sub_method1_1_ap : forall a0 y0, forall r0 :e Lean_Nat, (Lean_Nat_sub_method1_1 a0 y0) r0 = (Lean_Nat_pred r0).
+let a0. let y0. let r0. assume H: r0 :e Lean_Nat.
+exact beta Lean_Nat (fun r0 => (Lean_Nat_pred r0)) r0 H.
+Qed.
+Theorem Lean_Nat_sub_method1_1_In : forall a0 :e Lean_Nat, forall y0 :e Lean_Nat, (Lean_Nat_sub_method1_1 a0 y0) :e (Pi_ r0 :e Lean_Nat, Lean_Nat).
+let a0. assume H0: a0 :e Lean_Nat. let y0. assume Hy0: y0 :e Lean_Nat. exact lam_Pi Lean_Nat (fun r0 => Lean_Nat) (fun r0 => (Lean_Nat_pred r0)) (fun r0 Hr0 => (Lean_Nat_pred_In r0 Hr0)).
+Qed.
+Definition Lean_Nat_sub_method1_0 : set -> set := fun a0 => (fun y0 :e Lean_Nat => (Lean_Nat_sub_method1_1 a0 y0)).
+Theorem Lean_Nat_sub_method1_0_ap : forall a0, forall y0 :e Lean_Nat, (Lean_Nat_sub_method1_0 a0) y0 = (Lean_Nat_sub_method1_1 a0 y0).
+let a0. let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Nat_sub_method1_1 a0 y0)) y0 H.
+Qed.
+Theorem Lean_Nat_sub_method1_0_In : forall a0 :e Lean_Nat, (Lean_Nat_sub_method1_0 a0) :e (Pi_ y0 :e Lean_Nat, (Pi_ r0 :e Lean_Nat, Lean_Nat)).
+let a0. assume H0: a0 :e Lean_Nat. exact lam_Pi Lean_Nat (fun y0 => (Pi_ r0 :e Lean_Nat, Lean_Nat)) (fun y0 => (Lean_Nat_sub_method1_1 a0 y0)) (fun y0 Hy0 => (Lean_Nat_sub_method1_1_In a0 H0 y0 Hy0)).
+Qed.
+Definition Lean_Nat_sub : set -> set -> set := fun a0 a1 => Lean_Nat_rec a0 (Lean_Nat_sub_method1_0 a0) a1.
+Theorem Lean_Nat_sub_In : forall a0 :e Lean_Nat, forall a1 :e Lean_Nat, Lean_Nat_sub a0 a1 :e Lean_Nat.
+let a0. assume H0: a0 :e Lean_Nat. let a1. assume H1: a1 :e Lean_Nat. exact Lean_Nat_rec_type (fun _ => Lean_Nat) a0 H0 (Lean_Nat_sub_method1_0 a0) (Lean_Nat_sub_method1_0_In a0 H0) a1 H1.
+Qed.
+Theorem Lean_Nat_sub_eq_1 : forall v_x :e Lean_Nat, (Lean_Nat_sub v_x (LeanNum 0)) = v_x.
+let v_x. assume H_v_x: v_x :e Lean_Nat.
+apply LeanNum_0_at (fun zpat => (Lean_Nat_sub v_x zpat)) v_x.
+prove (Lean_Nat_rec v_x (Lean_Nat_sub_method1_0 v_x) Lean_Nat_zero_node) = v_x.
+rewrite Lean_Nat_iota0 v_x (Lean_Nat_sub_method1_0 v_x).
+reflexivity.
+Qed.
+Theorem Lean_Nat_sub_eq_2 : forall v_x :e Lean_Nat, forall v_b :e Lean_Nat, (Lean_Nat_sub v_x (Lean_Nat_succ_node v_b)) = (Lean_Nat_pred (Lean_Nat_sub v_x v_b)).
+let v_x. assume H_v_x: v_x :e Lean_Nat. let v_b. assume H_v_b: v_b :e Lean_Nat.
+prove (Lean_Nat_rec v_x (Lean_Nat_sub_method1_0 v_x) (Lean_Nat_succ_node v_b)) = (Lean_Nat_pred (Lean_Nat_rec v_x (Lean_Nat_sub_method1_0 v_x) v_b)).
+rewrite Lean_Nat_iota1 v_x (Lean_Nat_sub_method1_0 v_x) v_b H_v_b.
+rewrite Lean_Nat_sub_method1_0_ap v_x v_b H_v_b.
+rewrite Lean_Nat_sub_method1_1_ap v_x v_b (Lean_Nat_rec v_x (Lean_Nat_sub_method1_0 v_x) v_b) (Lean_Nat_sub_In v_x H_v_x v_b H_v_b).
+reflexivity.
+Qed.
+Theorem Lean_Nat_sub_unique : forall g:set -> set -> set, (forall v_x :e Lean_Nat, (g v_x (LeanNum 0)) = v_x) -> (forall v_x :e Lean_Nat, forall v_b :e Lean_Nat, (g v_x (Lean_Nat_succ_node v_b)) =
+    (Lean_Nat_pred (g v_x v_b))) -> forall u, nat_p u -> forall a0 :e Lean_Nat, forall a1 :e Lean_Nat, g a0 a1 = Lean_Nat_sub a0 a1.
+let g. assume Hg0. assume Hg1. let u. assume Hu: nat_p u. let a0. assume H0: a0 :e Lean_Nat. let a1. assume H1: a1 :e Lean_Nat.
+claim L0: 0 :e {z :e 1 | g a0 Lean_Nat_zero_node = Lean_Nat_sub a0 Lean_Nat_zero_node}.
+{ apply SepI 1 (fun z:set => g a0 Lean_Nat_zero_node = Lean_Nat_sub a0 Lean_Nat_zero_node) 0 In_0_1.
+  prove g a0 Lean_Nat_zero_node = Lean_Nat_sub a0 Lean_Nat_zero_node.
+  rewrite <- LeanNum_0. rewrite Hg0 a0 H0. rewrite Lean_Nat_sub_eq_1 a0 H0. reflexivity. }
+claim L1: forall y0 :e Lean_Nat, forall r0 :e {z :e 1 | g a0 y0 = Lean_Nat_sub a0 y0}, 0 :e {z :e 1 | g a0 (Lean_Nat_succ_node y0) = Lean_Nat_sub a0 (Lean_Nat_succ_node y0)}.
+{ let y0. assume Hy0: y0 :e Lean_Nat. let r0. assume Hr0: r0 :e {z :e 1 | g a0 y0 = Lean_Nat_sub a0 y0}. apply SepI 1 (fun z:set => g a0 (Lean_Nat_succ_node y0) = Lean_Nat_sub a0 (Lean_Nat_succ_node
+    y0)) 0 In_0_1.
+  prove g a0 (Lean_Nat_succ_node y0) = Lean_Nat_sub a0 (Lean_Nat_succ_node y0).
+  rewrite Hg1 a0 H0 y0 Hy0. rewrite Lean_Nat_sub_eq_2 a0 H0 y0 Hy0. rewrite SepE2 1 (fun z:set => g a0 y0 = Lean_Nat_sub a0 y0) r0 Hr0. reflexivity. }
+claim LC: Lean_Nat_rec 0 (fun y0 :e Lean_Nat => (fun r0 :e {z :e 1 | g a0 y0 = Lean_Nat_sub a0 y0} => 0)) a1 :e (fun t:set => {z :e 1 | g a0 t = Lean_Nat_sub a0 t}) a1.
+{ exact Lean_Nat_rec_type (fun t:set => {z :e 1 | g a0 t = Lean_Nat_sub a0 t}) 0 (L0) (fun y0 :e Lean_Nat => (fun r0 :e {z :e 1 | g a0 y0 = Lean_Nat_sub a0 y0} => 0)) (lam_Pi Lean_Nat (fun y0 => (Pi_
+    r0 :e {z :e 1 | g a0 y0 = Lean_Nat_sub a0 y0}, {z :e 1 | g a0 (Lean_Nat_succ_node y0) = Lean_Nat_sub a0 (Lean_Nat_succ_node y0)})) (fun y0 => (fun r0 :e {z :e 1 | g a0 y0 = Lean_Nat_sub a0 y0} =>
+    0)) (fun y0 Hy0 => (lam_Pi {z :e 1 | g a0 y0 = Lean_Nat_sub a0 y0} (fun r0 => {z :e 1 | g a0 (Lean_Nat_succ_node y0) = Lean_Nat_sub a0 (Lean_Nat_succ_node y0)}) (fun r0 => 0) (fun r0 Hr0 => (L1
+    y0 Hy0 r0 Hr0))))) a1 H1. }
+exact SepE2 1 (fun z:set => g a0 a1 = Lean_Nat_sub a0 a1) (Lean_Nat_rec 0 (fun y0 :e Lean_Nat => (fun r0 :e {z :e 1 | g a0 y0 = Lean_Nat_sub a0 y0} => 0)) a1) LC.
+Qed.
+
+(** Int.subNatNat, from its equation theorem **)
+Definition Lean_Int_subNatNat : set -> set -> set := fun a0 a1 => (Lean_Nat_casesOn (Lean_Int_ofNat_node (Lean_Nat_sub a0 a1)) (Sigma Lean_Nat Lean_Int_negSucc_node) (Lean_Nat_sub a1 a0)).
+Theorem Lean_Int_subNatNat_In : forall a0 :e Lean_Nat, forall a1 :e Lean_Nat, Lean_Int_subNatNat a0 a1 :e Lean_Int.
+let a0. assume H0: a0 :e Lean_Nat. let a1. assume H1: a1 :e Lean_Nat. exact (Lean_Nat_casesOn_type (fun _ => Lean_Int) (Lean_Int_ofNat_node (Lean_Nat_sub a0 a1)) (Lean_Int_ofNat_typed (Lean_Nat_sub
+    a0 a1) (Lean_Nat_sub_In a0 H0 a1 H1)) (Sigma Lean_Nat Lean_Int_negSucc_node) (lam_Pi Lean_Nat (fun v_n_c => Lean_Int) (fun v_n_c => (Lean_Int_negSucc_node v_n_c)) (fun v_n_c Hv_n_c =>
+    (Lean_Int_negSucc_typed v_n_c Hv_n_c))) (Lean_Nat_sub a1 a0) (Lean_Nat_sub_In a1 H1 a0 H0)).
+Qed.
+Theorem Lean_Int_subNatNat_eq_1 : forall v_m :e Lean_Nat, forall v_n :e Lean_Nat, (Lean_Int_subNatNat v_m v_n) = (Lean_Nat_casesOn (Lean_Int_ofNat_node (Lean_Nat_sub v_m v_n)) (Sigma Lean_Nat
+    Lean_Int_negSucc_node) (Lean_Nat_sub v_n v_m)).
+let v_m. assume H_v_m: v_m :e Lean_Nat. let v_n. assume H_v_n: v_n :e Lean_Nat.
+reflexivity.
+Qed.
+Theorem Lean_Int_subNatNat_unfold : forall a0 a1, Lean_Int_subNatNat a0 a1 = (Lean_Nat_casesOn (Lean_Int_ofNat_node (Lean_Nat_sub a0 a1)) (Sigma Lean_Nat Lean_Int_negSucc_node) (Lean_Nat_sub a1 a0)).
+let a0 a1. reflexivity.
+Qed.
+
+(** Int.add, from its equation theorems, split at argument 0 **)
+Definition Lean_Int_add_method0_0 : set -> set := fun a1 => (fun y0 :e Lean_Nat => (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_add y0 c1_0_0))) (fun c1_1_0 :e Lean_Nat =>
+    (Lean_Int_subNatNat y0 (Lean_Nat_succ_node c1_1_0))) a1)).
+Theorem Lean_Int_add_method0_0_ap : forall a1, forall y0 :e Lean_Nat, (Lean_Int_add_method0_0 a1) y0 = (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_add y0 c1_0_0))) (fun
+    c1_1_0 :e Lean_Nat => (Lean_Int_subNatNat y0 (Lean_Nat_succ_node c1_1_0))) a1).
+let a1. let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_add y0 c1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_subNatNat y0 (Lean_Nat_succ_node c1_1_0)))
+    a1)) y0 H.
+Qed.
+Theorem Lean_Int_add_method0_0_In : forall a1 :e Lean_Int, (Lean_Int_add_method0_0 a1) :e (Pi_ y0 :e Lean_Nat, Lean_Int).
+let a1. assume H1: a1 :e Lean_Int. exact lam_Pi Lean_Nat (fun y0 => Lean_Int) (fun y0 => (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_add y0 c1_0_0))) (fun c1_1_0 :e
+    Lean_Nat => (Lean_Int_subNatNat y0 (Lean_Nat_succ_node c1_1_0))) a1)) (fun y0 Hy0 => (Lean_Int_rec_type (fun _ => Lean_Int) (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_add y0
+    c1_0_0))) (lam_Pi Lean_Nat (fun c1_0_0 => Lean_Int) (fun c1_0_0 => (Lean_Int_ofNat_node (Lean_Nat_add y0 c1_0_0))) (fun c1_0_0 Hc1_0_0 => (Lean_Int_ofNat_typed (Lean_Nat_add y0 c1_0_0)
+    (Lean_Nat_add_In y0 Hy0 c1_0_0 Hc1_0_0)))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_subNatNat y0 (Lean_Nat_succ_node c1_1_0))) (lam_Pi Lean_Nat (fun c1_1_0 => Lean_Int) (fun c1_1_0 =>
+    (Lean_Int_subNatNat y0 (Lean_Nat_succ_node c1_1_0))) (fun c1_1_0 Hc1_1_0 => (Lean_Int_subNatNat_In y0 Hy0 (Lean_Nat_succ_node c1_1_0) (Lean_Nat_succ_typed c1_1_0 Hc1_1_0)))) a1 H1)).
+Qed.
+Definition Lean_Int_add_method1_0 : set -> set := fun a1 => (fun y0 :e Lean_Nat => (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_subNatNat c1_0_0 (Lean_Nat_succ_node y0))) (fun c1_1_0 :e
+    Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_succ_node (Lean_Nat_add y0 c1_1_0)))) a1)).
+Theorem Lean_Int_add_method1_0_ap : forall a1, forall y0 :e Lean_Nat, (Lean_Int_add_method1_0 a1) y0 = (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_subNatNat c1_0_0 (Lean_Nat_succ_node y0)))
+    (fun c1_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_succ_node (Lean_Nat_add y0 c1_1_0)))) a1).
+let a1. let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_subNatNat c1_0_0 (Lean_Nat_succ_node y0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_succ_node
+    (Lean_Nat_add y0 c1_1_0)))) a1)) y0 H.
+Qed.
+Theorem Lean_Int_add_method1_0_In : forall a1 :e Lean_Int, (Lean_Int_add_method1_0 a1) :e (Pi_ y0 :e Lean_Nat, Lean_Int).
+let a1. assume H1: a1 :e Lean_Int. exact lam_Pi Lean_Nat (fun y0 => Lean_Int) (fun y0 => (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_subNatNat c1_0_0 (Lean_Nat_succ_node y0))) (fun c1_1_0 :e
+    Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_succ_node (Lean_Nat_add y0 c1_1_0)))) a1)) (fun y0 Hy0 => (Lean_Int_rec_type (fun _ => Lean_Int) (fun c1_0_0 :e Lean_Nat => (Lean_Int_subNatNat c1_0_0
+    (Lean_Nat_succ_node y0))) (lam_Pi Lean_Nat (fun c1_0_0 => Lean_Int) (fun c1_0_0 => (Lean_Int_subNatNat c1_0_0 (Lean_Nat_succ_node y0))) (fun c1_0_0 Hc1_0_0 => (Lean_Int_subNatNat_In c1_0_0
+    Hc1_0_0 (Lean_Nat_succ_node y0) (Lean_Nat_succ_typed y0 Hy0)))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_succ_node (Lean_Nat_add y0 c1_1_0)))) (lam_Pi Lean_Nat (fun c1_1_0 =>
+    Lean_Int) (fun c1_1_0 => (Lean_Int_negSucc_node (Lean_Nat_succ_node (Lean_Nat_add y0 c1_1_0)))) (fun c1_1_0 Hc1_1_0 => (Lean_Int_negSucc_typed (Lean_Nat_succ_node (Lean_Nat_add y0 c1_1_0))
+    (Lean_Nat_succ_typed (Lean_Nat_add y0 c1_1_0) (Lean_Nat_add_In y0 Hy0 c1_1_0 Hc1_1_0))))) a1 H1)).
+Qed.
+Definition Lean_Int_add : set -> set -> set := fun a0 a1 => Lean_Int_rec (Lean_Int_add_method0_0 a1) (Lean_Int_add_method1_0 a1) a0.
+Theorem Lean_Int_add_In : forall a0 :e Lean_Int, forall a1 :e Lean_Int, Lean_Int_add a0 a1 :e Lean_Int.
+let a0. assume H0: a0 :e Lean_Int. let a1. assume H1: a1 :e Lean_Int. exact Lean_Int_rec_type (fun _ => Lean_Int) (Lean_Int_add_method0_0 a1) (Lean_Int_add_method0_0_In a1 H1) (Lean_Int_add_method1_0
+    a1) (Lean_Int_add_method1_0_In a1 H1) a0 H0.
+Qed.
+Theorem Lean_Int_add_split0 : forall t0 :e Lean_Nat, forall s1 :e Lean_Int, (Lean_Int_add (Lean_Int_ofNat_node t0) s1) = (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_add t0
+    c1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_subNatNat t0 (Lean_Nat_succ_node c1_1_0))) s1).
+let t0. assume H_t0: t0 :e Lean_Nat. let s1. assume H_s1: s1 :e Lean_Int.
+prove (Lean_Int_rec (Lean_Int_add_method0_0 s1) (Lean_Int_add_method1_0 s1) (Lean_Int_ofNat_node t0)) = (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_add t0 c1_0_0))) (fun
+    c1_1_0 :e Lean_Nat => (Lean_Int_subNatNat t0 (Lean_Nat_succ_node c1_1_0))) s1).
+rewrite Lean_Int_iota0 (Lean_Int_add_method0_0 s1) (Lean_Int_add_method1_0 s1) t0 H_t0.
+rewrite Lean_Int_add_method0_0_ap s1 t0 H_t0.
+reflexivity.
+Qed.
+Theorem Lean_Int_add_split1 : forall t0 :e Lean_Nat, forall s1 :e Lean_Int, (Lean_Int_add (Lean_Int_negSucc_node t0) s1) = (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_subNatNat c1_0_0
+    (Lean_Nat_succ_node t0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_succ_node (Lean_Nat_add t0 c1_1_0)))) s1).
+let t0. assume H_t0: t0 :e Lean_Nat. let s1. assume H_s1: s1 :e Lean_Int.
+prove (Lean_Int_rec (Lean_Int_add_method0_0 s1) (Lean_Int_add_method1_0 s1) (Lean_Int_negSucc_node t0)) = (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_subNatNat c1_0_0 (Lean_Nat_succ_node t0)))
+    (fun c1_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_succ_node (Lean_Nat_add t0 c1_1_0)))) s1).
+rewrite Lean_Int_iota1 (Lean_Int_add_method0_0 s1) (Lean_Int_add_method1_0 s1) t0 H_t0.
+rewrite Lean_Int_add_method1_0_ap s1 t0 H_t0.
+reflexivity.
+Qed.
+Theorem Lean_Int_add_eq_1 : forall v_m_2 :e Lean_Nat, forall v_n_2 :e Lean_Nat, (Lean_Int_add (Lean_Int_ofNat_node v_m_2) (Lean_Int_ofNat_node v_n_2)) = (Lean_Int_ofNat_node (Lean_Nat_add v_m_2
+    v_n_2)).
+let v_m_2. assume H_v_m_2: v_m_2 :e Lean_Nat. let v_n_2. assume H_v_n_2: v_n_2 :e Lean_Nat.
+rewrite Lean_Int_add_split0 v_m_2 H_v_m_2 (Lean_Int_ofNat_node v_n_2) (Lean_Int_ofNat_typed v_n_2 H_v_n_2).
+rewrite Lean_Int_iota0 (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_add v_m_2 c1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_subNatNat v_m_2 (Lean_Nat_succ_node c1_1_0))) v_n_2 H_v_n_2.
+rewrite (eq_i_tra ((fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_add v_m_2 c1_0_0))) v_n_2) (Lean_Int_ofNat_node (Lean_Nat_add v_m_2 v_n_2)) (Lean_Int_ofNat_node (Lean_Nat_add v_m_2
+    v_n_2)) (beta Lean_Nat (fun c1_0_0 => (Lean_Int_ofNat_node (Lean_Nat_add v_m_2 c1_0_0))) v_n_2 H_v_n_2) (Lean_eq_refl (Lean_Int_ofNat_node (Lean_Nat_add v_m_2 v_n_2)))).
+reflexivity.
+Qed.
+Theorem Lean_Int_add_eq_2 : forall v_m_2 :e Lean_Nat, forall v_n_2 :e Lean_Nat, (Lean_Int_add (Lean_Int_ofNat_node v_m_2) (Lean_Int_negSucc_node v_n_2)) = (Lean_Int_subNatNat v_m_2
+    (Lean_Nat_succ_node v_n_2)).
+let v_m_2. assume H_v_m_2: v_m_2 :e Lean_Nat. let v_n_2. assume H_v_n_2: v_n_2 :e Lean_Nat.
+rewrite Lean_Int_add_split0 v_m_2 H_v_m_2 (Lean_Int_negSucc_node v_n_2) (Lean_Int_negSucc_typed v_n_2 H_v_n_2).
+rewrite Lean_Int_iota1 (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_add v_m_2 c1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_subNatNat v_m_2 (Lean_Nat_succ_node c1_1_0))) v_n_2 H_v_n_2.
+rewrite (eq_i_tra ((fun c1_1_0 :e Lean_Nat => (Lean_Int_subNatNat v_m_2 (Lean_Nat_succ_node c1_1_0))) v_n_2) (Lean_Int_subNatNat v_m_2 (Lean_Nat_succ_node v_n_2)) (Lean_Int_subNatNat v_m_2
+    (Lean_Nat_succ_node v_n_2)) (beta Lean_Nat (fun c1_1_0 => (Lean_Int_subNatNat v_m_2 (Lean_Nat_succ_node c1_1_0))) v_n_2 H_v_n_2) (Lean_eq_refl (Lean_Int_subNatNat v_m_2 (Lean_Nat_succ_node
+    v_n_2)))).
+reflexivity.
+Qed.
+Theorem Lean_Int_add_eq_3 : forall v_m_2 :e Lean_Nat, forall v_n_2 :e Lean_Nat, (Lean_Int_add (Lean_Int_negSucc_node v_m_2) (Lean_Int_ofNat_node v_n_2)) = (Lean_Int_subNatNat v_n_2
+    (Lean_Nat_succ_node v_m_2)).
+let v_m_2. assume H_v_m_2: v_m_2 :e Lean_Nat. let v_n_2. assume H_v_n_2: v_n_2 :e Lean_Nat.
+rewrite Lean_Int_add_split1 v_m_2 H_v_m_2 (Lean_Int_ofNat_node v_n_2) (Lean_Int_ofNat_typed v_n_2 H_v_n_2).
+rewrite Lean_Int_iota0 (fun c1_0_0 :e Lean_Nat => (Lean_Int_subNatNat c1_0_0 (Lean_Nat_succ_node v_m_2))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_succ_node (Lean_Nat_add v_m_2
+    c1_1_0)))) v_n_2 H_v_n_2.
+rewrite (eq_i_tra ((fun c1_0_0 :e Lean_Nat => (Lean_Int_subNatNat c1_0_0 (Lean_Nat_succ_node v_m_2))) v_n_2) (Lean_Int_subNatNat v_n_2 (Lean_Nat_succ_node v_m_2)) (Lean_Int_subNatNat v_n_2
+    (Lean_Nat_succ_node v_m_2)) (beta Lean_Nat (fun c1_0_0 => (Lean_Int_subNatNat c1_0_0 (Lean_Nat_succ_node v_m_2))) v_n_2 H_v_n_2) (Lean_eq_refl (Lean_Int_subNatNat v_n_2 (Lean_Nat_succ_node
+    v_m_2)))).
+reflexivity.
+Qed.
+Theorem Lean_Int_add_eq_4 : forall v_m_2 :e Lean_Nat, forall v_n_2 :e Lean_Nat, (Lean_Int_add (Lean_Int_negSucc_node v_m_2) (Lean_Int_negSucc_node v_n_2)) = (Lean_Int_negSucc_node (Lean_Nat_succ_node
+    (Lean_Nat_add v_m_2 v_n_2))).
+let v_m_2. assume H_v_m_2: v_m_2 :e Lean_Nat. let v_n_2. assume H_v_n_2: v_n_2 :e Lean_Nat.
+rewrite Lean_Int_add_split1 v_m_2 H_v_m_2 (Lean_Int_negSucc_node v_n_2) (Lean_Int_negSucc_typed v_n_2 H_v_n_2).
+rewrite Lean_Int_iota1 (fun c1_0_0 :e Lean_Nat => (Lean_Int_subNatNat c1_0_0 (Lean_Nat_succ_node v_m_2))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_succ_node (Lean_Nat_add v_m_2
+    c1_1_0)))) v_n_2 H_v_n_2.
+rewrite (eq_i_tra ((fun c1_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_succ_node (Lean_Nat_add v_m_2 c1_1_0)))) v_n_2) (Lean_Int_negSucc_node (Lean_Nat_succ_node (Lean_Nat_add v_m_2 v_n_2)))
+    (Lean_Int_negSucc_node (Lean_Nat_succ_node (Lean_Nat_add v_m_2 v_n_2))) (beta Lean_Nat (fun c1_1_0 => (Lean_Int_negSucc_node (Lean_Nat_succ_node (Lean_Nat_add v_m_2 c1_1_0)))) v_n_2 H_v_n_2)
+    (Lean_eq_refl (Lean_Int_negSucc_node (Lean_Nat_succ_node (Lean_Nat_add v_m_2 v_n_2))))).
+reflexivity.
+Qed.
+
+(** Int.sub, from its equation theorem **)
+Definition Lean_Int_sub : set -> set -> set := fun a0 a1 => (Lean_Int_add a0 (Lean_Int_neg a1)).
+Theorem Lean_Int_sub_In : forall a0 :e Lean_Int, forall a1 :e Lean_Int, Lean_Int_sub a0 a1 :e Lean_Int.
+let a0. assume H0: a0 :e Lean_Int. let a1. assume H1: a1 :e Lean_Int. exact (Lean_Int_add_In a0 H0 (Lean_Int_neg a1) (Lean_Int_neg_In a1 H1)).
+Qed.
+Theorem Lean_Int_sub_eq_1 : forall v_m :e Lean_Int, forall v_n :e Lean_Int, (Lean_Int_sub v_m v_n) = (Lean_Int_add v_m (Lean_Int_neg v_n)).
+let v_m. assume H_v_m: v_m :e Lean_Int. let v_n. assume H_v_n: v_n :e Lean_Int.
+reflexivity.
+Qed.
+Theorem Lean_Int_sub_unfold : forall a0 a1, Lean_Int_sub a0 a1 = (Lean_Int_add a0 (Lean_Int_neg a1)).
+let a0 a1. reflexivity.
+Qed.
+
+(** Nat.div.go, from its equation theorems **)
+Definition Lean_Nat_div_go_method0_0 : set -> set := fun a0 => (fun a3 :e Lean_Nat => (LeanNum 0)).
+Theorem Lean_Nat_div_go_method0_0_ap : forall a0, forall a3 :e Lean_Nat, (Lean_Nat_div_go_method0_0 a0) a3 = (LeanNum 0).
+let a0. let a3. assume H: a3 :e Lean_Nat.
+exact beta Lean_Nat (fun a3 => (LeanNum 0)) a3 H.
+Qed.
+Theorem Lean_Nat_div_go_method0_0_In : forall a0 :e Lean_Nat, (Lean_Nat_div_go_method0_0 a0) :e (Pi_ a3 :e Lean_Nat, Lean_Nat).
+let a0. assume H0: a0 :e Lean_Nat. exact lam_Pi Lean_Nat (fun a3 => Lean_Nat) (fun a3 => (LeanNum 0)) (fun a3 Ha3 => (LeanNum_In 0 nat_0)).
+Qed.
+Definition Lean_Nat_div_go_method1_2 : set -> set -> set -> set := fun a0 y0 r0 => (fun a3 :e Lean_Nat => (Lean_dite Lean_Nat (Lean_Nat_le_Prop a0 a3) (Lean_Nat_decLe a0 a3) (fun v_h :e
+    (Lean_Nat_le_Prop a0 a3) => (Lean_Nat_add (r0 (Lean_Nat_sub a3 a0)) (LeanNum 1))) (fun v_x5 :e (Pi_ ux :e (Lean_Nat_le_Prop a0 a3), Lean_False_Prop) => (LeanNum 0)))).
+Theorem Lean_Nat_div_go_method1_2_ap : forall a0 y0 r0, forall a3 :e Lean_Nat, (Lean_Nat_div_go_method1_2 a0 y0 r0) a3 = (Lean_dite Lean_Nat (Lean_Nat_le_Prop a0 a3) (Lean_Nat_decLe a0 a3) (fun v_h
+    :e (Lean_Nat_le_Prop a0 a3) => (Lean_Nat_add (r0 (Lean_Nat_sub a3 a0)) (LeanNum 1))) (fun v_x5 :e (Pi_ ux :e (Lean_Nat_le_Prop a0 a3), Lean_False_Prop) => (LeanNum 0))).
+let a0. let y0. let r0. let a3. assume H: a3 :e Lean_Nat.
+exact beta Lean_Nat (fun a3 => (Lean_dite Lean_Nat (Lean_Nat_le_Prop a0 a3) (Lean_Nat_decLe a0 a3) (fun v_h :e (Lean_Nat_le_Prop a0 a3) => (Lean_Nat_add (r0 (Lean_Nat_sub a3 a0)) (LeanNum 1))) (fun
+    v_x5 :e (Pi_ ux :e (Lean_Nat_le_Prop a0 a3), Lean_False_Prop) => (LeanNum 0)))) a3 H.
+Qed.
+Theorem Lean_Nat_div_go_method1_2_In : forall a0 :e Lean_Nat, forall y0 :e Lean_Nat, forall r0 :e (Pi_ ux :e Lean_Nat, Lean_Nat), (Lean_Nat_div_go_method1_2 a0 y0 r0) :e (Pi_ a3 :e Lean_Nat,
+    Lean_Nat).
+let a0. assume H0: a0 :e Lean_Nat. let y0. assume Hy0: y0 :e Lean_Nat. let r0. assume Hr0: r0 :e (Pi_ ux :e Lean_Nat, Lean_Nat). exact lam_Pi Lean_Nat (fun a3 => Lean_Nat) (fun a3 => (Lean_dite
+    Lean_Nat (Lean_Nat_le_Prop a0 a3) (Lean_Nat_decLe a0 a3) (fun v_h :e (Lean_Nat_le_Prop a0 a3) => (Lean_Nat_add (r0 (Lean_Nat_sub a3 a0)) (LeanNum 1))) (fun v_x5 :e (Pi_ ux :e (Lean_Nat_le_Prop a0
+    a3), Lean_False_Prop) => (LeanNum 0)))) (fun a3 Ha3 => (Lean_dite_In Lean_Nat (Lean_Nat_le_Prop a0 a3) (Lean_Nat_le_Prop_prop a0 a3) (Lean_Nat_decLe a0 a3) (Lean_Nat_decLe_In a0 H0 a3 Ha3) (fun
+    v_h :e (Lean_Nat_le_Prop a0 a3) => (Lean_Nat_add (r0 (Lean_Nat_sub a3 a0)) (LeanNum 1))) (lam_Pi (Lean_Nat_le_Prop a0 a3) (fun v_h => Lean_Nat) (fun v_h => (Lean_Nat_add (r0 (Lean_Nat_sub a3 a0))
+    (LeanNum 1))) (fun v_h Hv_h => (Lean_Nat_add_In (r0 (Lean_Nat_sub a3 a0)) (ap_Pi Lean_Nat (fun _ => Lean_Nat) r0 (Lean_Nat_sub a3 a0) Hr0 (Lean_Nat_sub_In a3 Ha3 a0 H0)) (LeanNum 1) (LeanNum_In 1
+    (nat_ordsucc 0 nat_0))))) (fun v_x5 :e (Pi_ ux :e (Lean_Nat_le_Prop a0 a3), Lean_False_Prop) => (LeanNum 0)) (lam_Pi (Pi_ ux :e (Lean_Nat_le_Prop a0 a3), Lean_False_Prop) (fun v_x5 => Lean_Nat)
+    (fun v_x5 => (LeanNum 0)) (fun v_x5 Hv_x5 => (LeanNum_In 0 nat_0))))).
+Qed.
+Definition Lean_Nat_div_go_method1_1 : set -> set -> set := fun a0 y0 => (fun r0 :e (Pi_ ux :e Lean_Nat, Lean_Nat) => (Lean_Nat_div_go_method1_2 a0 y0 r0)).
+Theorem Lean_Nat_div_go_method1_1_ap : forall a0 y0, forall r0 :e (Pi_ ux :e Lean_Nat, Lean_Nat), (Lean_Nat_div_go_method1_1 a0 y0) r0 = (Lean_Nat_div_go_method1_2 a0 y0 r0).
+let a0. let y0. let r0. assume H: r0 :e (Pi_ ux :e Lean_Nat, Lean_Nat).
+exact beta (Pi_ ux :e Lean_Nat, Lean_Nat) (fun r0 => (Lean_Nat_div_go_method1_2 a0 y0 r0)) r0 H.
+Qed.
+Theorem Lean_Nat_div_go_method1_1_In : forall a0 :e Lean_Nat, forall y0 :e Lean_Nat, (Lean_Nat_div_go_method1_1 a0 y0) :e (Pi_ r0 :e (Pi_ ux :e Lean_Nat, Lean_Nat), (Pi_ a3 :e Lean_Nat, Lean_Nat)).
+let a0. assume H0: a0 :e Lean_Nat. let y0. assume Hy0: y0 :e Lean_Nat. exact lam_Pi (Pi_ ux :e Lean_Nat, Lean_Nat) (fun r0 => (Pi_ a3 :e Lean_Nat, Lean_Nat)) (fun r0 => (Lean_Nat_div_go_method1_2 a0
+    y0 r0)) (fun r0 Hr0 => (Lean_Nat_div_go_method1_2_In a0 H0 y0 Hy0 r0 Hr0)).
+Qed.
+Definition Lean_Nat_div_go_method1_0 : set -> set := fun a0 => (fun y0 :e Lean_Nat => (Lean_Nat_div_go_method1_1 a0 y0)).
+Theorem Lean_Nat_div_go_method1_0_ap : forall a0, forall y0 :e Lean_Nat, (Lean_Nat_div_go_method1_0 a0) y0 = (Lean_Nat_div_go_method1_1 a0 y0).
+let a0. let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Nat_div_go_method1_1 a0 y0)) y0 H.
+Qed.
+Theorem Lean_Nat_div_go_method1_0_In : forall a0 :e Lean_Nat, (Lean_Nat_div_go_method1_0 a0) :e (Pi_ y0 :e Lean_Nat, (Pi_ r0 :e (Pi_ ux :e Lean_Nat, Lean_Nat), (Pi_ a3 :e Lean_Nat, Lean_Nat))).
+let a0. assume H0: a0 :e Lean_Nat. exact lam_Pi Lean_Nat (fun y0 => (Pi_ r0 :e (Pi_ ux :e Lean_Nat, Lean_Nat), (Pi_ a3 :e Lean_Nat, Lean_Nat))) (fun y0 => (Lean_Nat_div_go_method1_1 a0 y0)) (fun y0
+    Hy0 => (Lean_Nat_div_go_method1_1_In a0 H0 y0 Hy0)).
+Qed.
+Definition Lean_Nat_div_go : set -> set -> set -> set -> set -> set := fun a0 a1 a2 a3 a4 => (Lean_Nat_rec (Lean_Nat_div_go_method0_0 a0) (Lean_Nat_div_go_method1_0 a0) a2 a3).
+Theorem Lean_Nat_div_go_recIn : forall a0 :e Lean_Nat, forall t :e Lean_Nat, Lean_Nat_rec (Lean_Nat_div_go_method0_0 a0) (Lean_Nat_div_go_method1_0 a0) t :e (Pi_ ux :e Lean_Nat, Lean_Nat).
+let a0. assume H0: a0 :e Lean_Nat. let t. assume Ht: t :e Lean_Nat.
+exact Lean_Nat_rec_type (fun _ => (Pi_ ux :e Lean_Nat, Lean_Nat)) (Lean_Nat_div_go_method0_0 a0) (Lean_Nat_div_go_method0_0_In a0 H0) (Lean_Nat_div_go_method1_0 a0) (Lean_Nat_div_go_method1_0_In a0
+    H0) t Ht.
+Qed.
+Theorem Lean_Nat_div_go_eq_absent : forall v_y :e Lean_Nat, (0 :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) v_y)) -> forall v_x :e Lean_Nat, (0 :e (Lean_Nat_le_Prop (Lean_Nat_succ_node v_x)
+    (LeanNum 0))) -> (Lean_Nat_div_go v_y 0 (LeanNum 0) v_x 0) = (LeanNum 0).
+let v_y. assume H_v_y: v_y :e Lean_Nat. assume v_hy. let v_x. assume H_v_x: v_x :e Lean_Nat. assume v_h.
+apply LeanNum_0_at (fun zpat => (Lean_Nat_div_go v_y 0 zpat v_x 0)) (LeanNum 0).
+prove ((Lean_Nat_rec (Lean_Nat_div_go_method0_0 v_y) (Lean_Nat_div_go_method1_0 v_y) Lean_Nat_zero_node) v_x) = (LeanNum 0).
+rewrite Lean_Nat_iota0 (Lean_Nat_div_go_method0_0 v_y) (Lean_Nat_div_go_method1_0 v_y).
+rewrite Lean_Nat_div_go_method0_0_ap v_y v_x H_v_x.
+reflexivity.
+Qed.
+Theorem Lean_Nat_div_go_eq_1 : forall v_y :e Lean_Nat, (0 :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) v_y)) -> forall v_x :e Lean_Nat, forall v_fuel_2 :e Lean_Nat, (0 :e (Lean_Nat_le_Prop
+    (Lean_Nat_succ_node v_x) (Lean_Nat_succ_node v_fuel_2))) -> (Lean_Nat_div_go v_y 0 (Lean_Nat_succ_node v_fuel_2) v_x 0) = (Lean_dite Lean_Nat (Lean_Nat_le_Prop v_y v_x) (Lean_Nat_decLe v_y v_x)
+    (fun v_h :e (Lean_Nat_le_Prop v_y v_x) => (Lean_Nat_add (Lean_Nat_div_go v_y 0 v_fuel_2 (Lean_Nat_sub v_x v_y) 0) (LeanNum 1))) (fun v_x5 :e (Pi_ ux :e (Lean_Nat_le_Prop v_y v_x),
+    Lean_False_Prop) => (LeanNum 0))).
+let v_y. assume H_v_y: v_y :e Lean_Nat. assume v_hy. let v_x. assume H_v_x: v_x :e Lean_Nat. let v_fuel_2. assume H_v_fuel_2: v_fuel_2 :e Lean_Nat. assume v_hfuel_2.
+prove ((Lean_Nat_rec (Lean_Nat_div_go_method0_0 v_y) (Lean_Nat_div_go_method1_0 v_y) (Lean_Nat_succ_node v_fuel_2)) v_x) = (Lean_dite Lean_Nat (Lean_Nat_le_Prop v_y v_x) (Lean_Nat_decLe v_y v_x) (fun
+    v_h :e (Lean_Nat_le_Prop v_y v_x) => (Lean_Nat_add ((Lean_Nat_rec (Lean_Nat_div_go_method0_0 v_y) (Lean_Nat_div_go_method1_0 v_y) v_fuel_2) (Lean_Nat_sub v_x v_y)) (LeanNum 1))) (fun v_x5 :e (Pi_
+    ux :e (Lean_Nat_le_Prop v_y v_x), Lean_False_Prop) => (LeanNum 0))).
+rewrite Lean_Nat_iota1 (Lean_Nat_div_go_method0_0 v_y) (Lean_Nat_div_go_method1_0 v_y) v_fuel_2 H_v_fuel_2.
+rewrite Lean_Nat_div_go_method1_0_ap v_y v_fuel_2 H_v_fuel_2.
+rewrite Lean_Nat_div_go_method1_1_ap v_y v_fuel_2 (Lean_Nat_rec (Lean_Nat_div_go_method0_0 v_y) (Lean_Nat_div_go_method1_0 v_y) v_fuel_2) (Lean_Nat_div_go_recIn v_y H_v_y v_fuel_2 H_v_fuel_2).
+rewrite Lean_Nat_div_go_method1_2_ap v_y v_fuel_2 (Lean_Nat_rec (Lean_Nat_div_go_method0_0 v_y) (Lean_Nat_div_go_method1_0 v_y) v_fuel_2) v_x H_v_x.
+reflexivity.
+Qed.
+(** Nat.div.go's type: the statement generated from Lean's, proved in Egal. **)
+Theorem Lean_Nat_div_go_In : forall v_y :e Lean_Nat, forall a1, forall v_fuel :e Lean_Nat, forall v_x :e Lean_Nat, forall a4, Lean_Nat_div_go v_y a1 v_fuel v_x a4 :e Lean_Nat.
+let v_y. assume H_y: v_y :e Lean_Nat.
+let a1.
+let v_fuel. assume H_fuel: v_fuel :e Lean_Nat.
+let v_x. assume H_x: v_x :e Lean_Nat.
+let a4.
+prove (Lean_Nat_rec (Lean_Nat_div_go_method0_0 v_y) (Lean_Nat_div_go_method1_0 v_y) v_fuel) v_x :e Lean_Nat.
+exact ap_Pi Lean_Nat (fun _ => Lean_Nat) (Lean_Nat_rec (Lean_Nat_div_go_method0_0 v_y) (Lean_Nat_div_go_method1_0 v_y) v_fuel)
+  v_x (Lean_Nat_div_go_recIn v_y H_y v_fuel H_fuel) H_x.
+Qed.
+
+(** Nat.div, from its equation theorem **)
+Definition Lean_Nat_div : set -> set -> set := fun a0 a1 => (Lean_dite Lean_Nat (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) (Lean_Nat_decLt (LeanNum 0) a1) (fun v_hy :e (Lean_Nat_le_Prop
+    (Lean_Nat_succ_node (LeanNum 0)) a1) => (Lean_Nat_div_go a1 0 (Lean_Nat_succ_node a0) a0 0)) (fun v_x2 :e (Pi_ ux :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1), Lean_False_Prop) =>
+    (LeanNum 0))).
+Theorem Lean_Nat_div_In : forall a0 :e Lean_Nat, forall a1 :e Lean_Nat, Lean_Nat_div a0 a1 :e Lean_Nat.
+let a0. assume H0: a0 :e Lean_Nat. let a1. assume H1: a1 :e Lean_Nat. exact (Lean_dite_In Lean_Nat (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) (Lean_Nat_le_Prop_prop (Lean_Nat_succ_node
+    (LeanNum 0)) a1) (Lean_Nat_decLt (LeanNum 0) a1) (Lean_Nat_decLt_In (LeanNum 0) (LeanNum_In 0 nat_0) a1 H1) (fun v_hy :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) => (Lean_Nat_div_go
+    a1 0 (Lean_Nat_succ_node a0) a0 0)) (lam_Pi (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) (fun v_hy => Lean_Nat) (fun v_hy => (Lean_Nat_div_go a1 0 (Lean_Nat_succ_node a0) a0 0)) (fun
+    v_hy Hv_hy => (Lean_Nat_div_go_In a1 H1 0 (Lean_Nat_succ_node a0) (Lean_Nat_succ_typed a0 H0) a0 H0 0))) (fun v_x2 :e (Pi_ ux :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1),
+    Lean_False_Prop) => (LeanNum 0)) (lam_Pi (Pi_ ux :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1), Lean_False_Prop) (fun v_x2 => Lean_Nat) (fun v_x2 => (LeanNum 0)) (fun v_x2 Hv_x2 =>
+    (LeanNum_In 0 nat_0)))).
+Qed.
+Theorem Lean_Nat_div_eq_1 : forall v_x :e Lean_Nat, forall v_y :e Lean_Nat, (Lean_Nat_div v_x v_y) = (Lean_dite Lean_Nat (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) v_y) (Lean_Nat_decLt
+    (LeanNum 0) v_y) (fun v_hy :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) v_y) => (Lean_Nat_div_go v_y 0 (Lean_Nat_succ_node v_x) v_x 0)) (fun v_x2 :e (Pi_ ux :e (Lean_Nat_le_Prop
+    (Lean_Nat_succ_node (LeanNum 0)) v_y), Lean_False_Prop) => (LeanNum 0))).
+let v_x. assume H_v_x: v_x :e Lean_Nat. let v_y. assume H_v_y: v_y :e Lean_Nat.
+reflexivity.
+Qed.
+Theorem Lean_Nat_div_unfold : forall a0 a1, Lean_Nat_div a0 a1 = (Lean_dite Lean_Nat (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) (Lean_Nat_decLt (LeanNum 0) a1) (fun v_hy :e
+    (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) => (Lean_Nat_div_go a1 0 (Lean_Nat_succ_node a0) a0 0)) (fun v_x2 :e (Pi_ ux :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1),
+    Lean_False_Prop) => (LeanNum 0))).
+let a0 a1. reflexivity.
+Qed.
+
+(** Nat.modCore.go, from its equation theorems **)
+Definition Lean_Nat_modCore_go_method0_0 : set -> set := fun a0 => (fun a3 :e Lean_Nat => (LeanNum 0)).
+Theorem Lean_Nat_modCore_go_method0_0_ap : forall a0, forall a3 :e Lean_Nat, (Lean_Nat_modCore_go_method0_0 a0) a3 = (LeanNum 0).
+let a0. let a3. assume H: a3 :e Lean_Nat.
+exact beta Lean_Nat (fun a3 => (LeanNum 0)) a3 H.
+Qed.
+Theorem Lean_Nat_modCore_go_method0_0_In : forall a0 :e Lean_Nat, (Lean_Nat_modCore_go_method0_0 a0) :e (Pi_ a3 :e Lean_Nat, Lean_Nat).
+let a0. assume H0: a0 :e Lean_Nat. exact lam_Pi Lean_Nat (fun a3 => Lean_Nat) (fun a3 => (LeanNum 0)) (fun a3 Ha3 => (LeanNum_In 0 nat_0)).
+Qed.
+Definition Lean_Nat_modCore_go_method1_2 : set -> set -> set -> set := fun a0 y0 r0 => (fun a3 :e Lean_Nat => (Lean_dite Lean_Nat (Lean_Nat_le_Prop a0 a3) (Lean_Nat_decLe a0 a3) (fun v_h :e
+    (Lean_Nat_le_Prop a0 a3) => (r0 (Lean_Nat_sub a3 a0))) (fun v_x5 :e (Pi_ ux :e (Lean_Nat_le_Prop a0 a3), Lean_False_Prop) => a3))).
+Theorem Lean_Nat_modCore_go_method1_2_ap : forall a0 y0 r0, forall a3 :e Lean_Nat, (Lean_Nat_modCore_go_method1_2 a0 y0 r0) a3 = (Lean_dite Lean_Nat (Lean_Nat_le_Prop a0 a3) (Lean_Nat_decLe a0 a3)
+    (fun v_h :e (Lean_Nat_le_Prop a0 a3) => (r0 (Lean_Nat_sub a3 a0))) (fun v_x5 :e (Pi_ ux :e (Lean_Nat_le_Prop a0 a3), Lean_False_Prop) => a3)).
+let a0. let y0. let r0. let a3. assume H: a3 :e Lean_Nat.
+exact beta Lean_Nat (fun a3 => (Lean_dite Lean_Nat (Lean_Nat_le_Prop a0 a3) (Lean_Nat_decLe a0 a3) (fun v_h :e (Lean_Nat_le_Prop a0 a3) => (r0 (Lean_Nat_sub a3 a0))) (fun v_x5 :e (Pi_ ux :e
+    (Lean_Nat_le_Prop a0 a3), Lean_False_Prop) => a3))) a3 H.
+Qed.
+Theorem Lean_Nat_modCore_go_method1_2_In : forall a0 :e Lean_Nat, forall y0 :e Lean_Nat, forall r0 :e (Pi_ ux :e Lean_Nat, Lean_Nat), (Lean_Nat_modCore_go_method1_2 a0 y0 r0) :e (Pi_ a3 :e Lean_Nat,
+    Lean_Nat).
+let a0. assume H0: a0 :e Lean_Nat. let y0. assume Hy0: y0 :e Lean_Nat. let r0. assume Hr0: r0 :e (Pi_ ux :e Lean_Nat, Lean_Nat). exact lam_Pi Lean_Nat (fun a3 => Lean_Nat) (fun a3 => (Lean_dite
+    Lean_Nat (Lean_Nat_le_Prop a0 a3) (Lean_Nat_decLe a0 a3) (fun v_h :e (Lean_Nat_le_Prop a0 a3) => (r0 (Lean_Nat_sub a3 a0))) (fun v_x5 :e (Pi_ ux :e (Lean_Nat_le_Prop a0 a3), Lean_False_Prop) =>
+    a3))) (fun a3 Ha3 => (Lean_dite_In Lean_Nat (Lean_Nat_le_Prop a0 a3) (Lean_Nat_le_Prop_prop a0 a3) (Lean_Nat_decLe a0 a3) (Lean_Nat_decLe_In a0 H0 a3 Ha3) (fun v_h :e (Lean_Nat_le_Prop a0 a3) =>
+    (r0 (Lean_Nat_sub a3 a0))) (lam_Pi (Lean_Nat_le_Prop a0 a3) (fun v_h => Lean_Nat) (fun v_h => (r0 (Lean_Nat_sub a3 a0))) (fun v_h Hv_h => (ap_Pi Lean_Nat (fun _ => Lean_Nat) r0 (Lean_Nat_sub a3
+    a0) Hr0 (Lean_Nat_sub_In a3 Ha3 a0 H0)))) (fun v_x5 :e (Pi_ ux :e (Lean_Nat_le_Prop a0 a3), Lean_False_Prop) => a3) (lam_Pi (Pi_ ux :e (Lean_Nat_le_Prop a0 a3), Lean_False_Prop) (fun v_x5 =>
+    Lean_Nat) (fun v_x5 => a3) (fun v_x5 Hv_x5 => Ha3)))).
+Qed.
+Definition Lean_Nat_modCore_go_method1_1 : set -> set -> set := fun a0 y0 => (fun r0 :e (Pi_ ux :e Lean_Nat, Lean_Nat) => (Lean_Nat_modCore_go_method1_2 a0 y0 r0)).
+Theorem Lean_Nat_modCore_go_method1_1_ap : forall a0 y0, forall r0 :e (Pi_ ux :e Lean_Nat, Lean_Nat), (Lean_Nat_modCore_go_method1_1 a0 y0) r0 = (Lean_Nat_modCore_go_method1_2 a0 y0 r0).
+let a0. let y0. let r0. assume H: r0 :e (Pi_ ux :e Lean_Nat, Lean_Nat).
+exact beta (Pi_ ux :e Lean_Nat, Lean_Nat) (fun r0 => (Lean_Nat_modCore_go_method1_2 a0 y0 r0)) r0 H.
+Qed.
+Theorem Lean_Nat_modCore_go_method1_1_In : forall a0 :e Lean_Nat, forall y0 :e Lean_Nat, (Lean_Nat_modCore_go_method1_1 a0 y0) :e (Pi_ r0 :e (Pi_ ux :e Lean_Nat, Lean_Nat), (Pi_ a3 :e Lean_Nat,
+    Lean_Nat)).
+let a0. assume H0: a0 :e Lean_Nat. let y0. assume Hy0: y0 :e Lean_Nat. exact lam_Pi (Pi_ ux :e Lean_Nat, Lean_Nat) (fun r0 => (Pi_ a3 :e Lean_Nat, Lean_Nat)) (fun r0 => (Lean_Nat_modCore_go_method1_2
+    a0 y0 r0)) (fun r0 Hr0 => (Lean_Nat_modCore_go_method1_2_In a0 H0 y0 Hy0 r0 Hr0)).
+Qed.
+Definition Lean_Nat_modCore_go_method1_0 : set -> set := fun a0 => (fun y0 :e Lean_Nat => (Lean_Nat_modCore_go_method1_1 a0 y0)).
+Theorem Lean_Nat_modCore_go_method1_0_ap : forall a0, forall y0 :e Lean_Nat, (Lean_Nat_modCore_go_method1_0 a0) y0 = (Lean_Nat_modCore_go_method1_1 a0 y0).
+let a0. let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Nat_modCore_go_method1_1 a0 y0)) y0 H.
+Qed.
+Theorem Lean_Nat_modCore_go_method1_0_In : forall a0 :e Lean_Nat, (Lean_Nat_modCore_go_method1_0 a0) :e (Pi_ y0 :e Lean_Nat, (Pi_ r0 :e (Pi_ ux :e Lean_Nat, Lean_Nat), (Pi_ a3 :e Lean_Nat,
+    Lean_Nat))).
+let a0. assume H0: a0 :e Lean_Nat. exact lam_Pi Lean_Nat (fun y0 => (Pi_ r0 :e (Pi_ ux :e Lean_Nat, Lean_Nat), (Pi_ a3 :e Lean_Nat, Lean_Nat))) (fun y0 => (Lean_Nat_modCore_go_method1_1 a0 y0)) (fun
+    y0 Hy0 => (Lean_Nat_modCore_go_method1_1_In a0 H0 y0 Hy0)).
+Qed.
+Definition Lean_Nat_modCore_go : set -> set -> set -> set -> set -> set := fun a0 a1 a2 a3 a4 => (Lean_Nat_rec (Lean_Nat_modCore_go_method0_0 a0) (Lean_Nat_modCore_go_method1_0 a0) a2 a3).
+Theorem Lean_Nat_modCore_go_recIn : forall a0 :e Lean_Nat, forall t :e Lean_Nat, Lean_Nat_rec (Lean_Nat_modCore_go_method0_0 a0) (Lean_Nat_modCore_go_method1_0 a0) t :e (Pi_ ux :e Lean_Nat, Lean_Nat).
+let a0. assume H0: a0 :e Lean_Nat. let t. assume Ht: t :e Lean_Nat.
+exact Lean_Nat_rec_type (fun _ => (Pi_ ux :e Lean_Nat, Lean_Nat)) (Lean_Nat_modCore_go_method0_0 a0) (Lean_Nat_modCore_go_method0_0_In a0 H0) (Lean_Nat_modCore_go_method1_0 a0)
+    (Lean_Nat_modCore_go_method1_0_In a0 H0) t Ht.
+Qed.
+Theorem Lean_Nat_modCore_go_eq_absent : forall v_y :e Lean_Nat, (0 :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) v_y)) -> forall v_x :e Lean_Nat, (0 :e (Lean_Nat_le_Prop (Lean_Nat_succ_node
+    v_x) (LeanNum 0))) -> (Lean_Nat_modCore_go v_y 0 (LeanNum 0) v_x 0) = (LeanNum 0).
+let v_y. assume H_v_y: v_y :e Lean_Nat. assume v_hy. let v_x. assume H_v_x: v_x :e Lean_Nat. assume v_h.
+apply LeanNum_0_at (fun zpat => (Lean_Nat_modCore_go v_y 0 zpat v_x 0)) (LeanNum 0).
+prove ((Lean_Nat_rec (Lean_Nat_modCore_go_method0_0 v_y) (Lean_Nat_modCore_go_method1_0 v_y) Lean_Nat_zero_node) v_x) = (LeanNum 0).
+rewrite Lean_Nat_iota0 (Lean_Nat_modCore_go_method0_0 v_y) (Lean_Nat_modCore_go_method1_0 v_y).
+rewrite Lean_Nat_modCore_go_method0_0_ap v_y v_x H_v_x.
+reflexivity.
+Qed.
+Theorem Lean_Nat_modCore_go_eq_1 : forall v_y :e Lean_Nat, (0 :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) v_y)) -> forall v_x :e Lean_Nat, forall v_fuel_2 :e Lean_Nat, (0 :e
+    (Lean_Nat_le_Prop (Lean_Nat_succ_node v_x) (Lean_Nat_succ_node v_fuel_2))) -> (Lean_Nat_modCore_go v_y 0 (Lean_Nat_succ_node v_fuel_2) v_x 0) = (Lean_dite Lean_Nat (Lean_Nat_le_Prop v_y v_x)
+    (Lean_Nat_decLe v_y v_x) (fun v_h :e (Lean_Nat_le_Prop v_y v_x) => (Lean_Nat_modCore_go v_y 0 v_fuel_2 (Lean_Nat_sub v_x v_y) 0)) (fun v_x5 :e (Pi_ ux :e (Lean_Nat_le_Prop v_y v_x),
+    Lean_False_Prop) => v_x)).
+let v_y. assume H_v_y: v_y :e Lean_Nat. assume v_hy. let v_x. assume H_v_x: v_x :e Lean_Nat. let v_fuel_2. assume H_v_fuel_2: v_fuel_2 :e Lean_Nat. assume v_hfuel_2.
+prove ((Lean_Nat_rec (Lean_Nat_modCore_go_method0_0 v_y) (Lean_Nat_modCore_go_method1_0 v_y) (Lean_Nat_succ_node v_fuel_2)) v_x) = (Lean_dite Lean_Nat (Lean_Nat_le_Prop v_y v_x) (Lean_Nat_decLe v_y
+    v_x) (fun v_h :e (Lean_Nat_le_Prop v_y v_x) => ((Lean_Nat_rec (Lean_Nat_modCore_go_method0_0 v_y) (Lean_Nat_modCore_go_method1_0 v_y) v_fuel_2) (Lean_Nat_sub v_x v_y))) (fun v_x5 :e (Pi_ ux :e
+    (Lean_Nat_le_Prop v_y v_x), Lean_False_Prop) => v_x)).
+rewrite Lean_Nat_iota1 (Lean_Nat_modCore_go_method0_0 v_y) (Lean_Nat_modCore_go_method1_0 v_y) v_fuel_2 H_v_fuel_2.
+rewrite Lean_Nat_modCore_go_method1_0_ap v_y v_fuel_2 H_v_fuel_2.
+rewrite Lean_Nat_modCore_go_method1_1_ap v_y v_fuel_2 (Lean_Nat_rec (Lean_Nat_modCore_go_method0_0 v_y) (Lean_Nat_modCore_go_method1_0 v_y) v_fuel_2) (Lean_Nat_modCore_go_recIn v_y H_v_y v_fuel_2
+    H_v_fuel_2).
+rewrite Lean_Nat_modCore_go_method1_2_ap v_y v_fuel_2 (Lean_Nat_rec (Lean_Nat_modCore_go_method0_0 v_y) (Lean_Nat_modCore_go_method1_0 v_y) v_fuel_2) v_x H_v_x.
+reflexivity.
+Qed.
+(** Nat.modCore.go's type: the statement generated from Lean's, proved in Egal. **)
+Theorem Lean_Nat_modCore_go_In : forall v_y :e Lean_Nat, forall a1, forall v_fuel :e Lean_Nat, forall v_x :e Lean_Nat, forall a4, Lean_Nat_modCore_go v_y a1 v_fuel v_x a4 :e Lean_Nat.
+let v_y. assume H_y: v_y :e Lean_Nat.
+let a1.
+let v_fuel. assume H_fuel: v_fuel :e Lean_Nat.
+let v_x. assume H_x: v_x :e Lean_Nat.
+let a4.
+prove (Lean_Nat_rec (Lean_Nat_modCore_go_method0_0 v_y) (Lean_Nat_modCore_go_method1_0 v_y) v_fuel) v_x :e Lean_Nat.
+exact ap_Pi Lean_Nat (fun _ => Lean_Nat) (Lean_Nat_rec (Lean_Nat_modCore_go_method0_0 v_y) (Lean_Nat_modCore_go_method1_0 v_y) v_fuel)
+  v_x (Lean_Nat_modCore_go_recIn v_y H_y v_fuel H_fuel) H_x.
+Qed.
+
+(** Nat.modCore, from its equation theorem **)
+Definition Lean_Nat_modCore : set -> set -> set := fun a0 a1 => (Lean_dite Lean_Nat (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) (Lean_Nat_decLt (LeanNum 0) a1) (fun v_hy :e
+    (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) => (Lean_Nat_modCore_go a1 0 (Lean_Nat_succ_node a0) a0 0)) (fun v_x2 :e (Pi_ ux :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1),
+    Lean_False_Prop) => a0)).
+Theorem Lean_Nat_modCore_In : forall a0 :e Lean_Nat, forall a1 :e Lean_Nat, Lean_Nat_modCore a0 a1 :e Lean_Nat.
+let a0. assume H0: a0 :e Lean_Nat. let a1. assume H1: a1 :e Lean_Nat. exact (Lean_dite_In Lean_Nat (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) (Lean_Nat_le_Prop_prop (Lean_Nat_succ_node
+    (LeanNum 0)) a1) (Lean_Nat_decLt (LeanNum 0) a1) (Lean_Nat_decLt_In (LeanNum 0) (LeanNum_In 0 nat_0) a1 H1) (fun v_hy :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) =>
+    (Lean_Nat_modCore_go a1 0 (Lean_Nat_succ_node a0) a0 0)) (lam_Pi (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) (fun v_hy => Lean_Nat) (fun v_hy => (Lean_Nat_modCore_go a1 0
+    (Lean_Nat_succ_node a0) a0 0)) (fun v_hy Hv_hy => (Lean_Nat_modCore_go_In a1 H1 0 (Lean_Nat_succ_node a0) (Lean_Nat_succ_typed a0 H0) a0 H0 0))) (fun v_x2 :e (Pi_ ux :e (Lean_Nat_le_Prop
+    (Lean_Nat_succ_node (LeanNum 0)) a1), Lean_False_Prop) => a0) (lam_Pi (Pi_ ux :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1), Lean_False_Prop) (fun v_x2 => Lean_Nat) (fun v_x2 => a0)
+    (fun v_x2 Hv_x2 => H0))).
+Qed.
+Theorem Lean_Nat_modCore_eq_1 : forall v_x :e Lean_Nat, forall v_y :e Lean_Nat, (Lean_Nat_modCore v_x v_y) = (Lean_dite Lean_Nat (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) v_y)
+    (Lean_Nat_decLt (LeanNum 0) v_y) (fun v_hy :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) v_y) => (Lean_Nat_modCore_go v_y 0 (Lean_Nat_succ_node v_x) v_x 0)) (fun v_x2 :e (Pi_ ux :e
+    (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) v_y), Lean_False_Prop) => v_x)).
+let v_x. assume H_v_x: v_x :e Lean_Nat. let v_y. assume H_v_y: v_y :e Lean_Nat.
+reflexivity.
+Qed.
+Theorem Lean_Nat_modCore_unfold : forall a0 a1, Lean_Nat_modCore a0 a1 = (Lean_dite Lean_Nat (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) (Lean_Nat_decLt (LeanNum 0) a1) (fun v_hy :e
+    (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) => (Lean_Nat_modCore_go a1 0 (Lean_Nat_succ_node a0) a0 0)) (fun v_x2 :e (Pi_ ux :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1),
+    Lean_False_Prop) => a0)).
+let a0 a1. reflexivity.
+Qed.
+
+(** Nat.mod, from its equation theorems **)
+Definition Lean_Nat_mod_method1_1 : set -> set -> set := fun a1 y0 => (fun r0 :e Lean_Nat => (Lean_ite Lean_Nat (Lean_Nat_le_Prop a1 (Lean_Nat_succ_node y0)) (Lean_Nat_decLe a1 (Lean_Nat_succ_node
+    y0)) (Lean_Nat_modCore (Lean_Nat_succ_node y0) a1) (Lean_Nat_succ_node y0))).
+Theorem Lean_Nat_mod_method1_1_ap : forall a1 y0, forall r0 :e Lean_Nat, (Lean_Nat_mod_method1_1 a1 y0) r0 = (Lean_ite Lean_Nat (Lean_Nat_le_Prop a1 (Lean_Nat_succ_node y0)) (Lean_Nat_decLe a1
+    (Lean_Nat_succ_node y0)) (Lean_Nat_modCore (Lean_Nat_succ_node y0) a1) (Lean_Nat_succ_node y0)).
+let a1. let y0. let r0. assume H: r0 :e Lean_Nat.
+exact beta Lean_Nat (fun r0 => (Lean_ite Lean_Nat (Lean_Nat_le_Prop a1 (Lean_Nat_succ_node y0)) (Lean_Nat_decLe a1 (Lean_Nat_succ_node y0)) (Lean_Nat_modCore (Lean_Nat_succ_node y0) a1)
+    (Lean_Nat_succ_node y0))) r0 H.
+Qed.
+Theorem Lean_Nat_mod_method1_1_In : forall a1 :e Lean_Nat, forall y0 :e Lean_Nat, (Lean_Nat_mod_method1_1 a1 y0) :e (Pi_ r0 :e Lean_Nat, Lean_Nat).
+let a1. assume H1: a1 :e Lean_Nat. let y0. assume Hy0: y0 :e Lean_Nat. exact lam_Pi Lean_Nat (fun r0 => Lean_Nat) (fun r0 => (Lean_ite Lean_Nat (Lean_Nat_le_Prop a1 (Lean_Nat_succ_node y0))
+    (Lean_Nat_decLe a1 (Lean_Nat_succ_node y0)) (Lean_Nat_modCore (Lean_Nat_succ_node y0) a1) (Lean_Nat_succ_node y0))) (fun r0 Hr0 => (Lean_ite_In Lean_Nat (Lean_Nat_le_Prop a1 (Lean_Nat_succ_node
+    y0)) (Lean_Nat_le_Prop_prop a1 (Lean_Nat_succ_node y0)) (Lean_Nat_decLe a1 (Lean_Nat_succ_node y0)) (Lean_Nat_decLe_In a1 H1 (Lean_Nat_succ_node y0) (Lean_Nat_succ_typed y0 Hy0))
+    (Lean_Nat_modCore (Lean_Nat_succ_node y0) a1) (Lean_Nat_modCore_In (Lean_Nat_succ_node y0) (Lean_Nat_succ_typed y0 Hy0) a1 H1) (Lean_Nat_succ_node y0) (Lean_Nat_succ_typed y0 Hy0))).
+Qed.
+Definition Lean_Nat_mod_method1_0 : set -> set := fun a1 => (fun y0 :e Lean_Nat => (Lean_Nat_mod_method1_1 a1 y0)).
+Theorem Lean_Nat_mod_method1_0_ap : forall a1, forall y0 :e Lean_Nat, (Lean_Nat_mod_method1_0 a1) y0 = (Lean_Nat_mod_method1_1 a1 y0).
+let a1. let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Nat_mod_method1_1 a1 y0)) y0 H.
+Qed.
+Theorem Lean_Nat_mod_method1_0_In : forall a1 :e Lean_Nat, (Lean_Nat_mod_method1_0 a1) :e (Pi_ y0 :e Lean_Nat, (Pi_ r0 :e Lean_Nat, Lean_Nat)).
+let a1. assume H1: a1 :e Lean_Nat. exact lam_Pi Lean_Nat (fun y0 => (Pi_ r0 :e Lean_Nat, Lean_Nat)) (fun y0 => (Lean_Nat_mod_method1_1 a1 y0)) (fun y0 Hy0 => (Lean_Nat_mod_method1_1_In a1 H1 y0 Hy0)).
+Qed.
+Definition Lean_Nat_mod : set -> set -> set := fun a0 a1 => Lean_Nat_rec (LeanNum 0) (Lean_Nat_mod_method1_0 a1) a0.
+Theorem Lean_Nat_mod_In : forall a0 :e Lean_Nat, forall a1 :e Lean_Nat, Lean_Nat_mod a0 a1 :e Lean_Nat.
+let a0. assume H0: a0 :e Lean_Nat. let a1. assume H1: a1 :e Lean_Nat. exact Lean_Nat_rec_type (fun _ => Lean_Nat) (LeanNum 0) (LeanNum_In 0 nat_0) (Lean_Nat_mod_method1_0 a1)
+    (Lean_Nat_mod_method1_0_In a1 H1) a0 H0.
+Qed.
+Theorem Lean_Nat_mod_eq_1 : forall v_x :e Lean_Nat, (Lean_Nat_mod (LeanNum 0) v_x) = (LeanNum 0).
+let v_x. assume H_v_x: v_x :e Lean_Nat.
+apply LeanNum_0_at (fun zpat => (Lean_Nat_mod zpat v_x)) (LeanNum 0).
+prove (Lean_Nat_rec (LeanNum 0) (Lean_Nat_mod_method1_0 v_x) Lean_Nat_zero_node) = (LeanNum 0).
+rewrite Lean_Nat_iota0 (LeanNum 0) (Lean_Nat_mod_method1_0 v_x).
+reflexivity.
+Qed.
+Theorem Lean_Nat_mod_eq_2 : forall v_x :e Lean_Nat, forall v_n :e Lean_Nat, (Lean_Nat_mod (Lean_Nat_succ_node v_n) v_x) = (Lean_ite Lean_Nat (Lean_Nat_le_Prop v_x (Lean_Nat_succ_node v_n))
+    (Lean_Nat_decLe v_x (Lean_Nat_succ_node v_n)) (Lean_Nat_modCore (Lean_Nat_succ_node v_n) v_x) (Lean_Nat_succ_node v_n)).
+let v_x. assume H_v_x: v_x :e Lean_Nat. let v_n. assume H_v_n: v_n :e Lean_Nat.
+prove (Lean_Nat_rec (LeanNum 0) (Lean_Nat_mod_method1_0 v_x) (Lean_Nat_succ_node v_n)) = (Lean_ite Lean_Nat (Lean_Nat_le_Prop v_x (Lean_Nat_succ_node v_n)) (Lean_Nat_decLe v_x (Lean_Nat_succ_node
+    v_n)) (Lean_Nat_modCore (Lean_Nat_succ_node v_n) v_x) (Lean_Nat_succ_node v_n)).
+rewrite Lean_Nat_iota1 (LeanNum 0) (Lean_Nat_mod_method1_0 v_x) v_n H_v_n.
+rewrite Lean_Nat_mod_method1_0_ap v_x v_n H_v_n.
+rewrite Lean_Nat_mod_method1_1_ap v_x v_n (Lean_Nat_rec (LeanNum 0) (Lean_Nat_mod_method1_0 v_x) v_n) (Lean_Nat_mod_In v_n H_v_n v_x H_v_x).
+reflexivity.
+Qed.
+Theorem Lean_Nat_mod_unique : forall g:set -> set -> set, (forall v_x :e Lean_Nat, (g (LeanNum 0) v_x) = (LeanNum 0)) -> (forall v_x :e Lean_Nat, forall v_n :e Lean_Nat, (g (Lean_Nat_succ_node v_n)
+    v_x) = (Lean_ite Lean_Nat (Lean_Nat_le_Prop v_x (Lean_Nat_succ_node v_n)) (Lean_Nat_decLe v_x (Lean_Nat_succ_node v_n)) (Lean_Nat_modCore (Lean_Nat_succ_node v_n) v_x) (Lean_Nat_succ_node
+    v_n))) -> forall u, nat_p u -> forall a0 :e Lean_Nat, forall a1 :e Lean_Nat, g a0 a1 = Lean_Nat_mod a0 a1.
+let g. assume Hg0. assume Hg1. let u. assume Hu: nat_p u. let a0. assume H0: a0 :e Lean_Nat. let a1. assume H1: a1 :e Lean_Nat.
+claim L0: 0 :e {z :e 1 | g Lean_Nat_zero_node a1 = Lean_Nat_mod Lean_Nat_zero_node a1}.
+{ apply SepI 1 (fun z:set => g Lean_Nat_zero_node a1 = Lean_Nat_mod Lean_Nat_zero_node a1) 0 In_0_1.
+  prove g Lean_Nat_zero_node a1 = Lean_Nat_mod Lean_Nat_zero_node a1.
+  rewrite <- LeanNum_0. rewrite Hg0 a1 H1. rewrite Lean_Nat_mod_eq_1 a1 H1. reflexivity. }
+claim L1: forall y0 :e Lean_Nat, forall r0 :e {z :e 1 | g y0 a1 = Lean_Nat_mod y0 a1}, 0 :e {z :e 1 | g (Lean_Nat_succ_node y0) a1 = Lean_Nat_mod (Lean_Nat_succ_node y0) a1}.
+{ let y0. assume Hy0: y0 :e Lean_Nat. let r0. assume Hr0: r0 :e {z :e 1 | g y0 a1 = Lean_Nat_mod y0 a1}. apply SepI 1 (fun z:set => g (Lean_Nat_succ_node y0) a1 = Lean_Nat_mod (Lean_Nat_succ_node y0)
+    a1) 0 In_0_1.
+  prove g (Lean_Nat_succ_node y0) a1 = Lean_Nat_mod (Lean_Nat_succ_node y0) a1.
+  rewrite Hg1 a1 H1 y0 Hy0. rewrite Lean_Nat_mod_eq_2 a1 H1 y0 Hy0. reflexivity. }
+claim LC: Lean_Nat_rec 0 (fun y0 :e Lean_Nat => (fun r0 :e {z :e 1 | g y0 a1 = Lean_Nat_mod y0 a1} => 0)) a0 :e (fun t:set => {z :e 1 | g t a1 = Lean_Nat_mod t a1}) a0.
+{ exact Lean_Nat_rec_type (fun t:set => {z :e 1 | g t a1 = Lean_Nat_mod t a1}) 0 (L0) (fun y0 :e Lean_Nat => (fun r0 :e {z :e 1 | g y0 a1 = Lean_Nat_mod y0 a1} => 0)) (lam_Pi Lean_Nat (fun y0 => (Pi_
+    r0 :e {z :e 1 | g y0 a1 = Lean_Nat_mod y0 a1}, {z :e 1 | g (Lean_Nat_succ_node y0) a1 = Lean_Nat_mod (Lean_Nat_succ_node y0) a1})) (fun y0 => (fun r0 :e {z :e 1 | g y0 a1 = Lean_Nat_mod y0 a1} =>
+    0)) (fun y0 Hy0 => (lam_Pi {z :e 1 | g y0 a1 = Lean_Nat_mod y0 a1} (fun r0 => {z :e 1 | g (Lean_Nat_succ_node y0) a1 = Lean_Nat_mod (Lean_Nat_succ_node y0) a1}) (fun r0 => 0) (fun r0 Hr0 => (L1
+    y0 Hy0 r0 Hr0))))) a0 H0. }
+exact SepE2 1 (fun z:set => g a0 a1 = Lean_Nat_mod a0 a1) (Lean_Nat_rec 0 (fun y0 :e Lean_Nat => (fun r0 :e {z :e 1 | g y0 a1 = Lean_Nat_mod y0 a1} => 0)) a0) LC.
+Qed.
+
+(** Int.ediv, from its equation theorems, split at argument 0 **)
+Definition Lean_Int_ediv_method0_0 : set -> set := fun a1 => (fun y0 :e Lean_Nat => (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_div y0 c1_0_0))) (fun c1_1_0 :e Lean_Nat =>
+    (Lean_Int_neg (Lean_Int_ofNat_node (Lean_Nat_div y0 (Lean_Nat_succ_node c1_1_0))))) a1)).
+Theorem Lean_Int_ediv_method0_0_ap : forall a1, forall y0 :e Lean_Nat, (Lean_Int_ediv_method0_0 a1) y0 = (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_div y0 c1_0_0))) (fun
+    c1_1_0 :e Lean_Nat => (Lean_Int_neg (Lean_Int_ofNat_node (Lean_Nat_div y0 (Lean_Nat_succ_node c1_1_0))))) a1).
+let a1. let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_div y0 c1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_neg (Lean_Int_ofNat_node (Lean_Nat_div y0
+    (Lean_Nat_succ_node c1_1_0))))) a1)) y0 H.
+Qed.
+Theorem Lean_Int_ediv_method0_0_In : forall a1 :e Lean_Int, (Lean_Int_ediv_method0_0 a1) :e (Pi_ y0 :e Lean_Nat, Lean_Int).
+let a1. assume H1: a1 :e Lean_Int. exact lam_Pi Lean_Nat (fun y0 => Lean_Int) (fun y0 => (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_div y0 c1_0_0))) (fun c1_1_0 :e
+    Lean_Nat => (Lean_Int_neg (Lean_Int_ofNat_node (Lean_Nat_div y0 (Lean_Nat_succ_node c1_1_0))))) a1)) (fun y0 Hy0 => (Lean_Int_rec_type (fun _ => Lean_Int) (fun c1_0_0 :e Lean_Nat =>
+    (Lean_Int_ofNat_node (Lean_Nat_div y0 c1_0_0))) (lam_Pi Lean_Nat (fun c1_0_0 => Lean_Int) (fun c1_0_0 => (Lean_Int_ofNat_node (Lean_Nat_div y0 c1_0_0))) (fun c1_0_0 Hc1_0_0 =>
+    (Lean_Int_ofNat_typed (Lean_Nat_div y0 c1_0_0) (Lean_Nat_div_In y0 Hy0 c1_0_0 Hc1_0_0)))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_neg (Lean_Int_ofNat_node (Lean_Nat_div y0 (Lean_Nat_succ_node
+    c1_1_0))))) (lam_Pi Lean_Nat (fun c1_1_0 => Lean_Int) (fun c1_1_0 => (Lean_Int_neg (Lean_Int_ofNat_node (Lean_Nat_div y0 (Lean_Nat_succ_node c1_1_0))))) (fun c1_1_0 Hc1_1_0 => (Lean_Int_neg_In
+    (Lean_Int_ofNat_node (Lean_Nat_div y0 (Lean_Nat_succ_node c1_1_0))) (Lean_Int_ofNat_typed (Lean_Nat_div y0 (Lean_Nat_succ_node c1_1_0)) (Lean_Nat_div_In y0 Hy0 (Lean_Nat_succ_node c1_1_0)
+    (Lean_Nat_succ_typed c1_1_0 Hc1_1_0)))))) a1 H1)).
+Qed.
+Definition Lean_Int_ediv_method1_0 : set -> set := fun a1 => (fun y0 :e Lean_Nat => (Lean_Int_rec (Sigma Lean_Nat (Lean_Nat_casesOn (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat =>
+    (Lean_Int_negSucc_node (Lean_Nat_div y0 (Lean_Nat_succ_node c2_1_0)))))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_succ_node (Lean_Nat_div y0 (Lean_Nat_succ_node c1_1_0))))) a1)).
+Theorem Lean_Int_ediv_method1_0_ap : forall a1, forall y0 :e Lean_Nat, (Lean_Int_ediv_method1_0 a1) y0 = (Lean_Int_rec (Sigma Lean_Nat (Lean_Nat_casesOn (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0
+    :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div y0 (Lean_Nat_succ_node c2_1_0)))))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_succ_node (Lean_Nat_div y0 (Lean_Nat_succ_node
+    c1_1_0))))) a1).
+let a1. let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Int_rec (Sigma Lean_Nat (Lean_Nat_casesOn (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div y0 (Lean_Nat_succ_node
+    c2_1_0)))))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_succ_node (Lean_Nat_div y0 (Lean_Nat_succ_node c1_1_0))))) a1)) y0 H.
+Qed.
+Theorem Lean_Int_ediv_method1_0_In : forall a1 :e Lean_Int, (Lean_Int_ediv_method1_0 a1) :e (Pi_ y0 :e Lean_Nat, Lean_Int).
+let a1. assume H1: a1 :e Lean_Int. exact lam_Pi Lean_Nat (fun y0 => Lean_Int) (fun y0 => (Lean_Int_rec (Sigma Lean_Nat (Lean_Nat_casesOn (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat =>
+    (Lean_Int_negSucc_node (Lean_Nat_div y0 (Lean_Nat_succ_node c2_1_0)))))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_succ_node (Lean_Nat_div y0 (Lean_Nat_succ_node c1_1_0))))) a1))
+    (fun y0 Hy0 => (Lean_Int_rec_type (fun _ => Lean_Int) (Sigma Lean_Nat (Lean_Nat_casesOn (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div y0
+    (Lean_Nat_succ_node c2_1_0)))))) (lam_Pi Lean_Nat (fun c1_0_0 => Lean_Int) (fun c1_0_0 => (Lean_Nat_casesOn (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node
+    (Lean_Nat_div y0 (Lean_Nat_succ_node c2_1_0)))) c1_0_0)) (fun c1_0_0 Hc1_0_0 => (Lean_Nat_casesOn_type (fun _ => Lean_Int) (Lean_Int_ofNat_node (LeanNum 0)) (Lean_Int_ofNat_typed (LeanNum 0)
+    (LeanNum_In 0 nat_0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div y0 (Lean_Nat_succ_node c2_1_0)))) (lam_Pi Lean_Nat (fun c2_1_0 => Lean_Int) (fun c2_1_0 =>
+    (Lean_Int_negSucc_node (Lean_Nat_div y0 (Lean_Nat_succ_node c2_1_0)))) (fun c2_1_0 Hc2_1_0 => (Lean_Int_negSucc_typed (Lean_Nat_div y0 (Lean_Nat_succ_node c2_1_0)) (Lean_Nat_div_In y0 Hy0
+    (Lean_Nat_succ_node c2_1_0) (Lean_Nat_succ_typed c2_1_0 Hc2_1_0))))) c1_0_0 Hc1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_succ_node (Lean_Nat_div y0 (Lean_Nat_succ_node
+    c1_1_0))))) (lam_Pi Lean_Nat (fun c1_1_0 => Lean_Int) (fun c1_1_0 => (Lean_Int_ofNat_node (Lean_Nat_succ_node (Lean_Nat_div y0 (Lean_Nat_succ_node c1_1_0))))) (fun c1_1_0 Hc1_1_0 =>
+    (Lean_Int_ofNat_typed (Lean_Nat_succ_node (Lean_Nat_div y0 (Lean_Nat_succ_node c1_1_0))) (Lean_Nat_succ_typed (Lean_Nat_div y0 (Lean_Nat_succ_node c1_1_0)) (Lean_Nat_div_In y0 Hy0
+    (Lean_Nat_succ_node c1_1_0) (Lean_Nat_succ_typed c1_1_0 Hc1_1_0)))))) a1 H1)).
+Qed.
+Definition Lean_Int_ediv : set -> set -> set := fun a0 a1 => Lean_Int_rec (Lean_Int_ediv_method0_0 a1) (Lean_Int_ediv_method1_0 a1) a0.
+Theorem Lean_Int_ediv_In : forall a0 :e Lean_Int, forall a1 :e Lean_Int, Lean_Int_ediv a0 a1 :e Lean_Int.
+let a0. assume H0: a0 :e Lean_Int. let a1. assume H1: a1 :e Lean_Int. exact Lean_Int_rec_type (fun _ => Lean_Int) (Lean_Int_ediv_method0_0 a1) (Lean_Int_ediv_method0_0_In a1 H1)
+    (Lean_Int_ediv_method1_0 a1) (Lean_Int_ediv_method1_0_In a1 H1) a0 H0.
+Qed.
+Theorem Lean_Int_ediv_split0 : forall t0 :e Lean_Nat, forall s1 :e Lean_Int, (Lean_Int_ediv (Lean_Int_ofNat_node t0) s1) = (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_div
+    t0 c1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_neg (Lean_Int_ofNat_node (Lean_Nat_div t0 (Lean_Nat_succ_node c1_1_0))))) s1).
+let t0. assume H_t0: t0 :e Lean_Nat. let s1. assume H_s1: s1 :e Lean_Int.
+prove (Lean_Int_rec (Lean_Int_ediv_method0_0 s1) (Lean_Int_ediv_method1_0 s1) (Lean_Int_ofNat_node t0)) = (Lean_Int_rec (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_div t0 c1_0_0))) (fun
+    c1_1_0 :e Lean_Nat => (Lean_Int_neg (Lean_Int_ofNat_node (Lean_Nat_div t0 (Lean_Nat_succ_node c1_1_0))))) s1).
+rewrite Lean_Int_iota0 (Lean_Int_ediv_method0_0 s1) (Lean_Int_ediv_method1_0 s1) t0 H_t0.
+rewrite Lean_Int_ediv_method0_0_ap s1 t0 H_t0.
+reflexivity.
+Qed.
+Theorem Lean_Int_ediv_split1 : forall t0 :e Lean_Nat, forall s1 :e Lean_Int, (Lean_Int_ediv (Lean_Int_negSucc_node t0) s1) = (Lean_Int_rec (Sigma Lean_Nat (Lean_Nat_casesOn (Lean_Int_ofNat_node
+    (LeanNum 0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div t0 (Lean_Nat_succ_node c2_1_0)))))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_succ_node (Lean_Nat_div
+    t0 (Lean_Nat_succ_node c1_1_0))))) s1).
+let t0. assume H_t0: t0 :e Lean_Nat. let s1. assume H_s1: s1 :e Lean_Int.
+prove (Lean_Int_rec (Lean_Int_ediv_method0_0 s1) (Lean_Int_ediv_method1_0 s1) (Lean_Int_negSucc_node t0)) = (Lean_Int_rec (Sigma Lean_Nat (Lean_Nat_casesOn (Lean_Int_ofNat_node (LeanNum 0)) (fun
+    c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div t0 (Lean_Nat_succ_node c2_1_0)))))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_succ_node (Lean_Nat_div t0
+    (Lean_Nat_succ_node c1_1_0))))) s1).
+rewrite Lean_Int_iota1 (Lean_Int_ediv_method0_0 s1) (Lean_Int_ediv_method1_0 s1) t0 H_t0.
+rewrite Lean_Int_ediv_method1_0_ap s1 t0 H_t0.
+reflexivity.
+Qed.
+Theorem Lean_Int_ediv_eq_1 : forall v_m :e Lean_Nat, forall v_n :e Lean_Nat, (Lean_Int_ediv (Lean_Int_ofNat_node v_m) (Lean_Int_ofNat_node v_n)) = (Lean_Int_ofNat_node (Lean_Nat_div v_m v_n)).
+let v_m. assume H_v_m: v_m :e Lean_Nat. let v_n. assume H_v_n: v_n :e Lean_Nat.
+rewrite Lean_Int_ediv_split0 v_m H_v_m (Lean_Int_ofNat_node v_n) (Lean_Int_ofNat_typed v_n H_v_n).
+rewrite Lean_Int_iota0 (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_div v_m c1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_neg (Lean_Int_ofNat_node (Lean_Nat_div v_m (Lean_Nat_succ_node
+    c1_1_0))))) v_n H_v_n.
+rewrite (eq_i_tra ((fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_div v_m c1_0_0))) v_n) (Lean_Int_ofNat_node (Lean_Nat_div v_m v_n)) (Lean_Int_ofNat_node (Lean_Nat_div v_m v_n)) (beta
+    Lean_Nat (fun c1_0_0 => (Lean_Int_ofNat_node (Lean_Nat_div v_m c1_0_0))) v_n H_v_n) (Lean_eq_refl (Lean_Int_ofNat_node (Lean_Nat_div v_m v_n)))).
+reflexivity.
+Qed.
+Theorem Lean_Int_ediv_eq_2 : forall v_m :e Lean_Nat, forall v_n :e Lean_Nat, (Lean_Int_ediv (Lean_Int_ofNat_node v_m) (Lean_Int_negSucc_node v_n)) = (Lean_Int_neg (Lean_Int_ofNat_node (Lean_Nat_div
+    v_m (Lean_Nat_succ_node v_n)))).
+let v_m. assume H_v_m: v_m :e Lean_Nat. let v_n. assume H_v_n: v_n :e Lean_Nat.
+rewrite Lean_Int_ediv_split0 v_m H_v_m (Lean_Int_negSucc_node v_n) (Lean_Int_negSucc_typed v_n H_v_n).
+rewrite Lean_Int_iota1 (fun c1_0_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_div v_m c1_0_0))) (fun c1_1_0 :e Lean_Nat => (Lean_Int_neg (Lean_Int_ofNat_node (Lean_Nat_div v_m (Lean_Nat_succ_node
+    c1_1_0))))) v_n H_v_n.
+rewrite (eq_i_tra ((fun c1_1_0 :e Lean_Nat => (Lean_Int_neg (Lean_Int_ofNat_node (Lean_Nat_div v_m (Lean_Nat_succ_node c1_1_0))))) v_n) (Lean_Int_neg (Lean_Int_ofNat_node (Lean_Nat_div v_m
+    (Lean_Nat_succ_node v_n)))) (Lean_Int_neg (Lean_Int_ofNat_node (Lean_Nat_div v_m (Lean_Nat_succ_node v_n)))) (beta Lean_Nat (fun c1_1_0 => (Lean_Int_neg (Lean_Int_ofNat_node (Lean_Nat_div v_m
+    (Lean_Nat_succ_node c1_1_0))))) v_n H_v_n) (Lean_eq_refl (Lean_Int_neg (Lean_Int_ofNat_node (Lean_Nat_div v_m (Lean_Nat_succ_node v_n)))))).
+reflexivity.
+Qed.
+Theorem Lean_Int_ediv_eq_3 : forall v_a :e Lean_Nat, (Lean_Int_ediv (Lean_Int_negSucc_node v_a) (Lean_Int_ofNat_node (LeanNum 0))) = (Lean_Int_ofNat_node (LeanNum 0)).
+let v_a. assume H_v_a: v_a :e Lean_Nat.
+rewrite Lean_Int_ediv_split1 v_a H_v_a (Lean_Int_ofNat_node (LeanNum 0)) (Lean_Int_ofNat_typed (LeanNum 0) (LeanNum_In 0 nat_0)).
+rewrite Lean_Int_iota0 (Sigma Lean_Nat (Lean_Nat_casesOn (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div v_a (Lean_Nat_succ_node c2_1_0)))))) (fun
+    c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_succ_node (Lean_Nat_div v_a (Lean_Nat_succ_node c1_1_0))))) (LeanNum 0) (LeanNum_In 0 nat_0).
+rewrite (eq_i_tra ((Sigma Lean_Nat (Lean_Nat_casesOn (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div v_a (Lean_Nat_succ_node c2_1_0)))))) (LeanNum
+    0)) (Lean_Nat_casesOn (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div v_a (Lean_Nat_succ_node c2_1_0)))) (LeanNum 0)) (Lean_Nat_casesOn
+    (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div v_a (Lean_Nat_succ_node c2_1_0)))) (LeanNum 0)) (beta Lean_Nat (Lean_Nat_casesOn
+    (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div v_a (Lean_Nat_succ_node c2_1_0))))) (LeanNum 0) (LeanNum_In 0 nat_0)) (Lean_eq_refl
+    (Lean_Nat_casesOn (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div v_a (Lean_Nat_succ_node c2_1_0)))) (LeanNum 0)))).
+rewrite LeanNum_0.
+rewrite Lean_Nat_casesOn_iota0 (Lean_Int_ofNat_node Lean_Nat_zero_node) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div v_a (Lean_Nat_succ_node c2_1_0)))).
+reflexivity.
+Qed.
+Theorem Lean_Int_ediv_eq_4 : forall v_m :e Lean_Nat, forall v_n :e Lean_Nat, (Lean_Int_ediv (Lean_Int_negSucc_node v_m) (Lean_Int_ofNat_node (Lean_Nat_succ_node v_n))) = (Lean_Int_negSucc_node
+    (Lean_Nat_div v_m (Lean_Nat_succ_node v_n))).
+let v_m. assume H_v_m: v_m :e Lean_Nat. let v_n. assume H_v_n: v_n :e Lean_Nat.
+rewrite Lean_Int_ediv_split1 v_m H_v_m (Lean_Int_ofNat_node (Lean_Nat_succ_node v_n)) (Lean_Int_ofNat_typed (Lean_Nat_succ_node v_n) (Lean_Nat_succ_typed v_n H_v_n)).
+rewrite Lean_Int_iota0 (Sigma Lean_Nat (Lean_Nat_casesOn (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div v_m (Lean_Nat_succ_node c2_1_0)))))) (fun
+    c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_succ_node (Lean_Nat_div v_m (Lean_Nat_succ_node c1_1_0))))) (Lean_Nat_succ_node v_n) (Lean_Nat_succ_typed v_n H_v_n).
+rewrite (eq_i_tra ((Sigma Lean_Nat (Lean_Nat_casesOn (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div v_m (Lean_Nat_succ_node c2_1_0))))))
+    (Lean_Nat_succ_node v_n)) (Lean_Nat_casesOn (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div v_m (Lean_Nat_succ_node c2_1_0))))
+    (Lean_Nat_succ_node v_n)) (Lean_Nat_casesOn (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div v_m (Lean_Nat_succ_node c2_1_0))))
+    (Lean_Nat_succ_node v_n)) (beta Lean_Nat (Lean_Nat_casesOn (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div v_m (Lean_Nat_succ_node c2_1_0)))))
+    (Lean_Nat_succ_node v_n) (Lean_Nat_succ_typed v_n H_v_n)) (Lean_eq_refl (Lean_Nat_casesOn (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div v_m
+    (Lean_Nat_succ_node c2_1_0)))) (Lean_Nat_succ_node v_n)))).
+rewrite Lean_Nat_casesOn_iota1 (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div v_m (Lean_Nat_succ_node c2_1_0)))) v_n H_v_n.
+rewrite (eq_i_tra ((fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div v_m (Lean_Nat_succ_node c2_1_0)))) v_n) (Lean_Int_negSucc_node (Lean_Nat_div v_m (Lean_Nat_succ_node v_n)))
+    (Lean_Int_negSucc_node (Lean_Nat_div v_m (Lean_Nat_succ_node v_n))) (beta Lean_Nat (fun c2_1_0 => (Lean_Int_negSucc_node (Lean_Nat_div v_m (Lean_Nat_succ_node c2_1_0)))) v_n H_v_n) (Lean_eq_refl
+    (Lean_Int_negSucc_node (Lean_Nat_div v_m (Lean_Nat_succ_node v_n))))).
+reflexivity.
+Qed.
+Theorem Lean_Int_ediv_eq_5 : forall v_m :e Lean_Nat, forall v_n :e Lean_Nat, (Lean_Int_ediv (Lean_Int_negSucc_node v_m) (Lean_Int_negSucc_node v_n)) = (Lean_Int_ofNat_node (Lean_Nat_succ_node
+    (Lean_Nat_div v_m (Lean_Nat_succ_node v_n)))).
+let v_m. assume H_v_m: v_m :e Lean_Nat. let v_n. assume H_v_n: v_n :e Lean_Nat.
+rewrite Lean_Int_ediv_split1 v_m H_v_m (Lean_Int_negSucc_node v_n) (Lean_Int_negSucc_typed v_n H_v_n).
+rewrite Lean_Int_iota1 (Sigma Lean_Nat (Lean_Nat_casesOn (Lean_Int_ofNat_node (LeanNum 0)) (fun c2_1_0 :e Lean_Nat => (Lean_Int_negSucc_node (Lean_Nat_div v_m (Lean_Nat_succ_node c2_1_0)))))) (fun
+    c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_succ_node (Lean_Nat_div v_m (Lean_Nat_succ_node c1_1_0))))) v_n H_v_n.
+rewrite (eq_i_tra ((fun c1_1_0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_succ_node (Lean_Nat_div v_m (Lean_Nat_succ_node c1_1_0))))) v_n) (Lean_Int_ofNat_node (Lean_Nat_succ_node (Lean_Nat_div
+    v_m (Lean_Nat_succ_node v_n)))) (Lean_Int_ofNat_node (Lean_Nat_succ_node (Lean_Nat_div v_m (Lean_Nat_succ_node v_n)))) (beta Lean_Nat (fun c1_1_0 => (Lean_Int_ofNat_node (Lean_Nat_succ_node
+    (Lean_Nat_div v_m (Lean_Nat_succ_node c1_1_0))))) v_n H_v_n) (Lean_eq_refl (Lean_Int_ofNat_node (Lean_Nat_succ_node (Lean_Nat_div v_m (Lean_Nat_succ_node v_n)))))).
+reflexivity.
+Qed.
+
+(** Int.emod, from its equation theorems **)
+Definition Lean_Int_emod_method0_0 : set -> set := fun a1 => (fun y0 :e Lean_Nat => (Lean_Int_ofNat_node (Lean_Nat_mod y0 (Lean_Int_natAbs a1)))).
+Theorem Lean_Int_emod_method0_0_ap : forall a1, forall y0 :e Lean_Nat, (Lean_Int_emod_method0_0 a1) y0 = (Lean_Int_ofNat_node (Lean_Nat_mod y0 (Lean_Int_natAbs a1))).
+let a1. let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Int_ofNat_node (Lean_Nat_mod y0 (Lean_Int_natAbs a1)))) y0 H.
+Qed.
+Theorem Lean_Int_emod_method0_0_In : forall a1 :e Lean_Int, (Lean_Int_emod_method0_0 a1) :e (Pi_ y0 :e Lean_Nat, Lean_Int).
+let a1. assume H1: a1 :e Lean_Int. exact lam_Pi Lean_Nat (fun y0 => Lean_Int) (fun y0 => (Lean_Int_ofNat_node (Lean_Nat_mod y0 (Lean_Int_natAbs a1)))) (fun y0 Hy0 => (Lean_Int_ofNat_typed
+    (Lean_Nat_mod y0 (Lean_Int_natAbs a1)) (Lean_Nat_mod_In y0 Hy0 (Lean_Int_natAbs a1) (Lean_Int_natAbs_In a1 H1)))).
+Qed.
+Definition Lean_Int_emod_method1_0 : set -> set := fun a1 => (fun y0 :e Lean_Nat => (Lean_Int_subNatNat (Lean_Int_natAbs a1) (Lean_Nat_succ_node (Lean_Nat_mod y0 (Lean_Int_natAbs a1))))).
+Theorem Lean_Int_emod_method1_0_ap : forall a1, forall y0 :e Lean_Nat, (Lean_Int_emod_method1_0 a1) y0 = (Lean_Int_subNatNat (Lean_Int_natAbs a1) (Lean_Nat_succ_node (Lean_Nat_mod y0 (Lean_Int_natAbs
+    a1)))).
+let a1. let y0. assume H: y0 :e Lean_Nat.
+exact beta Lean_Nat (fun y0 => (Lean_Int_subNatNat (Lean_Int_natAbs a1) (Lean_Nat_succ_node (Lean_Nat_mod y0 (Lean_Int_natAbs a1))))) y0 H.
+Qed.
+Theorem Lean_Int_emod_method1_0_In : forall a1 :e Lean_Int, (Lean_Int_emod_method1_0 a1) :e (Pi_ y0 :e Lean_Nat, Lean_Int).
+let a1. assume H1: a1 :e Lean_Int. exact lam_Pi Lean_Nat (fun y0 => Lean_Int) (fun y0 => (Lean_Int_subNatNat (Lean_Int_natAbs a1) (Lean_Nat_succ_node (Lean_Nat_mod y0 (Lean_Int_natAbs a1))))) (fun y0
+    Hy0 => (Lean_Int_subNatNat_In (Lean_Int_natAbs a1) (Lean_Int_natAbs_In a1 H1) (Lean_Nat_succ_node (Lean_Nat_mod y0 (Lean_Int_natAbs a1))) (Lean_Nat_succ_typed (Lean_Nat_mod y0 (Lean_Int_natAbs
+    a1)) (Lean_Nat_mod_In y0 Hy0 (Lean_Int_natAbs a1) (Lean_Int_natAbs_In a1 H1))))).
+Qed.
+Definition Lean_Int_emod : set -> set -> set := fun a0 a1 => Lean_Int_rec (Lean_Int_emod_method0_0 a1) (Lean_Int_emod_method1_0 a1) a0.
+Theorem Lean_Int_emod_In : forall a0 :e Lean_Int, forall a1 :e Lean_Int, Lean_Int_emod a0 a1 :e Lean_Int.
+let a0. assume H0: a0 :e Lean_Int. let a1. assume H1: a1 :e Lean_Int. exact Lean_Int_rec_type (fun _ => Lean_Int) (Lean_Int_emod_method0_0 a1) (Lean_Int_emod_method0_0_In a1 H1)
+    (Lean_Int_emod_method1_0 a1) (Lean_Int_emod_method1_0_In a1 H1) a0 H0.
+Qed.
+Theorem Lean_Int_emod_eq_1 : forall v_x :e Lean_Int, forall v_m :e Lean_Nat, (Lean_Int_emod (Lean_Int_ofNat_node v_m) v_x) = (Lean_Int_ofNat_node (Lean_Nat_mod v_m (Lean_Int_natAbs v_x))).
+let v_x. assume H_v_x: v_x :e Lean_Int. let v_m. assume H_v_m: v_m :e Lean_Nat.
+prove (Lean_Int_rec (Lean_Int_emod_method0_0 v_x) (Lean_Int_emod_method1_0 v_x) (Lean_Int_ofNat_node v_m)) = (Lean_Int_ofNat_node (Lean_Nat_mod v_m (Lean_Int_natAbs v_x))).
+rewrite Lean_Int_iota0 (Lean_Int_emod_method0_0 v_x) (Lean_Int_emod_method1_0 v_x) v_m H_v_m.
+rewrite Lean_Int_emod_method0_0_ap v_x v_m H_v_m.
+reflexivity.
+Qed.
+Theorem Lean_Int_emod_eq_2 : forall v_x :e Lean_Int, forall v_m :e Lean_Nat, (Lean_Int_emod (Lean_Int_negSucc_node v_m) v_x) = (Lean_Int_subNatNat (Lean_Int_natAbs v_x) (Lean_Nat_succ_node
+    (Lean_Nat_mod v_m (Lean_Int_natAbs v_x)))).
+let v_x. assume H_v_x: v_x :e Lean_Int. let v_m. assume H_v_m: v_m :e Lean_Nat.
+prove (Lean_Int_rec (Lean_Int_emod_method0_0 v_x) (Lean_Int_emod_method1_0 v_x) (Lean_Int_negSucc_node v_m)) = (Lean_Int_subNatNat (Lean_Int_natAbs v_x) (Lean_Nat_succ_node (Lean_Nat_mod v_m
+    (Lean_Int_natAbs v_x)))).
+rewrite Lean_Int_iota1 (Lean_Int_emod_method0_0 v_x) (Lean_Int_emod_method1_0 v_x) v_m H_v_m.
+rewrite Lean_Int_emod_method1_0_ap v_x v_m H_v_m.
+reflexivity.
+Qed.
+Theorem Lean_Int_emod_unique : forall g:set -> set -> set, (forall v_x :e Lean_Int, forall v_m :e Lean_Nat, (g (Lean_Int_ofNat_node v_m) v_x) = (Lean_Int_ofNat_node (Lean_Nat_mod v_m (Lean_Int_natAbs
+    v_x)))) -> (forall v_x :e Lean_Int, forall v_m :e Lean_Nat, (g (Lean_Int_negSucc_node v_m) v_x) = (Lean_Int_subNatNat (Lean_Int_natAbs v_x) (Lean_Nat_succ_node (Lean_Nat_mod v_m (Lean_Int_natAbs
+    v_x))))) -> forall u, nat_p u -> forall a0 :e Lean_Int, forall a1 :e Lean_Int, g a0 a1 = Lean_Int_emod a0 a1.
+let g. assume Hg0. assume Hg1. let u. assume Hu: nat_p u. let a0. assume H0: a0 :e Lean_Int. let a1. assume H1: a1 :e Lean_Int.
+claim L0: forall y0 :e Lean_Nat, 0 :e {z :e 1 | g (Lean_Int_ofNat_node y0) a1 = Lean_Int_emod (Lean_Int_ofNat_node y0) a1}.
+{ let y0. assume Hy0: y0 :e Lean_Nat. apply SepI 1 (fun z:set => g (Lean_Int_ofNat_node y0) a1 = Lean_Int_emod (Lean_Int_ofNat_node y0) a1) 0 In_0_1.
+  prove g (Lean_Int_ofNat_node y0) a1 = Lean_Int_emod (Lean_Int_ofNat_node y0) a1.
+  rewrite Hg0 a1 H1 y0 Hy0. rewrite Lean_Int_emod_eq_1 a1 H1 y0 Hy0. reflexivity. }
+claim L1: forall y0 :e Lean_Nat, 0 :e {z :e 1 | g (Lean_Int_negSucc_node y0) a1 = Lean_Int_emod (Lean_Int_negSucc_node y0) a1}.
+{ let y0. assume Hy0: y0 :e Lean_Nat. apply SepI 1 (fun z:set => g (Lean_Int_negSucc_node y0) a1 = Lean_Int_emod (Lean_Int_negSucc_node y0) a1) 0 In_0_1.
+  prove g (Lean_Int_negSucc_node y0) a1 = Lean_Int_emod (Lean_Int_negSucc_node y0) a1.
+  rewrite Hg1 a1 H1 y0 Hy0. rewrite Lean_Int_emod_eq_2 a1 H1 y0 Hy0. reflexivity. }
+claim LC: Lean_Int_rec (fun y0 :e Lean_Nat => 0) (fun y0 :e Lean_Nat => 0) a0 :e (fun t:set => {z :e 1 | g t a1 = Lean_Int_emod t a1}) a0.
+{ exact Lean_Int_rec_type (fun t:set => {z :e 1 | g t a1 = Lean_Int_emod t a1}) (fun y0 :e Lean_Nat => 0) (lam_Pi Lean_Nat (fun y0 => {z :e 1 | g (Lean_Int_ofNat_node y0) a1 = Lean_Int_emod
+    (Lean_Int_ofNat_node y0) a1}) (fun y0 => 0) (fun y0 Hy0 => (L0 y0 Hy0))) (fun y0 :e Lean_Nat => 0) (lam_Pi Lean_Nat (fun y0 => {z :e 1 | g (Lean_Int_negSucc_node y0) a1 = Lean_Int_emod
+    (Lean_Int_negSucc_node y0) a1}) (fun y0 => 0) (fun y0 Hy0 => (L1 y0 Hy0))) a0 H0. }
+exact SepE2 1 (fun z:set => g a0 a1 = Lean_Int_emod a0 a1) (Lean_Int_rec (fun y0 :e Lean_Nat => 0) (fun y0 :e Lean_Nat => 0) a0) LC.
+Qed.
+
+(** Int.decLe, from its equation theorem **)
+Definition Lean_Int_decLe : set -> set -> set := fun a0 a1 => (Lean_Int_decNonneg (Lean_Int_sub a1 a0)).
+Theorem Lean_Int_decLe_In : forall a0 :e Lean_Int, forall a1 :e Lean_Int, Lean_Int_decLe a0 a1 :e (Lean_Decidable (Lean_Int_NonNeg_Prop (Lean_Int_sub a1 a0))).
+let a0. assume H0: a0 :e Lean_Int. let a1. assume H1: a1 :e Lean_Int. exact (Lean_Int_decNonneg_In (Lean_Int_sub a1 a0) (Lean_Int_sub_In a1 H1 a0 H0)).
+Qed.
+Theorem Lean_Int_decLe_eq_1 : forall v_a :e Lean_Int, forall v_b :e Lean_Int, (Lean_Int_decLe v_a v_b) = (Lean_Int_decNonneg (Lean_Int_sub v_b v_a)).
+let v_a. assume H_v_a: v_a :e Lean_Int. let v_b. assume H_v_b: v_b :e Lean_Int.
+reflexivity.
+Qed.
+Theorem Lean_Int_decLe_unfold : forall a0 a1, Lean_Int_decLe a0 a1 = (Lean_Int_decNonneg (Lean_Int_sub a1 a0)).
+let a0 a1. reflexivity.
+Qed.
+
+(** Lean.Omega.IntList.sum, from its equation theorem **)
+Definition Lean_Lean_Omega_IntList_sum : set -> set := fun a0 => (Lean_List_foldr Lean_Int Lean_Int (fun v_x1 :e Lean_Int => (Sigma Lean_Int (Lean_Int_add v_x1))) (Lean_Int_ofNat_node (LeanNum 0))
+    a0).
+Theorem Lean_Lean_Omega_IntList_sum_In : forall a0 :e (Lean_List Lean_Int), Lean_Lean_Omega_IntList_sum a0 :e Lean_Int.
+let a0. assume H0: a0 :e (Lean_List Lean_Int). exact (Lean_List_foldr_In Lean_Int Lean_Int (fun v_x1 :e Lean_Int => (Sigma Lean_Int (Lean_Int_add v_x1))) (lam_Pi Lean_Int (fun v_x1 => (Pi_ ux :e
+    Lean_Int, Lean_Int)) (fun v_x1 => (Sigma Lean_Int (Lean_Int_add v_x1))) (fun v_x1 Hv_x1 => (lam_Pi Lean_Int (fun v_x2 => Lean_Int) (fun v_x2 => (Lean_Int_add v_x1 v_x2)) (fun v_x2 Hv_x2 =>
+    (Lean_Int_add_In v_x1 Hv_x1 v_x2 Hv_x2))))) (Lean_Int_ofNat_node (LeanNum 0)) (Lean_Int_ofNat_typed (LeanNum 0) (LeanNum_In 0 nat_0)) a0 H0).
+Qed.
+Theorem Lean_Lean_Omega_IntList_sum_eq_1 : forall v_xs :e (Lean_List Lean_Int), (Lean_Lean_Omega_IntList_sum v_xs) = (Lean_List_foldr Lean_Int Lean_Int (fun v_x1 :e Lean_Int => (Sigma Lean_Int
+    (Lean_Int_add v_x1))) (Lean_Int_ofNat_node (LeanNum 0)) v_xs).
+let v_xs. assume H_v_xs: v_xs :e (Lean_List Lean_Int).
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_IntList_sum_unfold : forall a0, Lean_Lean_Omega_IntList_sum a0 = (Lean_List_foldr Lean_Int Lean_Int (fun v_x1 :e Lean_Int => (Sigma Lean_Int (Lean_Int_add v_x1)))
+    (Lean_Int_ofNat_node (LeanNum 0)) a0).
+let a0. reflexivity.
+Qed.
+
+(** Lean.Omega.IntList.dot, from its equation theorem **)
+Definition Lean_Lean_Omega_IntList_dot : set -> set -> set := fun a0 a1 => (Lean_Lean_Omega_IntList_sum (Lean_Lean_Omega_IntList_mul a0 a1)).
+Theorem Lean_Lean_Omega_IntList_dot_In : forall a0 :e (Lean_List Lean_Int), forall a1 :e (Lean_List Lean_Int), Lean_Lean_Omega_IntList_dot a0 a1 :e Lean_Int.
+let a0. assume H0: a0 :e (Lean_List Lean_Int). let a1. assume H1: a1 :e (Lean_List Lean_Int). exact (Lean_Lean_Omega_IntList_sum_In (Lean_Lean_Omega_IntList_mul a0 a1) (Lean_Lean_Omega_IntList_mul_In
+    a0 H0 a1 H1)).
+Qed.
+Theorem Lean_Lean_Omega_IntList_dot_eq_1 : forall v_xs :e (Lean_List Lean_Int), forall v_ys :e (Lean_List Lean_Int), (Lean_Lean_Omega_IntList_dot v_xs v_ys) = (Lean_Lean_Omega_IntList_sum
+    (Lean_Lean_Omega_IntList_mul v_xs v_ys)).
+let v_xs. assume H_v_xs: v_xs :e (Lean_List Lean_Int). let v_ys. assume H_v_ys: v_ys :e (Lean_List Lean_Int).
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_IntList_dot_unfold : forall a0 a1, Lean_Lean_Omega_IntList_dot a0 a1 = (Lean_Lean_Omega_IntList_sum (Lean_Lean_Omega_IntList_mul a0 a1)).
+let a0 a1. reflexivity.
+Qed.
+
+(** Lean.Omega.IntList.add, from its equation theorem **)
+Definition Lean_Lean_Omega_IntList_add : set -> set -> set := fun a0 a1 => (Lean_List_zipWithAll Lean_Int Lean_Int Lean_Int (fun v_x :e (Lean_Option Lean_Int) => (fun v_y :e (Lean_Option Lean_Int) =>
+    (Lean_Int_add (Lean_Option_getD Lean_Int v_x (Lean_Int_ofNat_node (LeanNum 0))) (Lean_Option_getD Lean_Int v_y (Lean_Int_ofNat_node (LeanNum 0)))))) a0 a1).
+Theorem Lean_Lean_Omega_IntList_add_In : forall a0 :e (Lean_List Lean_Int), forall a1 :e (Lean_List Lean_Int), Lean_Lean_Omega_IntList_add a0 a1 :e (Lean_List Lean_Int).
+let a0. assume H0: a0 :e (Lean_List Lean_Int). let a1. assume H1: a1 :e (Lean_List Lean_Int). exact (Lean_List_zipWithAll_In Lean_Int Lean_Int Lean_Int (fun v_x :e (Lean_Option Lean_Int) => (fun v_y
+    :e (Lean_Option Lean_Int) => (Lean_Int_add (Lean_Option_getD Lean_Int v_x (Lean_Int_ofNat_node (LeanNum 0))) (Lean_Option_getD Lean_Int v_y (Lean_Int_ofNat_node (LeanNum 0)))))) (lam_Pi
+    (Lean_Option Lean_Int) (fun v_x => (Pi_ ux :e (Lean_Option Lean_Int), Lean_Int)) (fun v_x => (fun v_y :e (Lean_Option Lean_Int) => (Lean_Int_add (Lean_Option_getD Lean_Int v_x
+    (Lean_Int_ofNat_node (LeanNum 0))) (Lean_Option_getD Lean_Int v_y (Lean_Int_ofNat_node (LeanNum 0)))))) (fun v_x Hv_x => (lam_Pi (Lean_Option Lean_Int) (fun v_y => Lean_Int) (fun v_y =>
+    (Lean_Int_add (Lean_Option_getD Lean_Int v_x (Lean_Int_ofNat_node (LeanNum 0))) (Lean_Option_getD Lean_Int v_y (Lean_Int_ofNat_node (LeanNum 0))))) (fun v_y Hv_y => (Lean_Int_add_In
+    (Lean_Option_getD Lean_Int v_x (Lean_Int_ofNat_node (LeanNum 0))) (Lean_Option_getD_In Lean_Int v_x Hv_x (Lean_Int_ofNat_node (LeanNum 0)) (Lean_Int_ofNat_typed (LeanNum 0) (LeanNum_In 0 nat_0)))
+    (Lean_Option_getD Lean_Int v_y (Lean_Int_ofNat_node (LeanNum 0))) (Lean_Option_getD_In Lean_Int v_y Hv_y (Lean_Int_ofNat_node (LeanNum 0)) (Lean_Int_ofNat_typed (LeanNum 0) (LeanNum_In 0
+    nat_0)))))))) a0 H0 a1 H1).
+Qed.
+Theorem Lean_Lean_Omega_IntList_add_eq_1 : forall v_xs :e (Lean_List Lean_Int), forall v_ys :e (Lean_List Lean_Int), (Lean_Lean_Omega_IntList_add v_xs v_ys) = (Lean_List_zipWithAll Lean_Int Lean_Int
+    Lean_Int (fun v_x :e (Lean_Option Lean_Int) => (fun v_y :e (Lean_Option Lean_Int) => (Lean_Int_add (Lean_Option_getD Lean_Int v_x (Lean_Int_ofNat_node (LeanNum 0))) (Lean_Option_getD Lean_Int v_y
+    (Lean_Int_ofNat_node (LeanNum 0)))))) v_xs v_ys).
+let v_xs. assume H_v_xs: v_xs :e (Lean_List Lean_Int). let v_ys. assume H_v_ys: v_ys :e (Lean_List Lean_Int).
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_IntList_add_unfold : forall a0 a1, Lean_Lean_Omega_IntList_add a0 a1 = (Lean_List_zipWithAll Lean_Int Lean_Int Lean_Int (fun v_x :e (Lean_Option Lean_Int) => (fun v_y :e
+    (Lean_Option Lean_Int) => (Lean_Int_add (Lean_Option_getD Lean_Int v_x (Lean_Int_ofNat_node (LeanNum 0))) (Lean_Option_getD Lean_Int v_y (Lean_Int_ofNat_node (LeanNum 0)))))) a0 a1).
+let a0 a1. reflexivity.
+Qed.
+
+(** Lean.Omega.IntList.sub, from its equation theorem **)
+Definition Lean_Lean_Omega_IntList_sub : set -> set -> set := fun a0 a1 => (Lean_List_zipWithAll Lean_Int Lean_Int Lean_Int (fun v_x :e (Lean_Option Lean_Int) => (fun v_y :e (Lean_Option Lean_Int) =>
+    (Lean_Int_sub (Lean_Option_getD Lean_Int v_x (Lean_Int_ofNat_node (LeanNum 0))) (Lean_Option_getD Lean_Int v_y (Lean_Int_ofNat_node (LeanNum 0)))))) a0 a1).
+Theorem Lean_Lean_Omega_IntList_sub_In : forall a0 :e (Lean_List Lean_Int), forall a1 :e (Lean_List Lean_Int), Lean_Lean_Omega_IntList_sub a0 a1 :e (Lean_List Lean_Int).
+let a0. assume H0: a0 :e (Lean_List Lean_Int). let a1. assume H1: a1 :e (Lean_List Lean_Int). exact (Lean_List_zipWithAll_In Lean_Int Lean_Int Lean_Int (fun v_x :e (Lean_Option Lean_Int) => (fun v_y
+    :e (Lean_Option Lean_Int) => (Lean_Int_sub (Lean_Option_getD Lean_Int v_x (Lean_Int_ofNat_node (LeanNum 0))) (Lean_Option_getD Lean_Int v_y (Lean_Int_ofNat_node (LeanNum 0)))))) (lam_Pi
+    (Lean_Option Lean_Int) (fun v_x => (Pi_ ux :e (Lean_Option Lean_Int), Lean_Int)) (fun v_x => (fun v_y :e (Lean_Option Lean_Int) => (Lean_Int_sub (Lean_Option_getD Lean_Int v_x
+    (Lean_Int_ofNat_node (LeanNum 0))) (Lean_Option_getD Lean_Int v_y (Lean_Int_ofNat_node (LeanNum 0)))))) (fun v_x Hv_x => (lam_Pi (Lean_Option Lean_Int) (fun v_y => Lean_Int) (fun v_y =>
+    (Lean_Int_sub (Lean_Option_getD Lean_Int v_x (Lean_Int_ofNat_node (LeanNum 0))) (Lean_Option_getD Lean_Int v_y (Lean_Int_ofNat_node (LeanNum 0))))) (fun v_y Hv_y => (Lean_Int_sub_In
+    (Lean_Option_getD Lean_Int v_x (Lean_Int_ofNat_node (LeanNum 0))) (Lean_Option_getD_In Lean_Int v_x Hv_x (Lean_Int_ofNat_node (LeanNum 0)) (Lean_Int_ofNat_typed (LeanNum 0) (LeanNum_In 0 nat_0)))
+    (Lean_Option_getD Lean_Int v_y (Lean_Int_ofNat_node (LeanNum 0))) (Lean_Option_getD_In Lean_Int v_y Hv_y (Lean_Int_ofNat_node (LeanNum 0)) (Lean_Int_ofNat_typed (LeanNum 0) (LeanNum_In 0
+    nat_0)))))))) a0 H0 a1 H1).
+Qed.
+Theorem Lean_Lean_Omega_IntList_sub_eq_1 : forall v_xs :e (Lean_List Lean_Int), forall v_ys :e (Lean_List Lean_Int), (Lean_Lean_Omega_IntList_sub v_xs v_ys) = (Lean_List_zipWithAll Lean_Int Lean_Int
+    Lean_Int (fun v_x :e (Lean_Option Lean_Int) => (fun v_y :e (Lean_Option Lean_Int) => (Lean_Int_sub (Lean_Option_getD Lean_Int v_x (Lean_Int_ofNat_node (LeanNum 0))) (Lean_Option_getD Lean_Int v_y
+    (Lean_Int_ofNat_node (LeanNum 0)))))) v_xs v_ys).
+let v_xs. assume H_v_xs: v_xs :e (Lean_List Lean_Int). let v_ys. assume H_v_ys: v_ys :e (Lean_List Lean_Int).
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_IntList_sub_unfold : forall a0 a1, Lean_Lean_Omega_IntList_sub a0 a1 = (Lean_List_zipWithAll Lean_Int Lean_Int Lean_Int (fun v_x :e (Lean_Option Lean_Int) => (fun v_y :e
+    (Lean_Option Lean_Int) => (Lean_Int_sub (Lean_Option_getD Lean_Int v_x (Lean_Int_ofNat_node (LeanNum 0))) (Lean_Option_getD Lean_Int v_y (Lean_Int_ofNat_node (LeanNum 0)))))) a0 a1).
+let a0 a1. reflexivity.
+Qed.
+
+(** Lean.Omega.Coeffs.dot, from its equation theorem **)
+Definition Lean_Lean_Omega_Coeffs_dot : set -> set -> set := fun a0 a1 => (Lean_Lean_Omega_IntList_dot a0 a1).
+Theorem Lean_Lean_Omega_Coeffs_dot_In : forall a0 :e (Lean_List Lean_Int), forall a1 :e (Lean_List Lean_Int), Lean_Lean_Omega_Coeffs_dot a0 a1 :e Lean_Int.
+let a0. assume H0: a0 :e (Lean_List Lean_Int). let a1. assume H1: a1 :e (Lean_List Lean_Int). exact (Lean_Lean_Omega_IntList_dot_In a0 H0 a1 H1).
+Qed.
+Theorem Lean_Lean_Omega_Coeffs_dot_eq_1 : forall v_xs :e (Lean_List Lean_Int), forall v_ys :e (Lean_List Lean_Int), (Lean_Lean_Omega_Coeffs_dot v_xs v_ys) = (Lean_Lean_Omega_IntList_dot v_xs v_ys).
+let v_xs. assume H_v_xs: v_xs :e (Lean_List Lean_Int). let v_ys. assume H_v_ys: v_ys :e (Lean_List Lean_Int).
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_Coeffs_dot_unfold : forall a0 a1, Lean_Lean_Omega_Coeffs_dot a0 a1 = (Lean_Lean_Omega_IntList_dot a0 a1).
+let a0 a1. reflexivity.
+Qed.
+
+(** Lean.Omega.LinearCombo.eval, from its equation theorem **)
+Definition Lean_Lean_Omega_LinearCombo_eval : set -> set -> set := fun a0 a1 => (Lean_Int_add (Lean_Lean_Omega_LinearCombo_const a0) (Lean_Lean_Omega_Coeffs_dot (Lean_Lean_Omega_LinearCombo_coeffs
+    a0) a1)).
+Theorem Lean_Lean_Omega_LinearCombo_eval_In : forall a0 :e Lean_Lean_Omega_LinearCombo, forall a1 :e (Lean_List Lean_Int), Lean_Lean_Omega_LinearCombo_eval a0 a1 :e Lean_Int.
+let a0. assume H0: a0 :e Lean_Lean_Omega_LinearCombo. let a1. assume H1: a1 :e (Lean_List Lean_Int). exact (Lean_Int_add_In (Lean_Lean_Omega_LinearCombo_const a0)
+    (Lean_Lean_Omega_LinearCombo_const_In a0 H0) (Lean_Lean_Omega_Coeffs_dot (Lean_Lean_Omega_LinearCombo_coeffs a0) a1) (Lean_Lean_Omega_Coeffs_dot_In (Lean_Lean_Omega_LinearCombo_coeffs a0)
+    (Lean_Lean_Omega_LinearCombo_coeffs_In a0 H0) a1 H1)).
+Qed.
+Theorem Lean_Lean_Omega_LinearCombo_eval_eq_1 : forall v_lc :e Lean_Lean_Omega_LinearCombo, forall v_values :e (Lean_List Lean_Int), (Lean_Lean_Omega_LinearCombo_eval v_lc v_values) = (Lean_Int_add
+    (Lean_Lean_Omega_LinearCombo_const v_lc) (Lean_Lean_Omega_Coeffs_dot (Lean_Lean_Omega_LinearCombo_coeffs v_lc) v_values)).
+let v_lc. assume H_v_lc: v_lc :e Lean_Lean_Omega_LinearCombo. let v_values. assume H_v_values: v_values :e (Lean_List Lean_Int).
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_LinearCombo_eval_unfold : forall a0 a1, Lean_Lean_Omega_LinearCombo_eval a0 a1 = (Lean_Int_add (Lean_Lean_Omega_LinearCombo_const a0) (Lean_Lean_Omega_Coeffs_dot
+    (Lean_Lean_Omega_LinearCombo_coeffs a0) a1)).
+let a0 a1. reflexivity.
+Qed.
+
+(** Lean.Omega.LowerBound.sat, from its equation theorem **)
+Definition Lean_Lean_Omega_LowerBound_sat : set -> set -> set := fun a0 a1 => (Lean_Option_all Lean_Int (fun v_x :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub a1 v_x))
+    (Lean_Int_decLe v_x a1))) a0).
+Theorem Lean_Lean_Omega_LowerBound_sat_In : forall a0 :e (Lean_Option Lean_Int), forall a1 :e Lean_Int, Lean_Lean_Omega_LowerBound_sat a0 a1 :e Lean_Bool.
+let a0. assume H0: a0 :e (Lean_Option Lean_Int). let a1. assume H1: a1 :e Lean_Int. exact (Lean_Option_all_In Lean_Int (fun v_x :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop
+    (Lean_Int_sub a1 v_x)) (Lean_Int_decLe v_x a1))) (lam_Pi Lean_Int (fun v_x => Lean_Bool) (fun v_x => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub a1 v_x)) (Lean_Int_decLe v_x a1)))
+    (fun v_x Hv_x => (Lean_Decidable_decide_In (Lean_Int_NonNeg_Prop (Lean_Int_sub a1 v_x)) (Lean_Int_NonNeg_Prop_prop (Lean_Int_sub a1 v_x)) (Lean_Int_decLe v_x a1) (Lean_Int_decLe_In v_x Hv_x a1
+    H1)))) a0 H0).
+Qed.
+Theorem Lean_Lean_Omega_LowerBound_sat_eq_1 : forall v_b :e (Lean_Option Lean_Int), forall v_t :e Lean_Int, (Lean_Lean_Omega_LowerBound_sat v_b v_t) = (Lean_Option_all Lean_Int (fun v_x :e Lean_Int
+    => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub v_t v_x)) (Lean_Int_decLe v_x v_t))) v_b).
+let v_b. assume H_v_b: v_b :e (Lean_Option Lean_Int). let v_t. assume H_v_t: v_t :e Lean_Int.
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_LowerBound_sat_unfold : forall a0 a1, Lean_Lean_Omega_LowerBound_sat a0 a1 = (Lean_Option_all Lean_Int (fun v_x :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop
+    (Lean_Int_sub a1 v_x)) (Lean_Int_decLe v_x a1))) a0).
+let a0 a1. reflexivity.
+Qed.
+
+(** Lean.Omega.UpperBound.sat, from its equation theorem **)
+Definition Lean_Lean_Omega_UpperBound_sat : set -> set -> set := fun a0 a1 => (Lean_Option_all Lean_Int (fun v_y :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub v_y a1))
+    (Lean_Int_decLe a1 v_y))) a0).
+Theorem Lean_Lean_Omega_UpperBound_sat_In : forall a0 :e (Lean_Option Lean_Int), forall a1 :e Lean_Int, Lean_Lean_Omega_UpperBound_sat a0 a1 :e Lean_Bool.
+let a0. assume H0: a0 :e (Lean_Option Lean_Int). let a1. assume H1: a1 :e Lean_Int. exact (Lean_Option_all_In Lean_Int (fun v_y :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop
+    (Lean_Int_sub v_y a1)) (Lean_Int_decLe a1 v_y))) (lam_Pi Lean_Int (fun v_y => Lean_Bool) (fun v_y => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub v_y a1)) (Lean_Int_decLe a1 v_y)))
+    (fun v_y Hv_y => (Lean_Decidable_decide_In (Lean_Int_NonNeg_Prop (Lean_Int_sub v_y a1)) (Lean_Int_NonNeg_Prop_prop (Lean_Int_sub v_y a1)) (Lean_Int_decLe a1 v_y) (Lean_Int_decLe_In a1 H1 v_y
+    Hv_y)))) a0 H0).
+Qed.
+Theorem Lean_Lean_Omega_UpperBound_sat_eq_1 : forall v_b :e (Lean_Option Lean_Int), forall v_t :e Lean_Int, (Lean_Lean_Omega_UpperBound_sat v_b v_t) = (Lean_Option_all Lean_Int (fun v_y :e Lean_Int
+    => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub v_y v_t)) (Lean_Int_decLe v_t v_y))) v_b).
+let v_b. assume H_v_b: v_b :e (Lean_Option Lean_Int). let v_t. assume H_v_t: v_t :e Lean_Int.
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_UpperBound_sat_unfold : forall a0 a1, Lean_Lean_Omega_UpperBound_sat a0 a1 = (Lean_Option_all Lean_Int (fun v_y :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop
+    (Lean_Int_sub v_y a1)) (Lean_Int_decLe a1 v_y))) a0).
+let a0 a1. reflexivity.
+Qed.
+
+(** Lean.Omega.Constraint.sat, from its equation theorem **)
+Definition Lean_Lean_Omega_Constraint_sat : set -> set -> set := fun a0 a1 => (Lean_Decidable_decide (Lean_And_Prop (Lean_Eq_Prop Lean_Bool (Lean_Lean_Omega_LowerBound_sat
+    (Lean_Lean_Omega_Constraint_lowerBound a0) a1) Lean_Bool_true_node) (Lean_Eq_Prop Lean_Bool (Lean_Lean_Omega_UpperBound_sat (Lean_Lean_Omega_Constraint_upperBound a0) a1) Lean_Bool_true_node))
+    (Lean_instDecidableAnd (Lean_Eq_Prop Lean_Bool (Lean_Lean_Omega_LowerBound_sat (Lean_Lean_Omega_Constraint_lowerBound a0) a1) Lean_Bool_true_node) (Lean_Eq_Prop Lean_Bool
+    (Lean_Lean_Omega_UpperBound_sat (Lean_Lean_Omega_Constraint_upperBound a0) a1) Lean_Bool_true_node) (Lean_instDecidableEqBool (Lean_Lean_Omega_LowerBound_sat
+    (Lean_Lean_Omega_Constraint_lowerBound a0) a1) Lean_Bool_true_node) (Lean_instDecidableEqBool (Lean_Lean_Omega_UpperBound_sat (Lean_Lean_Omega_Constraint_upperBound a0) a1) Lean_Bool_true_node))).
+Theorem Lean_Lean_Omega_Constraint_sat_In : forall a0 :e Lean_Lean_Omega_Constraint, forall a1 :e Lean_Int, Lean_Lean_Omega_Constraint_sat a0 a1 :e Lean_Bool.
+let a0. assume H0: a0 :e Lean_Lean_Omega_Constraint. let a1. assume H1: a1 :e Lean_Int. exact (Lean_Decidable_decide_In (Lean_And_Prop (Lean_Eq_Prop Lean_Bool (Lean_Lean_Omega_LowerBound_sat
+    (Lean_Lean_Omega_Constraint_lowerBound a0) a1) Lean_Bool_true_node) (Lean_Eq_Prop Lean_Bool (Lean_Lean_Omega_UpperBound_sat (Lean_Lean_Omega_Constraint_upperBound a0) a1) Lean_Bool_true_node))
+    (Lean_And_Prop_prop (Lean_Eq_Prop Lean_Bool (Lean_Lean_Omega_LowerBound_sat (Lean_Lean_Omega_Constraint_lowerBound a0) a1) Lean_Bool_true_node) (Lean_Eq_Prop Lean_Bool
+    (Lean_Lean_Omega_UpperBound_sat (Lean_Lean_Omega_Constraint_upperBound a0) a1) Lean_Bool_true_node)) (Lean_instDecidableAnd (Lean_Eq_Prop Lean_Bool (Lean_Lean_Omega_LowerBound_sat
+    (Lean_Lean_Omega_Constraint_lowerBound a0) a1) Lean_Bool_true_node) (Lean_Eq_Prop Lean_Bool (Lean_Lean_Omega_UpperBound_sat (Lean_Lean_Omega_Constraint_upperBound a0) a1) Lean_Bool_true_node)
+    (Lean_instDecidableEqBool (Lean_Lean_Omega_LowerBound_sat (Lean_Lean_Omega_Constraint_lowerBound a0) a1) Lean_Bool_true_node) (Lean_instDecidableEqBool (Lean_Lean_Omega_UpperBound_sat
+    (Lean_Lean_Omega_Constraint_upperBound a0) a1) Lean_Bool_true_node)) (Lean_instDecidableAnd_In (Lean_Eq_Prop Lean_Bool (Lean_Lean_Omega_LowerBound_sat (Lean_Lean_Omega_Constraint_lowerBound a0)
+    a1) Lean_Bool_true_node) (Lean_Eq_Prop_prop Lean_Bool (Lean_Lean_Omega_LowerBound_sat (Lean_Lean_Omega_Constraint_lowerBound a0) a1) Lean_Bool_true_node) (Lean_Eq_Prop Lean_Bool
+    (Lean_Lean_Omega_UpperBound_sat (Lean_Lean_Omega_Constraint_upperBound a0) a1) Lean_Bool_true_node) (Lean_Eq_Prop_prop Lean_Bool (Lean_Lean_Omega_UpperBound_sat
+    (Lean_Lean_Omega_Constraint_upperBound a0) a1) Lean_Bool_true_node) (Lean_instDecidableEqBool (Lean_Lean_Omega_LowerBound_sat (Lean_Lean_Omega_Constraint_lowerBound a0) a1) Lean_Bool_true_node)
+    (Lean_instDecidableEqBool_In (Lean_Lean_Omega_LowerBound_sat (Lean_Lean_Omega_Constraint_lowerBound a0) a1) (Lean_Lean_Omega_LowerBound_sat_In (Lean_Lean_Omega_Constraint_lowerBound a0)
+    (Lean_Lean_Omega_Constraint_lowerBound_In a0 H0) a1 H1) Lean_Bool_true_node Lean_Bool_true_typed) (Lean_instDecidableEqBool (Lean_Lean_Omega_UpperBound_sat (Lean_Lean_Omega_Constraint_upperBound
+    a0) a1) Lean_Bool_true_node) (Lean_instDecidableEqBool_In (Lean_Lean_Omega_UpperBound_sat (Lean_Lean_Omega_Constraint_upperBound a0) a1) (Lean_Lean_Omega_UpperBound_sat_In
+    (Lean_Lean_Omega_Constraint_upperBound a0) (Lean_Lean_Omega_Constraint_upperBound_In a0 H0) a1 H1) Lean_Bool_true_node Lean_Bool_true_typed))).
+Qed.
+Theorem Lean_Lean_Omega_Constraint_sat_eq_1 : forall v_c :e Lean_Lean_Omega_Constraint, forall v_t :e Lean_Int, (Lean_Lean_Omega_Constraint_sat v_c v_t) = (Lean_Decidable_decide (Lean_And_Prop
+    (Lean_Eq_Prop Lean_Bool (Lean_Lean_Omega_LowerBound_sat (Lean_Lean_Omega_Constraint_lowerBound v_c) v_t) Lean_Bool_true_node) (Lean_Eq_Prop Lean_Bool (Lean_Lean_Omega_UpperBound_sat
+    (Lean_Lean_Omega_Constraint_upperBound v_c) v_t) Lean_Bool_true_node)) (Lean_instDecidableAnd (Lean_Eq_Prop Lean_Bool (Lean_Lean_Omega_LowerBound_sat (Lean_Lean_Omega_Constraint_lowerBound v_c)
+    v_t) Lean_Bool_true_node) (Lean_Eq_Prop Lean_Bool (Lean_Lean_Omega_UpperBound_sat (Lean_Lean_Omega_Constraint_upperBound v_c) v_t) Lean_Bool_true_node) (Lean_instDecidableEqBool
+    (Lean_Lean_Omega_LowerBound_sat (Lean_Lean_Omega_Constraint_lowerBound v_c) v_t) Lean_Bool_true_node) (Lean_instDecidableEqBool (Lean_Lean_Omega_UpperBound_sat
+    (Lean_Lean_Omega_Constraint_upperBound v_c) v_t) Lean_Bool_true_node))).
+let v_c. assume H_v_c: v_c :e Lean_Lean_Omega_Constraint. let v_t. assume H_v_t: v_t :e Lean_Int.
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_Constraint_sat_unfold : forall a0 a1, Lean_Lean_Omega_Constraint_sat a0 a1 = (Lean_Decidable_decide (Lean_And_Prop (Lean_Eq_Prop Lean_Bool (Lean_Lean_Omega_LowerBound_sat
+    (Lean_Lean_Omega_Constraint_lowerBound a0) a1) Lean_Bool_true_node) (Lean_Eq_Prop Lean_Bool (Lean_Lean_Omega_UpperBound_sat (Lean_Lean_Omega_Constraint_upperBound a0) a1) Lean_Bool_true_node))
+    (Lean_instDecidableAnd (Lean_Eq_Prop Lean_Bool (Lean_Lean_Omega_LowerBound_sat (Lean_Lean_Omega_Constraint_lowerBound a0) a1) Lean_Bool_true_node) (Lean_Eq_Prop Lean_Bool
+    (Lean_Lean_Omega_UpperBound_sat (Lean_Lean_Omega_Constraint_upperBound a0) a1) Lean_Bool_true_node) (Lean_instDecidableEqBool (Lean_Lean_Omega_LowerBound_sat
+    (Lean_Lean_Omega_Constraint_lowerBound a0) a1) Lean_Bool_true_node) (Lean_instDecidableEqBool (Lean_Lean_Omega_UpperBound_sat (Lean_Lean_Omega_Constraint_upperBound a0) a1) Lean_Bool_true_node))).
+let a0 a1. reflexivity.
+Qed.
+
+(** Lean.Omega.Constraint.sat', from its equation theorem **)
+Definition Lean_Lean_Omega_Constraint_satu39 : set -> set -> set -> set := fun a0 a1 a2 => (Lean_Lean_Omega_Constraint_sat a0 (Lean_Lean_Omega_Coeffs_dot a1 a2)).
+Theorem Lean_Lean_Omega_Constraint_satu39_In : forall a0 :e Lean_Lean_Omega_Constraint, forall a1 :e (Lean_List Lean_Int), forall a2 :e (Lean_List Lean_Int), Lean_Lean_Omega_Constraint_satu39 a0 a1
+    a2 :e Lean_Bool.
+let a0. assume H0: a0 :e Lean_Lean_Omega_Constraint. let a1. assume H1: a1 :e (Lean_List Lean_Int). let a2. assume H2: a2 :e (Lean_List Lean_Int). exact (Lean_Lean_Omega_Constraint_sat_In a0 H0
+    (Lean_Lean_Omega_Coeffs_dot a1 a2) (Lean_Lean_Omega_Coeffs_dot_In a1 H1 a2 H2)).
+Qed.
+Theorem Lean_Lean_Omega_Constraint_satu39_eq_1 : forall v_c :e Lean_Lean_Omega_Constraint, forall v_x :e (Lean_List Lean_Int), forall v_y :e (Lean_List Lean_Int), (Lean_Lean_Omega_Constraint_satu39
+    v_c v_x v_y) = (Lean_Lean_Omega_Constraint_sat v_c (Lean_Lean_Omega_Coeffs_dot v_x v_y)).
+let v_c. assume H_v_c: v_c :e Lean_Lean_Omega_Constraint. let v_x. assume H_v_x: v_x :e (Lean_List Lean_Int). let v_y. assume H_v_y: v_y :e (Lean_List Lean_Int).
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_Constraint_satu39_unfold : forall a0 a1 a2, Lean_Lean_Omega_Constraint_satu39 a0 a1 a2 = (Lean_Lean_Omega_Constraint_sat a0 (Lean_Lean_Omega_Coeffs_dot a1 a2)).
+let a0 a1 a2. reflexivity.
+Qed.
+
+(** Lean.Omega.LinearCombo.add, from its equation theorem **)
+Definition Lean_Lean_Omega_LinearCombo_add : set -> set -> set := fun a0 a1 => (Lean_Lean_Omega_LinearCombo_mk_node (Lean_Int_add (Lean_Lean_Omega_LinearCombo_const a0)
+    (Lean_Lean_Omega_LinearCombo_const a1)) (Lean_Lean_Omega_IntList_add (Lean_Lean_Omega_LinearCombo_coeffs a0) (Lean_Lean_Omega_LinearCombo_coeffs a1))).
+Theorem Lean_Lean_Omega_LinearCombo_add_In : forall a0 :e Lean_Lean_Omega_LinearCombo, forall a1 :e Lean_Lean_Omega_LinearCombo, Lean_Lean_Omega_LinearCombo_add a0 a1 :e Lean_Lean_Omega_LinearCombo.
+let a0. assume H0: a0 :e Lean_Lean_Omega_LinearCombo. let a1. assume H1: a1 :e Lean_Lean_Omega_LinearCombo. exact (Lean_Lean_Omega_LinearCombo_mk_typed (Lean_Int_add
+    (Lean_Lean_Omega_LinearCombo_const a0) (Lean_Lean_Omega_LinearCombo_const a1)) (Lean_Int_add_In (Lean_Lean_Omega_LinearCombo_const a0) (Lean_Lean_Omega_LinearCombo_const_In a0 H0)
+    (Lean_Lean_Omega_LinearCombo_const a1) (Lean_Lean_Omega_LinearCombo_const_In a1 H1)) (Lean_Lean_Omega_IntList_add (Lean_Lean_Omega_LinearCombo_coeffs a0) (Lean_Lean_Omega_LinearCombo_coeffs a1))
+    (Lean_Lean_Omega_IntList_add_In (Lean_Lean_Omega_LinearCombo_coeffs a0) (Lean_Lean_Omega_LinearCombo_coeffs_In a0 H0) (Lean_Lean_Omega_LinearCombo_coeffs a1)
+    (Lean_Lean_Omega_LinearCombo_coeffs_In a1 H1))).
+Qed.
+Theorem Lean_Lean_Omega_LinearCombo_add_eq_1 : forall v_lu8321 :e Lean_Lean_Omega_LinearCombo, forall v_lu8322 :e Lean_Lean_Omega_LinearCombo, (Lean_Lean_Omega_LinearCombo_add v_lu8321 v_lu8322) =
+    (Lean_Lean_Omega_LinearCombo_mk_node (Lean_Int_add (Lean_Lean_Omega_LinearCombo_const v_lu8321) (Lean_Lean_Omega_LinearCombo_const v_lu8322)) (Lean_Lean_Omega_IntList_add
+    (Lean_Lean_Omega_LinearCombo_coeffs v_lu8321) (Lean_Lean_Omega_LinearCombo_coeffs v_lu8322))).
+let v_lu8321. assume H_v_lu8321: v_lu8321 :e Lean_Lean_Omega_LinearCombo. let v_lu8322. assume H_v_lu8322: v_lu8322 :e Lean_Lean_Omega_LinearCombo.
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_LinearCombo_add_unfold : forall a0 a1, Lean_Lean_Omega_LinearCombo_add a0 a1 = (Lean_Lean_Omega_LinearCombo_mk_node (Lean_Int_add (Lean_Lean_Omega_LinearCombo_const a0)
+    (Lean_Lean_Omega_LinearCombo_const a1)) (Lean_Lean_Omega_IntList_add (Lean_Lean_Omega_LinearCombo_coeffs a0) (Lean_Lean_Omega_LinearCombo_coeffs a1))).
+let a0 a1. reflexivity.
+Qed.
+
+(** Lean.Omega.LinearCombo.sub, from its equation theorem **)
+Definition Lean_Lean_Omega_LinearCombo_sub : set -> set -> set := fun a0 a1 => (Lean_Lean_Omega_LinearCombo_mk_node (Lean_Int_sub (Lean_Lean_Omega_LinearCombo_const a0)
+    (Lean_Lean_Omega_LinearCombo_const a1)) (Lean_Lean_Omega_IntList_sub (Lean_Lean_Omega_LinearCombo_coeffs a0) (Lean_Lean_Omega_LinearCombo_coeffs a1))).
+Theorem Lean_Lean_Omega_LinearCombo_sub_In : forall a0 :e Lean_Lean_Omega_LinearCombo, forall a1 :e Lean_Lean_Omega_LinearCombo, Lean_Lean_Omega_LinearCombo_sub a0 a1 :e Lean_Lean_Omega_LinearCombo.
+let a0. assume H0: a0 :e Lean_Lean_Omega_LinearCombo. let a1. assume H1: a1 :e Lean_Lean_Omega_LinearCombo. exact (Lean_Lean_Omega_LinearCombo_mk_typed (Lean_Int_sub
+    (Lean_Lean_Omega_LinearCombo_const a0) (Lean_Lean_Omega_LinearCombo_const a1)) (Lean_Int_sub_In (Lean_Lean_Omega_LinearCombo_const a0) (Lean_Lean_Omega_LinearCombo_const_In a0 H0)
+    (Lean_Lean_Omega_LinearCombo_const a1) (Lean_Lean_Omega_LinearCombo_const_In a1 H1)) (Lean_Lean_Omega_IntList_sub (Lean_Lean_Omega_LinearCombo_coeffs a0) (Lean_Lean_Omega_LinearCombo_coeffs a1))
+    (Lean_Lean_Omega_IntList_sub_In (Lean_Lean_Omega_LinearCombo_coeffs a0) (Lean_Lean_Omega_LinearCombo_coeffs_In a0 H0) (Lean_Lean_Omega_LinearCombo_coeffs a1)
+    (Lean_Lean_Omega_LinearCombo_coeffs_In a1 H1))).
+Qed.
+Theorem Lean_Lean_Omega_LinearCombo_sub_eq_1 : forall v_lu8321 :e Lean_Lean_Omega_LinearCombo, forall v_lu8322 :e Lean_Lean_Omega_LinearCombo, (Lean_Lean_Omega_LinearCombo_sub v_lu8321 v_lu8322) =
+    (Lean_Lean_Omega_LinearCombo_mk_node (Lean_Int_sub (Lean_Lean_Omega_LinearCombo_const v_lu8321) (Lean_Lean_Omega_LinearCombo_const v_lu8322)) (Lean_Lean_Omega_IntList_sub
+    (Lean_Lean_Omega_LinearCombo_coeffs v_lu8321) (Lean_Lean_Omega_LinearCombo_coeffs v_lu8322))).
+let v_lu8321. assume H_v_lu8321: v_lu8321 :e Lean_Lean_Omega_LinearCombo. let v_lu8322. assume H_v_lu8322: v_lu8322 :e Lean_Lean_Omega_LinearCombo.
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_LinearCombo_sub_unfold : forall a0 a1, Lean_Lean_Omega_LinearCombo_sub a0 a1 = (Lean_Lean_Omega_LinearCombo_mk_node (Lean_Int_sub (Lean_Lean_Omega_LinearCombo_const a0)
+    (Lean_Lean_Omega_LinearCombo_const a1)) (Lean_Lean_Omega_IntList_sub (Lean_Lean_Omega_LinearCombo_coeffs a0) (Lean_Lean_Omega_LinearCombo_coeffs a1))).
+let a0 a1. reflexivity.
+Qed.
+
+(** Lean.Omega.Constraint.add, from its equation theorem **)
+Definition Lean_Lean_Omega_Constraint_add : set -> set -> set := fun a0 a1 => (Lean_Lean_Omega_Constraint_mk_node (Lean_Option_bind Lean_Int Lean_Int (Lean_Lean_Omega_Constraint_lowerBound a0) (fun
+    v_a :e Lean_Int => (Lean_Option_map Lean_Int Lean_Int (Sigma Lean_Int (Lean_Int_add v_a)) (Lean_Lean_Omega_Constraint_lowerBound a1)))) (Lean_Option_bind Lean_Int Lean_Int
+    (Lean_Lean_Omega_Constraint_upperBound a0) (fun v_a :e Lean_Int => (Lean_Option_map Lean_Int Lean_Int (Sigma Lean_Int (Lean_Int_add v_a)) (Lean_Lean_Omega_Constraint_upperBound a1))))).
+Theorem Lean_Lean_Omega_Constraint_add_In : forall a0 :e Lean_Lean_Omega_Constraint, forall a1 :e Lean_Lean_Omega_Constraint, Lean_Lean_Omega_Constraint_add a0 a1 :e Lean_Lean_Omega_Constraint.
+let a0. assume H0: a0 :e Lean_Lean_Omega_Constraint. let a1. assume H1: a1 :e Lean_Lean_Omega_Constraint. exact (Lean_Lean_Omega_Constraint_mk_typed (Lean_Option_bind Lean_Int Lean_Int
+    (Lean_Lean_Omega_Constraint_lowerBound a0) (fun v_a :e Lean_Int => (Lean_Option_map Lean_Int Lean_Int (Sigma Lean_Int (Lean_Int_add v_a)) (Lean_Lean_Omega_Constraint_lowerBound a1))))
+    (Lean_Option_bind_In Lean_Int Lean_Int (Lean_Lean_Omega_Constraint_lowerBound a0) (Lean_Lean_Omega_Constraint_lowerBound_In a0 H0) (fun v_a :e Lean_Int => (Lean_Option_map Lean_Int Lean_Int
+    (Sigma Lean_Int (Lean_Int_add v_a)) (Lean_Lean_Omega_Constraint_lowerBound a1))) (lam_Pi Lean_Int (fun v_a => (Lean_Option Lean_Int)) (fun v_a => (Lean_Option_map Lean_Int Lean_Int (Sigma
+    Lean_Int (Lean_Int_add v_a)) (Lean_Lean_Omega_Constraint_lowerBound a1))) (fun v_a Hv_a => (Lean_Option_map_In Lean_Int Lean_Int (Sigma Lean_Int (Lean_Int_add v_a)) (lam_Pi Lean_Int (fun v_b =>
+    Lean_Int) (fun v_b => (Lean_Int_add v_a v_b)) (fun v_b Hv_b => (Lean_Int_add_In v_a Hv_a v_b Hv_b))) (Lean_Lean_Omega_Constraint_lowerBound a1) (Lean_Lean_Omega_Constraint_lowerBound_In a1
+    H1))))) (Lean_Option_bind Lean_Int Lean_Int (Lean_Lean_Omega_Constraint_upperBound a0) (fun v_a :e Lean_Int => (Lean_Option_map Lean_Int Lean_Int (Sigma Lean_Int (Lean_Int_add v_a))
+    (Lean_Lean_Omega_Constraint_upperBound a1)))) (Lean_Option_bind_In Lean_Int Lean_Int (Lean_Lean_Omega_Constraint_upperBound a0) (Lean_Lean_Omega_Constraint_upperBound_In a0 H0) (fun v_a :e
+    Lean_Int => (Lean_Option_map Lean_Int Lean_Int (Sigma Lean_Int (Lean_Int_add v_a)) (Lean_Lean_Omega_Constraint_upperBound a1))) (lam_Pi Lean_Int (fun v_a => (Lean_Option Lean_Int)) (fun v_a =>
+    (Lean_Option_map Lean_Int Lean_Int (Sigma Lean_Int (Lean_Int_add v_a)) (Lean_Lean_Omega_Constraint_upperBound a1))) (fun v_a Hv_a => (Lean_Option_map_In Lean_Int Lean_Int (Sigma Lean_Int
+    (Lean_Int_add v_a)) (lam_Pi Lean_Int (fun v_b => Lean_Int) (fun v_b => (Lean_Int_add v_a v_b)) (fun v_b Hv_b => (Lean_Int_add_In v_a Hv_a v_b Hv_b))) (Lean_Lean_Omega_Constraint_upperBound a1)
+    (Lean_Lean_Omega_Constraint_upperBound_In a1 H1)))))).
+Qed.
+Theorem Lean_Lean_Omega_Constraint_add_eq_1 : forall v_x :e Lean_Lean_Omega_Constraint, forall v_y :e Lean_Lean_Omega_Constraint, (Lean_Lean_Omega_Constraint_add v_x v_y) =
+    (Lean_Lean_Omega_Constraint_mk_node (Lean_Option_bind Lean_Int Lean_Int (Lean_Lean_Omega_Constraint_lowerBound v_x) (fun v_a :e Lean_Int => (Lean_Option_map Lean_Int Lean_Int (Sigma Lean_Int
+    (Lean_Int_add v_a)) (Lean_Lean_Omega_Constraint_lowerBound v_y)))) (Lean_Option_bind Lean_Int Lean_Int (Lean_Lean_Omega_Constraint_upperBound v_x) (fun v_a :e Lean_Int => (Lean_Option_map
+    Lean_Int Lean_Int (Sigma Lean_Int (Lean_Int_add v_a)) (Lean_Lean_Omega_Constraint_upperBound v_y))))).
+let v_x. assume H_v_x: v_x :e Lean_Lean_Omega_Constraint. let v_y. assume H_v_y: v_y :e Lean_Lean_Omega_Constraint.
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_Constraint_add_unfold : forall a0 a1, Lean_Lean_Omega_Constraint_add a0 a1 = (Lean_Lean_Omega_Constraint_mk_node (Lean_Option_bind Lean_Int Lean_Int
+    (Lean_Lean_Omega_Constraint_lowerBound a0) (fun v_a :e Lean_Int => (Lean_Option_map Lean_Int Lean_Int (Sigma Lean_Int (Lean_Int_add v_a)) (Lean_Lean_Omega_Constraint_lowerBound a1))))
+    (Lean_Option_bind Lean_Int Lean_Int (Lean_Lean_Omega_Constraint_upperBound a0) (fun v_a :e Lean_Int => (Lean_Option_map Lean_Int Lean_Int (Sigma Lean_Int (Lean_Int_add v_a))
+    (Lean_Lean_Omega_Constraint_upperBound a1))))).
+let a0 a1. reflexivity.
+Qed.
+
+(** Lean.Omega.Constraint.div, from its equation theorem **)
+Definition Lean_Lean_Omega_Constraint_div : set -> set -> set := fun a0 a1 => (Lean_Lean_Omega_Constraint_mk_node (Lean_Option_map Lean_Int Lean_Int (fun v_x :e Lean_Int => (Lean_Int_neg
+    (Lean_Int_ediv (Lean_Int_neg v_x) (Lean_Nat_cast Lean_Int Lean_instNatCastInt a1)))) (Lean_Lean_Omega_Constraint_lowerBound a0)) (Lean_Option_map Lean_Int Lean_Int (fun v_y :e Lean_Int =>
+    (Lean_Int_ediv v_y (Lean_Nat_cast Lean_Int Lean_instNatCastInt a1))) (Lean_Lean_Omega_Constraint_upperBound a0))).
+Theorem Lean_Lean_Omega_Constraint_div_In : forall a0 :e Lean_Lean_Omega_Constraint, forall a1 :e Lean_Nat, Lean_Lean_Omega_Constraint_div a0 a1 :e Lean_Lean_Omega_Constraint.
+let a0. assume H0: a0 :e Lean_Lean_Omega_Constraint. let a1. assume H1: a1 :e Lean_Nat. exact (Lean_Lean_Omega_Constraint_mk_typed (Lean_Option_map Lean_Int Lean_Int (fun v_x :e Lean_Int =>
+    (Lean_Int_neg (Lean_Int_ediv (Lean_Int_neg v_x) (Lean_Nat_cast Lean_Int Lean_instNatCastInt a1)))) (Lean_Lean_Omega_Constraint_lowerBound a0)) (Lean_Option_map_In Lean_Int Lean_Int (fun v_x :e
+    Lean_Int => (Lean_Int_neg (Lean_Int_ediv (Lean_Int_neg v_x) (Lean_Nat_cast Lean_Int Lean_instNatCastInt a1)))) (lam_Pi Lean_Int (fun v_x => Lean_Int) (fun v_x => (Lean_Int_neg (Lean_Int_ediv
+    (Lean_Int_neg v_x) (Lean_Nat_cast Lean_Int Lean_instNatCastInt a1)))) (fun v_x Hv_x => (Lean_Int_neg_In (Lean_Int_ediv (Lean_Int_neg v_x) (Lean_Nat_cast Lean_Int Lean_instNatCastInt a1))
+    (Lean_Int_ediv_In (Lean_Int_neg v_x) (Lean_Int_neg_In v_x Hv_x) (Lean_Nat_cast Lean_Int Lean_instNatCastInt a1) (Lean_Nat_cast_In Lean_Int Lean_instNatCastInt (Lean_instNatCastInt_In ) a1 H1)))))
+    (Lean_Lean_Omega_Constraint_lowerBound a0) (Lean_Lean_Omega_Constraint_lowerBound_In a0 H0)) (Lean_Option_map Lean_Int Lean_Int (fun v_y :e Lean_Int => (Lean_Int_ediv v_y (Lean_Nat_cast Lean_Int
+    Lean_instNatCastInt a1))) (Lean_Lean_Omega_Constraint_upperBound a0)) (Lean_Option_map_In Lean_Int Lean_Int (fun v_y :e Lean_Int => (Lean_Int_ediv v_y (Lean_Nat_cast Lean_Int Lean_instNatCastInt
+    a1))) (lam_Pi Lean_Int (fun v_y => Lean_Int) (fun v_y => (Lean_Int_ediv v_y (Lean_Nat_cast Lean_Int Lean_instNatCastInt a1))) (fun v_y Hv_y => (Lean_Int_ediv_In v_y Hv_y (Lean_Nat_cast Lean_Int
+    Lean_instNatCastInt a1) (Lean_Nat_cast_In Lean_Int Lean_instNatCastInt (Lean_instNatCastInt_In ) a1 H1)))) (Lean_Lean_Omega_Constraint_upperBound a0) (Lean_Lean_Omega_Constraint_upperBound_In a0
+    H0))).
+Qed.
+Theorem Lean_Lean_Omega_Constraint_div_eq_1 : forall v_c :e Lean_Lean_Omega_Constraint, forall v_k :e Lean_Nat, (Lean_Lean_Omega_Constraint_div v_c v_k) = (Lean_Lean_Omega_Constraint_mk_node
+    (Lean_Option_map Lean_Int Lean_Int (fun v_x :e Lean_Int => (Lean_Int_neg (Lean_Int_ediv (Lean_Int_neg v_x) (Lean_Nat_cast Lean_Int Lean_instNatCastInt v_k))))
+    (Lean_Lean_Omega_Constraint_lowerBound v_c)) (Lean_Option_map Lean_Int Lean_Int (fun v_y :e Lean_Int => (Lean_Int_ediv v_y (Lean_Nat_cast Lean_Int Lean_instNatCastInt v_k)))
+    (Lean_Lean_Omega_Constraint_upperBound v_c))).
+let v_c. assume H_v_c: v_c :e Lean_Lean_Omega_Constraint. let v_k. assume H_v_k: v_k :e Lean_Nat.
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_Constraint_div_unfold : forall a0 a1, Lean_Lean_Omega_Constraint_div a0 a1 = (Lean_Lean_Omega_Constraint_mk_node (Lean_Option_map Lean_Int Lean_Int (fun v_x :e Lean_Int =>
+    (Lean_Int_neg (Lean_Int_ediv (Lean_Int_neg v_x) (Lean_Nat_cast Lean_Int Lean_instNatCastInt a1)))) (Lean_Lean_Omega_Constraint_lowerBound a0)) (Lean_Option_map Lean_Int Lean_Int (fun v_y :e
+    Lean_Int => (Lean_Int_ediv v_y (Lean_Nat_cast Lean_Int Lean_instNatCastInt a1))) (Lean_Lean_Omega_Constraint_upperBound a0))).
+let a0 a1. reflexivity.
+Qed.
+
+(** Int.decLt, from its equation theorem **)
+Definition Lean_Int_decLt : set -> set -> set := fun a0 a1 => (Lean_Int_decNonneg (Lean_Int_sub a1 (Lean_Int_add a0 (Lean_Int_ofNat_node (LeanNum 1))))).
+Theorem Lean_Int_decLt_In : forall a0 :e Lean_Int, forall a1 :e Lean_Int, Lean_Int_decLt a0 a1 :e (Lean_Decidable (Lean_Int_NonNeg_Prop (Lean_Int_sub a1 (Lean_Int_add a0 (Lean_Int_ofNat_node (LeanNum
+    1)))))).
+let a0. assume H0: a0 :e Lean_Int. let a1. assume H1: a1 :e Lean_Int. exact (Lean_Int_decNonneg_In (Lean_Int_sub a1 (Lean_Int_add a0 (Lean_Int_ofNat_node (LeanNum 1)))) (Lean_Int_sub_In a1 H1
+    (Lean_Int_add a0 (Lean_Int_ofNat_node (LeanNum 1))) (Lean_Int_add_In a0 H0 (Lean_Int_ofNat_node (LeanNum 1)) (Lean_Int_ofNat_typed (LeanNum 1) (LeanNum_In 1 (nat_ordsucc 0 nat_0)))))).
+Qed.
+Theorem Lean_Int_decLt_eq_1 : forall v_a :e Lean_Int, forall v_b :e Lean_Int, (Lean_Int_decLt v_a v_b) = (Lean_Int_decNonneg (Lean_Int_sub v_b (Lean_Int_add v_a (Lean_Int_ofNat_node (LeanNum 1))))).
+let v_a. assume H_v_a: v_a :e Lean_Int. let v_b. assume H_v_b: v_b :e Lean_Int.
+reflexivity.
+Qed.
+Theorem Lean_Int_decLt_unfold : forall a0 a1, Lean_Int_decLt a0 a1 = (Lean_Int_decNonneg (Lean_Int_sub a1 (Lean_Int_add a0 (Lean_Int_ofNat_node (LeanNum 1))))).
+let a0 a1. reflexivity.
+Qed.
+
+(** Lean.Omega.Constraint.isImpossible, from its equation theorems, split at argument 0 **)
+Definition Lean_Lean_Omega_Constraint_isImpossible_method0_1 : set -> set := fun y0 => (fun y1 :e (Lean_Option Lean_Int) => (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c1_1_0 :e Lean_Int =>
+    (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub c1_1_0 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum
+    1))))) (Lean_Int_decLt c2_1_0 c1_1_0))) y1)) y0)).
+Theorem Lean_Lean_Omega_Constraint_isImpossible_method0_1_ap : forall y0, forall y1 :e (Lean_Option Lean_Int), (Lean_Lean_Omega_Constraint_isImpossible_method0_1 y0) y1 = (Lean_Option_rec Lean_Int
+    Lean_Bool_false_node (fun c1_1_0 :e Lean_Int => (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub c1_1_0
+    (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0 c1_1_0))) y1)) y0).
+let y0. let y1. assume H: y1 :e (Lean_Option Lean_Int).
+exact beta (Lean_Option Lean_Int) (fun y1 => (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c1_1_0 :e Lean_Int => (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int =>
+    (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub c1_1_0 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0 c1_1_0))) y1)) y0)) y1 H.
+Qed.
+Theorem Lean_Lean_Omega_Constraint_isImpossible_method0_1_In : forall y0 :e (Lean_Option Lean_Int), (Lean_Lean_Omega_Constraint_isImpossible_method0_1 y0) :e (Pi_ y1 :e (Lean_Option Lean_Int),
+    Lean_Bool).
+let y0. assume Hy0: y0 :e (Lean_Option Lean_Int). exact lam_Pi (Lean_Option Lean_Int) (fun y1 => Lean_Bool) (fun y1 => (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c1_1_0 :e Lean_Int =>
+    (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub c1_1_0 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum
+    1))))) (Lean_Int_decLt c2_1_0 c1_1_0))) y1)) y0)) (fun y1 Hy1 => (Lean_Option_rec_type Lean_Int (fun _ => Lean_Bool) Lean_Bool_false_node Lean_Bool_false_typed (fun c1_1_0 :e Lean_Int =>
+    (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub c1_1_0 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum
+    1))))) (Lean_Int_decLt c2_1_0 c1_1_0))) y1)) (lam_Pi Lean_Int (fun c1_1_0 => Lean_Bool) (fun c1_1_0 => (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int =>
+    (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub c1_1_0 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0 c1_1_0))) y1)) (fun c1_1_0 Hc1_1_0 =>
+    (Lean_Option_rec_type Lean_Int (fun _ => Lean_Bool) Lean_Bool_false_node Lean_Bool_false_typed (fun c2_1_0 :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub c1_1_0
+    (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0 c1_1_0))) (lam_Pi Lean_Int (fun c2_1_0 => Lean_Bool) (fun c2_1_0 => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop
+    (Lean_Int_sub c1_1_0 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0 c1_1_0))) (fun c2_1_0 Hc2_1_0 => (Lean_Decidable_decide_In (Lean_Int_NonNeg_Prop
+    (Lean_Int_sub c1_1_0 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_NonNeg_Prop_prop (Lean_Int_sub c1_1_0 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum 1)))))
+    (Lean_Int_decLt c2_1_0 c1_1_0) (Lean_Int_decLt_In c2_1_0 Hc2_1_0 c1_1_0 Hc1_1_0)))) y1 Hy1))) y0 Hy0)).
+Qed.
+Definition Lean_Lean_Omega_Constraint_isImpossible_method0_0 : set := (fun y0 :e (Lean_Option Lean_Int) => (Lean_Lean_Omega_Constraint_isImpossible_method0_1 y0)).
+Theorem Lean_Lean_Omega_Constraint_isImpossible_method0_0_ap : forall y0 :e (Lean_Option Lean_Int), Lean_Lean_Omega_Constraint_isImpossible_method0_0 y0 =
+    (Lean_Lean_Omega_Constraint_isImpossible_method0_1 y0).
+let y0. assume H: y0 :e (Lean_Option Lean_Int).
+exact beta (Lean_Option Lean_Int) (fun y0 => (Lean_Lean_Omega_Constraint_isImpossible_method0_1 y0)) y0 H.
+Qed.
+Theorem Lean_Lean_Omega_Constraint_isImpossible_method0_0_In : Lean_Lean_Omega_Constraint_isImpossible_method0_0 :e (Pi_ y0 :e (Lean_Option Lean_Int), (Pi_ y1 :e (Lean_Option Lean_Int), Lean_Bool)).
+exact lam_Pi (Lean_Option Lean_Int) (fun y0 => (Pi_ y1 :e (Lean_Option Lean_Int), Lean_Bool)) (fun y0 => (Lean_Lean_Omega_Constraint_isImpossible_method0_1 y0)) (fun y0 Hy0 =>
+    (Lean_Lean_Omega_Constraint_isImpossible_method0_1_In y0 Hy0)).
+Qed.
+Definition Lean_Lean_Omega_Constraint_isImpossible : set -> set := fun a0 => Lean_Lean_Omega_Constraint_rec Lean_Lean_Omega_Constraint_isImpossible_method0_0 a0.
+Theorem Lean_Lean_Omega_Constraint_isImpossible_In : forall a0 :e Lean_Lean_Omega_Constraint, Lean_Lean_Omega_Constraint_isImpossible a0 :e Lean_Bool.
+let a0. assume H0: a0 :e Lean_Lean_Omega_Constraint. exact Lean_Lean_Omega_Constraint_rec_type (fun _ => Lean_Bool) Lean_Lean_Omega_Constraint_isImpossible_method0_0
+    (Lean_Lean_Omega_Constraint_isImpossible_method0_0_In) a0 H0.
+Qed.
+Theorem Lean_Lean_Omega_Constraint_isImpossible_split0 : forall t0 :e (Lean_Option Lean_Int), forall t1 :e (Lean_Option Lean_Int), (Lean_Lean_Omega_Constraint_isImpossible
+    (Lean_Lean_Omega_Constraint_mk_node t0 t1)) = (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c1_1_0 :e Lean_Int => (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int =>
+    (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub c1_1_0 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0 c1_1_0))) t1)) t0).
+let t0. assume H_t0: t0 :e (Lean_Option Lean_Int). let t1. assume H_t1: t1 :e (Lean_Option Lean_Int).
+prove (Lean_Lean_Omega_Constraint_rec Lean_Lean_Omega_Constraint_isImpossible_method0_0 (Lean_Lean_Omega_Constraint_mk_node t0 t1)) = (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c1_1_0 :e
+    Lean_Int => (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub c1_1_0 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node
+    (LeanNum 1))))) (Lean_Int_decLt c2_1_0 c1_1_0))) t1)) t0).
+rewrite Lean_Lean_Omega_Constraint_iota0 Lean_Lean_Omega_Constraint_isImpossible_method0_0 t0 H_t0 t1 H_t1.
+rewrite Lean_Lean_Omega_Constraint_isImpossible_method0_0_ap t0 H_t0.
+rewrite Lean_Lean_Omega_Constraint_isImpossible_method0_1_ap t0 t1 H_t1.
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_Constraint_isImpossible_eq_1 : forall v_x_1 :e Lean_Int, forall v_y :e Lean_Int, (Lean_Lean_Omega_Constraint_isImpossible (Lean_Lean_Omega_Constraint_mk_node
+    (Lean_Option_some_node Lean_Int v_x_1) (Lean_Option_some_node Lean_Int v_y))) = (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub v_x_1 (Lean_Int_add v_y (Lean_Int_ofNat_node (LeanNum
+    1))))) (Lean_Int_decLt v_y v_x_1)).
+let v_x_1. assume H_v_x_1: v_x_1 :e Lean_Int. let v_y. assume H_v_y: v_y :e Lean_Int.
+rewrite Lean_Lean_Omega_Constraint_isImpossible_split0 (Lean_Option_some_node Lean_Int v_x_1) (Lean_Option_some_typed Lean_Int v_x_1 H_v_x_1) (Lean_Option_some_node Lean_Int v_y)
+    (Lean_Option_some_typed Lean_Int v_y H_v_y).
+rewrite Lean_Option_iota1 Lean_Int Lean_Bool_false_node (fun c1_1_0 :e Lean_Int => (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int => (Lean_Decidable_decide
+    (Lean_Int_NonNeg_Prop (Lean_Int_sub c1_1_0 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0 c1_1_0))) (Lean_Option_some_node Lean_Int v_y))) v_x_1 H_v_x_1.
+rewrite (eq_i_tra ((fun c1_1_0 :e Lean_Int => (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub c1_1_0 (Lean_Int_add
+    c2_1_0 (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0 c1_1_0))) (Lean_Option_some_node Lean_Int v_y))) v_x_1) (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int
+    => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub v_x_1 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0 v_x_1))) (Lean_Option_some_node Lean_Int v_y))
+    (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub v_x_1 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum
+    1))))) (Lean_Int_decLt c2_1_0 v_x_1))) (Lean_Option_some_node Lean_Int v_y)) (beta Lean_Int (fun c1_1_0 => (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int =>
+    (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub c1_1_0 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0 c1_1_0))) (Lean_Option_some_node Lean_Int v_y)))
+    v_x_1 H_v_x_1) (Lean_eq_refl (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub v_x_1 (Lean_Int_add c2_1_0
+    (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0 v_x_1))) (Lean_Option_some_node Lean_Int v_y)))).
+rewrite Lean_Option_iota1 Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub v_x_1 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum
+    1))))) (Lean_Int_decLt c2_1_0 v_x_1))) v_y H_v_y.
+rewrite (eq_i_tra ((fun c2_1_0 :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub v_x_1 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0
+    v_x_1))) v_y) (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub v_x_1 (Lean_Int_add v_y (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt v_y v_x_1)) (Lean_Decidable_decide
+    (Lean_Int_NonNeg_Prop (Lean_Int_sub v_x_1 (Lean_Int_add v_y (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt v_y v_x_1)) (beta Lean_Int (fun c2_1_0 => (Lean_Decidable_decide
+    (Lean_Int_NonNeg_Prop (Lean_Int_sub v_x_1 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0 v_x_1))) v_y H_v_y) (Lean_eq_refl (Lean_Decidable_decide
+    (Lean_Int_NonNeg_Prop (Lean_Int_sub v_x_1 (Lean_Int_add v_y (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt v_y v_x_1)))).
+reflexivity.
+Qed.
+(** Lean.Omega.Constraint.isImpossible.eq_2: stated under the hypotheses that earlier patterns do not apply; proved by cases. **)
+Theorem Lean_Lean_Omega_Constraint_isImpossible_eq_2 : forall v_x :e Lean_Lean_Omega_Constraint, (forall v_x2 :e Lean_Int, forall v_y :e Lean_Int, (v_x = (Lean_Lean_Omega_Constraint_mk_node
+    (Lean_Option_some_node Lean_Int v_x2) (Lean_Option_some_node Lean_Int v_y))) -> False) -> (Lean_Lean_Omega_Constraint_isImpossible v_x) = Lean_Bool_false_node.
+
+apply Lean_Lean_Omega_Constraint_ind.
+{ apply Lean_Option_ind Lean_Int.
+{ let v_x_1. assume H_v_x_1: v_x_1 :e (Lean_Option Lean_Int). assume v_x_2. rewrite Lean_Lean_Omega_Constraint_isImpossible_split0 (Lean_Option_none_node Lean_Int) (Lean_Option_none_typed Lean_Int)
+    v_x_1 H_v_x_1.
+rewrite Lean_Option_iota0 Lean_Int Lean_Bool_false_node (fun c1_1_0 :e Lean_Int => (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int => (Lean_Decidable_decide
+    (Lean_Int_NonNeg_Prop (Lean_Int_sub c1_1_0 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0 c1_1_0))) v_x_1)).
+reflexivity.
+}
+{ let v_x_0_0. assume H_v_x_0_0: v_x_0_0 :e Lean_Int. apply Lean_Option_ind Lean_Int.
+{ assume v_x_2. rewrite Lean_Lean_Omega_Constraint_isImpossible_split0 (Lean_Option_some_node Lean_Int v_x_0_0) (Lean_Option_some_typed Lean_Int v_x_0_0 H_v_x_0_0) (Lean_Option_none_node Lean_Int)
+    (Lean_Option_none_typed Lean_Int).
+rewrite Lean_Option_iota1 Lean_Int Lean_Bool_false_node (fun c1_1_0 :e Lean_Int => (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int => (Lean_Decidable_decide
+    (Lean_Int_NonNeg_Prop (Lean_Int_sub c1_1_0 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0 c1_1_0))) (Lean_Option_none_node Lean_Int))) v_x_0_0 H_v_x_0_0.
+rewrite (eq_i_tra ((fun c1_1_0 :e Lean_Int => (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub c1_1_0 (Lean_Int_add
+    c2_1_0 (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0 c1_1_0))) (Lean_Option_none_node Lean_Int))) v_x_0_0) (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int =>
+    (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub v_x_0_0 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0 v_x_0_0))) (Lean_Option_none_node Lean_Int))
+    (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub v_x_0_0 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum
+    1))))) (Lean_Int_decLt c2_1_0 v_x_0_0))) (Lean_Option_none_node Lean_Int)) (beta Lean_Int (fun c1_1_0 => (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int =>
+    (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub c1_1_0 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0 c1_1_0))) (Lean_Option_none_node Lean_Int)))
+    v_x_0_0 H_v_x_0_0) (Lean_eq_refl (Lean_Option_rec Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub v_x_0_0 (Lean_Int_add c2_1_0
+    (Lean_Int_ofNat_node (LeanNum 1))))) (Lean_Int_decLt c2_1_0 v_x_0_0))) (Lean_Option_none_node Lean_Int)))).
+rewrite Lean_Option_iota0 Lean_Int Lean_Bool_false_node (fun c2_1_0 :e Lean_Int => (Lean_Decidable_decide (Lean_Int_NonNeg_Prop (Lean_Int_sub v_x_0_0 (Lean_Int_add c2_1_0 (Lean_Int_ofNat_node
+    (LeanNum 1))))) (Lean_Int_decLt c2_1_0 v_x_0_0))).
+reflexivity.
+}
+{ let v_x_1_0. assume H_v_x_1_0: v_x_1_0 :e Lean_Int. assume v_x_2. apply FalseE. apply v_x_2 v_x_0_0 H_v_x_0_0 v_x_1_0 H_v_x_1_0.
+reflexivity.
+}
+}
+}
+Qed.
+
+(** Lean.Omega.IntList.combo, from its equation theorem **)
+Definition Lean_Lean_Omega_IntList_combo : set -> set -> set -> set -> set := fun a0 a1 a2 a3 => (Lean_List_zipWithAll Lean_Int Lean_Int Lean_Int (fun v_x :e (Lean_Option Lean_Int) => (fun v_y :e
+    (Lean_Option Lean_Int) => (Lean_Int_add (Lean_Int_mul a0 (Lean_Option_getD Lean_Int v_x (Lean_Int_ofNat_node (LeanNum 0)))) (Lean_Int_mul a2 (Lean_Option_getD Lean_Int v_y (Lean_Int_ofNat_node
+    (LeanNum 0))))))) a1 a3).
+Theorem Lean_Lean_Omega_IntList_combo_In : forall a0 :e Lean_Int, forall a1 :e (Lean_List Lean_Int), forall a2 :e Lean_Int, forall a3 :e (Lean_List Lean_Int), Lean_Lean_Omega_IntList_combo a0 a1 a2
+    a3 :e (Lean_List Lean_Int).
+let a0. assume H0: a0 :e Lean_Int. let a1. assume H1: a1 :e (Lean_List Lean_Int). let a2. assume H2: a2 :e Lean_Int. let a3. assume H3: a3 :e (Lean_List Lean_Int). exact (Lean_List_zipWithAll_In
+    Lean_Int Lean_Int Lean_Int (fun v_x :e (Lean_Option Lean_Int) => (fun v_y :e (Lean_Option Lean_Int) => (Lean_Int_add (Lean_Int_mul a0 (Lean_Option_getD Lean_Int v_x (Lean_Int_ofNat_node (LeanNum
+    0)))) (Lean_Int_mul a2 (Lean_Option_getD Lean_Int v_y (Lean_Int_ofNat_node (LeanNum 0))))))) (lam_Pi (Lean_Option Lean_Int) (fun v_x => (Pi_ ux :e (Lean_Option Lean_Int), Lean_Int)) (fun v_x =>
+    (fun v_y :e (Lean_Option Lean_Int) => (Lean_Int_add (Lean_Int_mul a0 (Lean_Option_getD Lean_Int v_x (Lean_Int_ofNat_node (LeanNum 0)))) (Lean_Int_mul a2 (Lean_Option_getD Lean_Int v_y
+    (Lean_Int_ofNat_node (LeanNum 0))))))) (fun v_x Hv_x => (lam_Pi (Lean_Option Lean_Int) (fun v_y => Lean_Int) (fun v_y => (Lean_Int_add (Lean_Int_mul a0 (Lean_Option_getD Lean_Int v_x
+    (Lean_Int_ofNat_node (LeanNum 0)))) (Lean_Int_mul a2 (Lean_Option_getD Lean_Int v_y (Lean_Int_ofNat_node (LeanNum 0)))))) (fun v_y Hv_y => (Lean_Int_add_In (Lean_Int_mul a0 (Lean_Option_getD
+    Lean_Int v_x (Lean_Int_ofNat_node (LeanNum 0)))) (Lean_Int_mul_In a0 H0 (Lean_Option_getD Lean_Int v_x (Lean_Int_ofNat_node (LeanNum 0))) (Lean_Option_getD_In Lean_Int v_x Hv_x
+    (Lean_Int_ofNat_node (LeanNum 0)) (Lean_Int_ofNat_typed (LeanNum 0) (LeanNum_In 0 nat_0)))) (Lean_Int_mul a2 (Lean_Option_getD Lean_Int v_y (Lean_Int_ofNat_node (LeanNum 0)))) (Lean_Int_mul_In a2
+    H2 (Lean_Option_getD Lean_Int v_y (Lean_Int_ofNat_node (LeanNum 0))) (Lean_Option_getD_In Lean_Int v_y Hv_y (Lean_Int_ofNat_node (LeanNum 0)) (Lean_Int_ofNat_typed (LeanNum 0) (LeanNum_In 0
+    nat_0))))))))) a1 H1 a3 H3).
+Qed.
+Theorem Lean_Lean_Omega_IntList_combo_eq_1 : forall v_a :e Lean_Int, forall v_xs :e (Lean_List Lean_Int), forall v_b :e Lean_Int, forall v_ys :e (Lean_List Lean_Int), (Lean_Lean_Omega_IntList_combo
+    v_a v_xs v_b v_ys) = (Lean_List_zipWithAll Lean_Int Lean_Int Lean_Int (fun v_x :e (Lean_Option Lean_Int) => (fun v_y :e (Lean_Option Lean_Int) => (Lean_Int_add (Lean_Int_mul v_a (Lean_Option_getD
+    Lean_Int v_x (Lean_Int_ofNat_node (LeanNum 0)))) (Lean_Int_mul v_b (Lean_Option_getD Lean_Int v_y (Lean_Int_ofNat_node (LeanNum 0))))))) v_xs v_ys).
+let v_a. assume H_v_a: v_a :e Lean_Int. let v_xs. assume H_v_xs: v_xs :e (Lean_List Lean_Int). let v_b. assume H_v_b: v_b :e Lean_Int. let v_ys. assume H_v_ys: v_ys :e (Lean_List Lean_Int).
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_IntList_combo_unfold : forall a0 a1 a2 a3, Lean_Lean_Omega_IntList_combo a0 a1 a2 a3 = (Lean_List_zipWithAll Lean_Int Lean_Int Lean_Int (fun v_x :e (Lean_Option Lean_Int) =>
+    (fun v_y :e (Lean_Option Lean_Int) => (Lean_Int_add (Lean_Int_mul a0 (Lean_Option_getD Lean_Int v_x (Lean_Int_ofNat_node (LeanNum 0)))) (Lean_Int_mul a2 (Lean_Option_getD Lean_Int v_y
+    (Lean_Int_ofNat_node (LeanNum 0))))))) a1 a3).
+let a0 a1 a2 a3. reflexivity.
+Qed.
+
+(** Lean.Omega.Coeffs.combo, from its equation theorem **)
+Definition Lean_Lean_Omega_Coeffs_combo : set -> set -> set -> set -> set := fun a0 a1 a2 a3 => (Lean_Lean_Omega_IntList_combo a0 a1 a2 a3).
+Theorem Lean_Lean_Omega_Coeffs_combo_In : forall a0 :e Lean_Int, forall a1 :e (Lean_List Lean_Int), forall a2 :e Lean_Int, forall a3 :e (Lean_List Lean_Int), Lean_Lean_Omega_Coeffs_combo a0 a1 a2 a3
+    :e (Lean_List Lean_Int).
+let a0. assume H0: a0 :e Lean_Int. let a1. assume H1: a1 :e (Lean_List Lean_Int). let a2. assume H2: a2 :e Lean_Int. let a3. assume H3: a3 :e (Lean_List Lean_Int). exact
+    (Lean_Lean_Omega_IntList_combo_In a0 H0 a1 H1 a2 H2 a3 H3).
+Qed.
+Theorem Lean_Lean_Omega_Coeffs_combo_eq_1 : forall v_a :e Lean_Int, forall v_xs :e (Lean_List Lean_Int), forall v_b :e Lean_Int, forall v_ys :e (Lean_List Lean_Int), (Lean_Lean_Omega_Coeffs_combo v_a
+    v_xs v_b v_ys) = (Lean_Lean_Omega_IntList_combo v_a v_xs v_b v_ys).
+let v_a. assume H_v_a: v_a :e Lean_Int. let v_xs. assume H_v_xs: v_xs :e (Lean_List Lean_Int). let v_b. assume H_v_b: v_b :e Lean_Int. let v_ys. assume H_v_ys: v_ys :e (Lean_List Lean_Int).
+reflexivity.
+Qed.
+Theorem Lean_Lean_Omega_Coeffs_combo_unfold : forall a0 a1 a2 a3, Lean_Lean_Omega_Coeffs_combo a0 a1 a2 a3 = (Lean_Lean_Omega_IntList_combo a0 a1 a2 a3).
+let a0 a1 a2 a3. reflexivity.
+Qed.
+
+(** decEq, from its equation theorem **)
+Definition Lean_decEq : set -> set -> set -> set -> set := fun a0 a1 a2 a3 => (a1 a2 a3).
+Theorem Lean_decEq_In : forall a0, forall a1 :e (Pi_ v_x4 :e a0, (Pi_ v_x5 :e a0, (Lean_Decidable (Lean_Eq_Prop a0 v_x4 v_x5)))), forall a2 :e a0, forall a3 :e a0, Lean_decEq a0 a1 a2 a3 :e
+    (Lean_Decidable (Lean_Eq_Prop a0 a2 a3)).
+let a0. let a1. assume H1: a1 :e (Pi_ v_x4 :e a0, (Pi_ v_x5 :e a0, (Lean_Decidable (Lean_Eq_Prop a0 v_x4 v_x5)))). let a2. assume H2: a2 :e a0. let a3. assume H3: a3 :e a0. exact (ap_Pi a0 (fun v_x5
+    => (Lean_Decidable (Lean_Eq_Prop a0 a2 v_x5))) (a1 a2) a3 (ap_Pi a0 (fun v_x4 => (Pi_ v_x5 :e a0, (Lean_Decidable (Lean_Eq_Prop a0 v_x4 v_x5)))) a1 a2 H1 H2) H3).
+Qed.
+Theorem Lean_decEq_eq_1 : forall l_u, nat_p l_u -> forall v_u945 :e LeanSort l_u, forall v_inst :e (Pi_ v_x4 :e v_u945, (Pi_ v_x5 :e v_u945, (Lean_Decidable (Lean_Eq_Prop v_u945 v_x4 v_x5)))), forall
+    v_a :e v_u945, forall v_b :e v_u945, (Lean_decEq v_u945 v_inst v_a v_b) = (v_inst v_a v_b).
+let l_u. assume H_l_u: nat_p l_u. let v_u945. assume H_v_u945: v_u945 :e LeanSort l_u. let v_inst. assume H_v_inst: v_inst :e (Pi_ v_x4 :e v_u945, (Pi_ v_x5 :e v_u945, (Lean_Decidable (Lean_Eq_Prop
+    v_u945 v_x4 v_x5)))). let v_a. assume H_v_a: v_a :e v_u945. let v_b. assume H_v_b: v_b :e v_u945.
+reflexivity.
+Qed.
+Theorem Lean_decEq_unfold : forall a0 a1 a2 a3, Lean_decEq a0 a1 a2 a3 = (a1 a2 a3).
+let a0 a1 a2 a3. reflexivity.
+Qed.
+
+(** List.find?, from its equation theorems **)
+Definition Lean_List_findu63_method1_2 : set -> set -> set -> set -> set := fun a0 a1 y0 y1 => (fun r1 :e (Lean_Option a0) => (Lean_Bool_rec r1 (Lean_Option_some_node a0 y0) (a1 y0))).
+Theorem Lean_List_findu63_method1_2_ap : forall a0 a1 y0 y1, forall r1 :e (Lean_Option a0), (Lean_List_findu63_method1_2 a0 a1 y0 y1) r1 = (Lean_Bool_rec r1 (Lean_Option_some_node a0 y0) (a1 y0)).
+let a0. let a1. let y0. let y1. let r1. assume H: r1 :e (Lean_Option a0).
+exact beta (Lean_Option a0) (fun r1 => (Lean_Bool_rec r1 (Lean_Option_some_node a0 y0) (a1 y0))) r1 H.
+Qed.
+Theorem Lean_List_findu63_method1_2_In : forall a0, forall a1 :e (Pi_ ux :e a0, Lean_Bool), forall y0 :e a0, forall y1 :e (Lean_List a0), (Lean_List_findu63_method1_2 a0 a1 y0 y1) :e (Pi_ r1 :e
+    (Lean_Option a0), (Lean_Option a0)).
+let a0. let a1. assume H1: a1 :e (Pi_ ux :e a0, Lean_Bool). let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e (Lean_List a0). exact lam_Pi (Lean_Option a0) (fun r1 => (Lean_Option a0)) (fun r1
+    => (Lean_Bool_rec r1 (Lean_Option_some_node a0 y0) (a1 y0))) (fun r1 Hr1 => (Lean_Bool_rec_type (fun _ => (Lean_Option a0)) r1 Hr1 (Lean_Option_some_node a0 y0) (Lean_Option_some_typed a0 y0 Hy0)
+    (a1 y0) (ap_Pi a0 (fun _ => Lean_Bool) a1 y0 H1 Hy0))).
+Qed.
+Definition Lean_List_findu63_method1_1 : set -> set -> set -> set := fun a0 a1 y0 => (fun y1 :e (Lean_List a0) => (Lean_List_findu63_method1_2 a0 a1 y0 y1)).
+Theorem Lean_List_findu63_method1_1_ap : forall a0 a1 y0, forall y1 :e (Lean_List a0), (Lean_List_findu63_method1_1 a0 a1 y0) y1 = (Lean_List_findu63_method1_2 a0 a1 y0 y1).
+let a0. let a1. let y0. let y1. assume H: y1 :e (Lean_List a0).
+exact beta (Lean_List a0) (fun y1 => (Lean_List_findu63_method1_2 a0 a1 y0 y1)) y1 H.
+Qed.
+Theorem Lean_List_findu63_method1_1_In : forall a0, forall a1 :e (Pi_ ux :e a0, Lean_Bool), forall y0 :e a0, (Lean_List_findu63_method1_1 a0 a1 y0) :e (Pi_ y1 :e (Lean_List a0), (Pi_ r1 :e
+    (Lean_Option a0), (Lean_Option a0))).
+let a0. let a1. assume H1: a1 :e (Pi_ ux :e a0, Lean_Bool). let y0. assume Hy0: y0 :e a0. exact lam_Pi (Lean_List a0) (fun y1 => (Pi_ r1 :e (Lean_Option a0), (Lean_Option a0))) (fun y1 =>
+    (Lean_List_findu63_method1_2 a0 a1 y0 y1)) (fun y1 Hy1 => (Lean_List_findu63_method1_2_In a0 a1 H1 y0 Hy0 y1 Hy1)).
+Qed.
+Definition Lean_List_findu63_method1_0 : set -> set -> set := fun a0 a1 => (fun y0 :e a0 => (Lean_List_findu63_method1_1 a0 a1 y0)).
+Theorem Lean_List_findu63_method1_0_ap : forall a0 a1, forall y0 :e a0, (Lean_List_findu63_method1_0 a0 a1) y0 = (Lean_List_findu63_method1_1 a0 a1 y0).
+let a0. let a1. let y0. assume H: y0 :e a0.
+exact beta a0 (fun y0 => (Lean_List_findu63_method1_1 a0 a1 y0)) y0 H.
+Qed.
+Theorem Lean_List_findu63_method1_0_In : forall a0, forall a1 :e (Pi_ ux :e a0, Lean_Bool), (Lean_List_findu63_method1_0 a0 a1) :e (Pi_ y0 :e a0, (Pi_ y1 :e (Lean_List a0), (Pi_ r1 :e (Lean_Option
+    a0), (Lean_Option a0)))).
+let a0. let a1. assume H1: a1 :e (Pi_ ux :e a0, Lean_Bool). exact lam_Pi a0 (fun y0 => (Pi_ y1 :e (Lean_List a0), (Pi_ r1 :e (Lean_Option a0), (Lean_Option a0)))) (fun y0 =>
+    (Lean_List_findu63_method1_1 a0 a1 y0)) (fun y0 Hy0 => (Lean_List_findu63_method1_1_In a0 a1 H1 y0 Hy0)).
+Qed.
+Definition Lean_List_findu63 : set -> set -> set -> set := fun a0 a1 a2 => Lean_List_rec a0 (Lean_Option_none_node a0) (Lean_List_findu63_method1_0 a0 a1) a2.
+Theorem Lean_List_findu63_In : forall a0, forall a1 :e (Pi_ ux :e a0, Lean_Bool), forall a2 :e (Lean_List a0), Lean_List_findu63 a0 a1 a2 :e (Lean_Option a0).
+let a0. let a1. assume H1: a1 :e (Pi_ ux :e a0, Lean_Bool). let a2. assume H2: a2 :e (Lean_List a0). exact Lean_List_rec_type a0 (fun _ => (Lean_Option a0)) (Lean_Option_none_node a0)
+    (Lean_Option_none_typed a0) (Lean_List_findu63_method1_0 a0 a1) (Lean_List_findu63_method1_0_In a0 a1 H1) a2 H2.
+Qed.
+Theorem Lean_List_findu63_eq_1 : forall l_u, nat_p l_u -> forall v_u945 :e LeanUniv l_u, forall v_p :e (Pi_ ux :e v_u945, Lean_Bool), (Lean_List_findu63 v_u945 v_p (Lean_List_nil_node v_u945)) =
+    (Lean_Option_none_node v_u945).
+let l_u. assume H_l_u: nat_p l_u. let v_u945. assume H_v_u945: v_u945 :e LeanUniv l_u. let v_p. assume H_v_p: v_p :e (Pi_ ux :e v_u945, Lean_Bool).
+prove (Lean_List_rec v_u945 (Lean_Option_none_node v_u945) (Lean_List_findu63_method1_0 v_u945 v_p) (Lean_List_nil_node v_u945)) = (Lean_Option_none_node v_u945).
+rewrite Lean_List_iota0 v_u945 (Lean_Option_none_node v_u945) (Lean_List_findu63_method1_0 v_u945 v_p).
+reflexivity.
+Qed.
+Theorem Lean_List_findu63_eq_2 : forall l_u, nat_p l_u -> forall v_u945 :e LeanUniv l_u, forall v_p :e (Pi_ ux :e v_u945, Lean_Bool), forall v_a :e v_u945, forall v_as :e (Lean_List v_u945),
+    (Lean_List_findu63 v_u945 v_p (Lean_List_cons_node v_u945 v_a v_as)) = (Lean_Bool_rec (Lean_List_findu63 v_u945 v_p v_as) (Lean_Option_some_node v_u945 v_a) (v_p v_a)).
+let l_u. assume H_l_u: nat_p l_u. let v_u945. assume H_v_u945: v_u945 :e LeanUniv l_u. let v_p. assume H_v_p: v_p :e (Pi_ ux :e v_u945, Lean_Bool). let v_a. assume H_v_a: v_a :e v_u945. let v_as.
+    assume H_v_as: v_as :e (Lean_List v_u945).
+prove (Lean_List_rec v_u945 (Lean_Option_none_node v_u945) (Lean_List_findu63_method1_0 v_u945 v_p) (Lean_List_cons_node v_u945 v_a v_as)) = (Lean_Bool_rec (Lean_List_rec v_u945
+    (Lean_Option_none_node v_u945) (Lean_List_findu63_method1_0 v_u945 v_p) v_as) (Lean_Option_some_node v_u945 v_a) (v_p v_a)).
+rewrite Lean_List_iota1 v_u945 (Lean_Option_none_node v_u945) (Lean_List_findu63_method1_0 v_u945 v_p) v_a H_v_a v_as H_v_as.
+rewrite Lean_List_findu63_method1_0_ap v_u945 v_p v_a H_v_a.
+rewrite Lean_List_findu63_method1_1_ap v_u945 v_p v_a v_as H_v_as.
+rewrite Lean_List_findu63_method1_2_ap v_u945 v_p v_a v_as (Lean_List_rec v_u945 (Lean_Option_none_node v_u945) (Lean_List_findu63_method1_0 v_u945 v_p) v_as) (Lean_List_findu63_In v_u945 v_p H_v_p
+    v_as H_v_as).
+reflexivity.
+Qed.
+Theorem Lean_List_findu63_unique : forall g:set -> set -> set -> set, (forall l_u, nat_p l_u -> forall v_u945 :e LeanUniv l_u, forall v_p :e (Pi_ ux :e v_u945, Lean_Bool), (g v_u945 v_p
+    (Lean_List_nil_node v_u945)) = (Lean_Option_none_node v_u945)) -> (forall l_u, nat_p l_u -> forall v_u945 :e LeanUniv l_u, forall v_p :e (Pi_ ux :e v_u945, Lean_Bool), forall v_a :e v_u945,
+    forall v_as :e (Lean_List v_u945), (g v_u945 v_p (Lean_List_cons_node v_u945 v_a v_as)) = (Lean_Bool_rec (g v_u945 v_p v_as) (Lean_Option_some_node v_u945 v_a) (v_p v_a))) -> forall u, nat_p u ->
+    forall a0 :e LeanUniv u, forall a1 :e (Pi_ ux :e a0, Lean_Bool), forall a2 :e (Lean_List a0), g a0 a1 a2 = Lean_List_findu63 a0 a1 a2.
+let g. assume Hg0. assume Hg1. let u. assume Hu: nat_p u. let a0. assume H0: a0 :e LeanUniv u. let a1. assume H1: a1 :e (Pi_ ux :e a0, Lean_Bool). let a2. assume H2: a2 :e (Lean_List a0).
+claim L0: 0 :e {z :e 1 | g a0 a1 (Lean_List_nil_node a0) = Lean_List_findu63 a0 a1 (Lean_List_nil_node a0)}.
+{ apply SepI 1 (fun z:set => g a0 a1 (Lean_List_nil_node a0) = Lean_List_findu63 a0 a1 (Lean_List_nil_node a0)) 0 In_0_1.
+  prove g a0 a1 (Lean_List_nil_node a0) = Lean_List_findu63 a0 a1 (Lean_List_nil_node a0).
+  rewrite Hg0 u Hu a0 H0 a1 H1. rewrite Lean_List_findu63_eq_1 u Hu a0 H0 a1 H1. reflexivity. }
+claim L1: forall y0 :e a0, forall y1 :e (Lean_List a0), forall r1 :e {z :e 1 | g a0 a1 y1 = Lean_List_findu63 a0 a1 y1}, 0 :e {z :e 1 | g a0 a1 (Lean_List_cons_node a0 y0 y1) = Lean_List_findu63 a0
+    a1 (Lean_List_cons_node a0 y0 y1)}.
+{ let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e (Lean_List a0). let r1. assume Hr1: r1 :e {z :e 1 | g a0 a1 y1 = Lean_List_findu63 a0 a1 y1}. apply SepI 1 (fun z:set => g a0 a1
+    (Lean_List_cons_node a0 y0 y1) = Lean_List_findu63 a0 a1 (Lean_List_cons_node a0 y0 y1)) 0 In_0_1.
+  prove g a0 a1 (Lean_List_cons_node a0 y0 y1) = Lean_List_findu63 a0 a1 (Lean_List_cons_node a0 y0 y1).
+  rewrite Hg1 u Hu a0 H0 a1 H1 y0 Hy0 y1 Hy1. rewrite Lean_List_findu63_eq_2 u Hu a0 H0 a1 H1 y0 Hy0 y1 Hy1. rewrite SepE2 1 (fun z:set => g a0 a1 y1 = Lean_List_findu63 a0 a1 y1) r1 Hr1.
+    reflexivity. }
+claim LC: Lean_List_rec a0 0 (fun y0 :e a0 => (fun y1 :e (Lean_List a0) => (fun r1 :e {z :e 1 | g a0 a1 y1 = Lean_List_findu63 a0 a1 y1} => 0))) a2 :e (fun t:set => {z :e 1 | g a0 a1 t =
+    Lean_List_findu63 a0 a1 t}) a2.
+{ exact Lean_List_rec_type a0 (fun t:set => {z :e 1 | g a0 a1 t = Lean_List_findu63 a0 a1 t}) 0 (L0) (fun y0 :e a0 => (fun y1 :e (Lean_List a0) => (fun r1 :e {z :e 1 | g a0 a1 y1 = Lean_List_findu63
+    a0 a1 y1} => 0))) (lam_Pi a0 (fun y0 => (Pi_ y1 :e (Lean_List a0), (Pi_ r1 :e {z :e 1 | g a0 a1 y1 = Lean_List_findu63 a0 a1 y1}, {z :e 1 | g a0 a1 (Lean_List_cons_node a0 y0 y1) =
+    Lean_List_findu63 a0 a1 (Lean_List_cons_node a0 y0 y1)}))) (fun y0 => (fun y1 :e (Lean_List a0) => (fun r1 :e {z :e 1 | g a0 a1 y1 = Lean_List_findu63 a0 a1 y1} => 0))) (fun y0 Hy0 => (lam_Pi
+    (Lean_List a0) (fun y1 => (Pi_ r1 :e {z :e 1 | g a0 a1 y1 = Lean_List_findu63 a0 a1 y1}, {z :e 1 | g a0 a1 (Lean_List_cons_node a0 y0 y1) = Lean_List_findu63 a0 a1 (Lean_List_cons_node a0 y0
+    y1)})) (fun y1 => (fun r1 :e {z :e 1 | g a0 a1 y1 = Lean_List_findu63 a0 a1 y1} => 0)) (fun y1 Hy1 => (lam_Pi {z :e 1 | g a0 a1 y1 = Lean_List_findu63 a0 a1 y1} (fun r1 => {z :e 1 | g a0 a1
+    (Lean_List_cons_node a0 y0 y1) = Lean_List_findu63 a0 a1 (Lean_List_cons_node a0 y0 y1)}) (fun r1 => 0) (fun r1 Hr1 => (L1 y0 Hy0 y1 Hy1 r1 Hr1))))))) a2 H2. }
+exact SepE2 1 (fun z:set => g a0 a1 a2 = Lean_List_findu63 a0 a1 a2) (Lean_List_rec a0 0 (fun y0 :e a0 => (fun y1 :e (Lean_List a0) => (fun r1 :e {z :e 1 | g a0 a1 y1 = Lean_List_findu63 a0 a1 y1} =>
+    0))) a2) LC.
+Qed.
+
+(** Bool.not, from its equation theorems **)
+Definition Lean_Bool_not : set -> set := fun a0 => Lean_Bool_rec Lean_Bool_true_node Lean_Bool_false_node a0.
+Theorem Lean_Bool_not_In : forall a0 :e Lean_Bool, Lean_Bool_not a0 :e Lean_Bool.
+let a0. assume H0: a0 :e Lean_Bool. exact Lean_Bool_rec_type (fun _ => Lean_Bool) Lean_Bool_true_node Lean_Bool_true_typed Lean_Bool_false_node Lean_Bool_false_typed a0 H0.
+Qed.
+Theorem Lean_Bool_not_eq_2 : (Lean_Bool_not Lean_Bool_false_node) = Lean_Bool_true_node.
+
+prove (Lean_Bool_rec Lean_Bool_true_node Lean_Bool_false_node Lean_Bool_false_node) = Lean_Bool_true_node.
+rewrite Lean_Bool_iota0 Lean_Bool_true_node Lean_Bool_false_node.
+reflexivity.
+Qed.
+Theorem Lean_Bool_not_eq_1 : (Lean_Bool_not Lean_Bool_true_node) = Lean_Bool_false_node.
+
+prove (Lean_Bool_rec Lean_Bool_true_node Lean_Bool_false_node Lean_Bool_true_node) = Lean_Bool_false_node.
+rewrite Lean_Bool_iota1 Lean_Bool_true_node Lean_Bool_false_node.
+reflexivity.
+Qed.
+Theorem Lean_Bool_not_unique : forall g:set -> set, ((g Lean_Bool_false_node) = Lean_Bool_true_node) -> ((g Lean_Bool_true_node) = Lean_Bool_false_node) -> forall u, nat_p u -> forall a0 :e
+    Lean_Bool, g a0 = Lean_Bool_not a0.
+let g. assume Hg0. assume Hg1. let u. assume Hu: nat_p u. let a0. assume H0: a0 :e Lean_Bool.
+claim L0: 0 :e {z :e 1 | g Lean_Bool_false_node = Lean_Bool_not Lean_Bool_false_node}.
+{ apply SepI 1 (fun z:set => g Lean_Bool_false_node = Lean_Bool_not Lean_Bool_false_node) 0 In_0_1.
+  prove g Lean_Bool_false_node = Lean_Bool_not Lean_Bool_false_node.
+  rewrite Hg0. rewrite Lean_Bool_not_eq_2. reflexivity. }
+claim L1: 0 :e {z :e 1 | g Lean_Bool_true_node = Lean_Bool_not Lean_Bool_true_node}.
+{ apply SepI 1 (fun z:set => g Lean_Bool_true_node = Lean_Bool_not Lean_Bool_true_node) 0 In_0_1.
+  prove g Lean_Bool_true_node = Lean_Bool_not Lean_Bool_true_node.
+  rewrite Hg1. rewrite Lean_Bool_not_eq_1. reflexivity. }
+claim LC: Lean_Bool_rec 0 0 a0 :e (fun t:set => {z :e 1 | g t = Lean_Bool_not t}) a0.
+{ exact Lean_Bool_rec_type (fun t:set => {z :e 1 | g t = Lean_Bool_not t}) 0 (L0) 0 (L1) a0 H0. }
+exact SepE2 1 (fun z:set => g a0 = Lean_Bool_not a0) (Lean_Bool_rec 0 0 a0) LC.
 Qed.
 
 (** Embedded proof support: Library/ListPermutation.mg **)
@@ -2534,6 +5760,18 @@ apply Lean_Finset_ind.
     :e {z :e 1 | z :e ((Lean_Multiset_Nodup P0) x0)}, (motive (Lean_Finset_mk_node x0 x1)))) H0 x0 Hx0) x1 Hx1).
 Qed.
 
+Theorem Lean_Finset_field0_typed : forall s :e Lean_Finset, Lean_RecordField 0 s :e (Lean_Multiset P0).
+apply Lean_Finset_ind.
+let x0. assume H0: x0 :e (Lean_Multiset P0). let x1. assume H1: x1 :e {z :e 1 | z :e ((Lean_Multiset_Nodup P0) x0)}.
+prove (proj1 (Lean_Finset_mk_node x0 x1)) 0 :e (Lean_Multiset P0).
+rewrite Lean_Finset_mk_field0 x0 x1. exact H0.
+Qed.
+Theorem Lean_Finset_field1_typed : forall s :e Lean_Finset, Lean_RecordField 1 s :e {z :e 1 | z :e ((Lean_Multiset_Nodup P0) (Lean_RecordField 0 s))}.
+apply Lean_Finset_ind.
+let x0. assume H0: x0 :e (Lean_Multiset P0). let x1. assume H1: x1 :e {z :e 1 | z :e ((Lean_Multiset_Nodup P0) x0)}.
+prove (proj1 (Lean_Finset_mk_node x0 x1)) 1 :e {z :e 1 | z :e ((Lean_Multiset_Nodup P0) ((proj1 (Lean_Finset_mk_node x0 x1)) 0))}.
+rewrite Lean_Finset_mk_field1 x0 x1. rewrite Lean_Finset_mk_field0 x0 x1. exact H1.
+Qed.
 
 
 
@@ -2588,20 +5826,14 @@ Qed.
 End Lean_Finset_Section.
 
 (** Projection: Finset.val, field 0 of Finset. **)
-Definition Lean_Finset_val : set -> set -> set := fun a0 s => Lean_Finset_rec a0 (fun y0 :e (Lean_Multiset a0) => (fun y1 :e (Lean_ProofField (Lean_Multiset_Nodup a0 y0)) => y0)) s.
+Definition Lean_Finset_val : set -> set -> set := fun a0 s => Lean_RecordField 0 s.
 Theorem Lean_Finset_val_In : forall a0, forall s :e (Lean_Finset a0), Lean_Finset_val a0 s :e (Lean_Multiset a0).
 let a0. let s. assume Hs: s :e (Lean_Finset a0).
-exact Lean_Finset_rec_type a0 (fun _ => (Lean_Multiset a0)) (fun y0 :e (Lean_Multiset a0) => (fun y1 :e (Lean_ProofField (Lean_Multiset_Nodup a0 y0)) => y0)) (lam_Pi (Lean_Multiset a0) (fun y0 =>
-    (Pi_ y1 :e (Lean_ProofField (Lean_Multiset_Nodup a0 y0)), (Lean_Multiset a0))) (fun y0 => (fun y1 :e (Lean_ProofField (Lean_Multiset_Nodup a0 y0)) => y0)) (fun y0 Hy0 => (lam_Pi (Lean_ProofField
-    (Lean_Multiset_Nodup a0 y0)) (fun y1 => (Lean_Multiset a0)) (fun y1 => y0) (fun y1 Hy1 => Hy0)))) s Hs.
+exact Lean_Finset_field0_typed a0 s Hs.
 Qed.
 Theorem Lean_Finset_val_mk : forall a0, forall y0 :e (Lean_Multiset a0), forall y1 :e (Lean_ProofField (Lean_Multiset_Nodup a0 y0)), Lean_Finset_val a0 (Lean_Finset_mk_node a0 y0 y1) = y0.
-let a0. let y0. assume Hy0: y0 :e (Lean_Multiset a0). let y1. assume Hy1: y1 :e (Lean_ProofField (Lean_Multiset_Nodup a0 y0)). prove Lean_Finset_rec a0 (fun y0 :e (Lean_Multiset a0) => (fun y1 :e
-    (Lean_ProofField (Lean_Multiset_Nodup a0 y0)) => y0)) (Lean_Finset_mk_node a0 y0 y1) = y0.
-rewrite Lean_Finset_iota0 a0 (fun y0 :e (Lean_Multiset a0) => (fun y1 :e (Lean_ProofField (Lean_Multiset_Nodup a0 y0)) => y0)) y0 Hy0 y1 Hy1.
-rewrite beta (Lean_Multiset a0) (fun y0 => (fun y1 :e (Lean_ProofField (Lean_Multiset_Nodup a0 y0)) => y0)) y0 Hy0.
-rewrite beta (Lean_ProofField (Lean_Multiset_Nodup a0 y0)) (fun y1 => y0) y1 Hy1.
-reflexivity.
+let a0. let y0. assume Hy0: y0 :e (Lean_Multiset a0). let y1. assume Hy1: y1 :e (Lean_ProofField (Lean_Multiset_Nodup a0 y0)). prove (proj1 (Lean_Finset_mk_node a0 y0 y1)) 0 = y0.
+exact Lean_Finset_mk_field0 a0 y0 y1.
 Qed.
 
 (** Lean's theorem Finset.nodup: the projection of field 1 of Finset, a proof.  It holds of

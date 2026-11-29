@@ -3,49 +3,36 @@
     theorems proved from them.  Do not edit. **)
 
 (** Projection: Subtype.val, field 0 of Subtype. **)
-Definition Lean_Subtype_val : set -> set -> set -> set := fun a0 a1 s => Lean_Subtype_rec a0 a1 (fun y0 :e a0 => (fun y1 :e (Lean_ProofField (a1 y0)) => y0)) s.
+Definition Lean_Subtype_val : set -> set -> set -> set := fun a0 a1 s => Lean_RecordField 0 s.
 Theorem Lean_Subtype_val_In : forall a0 a1, forall s :e (Lean_Subtype a0 a1), Lean_Subtype_val a0 a1 s :e a0.
 let a0 a1. let s. assume Hs: s :e (Lean_Subtype a0 a1).
-exact Lean_Subtype_rec_type a0 a1 (fun _ => a0) (fun y0 :e a0 => (fun y1 :e (Lean_ProofField (a1 y0)) => y0)) (lam_Pi a0 (fun y0 => (Pi_ y1 :e (Lean_ProofField (a1 y0)), a0)) (fun y0 => (fun y1 :e
-    (Lean_ProofField (a1 y0)) => y0)) (fun y0 Hy0 => (lam_Pi (Lean_ProofField (a1 y0)) (fun y1 => a0) (fun y1 => y0) (fun y1 Hy1 => Hy0)))) s Hs.
+exact Lean_Subtype_field0_typed a0 a1 s Hs.
 Qed.
 Theorem Lean_Subtype_val_mk : forall a0 a1, forall y0 :e a0, forall y1 :e (Lean_ProofField (a1 y0)), Lean_Subtype_val a0 a1 (Lean_Subtype_mk_node a0 a1 y0 y1) = y0.
-let a0 a1. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e (Lean_ProofField (a1 y0)). prove Lean_Subtype_rec a0 a1 (fun y0 :e a0 => (fun y1 :e (Lean_ProofField (a1 y0)) => y0))
-    (Lean_Subtype_mk_node a0 a1 y0 y1) = y0.
-rewrite Lean_Subtype_iota0 a0 a1 (fun y0 :e a0 => (fun y1 :e (Lean_ProofField (a1 y0)) => y0)) y0 Hy0 y1 Hy1.
-rewrite beta a0 (fun y0 => (fun y1 :e (Lean_ProofField (a1 y0)) => y0)) y0 Hy0.
-rewrite beta (Lean_ProofField (a1 y0)) (fun y1 => y0) y1 Hy1.
-reflexivity.
+let a0 a1. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e (Lean_ProofField (a1 y0)). prove (proj1 (Lean_Subtype_mk_node a0 a1 y0 y1)) 0 = y0.
+exact Lean_Subtype_mk_field0 a0 a1 y0 y1.
 Qed.
 
 (** Projection: Prod.fst, field 0 of Prod. **)
-Definition Lean_Prod_fst : set -> set -> set -> set := fun a0 a1 s => Lean_Prod_rec a0 a1 (fun y0 :e a0 => (fun y1 :e a1 => y0)) s.
+Definition Lean_Prod_fst : set -> set -> set -> set := fun a0 a1 s => Lean_RecordField 0 s.
 Theorem Lean_Prod_fst_In : forall a0 a1, forall s :e (Lean_Prod a0 a1), Lean_Prod_fst a0 a1 s :e a0.
 let a0 a1. let s. assume Hs: s :e (Lean_Prod a0 a1).
-exact Lean_Prod_rec_type a0 a1 (fun _ => a0) (fun y0 :e a0 => (fun y1 :e a1 => y0)) (lam_Pi a0 (fun y0 => (Pi_ y1 :e a1, a0)) (fun y0 => (fun y1 :e a1 => y0)) (fun y0 Hy0 => (lam_Pi a1 (fun y1 => a0)
-    (fun y1 => y0) (fun y1 Hy1 => Hy0)))) s Hs.
+exact Lean_Prod_field0_typed a0 a1 s Hs.
 Qed.
 Theorem Lean_Prod_fst_mk : forall a0 a1, forall y0 :e a0, forall y1 :e a1, Lean_Prod_fst a0 a1 (Lean_Prod_mk_node a0 a1 y0 y1) = y0.
-let a0 a1. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e a1. prove Lean_Prod_rec a0 a1 (fun y0 :e a0 => (fun y1 :e a1 => y0)) (Lean_Prod_mk_node a0 a1 y0 y1) = y0.
-rewrite Lean_Prod_iota0 a0 a1 (fun y0 :e a0 => (fun y1 :e a1 => y0)) y0 Hy0 y1 Hy1.
-rewrite beta a0 (fun y0 => (fun y1 :e a1 => y0)) y0 Hy0.
-rewrite beta a1 (fun y1 => y0) y1 Hy1.
-reflexivity.
+let a0 a1. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e a1. prove (proj1 (Lean_Prod_mk_node a0 a1 y0 y1)) 0 = y0.
+exact Lean_Prod_mk_field0 a0 a1 y0 y1.
 Qed.
 
 (** Projection: Prod.snd, field 1 of Prod. **)
-Definition Lean_Prod_snd : set -> set -> set -> set := fun a0 a1 s => Lean_Prod_rec a0 a1 (fun y0 :e a0 => (fun y1 :e a1 => y1)) s.
+Definition Lean_Prod_snd : set -> set -> set -> set := fun a0 a1 s => Lean_RecordField 1 s.
 Theorem Lean_Prod_snd_In : forall a0 a1, forall s :e (Lean_Prod a0 a1), Lean_Prod_snd a0 a1 s :e a1.
 let a0 a1. let s. assume Hs: s :e (Lean_Prod a0 a1).
-exact Lean_Prod_rec_type a0 a1 (fun _ => a1) (fun y0 :e a0 => (fun y1 :e a1 => y1)) (lam_Pi a0 (fun y0 => (Pi_ y1 :e a1, a1)) (fun y0 => (fun y1 :e a1 => y1)) (fun y0 Hy0 => (lam_Pi a1 (fun y1 => a1)
-    (fun y1 => y1) (fun y1 Hy1 => Hy1)))) s Hs.
+exact Lean_Prod_field1_typed a0 a1 s Hs.
 Qed.
 Theorem Lean_Prod_snd_mk : forall a0 a1, forall y0 :e a0, forall y1 :e a1, Lean_Prod_snd a0 a1 (Lean_Prod_mk_node a0 a1 y0 y1) = y1.
-let a0 a1. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e a1. prove Lean_Prod_rec a0 a1 (fun y0 :e a0 => (fun y1 :e a1 => y1)) (Lean_Prod_mk_node a0 a1 y0 y1) = y1.
-rewrite Lean_Prod_iota0 a0 a1 (fun y0 :e a0 => (fun y1 :e a1 => y1)) y0 Hy0 y1 Hy1.
-rewrite beta a0 (fun y0 => (fun y1 :e a1 => y1)) y0 Hy0.
-rewrite beta a1 (fun y1 => y1) y1 Hy1.
-reflexivity.
+let a0 a1. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e a1. prove (proj1 (Lean_Prod_mk_node a0 a1 y0 y1)) 1 = y1.
+exact Lean_Prod_mk_field1 a0 a1 y0 y1.
 Qed.
 
 (** ite, from its equation theorem **)
@@ -1300,13 +1287,12 @@ rewrite Lean_Nat_div_go_method1_2_ap v_y v_fuel_2 (Lean_Nat_rec (Lean_Nat_div_go
 reflexivity.
 Qed.
 (** Nat.div.go's type: the statement generated from Lean's, proved in Egal. **)
-Theorem Lean_Nat_div_go_In : forall v_y :e Lean_Nat, forall a1 :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) v_y), forall v_fuel :e Lean_Nat, forall v_x :e Lean_Nat, forall a4 :e
-    (Lean_Nat_le_Prop (Lean_Nat_succ_node v_x) v_fuel), Lean_Nat_div_go v_y a1 v_fuel v_x a4 :e Lean_Nat.
+Theorem Lean_Nat_div_go_In : forall v_y :e Lean_Nat, forall a1, forall v_fuel :e Lean_Nat, forall v_x :e Lean_Nat, forall a4, Lean_Nat_div_go v_y a1 v_fuel v_x a4 :e Lean_Nat.
 let v_y. assume H_y: v_y :e Lean_Nat.
-let a1. assume H_a1: a1 :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) v_y).
+let a1.
 let v_fuel. assume H_fuel: v_fuel :e Lean_Nat.
 let v_x. assume H_x: v_x :e Lean_Nat.
-let a4. assume H_a4: a4 :e (Lean_Nat_le_Prop (Lean_Nat_succ_node v_x) v_fuel).
+let a4.
 prove (Lean_Nat_rec (Lean_Nat_div_go_method0_0 v_y) (Lean_Nat_div_go_method1_0 v_y) v_fuel) v_x :e Lean_Nat.
 exact ap_Pi Lean_Nat (fun _ => Lean_Nat) (Lean_Nat_rec (Lean_Nat_div_go_method0_0 v_y) (Lean_Nat_div_go_method1_0 v_y) v_fuel)
   v_x (Lean_Nat_div_go_recIn v_y H_y v_fuel H_fuel) H_x.
@@ -1320,8 +1306,7 @@ Theorem Lean_Nat_div_In : forall a0 :e Lean_Nat, forall a1 :e Lean_Nat, Lean_Nat
 let a0. assume H0: a0 :e Lean_Nat. let a1. assume H1: a1 :e Lean_Nat. exact (Lean_dite_In Lean_Nat (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) (Lean_Nat_le_Prop_prop (Lean_Nat_succ_node
     (LeanNum 0)) a1) (Lean_Nat_decLt (LeanNum 0) a1) (Lean_Nat_decLt_In (LeanNum 0) (LeanNum_In 0 nat_0) a1 H1) (fun v_hy :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) => (Lean_Nat_div_go
     a1 0 (Lean_Nat_succ_node a0) a0 0)) (lam_Pi (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) (fun v_hy => Lean_Nat) (fun v_hy => (Lean_Nat_div_go a1 0 (Lean_Nat_succ_node a0) a0 0)) (fun
-    v_hy Hv_hy => (Lean_Nat_div_go_In a1 H1 0 (Lean_prop_0_of (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) (Lean_Nat_le_Prop_prop (Lean_Nat_succ_node (LeanNum 0)) a1) v_hy Hv_hy)
-    (Lean_Nat_succ_node a0) (Lean_Nat_succ_typed a0 H0) a0 H0 0 (Lean_Nat_le_refl_proof_ok (Lean_Nat_succ_node a0))))) (fun v_x2 :e (Pi_ ux :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1),
+    v_hy Hv_hy => (Lean_Nat_div_go_In a1 H1 0 (Lean_Nat_succ_node a0) (Lean_Nat_succ_typed a0 H0) a0 H0 0))) (fun v_x2 :e (Pi_ ux :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1),
     Lean_False_Prop) => (LeanNum 0)) (lam_Pi (Pi_ ux :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1), Lean_False_Prop) (fun v_x2 => Lean_Nat) (fun v_x2 => (LeanNum 0)) (fun v_x2 Hv_x2 =>
     (LeanNum_In 0 nat_0)))).
 Qed.
@@ -1414,13 +1399,12 @@ rewrite Lean_Nat_modCore_go_method1_2_ap v_y v_fuel_2 (Lean_Nat_rec (Lean_Nat_mo
 reflexivity.
 Qed.
 (** Nat.modCore.go's type: the statement generated from Lean's, proved in Egal. **)
-Theorem Lean_Nat_modCore_go_In : forall v_y :e Lean_Nat, forall a1 :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) v_y), forall v_fuel :e Lean_Nat, forall v_x :e Lean_Nat, forall a4 :e
-    (Lean_Nat_le_Prop (Lean_Nat_succ_node v_x) v_fuel), Lean_Nat_modCore_go v_y a1 v_fuel v_x a4 :e Lean_Nat.
+Theorem Lean_Nat_modCore_go_In : forall v_y :e Lean_Nat, forall a1, forall v_fuel :e Lean_Nat, forall v_x :e Lean_Nat, forall a4, Lean_Nat_modCore_go v_y a1 v_fuel v_x a4 :e Lean_Nat.
 let v_y. assume H_y: v_y :e Lean_Nat.
-let a1. assume H_a1: a1 :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) v_y).
+let a1.
 let v_fuel. assume H_fuel: v_fuel :e Lean_Nat.
 let v_x. assume H_x: v_x :e Lean_Nat.
-let a4. assume H_a4: a4 :e (Lean_Nat_le_Prop (Lean_Nat_succ_node v_x) v_fuel).
+let a4.
 prove (Lean_Nat_rec (Lean_Nat_modCore_go_method0_0 v_y) (Lean_Nat_modCore_go_method1_0 v_y) v_fuel) v_x :e Lean_Nat.
 exact ap_Pi Lean_Nat (fun _ => Lean_Nat) (Lean_Nat_rec (Lean_Nat_modCore_go_method0_0 v_y) (Lean_Nat_modCore_go_method1_0 v_y) v_fuel)
   v_x (Lean_Nat_modCore_go_recIn v_y H_y v_fuel H_fuel) H_x.
@@ -1434,8 +1418,7 @@ Theorem Lean_Nat_modCore_In : forall a0 :e Lean_Nat, forall a1 :e Lean_Nat, Lean
 let a0. assume H0: a0 :e Lean_Nat. let a1. assume H1: a1 :e Lean_Nat. exact (Lean_dite_In Lean_Nat (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) (Lean_Nat_le_Prop_prop (Lean_Nat_succ_node
     (LeanNum 0)) a1) (Lean_Nat_decLt (LeanNum 0) a1) (Lean_Nat_decLt_In (LeanNum 0) (LeanNum_In 0 nat_0) a1 H1) (fun v_hy :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) =>
     (Lean_Nat_modCore_go a1 0 (Lean_Nat_succ_node a0) a0 0)) (lam_Pi (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) (fun v_hy => Lean_Nat) (fun v_hy => (Lean_Nat_modCore_go a1 0
-    (Lean_Nat_succ_node a0) a0 0)) (fun v_hy Hv_hy => (Lean_Nat_modCore_go_In a1 H1 0 (Lean_prop_0_of (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1) (Lean_Nat_le_Prop_prop (Lean_Nat_succ_node
-    (LeanNum 0)) a1) v_hy Hv_hy) (Lean_Nat_succ_node a0) (Lean_Nat_succ_typed a0 H0) a0 H0 0 (Lean_Nat_le_refl_proof_ok (Lean_Nat_succ_node a0))))) (fun v_x2 :e (Pi_ ux :e (Lean_Nat_le_Prop
+    (Lean_Nat_succ_node a0) a0 0)) (fun v_hy Hv_hy => (Lean_Nat_modCore_go_In a1 H1 0 (Lean_Nat_succ_node a0) (Lean_Nat_succ_typed a0 H0) a0 H0 0))) (fun v_x2 :e (Pi_ ux :e (Lean_Nat_le_Prop
     (Lean_Nat_succ_node (LeanNum 0)) a1), Lean_False_Prop) => a0) (lam_Pi (Pi_ ux :e (Lean_Nat_le_Prop (Lean_Nat_succ_node (LeanNum 0)) a1), Lean_False_Prop) (fun v_x2 => Lean_Nat) (fun v_x2 => a0)
     (fun v_x2 Hv_x2 => H0))).
 Qed.

@@ -323,44 +323,30 @@ theorem uncovered_source {policy : Policy} {results : List Result}
                   exact absurd stoppedCondition condition_answerable.notStopped
               | continuing _ yesArguments restCondition =>
                   cases restCondition
-                  cases yesArguments with
-                  | cons yesRel yesBranches =>
-                      have yesDelivered := atom_demand_source yesRel
-                      subst yesDelivered
-                      rw [readClosed] at yesBranches
-                      obtain ⟨_, noArguments, rfl⟩ :=
-                        yesBranches.continuing_singleton (fun stop => stop.2 rfl)
-                      cases noArguments with
-                      | cons noRel noBranches =>
-                          have noDelivered := atom_demand_source noRel
-                          subst noDelivered
-                          rw [readClosed] at noBranches
-                          obtain ⟨_, packets, rfl⟩ :=
-                            noBranches.continuing_singleton (fun stop => stop.2 rfl)
-                          cases packets
-                          simp only [List.map_cons, List.map_nil, List.append_nil,
-                            Completed.argumentPrepend_packet] at calls
-                          cases calls with
-                          | cons callRel restCalls =>
-                              cases restCalls
-                              have valueErase : (Completed.functionAssemble
-                                  (Entry.Value.ofAtom (.symbol "if"))
-                                  (Entry.Value.argumentPacket
-                                    [h.1, Entry.Value.ofAtom (sym "yes"),
-                                      Entry.Value.ofAtom (sym "no")], h.2)).1.erase =
-                                  uncoveredCall := by
-                                simp [Completed.functionAssemble,
-                                  Entry.Value.argumentPacket,
-                                  Entry.Value.unpackArguments, Entry.Value.erase,
-                                  Entry.Value.erase_ofAtom, hErase, uncoveredCall,
-                                  callC, app]
-                              obtain rfl := uncovered_call_source valueErase callRel
-                              exact publish_answers (by simp [valueErase])
-                                (fun a member => by
-                                  rw [List.mem_singleton] at member
-                                  subst member
-                                  exact uncovered_answerable)
-                                priority
+                  rw [AtomDemands.argumentsRel_pair_fixed yesArguments (readClosed policy "yes" _) (readClosed policy "no" _)] at calls
+                  simp only [List.map_cons, List.map_nil, List.append_nil,
+                    Completed.argumentPrepend_packet] at calls
+                  cases calls with
+                  | cons callRel restCalls =>
+                      cases restCalls
+                      have valueErase : (Completed.functionAssemble
+                          (Entry.Value.ofAtom (.symbol "if"))
+                          (Entry.Value.argumentPacket
+                            [h.1, Entry.Value.ofAtom (sym "yes"),
+                              Entry.Value.ofAtom (sym "no")], h.2)).1.erase =
+                          uncoveredCall := by
+                        simp [Completed.functionAssemble,
+                          Entry.Value.argumentPacket,
+                          Entry.Value.unpackArguments, Entry.Value.erase,
+                          Entry.Value.erase_ofAtom, hErase, uncoveredCall,
+                          callC, app]
+                      obtain rfl := uncovered_call_source valueErase callRel
+                      exact publish_answers (by simp [valueErase])
+                        (fun a member => by
+                          rw [List.mem_singleton] at member
+                          subst member
+                          exact uncovered_answerable)
+                        priority
 
 /-- **The function application of `(if (isZero 1) yes no)`**: the condition runs under `Bool` to
 itself, both branches are delivered, and the call value is assembled. -/

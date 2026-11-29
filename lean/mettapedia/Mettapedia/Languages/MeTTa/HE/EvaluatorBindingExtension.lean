@@ -316,7 +316,8 @@ theorem published_argumentsApplicable_bindingTheoryExtends
     BindingTheoryExtends input output := by
   induction applicable with
   | nil => exact BindingTheoryExtends.refl _
-  | cons _ matched _ tail =>
+  | kind _ _ tail => exact tail
+  | cons _ _ matched _ tail =>
       exact (published_typeMatch_bindingTheoryExtends matched).trans tail
 
 theorem published_applicationSuccess_bindingTheoryExtends

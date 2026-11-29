@@ -19,6 +19,15 @@ finalizes sinks in their authored order.  The kernel unifies and writes `+`
 instances first (`Mainline.fireDirective`); they agree on ground stored atoms when
 every `+` sink precedes every `-` sink
 (`MM2SupportKernelBridge.fireDirective_eq_ruleScoped_ground`).
+
+### References
+- N. G. de Bruijn, *Lambda calculus notation with nameless dummies, a tool for automatic
+  formula manipulation*, Indagationes Mathematicae 34(5):381–392, 1972 (nameless canonical
+  indexing of alpha-equivalence classes).
+- J. Meseguer, *Conditional rewriting logic as a unified model of concurrency*,
+  Theoretical Computer Science 96(1):73–155, 1992 (rewriting logic over multiset spaces).
+- L. G. Meredith and M. Stay, *Operational semantics in logical form*, 2020
+  (OSLF native type synthesis over graph-structured rewrite systems).
 -/
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
@@ -349,19 +358,22 @@ theorem morkSupportContains_morkEraseSupport_of_key_ne_core
     simp [sameMorkSupportAtom, keyNe]
   exact List.find?_isSome.mpr ⟨representative, survives, matched⟩
 
+private theorem foldl_preserves {α β : Type} (P : α → Prop) (f : α → β → α)
+    {xs : List β} (hstep : ∀ a b, b ∈ xs → P a → P (f a b)) {a : α} (ha : P a) :
+    P (xs.foldl f a) := by
+  induction xs generalizing a with
+  | nil => exact ha
+  | cons x rest ih =>
+      exact ih (fun a' b hb => hstep a' b (List.mem_cons_of_mem x hb))
+        (hstep a x List.mem_cons_self ha)
+
 /-- Existing physical-key presence survives a support union. -/
 theorem morkSupportContains_morkUnionSupport_of_contains_core
     (support staged : List Atom) (candidate : Atom)
     (present : morkSupportContains support candidate = true) :
-    morkSupportContains (morkUnionSupport support staged) candidate = true := by
-  unfold morkUnionSupport
-  induction staged generalizing support with
-  | nil => simpa
-  | cons head tail induction =>
-      simp only [List.foldl_cons]
-      exact induction (morkInsertSupport support head)
-        (morkSupportContains_morkInsertSupport_of_contains_core support head
-          candidate present)
+    morkSupportContains (morkUnionSupport support staged) candidate = true :=
+  foldl_preserves (fun s => morkSupportContains s candidate = true) morkInsertSupport
+    (fun s b _ hs => morkSupportContains_morkInsertSupport_of_contains_core s b candidate hs) present
 
 /-- Presence in the staged support is transferred through physical union. -/
 theorem morkSupportContains_morkUnionSupport_of_staged_contains_core
@@ -382,9 +394,8 @@ theorem morkSupportContains_morkUnionSupport_of_staged_contains_core
           morkSupportContains_morkInsertSupport_self_core support head
         rw [morkSupportContains_eq_true_iff_key_mem] at insertedHead ⊢
         simpa [headKey] using insertedHead
-      · apply induction (morkInsertSupport support head)
-        exact (morkSupportContains_eq_true_iff_key_mem tail candidate).2 tailKey
-        exact tailKey
+      · exact induction (morkInsertSupport support head)
+          ((morkSupportContains_eq_true_iff_key_mem tail candidate).2 tailKey) tailKey
 
 theorem mem_morkInsertSupport_of_mem_core
     {support : List Atom} {candidate inserted : Atom}
@@ -398,13 +409,9 @@ theorem mem_morkInsertSupport_of_mem_core
 theorem mem_morkUnionSupport_of_mem_left_core
     {support staged : List Atom} {candidate : Atom}
     (member : candidate ∈ support) :
-    candidate ∈ morkUnionSupport support staged := by
-  unfold morkUnionSupport
-  induction staged generalizing support with
-  | nil => exact member
-  | cons head tail induction =>
-      simp only [List.foldl_cons]
-      exact induction (mem_morkInsertSupport_of_mem_core member)
+    candidate ∈ morkUnionSupport support staged :=
+  foldl_preserves (candidate ∈ ·) morkInsertSupport
+    (fun _ _ _ hs => mem_morkInsertSupport_of_mem_core hs) member
 
 /-- Quotient membership becomes exact nominal membership when every stored
 representative is already known to come from one compact-key duplicate-free
@@ -520,26 +527,16 @@ theorem morkEraseSupport_eq_erase_of_mem
 /-- Physical support union preserves compact-key duplicate freedom. -/
 theorem morkUnionSupport_nodup (support staged : List Atom)
     (nodup : MorkSupportNodup support) :
-    MorkSupportNodup (morkUnionSupport support staged) := by
-  unfold morkUnionSupport
-  induction staged generalizing support with
-  | nil => simpa
-  | cons head tail induction =>
-      simp only [List.foldl_cons]
-      exact induction (morkInsertSupport support head)
-        (morkInsertSupport_nodup support head nodup)
+    MorkSupportNodup (morkUnionSupport support staged) :=
+  foldl_preserves MorkSupportNodup morkInsertSupport
+    (fun s b _ hs => morkInsertSupport_nodup s b hs) nodup
 
 /-- Physical support subtraction preserves compact-key duplicate freedom. -/
 theorem morkSubtractSupport_nodup (support staged : List Atom)
     (nodup : MorkSupportNodup support) :
-    MorkSupportNodup (morkSubtractSupport support staged) := by
-  unfold morkSubtractSupport
-  induction staged generalizing support with
-  | nil => simpa
-  | cons head tail induction =>
-      simp only [List.foldl_cons]
-      exact induction (morkEraseSupport support head)
-        (morkEraseSupport_nodup support head nodup)
+    MorkSupportNodup (morkSubtractSupport support staged) :=
+  foldl_preserves MorkSupportNodup morkEraseSupport
+    (fun s b _ hs => morkEraseSupport_nodup s b hs) nodup
 
 /-- Physical-key insertion also preserves ordinary list duplicate freedom. -/
 theorem morkInsertSupport_list_nodup (support : List Atom) (atom : Atom)
@@ -549,46 +546,33 @@ theorem morkInsertSupport_list_nodup (support : List Atom) (atom : Atom)
   split
   · exact nodup
   · rename_i absent
-    apply nodup.append
-    · simp
-    · intro candidate candidateMember singletonMember
-      have equal : candidate = atom := by simpa using singletonMember
-      subst candidate
-      have keyMember : morkSupportKey atom ∈ support.map morkSupportKey :=
-        List.mem_map_of_mem candidateMember
-      exact morkSupportKey_not_mem_of_contains_eq_false support atom
-        (Bool.eq_false_of_not_eq_true absent) keyMember
+    apply nodup.append (by simp)
+    intro candidate candidateMember singletonMember
+    have equal : candidate = atom := by simpa using singletonMember
+    subst candidate
+    exact morkSupportKey_not_mem_of_contains_eq_false support atom
+      (Bool.eq_false_of_not_eq_true absent) (List.mem_map_of_mem candidateMember)
 
 /-- Physical-key removal preserves ordinary duplicate freedom. -/
 theorem morkEraseSupport_list_nodup (support : List Atom) (atom : Atom)
     (nodup : support.Nodup) :
-    (morkEraseSupport support atom).Nodup := by
-  exact nodup.filter _
+    (morkEraseSupport support atom).Nodup :=
+  nodup.filter _
 
 /-- Physical support union preserves ordinary duplicate freedom even when
 the staged rows themselves contain repeated representatives. -/
 theorem morkUnionSupport_list_nodup (support staged : List Atom)
     (nodup : support.Nodup) :
-    (morkUnionSupport support staged).Nodup := by
-  unfold morkUnionSupport
-  induction staged generalizing support with
-  | nil => simpa
-  | cons head tail induction =>
-      simp only [List.foldl_cons]
-      exact induction (morkInsertSupport support head)
-        (morkInsertSupport_list_nodup support head nodup)
+    (morkUnionSupport support staged).Nodup :=
+  foldl_preserves List.Nodup morkInsertSupport
+    (fun s b _ hs => morkInsertSupport_list_nodup s b hs) nodup
 
 /-- Physical support subtraction preserves ordinary duplicate freedom. -/
 theorem morkSubtractSupport_list_nodup (support staged : List Atom)
     (nodup : support.Nodup) :
-    (morkSubtractSupport support staged).Nodup := by
-  unfold morkSubtractSupport
-  induction staged generalizing support with
-  | nil => simpa
-  | cons head tail induction =>
-      simp only [List.foldl_cons]
-      exact induction (morkEraseSupport support head)
-        (morkEraseSupport_list_nodup support head nodup)
+    (morkSubtractSupport support staged).Nodup :=
+  foldl_preserves List.Nodup morkEraseSupport
+    (fun s b _ hs => morkEraseSupport_list_nodup s b hs) nodup
 
 /-! ## Atom-local invariant transport -/
 
@@ -604,21 +588,17 @@ theorem morkInsertSupport_atomsWithin
   split
   · exact sourceWithin
   · intro candidate member
-    rw [List.mem_append] at member
-    rcases member with prior | inserted
+    rcases List.mem_append.mp member with prior | inserted
     · exact sourceWithin candidate prior
-    · have equal : candidate = atom := by simpa using inserted
-      subst candidate
-      exact atomProperty
+    · exact (List.mem_singleton.mp inserted) ▸ atomProperty
 
 /-- Removing a physical key cannot introduce a counterexample to an
 atom-local invariant. -/
 theorem morkEraseSupport_atomsWithin
     (property : Atom → Prop) (support : List Atom) (atom : Atom)
     (sourceWithin : AtomsWithin property support) :
-    AtomsWithin property (morkEraseSupport support atom) := by
-  intro candidate member
-  exact sourceWithin candidate (List.mem_filter.mp member).1
+    AtomsWithin property (morkEraseSupport support atom) :=
+  fun candidate member => sourceWithin candidate (List.mem_filter.mp member).1
 
 /-- Physical support union preserves an atom-local invariant supplied for
 both its live and staged inputs. -/
@@ -626,31 +606,19 @@ theorem morkUnionSupport_atomsWithin
     (property : Atom → Prop) (support staged : List Atom)
     (sourceWithin : AtomsWithin property support)
     (stagedWithin : AtomsWithin property staged) :
-    AtomsWithin property (morkUnionSupport support staged) := by
-  unfold morkUnionSupport
-  induction staged generalizing support with
-  | nil => simpa
-  | cons head tail induction =>
-      simp only [List.foldl_cons]
-      apply induction
-      · exact morkInsertSupport_atomsWithin property support head
-          sourceWithin (stagedWithin head (by simp))
-      · intro atom member
-        exact stagedWithin atom (by simp [member])
+    AtomsWithin property (morkUnionSupport support staged) :=
+  foldl_preserves (AtomsWithin property) morkInsertSupport
+    (fun s b hb hs => morkInsertSupport_atomsWithin property s b hs (stagedWithin b hb))
+    sourceWithin
 
 /-- Physical support subtraction preserves every atom-local invariant of the
 live support. -/
 theorem morkSubtractSupport_atomsWithin
     (property : Atom → Prop) (support staged : List Atom)
     (sourceWithin : AtomsWithin property support) :
-    AtomsWithin property (morkSubtractSupport support staged) := by
-  unfold morkSubtractSupport
-  induction staged generalizing support with
-  | nil => simpa
-  | cons head tail induction =>
-      simp only [List.foldl_cons]
-      exact induction (morkEraseSupport support head)
-        (morkEraseSupport_atomsWithin property support head sourceWithin)
+    AtomsWithin property (morkSubtractSupport support staged) :=
+  foldl_preserves (AtomsWithin property) morkEraseSupport
+    (fun s b _ hs => morkEraseSupport_atomsWithin property s b hs) sourceWithin
 
 /-- Compact-key extrema contain only atoms from the staged support. -/
 theorem compactExtremaList_atomsWithin
@@ -777,28 +745,21 @@ theorem cApplyRuleScopedSinkBatch_list_nodup
     (input : InputSpec) (rows : List Subst) :
     ∀ (space : List Atom) (sinks : List Sink),
       space.Nodup → (cApplyRuleScopedSinkBatch input rows space sinks).Nodup
-  | space, [], nodup => nodup
+  | _, [], nodup => nodup
   | space, sink :: rest, nodup => by
       simp only [cApplyRuleScopedSinkBatch]
       apply cApplyRuleScopedSinkBatch_list_nodup input rows _ rest
       cases sink with
-      | add atom =>
-          exact morkUnionSupport_list_nodup space _ nodup
-      | remove atom =>
-          exact morkSubtractSupport_list_nodup space _ nodup
-      | head count atom =>
-          exact morkUnionSupport_list_nodup space _ nodup
-      | tail count atom =>
-          exact morkUnionSupport_list_nodup space _ nodup
+      | remove _ => exact morkSubtractSupport_list_nodup space _ nodup
+      | add _ | head _ _ | tail _ _ => exact morkUnionSupport_list_nodup space _ nodup
 
 /-- Applying one rule-scoped template preserves ordinary list duplicate
 freedom. -/
 theorem cApplyRuleScopedTemplate_list_nodup
     (input : InputSpec) (space : List Atom) (rows : List Subst)
     (template : Template) (nodup : space.Nodup) :
-    (cApplyRuleScopedTemplate input space rows template).Nodup := by
-  exact cApplyRuleScopedSinkBatch_list_nodup input rows space template.sinks
-    nodup
+    (cApplyRuleScopedTemplate input space rows template).Nodup :=
+  cApplyRuleScopedSinkBatch_list_nodup input rows space template.sinks nodup
 
 /-- A complete rule-scoped sink batch preserves physical compact-key
 duplicate freedom.  This is the storage invariant used by MORK execution,
@@ -809,15 +770,13 @@ theorem cApplyRuleScopedSinkBatch_mork_nodup
       MorkSupportNodup space →
         MorkSupportNodup
           (cApplyRuleScopedSinkBatch input rows space sinks)
-  | space, [], nodup => nodup
+  | _, [], nodup => nodup
   | space, sink :: rest, nodup => by
       simp only [cApplyRuleScopedSinkBatch]
       apply cApplyRuleScopedSinkBatch_mork_nodup input rows _ rest
       cases sink with
-      | add atom => exact morkUnionSupport_nodup space _ nodup
-      | remove atom => exact morkSubtractSupport_nodup space _ nodup
-      | head count atom => exact morkUnionSupport_nodup space _ nodup
-      | tail count atom => exact morkUnionSupport_nodup space _ nodup
+      | remove _ => exact morkSubtractSupport_nodup space _ nodup
+      | add _ | head _ _ | tail _ _ => exact morkUnionSupport_nodup space _ nodup
 
 /-- Applying one rule-scoped template preserves physical compact-key
 duplicate freedom. -/
@@ -825,9 +784,8 @@ theorem cApplyRuleScopedTemplate_mork_nodup
     (input : InputSpec) (space : List Atom) (rows : List Subst)
     (template : Template) (nodup : MorkSupportNodup space) :
     MorkSupportNodup
-      (cApplyRuleScopedTemplate input space rows template) := by
-  exact cApplyRuleScopedSinkBatch_mork_nodup input rows space template.sinks
-    nodup
+      (cApplyRuleScopedTemplate input space rows template) :=
+  cApplyRuleScopedSinkBatch_mork_nodup input rows space template.sinks nodup
 
 /-! ## Exact-atom no-invention for rule-scoped support -/
 
@@ -865,12 +823,8 @@ theorem mem_morkUnionSupport_cases
 theorem mem_morkSubtractSupport_source
     {support staged : List Atom} {candidate : Atom}
     (member : candidate ∈ morkSubtractSupport support staged) :
-    candidate ∈ support := by
-  unfold morkSubtractSupport at member
-  induction staged generalizing support with
-  | nil => exact member
-  | cons head tail induction =>
-      exact (List.mem_filter.mp (induction member)).1
+    candidate ∈ support :=
+  morkSubtractSupport_atomsWithin (· ∈ support) support staged (fun _ h => h) candidate member
 
 /-- Subtracting a staged physical identity removes its exact representative,
 even when the staged batch contains the representative after other rows. -/
@@ -896,18 +850,10 @@ theorem mem_morkSubtractSupport_of_mem_of_keys_ne
     (member : candidate ∈ support)
     (different : ∀ removed ∈ staged,
       morkSupportKey candidate ≠ morkSupportKey removed) :
-    candidate ∈ morkSubtractSupport support staged := by
-  unfold morkSubtractSupport
-  induction staged generalizing support with
-  | nil => simpa
-  | cons head tail induction =>
-      simp only [List.foldl_cons]
-      apply induction (morkEraseSupport support head)
-      · apply List.mem_filter.mpr
-        exact ⟨member, by
-          simp [sameMorkSupportAtom, different head (by simp)]⟩
-      · intro removed removedMember
-        exact different removed (by simp [removedMember])
+    candidate ∈ morkSubtractSupport support staged :=
+  foldl_preserves (candidate ∈ ·) morkEraseSupport
+    (fun s b hb hs => List.mem_filter.mpr ⟨hs, by simp [sameMorkSupportAtom, different b hb]⟩)
+    member
 
 /-- Physical-key presence survives subtraction when every staged removal key
 is different from the candidate key. -/
@@ -916,17 +862,10 @@ theorem morkSupportContains_morkSubtractSupport_of_keys_ne_core
     (different : ∀ removed ∈ staged,
       morkSupportKey candidate ≠ morkSupportKey removed)
     (present : morkSupportContains support candidate = true) :
-    morkSupportContains (morkSubtractSupport support staged) candidate = true := by
-  unfold morkSubtractSupport
-  induction staged generalizing support with
-  | nil => simpa
-  | cons head tail induction =>
-      simp only [List.foldl_cons]
-      apply induction
-      · intro removed removedMember
-        exact different removed (by simp [removedMember])
-      · exact morkSupportContains_morkEraseSupport_of_key_ne_core support head
-          candidate (different head (by simp)) present
+    morkSupportContains (morkSubtractSupport support staged) candidate = true :=
+  foldl_preserves (fun s => morkSupportContains s candidate = true) morkEraseSupport
+    (fun s b hb hs => morkSupportContains_morkEraseSupport_of_key_ne_core s b candidate (different b hb) hs)
+    present
 
 /-- Staging any representative of a physical key makes subtraction remove
 every exact atom with that key. -/
@@ -999,26 +938,17 @@ theorem morkSupportContains_foldl_stageRuleScopedSink_of_row
       (rows.foldl (stageRuleScopedSink input sink) []) candidate = true := by
   have persists : ∀ (remaining : List Subst) (initial : List Atom),
       morkSupportContains initial candidate = true →
-        morkSupportContains
-          (remaining.foldl (stageRuleScopedSink input sink) initial)
-          candidate = true := by
-    intro remaining
-    induction remaining with
-    | nil => exact fun _ present => present
-    | cons head tail induction =>
-        intro initial present
-        simp only [List.foldl_cons]
-        apply induction
-        unfold stageRuleScopedSink
-        split
-        · exact present
-        · exact morkSupportContains_morkInsertSupport_of_contains_core
-            initial _ candidate present
+        morkSupportContains (remaining.foldl (stageRuleScopedSink input sink) initial) candidate = true :=
+    fun remaining initial present =>
+      foldl_preserves (fun s => morkSupportContains s candidate = true) (stageRuleScopedSink input sink)
+        (fun s _ _ hs => by
+          unfold stageRuleScopedSink; split
+          · exact hs
+          · exact morkSupportContains_morkInsertSupport_of_contains_core s _ candidate hs)
+        present
   have eventually : ∀ (remaining : List Subst) (initial : List Atom),
       substitution ∈ remaining →
-        morkSupportContains
-          (remaining.foldl (stageRuleScopedSink input sink) initial)
-          candidate = true := by
+        morkSupportContains (remaining.foldl (stageRuleScopedSink input sink) initial) candidate = true := by
     intro remaining
     induction remaining with
     | nil => simp
@@ -1030,8 +960,7 @@ theorem morkSupportContains_foldl_stageRuleScopedSink_of_row
           unfold stageRuleScopedSink
           rw [instantiates]
           exact morkSupportContains_morkInsertSupport_self_core initial candidate
-        · exact induction (stageRuleScopedSink input sink initial head)
-            tailMember
+        · exact induction (stageRuleScopedSink input sink initial head) tailMember
   exact eventually rows [] rowMember
 
 /-- A matched rule-scoped remove eliminates its exact instantiated row from
@@ -1044,54 +973,10 @@ theorem not_mem_finalizeRuleScopedSink_remove_of_row
       instantiateRuleTemplateAtom? input substitution authored =
         some candidate) :
     candidate ∉ finalizeRuleScopedSink (.remove authored)
-      (rows.foldl (stageRuleScopedSink input (.remove authored)) []) space := by
-  change candidate ∉ morkSubtractSupport space
-    (rows.foldl (stageRuleScopedSink input (.remove authored)) [])
-  apply not_mem_morkSubtractSupport_of_contains_staged
-  have foldPreserves : ∀ (remaining : List Subst) (initial : List Atom),
-      morkSupportContains initial candidate = true →
-        morkSupportContains
-          (remaining.foldl
-            (stageRuleScopedSink input (.remove authored)) initial)
-          candidate = true := by
-    intro remaining
-    induction remaining with
-    | nil => exact fun _ present => present
-    | cons head tail induction =>
-        intro initial present
-        simp only [List.foldl_cons]
-        apply induction
-        unfold stageRuleScopedSink
-        split
-        · exact present
-        · exact morkSupportContains_morkInsertSupport_of_contains_core
-            initial _ candidate present
-  have foldEventually : ∀ (remaining : List Subst) (initial : List Atom),
-      substitution ∈ remaining →
-        morkSupportContains
-          (remaining.foldl
-            (stageRuleScopedSink input (.remove authored)) initial)
-          candidate = true := by
-    intro remaining
-    induction remaining with
-    | nil => simp
-    | cons head tail induction =>
-        intro initial member
-        simp only [List.foldl_cons]
-        rcases List.mem_cons.mp member with rfl | tailMember
-        · apply foldPreserves
-          unfold stageRuleScopedSink
-          change morkSupportContains
-            (match instantiateRuleTemplateAtom? input substitution authored with
-            | none => initial
-            | some instantiated => morkInsertSupport initial instantiated)
-            candidate = true
-          rw [instantiates]
-          exact morkSupportContains_morkInsertSupport_self_core initial candidate
-        · exact induction
-            (stageRuleScopedSink input (.remove authored) initial head)
-            tailMember
-  exact foldEventually rows [] rowMember
+      (rows.foldl (stageRuleScopedSink input (.remove authored)) []) space :=
+  not_mem_morkSubtractSupport_of_contains_staged space _ candidate
+    (morkSupportContains_foldl_stageRuleScopedSink_of_row input (.remove authored) rows
+      candidate substitution rowMember instantiates)
 
 /-- Once a physical row is absent, remove sinks preserve absence and add
 sinks preserve it when no matcher row instantiates that exact row. -/
@@ -1153,16 +1038,11 @@ theorem not_mem_cApplyRuleScopedSinkBatch_append_remove_cons_of_row
               some candidate) :
     candidate ∉ cApplyRuleScopedSinkBatch input rows space
       (before ++ .remove authored :: rest) := by
-  induction before generalizing space with
-  | nil =>
-      simp only [List.nil_append, cApplyRuleScopedSinkBatch]
-      exact not_mem_cApplyRuleScopedSinkBatch_of_remove_or_nonproducing_add
-        input rows restSafe
-          (not_mem_finalizeRuleScopedSink_remove_of_row input rows space
-            authored candidate substitution rowMember instantiates)
-  | cons sink before induction =>
-      simp only [List.cons_append, cApplyRuleScopedSinkBatch]
-      exact induction _
+  rw [cApplyRuleScopedSinkBatch_append]
+  simp only [cApplyRuleScopedSinkBatch]
+  exact not_mem_cApplyRuleScopedSinkBatch_of_remove_or_nonproducing_add input rows restSafe
+    (not_mem_finalizeRuleScopedSink_remove_of_row input rows _ authored candidate substitution
+      rowMember instantiates)
 
 /-- Exact membership survives a physical sink batch when additions are
 unrestricted and every instantiated remove key differs from the candidate. -/
@@ -1273,18 +1153,13 @@ theorem morkSupportContains_cApplyRuleScopedSinkBatch_append_add_cons_of_row
     morkSupportContains
       (cApplyRuleScopedSinkBatch input rows space
         (before ++ .add authored :: rest)) candidate = true := by
-  induction before generalizing space with
-  | nil =>
-      simp only [List.nil_append, cApplyRuleScopedSinkBatch]
-      apply
-        morkSupportContains_cApplyRuleScopedSinkBatch_of_add_or_key_nonremoving_remove
-          input rows restSafe
-      apply morkSupportContains_morkUnionSupport_of_staged_contains_core
-      exact morkSupportContains_foldl_stageRuleScopedSink_of_row input
-        (.add authored) rows candidate substitution rowMember instantiates
-  | cons sink before induction =>
-      simp only [List.cons_append, cApplyRuleScopedSinkBatch]
-      exact induction _
+  rw [cApplyRuleScopedSinkBatch_append]
+  simp only [cApplyRuleScopedSinkBatch]
+  exact morkSupportContains_cApplyRuleScopedSinkBatch_of_add_or_key_nonremoving_remove
+    input rows restSafe
+    (morkSupportContains_morkUnionSupport_of_staged_contains_core _ _ _
+      (morkSupportContains_foldl_stageRuleScopedSink_of_row input (.add authored) rows
+        candidate substitution rowMember instantiates))
 
 /-- Atoms genuinely introduced by rule-scoped add sinks.  The relation names
 the authored sink, matcher row, and exact instantiated representative. -/
@@ -1380,21 +1255,12 @@ theorem RuleScopedTemplateAdditionsWithin.mono
       RuleScopedTemplateAdditionsWithin property input rows template) :
     RuleScopedTemplateAdditionsWithin stronger input rows template := by
   intro sink sinkMember
-  have sinkWithin := within sink sinkMember
   cases sink with
-  | remove atom => trivial
-  | add atom =>
-      intro substitution substitutionMember candidate instantiated
-      exact implication candidate
-        (sinkWithin substitution substitutionMember candidate instantiated)
-  | head count atom =>
-      intro substitution substitutionMember candidate instantiated
-      exact implication candidate
-        (sinkWithin substitution substitutionMember candidate instantiated)
-  | tail count atom =>
-      intro substitution substitutionMember candidate instantiated
-      exact implication candidate
-        (sinkWithin substitution substitutionMember candidate instantiated)
+  | remove _ => trivial
+  | add _ | head _ _ | tail _ _ =>
+      exact fun substitution substitutionMember candidate instantiated =>
+        implication candidate
+          (within _ sinkMember substitution substitutionMember candidate instantiated)
 
 /-- Staging one matched substitution preserves an atom-local invariant when
 the instantiated output, if any, satisfies it. -/
@@ -1424,18 +1290,12 @@ theorem stageRuleScopedSinkRows_atomsWithin
     (instantiatedWithin :
       RuleScopedSinkInstantiationsWithin property input rows sink) :
     AtomsWithin property
-      (rows.foldl (stageRuleScopedSink input sink) staged) := by
-  induction rows generalizing staged with
-  | nil => simpa
-  | cons substitution rest induction =>
-      simp only [List.foldl_cons]
-      apply induction
-      · apply stageRuleScopedSink_atomsWithin property input sink staged
-          substitution stagedWithin
-        intro atom instantiated
-        exact instantiatedWithin substitution (by simp) atom instantiated
-      · intro later laterMember atom instantiated
-        exact instantiatedWithin later (by simp [laterMember]) atom instantiated
+      (rows.foldl (stageRuleScopedSink input sink) staged) :=
+  foldl_preserves (AtomsWithin property) (stageRuleScopedSink input sink)
+    (fun s sub hsub hs =>
+      stageRuleScopedSink_atomsWithin property input sink s sub hs
+        (instantiatedWithin sub hsub))
+    stagedWithin
 
 /-- Finalizing any supported sink preserves an atom-local invariant of the
 live support when every staged atom satisfies it. -/
@@ -1445,57 +1305,18 @@ theorem finalizeRuleScopedSink_atomsWithin
     (stagedWithin : AtomsWithin property staged) :
     AtomsWithin property (finalizeRuleScopedSink sink staged space) := by
   cases sink with
-  | add atom =>
-      exact morkUnionSupport_atomsWithin property space staged sourceWithin
-        stagedWithin
-  | remove atom =>
+  | add _ =>
+      exact morkUnionSupport_atomsWithin property space staged sourceWithin stagedWithin
+  | remove _ =>
       exact morkSubtractSupport_atomsWithin property space staged sourceWithin
-  | head count atom =>
+  | head count _ =>
       exact morkUnionSupport_atomsWithin property space
         (compactExtremaList true count staged) sourceWithin
         (compactExtremaList_atomsWithin property true count staged stagedWithin)
-  | tail count atom =>
+  | tail count _ =>
       exact morkUnionSupport_atomsWithin property space
         (compactExtremaList false count staged) sourceWithin
         (compactExtremaList_atomsWithin property false count staged stagedWithin)
-
-/-- Applying a finite rule-scoped sink batch preserves an atom-local invariant
-when every atom instantiated by every sink satisfies it. -/
-theorem cApplyRuleScopedSinkBatch_atomsWithin
-    (property : Atom → Prop) (input : InputSpec) (rows : List Subst)
-    (space : List Atom) (sinks : List Sink)
-    (sourceWithin : AtomsWithin property space)
-    (instantiatedWithin : ∀ sink ∈ sinks,
-      RuleScopedSinkInstantiationsWithin property input rows sink) :
-    AtomsWithin property
-      (cApplyRuleScopedSinkBatch input rows space sinks) := by
-  induction sinks generalizing space with
-  | nil => exact sourceWithin
-  | cons sink rest induction =>
-      simp only [cApplyRuleScopedSinkBatch]
-      apply induction
-      · apply finalizeRuleScopedSink_atomsWithin property sink
-          (rows.foldl (stageRuleScopedSink input sink) []) space sourceWithin
-        apply stageRuleScopedSinkRows_atomsWithin property input sink rows []
-        · intro atom member
-          simp at member
-        · exact instantiatedWithin sink (by simp)
-      · intro later laterMember
-        exact instantiatedWithin later (by simp [laterMember])
-
-/-- Applying one complete rule-scoped template preserves an atom-local
-invariant under its explicit instantiation obligation. -/
-theorem cApplyRuleScopedTemplate_atomsWithin
-    (property : Atom → Prop) (input : InputSpec) (space : List Atom)
-    (rows : List Subst) (template : Template)
-    (sourceWithin : AtomsWithin property space)
-    (instantiatedWithin :
-      RuleScopedTemplateInstantiationsWithin property input rows template) :
-    AtomsWithin property
-      (cApplyRuleScopedTemplate input space rows template) := by
-  apply cApplyRuleScopedSinkBatch_atomsWithin property input rows space
-    template.sinks sourceWithin
-  exact instantiatedWithin
 
 /-- Applying a sink batch preserves an atom-local invariant under obligations
 for additions only; removal targets need no property. -/
@@ -1513,42 +1334,44 @@ theorem cApplyRuleScopedSinkBatch_atomsWithin_of_additions
       simp only [cApplyRuleScopedSinkBatch]
       apply induction
       · cases sink with
-        | add atom =>
-            apply finalizeRuleScopedSink_atomsWithin property (.add atom)
-              (rows.foldl (stageRuleScopedSink input (.add atom)) []) space
-              sourceWithin
-            apply stageRuleScopedSinkRows_atomsWithin property input (.add atom)
-              rows []
-            · intro candidate member
-              simp at member
-            · simpa [RuleScopedSinkAdditionsWithin] using
-                additionsWithin (.add atom) (by simp)
-        | remove atom =>
-            exact morkSubtractSupport_atomsWithin property space
-              (rows.foldl (stageRuleScopedSink input (.remove atom)) [])
-              sourceWithin
-        | head count atom =>
-            apply finalizeRuleScopedSink_atomsWithin property (.head count atom)
-              (rows.foldl (stageRuleScopedSink input (.head count atom)) [])
-              space sourceWithin
-            apply stageRuleScopedSinkRows_atomsWithin property input
-              (.head count atom) rows []
-            · intro candidate member
-              simp at member
-            · simpa [RuleScopedSinkAdditionsWithin] using
-                additionsWithin (.head count atom) (by simp)
-        | tail count atom =>
-            apply finalizeRuleScopedSink_atomsWithin property (.tail count atom)
-              (rows.foldl (stageRuleScopedSink input (.tail count atom)) [])
-              space sourceWithin
-            apply stageRuleScopedSinkRows_atomsWithin property input
-              (.tail count atom) rows []
-            · intro candidate member
-              simp at member
-            · simpa [RuleScopedSinkAdditionsWithin] using
-                additionsWithin (.tail count atom) (by simp)
-      · intro later laterMember
-        exact additionsWithin later (by simp [laterMember])
+        | remove _ =>
+            exact morkSubtractSupport_atomsWithin property space _ sourceWithin
+        | add _ | head _ _ | tail _ _ =>
+            exact finalizeRuleScopedSink_atomsWithin property _ _ space sourceWithin
+              (stageRuleScopedSinkRows_atomsWithin property input _ rows []
+                (fun _ h => absurd h List.not_mem_nil)
+                (additionsWithin _ List.mem_cons_self))
+      · exact fun later laterMember =>
+          additionsWithin later (List.mem_cons_of_mem _ laterMember)
+
+/-- Applying a finite rule-scoped sink batch preserves an atom-local invariant
+when every atom instantiated by every sink satisfies it. -/
+theorem cApplyRuleScopedSinkBatch_atomsWithin
+    (property : Atom → Prop) (input : InputSpec) (rows : List Subst)
+    (space : List Atom) (sinks : List Sink)
+    (sourceWithin : AtomsWithin property space)
+    (instantiatedWithin : ∀ sink ∈ sinks,
+      RuleScopedSinkInstantiationsWithin property input rows sink) :
+    AtomsWithin property
+      (cApplyRuleScopedSinkBatch input rows space sinks) :=
+  cApplyRuleScopedSinkBatch_atomsWithin_of_additions property input rows space sinks
+    sourceWithin fun sink hmem => by
+      cases sink with
+      | remove _ => trivial
+      | add _ | head _ _ | tail _ _ => exact instantiatedWithin _ hmem
+
+/-- Applying one complete rule-scoped template preserves an atom-local
+invariant under its explicit instantiation obligation. -/
+theorem cApplyRuleScopedTemplate_atomsWithin
+    (property : Atom → Prop) (input : InputSpec) (space : List Atom)
+    (rows : List Subst) (template : Template)
+    (sourceWithin : AtomsWithin property space)
+    (instantiatedWithin :
+      RuleScopedTemplateInstantiationsWithin property input rows template) :
+    AtomsWithin property
+      (cApplyRuleScopedTemplate input space rows template) :=
+  cApplyRuleScopedSinkBatch_atomsWithin property input rows space
+    template.sinks sourceWithin instantiatedWithin
 
 /-- One complete template preserves an atom-local invariant under the exact
 addition-only obligation. -/
@@ -1559,8 +1382,8 @@ theorem cApplyRuleScopedTemplate_atomsWithin_of_additions
     (additionsWithin :
       RuleScopedTemplateAdditionsWithin property input rows template) :
     AtomsWithin property
-      (cApplyRuleScopedTemplate input space rows template) := by
-  exact cApplyRuleScopedSinkBatch_atomsWithin_of_additions property input rows
+      (cApplyRuleScopedTemplate input space rows template) :=
+  cApplyRuleScopedSinkBatch_atomsWithin_of_additions property input rows
     space template.sinks sourceWithin additionsWithin
 
 /-- Fire one directive with rule-scoped binders and physical support identity. -/

@@ -83,7 +83,7 @@ presentations. -/
 
 /-- The semantic interpretation of every native closed derivation follows by
 induction over the derivation rather than by replaying the checker. -/
-def soundClone (presentation : SoundPresentation Meaning) :
+theorem soundClone (presentation : SoundPresentation Meaning) :
     SoundClone (derivationClone presentation.object) Meaning :=
   SemanticEvidence.CertificateGSLTCloneCanary.soundClone
     presentation.object Meaning presentation.rulesSound

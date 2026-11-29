@@ -13,8 +13,8 @@ import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
 /-!
 # Weighted Relational Semantics of Call-Time Choice: Comonoids, Parameter Semirings, and Collapse
 
-This module constructs the weighted relational model (`Rel_S`) over a commutative
-semiring `S` and develops the comonoid structures that distinguish:
+This module constructs the weighted relational model (`Rel_S`) over a semiring
+`S` and develops the comonoid structures that distinguish:
 1. **Eager evaluation (`seq`):** diagonal comonoid on ground value webs `A`, where
    copying is `a ↦ (a, a)` and discarding is `a ↦ 1`.
 2. **Call-time choice (`need`):** the affine-sharing comonoid on the pointed web
@@ -32,12 +32,35 @@ We also establish:
 * **The 3-state ordered comonoid** `OrderedNeedWeb A = unused | first a | cached a`
   for noncommutative weights and event traces (`emit`), where the producer's
   effect is paid chronologically at the *first* (leftmost) force site and
-  subsequent forces read `cached a` with unit weight.
+  subsequent forces read `cached a` with unit weight; its comonoid laws arise
+  directly from convolution of its partial monoid `OrderedNeedWeb.mul?`.
 * **Stratified `collapse`:** proof that `collapse` is not monotone in `Rel_ℕ`,
   that unstratified recursion through `collapse` has no fixed point, that
   stage-stratified `collapse` is compositional on need-closed computations, and
   that open `collapse` distinguishes pre-forced (`cached`) from inside-forced
   (`first`) cells.
+
+## References
+
+* J.-Y. Girard, "Linear Logic", *Theor. Comput. Sci.* 50(1):1–102, 1987; and
+  R. A. G. Seely, "Linear Logic, *-Autonomous Categories and Cofree Coalgebras",
+  *Contemp. Math.* 92:371–382, 1989 (exponential comonoids and the Seely
+  isomorphism).
+* J. Laird, G. Manzonetto, G. McCusker, and M. Pagani, "Weighted Relational
+  Models of Typed Lambda-Calculi", *LICS 2013*, pp. 301–310; and T. Ehrhard,
+  "An Introduction to Differential Linear Logic: Proof-Nets, Models and
+  Antiderivatives", *Math. Struct. Comput. Sci.* 28(7):995–1060, 2018
+  (weighted relational categories `Rel_S`).
+* P.-A. Melliès, "Categorical Semantics of Linear Logic", *Panoramas et
+  Synthèses* 27:1–196, 2009 (monoidal categories of comonoids).
+* H. Hussmann, "Nondeterministic Algebraic Specifications and Nonconfluent Term
+  Rewriting", *J. Logic Program.* 12(3):237–255, 1992; and
+  J. C. González-Moreno, M. T. Hortalá-González, F. J. López-Fraguas, and
+  M. Rodríguez-Artalejo, "An Approach to Declarative Programming Based on a
+  Rewriting Logic", *J. Logic Program.* 40(1):47–87, 1999 (call-time choice).
+* K. R. Apt, H. A. Blair, and A. Walker, "Towards a Theory of Declarative
+  Knowledge", in *Foundations of Deductive Databases and Logic Programming*,
+  pp. 89–148, 1988 (stratification of non-monotone operators).
 -/
 
 set_option autoImplicit false
@@ -158,53 +181,18 @@ def groundComult : A → (A × A) → S :=
 def groundSymComonoid : SymWebComonoid S A where
   counit := groundCounit
   comult := groundComult
-  left_counit := by
-    intro a a₂
-    simp only [groundComult, groundCounit, mul_one]
-    have h : (∑ w₁ : A, if w₁ = a ∧ a₂ = a then (1 : S) else 0) =
-        ∑ w₁ : A, if w₁ = a then (if a = a₂ then (1 : S) else 0) else 0 := by
-      refine Finset.sum_congr rfl fun w₁ _ => ?_
-      by_cases h1 : w₁ = a <;> by_cases h2 : a = a₂ <;> simp_all [eq_comm]
-    rw [h, Finset.sum_ite_eq' Finset.univ a]
-    simp
-  right_counit := by
-    intro a a₁
-    simp only [groundComult, groundCounit, mul_one]
-    have h : (∑ w₂ : A, if a₁ = a ∧ w₂ = a then (1 : S) else 0) =
-        ∑ w₂ : A, if w₂ = a then (if a = a₁ then (1 : S) else 0) else 0 := by
-      refine Finset.sum_congr rfl fun w₂ _ => ?_
-      by_cases h1 : a = a₁ <;> by_cases h2 : w₂ = a <;> simp_all [eq_comm]
-    rw [h, Finset.sum_ite_eq' Finset.univ a]
-    simp
-  coassoc := by
-    intro a a₁ a₂ a₃
-    have lhs_eq : (∑ u : A, groundComult a (u, a₃) * groundComult u (a₁, a₂) : S) =
-        if a₁ = a ∧ a₂ = a ∧ a₃ = a then 1 else 0 := by
-      have h : (∑ u : A, groundComult a (u, a₃) * groundComult u (a₁, a₂) : S) =
-          ∑ u : A, if u = a then (if a₁ = a ∧ a₂ = a ∧ a₃ = a then (1 : S) else 0) else 0 := by
-        refine Finset.sum_congr rfl fun u _ => ?_
-        by_cases hu : u = a
-        · subst hu
-          by_cases h1 : a₁ = u <;> by_cases h2 : a₂ = u <;> by_cases h3 : a₃ = u <;>
-            simp [groundComult, h1, h2, h3]
-        · simp [groundComult, hu]
-      rw [h, Finset.sum_ite_eq' Finset.univ a]
-      simp
-    have rhs_eq : (∑ v : A, groundComult a (a₁, v) * groundComult v (a₂, a₃) : S) =
-        if a₁ = a ∧ a₂ = a ∧ a₃ = a then 1 else 0 := by
-      have h : (∑ v : A, groundComult a (a₁, v) * groundComult v (a₂, a₃) : S) =
-          ∑ v : A, if v = a then (if a₁ = a ∧ a₂ = a ∧ a₃ = a then (1 : S) else 0) else 0 := by
-        refine Finset.sum_congr rfl fun v _ => ?_
-        by_cases hv : v = a
-        · subst hv
-          by_cases h1 : a₁ = v <;> by_cases h2 : a₂ = v <;> by_cases h3 : a₃ = v <;>
-            simp [groundComult, h1, h2, h3]
-        · simp [groundComult, hv]
-      rw [h, Finset.sum_ite_eq' Finset.univ a]
-      simp
-    rw [lhs_eq, rhs_eq]
-  cocomm := by
-    intro a a₁ a₂
+  left_counit a a₂ := by
+    rw [Fintype.sum_eq_single a (fun w₁ h => by simp [groundComult, h])]
+    simp [groundComult, groundCounit, eq_comm]
+  right_counit a a₁ := by
+    rw [Fintype.sum_eq_single a (fun w₂ h => by simp [groundComult, h])]
+    simp [groundComult, groundCounit, eq_comm]
+  coassoc a a₁ a₂ a₃ := by
+    rw [Fintype.sum_eq_single a (fun u h => by simp [groundComult, h]),
+      Fintype.sum_eq_single a (fun v h => by simp [groundComult, h])]
+    by_cases h1 : a₁ = a <;> by_cases h2 : a₂ = a <;> by_cases h3 : a₃ = a <;>
+      simp [groundComult, h1, h2, h3]
+  cocomm a a₁ a₂ := by
     simp only [groundComult]
     by_cases h1 : a₁ = a <;> by_cases h2 : a₂ = a <;> simp [h1, h2]
 
@@ -240,49 +228,20 @@ omit [Fintype A] in
 theorem needComult_cocomm (u u₁ u₂ : NeedWeb A) :
     (needComult u (u₁, u₂) : S) = needComult u (u₂, u₁) := by
   cases u with
-  | none =>
-      cases u₁ <;> cases u₂ <;> rfl
-  | some a =>
-      cases u₁ with
-      | none =>
-          cases u₂ <;> rfl
-      | some a₁ =>
-          cases u₂ with
-          | none => rfl
-          | some a₂ =>
-              simp only [needComult]
-              by_cases h1 : a₁ = a <;> by_cases h2 : a₂ = a <;> simp [h1, h2]
+  | none => cases u₁ <;> cases u₂ <;> rfl
+  | some a => cases u₁ <;> cases u₂ <;> simp [needComult, and_comm]
 
 theorem needComult_left_counit (u u₂ : NeedWeb A) :
     (∑ u₁ : NeedWeb A, needComult u (u₁, u₂) * needCounit u₁ : S) =
       if u = u₂ then 1 else 0 := by
   rw [sum_option]
-  have hsome : (∑ a₁ : A, needComult u (some a₁, u₂) * needCounit (some a₁) : S) = 0 := by
-    refine Finset.sum_eq_zero fun a₁ _ => ?_
-    simp [needCounit]
-  rw [hsome, add_zero]
-  cases u with
-  | none =>
-      cases u₂ <;> simp [needComult, needCounit]
-  | some a =>
-      cases u₂ with
-      | none => simp [needComult, needCounit]
-      | some a₂ =>
-          simp only [needComult, needCounit, mul_one, Option.some.injEq]
-          by_cases h : a = a₂
-          · subst h; simp
-          · have hne : a₂ ≠ a := Ne.symm h
-            simp [h, hne]
+  simp only [needCounit, mul_zero, Finset.sum_const_zero, add_zero, mul_one]
+  cases u <;> cases u₂ <;> simp [needComult, eq_comm]
 
 theorem needComult_right_counit (u u₁ : NeedWeb A) :
     (∑ u₂ : NeedWeb A, needComult u (u₁, u₂) * needCounit u₂ : S) =
       if u = u₁ then 1 else 0 := by
-  have hswap : (∑ u₂ : NeedWeb A, needComult u (u₁, u₂) * needCounit u₂ : S) =
-      ∑ u₂ : NeedWeb A, needComult u (u₂, u₁) * needCounit u₂ := by
-    refine Finset.sum_congr rfl fun u₂ _ => ?_
-    rw [needComult_cocomm]
-  rw [hswap]
-  exact needComult_left_counit u u₁
+  simpa only [needComult_cocomm u u₁] using needComult_left_counit (S := S) u u₁
 
 /-- Explicit characterization of the ternary contraction on `NeedWeb A`:
 `some a` splits into `(u₁, u₂, u₃)` with weight `1` iff every `uᵢ ∈ {none, some a}`
@@ -303,81 +262,28 @@ theorem needComult_coassoc_lhs (u u₁ u₂ u₃ : NeedWeb A) :
   rw [sum_option]
   cases u with
   | none =>
-      have hsome : (∑ a : A, needComult (none : NeedWeb A) (some a, u₃) *
-          needComult (some a) (u₁, u₂) : S) = 0 := by
-        refine Finset.sum_eq_zero fun a _ => ?_
-        cases u₃ <;> simp [needComult]
-      rw [hsome, add_zero]
+      rw [Finset.sum_eq_zero (fun a _ => by cases u₃ <;> simp [needComult]), add_zero]
       cases u₁ <;> cases u₂ <;> cases u₃ <;> simp [needComult, needTernary]
   | some a =>
-      have hsome : (∑ x : A, needComult (some a) (some x, u₃) *
-          needComult (some x) (u₁, u₂) : S) =
-          needComult (some a) (some a, u₃) * needComult (some a) (u₁, u₂) := by
-        have hrew : (∑ x : A, needComult (some a) (some x, u₃) *
-            needComult (some x) (u₁, u₂) : S) =
-            ∑ x : A, if x = a then
-              needComult (some a) (some a, u₃) * needComult (some a) (u₁, u₂) else 0 := by
-          refine Finset.sum_congr rfl fun x _ => ?_
-          by_cases hx : x = a
-          · subst hx; simp
-          · cases u₃ <;> simp [needComult, hx]
-        rw [hrew, Finset.sum_ite_eq' Finset.univ a]
-        simp
-      rw [hsome]
-      cases u₁ with
-      | none =>
-          cases u₂ with
-          | none =>
-              cases u₃ with
-              | none => simp [needComult, needTernary]
-              | some a₃ =>
-                  by_cases h3 : a₃ = a <;> simp [needComult, needTernary, h3]
-          | some a₂ =>
-              cases u₃ with
-              | none =>
-                  by_cases h2 : a₂ = a <;> simp [needComult, needTernary, h2]
-              | some a₃ =>
-                  by_cases h2 : a₂ = a <;> by_cases h3 : a₃ = a <;>
-                    simp [needComult, needTernary, h2, h3]
-      | some a₁ =>
-          cases u₂ with
-          | none =>
-              cases u₃ with
-              | none =>
-                  by_cases h1 : a₁ = a <;> simp [needComult, needTernary, h1]
-              | some a₃ =>
-                  by_cases h1 : a₁ = a <;> by_cases h3 : a₃ = a <;>
-                    simp [needComult, needTernary, h1, h3]
-          | some a₂ =>
-              cases u₃ with
-              | none =>
-                  by_cases h1 : a₁ = a <;> by_cases h2 : a₂ = a <;>
-                    simp [needComult, needTernary, h1, h2]
-              | some a₃ =>
-                  by_cases h1 : a₁ = a <;> by_cases h2 : a₂ = a <;> by_cases h3 : a₃ = a <;>
-                    simp [needComult, needTernary, h1, h2, h3]
+      rw [Fintype.sum_eq_single a (fun x hx => by cases u₃ <;> simp [needComult, hx])]
+      cases u₁ <;> cases u₂ <;> cases u₃ <;> simp only [needComult, needTernary] <;>
+        split_ifs <;> simp_all
 
 theorem needComult_coassoc (u u₁ u₂ u₃ : NeedWeb A) :
     (∑ w : NeedWeb A, needComult u (w, u₃) * needComult w (u₁, u₂) : S) =
       (∑ v : NeedWeb A, needComult u (u₁, v) * needComult v (u₂, u₃) : S) := by
   have rhs_swap :
       (∑ v : NeedWeb A, needComult u (u₁, v) * needComult v (u₂, u₃) : S) =
-        ∑ v : NeedWeb A, needComult u (v, u₁) * needComult v (u₂, u₃) := by
-    refine Finset.sum_congr rfl fun v _ => ?_
-    rw [needComult_cocomm u u₁ v]
+        ∑ v : NeedWeb A, needComult u (v, u₁) * needComult v (u₂, u₃) :=
+    Finset.sum_congr rfl fun v _ => by rw [needComult_cocomm u u₁ v]
   rw [needComult_coassoc_lhs, rhs_swap, needComult_coassoc_lhs]
   cases u with
-  | none =>
-      cases u₁ <;> cases u₂ <;> cases u₃ <;> simp [needTernary]
+  | none => cases u₁ <;> cases u₂ <;> cases u₃ <;> simp [needTernary]
   | some a =>
       simp only [needTernary]
-      by_cases h1n : u₁ = none <;>
-      by_cases h2n : u₂ = none <;>
-      by_cases h3n : u₃ = none <;>
-      by_cases h1s : u₁ = some a <;>
-      by_cases h2s : u₂ = some a <;>
-      by_cases h3s : u₃ = some a <;>
-      simp [h1n, h2n, h3n, h1s, h2s, h3s]
+      by_cases h1n : u₁ = none <;> by_cases h2n : u₂ = none <;> by_cases h3n : u₃ = none <;>
+        by_cases h1s : u₁ = some a <;> by_cases h2s : u₂ = some a <;> by_cases h3s : u₃ = some a <;>
+        simp [h1n, h2n, h3n, h1s, h2s, h3s]
 
 /-- The affine-sharing comonoid on `NeedWeb A = Option A`. -/
 def needSymComonoid : SymWebComonoid S (NeedWeb A) where
@@ -402,16 +308,14 @@ def forceNeedRel : WRel S (NeedWeb A) A
 /-- Positive law: forcing a fresh `need` cell once reproduces the producer's exact weights. -/
 theorem bindNeed_forceNeedRel (w : WState S A) :
     bindNeed w forceNeedRel = w := by
-  funext a
-  simp [bindNeed, forceNeedRel]
+  funext a; simp [bindNeed, forceNeedRel]
 
 omit [DecidableEq A] in
 /-- Positive law: discarding a `need` cell (`needCounit`) ignores the producer's weights
 and always yields weight `1`. -/
 theorem bindNeed_discard (w : WState S A) :
     (∑ u : NeedWeb A, (match u with | none => 1 | some a => w a) * needCounit u : S) = 1 := by
-  rw [sum_option]
-  simp [needCounit]
+  rw [sum_option]; simp [needCounit]
 
 /-- Positive law: forcing a `need` cell twice and pairing the results yields the
 diagonal distribution `(a, a)` with weight `w a` (call-time choice). -/
@@ -424,47 +328,21 @@ theorem bindNeed_double_diagonal (w : WState S A) (a₁ a₂ : A) :
   have hnone :
       (∑ u₁ : NeedWeb A, ∑ u₂ : NeedWeb A,
         needComult (none : NeedWeb A) (u₁, u₂) * forceNeedRel u₁ a₁ * forceNeedRel u₂ a₂ : S) = 0 := by
-    rw [sum_option]
-    simp [needComult, forceNeedRel]
-  rw [hnone, add_zero]
+    rw [sum_option]; simp [needComult, forceNeedRel]
   have hbody : ∀ a : A,
       (∑ u₁ : NeedWeb A, ∑ u₂ : NeedWeb A,
         needComult (some a) (u₁, u₂) * forceNeedRel u₁ a₁ * forceNeedRel u₂ a₂ : S) =
-        if a₁ = a ∧ a₂ = a then 1 else 0 := by
-    intro a
+        if a₁ = a ∧ a₂ = a then 1 else 0 := fun a => by
     rw [sum_option]
-    have hnone1 : (∑ u₂ : NeedWeb A,
-        needComult (some a) (none, u₂) * forceNeedRel (none : NeedWeb A) a₁ * forceNeedRel u₂ a₂ : S) = 0 := by
-      simp [forceNeedRel]
-    rw [hnone1, zero_add]
-    have h1 : (∑ x : A, ∑ u₂ : NeedWeb A,
-        needComult (some a) (some x, u₂) * forceNeedRel (some x) a₁ *
-          forceNeedRel u₂ a₂ : S) =
-        ∑ u₂ : NeedWeb A, needComult (some a) (some a₁, u₂) * forceNeedRel u₂ a₂ := by
-      have hrew : (∑ x : A, ∑ u₂ : NeedWeb A,
-          needComult (some a) (some x, u₂) * forceNeedRel (some x) a₁ *
-            forceNeedRel u₂ a₂ : S) =
-          ∑ x : A, if x = a₁ then
-            (∑ u₂ : NeedWeb A, needComult (some a) (some a₁, u₂) * forceNeedRel u₂ a₂) else 0 := by
-        refine Finset.sum_congr rfl fun x _ => ?_
-        by_cases hx : x = a₁
-        · subst hx; simp [forceNeedRel]
-        · simp [forceNeedRel, hx]
-      rw [hrew, Finset.sum_ite_eq' Finset.univ a₁]
-      simp
-    rw [h1, sum_option]
-    simp [forceNeedRel, needComult]
+    simp only [forceNeedRel, mul_zero, zero_mul, Finset.sum_const_zero, zero_add]
+    rw [Fintype.sum_eq_single a₁ (fun x hx => by simp [hx])]
+    simp only [↓reduceIte, mul_one, sum_option]
+    rw [Fintype.sum_eq_single a₂ (fun y hy => by simp [hy])]
+    simp [needComult]
+  rw [hnone, add_zero]
   simp only [hbody]
-  have hsum : (∑ a : A, w a * (if a₁ = a ∧ a₂ = a then (1 : S) else 0)) =
-      ∑ a : A, if a = a₁ then (if a₁ = a₂ then w a₁ else 0) else 0 := by
-    refine Finset.sum_congr rfl fun a _ => ?_
-    by_cases ha1 : a = a₁
-    · subst ha1
-      by_cases ha2 : a₂ = a <;> simp [ha2, eq_comm]
-    · have hne : a₁ ≠ a := Ne.symm ha1
-      simp [ha1, hne]
-  rw [hsum, Finset.sum_ite_eq' Finset.univ a₁]
-  simp
+  rw [Fintype.sum_eq_single a₁ (fun a ha => by simp [Ne.symm ha])]
+  by_cases h : a₁ = a₂ <;> simp [h, eq_comm]
 
 end NeedComonoid
 
@@ -478,10 +356,9 @@ Whenever `A` and `B` are nonempty, the two webs do not even have the same cardin
 theorem needWeb_no_seely_card (A B : Type*) [Fintype A] [Fintype B]
     [Nonempty A] [Nonempty B] :
     Fintype.card (NeedWeb (A ⊕ B)) < Fintype.card (NeedWeb A × NeedWeb B) := by
-  have hA : 0 < Fintype.card A := Fintype.card_pos
-  have hB : 0 < Fintype.card B := Fintype.card_pos
+  have hmul : 0 < Fintype.card A * Fintype.card B :=
+    Nat.mul_pos Fintype.card_pos Fintype.card_pos
   simp only [NeedWeb, Fintype.card_option, Fintype.card_sum, Fintype.card_prod]
-  have hmul : 0 < Fintype.card A * Fintype.card B := Nat.mul_pos hA hB
   rw [Nat.add_mul, Nat.mul_add, Nat.one_mul, Nat.mul_one]
   omega
 
@@ -497,20 +374,25 @@ theorem needWeb_unit_cards :
 there is no equivalence (bijection) between `NeedWeb (A ⊕ B)` and `NeedWeb A × NeedWeb B`. -/
 theorem needWeb_no_seely_equiv (A B : Type*) [Fintype A] [Fintype B]
     [Nonempty A] [Nonempty B] :
-    IsEmpty (NeedWeb (A ⊕ B) ≃ NeedWeb A × NeedWeb B) := by
-  refine ⟨fun e => ?_⟩
-  have hcard : Fintype.card (NeedWeb (A ⊕ B)) = Fintype.card (NeedWeb A × NeedWeb B) :=
-    Fintype.card_congr e
-  have hlt := needWeb_no_seely_card A B
-  omega
+    IsEmpty (NeedWeb (A ⊕ B) ≃ NeedWeb A × NeedWeb B) :=
+  ⟨fun e => absurd (Fintype.card_congr e) (Nat.ne_of_lt (needWeb_no_seely_card A B))⟩
 
 end NoSeely
 
-/-! ## 4. Recursive Comonoid Lifting and Tensor Products (Task 5b: Cells in Data & Nested Cells) -/
+/-! ## 4. Recursive Comonoid Lifting and Tensor Products (Cells in Data & Nested Cells) -/
 
 section RecursiveComonoid
 
 variable {S : Type*} [CommSemiring S]
+
+private theorem sum_prod_mul_mul {W₁ W₂ : Type*} [Fintype W₁] [Fintype W₂]
+    (f₁ g₁ : W₁ → S) (f₂ g₂ : W₂ → S) :
+    (∑ x : W₁ × W₂, (f₁ x.1 * f₂ x.2) * (g₁ x.1 * g₂ x.2)) =
+      (∑ x₁ : W₁, f₁ x₁ * g₁ x₁) * (∑ x₂ : W₂, f₂ x₂ * g₂ x₂) := by
+  rw [sum_prod, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun x₁ _ => ?_
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun x₂ _ => mul_mul_mul_comm _ _ _ _
 
 /-- Tensor product of two web comonoids in `Rel_S`: models pairs and multi-field
 constructors containing memoized cells or thunks, as well as multi-variable contexts. -/
@@ -519,58 +401,20 @@ def tensorWebComonoid {W₁ W₂ : Type*} [Fintype W₁] [Fintype W₂]
     (C₁ : WebComonoid S W₁) (C₂ : WebComonoid S W₂) : WebComonoid S (W₁ × W₂) where
   counit p := C₁.counit p.1 * C₂.counit p.2
   comult p q := C₁.comult p.1 (q.1.1, q.2.1) * C₂.comult p.2 (q.1.2, q.2.2)
-  left_counit := by
-    intro ⟨w₁, w₂⟩ ⟨u₁, u₂⟩
-    rw [sum_prod]
-    have h : (∑ x₁ : W₁, ∑ x₂ : W₂,
-        C₁.comult w₁ (x₁, u₁) * C₂.comult w₂ (x₂, u₂) * (C₁.counit x₁ * C₂.counit x₂)) =
-        (∑ x₁ : W₁, C₁.comult w₁ (x₁, u₁) * C₁.counit x₁) *
-          (∑ x₂ : W₂, C₂.comult w₂ (x₂, u₂) * C₂.counit x₂) := by
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun x₁ _ => ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun x₂ _ => ?_
-      exact mul_mul_mul_comm _ _ _ _
-    rw [h, C₁.left_counit, C₂.left_counit]
+  left_counit := fun ⟨w₁, w₂⟩ ⟨u₁, u₂⟩ => by
+    rw [sum_prod_mul_mul (fun x₁ => C₁.comult w₁ (x₁, u₁)) C₁.counit
+      (fun x₂ => C₂.comult w₂ (x₂, u₂)) C₂.counit, C₁.left_counit, C₂.left_counit]
     by_cases h1 : w₁ = u₁ <;> by_cases h2 : w₂ = u₂ <;> simp [Prod.ext_iff, h1, h2]
-  right_counit := by
-    intro ⟨w₁, w₂⟩ ⟨u₁, u₂⟩
-    rw [sum_prod]
-    have h : (∑ x₁ : W₁, ∑ x₂ : W₂,
-        C₁.comult w₁ (u₁, x₁) * C₂.comult w₂ (u₂, x₂) * (C₁.counit x₁ * C₂.counit x₂)) =
-        (∑ x₁ : W₁, C₁.comult w₁ (u₁, x₁) * C₁.counit x₁) *
-          (∑ x₂ : W₂, C₂.comult w₂ (u₂, x₂) * C₂.counit x₂) := by
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun x₁ _ => ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun x₂ _ => ?_
-      exact mul_mul_mul_comm _ _ _ _
-    rw [h, C₁.right_counit, C₂.right_counit]
+  right_counit := fun ⟨w₁, w₂⟩ ⟨u₁, u₂⟩ => by
+    rw [sum_prod_mul_mul (fun x₁ => C₁.comult w₁ (u₁, x₁)) C₁.counit
+      (fun x₂ => C₂.comult w₂ (u₂, x₂)) C₂.counit, C₁.right_counit, C₂.right_counit]
     by_cases h1 : w₁ = u₁ <;> by_cases h2 : w₂ = u₂ <;> simp [Prod.ext_iff, h1, h2]
-  coassoc := by
-    intro ⟨w₁, w₂⟩ ⟨a₁, a₂⟩ ⟨b₁, b₂⟩ ⟨c₁, c₂⟩
-    rw [sum_prod, sum_prod]
-    have hlhs : (∑ u₁ : W₁, ∑ u₂ : W₂,
-        C₁.comult w₁ (u₁, c₁) * C₂.comult w₂ (u₂, c₂) *
-          (C₁.comult u₁ (a₁, b₁) * C₂.comult u₂ (a₂, b₂))) =
-        (∑ u₁ : W₁, C₁.comult w₁ (u₁, c₁) * C₁.comult u₁ (a₁, b₁)) *
-          (∑ u₂ : W₂, C₂.comult w₂ (u₂, c₂) * C₂.comult u₂ (a₂, b₂)) := by
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun u₁ _ => ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun u₂ _ => ?_
-      exact mul_mul_mul_comm _ _ _ _
-    have hrhs : (∑ v₁ : W₁, ∑ v₂ : W₂,
-        C₁.comult w₁ (a₁, v₁) * C₂.comult w₂ (a₂, v₂) *
-          (C₁.comult v₁ (b₁, c₁) * C₂.comult v₂ (b₂, c₂))) =
-        (∑ v₁ : W₁, C₁.comult w₁ (a₁, v₁) * C₁.comult v₁ (b₁, c₁)) *
-          (∑ v₂ : W₂, C₂.comult w₂ (a₂, v₂) * C₂.comult v₂ (b₂, c₂)) := by
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun v₁ _ => ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun v₂ _ => ?_
-      exact mul_mul_mul_comm _ _ _ _
-    rw [hlhs, hrhs, C₁.coassoc, C₂.coassoc]
+  coassoc := fun ⟨w₁, w₂⟩ ⟨a₁, a₂⟩ ⟨b₁, b₂⟩ ⟨c₁, c₂⟩ => by
+    rw [sum_prod_mul_mul (fun u₁ => C₁.comult w₁ (u₁, c₁)) (fun u₁ => C₁.comult u₁ (a₁, b₁))
+        (fun u₂ => C₂.comult w₂ (u₂, c₂)) (fun u₂ => C₂.comult u₂ (a₂, b₂)),
+      sum_prod_mul_mul (fun v₁ => C₁.comult w₁ (a₁, v₁)) (fun v₁ => C₁.comult v₁ (b₁, c₁))
+        (fun v₂ => C₂.comult w₂ (a₂, v₂)) (fun v₂ => C₂.comult v₂ (b₂, c₂)),
+      C₁.coassoc, C₂.coassoc]
 
 /-- Recursive lifting of ANY `WebComonoid S V` to `NeedWeb V = Option V`:
 when a memoized cell caches a value of type `V` that itself contains cells
@@ -588,130 +432,28 @@ def liftNeedComonoid {V : Type*} [Fintype V] [DecidableEq V]
     (C : WebComonoid S V) : WebComonoid S (NeedWeb V) where
   counit := needCounit
   comult := liftNeedComult C.comult
-  left_counit := by
-    intro u u₂
+  left_counit u u₂ := by
     rw [sum_option]
-    have hsome : (∑ v₁ : V, liftNeedComult C.comult u (some v₁, u₂) * needCounit (some v₁) : S) = 0 := by
-      refine Finset.sum_eq_zero fun v₁ _ => ?_
-      simp [needCounit]
-    rw [hsome, add_zero]
-    cases u with
-    | none =>
-        cases u₂ <;> simp [liftNeedComult, needCounit]
-    | some v =>
-        cases u₂ with
-        | none => simp [liftNeedComult, needCounit]
-        | some v₂ =>
-            simp [liftNeedComult, needCounit]
-  right_counit := by
-    intro u u₁
+    simp only [needCounit, mul_zero, Finset.sum_const_zero, add_zero, mul_one]
+    cases u <;> cases u₂ <;> simp [liftNeedComult]
+  right_counit u u₁ := by
     rw [sum_option]
-    have hsome : (∑ v₂ : V, liftNeedComult C.comult u (u₁, some v₂) * needCounit (some v₂) : S) = 0 := by
-      refine Finset.sum_eq_zero fun v₂ _ => ?_
-      simp [needCounit]
-    rw [hsome, add_zero]
-    cases u with
-    | none =>
-        cases u₁ <;> simp [liftNeedComult, needCounit]
-    | some v =>
-        cases u₁ with
-        | none => simp [liftNeedComult, needCounit]
-        | some v₁ =>
-            simp [liftNeedComult, needCounit]
-  coassoc := by
-    intro u u₁ u₂ u₃
+    simp only [needCounit, mul_zero, Finset.sum_const_zero, add_zero, mul_one]
+    cases u <;> cases u₁ <;> simp [liftNeedComult]
+  coassoc u u₁ u₂ u₃ := by
     rw [sum_option, sum_option]
     cases u with
     | none =>
-        have hl : (∑ x : V, liftNeedComult C.comult (none : NeedWeb V) (some x, u₃) *
-            liftNeedComult C.comult (some x) (u₁, u₂) : S) = 0 := by
-          refine Finset.sum_eq_zero fun x _ => ?_
-          cases u₃ <;> simp [liftNeedComult]
-        have hr : (∑ x : V, liftNeedComult C.comult (none : NeedWeb V) (u₁, some x) *
-            liftNeedComult C.comult (some x) (u₂, u₃) : S) = 0 := by
-          refine Finset.sum_eq_zero fun x _ => ?_
-          cases u₁ <;> simp [liftNeedComult]
-        rw [hl, hr, add_zero, add_zero]
+        rw [Finset.sum_eq_zero (fun _ _ => by cases u₃ <;> simp [liftNeedComult]),
+          Finset.sum_eq_zero (fun _ _ => by cases u₁ <;> simp [liftNeedComult]), add_zero, add_zero]
         cases u₁ <;> cases u₂ <;> cases u₃ <;> simp [liftNeedComult]
     | some v =>
-        cases u₁ with
-        | none =>
-            cases u₂ with
-            | none =>
-                cases u₃ with
-                | none =>
-                    simp [liftNeedComult]
-                | some v₃ =>
-                    simp [liftNeedComult]
-            | some v₂ =>
-                cases u₃ with
-                | none =>
-                    simp [liftNeedComult]
-                | some v₃ =>
-                    have hl : (∑ x : V, C.comult v (x, v₃) * (if x = v₂ then (1 : S) else 0)) =
-                        C.comult v (v₂, v₃) := by simp
-                    have hr : (∑ x : V, (if v = x then (1 : S) else 0) * C.comult x (v₂, v₃)) =
-                        C.comult v (v₂, v₃) := by
-                      have h : (∑ x : V, (if v = x then (1 : S) else 0) * C.comult x (v₂, v₃)) =
-                          ∑ x : V, if x = v then C.comult v (v₂, v₃) else 0 := by
-                        refine Finset.sum_congr rfl fun x _ => ?_
-                        by_cases hx : x = v
-                        · subst hx; simp
-                        · have hne : v ≠ x := Ne.symm hx
-                          simp [hx, hne]
-                      rw [h, Finset.sum_ite_eq' Finset.univ v]; simp
-                    simp only [liftNeedComult, mul_zero, zero_add]
-                    rw [hl, hr]
-        | some v₁ =>
-            cases u₂ with
-            | none =>
-                cases u₃ with
-                | none =>
-                    have hl : (∑ x : V, (if v = x then (1 : S) else 0) *
-                        (if x = v₁ then (1 : S) else 0)) = if v = v₁ then 1 else 0 := by
-                      have h : (∑ x : V, (if v = x then (1 : S) else 0) *
-                          (if x = v₁ then (1 : S) else 0)) =
-                          ∑ x : V, if x = v then (if v = v₁ then (1 : S) else 0) else 0 := by
-                        refine Finset.sum_congr rfl fun x _ => ?_
-                        by_cases hx : x = v
-                        · subst hx; simp
-                        · have hne : v ≠ x := Ne.symm hx
-                          simp [hx, hne]
-                      rw [h, Finset.sum_ite_eq' Finset.univ v]; simp
-                    simp only [liftNeedComult, mul_zero, zero_add, mul_one]
-                    rw [hl]
-                    simp
-                | some v₃ =>
-                    have hl : (∑ x : V, C.comult v (x, v₃) * (if x = v₁ then (1 : S) else 0)) =
-                        C.comult v (v₁, v₃) := by simp
-                    have hr : (∑ x : V, C.comult v (v₁, x) * (if x = v₃ then (1 : S) else 0)) =
-                        C.comult v (v₁, v₃) := by simp
-                    simp only [liftNeedComult, mul_zero, zero_add]
-                    rw [hl, hr]
-            | some v₂ =>
-                cases u₃ with
-                | none =>
-                    have hl : (∑ x : V, (if v = x then (1 : S) else 0) * C.comult x (v₁, v₂)) =
-                        C.comult v (v₁, v₂) := by
-                      have h : (∑ x : V, (if v = x then (1 : S) else 0) * C.comult x (v₁, v₂)) =
-                          ∑ x : V, if x = v then C.comult v (v₁, v₂) else 0 := by
-                        refine Finset.sum_congr rfl fun x _ => ?_
-                        by_cases hx : x = v
-                        · subst hx; simp
-                        · have hne : v ≠ x := Ne.symm hx
-                          simp [hx, hne]
-                      rw [h, Finset.sum_ite_eq' Finset.univ v]; simp
-                    have hr : (∑ x : V, C.comult v (v₁, x) * (if x = v₂ then (1 : S) else 0)) =
-                        C.comult v (v₁, v₂) := by simp
-                    simp only [liftNeedComult, mul_zero, zero_add]
-                    rw [hl, hr]
-                | some v₃ =>
-                    simp only [liftNeedComult, mul_zero, zero_add]
-                    exact C.coassoc v v₁ v₂ v₃
+        cases u₁ <;> cases u₂ <;> cases u₃ <;> simp only [liftNeedComult, mul_zero, zero_add, mul_one] <;>
+          first | exact C.coassoc v _ _ _ | simp
 
 end RecursiveComonoid
 
-/-! ## 5. The 3-State Ordered Comonoid for Event Traces and Noncommutative Weights (Task 7i) -/
+/-! ## 5. The 3-State Ordered Comonoid for Event Traces and Noncommutative Weights -/
 
 /-- When a semiring `S` is noncommutative, or when we observe `(value, event trace)`
 pairs where `emit` order matters, a memoized cell's producer trace `τ` is emitted
@@ -736,6 +478,22 @@ def toNeedWeb : OrderedNeedWeb A → NeedWeb A
   | .unused => none
   | .first a => some a
   | .cached a => some a
+
+/-- Partial monoid multiplication combining the chronological cell-usage modes of
+two sequential subcomputations: `unused` is the two-sided unit, `first a` followed
+by `cached a` stays `first a`, `cached a` followed by `cached a` stays `cached a`,
+and conflicting values or two `first` uses are incompatible (`none`). -/
+def mul? [DecidableEq A] : OrderedNeedWeb A → OrderedNeedWeb A → Option (OrderedNeedWeb A)
+  | .unused, u => some u
+  | u, .unused => some u
+  | .first a₁, .cached a₂ => if a₁ = a₂ then some (.first a₁) else none
+  | .cached a₁, .cached a₂ => if a₁ = a₂ then some (.cached a₁) else none
+  | _, _ => none
+
+theorem mul?_assoc [DecidableEq A] (u₁ u₂ u₃ : OrderedNeedWeb A) :
+    (u₁.mul? u₂).bind (·.mul? u₃) = (u₂.mul? u₃).bind (u₁.mul? ·) := by
+  cases u₁ <;> cases u₂ <;> cases u₃ <;> simp only [mul?, Option.bind_some, Option.bind_none] <;>
+    split_ifs <;> simp_all
 
 end OrderedNeedWeb
 
@@ -764,251 +522,71 @@ def orderedNeedComult : OrderedNeedWeb A → (OrderedNeedWeb A × OrderedNeedWeb
   | .cached a, (.unused, .cached a₂) => if a₂ = a then 1 else 0
   | _, _ => 0
 
+omit [Fintype A] in
+/-- `orderedNeedComult` is the convolution comultiplication of the partial monoid
+`OrderedNeedWeb.mul?`. -/
+theorem orderedNeedComult_eq_mul? (u u₁ u₂ : OrderedNeedWeb A) :
+    (orderedNeedComult u (u₁, u₂) : S) = if u₁.mul? u₂ = some u then 1 else 0 := by
+  cases u <;> cases u₁ <;> cases u₂ <;> simp only [orderedNeedComult, OrderedNeedWeb.mul?] <;>
+    split_ifs <;> simp_all
+
 /-- Sum over `OrderedNeedWeb A` defined directly via `unused`, `first a`, and `cached a`. -/
 def sumOrderedNeed (f : OrderedNeedWeb A → S) : S :=
   f .unused + (∑ a : A, f (.first a)) + (∑ a : A, f (.cached a))
+
+private theorem sumOrderedNeed_ite_eq (target : OrderedNeedWeb A) (f : OrderedNeedWeb A → S) :
+    sumOrderedNeed (fun w => if target = w then f w else 0) = f target := by
+  unfold sumOrderedNeed
+  cases target with
+  | unused => simp
+  | first a =>
+      simp only [reduceCtorEq, ↓reduceIte, zero_add, OrderedNeedWeb.first.injEq, add_zero,
+        Finset.sum_const_zero]
+      rw [Fintype.sum_eq_single a (fun x hx => by simp [Ne.symm hx])]; simp
+  | cached a =>
+      simp only [reduceCtorEq, ↓reduceIte, zero_add, OrderedNeedWeb.cached.injEq,
+        Finset.sum_const_zero]
+      rw [Fintype.sum_eq_single a (fun x hx => by simp [Ne.symm hx])]; simp
+
+private theorem sumOrderedNeed_mul_ite_opt (opt : Option (OrderedNeedWeb A))
+    (g : OrderedNeedWeb A → S) :
+    sumOrderedNeed (fun w => g w * (if opt = some w then (1 : S) else 0)) =
+      match opt with | none => 0 | some w => g w := by
+  cases opt with
+  | none => simp [sumOrderedNeed]
+  | some target =>
+      have hfun : (fun w => g w * (if some target = some w then (1 : S) else 0)) =
+          (fun w => if target = w then g w else 0) := by
+        funext w; by_cases h : target = w <;> simp [h]
+      rw [hfun, sumOrderedNeed_ite_eq]
 
 theorem orderedNeed_left_counit (u u₂ : OrderedNeedWeb A) :
     sumOrderedNeed (fun u₁ => orderedNeedComult u (u₁, u₂) * orderedNeedCounit u₁ : OrderedNeedWeb A → S) =
       if u = u₂ then 1 else 0 := by
   unfold sumOrderedNeed
-  simp only [orderedNeedCounit, mul_zero, Finset.sum_const_zero, add_zero, mul_one]
-  cases u with
-  | unused =>
-      cases u₂ <;> simp [orderedNeedComult]
-  | first a =>
-      cases u₂ with
-      | unused => simp [orderedNeedComult]
-      | first a₂ =>
-          simp only [orderedNeedComult, OrderedNeedWeb.first.injEq]
-          by_cases h : a = a₂
-          · subst h; simp
-          · have hne : a₂ ≠ a := Ne.symm h
-            simp [h, hne]
-      | cached a₂ => simp [orderedNeedComult]
-  | cached a =>
-      cases u₂ with
-      | unused => simp [orderedNeedComult]
-      | first a₂ => simp [orderedNeedComult]
-      | cached a₂ =>
-          simp only [orderedNeedComult, OrderedNeedWeb.cached.injEq]
-          by_cases h : a = a₂
-          · subst h; simp
-          · have hne : a₂ ≠ a := Ne.symm h
-            simp [h, hne]
+  simp only [orderedNeedCounit, mul_zero, Finset.sum_const_zero, add_zero, mul_one,
+    orderedNeedComult_eq_mul?, OrderedNeedWeb.mul?, Option.some.injEq, eq_comm]
 
 theorem orderedNeed_right_counit (u u₁ : OrderedNeedWeb A) :
     sumOrderedNeed (fun u₂ => orderedNeedComult u (u₁, u₂) * orderedNeedCounit u₂ : OrderedNeedWeb A → S) =
       if u = u₁ then 1 else 0 := by
   unfold sumOrderedNeed
-  simp only [orderedNeedCounit, mul_zero, Finset.sum_const_zero, add_zero, mul_one]
-  cases u with
-  | unused =>
-      cases u₁ <;> simp [orderedNeedComult]
-  | first a =>
-      cases u₁ with
-      | unused => simp [orderedNeedComult]
-      | first a₁ =>
-          simp only [orderedNeedComult, OrderedNeedWeb.first.injEq]
-          by_cases h : a = a₁
-          · subst h; simp
-          · have hne : a₁ ≠ a := Ne.symm h
-            simp [h, hne]
-      | cached a₁ => simp [orderedNeedComult]
-  | cached a =>
-      cases u₁ with
-      | unused => simp [orderedNeedComult]
-      | first a₁ => simp [orderedNeedComult]
-      | cached a₁ =>
-          simp only [orderedNeedComult, OrderedNeedWeb.cached.injEq]
-          by_cases h : a = a₁
-          · subst h; simp
-          · have hne : a₁ ≠ a := Ne.symm h
-            simp [h, hne]
+  simp only [orderedNeedCounit, mul_zero, Finset.sum_const_zero, add_zero, mul_one,
+    orderedNeedComult_eq_mul?]
+  cases u₁ <;> simp [OrderedNeedWeb.mul?, eq_comm]
 
 theorem orderedNeed_coassoc (u u₁ u₂ u₃ : OrderedNeedWeb A) :
     sumOrderedNeed (fun w => orderedNeedComult u (w, u₃) * orderedNeedComult w (u₁, u₂) : OrderedNeedWeb A → S) =
       sumOrderedNeed (fun v => orderedNeedComult u (u₁, v) * orderedNeedComult v (u₂, u₃) : OrderedNeedWeb A → S) := by
-  unfold sumOrderedNeed
-  cases u with
-  | unused =>
-      have hl1 : (∑ a : A, orderedNeedComult (.unused : OrderedNeedWeb A) (.first a, u₃) *
-          orderedNeedComult (.first a) (u₁, u₂) : S) = 0 := by
-        refine Finset.sum_eq_zero fun a _ => ?_
-        cases u₃ <;> simp [orderedNeedComult]
-      have hl2 : (∑ a : A, orderedNeedComult (.unused : OrderedNeedWeb A) (.cached a, u₃) *
-          orderedNeedComult (.cached a) (u₁, u₂) : S) = 0 := by
-        refine Finset.sum_eq_zero fun a _ => ?_
-        cases u₃ <;> simp [orderedNeedComult]
-      have hr1 : (∑ a : A, orderedNeedComult (.unused : OrderedNeedWeb A) (u₁, .first a) *
-          orderedNeedComult (.first a) (u₂, u₃) : S) = 0 := by
-        refine Finset.sum_eq_zero fun a _ => ?_
-        cases u₁ <;> simp [orderedNeedComult]
-      have hr2 : (∑ a : A, orderedNeedComult (.unused : OrderedNeedWeb A) (u₁, .cached a) *
-          orderedNeedComult (.cached a) (u₂, u₃) : S) = 0 := by
-        refine Finset.sum_eq_zero fun a _ => ?_
-        cases u₁ <;> simp [orderedNeedComult]
-      rw [hl1, hl2, hr1, hr2, add_zero, add_zero, add_zero, add_zero]
-      cases u₁ <;> cases u₂ <;> cases u₃ <;> simp [orderedNeedComult]
-  | first a =>
-      have hl1 : (∑ x : A, orderedNeedComult (.first a) (.first x, u₃) *
-          orderedNeedComult (.first x) (u₁, u₂) : S) =
-          orderedNeedComult (.first a) (.first a, u₃) * orderedNeedComult (.first a) (u₁, u₂) := by
-        have h : (∑ x : A, orderedNeedComult (.first a) (.first x, u₃) *
-            orderedNeedComult (.first x) (u₁, u₂) : S) =
-            ∑ x : A, if x = a then
-              orderedNeedComult (.first a) (.first a, u₃) * orderedNeedComult (.first a) (u₁, u₂)
-            else 0 := by
-          refine Finset.sum_congr rfl fun x _ => ?_
-          by_cases hx : x = a
-          · subst hx; simp
-          · cases u₃ <;> simp [orderedNeedComult, hx]
-        rw [h, Finset.sum_ite_eq' Finset.univ a]; simp
-      have hl2 : (∑ x : A, orderedNeedComult (.first a) (.cached x, u₃) *
-          orderedNeedComult (.cached x) (u₁, u₂) : S) = 0 := by
-        refine Finset.sum_eq_zero fun x _ => ?_
-        cases u₃ <;> simp [orderedNeedComult]
-      have hr1 : (∑ x : A, orderedNeedComult (.first a) (u₁, .first x) *
-          orderedNeedComult (.first x) (u₂, u₃) : S) =
-          orderedNeedComult (.first a) (u₁, .first a) * orderedNeedComult (.first a) (u₂, u₃) := by
-        have h : (∑ x : A, orderedNeedComult (.first a) (u₁, .first x) *
-            orderedNeedComult (.first x) (u₂, u₃) : S) =
-            ∑ x : A, if x = a then
-              orderedNeedComult (.first a) (u₁, .first a) * orderedNeedComult (.first a) (u₂, u₃)
-            else 0 := by
-          refine Finset.sum_congr rfl fun x _ => ?_
-          by_cases hx : x = a
-          · subst hx; simp
-          · cases u₁ <;> simp [orderedNeedComult, hx]
-        rw [h, Finset.sum_ite_eq' Finset.univ a]; simp
-      have hr2 : (∑ x : A, orderedNeedComult (.first a) (u₁, .cached x) *
-          orderedNeedComult (.cached x) (u₂, u₃) : S) =
-          orderedNeedComult (.first a) (u₁, .cached a) * orderedNeedComult (.cached a) (u₂, u₃) := by
-        have h : (∑ x : A, orderedNeedComult (.first a) (u₁, .cached x) *
-            orderedNeedComult (.cached x) (u₂, u₃) : S) =
-            ∑ x : A, if x = a then
-              orderedNeedComult (.first a) (u₁, .cached a) * orderedNeedComult (.cached a) (u₂, u₃)
-            else 0 := by
-          refine Finset.sum_congr rfl fun x _ => ?_
-          by_cases hx : x = a
-          · subst hx; simp
-          · cases u₁ <;> simp [orderedNeedComult, hx]
-        rw [h, Finset.sum_ite_eq' Finset.univ a]; simp
-      rw [hl1, hl2, hr1, hr2, add_zero]
-      cases u₁ with
-      | unused =>
-          cases u₂ with
-          | unused =>
-              cases u₃ with
-              | unused => simp [orderedNeedComult]
-              | first a₃ => by_cases h3 : a₃ = a <;> simp [orderedNeedComult, h3]
-              | cached a₃ => simp [orderedNeedComult]
-          | first a₂ =>
-              cases u₃ with
-              | unused => by_cases h2 : a₂ = a <;> simp [orderedNeedComult, h2]
-              | first a₃ => simp [orderedNeedComult]
-              | cached a₃ =>
-                  by_cases h2 : a₂ = a <;> by_cases h3 : a₃ = a <;>
-                    simp [orderedNeedComult, h2, h3]
-          | cached a₂ =>
-              cases u₃ <;> simp [orderedNeedComult]
-      | first a₁ =>
-          cases u₂ with
-          | unused =>
-              cases u₃ with
-              | unused => by_cases h1 : a₁ = a <;> simp [orderedNeedComult, h1]
-              | first a₃ => simp [orderedNeedComult]
-              | cached a₃ =>
-                  by_cases h1 : a₁ = a <;> by_cases h3 : a₃ = a <;>
-                    simp [orderedNeedComult, h1, h3]
-          | first a₂ =>
-              cases u₃ <;> simp [orderedNeedComult]
-          | cached a₂ =>
-              cases u₃ with
-              | unused =>
-                  by_cases h1 : a₁ = a <;> by_cases h2 : a₂ = a <;>
-                    simp [orderedNeedComult, h1, h2]
-              | first a₃ => simp [orderedNeedComult]
-              | cached a₃ =>
-                  by_cases h1 : a₁ = a <;> by_cases h2 : a₂ = a <;> by_cases h3 : a₃ = a <;>
-                    simp [orderedNeedComult, h1, h2, h3]
-      | cached a₁ =>
-          cases u₂ <;> cases u₃ <;> simp [orderedNeedComult]
-  | cached a =>
-      have hl1 : (∑ x : A, orderedNeedComult (.cached a) (.first x, u₃) *
-          orderedNeedComult (.first x) (u₁, u₂) : S) = 0 := by
-        refine Finset.sum_eq_zero fun x _ => ?_
-        cases u₃ <;> simp [orderedNeedComult]
-      have hl2 : (∑ x : A, orderedNeedComult (.cached a) (.cached x, u₃) *
-          orderedNeedComult (.cached x) (u₁, u₂) : S) =
-          orderedNeedComult (.cached a) (.cached a, u₃) * orderedNeedComult (.cached a) (u₁, u₂) := by
-        have h : (∑ x : A, orderedNeedComult (.cached a) (.cached x, u₃) *
-            orderedNeedComult (.cached x) (u₁, u₂) : S) =
-            ∑ x : A, if x = a then
-              orderedNeedComult (.cached a) (.cached a, u₃) * orderedNeedComult (.cached a) (u₁, u₂)
-            else 0 := by
-          refine Finset.sum_congr rfl fun x _ => ?_
-          by_cases hx : x = a
-          · subst hx; simp
-          · cases u₃ <;> simp [orderedNeedComult, hx]
-        rw [h, Finset.sum_ite_eq' Finset.univ a]; simp
-      have hr1 : (∑ x : A, orderedNeedComult (.cached a) (u₁, .first x) *
-          orderedNeedComult (.first x) (u₂, u₃) : S) = 0 := by
-        refine Finset.sum_eq_zero fun x _ => ?_
-        cases u₁ <;> simp [orderedNeedComult]
-      have hr2 : (∑ x : A, orderedNeedComult (.cached a) (u₁, .cached x) *
-          orderedNeedComult (.cached x) (u₂, u₃) : S) =
-          orderedNeedComult (.cached a) (u₁, .cached a) * orderedNeedComult (.cached a) (u₂, u₃) := by
-        have h : (∑ x : A, orderedNeedComult (.cached a) (u₁, .cached x) *
-            orderedNeedComult (.cached x) (u₂, u₃) : S) =
-            ∑ x : A, if x = a then
-              orderedNeedComult (.cached a) (u₁, .cached a) * orderedNeedComult (.cached a) (u₂, u₃)
-            else 0 := by
-          refine Finset.sum_congr rfl fun x _ => ?_
-          by_cases hx : x = a
-          · subst hx; simp
-          · cases u₁ <;> simp [orderedNeedComult, hx]
-        rw [h, Finset.sum_ite_eq' Finset.univ a]; simp
-      rw [hl1, hl2, hr1, hr2, add_zero, add_zero]
-      cases u₁ with
-      | unused =>
-          cases u₂ with
-          | unused =>
-              cases u₃ with
-              | unused => simp [orderedNeedComult]
-              | first a₃ => simp [orderedNeedComult]
-              | cached a₃ => by_cases h3 : a₃ = a <;> simp [orderedNeedComult, h3]
-          | first a₂ =>
-              cases u₃ <;> simp [orderedNeedComult]
-          | cached a₂ =>
-              cases u₃ with
-              | unused => by_cases h2 : a₂ = a <;> simp [orderedNeedComult, h2]
-              | first a₃ => simp [orderedNeedComult]
-              | cached a₃ =>
-                  by_cases h2 : a₂ = a <;> by_cases h3 : a₃ = a <;>
-                    simp [orderedNeedComult, h2, h3]
-      | first a₁ =>
-          cases u₂ <;> cases u₃ <;> simp [orderedNeedComult]
-      | cached a₁ =>
-          cases u₂ with
-          | unused =>
-              cases u₃ with
-              | unused => by_cases h1 : a₁ = a <;> simp [orderedNeedComult, h1]
-              | first a₃ => simp [orderedNeedComult]
-              | cached a₃ =>
-                  by_cases h1 : a₁ = a <;> by_cases h3 : a₃ = a <;>
-                    simp [orderedNeedComult, h1, h3]
-          | first a₂ =>
-              cases u₃ <;> simp [orderedNeedComult]
-          | cached a₂ =>
-              cases u₃ with
-              | unused =>
-                  by_cases h1 : a₁ = a <;> by_cases h2 : a₂ = a <;>
-                    simp [orderedNeedComult, h1, h2]
-              | first a₃ => simp [orderedNeedComult]
-              | cached a₃ =>
-                  by_cases h1 : a₁ = a <;> by_cases h2 : a₂ = a <;> by_cases h3 : a₃ = a <;>
-                    simp [orderedNeedComult, h1, h2, h3]
+  simp only [orderedNeedComult_eq_mul?]
+  rw [sumOrderedNeed_mul_ite_opt (u₁.mul? u₂), sumOrderedNeed_mul_ite_opt (u₂.mul? u₃)]
+  have hassoc := OrderedNeedWeb.mul?_assoc u₁ u₂ u₃
+  cases h12 : u₁.mul? u₂ <;> cases h23 : u₂.mul? u₃ <;>
+    simp only [h12, h23, Option.bind_none, Option.bind_some] at hassoc
+  · rfl
+  · simp [← hassoc]
+  · simp [hassoc]
+  · simp [hassoc]
 
 omit [Fintype A] in
 /-- Negative control: `orderedNeedComult` is NOT cocommutative when `A` is nonempty,
@@ -1028,13 +606,8 @@ at `NeedWeb A` multiplies `w_c * (w₁ * w₂)`. In any `Semiring R`, these agre
 `w₂` (in particular `w₂ = 1`) iff `w_c` and `w₁` commute. -/
 theorem lexical_need_agrees_with_chronological_iff {R : Type*} [Semiring R]
     (w_c w₁ : R) :
-    (∀ w₂ : R, w_c * (w₁ * w₂) = w₁ * (w_c * w₂)) ↔ w_c * w₁ = w₁ * w_c := by
-  constructor
-  · intro h
-    have h1 := h 1
-    simpa [mul_one] using h1
-  · intro h w₂
-    rw [← mul_assoc, h, mul_assoc]
+    (∀ w₂ : R, w_c * (w₁ * w₂) = w₁ * (w_c * w₂)) ↔ w_c * w₁ = w₁ * w_c :=
+  ⟨fun h => by simpa [mul_one] using h 1, fun h w₂ => by rw [← mul_assoc, h, mul_assoc]⟩
 
 end OrderedNeedComonoid
 
@@ -1061,79 +634,35 @@ instance : Semiring UpperTri2Nat where
   one := one
   add := add
   mul := mul
-  add_assoc x y z := by
-    cases x; cases y; cases z
-    change add (add _ _) _ = add _ (add _ _)
-    dsimp [add]
-    congr 1 <;> omega
-  zero_add x := by
-    cases x
-    change add zero _ = _
-    dsimp [add, zero]
-    congr 1 <;> omega
-  add_zero x := by
-    cases x
-    change add _ zero = _
-    dsimp [add, zero]
-  add_comm x y := by
-    cases x; cases y
-    change add _ _ = add _ _
-    dsimp [add]
-    congr 1 <;> omega
   nsmul := nsmul
-  nsmul_zero x := by
-    cases x
-    change nsmul 0 _ = zero
-    dsimp [nsmul, zero]
-    congr 1 <;> omega
-  nsmul_succ n x := by
-    cases x
-    change nsmul (n + 1) _ = add (nsmul n _) _
-    dsimp [nsmul, add]
-    congr 1 <;> rw [Nat.succ_mul]
-  mul_assoc x y z := by
-    cases x; cases y; cases z
+  add_assoc := fun ⟨_, _, _⟩ ⟨_, _, _⟩ ⟨_, _, _⟩ => by
+    change add (add _ _) _ = add _ (add _ _); simp [add, Nat.add_assoc]
+  zero_add := fun ⟨_, _, _⟩ => by change add zero _ = _; simp [add, zero]
+  add_zero := fun ⟨_, _, _⟩ => by change add _ zero = _; simp [add, zero]
+  add_comm := fun ⟨_, _, _⟩ ⟨_, _, _⟩ => by change add _ _ = add _ _; simp [add, Nat.add_comm]
+  nsmul_zero := fun ⟨_, _, _⟩ => by change nsmul 0 _ = zero; simp [nsmul, zero]
+  nsmul_succ := fun n ⟨_, _, _⟩ => by
+    change nsmul (n + 1) _ = add (nsmul n _) _; simp [nsmul, add, Nat.succ_mul]
+  mul_assoc := fun ⟨_, _, _⟩ ⟨_, _, _⟩ ⟨_, _, _⟩ => by
     change mul (mul _ _) _ = mul _ (mul _ _)
-    dsimp [mul]
-    congr 1
-    · exact Nat.mul_assoc _ _ _
-    · rw [Nat.mul_add, Nat.add_mul, Nat.mul_assoc, Nat.mul_assoc, Nat.mul_assoc, Nat.add_assoc]
-    · exact Nat.mul_assoc _ _ _
-  one_mul x := by
-    cases x
-    change mul one _ = _
-    dsimp [mul, one]
-    congr 1 <;> omega
-  mul_one x := by
-    cases x
-    change mul _ one = _
-    dsimp [mul, one]
-    congr 1 <;> omega
-  left_distrib x y z := by
-    cases x; cases y; cases z
+    simp only [mul, mk.injEq]
+    exact ⟨Nat.mul_assoc _ _ _, by
+      rw [Nat.mul_add, Nat.add_mul, Nat.mul_assoc, Nat.mul_assoc, Nat.mul_assoc, Nat.add_assoc],
+      Nat.mul_assoc _ _ _⟩
+  one_mul := fun ⟨_, _, _⟩ => by change mul one _ = _; simp [mul, one]
+  mul_one := fun ⟨_, _, _⟩ => by change mul _ one = _; simp [mul, one]
+  left_distrib := fun ⟨_, _, _⟩ ⟨_, _, _⟩ ⟨_, _, _⟩ => by
     change mul _ (add _ _) = add (mul _ _) (mul _ _)
-    dsimp [mul, add]
-    congr 1
-    · exact Nat.left_distrib _ _ _
-    · rw [Nat.left_distrib, Nat.left_distrib]; omega
-    · exact Nat.left_distrib _ _ _
-  right_distrib x y z := by
-    cases x; cases y; cases z
+    simp only [mul, add, mk.injEq]
+    exact ⟨Nat.left_distrib _ _ _, by rw [Nat.left_distrib, Nat.left_distrib]; omega,
+      Nat.left_distrib _ _ _⟩
+  right_distrib := fun ⟨_, _, _⟩ ⟨_, _, _⟩ ⟨_, _, _⟩ => by
     change mul (add _ _) _ = add (mul _ _) (mul _ _)
-    dsimp [mul, add]
-    congr 1
-    · exact Nat.right_distrib _ _ _
-    · rw [Nat.right_distrib, Nat.right_distrib]; omega
-    · exact Nat.right_distrib _ _ _
-  zero_mul x := by
-    cases x
-    change mul zero _ = zero
-    dsimp [mul, zero]
-    congr 1 <;> omega
-  mul_zero x := by
-    cases x
-    change mul _ zero = zero
-    dsimp [mul, zero]
+    simp only [mul, add, mk.injEq]
+    exact ⟨Nat.right_distrib _ _ _, by rw [Nat.right_distrib, Nat.right_distrib]; omega,
+      Nat.right_distrib _ _ _⟩
+  zero_mul := fun ⟨_, _, _⟩ => by change mul zero _ = zero; simp [mul, zero]
+  mul_zero := fun ⟨_, _, _⟩ => by change mul _ zero = zero; simp [mul, zero]
 
 /-- Explicit witness that multiplication in `UpperTri2Nat` is non-commutative, so
 `lexical_need_agrees_with_chronological_iff` refutes collapsing `OrderedNeedWeb` to
@@ -1142,10 +671,8 @@ theorem mul_not_comm :
     let m₁ : UpperTri2Nat := ⟨1, 1, 0⟩
     let m₂ : UpperTri2Nat := ⟨0, 1, 1⟩
     m₁ * m₂ ≠ m₂ * m₁ ∧
-      ¬ (∀ w₂ : UpperTri2Nat, m₁ * (m₂ * w₂) = m₂ * (m₁ * w₂)) := by
-  refine ⟨by decide, ?_⟩
-  rw [lexical_need_agrees_with_chronological_iff]
-  decide
+      ¬ (∀ w₂ : UpperTri2Nat, m₁ * (m₂ * w₂) = m₂ * (m₁ * w₂)) :=
+  ⟨by decide, by rw [lexical_need_agrees_with_chronological_iff]; decide⟩
 
 /-- `orderedNeed_coassoc` instantiated directly over the non-commutative semiring `UpperTri2Nat`. -/
 theorem orderedNeed_coassoc_noncomm {A : Type*} [Fintype A] [DecidableEq A]
@@ -1158,7 +685,7 @@ theorem orderedNeed_coassoc_noncomm {A : Type*} [Fintype A] [DecidableEq A]
 
 end UpperTri2Nat
 
-/-! ## 6. Semiring Parameters and Stratification of `collapse` (Task 7) -/
+/-! ## 6. Semiring Parameters and Stratification of `collapse` -/
 
 section CollapseStratification
 
@@ -1176,9 +703,8 @@ theorem count_collapseState {A : Type*} [Fintype A] [DecidableEq A]
   rw [Multiset.count_bind]
   have hmap :
       (Finset.univ.val.map fun x => (Multiset.replicate (w x) x).count a) =
-        Finset.univ.val.map fun x => if x = a then w x else 0 := by
-    refine Multiset.map_congr rfl fun x _ => ?_
-    rw [Multiset.count_replicate]
+        Finset.univ.val.map fun x => if x = a then w x else 0 :=
+    Multiset.map_congr rfl fun x _ => Multiset.count_replicate _ _ _
   rw [hmap]
   change (∑ x : A, if x = a then w x else 0) = w a
   simp
@@ -1191,8 +717,7 @@ def supportFinset {A : Type*} [Fintype A] (w : WState Nat A) : Finset A :=
 theorem mem_supportFinset_iff {A : Type*} [Fintype A] [DecidableEq A]
     (w : WState Nat A) (a : A) :
     a ∈ supportFinset w ↔ a ∈ collapseState w := by
-  rw [← Multiset.count_pos, count_collapseState]
-  simp [supportFinset]
+  rw [← Multiset.count_pos, count_collapseState]; simp [supportFinset]
 
 /-- The reified computation in `Rel_ℕ` on `Multiset A`: returns `collapseState w` once. -/
 def collapseSem {A : Type*} [Fintype A] [DecidableEq A]
@@ -1204,7 +729,7 @@ def collapseSem {A : Type*} [Fintype A] [DecidableEq A]
 def wSingleFalse : WState Nat Bool := fun b => if b = false then 1 else 0
 def wCoin : WState Nat Bool := fun _ => 1
 
-/-- Negative theorem (Task 7ii): `collapseSem` is NOT monotone with respect to the
+/-- Negative theorem: `collapseSem` is NOT monotone with respect to the
 pointwise order `w₁ ≤ w₂` on `WState Nat Bool`.
 Specifically, `wSingleFalse ≤ wCoin` pointwise, yet
 `collapseSem wSingleFalse (collapseState wSingleFalse) = 1` while
@@ -1212,22 +737,13 @@ Specifically, `wSingleFalse ≤ wCoin` pointwise, yet
 theorem collapseSem_not_monotone :
     (∀ b : Bool, wSingleFalse b ≤ wCoin b) ∧
       ¬ (∀ m : Multiset Bool, collapseSem wSingleFalse m ≤ collapseSem wCoin m) := by
-  refine ⟨?_, ?_⟩
-  · intro b
-    cases b <;> decide
-  · intro hle
-    have h := hle (collapseState wSingleFalse)
-    have hw1 : collapseSem wSingleFalse (collapseState wSingleFalse) = 1 := by
-      simp [collapseSem]
-    have hneq : collapseState wSingleFalse ≠ collapseState wCoin := by
-      intro heq
-      have hc := congrArg (fun m : Multiset Bool => m.count true) heq
-      rw [count_collapseState, count_collapseState] at hc
-      change (0 : Nat) = 1 at hc
-      omega
-    have hw2 : collapseSem wCoin (collapseState wSingleFalse) = 0 := by
-      simp [collapseSem, hneq]
-    omega
+  refine ⟨fun b => by cases b <;> decide, fun hle => ?_⟩
+  have h := hle (collapseState wSingleFalse)
+  have hneq : collapseState wSingleFalse ≠ collapseState wCoin := fun heq => by
+    have hc := congrArg (fun m : Multiset Bool => m.count true) heq
+    rw [count_collapseState, count_collapseState] at hc
+    exact absurd hc (by decide)
+  simp [collapseSem, hneq] at h
 
 /-- Unstratified recursion through `collapse`: a fixed-point equation
 `w = step (collapseState w)` where `step m` returns `false` if `m = 0` (empty bag)
@@ -1240,20 +756,13 @@ theorem unstratified_collapse_no_fixpoint :
   rintro ⟨w, hw⟩
   by_cases hempty : collapseState w = 0
   · have hwf : w false = 1 := by
-      have := congrFun hw false
-      simpa [unstratifiedCollapseStep, wSingleFalse, hempty] using this.symm
-    have hcount : (collapseState w).count false = 1 := by
-      rw [count_collapseState, hwf]
-    rw [hempty] at hcount
-    simp at hcount
-  · have hw0 : ∀ b, w b = 0 := by
-      intro b
-      have := congrFun hw b
-      simpa [unstratifiedCollapseStep, hempty] using this.symm
-    have hzero : collapseState w = 0 := by
-      ext b
-      rw [count_collapseState, hw0 b, Multiset.count_zero]
-    exact hempty hzero
+      simpa [unstratifiedCollapseStep, wSingleFalse, hempty] using (congrFun hw false).symm
+    have hcount : (collapseState w).count false = 1 := by rw [count_collapseState, hwf]
+    simp [hempty] at hcount
+  · apply hempty
+    ext b
+    have hw0 : w b = 0 := by simpa [unstratifiedCollapseStep, hempty] using (congrFun hw b).symm
+    rw [count_collapseState, hw0, Multiset.count_zero]
 
 /-- Store-definedness web for `n` memoized cells over `A`: each cell slot is either
 `none` (unforced) or `some a` (forced and committed to `a`). -/
@@ -1267,8 +776,7 @@ def definedStratum {n : Nat} {A : Type*} (σ : StoreWeb n A) : Nat :=
 
 theorem definedStratum_le {n : Nat} {A : Type*} (σ : StoreWeb n A) :
     definedStratum σ ≤ n := by
-  unfold definedStratum
-  simpa using Finset.card_le_univ (Finset.univ.filter fun i : Fin n => (σ i).isSome)
+  simpa [definedStratum] using Finset.card_le_univ (Finset.univ.filter fun i : Fin n => (σ i).isSome)
 
 /-- Committing an unforced cell `σ i = none` to `some a` strictly increases
 `definedStratum` by `1`. -/
@@ -1276,17 +784,12 @@ theorem definedStratum_commit_succ {n : Nat} {A : Type*}
     (σ : StoreWeb n A) (i : Fin n) (a : A) (hUnforced : σ i = none) :
     definedStratum (Function.update σ i (some a)) = definedStratum σ + 1 := by
   unfold definedStratum
-  have hmem : i ∉ Finset.univ.filter (fun j : Fin n => (σ j).isSome) := by
-    simp [hUnforced]
+  have hmem : i ∉ Finset.univ.filter (fun j : Fin n => (σ j).isSome) := by simp [hUnforced]
   have hfilter :
       (Finset.univ.filter fun j : Fin n => (Function.update σ i (some a) j).isSome) =
         insert i (Finset.univ.filter fun j : Fin n => (σ j).isSome) := by
     ext j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
-    by_cases hj : j = i
-    · subst hj
-      simp [Function.update]
-    · simp [Function.update, hj]
+    by_cases hj : j = i <;> simp [Function.update, hj]
   rw [hfilter, Finset.card_insert_of_notMem hmem]
 
 /-- Why collapsing only the value projection (forgetting the `NeedWeb` cell state)
@@ -1299,8 +802,7 @@ produce the **exact same** collapsed value multiset `{false, true}` when closed 
 `r₁` produces `{false, true}` (diagonal) whereas `r₂` produces `{false, false, true, true}`! -/
 def rForceOnce : WRel Nat (NeedWeb Bool) Bool := forceNeedRel
 
-def rFreshCoin : WRel Nat (NeedWeb Bool) Bool :=
-  fun u _ => needCounit u
+def rFreshCoin : WRel Nat (NeedWeb Bool) Bool := fun u _ => needCounit u
 
 def seqWithForce (r : WRel Nat (NeedWeb Bool) Bool) :
     WRel Nat (NeedWeb Bool) (Bool × Bool) :=
@@ -1313,15 +815,11 @@ theorem collapse_value_marginal_not_compositional :
       collapseState (bindNeed wCoin rFreshCoin) ∧
     collapseState (bindNeed wCoin (seqWithForce rForceOnce)) ≠
       collapseState (bindNeed wCoin (seqWithForce rFreshCoin)) := by
-  refine ⟨?_, ?_⟩
-  · ext b
-    rw [count_collapseState, count_collapseState]
-    cases b <;> decide
-  · intro heq
-    have hc := congrArg (fun m : Multiset (Bool × Bool) => m.count (false, true)) heq
-    rw [count_collapseState, count_collapseState] at hc
-    revert hc
-    decide
+  refine ⟨by ext b; rw [count_collapseState, count_collapseState]; cases b <;> decide,
+    fun heq => ?_⟩
+  have hc := congrArg (fun m : Multiset (Bool × Bool) => m.count (false, true)) heq
+  rw [count_collapseState, count_collapseState] at hc
+  revert hc; decide
 
 end CollapseStratification
 

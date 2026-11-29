@@ -100,6 +100,11 @@ theorem lamCong_source (sites : Pattern) (depth : ℕ) (value : Pattern) (found 
     applyBindingsScoped sites [("B", value)] depth (.fvar "B") = value := by
   simp [applyBindingsScoped, found, Substitution.liftBVars_zero]
 
+/-- The selected rules are read by the capture convention: `Beta` and `LamCong` declare its declaration. -/
+theorem selectedRules_readsByCapture {selection : Selection} {rule : RewriteRule}
+    (member : rule ∈ (selectedLanguage selection).rewrites) : readsByCapture rule = true := by
+  rcases mem_selectedRules.mp member with ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> decide
+
 /-! ## Sound -/
 
 variable {relEnv : RelationEnv}
@@ -147,7 +152,9 @@ theorem sound (selection : Selection) : ∀ {Γ : Ctx sig} (s : Term sig Γ .ter
       rule_match at matched
   | _, .op .lam (.cons body .nil), _, _, valid => by
     cases valid with
-    | rule found matched premises =>
+    | rule found matched premises reduced =>
+      rw [ruleReduct?_of_readsByCapture (selectedRules_readsByCapture (List.mem_of_getElem? found))] at reduced
+      cases reduced
       rcases mem_selectedRules.mp (List.mem_of_getElem? found) with
         ⟨_, rfl⟩ | ⟨enabled, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩
       · rule_match at matched
@@ -176,7 +183,9 @@ theorem sound (selection : Selection) : ∀ {Γ : Ctx sig} (s : Term sig Γ .ter
       · rule_match at matched
   | _, .op .app (.cons function (.cons argument .nil)), _, _, valid => by
     cases valid with
-    | rule found matched premises =>
+    | rule found matched premises reduced =>
+      rw [ruleReduct?_of_readsByCapture (selectedRules_readsByCapture (List.mem_of_getElem? found))] at reduced
+      cases reduced
       rcases mem_selectedRules.mp (List.mem_of_getElem? found) with
         ⟨enabled, rfl⟩ | ⟨_, rfl⟩ | ⟨enabled, rfl⟩ | ⟨enabled, rfl⟩
       · match function with
@@ -228,7 +237,8 @@ theorem sound (selection : Selection) : ∀ {Γ : Ctx sig} (s : Term sig Γ .ter
 
 /-- A step by a rule with one step premise. -/
 theorem step_of_one_premise {L : LanguageDef} {index : ℕ} {rule : RewriteRule} {source : Pattern} {initial : Bindings}
-    (found : L.rewrites[index]? = some rule) (matched : initial ∈ matchPatternForRule L rule source)
+    (found : L.rewrites[index]? = some rule) (byCapture : readsByCapture rule = true)
+    (matched : initial ∈ matchPatternForRule L rule source)
     {premise : Premise} (single : rule.premises = [premise]) {premiseSource premiseTarget : Pattern}
     (endpoints : stepEndpoints premise = some (premiseSource, premiseTarget)) {witness : Witness} {candidate : Pattern}
     (stepped : StepValid relEnv L
@@ -241,7 +251,7 @@ theorem step_of_one_premise {L : LanguageDef} {index : ℕ} {rule : RewriteRule}
       [.premiseStep witness candidate matchedTarget final] final := by
     rw [single]
     exact .cons (.step endpoints stepped matchedCandidate merged) (.nil _)
-  exact ⟨_, .rule found matched premises⟩
+  exact ⟨_, .rule found matched premises (ruleReduct?_of_readsByCapture byCapture final)⟩
 
 theorem complete (selection : Selection) {Γ : Ctx sig} {source target : Term sig Γ .term}
     (step : SelectedStep selection Γ source target) :
@@ -251,12 +261,13 @@ theorem complete (selection : Selection) {Γ : Ctx sig} {source target : Term si
     obtain ⟨index, found⟩ := List.getElem?_of_mem (mem_selectedRules.mpr (Or.inl ⟨enabled, rfl⟩))
     have valid := StepValid.rule (relEnv := relEnv) found
       (by rw [beta_match _ body argument]; exact List.mem_singleton_self _) (PremisesValid.nil _)
+      (ruleReduct?_of_readsByCapture (by decide) _)
     rw [beta_target body argument] at valid
     exact ⟨_, valid⟩
   | @lamCong Γ enabled source target child stepped =>
     obtain ⟨witness, valid⟩ := stepped
     obtain ⟨index, found⟩ := List.getElem?_of_mem (mem_selectedRules.mpr (Or.inr (Or.inl ⟨enabled, rfl⟩)))
-    have result := step_of_one_premise found (by rw [lamCong_match _ source]; exact List.mem_singleton_self _) rfl rfl
+    have result := step_of_one_premise found (selectedRules_readsByCapture (List.mem_of_getElem? found)) (by rw [lamCong_match _ source]; exact List.mem_singleton_self _) rfl rfl
       (by rule_sites; exact valid) (matchedTarget := [("C", encodeTerm target)])
       (final := [("C", encodeTerm target), ("B", encodeTerm source)]) (by rule_sites) (by rule_sites)
     have rendered : applyBindingsScoped (captureSites lamCongRule) [("C", encodeTerm target), ("B", encodeTerm source)] 0
@@ -269,7 +280,7 @@ theorem complete (selection : Selection) {Γ : Ctx sig} {source target : Term si
     obtain ⟨witness, valid⟩ := stepped
     obtain ⟨index, found⟩ :=
       List.getElem?_of_mem (mem_selectedRules.mpr (Or.inr (Or.inr (Or.inl ⟨enabled, rfl⟩))))
-    have result := step_of_one_premise found (by rw [appCongL_match _ source argument]; exact List.mem_singleton_self _) rfl rfl
+    have result := step_of_one_premise found (selectedRules_readsByCapture (List.mem_of_getElem? found)) (by rw [appCongL_match _ source argument]; exact List.mem_singleton_self _) rfl rfl
       (by rule_sites; exact valid) (matchedTarget := [("G", encodeTerm target)])
       (final := [("G", encodeTerm target), ("A", encodeTerm argument), ("F", encodeTerm source)]) (by rule_sites)
       (by rule_sites)
@@ -284,7 +295,7 @@ theorem complete (selection : Selection) {Γ : Ctx sig} {source target : Term si
     obtain ⟨witness, valid⟩ := stepped
     obtain ⟨index, found⟩ :=
       List.getElem?_of_mem (mem_selectedRules.mpr (Or.inr (Or.inr (Or.inr ⟨enabled, rfl⟩))))
-    have result := step_of_one_premise found (by rw [appCongR_match _ function source]; exact List.mem_singleton_self _) rfl rfl
+    have result := step_of_one_premise found (selectedRules_readsByCapture (List.mem_of_getElem? found)) (by rw [appCongR_match _ function source]; exact List.mem_singleton_self _) rfl rfl
       (by rule_sites; exact valid) (matchedTarget := [("B", encodeTerm target)])
       (final := [("B", encodeTerm target), ("A", encodeTerm source), ("F", encodeTerm function)]) (by rule_sites)
       (by rule_sites)

@@ -11,6 +11,12 @@ import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaLiveOnTheStep
 import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationEntry
 import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationalExecution
 import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
+import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedLiveReplay
+import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedTicketBook
+import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedExecutionExamples
+import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentEquationReplayExamples
+import Mettapedia.Languages.MeTTa.SpaceTheory.HELookupBatchExamples
+import Mettapedia.Languages.MeTTa.HE.KindArgumentCodeExamples
 import Mettapedia.Languages.MeTTa.SpaceTheory.HEArgumentPaths
 import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotPaths
 import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationEntry
@@ -27,6 +33,13 @@ import Mettapedia.Languages.MeTTa.SpaceTheory.NativeRenaming
 import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaImportProtection
 import Mettapedia.Languages.MeTTa.SpaceTheory.EvaluationObservations
 import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaObservationReplacement
+import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEnteredTheory
+import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEnteredSpecialization
+import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnTransform
+import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnTransformExamples
+import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnMachine
+import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnMachineExamples
+import Mettapedia.Languages.MeTTa.SpaceTheory.PublicationAuthorityExamples
 import Mettapedia.Languages.MeTTa.SpaceTheory.HEObservationReplacement
 import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationalReplacement
 import Mettapedia.Languages.MeTTa.SpaceTheory.HECompiledEquationalFrontier

@@ -52,7 +52,7 @@ def toSoundPresentation (presentation : SemanticPresentation) :
 
 /-- Semantic validity of all closed native derivations is inherited from the
 authored primitive-rule preservation theorem. -/
-def soundClone (presentation : SemanticPresentation) :
+theorem soundClone (presentation : SemanticPresentation) :
     SoundClone (derivationClone presentation.object) presentation.Meaning :=
   presentation.toSoundPresentation.soundClone
 

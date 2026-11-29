@@ -9,6 +9,7 @@ import Mettapedia.Logic.LP.RuntimeMaterializeSoundness
 import Mettapedia.Logic.LP.RuntimeUnificationSoundness
 import Mettapedia.Logic.LP.RuntimeQueryConservation
 import Mettapedia.Logic.LP.RuntimeBranchInvariant
+import Mettapedia.Logic.LP.RuntimeScopedCommit
 
 /-!
 # Executable logic-programming runtime

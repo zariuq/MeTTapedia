@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
 import Mettapedia.GSLT.LanguageDef.StructuralInclusion
 import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
 import Mettapedia.GSLT.LanguageDef.TptpFofPrenexLanguageDef
@@ -44,52 +45,40 @@ private def ctor (label category : String)
 
 /-! ## Target constructors -/
 
-def skolemTerms : List GrammarRule := [
-  ctor "tptp-fof-skolem:term-variable" "TptpFofSkolem:Term"
-    [("index", "TptpResolvedFof:Index")],
-  ctor "tptp-fof-skolem:term-original" "TptpFofSkolem:Term"
-    [("function", "TptpFofSymbol:FunctionHead"),
-     ("arguments", "TptpFofSkolem:Terms")],
-  ctor "tptp-fof-skolem:term-generated" "TptpFofSkolem:Term"
-    [("id", "TptpResolvedFof:Index"),
-     ("arguments", "TptpFofSkolem:Terms")],
-  ctor "tptp-fof-skolem:terms-nil" "TptpFofSkolem:Terms" [],
-  ctor "tptp-fof-skolem:terms-cons" "TptpFofSkolem:Terms"
-    [("head", "TptpFofSkolem:Term"), ("tail", "TptpFofSkolem:Terms")],
-  ctor "tptp-fof-skolem:verum" "TptpFofSkolem:Formula" [],
-  ctor "tptp-fof-skolem:falsum" "TptpFofSkolem:Formula" [],
-  ctor "tptp-fof-skolem:positive" "TptpFofSkolem:Formula"
-    [("relation", "TptpFofSymbol:PredicateHead"),
-     ("arguments", "TptpFofSkolem:Terms")],
-  ctor "tptp-fof-skolem:negative" "TptpFofSkolem:Formula"
-    [("relation", "TptpFofSymbol:PredicateHead"),
-     ("arguments", "TptpFofSkolem:Terms")],
-  ctor "tptp-fof-skolem:equal" "TptpFofSkolem:Formula"
-    [("left", "TptpFofSkolem:Term"), ("right", "TptpFofSkolem:Term")],
-  ctor "tptp-fof-skolem:not-equal" "TptpFofSkolem:Formula"
-    [("left", "TptpFofSkolem:Term"), ("right", "TptpFofSkolem:Term")],
-  ctor "tptp-fof-skolem:and" "TptpFofSkolem:Formula"
-    [("left", "TptpFofSkolem:Formula"),
-     ("right", "TptpFofSkolem:Formula")],
-  ctor "tptp-fof-skolem:or" "TptpFofSkolem:Formula"
-    [("left", "TptpFofSkolem:Formula"),
-     ("right", "TptpFofSkolem:Formula")],
-  ctor "tptp-fof-skolem:all" "TptpFofSkolem:Formula"
-    [("body", "TptpFofSkolem:Formula")],
-  ctor "tptp-fof-skolem:introduced-symbol"
-    "TptpFofSkolem:IntroducedSymbol"
-    [("id", "TptpResolvedFof:Index"),
-     ("arity", "TptpResolvedFof:Index")],
-  ctor "tptp-fof-skolem:introduced-nil"
-    "TptpFofSkolem:IntroducedList" [],
-  ctor "tptp-fof-skolem:introduced-cons"
-    "TptpFofSkolem:IntroducedList"
-    [("head", "TptpFofSkolem:IntroducedSymbol"),
-     ("tail", "TptpFofSkolem:IntroducedList")],
-  ctor "tptp-fof-skolem:output" "TptpFofSkolem:Output"
-    [("formula", "TptpFofSkolem:Formula"),
-     ("next", "TptpResolvedFof:Index"),
-     ("introduced", "TptpFofSkolem:IntroducedList")]
+def a (label : String) (arguments : List Pattern := []) : Pattern :=
+  .apply label arguments
+
+declare_base_sort_operators skolemTerms (a, ctor) [
+  termVariable "tptp-fof-skolem:term-variable" "TptpFofSkolem:Term" [(index : "TptpResolvedFof:Index")],
+  termOriginal "tptp-fof-skolem:term-original" "TptpFofSkolem:Term"
+    [(function : "TptpFofSymbol:FunctionHead"), (arguments : "TptpFofSkolem:Terms")],
+  termGenerated "tptp-fof-skolem:term-generated" "TptpFofSkolem:Term"
+    [(id : "TptpResolvedFof:Index"), (arguments : "TptpFofSkolem:Terms")],
+  termsNil "tptp-fof-skolem:terms-nil" "TptpFofSkolem:Terms" [],
+  termsCons "tptp-fof-skolem:terms-cons" "TptpFofSkolem:Terms"
+    [(head : "TptpFofSkolem:Term"), (tail : "TptpFofSkolem:Terms")],
+  verum "tptp-fof-skolem:verum" "TptpFofSkolem:Formula" [],
+  falsum "tptp-fof-skolem:falsum" "TptpFofSkolem:Formula" [],
+  positive "tptp-fof-skolem:positive" "TptpFofSkolem:Formula"
+    [(relation : "TptpFofSymbol:PredicateHead"), (arguments : "TptpFofSkolem:Terms")],
+  negative "tptp-fof-skolem:negative" "TptpFofSkolem:Formula"
+    [(relation : "TptpFofSymbol:PredicateHead"), (arguments : "TptpFofSkolem:Terms")],
+  equal "tptp-fof-skolem:equal" "TptpFofSkolem:Formula"
+    [(left : "TptpFofSkolem:Term"), (right : "TptpFofSkolem:Term")],
+  notEqual "tptp-fof-skolem:not-equal" "TptpFofSkolem:Formula"
+    [(left : "TptpFofSkolem:Term"), (right : "TptpFofSkolem:Term")],
+  and "tptp-fof-skolem:and" "TptpFofSkolem:Formula"
+    [(left : "TptpFofSkolem:Formula"), (right : "TptpFofSkolem:Formula")],
+  or "tptp-fof-skolem:or" "TptpFofSkolem:Formula"
+    [(left : "TptpFofSkolem:Formula"), (right : "TptpFofSkolem:Formula")],
+  all "tptp-fof-skolem:all" "TptpFofSkolem:Formula" [(body : "TptpFofSkolem:Formula")],
+  introducedSymbol "tptp-fof-skolem:introduced-symbol" "TptpFofSkolem:IntroducedSymbol"
+    [(id : "TptpResolvedFof:Index"), (arity : "TptpResolvedFof:Index")],
+  introducedNil "tptp-fof-skolem:introduced-nil" "TptpFofSkolem:IntroducedList" [],
+  introducedCons "tptp-fof-skolem:introduced-cons" "TptpFofSkolem:IntroducedList"
+    [(head : "TptpFofSkolem:IntroducedSymbol"), (tail : "TptpFofSkolem:IntroducedList")],
+  output "tptp-fof-skolem:output" "TptpFofSkolem:Output"
+    [(formula : "TptpFofSkolem:Formula"), (next : "TptpResolvedFof:Index"), (introduced : "TptpFofSkolem:IntroducedList")]
 ]
 
 def language : LanguageDef := {
@@ -288,42 +277,6 @@ theorem theory_no_step (source target : Pattern) :
 
 /-! ## Canonical semantic encoding -/
 
-def a (label : String) (arguments : List Pattern := []) : Pattern :=
-  .apply label arguments
-
-def termVariable (index : Pattern) : Pattern :=
-  a "tptp-fof-skolem:term-variable" [index]
-def termOriginal (function arguments : Pattern) : Pattern :=
-  a "tptp-fof-skolem:term-original" [function, arguments]
-def termGenerated (id arguments : Pattern) : Pattern :=
-  a "tptp-fof-skolem:term-generated" [id, arguments]
-def termsNil : Pattern := a "tptp-fof-skolem:terms-nil"
-def termsCons (head tail : Pattern) : Pattern :=
-  a "tptp-fof-skolem:terms-cons" [head, tail]
-
-def verum : Pattern := a "tptp-fof-skolem:verum"
-def falsum : Pattern := a "tptp-fof-skolem:falsum"
-def positive (relation arguments : Pattern) : Pattern :=
-  a "tptp-fof-skolem:positive" [relation, arguments]
-def negative (relation arguments : Pattern) : Pattern :=
-  a "tptp-fof-skolem:negative" [relation, arguments]
-def equal (left right : Pattern) : Pattern :=
-  a "tptp-fof-skolem:equal" [left, right]
-def notEqual (left right : Pattern) : Pattern :=
-  a "tptp-fof-skolem:not-equal" [left, right]
-def and (left right : Pattern) : Pattern :=
-  a "tptp-fof-skolem:and" [left, right]
-def or (left right : Pattern) : Pattern :=
-  a "tptp-fof-skolem:or" [left, right]
-def all (body : Pattern) : Pattern := a "tptp-fof-skolem:all" [body]
-
-def introducedSymbol (id arity : Pattern) : Pattern :=
-  a "tptp-fof-skolem:introduced-symbol" [id, arity]
-def introducedNil : Pattern := a "tptp-fof-skolem:introduced-nil"
-def introducedCons (head tail : Pattern) : Pattern :=
-  a "tptp-fof-skolem:introduced-cons" [head, tail]
-def output (formula next introduced : Pattern) : Pattern :=
-  a "tptp-fof-skolem:output" [formula, next, introduced]
 
 def encodeTermPatterns : List Pattern -> Pattern
   | [] => termsNil

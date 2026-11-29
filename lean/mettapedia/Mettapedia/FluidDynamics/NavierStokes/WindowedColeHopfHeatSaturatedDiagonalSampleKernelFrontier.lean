@@ -18,6 +18,16 @@ namespace Mettapedia
 namespace FluidDynamics
 namespace NavierStokes
 
+private theorem diagonalSampleKernel_identityAnchors {X : Type*} (p q : ℝ) :
+    (diagonalSampleKernel (X := X) p q).IdentityAnchors := by
+  constructor <;> intro i y <;> simp [diagonalSampleKernel]
+
+private theorem diagonalSampleKernel_coeffSum {X : Type*} (p q : ℝ) :
+    (diagonalSampleKernel (X := X) p q).liveCoeffSum +
+        (diagonalSampleKernel (X := X) p q).seedCoeffSum = p + q := by
+  simp [SeedLiveSampleKernel.liveCoeffSum, SeedLiveSampleKernel.seedCoeffSum,
+    diagonalSampleKernel]
+
 section WindowedColeHopfHeatSaturatedDiagonalSampleKernelFrontier
 
 variable {ι X : Type*}
@@ -47,20 +57,13 @@ theorem WeightedObservable.windowedColeHopfHeatDiagonalSampleKernelInitialSlice_
     L.windowedColeHopfHeatSaturatedInitialSlice
       (ι := ι) (X := X)
       selector a c ν hc hν curlFrame curlBound curlBound_nonneg hcurl x := by
-  have hK : (diagonalSampleKernel (X := X) p q).IdentityAnchors := by
-    constructor <;> intro i y <;> simp [diagonalSampleKernel]
-  have hcoeffK :
-      (diagonalSampleKernel (X := X) p q).liveCoeffSum +
-          (diagonalSampleKernel (X := X) p q).seedCoeffSum =
-        a / (1 + r) := by
-    simpa [SeedLiveSampleKernel.liveCoeffSum, SeedLiveSampleKernel.seedCoeffSum,
-      diagonalSampleKernel, add_comm] using hcoeff
   exact
     L.windowedColeHopfHeatIdentitySampleKernelInitialSlice_eq_saturatedInitialSlice_of_constantMagnitude
       (ι := ι) (X := X)
       selector (diagonalSampleKernel (X := X) p q) a r c ν hc hν
       curlFrame curlBound curlBound_nonneg hcurl x
-      hK hcoeffK habs
+      (diagonalSampleKernel_identityAnchors (X := X) p q)
+      ((diagonalSampleKernel_coeffSum (X := X) p q).trans hcoeff) habs
 
 theorem WeightedObservable.windowedColeHopfHeatDiagonalSampleKernelInitialSlice_eq_saturatedInitialSlice_of_constantMagnitude_of_componentwise_abs_le
     (L : WeightedObservable)
@@ -88,20 +91,13 @@ theorem WeightedObservable.windowedColeHopfHeatDiagonalSampleKernelInitialSlice_
       (ι := ι) (X := X)
       selector a c ν hc hν
       curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x := by
-  have hK : (diagonalSampleKernel (X := X) p q).IdentityAnchors := by
-    constructor <;> intro i y <;> simp [diagonalSampleKernel]
-  have hcoeffK :
-      (diagonalSampleKernel (X := X) p q).liveCoeffSum +
-          (diagonalSampleKernel (X := X) p q).seedCoeffSum =
-        a / (1 + r) := by
-    simpa [SeedLiveSampleKernel.liveCoeffSum, SeedLiveSampleKernel.seedCoeffSum,
-      diagonalSampleKernel, add_comm] using hcoeff
   exact
     L.windowedColeHopfHeatIdentitySampleKernelInitialSlice_eq_saturatedInitialSlice_of_constantMagnitude_of_componentwise_abs_le
       (ι := ι) (X := X)
       selector (diagonalSampleKernel (X := X) p q) a r c ν hc hν
       curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x
-      hK hcoeffK habs
+      (diagonalSampleKernel_identityAnchors (X := X) p q)
+      ((diagonalSampleKernel_coeffSum (X := X) p q).trans hcoeff) habs
 
 theorem WeightedObservable.windowedColeHopfHeatDiagonalSampleKernelCandidate_eq_saturatedCandidate_of_stationary_constantMagnitude
     (L : WeightedObservable)
@@ -131,20 +127,13 @@ theorem WeightedObservable.windowedColeHopfHeatDiagonalSampleKernelCandidate_eq_
     L.windowedColeHopfHeatSaturatedCandidate
       (ι := ι) (X := X)
       selector a c ν hc hν curlFrame curlBound curlBound_nonneg hcurl x := by
-  have hK : (diagonalSampleKernel (X := X) p q).IdentityAnchors := by
-    constructor <;> intro i y <;> simp [diagonalSampleKernel]
-  have hcoeffK :
-      (diagonalSampleKernel (X := X) p q).liveCoeffSum +
-          (diagonalSampleKernel (X := X) p q).seedCoeffSum =
-        a / (1 + r) := by
-    simpa [SeedLiveSampleKernel.liveCoeffSum, SeedLiveSampleKernel.seedCoeffSum,
-      diagonalSampleKernel, add_comm] using hcoeff
   exact
     L.windowedColeHopfHeatIdentitySampleKernelCandidate_eq_saturatedCandidate_of_stationary_constantMagnitude
       (ι := ι) (X := X)
       selector (diagonalSampleKernel (X := X) p q) a r c ν hc hν
       curlFrame curlBound curlBound_nonneg hcurl x
-      hK hcoeffK hstat habs
+      (diagonalSampleKernel_identityAnchors (X := X) p q)
+      ((diagonalSampleKernel_coeffSum (X := X) p q).trans hcoeff) hstat habs
 
 theorem WeightedObservable.windowedColeHopfHeatDiagonalSampleKernelCandidate_eq_saturatedCandidate_of_stationary_constantMagnitude_of_componentwise_abs_le
     (L : WeightedObservable)
@@ -177,20 +166,13 @@ theorem WeightedObservable.windowedColeHopfHeatDiagonalSampleKernelCandidate_eq_
       (ι := ι) (X := X)
       selector a c ν hc hν
       curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x := by
-  have hK : (diagonalSampleKernel (X := X) p q).IdentityAnchors := by
-    constructor <;> intro i y <;> simp [diagonalSampleKernel]
-  have hcoeffK :
-      (diagonalSampleKernel (X := X) p q).liveCoeffSum +
-          (diagonalSampleKernel (X := X) p q).seedCoeffSum =
-        a / (1 + r) := by
-    simpa [SeedLiveSampleKernel.liveCoeffSum, SeedLiveSampleKernel.seedCoeffSum,
-      diagonalSampleKernel, add_comm] using hcoeff
   exact
     L.windowedColeHopfHeatIdentitySampleKernelCandidate_eq_saturatedCandidate_of_stationary_constantMagnitude_of_componentwise_abs_le
       (ι := ι) (X := X)
       selector (diagonalSampleKernel (X := X) p q) a r c ν hc hν
       curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x
-      hK hcoeffK hstat habs
+      (diagonalSampleKernel_identityAnchors (X := X) p q)
+      ((diagonalSampleKernel_coeffSum (X := X) p q).trans hcoeff) hstat habs
 
 theorem WeightedObservable.windowedColeHopfHeat_realizes_saturated_pressure_seeded_clause_via_diagonalSampleKernel_of_constantMagnitude
     (L : WeightedObservable)
@@ -215,20 +197,13 @@ theorem WeightedObservable.windowedColeHopfHeat_realizes_saturated_pressure_seed
         (L.windowedColeHopfHeatSaturatedInitialSlice
           (ι := ι) (X := X)
           selector a c ν hc hν curlFrame curlBound curlBound_nonneg hcurl x)) := by
-  have hK : (diagonalSampleKernel (X := X) p q).IdentityAnchors := by
-    constructor <;> intro i y <;> simp [diagonalSampleKernel]
-  have hcoeffK :
-      (diagonalSampleKernel (X := X) p q).liveCoeffSum +
-          (diagonalSampleKernel (X := X) p q).seedCoeffSum =
-        a / (1 + r) := by
-    simpa [SeedLiveSampleKernel.liveCoeffSum, SeedLiveSampleKernel.seedCoeffSum,
-      diagonalSampleKernel, add_comm] using hcoeff
   exact
     L.windowedColeHopfHeat_realizes_saturated_pressure_seeded_clause_via_identitySampleKernel_of_constantMagnitude
       (ι := ι) (X := X)
       selector (diagonalSampleKernel (X := X) p q) a r c ν hc hν
       curlFrame curlBound curlBound_nonneg hcurl x
-      hK hcoeffK habs
+      (diagonalSampleKernel_identityAnchors (X := X) p q)
+      ((diagonalSampleKernel_coeffSum (X := X) p q).trans hcoeff) habs
 
 theorem WeightedObservable.windowedColeHopfHeat_realizes_saturated_pressure_seeded_clause_via_diagonalSampleKernel_of_constantMagnitude_of_componentwise_abs_le
     (L : WeightedObservable)
@@ -255,20 +230,13 @@ theorem WeightedObservable.windowedColeHopfHeat_realizes_saturated_pressure_seed
           (ι := ι) (X := X)
           selector a c ν hc hν
           curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x)) := by
-  have hK : (diagonalSampleKernel (X := X) p q).IdentityAnchors := by
-    constructor <;> intro i y <;> simp [diagonalSampleKernel]
-  have hcoeffK :
-      (diagonalSampleKernel (X := X) p q).liveCoeffSum +
-          (diagonalSampleKernel (X := X) p q).seedCoeffSum =
-        a / (1 + r) := by
-    simpa [SeedLiveSampleKernel.liveCoeffSum, SeedLiveSampleKernel.seedCoeffSum,
-      diagonalSampleKernel, add_comm] using hcoeff
   exact
     L.windowedColeHopfHeat_realizes_saturated_pressure_seeded_clause_via_identitySampleKernel_of_constantMagnitude_of_componentwise_abs_le
       (ι := ι) (X := X)
       selector (diagonalSampleKernel (X := X) p q) a r c ν hc hν
       curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x
-      hK hcoeffK habs
+      (diagonalSampleKernel_identityAnchors (X := X) p q)
+      ((diagonalSampleKernel_coeffSum (X := X) p q).trans hcoeff) habs
 
 theorem WeightedObservable.exists_windowedColeHopfHeatSaturatedDiagonalSampleKernelBridge_of_stationary_constantMagnitude
     (L : WeightedObservable)
@@ -309,20 +277,13 @@ theorem WeightedObservable.exists_windowedColeHopfHeatSaturatedDiagonalSampleKer
           L.windowedColeHopfHeatSaturatedCandidate
             (ι := ι) (X := X)
             selector a c ν hc hν curlFrame curlBound curlBound_nonneg hcurl x := by
-  have hK : (diagonalSampleKernel (X := X) p q).IdentityAnchors := by
-    constructor <;> intro i y <;> simp [diagonalSampleKernel]
-  have hcoeffK :
-      (diagonalSampleKernel (X := X) p q).liveCoeffSum +
-          (diagonalSampleKernel (X := X) p q).seedCoeffSum =
-        a / (1 + r) := by
-    simpa [SeedLiveSampleKernel.liveCoeffSum, SeedLiveSampleKernel.seedCoeffSum,
-      diagonalSampleKernel, add_comm] using hcoeff
   exact
     L.exists_windowedColeHopfHeatSaturatedIdentitySampleKernelBridge_of_stationary_constantMagnitude
       (ι := ι) (X := X)
       selector (diagonalSampleKernel (X := X) p q) a r c ν hc hν
       curlFrame curlBound curlBound_nonneg hcurl x
-      hK hcoeffK hstat habs
+      (diagonalSampleKernel_identityAnchors (X := X) p q)
+      ((diagonalSampleKernel_coeffSum (X := X) p q).trans hcoeff) hstat habs
 
 theorem WeightedObservable.exists_windowedColeHopfHeatSaturatedDiagonalSampleKernelBridge_of_stationary_constantMagnitude_of_componentwise_abs_le
     (L : WeightedObservable)
@@ -367,20 +328,13 @@ theorem WeightedObservable.exists_windowedColeHopfHeatSaturatedDiagonalSampleKer
             (ι := ι) (X := X)
             selector a c ν hc hν
             curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x := by
-  have hK : (diagonalSampleKernel (X := X) p q).IdentityAnchors := by
-    constructor <;> intro i y <;> simp [diagonalSampleKernel]
-  have hcoeffK :
-      (diagonalSampleKernel (X := X) p q).liveCoeffSum +
-          (diagonalSampleKernel (X := X) p q).seedCoeffSum =
-        a / (1 + r) := by
-    simpa [SeedLiveSampleKernel.liveCoeffSum, SeedLiveSampleKernel.seedCoeffSum,
-      diagonalSampleKernel, add_comm] using hcoeff
   exact
     L.exists_windowedColeHopfHeatSaturatedIdentitySampleKernelBridge_of_stationary_constantMagnitude_of_componentwise_abs_le
       (ι := ι) (X := X)
       selector (diagonalSampleKernel (X := X) p q) a r c ν hc hν
       curlFrame curlComponentBound hcurlComponentBound_nonneg hcurl x
-      hK hcoeffK hstat habs
+      (diagonalSampleKernel_identityAnchors (X := X) p q)
+      ((diagonalSampleKernel_coeffSum (X := X) p q).trans hcoeff) hstat habs
 
 end WindowedColeHopfHeatSaturatedDiagonalSampleKernelFrontier
 

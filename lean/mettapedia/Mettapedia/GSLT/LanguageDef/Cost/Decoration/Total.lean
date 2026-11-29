@@ -21,8 +21,8 @@ retaining the complete computational decoration.
 
 namespace Mettapedia.GSLT.LanguageDef
 
-open CategoryTheory
-open scoped CategoryTheory
+open _root_.Mettapedia.CategoryTheory
+open scoped _root_.Mettapedia.CategoryTheory
 
 namespace CostElaborationBase
 
@@ -97,9 +97,6 @@ instance pushforwardLift_isStronglyCocartesian
     infer_instance
   universal_property' := by
     intro destination next composite compositeLift
-    letI : projection.IsHomLift
-        (CategoryTheory.CategoryStruct.comp morphism next) composite :=
-      compositeLift
     have baseEquality :
         CategoryTheory.CategoryStruct.comp morphism next = composite.val :=
       @CategoryTheory.IsHomLift.eq_of_isHomLift _ _ _ _
@@ -125,7 +122,6 @@ instance pushforwardLift_isStronglyCocartesian
       exact baseEquality
     refine ⟨factor, ⟨factorLift, factorization⟩, ?_⟩
     intro other properties
-    letI : projection.IsHomLift next other := properties.1
     have otherBase : next = projection.map other :=
       @CategoryTheory.IsHomLift.eq_of_isHomLift _ _ _ _
         projection (pushforwardObject object morphism) destination next other

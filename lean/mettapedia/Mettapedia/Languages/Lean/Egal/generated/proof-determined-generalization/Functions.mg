@@ -3,33 +3,25 @@
     theorems proved from them.  Do not edit. **)
 
 (** Projection: Prod.fst, field 0 of Prod. **)
-Definition Lean_Prod_fst : set -> set -> set -> set := fun a0 a1 s => Lean_Prod_rec a0 a1 (fun y0 :e a0 => (fun y1 :e a1 => y0)) s.
+Definition Lean_Prod_fst : set -> set -> set -> set := fun a0 a1 s => Lean_RecordField 0 s.
 Theorem Lean_Prod_fst_In : forall a0 a1, forall s :e (Lean_Prod a0 a1), Lean_Prod_fst a0 a1 s :e a0.
 let a0 a1. let s. assume Hs: s :e (Lean_Prod a0 a1).
-exact Lean_Prod_rec_type a0 a1 (fun _ => a0) (fun y0 :e a0 => (fun y1 :e a1 => y0)) (lam_Pi a0 (fun y0 => (Pi_ y1 :e a1, a0)) (fun y0 => (fun y1 :e a1 => y0)) (fun y0 Hy0 => (lam_Pi a1 (fun y1 => a0)
-    (fun y1 => y0) (fun y1 Hy1 => Hy0)))) s Hs.
+exact Lean_Prod_field0_typed a0 a1 s Hs.
 Qed.
 Theorem Lean_Prod_fst_mk : forall a0 a1, forall y0 :e a0, forall y1 :e a1, Lean_Prod_fst a0 a1 (Lean_Prod_mk_node a0 a1 y0 y1) = y0.
-let a0 a1. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e a1. prove Lean_Prod_rec a0 a1 (fun y0 :e a0 => (fun y1 :e a1 => y0)) (Lean_Prod_mk_node a0 a1 y0 y1) = y0.
-rewrite Lean_Prod_iota0 a0 a1 (fun y0 :e a0 => (fun y1 :e a1 => y0)) y0 Hy0 y1 Hy1.
-rewrite beta a0 (fun y0 => (fun y1 :e a1 => y0)) y0 Hy0.
-rewrite beta a1 (fun y1 => y0) y1 Hy1.
-reflexivity.
+let a0 a1. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e a1. prove (proj1 (Lean_Prod_mk_node a0 a1 y0 y1)) 0 = y0.
+exact Lean_Prod_mk_field0 a0 a1 y0 y1.
 Qed.
 
 (** Projection: Prod.snd, field 1 of Prod. **)
-Definition Lean_Prod_snd : set -> set -> set -> set := fun a0 a1 s => Lean_Prod_rec a0 a1 (fun y0 :e a0 => (fun y1 :e a1 => y1)) s.
+Definition Lean_Prod_snd : set -> set -> set -> set := fun a0 a1 s => Lean_RecordField 1 s.
 Theorem Lean_Prod_snd_In : forall a0 a1, forall s :e (Lean_Prod a0 a1), Lean_Prod_snd a0 a1 s :e a1.
 let a0 a1. let s. assume Hs: s :e (Lean_Prod a0 a1).
-exact Lean_Prod_rec_type a0 a1 (fun _ => a1) (fun y0 :e a0 => (fun y1 :e a1 => y1)) (lam_Pi a0 (fun y0 => (Pi_ y1 :e a1, a1)) (fun y0 => (fun y1 :e a1 => y1)) (fun y0 Hy0 => (lam_Pi a1 (fun y1 => a1)
-    (fun y1 => y1) (fun y1 Hy1 => Hy1)))) s Hs.
+exact Lean_Prod_field1_typed a0 a1 s Hs.
 Qed.
 Theorem Lean_Prod_snd_mk : forall a0 a1, forall y0 :e a0, forall y1 :e a1, Lean_Prod_snd a0 a1 (Lean_Prod_mk_node a0 a1 y0 y1) = y1.
-let a0 a1. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e a1. prove Lean_Prod_rec a0 a1 (fun y0 :e a0 => (fun y1 :e a1 => y1)) (Lean_Prod_mk_node a0 a1 y0 y1) = y1.
-rewrite Lean_Prod_iota0 a0 a1 (fun y0 :e a0 => (fun y1 :e a1 => y1)) y0 Hy0 y1 Hy1.
-rewrite beta a0 (fun y0 => (fun y1 :e a1 => y1)) y0 Hy0.
-rewrite beta a1 (fun y1 => y1) y1 Hy1.
-reflexivity.
+let a0 a1. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e a1. prove (proj1 (Lean_Prod_mk_node a0 a1 y0 y1)) 1 = y1.
+exact Lean_Prod_mk_field1 a0 a1 y0 y1.
 Qed.
 
 (** Eq.rec: Eq is a proposition with one constructor that may eliminate into any sort; with proofs

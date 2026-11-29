@@ -2907,7 +2907,7 @@ theorem canonical_transitive_primitive_reference_with_bindings (relEnv : Engine.
     {trace : List EquationalScopedReceipts.Event} {captured : Assignment}
     (declared : language.rewrites[index]? = some authored)
     (left : authored.left = actualRule.left) (right : authored.right = actualRule.right)
-    (empty : authored.premises = [])
+    (empty : authored.premises = []) (byCapture : ReferenceStep.readsByCapture authored = true)
     (matched : RecursiveCollectionHandoff.canonicalMatchingInterpretation.Matches
       ⟨actualRule, actualSpec, 0, .left, [], 0, [], actualRule.left, source⟩ trace captured)
     (roots : RootValues 0 captured)
@@ -2937,6 +2937,7 @@ theorem canonical_transitive_primitive_reference_with_bindings (relEnv : Engine.
   · simpa only [ReflectiveCanonical.matchPatternForRule_eq_syntactic, left] using rawMatched
   · rw [empty]
     exact .nil bindings
+  · exact ReferenceStep.ruleReduct?_of_readsByCapture byCapture bindings
 
 /-- The original source-step soundness interface remains the projection
 of the same primitive construction with binding readback. -/
@@ -2945,7 +2946,7 @@ theorem canonical_transitive_primitive_reference (relEnv : Engine.RelationEnv) (
     {trace : List EquationalScopedReceipts.Event} {captured : Assignment}
     (declared : language.rewrites[index]? = some authored)
     (left : authored.left = actualRule.left) (right : authored.right = actualRule.right)
-    (empty : authored.premises = [])
+    (empty : authored.premises = []) (byCapture : ReferenceStep.readsByCapture authored = true)
     (matched : RecursiveCollectionHandoff.canonicalMatchingInterpretation.Matches
       ⟨actualRule, actualSpec, 0, .left, [], 0, [], actualRule.left, source⟩ trace captured)
     (roots : RootValues 0 captured)
@@ -2955,7 +2956,7 @@ theorem canonical_transitive_primitive_reference (relEnv : Engine.RelationEnv) (
       ReferenceStep.StepValid relEnv language presented (.rule index bindings []) target := by
   obtain ⟨presented, bindings, same, step, _⟩ :=
     canonical_transitive_primitive_reference_with_bindings relEnv language operation
-      declared left right empty matched roots reduced
+      declared left right empty byCapture matched roots reduced
   exact ⟨presented, bindings, same, step⟩
 
 /-- The original source declaration, including its authored metadata. -/
@@ -2968,6 +2969,7 @@ private theorem two_route_reference_metadata :
       transitiveAuthoredRule.left = actualRule.left ∧
       transitiveAuthoredRule.right = actualRule.right ∧
       transitiveAuthoredRule.premises = [] ∧
+      ReferenceStep.readsByCapture transitiveAuthoredRule = true ∧
       checkZeroDependencies actualSpec = true := by cbv
 
 /-- Actual canonical interpreted root firings of the finite graph consumer
@@ -2980,7 +2982,7 @@ theorem canonical_two_route_root_source_modulo (relEnv : Engine.RelationEnv)
       (GeneralPlanEnvironment.environment twoRoutePlan) [] (.base "Graph") source index trace
       captured completed history target) :
     ReferenceStep.StepModulo relEnv twoRouteLanguage source target := by
-  obtain ⟨rows, actualSpecified, sourceDeclared, sourceLeft, sourceRight, sourceEmpty, zero⟩ :=
+  obtain ⟨rows, actualSpecified, sourceDeclared, sourceLeft, sourceRight, sourceEmpty, sourceByCapture, zero⟩ :=
     two_route_reference_metadata
   cases fired with
   | @fire _ _ _ _ index rule spec trace captured completed history declared specified
@@ -2997,7 +2999,7 @@ theorem canonical_two_route_root_source_modulo (relEnv : Engine.RelationEnv)
       rw [transitive_premises_nil] at premises
       cases premises
       obtain ⟨presented, bindings, same, step⟩ := canonical_transitive_primitive_reference
-        relEnv twoRouteLanguage _ sourceDeclared sourceLeft sourceRight sourceEmpty matched
+        relEnv twoRouteLanguage _ sourceDeclared sourceLeft sourceRight sourceEmpty sourceByCapture matched
         (captureTyped.rootValues zero) reduced
       have typed : OpenPatternWellSorted twoRouteLanguage FreeTypeContext.empty [] (.base "Graph") source := by
         exact (GeneralPlanEnvironment.typing_iff twoRoutePlan [] (.base "Graph") source).mp sorted
@@ -3128,6 +3130,7 @@ private theorem canonicalSelfLoop_finished (trace : List EquationalScopedReceipt
     GeneralRuleJobs.finishWith? DynamicProvider.empty twoRoutePlan [] (.base "Graph") canonicalSelfLoopJob
       trace selfLoopCaptured selfLoopCaptured [] = some (canonicalSelfLoopReceipt trace) := by cbv
 
+set_option maxHeartbeats 400000 in
 /-- The singleton-cycle control uses an actual ordinary duplicate presentation,
 normalizes that match, and earns the canonical receipt through the real finisher. -/
 theorem canonical_selfLoop_receipt_valid :

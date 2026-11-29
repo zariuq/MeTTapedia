@@ -96,15 +96,17 @@ theorem matching_bindings_sorted (prepared : Prepared) (ambient declarations : M
     (distinct : (declarations.map Prod.fst).Nodup)
     (bound : ∀ name sort, (name, sort) ∈ declarations → name ∈ left.variables)
     (typed : Maude.TypedValuation prepared.source.signature ambient declarations assignment) :
-    EquationSemantics.SortedBindingsIn prepared.language (freeContext ambient)
+    EquationSemantics.SortedBindings prepared.language (freeContext ambient) []
+      EquationSemantics.BinderScope.empty
       (declarations.map fun entry => (entry.1, TypeExpr.base entry.2)) bindings := by
   intro name type member
   obtain ⟨⟨key, sort⟩, sourceMember, same⟩ := List.mem_map.mp member
   cases same
   have occurs := bound key sort sourceMember
   rw [compatible_assignment_apply compatible occurs ((domain key).mpr occurs)]
-  exact ⟨encode_object _, (prepared_typing_iff prepared ambient (assignment key) sort).mpr
-    (typed key sort (context_lookup_of_mem distinct sourceMember))⟩
+  have valueTyped := (prepared_typing_iff prepared ambient (assignment key) sort).mpr
+    (typed key sort (context_lookup_of_mem distinct sourceMember))
+  exact ⟨valueTyped, encode_canonical _, encode_object _, valueTyped.isWellScopedAt⟩
 
 theorem usedContext_bound {row : Maude.Row} (bound : row.inputsBound = true)
     {name sort : String} (member : (name, sort) ∈ row.usedContext) : name ∈ row.left.variables := by

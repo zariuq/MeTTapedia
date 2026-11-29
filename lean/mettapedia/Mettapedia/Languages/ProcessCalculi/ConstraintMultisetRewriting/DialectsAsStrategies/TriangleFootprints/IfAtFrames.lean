@@ -1,3 +1,4 @@
+import Mettapedia.Languages.MeTTa.HE.Spec.ScopedArgumentPlans
 import Mettapedia.Languages.MeTTa.HE.Spec.CompletedInvocation
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TriangleFootprints.IfBagsFinishes
 
@@ -134,37 +135,13 @@ theorem branch_checks_at {atoms : List Atom} (b : Bool) {y n Ty Tn : Atom}
       (rawTypeLookupRel (Space.ofList atoms)) policy (callOf b y n) Atom.undefinedType signature
       frame frames errors) :
     ∃ after, frames = [after] ∧ after.bindings = frame.bindings := by
-  have projections := if_projections functionType
-  cases checks with
-  | wrongArity shaped arity =>
-      simp only [callOf, app, Atom.expression.injEq, List.cons.injEq] at shaped
-      obtain ⟨_, rfl⟩ := shaped
-      rw [projections.1] at arity
-      exact absurd rfl arity
-  | checked shaped arguments returned =>
-      simp only [callOf, app, Atom.expression.injEq, List.cons.injEq] at shaped
-      obtain ⟨_, rfl⟩ := shaped
-      rw [projections.1] at arguments
-      obtain ⟨f1, same1, rest1⟩ := accepted_step (bool_types_in _ b) (fun _ matched =>
-        bool_match_output matched) (bool_accepts _) arguments
-      obtain ⟨f2, same2, rest2⟩ := accepted_step typesY (fun _ matched =>
-        Mettapedia.Languages.MeTTa.HE.Spec.Type.TypeMatchRel.wildcard_output matched
-          (Or.inr (Or.inl rfl))) (atom_demand_accepts _ _) rest1
-      obtain ⟨f3, same3, rest3⟩ := accepted_step typesN (fun _ matched =>
-        Mettapedia.Languages.MeTTa.HE.Spec.Type.TypeMatchRel.wildcard_output matched
-          (Or.inr (Or.inl rfl))) (atom_demand_accepts _ _) rest2
-      cases rest3
-      obtain ⟨returnCheck, rest', returnChecked, nilReturn, rfl⟩ :=
-        List.forall₂_cons_left_iff.mp returned
-      obtain rfl := List.forall₂_nil_left_iff.mp nilReturn
-      cases returnChecked with
-      | accepted renewed =>
-          refine ⟨_, rfl, ?_⟩
-          rw [Mettapedia.Languages.MeTTa.HE.Spec.Type.TypeMatchRel.wildcard_output renewed.source
-            (Or.inl rfl), same3, same2, same1]
-      | rejected rejectedAll =>
-          obtain ⟨output, matched⟩ := undefined_accepts (policy := policy) _ f3
-          exact (rejectedAll output matched).elim
+  let test : Completed.NeutralArgument Completed.rawLookup (Space.ofList atoms)
+      (.grounded (.bool b)) (sym "Bool") (sym "Bool") :=
+    ⟨Completed.raw_lookup_singleton (bool_types_in _ b), bool_matches, bool_match_output⟩
+  let plan := raw_if_arguments test typesY typesN
+  have admitted := (if_projections functionType).1.symm ▸ plan
+  obtain ⟨after, shape, bindings, _, _⟩ := admitted.application_readout (scope := []) (.inl rfl) checks
+  exact ⟨after, shape, bindings⟩
 
 /-- **Every admission of `(if b y n)` at any frame selects `if`'s arrow with one activation keeping
 the frame's bindings.** -/
@@ -179,22 +156,8 @@ theorem branch_selection_at {atoms : List Atom} (program : IfProgram atoms) (b :
   obtain ⟨candidates, queried, scanned⟩ := chosenRel
   have same := StorageTypesRel.unique
     (show StorageTypesRel (Space.ofList atoms) (.symbol "if") candidates from queried) program.types
-  cases scanned with
-  | nil => cases same
-  | nonFunction notArrow _ =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨rfl, rfl⟩ := same
-      exact absurd ⟨_, _, ifPolicy.isFunction⟩ notArrow
-  | selected checks nonempty =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨functionType, rfl⟩ := same
-      obtain ⟨after, rfl, bindings⟩ := branch_checks_at b typesY typesN functionType checks
-      exact ⟨_, after, functionType, bindings, rfl⟩
-  | rejected checks rest =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨functionType, rfl⟩ := same
-      obtain ⟨after, impossible, _⟩ := branch_checks_at b typesY typesN functionType checks
-      cases impossible
+  subst candidates
+  exact scanned.singleton_selected ⟨_, _, ifPolicy.isFunction⟩ (branch_checks_at b typesY typesN)
 
 /-- **HE's admission of `(if b y n)` at any frame selects `if`'s arrow.** -/
 theorem branch_selection_succeeds_at (policy : Policy) {atoms : List Atom}
@@ -250,41 +213,13 @@ theorem fine_branch_function_gen {atoms : List Atom} (program : IfProgram atoms)
   refine fine_data_cast (DataAtom.grounded (.bool b)) (bool_cast_entry b) (bool_types_in _ b)
     (keeping_renewal (bool_matches _)) (bool_accepts _) ?_
   intro fr1
-  apply fine_arguments_frame
-  refine fine_argumentBranches_continue ?_ ?_
+  refine fine_arguments_frame_singleton_closed [y, n] ?_ ?_ ?_
+  · simpa [List.forall_mem_cons] using And.intro closedY closedN
   · rintro ⟨stopped, _⟩
     exact (DataAtom.grounded (.bool b)).not_stopped (by simpa using stopped)
-  apply fine_argumentsCons
-  refine fine_deliver_closed closedY ?_
-  apply fine_arguments_frame
-  refine fine_argumentBranches_continue ?_ ?_
-  · rintro ⟨_, different⟩
-    exact different rfl
-  apply fine_argumentsCons
-  refine fine_deliver_closed closedN ?_
-  apply fine_arguments_frame
-  refine fine_argumentBranches_continue ?_ ?_
-  · rintro ⟨_, different⟩
-    exact different rfl
-  apply fine_argumentsNil
-  apply fine_argumentTail
-  apply fine_append
-  apply fine_argumentBranches_nil
-  apply fine_prepend
-  apply fine_argumentTail
-  apply fine_append
-  apply fine_argumentBranches_nil
-  apply fine_prepend
-  apply fine_argumentTail
-  apply fine_append
-  apply fine_argumentBranches_nil
-  apply fine_prepend
-  apply fine_functionAssemble
-  apply fine_append
-  apply fine_functionBranches_nil
-  apply fine_prepend
+  apply fine_functionAssemble_last
   apply cont
-  simp [Completed.functionAssemble, Completed.argumentPrepend, Entry.Value.erase,
+  simp [Completed.functionAssemble, Entry.Value.erase,
     Entry.Value.erase_ofAtom, callOf, app]
 
 /-! ## Every run at a frame -/
@@ -408,9 +343,7 @@ theorem branch_runs_at (notHost : ¬ dispatch.executable (.symbol "if")) (policy
           apply fine_append
           apply fine_calls_nil
           apply fine_prepend
-          apply fine_append
-          apply fine_invocations_nil
-          apply fine_prepend
+          apply fine_append_invocations_last
           refine fine_publish (clean _ (by simpa using eraseQ)) ?_
           apply cont
           rw [publish_erase]
@@ -493,46 +426,32 @@ theorem branch_source_at {atoms : List Atom} (program : IfProgram atoms) {b : Bo
                 (Completed.ArgumentBranchesRel.singleton_continuing_iff (fun stop =>
                   (DataAtom.grounded (.bool b)).not_stopped (by
                     simpa only [Entry.Value.erase_ofAtom] using stop.1))).mp conditionBranches
-              cases yesArguments with
-              | cons yesRel yesBranches =>
-                  have yesDelivered := atom_demand_source yesRel
-                  subst yesDelivered
-                  rw [readY] at yesBranches
-                  obtain ⟨_, noArguments, rfl⟩ :=
-                    yesBranches.continuing_singleton (fun stop => stop.2 rfl)
-                  cases noArguments with
-                  | cons noRel noBranches =>
-                      have noDelivered := atom_demand_source noRel
-                      subst noDelivered
-                      rw [readN] at noBranches
-                      obtain ⟨_, packets, rfl⟩ :=
-                        noBranches.continuing_singleton (fun stop => stop.2 rfl)
-                      cases packets
-                      rw [returnType] at calls
-                      simp only [List.map_cons, List.map_nil,
-                        Completed.argumentPrepend_packet] at calls
-                      cases calls with
-                      | cons callRel restCalls =>
-                          cases restCalls
-                          have assembled : ∀ frame : Frame,
-                              (Completed.functionAssemble
-                                (Entry.Value.ofAtom (.symbol "if"))
-                                (Entry.Value.argumentPacket
-                                  [Entry.Value.ofAtom (.grounded (.bool b)),
-                                    Entry.Value.ofAtom y,
-                                    Entry.Value.ofAtom n], frame)).1.erase =
-                                callOf b y n := fun frame => by
-                            simp [Completed.functionAssemble, Entry.Value.erase,
-                              Entry.Value.erase_ofAtom, callOf, app]
-                          have answered := branch_call_source program branches
-                            (assembled _) callRel
-                          exact publish_answers
-                            (by simp only [List.append_nil]; exact answered)
-                            (fun a member => by
-                              rw [List.mem_singleton] at member
-                              subst member
-                              exact answerable_of_data branches.takenData)
-                            priority
+              rw [AtomDemands.argumentsRel_pair_fixed yesArguments (readY _) (readN _)] at calls
+              rw [returnType] at calls
+              simp only [List.map_cons, List.map_nil,
+                Completed.argumentPrepend_packet] at calls
+              cases calls with
+              | cons callRel restCalls =>
+                  cases restCalls
+                  have assembled : ∀ frame : Frame,
+                      (Completed.functionAssemble
+                        (Entry.Value.ofAtom (.symbol "if"))
+                        (Entry.Value.argumentPacket
+                          [Entry.Value.ofAtom (.grounded (.bool b)),
+                            Entry.Value.ofAtom y,
+                            Entry.Value.ofAtom n], frame)).1.erase =
+                        callOf b y n := fun frame => by
+                    simp [Completed.functionAssemble, Entry.Value.erase,
+                      Entry.Value.erase_ofAtom, callOf, app]
+                  have answered := branch_call_source program branches
+                    (assembled _) callRel
+                  exact publish_answers
+                    (by simp only [List.append_nil]; exact answered)
+                    (fun a member => by
+                      rw [List.mem_singleton] at member
+                      subst member
+                      exact answerable_of_data branches.takenData)
+                    priority
 
 /-- **A `Fine` configuration reaches a final one**: following any step from each configuration. -/
 theorem Fine.exists_final {lookup : CastLookup} {x : HEConfig}

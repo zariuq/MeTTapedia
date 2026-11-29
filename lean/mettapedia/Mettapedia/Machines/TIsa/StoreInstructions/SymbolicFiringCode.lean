@@ -114,6 +114,24 @@ private theorem collects_exact (answer : Subst σ) (patterns : List (Term σ)) :
       cases remaining : rest.all (settled (before := before) answer) <;>
       simp [settled, stable, remaining]
 
+omit [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols] in
+theorem checked_seen_empty (a : Trial) (answer : Subst σ) : (checked a answer).seen = [] :=
+  (checked_empty a answer).1
+
+/-- The post-resolution observations are independent of the
+code that subsequently makes the new atoms. -/
+theorem observer_phase (a : Trial) (answer : Subst σ) :
+    SymbolicTestCode.apply before.state.knowledge (storeOf before)
+        (SymbolicTestCode.checks (body a).checks ++ SymbolicTestCode.collects (collectPatterns a)) (checked a answer) =
+      if accepts a answer then some {checked a answer with seen := seen a answer} else none := by
+  rw [SymbolicTestCode.apply_append, SymbolicTestCode.apply_checks _ _ answer _ (checked a answer) rfl, checks_exact]
+  cases decision : checksPass a answer with
+  | false => simp [accepts, decision]
+  | true =>
+    simp only [decision, if_true, Option.bind_some, accepts, Bool.true_and]
+    rw [SymbolicTestCode.apply_collects _ _ answer _ (checked a answer) rfl, collects_exact (before := before)]
+    cases (collectPatterns a).all (settled (before := before) answer) <;> simp [seen, checked_seen_empty]
+
 theorem test_tape (a : Trial) :
     SymbolicTestCode.apply before.state.knowledge (storeOf before) (goals a) (entered a) =
       match unifyTotal (problem a.seed) with

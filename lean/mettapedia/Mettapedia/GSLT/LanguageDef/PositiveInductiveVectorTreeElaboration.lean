@@ -4,6 +4,7 @@ import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
 import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestPlans
 import Mettapedia.GSLT.LanguageDef.IndexedInductiveOperationSource
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationRefutation
 
 /-!
 # Authored VectorTree clauses at their complete dependent method interface
@@ -302,16 +303,59 @@ def unbundledRule : Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule :=
   { branchRule with right := (.apply "Apply3"
       [.fvar "B", .fvar "arity", .fvar "children", .fvar "children"]) }
 
+private abbrev branchConstructor := ModuleSource.IndexedPositiveVectorLowering.Controls.branch
+
+private def unbundledMethod : Tower.Tm 3 :=
+  .lam (.lam (.lam (.app (.app (.app (.var 3) (.var 2)) (.var 1)) (.var 1))))
+
+private theorem unbundled_lowered :
+    compileRule sourceSymbols 64 PositiveInductiveVectorTreeGuest.eliminateName
+      (sourceHeader (sourcePlan branchConstructor)) (sourcePlan branchConstructor).recursiveCalls
+      unbundledRule = some unbundledMethod := by
+  decide +kernel
+
 theorem unbundled_compiles :
     (compileRule sourceSymbols 64 PositiveInductiveVectorTreeGuest.eliminateName
       (sourceHeader (sourcePlan ModuleSource.IndexedPositiveVectorLowering.Controls.branch))
-      (sourcePlan ModuleSource.IndexedPositiveVectorLowering.Controls.branch).recursiveCalls unbundledRule).isSome = true := by
+      (sourcePlan ModuleSource.IndexedPositiveVectorLowering.Controls.branch).recursiveCalls unbundledRule).isSome = true :=
+  congrArg Option.isSome unbundled_lowered
+
+private theorem unbundled_typecheck_refused :
+    (FormationSensitiveElaboration.elaborate inventoryRules inventoryDecoder inventoryChoices 256
+      contextPZB unbundledMethod (generatedType branchConstructor)).isNone = true := by
+  have refused : FormationSensitiveElaboration.refusesUnderLambdas inventoryRules inventoryChoices
+      256 contextPZB unbundledMethod (generatedType branchConstructor) = true := by
+    decide +kernel
+  exact congrArg Option.isNone
+    (FormationSensitiveElaboration.elaborate_none_of_check_none inventoryRules inventoryDecoder
+      inventoryChoices (FormationSensitiveElaboration.check_none_of_refusesUnderLambdas
+        inventoryRules inventoryChoices 256 contextPZB unbundledMethod (generatedType branchConstructor)
+        refused))
+
+example : FormationSensitiveElaboration.refusesUnderLambdas inventoryRules inventoryChoices
+    256 contextPZB branchMethod (generatedType branchConstructor) = false := by
   decide +kernel
+
+private theorem checked_refused_after_compiling
+    (constructor : ModuleSource.IndexedPositiveVectorLowering.ResolvedConstructor)
+    (rule : Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule) (method : Tower.Tm 3)
+    (compiled : compileRule sourceSymbols 64 PositiveInductiveVectorTreeGuest.eliminateName
+      (sourceHeader (sourcePlan constructor)) (sourcePlan constructor).recursiveCalls rule = some method)
+    (rejected : (FormationSensitiveElaboration.elaborate inventoryRules inventoryDecoder inventoryChoices
+      256 contextPZB method (generatedType constructor)).isNone = true) :
+    (checked constructor rule).isNone = true := by
+  have failed := Option.isNone_iff_eq_none.mp rejected
+  simp only [sourceHeader, sourcePlan] at compiled
+  simp only [generatedType] at failed
+  unfold checked elaborateClause
+  simp [compiled, failed]
 
 theorem unbundled_refused :
-    (checked ModuleSource.IndexedPositiveVectorLowering.Controls.branch unbundledRule).isNone = true := by
-  decide +kernel
+    (checked ModuleSource.IndexedPositiveVectorLowering.Controls.branch unbundledRule).isNone = true :=
+  checked_refused_after_compiling branchConstructor unbundledRule unbundledMethod
+    unbundled_lowered unbundled_typecheck_refused
 
+#print axioms unbundled_refused
 
 def verdicts : List (String × Bool) :=
   [("authored Vector methods preserve source and IH order", compiled == some [solvedMethod, branchMethod]),

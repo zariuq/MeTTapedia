@@ -1983,3 +1983,69 @@ end Counterexample
 -/
 
 end Mettapedia.OSLF.Framework.BeckChevalleyOSLF
+
+
+namespace Mettapedia.OSLF.Framework.CheckerPathObservation
+
+open _root_.CategoryTheory
+open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.Engine
+open Mettapedia.OSLF.MeTTaIL.Substitution
+open Mettapedia.OSLF.Framework.TypeSynthesis
+open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+open Mettapedia.OSLF.Framework.ConstructorCategory
+open Mettapedia.OSLF.Framework.CategoryBridge
+open Mettapedia.OSLF.Framework.BeckChevalleyOSLF
+open Mettapedia.OSLF.Framework.ToposReduction
+
+set_option autoImplicit false
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The semantic readout of a checked state retains its path predicate,
+the change-of-base equality, and the reduction edge witnessing a diamond. -/
+abbrev Readout (relEnv : RelationEnv) (lang : LanguageDef) (s : LangSort lang)
+    (seed q p : Pattern) (φ : EquationPredicate (langGSLTUsing relEnv lang))
+    (hPkg : CommDiPathSemLiftPkg lang s seed q)
+    (hInvariant : EquationInvariant (langGSLTUsing relEnv lang)
+      (commDi q (PathSemClosedPred lang φ.1)))
+    {P B D : CategoryTheory.Functor (Opposite (ConstructorObj lang)) (Type _)}
+    (pi1 : P ⟶ languageSortRepresentableObj lang s) (pi2 : P ⟶ B)
+    (f : languageSortRepresentableObj lang s ⟶ D) (g : B ⟶ D)
+    (hf : Mono f) (hpi2 : Mono pi2)
+    {X : Opposite (ConstructorObj lang)}
+    (hArrow : (languageSortRepresentableObj lang s).obj X) : Prop :=
+  let closed := PathSemClosedPred lang φ.1
+  let fibre : Subobject (languageSortRepresentableObj lang s) :=
+    languageSortFiber_ofPatternPred_subobject lang s seed (commDi q closed)
+    (languageSortPredNaturality_commDi_pathSemClosed_of_pkg lang s seed q φ.1 hPkg)
+  let graph := reductionGraphUsing (C := ConstructorObj lang) relEnv lang
+  (langOSLFUsing relEnv lang s.val).satisfies (S := s.val) (pathSem lang hArrow seed) φ ∧
+    closed (pathSem lang hArrow seed) ∧
+    ((Subobject.map pi2).obj ((Subobject.pullback pi1).obj fibre) =
+      (Subobject.pullback g).obj ((Subobject.map f).obj fibre)) ∧
+    (langDiamondUsing relEnv lang
+        (commDiPredicateUsing relEnv lang q closed hInvariant) p ↔
+      ∃ e : graph.Edge.obj X,
+        (graph.source.app X e).down = p ∧
+          ∃ u : Pattern, commSubst u q = (graph.target.app X e).down ∧ closed u)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A satisfied predicate supplies the base path. The substitution package and
+the pullback square supply the transport and the reduction-edge observations. -/
+theorem satisfies_readout
+    {relEnv : RelationEnv} {lang : LanguageDef} (s : LangSort lang)
+    (seed q : Pattern) {p : Pattern} {φ : EquationPredicate (langGSLTUsing relEnv lang)}
+    (hPkg : CommDiPathSemLiftPkg lang s seed q)
+    (hInvariant : EquationInvariant (langGSLTUsing relEnv lang)
+      (commDi q (PathSemClosedPred lang φ.1)))
+    {P B D : CategoryTheory.Functor (Opposite (ConstructorObj lang)) (Type _)}
+    (pi1 : P ⟶ languageSortRepresentableObj lang s) (pi2 : P ⟶ B)
+    (f : languageSortRepresentableObj lang s ⟶ D) (g : B ⟶ D)
+    (hpb : IsPullback pi1 pi2 f g) (hf : Mono f) (hpi2 : Mono pi2)
+    {X : Opposite (ConstructorObj lang)} (hArrow : (languageSortRepresentableObj lang s).obj X)
+    (base : (langOSLFUsing relEnv lang s.val).satisfies (S := s.val) (pathSem lang hArrow seed) φ) :
+    Readout relEnv lang s seed q p φ hPkg hInvariant pi1 pi2 f g hf hpi2 hArrow := by
+  have transport := representable_commDi_bc_and_graphDiamond_of_pathSemLiftPkg
+    lang s seed q φ.1 hPkg pi1 pi2 f g hpb hf hpi2 relEnv hInvariant (X := X) p
+  exact ⟨base, PathSemClosedPred.base base, transport.1, transport.2⟩
+
+end Mettapedia.OSLF.Framework.CheckerPathObservation

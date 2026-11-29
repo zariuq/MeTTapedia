@@ -5,6 +5,7 @@ import Mettapedia.Languages.MeTTa.HE.ModuleSpace
 import Mettapedia.Languages.MeTTa.HE.ModuleInvalidation
 import Mettapedia.Languages.MeTTa.HE.Matching
 import Mettapedia.Languages.MeTTa.HE.TypeCheck
+import Mettapedia.Languages.MeTTa.HE.KindArgumentCodeExamples
 import Mettapedia.Languages.MeTTa.HE.EvalSpec
 import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
 import Mettapedia.Languages.MeTTa.HE.Spec.Eval

@@ -3,6 +3,7 @@ import Mettapedia.Languages.Lean.Declarations.Terms
 import Mettapedia.Languages.Lean.Declarations.Manifest
 import Mettapedia.Languages.Lean.Declarations.BlockData
 import Mettapedia.Languages.Lean.Declarations.TargetEnvironment
+import Mettapedia.Languages.Lean.Declarations.EgalNames
 import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaData
 import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplayProtocol
 
@@ -76,6 +77,7 @@ def termText (t : STerm) : String := atomString (InductiveMeTTaData.termData t)
 def indexText (positions : List Nat) : {depth : Nat} → IndexTerm depth → String
   | _, .var p => s!"(field {positions.getD p.val 0})"
   | _, .name c => s!"(const {c})"
+  | _, .proof => "(proof)"
   | _, .app f x => s!"(app {indexText positions f} {indexText positions x})"
 
 def indicesText (positions : List Nat) {depth : Nat} (terms : List (IndexTerm depth)) : String :=
@@ -143,14 +145,22 @@ def agreesWithInventory (reading : Reading) : Bool :=
 
 end Admitted
 
-def namesText (reading : Reading) : String :=
+/-- The Egal names of a family and its constructors (`EgalNames.Index.name`). -/
+def namesText (egal : String → MetaM String) (reading : Reading) : MetaM String := do
   let names := reading.family.name :: reading.family.constructors.map (·.name)
-  String.join (names.map fun name => s!"(EgalName {name} {egalIdent name})\n")
+  return String.join (← names.mapM fun name => return s!"(EgalName {name} {← egal name})\n")
 
 def refusalText (name : Name) (refusal : Refusal) : String :=
   "(LeanRefusal " ++ name.toString ++ " " ++ (Json.str (toString (repr refusal))).compress ++ ")"
 
 def export_ (declarations : List Name) (blocks : Bool) : MetaM (String × String) := do
+  let env ← getEnv
+  let index ← match EgalNames.Index.build env with
+    | .ok index => pure index
+    | .error why => throwError why
+  let egal (name : String) : MetaM String := match index.nameOfString env name with
+    | .ok s => pure s
+    | .error why => throwError why
   let mut families := ""
   let mut refusals := ""
   let mut seenBlocks : List String := []
@@ -159,7 +169,7 @@ def export_ (declarations : List Name) (blocks : Bool) : MetaM (String × String
     | .ok reading =>
         unless agreesWithInventory reading do
           throwError "{name}: the inventory and the exporter's kept fields disagree"
-        families := families ++ readingText reading ++ "\n" ++ namesText reading
+        families := families ++ readingText reading ++ "\n" ++ (← namesText egal reading)
         match admittedText reading with
         | .ok text => families := families ++ text ++ "\n"
         | .error reason =>
@@ -188,7 +198,7 @@ def export_ (declarations : List Name) (blocks : Bool) : MetaM (String × String
                         member.reading.family.constructors.zip member.reading.keptFields do
                       unless kept.lookup constructor.name == some expected do
                         throwError "block erasure differs from Lean: {constructor.name}"
-                    families := families ++ readingText member.reading ++ "\n" ++ namesText member.reading
+                    families := families ++ readingText member.reading ++ "\n" ++ (← namesText egal member.reading)
                   families := families ++ String.join (atoms.map (fun atom => atomString atom ++ "\n"))
   return (families, refusals)
 

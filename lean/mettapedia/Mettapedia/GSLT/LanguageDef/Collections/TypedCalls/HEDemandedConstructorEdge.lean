@@ -83,7 +83,7 @@ theorem demanded_reentry (services : Minimal.Services) (frame : Frame) (live : L
     · rfl
   have delivered := Stateful.AtomRel.delivered (environment := environment services) (label := space)
     (world0 := ()) (live := live) (scope := scope) (value := heldResult) (expected := demand)
-    (frame := frame) (policy := Policy.ready)
+    (frame := frame) (policy := Policy.ready) (planning := none)
     entry
   simpa only [held_read] using delivered
 

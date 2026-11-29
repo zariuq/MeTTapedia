@@ -1,5 +1,6 @@
 import Mettapedia.Logic.LP.IndependentOutputUnification
 import Mettapedia.Languages.MeTTa.PeTTa.IntrinsicTypeFacts
+import Mathlib.Logic.Equiv.List
 
 /-!
 # Ordered intrinsic type queries and independent output variables

@@ -25,10 +25,12 @@ through the other.  It is why `AdmissibleClass.LeastEnablerComposes` has never
 been discharged for rho, and it is not a gap that a cleverer proof closes.
 
 The repair is redex-relativity, and the universal property it wants is the
-relative pushout of `RelativePushout`.  The same two completions that have no
-common lower bound *are* least once the redex is fixed, and both are exhibited
-below as idem pushouts in Mathlib's sense, in the one-object category of the
-theory's own contexts.
+relative pushout of `RelativePushout`, following Leifer & Milner (CONCUR 2000,
+*Deriving Bisimulation Congruences for Reactive Systems*) and Milner (2009,
+*The Space and Motion of Communicating Agents*).  The same two completions that
+have no common lower bound *are* least once the redex is fixed, and both are
+exhibited below as idem pushouts in Mathlib's sense, in the one-object category
+of the theory's own contexts.
 
 **What is and is not built here.**  The canary's contexts form a commutative
 monoid, so they are literally the morphisms of a one-object category and the
@@ -59,18 +61,10 @@ def Fires (source target : Tokens) : Prop :=
 rule consumes a pair on either channel. -/
 abbrev twoChannelGSLT : GSLT where
   Term := Tokens
-  equations :=
-    { r := Eq
-      iseqv := { refl := Eq.refl, symm := Eq.symm, trans := Eq.trans } }
+  equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := Fires
-  rewrites_resp_left := by
-    intro source source' target equal step
-    subst equal
-    exact ⟨target, step, rfl⟩
-  rewrites_resp_right := by
-    intro source target target' step equal
-    subst equal
-    exact step
+  rewrites_resp_left := fun {_ _ target} equal step => ⟨target, equal ▸ step, rfl⟩
+  rewrites_resp_right := fun {_ _ _} step equal => equal ▸ step
 
 /-- Contexts add tokens.  Composition is addition, so the contexts form a
 commutative monoid — which is what makes them the morphisms of a one-object
@@ -80,26 +74,15 @@ abbrev twoChannelRules : ContextualRules twoChannelGSLT where
   identity := (0, 0)
   compose := fun outer inner => outer + inner
   plug := fun context term => context + term
-  plug_identity := by
-    intro term
-    show ((0, 0) : Tokens) + term = term
-    simp
-  plug_compose := by
-    intro outer inner term
-    show outer + inner + term = outer + (inner + term)
-    simp [add_assoc]
-  plug_resp := by intro context left right equal; subst equal; rfl
+  plug_identity := fun term => by show ((0, 0) : Tokens) + term = term; simp
+  plug_compose := fun outer inner term => by
+    show outer + inner + term = outer + (inner + term); simp [add_assoc]
+  plug_resp := fun _ {_ _} equal => equal ▸ rfl
   Rule := Unit
   fires := fun _ source target => Fires source target
-  fires_resp_left := by
-    intro rule left right target equal fires
-    subst equal
-    exact ⟨target, fires, rfl⟩
-  fires_resp_right := by
-    intro rule source target target' fires equal
-    subst equal
-    exact fires
-  fires_step := by intro rule source target fires; exact fires
+  fires_resp_left := fun _ {_ _ target} equal fires => ⟨target, equal ▸ fires, rfl⟩
+  fires_resp_right := fun _ {_ _ _} fires equal => equal ▸ fires
+  fires_step := fun fires => fires
 
 /-! ## Two incomparable completions -/
 
@@ -118,23 +101,23 @@ theorem completeFirst_enables : twoChannelRules.Enables completeFirst source () 
 theorem completeSecond_enables : twoChannelRules.Enables completeSecond source () :=
   ⟨(0, 0), Or.inr (by decide), rfl⟩
 
+private theorem factors_le {a b : Tokens} (h : twoChannelRules.Factors a b) :
+    a.1 ≤ b.1 ∧ a.2 ≤ b.2 := by
+  obtain ⟨r, hr⟩ := h
+  have ev := hr (0, 0)
+  have h1 : b.1 = r.1 + a.1 := by simpa using congrArg Prod.fst ev
+  have h2 : b.2 = r.2 + a.2 := by simpa using congrArg Prod.snd ev
+  omega
+
 /-- Neither completion factors through the other: the first supplies a token the
 second does not, and conversely. -/
 theorem completeFirst_not_factors :
-    ¬ twoChannelRules.Factors completeFirst completeSecond := by
-  rintro ⟨residual, factorisation⟩
-  have evaluated := factorisation (0, 0)
-  simp only [completeFirst, completeSecond] at evaluated
-  have coordinate : (0 : ℕ) = residual.1 + 1 := congrArg Prod.fst evaluated
-  omega
+    ¬ twoChannelRules.Factors completeFirst completeSecond := fun h => by
+  have := (factors_le h).1; simp [completeFirst, completeSecond] at this
 
 theorem completeSecond_not_factors :
-    ¬ twoChannelRules.Factors completeSecond completeFirst := by
-  rintro ⟨residual, factorisation⟩
-  have evaluated := factorisation (0, 0)
-  simp only [completeFirst, completeSecond] at evaluated
-  have coordinate : (0 : ℕ) = residual.2 + 2 := congrArg Prod.snd evaluated
-  omega
+    ¬ twoChannelRules.Factors completeSecond completeFirst := fun h => by
+  have := (factors_le h).2; simp [completeFirst, completeSecond] at this
 
 /-! ## So there is no least enabling context -/
 
@@ -143,27 +126,18 @@ would have to factor into both completions, which forces it to be the empty
 context — and the empty context does not enable the rule. -/
 theorem no_least_enabler :
     ¬ ∃ context : Tokens, twoChannelRules.IsLeastEnabler context source () := by
-  rintro ⟨context, enabled, least⟩
-  obtain ⟨firstResidual, firstFactorisation⟩ := least completeFirst completeFirst_enables
-  obtain ⟨secondResidual, secondFactorisation⟩ := least completeSecond completeSecond_enables
-  have firstEval := firstFactorisation (0, 0)
-  have secondEval := secondFactorisation (0, 0)
-  simp only [completeFirst, completeSecond] at firstEval secondEval
-  have firstSecond : (0 : ℕ) = firstResidual.2 + context.2 :=
-    congrArg Prod.snd firstEval
-  have secondFirst : (0 : ℕ) = secondResidual.1 + context.1 :=
-    congrArg Prod.fst secondEval
-  have isEmpty : context = (0, 0) := by
-    refine Prod.ext ?_ ?_ <;> simp <;> omega
-  obtain ⟨target, fires⟩ := enabled
+  rintro ⟨context, ⟨target, fires⟩, least⟩
+  have h1 := (factors_le (least completeFirst completeFirst_enables)).2
+  have h2 := (factors_le (least completeSecond completeSecond_enables)).1
+  have isEmpty : context = (0, 0) :=
+    Prod.ext (by simp [completeSecond] at h2; omega) (by simp [completeFirst] at h1; omega)
   rw [isEmpty] at fires
-  simp only [source] at fires
-  rcases fires.1 with h | h <;> simp at h
+  rcases fires.1 with h | h <;> simp [source] at h
 
 /-- **And the labelled system is blind at this source.**  `Act` admits a firing
 only with the absolute property, so no labelled transition leaves this term. -/
 theorem no_act : ∀ context target : Tokens, ¬ twoChannelRules.Act context source target := by
-  rintro context target ⟨rule, least, -⟩
+  rintro context target ⟨_, least, -⟩
   exact no_least_enabler ⟨context, least⟩
 
 /-- Although the term plainly reduces in context, twice over. -/
@@ -190,18 +164,14 @@ def tok (first second : ℕ) : (SingleObj.star (Multiplicative Tokens)) ⟶
     (SingleObj.star (Multiplicative Tokens)) :=
   Multiplicative.ofAdd (first, second)
 
-theorem tok_comp (a b c d : ℕ) : tok a b ≫ tok c d = tok (a + c) (b + d) := by
-  show Multiplicative.ofAdd ((c, d) : Tokens) * Multiplicative.ofAdd ((a, b) : Tokens)
-      = Multiplicative.ofAdd ((a + c, b + d) : Tokens)
-  have coordinates : ((c, d) : Tokens) + (a, b) = (a + c, b + d) := by
-    simp [Nat.add_comm]
-  exact congrArg Multiplicative.ofAdd coordinates
+theorem tok_comp (a b c d : ℕ) : tok a b ≫ tok c d = tok (a + c) (b + d) :=
+  congrArg Multiplicative.ofAdd (by simp [Nat.add_comm] : ((c, d) : Tokens) + (a, b) = (a + c, b + d))
 
 theorem tok_id : tok 0 0 = 𝟙 (SingleObj.star (Multiplicative Tokens)) := rfl
 
-theorem tok_injective {a b c d : ℕ} (equal : tok a b = tok c d) : a = c ∧ b = d := by
-  have raw : ((a, b) : Tokens) = (c, d) := congrArg Multiplicative.toAdd equal
-  exact ⟨congrArg Prod.fst raw, congrArg Prod.snd raw⟩
+theorem tok_injective {a b c d : ℕ} (equal : tok a b = tok c d) : a = c ∧ b = d :=
+  let raw : ((a, b) : Tokens) = (c, d) := congrArg Multiplicative.toAdd equal
+  ⟨congrArg Prod.fst raw, congrArg Prod.snd raw⟩
 
 /-- Every morphism of the context category is a token count. -/
 theorem tok_surjective (m : (SingleObj.star (Multiplicative Tokens)) ⟶
@@ -226,84 +196,13 @@ own token as the reaction context. -/
 theorem squareSecond : tok 1 0 ≫ tok 0 2 = redexSecond ≫ tok 1 0 := by
   simp [redexSecond, tok_comp]
 
-/-- **The first completion is least for its redex.**  Every candidate collapses:
-the reaction context is empty, so nothing can be cut away. -/
-theorem first_isIdemPushout :
-    IsIdemPushout (tok 1 0) redexFirst (tok 1 0) (tok 0 0) squareFirst := by
-  intro d
-  obtain ⟨dx, dy, hdown⟩ := tok_surjective d.down
-  obtain ⟨lx, ly, hinl⟩ := tok_surjective d.inl
-  obtain ⟨rx, ry, hinr⟩ := tok_surjective d.inr
-  have rightFac := d.fac_right
-  have leftFac := d.fac_left
-  rw [hinr, hdown, tok_comp] at rightFac
-  rw [hinl, hdown, tok_comp] at leftFac
-  obtain ⟨rightFirst, rightSecond⟩ := tok_injective rightFac
-  obtain ⟨leftFirst, leftSecond⟩ := tok_injective leftFac
-  have downFirst : dx = 0 := by omega
-  have downSecond : dy = 0 := by omega
-  have inlFirst : lx = 1 := by omega
-  have inlSecond : ly = 0 := by omega
-  have inrFirst : rx = 0 := by omega
-  have inrSecond : ry = 0 := by omega
-  subst downFirst; subst downSecond; subst inlFirst; subst inlSecond
-  subst inrFirst; subst inrSecond
-  refine ⟨tok 0 0, ⟨?_, ?_, ?_⟩, ?_⟩
-  · rw [hinl]; exact tok_comp 1 0 0 0
-  · rw [hinr]; exact tok_comp 0 0 0 0
-  · rw [hdown, tok_comp]; exact tok_id
-  · rintro k ⟨mediatesLeft, -, -⟩
-    obtain ⟨kx, ky, hk⟩ := tok_surjective k
-    rw [hk, hinl] at mediatesLeft
-    have expanded : tok (1 + kx) (0 + ky) = tok 1 0 := by
-      rw [← tok_comp]; exact mediatesLeft
-    obtain ⟨kFirst, kSecond⟩ := tok_injective expanded
-    have kxZero : kx = 0 := by omega
-    have kyZero : ky = 0 := by omega
-    rw [hk, kxZero, kyZero]
+/-! ### Relative pushouts and leastness characterised
 
-/-- **And so is the second, for its own redex.**  Two least labels, one for each
-redex, where the absolute notion had none. -/
-theorem second_isIdemPushout :
-    IsIdemPushout (tok 1 0) redexSecond (tok 0 2) (tok 1 0) squareSecond := by
-  intro d
-  obtain ⟨dx, dy, hdown⟩ := tok_surjective d.down
-  obtain ⟨lx, ly, hinl⟩ := tok_surjective d.inl
-  obtain ⟨rx, ry, hinr⟩ := tok_surjective d.inr
-  have rightFac := d.fac_right
-  have leftFac := d.fac_left
-  rw [hinr, hdown, tok_comp] at rightFac
-  rw [hinl, hdown, tok_comp] at leftFac
-  obtain ⟨rightFirst, rightSecond⟩ := tok_injective rightFac
-  obtain ⟨leftFirst, leftSecond⟩ := tok_injective leftFac
-  have downFirst : dx = 0 := by omega
-  have downSecond : dy = 0 := by omega
-  have inlFirst : lx = 0 := by omega
-  have inlSecond : ly = 2 := by omega
-  have inrFirst : rx = 1 := by omega
-  have inrSecond : ry = 0 := by omega
-  subst downFirst; subst downSecond; subst inlFirst; subst inlSecond
-  subst inrFirst; subst inrSecond
-  refine ⟨tok 0 0, ⟨?_, ?_, ?_⟩, ?_⟩
-  · rw [hinl]; exact tok_comp 0 2 0 0
-  · rw [hinr]; exact tok_comp 1 0 0 0
-  · rw [hdown, tok_comp]; exact tok_id
-  · rintro k ⟨mediatesLeft, -, -⟩
-    obtain ⟨kx, ky, hk⟩ := tok_surjective k
-    rw [hk, hinl] at mediatesLeft
-    have expanded : tok (0 + kx) (2 + ky) = tok 0 2 := by
-      rw [← tok_comp]; exact mediatesLeft
-    obtain ⟨kFirst, kSecond⟩ := tok_injective expanded
-    have kxZero : kx = 0 := by omega
-    have kyZero : ky = 0 := by omega
-    rw [hk, kxZero, kyZero]
-
-/-! ### And relative pushouts exist here
-
-Existence is what turns "the label is least for its redex" from a property some
-bounds happen to have into something a transition system can rely on.  In this
-theory it holds, and the construction is the obvious one: the largest part two
-bounds share is their componentwise minimum, and cutting it away is least. -/
+Existence turns "the label is least for its redex" from a property some bounds
+happen to have into something a transition system can rely on.  In this theory
+the largest part two bounds share is their componentwise minimum, cutting it
+away yields the relative pushout, and a bound is an idem pushout iff that shared
+part is zero. -/
 
 /-- **The candidate that cuts away what two bounds share.**  The shared part is
 the componentwise minimum; removing it is the reduction a relative pushout
@@ -314,73 +213,71 @@ def cutCandidate (a b c d p q r s : ℕ) (wFirst : a + p = c + r) (wSecond : b +
   inl := tok (p - min p r) (q - min q s)
   inr := tok (r - min p r) (s - min q s)
   down := tok (min p r) (min q s)
-  comm := by
-    rw [tok_comp, tok_comp]
-    have first : a + (p - min p r) = c + (r - min p r) := by omega
-    have second : b + (q - min q s) = d + (s - min q s) := by omega
-    rw [first, second]
-  fac_left := by
-    rw [tok_comp]
-    have first : p - min p r + min p r = p := by omega
-    have second : q - min q s + min q s = q := by omega
-    rw [first, second]
-  fac_right := by
-    rw [tok_comp]
-    have first : r - min p r + min p r = r := by omega
-    have second : s - min q s + min q s = s := by omega
-    rw [first, second]
+  comm := by rw [tok_comp, tok_comp, show a + (p - min p r) = c + (r - min p r) by omega,
+    show b + (q - min q s) = d + (s - min q s) by omega]
+  fac_left := by rw [tok_comp, show p - min p r + min p r = p by omega,
+    show q - min q s + min q s = q by omega]
+  fac_right := by rw [tok_comp, show r - min p r + min p r = r by omega,
+    show s - min q s + min q s = s by omega]
+
+private theorem tok_isRPO {a b c d p q r s p' q' r' s' dx dy : ℕ}
+    {cand : Candidate (tok a b) (tok c d) (tok p q) (tok r s)}
+    (hinl : cand.inl = tok p' q') (hinr : cand.inr = tok r' s') (hdown : cand.down = tok dx dy)
+    (hdx : dx = min p r) (hdy : dy = min q s)
+    (hp' : p' + dx = p) (hq' : q' + dy = q) (hr' : r' + dx = r) (hs' : s' + dy = s) :
+    IsRelativePushout cand := by
+  intro other
+  obtain ⟨u, v, uEq⟩ := tok_surjective other.inl
+  obtain ⟨x, y, xEq⟩ := tok_surjective other.inr
+  obtain ⟨m, n, mEq⟩ := tok_surjective other.down
+  have leftFac := other.fac_left
+  have rightFac := other.fac_right
+  rw [uEq, mEq, tok_comp] at leftFac
+  rw [xEq, mEq, tok_comp] at rightFac
+  obtain ⟨leftFirst, leftSecond⟩ := tok_injective leftFac
+  obtain ⟨rightFirst, rightSecond⟩ := tok_injective rightFac
+  refine ⟨tok (dx - m) (dy - n), ⟨?_, ?_, ?_⟩, ?_⟩
+  · rw [hinl, tok_comp, uEq, show p' + (dx - m) = u by omega, show q' + (dy - n) = v by omega]
+  · rw [hinr, tok_comp, xEq, show r' + (dx - m) = x by omega, show s' + (dy - n) = y by omega]
+  · rw [hdown, mEq, tok_comp, show dx - m + m = dx by omega, show dy - n + n = dy by omega]
+  · rintro mediator ⟨mediatesLeft, -, -⟩
+    obtain ⟨e, g, medEq⟩ := tok_surjective mediator
+    rw [hinl, medEq, uEq, tok_comp] at mediatesLeft
+    obtain ⟨m1, m2⟩ := tok_injective mediatesLeft
+    rw [medEq, show e = dx - m by omega, show g = dy - n by omega]
+
+/-- **A bound with nothing in common is an idem pushout.** -/
+theorem isIdemPushout_tok (a b c d p q r s : ℕ)
+    (w : tok a b ≫ tok p q = tok c d ≫ tok r s)
+    (sharedFirst : min p r = 0) (sharedSecond : min q s = 0) :
+    IsIdemPushout (tok a b) (tok c d) (tok p q) (tok r s) w :=
+  tok_isRPO (p' := p) (q' := q) (r' := r) (s' := s) (dx := 0) (dy := 0)
+    rfl rfl tok_id.symm sharedFirst.symm sharedSecond.symm
+    (Nat.add_zero p) (Nat.add_zero q) (Nat.add_zero r) (Nat.add_zero s)
+
+/-- **The first completion is least for its redex.**  Every candidate collapses:
+the reaction context is empty, so nothing can be cut away. -/
+theorem first_isIdemPushout :
+    IsIdemPushout (tok 1 0) redexFirst (tok 1 0) (tok 0 0) squareFirst :=
+  isIdemPushout_tok 1 0 2 0 1 0 0 0 squareFirst (by decide) (by decide)
+
+/-- **And so is the second, for its own redex.**  Two least labels, one for each
+redex, where the absolute notion had none. -/
+theorem second_isIdemPushout :
+    IsIdemPushout (tok 1 0) redexSecond (tok 0 2) (tok 1 0) squareSecond :=
+  isIdemPushout_tok 1 0 0 2 0 2 1 0 squareSecond (by decide) (by decide)
 
 /-- **The canary has relative pushouts**, for every span and every bound. -/
 theorem twoChannel_hasRelativePushouts (a b c d : ℕ) :
     HasRelativePushouts (tok a b) (tok c d) := by
   intro apex h i w
-  obtain ⟨p, q, hEq⟩ := tok_surjective h
-  obtain ⟨r, s, iEq⟩ := tok_surjective i
-  subst hEq
-  subst iEq
+  obtain ⟨p, q, rfl⟩ := tok_surjective h
+  obtain ⟨r, s, rfl⟩ := tok_surjective i
   rw [tok_comp, tok_comp] at w
   obtain ⟨wFirst, wSecond⟩ := tok_injective w
-  refine ⟨cutCandidate a b c d p q r s wFirst wSecond, ?_⟩
-  · intro candidate
-    obtain ⟨u, v, inlEq⟩ := tok_surjective candidate.inl
-    obtain ⟨x, y, inrEq⟩ := tok_surjective candidate.inr
-    obtain ⟨m, n, downEq⟩ := tok_surjective candidate.down
-    have leftFac := candidate.fac_left
-    have rightFac := candidate.fac_right
-    rw [inlEq, downEq, tok_comp] at leftFac
-    rw [inrEq, downEq, tok_comp] at rightFac
-    obtain ⟨leftFirst, leftSecond⟩ := tok_injective leftFac
-    obtain ⟨rightFirst, rightSecond⟩ := tok_injective rightFac
-    refine ⟨tok (min p r - m) (min q s - n), ⟨?_, ?_, ?_⟩, ?_⟩
-    · show tok (p - min p r) (q - min q s) ≫ tok (min p r - m) (min q s - n) =
-        candidate.inl
-      rw [tok_comp, inlEq]
-      have first : p - min p r + (min p r - m) = u := by omega
-      have second : q - min q s + (min q s - n) = v := by omega
-      rw [first, second]
-    · show tok (r - min p r) (s - min q s) ≫ tok (min p r - m) (min q s - n) =
-        candidate.inr
-      rw [tok_comp, inrEq]
-      have first : r - min p r + (min p r - m) = x := by omega
-      have second : s - min q s + (min q s - n) = y := by omega
-      rw [first, second]
-    · show tok (min p r - m) (min q s - n) ≫ candidate.down =
-        tok (min p r) (min q s)
-      rw [downEq, tok_comp]
-      have first : min p r - m + m = min p r := by omega
-      have second : min q s - n + n = min q s := by omega
-      rw [first, second]
-    · rintro mediator ⟨mediatesLeft, -, -⟩
-      obtain ⟨e, g, mediatorEq⟩ := tok_surjective mediator
-      have restated : tok (p - min p r) (q - min q s) ≫ tok e g = tok u v := by
-        rw [← mediatorEq, ← inlEq]
-        exact mediatesLeft
-      rw [tok_comp] at restated
-      obtain ⟨mediatesFirst, mediatesSecond⟩ := tok_injective restated
-      rw [mediatorEq]
-      have first : e = min p r - m := by omega
-      have second : g = min q s - n := by omega
-      rw [first, second]
+  exact ⟨cutCandidate a b c d p q r s wFirst wSecond,
+    tok_isRPO (p' := p - min p r) (q' := q - min q s) (r' := r - min p r) (s' := s - min q s)
+      (dx := min p r) (dy := min q s) rfl rfl rfl rfl rfl (by omega) (by omega) (by omega) (by omega)⟩
 
 /-- **So every bound here reduces to an idem pushout**, by the general theorem
 rather than by exhibiting one — which is what existence is for. -/
@@ -392,55 +289,6 @@ theorem twoChannel_every_bound_reduces (a b c d : ℕ) {apex : Ctx}
       IsIdemPushout (tok a b) (tok c d) candidate.inl candidate.inr candidate.comm :=
   exists_idemPushout_below (twoChannel_hasRelativePushouts a b c d) w
 
-/-! ### Leastness, characterised — and pasting, instantiated
-
-In this theory a bound can be cut down exactly by the part its two legs share.
-So it is least exactly when they share nothing, which turns every question about
-idem pushouts here into arithmetic. -/
-
-/-- **A bound with nothing in common is an idem pushout.** -/
-theorem isIdemPushout_tok (a b c d p q r s : ℕ)
-    (w : tok a b ≫ tok p q = tok c d ≫ tok r s)
-    (sharedFirst : min p r = 0) (sharedSecond : min q s = 0) :
-    IsIdemPushout (tok a b) (tok c d) (tok p q) (tok r s) w := by
-  intro candidate
-  obtain ⟨u, v, inlEq⟩ := tok_surjective candidate.inl
-  obtain ⟨x, y, inrEq⟩ := tok_surjective candidate.inr
-  obtain ⟨m, n, downEq⟩ := tok_surjective candidate.down
-  have leftFac := candidate.fac_left
-  have rightFac := candidate.fac_right
-  rw [inlEq, downEq, tok_comp] at leftFac
-  rw [inrEq, downEq, tok_comp] at rightFac
-  obtain ⟨leftFirst, leftSecond⟩ := tok_injective leftFac
-  obtain ⟨rightFirst, rightSecond⟩ := tok_injective rightFac
-  refine ⟨tok 0 0, ⟨?_, ?_, ?_⟩, ?_⟩
-  · show tok p q ≫ tok 0 0 = candidate.inl
-    rw [tok_comp, inlEq]
-    have first : p + 0 = u := by omega
-    have second : q + 0 = v := by omega
-    rw [first, second]
-  · show tok r s ≫ tok 0 0 = candidate.inr
-    rw [tok_comp, inrEq]
-    have first : r + 0 = x := by omega
-    have second : s + 0 = y := by omega
-    rw [first, second]
-  · show tok 0 0 ≫ candidate.down = tok 0 0
-    rw [downEq, tok_comp]
-    have first : 0 + m = 0 := by omega
-    have second : 0 + n = 0 := by omega
-    rw [first, second]
-  · rintro mediator ⟨mediatesLeft, -, -⟩
-    obtain ⟨e, g, mediatorEq⟩ := tok_surjective mediator
-    have restated : tok p q ≫ tok e g = tok u v := by
-      rw [← mediatorEq, ← inlEq]
-      exact mediatesLeft
-    rw [tok_comp] at restated
-    obtain ⟨mediatesFirst, mediatesSecond⟩ := tok_injective restated
-    rw [mediatorEq]
-    have first : e = 0 := by omega
-    have second : g = 0 := by omega
-    rw [first, second]
-
 /-- **And conversely: an idem pushout has nothing in common.**  So leastness here
 is exactly the arithmetic condition, in both directions. -/
 theorem min_eq_zero_of_isIdemPushout {a b c d p q r s : ℕ}
@@ -450,12 +298,10 @@ theorem min_eq_zero_of_isIdemPushout {a b c d p q r s : ℕ}
   rw [tok_comp, tok_comp] at w
   obtain ⟨wFirst, wSecond⟩ := tok_injective w
   obtain ⟨mediator, ⟨mediatesLeft, -, -⟩, -⟩ := ipo (cutCandidate a b c d p q r s wFirst wSecond)
-  obtain ⟨e, g, mediatorEq⟩ := tok_surjective mediator
-  have restated : tok p q ≫ tok e g = tok (p - min p r) (q - min q s) := by
-    rw [← mediatorEq]
-    exact mediatesLeft
-  rw [tok_comp] at restated
-  obtain ⟨first, second⟩ := tok_injective restated
+  obtain ⟨e, g, rfl⟩ := tok_surjective mediator
+  change tok p q ≫ tok e g = tok (p - min p r) (q - min q s) at mediatesLeft
+  rw [tok_comp] at mediatesLeft
+  obtain ⟨first, second⟩ := tok_injective mediatesLeft
   exact ⟨by omega, by omega⟩
 
 /-- **Leastness, characterised.** -/
@@ -517,10 +363,8 @@ open Mettapedia.GSLT.RedexRelativeCongruence
 theorem hasRelativePushouts_all
     (first second : Obj (Multiplicative Tokens) ⟶ Obj (Multiplicative Tokens)) :
     HasRelativePushouts first second := by
-  obtain ⟨a, b, firstEq⟩ := tok_surjective first
-  obtain ⟨c, d, secondEq⟩ := tok_surjective second
-  subst firstEq
-  subst secondEq
+  obtain ⟨a, b, rfl⟩ := tok_surjective first
+  obtain ⟨c, d, rfl⟩ := tok_surjective second
   exact twoChannel_hasRelativePushouts a b c d
 
 /-- **So the congruence holds here.**  Bisimilar agents stay bisimilar in every
@@ -566,26 +410,12 @@ theorem act_token_iff (n : ℕ)
     have squareCoords := square
     simp only [pairRule, tok_comp] at squareCoords
     obtain ⟨first, second⟩ := tok_injective squareCoords
-    have eIs : e = 2 := by omega
-    have gIs : g = 0 := by omega
-    have xIs : x = 0 := by omega
-    have yIs : y = n := by omega
-    subst eIs; subst gIs; subst xIs
-    refine ⟨rfl, ?_⟩
-    rw [targetEq]
-    simp only [pairRule, tok_comp]
-    rw [yIs]
-    simp
+    refine ⟨by rw [show e = 2 by omega, show g = 0 by omega], ?_⟩
+    rw [targetEq]; simp only [pairRule, tok_comp, show x = 0 by omega, show y = n by omega, Nat.zero_add]
   · rintro ⟨rfl, rfl⟩
-    refine ⟨pairRule, rfl, tok 0 n, ?_, ?_, ?_⟩
-    · show tok 0 n ≫ tok 2 0 = tok 2 0 ≫ tok 0 n
-      rw [tok_comp, tok_comp]
-      simp
-    · exact isIdemPushout_tok 0 n 2 0 2 0 0 n (by rw [tok_comp, tok_comp]; simp)
-        (by decide) (by simp)
-    · show tok 0 n = tok 0 0 ≫ tok 0 n
-      rw [tok_comp]
-      simp
+    have sq : tok 0 n ≫ tok 2 0 = pairRule.redex ≫ tok 0 n := by simp [pairRule, tok_comp]
+    exact ⟨pairRule, rfl, tok 0 n, sq,
+      isIdemPushout_tok 0 n 2 0 2 0 0 n sq (by decide) (by simp), by simp [pairRule, tok_comp]⟩
 
 /-- **Two distinct agents, bisimilar.**  Each has exactly one transition, under
 the same label, to itself — so the relation pairing them is a bisimulation
@@ -593,18 +423,15 @@ although they are different agents. -/
 theorem distinct_bisimilar : IPOBisimilar oneRule (tok 0 1) (tok 0 2) := by
   refine ⟨fun _ left right => left = tok 0 1 ∧ right = tok 0 2, ?_, rfl, rfl⟩
   rintro _ left right ⟨rfl, rfl⟩
-  constructor
-  · intro _ label next step
-    obtain ⟨labelEq, nextEq⟩ := (act_token_iff 1 label next).mp step
-    exact ⟨tok 0 2, (act_token_iff 2 label (tok 0 2)).mpr ⟨labelEq, rfl⟩, nextEq, rfl⟩
-  · intro _ label next step
-    obtain ⟨labelEq, nextEq⟩ := (act_token_iff 2 label next).mp step
-    exact ⟨tok 0 1, (act_token_iff 1 label (tok 0 1)).mpr ⟨labelEq, rfl⟩, rfl, nextEq⟩
+  exact ⟨fun {_} label next step => by
+      obtain ⟨labelEq, nextEq⟩ := (act_token_iff 1 label next).mp step
+      exact ⟨tok 0 2, (act_token_iff 2 label (tok 0 2)).mpr ⟨labelEq, rfl⟩, nextEq, rfl⟩,
+    fun {_} label next step => by
+      obtain ⟨labelEq, nextEq⟩ := (act_token_iff 2 label next).mp step
+      exact ⟨tok 0 1, (act_token_iff 1 label (tok 0 1)).mpr ⟨labelEq, rfl⟩, rfl, nextEq⟩⟩
 
-theorem distinct_agents : tok 0 1 ≠ tok 0 2 := by
-  intro equal
-  obtain ⟨-, second⟩ := tok_injective equal
-  omega
+theorem distinct_agents : tok 0 1 ≠ tok 0 2 := fun equal => by
+  have := (tok_injective equal).2; omega
 
 /-- **The congruence, instantiated at a pair that is not reflexivity.**  Two
 different agents, bisimilar, stay bisimilar in every context — with the
@@ -624,10 +451,8 @@ cannot complete the empty agent. -/
 theorem active_and_idle_classes_distinct :
     toClass oneRule (tok 1 0) ≠ toClass oneRule (tok 0 0) := by
   intro equal
-  have bisim := (class_eq_iff oneRule _ _).mp equal
-  obtain ⟨matched, step, -⟩ := ipoBisimilar_forward bisim token_steps
-  have labelEqual := ((act_token_iff 0 (tok 1 0) matched).mp step).1
-  have coordinates := (tok_injective labelEqual).1
+  obtain ⟨matched, step, -⟩ := ipoBisimilar_forward ((class_eq_iff oneRule _ _).mp equal) token_steps
+  have := (tok_injective ((act_token_iff 0 (tok 1 0) matched).mp step).1).1
   omega
 
 /-- The class action is not an identity action: adjoining a token changes
@@ -636,9 +461,7 @@ theorem context_map_changes_class :
     contextClassMap
         (fun _ agent rule _ => hasRelativePushouts_all agent rule.redex)
         (tok 1 0) (toClass oneRule (tok 0 0)) ≠ toClass oneRule (tok 0 0) := by
-  rw [contextClassMap_toClass]
-  have composed : tok 0 0 ≫ tok 1 0 = tok 1 0 := by rw [tok_comp]
-  rw [composed]
+  rw [contextClassMap_toClass, show tok 0 0 ≫ tok 1 0 = tok 1 0 by rw [tok_comp]]
   exact active_and_idle_classes_distinct
 
 #print axioms distinct_agents_same_class

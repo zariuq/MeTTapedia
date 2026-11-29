@@ -12,15 +12,15 @@ after transforming them, and a generated file states each theorem with these com
   theorem's statement. Otherwise the original is borrowed under the same name (`Back.«c»`), and
   the audit flags what rests on it.
 * `back_missing «c» [levels] : STATEMENT` borrows a theorem whose proof the data lacks.
-* `back_lemma «m» [levels] := PROOF` is a lemma MeTTa found: Lean elaborates the proof without a
-  statement, infers the statement, makes each universe the proof leaves open a level parameter
-  (after the ones named), and the kernel checks it.
+* Lemmas the grammar of proofs proposes, and the theorems rewritten to cite them (`Cited.«c»`),
+  are stated by `Lemmas.lean` from their occurrences.
 * `back_accept` and `back_refuse` judge a twin of a theorem (under `Probe`), which must be
   accepted and refused respectively: the controls.
 * `back_kernel_control` checks that the kernel itself refuses an ill-typed proof.
-* `back_audit` lists, for each rebuilt name, what it rests on that was not rebuilt: an original
-  theorem, a definition that is a proof, an axiom beyond Lean's three. A name that rests on
-  nothing is closed; a placeholder proof rests on an axiom, so it never is.
+* `back_audit` lists, for each rebuilt name (`Back.«c»`, `Cited.«c»`), what it rests on that was not
+  rebuilt: an original theorem with a rebuilt twin, or an axiom beyond Lean's three, fails it; an
+  original without one is a leaf, outside a scoped export. A name that rests on nothing is closed;
+  a placeholder proof rests on an axiom, so it never is.
 * `back_independent_audit`, in a file that imports the judged file's compiled module, walks the
   same from the module alone.
 
@@ -164,34 +164,6 @@ def borrow (key : String) (levels : List Name) (orig : ConstantInfo) (T : Syntax
       | .ok env => setEnv env
       | .error _ => throwError "cannot borrow {key}"
 
-/-- A lemma without a statement: its proof elaborated alone, the statement inferred, the universes
-it leaves open made level parameters after the named ones; the statement, or why there is none. -/
-def lemma (key : String) (levels : List Name) (p : Syntax) : TermElabM (Except String Expr) := do
-  let (built, logged) ← isolatingLog (α := Except String (Expr × Expr × List Name)) <| tryCatchRuntimeEx
-    (withLevelNames levels <| withoutErrToSorry do
-      let value ← try
-        let v ← withSynthesize (elabTerm p none)
-        fillErased v
-      catch e => return .error s!"elaboration: {oneLine (← e.toMessageData.toString)}"
-      if value.hasExprMVar then return .error "a parameter's type is not determined"
-      let value ← levelMVarToParam (← instantiateMVars value)
-      let type ← Core.betaReduce (← instantiateMVars (← inferType value))
-      if value.hasLevelMVar || type.hasLevelMVar then return .error "a level is not determined"
-      unless ← Meta.isProp type do return .error "not a proof"
-      let found := (collectLevelParams (collectLevelParams {} type) value).params
-      let extra := found.toList.filter (!levels.contains ·)
-      return .ok (type, value, levels ++ extra))
-    (fun e => return .error s!"resources: {oneLine (← e.toMessageData.toString)}")
-  let built : Except String (Expr × Expr × List Name) := match built, logged with
-    | .ok _, some why => .error s!"elaboration: {why}"
-    | b, _ => b
-  match built with
-  | .error why => return .error why
-  | .ok (type, value, levels) =>
-    match kernelAdd (← getEnv) { name := Name.str `Back key, levelParams := levels, type, value } with
-    | .ok env => setEnv env; return .ok type
-    | .error _ => return .error "kernel"
-
 /-- A structure's field as the kernel's own projection, not through the projection's constant. -/
 syntax "proj% " ident num "(" term ")" : term
 
@@ -202,7 +174,6 @@ elab_rules : term
       synthesizeSyntheticMVarsNoPostponing
       return .proj s i.getNat (← instantiateMVars e)
 
-syntax "back_lemma " ident " [" ident,* "]" " := " term : command
 syntax "back_theorem " ident " [" ident,* "]" " : " term " := " term : command
 syntax "back_missing " ident " [" ident,* "]" " : " term : command
 syntax "back_accept " ident " [" ident,* "]" " : " term " := " term : command
@@ -216,11 +187,6 @@ elab_rules : command
       match ← judge `Back key levels orig T p with
       | .ok env => setEnv env; logInfo m!"REBUILT {key}"
       | .error why => borrow key levels orig T; logInfo m!"BORROWED {key} | {why}"
-  | `(back_lemma $c:ident [$ls,*] := $p) => liftTermElabM do
-      let key := keyOf c
-      match ← lemma key (ls.getElems.toList.map (·.getId)) p with
-      | .ok type => logInfo m!"LEMMA {key} : {oneLine (toString (← ppExpr type))}"
-      | .error why => logInfo m!"LEMMA-REFUSED {key} | {why}"
   | `(back_missing $c:ident [$ls,*] : $T) => liftTermElabM do
       let key := keyOf c
       borrow key (ls.getElems.toList.map (·.getId)) (← original key) T
@@ -236,6 +202,9 @@ elab_rules : command
       | .ok _ => throwError "CONTROL-ACCEPTED {key}"
       | .error why => logInfo m!"CONTROL-OK {key} | {why}"
 
+/-- A rebuilt name's prefix: `Back.«c»`, or `Cited.«c»` for a theorem rewritten to cite lemmas. -/
+def isRebuilt (n : Name) : Bool := (`Back).isPrefixOf n || (`Cited).isPrefixOf n
+
 /-- What a rebuilt theorem rests on that was not rebuilt: an original theorem, a definition that
 is a proof, an axiom beyond Lean's three. -/
 partial def foreign (c : Name) : StateT (NameMap (Array Name)) MetaM (Array Name) := do
@@ -246,7 +215,7 @@ partial def foreign (c : Name) : StateT (NameMap (Array Name)) MetaM (Array Name
   let some value := info.value? (allowOpaque := true) | throwError "{c} has no value"
   for d in info.type.getUsedConstants ++ value.getUsedConstants do
     let found ←
-      if (`Back).isPrefixOf d then foreign d
+      if isRebuilt d then foreign d
       else match env.find? d with
         | some (.thmInfo _) => pure #[d]
         | some (.axiomInfo _) =>
@@ -259,11 +228,11 @@ partial def foreign (c : Name) : StateT (NameMap (Array Name)) MetaM (Array Name
   modify (·.insert c out)
   return out
 
-/-- The rebuilt names: `Back.«c»`. -/
+/-- The rebuilt names: `Back.«c»`, and `Cited.«c»` for a theorem rewritten to cite lemmas. -/
 def rebuiltNames (env : Environment) : Array Name :=
   env.constants.fold (init := #[]) fun acc n _ =>
     match n with
-    | .str (.str .anonymous "Back") _ => acc.push n
+    | .str (.str .anonymous "Back") _ | .str (.str .anonymous "Cited") _ => acc.push n
     | _ => acc
 
 /-- The originals rebuilt here, by the key their rebuilt name carries. -/
@@ -316,7 +285,7 @@ partial def reach (env : Environment) (seen : NameSet) : List Name → NameSet
   | [] => seen
   | n :: rest =>
     if seen.contains n then reach env seen rest else
-      let more := if (`Back).isPrefixOf n then
+      let more := if isRebuilt n then
           match env.find? n with
           | some i => i.type.getUsedConstants.toList ++
               ((i.value? (allowOpaque := true)).map (·.getUsedConstants.toList)).getD []
@@ -334,7 +303,7 @@ elab_rules : command
       let mut originals : Array Name := #[]
       let mut leaves : Array Name := #[]
       for n in (reach env {} mine.toList).toList do
-        if (`Back).isPrefixOf n then continue
+        if isRebuilt n then continue
         let some i := env.find? n | throwError "unknown {n}"
         let original ← match i with
           | .thmInfo _ => pure true

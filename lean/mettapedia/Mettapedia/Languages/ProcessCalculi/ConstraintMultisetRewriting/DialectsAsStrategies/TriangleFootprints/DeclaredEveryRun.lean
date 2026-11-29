@@ -1,3 +1,4 @@
+import Mettapedia.Languages.MeTTa.HE.Spec.ScopedArgumentPlans
 import Mettapedia.Languages.MeTTa.HE.Spec.CompletedInvocation
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TriangleFootprints.DeclaredHeads
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TriangleFootprints.EveryRun
@@ -73,7 +74,10 @@ theorem no_success {expected : Atom} {bindings output : Bindings} :
       obtain ⟨_, rfl⟩ := shaped
       obtain ⟨rfl, _⟩ := arrow_projections projected
       cases applicable with
-      | cons typed matched _ =>
+      | kind cut _ =>
+          rcases cut.formal_eq with same | same <;>
+            simp [sym, Atom.atomType, Mettapedia.Languages.MeTTa.HE.getMetaType, Atom.symbolType] at same
+      | cons _ typed matched _ =>
           obtain ⟨candidates, queried, member⟩ := typed
           have same := StorageTypesRel.unique
             (show StorageTypesRel (Space.ofList declaredRows) (sym "b") candidates from queried)
@@ -84,38 +88,41 @@ theorem no_success {expected : Atom} {bindings output : Bindings} :
           exact number_bool_mismatch matched
 
 /-- **The argument check of `b` against `Number`** keeps no activation and reports one error. -/
+private theorem no_number_renewal {before after : Frame}
+    (renewed : Completed.Frame.TypeRenewRel policy (sym "Number") (sym "Bool") before after) : False := by
+  cases renewed with
+  | unchanged matched => exact number_rejects_bool policy _ _ matched
+  | unified matched _ => exact number_rejects_bool policy _ _ matched
+
 theorem argument_check {before : Frame} {next : List Frame} {errors : List Atom}
     (checked : Completed.ArgumentChecksRel (Space.ofList declaredRows)
       (rawTypeLookupRel (Space.ofList declaredRows)) policy declaredCall (sym "b") (sym "Number") 1
       [before] next errors) :
     next = [] ∧ errors = [badArgument] := by
-  cases checked with
-  | cons queried paired rest =>
-      cases rest
-      have same := StorageTypesRel.unique
-        (show StorageTypesRel (Space.ofList declaredRows) (sym "b") _ from queried) b_types
-      subst same
-      obtain ⟨check, checks, checkedOne, restPaired, rfl⟩ := List.forall₂_cons_left_iff.mp paired
-      obtain rfl := List.forall₂_nil_left_iff.mp restPaired
-      cases checkedOne with
-      | accepted renewed =>
-          exfalso
-          cases renewed with
-          | unchanged matched => exact number_rejects_bool policy _ _ matched
-          | unified matched _ => exact number_rejects_bool policy _ _ matched
-      | rejected _ =>
-          simp [Completed.checkedFrames, Completed.checkedFailures]
+  obtain ⟨occurrence, one, rfl, rfl⟩ := checked.exact_type
+    ((Completed.raw_lookup_singleton b_types [] before.bindings _).mp)
+  cases one with
+  | accepted renewed => exact (no_number_renewal renewed).elim
+  | rejected _ => exact ⟨rfl, rfl⟩
 
 theorem argument_checks {before : Frame} {after : List Frame} {errors : List Atom}
     (checked : Completed.ApplicabilityArgumentsRel (Space.ofList declaredRows)
       (rawTypeLookupRel (Space.ofList declaredRows)) policy declaredCall 1 [sym "b"]
       [sym "Number"] [before] after errors) :
     after = [] ∧ errors = [badArgument] := by
-  cases checked with
-  | cons head rest =>
-      cases rest
-      obtain ⟨rfl, rfl⟩ := argument_check head
-      exact ⟨rfl, rfl⟩
+  exact checked.reject_here ((Completed.raw_lookup_singleton b_types [] before.bindings _).mp)
+    (fun _ renewed => no_number_renewal renewed)
+
+private theorem declared_call_rejected {signature : SelectedTypePolicy} {before : Frame}
+    {frames : List Frame} {errors : List Atom} (functionType : signature.functionType = arrowType)
+    (checks : Completed.ApplicationChecksRel (Space.ofList declaredRows)
+      (rawTypeLookupRel (Space.ofList declaredRows)) policy declaredCall Atom.undefinedType
+      signature before frames errors) :
+    frames = [] ∧ errors = [badArgument] := by
+  exact checks.first_rejected_argument (pre := []) (preT := [])
+    (arrow_projections (functionType ▸ signature.isFunction)).1 rfl .nil
+    (fun bindings {types} arrived => (Completed.raw_lookup_singleton b_types [] bindings types).mp arrived)
+    (fun _ _ renewed => no_number_renewal renewed)
 
 /-- **A rejected arrow reports exactly the one `BadArgType` error.** -/
 theorem rejected_errors {signature : SelectedTypePolicy} {before : Frame} {frames : List Frame}
@@ -124,20 +131,17 @@ theorem rejected_errors {signature : SelectedTypePolicy} {before : Frame} {frame
       (rawTypeLookupRel (Space.ofList declaredRows)) policy declaredCall Atom.undefinedType
       signature before frames errors) :
     errors = [badArgument] := by
-  have projections := arrow_projections (functionType ▸ signature.isFunction)
-  cases checks with
-  | wrongArity shaped arity =>
-      simp only [declaredCall, app, Atom.expression.injEq, List.cons.injEq] at shaped
-      obtain ⟨_, rfl⟩ := shaped
-      rw [projections.1] at arity
-      exact absurd rfl arity
-  | checked shaped arguments returned =>
-      simp only [declaredCall, app, Atom.expression.injEq, List.cons.injEq] at shaped
-      obtain ⟨_, rfl⟩ := shaped
-      rw [projections.1] at arguments
-      obtain ⟨rfl, rfl⟩ := argument_checks arguments
-      cases returned
-      simp [Completed.checkedFailures]
+  subst frames
+  exact (declared_call_rejected functionType checks).2
+
+/-- An arrow check of `(f b)` keeps no activation. -/
+private theorem checks_keep_no_frame {signature : SelectedTypePolicy} {before : Frame}
+    {frames : List Frame} {errors : List Atom} (functionType : signature.functionType = arrowType)
+    (checks : Completed.ApplicationChecksRel (Space.ofList declaredRows)
+      (rawTypeLookupRel (Space.ofList declaredRows)) policy declaredCall Atom.undefinedType
+      signature before frames errors) :
+    frames = [] := by
+  exact (declared_call_rejected functionType checks).1
 
 /-- **Every scan of `f`'s declared types ends exhausted**, with the one error and no tuple
 fallback. -/
@@ -147,25 +151,8 @@ theorem scan_outcome {before : Frame} {candidates : List Atom}
       (rawTypeLookupRel (Space.ofList declaredRows)) policy declaredCall Atom.undefinedType before
       candidates outcome) :
     outcome = .exhausted [badArgument] false := by
-  cases scanned with
-  | nil => cases same
-  | nonFunction notArrow _ =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨rfl, rfl⟩ := same
-      exact absurd ⟨[sym "Number"], sym "Number", rfl⟩ notArrow
-  | selected checks nonempty =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨functionType, rfl⟩ := same
-      obtain ⟨after, member⟩ := List.exists_mem_of_ne_nil _ nonempty
-      have success := checks.source_member member
-      rw [functionType] at success
-      exact absurd success no_success
-  | rejected checks rest =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨functionType, rfl⟩ := same
-      cases rest
-      rw [rejected_errors functionType rfl checks]
-      rfl
+  subst candidates
+  exact scanned.singleton_rejected ⟨[sym "Number"], sym "Number", rfl⟩ declared_call_rejected
 
 /-- **Every derivation of HE's completed relation for `(f b)` publishes the type error.** -/
 theorem declared_source {results : List Result}

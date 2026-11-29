@@ -345,6 +345,15 @@ def disjCutPrunesRight : Goal qSig :=
     (.conj (.unify (.var .x) (.const .a)) .cut)
     (.unify (.var .x) (.const .b))
 
+/-- Both disjunctions share the current predicate's cut depth. -/
+def nestedDisjCutFails : Goal qSig :=
+  .disj (.disj (.conj .cut .fail) .succeed)
+    (.unify (.var .x) (.const .c))
+
+/-- The cut precedes the inner disjunction, so both of its answers survive. -/
+def cutThenDisj : Goal qSig :=
+  .disj (.conj .cut disjSourceOrder) (.unify (.var .x) (.const .c))
+
 /-- A callee-local cut removes the callee's later clause but retains the
 caller's older disjunction branch. -/
 def calleeCutRetainsCallerDisjProgram : Program qSig := [
@@ -436,6 +445,15 @@ def softIfConditionCutPreservesElse : Goal qSig :=
     .succeed
     (.unify (.var .x) (.const .c))
 
+/-- Retrying the condition after its first success can still execute a cut.
+If that branch fails, the already-disabled else arm stays disabled. -/
+def softIfRetryCut (afterCut : Goal qSig) : Goal qSig :=
+  .softIfThenElse
+    (.disj (.unify (.var .x) (.const .a))
+      (.conj (.unify (.var .x) (.const .b)) (.conj .cut afterCut)))
+    .succeed
+    (.unify (.var .x) (.const .c))
+
 def softIfThenCutPrunesOuterDisj : Goal qSig :=
   .disj
     (.softIfThenElse .succeed
@@ -508,6 +526,8 @@ def catchGuardCutRetainsCaller : Goal qSig :=
 #guard runTyped [] disjSourceOrder == some ([.a, .b], 0, 0)
 #guard runTyped [] disjRestoresBeforeRight == some ([.b], 0, 0)
 #guard runTyped [] disjCutPrunesRight == some ([.a], 0, 0)
+#guard runTyped [] nestedDisjCutFails == some ([], 0, 0)
+#guard runTyped [] cutThenDisj == some ([.a, .b], 0, 0)
 #guard runTyped calleeCutRetainsCallerDisjProgram calleeCutRetainsCallerDisj ==
   some ([.a, .c], 0, 0)
 #guard runTyped [] hardIfFirstConditionSuccess == some ([.a], 0, 0)
@@ -519,6 +539,9 @@ def catchGuardCutRetainsCaller : Goal qSig :=
 #guard runTyped [] softIfThenFailureRetriesCondition == some ([.b], 0, 0)
 #guard runTyped [] softIfFalseUsesElse == some ([.c], 0, 0)
 #guard runTyped [] softIfConditionCutPreservesElse == some ([.c], 0, 0)
+#guard runTyped [] (softIfRetryCut .succeed) == some ([.a, .b], 0, 0)
+#guard runTyped [] (.disj (softIfRetryCut .fail)
+  (.conj (.isVar (.var .x)) (.unify (.var .x) (.const .b)))) == some ([.a, .b], 0, 0)
 #guard runTyped [] softIfThenCutPrunesOuterDisj == some ([.a], 0, 0)
 #guard runTyped [] onceKeepsFirstAnswer == some ([.a], 0, 0)
 #guard runTyped [] onceFailureHasNoAnswer == some ([], 0, 0)

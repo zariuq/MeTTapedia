@@ -1,3 +1,4 @@
+import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32FixtureWords
 import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32AffineMaskReplayCertificate
 import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32AuthenticatedAffineReplayReadoutInvocation0GeneratedFixture
 import Mathlib.Tactic
@@ -20,16 +21,8 @@ noncomputable section
 -- source probe SHA-256: beb12bfe26f0d944d8a2c55afb8bbb3b1937978f40a171bdae2875ae190c117b
 -- affine batch SHA-256: b40d897265f709dc98d7538f83a10f07de8a0106216ba132899bdf35291f4908
 
-def invocation0Row0AffineOutput : FiniteFloat32Word where
-  word := 1037976330
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row0MaskedOutput : FiniteFloat32Word where
-  word := 1037976330
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row0AffineOutput := 1037976330
+finite_float32_word invocation0Row0MaskedOutput := 1037976330
 def invocation0Row0Mask : Float32MaskReplay where
   active := true
   input := invocation0Row0AffineOutput
@@ -47,16 +40,8 @@ theorem invocation0Row0Input_matches_affine_output :
         (0 : Fin 256)).word := by
   rfl
 
-def invocation0Row1AffineOutput : FiniteFloat32Word where
-  word := 3176181328
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row1MaskedOutput : FiniteFloat32Word where
-  word := 3176181328
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row1AffineOutput := 3176181328
+finite_float32_word invocation0Row1MaskedOutput := 3176181328
 def invocation0Row1Mask : Float32MaskReplay where
   active := true
   input := invocation0Row1AffineOutput
@@ -74,16 +59,8 @@ theorem invocation0Row1Input_matches_affine_output :
         (1 : Fin 256)).word := by
   rfl
 
-def invocation0Row2AffineOutput : FiniteFloat32Word where
-  word := 3151068162
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row2MaskedOutput : FiniteFloat32Word where
-  word := 3151068162
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row2AffineOutput := 3151068162
+finite_float32_word invocation0Row2MaskedOutput := 3151068162
 def invocation0Row2Mask : Float32MaskReplay where
   active := true
   input := invocation0Row2AffineOutput
@@ -101,16 +78,8 @@ theorem invocation0Row2Input_matches_affine_output :
         (2 : Fin 256)).word := by
   rfl
 
-def invocation0Row3AffineOutput : FiniteFloat32Word where
-  word := 1026668892
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row3MaskedOutput : FiniteFloat32Word where
-  word := 1026668892
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row3AffineOutput := 1026668892
+finite_float32_word invocation0Row3MaskedOutput := 1026668892
 def invocation0Row3Mask : Float32MaskReplay where
   active := true
   input := invocation0Row3AffineOutput
@@ -128,16 +97,8 @@ theorem invocation0Row3Input_matches_affine_output :
         (3 : Fin 256)).word := by
   rfl
 
-def invocation0Row4AffineOutput : FiniteFloat32Word where
-  word := 3181969602
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row4MaskedOutput : FiniteFloat32Word where
-  word := 3181969602
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row4AffineOutput := 3181969602
+finite_float32_word invocation0Row4MaskedOutput := 3181969602
 def invocation0Row4Mask : Float32MaskReplay where
   active := true
   input := invocation0Row4AffineOutput
@@ -155,16 +116,8 @@ theorem invocation0Row4Input_matches_affine_output :
         (4 : Fin 256)).word := by
   rfl
 
-def invocation0Row5AffineOutput : FiniteFloat32Word where
-  word := 3181051200
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row5MaskedOutput : FiniteFloat32Word where
-  word := 3181051200
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row5AffineOutput := 3181051200
+finite_float32_word invocation0Row5MaskedOutput := 3181051200
 def invocation0Row5Mask : Float32MaskReplay where
   active := true
   input := invocation0Row5AffineOutput
@@ -182,16 +135,8 @@ theorem invocation0Row5Input_matches_affine_output :
         (5 : Fin 256)).word := by
   rfl
 
-def invocation0Row6AffineOutput : FiniteFloat32Word where
-  word := 1049187229
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row6MaskedOutput : FiniteFloat32Word where
-  word := 1049187229
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row6AffineOutput := 1049187229
+finite_float32_word invocation0Row6MaskedOutput := 1049187229
 def invocation0Row6Mask : Float32MaskReplay where
   active := true
   input := invocation0Row6AffineOutput
@@ -209,16 +154,8 @@ theorem invocation0Row6Input_matches_affine_output :
         (6 : Fin 256)).word := by
   rfl
 
-def invocation0Row7AffineOutput : FiniteFloat32Word where
-  word := 1044956765
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row7MaskedOutput : FiniteFloat32Word where
-  word := 1044956765
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row7AffineOutput := 1044956765
+finite_float32_word invocation0Row7MaskedOutput := 1044956765
 def invocation0Row7Mask : Float32MaskReplay where
   active := true
   input := invocation0Row7AffineOutput
@@ -236,16 +173,8 @@ theorem invocation0Row7Input_matches_affine_output :
         (7 : Fin 256)).word := by
   rfl
 
-def invocation0Row8AffineOutput : FiniteFloat32Word where
-  word := 1053661150
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row8MaskedOutput : FiniteFloat32Word where
-  word := 1053661150
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row8AffineOutput := 1053661150
+finite_float32_word invocation0Row8MaskedOutput := 1053661150
 def invocation0Row8Mask : Float32MaskReplay where
   active := true
   input := invocation0Row8AffineOutput
@@ -263,16 +192,8 @@ theorem invocation0Row8Input_matches_affine_output :
         (8 : Fin 256)).word := by
   rfl
 
-def invocation0Row9AffineOutput : FiniteFloat32Word where
-  word := 3188611541
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row9MaskedOutput : FiniteFloat32Word where
-  word := 3188611541
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row9AffineOutput := 3188611541
+finite_float32_word invocation0Row9MaskedOutput := 3188611541
 def invocation0Row9Mask : Float32MaskReplay where
   active := true
   input := invocation0Row9AffineOutput
@@ -290,16 +211,8 @@ theorem invocation0Row9Input_matches_affine_output :
         (9 : Fin 256)).word := by
   rfl
 
-def invocation0Row10AffineOutput : FiniteFloat32Word where
-  word := 3177084726
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row10MaskedOutput : FiniteFloat32Word where
-  word := 3177084726
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row10AffineOutput := 3177084726
+finite_float32_word invocation0Row10MaskedOutput := 3177084726
 def invocation0Row10Mask : Float32MaskReplay where
   active := true
   input := invocation0Row10AffineOutput
@@ -317,16 +230,8 @@ theorem invocation0Row10Input_matches_affine_output :
         (10 : Fin 256)).word := by
   rfl
 
-def invocation0Row11AffineOutput : FiniteFloat32Word where
-  word := 3168542683
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row11MaskedOutput : FiniteFloat32Word where
-  word := 3168542683
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row11AffineOutput := 3168542683
+finite_float32_word invocation0Row11MaskedOutput := 3168542683
 def invocation0Row11Mask : Float32MaskReplay where
   active := true
   input := invocation0Row11AffineOutput
@@ -344,16 +249,8 @@ theorem invocation0Row11Input_matches_affine_output :
         (11 : Fin 256)).word := by
   rfl
 
-def invocation0Row12AffineOutput : FiniteFloat32Word where
-  word := 3158842009
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row12MaskedOutput : FiniteFloat32Word where
-  word := 3158842009
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row12AffineOutput := 3158842009
+finite_float32_word invocation0Row12MaskedOutput := 3158842009
 def invocation0Row12Mask : Float32MaskReplay where
   active := true
   input := invocation0Row12AffineOutput
@@ -371,16 +268,8 @@ theorem invocation0Row12Input_matches_affine_output :
         (12 : Fin 256)).word := by
   rfl
 
-def invocation0Row13AffineOutput : FiniteFloat32Word where
-  word := 1048454002
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row13MaskedOutput : FiniteFloat32Word where
-  word := 1048454002
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row13AffineOutput := 1048454002
+finite_float32_word invocation0Row13MaskedOutput := 1048454002
 def invocation0Row13Mask : Float32MaskReplay where
   active := true
   input := invocation0Row13AffineOutput
@@ -398,16 +287,8 @@ theorem invocation0Row13Input_matches_affine_output :
         (13 : Fin 256)).word := by
   rfl
 
-def invocation0Row14AffineOutput : FiniteFloat32Word where
-  word := 1025384306
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row14MaskedOutput : FiniteFloat32Word where
-  word := 1025384306
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row14AffineOutput := 1025384306
+finite_float32_word invocation0Row14MaskedOutput := 1025384306
 def invocation0Row14Mask : Float32MaskReplay where
   active := true
   input := invocation0Row14AffineOutput
@@ -425,16 +306,8 @@ theorem invocation0Row14Input_matches_affine_output :
         (14 : Fin 256)).word := by
   rfl
 
-def invocation0Row15AffineOutput : FiniteFloat32Word where
-  word := 1042564678
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row15MaskedOutput : FiniteFloat32Word where
-  word := 1042564678
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row15AffineOutput := 1042564678
+finite_float32_word invocation0Row15MaskedOutput := 1042564678
 def invocation0Row15Mask : Float32MaskReplay where
   active := true
   input := invocation0Row15AffineOutput
@@ -452,16 +325,8 @@ theorem invocation0Row15Input_matches_affine_output :
         (15 : Fin 256)).word := by
   rfl
 
-def invocation0Row16AffineOutput : FiniteFloat32Word where
-  word := 1041813239
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row16MaskedOutput : FiniteFloat32Word where
-  word := 1041813239
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row16AffineOutput := 1041813239
+finite_float32_word invocation0Row16MaskedOutput := 1041813239
 def invocation0Row16Mask : Float32MaskReplay where
   active := true
   input := invocation0Row16AffineOutput
@@ -479,16 +344,8 @@ theorem invocation0Row16Input_matches_affine_output :
         (16 : Fin 256)).word := by
   rfl
 
-def invocation0Row17AffineOutput : FiniteFloat32Word where
-  word := 3179340328
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row17MaskedOutput : FiniteFloat32Word where
-  word := 3179340328
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row17AffineOutput := 3179340328
+finite_float32_word invocation0Row17MaskedOutput := 3179340328
 def invocation0Row17Mask : Float32MaskReplay where
   active := true
   input := invocation0Row17AffineOutput
@@ -506,16 +363,8 @@ theorem invocation0Row17Input_matches_affine_output :
         (17 : Fin 256)).word := by
   rfl
 
-def invocation0Row18AffineOutput : FiniteFloat32Word where
-  word := 1024726582
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row18MaskedOutput : FiniteFloat32Word where
-  word := 1024726582
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row18AffineOutput := 1024726582
+finite_float32_word invocation0Row18MaskedOutput := 1024726582
 def invocation0Row18Mask : Float32MaskReplay where
   active := true
   input := invocation0Row18AffineOutput
@@ -533,16 +382,8 @@ theorem invocation0Row18Input_matches_affine_output :
         (18 : Fin 256)).word := by
   rfl
 
-def invocation0Row19AffineOutput : FiniteFloat32Word where
-  word := 3183143058
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row19MaskedOutput : FiniteFloat32Word where
-  word := 3183143058
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row19AffineOutput := 3183143058
+finite_float32_word invocation0Row19MaskedOutput := 3183143058
 def invocation0Row19Mask : Float32MaskReplay where
   active := true
   input := invocation0Row19AffineOutput
@@ -560,16 +401,8 @@ theorem invocation0Row19Input_matches_affine_output :
         (19 : Fin 256)).word := by
   rfl
 
-def invocation0Row20AffineOutput : FiniteFloat32Word where
-  word := 3162236261
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row20MaskedOutput : FiniteFloat32Word where
-  word := 3162236261
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row20AffineOutput := 3162236261
+finite_float32_word invocation0Row20MaskedOutput := 3162236261
 def invocation0Row20Mask : Float32MaskReplay where
   active := true
   input := invocation0Row20AffineOutput
@@ -587,16 +420,8 @@ theorem invocation0Row20Input_matches_affine_output :
         (20 : Fin 256)).word := by
   rfl
 
-def invocation0Row21AffineOutput : FiniteFloat32Word where
-  word := 1018967458
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row21MaskedOutput : FiniteFloat32Word where
-  word := 1018967458
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row21AffineOutput := 1018967458
+finite_float32_word invocation0Row21MaskedOutput := 1018967458
 def invocation0Row21Mask : Float32MaskReplay where
   active := true
   input := invocation0Row21AffineOutput
@@ -614,16 +439,8 @@ theorem invocation0Row21Input_matches_affine_output :
         (21 : Fin 256)).word := by
   rfl
 
-def invocation0Row22AffineOutput : FiniteFloat32Word where
-  word := 3184872031
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row22MaskedOutput : FiniteFloat32Word where
-  word := 3184872031
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row22AffineOutput := 3184872031
+finite_float32_word invocation0Row22MaskedOutput := 3184872031
 def invocation0Row22Mask : Float32MaskReplay where
   active := true
   input := invocation0Row22AffineOutput
@@ -641,16 +458,8 @@ theorem invocation0Row22Input_matches_affine_output :
         (22 : Fin 256)).word := by
   rfl
 
-def invocation0Row23AffineOutput : FiniteFloat32Word where
-  word := 1023832878
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row23MaskedOutput : FiniteFloat32Word where
-  word := 1023832878
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row23AffineOutput := 1023832878
+finite_float32_word invocation0Row23MaskedOutput := 1023832878
 def invocation0Row23Mask : Float32MaskReplay where
   active := true
   input := invocation0Row23AffineOutput
@@ -668,16 +477,8 @@ theorem invocation0Row23Input_matches_affine_output :
         (23 : Fin 256)).word := by
   rfl
 
-def invocation0Row24AffineOutput : FiniteFloat32Word where
-  word := 1032850280
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row24MaskedOutput : FiniteFloat32Word where
-  word := 1032850280
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row24AffineOutput := 1032850280
+finite_float32_word invocation0Row24MaskedOutput := 1032850280
 def invocation0Row24Mask : Float32MaskReplay where
   active := true
   input := invocation0Row24AffineOutput
@@ -695,16 +496,8 @@ theorem invocation0Row24Input_matches_affine_output :
         (24 : Fin 256)).word := by
   rfl
 
-def invocation0Row25AffineOutput : FiniteFloat32Word where
-  word := 3199467090
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row25MaskedOutput : FiniteFloat32Word where
-  word := 3199467090
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row25AffineOutput := 3199467090
+finite_float32_word invocation0Row25MaskedOutput := 3199467090
 def invocation0Row25Mask : Float32MaskReplay where
   active := true
   input := invocation0Row25AffineOutput
@@ -722,16 +515,8 @@ theorem invocation0Row25Input_matches_affine_output :
         (25 : Fin 256)).word := by
   rfl
 
-def invocation0Row26AffineOutput : FiniteFloat32Word where
-  word := 3174777588
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row26MaskedOutput : FiniteFloat32Word where
-  word := 3174777588
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row26AffineOutput := 3174777588
+finite_float32_word invocation0Row26MaskedOutput := 3174777588
 def invocation0Row26Mask : Float32MaskReplay where
   active := true
   input := invocation0Row26AffineOutput
@@ -749,16 +534,8 @@ theorem invocation0Row26Input_matches_affine_output :
         (26 : Fin 256)).word := by
   rfl
 
-def invocation0Row27AffineOutput : FiniteFloat32Word where
-  word := 3185246366
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row27MaskedOutput : FiniteFloat32Word where
-  word := 3185246366
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row27AffineOutput := 3185246366
+finite_float32_word invocation0Row27MaskedOutput := 3185246366
 def invocation0Row27Mask : Float32MaskReplay where
   active := true
   input := invocation0Row27AffineOutput
@@ -776,16 +553,8 @@ theorem invocation0Row27Input_matches_affine_output :
         (27 : Fin 256)).word := by
   rfl
 
-def invocation0Row28AffineOutput : FiniteFloat32Word where
-  word := 3190221036
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row28MaskedOutput : FiniteFloat32Word where
-  word := 3190221036
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row28AffineOutput := 3190221036
+finite_float32_word invocation0Row28MaskedOutput := 3190221036
 def invocation0Row28Mask : Float32MaskReplay where
   active := true
   input := invocation0Row28AffineOutput
@@ -803,16 +572,8 @@ theorem invocation0Row28Input_matches_affine_output :
         (28 : Fin 256)).word := by
   rfl
 
-def invocation0Row29AffineOutput : FiniteFloat32Word where
-  word := 3196822755
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row29MaskedOutput : FiniteFloat32Word where
-  word := 3196822755
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row29AffineOutput := 3196822755
+finite_float32_word invocation0Row29MaskedOutput := 3196822755
 def invocation0Row29Mask : Float32MaskReplay where
   active := true
   input := invocation0Row29AffineOutput
@@ -830,16 +591,8 @@ theorem invocation0Row29Input_matches_affine_output :
         (29 : Fin 256)).word := by
   rfl
 
-def invocation0Row30AffineOutput : FiniteFloat32Word where
-  word := 1031389669
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row30MaskedOutput : FiniteFloat32Word where
-  word := 1031389669
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row30AffineOutput := 1031389669
+finite_float32_word invocation0Row30MaskedOutput := 1031389669
 def invocation0Row30Mask : Float32MaskReplay where
   active := true
   input := invocation0Row30AffineOutput
@@ -857,16 +610,8 @@ theorem invocation0Row30Input_matches_affine_output :
         (30 : Fin 256)).word := by
   rfl
 
-def invocation0Row31AffineOutput : FiniteFloat32Word where
-  word := 3176107490
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row31MaskedOutput : FiniteFloat32Word where
-  word := 3176107490
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row31AffineOutput := 3176107490
+finite_float32_word invocation0Row31MaskedOutput := 3176107490
 def invocation0Row31Mask : Float32MaskReplay where
   active := true
   input := invocation0Row31AffineOutput
@@ -884,16 +629,8 @@ theorem invocation0Row31Input_matches_affine_output :
         (31 : Fin 256)).word := by
   rfl
 
-def invocation0Row32AffineOutput : FiniteFloat32Word where
-  word := 1011623944
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row32MaskedOutput : FiniteFloat32Word where
-  word := 1011623944
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row32AffineOutput := 1011623944
+finite_float32_word invocation0Row32MaskedOutput := 1011623944
 def invocation0Row32Mask : Float32MaskReplay where
   active := true
   input := invocation0Row32AffineOutput
@@ -911,16 +648,8 @@ theorem invocation0Row32Input_matches_affine_output :
         (32 : Fin 256)).word := by
   rfl
 
-def invocation0Row33AffineOutput : FiniteFloat32Word where
-  word := 1027782734
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row33MaskedOutput : FiniteFloat32Word where
-  word := 1027782734
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row33AffineOutput := 1027782734
+finite_float32_word invocation0Row33MaskedOutput := 1027782734
 def invocation0Row33Mask : Float32MaskReplay where
   active := true
   input := invocation0Row33AffineOutput
@@ -938,16 +667,8 @@ theorem invocation0Row33Input_matches_affine_output :
         (33 : Fin 256)).word := by
   rfl
 
-def invocation0Row34AffineOutput : FiniteFloat32Word where
-  word := 3183841058
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row34MaskedOutput : FiniteFloat32Word where
-  word := 3183841058
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row34AffineOutput := 3183841058
+finite_float32_word invocation0Row34MaskedOutput := 3183841058
 def invocation0Row34Mask : Float32MaskReplay where
   active := true
   input := invocation0Row34AffineOutput
@@ -965,16 +686,8 @@ theorem invocation0Row34Input_matches_affine_output :
         (34 : Fin 256)).word := by
   rfl
 
-def invocation0Row35AffineOutput : FiniteFloat32Word where
-  word := 1027733346
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row35MaskedOutput : FiniteFloat32Word where
-  word := 1027733346
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row35AffineOutput := 1027733346
+finite_float32_word invocation0Row35MaskedOutput := 1027733346
 def invocation0Row35Mask : Float32MaskReplay where
   active := true
   input := invocation0Row35AffineOutput
@@ -992,16 +705,8 @@ theorem invocation0Row35Input_matches_affine_output :
         (35 : Fin 256)).word := by
   rfl
 
-def invocation0Row36AffineOutput : FiniteFloat32Word where
-  word := 3172939839
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row36MaskedOutput : FiniteFloat32Word where
-  word := 3172939839
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row36AffineOutput := 3172939839
+finite_float32_word invocation0Row36MaskedOutput := 3172939839
 def invocation0Row36Mask : Float32MaskReplay where
   active := true
   input := invocation0Row36AffineOutput
@@ -1019,16 +724,8 @@ theorem invocation0Row36Input_matches_affine_output :
         (36 : Fin 256)).word := by
   rfl
 
-def invocation0Row37AffineOutput : FiniteFloat32Word where
-  word := 1040210713
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row37MaskedOutput : FiniteFloat32Word where
-  word := 1040210713
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row37AffineOutput := 1040210713
+finite_float32_word invocation0Row37MaskedOutput := 1040210713
 def invocation0Row37Mask : Float32MaskReplay where
   active := true
   input := invocation0Row37AffineOutput
@@ -1046,16 +743,8 @@ theorem invocation0Row37Input_matches_affine_output :
         (37 : Fin 256)).word := by
   rfl
 
-def invocation0Row38AffineOutput : FiniteFloat32Word where
-  word := 1028765586
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row38MaskedOutput : FiniteFloat32Word where
-  word := 1028765586
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row38AffineOutput := 1028765586
+finite_float32_word invocation0Row38MaskedOutput := 1028765586
 def invocation0Row38Mask : Float32MaskReplay where
   active := true
   input := invocation0Row38AffineOutput
@@ -1073,16 +762,8 @@ theorem invocation0Row38Input_matches_affine_output :
         (38 : Fin 256)).word := by
   rfl
 
-def invocation0Row39AffineOutput : FiniteFloat32Word where
-  word := 3189277529
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row39MaskedOutput : FiniteFloat32Word where
-  word := 3189277529
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row39AffineOutput := 3189277529
+finite_float32_word invocation0Row39MaskedOutput := 3189277529
 def invocation0Row39Mask : Float32MaskReplay where
   active := true
   input := invocation0Row39AffineOutput
@@ -1100,16 +781,8 @@ theorem invocation0Row39Input_matches_affine_output :
         (39 : Fin 256)).word := by
   rfl
 
-def invocation0Row40AffineOutput : FiniteFloat32Word where
-  word := 3173618909
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row40MaskedOutput : FiniteFloat32Word where
-  word := 3173618909
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row40AffineOutput := 3173618909
+finite_float32_word invocation0Row40MaskedOutput := 3173618909
 def invocation0Row40Mask : Float32MaskReplay where
   active := true
   input := invocation0Row40AffineOutput
@@ -1127,16 +800,8 @@ theorem invocation0Row40Input_matches_affine_output :
         (40 : Fin 256)).word := by
   rfl
 
-def invocation0Row41AffineOutput : FiniteFloat32Word where
-  word := 3164039001
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row41MaskedOutput : FiniteFloat32Word where
-  word := 3164039001
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row41AffineOutput := 3164039001
+finite_float32_word invocation0Row41MaskedOutput := 3164039001
 def invocation0Row41Mask : Float32MaskReplay where
   active := true
   input := invocation0Row41AffineOutput
@@ -1154,16 +819,8 @@ theorem invocation0Row41Input_matches_affine_output :
         (41 : Fin 256)).word := by
   rfl
 
-def invocation0Row42AffineOutput : FiniteFloat32Word where
-  word := 1041128063
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row42MaskedOutput : FiniteFloat32Word where
-  word := 1041128063
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row42AffineOutput := 1041128063
+finite_float32_word invocation0Row42MaskedOutput := 1041128063
 def invocation0Row42Mask : Float32MaskReplay where
   active := true
   input := invocation0Row42AffineOutput
@@ -1181,16 +838,8 @@ theorem invocation0Row42Input_matches_affine_output :
         (42 : Fin 256)).word := by
   rfl
 
-def invocation0Row43AffineOutput : FiniteFloat32Word where
-  word := 1024857431
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row43MaskedOutput : FiniteFloat32Word where
-  word := 1024857431
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row43AffineOutput := 1024857431
+finite_float32_word invocation0Row43MaskedOutput := 1024857431
 def invocation0Row43Mask : Float32MaskReplay where
   active := true
   input := invocation0Row43AffineOutput
@@ -1208,16 +857,8 @@ theorem invocation0Row43Input_matches_affine_output :
         (43 : Fin 256)).word := by
   rfl
 
-def invocation0Row44AffineOutput : FiniteFloat32Word where
-  word := 3196261883
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row44MaskedOutput : FiniteFloat32Word where
-  word := 3196261883
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row44AffineOutput := 3196261883
+finite_float32_word invocation0Row44MaskedOutput := 3196261883
 def invocation0Row44Mask : Float32MaskReplay where
   active := true
   input := invocation0Row44AffineOutput
@@ -1235,16 +876,8 @@ theorem invocation0Row44Input_matches_affine_output :
         (44 : Fin 256)).word := by
   rfl
 
-def invocation0Row45AffineOutput : FiniteFloat32Word where
-  word := 3187882797
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row45MaskedOutput : FiniteFloat32Word where
-  word := 3187882797
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row45AffineOutput := 3187882797
+finite_float32_word invocation0Row45MaskedOutput := 3187882797
 def invocation0Row45Mask : Float32MaskReplay where
   active := true
   input := invocation0Row45AffineOutput
@@ -1262,16 +895,8 @@ theorem invocation0Row45Input_matches_affine_output :
         (45 : Fin 256)).word := by
   rfl
 
-def invocation0Row46AffineOutput : FiniteFloat32Word where
-  word := 3163564991
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row46MaskedOutput : FiniteFloat32Word where
-  word := 3163564991
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row46AffineOutput := 3163564991
+finite_float32_word invocation0Row46MaskedOutput := 3163564991
 def invocation0Row46Mask : Float32MaskReplay where
   active := true
   input := invocation0Row46AffineOutput
@@ -1289,16 +914,8 @@ theorem invocation0Row46Input_matches_affine_output :
         (46 : Fin 256)).word := by
   rfl
 
-def invocation0Row47AffineOutput : FiniteFloat32Word where
-  word := 1032990582
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row47MaskedOutput : FiniteFloat32Word where
-  word := 1032990582
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row47AffineOutput := 1032990582
+finite_float32_word invocation0Row47MaskedOutput := 1032990582
 def invocation0Row47Mask : Float32MaskReplay where
   active := true
   input := invocation0Row47AffineOutput
@@ -1316,16 +933,8 @@ theorem invocation0Row47Input_matches_affine_output :
         (47 : Fin 256)).word := by
   rfl
 
-def invocation0Row48AffineOutput : FiniteFloat32Word where
-  word := 1047913034
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row48MaskedOutput : FiniteFloat32Word where
-  word := 1047913034
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row48AffineOutput := 1047913034
+finite_float32_word invocation0Row48MaskedOutput := 1047913034
 def invocation0Row48Mask : Float32MaskReplay where
   active := true
   input := invocation0Row48AffineOutput
@@ -1343,16 +952,8 @@ theorem invocation0Row48Input_matches_affine_output :
         (48 : Fin 256)).word := by
   rfl
 
-def invocation0Row49AffineOutput : FiniteFloat32Word where
-  word := 3191670235
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row49MaskedOutput : FiniteFloat32Word where
-  word := 3191670235
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row49AffineOutput := 3191670235
+finite_float32_word invocation0Row49MaskedOutput := 3191670235
 def invocation0Row49Mask : Float32MaskReplay where
   active := true
   input := invocation0Row49AffineOutput
@@ -1370,16 +971,8 @@ theorem invocation0Row49Input_matches_affine_output :
         (49 : Fin 256)).word := by
   rfl
 
-def invocation0Row50AffineOutput : FiniteFloat32Word where
-  word := 3189234604
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row50MaskedOutput : FiniteFloat32Word where
-  word := 3189234604
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row50AffineOutput := 3189234604
+finite_float32_word invocation0Row50MaskedOutput := 3189234604
 def invocation0Row50Mask : Float32MaskReplay where
   active := true
   input := invocation0Row50AffineOutput
@@ -1397,16 +990,8 @@ theorem invocation0Row50Input_matches_affine_output :
         (50 : Fin 256)).word := by
   rfl
 
-def invocation0Row51AffineOutput : FiniteFloat32Word where
-  word := 1033299625
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row51MaskedOutput : FiniteFloat32Word where
-  word := 1033299625
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row51AffineOutput := 1033299625
+finite_float32_word invocation0Row51MaskedOutput := 1033299625
 def invocation0Row51Mask : Float32MaskReplay where
   active := true
   input := invocation0Row51AffineOutput
@@ -1424,16 +1009,8 @@ theorem invocation0Row51Input_matches_affine_output :
         (51 : Fin 256)).word := by
   rfl
 
-def invocation0Row52AffineOutput : FiniteFloat32Word where
-  word := 3189103055
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row52MaskedOutput : FiniteFloat32Word where
-  word := 3189103055
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row52AffineOutput := 3189103055
+finite_float32_word invocation0Row52MaskedOutput := 3189103055
 def invocation0Row52Mask : Float32MaskReplay where
   active := true
   input := invocation0Row52AffineOutput
@@ -1451,16 +1028,8 @@ theorem invocation0Row52Input_matches_affine_output :
         (52 : Fin 256)).word := by
   rfl
 
-def invocation0Row53AffineOutput : FiniteFloat32Word where
-  word := 1022343456
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row53MaskedOutput : FiniteFloat32Word where
-  word := 1022343456
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row53AffineOutput := 1022343456
+finite_float32_word invocation0Row53MaskedOutput := 1022343456
 def invocation0Row53Mask : Float32MaskReplay where
   active := true
   input := invocation0Row53AffineOutput
@@ -1478,16 +1047,8 @@ theorem invocation0Row53Input_matches_affine_output :
         (53 : Fin 256)).word := by
   rfl
 
-def invocation0Row54AffineOutput : FiniteFloat32Word where
-  word := 3163653746
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row54MaskedOutput : FiniteFloat32Word where
-  word := 3163653746
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row54AffineOutput := 3163653746
+finite_float32_word invocation0Row54MaskedOutput := 3163653746
 def invocation0Row54Mask : Float32MaskReplay where
   active := true
   input := invocation0Row54AffineOutput
@@ -1505,16 +1066,8 @@ theorem invocation0Row54Input_matches_affine_output :
         (54 : Fin 256)).word := by
   rfl
 
-def invocation0Row55AffineOutput : FiniteFloat32Word where
-  word := 3177190964
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row55MaskedOutput : FiniteFloat32Word where
-  word := 3177190964
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row55AffineOutput := 3177190964
+finite_float32_word invocation0Row55MaskedOutput := 3177190964
 def invocation0Row55Mask : Float32MaskReplay where
   active := true
   input := invocation0Row55AffineOutput
@@ -1532,16 +1085,8 @@ theorem invocation0Row55Input_matches_affine_output :
         (55 : Fin 256)).word := by
   rfl
 
-def invocation0Row56AffineOutput : FiniteFloat32Word where
-  word := 3191599148
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row56MaskedOutput : FiniteFloat32Word where
-  word := 3191599148
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row56AffineOutput := 3191599148
+finite_float32_word invocation0Row56MaskedOutput := 3191599148
 def invocation0Row56Mask : Float32MaskReplay where
   active := true
   input := invocation0Row56AffineOutput
@@ -1559,16 +1104,8 @@ theorem invocation0Row56Input_matches_affine_output :
         (56 : Fin 256)).word := by
   rfl
 
-def invocation0Row57AffineOutput : FiniteFloat32Word where
-  word := 1026411207
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row57MaskedOutput : FiniteFloat32Word where
-  word := 1026411207
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row57AffineOutput := 1026411207
+finite_float32_word invocation0Row57MaskedOutput := 1026411207
 def invocation0Row57Mask : Float32MaskReplay where
   active := true
   input := invocation0Row57AffineOutput
@@ -1586,16 +1123,8 @@ theorem invocation0Row57Input_matches_affine_output :
         (57 : Fin 256)).word := by
   rfl
 
-def invocation0Row58AffineOutput : FiniteFloat32Word where
-  word := 3173994082
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row58MaskedOutput : FiniteFloat32Word where
-  word := 3173994082
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row58AffineOutput := 3173994082
+finite_float32_word invocation0Row58MaskedOutput := 3173994082
 def invocation0Row58Mask : Float32MaskReplay where
   active := true
   input := invocation0Row58AffineOutput
@@ -1613,16 +1142,8 @@ theorem invocation0Row58Input_matches_affine_output :
         (58 : Fin 256)).word := by
   rfl
 
-def invocation0Row59AffineOutput : FiniteFloat32Word where
-  word := 3171311581
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row59MaskedOutput : FiniteFloat32Word where
-  word := 3171311581
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row59AffineOutput := 3171311581
+finite_float32_word invocation0Row59MaskedOutput := 3171311581
 def invocation0Row59Mask : Float32MaskReplay where
   active := true
   input := invocation0Row59AffineOutput
@@ -1640,16 +1161,8 @@ theorem invocation0Row59Input_matches_affine_output :
         (59 : Fin 256)).word := by
   rfl
 
-def invocation0Row60AffineOutput : FiniteFloat32Word where
-  word := 3176321314
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row60MaskedOutput : FiniteFloat32Word where
-  word := 3176321314
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row60AffineOutput := 3176321314
+finite_float32_word invocation0Row60MaskedOutput := 3176321314
 def invocation0Row60Mask : Float32MaskReplay where
   active := true
   input := invocation0Row60AffineOutput
@@ -1667,16 +1180,8 @@ theorem invocation0Row60Input_matches_affine_output :
         (60 : Fin 256)).word := by
   rfl
 
-def invocation0Row61AffineOutput : FiniteFloat32Word where
-  word := 3201776080
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row61MaskedOutput : FiniteFloat32Word where
-  word := 3201776080
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row61AffineOutput := 3201776080
+finite_float32_word invocation0Row61MaskedOutput := 3201776080
 def invocation0Row61Mask : Float32MaskReplay where
   active := true
   input := invocation0Row61AffineOutput
@@ -1694,16 +1199,8 @@ theorem invocation0Row61Input_matches_affine_output :
         (61 : Fin 256)).word := by
   rfl
 
-def invocation0Row62AffineOutput : FiniteFloat32Word where
-  word := 3176845232
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row62MaskedOutput : FiniteFloat32Word where
-  word := 3176845232
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row62AffineOutput := 3176845232
+finite_float32_word invocation0Row62MaskedOutput := 3176845232
 def invocation0Row62Mask : Float32MaskReplay where
   active := true
   input := invocation0Row62AffineOutput
@@ -1721,16 +1218,8 @@ theorem invocation0Row62Input_matches_affine_output :
         (62 : Fin 256)).word := by
   rfl
 
-def invocation0Row63AffineOutput : FiniteFloat32Word where
-  word := 3174802633
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row63MaskedOutput : FiniteFloat32Word where
-  word := 3174802633
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row63AffineOutput := 3174802633
+finite_float32_word invocation0Row63MaskedOutput := 3174802633
 def invocation0Row63Mask : Float32MaskReplay where
   active := true
   input := invocation0Row63AffineOutput
@@ -1748,16 +1237,8 @@ theorem invocation0Row63Input_matches_affine_output :
         (63 : Fin 256)).word := by
   rfl
 
-def invocation0Row64AffineOutput : FiniteFloat32Word where
-  word := 1021758991
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row64MaskedOutput : FiniteFloat32Word where
-  word := 1021758991
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row64AffineOutput := 1021758991
+finite_float32_word invocation0Row64MaskedOutput := 1021758991
 def invocation0Row64Mask : Float32MaskReplay where
   active := true
   input := invocation0Row64AffineOutput
@@ -1775,16 +1256,8 @@ theorem invocation0Row64Input_matches_affine_output :
         (64 : Fin 256)).word := by
   rfl
 
-def invocation0Row65AffineOutput : FiniteFloat32Word where
-  word := 3172506396
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row65MaskedOutput : FiniteFloat32Word where
-  word := 3172506396
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row65AffineOutput := 3172506396
+finite_float32_word invocation0Row65MaskedOutput := 3172506396
 def invocation0Row65Mask : Float32MaskReplay where
   active := true
   input := invocation0Row65AffineOutput
@@ -1802,16 +1275,8 @@ theorem invocation0Row65Input_matches_affine_output :
         (65 : Fin 256)).word := by
   rfl
 
-def invocation0Row66AffineOutput : FiniteFloat32Word where
-  word := 1025387980
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row66MaskedOutput : FiniteFloat32Word where
-  word := 1025387980
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row66AffineOutput := 1025387980
+finite_float32_word invocation0Row66MaskedOutput := 1025387980
 def invocation0Row66Mask : Float32MaskReplay where
   active := true
   input := invocation0Row66AffineOutput
@@ -1829,16 +1294,8 @@ theorem invocation0Row66Input_matches_affine_output :
         (66 : Fin 256)).word := by
   rfl
 
-def invocation0Row67AffineOutput : FiniteFloat32Word where
-  word := 3181804054
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row67MaskedOutput : FiniteFloat32Word where
-  word := 3181804054
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row67AffineOutput := 3181804054
+finite_float32_word invocation0Row67MaskedOutput := 3181804054
 def invocation0Row67Mask : Float32MaskReplay where
   active := true
   input := invocation0Row67AffineOutput
@@ -1856,16 +1313,8 @@ theorem invocation0Row67Input_matches_affine_output :
         (67 : Fin 256)).word := by
   rfl
 
-def invocation0Row68AffineOutput : FiniteFloat32Word where
-  word := 1033183739
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row68MaskedOutput : FiniteFloat32Word where
-  word := 1033183739
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row68AffineOutput := 1033183739
+finite_float32_word invocation0Row68MaskedOutput := 1033183739
 def invocation0Row68Mask : Float32MaskReplay where
   active := true
   input := invocation0Row68AffineOutput
@@ -1883,16 +1332,8 @@ theorem invocation0Row68Input_matches_affine_output :
         (68 : Fin 256)).word := by
   rfl
 
-def invocation0Row69AffineOutput : FiniteFloat32Word where
-  word := 3171773319
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row69MaskedOutput : FiniteFloat32Word where
-  word := 3171773319
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row69AffineOutput := 3171773319
+finite_float32_word invocation0Row69MaskedOutput := 3171773319
 def invocation0Row69Mask : Float32MaskReplay where
   active := true
   input := invocation0Row69AffineOutput
@@ -1910,16 +1351,8 @@ theorem invocation0Row69Input_matches_affine_output :
         (69 : Fin 256)).word := by
   rfl
 
-def invocation0Row70AffineOutput : FiniteFloat32Word where
-  word := 3189081586
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row70MaskedOutput : FiniteFloat32Word where
-  word := 3189081586
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row70AffineOutput := 3189081586
+finite_float32_word invocation0Row70MaskedOutput := 3189081586
 def invocation0Row70Mask : Float32MaskReplay where
   active := true
   input := invocation0Row70AffineOutput
@@ -1937,16 +1370,8 @@ theorem invocation0Row70Input_matches_affine_output :
         (70 : Fin 256)).word := by
   rfl
 
-def invocation0Row71AffineOutput : FiniteFloat32Word where
-  word := 1022545322
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row71MaskedOutput : FiniteFloat32Word where
-  word := 1022545322
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row71AffineOutput := 1022545322
+finite_float32_word invocation0Row71MaskedOutput := 1022545322
 def invocation0Row71Mask : Float32MaskReplay where
   active := true
   input := invocation0Row71AffineOutput
@@ -1964,16 +1389,8 @@ theorem invocation0Row71Input_matches_affine_output :
         (71 : Fin 256)).word := by
   rfl
 
-def invocation0Row72AffineOutput : FiniteFloat32Word where
-  word := 3197561491
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row72MaskedOutput : FiniteFloat32Word where
-  word := 3197561491
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row72AffineOutput := 3197561491
+finite_float32_word invocation0Row72MaskedOutput := 3197561491
 def invocation0Row72Mask : Float32MaskReplay where
   active := true
   input := invocation0Row72AffineOutput
@@ -1991,16 +1408,8 @@ theorem invocation0Row72Input_matches_affine_output :
         (72 : Fin 256)).word := by
   rfl
 
-def invocation0Row73AffineOutput : FiniteFloat32Word where
-  word := 1051036358
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row73MaskedOutput : FiniteFloat32Word where
-  word := 1051036358
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row73AffineOutput := 1051036358
+finite_float32_word invocation0Row73MaskedOutput := 1051036358
 def invocation0Row73Mask : Float32MaskReplay where
   active := true
   input := invocation0Row73AffineOutput
@@ -2018,16 +1427,8 @@ theorem invocation0Row73Input_matches_affine_output :
         (73 : Fin 256)).word := by
   rfl
 
-def invocation0Row74AffineOutput : FiniteFloat32Word where
-  word := 3159373732
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row74MaskedOutput : FiniteFloat32Word where
-  word := 3159373732
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row74AffineOutput := 3159373732
+finite_float32_word invocation0Row74MaskedOutput := 3159373732
 def invocation0Row74Mask : Float32MaskReplay where
   active := true
   input := invocation0Row74AffineOutput
@@ -2045,16 +1446,8 @@ theorem invocation0Row74Input_matches_affine_output :
         (74 : Fin 256)).word := by
   rfl
 
-def invocation0Row75AffineOutput : FiniteFloat32Word where
-  word := 1023412005
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row75MaskedOutput : FiniteFloat32Word where
-  word := 1023412005
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row75AffineOutput := 1023412005
+finite_float32_word invocation0Row75MaskedOutput := 1023412005
 def invocation0Row75Mask : Float32MaskReplay where
   active := true
   input := invocation0Row75AffineOutput
@@ -2072,16 +1465,8 @@ theorem invocation0Row75Input_matches_affine_output :
         (75 : Fin 256)).word := by
   rfl
 
-def invocation0Row76AffineOutput : FiniteFloat32Word where
-  word := 1021343942
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row76MaskedOutput : FiniteFloat32Word where
-  word := 1021343942
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row76AffineOutput := 1021343942
+finite_float32_word invocation0Row76MaskedOutput := 1021343942
 def invocation0Row76Mask : Float32MaskReplay where
   active := true
   input := invocation0Row76AffineOutput
@@ -2099,16 +1484,8 @@ theorem invocation0Row76Input_matches_affine_output :
         (76 : Fin 256)).word := by
   rfl
 
-def invocation0Row77AffineOutput : FiniteFloat32Word where
-  word := 3184203757
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row77MaskedOutput : FiniteFloat32Word where
-  word := 3184203757
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row77AffineOutput := 3184203757
+finite_float32_word invocation0Row77MaskedOutput := 3184203757
 def invocation0Row77Mask : Float32MaskReplay where
   active := true
   input := invocation0Row77AffineOutput
@@ -2126,16 +1503,8 @@ theorem invocation0Row77Input_matches_affine_output :
         (77 : Fin 256)).word := by
   rfl
 
-def invocation0Row78AffineOutput : FiniteFloat32Word where
-  word := 3183150499
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row78MaskedOutput : FiniteFloat32Word where
-  word := 3183150499
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row78AffineOutput := 3183150499
+finite_float32_word invocation0Row78MaskedOutput := 3183150499
 def invocation0Row78Mask : Float32MaskReplay where
   active := true
   input := invocation0Row78AffineOutput
@@ -2153,16 +1522,8 @@ theorem invocation0Row78Input_matches_affine_output :
         (78 : Fin 256)).word := by
   rfl
 
-def invocation0Row79AffineOutput : FiniteFloat32Word where
-  word := 1037738320
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row79MaskedOutput : FiniteFloat32Word where
-  word := 1037738320
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row79AffineOutput := 1037738320
+finite_float32_word invocation0Row79MaskedOutput := 1037738320
 def invocation0Row79Mask : Float32MaskReplay where
   active := true
   input := invocation0Row79AffineOutput
@@ -2180,16 +1541,8 @@ theorem invocation0Row79Input_matches_affine_output :
         (79 : Fin 256)).word := by
   rfl
 
-def invocation0Row80AffineOutput : FiniteFloat32Word where
-  word := 1011559480
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row80MaskedOutput : FiniteFloat32Word where
-  word := 1011559480
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row80AffineOutput := 1011559480
+finite_float32_word invocation0Row80MaskedOutput := 1011559480
 def invocation0Row80Mask : Float32MaskReplay where
   active := true
   input := invocation0Row80AffineOutput
@@ -2207,16 +1560,8 @@ theorem invocation0Row80Input_matches_affine_output :
         (80 : Fin 256)).word := by
   rfl
 
-def invocation0Row81AffineOutput : FiniteFloat32Word where
-  word := 3202924244
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row81MaskedOutput : FiniteFloat32Word where
-  word := 3202924244
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row81AffineOutput := 3202924244
+finite_float32_word invocation0Row81MaskedOutput := 3202924244
 def invocation0Row81Mask : Float32MaskReplay where
   active := true
   input := invocation0Row81AffineOutput
@@ -2234,16 +1579,8 @@ theorem invocation0Row81Input_matches_affine_output :
         (81 : Fin 256)).word := by
   rfl
 
-def invocation0Row82AffineOutput : FiniteFloat32Word where
-  word := 1029848737
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row82MaskedOutput : FiniteFloat32Word where
-  word := 1029848737
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row82AffineOutput := 1029848737
+finite_float32_word invocation0Row82MaskedOutput := 1029848737
 def invocation0Row82Mask : Float32MaskReplay where
   active := true
   input := invocation0Row82AffineOutput
@@ -2261,16 +1598,8 @@ theorem invocation0Row82Input_matches_affine_output :
         (82 : Fin 256)).word := by
   rfl
 
-def invocation0Row83AffineOutput : FiniteFloat32Word where
-  word := 1031224358
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row83MaskedOutput : FiniteFloat32Word where
-  word := 1031224358
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row83AffineOutput := 1031224358
+finite_float32_word invocation0Row83MaskedOutput := 1031224358
 def invocation0Row83Mask : Float32MaskReplay where
   active := true
   input := invocation0Row83AffineOutput
@@ -2288,16 +1617,8 @@ theorem invocation0Row83Input_matches_affine_output :
         (83 : Fin 256)).word := by
   rfl
 
-def invocation0Row84AffineOutput : FiniteFloat32Word where
-  word := 1027387166
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row84MaskedOutput : FiniteFloat32Word where
-  word := 1027387166
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row84AffineOutput := 1027387166
+finite_float32_word invocation0Row84MaskedOutput := 1027387166
 def invocation0Row84Mask : Float32MaskReplay where
   active := true
   input := invocation0Row84AffineOutput
@@ -2315,16 +1636,8 @@ theorem invocation0Row84Input_matches_affine_output :
         (84 : Fin 256)).word := by
   rfl
 
-def invocation0Row85AffineOutput : FiniteFloat32Word where
-  word := 1032456153
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row85MaskedOutput : FiniteFloat32Word where
-  word := 1032456153
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row85AffineOutput := 1032456153
+finite_float32_word invocation0Row85MaskedOutput := 1032456153
 def invocation0Row85Mask : Float32MaskReplay where
   active := true
   input := invocation0Row85AffineOutput
@@ -2342,16 +1655,8 @@ theorem invocation0Row85Input_matches_affine_output :
         (85 : Fin 256)).word := by
   rfl
 
-def invocation0Row86AffineOutput : FiniteFloat32Word where
-  word := 1048504210
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row86MaskedOutput : FiniteFloat32Word where
-  word := 1048504210
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row86AffineOutput := 1048504210
+finite_float32_word invocation0Row86MaskedOutput := 1048504210
 def invocation0Row86Mask : Float32MaskReplay where
   active := true
   input := invocation0Row86AffineOutput
@@ -2369,16 +1674,8 @@ theorem invocation0Row86Input_matches_affine_output :
         (86 : Fin 256)).word := by
   rfl
 
-def invocation0Row87AffineOutput : FiniteFloat32Word where
-  word := 1044289858
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row87MaskedOutput : FiniteFloat32Word where
-  word := 1044289858
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row87AffineOutput := 1044289858
+finite_float32_word invocation0Row87MaskedOutput := 1044289858
 def invocation0Row87Mask : Float32MaskReplay where
   active := true
   input := invocation0Row87AffineOutput
@@ -2396,16 +1693,8 @@ theorem invocation0Row87Input_matches_affine_output :
         (87 : Fin 256)).word := by
   rfl
 
-def invocation0Row88AffineOutput : FiniteFloat32Word where
-  word := 3180305780
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row88MaskedOutput : FiniteFloat32Word where
-  word := 3180305780
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row88AffineOutput := 3180305780
+finite_float32_word invocation0Row88MaskedOutput := 3180305780
 def invocation0Row88Mask : Float32MaskReplay where
   active := true
   input := invocation0Row88AffineOutput
@@ -2423,16 +1712,8 @@ theorem invocation0Row88Input_matches_affine_output :
         (88 : Fin 256)).word := by
   rfl
 
-def invocation0Row89AffineOutput : FiniteFloat32Word where
-  word := 3191652055
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row89MaskedOutput : FiniteFloat32Word where
-  word := 3191652055
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row89AffineOutput := 3191652055
+finite_float32_word invocation0Row89MaskedOutput := 3191652055
 def invocation0Row89Mask : Float32MaskReplay where
   active := true
   input := invocation0Row89AffineOutput
@@ -2450,16 +1731,8 @@ theorem invocation0Row89Input_matches_affine_output :
         (89 : Fin 256)).word := by
   rfl
 
-def invocation0Row90AffineOutput : FiniteFloat32Word where
-  word := 1043089944
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row90MaskedOutput : FiniteFloat32Word where
-  word := 1043089944
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row90AffineOutput := 1043089944
+finite_float32_word invocation0Row90MaskedOutput := 1043089944
 def invocation0Row90Mask : Float32MaskReplay where
   active := true
   input := invocation0Row90AffineOutput
@@ -2477,16 +1750,8 @@ theorem invocation0Row90Input_matches_affine_output :
         (90 : Fin 256)).word := by
   rfl
 
-def invocation0Row91AffineOutput : FiniteFloat32Word where
-  word := 1033817328
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row91MaskedOutput : FiniteFloat32Word where
-  word := 1033817328
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row91AffineOutput := 1033817328
+finite_float32_word invocation0Row91MaskedOutput := 1033817328
 def invocation0Row91Mask : Float32MaskReplay where
   active := true
   input := invocation0Row91AffineOutput
@@ -2504,16 +1769,8 @@ theorem invocation0Row91Input_matches_affine_output :
         (91 : Fin 256)).word := by
   rfl
 
-def invocation0Row92AffineOutput : FiniteFloat32Word where
-  word := 3190005064
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row92MaskedOutput : FiniteFloat32Word where
-  word := 3190005064
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row92AffineOutput := 3190005064
+finite_float32_word invocation0Row92MaskedOutput := 3190005064
 def invocation0Row92Mask : Float32MaskReplay where
   active := true
   input := invocation0Row92AffineOutput
@@ -2531,16 +1788,8 @@ theorem invocation0Row92Input_matches_affine_output :
         (92 : Fin 256)).word := by
   rfl
 
-def invocation0Row93AffineOutput : FiniteFloat32Word where
-  word := 1033111809
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row93MaskedOutput : FiniteFloat32Word where
-  word := 1033111809
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row93AffineOutput := 1033111809
+finite_float32_word invocation0Row93MaskedOutput := 1033111809
 def invocation0Row93Mask : Float32MaskReplay where
   active := true
   input := invocation0Row93AffineOutput
@@ -2558,16 +1807,8 @@ theorem invocation0Row93Input_matches_affine_output :
         (93 : Fin 256)).word := by
   rfl
 
-def invocation0Row94AffineOutput : FiniteFloat32Word where
-  word := 1039590180
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row94MaskedOutput : FiniteFloat32Word where
-  word := 1039590180
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row94AffineOutput := 1039590180
+finite_float32_word invocation0Row94MaskedOutput := 1039590180
 def invocation0Row94Mask : Float32MaskReplay where
   active := true
   input := invocation0Row94AffineOutput
@@ -2585,16 +1826,8 @@ theorem invocation0Row94Input_matches_affine_output :
         (94 : Fin 256)).word := by
   rfl
 
-def invocation0Row95AffineOutput : FiniteFloat32Word where
-  word := 1032613516
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row95MaskedOutput : FiniteFloat32Word where
-  word := 1032613516
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row95AffineOutput := 1032613516
+finite_float32_word invocation0Row95MaskedOutput := 1032613516
 def invocation0Row95Mask : Float32MaskReplay where
   active := true
   input := invocation0Row95AffineOutput
@@ -2612,16 +1845,8 @@ theorem invocation0Row95Input_matches_affine_output :
         (95 : Fin 256)).word := by
   rfl
 
-def invocation0Row96AffineOutput : FiniteFloat32Word where
-  word := 1047066815
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row96MaskedOutput : FiniteFloat32Word where
-  word := 1047066815
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row96AffineOutput := 1047066815
+finite_float32_word invocation0Row96MaskedOutput := 1047066815
 def invocation0Row96Mask : Float32MaskReplay where
   active := true
   input := invocation0Row96AffineOutput
@@ -2639,16 +1864,8 @@ theorem invocation0Row96Input_matches_affine_output :
         (96 : Fin 256)).word := by
   rfl
 
-def invocation0Row97AffineOutput : FiniteFloat32Word where
-  word := 1039919314
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row97MaskedOutput : FiniteFloat32Word where
-  word := 1039919314
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row97AffineOutput := 1039919314
+finite_float32_word invocation0Row97MaskedOutput := 1039919314
 def invocation0Row97Mask : Float32MaskReplay where
   active := true
   input := invocation0Row97AffineOutput
@@ -2666,16 +1883,8 @@ theorem invocation0Row97Input_matches_affine_output :
         (97 : Fin 256)).word := by
   rfl
 
-def invocation0Row98AffineOutput : FiniteFloat32Word where
-  word := 1036405235
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row98MaskedOutput : FiniteFloat32Word where
-  word := 1036405235
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row98AffineOutput := 1036405235
+finite_float32_word invocation0Row98MaskedOutput := 1036405235
 def invocation0Row98Mask : Float32MaskReplay where
   active := true
   input := invocation0Row98AffineOutput
@@ -2693,16 +1902,8 @@ theorem invocation0Row98Input_matches_affine_output :
         (98 : Fin 256)).word := by
   rfl
 
-def invocation0Row99AffineOutput : FiniteFloat32Word where
-  word := 3171322123
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row99MaskedOutput : FiniteFloat32Word where
-  word := 3171322123
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row99AffineOutput := 3171322123
+finite_float32_word invocation0Row99MaskedOutput := 3171322123
 def invocation0Row99Mask : Float32MaskReplay where
   active := true
   input := invocation0Row99AffineOutput
@@ -2720,16 +1921,8 @@ theorem invocation0Row99Input_matches_affine_output :
         (99 : Fin 256)).word := by
   rfl
 
-def invocation0Row100AffineOutput : FiniteFloat32Word where
-  word := 1022600682
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row100MaskedOutput : FiniteFloat32Word where
-  word := 1022600682
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row100AffineOutput := 1022600682
+finite_float32_word invocation0Row100MaskedOutput := 1022600682
 def invocation0Row100Mask : Float32MaskReplay where
   active := true
   input := invocation0Row100AffineOutput
@@ -2747,16 +1940,8 @@ theorem invocation0Row100Input_matches_affine_output :
         (100 : Fin 256)).word := by
   rfl
 
-def invocation0Row101AffineOutput : FiniteFloat32Word where
-  word := 1049242711
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row101MaskedOutput : FiniteFloat32Word where
-  word := 1049242711
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row101AffineOutput := 1049242711
+finite_float32_word invocation0Row101MaskedOutput := 1049242711
 def invocation0Row101Mask : Float32MaskReplay where
   active := true
   input := invocation0Row101AffineOutput
@@ -2774,16 +1959,8 @@ theorem invocation0Row101Input_matches_affine_output :
         (101 : Fin 256)).word := by
   rfl
 
-def invocation0Row102AffineOutput : FiniteFloat32Word where
-  word := 1028227534
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row102MaskedOutput : FiniteFloat32Word where
-  word := 1028227534
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row102AffineOutput := 1028227534
+finite_float32_word invocation0Row102MaskedOutput := 1028227534
 def invocation0Row102Mask : Float32MaskReplay where
   active := true
   input := invocation0Row102AffineOutput
@@ -2801,16 +1978,8 @@ theorem invocation0Row102Input_matches_affine_output :
         (102 : Fin 256)).word := by
   rfl
 
-def invocation0Row103AffineOutput : FiniteFloat32Word where
-  word := 1035735034
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row103MaskedOutput : FiniteFloat32Word where
-  word := 1035735034
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row103AffineOutput := 1035735034
+finite_float32_word invocation0Row103MaskedOutput := 1035735034
 def invocation0Row103Mask : Float32MaskReplay where
   active := true
   input := invocation0Row103AffineOutput
@@ -2828,16 +1997,8 @@ theorem invocation0Row103Input_matches_affine_output :
         (103 : Fin 256)).word := by
   rfl
 
-def invocation0Row104AffineOutput : FiniteFloat32Word where
-  word := 3183705123
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row104MaskedOutput : FiniteFloat32Word where
-  word := 3183705123
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row104AffineOutput := 3183705123
+finite_float32_word invocation0Row104MaskedOutput := 3183705123
 def invocation0Row104Mask : Float32MaskReplay where
   active := true
   input := invocation0Row104AffineOutput
@@ -2855,16 +2016,8 @@ theorem invocation0Row104Input_matches_affine_output :
         (104 : Fin 256)).word := by
   rfl
 
-def invocation0Row105AffineOutput : FiniteFloat32Word where
-  word := 1041199323
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row105MaskedOutput : FiniteFloat32Word where
-  word := 1041199323
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row105AffineOutput := 1041199323
+finite_float32_word invocation0Row105MaskedOutput := 1041199323
 def invocation0Row105Mask : Float32MaskReplay where
   active := true
   input := invocation0Row105AffineOutput
@@ -2882,16 +2035,8 @@ theorem invocation0Row105Input_matches_affine_output :
         (105 : Fin 256)).word := by
   rfl
 
-def invocation0Row106AffineOutput : FiniteFloat32Word where
-  word := 3188578370
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row106MaskedOutput : FiniteFloat32Word where
-  word := 3188578370
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row106AffineOutput := 3188578370
+finite_float32_word invocation0Row106MaskedOutput := 3188578370
 def invocation0Row106Mask : Float32MaskReplay where
   active := true
   input := invocation0Row106AffineOutput
@@ -2909,16 +2054,8 @@ theorem invocation0Row106Input_matches_affine_output :
         (106 : Fin 256)).word := by
   rfl
 
-def invocation0Row107AffineOutput : FiniteFloat32Word where
-  word := 3182831785
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row107MaskedOutput : FiniteFloat32Word where
-  word := 3182831785
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row107AffineOutput := 3182831785
+finite_float32_word invocation0Row107MaskedOutput := 3182831785
 def invocation0Row107Mask : Float32MaskReplay where
   active := true
   input := invocation0Row107AffineOutput
@@ -2936,16 +2073,8 @@ theorem invocation0Row107Input_matches_affine_output :
         (107 : Fin 256)).word := by
   rfl
 
-def invocation0Row108AffineOutput : FiniteFloat32Word where
-  word := 3159856088
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row108MaskedOutput : FiniteFloat32Word where
-  word := 3159856088
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row108AffineOutput := 3159856088
+finite_float32_word invocation0Row108MaskedOutput := 3159856088
 def invocation0Row108Mask : Float32MaskReplay where
   active := true
   input := invocation0Row108AffineOutput
@@ -2963,16 +2092,8 @@ theorem invocation0Row108Input_matches_affine_output :
         (108 : Fin 256)).word := by
   rfl
 
-def invocation0Row109AffineOutput : FiniteFloat32Word where
-  word := 1024719332
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row109MaskedOutput : FiniteFloat32Word where
-  word := 1024719332
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row109AffineOutput := 1024719332
+finite_float32_word invocation0Row109MaskedOutput := 1024719332
 def invocation0Row109Mask : Float32MaskReplay where
   active := true
   input := invocation0Row109AffineOutput
@@ -2990,16 +2111,8 @@ theorem invocation0Row109Input_matches_affine_output :
         (109 : Fin 256)).word := by
   rfl
 
-def invocation0Row110AffineOutput : FiniteFloat32Word where
-  word := 1040770075
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row110MaskedOutput : FiniteFloat32Word where
-  word := 1040770075
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row110AffineOutput := 1040770075
+finite_float32_word invocation0Row110MaskedOutput := 1040770075
 def invocation0Row110Mask : Float32MaskReplay where
   active := true
   input := invocation0Row110AffineOutput
@@ -3017,16 +2130,8 @@ theorem invocation0Row110Input_matches_affine_output :
         (110 : Fin 256)).word := by
   rfl
 
-def invocation0Row111AffineOutput : FiniteFloat32Word where
-  word := 1037624268
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row111MaskedOutput : FiniteFloat32Word where
-  word := 1037624268
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row111AffineOutput := 1037624268
+finite_float32_word invocation0Row111MaskedOutput := 1037624268
 def invocation0Row111Mask : Float32MaskReplay where
   active := true
   input := invocation0Row111AffineOutput
@@ -3044,16 +2149,8 @@ theorem invocation0Row111Input_matches_affine_output :
         (111 : Fin 256)).word := by
   rfl
 
-def invocation0Row112AffineOutput : FiniteFloat32Word where
-  word := 3171838408
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row112MaskedOutput : FiniteFloat32Word where
-  word := 3171838408
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row112AffineOutput := 3171838408
+finite_float32_word invocation0Row112MaskedOutput := 3171838408
 def invocation0Row112Mask : Float32MaskReplay where
   active := true
   input := invocation0Row112AffineOutput
@@ -3071,16 +2168,8 @@ theorem invocation0Row112Input_matches_affine_output :
         (112 : Fin 256)).word := by
   rfl
 
-def invocation0Row113AffineOutput : FiniteFloat32Word where
-  word := 1038478314
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row113MaskedOutput : FiniteFloat32Word where
-  word := 1038478314
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row113AffineOutput := 1038478314
+finite_float32_word invocation0Row113MaskedOutput := 1038478314
 def invocation0Row113Mask : Float32MaskReplay where
   active := true
   input := invocation0Row113AffineOutput
@@ -3098,16 +2187,8 @@ theorem invocation0Row113Input_matches_affine_output :
         (113 : Fin 256)).word := by
   rfl
 
-def invocation0Row114AffineOutput : FiniteFloat32Word where
-  word := 3179961247
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row114MaskedOutput : FiniteFloat32Word where
-  word := 3179961247
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row114AffineOutput := 3179961247
+finite_float32_word invocation0Row114MaskedOutput := 3179961247
 def invocation0Row114Mask : Float32MaskReplay where
   active := true
   input := invocation0Row114AffineOutput
@@ -3125,16 +2206,8 @@ theorem invocation0Row114Input_matches_affine_output :
         (114 : Fin 256)).word := by
   rfl
 
-def invocation0Row115AffineOutput : FiniteFloat32Word where
-  word := 3193509897
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row115MaskedOutput : FiniteFloat32Word where
-  word := 3193509897
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row115AffineOutput := 3193509897
+finite_float32_word invocation0Row115MaskedOutput := 3193509897
 def invocation0Row115Mask : Float32MaskReplay where
   active := true
   input := invocation0Row115AffineOutput
@@ -3152,16 +2225,8 @@ theorem invocation0Row115Input_matches_affine_output :
         (115 : Fin 256)).word := by
   rfl
 
-def invocation0Row116AffineOutput : FiniteFloat32Word where
-  word := 1047453597
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row116MaskedOutput : FiniteFloat32Word where
-  word := 1047453597
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row116AffineOutput := 1047453597
+finite_float32_word invocation0Row116MaskedOutput := 1047453597
 def invocation0Row116Mask : Float32MaskReplay where
   active := true
   input := invocation0Row116AffineOutput
@@ -3179,16 +2244,8 @@ theorem invocation0Row116Input_matches_affine_output :
         (116 : Fin 256)).word := by
   rfl
 
-def invocation0Row117AffineOutput : FiniteFloat32Word where
-  word := 1044359427
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row117MaskedOutput : FiniteFloat32Word where
-  word := 1044359427
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row117AffineOutput := 1044359427
+finite_float32_word invocation0Row117MaskedOutput := 1044359427
 def invocation0Row117Mask : Float32MaskReplay where
   active := true
   input := invocation0Row117AffineOutput
@@ -3206,16 +2263,8 @@ theorem invocation0Row117Input_matches_affine_output :
         (117 : Fin 256)).word := by
   rfl
 
-def invocation0Row118AffineOutput : FiniteFloat32Word where
-  word := 3194453372
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row118MaskedOutput : FiniteFloat32Word where
-  word := 3194453372
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row118AffineOutput := 3194453372
+finite_float32_word invocation0Row118MaskedOutput := 3194453372
 def invocation0Row118Mask : Float32MaskReplay where
   active := true
   input := invocation0Row118AffineOutput
@@ -3233,16 +2282,8 @@ theorem invocation0Row118Input_matches_affine_output :
         (118 : Fin 256)).word := by
   rfl
 
-def invocation0Row119AffineOutput : FiniteFloat32Word where
-  word := 3176514872
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row119MaskedOutput : FiniteFloat32Word where
-  word := 3176514872
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row119AffineOutput := 3176514872
+finite_float32_word invocation0Row119MaskedOutput := 3176514872
 def invocation0Row119Mask : Float32MaskReplay where
   active := true
   input := invocation0Row119AffineOutput
@@ -3260,16 +2301,8 @@ theorem invocation0Row119Input_matches_affine_output :
         (119 : Fin 256)).word := by
   rfl
 
-def invocation0Row120AffineOutput : FiniteFloat32Word where
-  word := 3192031573
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row120MaskedOutput : FiniteFloat32Word where
-  word := 3192031573
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row120AffineOutput := 3192031573
+finite_float32_word invocation0Row120MaskedOutput := 3192031573
 def invocation0Row120Mask : Float32MaskReplay where
   active := true
   input := invocation0Row120AffineOutput
@@ -3287,16 +2320,8 @@ theorem invocation0Row120Input_matches_affine_output :
         (120 : Fin 256)).word := by
   rfl
 
-def invocation0Row121AffineOutput : FiniteFloat32Word where
-  word := 1051930020
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row121MaskedOutput : FiniteFloat32Word where
-  word := 1051930020
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row121AffineOutput := 1051930020
+finite_float32_word invocation0Row121MaskedOutput := 1051930020
 def invocation0Row121Mask : Float32MaskReplay where
   active := true
   input := invocation0Row121AffineOutput
@@ -3314,16 +2339,8 @@ theorem invocation0Row121Input_matches_affine_output :
         (121 : Fin 256)).word := by
   rfl
 
-def invocation0Row122AffineOutput : FiniteFloat32Word where
-  word := 3143107472
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row122MaskedOutput : FiniteFloat32Word where
-  word := 3143107472
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row122AffineOutput := 3143107472
+finite_float32_word invocation0Row122MaskedOutput := 3143107472
 def invocation0Row122Mask : Float32MaskReplay where
   active := true
   input := invocation0Row122AffineOutput
@@ -3341,16 +2358,8 @@ theorem invocation0Row122Input_matches_affine_output :
         (122 : Fin 256)).word := by
   rfl
 
-def invocation0Row123AffineOutput : FiniteFloat32Word where
-  word := 3183005216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row123MaskedOutput : FiniteFloat32Word where
-  word := 3183005216
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row123AffineOutput := 3183005216
+finite_float32_word invocation0Row123MaskedOutput := 3183005216
 def invocation0Row123Mask : Float32MaskReplay where
   active := true
   input := invocation0Row123AffineOutput
@@ -3368,16 +2377,8 @@ theorem invocation0Row123Input_matches_affine_output :
         (123 : Fin 256)).word := by
   rfl
 
-def invocation0Row124AffineOutput : FiniteFloat32Word where
-  word := 1036535934
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row124MaskedOutput : FiniteFloat32Word where
-  word := 1036535934
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row124AffineOutput := 1036535934
+finite_float32_word invocation0Row124MaskedOutput := 1036535934
 def invocation0Row124Mask : Float32MaskReplay where
   active := true
   input := invocation0Row124AffineOutput
@@ -3395,16 +2396,8 @@ theorem invocation0Row124Input_matches_affine_output :
         (124 : Fin 256)).word := by
   rfl
 
-def invocation0Row125AffineOutput : FiniteFloat32Word where
-  word := 1042103554
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row125MaskedOutput : FiniteFloat32Word where
-  word := 1042103554
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row125AffineOutput := 1042103554
+finite_float32_word invocation0Row125MaskedOutput := 1042103554
 def invocation0Row125Mask : Float32MaskReplay where
   active := true
   input := invocation0Row125AffineOutput
@@ -3422,16 +2415,8 @@ theorem invocation0Row125Input_matches_affine_output :
         (125 : Fin 256)).word := by
   rfl
 
-def invocation0Row126AffineOutput : FiniteFloat32Word where
-  word := 3195703569
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row126MaskedOutput : FiniteFloat32Word where
-  word := 3195703569
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row126AffineOutput := 3195703569
+finite_float32_word invocation0Row126MaskedOutput := 3195703569
 def invocation0Row126Mask : Float32MaskReplay where
   active := true
   input := invocation0Row126AffineOutput
@@ -3449,16 +2434,8 @@ theorem invocation0Row126Input_matches_affine_output :
         (126 : Fin 256)).word := by
   rfl
 
-def invocation0Row127AffineOutput : FiniteFloat32Word where
-  word := 1032345850
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row127MaskedOutput : FiniteFloat32Word where
-  word := 1032345850
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row127AffineOutput := 1032345850
+finite_float32_word invocation0Row127MaskedOutput := 1032345850
 def invocation0Row127Mask : Float32MaskReplay where
   active := true
   input := invocation0Row127AffineOutput
@@ -3476,16 +2453,8 @@ theorem invocation0Row127Input_matches_affine_output :
         (127 : Fin 256)).word := by
   rfl
 
-def invocation0Row128AffineOutput : FiniteFloat32Word where
-  word := 1031815388
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row128MaskedOutput : FiniteFloat32Word where
-  word := 1031815388
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row128AffineOutput := 1031815388
+finite_float32_word invocation0Row128MaskedOutput := 1031815388
 def invocation0Row128Mask : Float32MaskReplay where
   active := true
   input := invocation0Row128AffineOutput
@@ -3503,16 +2472,8 @@ theorem invocation0Row128Input_matches_affine_output :
         (128 : Fin 256)).word := by
   rfl
 
-def invocation0Row129AffineOutput : FiniteFloat32Word where
-  word := 3172958119
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row129MaskedOutput : FiniteFloat32Word where
-  word := 3172958119
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row129AffineOutput := 3172958119
+finite_float32_word invocation0Row129MaskedOutput := 3172958119
 def invocation0Row129Mask : Float32MaskReplay where
   active := true
   input := invocation0Row129AffineOutput
@@ -3530,16 +2491,8 @@ theorem invocation0Row129Input_matches_affine_output :
         (129 : Fin 256)).word := by
   rfl
 
-def invocation0Row130AffineOutput : FiniteFloat32Word where
-  word := 1038298783
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row130MaskedOutput : FiniteFloat32Word where
-  word := 1038298783
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row130AffineOutput := 1038298783
+finite_float32_word invocation0Row130MaskedOutput := 1038298783
 def invocation0Row130Mask : Float32MaskReplay where
   active := true
   input := invocation0Row130AffineOutput
@@ -3557,16 +2510,8 @@ theorem invocation0Row130Input_matches_affine_output :
         (130 : Fin 256)).word := by
   rfl
 
-def invocation0Row131AffineOutput : FiniteFloat32Word where
-  word := 3174919082
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row131MaskedOutput : FiniteFloat32Word where
-  word := 3174919082
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row131AffineOutput := 3174919082
+finite_float32_word invocation0Row131MaskedOutput := 3174919082
 def invocation0Row131Mask : Float32MaskReplay where
   active := true
   input := invocation0Row131AffineOutput
@@ -3584,16 +2529,8 @@ theorem invocation0Row131Input_matches_affine_output :
         (131 : Fin 256)).word := by
   rfl
 
-def invocation0Row132AffineOutput : FiniteFloat32Word where
-  word := 3134999888
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row132MaskedOutput : FiniteFloat32Word where
-  word := 3134999888
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row132AffineOutput := 3134999888
+finite_float32_word invocation0Row132MaskedOutput := 3134999888
 def invocation0Row132Mask : Float32MaskReplay where
   active := true
   input := invocation0Row132AffineOutput
@@ -3611,16 +2548,8 @@ theorem invocation0Row132Input_matches_affine_output :
         (132 : Fin 256)).word := by
   rfl
 
-def invocation0Row133AffineOutput : FiniteFloat32Word where
-  word := 3187922902
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row133MaskedOutput : FiniteFloat32Word where
-  word := 3187922902
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row133AffineOutput := 3187922902
+finite_float32_word invocation0Row133MaskedOutput := 3187922902
 def invocation0Row133Mask : Float32MaskReplay where
   active := true
   input := invocation0Row133AffineOutput
@@ -3638,16 +2567,8 @@ theorem invocation0Row133Input_matches_affine_output :
         (133 : Fin 256)).word := by
   rfl
 
-def invocation0Row134AffineOutput : FiniteFloat32Word where
-  word := 1047705972
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row134MaskedOutput : FiniteFloat32Word where
-  word := 1047705972
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row134AffineOutput := 1047705972
+finite_float32_word invocation0Row134MaskedOutput := 1047705972
 def invocation0Row134Mask : Float32MaskReplay where
   active := true
   input := invocation0Row134AffineOutput
@@ -3665,16 +2586,8 @@ theorem invocation0Row134Input_matches_affine_output :
         (134 : Fin 256)).word := by
   rfl
 
-def invocation0Row135AffineOutput : FiniteFloat32Word where
-  word := 3190776178
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row135MaskedOutput : FiniteFloat32Word where
-  word := 3190776178
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row135AffineOutput := 3190776178
+finite_float32_word invocation0Row135MaskedOutput := 3190776178
 def invocation0Row135Mask : Float32MaskReplay where
   active := true
   input := invocation0Row135AffineOutput
@@ -3692,16 +2605,8 @@ theorem invocation0Row135Input_matches_affine_output :
         (135 : Fin 256)).word := by
   rfl
 
-def invocation0Row136AffineOutput : FiniteFloat32Word where
-  word := 3195650829
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row136MaskedOutput : FiniteFloat32Word where
-  word := 3195650829
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row136AffineOutput := 3195650829
+finite_float32_word invocation0Row136MaskedOutput := 3195650829
 def invocation0Row136Mask : Float32MaskReplay where
   active := true
   input := invocation0Row136AffineOutput
@@ -3719,16 +2624,8 @@ theorem invocation0Row136Input_matches_affine_output :
         (136 : Fin 256)).word := by
   rfl
 
-def invocation0Row137AffineOutput : FiniteFloat32Word where
-  word := 1037658688
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row137MaskedOutput : FiniteFloat32Word where
-  word := 1037658688
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row137AffineOutput := 1037658688
+finite_float32_word invocation0Row137MaskedOutput := 1037658688
 def invocation0Row137Mask : Float32MaskReplay where
   active := true
   input := invocation0Row137AffineOutput
@@ -3746,16 +2643,8 @@ theorem invocation0Row137Input_matches_affine_output :
         (137 : Fin 256)).word := by
   rfl
 
-def invocation0Row138AffineOutput : FiniteFloat32Word where
-  word := 3190858263
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row138MaskedOutput : FiniteFloat32Word where
-  word := 3190858263
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row138AffineOutput := 3190858263
+finite_float32_word invocation0Row138MaskedOutput := 3190858263
 def invocation0Row138Mask : Float32MaskReplay where
   active := true
   input := invocation0Row138AffineOutput
@@ -3773,16 +2662,8 @@ theorem invocation0Row138Input_matches_affine_output :
         (138 : Fin 256)).word := by
   rfl
 
-def invocation0Row139AffineOutput : FiniteFloat32Word where
-  word := 3196338067
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row139MaskedOutput : FiniteFloat32Word where
-  word := 3196338067
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row139AffineOutput := 3196338067
+finite_float32_word invocation0Row139MaskedOutput := 3196338067
 def invocation0Row139Mask : Float32MaskReplay where
   active := true
   input := invocation0Row139AffineOutput
@@ -3800,16 +2681,8 @@ theorem invocation0Row139Input_matches_affine_output :
         (139 : Fin 256)).word := by
   rfl
 
-def invocation0Row140AffineOutput : FiniteFloat32Word where
-  word := 3196412153
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row140MaskedOutput : FiniteFloat32Word where
-  word := 3196412153
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row140AffineOutput := 3196412153
+finite_float32_word invocation0Row140MaskedOutput := 3196412153
 def invocation0Row140Mask : Float32MaskReplay where
   active := true
   input := invocation0Row140AffineOutput
@@ -3827,16 +2700,8 @@ theorem invocation0Row140Input_matches_affine_output :
         (140 : Fin 256)).word := by
   rfl
 
-def invocation0Row141AffineOutput : FiniteFloat32Word where
-  word := 3188325300
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row141MaskedOutput : FiniteFloat32Word where
-  word := 3188325300
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row141AffineOutput := 3188325300
+finite_float32_word invocation0Row141MaskedOutput := 3188325300
 def invocation0Row141Mask : Float32MaskReplay where
   active := true
   input := invocation0Row141AffineOutput
@@ -3854,16 +2719,8 @@ theorem invocation0Row141Input_matches_affine_output :
         (141 : Fin 256)).word := by
   rfl
 
-def invocation0Row142AffineOutput : FiniteFloat32Word where
-  word := 3160228692
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row142MaskedOutput : FiniteFloat32Word where
-  word := 3160228692
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row142AffineOutput := 3160228692
+finite_float32_word invocation0Row142MaskedOutput := 3160228692
 def invocation0Row142Mask : Float32MaskReplay where
   active := true
   input := invocation0Row142AffineOutput
@@ -3881,16 +2738,8 @@ theorem invocation0Row142Input_matches_affine_output :
         (142 : Fin 256)).word := by
   rfl
 
-def invocation0Row143AffineOutput : FiniteFloat32Word where
-  word := 3112719680
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row143MaskedOutput : FiniteFloat32Word where
-  word := 3112719680
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row143AffineOutput := 3112719680
+finite_float32_word invocation0Row143MaskedOutput := 3112719680
 def invocation0Row143Mask : Float32MaskReplay where
   active := true
   input := invocation0Row143AffineOutput
@@ -3908,16 +2757,8 @@ theorem invocation0Row143Input_matches_affine_output :
         (143 : Fin 256)).word := by
   rfl
 
-def invocation0Row144AffineOutput : FiniteFloat32Word where
-  word := 1034136348
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row144MaskedOutput : FiniteFloat32Word where
-  word := 1034136348
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row144AffineOutput := 1034136348
+finite_float32_word invocation0Row144MaskedOutput := 1034136348
 def invocation0Row144Mask : Float32MaskReplay where
   active := true
   input := invocation0Row144AffineOutput
@@ -3935,16 +2776,8 @@ theorem invocation0Row144Input_matches_affine_output :
         (144 : Fin 256)).word := by
   rfl
 
-def invocation0Row145AffineOutput : FiniteFloat32Word where
-  word := 3186484573
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row145MaskedOutput : FiniteFloat32Word where
-  word := 3186484573
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row145AffineOutput := 3186484573
+finite_float32_word invocation0Row145MaskedOutput := 3186484573
 def invocation0Row145Mask : Float32MaskReplay where
   active := true
   input := invocation0Row145AffineOutput
@@ -3962,16 +2795,8 @@ theorem invocation0Row145Input_matches_affine_output :
         (145 : Fin 256)).word := by
   rfl
 
-def invocation0Row146AffineOutput : FiniteFloat32Word where
-  word := 3174361965
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row146MaskedOutput : FiniteFloat32Word where
-  word := 3174361965
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row146AffineOutput := 3174361965
+finite_float32_word invocation0Row146MaskedOutput := 3174361965
 def invocation0Row146Mask : Float32MaskReplay where
   active := true
   input := invocation0Row146AffineOutput
@@ -3989,16 +2814,8 @@ theorem invocation0Row146Input_matches_affine_output :
         (146 : Fin 256)).word := by
   rfl
 
-def invocation0Row147AffineOutput : FiniteFloat32Word where
-  word := 3180415455
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row147MaskedOutput : FiniteFloat32Word where
-  word := 3180415455
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row147AffineOutput := 3180415455
+finite_float32_word invocation0Row147MaskedOutput := 3180415455
 def invocation0Row147Mask : Float32MaskReplay where
   active := true
   input := invocation0Row147AffineOutput
@@ -4016,16 +2833,8 @@ theorem invocation0Row147Input_matches_affine_output :
         (147 : Fin 256)).word := by
   rfl
 
-def invocation0Row148AffineOutput : FiniteFloat32Word where
-  word := 3177434594
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row148MaskedOutput : FiniteFloat32Word where
-  word := 3177434594
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row148AffineOutput := 3177434594
+finite_float32_word invocation0Row148MaskedOutput := 3177434594
 def invocation0Row148Mask : Float32MaskReplay where
   active := true
   input := invocation0Row148AffineOutput
@@ -4043,16 +2852,8 @@ theorem invocation0Row148Input_matches_affine_output :
         (148 : Fin 256)).word := by
   rfl
 
-def invocation0Row149AffineOutput : FiniteFloat32Word where
-  word := 998886966
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row149MaskedOutput : FiniteFloat32Word where
-  word := 998886966
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row149AffineOutput := 998886966
+finite_float32_word invocation0Row149MaskedOutput := 998886966
 def invocation0Row149Mask : Float32MaskReplay where
   active := true
   input := invocation0Row149AffineOutput
@@ -4070,16 +2871,8 @@ theorem invocation0Row149Input_matches_affine_output :
         (149 : Fin 256)).word := by
   rfl
 
-def invocation0Row150AffineOutput : FiniteFloat32Word where
-  word := 1040684141
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row150MaskedOutput : FiniteFloat32Word where
-  word := 1040684141
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row150AffineOutput := 1040684141
+finite_float32_word invocation0Row150MaskedOutput := 1040684141
 def invocation0Row150Mask : Float32MaskReplay where
   active := true
   input := invocation0Row150AffineOutput
@@ -4097,16 +2890,8 @@ theorem invocation0Row150Input_matches_affine_output :
         (150 : Fin 256)).word := by
   rfl
 
-def invocation0Row151AffineOutput : FiniteFloat32Word where
-  word := 1035995100
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row151MaskedOutput : FiniteFloat32Word where
-  word := 1035995100
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row151AffineOutput := 1035995100
+finite_float32_word invocation0Row151MaskedOutput := 1035995100
 def invocation0Row151Mask : Float32MaskReplay where
   active := true
   input := invocation0Row151AffineOutput
@@ -4124,16 +2909,8 @@ theorem invocation0Row151Input_matches_affine_output :
         (151 : Fin 256)).word := by
   rfl
 
-def invocation0Row152AffineOutput : FiniteFloat32Word where
-  word := 1028719336
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row152MaskedOutput : FiniteFloat32Word where
-  word := 1028719336
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row152AffineOutput := 1028719336
+finite_float32_word invocation0Row152MaskedOutput := 1028719336
 def invocation0Row152Mask : Float32MaskReplay where
   active := true
   input := invocation0Row152AffineOutput
@@ -4151,16 +2928,8 @@ theorem invocation0Row152Input_matches_affine_output :
         (152 : Fin 256)).word := by
   rfl
 
-def invocation0Row153AffineOutput : FiniteFloat32Word where
-  word := 976905568
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row153MaskedOutput : FiniteFloat32Word where
-  word := 976905568
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row153AffineOutput := 976905568
+finite_float32_word invocation0Row153MaskedOutput := 976905568
 def invocation0Row153Mask : Float32MaskReplay where
   active := true
   input := invocation0Row153AffineOutput
@@ -4178,16 +2947,8 @@ theorem invocation0Row153Input_matches_affine_output :
         (153 : Fin 256)).word := by
   rfl
 
-def invocation0Row154AffineOutput : FiniteFloat32Word where
-  word := 3173811415
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row154MaskedOutput : FiniteFloat32Word where
-  word := 3173811415
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row154AffineOutput := 3173811415
+finite_float32_word invocation0Row154MaskedOutput := 3173811415
 def invocation0Row154Mask : Float32MaskReplay where
   active := true
   input := invocation0Row154AffineOutput
@@ -4205,16 +2966,8 @@ theorem invocation0Row154Input_matches_affine_output :
         (154 : Fin 256)).word := by
   rfl
 
-def invocation0Row155AffineOutput : FiniteFloat32Word where
-  word := 3173670622
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row155MaskedOutput : FiniteFloat32Word where
-  word := 3173670622
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row155AffineOutput := 3173670622
+finite_float32_word invocation0Row155MaskedOutput := 3173670622
 def invocation0Row155Mask : Float32MaskReplay where
   active := true
   input := invocation0Row155AffineOutput
@@ -4232,16 +2985,8 @@ theorem invocation0Row155Input_matches_affine_output :
         (155 : Fin 256)).word := by
   rfl
 
-def invocation0Row156AffineOutput : FiniteFloat32Word where
-  word := 3179421782
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row156MaskedOutput : FiniteFloat32Word where
-  word := 3179421782
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row156AffineOutput := 3179421782
+finite_float32_word invocation0Row156MaskedOutput := 3179421782
 def invocation0Row156Mask : Float32MaskReplay where
   active := true
   input := invocation0Row156AffineOutput
@@ -4259,16 +3004,8 @@ theorem invocation0Row156Input_matches_affine_output :
         (156 : Fin 256)).word := by
   rfl
 
-def invocation0Row157AffineOutput : FiniteFloat32Word where
-  word := 1045998436
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row157MaskedOutput : FiniteFloat32Word where
-  word := 1045998436
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row157AffineOutput := 1045998436
+finite_float32_word invocation0Row157MaskedOutput := 1045998436
 def invocation0Row157Mask : Float32MaskReplay where
   active := true
   input := invocation0Row157AffineOutput
@@ -4286,16 +3023,8 @@ theorem invocation0Row157Input_matches_affine_output :
         (157 : Fin 256)).word := by
   rfl
 
-def invocation0Row158AffineOutput : FiniteFloat32Word where
-  word := 3179123781
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row158MaskedOutput : FiniteFloat32Word where
-  word := 3179123781
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row158AffineOutput := 3179123781
+finite_float32_word invocation0Row158MaskedOutput := 3179123781
 def invocation0Row158Mask : Float32MaskReplay where
   active := true
   input := invocation0Row158AffineOutput
@@ -4313,16 +3042,8 @@ theorem invocation0Row158Input_matches_affine_output :
         (158 : Fin 256)).word := by
   rfl
 
-def invocation0Row159AffineOutput : FiniteFloat32Word where
-  word := 1041372130
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row159MaskedOutput : FiniteFloat32Word where
-  word := 1041372130
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row159AffineOutput := 1041372130
+finite_float32_word invocation0Row159MaskedOutput := 1041372130
 def invocation0Row159Mask : Float32MaskReplay where
   active := true
   input := invocation0Row159AffineOutput
@@ -4340,16 +3061,8 @@ theorem invocation0Row159Input_matches_affine_output :
         (159 : Fin 256)).word := by
   rfl
 
-def invocation0Row160AffineOutput : FiniteFloat32Word where
-  word := 3181218379
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row160MaskedOutput : FiniteFloat32Word where
-  word := 3181218379
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row160AffineOutput := 3181218379
+finite_float32_word invocation0Row160MaskedOutput := 3181218379
 def invocation0Row160Mask : Float32MaskReplay where
   active := true
   input := invocation0Row160AffineOutput
@@ -4367,16 +3080,8 @@ theorem invocation0Row160Input_matches_affine_output :
         (160 : Fin 256)).word := by
   rfl
 
-def invocation0Row161AffineOutput : FiniteFloat32Word where
-  word := 1014219893
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row161MaskedOutput : FiniteFloat32Word where
-  word := 1014219893
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row161AffineOutput := 1014219893
+finite_float32_word invocation0Row161MaskedOutput := 1014219893
 def invocation0Row161Mask : Float32MaskReplay where
   active := true
   input := invocation0Row161AffineOutput
@@ -4394,16 +3099,8 @@ theorem invocation0Row161Input_matches_affine_output :
         (161 : Fin 256)).word := by
   rfl
 
-def invocation0Row162AffineOutput : FiniteFloat32Word where
-  word := 1030312876
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row162MaskedOutput : FiniteFloat32Word where
-  word := 1030312876
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row162AffineOutput := 1030312876
+finite_float32_word invocation0Row162MaskedOutput := 1030312876
 def invocation0Row162Mask : Float32MaskReplay where
   active := true
   input := invocation0Row162AffineOutput
@@ -4421,16 +3118,8 @@ theorem invocation0Row162Input_matches_affine_output :
         (162 : Fin 256)).word := by
   rfl
 
-def invocation0Row163AffineOutput : FiniteFloat32Word where
-  word := 1040738470
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row163MaskedOutput : FiniteFloat32Word where
-  word := 1040738470
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row163AffineOutput := 1040738470
+finite_float32_word invocation0Row163MaskedOutput := 1040738470
 def invocation0Row163Mask : Float32MaskReplay where
   active := true
   input := invocation0Row163AffineOutput
@@ -4448,16 +3137,8 @@ theorem invocation0Row163Input_matches_affine_output :
         (163 : Fin 256)).word := by
   rfl
 
-def invocation0Row164AffineOutput : FiniteFloat32Word where
-  word := 1038271298
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row164MaskedOutput : FiniteFloat32Word where
-  word := 1038271298
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row164AffineOutput := 1038271298
+finite_float32_word invocation0Row164MaskedOutput := 1038271298
 def invocation0Row164Mask : Float32MaskReplay where
   active := true
   input := invocation0Row164AffineOutput
@@ -4475,16 +3156,8 @@ theorem invocation0Row164Input_matches_affine_output :
         (164 : Fin 256)).word := by
   rfl
 
-def invocation0Row165AffineOutput : FiniteFloat32Word where
-  word := 1041712906
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row165MaskedOutput : FiniteFloat32Word where
-  word := 1041712906
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row165AffineOutput := 1041712906
+finite_float32_word invocation0Row165MaskedOutput := 1041712906
 def invocation0Row165Mask : Float32MaskReplay where
   active := true
   input := invocation0Row165AffineOutput
@@ -4502,16 +3175,8 @@ theorem invocation0Row165Input_matches_affine_output :
         (165 : Fin 256)).word := by
   rfl
 
-def invocation0Row166AffineOutput : FiniteFloat32Word where
-  word := 1044538066
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row166MaskedOutput : FiniteFloat32Word where
-  word := 1044538066
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row166AffineOutput := 1044538066
+finite_float32_word invocation0Row166MaskedOutput := 1044538066
 def invocation0Row166Mask : Float32MaskReplay where
   active := true
   input := invocation0Row166AffineOutput
@@ -4529,16 +3194,8 @@ theorem invocation0Row166Input_matches_affine_output :
         (166 : Fin 256)).word := by
   rfl
 
-def invocation0Row167AffineOutput : FiniteFloat32Word where
-  word := 1041244533
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row167MaskedOutput : FiniteFloat32Word where
-  word := 1041244533
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row167AffineOutput := 1041244533
+finite_float32_word invocation0Row167MaskedOutput := 1041244533
 def invocation0Row167Mask : Float32MaskReplay where
   active := true
   input := invocation0Row167AffineOutput
@@ -4556,16 +3213,8 @@ theorem invocation0Row167Input_matches_affine_output :
         (167 : Fin 256)).word := by
   rfl
 
-def invocation0Row168AffineOutput : FiniteFloat32Word where
-  word := 1035796412
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row168MaskedOutput : FiniteFloat32Word where
-  word := 1035796412
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row168AffineOutput := 1035796412
+finite_float32_word invocation0Row168MaskedOutput := 1035796412
 def invocation0Row168Mask : Float32MaskReplay where
   active := true
   input := invocation0Row168AffineOutput
@@ -4583,16 +3232,8 @@ theorem invocation0Row168Input_matches_affine_output :
         (168 : Fin 256)).word := by
   rfl
 
-def invocation0Row169AffineOutput : FiniteFloat32Word where
-  word := 3099174520
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row169MaskedOutput : FiniteFloat32Word where
-  word := 3099174520
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row169AffineOutput := 3099174520
+finite_float32_word invocation0Row169MaskedOutput := 3099174520
 def invocation0Row169Mask : Float32MaskReplay where
   active := true
   input := invocation0Row169AffineOutput
@@ -4610,16 +3251,8 @@ theorem invocation0Row169Input_matches_affine_output :
         (169 : Fin 256)).word := by
   rfl
 
-def invocation0Row170AffineOutput : FiniteFloat32Word where
-  word := 3164365869
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row170MaskedOutput : FiniteFloat32Word where
-  word := 3164365869
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row170AffineOutput := 3164365869
+finite_float32_word invocation0Row170MaskedOutput := 3164365869
 def invocation0Row170Mask : Float32MaskReplay where
   active := true
   input := invocation0Row170AffineOutput
@@ -4637,16 +3270,8 @@ theorem invocation0Row170Input_matches_affine_output :
         (170 : Fin 256)).word := by
   rfl
 
-def invocation0Row171AffineOutput : FiniteFloat32Word where
-  word := 3188066184
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row171MaskedOutput : FiniteFloat32Word where
-  word := 3188066184
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row171AffineOutput := 3188066184
+finite_float32_word invocation0Row171MaskedOutput := 3188066184
 def invocation0Row171Mask : Float32MaskReplay where
   active := true
   input := invocation0Row171AffineOutput
@@ -4664,16 +3289,8 @@ theorem invocation0Row171Input_matches_affine_output :
         (171 : Fin 256)).word := by
   rfl
 
-def invocation0Row172AffineOutput : FiniteFloat32Word where
-  word := 3185758667
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row172MaskedOutput : FiniteFloat32Word where
-  word := 3185758667
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row172AffineOutput := 3185758667
+finite_float32_word invocation0Row172MaskedOutput := 3185758667
 def invocation0Row172Mask : Float32MaskReplay where
   active := true
   input := invocation0Row172AffineOutput
@@ -4691,16 +3308,8 @@ theorem invocation0Row172Input_matches_affine_output :
         (172 : Fin 256)).word := by
   rfl
 
-def invocation0Row173AffineOutput : FiniteFloat32Word where
-  word := 3162298052
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row173MaskedOutput : FiniteFloat32Word where
-  word := 3162298052
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row173AffineOutput := 3162298052
+finite_float32_word invocation0Row173MaskedOutput := 3162298052
 def invocation0Row173Mask : Float32MaskReplay where
   active := true
   input := invocation0Row173AffineOutput
@@ -4718,16 +3327,8 @@ theorem invocation0Row173Input_matches_affine_output :
         (173 : Fin 256)).word := by
   rfl
 
-def invocation0Row174AffineOutput : FiniteFloat32Word where
-  word := 3201282612
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row174MaskedOutput : FiniteFloat32Word where
-  word := 3201282612
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row174AffineOutput := 3201282612
+finite_float32_word invocation0Row174MaskedOutput := 3201282612
 def invocation0Row174Mask : Float32MaskReplay where
   active := true
   input := invocation0Row174AffineOutput
@@ -4745,16 +3346,8 @@ theorem invocation0Row174Input_matches_affine_output :
         (174 : Fin 256)).word := by
   rfl
 
-def invocation0Row175AffineOutput : FiniteFloat32Word where
-  word := 1043056206
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row175MaskedOutput : FiniteFloat32Word where
-  word := 1043056206
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row175AffineOutput := 1043056206
+finite_float32_word invocation0Row175MaskedOutput := 1043056206
 def invocation0Row175Mask : Float32MaskReplay where
   active := true
   input := invocation0Row175AffineOutput
@@ -4772,16 +3365,8 @@ theorem invocation0Row175Input_matches_affine_output :
         (175 : Fin 256)).word := by
   rfl
 
-def invocation0Row176AffineOutput : FiniteFloat32Word where
-  word := 1025614994
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row176MaskedOutput : FiniteFloat32Word where
-  word := 1025614994
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row176AffineOutput := 1025614994
+finite_float32_word invocation0Row176MaskedOutput := 1025614994
 def invocation0Row176Mask : Float32MaskReplay where
   active := true
   input := invocation0Row176AffineOutput
@@ -4799,16 +3384,8 @@ theorem invocation0Row176Input_matches_affine_output :
         (176 : Fin 256)).word := by
   rfl
 
-def invocation0Row177AffineOutput : FiniteFloat32Word where
-  word := 3173684235
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row177MaskedOutput : FiniteFloat32Word where
-  word := 3173684235
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row177AffineOutput := 3173684235
+finite_float32_word invocation0Row177MaskedOutput := 3173684235
 def invocation0Row177Mask : Float32MaskReplay where
   active := true
   input := invocation0Row177AffineOutput
@@ -4826,16 +3403,8 @@ theorem invocation0Row177Input_matches_affine_output :
         (177 : Fin 256)).word := by
   rfl
 
-def invocation0Row178AffineOutput : FiniteFloat32Word where
-  word := 1027539266
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row178MaskedOutput : FiniteFloat32Word where
-  word := 1027539266
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row178AffineOutput := 1027539266
+finite_float32_word invocation0Row178MaskedOutput := 1027539266
 def invocation0Row178Mask : Float32MaskReplay where
   active := true
   input := invocation0Row178AffineOutput
@@ -4853,16 +3422,8 @@ theorem invocation0Row178Input_matches_affine_output :
         (178 : Fin 256)).word := by
   rfl
 
-def invocation0Row179AffineOutput : FiniteFloat32Word where
-  word := 3169798955
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row179MaskedOutput : FiniteFloat32Word where
-  word := 3169798955
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row179AffineOutput := 3169798955
+finite_float32_word invocation0Row179MaskedOutput := 3169798955
 def invocation0Row179Mask : Float32MaskReplay where
   active := true
   input := invocation0Row179AffineOutput
@@ -4880,16 +3441,8 @@ theorem invocation0Row179Input_matches_affine_output :
         (179 : Fin 256)).word := by
   rfl
 
-def invocation0Row180AffineOutput : FiniteFloat32Word where
-  word := 3167314524
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row180MaskedOutput : FiniteFloat32Word where
-  word := 3167314524
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row180AffineOutput := 3167314524
+finite_float32_word invocation0Row180MaskedOutput := 3167314524
 def invocation0Row180Mask : Float32MaskReplay where
   active := true
   input := invocation0Row180AffineOutput
@@ -4907,16 +3460,8 @@ theorem invocation0Row180Input_matches_affine_output :
         (180 : Fin 256)).word := by
   rfl
 
-def invocation0Row181AffineOutput : FiniteFloat32Word where
-  word := 3180871850
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row181MaskedOutput : FiniteFloat32Word where
-  word := 3180871850
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row181AffineOutput := 3180871850
+finite_float32_word invocation0Row181MaskedOutput := 3180871850
 def invocation0Row181Mask : Float32MaskReplay where
   active := true
   input := invocation0Row181AffineOutput
@@ -4934,16 +3479,8 @@ theorem invocation0Row181Input_matches_affine_output :
         (181 : Fin 256)).word := by
   rfl
 
-def invocation0Row182AffineOutput : FiniteFloat32Word where
-  word := 3185102722
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row182MaskedOutput : FiniteFloat32Word where
-  word := 3185102722
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row182AffineOutput := 3185102722
+finite_float32_word invocation0Row182MaskedOutput := 3185102722
 def invocation0Row182Mask : Float32MaskReplay where
   active := true
   input := invocation0Row182AffineOutput
@@ -4961,16 +3498,8 @@ theorem invocation0Row182Input_matches_affine_output :
         (182 : Fin 256)).word := by
   rfl
 
-def invocation0Row183AffineOutput : FiniteFloat32Word where
-  word := 3190853401
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row183MaskedOutput : FiniteFloat32Word where
-  word := 3190853401
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row183AffineOutput := 3190853401
+finite_float32_word invocation0Row183MaskedOutput := 3190853401
 def invocation0Row183Mask : Float32MaskReplay where
   active := true
   input := invocation0Row183AffineOutput
@@ -4988,16 +3517,8 @@ theorem invocation0Row183Input_matches_affine_output :
         (183 : Fin 256)).word := by
   rfl
 
-def invocation0Row184AffineOutput : FiniteFloat32Word where
-  word := 3171469180
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row184MaskedOutput : FiniteFloat32Word where
-  word := 3171469180
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row184AffineOutput := 3171469180
+finite_float32_word invocation0Row184MaskedOutput := 3171469180
 def invocation0Row184Mask : Float32MaskReplay where
   active := true
   input := invocation0Row184AffineOutput
@@ -5015,16 +3536,8 @@ theorem invocation0Row184Input_matches_affine_output :
         (184 : Fin 256)).word := by
   rfl
 
-def invocation0Row185AffineOutput : FiniteFloat32Word where
-  word := 1035602680
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row185MaskedOutput : FiniteFloat32Word where
-  word := 1035602680
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row185AffineOutput := 1035602680
+finite_float32_word invocation0Row185MaskedOutput := 1035602680
 def invocation0Row185Mask : Float32MaskReplay where
   active := true
   input := invocation0Row185AffineOutput
@@ -5042,16 +3555,8 @@ theorem invocation0Row185Input_matches_affine_output :
         (185 : Fin 256)).word := by
   rfl
 
-def invocation0Row186AffineOutput : FiniteFloat32Word where
-  word := 1035694838
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row186MaskedOutput : FiniteFloat32Word where
-  word := 1035694838
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row186AffineOutput := 1035694838
+finite_float32_word invocation0Row186MaskedOutput := 1035694838
 def invocation0Row186Mask : Float32MaskReplay where
   active := true
   input := invocation0Row186AffineOutput
@@ -5069,16 +3574,8 @@ theorem invocation0Row186Input_matches_affine_output :
         (186 : Fin 256)).word := by
   rfl
 
-def invocation0Row187AffineOutput : FiniteFloat32Word where
-  word := 3168142335
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row187MaskedOutput : FiniteFloat32Word where
-  word := 3168142335
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row187AffineOutput := 3168142335
+finite_float32_word invocation0Row187MaskedOutput := 3168142335
 def invocation0Row187Mask : Float32MaskReplay where
   active := true
   input := invocation0Row187AffineOutput
@@ -5096,16 +3593,8 @@ theorem invocation0Row187Input_matches_affine_output :
         (187 : Fin 256)).word := by
   rfl
 
-def invocation0Row188AffineOutput : FiniteFloat32Word where
-  word := 3185780463
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row188MaskedOutput : FiniteFloat32Word where
-  word := 3185780463
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row188AffineOutput := 3185780463
+finite_float32_word invocation0Row188MaskedOutput := 3185780463
 def invocation0Row188Mask : Float32MaskReplay where
   active := true
   input := invocation0Row188AffineOutput
@@ -5123,16 +3612,8 @@ theorem invocation0Row188Input_matches_affine_output :
         (188 : Fin 256)).word := by
   rfl
 
-def invocation0Row189AffineOutput : FiniteFloat32Word where
-  word := 3186722332
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row189MaskedOutput : FiniteFloat32Word where
-  word := 3186722332
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row189AffineOutput := 3186722332
+finite_float32_word invocation0Row189MaskedOutput := 3186722332
 def invocation0Row189Mask : Float32MaskReplay where
   active := true
   input := invocation0Row189AffineOutput
@@ -5150,16 +3631,8 @@ theorem invocation0Row189Input_matches_affine_output :
         (189 : Fin 256)).word := by
   rfl
 
-def invocation0Row190AffineOutput : FiniteFloat32Word where
-  word := 1040315103
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row190MaskedOutput : FiniteFloat32Word where
-  word := 1040315103
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row190AffineOutput := 1040315103
+finite_float32_word invocation0Row190MaskedOutput := 1040315103
 def invocation0Row190Mask : Float32MaskReplay where
   active := true
   input := invocation0Row190AffineOutput
@@ -5177,16 +3650,8 @@ theorem invocation0Row190Input_matches_affine_output :
         (190 : Fin 256)).word := by
   rfl
 
-def invocation0Row191AffineOutput : FiniteFloat32Word where
-  word := 3188480056
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row191MaskedOutput : FiniteFloat32Word where
-  word := 3188480056
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row191AffineOutput := 3188480056
+finite_float32_word invocation0Row191MaskedOutput := 3188480056
 def invocation0Row191Mask : Float32MaskReplay where
   active := true
   input := invocation0Row191AffineOutput
@@ -5204,16 +3669,8 @@ theorem invocation0Row191Input_matches_affine_output :
         (191 : Fin 256)).word := by
   rfl
 
-def invocation0Row192AffineOutput : FiniteFloat32Word where
-  word := 3183048852
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row192MaskedOutput : FiniteFloat32Word where
-  word := 3183048852
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row192AffineOutput := 3183048852
+finite_float32_word invocation0Row192MaskedOutput := 3183048852
 def invocation0Row192Mask : Float32MaskReplay where
   active := true
   input := invocation0Row192AffineOutput
@@ -5231,16 +3688,8 @@ theorem invocation0Row192Input_matches_affine_output :
         (192 : Fin 256)).word := by
   rfl
 
-def invocation0Row193AffineOutput : FiniteFloat32Word where
-  word := 1024660966
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row193MaskedOutput : FiniteFloat32Word where
-  word := 1024660966
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row193AffineOutput := 1024660966
+finite_float32_word invocation0Row193MaskedOutput := 1024660966
 def invocation0Row193Mask : Float32MaskReplay where
   active := true
   input := invocation0Row193AffineOutput
@@ -5258,16 +3707,8 @@ theorem invocation0Row193Input_matches_affine_output :
         (193 : Fin 256)).word := by
   rfl
 
-def invocation0Row194AffineOutput : FiniteFloat32Word where
-  word := 1047282672
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row194MaskedOutput : FiniteFloat32Word where
-  word := 1047282672
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row194AffineOutput := 1047282672
+finite_float32_word invocation0Row194MaskedOutput := 1047282672
 def invocation0Row194Mask : Float32MaskReplay where
   active := true
   input := invocation0Row194AffineOutput
@@ -5285,16 +3726,8 @@ theorem invocation0Row194Input_matches_affine_output :
         (194 : Fin 256)).word := by
   rfl
 
-def invocation0Row195AffineOutput : FiniteFloat32Word where
-  word := 1029211577
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row195MaskedOutput : FiniteFloat32Word where
-  word := 1029211577
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row195AffineOutput := 1029211577
+finite_float32_word invocation0Row195MaskedOutput := 1029211577
 def invocation0Row195Mask : Float32MaskReplay where
   active := true
   input := invocation0Row195AffineOutput
@@ -5312,16 +3745,8 @@ theorem invocation0Row195Input_matches_affine_output :
         (195 : Fin 256)).word := by
   rfl
 
-def invocation0Row196AffineOutput : FiniteFloat32Word where
-  word := 1033716730
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row196MaskedOutput : FiniteFloat32Word where
-  word := 1033716730
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row196AffineOutput := 1033716730
+finite_float32_word invocation0Row196MaskedOutput := 1033716730
 def invocation0Row196Mask : Float32MaskReplay where
   active := true
   input := invocation0Row196AffineOutput
@@ -5339,16 +3764,8 @@ theorem invocation0Row196Input_matches_affine_output :
         (196 : Fin 256)).word := by
   rfl
 
-def invocation0Row197AffineOutput : FiniteFloat32Word where
-  word := 3175815247
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row197MaskedOutput : FiniteFloat32Word where
-  word := 3175815247
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row197AffineOutput := 3175815247
+finite_float32_word invocation0Row197MaskedOutput := 3175815247
 def invocation0Row197Mask : Float32MaskReplay where
   active := true
   input := invocation0Row197AffineOutput
@@ -5366,16 +3783,8 @@ theorem invocation0Row197Input_matches_affine_output :
         (197 : Fin 256)).word := by
   rfl
 
-def invocation0Row198AffineOutput : FiniteFloat32Word where
-  word := 1003234874
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row198MaskedOutput : FiniteFloat32Word where
-  word := 1003234874
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row198AffineOutput := 1003234874
+finite_float32_word invocation0Row198MaskedOutput := 1003234874
 def invocation0Row198Mask : Float32MaskReplay where
   active := true
   input := invocation0Row198AffineOutput
@@ -5393,16 +3802,8 @@ theorem invocation0Row198Input_matches_affine_output :
         (198 : Fin 256)).word := by
   rfl
 
-def invocation0Row199AffineOutput : FiniteFloat32Word where
-  word := 1025440066
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row199MaskedOutput : FiniteFloat32Word where
-  word := 1025440066
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row199AffineOutput := 1025440066
+finite_float32_word invocation0Row199MaskedOutput := 1025440066
 def invocation0Row199Mask : Float32MaskReplay where
   active := true
   input := invocation0Row199AffineOutput
@@ -5420,16 +3821,8 @@ theorem invocation0Row199Input_matches_affine_output :
         (199 : Fin 256)).word := by
   rfl
 
-def invocation0Row200AffineOutput : FiniteFloat32Word where
-  word := 3180157725
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row200MaskedOutput : FiniteFloat32Word where
-  word := 3180157725
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row200AffineOutput := 3180157725
+finite_float32_word invocation0Row200MaskedOutput := 3180157725
 def invocation0Row200Mask : Float32MaskReplay where
   active := true
   input := invocation0Row200AffineOutput
@@ -5447,16 +3840,8 @@ theorem invocation0Row200Input_matches_affine_output :
         (200 : Fin 256)).word := by
   rfl
 
-def invocation0Row201AffineOutput : FiniteFloat32Word where
-  word := 3180200327
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row201MaskedOutput : FiniteFloat32Word where
-  word := 3180200327
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row201AffineOutput := 3180200327
+finite_float32_word invocation0Row201MaskedOutput := 3180200327
 def invocation0Row201Mask : Float32MaskReplay where
   active := true
   input := invocation0Row201AffineOutput
@@ -5474,16 +3859,8 @@ theorem invocation0Row201Input_matches_affine_output :
         (201 : Fin 256)).word := by
   rfl
 
-def invocation0Row202AffineOutput : FiniteFloat32Word where
-  word := 3191181458
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row202MaskedOutput : FiniteFloat32Word where
-  word := 3191181458
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row202AffineOutput := 3191181458
+finite_float32_word invocation0Row202MaskedOutput := 3191181458
 def invocation0Row202Mask : Float32MaskReplay where
   active := true
   input := invocation0Row202AffineOutput
@@ -5501,16 +3878,8 @@ theorem invocation0Row202Input_matches_affine_output :
         (202 : Fin 256)).word := by
   rfl
 
-def invocation0Row203AffineOutput : FiniteFloat32Word where
-  word := 3124195958
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row203MaskedOutput : FiniteFloat32Word where
-  word := 3124195958
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row203AffineOutput := 3124195958
+finite_float32_word invocation0Row203MaskedOutput := 3124195958
 def invocation0Row203Mask : Float32MaskReplay where
   active := true
   input := invocation0Row203AffineOutput
@@ -5528,16 +3897,8 @@ theorem invocation0Row203Input_matches_affine_output :
         (203 : Fin 256)).word := by
   rfl
 
-def invocation0Row204AffineOutput : FiniteFloat32Word where
-  word := 3178681920
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row204MaskedOutput : FiniteFloat32Word where
-  word := 3178681920
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row204AffineOutput := 3178681920
+finite_float32_word invocation0Row204MaskedOutput := 3178681920
 def invocation0Row204Mask : Float32MaskReplay where
   active := true
   input := invocation0Row204AffineOutput
@@ -5555,16 +3916,8 @@ theorem invocation0Row204Input_matches_affine_output :
         (204 : Fin 256)).word := by
   rfl
 
-def invocation0Row205AffineOutput : FiniteFloat32Word where
-  word := 1047248598
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row205MaskedOutput : FiniteFloat32Word where
-  word := 1047248598
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row205AffineOutput := 1047248598
+finite_float32_word invocation0Row205MaskedOutput := 1047248598
 def invocation0Row205Mask : Float32MaskReplay where
   active := true
   input := invocation0Row205AffineOutput
@@ -5582,16 +3935,8 @@ theorem invocation0Row205Input_matches_affine_output :
         (205 : Fin 256)).word := by
   rfl
 
-def invocation0Row206AffineOutput : FiniteFloat32Word where
-  word := 1046274843
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row206MaskedOutput : FiniteFloat32Word where
-  word := 1046274843
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row206AffineOutput := 1046274843
+finite_float32_word invocation0Row206MaskedOutput := 1046274843
 def invocation0Row206Mask : Float32MaskReplay where
   active := true
   input := invocation0Row206AffineOutput
@@ -5609,16 +3954,8 @@ theorem invocation0Row206Input_matches_affine_output :
         (206 : Fin 256)).word := by
   rfl
 
-def invocation0Row207AffineOutput : FiniteFloat32Word where
-  word := 3149026980
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row207MaskedOutput : FiniteFloat32Word where
-  word := 3149026980
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row207AffineOutput := 3149026980
+finite_float32_word invocation0Row207MaskedOutput := 3149026980
 def invocation0Row207Mask : Float32MaskReplay where
   active := true
   input := invocation0Row207AffineOutput
@@ -5636,16 +3973,8 @@ theorem invocation0Row207Input_matches_affine_output :
         (207 : Fin 256)).word := by
   rfl
 
-def invocation0Row208AffineOutput : FiniteFloat32Word where
-  word := 3190425136
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row208MaskedOutput : FiniteFloat32Word where
-  word := 3190425136
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row208AffineOutput := 3190425136
+finite_float32_word invocation0Row208MaskedOutput := 3190425136
 def invocation0Row208Mask : Float32MaskReplay where
   active := true
   input := invocation0Row208AffineOutput
@@ -5663,16 +3992,8 @@ theorem invocation0Row208Input_matches_affine_output :
         (208 : Fin 256)).word := by
   rfl
 
-def invocation0Row209AffineOutput : FiniteFloat32Word where
-  word := 3186620337
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row209MaskedOutput : FiniteFloat32Word where
-  word := 3186620337
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row209AffineOutput := 3186620337
+finite_float32_word invocation0Row209MaskedOutput := 3186620337
 def invocation0Row209Mask : Float32MaskReplay where
   active := true
   input := invocation0Row209AffineOutput
@@ -5690,16 +4011,8 @@ theorem invocation0Row209Input_matches_affine_output :
         (209 : Fin 256)).word := by
   rfl
 
-def invocation0Row210AffineOutput : FiniteFloat32Word where
-  word := 3191770312
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row210MaskedOutput : FiniteFloat32Word where
-  word := 3191770312
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row210AffineOutput := 3191770312
+finite_float32_word invocation0Row210MaskedOutput := 3191770312
 def invocation0Row210Mask : Float32MaskReplay where
   active := true
   input := invocation0Row210AffineOutput
@@ -5717,16 +4030,8 @@ theorem invocation0Row210Input_matches_affine_output :
         (210 : Fin 256)).word := by
   rfl
 
-def invocation0Row211AffineOutput : FiniteFloat32Word where
-  word := 3195788390
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row211MaskedOutput : FiniteFloat32Word where
-  word := 3195788390
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row211AffineOutput := 3195788390
+finite_float32_word invocation0Row211MaskedOutput := 3195788390
 def invocation0Row211Mask : Float32MaskReplay where
   active := true
   input := invocation0Row211AffineOutput
@@ -5744,16 +4049,8 @@ theorem invocation0Row211Input_matches_affine_output :
         (211 : Fin 256)).word := by
   rfl
 
-def invocation0Row212AffineOutput : FiniteFloat32Word where
-  word := 1034438527
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row212MaskedOutput : FiniteFloat32Word where
-  word := 1034438527
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row212AffineOutput := 1034438527
+finite_float32_word invocation0Row212MaskedOutput := 1034438527
 def invocation0Row212Mask : Float32MaskReplay where
   active := true
   input := invocation0Row212AffineOutput
@@ -5771,16 +4068,8 @@ theorem invocation0Row212Input_matches_affine_output :
         (212 : Fin 256)).word := by
   rfl
 
-def invocation0Row213AffineOutput : FiniteFloat32Word where
-  word := 3172069114
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row213MaskedOutput : FiniteFloat32Word where
-  word := 3172069114
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row213AffineOutput := 3172069114
+finite_float32_word invocation0Row213MaskedOutput := 3172069114
 def invocation0Row213Mask : Float32MaskReplay where
   active := true
   input := invocation0Row213AffineOutput
@@ -5798,16 +4087,8 @@ theorem invocation0Row213Input_matches_affine_output :
         (213 : Fin 256)).word := by
   rfl
 
-def invocation0Row214AffineOutput : FiniteFloat32Word where
-  word := 3180985288
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row214MaskedOutput : FiniteFloat32Word where
-  word := 3180985288
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row214AffineOutput := 3180985288
+finite_float32_word invocation0Row214MaskedOutput := 3180985288
 def invocation0Row214Mask : Float32MaskReplay where
   active := true
   input := invocation0Row214AffineOutput
@@ -5825,16 +4106,8 @@ theorem invocation0Row214Input_matches_affine_output :
         (214 : Fin 256)).word := by
   rfl
 
-def invocation0Row215AffineOutput : FiniteFloat32Word where
-  word := 1034069523
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row215MaskedOutput : FiniteFloat32Word where
-  word := 1034069523
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row215AffineOutput := 1034069523
+finite_float32_word invocation0Row215MaskedOutput := 1034069523
 def invocation0Row215Mask : Float32MaskReplay where
   active := true
   input := invocation0Row215AffineOutput
@@ -5852,16 +4125,8 @@ theorem invocation0Row215Input_matches_affine_output :
         (215 : Fin 256)).word := by
   rfl
 
-def invocation0Row216AffineOutput : FiniteFloat32Word where
-  word := 1025563649
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row216MaskedOutput : FiniteFloat32Word where
-  word := 1025563649
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row216AffineOutput := 1025563649
+finite_float32_word invocation0Row216MaskedOutput := 1025563649
 def invocation0Row216Mask : Float32MaskReplay where
   active := true
   input := invocation0Row216AffineOutput
@@ -5879,16 +4144,8 @@ theorem invocation0Row216Input_matches_affine_output :
         (216 : Fin 256)).word := by
   rfl
 
-def invocation0Row217AffineOutput : FiniteFloat32Word where
-  word := 3198869038
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row217MaskedOutput : FiniteFloat32Word where
-  word := 3198869038
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row217AffineOutput := 3198869038
+finite_float32_word invocation0Row217MaskedOutput := 3198869038
 def invocation0Row217Mask : Float32MaskReplay where
   active := true
   input := invocation0Row217AffineOutput
@@ -5906,16 +4163,8 @@ theorem invocation0Row217Input_matches_affine_output :
         (217 : Fin 256)).word := by
   rfl
 
-def invocation0Row218AffineOutput : FiniteFloat32Word where
-  word := 3198879641
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row218MaskedOutput : FiniteFloat32Word where
-  word := 3198879641
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row218AffineOutput := 3198879641
+finite_float32_word invocation0Row218MaskedOutput := 3198879641
 def invocation0Row218Mask : Float32MaskReplay where
   active := true
   input := invocation0Row218AffineOutput
@@ -5933,16 +4182,8 @@ theorem invocation0Row218Input_matches_affine_output :
         (218 : Fin 256)).word := by
   rfl
 
-def invocation0Row219AffineOutput : FiniteFloat32Word where
-  word := 1041465564
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row219MaskedOutput : FiniteFloat32Word where
-  word := 1041465564
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row219AffineOutput := 1041465564
+finite_float32_word invocation0Row219MaskedOutput := 1041465564
 def invocation0Row219Mask : Float32MaskReplay where
   active := true
   input := invocation0Row219AffineOutput
@@ -5960,16 +4201,8 @@ theorem invocation0Row219Input_matches_affine_output :
         (219 : Fin 256)).word := by
   rfl
 
-def invocation0Row220AffineOutput : FiniteFloat32Word where
-  word := 1006679808
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row220MaskedOutput : FiniteFloat32Word where
-  word := 1006679808
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row220AffineOutput := 1006679808
+finite_float32_word invocation0Row220MaskedOutput := 1006679808
 def invocation0Row220Mask : Float32MaskReplay where
   active := true
   input := invocation0Row220AffineOutput
@@ -5987,16 +4220,8 @@ theorem invocation0Row220Input_matches_affine_output :
         (220 : Fin 256)).word := by
   rfl
 
-def invocation0Row221AffineOutput : FiniteFloat32Word where
-  word := 3183620207
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row221MaskedOutput : FiniteFloat32Word where
-  word := 3183620207
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row221AffineOutput := 3183620207
+finite_float32_word invocation0Row221MaskedOutput := 3183620207
 def invocation0Row221Mask : Float32MaskReplay where
   active := true
   input := invocation0Row221AffineOutput
@@ -6014,16 +4239,8 @@ theorem invocation0Row221Input_matches_affine_output :
         (221 : Fin 256)).word := by
   rfl
 
-def invocation0Row222AffineOutput : FiniteFloat32Word where
-  word := 1036425313
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row222MaskedOutput : FiniteFloat32Word where
-  word := 1036425313
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row222AffineOutput := 1036425313
+finite_float32_word invocation0Row222MaskedOutput := 1036425313
 def invocation0Row222Mask : Float32MaskReplay where
   active := true
   input := invocation0Row222AffineOutput
@@ -6041,16 +4258,8 @@ theorem invocation0Row222Input_matches_affine_output :
         (222 : Fin 256)).word := by
   rfl
 
-def invocation0Row223AffineOutput : FiniteFloat32Word where
-  word := 1043773389
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row223MaskedOutput : FiniteFloat32Word where
-  word := 1043773389
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row223AffineOutput := 1043773389
+finite_float32_word invocation0Row223MaskedOutput := 1043773389
 def invocation0Row223Mask : Float32MaskReplay where
   active := true
   input := invocation0Row223AffineOutput
@@ -6068,16 +4277,8 @@ theorem invocation0Row223Input_matches_affine_output :
         (223 : Fin 256)).word := by
   rfl
 
-def invocation0Row224AffineOutput : FiniteFloat32Word where
-  word := 1017149542
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row224MaskedOutput : FiniteFloat32Word where
-  word := 1017149542
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row224AffineOutput := 1017149542
+finite_float32_word invocation0Row224MaskedOutput := 1017149542
 def invocation0Row224Mask : Float32MaskReplay where
   active := true
   input := invocation0Row224AffineOutput
@@ -6095,16 +4296,8 @@ theorem invocation0Row224Input_matches_affine_output :
         (224 : Fin 256)).word := by
   rfl
 
-def invocation0Row225AffineOutput : FiniteFloat32Word where
-  word := 3189383814
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row225MaskedOutput : FiniteFloat32Word where
-  word := 3189383814
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row225AffineOutput := 3189383814
+finite_float32_word invocation0Row225MaskedOutput := 3189383814
 def invocation0Row225Mask : Float32MaskReplay where
   active := true
   input := invocation0Row225AffineOutput
@@ -6122,16 +4315,8 @@ theorem invocation0Row225Input_matches_affine_output :
         (225 : Fin 256)).word := by
   rfl
 
-def invocation0Row226AffineOutput : FiniteFloat32Word where
-  word := 1044309033
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row226MaskedOutput : FiniteFloat32Word where
-  word := 1044309033
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row226AffineOutput := 1044309033
+finite_float32_word invocation0Row226MaskedOutput := 1044309033
 def invocation0Row226Mask : Float32MaskReplay where
   active := true
   input := invocation0Row226AffineOutput
@@ -6149,16 +4334,8 @@ theorem invocation0Row226Input_matches_affine_output :
         (226 : Fin 256)).word := by
   rfl
 
-def invocation0Row227AffineOutput : FiniteFloat32Word where
-  word := 1033357570
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row227MaskedOutput : FiniteFloat32Word where
-  word := 1033357570
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row227AffineOutput := 1033357570
+finite_float32_word invocation0Row227MaskedOutput := 1033357570
 def invocation0Row227Mask : Float32MaskReplay where
   active := true
   input := invocation0Row227AffineOutput
@@ -6176,16 +4353,8 @@ theorem invocation0Row227Input_matches_affine_output :
         (227 : Fin 256)).word := by
   rfl
 
-def invocation0Row228AffineOutput : FiniteFloat32Word where
-  word := 3183955898
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row228MaskedOutput : FiniteFloat32Word where
-  word := 3183955898
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row228AffineOutput := 3183955898
+finite_float32_word invocation0Row228MaskedOutput := 3183955898
 def invocation0Row228Mask : Float32MaskReplay where
   active := true
   input := invocation0Row228AffineOutput
@@ -6203,16 +4372,8 @@ theorem invocation0Row228Input_matches_affine_output :
         (228 : Fin 256)).word := by
   rfl
 
-def invocation0Row229AffineOutput : FiniteFloat32Word where
-  word := 3181539387
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row229MaskedOutput : FiniteFloat32Word where
-  word := 3181539387
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row229AffineOutput := 3181539387
+finite_float32_word invocation0Row229MaskedOutput := 3181539387
 def invocation0Row229Mask : Float32MaskReplay where
   active := true
   input := invocation0Row229AffineOutput
@@ -6230,16 +4391,8 @@ theorem invocation0Row229Input_matches_affine_output :
         (229 : Fin 256)).word := by
   rfl
 
-def invocation0Row230AffineOutput : FiniteFloat32Word where
-  word := 1040030316
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row230MaskedOutput : FiniteFloat32Word where
-  word := 1040030316
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row230AffineOutput := 1040030316
+finite_float32_word invocation0Row230MaskedOutput := 1040030316
 def invocation0Row230Mask : Float32MaskReplay where
   active := true
   input := invocation0Row230AffineOutput
@@ -6257,16 +4410,8 @@ theorem invocation0Row230Input_matches_affine_output :
         (230 : Fin 256)).word := by
   rfl
 
-def invocation0Row231AffineOutput : FiniteFloat32Word where
-  word := 3191549842
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row231MaskedOutput : FiniteFloat32Word where
-  word := 3191549842
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row231AffineOutput := 3191549842
+finite_float32_word invocation0Row231MaskedOutput := 3191549842
 def invocation0Row231Mask : Float32MaskReplay where
   active := true
   input := invocation0Row231AffineOutput
@@ -6284,16 +4429,8 @@ theorem invocation0Row231Input_matches_affine_output :
         (231 : Fin 256)).word := by
   rfl
 
-def invocation0Row232AffineOutput : FiniteFloat32Word where
-  word := 3162726120
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row232MaskedOutput : FiniteFloat32Word where
-  word := 3162726120
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row232AffineOutput := 3162726120
+finite_float32_word invocation0Row232MaskedOutput := 3162726120
 def invocation0Row232Mask : Float32MaskReplay where
   active := true
   input := invocation0Row232AffineOutput
@@ -6311,16 +4448,8 @@ theorem invocation0Row232Input_matches_affine_output :
         (232 : Fin 256)).word := by
   rfl
 
-def invocation0Row233AffineOutput : FiniteFloat32Word where
-  word := 3196519798
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row233MaskedOutput : FiniteFloat32Word where
-  word := 3196519798
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row233AffineOutput := 3196519798
+finite_float32_word invocation0Row233MaskedOutput := 3196519798
 def invocation0Row233Mask : Float32MaskReplay where
   active := true
   input := invocation0Row233AffineOutput
@@ -6338,16 +4467,8 @@ theorem invocation0Row233Input_matches_affine_output :
         (233 : Fin 256)).word := by
   rfl
 
-def invocation0Row234AffineOutput : FiniteFloat32Word where
-  word := 3196681756
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row234MaskedOutput : FiniteFloat32Word where
-  word := 3196681756
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row234AffineOutput := 3196681756
+finite_float32_word invocation0Row234MaskedOutput := 3196681756
 def invocation0Row234Mask : Float32MaskReplay where
   active := true
   input := invocation0Row234AffineOutput
@@ -6365,16 +4486,8 @@ theorem invocation0Row234Input_matches_affine_output :
         (234 : Fin 256)).word := by
   rfl
 
-def invocation0Row235AffineOutput : FiniteFloat32Word where
-  word := 1032155050
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row235MaskedOutput : FiniteFloat32Word where
-  word := 1032155050
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row235AffineOutput := 1032155050
+finite_float32_word invocation0Row235MaskedOutput := 1032155050
 def invocation0Row235Mask : Float32MaskReplay where
   active := true
   input := invocation0Row235AffineOutput
@@ -6392,16 +4505,8 @@ theorem invocation0Row235Input_matches_affine_output :
         (235 : Fin 256)).word := by
   rfl
 
-def invocation0Row236AffineOutput : FiniteFloat32Word where
-  word := 1035806485
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row236MaskedOutput : FiniteFloat32Word where
-  word := 1035806485
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row236AffineOutput := 1035806485
+finite_float32_word invocation0Row236MaskedOutput := 1035806485
 def invocation0Row236Mask : Float32MaskReplay where
   active := true
   input := invocation0Row236AffineOutput
@@ -6419,16 +4524,8 @@ theorem invocation0Row236Input_matches_affine_output :
         (236 : Fin 256)).word := by
   rfl
 
-def invocation0Row237AffineOutput : FiniteFloat32Word where
-  word := 3188767794
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row237MaskedOutput : FiniteFloat32Word where
-  word := 3188767794
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row237AffineOutput := 3188767794
+finite_float32_word invocation0Row237MaskedOutput := 3188767794
 def invocation0Row237Mask : Float32MaskReplay where
   active := true
   input := invocation0Row237AffineOutput
@@ -6446,16 +4543,8 @@ theorem invocation0Row237Input_matches_affine_output :
         (237 : Fin 256)).word := by
   rfl
 
-def invocation0Row238AffineOutput : FiniteFloat32Word where
-  word := 3185512960
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row238MaskedOutput : FiniteFloat32Word where
-  word := 3185512960
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row238AffineOutput := 3185512960
+finite_float32_word invocation0Row238MaskedOutput := 3185512960
 def invocation0Row238Mask : Float32MaskReplay where
   active := true
   input := invocation0Row238AffineOutput
@@ -6473,16 +4562,8 @@ theorem invocation0Row238Input_matches_affine_output :
         (238 : Fin 256)).word := by
   rfl
 
-def invocation0Row239AffineOutput : FiniteFloat32Word where
-  word := 3191843767
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row239MaskedOutput : FiniteFloat32Word where
-  word := 3191843767
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row239AffineOutput := 3191843767
+finite_float32_word invocation0Row239MaskedOutput := 3191843767
 def invocation0Row239Mask : Float32MaskReplay where
   active := true
   input := invocation0Row239AffineOutput
@@ -6500,16 +4581,8 @@ theorem invocation0Row239Input_matches_affine_output :
         (239 : Fin 256)).word := by
   rfl
 
-def invocation0Row240AffineOutput : FiniteFloat32Word where
-  word := 1040494261
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row240MaskedOutput : FiniteFloat32Word where
-  word := 1040494261
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row240AffineOutput := 1040494261
+finite_float32_word invocation0Row240MaskedOutput := 1040494261
 def invocation0Row240Mask : Float32MaskReplay where
   active := true
   input := invocation0Row240AffineOutput
@@ -6527,16 +4600,8 @@ theorem invocation0Row240Input_matches_affine_output :
         (240 : Fin 256)).word := by
   rfl
 
-def invocation0Row241AffineOutput : FiniteFloat32Word where
-  word := 3185563420
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row241MaskedOutput : FiniteFloat32Word where
-  word := 3185563420
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row241AffineOutput := 3185563420
+finite_float32_word invocation0Row241MaskedOutput := 3185563420
 def invocation0Row241Mask : Float32MaskReplay where
   active := true
   input := invocation0Row241AffineOutput
@@ -6554,16 +4619,8 @@ theorem invocation0Row241Input_matches_affine_output :
         (241 : Fin 256)).word := by
   rfl
 
-def invocation0Row242AffineOutput : FiniteFloat32Word where
-  word := 1004776358
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row242MaskedOutput : FiniteFloat32Word where
-  word := 1004776358
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row242AffineOutput := 1004776358
+finite_float32_word invocation0Row242MaskedOutput := 1004776358
 def invocation0Row242Mask : Float32MaskReplay where
   active := true
   input := invocation0Row242AffineOutput
@@ -6581,16 +4638,8 @@ theorem invocation0Row242Input_matches_affine_output :
         (242 : Fin 256)).word := by
   rfl
 
-def invocation0Row243AffineOutput : FiniteFloat32Word where
-  word := 3188776764
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row243MaskedOutput : FiniteFloat32Word where
-  word := 3188776764
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row243AffineOutput := 3188776764
+finite_float32_word invocation0Row243MaskedOutput := 3188776764
 def invocation0Row243Mask : Float32MaskReplay where
   active := true
   input := invocation0Row243AffineOutput
@@ -6608,16 +4657,8 @@ theorem invocation0Row243Input_matches_affine_output :
         (243 : Fin 256)).word := by
   rfl
 
-def invocation0Row244AffineOutput : FiniteFloat32Word where
-  word := 1033479350
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row244MaskedOutput : FiniteFloat32Word where
-  word := 1033479350
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row244AffineOutput := 1033479350
+finite_float32_word invocation0Row244MaskedOutput := 1033479350
 def invocation0Row244Mask : Float32MaskReplay where
   active := true
   input := invocation0Row244AffineOutput
@@ -6635,16 +4676,8 @@ theorem invocation0Row244Input_matches_affine_output :
         (244 : Fin 256)).word := by
   rfl
 
-def invocation0Row245AffineOutput : FiniteFloat32Word where
-  word := 1029738920
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row245MaskedOutput : FiniteFloat32Word where
-  word := 1029738920
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row245AffineOutput := 1029738920
+finite_float32_word invocation0Row245MaskedOutput := 1029738920
 def invocation0Row245Mask : Float32MaskReplay where
   active := true
   input := invocation0Row245AffineOutput
@@ -6662,16 +4695,8 @@ theorem invocation0Row245Input_matches_affine_output :
         (245 : Fin 256)).word := by
   rfl
 
-def invocation0Row246AffineOutput : FiniteFloat32Word where
-  word := 1041116737
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row246MaskedOutput : FiniteFloat32Word where
-  word := 1041116737
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row246AffineOutput := 1041116737
+finite_float32_word invocation0Row246MaskedOutput := 1041116737
 def invocation0Row246Mask : Float32MaskReplay where
   active := true
   input := invocation0Row246AffineOutput
@@ -6689,16 +4714,8 @@ theorem invocation0Row246Input_matches_affine_output :
         (246 : Fin 256)).word := by
   rfl
 
-def invocation0Row247AffineOutput : FiniteFloat32Word where
-  word := 3189966109
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row247MaskedOutput : FiniteFloat32Word where
-  word := 3189966109
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row247AffineOutput := 3189966109
+finite_float32_word invocation0Row247MaskedOutput := 3189966109
 def invocation0Row247Mask : Float32MaskReplay where
   active := true
   input := invocation0Row247AffineOutput
@@ -6716,16 +4733,8 @@ theorem invocation0Row247Input_matches_affine_output :
         (247 : Fin 256)).word := by
   rfl
 
-def invocation0Row248AffineOutput : FiniteFloat32Word where
-  word := 3178202238
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row248MaskedOutput : FiniteFloat32Word where
-  word := 3178202238
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row248AffineOutput := 3178202238
+finite_float32_word invocation0Row248MaskedOutput := 3178202238
 def invocation0Row248Mask : Float32MaskReplay where
   active := true
   input := invocation0Row248AffineOutput
@@ -6743,16 +4752,8 @@ theorem invocation0Row248Input_matches_affine_output :
         (248 : Fin 256)).word := by
   rfl
 
-def invocation0Row249AffineOutput : FiniteFloat32Word where
-  word := 1044404120
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row249MaskedOutput : FiniteFloat32Word where
-  word := 1044404120
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row249AffineOutput := 1044404120
+finite_float32_word invocation0Row249MaskedOutput := 1044404120
 def invocation0Row249Mask : Float32MaskReplay where
   active := true
   input := invocation0Row249AffineOutput
@@ -6770,16 +4771,8 @@ theorem invocation0Row249Input_matches_affine_output :
         (249 : Fin 256)).word := by
   rfl
 
-def invocation0Row250AffineOutput : FiniteFloat32Word where
-  word := 1031390965
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row250MaskedOutput : FiniteFloat32Word where
-  word := 1031390965
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row250AffineOutput := 1031390965
+finite_float32_word invocation0Row250MaskedOutput := 1031390965
 def invocation0Row250Mask : Float32MaskReplay where
   active := true
   input := invocation0Row250AffineOutput
@@ -6797,16 +4790,8 @@ theorem invocation0Row250Input_matches_affine_output :
         (250 : Fin 256)).word := by
   rfl
 
-def invocation0Row251AffineOutput : FiniteFloat32Word where
-  word := 1048812739
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row251MaskedOutput : FiniteFloat32Word where
-  word := 1048812739
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row251AffineOutput := 1048812739
+finite_float32_word invocation0Row251MaskedOutput := 1048812739
 def invocation0Row251Mask : Float32MaskReplay where
   active := true
   input := invocation0Row251AffineOutput
@@ -6824,16 +4809,8 @@ theorem invocation0Row251Input_matches_affine_output :
         (251 : Fin 256)).word := by
   rfl
 
-def invocation0Row252AffineOutput : FiniteFloat32Word where
-  word := 1044392738
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row252MaskedOutput : FiniteFloat32Word where
-  word := 1044392738
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row252AffineOutput := 1044392738
+finite_float32_word invocation0Row252MaskedOutput := 1044392738
 def invocation0Row252Mask : Float32MaskReplay where
   active := true
   input := invocation0Row252AffineOutput
@@ -6851,16 +4828,8 @@ theorem invocation0Row252Input_matches_affine_output :
         (252 : Fin 256)).word := by
   rfl
 
-def invocation0Row253AffineOutput : FiniteFloat32Word where
-  word := 3181581609
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row253MaskedOutput : FiniteFloat32Word where
-  word := 3181581609
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row253AffineOutput := 3181581609
+finite_float32_word invocation0Row253MaskedOutput := 3181581609
 def invocation0Row253Mask : Float32MaskReplay where
   active := true
   input := invocation0Row253AffineOutput
@@ -6878,16 +4847,8 @@ theorem invocation0Row253Input_matches_affine_output :
         (253 : Fin 256)).word := by
   rfl
 
-def invocation0Row254AffineOutput : FiniteFloat32Word where
-  word := 1017491722
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row254MaskedOutput : FiniteFloat32Word where
-  word := 1017491722
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row254AffineOutput := 1017491722
+finite_float32_word invocation0Row254MaskedOutput := 1017491722
 def invocation0Row254Mask : Float32MaskReplay where
   active := true
   input := invocation0Row254AffineOutput
@@ -6905,16 +4866,8 @@ theorem invocation0Row254Input_matches_affine_output :
         (254 : Fin 256)).word := by
   rfl
 
-def invocation0Row255AffineOutput : FiniteFloat32Word where
-  word := 1032673812
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row255MaskedOutput : FiniteFloat32Word where
-  word := 1032673812
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row255AffineOutput := 1032673812
+finite_float32_word invocation0Row255MaskedOutput := 1032673812
 def invocation0Row255Mask : Float32MaskReplay where
   active := true
   input := invocation0Row255AffineOutput

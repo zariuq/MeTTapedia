@@ -109,6 +109,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     letI : VectorOpcodeHandlers := vector
     ∃ after steps bytes, (X86FuelPrefix.fetches steps).run before = .ok () after ∧
       X86StateFrame.Frame clobbers bytes before after ∧ Writes term map frame agenda trail bytes ∧
+      NativeAgendaFloor.Keeps agenda source.size bytes ∧
       if source.size + (newer.length + originalBase.length) ≤ ac then
         ∃ seed : Resident term map frame agenda trail ⟨terms, originalBase ++ newer.reverse, []⟩ after,
           seed.equations.size = source.size + (newer.length + originalBase.length) ∧ seed.bindings = oldTrail ∧
@@ -230,7 +231,8 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       (X86FuelPrefix.fetches_then _ 1 before f g
         (X86FuelPrefix.fetches_then _ 1 before e f
           (X86FuelPrefix.fetches_then _ 1 before d e throughSecond rooted) stacked) termBase) ended
-    refine ⟨after, _, _, footer, all, .union (.pending privateWrites) .header, ?_⟩
+    refine ⟨after, _, _, footer, all, .union (.pending privateWrites) .header,
+      (NativeAgendaFloor.pending privateWrites).union (NativeAgendaFloor.header _ _), ?_⟩
     rw [if_pos fits]
     refine ⟨seed, ?_, ?_, ?_, by simp [PackedResolution.preparePacked, localChain], endpoint⟩
     · change out.size = _
@@ -240,7 +242,8 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       change readWords out earlier = readWords source earlier
       exact (olderKept earlier (by omega)).trans (originalKept earlier inside)
   · rw [if_neg fits] at reserve
-    refine ⟨a, first, ∅, planned, planFrame.mono (by simp) (Finset.Subset.refl _), .idle, ?_⟩
+    refine ⟨a, first, ∅, planned, planFrame.mono (by simp) (Finset.Subset.refl _), .idle,
+      NativeAgendaFloor.Keeps.empty _ _, ?_⟩
     rw [if_neg fits]
     exact ⟨rfl, reserve.2⟩
 

@@ -169,6 +169,50 @@ private theorem stack_append (new old : List Continuation) :
 private theorem field_cons (first : Expr) (rest : List Expr) :
     fields (first :: rest) = .app first (fields rest) := rfl
 
+/-- A supplied point fires the same invocation rule under the relation that supplied it.
+The rule does not require that relation to contain any other replies to the call. -/
+theorem rule_of_point (rel : Relations) (code : Presentation Context World)
+    (s : Shape) (r : Request) (w next : World) (c : Context) (body : Leaf)
+    (frames stack : List Continuation) (parents : List (Parent Context)) (emitted : List Result)
+    (width : frames.length = s.slots.length)
+    (accept : rel s.port [atom (code.world w), atom (code.context c), atom (taskData r.task)]
+      (fields (replyFields code next body frames))) :
+    RelationStep rel (rule s) {requestAtom code r w c stack parents emitted}
+      {outcomeAtom code next c body frames stack parents emitted} := by
+  rw [rule, StateRulesOnTheStep.instance_iff]
+  let slots := workFields code r.task w c stack parents emitted ++ replyFields code next body frames
+  let v := fun name : Nat => slots[name]?.getD (.sym 0)
+  have maps : s.slots.map v = encodedFrames frames := by
+    cases s with
+    | direct =>
+      obtain rfl := List.length_eq_zero_iff.mp (show frames.length = 0 from width)
+      rfl
+    | one =>
+      cases frames with
+      | nil => cases width
+      | cons head rest =>
+        obtain rfl := List.length_eq_zero_iff.mp (Nat.succ.inj width)
+        rfl
+    | two =>
+      cases frames with
+      | nil => cases width
+      | cons first rest =>
+        cases rest with
+        | nil => cases width
+        | cons second tail =>
+          obtain rfl := List.length_eq_zero_iff.mp (Nat.succ.inj (Nat.succ.inj width))
+          rfl
+  refine ⟨v, ?_, ?_, ?_⟩
+  · simp [taken, instantiate_packet, instantiate_vars, requestAtom, workFields, commonFields, v, slots]
+  · intro condition member
+    obtain rfl : condition = ask s := List.mem_singleton.mp member
+    simp only [ask, instantiate_fields, instantiate_vars, List.map_cons, List.map_nil, maps]
+    exact accept
+  · simp only [made, inst_appTerm, instance_var, List.foldr_cons, List.foldr_nil,
+      instantiate_open, maps, outcomeAtom, packet, commonFields, List.cons_append, List.nil_append,
+      field_cons, stack_append]
+    rfl
+
 theorem rule_exact (code : Presentation Context World) (env : WorldEnvironment Context World) (p : Policy)
     (s : Shape) (r : Request) (w : World) (c : Context) (stack : List Continuation)
     (parents : List (Parent Context)) (emitted : List Result) (after : Multiset Expr) :
@@ -176,9 +220,10 @@ theorem rule_exact (code : Presentation Context World) (env : WorldEnvironment C
       ∃ reply next body frames, Licensed env p w c r reply next ∧
         continuation p env.dispatch r reply = some (body, frames) ∧ frames.length = s.slots.length ∧
         after = {outcomeAtom code next c body frames stack parents emitted} := by
-  rw [rule, StateRulesOnTheStep.instance_iff]
   constructor
-  · rintro ⟨v, matched, reads, output⟩
+  · intro fires
+    rw [rule, StateRulesOnTheStep.instance_iff] at fires
+    obtain ⟨v, matched, reads, output⟩ := fires
     simp only [taken, instantiate_packet, instantiate_vars, requestAtom, workFields, commonFields,
       List.cons_append, List.nil_append, List.map_cons, List.map_nil, packet_eq_iff, true_and, List.cons.injEq,
       and_true] at matched
@@ -196,39 +241,8 @@ theorem rule_exact (code : Presentation Context World) (env : WorldEnvironment C
       stack_append, tag, world', leaf, entered, scope, k, parents', history]
       using output
   · rintro ⟨reply, next, body, frames, allowed, planned, width, rfl⟩
-    let slots := workFields code r.task w c stack parents emitted ++ replyFields code next body frames
-    let v := fun name : Nat => slots[name]?.getD (.sym 0)
     have accept := (operation_exact code env p s r w c (fields (replyFields code next body frames))).mpr
       ⟨reply, next, body, frames, allowed, planned, width, rfl⟩
-    have maps : s.slots.map v = encodedFrames frames := by
-      cases s with
-      | direct =>
-        obtain rfl := List.length_eq_zero_iff.mp (show frames.length = 0 from width)
-        rfl
-      | one =>
-        cases frames with
-        | nil => cases width
-        | cons head rest =>
-          obtain rfl := List.length_eq_zero_iff.mp (Nat.succ.inj width)
-          rfl
-      | two =>
-        cases frames with
-        | nil => cases width
-        | cons first rest =>
-          cases rest with
-          | nil => cases width
-          | cons second tail =>
-            obtain rfl := List.length_eq_zero_iff.mp (Nat.succ.inj (Nat.succ.inj width))
-            rfl
-    refine ⟨v, ?_, ?_, ?_⟩
-    · simp [taken, instantiate_packet, instantiate_vars, requestAtom, workFields, commonFields, v, slots]
-    · intro condition member
-      obtain rfl : condition = ask s := List.mem_singleton.mp member
-      simp only [ask, instantiate_fields, instantiate_vars, List.map_cons, List.map_nil, maps]
-      exact accept
-    · simp only [made, inst_appTerm, instance_var, List.foldr_cons, List.foldr_nil,
-        instantiate_open, maps, outcomeAtom, packet, commonFields, List.cons_append, List.nil_append,
-        field_cons, stack_append]
-      rfl
+    exact rule_of_point _ code s r w next c body frames stack parents emitted width accept
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationOnTransform

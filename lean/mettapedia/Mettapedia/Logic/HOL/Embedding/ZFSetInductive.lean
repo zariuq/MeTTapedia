@@ -41,6 +41,17 @@ member (`nameCode_mem`). A first-order data term is a name applied to a list of 
 (`DataTerm`). Its set is the constructor value of the code of its name at the sets of its
 arguments (`DataTerm.toSet`), and two data terms have one set exactly when they are the same
 term (`DataTerm.toSet_eq_iff`). No signature and no typing enters that reading.
+
+## References
+
+- Aczel, P. (1978), "The Type Theoretic Interpretation of Constructive Set Theory",
+  *Logic Colloquium '77*, Studies in Logic and the Foundations of Mathematics, Vol. 96,
+  pp. 55–66 (inductive generation of sets via iterative fixed points).
+- Martin-Löf, P. (1984), *Intuitionistic Type Theory*, Bibliopolis
+  (wellordering types, inductive definitions, and structural eliminators).
+- Dybjer, P. (1997), "Representing Inductively Defined Sets by Wellorderings in
+  Martin-Löf's Type Theory", *Theoretical Computer Science* 176(1–2), pp. 329–335
+  (simple inductive signatures and their carriers).
 -/
 
 set_option autoImplicit false
@@ -78,27 +89,21 @@ def tuple : List ZFSet.{u} → ZFSet.{u}
   | [] => ∅
   | x :: xs => ZFSet.pair x (tuple xs)
 
-theorem tuple_cons_ne_empty (x : ZFSet.{u}) (xs : List ZFSet.{u}) : tuple (x :: xs) ≠ ∅ := by
-  intro equal
-  have member : ({x} : ZFSet.{u}) ∈ tuple (x :: xs) := ZFSet.mem_pair.mpr (Or.inl rfl)
-  rw [equal] at member
-  exact ZFSet.notMem_empty _ member
+theorem tuple_cons_ne_empty (x : ZFSet.{u}) (xs : List ZFSet.{u}) : tuple (x :: xs) ≠ ∅ :=
+  ZFSetList.pair_ne_empty x (tuple xs)
 
 theorem tuple_injective : Function.Injective (tuple : List ZFSet.{u} → ZFSet.{u}) := by
   intro xs
   induction xs with
   | nil =>
-      intro ys equal
-      cases ys with
-      | nil => rfl
-      | cons y ys => exact (tuple_cons_ne_empty y ys equal.symm).elim
+      rintro (_ | ⟨y, ys⟩) equal
+      · rfl
+      · exact (tuple_cons_ne_empty y ys equal.symm).elim
   | cons x xs ih =>
-      intro ys equal
-      cases ys with
-      | nil => exact (tuple_cons_ne_empty x xs equal).elim
-      | cons y ys =>
-          obtain ⟨head, tail⟩ := ZFSet.pair_inj.mp equal
-          exact congrArg₂ List.cons head (ih tail)
+      rintro (_ | ⟨y, ys⟩) equal
+      · exact (tuple_cons_ne_empty x xs equal).elim
+      · obtain ⟨head, tail⟩ := ZFSet.pair_inj.mp equal
+        exact congrArg₂ List.cons head (ih tail)
 
 /-- The value of a constructor with tag `t` at an argument list: the tag paired with the
 tuple of the arguments. -/
@@ -106,35 +111,26 @@ def constructorValue (t : ZFSet.{u}) (args : List ZFSet.{u}) : ZFSet.{u} :=
   ZFSet.pair t (tuple args)
 
 theorem constructorValue_first (t : ZFSet.{u}) (args : List ZFSet.{u}) :
-    first (constructorValue t args) = t := by
-  rw [constructorValue, first_pair]
+    first (constructorValue t args) = t :=
+  first_pair t (tuple args)
 
 theorem constructorValue_second (t : ZFSet.{u}) (args : List ZFSet.{u}) :
-    second (constructorValue t args) = tuple args := by
-  rw [constructorValue, second_pair]
+    second (constructorValue t args) = tuple args :=
+  second_pair t (tuple args)
 
 theorem constructorValue_tag {s t : ZFSet.{u}} {args args' : List ZFSet.{u}}
-    (equal : constructorValue s args = constructorValue t args') : s = t := by
-  have tags := congrArg first equal
-  rw [constructorValue_first, constructorValue_first] at tags
-  exact tags
+    (equal : constructorValue s args = constructorValue t args') : s = t :=
+  (ZFSet.pair_inj.mp equal).1
 
 theorem constructorValue_args {s t : ZFSet.{u}} {args args' : List ZFSet.{u}}
-    (equal : constructorValue s args = constructorValue t args') : args = args' := by
-  have tuples := congrArg second equal
-  rw [constructorValue_second, constructorValue_second] at tuples
-  exact tuple_injective tuples
+    (equal : constructorValue s args = constructorValue t args') : args = args' :=
+  tuple_injective (ZFSet.pair_inj.mp equal).2
 
 /-- Constructor values are injective in the tag and in the argument list. -/
 theorem constructorValue_injective {s t : ZFSet.{u}} {args args' : List ZFSet.{u}} :
-    constructorValue s args = constructorValue t args' ↔ s = t ∧ args = args' := by
-  constructor
-  · intro equal
-    exact ⟨constructorValue_tag equal, constructorValue_args equal⟩
-  · intro ⟨hs, ha⟩
-    cases hs
-    cases ha
-    rfl
+    constructorValue s args = constructorValue t args' ↔ s = t ∧ args = args' :=
+  ⟨fun equal => ⟨constructorValue_tag equal, constructorValue_args equal⟩,
+   fun ⟨hs, ha⟩ => by subst hs ha; rfl⟩
 
 /-- Different tags give different values. -/
 theorem constructorValue_ne_of_tag_ne {s t : ZFSet.{u}} (distinct : s ≠ t)
@@ -142,21 +138,25 @@ theorem constructorValue_ne_of_tag_ne {s t : ZFSet.{u}} (distinct : s ≠ t)
   fun equal => distinct (constructorValue_tag equal)
 
 theorem constructorValue_ne_empty (t : ZFSet.{u}) (args : List ZFSet.{u}) :
-    constructorValue t args ≠ ∅ := by
-  intro equal
-  have member : ({t} : ZFSet.{u}) ∈ constructorValue t args :=
-    ZFSet.mem_pair.mpr (Or.inl rfl)
-  rw [equal] at member
-  exact ZFSet.notMem_empty _ member
+    constructorValue t args ≠ ∅ :=
+  ZFSetList.pair_ne_empty t (tuple args)
 
 theorem some_index_lt {α : Type*} {l : List α} {i : Nat} {a : α}
-    (present : l[i]? = some a) : i < l.length := by
-  induction l generalizing i with
-  | nil => cases present
-  | cons head tail ih =>
-      cases i with
-      | zero => exact Nat.zero_lt_succ _
-      | succ i => exact Nat.succ_lt_succ (ih present)
+    (present : l[i]? = some a) : i < l.length :=
+  (List.getElem?_eq_some_iff.mp present).1
+
+private theorem getElem?_singleton_eq_some {α : Type*} {a x : α} {i : Nat}
+    (h : [a][i]? = some x) : i = 0 ∧ x = a := by
+  cases i with
+  | zero => exact ⟨rfl, Option.some.inj h.symm⟩
+  | succ i => cases h
+
+private theorem getElem?_pair_eq_some {α : Type*} {a b x : α} {i : Nat}
+    (h : [a, b][i]? = some x) : (i = 0 ∧ x = a) ∨ (i = 1 ∧ x = b) := by
+  match i with
+  | 0 => exact Or.inl ⟨rfl, Option.some.inj h.symm⟩
+  | 1 => exact Or.inr ⟨rfl, Option.some.inj h.symm⟩
+  | _ + 2 => cases h
 
 /-! ## Fitting arguments -/
 
@@ -218,18 +218,14 @@ theorem tuple_mem_argumentSet {fs : List Field.{u}} {X : ZFSet.{u}} {args : List
 theorem exists_fits_of_mem_argumentSet {fs : List Field.{u}} {X t : ZFSet.{u}}
     (member : t ∈ argumentSet fs X) : ∃ args, Fits X fs args ∧ tuple args = t := by
   induction fs generalizing t with
-  | nil =>
-      exact ⟨[], Fits.nil, (ZFSet.mem_singleton.mp member).symm⟩
+  | nil => exact ⟨[], Fits.nil, (ZFSet.mem_singleton.mp member).symm⟩
   | cons field fs ih =>
-      cases field with
-      | recursive =>
-          obtain ⟨a, ha, s, hs, rfl⟩ := ZFSet.mem_prod.mp member
-          obtain ⟨args, fitting, rfl⟩ := ih hs
-          exact ⟨a :: args, Fits.recursive ha fitting, rfl⟩
-      | ofSet A =>
-          obtain ⟨a, ha, s, hs, rfl⟩ := ZFSet.mem_prod.mp member
-          obtain ⟨args, fitting, rfl⟩ := ih hs
-          exact ⟨a :: args, Fits.ofSet ha fitting, rfl⟩
+      cases field <;>
+      · obtain ⟨a, ha, s, hs, rfl⟩ := ZFSet.mem_prod.mp member
+        obtain ⟨args, fitting, rfl⟩ := ih hs
+        first
+        | exact ⟨a :: args, Fits.recursive ha fitting, rfl⟩
+        | exact ⟨a :: args, Fits.ofSet ha fitting, rfl⟩
 
 /-- The set of values of a constructor with tag `t` and fields `fs` at arguments fitting
 `X`. -/
@@ -240,15 +236,13 @@ noncomputable def constructorImage (t : ZFSet.{u}) (fs : List Field.{u}) (X : ZF
 theorem mem_constructorImage {t : ZFSet.{u}} {fs : List Field.{u}} {X z : ZFSet.{u}} :
     z ∈ constructorImage t fs X ↔
       ∃ args, Fits X fs args ∧ constructorValue t args = z := by
+  rw [constructorImage, mem_replacement]
   constructor
-  · intro member
-    rw [constructorImage, mem_replacement] at member
-    obtain ⟨s, hs, hz⟩ := member
-    obtain ⟨args, fitting, htuple⟩ := exists_fits_of_mem_argumentSet hs
-    exact ⟨args, fitting, (congrArg (fun r => ZFSet.pair t r) htuple).trans hz⟩
-  · rintro ⟨args, fitting, hz⟩
-    rw [constructorImage, mem_replacement]
-    exact ⟨tuple args, tuple_mem_argumentSet fitting, hz⟩
+  · rintro ⟨s, hs, rfl⟩
+    obtain ⟨args, fitting, rfl⟩ := exists_fits_of_mem_argumentSet hs
+    exact ⟨args, fitting, rfl⟩
+  · rintro ⟨args, fitting, rfl⟩
+    exact ⟨tuple args, tuple_mem_argumentSet fitting, rfl⟩
 
 /-- One step of a signature at a set of values already obtained: the values of every
 constructor at arguments that fit. -/
@@ -262,30 +256,19 @@ theorem mem_stepSet {sig : Signature.{u}} {X z : ZFSet.{u}} :
         sig[i]? = some c ∧ Fits X c.fields args ∧ constructorValue c.tag args = z := by
   induction sig with
   | nil =>
-      constructor
-      · intro member
-        rw [stepSet] at member
-        exact (ZFSet.notMem_empty z member).elim
-      · intro ⟨i, _, _, present, _, _⟩
-        exact (Nat.not_lt_zero i (some_index_lt present)).elim
+      refine ⟨fun h => (ZFSet.notMem_empty z h).elim, ?_⟩
+      rintro ⟨i, _, _, present, _, _⟩
+      exact (Nat.not_lt_zero i (some_index_lt present)).elim
   | cons d ds ih =>
+      rw [stepSet, ZFSet.mem_union, mem_constructorImage, ih]
       constructor
-      · intro member
-        rw [stepSet] at member
-        rcases ZFSet.mem_union.mp member with member | member
-        · obtain ⟨args, fitting, equal⟩ := mem_constructorImage.mp member
-          exact ⟨0, d, args, rfl, fitting, equal⟩
-        · obtain ⟨j, c, args, present, fitting, equal⟩ := ih.mp member
-          exact ⟨j + 1, c, args, present, fitting, equal⟩
-      · intro ⟨j, c, args, present, fitting, equal⟩
-        rw [stepSet]
-        cases j with
-        | zero =>
-            have hc : c = d := (Option.some_inj).mp present.symm
-            cases hc
-            exact ZFSet.mem_union.mpr (Or.inl (mem_constructorImage.mpr ⟨args, fitting, equal⟩))
-        | succ j =>
-            exact ZFSet.mem_union.mpr (Or.inr (ih.mpr ⟨j, c, args, present, fitting, equal⟩))
+      · rintro (⟨args, fitting, equal⟩ | ⟨j, c, args, present, fitting, equal⟩)
+        · exact ⟨0, d, args, rfl, fitting, equal⟩
+        · exact ⟨j + 1, c, args, present, fitting, equal⟩
+      · rintro ⟨_ | j, c, args, present, fitting, equal⟩
+        · cases Option.some.inj present.symm
+          exact Or.inl ⟨args, fitting, equal⟩
+        · exact Or.inr ⟨j, c, args, present, fitting, equal⟩
 
 theorem stepSet_mono {sig : Signature.{u}} {X Y : ZFSet.{u}} (subset : X ⊆ Y) :
     stepSet sig X ⊆ stepSet sig Y := by
@@ -307,36 +290,23 @@ noncomputable def carrier (sig : Signature.{u}) : ZFSet.{u} :=
 variable {sig : Signature.{u}}
 
 theorem mem_carrier {x : ZFSet.{u}} : x ∈ carrier sig ↔ ∃ n, x ∈ iterate sig n := by
+  rw [carrier, ZFSet.mem_sUnion]
   constructor
-  · intro member
-    rw [carrier, ZFSet.mem_sUnion] at member
-    obtain ⟨s, hs, hx⟩ := member
+  · rintro ⟨s, hs, hx⟩
     obtain ⟨n, rfl⟩ := ZFSet.mem_range.mp hs
     exact ⟨n, hx⟩
-  · intro ⟨n, hx⟩
-    rw [carrier, ZFSet.mem_sUnion]
+  · rintro ⟨n, hx⟩
     exact ⟨iterate sig n, ZFSet.mem_range_self (f := iterate sig) n, hx⟩
 
 theorem iterate_succ_subset (n : Nat) : iterate sig n ⊆ iterate sig (n + 1) := by
   induction n with
-  | zero =>
-      intro x member
-      exact (ZFSet.notMem_empty x member).elim
-  | succ n ih =>
-      intro x member
-      rw [iterate] at member
-      rw [iterate]
-      exact stepSet_mono ih member
+  | zero => exact fun x member => (ZFSet.notMem_empty x member).elim
+  | succ n ih => exact stepSet_mono ih
 
 theorem iterate_mono {m n : Nat} (hle : m ≤ n) : iterate sig m ⊆ iterate sig n := by
-  obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hle
-  subst hk
-  clear hle
-  induction k with
-  | zero =>
-      exact fun _ member => member
-  | succ k ih =>
-      exact fun x member => iterate_succ_subset (m + k) (ih member)
+  induction hle with
+  | refl => exact fun _ h => h
+  | step _ ih => exact fun _ h => iterate_succ_subset _ (ih h)
 
 theorem iterate_subset_carrier (n : Nat) : iterate sig n ⊆ carrier sig :=
   fun _ member => mem_carrier.mpr ⟨n, member⟩
@@ -416,19 +386,24 @@ theorem DistinctTags.index_eq (distinct : DistinctTags sig) {i j : Nat} {c d : C
   have bound : i < (sig.map Constructor.tag).length := by
     rw [List.length_map]
     exact some_index_lt atI
-  have tagI : (sig.map Constructor.tag)[i]? = some c.tag := by
-    rw [List.getElem?_map, atI]
-    rfl
-  have tagJ : (sig.map Constructor.tag)[j]? = some d.tag := by
-    rw [List.getElem?_map, atJ]
-    rfl
-  exact (List.getElem?_inj bound distinct).mp (by rw [tagI, tagJ, sameTag])
+  exact (List.getElem?_inj bound distinct).mp (by
+    simp only [List.getElem?_map, atI, atJ, Option.map_some, sameTag])
 
 /-- Two constructors with different tags have distinct tags. -/
 theorem distinctTags_pair {c d : Constructor.{u}} (distinct : c.tag ≠ d.tag) :
     DistinctTags [c, d] :=
   List.nodup_cons.mpr
     ⟨fun member => distinct (List.mem_singleton.mp member), List.nodup_singleton d.tag⟩
+
+private theorem distinctTags_ctor_args_eq (distinct : DistinctTags sig) {x : ZFSet.{u}}
+    {i j : Nat} {c d : Constructor.{u}} {args args' : List ZFSet.{u}}
+    (atI : sig[i]? = some c) (atJ : sig[j]? = some d)
+    (left : constructorValue c.tag args = x) (right : constructorValue d.tag args' = x) :
+    i = j ∧ c = d ∧ args = args' := by
+  have equal := left.trans right.symm
+  have hi := distinct.index_eq atI atJ (constructorValue_tag equal)
+  subst hi
+  exact ⟨rfl, Option.some.inj (atI.symm.trans atJ), constructorValue_args equal⟩
 
 /-- With distinct tags, the index, the constructor and the argument list in an inversion are
 unique. -/
@@ -437,14 +412,8 @@ theorem inversion_unique (distinct : DistinctTags sig) {x : ZFSet.{u}} {i j : Na
     (atI : sig[i]? = some c) (atJ : sig[j]? = some d)
     (_fitting : Fits (carrier sig) c.fields args) (_fitting' : Fits (carrier sig) d.fields args')
     (left : constructorValue c.tag args = x) (right : constructorValue d.tag args' = x) :
-    i = j ∧ c = d ∧ args = args' := by
-  have equal := left.trans right.symm
-  have hi := distinct.index_eq atI atJ (constructorValue_tag equal)
-  have ha := constructorValue_args equal
-  cases hi
-  cases ha
-  have hc : c = d := (Option.some_inj).mp (atI.symm.trans atJ)
-  exact ⟨rfl, hc, rfl⟩
+    i = j ∧ c = d ∧ args = args' :=
+  distinctTags_ctor_args_eq distinct atI atJ left right
 
 /-! ## Induction -/
 
@@ -519,14 +488,8 @@ structure ConstructorPresentation (sig : Signature.{u}) (X x : ZFSet.{u}) where
 /-- With distinct tags, a set has one presentation over a stage. -/
 theorem presentation_unique (distinct : DistinctTags sig) {X x : ZFSet.{u}}
     (p q : ConstructorPresentation sig X x) :
-    p.index = q.index ∧ p.ctor = q.ctor ∧ p.args = q.args := by
-  have equal : constructorValue p.ctor.tag p.args = constructorValue q.ctor.tag q.args :=
-    p.valueEq.trans q.valueEq.symm
-  have sameIndex := distinct.index_eq p.atIndex q.atIndex (constructorValue_tag equal)
-  refine ⟨sameIndex, ?_, constructorValue_args equal⟩
-  have ctors : some p.ctor = some q.ctor := by
-    rw [← p.atIndex, ← q.atIndex, sameIndex]
-  exact (Option.some_inj).mp ctors
+    p.index = q.index ∧ p.ctor = q.ctor ∧ p.args = q.args :=
+  distinctTags_ctor_args_eq distinct p.atIndex q.atIndex p.valueEq q.valueEq
 
 /-- The value of a recursion at stage `n`. Off the iterate the value is unused. -/
 noncomputable def evalAt (onConstructor : Nat → List ZFSet.{u} → List ZFSet.{u} → ZFSet.{u}) :
@@ -736,11 +699,10 @@ theorem carrier_mem {U : ZFSet.{u}} (closed : Closed U) (hω : ZFSet.omega ∈ U
 theorem tags_mem_pair {U : ZFSet.{u}} {c d : Constructor.{u}} (hc : c.tag ∈ U) (hd : d.tag ∈ U) :
     ∀ e, e ∈ [c, d] → e.tag ∈ U := by
   intro e member
-  rcases List.mem_cons.mp member with rfl | member
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+  rcases member with rfl | rfl
   · exact hc
-  · rcases List.mem_cons.mp member with rfl | member
-    · exact hd
-    · cases member
+  · exact hd
 
 /-! ## The natural numbers -/
 
@@ -777,14 +739,8 @@ theorem natEmbed_mem : ∀ n, natEmbed n ∈ carrier natSignature
 
 theorem natSignature_no_set_field {c : Constructor.{u}} {A : ZFSet.{u}}
     (inSignature : c ∈ natSignature) (inConstructor : Field.ofSet A ∈ c.fields) : False := by
-  rcases List.mem_cons.mp inSignature with rfl | inSignature
-  · exact nomatch (inConstructor : Field.ofSet A ∈ ([] : List Field.{u}))
-  · rcases List.mem_cons.mp inSignature with rfl | inSignature
-    · rcases List.mem_cons.mp (inConstructor : Field.ofSet A ∈ [Field.recursive]) with
-        bad | inConstructor
-      · cases bad
-      · cases inConstructor
-    · cases inSignature
+  simp only [natSignature, List.mem_cons, List.not_mem_nil, or_false] at inSignature
+  rcases inSignature with rfl | rfl <;> simp at inConstructor
 
 theorem natCarrier_mem {U : ZFSet.{u}} (closed : Closed U) (hω : ZFSet.omega ∈ U) :
     carrier natSignature ∈ U :=
@@ -806,25 +762,11 @@ theorem exists_natEmbed {x : ZFSet.{u}} (member : x ∈ carrier natSignature) :
     ∃ n, natEmbed n = x := by
   refine carrier_induct (P := fun y => ∃ n, natEmbed n = y) ?_ member
   intro i c args atIndex fitting
-  have bound := some_index_lt atIndex
-  cases i with
-  | zero =>
-      have hc : c = ⟨numeral 0, []⟩ := (Option.some_inj).mp atIndex.symm
-      cases hc
-      cases (fitting : FitsPred _ [] args)
-      exact ⟨0, rfl⟩
-  | succ i =>
-      cases i with
-      | zero =>
-          have hc : c = ⟨numeral 1, [Field.recursive]⟩ := (Option.some_inj).mp atIndex.symm
-          cases hc
-          cases (fitting : FitsPred _ [Field.recursive] args) with
-          | recursive memberPred rest =>
-              cases rest
-              obtain ⟨n, hn⟩ := memberPred
-              exact ⟨n + 1, by rw [← hn]; rfl⟩
-      | succ i =>
-          exact (Nat.not_lt.mpr (Nat.le_add_left 2 i) bound).elim
+  rcases getElem?_pair_eq_some atIndex with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · cases fitting
+    exact ⟨0, rfl⟩
+  · rcases fitting with _ | ⟨⟨n, rfl⟩, ⟨⟩⟩
+    exact ⟨n + 1, rfl⟩
 
 theorem natRec_mem {x : ZFSet.{u}} (member : x ∈ carrier natSignature) :
     recFun (sig := natSignature) natStep x ∈ ZFSet.omega := by
@@ -956,28 +898,12 @@ theorem exists_ofList {A x : ZFSet.{u}} (member : x ∈ carrier (listSignature A
     ∃ xs : List (Elements A), ofList xs = x := by
   refine carrier_induct (sig := listSignature A) (P := fun y => ∃ xs, ofList xs = y) ?_ member
   intro i c args atIndex fitting
-  have bound := some_index_lt atIndex
-  cases i with
-  | zero =>
-      have hc : c = ⟨numeral 0, []⟩ := (Option.some_inj).mp atIndex.symm
-      cases hc
-      cases (fitting : FitsPred _ [] args)
-      exact ⟨[], rfl⟩
-  | succ i =>
-      cases i with
-      | zero =>
-          have hc : c = ⟨numeral 1, [Field.ofSet A, Field.recursive]⟩ :=
-            (Option.some_inj).mp atIndex.symm
-          cases hc
-          cases (fitting : FitsPred _ [Field.ofSet A, Field.recursive] args) with
-          | ofSet headMember tailFit =>
-              cases tailFit with
-              | recursive tailMember nilFit =>
-                  cases nilFit
-                  obtain ⟨xs, hxs⟩ := tailMember
-                  exact ⟨⟨_, headMember⟩ :: xs, by rw [← hxs]; rfl⟩
-      | succ i =>
-          exact (Nat.not_lt.mpr (Nat.le_add_left 2 i) bound).elim
+  rcases getElem?_pair_eq_some atIndex with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · cases fitting
+    exact ⟨[], rfl⟩
+  · rcases fitting with _ | _ | ⟨headMember, tailFit⟩
+    rcases tailFit with _ | ⟨⟨xs, rfl⟩, ⟨⟩⟩
+    exact ⟨⟨_, headMember⟩ :: xs, rfl⟩
 
 theorem listRec_mem {A x : ZFSet.{u}} (member : x ∈ carrier (listSignature A)) :
     recFun (sig := listSignature A) listStep x ∈ ZFSetList.listCode A := by
@@ -987,18 +913,8 @@ theorem listRec_mem {A x : ZFSet.{u}} (member : x ∈ carrier (listSignature A))
 
 theorem listSignature_field {A B : ZFSet.{u}} {c : Constructor.{u}}
     (inSignature : c ∈ listSignature A) (inConstructor : Field.ofSet B ∈ c.fields) : B = A := by
-  rcases List.mem_cons.mp inSignature with rfl | inSignature
-  · exact nomatch (inConstructor : Field.ofSet B ∈ ([] : List Field.{u}))
-  · rcases List.mem_cons.mp inSignature with rfl | inSignature
-    · rcases List.mem_cons.mp
-        (inConstructor : Field.ofSet B ∈ [Field.ofSet A, Field.recursive]) with
-        same | inConstructor
-      · cases same
-        rfl
-      · rcases List.mem_cons.mp inConstructor with bad | inConstructor
-        · cases bad
-        · cases inConstructor
-    · cases inSignature
+  simp only [listSignature, List.mem_cons, List.not_mem_nil, or_false] at inSignature
+  rcases inSignature with rfl | rfl <;> simp_all
 
 /-- Lists lie in any closed universe that contains `ω` and the element set. -/
 theorem listCarrier_mem {U A : ZFSet.{u}} (closed : Closed U) (hω : ZFSet.omega ∈ U)
@@ -1094,48 +1010,18 @@ theorem tree_cases {x : ZFSet.{u}} (member : x ∈ carrier treeSignature) :
       (∃ left right, left ∈ carrier treeSignature ∧ right ∈ carrier treeSignature ∧
         x = nodeValue left right) := by
   obtain ⟨i, c, args, atIndex, fitting, rfl⟩ := exists_inversion member
-  have bound := some_index_lt atIndex
-  cases i with
-  | zero =>
-      have hc : c = ⟨numeral 0, [Field.ofSet ZFSet.omega]⟩ := (Option.some_inj).mp atIndex.symm
-      cases hc
-      cases (fitting : Fits _ [Field.ofSet ZFSet.omega] args) with
-      | ofSet number rest =>
-          cases rest
-          exact Or.inl ⟨_, number, rfl⟩
-  | succ i =>
-      cases i with
-      | zero =>
-          have hc : c = ⟨numeral 1, [Field.recursive, Field.recursive]⟩ :=
-            (Option.some_inj).mp atIndex.symm
-          cases hc
-          cases (fitting : Fits _ [Field.recursive, Field.recursive] args) with
-          | recursive leftMember rest =>
-              cases rest with
-              | recursive rightMember nilFit =>
-                  cases nilFit
-                  exact Or.inr ⟨_, _, leftMember, rightMember, rfl⟩
-      | succ i =>
-          exact (Nat.not_lt.mpr (Nat.le_add_left 2 i) bound).elim
+  rcases getElem?_pair_eq_some atIndex with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · rcases fitting with _ | _ | ⟨number, ⟨⟩⟩
+    exact Or.inl ⟨_, number, rfl⟩
+  · rcases fitting with _ | ⟨leftMember, rest⟩
+    rcases rest with _ | ⟨rightMember, ⟨⟩⟩
+    exact Or.inr ⟨_, _, leftMember, rightMember, rfl⟩
 
 theorem treeSignature_field {B : ZFSet.{u}} {c : Constructor.{u}}
     (inSignature : c ∈ treeSignature) (inConstructor : Field.ofSet B ∈ c.fields) :
     B = ZFSet.omega := by
-  rcases List.mem_cons.mp inSignature with rfl | inSignature
-  · rcases List.mem_cons.mp (inConstructor : Field.ofSet B ∈ [Field.ofSet ZFSet.omega]) with
-      same | inConstructor
-    · cases same
-      rfl
-    · cases inConstructor
-  · rcases List.mem_cons.mp inSignature with rfl | inSignature
-    · rcases List.mem_cons.mp
-        (inConstructor : Field.ofSet B ∈ [Field.recursive, Field.recursive]) with
-        bad | inConstructor
-      · cases bad
-      · rcases List.mem_cons.mp inConstructor with bad | inConstructor
-        · cases bad
-        · cases inConstructor
-    · cases inSignature
+  simp only [treeSignature, List.mem_cons, List.not_mem_nil, or_false] at inSignature
+  rcases inSignature with rfl | rfl <;> simp_all
 
 theorem treeCarrier_mem {U : ZFSet.{u}} (closed : Closed U) (hω : ZFSet.omega ∈ U) :
     carrier treeSignature ∈ U :=
@@ -1152,36 +1038,17 @@ def loopSignature : Signature.{u} := [⟨numeral 0, [Field.recursive]⟩]
 
 theorem carrier_eq_empty_of_iterate (emptyIterates : ∀ n, iterate sig n = ∅) :
     carrier sig = ∅ := by
-  apply ZFSet.ext
-  intro x
-  constructor
-  · intro member
-    obtain ⟨n, atStage⟩ := mem_carrier.mp member
-    rw [emptyIterates n] at atStage
-    exact (ZFSet.notMem_empty x atStage).elim
-  · intro member
-    exact (ZFSet.notMem_empty x member).elim
+  refine ZFSet.ext fun x => ⟨fun member => ?_, fun member => (ZFSet.notMem_empty x member).elim⟩
+  obtain ⟨n, atStage⟩ := mem_carrier.mp member
+  rw [emptyIterates n] at atStage
+  exact (ZFSet.notMem_empty x atStage).elim
 
 theorem stepSet_loop_empty : stepSet loopSignature ∅ = ∅ := by
-  apply ZFSet.ext
-  intro z
-  constructor
-  · intro member
-    obtain ⟨j, c, args, atIndex, fitting, _⟩ := mem_stepSet.mp member
-    have jZero : j = 0 := by
-      have lengthOne : loopSignature.length = 1 := rfl
-      have bound := some_index_lt atIndex
-      rw [lengthOne] at bound
-      cases j with
-      | zero => rfl
-      | succ j => exact (Nat.not_succ_le_zero j (Nat.le_of_lt_succ bound)).elim
-    cases jZero
-    have hc : c = ⟨numeral 0, [Field.recursive]⟩ := (Option.some_inj).mp atIndex.symm
-    cases hc
-    cases (fitting : Fits _ [Field.recursive] args) with
-    | recursive inEmpty _ => exact (ZFSet.notMem_empty _ inEmpty).elim
-  · intro member
-    exact (ZFSet.notMem_empty z member).elim
+  refine ZFSet.ext fun z => ⟨fun member => ?_, fun member => (ZFSet.notMem_empty z member).elim⟩
+  obtain ⟨j, c, args, atIndex, fitting, _⟩ := mem_stepSet.mp member
+  obtain ⟨rfl, rfl⟩ := getElem?_singleton_eq_some atIndex
+  rcases fitting with _ | ⟨inEmpty, _⟩
+  exact (ZFSet.notMem_empty _ inEmpty).elim
 
 theorem iterate_loop : ∀ n, iterate loopSignature n = ∅
   | 0 => rfl
@@ -1206,19 +1073,10 @@ theorem outside_field_not_mem {t A x : ZFSet.{u}} (outside : x ∉ A) :
     constructorValue t [x] ∉ carrier [⟨t, [Field.ofSet A]⟩] := by
   intro member
   obtain ⟨i, c, args, atIndex, fitting, equal⟩ := exists_inversion member
-  have bound := some_index_lt atIndex
-  cases i with
-  | zero =>
-      have hc : c = ⟨t, [Field.ofSet A]⟩ := (Option.some_inj).mp atIndex.symm
-      cases hc
-      have hargs : args = [x] := constructorValue_args equal
-      cases hargs
-      cases (fitting : Fits _ [Field.ofSet A] [x]) with
-      | ofSet inside rest =>
-          cases rest
-          exact outside inside
-  | succ i =>
-      exact (Nat.not_succ_le_zero i (Nat.le_of_lt_succ bound)).elim
+  obtain ⟨rfl, rfl⟩ := getElem?_singleton_eq_some atIndex
+  cases constructorValue_args equal
+  rcases fitting with _ | _ | ⟨inside, ⟨⟩⟩
+  exact outside inside
 
 /-! ## One tag on two constructors -/
 
@@ -1278,20 +1136,10 @@ theorem sharedTag_no_recursion :
 /-- The bytes of a string, its UTF-8 encoding, determine it. -/
 theorem string_eq_of_bytes {s t : String}
     (same : s.toByteArray.data.toList = t.toByteArray.data.toList) : s = t := by
-  cases s with
-  | ofByteArray b _ =>
-    cases t with
-    | ofByteArray c _ =>
-      cases b with
-      | mk x =>
-        cases c with
-        | mk y =>
-          cases x with
-          | mk l =>
-            cases y with
-            | mk m =>
-              cases same
-              rfl
+  rcases s with ⟨⟨⟨l⟩⟩, _⟩
+  rcases t with ⟨⟨⟨m⟩⟩, _⟩
+  cases same
+  rfl
 
 /-- The code of a string: the tuple of the numerals of the bytes of its UTF-8 encoding. -/
 def stringCode (s : String) : ZFSet.{u} :=

@@ -86,7 +86,7 @@ theorem child_instantiated (sites identifier before after rest : Pattern) (attri
 theorem one_step (environment : Engine.RelationEnv) (identifier : Pattern) (attributes tail : List Pattern) :
     ReferenceStep.Step environment language (call (one identifier) attributes tail)
       (program (declaration identifier attributes :: tail)) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨10,rule 0,rule_at 0,oneBindings identifier attributes tail,?_,oneBindings identifier attributes tail,?_,
     one_instantiated _ _ _ _⟩
   · rw [match_one]
@@ -99,7 +99,7 @@ theorem more_step (environment : Engine.RelationEnv) (identifier before after re
     (child : ReferenceStep.Step environment language (call rest attributes tail) (program result)) :
     ReferenceStep.Step environment language (call (more identifier before after rest) attributes tail)
       (program (declaration identifier attributes :: result)) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨11,rule 1,rule_at 1,moreBindings identifier before after rest attributes tail,?_,
     extended identifier before after rest attributes tail result,?_,more_instantiated _ _ _ _ _ _ _ _⟩
   · rw [match_more]

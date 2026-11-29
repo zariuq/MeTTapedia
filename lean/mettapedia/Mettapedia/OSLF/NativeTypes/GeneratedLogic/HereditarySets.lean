@@ -698,12 +698,13 @@ def copiesPresentations (width : ℕ) : Pattern → List Pattern
   | other => [other]
 
 /-- **A flat set language**: a hereditary set language whose rules rewrite a set at the root, matching at most
-`width` members by metavariables or closed canonical terms, with no premises. -/
+`width` members by metavariables or closed canonical terms, with no premises, read by the capture convention. -/
 structure FlatSetLanguage (language : LanguageDef) (carrier : GrammarRule) (width : ℕ) : Prop where
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, ∃ patterns rest, rule.left = .collection .hashSet patterns rest ∧
     patterns.length ≤ width ∧ (∀ pattern ∈ patterns, FlatElement language carrier.category rest pattern) ∧
     rule.premises = []
+  byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
 
 variable {width : ℕ}
 
@@ -718,8 +719,11 @@ theorem flat_coherent (lang : FlatSetLanguage language carrier width) (fuel : �
     (hereditary_iff _).mp (canonical.invariant admitted before)
   have redexCanon : BagForms.sortBags redex = state := ((canonical.same admitted before).symm).trans canonState
   cases valid with
-  | @rule _ index rule initial final witnesses found matched premises =>
+  | @rule _ _ index rule initial final witnesses found matched premises reduced =>
     obtain ⟨patterns, rest, leftIs, short, flat, noPremises⟩ := lang.rules rule (List.mem_of_getElem? found)
+    have reads := lang.byCapture rule (List.mem_of_getElem? found)
+    rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
+    subst reduced
     rw [noPremises] at premises
     cases premises
     rw [matchPatternForRule_eq_syntactic, leftIs] at matched
@@ -779,6 +783,7 @@ theorem flat_coherent (lang : FlatSetLanguage language carrier width) (fuel : �
         rw [matchPatternForRule_eq_syntactic, leftIs]
         exact matchPattern_iff_matchRel.mpr (.collection (by decide) bag')
       have fired := StepValid.rule (relEnv := relEnv) found matched' (by rw [noPremises]; exact .nil _)
+        (ruleReduct?_of_readsByCapture reads _)
       have shown : Pattern.collection .hashSet (values ++ copies) none ∈ copiesPresentations width (set values) := by
         simp only [set, copiesPresentations, List.mem_map]
         exact ⟨copies, mem_copyChoices width extra (fun value => by simp only [extra]; split <;> omega) values, rfl⟩

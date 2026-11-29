@@ -106,26 +106,6 @@ def ExecutableSchemaSafeTemplate (schemas : List RawExecFact)
     (template : Template) : Prop :=
   template.sinks.all (executableSchemaSafeSink schemas) = true
 
-private theorem extractRawExecFact_applySubst_execHead_none
-    (substitution : Subst) (tail : List Atom)
-    (absent : extractRawExecFact (.expression (.symbol "exec" :: tail)) =
-      none) :
-    extractRawExecFact
-      (applySubst substitution (.expression (.symbol "exec" :: tail))) =
-        none := by
-  cases tail with
-  | nil => rfl
-  | cons first tail =>
-      cases tail with
-      | nil => rfl
-      | cons second tail =>
-          cases tail with
-          | nil => rfl
-          | cons third tail =>
-              cases tail with
-              | nil => simp [extractRawExecFact] at absent
-              | cons fourth tail => rfl
-
 private theorem applySubst_nil : ∀ atom : Atom, applySubst [] atom = atom
   | .var _ => rfl
   | .symbol _ => rfl
@@ -158,162 +138,66 @@ mutual
         cases found : substitution.lookup name with
         | none =>
             intro raw member
-            simp [applySubst, found, rawExecSubterms, extractRawExecFact]
-              at member
+            simp [applySubst, found, rawExecSubterms, extractRawExecFact] at member
         | some value =>
             simpa [applySubst, found] using values.lookup found
-    | .symbol _, _ => by
-        intro raw member
-        simp [applySubst, rawExecSubterms, extractRawExecFact] at member
-    | .grounded _, _ => by
+    | .symbol _, _ | .grounded _, _ => by
         intro raw member
         simp [applySubst, rawExecSubterms, extractRawExecFact] at member
     | .expression children, safe => by
         cases children with
         | nil =>
-            intro raw member
-            simp [applySubst, applySubst.applySubstList, rawExecSubterms,
-              rawExecSubtermsList, extractRawExecFact] at member
+            exact rawExecSubterms_applySubst_expression_of_none substitution []
+              (fun _ _ h => by cases h) rfl (fun _ m => by cases m)
         | cons head tail =>
             cases head with
-            | var name =>
-                simp [executableSchemaTemplateSafe] at safe
+            | var _ => simp [executableSchemaTemplateSafe] at safe
             | symbol name =>
                 cases headEq : name == "exec" with
                 | false =>
-                    have listSafe :
-                        executableSchemaTemplatesSafe schemas
-                          (.symbol name :: tail) = true := by
-                      simpa [executableSchemaTemplateSafe, headEq] using safe
                     have notExec : name ≠ "exec" := by
-                      intro equal
-                      subst name
-                      simp at headEq
-                    have rootNone :
-                        extractRawExecFact
-                          (applySubst substitution
-                            (.expression (.symbol name :: tail))) = none := by
-                      simp [applySubst, applySubst.applySubstList,
-                        extractRawExecFact, notExec]
-                    have rootNone' :
-                        extractRawExecFact (.expression
-                          (applySubst.applySubstList substitution
-                            (.symbol name :: tail))) = none := by
-                      simpa only [applySubst] using rootNone
-                    intro raw member
-                    simp only [applySubst, rawExecSubterms, List.mem_append,
-                      Option.mem_toList] at member
-                    rcases member with root | nested
-                    · rw [rootNone'] at root
-                      cases root
-                    · exact executableSchemaTemplatesSafe_applySubst schemas
-                        substitution values (.symbol name :: tail) listSafe raw
-                        nested
+                      intro equal; subst name; simp at headEq
+                    exact rawExecSubterms_applySubst_expression_of_none substitution
+                      (.symbol name :: tail) (fun _ _ h => by cases h)
+                      (by simp [extractRawExecFact, notExec])
+                      (executableSchemaTemplatesSafe_applySubst schemas substitution values
+                        (.symbol name :: tail)
+                        (by simpa [executableSchemaTemplateSafe, headEq] using safe))
                 | true =>
                     have nameEq : name = "exec" := by simpa using headEq
                     subst name
-                    cases extracted :
-                        extractRawExecFact
-                          (.expression (.symbol "exec" :: tail)) with
+                    cases extracted : extractRawExecFact (.expression (.symbol "exec" :: tail)) with
                     | none =>
-                        have listSafe :
-                            executableSchemaTemplatesSafe schemas
-                              (.symbol "exec" :: tail) = true := by
-                          simpa [executableSchemaTemplateSafe, extracted]
-                            using safe
-                        have rootNone :
-                            extractRawExecFact
-                              (applySubst substitution
-                                (.expression (.symbol "exec" :: tail))) =
-                                  none :=
-                          extractRawExecFact_applySubst_execHead_none
-                            substitution tail extracted
-                        have rootNone' :
-                            extractRawExecFact (.expression
-                              (applySubst.applySubstList substitution
-                                (.symbol "exec" :: tail))) = none := by
-                          simpa only [applySubst] using rootNone
-                        intro raw member
-                        simp only [applySubst, rawExecSubterms,
-                          List.mem_append, Option.mem_toList] at member
-                        rcases member with root | nested
-                        · rw [rootNone'] at root
-                          cases root
-                        · exact executableSchemaTemplatesSafe_applySubst schemas
-                            substitution values (.symbol "exec" :: tail)
-                            listSafe raw nested
+                        exact rawExecSubterms_applySubst_expression_of_none substitution
+                          (.symbol "exec" :: tail) (fun _ _ h => by cases h) extracted
+                          (executableSchemaTemplatesSafe_applySubst schemas substitution values
+                            (.symbol "exec" :: tail)
+                            (by simpa [executableSchemaTemplateSafe, extracted] using safe))
                     | some schema =>
                         have allowedAndListSafe :
                             schema ∈ schemas ∧
-                              executableSchemaTemplatesSafe schemas
-                                (.symbol "exec" :: tail) = true := by
-                          simpa [executableSchemaTemplateSafe, extracted,
-                            Bool.and_eq_true] using safe
-                        intro raw member
-                        simp only [applySubst, rawExecSubterms,
-                          List.mem_append, Option.mem_toList] at member
-                        rcases member with root | nested
-                        · have outputExtract :
-                            extractRawExecFact (.expression
-                              (applySubst.applySubstList substitution
-                                (.symbol "exec" :: tail))) = some raw := by
-                            simpa using root
-                          refine ⟨schema, allowedAndListSafe.1,
-                            [substitution], ?_⟩
-                          calc
-                            applySubstChain [substitution] schema.atom =
-                                applySubst substitution schema.atom := rfl
-                            _ =
-                                applySubst substitution
-                                  (.expression (.symbol "exec" :: tail)) := by
-                              rw [extractRawExecFact_atom_eq extracted]
-                            _ = raw.atom :=
-                              (extractRawExecFact_atom_eq outputExtract).symm
-                        · exact executableSchemaTemplatesSafe_applySubst schemas
-                            substitution values (.symbol "exec" :: tail)
-                            allowedAndListSafe.2 raw nested
+                              executableSchemaTemplatesSafe schemas (.symbol "exec" :: tail) = true := by
+                          simpa [executableSchemaTemplateSafe, extracted, Bool.and_eq_true] using safe
+                        exact rawExecSubterms_expression_iff.mpr
+                          ⟨fun raw outputExtract =>
+                            ⟨schema, allowedAndListSafe.1, [substitution], by
+                              calc applySubstChain [substitution] schema.atom
+                                  = applySubst substitution schema.atom := rfl
+                                _ = applySubst substitution (.expression (.symbol "exec" :: tail)) := by
+                                    rw [extractRawExecFact_atom_eq extracted]
+                                _ = raw.atom := (extractRawExecFact_atom_eq outputExtract).symm⟩,
+                           executableSchemaTemplatesSafe_applySubst schemas substitution values
+                            (.symbol "exec" :: tail) allowedAndListSafe.2⟩
             | grounded value =>
-                have rootNone :
-                    extractRawExecFact
-                      (applySubst substitution
-                        (.expression (.grounded value :: tail))) = none := by
-                  simp [applySubst, applySubst.applySubstList,
-                    extractRawExecFact]
-                have rootNone' :
-                    extractRawExecFact (.expression
-                      (applySubst.applySubstList substitution
-                        (.grounded value :: tail))) = none := by
-                  simpa only [applySubst] using rootNone
-                intro raw member
-                simp only [applySubst, rawExecSubterms, List.mem_append,
-                  Option.mem_toList] at member
-                rcases member with root | nested
-                · rw [rootNone'] at root
-                  cases root
-                · exact executableSchemaTemplatesSafe_applySubst schemas
-                    substitution values (.grounded value :: tail) safe raw
-                    nested
+                exact rawExecSubterms_applySubst_expression_of_none substitution
+                  (.grounded value :: tail) (fun _ _ h => by cases h) rfl
+                  (executableSchemaTemplatesSafe_applySubst schemas substitution values
+                    (.grounded value :: tail) safe)
             | expression inner =>
-                have rootNone :
-                    extractRawExecFact
-                      (applySubst substitution
-                        (.expression (.expression inner :: tail))) = none := by
-                  simp [applySubst, applySubst.applySubstList,
-                    extractRawExecFact]
-                have rootNone' :
-                    extractRawExecFact (.expression
-                      (applySubst.applySubstList substitution
-                        (.expression inner :: tail))) = none := by
-                  simpa only [applySubst] using rootNone
-                intro raw member
-                simp only [applySubst, rawExecSubterms, List.mem_append,
-                  Option.mem_toList] at member
-                rcases member with root | nested
-                · rw [rootNone'] at root
-                  cases root
-                · exact executableSchemaTemplatesSafe_applySubst schemas
-                    substitution values (.expression inner :: tail) safe raw
-                    nested
+                exact rawExecSubterms_applySubst_expression_of_none substitution
+                  (.expression inner :: tail) (fun _ _ h => by cases h) rfl
+                  (executableSchemaTemplatesSafe_applySubst schemas substitution values
+                    (.expression inner :: tail) safe)
 
   /-- List companion of
   `executableSchemaTemplateSafe_applySubst`. -/
@@ -324,22 +208,17 @@ mutual
       executableSchemaTemplatesSafe schemas templates = true →
         ExecutableSubtermListFromSchemas schemas
           (applySubst.applySubstList substitution templates)
-    | [], _ => by
-        intro raw member
-        simp [applySubst.applySubstList, rawExecSubtermsList] at member
+    | [], _ => fun _ member => by cases member
     | template :: templates, safe => by
         have parts :
             executableSchemaTemplateSafe schemas template = true ∧
               executableSchemaTemplatesSafe schemas templates = true := by
           simpa [executableSchemaTemplatesSafe, Bool.and_eq_true] using safe
         intro raw member
-        simp only [applySubst.applySubstList, rawExecSubtermsList,
-          List.mem_append] at member
+        simp only [applySubst.applySubstList, rawExecSubtermsList, List.mem_append] at member
         rcases member with head | tail
-        · exact executableSchemaTemplateSafe_applySubst schemas substitution
-            values template parts.1 raw head
-        · exact executableSchemaTemplatesSafe_applySubst schemas substitution
-            values templates parts.2 raw tail
+        · exact executableSchemaTemplateSafe_applySubst schemas substitution values template parts.1 raw head
+        · exact executableSchemaTemplatesSafe_applySubst schemas substitution values templates parts.2 raw tail
 end
 
 /-- A schema-safe template can add only schema-authorized atoms whenever its

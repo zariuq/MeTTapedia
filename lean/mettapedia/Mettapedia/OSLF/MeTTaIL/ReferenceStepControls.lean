@@ -9,13 +9,19 @@ import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
 - **Explicit binders.** The same rule with the body under a premise-local binder also steps in the
   reference relation. The least contextual relation refuses premises with binders.
 - **Quantified premises.** `AllOk {xs…} ~> Ok if ∀ x ∈ xs, ok x` fires on a bag of `A`s and `B`s, and
-  not on a bag holding `Bad`. The least contextual relation never fires it.
+  not on a bag holding `Bad`. The least contextual relation and the root executor read the quantified
+  premise alike, and the rule is aligned, so the two relations agree on it.
 - **Scopes.** `Lam (λ. x) ~> Lam (λ. Lam (λ. y)) if x ~> y` places the stepped body one binder deeper.
   The reference relation lifts it, so the body's variable still names the outer binder; the least
   contextual relation leaves it unshifted, and the inner binder captures it.
 - **Equations under binders.** `Shift x = Lam (λ. x)` moves its metavariable under a binder. Its
   instance at `Shift #0` is `Lam (λ. #1)` in the reference relation; the canonical plain instantiation
   gives `Lam (λ. #0)`, captured. The equation is not aligned.
+- **Quantified parameters under binders.** `Lam (λ. {...xs}) ~> Ok if ∀ x ∈ xs, x ~> y` under two
+  premise-local binders: the element `#0` of a bag captured under one binder is stepped as `#1`, so
+  it still names the binder above the bag. A collection captured at the root and read in place is not
+  shifted; an empty collection satisfies the premise; a collection with a rest variable has no
+  elements to quantify over, and the rule does not fire.
 -/
 
 set_option autoImplicit false
@@ -144,11 +150,53 @@ def bad : Pattern := .apply "Bad" []
 
 #guard (stepsAt okRelation okLanguage 1 (allOkOf [letterA, letterB, letterA])).map (·.2) == [ok]
 #guard (stepsAt okRelation okLanguage 1 (allOkOf [letterA, bad])).isEmpty
-#guard ContextualStep.reductsUsing okRelation okLanguage 1 (allOkOf [letterA, letterB]) == []
+#guard ContextualStep.reductsUsing okRelation okLanguage 1 (allOkOf [letterA, letterB]) == [ok]
+#guard ContextualStep.reductsUsing okRelation okLanguage 1 (allOkOf [letterA, bad]) == []
+#guard Engine.rewriteStepWithPremisesUsing okRelation okLanguage (allOkOf [letterA, letterB]) == [ok]
 
 /-- **Every element is ok, so the bag steps.** -/
 theorem all_ok_steps : Step okRelation okLanguage (allOkOf [letterA, letterB, letterA]) ok :=
   step_of_mem_targets (fuel := 1) (by decide +kernel)
+
+/-- The quantified premise's body is a relation query, so `AllOk` is aligned. -/
+theorem okLanguage_profile : ReferenceProfile okLanguage := by
+  intro rule member
+  simp only [okLanguage, List.mem_cons, List.not_mem_nil, or_false] at member
+  subst member
+  decide +kernel
+
+/-- The quantified premise's body reads a relation, so the premise is non-contextual. -/
+theorem okLanguage_noncontextual :
+    ∀ rule ∈ okLanguage.rewrites, ContextualStep.NoncontextualPremises rule.premises := by
+  intro rule member
+  simp only [okLanguage, List.mem_cons, List.not_mem_nil, or_false] at member
+  subst member
+  exact .forAll (.relationQuery .nil) .nil
+
+/-- **The least contextual relation takes the same step.** -/
+theorem all_ok_contextual :
+    ContextualStep.Step (ContextualStep.engineBasePremises okRelation) okLanguage
+      (allOkOf [letterA, letterB, letterA]) ok :=
+  (contextualStep_iff_step okRelation okLanguage okLanguage_profile).mpr all_ok_steps
+
+/-- **A bag holding `Bad` takes no step**: `Bad` is not ok, so the body fails at one element. -/
+theorem bad_no_contextual_step (target : Pattern) :
+    ¬ ContextualStep.Step (ContextualStep.engineBasePremises okRelation) okLanguage
+      (allOkOf [letterA, bad]) target := by
+  intro stepped
+  obtain ⟨rule, member, initial, matched, final, premises, _⟩ :=
+    (ContextualStep.step_iff_rootStep_of_noncontextualRules okLanguage_noncontextual).mp stepped
+  have refused : ∀ rule ∈ okLanguage.rewrites,
+      ∀ initial ∈ ReflectiveCanonical.matchPatternForRule okLanguage rule (allOkOf [letterA, bad]),
+        Engine.applyPremisesWithEnv okRelation okLanguage rule.premises initial = [] := by
+    decide +kernel
+  rw [refused rule member initial matched] at premises
+  cases premises
+
+/-- **The reference relation agrees on the negative.** -/
+theorem bad_no_step (target : Pattern) : ¬ Step okRelation okLanguage (allOkOf [letterA, bad]) target :=
+  fun stepped => bad_no_contextual_step target
+    ((contextualStep_iff_step okRelation okLanguage okLanguage_profile).mpr stepped)
 
 /-! ## Scopes -/
 
@@ -190,5 +238,83 @@ theorem shift_instance :
 
 /-- `Shift` moves its metavariable deeper than it captured it, so it is not aligned. -/
 theorem shift_not_aligned : equationAligned shiftEquation = false := by decide +kernel
+
+/-! ## Quantified parameters under binders
+
+A quantified parameter is an element of its collection, captured where the collection was. -/
+
+/-- A step of a quantified parameter under two premise-local binders. -/
+def parameterStep : ScopedStepPremise where
+  binders := [termSort, termSort]
+  resultType := termSort
+  source := .fvar "x"
+  target := .fvar "y"
+
+/-- `Lam (λ. {...xs}) ~> Ok` when every element of `xs` steps under two binders. -/
+def underTwo : RewriteRule :=
+  { name := "UnderTwo", typeContext := [], premises := [.forAll "xs" "x" (.scopedStep parameterStep)],
+    left := lam (.collection .hashBag [] (some "xs")), right := ok }
+
+/-- `#1 ~> Hit`: the index of the outer binder of a two-binder context steps. -/
+def outerHit : RewriteRule :=
+  { name := "OuterHit", typeContext := [], premises := [], left := .bvar 1, right := .apply "Hit" [] }
+
+def parameterLanguage (rule : RewriteRule) : LanguageDef :=
+  { name := "Parameters", types := ["Term"], terms := [], equations := [], rewrites := [rule, outerHit] }
+
+/-- `λ. {#0}`: a bag whose element names the binder above it. -/
+def boundBag : Pattern := lam (.collection .hashBag [.bvar 0] none)
+
+/-- The parameter is captured at the depth of its collection, one binder. -/
+theorem parameter_captured_with_collection :
+    Match.captureDepth "x" 0 (bodySites (captureSites underTwo) "xs" "x") = some 1 := by decide
+
+/-- **Positive control.** Under the two binders of the step the element `#0`, captured under one binder,
+is lifted by one, so it still names the binder above the bag. -/
+theorem element_lifted :
+    Match.applyBindingsScoped (bodySites (captureSites underTwo) "xs" "x")
+      (bindParameter [("xs", .collection .hashBag [.bvar 0] none)] "x" (.bvar 0))
+      (stepDepth (bodySites (captureSites underTwo) "xs" "x") (.scopedStep parameterStep)) (.fvar "x") =
+      .bvar 1 := by decide
+
+#guard (stepsAt RelationEnv.empty (parameterLanguage underTwo) 2 boundBag).map (·.2) == [ok]
+
+/-- The lifted element `#1` steps, so the rule fires. -/
+theorem underTwo_steps : Step RelationEnv.empty (parameterLanguage underTwo) boundBag ok :=
+  step_of_mem_targets (fuel := 2) (by decide +kernel)
+
+/-- `Top {...xs} ~> Ok` when every element of `xs` steps in place. -/
+def inPlace : RewriteRule :=
+  { name := "InPlace", typeContext := [], premises := [.forAll "xs" "x" (.congruence (.fvar "x") (.fvar "y"))],
+    left := .apply "Top" [.collection .hashBag [] (some "xs")], right := ok }
+
+/-- **Negative control.** A collection captured at the root, read by a premise that steps in place: the
+element is not shifted. -/
+theorem element_at_root_unshifted :
+    Match.applyBindingsScoped (bodySites (captureSites inPlace) "xs" "x")
+      (bindParameter [("xs", .collection .hashBag [.bvar 1] none)] "x" (.bvar 1))
+      (stepDepth (bodySites (captureSites inPlace) "xs" "x") (.congruence (.fvar "x") (.fvar "y"))) (.fvar "x") =
+      .bvar 1 := by decide
+
+#guard (stepsAt RelationEnv.empty (parameterLanguage inPlace) 2
+  (.apply "Top" [.collection .hashBag [.bvar 1] none])).map (·.2) == [ok]
+#guard (stepsAt RelationEnv.empty (parameterLanguage inPlace) 2
+  (.apply "Top" [.collection .hashBag [.bvar 0] none])).isEmpty
+
+/-- **An empty collection**: the quantified premise holds vacuously. -/
+theorem empty_collection_steps :
+    Step RelationEnv.empty (parameterLanguage underTwo) (lam (.collection .hashBag [] none)) ok :=
+  step_of_mem_targets (fuel := 1) (by decide +kernel)
+
+/-- `Wrap xs ~> Ok` when every element of the collection `xs` steps under two binders. -/
+def wrapped : RewriteRule :=
+  { name := "Wrapped", typeContext := [], premises := [.forAll "xs" "x" (.scopedStep parameterStep)],
+    left := .apply "Wrap" [.fvar "xs"], right := ok }
+
+/-- **An open collection**: a collection with a rest variable is no collection of elements, so the
+quantified premise has no instance and the rule does not fire. -/
+theorem open_collection_no_steps :
+    stepsAt RelationEnv.empty (parameterLanguage wrapped) 3
+      (.apply "Wrap" [.collection .hashBag [.bvar 1] (some "rest")]) = [] := by decide +kernel
 
 end Mettapedia.OSLF.MeTTaIL.ReferenceStepControls

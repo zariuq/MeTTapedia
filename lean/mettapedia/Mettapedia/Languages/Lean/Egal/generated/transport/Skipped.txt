@@ -1,3 +1,12 @@
-function cast: erased proofs in the definition or its equations are not reconstructed
-function instDecidableFalse: erased proofs in the definition or its equations are not reconstructed
-function instDecidableTrue: erased proofs in the definition or its equations are not reconstructed
+function False.elim: erased proofs in the definition or its equations are not reconstructed
+function instDecidableEqOfIff: erased proofs in the definition or its equations are not reconstructed
+function instDecidableIff: erased proofs in the definition or its equations are not reconstructed
+function Int.decEq: erased proofs in the definition or its equations are not reconstructed
+function Int.instDecidableEq: applies Int.decEq, which is not read
+function Lean.Omega.Coeffs.leading: applies Lean.Omega.IntList.leading, which is not read
+function Lean.Omega.Constraint.combo: applies Lean.Omega.Constraint.scale, which is not read
+function Lean.Omega.Constraint.scale: applies Int.instDecidableEq, which is not read
+function Lean.Omega.IntList.leading: applies Int.instDecidableEq, which is not read
+function List.get: erased proofs in the definition or its equations are not reconstructed
+function WellFounded.Nat.fix: erased proofs in the definition or its equations are not reconstructed
+function WellFounded.Nat.fix.go: erased proofs in the definition or its equations are not reconstructed

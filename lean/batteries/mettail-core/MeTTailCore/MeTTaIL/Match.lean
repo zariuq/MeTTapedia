@@ -153,6 +153,21 @@ theorem matchPatternMeTTa_nested_dollar_head_application :
   simp [matchPatternMeTTa, matchPattern, matchArgs, dollarVarName?, tupleElems,
     mergeBindings, String.startsWith_string_iff, hcopy]
 
+/-- Distinct literal application heads cannot match. The premise excludes
+MeTTa's variable-headed application pattern. -/
+theorem matchPattern_apply_ne_of_plain_head (h ctor : String) (pArgs tArgs : List Pattern)
+    (different : h ≠ ctor) (plain : h.startsWith "$" = false) :
+    matchPattern (.apply h pArgs) (.apply ctor tArgs) = [] := by
+  simp [matchPattern, beq_iff_eq, different, dollarVarName?, plain]
+
+/-- The MeTTa wrapper also has a separate `cons` destructuring case. -/
+theorem matchPatternMeTTa_apply_ne_of_plain_head (h ctor : String) (pArgs tArgs : List Pattern)
+    (different : h ≠ ctor) (plain : h.startsWith "$" = false) (notCons : h ≠ "cons") :
+    matchPatternMeTTa (.apply h pArgs) (.apply ctor tArgs) = [] := by
+  unfold matchPatternMeTTa
+  simp [matchPattern_apply_ne_of_plain_head h ctor pArgs tArgs different plain]
+  split <;> simp_all
+
 /-- Gradually apply bindings to a rule output. Unknown metavariables and
 unresolved collection rests remain explicit so later execution can resolve
 them; a rest is spliced only from a same-kind collection whose own rest field

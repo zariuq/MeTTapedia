@@ -21,10 +21,10 @@ injective structural code, with their multiplicities (`canonicalBag`). Then
 * the listener depends only on the class of the reduct
   (`canonicalBag_eq_of_bagEq`, `reflect_listener_canonical`), and equivalent
   reflected processes reach the same listeners (`reflect_respects_bagEq`);
-* the executable step with canonical reflection is sound for the rules
-  (`cstepCanon_sound_uniform`) and, on the closing fragment, complete for the
-  whole relational semantics modulo the bag laws, REFL included
-  (`cstepCanon_complete`);
+* the executable step with canonical reflection (`stepCanon = stepCompsWith canonicalBag`)
+  is sound for the rules (`cstepCanon_sound_uniform`, via `stepCompsWith_sound`)
+  and, on the closing fragment, complete for the whole relational semantics
+  modulo the bag laws, REFL included (`cstepCanon_complete`);
 * the two representatives of the control reach one listener
   (`canonical_reflection_one_listener`), while the representative-dependent
   reading reaches two (`representative_reflection_two_listeners`).
@@ -74,12 +74,9 @@ theorem components_canonicalBag (p : Pattern) :
     components (close (canonicalBag p)) = codeOrder (components (close p)) := by
   have members : ∀ c ∈ codeOrder (components (close p)), c ∈ components (close p) :=
     fun c member => (codeOrder_perm _).subset member
-  have closed : (codeOrder (components (close p))).map close = codeOrder (components (close p)) := by
-    conv_rhs => rw [← List.map_id (codeOrder _)]
-    exact List.map_congr_left fun c member => close_of_mem_closed_components (members c member)
   have closeBag : close (canonicalBag p) = pPar ((codeOrder (components (close p))).map close) := by
     simp [canonicalBag, close, pPar, closeIn, closeList_eq_map]
-  rw [closeBag, closed]
+  rw [closeBag, map_close_eq_self_of_subset_closed members]
   exact components_pPar_leaves _ fun c member => leaf_of_mem_closed_components (members c member)
 
 theorem canonicalBag_bagEq (p : Pattern) : BagEq (canonicalBag p) p := by
@@ -166,17 +163,8 @@ theorem guards_step_toCanonicalBagStep {admit : Admission} {source target : Patt
 /-- One step of a closed process modulo the bag laws: COMM on any ordered pair
 of guards among its components, and REFL on any reflected component, quoting
 the canonical representative of the reduct. -/
-def stepCanon (avoid : List String) : ℕ → List Pattern → List Pattern
-  | 0, _ => []
-  | fuel + 1, cs =>
-      (picks cs).flatMap fun choice =>
-        ((picks choice.2).flatMap fun second =>
-            (commClosed avoid choice.1 second.1).map fun r => pPar (r :: second.2)) ++
-          (match choice.1 with
-           | .apply "MRef" [x, a] =>
-               (stepCanon avoid fuel (components a)).map fun a' =>
-                 pPar (pFor (tProc (canonicalBag a')) x pZero :: choice.2)
-           | _ => [])
+abbrev stepCanon (avoid : List String) : ℕ → List Pattern → List Pattern :=
+  stepCompsWith canonicalBag avoid
 
 /-- **The corrected step modulo the bag laws, with canonical reflection.** -/
 def cstepCanon (p : Pattern) : List Pattern :=
@@ -187,177 +175,45 @@ theorem mem_stepCanon {avoid : List String} {fuel : ℕ} {cs : List Pattern} {Q 
     ∃ c₁ rest₁, (c₁, rest₁) ∈ picks cs ∧
       ((∃ c₂ rest r, (c₂, rest) ∈ picks rest₁ ∧ r ∈ commClosed avoid c₁ c₂ ∧ Q = pPar (r :: rest)) ∨
         (∃ x a a', c₁ = pReflect x a ∧ a' ∈ stepCanon avoid fuel (components a) ∧
-          Q = pPar (pFor (tProc (canonicalBag a')) x pZero :: rest₁))) := by
-  simp only [stepCanon, List.mem_flatMap, List.mem_append] at member
-  obtain ⟨⟨c₁, rest₁⟩, inPicks, inner⟩ := member
-  refine ⟨c₁, rest₁, inPicks, ?_⟩
-  rcases inner with ⟨⟨c₂, rest⟩, inSecond, inComm⟩ | inRefl
-  · obtain ⟨r, rIn, rfl⟩ := List.mem_map.mp inComm
-    exact .inl ⟨c₂, rest, r, inSecond, rIn, rfl⟩
-  · simp only at inRefl
-    split at inRefl
-    · rename_i x a
-      obtain ⟨a', a'In, rfl⟩ := List.mem_map.mp inRefl
-      exact .inr ⟨x, a, a', rfl, a'In, rfl⟩
-    · cases inRefl
-
-/-! ## Soundness modulo the bag laws -/
-
-theorem stepCanon_sound (avoid : List String) : ∀ (fuel : ℕ) (P : Pattern), calcTerm P = true →
-    (∀ z ∈ pvars (close P), z ∈ avoid) →
-    ∀ Q ∈ stepCanon avoid fuel (components (close P)), CanonicalBagStep uniform P Q := by
-  intro fuel
-  induction fuel with
-  | zero => intro P _ _ Q member; simp [stepCanon] at member
-  | succ fuel ih =>
-      intro P inCalc fresh Q member
-      have closedComps : components (close P) = (components P).map close := components_closeIn P []
-      have leafAll : ∀ c ∈ components P, components c = [c] := components_of_mem_components P
-      obtain ⟨c₁, rest₁, inPicks, which⟩ := mem_stepCanon member
-      have perm₁ := perm_of_mem_picks inPicks
-      rw [closedComps] at perm₁
-      obtain ⟨C₁, L₁, permC₁, closeC₁, permL₁⟩ := perm_map_cons_lift close perm₁
-      have C₁mem : C₁ ∈ components P := permC₁.symm.subset (List.mem_cons_self ..)
-      have restClosed : ∀ c ∈ rest₁, c ∈ components (close P) := fun c member =>
-        (perm_of_mem_picks inPicks).symm.subset (List.mem_cons_of_mem _ member)
-      rcases which with ⟨c₂, rest, r, inSecond, rIn, rfl⟩ | ⟨x, a, a', reflShape, a'In, rfl⟩
-      · have perm₂ := perm_of_mem_picks inSecond
-        obtain ⟨C₂, L, permC₂, closeC₂, permL⟩ := perm_map_cons_lift close (permL₁.trans perm₂)
-        have C₂mem : C₂ ∈ components P :=
-          permC₁.symm.subset (List.mem_cons_of_mem _ (permC₂.symm.subset (List.mem_cons_self ..)))
-        have Lsub : ∀ c ∈ L, c ∈ components P := fun c member =>
-          permC₁.symm.subset (List.mem_cons_of_mem _ (permC₂.symm.subset (List.mem_cons_of_mem _ member)))
-        subst closeC₁ closeC₂
-        cases g1 : asGuard (closeIn [] C₁) with
-        | none => rw [show close C₁ = closeIn [] C₁ from rfl, commClosed_of_not_guard (.inl g1)] at rIn; cases rIn
-        | some r1 =>
-            cases g2 : asGuard (closeIn [] C₂) with
-            | none =>
-                rw [show close C₁ = closeIn [] C₁ from rfl, show close C₂ = closeIn [] C₂ from rfl,
-                  commClosed_of_not_guard (.inr g2)] at rIn
-                cases rIn
-            | some r2 =>
-                obtain ⟨t, xt, A, rfl, _⟩ := asGuard_closeIn g1
-                obtain ⟨u, yu, B, rfl, _⟩ := asGuard_closeIn g2
-                obtain ⟨calcT, _, calcA⟩ := calcTerm_pFor (calcTerm_of_mem_components inCalc C₁mem)
-                obtain ⟨calcU, _, calcB⟩ := calcTerm_pFor (calcTerm_of_mem_components inCalc C₂mem)
-                have freshPair : ∀ z ∈ pvars (close (par (pFor t xt A) (pFor u yu B))), z ∈ avoid := by
-                  intro z occurs
-                  unfold close at occurs
-                  rw [closeIn_par, pvars_par] at occurs
-                  rcases List.mem_append.mp occurs with h | h
-                  · exact fresh z (pvars_close_of_mem_components C₁mem h)
-                  · exact fresh z (pvars_close_of_mem_components C₂mem h)
-                have sound := commClosed_sound_uniform avoid t xt A u yu B calcT calcU calcA calcB freshPair rIn
-                have step₁ : CanonicalBagStep uniform (par (par (pFor t xt A) (pFor u yu B)) (pPar L))
-                    (par r (pPar L)) := .parallel _ (guards_step_toCanonicalBagStep sound t xt A u yu B rfl)
-                have leavesL : ∀ c ∈ L, components c = [c] := fun c member => leafAll c (Lsub c member)
-                have before : BagEq P (par (par (pFor t xt A) (pFor u yu B)) (pPar L)) := by
-                  rw [bagEq_iff, components_par, components_par, components_pPar_leaves L leavesL,
-                    components_pFor, components_pFor]
-                  exact (permC₁.trans (permC₂.cons _)).map close
-                have leavesRest : ∀ c ∈ rest, components c = [c] := fun c member =>
-                  leaf_of_mem_closed_components (restClosed c (perm₂.symm.subset (List.mem_cons_of_mem _ member)))
-                have closedRest : rest.map close = rest := by
-                  conv_rhs => rw [← List.map_id rest]
-                  exact List.map_congr_left fun c member =>
-                    close_of_mem_closed_components (restClosed c (perm₂.symm.subset (List.mem_cons_of_mem _ member)))
-                have after : BagEq (par r (pPar L)) (pPar (r :: rest)) := by
-                  rw [bagEq_iff, components_par, components_pPar_leaves L leavesL]
-                  have : components (pPar (r :: rest)) = components r ++ rest := by
-                    simp only [pPar, components, componentsList, componentsList_eq_flatMap]
-                    rw [List.flatMap_congr (g := fun c => [c]) leavesRest, List.flatMap_singleton']
-                  rw [this, List.map_append, List.map_append, closedRest]
-                  exact List.Perm.append_left _ permL
-                exact .congruence before step₁ after
-      · subst closeC₁
-        obtain ⟨X, A, rfl, rfl, rfl⟩ := closeIn_eq_pReflect reflShape
-        have calcs := calcTerm_pReflect (calcTerm_of_mem_components inCalc C₁mem)
-        have freshA : ∀ z ∈ pvars (close A), z ∈ avoid := by
-          intro z occurs
-          apply fresh z
-          apply pvars_close_of_mem_components C₁mem
-          unfold close at occurs ⊢
-          rw [closeIn_pReflect, pvars_pReflect]
-          exact List.mem_append_right _ occurs
-        have inner := ih A calcs.2 freshA a' a'In
-        have step₁ : CanonicalBagStep uniform (par (pReflect X A) (pPar L₁))
-            (par (pFor (tProc (canonicalBag a')) X pZero) (pPar L₁)) := .parallel _ (.reflect X inner)
-        have L₁sub : ∀ c ∈ L₁, c ∈ components P := fun c member =>
-          permC₁.symm.subset (List.mem_cons_of_mem _ member)
-        have leavesL₁ : ∀ c ∈ L₁, components c = [c] := fun c member => leafAll c (L₁sub c member)
-        have reflLeaf : components (pReflect X A) = [pReflect X A] := by
-          have := leafAll _ C₁mem
-          exact this
-        have before : BagEq P (par (pReflect X A) (pPar L₁)) := by
-          rw [bagEq_iff, components_par, components_pPar_leaves L₁ leavesL₁, reflLeaf]
-          exact permC₁.map close
-        have leavesRest : ∀ c ∈ rest₁, components c = [c] := fun c member =>
-          leaf_of_mem_closed_components (restClosed c member)
-        have closedRest : rest₁.map close = rest₁ := by
-          conv_rhs => rw [← List.map_id rest₁]
-          exact List.map_congr_left fun c member => close_of_mem_closed_components (restClosed c member)
-        have after : BagEq (par (pFor (tProc (canonicalBag a')) X pZero) (pPar L₁))
-            (pPar (pFor (tProc (canonicalBag a')) (closeIn [] X) pZero :: rest₁)) := by
-          rw [bagEq_iff, components_par, components_pPar_leaves L₁ leavesL₁, components_pFor]
-          have : components (pPar (pFor (tProc (canonicalBag a')) (closeIn [] X) pZero :: rest₁)) =
-              pFor (tProc (canonicalBag a')) (closeIn [] X) pZero :: rest₁ := by
-            simp only [pPar, components, componentsList, componentsList_eq_flatMap]
-            rw [List.flatMap_congr (g := fun c => [c]) leavesRest, List.flatMap_singleton', components_pFor]
-            rfl
-          rw [this, List.singleton_append, List.map_cons, List.map_cons, closedRest]
-          have channel : close (pFor (tProc (canonicalBag a')) X pZero) = close (pFor (tProc (canonicalBag a')) (closeIn [] X) pZero) :=
-            alphaEq_pFor_channel (tProc (canonicalBag a')) X pZero
-          rw [channel]
-          exact List.Perm.cons _ permL₁
-        exact .congruence before step₁ after
-
-
+          Q = pPar (pFor (tProc (canonicalBag a')) x pZero :: rest₁))) :=
+  mem_stepCompsWith member
 
 theorem comm_mem_stepCanon {avoid : List String} {fuel : ℕ} {cs rest₁ rest : List Pattern}
     {c₁ c₂ r : Pattern} (first : (c₁, rest₁) ∈ picks cs) (second : (c₂, rest) ∈ picks rest₁)
-    (fired : r ∈ commClosed avoid c₁ c₂) : pPar (r :: rest) ∈ stepCanon avoid (fuel + 1) cs := by
-  simp only [stepCanon, List.mem_flatMap, List.mem_append]
-  exact ⟨(c₁, rest₁), first, .inl ⟨(c₂, rest), second, List.mem_map_of_mem fired⟩⟩
+    (fired : r ∈ commClosed avoid c₁ c₂) : pPar (r :: rest) ∈ stepCanon avoid (fuel + 1) cs :=
+  comm_mem_stepCompsWith first second fired
 
 theorem refl_mem_stepCanon {avoid : List String} {fuel : ℕ} {cs rest₁ : List Pattern} {x a a' : Pattern}
     (first : (pReflect x a, rest₁) ∈ picks cs) (inner : a' ∈ stepCanon avoid fuel (components a)) :
-    pPar (pFor (tProc (canonicalBag a')) x pZero :: rest₁) ∈ stepCanon avoid (fuel + 1) cs := by
-  simp only [stepCanon, List.mem_flatMap, List.mem_append]
-  refine ⟨(pReflect x a, rest₁), first, .inr ?_⟩
-  simp only [pReflect]
-  exact List.mem_map_of_mem inner
+    pPar (pFor (tProc (canonicalBag a')) x pZero :: rest₁) ∈ stepCanon avoid (fuel + 1) cs :=
+  refl_mem_stepCompsWith first inner
 
 theorem stepCanon_append {avoid : List String} {fuel : ℕ} {cs : List Pattern} (ms : List Pattern)
     (leaves : ∀ m ∈ ms, components m = [m]) {Q₁ : Pattern}
     (member : Q₁ ∈ stepCanon avoid (fuel + 1) cs) :
-    ∃ Q₂ ∈ stepCanon avoid (fuel + 1) (cs ++ ms), components Q₂ = components Q₁ ++ ms := by
-  have msFlat : ms.flatMap components = ms := by
-    rw [List.flatMap_congr (g := fun c => [c]) leaves, List.flatMap_singleton']
-  obtain ⟨c₁, rest₁, first, which⟩ := mem_stepCanon member
-  rcases which with ⟨c₂, rest, r, second, fired, rfl⟩ | ⟨x, a, a', rfl, inner, rfl⟩
-  · refine ⟨pPar (r :: (rest ++ ms)), comm_mem_stepCanon (mem_picks_append ms first)
-      (mem_picks_append ms second) fired, ?_⟩
-    rw [components_pPar_cons, components_pPar_cons, List.flatMap_append, msFlat, List.append_assoc]
-  · refine ⟨pPar (pFor (tProc (canonicalBag a')) x pZero :: (rest₁ ++ ms)),
-      refl_mem_stepCanon (mem_picks_append ms first) inner, ?_⟩
-    rw [components_pPar_cons, components_pPar_cons, List.flatMap_append, msFlat, List.append_assoc]
+    ∃ Q₂ ∈ stepCanon avoid (fuel + 1) (cs ++ ms), components Q₂ = components Q₁ ++ ms :=
+  stepCompsWith_append ms leaves member
 
 /-- Reordering the components reorders the reducts' components. -/
 theorem stepCanon_perm {avoid : List String} {fuel : ℕ} {cs cs' : List Pattern} (perm : cs.Perm cs')
     {Q₁ : Pattern} (member : Q₁ ∈ stepCanon avoid (fuel + 1) cs') :
-    ∃ Q₂ ∈ stepCanon avoid (fuel + 1) cs, (components Q₂).Perm (components Q₁) := by
-  obtain ⟨c₁, rest₁, first, which⟩ := mem_stepCanon member
-  obtain ⟨rest₁', first', perm₁⟩ := mem_picks_of_perm (perm.trans (perm_of_mem_picks first))
-  rcases which with ⟨c₂, rest, r, second, fired, rfl⟩ | ⟨x, a, a', rfl, inner, rfl⟩
-  · obtain ⟨rest', second', perm₂⟩ := mem_picks_of_perm (perm₁.trans (perm_of_mem_picks second))
-    refine ⟨pPar (r :: rest'), comm_mem_stepCanon first' second' fired, ?_⟩
-    rw [components_pPar_cons, components_pPar_cons]
-    exact List.Perm.append_left _ (perm₂.flatMap_right components)
-  · refine ⟨pPar (pFor (tProc (canonicalBag a')) x pZero :: rest₁'), refl_mem_stepCanon first' inner, ?_⟩
-    rw [components_pPar_cons, components_pPar_cons]
-    exact List.Perm.append_left _ (perm₁.flatMap_right components)
+    ∃ Q₂ ∈ stepCanon avoid (fuel + 1) cs, (components Q₂).Perm (components Q₁) :=
+  stepCompsWith_perm perm member
 
+/-! ## Soundness modulo the bag laws -/
+
+theorem CanonicalBagStep.laws : BagStepLaws canonicalBag (CanonicalBagStep uniform) where
+  commClosed_sound avoid t xt A u yu B hT hU hA hB hF _ hr :=
+    guards_step_toCanonicalBagStep
+      (commClosed_sound_uniform avoid t xt A u yu B hT hU hA hB hF hr) t xt A u yu B rfl
+  parallel := CanonicalBagStep.parallel
+  congruence := CanonicalBagStep.congruence
+  reflect := CanonicalBagStep.reflect
+
+theorem stepCanon_sound (avoid : List String) : ∀ (fuel : ℕ) (P : Pattern), calcTerm P = true →
+    (∀ z ∈ pvars (close P), z ∈ avoid) →
+    ∀ Q ∈ stepCanon avoid fuel (components (close P)), CanonicalBagStep uniform P Q :=
+  stepCompsWith_sound CanonicalBagStep.laws avoid
 
 /-- **Soundness with canonical reflection.** -/
 theorem cstepCanon_sound_uniform {P Q : Pattern} (inCalc : calcTerm P = true) (member : Q ∈ cstepCanon P) :
@@ -390,25 +246,15 @@ theorem stepCanon_complete {P Q : Pattern} (step : CanonicalBagStep closing P Q)
   induction step with
   | comm t u x A B bs principal admitted =>
       intro avoid fuel bound fresh
-      obtain ⟨Q₀, fired, alpha⟩ := commClosed_complete avoid t u x A B bs principal admitted fresh
       have comps : components (close (par (pFor t x A) (pFor u x B))) =
           [close (pFor t x A), close (pFor u x B)] := by
-        unfold close
-        rw [closeIn_par, components_par]
+        unfold close; rw [closeIn_par, components_par]
         exact congrArg₂ (· ++ ·) (components_close_pFor t x A) (components_close_pFor u x B)
       obtain ⟨f, rfl⟩ : ∃ f, fuel = f + 1 := ⟨fuel - 1, by
-        have := bound _ (by rw [comps]; exact List.mem_cons_self ..)
-        omega⟩
-      refine ⟨pPar [Q₀], ?_, ?_⟩
-      · rw [comps]
-        exact comm_mem_stepCanon (rest₁ := [close (pFor u x B)]) (by simp [picks]) (by simp [picks]) fired
-      · unfold BagEq
-        have : components (close (pPar [Q₀])) = components (close Q₀) := by
-          unfold close
-          simp [pPar, closeIn, closeList, components, componentsList]
-        rw [this, show close Q₀ = close _ from alpha]
+        have := bound _ (by rw [comps]; exact List.mem_cons_self ..); omega⟩
+      exact stepCompsWith_complete_comm avoid f t u x A B bs principal admitted fresh
   | parallel R _ ih =>
-      rename_i source target stepS
+      rename_i source target _
       intro avoid fuel bound fresh
       have split : components (close (par source R)) = components (close source) ++ components (close R) := by
         unfold close; rw [closeIn_par, components_par]
@@ -417,50 +263,25 @@ theorem stepCanon_complete {P Q : Pattern} (step : CanonicalBagStep closing P Q)
         fun z occurs => fresh z (by
           unfold close at occurs ⊢; rw [closeIn_par, pvars_par]; exact List.mem_append_left _ occurs)
       cases fuel with
-      | zero => simp [stepCanon] at member
-      | succ f =>
-          have leavesR : ∀ m ∈ components (close R), components m = [m] := fun m member =>
-            leaf_of_mem_closed_components member
-          obtain ⟨Q₂, member₂, comps₂⟩ := stepCanon_append (components (close R)) leavesR member
-          refine ⟨Q₂, by rw [split]; exact member₂, ?_⟩
-          rw [bagEq_iff] at alpha ⊢
-          have closedR : (components (close R)).map close = (components (close R)) := by
-            conv_rhs => rw [← List.map_id (components (close R))]
-            exact List.map_congr_left fun c member => close_of_mem_closed_components member
-          rw [comps₂, components_par, List.map_append, List.map_append, closedR]
-          have : components (close R) = (components R).map close := components_closeIn R []
-          rw [this]
-          exact List.Perm.append_right _ alpha
+      | zero => simp [stepCanon, stepCompsWith] at member
+      | succ f => exact stepCompsWith_complete_parallel R member alpha
   | congruence before _ after ih =>
-      rename_i source source' target' target stepS
       intro avoid fuel bound fresh
-      have permComps : (components (close source)).Perm (components (close source')) := before
-      have freshSource' : ∀ z ∈ pvars (close source'), z ∈ avoid := by
-        intro z occurs
-        obtain ⟨c, cIn, zIn⟩ := pvars_in_components _ z occurs
-        have cInSource : c ∈ components (close source) := permComps.symm.subset cIn
-        exact fresh z (pvars_of_mem_components cInSource zIn)
+      have permComps : (components (close _)).Perm (components (close _)) := before
       obtain ⟨Q₁, member, alpha⟩ := ih avoid fuel (fun c member => bound c (permComps.symm.subset member))
-        freshSource'
+        fun z occurs => fresh z (pvars_close_of_bagEq before occurs)
       cases fuel with
-      | zero => simp [stepCanon] at member
-      | succ f =>
-          obtain ⟨Q₂, member₂, perm⟩ := stepCanon_perm permComps member
-          refine ⟨Q₂, member₂, ?_⟩
-          have : BagEq Q₂ Q₁ := by
-            rw [bagEq_iff]; exact perm.map close
-          exact this.trans (alpha.trans after)
+      | zero => simp [stepCanon, stepCompsWith] at member
+      | succ f => exact stepCompsWith_complete_congruence before after member alpha
   | reflect x _ ih =>
-      rename_i source target stepS
+      rename_i source target _
       intro avoid fuel bound fresh
       have comps := components_close_pReflect x source
       have outer := bound _ (by rw [comps]; exact List.mem_cons_self ..)
       rw [psize_pReflect] at outer
       obtain ⟨f, rfl⟩ : ∃ f, fuel = f + 1 := ⟨fuel - 1, by omega⟩
-      have innerBound : ∀ c ∈ components (close source), psize c < f := by
-        intro c member
-        have := psize_le_of_mem_components (close source) c member
-        omega
+      have innerBound : ∀ c ∈ components (close source), psize c < f := fun c member => by
+        have := psize_le_of_mem_components (close source) c member; omega
       obtain ⟨a₁, member, alpha⟩ := ih avoid f innerBound fun z occurs => fresh z (by
         unfold close at occurs ⊢; rw [closeIn_pReflect, pvars_pReflect]; exact List.mem_append_right _ occurs)
       refine ⟨pPar [pFor (tProc (canonicalBag a₁)) (close x) pZero], ?_, ?_⟩

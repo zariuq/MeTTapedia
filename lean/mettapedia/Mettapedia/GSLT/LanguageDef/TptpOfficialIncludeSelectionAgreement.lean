@@ -1017,7 +1017,7 @@ theorem scanRequest_true_rewriteAt_exact (fuel : Nat)
     at skipCannotApply
   rw [skipCannotApply]
   simp only [scanCheckSeenRule, mkRule, BaseSortDeclarations.rule,
-    BaseSortDeclarations.context, applyRuleUsing,
+    applyRuleUsing,
     matchPatternForRule_eq_syntactic]
   have initialMatch := scanRequestTrue_match_exact target requested remaining seen
     name input origin formulas
@@ -1048,7 +1048,7 @@ theorem scanSeen_true_rewriteAt_exact (fuel : Nat)
     at selectCannotApply
   rw [selectCannotApply]
   simp only [scanAmbiguousRule, mkRule, BaseSortDeclarations.rule,
-    BaseSortDeclarations.context, applyRuleUsing,
+    applyRuleUsing,
     matchPatternForRule_eq_syntactic]
   have initialMatch := scanSeenTrue_match_exact target requested remaining seen
     name input origin formulas
@@ -1086,7 +1086,7 @@ theorem scanSeen_false_rewriteAt_exact (fuel : Nat)
     at ambiguousCannotApply
   rw [ambiguousCannotApply]
   simp only [scanSelectRule, mkRule, BaseSortDeclarations.rule,
-    BaseSortDeclarations.context, applyRuleUsing,
+    applyRuleUsing,
     matchPatternForRule_eq_syntactic]
   have initialMatch := scanSeenFalse_match_exact target requested remaining seen
     name input origin formulas

@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderContextSearch
 
-open Syntax Engine DerivedContexts
+open Mettapedia.OSLF.MeTTaIL.Syntax Engine DerivedContexts
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open EquationFrontierBinderProfile
 open EquationFrontierBinderContexts (bindingContext permissions)

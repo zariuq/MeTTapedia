@@ -4,8 +4,11 @@ import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
 # A proof-plan fixture calculus
 
 The controls of the proof-plan modules run in one small validated proof
-definition, the *kernel*, and in two method libraries over it.  Every judgment
-is nullary, so each rule instance is its rule identifier.
+definition, the *kernel*, and in two method libraries over it, following the
+proof-planning discipline of Bundy (CADE 1988, *The Use of Explicit Plans to
+Guide Inductive Proofs*) and the logical-framework presentation of Harper,
+Honsell & Plotkin (JACM 1993, *A Framework for Defining Logics*).  Every
+judgment is nullary, so each rule instance is its rule identifier.
 
 | judgment | rules concluding it |
 |---|---|
@@ -42,7 +45,7 @@ open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
-/-! ## Judgments -/
+/-! ## Judgments and generic ground-calculus helpers -/
 
 /-- A nullary judgment of the fixture. -/
 def judgment (head : String) : Pattern := .apply head []
@@ -67,6 +70,66 @@ def groundRule (name : String) (premises : List Pattern) (conclusion : Pattern) 
     premises := premises
     conclusion := conclusion
     sideConditions := [] }
+
+/-- The unique instance of a ground rule. -/
+def ruleInstance (rule : RuleSchema) : RuleInstance := ⟨rule.id, []⟩
+
+private theorem emptyLanguage_validate (name : String) :
+    (LanguageDef.empty name).validate = [] := by
+  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
+    simp [LanguageDef.empty, LanguageDef.typeNames]
+
+private theorem isValid_of_validate_nil {P : CalculusLanguageDef}
+    (hval : P.toLanguageDef.validate = [])
+    (hrest : (P.rules.all RuleSchema.isLocallyValid &&
+      (P.ruleIds.eraseDups.length == P.ruleIds.length) &&
+      P.judgmentSignatureValid &&
+      P.rules.all (RuleSchema.isValidIn P) &&
+      P.conversionDeclarationValid) = true) :
+    P.isValid = true := by
+  unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
+  rw [hval]
+  simpa [Bool.and_assoc] using hrest
+
+private def IsGroundRule (rule : RuleSchema) : Bool :=
+  rule.metavariables.isEmpty && rule.sideConditions.isEmpty &&
+    (instantiateSchemas? [] [] rule.premises == some rule.premises) &&
+    (instantiateSchema? [] [] rule.conclusion == some rule.conclusion)
+
+private theorem instantiateRule?_ground {D : ValidatedCalculusLanguageDef} {rule : RuleSchema}
+    (hlook : D.1.lookupRule? rule.id = some rule) (hg : IsGroundRule rule = true) :
+    instantiateRule? D (ruleInstance rule) = some (rule.premises, rule.conclusion) := by
+  simp only [IsGroundRule, Bool.and_eq_true, List.isEmpty_iff, beq_iff_eq] at hg
+  obtain ⟨⟨⟨hmv, hsc⟩, hp⟩, hc⟩ := hg
+  simp [instantiateRule?, ruleInstance, hlook, hmv, hsc, argumentsValidAt,
+    RuleSchema.sideConditionsHold, hp, hc]
+
+private theorem ruleApplication_ground_inv {D : ValidatedCalculusLanguageDef}
+    (hground : D.1.rules.all IsGroundRule = true)
+    {inst : RuleInstance} {premises : List Pattern} {conclusion : Pattern}
+    (app : RuleApplication D inst premises conclusion) :
+    ∃ rule ∈ D.1.rules, inst = ruleInstance rule ∧
+      premises = rule.premises ∧ conclusion = rule.conclusion := by
+  have h := instantiateRule?_eq_some_iff_application.mpr app
+  simp only [instantiateRule?] at h
+  cases hlook : D.1.lookupRule? inst.ruleId with
+  | none => simp [hlook] at h
+  | some rule =>
+      simp only [hlook] at h
+      have hmem : rule ∈ D.1.rules := List.mem_of_find?_eq_some hlook
+      have found := List.find?_some hlook
+      have hid : rule.id = inst.ruleId := of_decide_eq_true found
+      have hg := List.all_eq_true.mp hground rule hmem
+      simp only [IsGroundRule, Bool.and_eq_true, List.isEmpty_iff, beq_iff_eq] at hg
+      obtain ⟨⟨⟨hmv, hsc⟩, hp⟩, hc⟩ := hg
+      rcases inst with ⟨rid, args⟩
+      simp only at hid; subst hid
+      cases args with
+      | cons _ _ => simp [hmv, argumentsValidAt] at h
+      | nil =>
+          simp [hmv, hsc, argumentsValidAt, RuleSchema.sideConditionsHold, hp, hc] at h
+          obtain ⟨rfl, rfl⟩ := h
+          exact ⟨rule, hmem, rfl, rfl, rfl⟩
 
 /-! ## The kernel -/
 
@@ -100,31 +163,8 @@ def kernelPresentation : CalculusLanguageDef :=
   CalculusLanguageDef.extend (LanguageDef.empty "proof-plan-kernel")
     { judgments := kernelJudgments, rules := kernelRules }
 
-private theorem emptyLanguage_validate (name : String) :
-    (LanguageDef.empty name).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
-    simp [LanguageDef.empty, LanguageDef.typeNames]
-
-theorem kernelPresentation_valid : kernelPresentation.isValid = true := by
-  unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
-  simp [kernelPresentation, emptyLanguage_validate, kernelRules, kernelJudgments,
-    ruleAxA₁, ruleAxA₂, ruleAB, ruleAxB, ruleBC, ruleXC, rulePair, ruleBoth,
-    ruleLoop, ruleWeak, ruleCastCG, ruleCastAB, ruleAxCastAB, groundRule,
-    A, B, C, D, E, X, L, W, G, CastCG, CastAB, judgment,
-    CalculusLanguageDef.judgmentSignatureValid,
-    CalculusLanguageDef.judgmentHeads, CalculusLanguageDef.ruleIds,
-    RuleSchema.isValidIn, CalculusLanguageDef.judgmentSchemaValid,
-    CalculusLanguageDef.lookupJudgment?, fixedConstructorListsValid,
-    RuleSchema.isLocallyValid, RuleSchema.metavariableNames,
-    RuleSchema.occurrences, RuleSchema.patterns,
-    patternMetavariableOccurrencesAt, patternsMetavariableOccurrencesAt,
-    patternHasNoCollectionRest, patternsHaveNoCollectionRest,
-    Pattern.zipHead, Pattern.mapHead, Pattern.evalHead,
-    Pattern.isWellScoped, Pattern.isWellScopedAt,
-    Pattern.isWellScopedListAt, Pattern.hasCanonicalBinderMetadata,
-    Pattern.hasCanonicalBinderMetadataList,
-    CalculusLanguageDef.conversionDeclarationValid]
-  decide
+theorem kernelPresentation_valid : kernelPresentation.isValid = true :=
+  isValid_of_validate_nil (emptyLanguage_validate "proof-plan-kernel") (by decide +kernel)
 
 /-- The validated kernel definition. -/
 def kernelDefinition : ValidatedCalculusLanguageDef :=
@@ -135,23 +175,13 @@ abbrev kernel : Object := ⟨kernelDefinition⟩
 
 /-! ## Rule instances and applications -/
 
-/-- The unique instance of a ground rule. -/
-def ruleInstance (rule : RuleSchema) : RuleInstance := ⟨rule.id, []⟩
-
 /-- Every kernel rule instantiates to its own premises and conclusion. -/
 theorem instantiate_kernel {rule : RuleSchema} (member : rule ∈ kernelRules) :
     instantiateRule? kernelDefinition (ruleInstance rule) =
       some (rule.premises, rule.conclusion) := by
-  simp only [kernelRules, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl <;>
-    simp [instantiateRule?, kernelDefinition, kernelPresentation, kernelRules,
-      ruleAxA₁, ruleAxA₂, ruleAB, ruleAxB, ruleBC, ruleXC, rulePair, ruleBoth,
-      ruleLoop, ruleWeak, ruleCastCG, ruleCastAB, ruleAxCastAB, groundRule,
-      ruleInstance, CalculusLanguageDef.lookupRule?, argumentsValidAt,
-      RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
-      instantiateSchemasAt?, instantiateSchemaAt?, judgment,
-      A, B, C, D, E, X, L, W, G, CastCG, CastAB]
+  have hall : ∀ r ∈ kernelRules, kernelDefinition.1.lookupRule? r.id = some r ∧ IsGroundRule r = true := by
+    decide +kernel
+  exact instantiateRule?_ground (hall rule member).1 (hall rule member).2
 
 /-- The typed application of a kernel rule. -/
 theorem kernelApp {rule : RuleSchema} (member : rule ∈ kernelRules) :
@@ -169,28 +199,8 @@ theorem kernel_application_shape {instance' : RuleInstance}
     {premises : List Pattern} {conclusion : Pattern}
     (application : RuleApplication kernelDefinition instance' premises conclusion) :
     (premises, conclusion) ∈ kernelShapes := by
-  have executable := instantiateRule?_eq_some_iff_application.mpr application
-  simp only [instantiateRule?] at executable
-  cases lookup : kernelDefinition.1.lookupRule? instance'.ruleId with
-  | none => simp [lookup] at executable
-  | some rule =>
-      simp only [lookup] at executable
-      have member : rule ∈ kernelRules := by
-        have found := List.mem_of_find?_eq_some lookup
-        simpa [kernelDefinition, kernelPresentation] using found
-      simp only [kernelRules, List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-          rfl | rfl | rfl | rfl <;>
-        simp [ruleAxA₁, ruleAxA₂, ruleAB, ruleAxB, ruleBC, ruleXC, rulePair,
-          ruleBoth, ruleLoop, ruleWeak, ruleCastCG, ruleCastAB, ruleAxCastAB,
-          groundRule, RuleSchema.sideConditionsHold, instantiateSchemas?,
-          instantiateSchema?, instantiateSchemasAt?, instantiateSchemaAt?,
-          judgment, A, B, C, D, E, X, L, W, G, CastCG, CastAB] at executable <;>
-        obtain ⟨-, rfl, rfl⟩ := executable <;>
-        simp [kernelShapes, kernelRules, ruleAxA₁, ruleAxA₂, ruleAB, ruleAxB,
-          ruleBC, ruleXC, rulePair, ruleBoth, ruleLoop, ruleWeak, ruleCastCG,
-          ruleCastAB, ruleAxCastAB, groundRule, judgment,
-          A, B, C, D, E, X, L, W, G, CastCG, CastAB]
+  obtain ⟨rule, member, -, rfl, rfl⟩ := ruleApplication_ground_inv (by decide +kernel) application
+  exact List.mem_map_of_mem member
 
 /-! ## The independent truth assignment -/
 
@@ -332,24 +342,8 @@ def libraryPresentation : CalculusLanguageDef :=
     { judgments := [{ head := "PP-A", arity := 0 }, { head := "PP-C", arity := 0 }]
       rules := libraryRules }
 
-theorem libraryPresentation_valid : libraryPresentation.isValid = true := by
-  unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
-  simp [libraryPresentation, emptyLanguage_validate, libraryRules, ruleLibAC,
-    ruleLibAxA, groundRule, A, C, judgment,
-    CalculusLanguageDef.judgmentSignatureValid,
-    CalculusLanguageDef.judgmentHeads, CalculusLanguageDef.ruleIds,
-    RuleSchema.isValidIn, CalculusLanguageDef.judgmentSchemaValid,
-    CalculusLanguageDef.lookupJudgment?, fixedConstructorListsValid,
-    RuleSchema.isLocallyValid, RuleSchema.metavariableNames,
-    RuleSchema.occurrences, RuleSchema.patterns,
-    patternMetavariableOccurrencesAt, patternsMetavariableOccurrencesAt,
-    patternHasNoCollectionRest, patternsHaveNoCollectionRest,
-    Pattern.zipHead, Pattern.mapHead, Pattern.evalHead,
-    Pattern.isWellScoped, Pattern.isWellScopedAt,
-    Pattern.isWellScopedListAt, Pattern.hasCanonicalBinderMetadata,
-    Pattern.hasCanonicalBinderMetadataList,
-    CalculusLanguageDef.conversionDeclarationValid]
-  decide
+theorem libraryPresentation_valid : libraryPresentation.isValid = true :=
+  isValid_of_validate_nil (emptyLanguage_validate "proof-plan-library") (by decide +kernel)
 
 def libraryDefinition : ValidatedCalculusLanguageDef :=
   ⟨libraryPresentation, libraryPresentation_valid⟩
@@ -360,13 +354,9 @@ abbrev library : Object := ⟨libraryDefinition⟩
 theorem instantiate_library {rule : RuleSchema} (member : rule ∈ libraryRules) :
     instantiateRule? libraryDefinition (ruleInstance rule) =
       some (rule.premises, rule.conclusion) := by
-  simp only [libraryRules, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl <;>
-    simp [instantiateRule?, libraryDefinition, libraryPresentation, libraryRules,
-      ruleLibAC, ruleLibAxA, groundRule, ruleInstance,
-      CalculusLanguageDef.lookupRule?, argumentsValidAt,
-      RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
-      instantiateSchemasAt?, instantiateSchemaAt?, judgment, A, C]
+  have hall : ∀ r ∈ libraryRules, libraryDefinition.1.lookupRule? r.id = some r ∧ IsGroundRule r = true := by
+    decide +kernel
+  exact instantiateRule?_ground (hall rule member).1 (hall rule member).2
 
 theorem libraryApp {rule : RuleSchema} (member : rule ∈ libraryRules) :
     RuleApplication libraryDefinition (ruleInstance rule) rule.premises
@@ -378,23 +368,10 @@ theorem library_application_shape {instance' : RuleInstance}
     {premises : List Pattern} {conclusion : Pattern}
     (application : RuleApplication libraryDefinition instance' premises conclusion) :
     (premises = [A] ∧ conclusion = C) ∨ (premises = [] ∧ conclusion = A) := by
-  have executable := instantiateRule?_eq_some_iff_application.mpr application
-  simp only [instantiateRule?] at executable
-  cases lookup : libraryDefinition.1.lookupRule? instance'.ruleId with
-  | none => simp [lookup] at executable
-  | some rule =>
-      simp only [lookup] at executable
-      have member : rule ∈ libraryRules := by
-        have found := List.mem_of_find?_eq_some lookup
-        simpa [libraryDefinition, libraryPresentation] using found
-      simp only [libraryRules, List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl <;>
-        simp [ruleLibAC, ruleLibAxA, groundRule, RuleSchema.sideConditionsHold,
-          instantiateSchemas?, instantiateSchema?, instantiateSchemasAt?,
-          instantiateSchemaAt?, judgment, A, C] at executable <;>
-        obtain ⟨-, rfl, rfl⟩ := executable
-      · exact Or.inl ⟨rfl, rfl⟩
-      · exact Or.inr ⟨rfl, rfl⟩
+  obtain ⟨rule, member, -, rfl, rfl⟩ := ruleApplication_ground_inv (by decide +kernel) application
+  have h : ∀ r ∈ libraryRules, (r.premises = [A] ∧ r.conclusion = C) ∨ (r.premises = [] ∧ r.conclusion = A) := by
+    decide
+  exact h rule member
 
 /-- **The elaborator of the method library.**  The macro rule `A ⊢ C` is
 implemented by the kernel plan `bc(ab(?A))`, and the library axiom by the
@@ -408,10 +385,7 @@ def elaborateLibrary : Interpretation library kernel where
       rw [shapeA.1, shapeA.2]
       exact OpenDerivation.ofClosed dA₁
     else
-      False.elim (by
-        rcases library_application_shape application with shape | shape
-        · exact shapeAC shape
-        · exact shapeA shape)
+      False.elim ((library_application_shape application).elim shapeAC shapeA)
 
 /-- The library plan `lib-ac(?A)`. -/
 def libraryPlan : OpenDerivation libraryDefinition [A] C :=
@@ -431,23 +405,8 @@ def badPresentation : CalculusLanguageDef :=
   CalculusLanguageDef.extend (LanguageDef.empty "proof-plan-bad-library")
     { judgments := [{ head := "PP-G", arity := 0 }], rules := [ruleBogus] }
 
-theorem badPresentation_valid : badPresentation.isValid = true := by
-  unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
-  simp [badPresentation, emptyLanguage_validate, ruleBogus, groundRule, G,
-    judgment, CalculusLanguageDef.judgmentSignatureValid,
-    CalculusLanguageDef.judgmentHeads, CalculusLanguageDef.ruleIds,
-    RuleSchema.isValidIn, CalculusLanguageDef.judgmentSchemaValid,
-    CalculusLanguageDef.lookupJudgment?, fixedConstructorListsValid,
-    RuleSchema.isLocallyValid, RuleSchema.metavariableNames,
-    RuleSchema.occurrences, RuleSchema.patterns,
-    patternMetavariableOccurrencesAt, patternsMetavariableOccurrencesAt,
-    patternHasNoCollectionRest, patternsHaveNoCollectionRest,
-    Pattern.zipHead, Pattern.mapHead, Pattern.evalHead,
-    Pattern.isWellScoped, Pattern.isWellScopedAt,
-    Pattern.isWellScopedListAt, Pattern.hasCanonicalBinderMetadata,
-    Pattern.hasCanonicalBinderMetadataList,
-    CalculusLanguageDef.conversionDeclarationValid]
-  decide
+theorem badPresentation_valid : badPresentation.isValid = true :=
+  isValid_of_validate_nil (emptyLanguage_validate "proof-plan-bad-library") (by decide +kernel)
 
 def badDefinition : ValidatedCalculusLanguageDef :=
   ⟨badPresentation, badPresentation_valid⟩
@@ -456,11 +415,8 @@ def badDefinition : ValidatedCalculusLanguageDef :=
 abbrev badLibrary : Object := ⟨badDefinition⟩
 
 theorem badApp : RuleApplication badDefinition (ruleInstance ruleBogus) [] G :=
-  instantiateRule?_eq_some_iff_application.mp (by
-    simp [instantiateRule?, badDefinition, badPresentation, ruleBogus, groundRule,
-      ruleInstance, CalculusLanguageDef.lookupRule?, argumentsValidAt,
-      RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
-      instantiateSchemasAt?, instantiateSchemaAt?, judgment, G])
+  instantiateRule?_eq_some_iff_application.mp
+    (instantiateRule?_ground (rule := ruleBogus) (by decide +kernel) (by decide +kernel))
 
 /-- **An unsound method schema admits no elaboration.**  Any interpretation of
 `⊢ G` into the kernel would be a kernel derivation of the false judgment
@@ -511,26 +467,8 @@ private theorem sameDiff_validate : sameDiffPresentation.toLanguageDef.validate 
     simp [sameDiffPresentation, sameDiffLanguage, bitConstructor,
       LanguageDef.typeNames, TermParam.typeExpr, TypeDecl.plain]
 
-theorem sameDiffPresentation_valid : sameDiffPresentation.isValid = true := by
-  unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
-  rw [sameDiff_validate]
-  simp [sameDiffPresentation, sameDiffLanguage, bitConstructor, sameDiffRules,
-    sameTT, sameFF, diffTF, diffFT, groundRule, same, diff, bit,
-    TypeDecl.plain, CalculusLanguageDef.judgmentSignatureValid,
-    CalculusLanguageDef.judgmentHeads, CalculusLanguageDef.ruleIds,
-    RuleSchema.isValidIn, CalculusLanguageDef.judgmentSchemaValid,
-    CalculusLanguageDef.lookupJudgment?, fixedConstructorListsValid,
-    fixedConstructorsValid, languageHasConstructorArity,
-    RuleSchema.isLocallyValid, RuleSchema.metavariableNames,
-    RuleSchema.occurrences, RuleSchema.patterns,
-    patternMetavariableOccurrencesAt, patternsMetavariableOccurrencesAt,
-    patternHasNoCollectionRest, patternsHaveNoCollectionRest,
-    Pattern.zipHead, Pattern.mapHead, Pattern.evalHead,
-    Pattern.isWellScoped, Pattern.isWellScopedAt,
-    Pattern.isWellScopedListAt, Pattern.hasCanonicalBinderMetadata,
-    Pattern.hasCanonicalBinderMetadataList,
-    CalculusLanguageDef.conversionDeclarationValid]
-  decide
+theorem sameDiffPresentation_valid : sameDiffPresentation.isValid = true :=
+  isValid_of_validate_nil sameDiff_validate (by decide +kernel)
 
 def sameDiffDefinition : ValidatedCalculusLanguageDef :=
   ⟨sameDiffPresentation, sameDiffPresentation_valid⟩
@@ -541,13 +479,9 @@ abbrev sameDiff : Object := ⟨sameDiffDefinition⟩
 theorem instantiate_sameDiff {rule : RuleSchema} (member : rule ∈ sameDiffRules) :
     instantiateRule? sameDiffDefinition (ruleInstance rule) =
       some (rule.premises, rule.conclusion) := by
-  simp only [sameDiffRules, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl | rfl <;>
-    simp [instantiateRule?, sameDiffDefinition, sameDiffPresentation, sameDiffRules,
-      sameTT, sameFF, diffTF, diffFT, groundRule, ruleInstance,
-      CalculusLanguageDef.lookupRule?, argumentsValidAt,
-      RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
-      instantiateSchemasAt?, instantiateSchemaAt?, same, diff, bit]
+  have hall : ∀ r ∈ sameDiffRules, sameDiffDefinition.1.lookupRule? r.id = some r ∧ IsGroundRule r = true := by
+    decide +kernel
+  exact instantiateRule?_ground (hall rule member).1 (hall rule member).2
 
 theorem sameDiffApp {rule : RuleSchema} (member : rule ∈ sameDiffRules) :
     RuleApplication sameDiffDefinition (ruleInstance rule) rule.premises
@@ -562,22 +496,9 @@ theorem sameDiff_application_shape {instance' : RuleInstance}
     {premises : List Pattern} {conclusion : Pattern}
     (application : RuleApplication sameDiffDefinition instance' premises conclusion) :
     premises = [] ∧ conclusion ∈ sameDiffTrue := by
-  have executable := instantiateRule?_eq_some_iff_application.mpr application
-  simp only [instantiateRule?] at executable
-  cases lookup : sameDiffDefinition.1.lookupRule? instance'.ruleId with
-  | none => simp [lookup] at executable
-  | some rule =>
-      simp only [lookup] at executable
-      have member : rule ∈ sameDiffRules := by
-        have found := List.mem_of_find?_eq_some lookup
-        simpa [sameDiffDefinition, sameDiffPresentation] using found
-      simp only [sameDiffRules, List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl | rfl | rfl <;>
-        simp [sameTT, sameFF, diffTF, diffFT, groundRule,
-          RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
-          instantiateSchemasAt?, instantiateSchemaAt?, same, diff, bit] at executable <;>
-        obtain ⟨-, rfl, rfl⟩ := executable <;>
-        simp [sameDiffTrue, same, diff, bit]
+  obtain ⟨rule, member, -, rfl, rfl⟩ := ruleApplication_ground_inv (by decide +kernel) application
+  have h : ∀ r ∈ sameDiffRules, r.premises = [] ∧ r.conclusion ∈ sameDiffTrue := by decide
+  exact h rule member
 
 /-- Every derivable judgment of the two-bit calculus is one of the four. -/
 theorem sameDiff_derivation_mem {goal : Pattern}
@@ -623,31 +544,8 @@ theorem sameDiff_instance_of_application {instance' : RuleInstance}
     {premises : List Pattern} {conclusion : Pattern}
     (application : RuleApplication sameDiffDefinition instance' premises conclusion) :
     ∃ rule ∈ sameDiffRules, instance' = ruleInstance rule ∧ conclusion = rule.conclusion := by
-  have executable := instantiateRule?_eq_some_iff_application.mpr application
-  simp only [instantiateRule?] at executable
-  cases lookup : sameDiffDefinition.1.lookupRule? instance'.ruleId with
-  | none => simp [lookup] at executable
-  | some rule =>
-      simp only [lookup] at executable
-      have found := List.find?_some lookup
-      have sameId : rule.id = instance'.ruleId := of_decide_eq_true found
-      have member : rule ∈ sameDiffRules := by
-        have inList := List.mem_of_find?_eq_some lookup
-        simpa [sameDiffDefinition, sameDiffPresentation] using inList
-      refine ⟨rule, member, ?_⟩
-      simp only [sameDiffRules, List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases instance' with ⟨ruleId, arguments⟩
-      simp only at sameId
-      subst sameId
-      rcases member with rfl | rfl | rfl | rfl <;>
-        simp [sameTT, sameFF, diffTF, diffFT, groundRule,
-          RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
-          instantiateSchemasAt?, instantiateSchemaAt?, same, diff, bit] at executable <;>
-        (cases arguments with
-          | nil =>
-              obtain ⟨-, -, rfl⟩ := executable
-              exact ⟨rfl, rfl⟩
-          | cons _ _ => simp [argumentsValidAt] at executable)
+  obtain ⟨rule, member, hinst, -, hconc⟩ := ruleApplication_ground_inv (by decide +kernel) application
+  exact ⟨rule, member, hinst, hconc⟩
 
 /-- **Derivations of the two-bit calculus are unique.** -/
 theorem sameDiff_derivation_unique {goal : Pattern}
@@ -658,22 +556,13 @@ theorem sameDiff_derivation_unique {goal : Pattern}
       | byRule instance₂ application₂ children₂ =>
           obtain ⟨noPremises₁, -⟩ := sameDiff_application_shape application₁
           obtain ⟨noPremises₂, -⟩ := sameDiff_application_shape application₂
-          subst noPremises₁
-          subst noPremises₂
-          cases children₁
-          cases children₂
-          obtain ⟨rule₁, member₁, rfl, conclusion₁⟩ :=
-            sameDiff_instance_of_application application₁
-          obtain ⟨rule₂, member₂, rfl, conclusion₂⟩ :=
-            sameDiff_instance_of_application application₂
-          have sameRule : rule₁ = rule₂ := by
-            rw [conclusion₁] at conclusion₂
-            simp only [sameDiffRules, List.mem_cons, List.not_mem_nil, or_false] at member₁ member₂
-            rcases member₁ with rfl | rfl | rfl | rfl <;>
-              rcases member₂ with rfl | rfl | rfl | rfl <;>
-              first
-                | rfl
-                | simp [sameTT, sameFF, diffTF, diffFT, groundRule, same, diff, bit] at conclusion₂
+          subst noPremises₁; subst noPremises₂
+          cases children₁; cases children₂
+          obtain ⟨rule₁, member₁, rfl, conclusion₁⟩ := sameDiff_instance_of_application application₁
+          obtain ⟨rule₂, member₂, rfl, conclusion₂⟩ := sameDiff_instance_of_application application₂
+          have inj : ∀ r₁ ∈ sameDiffRules, ∀ r₂ ∈ sameDiffRules,
+              r₁.conclusion = r₂.conclusion → r₁ = r₂ := by decide
+          have sameRule := inj rule₁ member₁ rule₂ member₂ (conclusion₁.symm.trans conclusion₂)
           subst sameRule
           rfl
 

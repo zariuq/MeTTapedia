@@ -104,13 +104,13 @@ mutual
       (valid : StepValid environment source redex witness result) :
       StepValid environment target redex (witness.mapRules translation.indices) result := by
     cases valid with
-    | @rule _ index rule initial final witnesses found matched premises =>
+    | @rule _ _ index rule initial final witnesses found matched premises reduced =>
       have ordinary : initial ∈ matchPattern rule.left redex := by
         simpa only [matchPatternForRule_eq_syntactic] using matched
       exact .rule (translation.selected redex inside index rule found initial ordinary)
         (by simpa only [matchPatternForRule_eq_syntactic] using ordinary)
         (premisesValid_mapRules translation environment _ _ _ _
-          (translation.children redex inside index rule found initial ordinary) premises)
+          (translation.children redex inside index rule found initial ordinary) premises) reduced
   termination_by sizeOf witness
   decreasing_by
     all_goals subst_vars

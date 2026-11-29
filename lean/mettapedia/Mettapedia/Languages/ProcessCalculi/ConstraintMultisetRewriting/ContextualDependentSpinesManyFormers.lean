@@ -220,6 +220,16 @@ theorem Piece.typed_under {n : Nat} {Γ : Ctx Head n} (formed : CtxFormed S.R Γ
   obtain ⟨w', hw', tPi'⟩ := pi_formed formed isD (Typed.isType typed.2 formedD)
   exact ⟨.lamIntro tPi hw typed.1, .lamIntro tPi' hw' typed.2⟩
 
+omit [∀ head, Decidable (S.R.isUniverse head)] in
+theorem Piece.map_under_typed {n : Nat} {Γ : Ctx Head n}
+    (formed : CtxFormed S.R Γ) {D : Tm Head n} (isD : IsType S.R Γ D)
+    {pieces : List (Piece Head (n + 1))}
+    (typed : ∀ piece ∈ pieces, piece.Typed S.R (.snoc Γ D)) :
+    ∀ piece ∈ pieces.map (Piece.under D), piece.Typed S.R Γ := by
+  intro piece member
+  obtain ⟨original, inside, rfl⟩ := List.mem_map.mp member
+  exact Piece.typed_under formed isD (typed original inside)
+
 include facts algebra in
 /-- **The pieces are typed.** -/
 theorem underParts_typed : ∀ {n : Nat} (annotation left right : Tm Head n) {Γ : Ctx Head n} {pieces : List (Piece Head n)},
@@ -234,9 +244,7 @@ theorem underParts_typed : ∀ {n : Nat} (annotation left right : Tm Head n) {Γ
       obtain ⟨⟨u, hu, tD⟩, _⟩ := IsType.pi_parts (Typed.isType tl formed)
       have below := underParts_typed T l r (formed.snoc ⟨u, hu, tD⟩) computed (Typed.lam_inv facts tl formed)
         (Typed.lam_inv facts tr formed)
-      intro piece member
-      obtain ⟨original, inside, rfl⟩ := List.mem_map.mp member
-      exact Piece.typed_under formed ⟨u, hu, tD⟩ (below original inside)
+      exact Piece.map_under_typed formed ⟨u, hu, tD⟩ below
   | _, .sigma A B, left, right, Γ, pieces, formed, found, tl, tr => by
       obtain ⟨a, b, a', b', rfl, rfl, rfl⟩ := underParts_sigma_cases found
       obtain ⟨ta, tb⟩ := Typed.pair_inv facts tl formed
@@ -265,6 +273,40 @@ theorem Piece.holds_under {n : Nat} {Γ : Ctx Head n} (formed : CtxFormed S.R Γ
     exact ⟨types, lam_equal_inv facts formed terms⟩
   · rintro ⟨types, terms⟩
     exact ⟨⟨isD.refl, types⟩, .lamCong tPi hw terms⟩
+
+omit [∀ head, Decidable (S.R.isUniverse head)] in
+/-- The all-pieces observer transports across one binder with the domain and
+the typing of every piece fixed. -/
+theorem Piece.map_under_holds_iff (facts : FormFacts S.R S.roles)
+    {n : Nat} {Γ : Ctx Head n} (formed : CtxFormed S.R Γ) {D : Tm Head n}
+    (isD : IsType S.R Γ D) {pieces : List (Piece Head (n + 1))}
+    (typed : ∀ piece ∈ pieces, piece.Typed S.R (.snoc Γ D)) :
+    (∀ piece ∈ pieces.map (Piece.under D), piece.Holds S.R Γ) ↔
+      ∀ piece ∈ pieces, piece.Holds S.R (.snoc Γ D) := by
+  constructor
+  · intro held piece member
+    exact (Piece.holds_under facts formed isD (typed piece member)).1
+      (held _ (List.mem_map.mpr ⟨piece, member, rfl⟩))
+  · intro held piece member
+    obtain ⟨original, inside, rfl⟩ := List.mem_map.mp member
+    exact (Piece.holds_under facts formed isD (typed original inside)).2 (held original inside)
+
+omit [∀ head, Decidable (S.R.isUniverse head)] in
+/-- Lift an exact body decomposition through one common abstraction. -/
+theorem equal_lambdas_iff_pieces_under (facts : FormFacts S.R S.roles)
+    {n : Nat} {Γ : Ctx Head n} (formed : CtxFormed S.R Γ) {D : Tm Head n}
+    (isD : IsType S.R Γ D) {T left right : Tm Head (n + 1)}
+    (typedLeft : Typed S.R Γ (.lam left) (.pi D T))
+    {pieces : List (Piece Head (n + 1))}
+    (typed : ∀ piece ∈ pieces, piece.Typed S.R (.snoc Γ D))
+    (below : Equal S.R (.snoc Γ D) left right T ↔
+      ∀ piece ∈ pieces, piece.Holds S.R (.snoc Γ D)) :
+    Equal S.R Γ (.lam left) (.lam right) (.pi D T) ↔
+      ∀ piece ∈ pieces.map (Piece.under D), piece.Holds S.R Γ := by
+  obtain ⟨_, level, functionType⟩ := Typed.isType typedLeft formed
+  exact (Iff.intro (lam_equal_inv facts formed) (.lamCong functionType level)).trans
+    (below.trans (Piece.map_under_holds_iff facts formed isD typed).symm)
+
 
 omit [∀ head, Decidable (S.R.isUniverse head)] in
 include facts roots heads algebra complete in
@@ -331,16 +373,8 @@ theorem underParts_exact : ∀ {n : Nat} (annotation left right : Tm Head n) {Γ
       have tr' := Typed.lam_inv facts tr formed
       have below := underParts_exact T l r formedD computed tl' tr'
       have typed := underParts_typed facts algebra T l r formedD computed tl' tr'
-      obtain ⟨w, hw, tPi⟩ := Typed.isType tl formed
-      constructor
-      · intro same piece member
-        obtain ⟨original, inside, rfl⟩ := List.mem_map.mp member
-        exact (Piece.holds_under facts formed isD (typed original inside)).mpr
-          (below.mp (lam_equal_inv facts formed same) original inside)
-      · intro held
-        exact .lamCong tPi hw (below.mpr fun original inside =>
-          (Piece.holds_under facts formed isD (typed original inside)).mp
-            (held _ (List.mem_map.mpr ⟨original, inside, rfl⟩)))
+      exact ContextualDependentSpinesMany.equal_lambdas_iff_pieces_under
+        facts formed isD tl typed below
   | _, .sigma A B, left, right, Γ, pieces, formed, found, tl, tr => by
       obtain ⟨a, b, a', b', rfl, rfl, rfl⟩ := underParts_sigma_cases found
       obtain ⟨ta, tb⟩ := Typed.pair_inv facts tl formed

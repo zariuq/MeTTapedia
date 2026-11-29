@@ -83,42 +83,13 @@ theorem fine_call_function {atoms : List Atom} (program : IfCallProgram atoms) {
     (Entry.Value.ofAtom c) (Entry.Value.erase_ofAtom c) (marked_ofAtom c) _ _ _ _ _ ?_
   intro R eraseR
   obtain ⟨fr1, rfl⟩ := single_data_result (.grounded (.bool b)) eraseR
-  apply fine_arguments_frame
-  refine fine_argumentBranches_continue ?_ ?_
+  refine fine_arguments_frame_singleton_closed [y, n] ?_ ?_ ?_
+  · simpa [List.forall_mem_cons] using And.intro closedY closedN
   · rintro ⟨stopped, _⟩
     exact (DataAtom.grounded (.bool b)).not_stopped (by simpa using stopped)
-  apply fine_argumentsCons
-  refine fine_deliver_closed closedY ?_
-  apply fine_arguments_frame
-  refine fine_argumentBranches_continue ?_ ?_
-  · rintro ⟨_, different⟩
-    exact different rfl
-  apply fine_argumentsCons
-  refine fine_deliver_closed closedN ?_
-  apply fine_arguments_frame
-  refine fine_argumentBranches_continue ?_ ?_
-  · rintro ⟨_, different⟩
-    exact different rfl
-  apply fine_argumentsNil
-  apply fine_argumentTail
-  apply fine_append
-  apply fine_argumentBranches_nil
-  apply fine_prepend
-  apply fine_argumentTail
-  apply fine_append
-  apply fine_argumentBranches_nil
-  apply fine_prepend
-  apply fine_argumentTail
-  apply fine_append
-  apply fine_argumentBranches_nil
-  apply fine_prepend
-  apply fine_functionAssemble
-  apply fine_append
-  apply fine_functionBranches_nil
-  apply fine_prepend
+  apply fine_functionAssemble_last
   apply cont
-  simp [Completed.functionAssemble, Completed.argumentPrepend, Entry.Value.argumentPacket,
-    Entry.Value.unpackArguments, Entry.Value.ofAtom]
+  simp only [List.map_cons, List.map_nil, assembled_eq]
 
 /-! ## The query of the call value -/
 
@@ -248,9 +219,7 @@ theorem call_fine (notHost : ¬ dispatch.executable (.symbol "if")) (policy : Po
   apply fine_append
   apply fine_calls_nil
   apply fine_prepend
-  apply fine_append
-  apply fine_invocations_nil
-  apply fine_prepend
+  apply fine_append_invocations_last
   refine fine_publish (HENested.clean_of_erase (by simpa using eraseQ) cleanL) ?_
   exact fine_top _ _
 

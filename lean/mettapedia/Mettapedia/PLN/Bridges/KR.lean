@@ -34,7 +34,7 @@ structure PLNKRBridgeProfile (Stamp : Type u) [DecidableEq Stamp] where
       (Stamp := Stamp)
 
 /-- Public profile for the current PLN/KR bridge layer. -/
-noncomputable def plnKRBridgeProfile (Stamp : Type u) [DecidableEq Stamp] :
+theorem plnKRBridgeProfile (Stamp : Type u) [DecidableEq Stamp] :
     PLNKRBridgeProfile Stamp where
   conceptFullInheritanceClosure :=
     Mettapedia.PLN.Bridges.KR.ConceptClosure.CredalConceptFullInheritanceClosureBridge.credalConceptFullInheritanceClosureBridgeProfile

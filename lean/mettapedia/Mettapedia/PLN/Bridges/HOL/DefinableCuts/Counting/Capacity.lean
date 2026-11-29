@@ -248,14 +248,9 @@ noncomputable def predicateCountingCapacityExistsPositiveThresholdCut
           simpa [hScore0] using (not_le.mpr htheta_pos)
         exact hNotGe hGe }
 
-/-- The guarded fractional counting-capacity cut has exactly the formula-level
-credal interval of its representing HOL existence formula.
+section CountingCapacityExistsPositiveThresholdCut
 
-This is the readout that keeps the fractional cut tied to the sealed
-formula-level completeness machinery: the numeric score is new, but the
-interval is still the existing extensional HOL interval for the certified
-threshold formula. -/
-theorem predicateCountingCapacityExistsPositiveThresholdCut_intervalOfConsistent
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (tau : Ty Base)
     (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
@@ -274,7 +269,16 @@ theorem predicateCountingCapacityExistsPositiveThresholdCut_intervalOfConsistent
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- The guarded fractional counting-capacity cut has exactly the formula-level
+credal interval of its representing HOL existence formula.
+
+This is the readout that keeps the fractional cut tied to the sealed
+formula-level completeness machinery: the numeric score is new, but the
+interval is still the existing extensional HOL interval for the certified
+threshold formula. -/
+theorem predicateCountingCapacityExistsPositiveThresholdCut_intervalOfConsistent :
     ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityExistsPositiveThresholdCut
@@ -288,26 +292,7 @@ theorem predicateCountingCapacityExistsPositiveThresholdCut_intervalOfConsistent
 /-- Endpoint tightness for the guarded fractional counting-existence cut:
 lower endpoint `1` is exactly provability of the representing HOL existence
 formula. -/
-theorem predicateCountingCapacityExistsPositiveThresholdCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCard :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 tau) ≤ N)
-    (theta : ℝ) (htheta_pos : 0 < theta)
-    (htheta_le : theta ≤ (1 : ℝ) / (N : ℝ))
-    (hφ0 : ∀ (ρ : Ty Base) (k : Nat), NoConstOccurrence (param ρ k)
-      (predicateExistsFormula (Base := Base) (Const := WithParams Const) tau p))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityExistsPositiveThresholdCut_lower_eq_one_iff_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityExistsPositiveThresholdCut
@@ -321,26 +306,7 @@ theorem predicateCountingCapacityExistsPositiveThresholdCut_lower_eq_one_iff_pro
 /-- Endpoint tightness for the guarded fractional counting-existence cut:
 upper endpoint `0` is exactly provability of the negation of the representing
 HOL existence formula. -/
-theorem predicateCountingCapacityExistsPositiveThresholdCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCard :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 tau) ≤ N)
-    (theta : ℝ) (htheta_pos : 0 < theta)
-    (htheta_le : theta ≤ (1 : ℝ) / (N : ℝ))
-    (hφ0 : ∀ (ρ : Ty Base) (k : Nat), NoConstOccurrence (param ρ k)
-      (predicateExistsFormula (Base := Base) (Const := WithParams Const) tau p))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityExistsPositiveThresholdCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityExistsPositiveThresholdCut
@@ -355,26 +321,7 @@ theorem predicateCountingCapacityExistsPositiveThresholdCut_upper_eq_zero_iff_pr
 /-- Open lower-endpoint tightness for the guarded fractional
 counting-existence cut: lower endpoint `0` is exactly non-provability of the
 representing HOL existence formula. -/
-theorem predicateCountingCapacityExistsPositiveThresholdCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCard :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 tau) ≤ N)
-    (theta : ℝ) (htheta_pos : 0 < theta)
-    (htheta_le : theta ≤ (1 : ℝ) / (N : ℝ))
-    (hφ0 : ∀ (ρ : Ty Base) (k : Nat), NoConstOccurrence (param ρ k)
-      (predicateExistsFormula (Base := Base) (Const := WithParams Const) tau p))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityExistsPositiveThresholdCut_lower_eq_zero_iff_not_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityExistsPositiveThresholdCut
@@ -388,26 +335,7 @@ theorem predicateCountingCapacityExistsPositiveThresholdCut_lower_eq_zero_iff_no
 /-- Open upper-endpoint tightness for the guarded fractional
 counting-existence cut: upper endpoint `1` is exactly non-provability of the
 negation of the representing HOL existence formula. -/
-theorem predicateCountingCapacityExistsPositiveThresholdCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCard :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 tau) ≤ N)
-    (theta : ℝ) (htheta_pos : 0 < theta)
-    (htheta_le : theta ≤ (1 : ℝ) / (N : ℝ))
-    (hφ0 : ∀ (ρ : Ty Base) (k : Nat), NoConstOccurrence (param ρ k)
-      (predicateExistsFormula (Base := Base) (Const := WithParams Const) tau p))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityExistsPositiveThresholdCut_upper_eq_one_iff_not_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityExistsPositiveThresholdCut
@@ -422,26 +350,7 @@ theorem predicateCountingCapacityExistsPositiveThresholdCut_upper_eq_one_iff_not
 /-- Width-zero tightness for the guarded fractional counting-existence cut:
 the certified fractional-counting interval collapses exactly when the theory
 decides the representing HOL existence formula. -/
-theorem predicateCountingCapacityExistsPositiveThresholdCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCard :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 tau) ≤ N)
-    (theta : ℝ) (htheta_pos : 0 < theta)
-    (htheta_le : theta ≤ (1 : ℝ) / (N : ℝ))
-    (hφ0 : ∀ (ρ : Ty Base) (k : Nat), NoConstOccurrence (param ρ k)
-      (predicateExistsFormula (Base := Base) (Const := WithParams Const) tau p))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityExistsPositiveThresholdCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityExistsPositiveThresholdCut
@@ -454,6 +363,8 @@ theorem predicateCountingCapacityExistsPositiveThresholdCut_width_eq_zero_iff_de
         (.not (predicateExistsFormula
           (Base := Base) (Const := WithParams Const) tau p)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end CountingCapacityExistsPositiveThresholdCut
 
 /-- Exact-denominator counting-capacity cut for the concrete HOL formula
 `∃ x, p x`.
@@ -515,9 +426,9 @@ noncomputable def predicateCountingCapacityExistsExactThresholdCut
                 (Base := Base) (Const := WithParams Const) M.1 tau p)
               1 N hNpos (hCardEq M)).1 hGe) }
 
-/-- The concrete exact-denominator existential counting cut reads out through
-the existing HOL interval for `∃ x, p x`. -/
-theorem predicateCountingCapacityExistsExactThresholdCut_intervalOfConsistent
+section CountingCapacityExistsExactThresholdCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (tau : Ty Base)
     (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
@@ -530,7 +441,11 @@ theorem predicateCountingCapacityExistsExactThresholdCut_intervalOfConsistent
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- The concrete exact-denominator existential counting cut reads out through
+the existing HOL interval for `∃ x, p x`. -/
+theorem predicateCountingCapacityExistsExactThresholdCut_intervalOfConsistent :
     ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityExistsExactThresholdCut
@@ -544,20 +459,7 @@ theorem predicateCountingCapacityExistsExactThresholdCut_intervalOfConsistent
 
 /-- Endpoint tightness for the concrete exact-denominator existential counting
 cut: lower endpoint `1` is exactly provability of `∃ x, p x`. -/
-theorem predicateCountingCapacityExistsExactThresholdCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityExistsExactThresholdCut_lower_eq_one_iff_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityExistsExactThresholdCut
@@ -571,20 +473,7 @@ theorem predicateCountingCapacityExistsExactThresholdCut_lower_eq_one_iff_provab
 
 /-- Endpoint tightness for the concrete exact-denominator existential counting
 cut: upper endpoint `0` is exactly provability of `¬ ∃ x, p x`. -/
-theorem predicateCountingCapacityExistsExactThresholdCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityExistsExactThresholdCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityExistsExactThresholdCut
@@ -599,20 +488,7 @@ theorem predicateCountingCapacityExistsExactThresholdCut_upper_eq_zero_iff_prova
 /-- Open lower-endpoint tightness for the concrete exact-denominator
 existential counting cut: lower endpoint `0` is exactly non-provability of
 `∃ x, p x`. -/
-theorem predicateCountingCapacityExistsExactThresholdCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityExistsExactThresholdCut_lower_eq_zero_iff_not_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityExistsExactThresholdCut
@@ -627,20 +503,7 @@ theorem predicateCountingCapacityExistsExactThresholdCut_lower_eq_zero_iff_not_p
 /-- Open upper-endpoint tightness for the concrete exact-denominator
 existential counting cut: upper endpoint `1` is exactly non-provability of
 `¬ ∃ x, p x`. -/
-theorem predicateCountingCapacityExistsExactThresholdCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityExistsExactThresholdCut_upper_eq_one_iff_not_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityExistsExactThresholdCut
@@ -655,20 +518,7 @@ theorem predicateCountingCapacityExistsExactThresholdCut_upper_eq_one_iff_not_pr
 /-- Width-zero tightness for the concrete exact-denominator existential
 counting cut: the interval collapses exactly when the theory decides
 `∃ x, p x`. -/
-theorem predicateCountingCapacityExistsExactThresholdCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityExistsExactThresholdCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityExistsExactThresholdCut
@@ -682,6 +532,8 @@ theorem predicateCountingCapacityExistsExactThresholdCut_width_eq_zero_iff_decid
         (.not (predicateExistsFormula
           (Base := Base) (Const := WithParams Const) tau p)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end CountingCapacityExistsExactThresholdCut
 
 /-- Exact rational counting-capacity cut from a cardinality-threshold
 calibration formula.
@@ -729,9 +581,9 @@ noncomputable def predicateCountingCapacityCardinalityThresholdCut
           (predicateExtension (Base := Base) (Const := WithParams Const) M.1 tau p)
           k N hNpos (hCardEq M)).symm }
 
-/-- The calibrated cardinality-threshold counting cut reads out through the
-existing HOL interval for its supplied representing formula. -/
-theorem predicateCountingCapacityCardinalityThresholdCut_intervalOfConsistent
+section CountingCapacityCardinalityThresholdCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (tau : Ty Base)
     (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
@@ -747,7 +599,11 @@ theorem predicateCountingCapacityCardinalityThresholdCut_intervalOfConsistent
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- The calibrated cardinality-threshold counting cut reads out through the
+existing HOL interval for its supplied representing formula. -/
+theorem predicateCountingCapacityCardinalityThresholdCut_intervalOfConsistent :
     ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityCardinalityThresholdCut
@@ -760,23 +616,7 @@ theorem predicateCountingCapacityCardinalityThresholdCut_intervalOfConsistent
 /-- Endpoint tightness for exact-denominator lower-cardinality counting cuts:
 lower endpoint `1` is exactly provability of the supplied cardinality formula.
 -/
-theorem predicateCountingCapacityCardinalityThresholdCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (k N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) tau p χ
-      (fun count => k ≤ count))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityCardinalityThresholdCut_lower_eq_one_iff_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityCardinalityThresholdCut
@@ -789,23 +629,7 @@ theorem predicateCountingCapacityCardinalityThresholdCut_lower_eq_one_iff_provab
 /-- Endpoint tightness for exact-denominator lower-cardinality counting cuts:
 upper endpoint `0` is exactly provability of the negation of the supplied
 cardinality formula. -/
-theorem predicateCountingCapacityCardinalityThresholdCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (k N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) tau p χ
-      (fun count => k ≤ count))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityCardinalityThresholdCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityCardinalityThresholdCut
@@ -818,23 +642,7 @@ theorem predicateCountingCapacityCardinalityThresholdCut_upper_eq_zero_iff_prova
 /-- Open lower-endpoint tightness for exact-denominator lower-cardinality
 counting cuts: lower endpoint `0` is exactly non-provability of the supplied
 cardinality formula. -/
-theorem predicateCountingCapacityCardinalityThresholdCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (k N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) tau p χ
-      (fun count => k ≤ count))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityCardinalityThresholdCut_lower_eq_zero_iff_not_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityCardinalityThresholdCut
@@ -847,23 +655,7 @@ theorem predicateCountingCapacityCardinalityThresholdCut_lower_eq_zero_iff_not_p
 /-- Open upper-endpoint tightness for exact-denominator lower-cardinality
 counting cuts: upper endpoint `1` is exactly non-provability of the negation of
 the supplied cardinality formula. -/
-theorem predicateCountingCapacityCardinalityThresholdCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (k N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) tau p χ
-      (fun count => k ≤ count))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityCardinalityThresholdCut_upper_eq_one_iff_not_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityCardinalityThresholdCut
@@ -876,23 +668,7 @@ theorem predicateCountingCapacityCardinalityThresholdCut_upper_eq_one_iff_not_pr
 /-- Width-zero tightness for exact-denominator lower-cardinality counting cuts:
 the certified interval collapses exactly when the theory decides the supplied
 cardinality formula. -/
-theorem predicateCountingCapacityCardinalityThresholdCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (k N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) tau p χ
-      (fun count => k ≤ count))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityCardinalityThresholdCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityCardinalityThresholdCut
@@ -902,6 +678,8 @@ theorem predicateCountingCapacityCardinalityThresholdCut_width_eq_zero_iff_decid
       ClosedTheorySet.Provable (Const := WithParams Const) T χ ∨
         ClosedTheorySet.Provable (Const := WithParams Const) T (.not χ) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end CountingCapacityCardinalityThresholdCut
 
 /-- Uniform exact-denominator counting-capacity cut for the concrete base-type
 HOL formula "at least `k` distinct witnesses satisfy `p`".
@@ -1035,9 +813,9 @@ noncomputable def predicateCountingCapacityAtLeastTwoBaseCut
         models_predicateAtLeastTwoBaseFormula_iff_two_le_ncard_extension
           (Base := Base) (Const := WithParams Const) M.1 b p)
 
-/-- The concrete base-type "at least two" counting cut reads out through the
-existing HOL interval for its representing formula. -/
-theorem predicateCountingCapacityAtLeastTwoBaseCut_intervalOfConsistent
+section CountingCapacityAtLeastTwoBaseCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (b : Base)
     (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
@@ -1058,7 +836,11 @@ theorem predicateCountingCapacityAtLeastTwoBaseCut_intervalOfConsistent
     (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- The concrete base-type "at least two" counting cut reads out through the
+existing HOL interval for its representing formula. -/
+theorem predicateCountingCapacityAtLeastTwoBaseCut_intervalOfConsistent :
     ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityAtLeastTwoBaseCut
@@ -1073,28 +855,7 @@ theorem predicateCountingCapacityAtLeastTwoBaseCut_intervalOfConsistent
 /-- Endpoint tightness for the concrete base-type "at least two" counting cut:
 lower endpoint `1` is exactly provability of the constructed HOL cardinality
 formula. -/
-theorem predicateCountingCapacityAtLeastTwoBaseCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityAtLeastTwoBaseCut_lower_eq_one_iff_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityAtLeastTwoBaseCut
@@ -1109,28 +870,7 @@ theorem predicateCountingCapacityAtLeastTwoBaseCut_lower_eq_one_iff_provable
 /-- Endpoint tightness for the concrete base-type "at least two" counting cut:
 upper endpoint `0` is exactly provability of the negation of the constructed
 HOL cardinality formula. -/
-theorem predicateCountingCapacityAtLeastTwoBaseCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityAtLeastTwoBaseCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityAtLeastTwoBaseCut
@@ -1145,28 +885,7 @@ theorem predicateCountingCapacityAtLeastTwoBaseCut_upper_eq_zero_iff_provable_no
 /-- Open lower-endpoint tightness for the concrete base-type "at least two"
 counting cut: lower endpoint `0` is exactly non-provability of the constructed
 HOL cardinality formula. -/
-theorem predicateCountingCapacityAtLeastTwoBaseCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityAtLeastTwoBaseCut_lower_eq_zero_iff_not_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityAtLeastTwoBaseCut
@@ -1181,28 +900,7 @@ theorem predicateCountingCapacityAtLeastTwoBaseCut_lower_eq_zero_iff_not_provabl
 /-- Open upper-endpoint tightness for the concrete base-type "at least two"
 counting cut: upper endpoint `1` is exactly non-provability of the negation of
 the constructed HOL cardinality formula. -/
-theorem predicateCountingCapacityAtLeastTwoBaseCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityAtLeastTwoBaseCut_upper_eq_one_iff_not_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityAtLeastTwoBaseCut
@@ -1217,28 +915,7 @@ theorem predicateCountingCapacityAtLeastTwoBaseCut_upper_eq_one_iff_not_provable
 /-- Width-zero tightness for the concrete base-type "at least two" counting
 cut: the interval collapses exactly when the theory decides the constructed
 HOL cardinality formula. -/
-theorem predicateCountingCapacityAtLeastTwoBaseCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityAtLeastTwoBaseCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityAtLeastTwoBaseCut
@@ -1252,6 +929,8 @@ theorem predicateCountingCapacityAtLeastTwoBaseCut_width_eq_zero_iff_decides
         (.not (predicateAtLeastTwoBaseFormula
           (Base := Base) (Const := WithParams Const) b p)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end CountingCapacityAtLeastTwoBaseCut
 
 /-- Exact-denominator counting-capacity cut for the concrete base-type HOL
 formula "at least three distinct witnesses satisfy `p`".
@@ -1291,9 +970,9 @@ noncomputable def predicateCountingCapacityAtLeastThreeBaseCut
         models_predicateAtLeastThreeBaseFormula_iff_three_le_ncard_extension
           (Base := Base) (Const := WithParams Const) M.1 b p)
 
-/-- The concrete base-type "at least three" counting cut reads out through the
-existing HOL interval for its representing formula. -/
-theorem predicateCountingCapacityAtLeastThreeBaseCut_intervalOfConsistent
+section CountingCapacityAtLeastThreeBaseCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (b : Base)
     (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
@@ -1314,7 +993,11 @@ theorem predicateCountingCapacityAtLeastThreeBaseCut_intervalOfConsistent
     (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- The concrete base-type "at least three" counting cut reads out through the
+existing HOL interval for its representing formula. -/
+theorem predicateCountingCapacityAtLeastThreeBaseCut_intervalOfConsistent :
     ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityAtLeastThreeBaseCut
@@ -1329,28 +1012,7 @@ theorem predicateCountingCapacityAtLeastThreeBaseCut_intervalOfConsistent
 /-- Endpoint tightness for the concrete base-type "at least three" counting
 cut: lower endpoint `1` is exactly provability of the constructed HOL
 cardinality formula. -/
-theorem predicateCountingCapacityAtLeastThreeBaseCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityAtLeastThreeBaseCut_lower_eq_one_iff_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityAtLeastThreeBaseCut
@@ -1365,28 +1027,7 @@ theorem predicateCountingCapacityAtLeastThreeBaseCut_lower_eq_one_iff_provable
 /-- Endpoint tightness for the concrete base-type "at least three" counting
 cut: upper endpoint `0` is exactly provability of the negation of the
 constructed HOL cardinality formula. -/
-theorem predicateCountingCapacityAtLeastThreeBaseCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityAtLeastThreeBaseCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityAtLeastThreeBaseCut
@@ -1401,28 +1042,7 @@ theorem predicateCountingCapacityAtLeastThreeBaseCut_upper_eq_zero_iff_provable_
 /-- Open lower-endpoint tightness for the concrete base-type "at least three"
 counting cut: lower endpoint `0` is exactly non-provability of the constructed
 HOL cardinality formula. -/
-theorem predicateCountingCapacityAtLeastThreeBaseCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityAtLeastThreeBaseCut_lower_eq_zero_iff_not_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityAtLeastThreeBaseCut
@@ -1437,28 +1057,7 @@ theorem predicateCountingCapacityAtLeastThreeBaseCut_lower_eq_zero_iff_not_prova
 /-- Open upper-endpoint tightness for the concrete base-type "at least three"
 counting cut: upper endpoint `1` is exactly non-provability of the negation of
 the constructed HOL cardinality formula. -/
-theorem predicateCountingCapacityAtLeastThreeBaseCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityAtLeastThreeBaseCut_upper_eq_one_iff_not_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityAtLeastThreeBaseCut
@@ -1473,28 +1072,7 @@ theorem predicateCountingCapacityAtLeastThreeBaseCut_upper_eq_one_iff_not_provab
 /-- Width-zero tightness for the concrete base-type "at least three" counting
 cut: the interval collapses exactly when the theory decides the constructed
 HOL cardinality formula. -/
-theorem predicateCountingCapacityAtLeastThreeBaseCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (b : Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) (.base b))
-    (hp0 : ParameterFree p)
-    (hObj : ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-      Fintype (PredicateObject
-        (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (hMeasurable :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        MeasurableSpace (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)))
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq :
-      ∀ M : ExtensionalTheoryModel (Base := Base) (Const := Const) T,
-        Fintype.card (PredicateObject
-          (Base := Base) (Const := WithParams Const) M.1 (.base b)) = N)
-    (enum : Nat → Body Const)
-    (henum : ∀ bdy : Body Const, ∃ n, enum n = bdy)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityAtLeastThreeBaseCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityAtLeastThreeBaseCut
@@ -1508,6 +1086,8 @@ theorem predicateCountingCapacityAtLeastThreeBaseCut_width_eq_zero_iff_decides
         (.not (predicateAtLeastThreeBaseFormula
           (Base := Base) (Const := WithParams Const) b p)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end CountingCapacityAtLeastThreeBaseCut
 
 /-- Exact rational complement-counting cut from an upper-cardinality calibration
 formula.
@@ -1557,9 +1137,9 @@ noncomputable def predicateCountingCapacityComplementCardinalityThresholdCut
           (predicateExtension (Base := Base) (Const := WithParams Const) M.1 tau p)
           k N hNpos (hCardEq M)).symm }
 
-/-- The calibrated complement-cardinality threshold cut reads out through the
-existing HOL interval for its supplied upper-cardinality formula. -/
-theorem predicateCountingCapacityComplementCardinalityThresholdCut_intervalOfConsistent
+section CountingCapacityComplementCardinalityThresholdCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (tau : Ty Base)
     (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
@@ -1575,7 +1155,11 @@ theorem predicateCountingCapacityComplementCardinalityThresholdCut_intervalOfCon
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- The calibrated complement-cardinality threshold cut reads out through the
+existing HOL interval for its supplied upper-cardinality formula. -/
+theorem predicateCountingCapacityComplementCardinalityThresholdCut_intervalOfConsistent :
     ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityComplementCardinalityThresholdCut
@@ -1588,23 +1172,7 @@ theorem predicateCountingCapacityComplementCardinalityThresholdCut_intervalOfCon
 /-- Endpoint tightness for exact-denominator complement-cardinality counting
 cuts: lower endpoint `1` is exactly provability of the supplied
 upper-cardinality formula. -/
-theorem predicateCountingCapacityComplementCardinalityThresholdCut_lower_eq_one_iff_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (k N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) tau p χ
-      (fun count => count + k ≤ N))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityComplementCardinalityThresholdCut_lower_eq_one_iff_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityComplementCardinalityThresholdCut
@@ -1617,23 +1185,7 @@ theorem predicateCountingCapacityComplementCardinalityThresholdCut_lower_eq_one_
 /-- Endpoint tightness for exact-denominator complement-cardinality counting
 cuts: upper endpoint `0` is exactly provability of the negation of the supplied
 upper-cardinality formula. -/
-theorem predicateCountingCapacityComplementCardinalityThresholdCut_upper_eq_zero_iff_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (k N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) tau p χ
-      (fun count => count + k ≤ N))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityComplementCardinalityThresholdCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityComplementCardinalityThresholdCut
@@ -1646,23 +1198,7 @@ theorem predicateCountingCapacityComplementCardinalityThresholdCut_upper_eq_zero
 /-- Open lower-endpoint tightness for exact-denominator complement-cardinality
 counting cuts: lower endpoint `0` is exactly non-provability of the supplied
 upper-cardinality formula. -/
-theorem predicateCountingCapacityComplementCardinalityThresholdCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (k N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) tau p χ
-      (fun count => count + k ≤ N))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityComplementCardinalityThresholdCut_lower_eq_zero_iff_not_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityComplementCardinalityThresholdCut
@@ -1675,23 +1211,7 @@ theorem predicateCountingCapacityComplementCardinalityThresholdCut_lower_eq_zero
 /-- Open upper-endpoint tightness for exact-denominator complement-cardinality
 counting cuts: upper endpoint `1` is exactly non-provability of the negation of
 the supplied upper-cardinality formula. -/
-theorem predicateCountingCapacityComplementCardinalityThresholdCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (k N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) tau p χ
-      (fun count => count + k ≤ N))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityComplementCardinalityThresholdCut_upper_eq_one_iff_not_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityComplementCardinalityThresholdCut
@@ -1704,23 +1224,7 @@ theorem predicateCountingCapacityComplementCardinalityThresholdCut_upper_eq_one_
 /-- Width-zero tightness for exact-denominator complement-cardinality counting
 cuts: the certified interval collapses exactly when the theory decides the
 supplied upper-cardinality formula. -/
-theorem predicateCountingCapacityComplementCardinalityThresholdCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (χ : ClosedFormula (WithParams Const))
-    (hχ0 : ParameterFree χ)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (k N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (hχRep : RepresentsPredicateCardinality (T := T) tau p χ
-      (fun count => count + k ≤ N))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityComplementCardinalityThresholdCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityComplementCardinalityThresholdCut
@@ -1730,6 +1234,8 @@ theorem predicateCountingCapacityComplementCardinalityThresholdCut_width_eq_zero
       ClosedTheorySet.Provable (Const := WithParams Const) T χ ∨
         ClosedTheorySet.Provable (Const := WithParams Const) T (.not χ) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end CountingCapacityComplementCardinalityThresholdCut
 
 /-- Exact-denominator complement counting-capacity cut for the concrete HOL
 formula `∃ x, ¬ p x`.
@@ -1817,9 +1323,9 @@ theorem predicateCountingCapacityExistsNotComplementCut_lower_eq_one_iff_provabl
           (Base := Base) (Const := WithParams Const) tau p) := by
   exact ExtensionalDefinableCut.lower_eq_one_iff_provable _ enum henum hCons hT0 hEM
 
-/-- Endpoint tightness for the concrete non-witness complement cut: upper
-endpoint `0` is exactly provability of `¬ ∃ x, ¬ p x`. -/
-theorem predicateCountingCapacityExistsNotComplementCut_upper_eq_zero_iff_provable_not
+section CountingCapacityExistsNotComplementCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (tau : Ty Base)
     (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
@@ -1832,7 +1338,11 @@ theorem predicateCountingCapacityExistsNotComplementCut_upper_eq_zero_iff_provab
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- Endpoint tightness for the concrete non-witness complement cut: upper
+endpoint `0` is exactly provability of `¬ ∃ x, ¬ p x`. -/
+theorem predicateCountingCapacityExistsNotComplementCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityExistsNotComplementCut
@@ -1846,20 +1356,7 @@ theorem predicateCountingCapacityExistsNotComplementCut_upper_eq_zero_iff_provab
 
 /-- Open lower-endpoint tightness for the concrete non-witness complement
 cut: lower endpoint `0` is exactly non-provability of `∃ x, ¬ p x`. -/
-theorem predicateCountingCapacityExistsNotComplementCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityExistsNotComplementCut_lower_eq_zero_iff_not_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityExistsNotComplementCut
@@ -1873,20 +1370,7 @@ theorem predicateCountingCapacityExistsNotComplementCut_lower_eq_zero_iff_not_pr
 
 /-- Open upper-endpoint tightness for the concrete non-witness complement
 cut: upper endpoint `1` is exactly non-provability of `¬ ∃ x, ¬ p x`. -/
-theorem predicateCountingCapacityExistsNotComplementCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityExistsNotComplementCut_upper_eq_one_iff_not_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityExistsNotComplementCut
@@ -1900,20 +1384,7 @@ theorem predicateCountingCapacityExistsNotComplementCut_upper_eq_one_iff_not_pro
 
 /-- Width-zero tightness for the concrete non-witness complement cut: the
 interval collapses exactly when the theory decides `∃ x, ¬ p x`. -/
-theorem predicateCountingCapacityExistsNotComplementCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (hp0 : ParameterFree p)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityExistsNotComplementCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityExistsNotComplementCut
@@ -1927,6 +1398,8 @@ theorem predicateCountingCapacityExistsNotComplementCut_width_eq_zero_iff_decide
         (.not (predicateExistsNotFormula
           (Base := Base) (Const := WithParams Const) tau p)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
+
+end CountingCapacityExistsNotComplementCut
 
 /-- Exact-denominator finite-frequency band cut for normalized counting
 capacity.
@@ -2077,10 +1550,9 @@ theorem predicateCountingCapacityCardinalityBandCut_lower_eq_one_iff_provable
         (.and χLower χUpper) := by
   exact ExtensionalDefinableCut.lower_eq_one_iff_provable _ enum henum hCons hT0 hEM
 
-/-- Endpoint tightness for exact-denominator finite-frequency bands: upper
-endpoint `0` is exactly provability of the negation of the supplied
-lower/upper cardinality conjunction. -/
-theorem predicateCountingCapacityCardinalityBandCut_upper_eq_zero_iff_provable_not
+section CountingCapacityCardinalityBandCut
+
+variable
     {T : ClosedTheorySet (WithParams Const)}
     (tau : Ty Base)
     (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
@@ -2099,7 +1571,12 @@ theorem predicateCountingCapacityCardinalityBandCut_upper_eq_zero_iff_provable_n
     (henum : ∀ b : Body Const, ∃ n, enum n = b)
     (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
     (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+    (hEM : TheoryProvesExcludedMiddle T)
+
+/-- Endpoint tightness for exact-denominator finite-frequency bands: upper
+endpoint `0` is exactly provability of the negation of the supplied
+lower/upper cardinality conjunction. -/
+theorem predicateCountingCapacityCardinalityBandCut_upper_eq_zero_iff_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityCardinalityBandCut
@@ -2114,26 +1591,7 @@ theorem predicateCountingCapacityCardinalityBandCut_upper_eq_zero_iff_provable_n
 /-- Open lower-endpoint tightness for exact-denominator finite-frequency
 bands: lower endpoint `0` is exactly non-provability of the supplied
 lower/upper cardinality conjunction. -/
-theorem predicateCountingCapacityCardinalityBandCut_lower_eq_zero_iff_not_provable
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (χLower χUpper : ClosedFormula (WithParams Const))
-    (hχLower0 : ParameterFree χLower)
-    (hχUpper0 : ParameterFree χUpper)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (kLower kMissing N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (hχLowerRep : RepresentsPredicateCardinality (T := T) tau p χLower
-      (fun count => kLower ≤ count))
-    (hχUpperRep : RepresentsPredicateCardinality (T := T) tau p χUpper
-      (fun count => count + kMissing ≤ N))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityCardinalityBandCut_lower_eq_zero_iff_not_provable :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityCardinalityBandCut
@@ -2148,26 +1606,7 @@ theorem predicateCountingCapacityCardinalityBandCut_lower_eq_zero_iff_not_provab
 /-- Open upper-endpoint tightness for exact-denominator finite-frequency
 bands: upper endpoint `1` is exactly non-provability of the negation of the
 supplied lower/upper cardinality conjunction. -/
-theorem predicateCountingCapacityCardinalityBandCut_upper_eq_one_iff_not_provable_not
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (χLower χUpper : ClosedFormula (WithParams Const))
-    (hχLower0 : ParameterFree χLower)
-    (hχUpper0 : ParameterFree χUpper)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (kLower kMissing N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (hχLowerRep : RepresentsPredicateCardinality (T := T) tau p χLower
-      (fun count => kLower ≤ count))
-    (hχUpperRep : RepresentsPredicateCardinality (T := T) tau p χUpper
-      (fun count => count + kMissing ≤ N))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityCardinalityBandCut_upper_eq_one_iff_not_provable_not :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityCardinalityBandCut
@@ -2182,26 +1621,7 @@ theorem predicateCountingCapacityCardinalityBandCut_upper_eq_one_iff_not_provabl
 /-- Width-zero tightness for exact-denominator finite-frequency bands: the
 certified band interval collapses exactly when the theory decides the supplied
 lower/upper cardinality conjunction. -/
-theorem predicateCountingCapacityCardinalityBandCut_width_eq_zero_iff_decides
-    {T : ClosedTheorySet (WithParams Const)}
-    (tau : Ty Base)
-    (p : UnaryPredicate (Base := Base) (Const := WithParams Const) tau)
-    (χLower χUpper : ClosedFormula (WithParams Const))
-    (hχLower0 : ParameterFree χLower)
-    (hχUpper0 : ParameterFree χUpper)
-    (hObj : PredicateDomainFintypes T tau)
-    (hMeasurable : PredicateDomainMeasurability T tau)
-    (kLower kMissing N : Nat) (hNpos : 0 < N)
-    (hCardEq : PredicateDomainCardinalityEq T tau hObj N)
-    (hχLowerRep : RepresentsPredicateCardinality (T := T) tau p χLower
-      (fun count => kLower ≤ count))
-    (hχUpperRep : RepresentsPredicateCardinality (T := T) tau p χUpper
-      (fun count => count + kMissing ≤ N))
-    (enum : Nat → Body Const)
-    (henum : ∀ b : Body Const, ∃ n, enum n = b)
-    (hCons : ClosedTheorySet.Consistent (Const := WithParams Const) T)
-    (hT0 : ParameterFreeTheory T)
-    (hEM : TheoryProvesExcludedMiddle T) :
+theorem predicateCountingCapacityCardinalityBandCut_width_eq_zero_iff_decides :
     (ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateCountingCapacityCardinalityBandCut
@@ -2215,5 +1635,7 @@ theorem predicateCountingCapacityCardinalityBandCut_width_eq_zero_iff_decides
           (.not (.and χLower χUpper)) := by
   exact ExtensionalDefinableCut.width_eq_zero_iff_decides _ enum henum hCons hT0 hEM
 
+
+end CountingCapacityCardinalityBandCut
 
 end Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts

@@ -19,12 +19,15 @@ open Mettapedia.Languages.MeTTa.HE (mkErrorMessage)
 open Mettapedia.Languages.MeTTa.HE.Spec.Type
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps
-open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed (Policy Result WorldEnvironment)
+open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed (CallSite CallOffer Frame Policy Result WorldEnvironment)
 open Mettapedia.Languages.MeTTa.HE.RecursiveTasks.Contextual (Continuation Task Control managedContextControl)
 open HEFocused (Focus Leaf Parent NativeRequest)
 
+/-- The local family owns the representation of a suspended offer list in the
+historical profile. It has no transition for that task: only the planned
+profile may execute its offers. -/
 def covered : Task → Bool
-  | .minimal .. => true
+  | .minimal .. | .offers .. => true
   | _ => false
 
 inductive Plan (dispatch : GroundedDispatch) (p : Policy) : Task → Leaf → List Continuation → Prop where
@@ -84,6 +87,20 @@ private theorem unmanaged (task : Task) (noScope : HEContextEntry.Request.recogn
   unfold managedContextControl
   split <;> simp_all [HEContextEntry.Request.recognize]
 
+theorem historical_offer_queue_cannot_move (env : WorldEnvironment Context World) (p : Policy)
+    (site : CallSite) (pending : List (CallOffer Frame)) (world : World) (active : Context)
+    (stack : List Continuation) (parents : List (Parent Context)) (seen : List Result)
+    (target : Focus Context World) :
+    ¬ HEFocused.Move env.arguments env.view env.services env.dispatch env.lookup p
+      ⟨world, active, .work (.offers site pending), stack, parents, seen⟩ target := by
+  intro moved
+  cases moved with
+  | perform edge =>
+      cases edge with
+      | core incoming _ primitive _ =>
+          cases incoming
+          cases primitive
+
 theorem step_iff (env : WorldEnvironment Context World) (p : Policy)
     (task : Task) (supported : covered task = true)
     (noNative : NativeRequest.recognize task = none)
@@ -97,6 +114,8 @@ theorem step_iff (env : WorldEnvironment Context World) (p : Policy)
   constructor
   · intro moved
     cases task <;> simp only [covered, Bool.false_eq_true] at supported
+    case offers =>
+      exact (historical_offer_queue_cannot_move env p _ _ world active stack parents seen target moved).elim
     case minimal live scope caller value activation =>
       cases moved with
       | perform edge =>

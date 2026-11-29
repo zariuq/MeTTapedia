@@ -1,0 +1,2 @@
+exact Lean_Decidable_isFalse_typed Lean_False_Prop 0
+  (Lean_refute_0 Lean_False_Prop Lean_False_Prop_prop (Lean_False_Prop_false 0)).

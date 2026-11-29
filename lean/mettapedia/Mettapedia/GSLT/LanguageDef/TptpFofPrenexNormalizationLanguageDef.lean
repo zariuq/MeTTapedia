@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
 import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
 import Mettapedia.GSLT.LanguageDef.RewriteValidationNameTraversal
 import Mettapedia.GSLT.LanguageDef.TptpFofNnfShiftLanguageDef
@@ -132,9 +133,10 @@ def formEx (body : Pattern) : Pattern :=
 
 /-! ## Operation constructors -/
 
-def connectiveAnd : Pattern := a "tptp-fof-prenex-normalize:and"
-def connectiveOr : Pattern := a "tptp-fof-prenex-normalize:or"
-
+declare_base_sort_operators connectiveTerms (a, ctor) [
+  connectiveAnd "tptp-fof-prenex-normalize:and" "TptpFofPrenexNormalize:Connective" [],
+  connectiveOr "tptp-fof-prenex-normalize:or" "TptpFofPrenexNormalize:Connective" []
+]
 def matrixShiftRequest (cutoff source : Pattern) : Pattern :=
   a "tptp-fof-prenex-normalize:matrix-shift-request" [cutoff, source]
 def matrixShiftResult (cutoff source target : Pattern) : Pattern :=
@@ -471,13 +473,6 @@ def prenexRewrites : List RewriteRule := [
 
 def authoredRewrites : List RewriteRule :=
   matrixShiftRewrites ++ formShiftRewrites ++ combineRewrites ++ prenexRewrites
-
-def connectiveTerms : List GrammarRule := [
-  ctor "tptp-fof-prenex-normalize:and"
-    "TptpFofPrenexNormalize:Connective" [],
-  ctor "tptp-fof-prenex-normalize:or"
-    "TptpFofPrenexNormalize:Connective" []
-]
 
 def operationTerms : List GrammarRule := [
   ctor "tptp-fof-prenex-normalize:matrix-shift-request"

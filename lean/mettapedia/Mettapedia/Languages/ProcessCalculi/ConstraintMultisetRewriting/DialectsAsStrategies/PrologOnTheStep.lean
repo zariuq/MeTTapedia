@@ -3,7 +3,7 @@ import Mettapedia.Languages.Prolog.Eval
 import Mettapedia.Logic.LP.SLD
 
 /-!
-# ISO Prolog as a core step plus a strategy
+# Prolog resolution as a core step plus a strategy
 
 **The core.** One SLD resolution step is one firing of the step: it takes the selected goal, reads a
 clause renamed apart, tells the unifier, and makes the body goals. That is already proved in the tree
@@ -24,7 +24,7 @@ order. Prolog's strategy is the depth-first policy over it (`Search.Policy.dfs`)
   nothing (resolution is complete for every selection rule); the clause order searched depth-first
   is what loses the answer.
 
-## Control constructs, on the tree's evaluator (`Languages/Prolog/Eval.lean`)
+## Control constructs in the pattern evaluator (`Languages/Prolog/Eval.lean`)
 
 * **The factorization** (`eval_factors`): on the control-free goals (no cut, `once`, if-then-else,
   `\+` or `findall`), `PrologEval` is exactly the depth-first handler (`Handled` with append) over
@@ -37,9 +37,10 @@ order. Prolog's strategy is the depth-first policy over it (`Search.Policy.dfs`)
   the atomic goals are answered by one oracle, with no effects threaded between branches. A pruning
   handler, or a search that never returns from an infinite branch, can change the answers
   (`Controls.cut_changes_answers`, `Controls.depth_first_incomplete`).
-* **Cut is a scoped commit** (`cut_commits`, `cut_commits_iff`): `(!, G ; H)` has exactly the
+* **The pattern evaluator's cut signal** (`cut_commits`, `cut_commits_iff`): `(!, G ; H)` has exactly the
   answers of `G`, whether `G` ends normally or throws a cut of its own, and `H` is never explored.
-  Its scope is the nearest choice point (`Controls.cut_scoped`). Controls:
+  The left disjunct absorbs the signal (`Controls.cut_scoped`). Typed Prolog uses its predicate
+  or meta-call delimiter across disjunctions (`Logic.LP.RuntimeScopedCommit`). Controls:
   `Controls.cut_changes_answers` and `Controls.cut_sees_order`: with the cut `(!, fail ; true)` has
   no answer, without it one, and with its branches swapped one.
 * **`\+` is absence of a derivation** (`Controls.negation_not_monotone`): the inner goal gaining an
@@ -319,7 +320,7 @@ theorem handler_independence {oracle : EvalOracle} {combine combine' : List PEnv
       exact ⟨_, .disj handled1 handled2,
         ((shuffles' first' second').trans (perm1.append perm2)).trans (shuffles first second).symm⟩
 
-/-! ## Cut: a scoped commit -/
+/-! ## Cut signals in the pattern evaluator -/
 
 /-- **Cut commits**: when `G` has the answers `envs`, so does `(!, G ; H)`, and `H` is never
 explored. Both ways: `cut_commits_iff`. -/
@@ -741,8 +742,8 @@ theorem cut_sees_order (oracle : EvalOracle) (env : PEnv) :
       exact .fail_eval env
   exact PrologEval.disj_g2_cut _ _ env [env] [] (.succeed_eval env) inner
 
-/-- **Control: the scope of a cut is its choice point.** In `((!, fail ; true) ; true)` the inner
-choice point absorbs the cut and the outer alternative still answers. -/
+/-- The pattern evaluator absorbs the cut in the inner left disjunct.
+Consequently the outer alternative of `((!, fail ; true) ; true)` answers. -/
 theorem cut_scoped (oracle : EvalOracle) (env : PEnv) :
     PrologEval oracle (.disj (.disj (.conj .cut .fail) .succeed) .succeed) env (.normal [env]) := by
   have inner : PrologEval oracle (.conj .cut .fail) env (.cutThrown []) :=

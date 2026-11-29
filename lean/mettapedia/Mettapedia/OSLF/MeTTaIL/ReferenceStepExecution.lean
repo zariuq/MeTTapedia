@@ -40,7 +40,7 @@ variable (relEnv : RelationEnv) (language : LanguageDef)
 /-! ## The executor -/
 
 /-- Evaluate a premise with a given recursive stepper, listing the witnesses and the bindings they
-produce. -/
+produce. A quantified body is evaluated at its binding sites (`bodySites`). -/
 def premiseAtUsing (recursive : Pattern → List (Witness × Pattern)) (sites : Pattern) :
     Bindings → Premise → List (Witness × Bindings)
   | bindings, .forAll collection parameter body =>
@@ -48,7 +48,8 @@ def premiseAtUsing (recursive : Pattern → List (Witness × Pattern)) (sites : 
       | some (.collection _ elements none) =>
           (elements.foldr
             (fun element rest =>
-              (premiseAtUsing recursive sites (bindParameter bindings parameter element) body).flatMap
+              (premiseAtUsing recursive (bodySites sites collection parameter)
+                (bindParameter bindings parameter element) body).flatMap
                 fun entry => rest.map (entry.1 :: ·))
             [[]]).map fun bodies => (.forAll bodies, bindings)
       | _ => []
@@ -82,9 +83,8 @@ def stepsAt : ℕ → Pattern → List (Witness × Pattern)
         | none => []
         | some rule =>
             (matchPatternForRule language rule source).flatMap fun initial =>
-              (premisesAtUsing relEnv language (stepsAt fuel) (captureSites rule) initial rule.premises).map
-                fun entry =>
-                  (.rule index initial entry.1, applyBindingsScoped (captureSites rule) entry.2 0 rule.right)
+              (premisesAtUsing relEnv language (stepsAt fuel) (captureSites rule) initial rule.premises).filterMap
+                fun entry => (ruleReduct? rule entry.2).map fun target => (.rule index initial entry.1, target)
 
 /-! ## One witness per element -/
 
@@ -189,10 +189,11 @@ theorem stepValid_of_mem_stepsAt : ∀ {fuel : ℕ} {source target : Pattern} {w
     split at rest
     · simp at rest
     · rename_i rule found
-      simp only [List.mem_flatMap, List.mem_map, Prod.mk.injEq] at rest
-      obtain ⟨initial, matched, ⟨witnesses, final⟩, premisesMember, rfl, rfl⟩ := rest
+      simp only [List.mem_flatMap, List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq] at rest
+      obtain ⟨initial, matched, ⟨witnesses, final⟩, premisesMember, reduct, reduced, rfl, rfl⟩ := rest
       exact .rule found matched
         (premisesValid_of_mem_premisesAtUsing relEnv language (stepValid_of_mem_stepsAt (fuel := fuel)) premisesMember)
+        reduced
 
 /-! ## Completeness -/
 
@@ -291,7 +292,7 @@ theorem mem_stepsAt_of_stepValid : ∀ {fuel : ℕ} {source target : Pattern} {w
       (witness, target) ∈ stepsAt relEnv language fuel source
   | fuel, source, target, witness, valid, bounded => by
     cases valid with
-    | @rule _ index rule initial final witnesses found matched premises =>
+    | @rule _ _ index rule initial final witnesses found matched premises reduced =>
       simp only [Witness.depth] at bounded
       obtain ⟨smaller, rfl⟩ : ∃ smaller, fuel = smaller + 1 := ⟨fuel - 1, by omega⟩
       have premisesBounded : ∀ witness ∈ witnesses, witness.depth ≤ smaller :=
@@ -302,10 +303,10 @@ theorem mem_stepsAt_of_stepValid : ∀ {fuel : ℕ} {source target : Pattern} {w
         cases found
       simp only [stepsAt, List.mem_flatMap, List.mem_range]
       refine ⟨index, indexBound, ?_⟩
-      simp only [found, List.mem_flatMap, List.mem_map, Prod.mk.injEq]
+      simp only [found, List.mem_flatMap, List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq]
       exact ⟨initial, matched, (witnesses, final),
         mem_premisesAtUsing_of_premisesValid relEnv language
-          (fun valid bounded => mem_stepsAt_of_stepValid valid bounded) premises premisesBounded, rfl, rfl⟩
+          (fun valid bounded => mem_stepsAt_of_stepValid valid bounded) premises premisesBounded, _, reduced, rfl, rfl⟩
 
 /-- **The reference relation is the union of the executor's layers.** -/
 theorem step_iff_exists_mem_stepsAt {source target : Pattern} :
@@ -329,7 +330,8 @@ def premiseEnoughUsing (check : Pattern → Bool) (sites : Pattern) : Bindings �
   | bindings, .forAll collection parameter body =>
       match bindings.lookup collection with
       | some (.collection _ elements none) =>
-          elements.all fun element => premiseEnoughUsing check sites (bindParameter bindings parameter element) body
+          elements.all fun element =>
+            premiseEnoughUsing check (bodySites sites collection parameter) (bindParameter bindings parameter element) body
       | _ => true
   | bindings, premise =>
       if isBase premise = true then true
@@ -449,13 +451,13 @@ theorem depth_le_of_enough : ∀ {fuel : ℕ} {source target : Pattern} {witness
     enough relEnv language fuel source = true → StepValid relEnv language source witness target → witness.depth ≤ fuel
   | 0, source, target, witness, checked, valid => by
     cases valid with
-    | @rule _ index rule initial final witnesses found matched premises =>
+    | @rule _ _ index rule initial final witnesses found matched premises =>
       simp only [enough, List.all_eq_true, List.isEmpty_iff] at checked
       rw [checked rule (List.mem_of_getElem? found)] at matched
       cases matched
   | fuel + 1, source, target, witness, checked, valid => by
     cases valid with
-    | @rule _ index rule initial final witnesses found matched premises =>
+    | @rule _ _ index rule initial final witnesses found matched premises =>
       simp only [enough, List.all_eq_true] at checked
       have premisesBound := depth_le_of_premisesEnough
         (fun valid bounded => mem_stepsAt_of_stepValid relEnv language valid bounded)

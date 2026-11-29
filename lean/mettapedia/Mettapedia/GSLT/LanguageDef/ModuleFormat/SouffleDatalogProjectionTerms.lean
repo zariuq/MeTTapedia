@@ -53,7 +53,7 @@ theorem anonymous_instantiated (sites : Pattern) :
 
 theorem variable_step (environment : Engine.RelationEnv) (identifier : Pattern) :
     ReferenceStep.Step environment language (call (variableSource identifier)) (variableResult identifier) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨34,variableRule,variable_at,variableBindings identifier,?_,variableBindings identifier,?_,
     variable_instantiated _ _⟩
   · rw [variable_match]
@@ -63,7 +63,7 @@ theorem variable_step (environment : Engine.RelationEnv) (identifier : Pattern) 
 
 theorem anonymous_step (environment : Engine.RelationEnv) :
     ReferenceStep.Step environment language (call anonymous) anonymousResult := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨35,anonymousRule,anonymous_at,[],?_,[],?_,anonymous_instantiated _⟩
   · rw [anonymous_match]
     exact List.mem_singleton_self _

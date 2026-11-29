@@ -3,9 +3,19 @@ import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonical.Recursive
 /-!
 # Parameter-support tower for canonical truth bridges
 
-Support predicates and structural lemmas for the open, level-open, body-closed,
-and parameter-extended truth bridges used by the supported canonical packaging
-layer.
+Preorder-parametric support predicates and structural induction lemmas for the
+open, level-open, body-closed, and parameter-extended canonical truth bridges.
+
+## Literature context
+
+Stratified parameter-support invariants track which witness parameters may enter
+at each Kripke world in Beth–Kripke–Fitting completeness constructions
+(Kripke 1965, *Semantical Analysis of Intuitionistic Logic I*;
+Fitting 1969, *Intuitionistic Logic, Model Theory and Forcing*;
+Troelstra & van Dalen 1988, *Constructivism in Mathematics*, Vol. I, Ch. 2.5).
+Parameterizing `RelOpenTruthSupport` and `RelOpenSupportedAbove` over an
+accessibility relation `R` unifies the `Le` and `LevelLe` monotonicity,
+contravariant restriction, and structural truth-bridge induction theorems.
 -/
 
 namespace Mettapedia.Logic.HOL
@@ -22,2625 +32,1379 @@ namespace SupportedCanonicalFrame
 
 open ClosedTheorySet
 
+private abbrev World (Const : Ty Base → Type v) :=
+  ClosedTheorySet.SupportedPresentedIntuitionisticWorld Const
+
+private abbrev singleEnv {σ : Ty Base} (t : ClosedTerm (WithParams Const) σ) :
+    ClosedEnv (Base := Base) (Const := WithParams Const) [σ] :=
+  ClosedEnv.extend (Base := Base) (Const := WithParams Const)
+    (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t
+
+/-! ## Preorder-parametric support predicates -/
+
+/-- Preorder-parametric support obligations for the open truth bridge induction.
+Atomic, boolean negative, implication, and universal cases need no local support
+data; local disjunction and existential clauses require support after every
+environmental closing at every `R`-successor world. -/
+def RelOpenTruthSupport (R : World Const → World Const → Prop) (W : World Const) :
+    {Γ : Ctx Base} → Formula (WithParams Const) Γ → Prop
+  | _, .var _ => True
+  | _, .const _ => True
+  | _, .app _ _ => True
+  | _, .top => True
+  | _, .bot => True
+  | _, .and φ ψ => RelOpenTruthSupport R W φ ∧ RelOpenTruthSupport R W ψ
+  | _, .or φ ψ =>
+      RelOpenTruthSupport R W φ ∧ RelOpenTruthSupport R W ψ ∧
+        ∀ V : World Const, R W V →
+          ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
+            SupportedAt V (subst ρ (.or φ ψ))
+  | _, .imp φ ψ => RelOpenTruthSupport R W φ ∧ RelOpenTruthSupport R W ψ
+  | _, .not φ => RelOpenTruthSupport R W φ
+  | _, .eq _ _ => True
+  | _, .all φ => RelOpenTruthSupport R W φ
+  | _, .ex φ =>
+      RelOpenTruthSupport R W φ ∧
+        ∀ V : World Const, R W V →
+          ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
+            SupportedAt V (subst ρ (.ex φ))
+termination_by _Γ φ => sizeOf φ
+
+/-- Preorder-parametric open support above a world. -/
+def RelOpenSupportedAbove (R : World Const → World Const → Prop) (W : World Const)
+    {Γ : Ctx Base} (φ : Formula (WithParams Const) Γ) : Prop :=
+  ∀ V : World Const, R W V →
+    ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ,
+      SupportedAt V (subst ρ φ)
+
+private theorem relOpenTruthSupport_imp {R R' : World Const → World Const → Prop}
+    (hSub : ∀ {U V}, R' U V → R U V) {W : World Const} :
+    {Γ : Ctx Base} → (φ : Formula (WithParams Const) Γ) →
+      RelOpenTruthSupport R W φ → RelOpenTruthSupport R' W φ
+  | _, .var _, _ | _, .const _, _ | _, .app _ _, _ | _, .top, _ | _, .bot, _ | _, .eq _ _, _ => by
+      simp [RelOpenTruthSupport]
+  | _, .and φ ψ, h | _, .imp φ ψ, h => by
+      rw [RelOpenTruthSupport] at h ⊢
+      exact ⟨relOpenTruthSupport_imp hSub φ h.1, relOpenTruthSupport_imp hSub ψ h.2⟩
+  | _, .not φ, h | _, .all φ, h => by
+      rw [RelOpenTruthSupport] at h ⊢
+      exact relOpenTruthSupport_imp hSub φ h
+  | _, .or φ ψ, h => by
+      rw [RelOpenTruthSupport] at h ⊢
+      exact ⟨relOpenTruthSupport_imp hSub φ h.1, relOpenTruthSupport_imp hSub ψ h.2.1,
+        fun V hWV ρ => h.2.2 V (hSub hWV) ρ⟩
+  | _, .ex φ, h => by
+      rw [RelOpenTruthSupport] at h ⊢
+      exact ⟨relOpenTruthSupport_imp hSub φ h.1, fun V hWV ρ => h.2 V (hSub hWV) ρ⟩
+termination_by _Γ φ _ => sizeOf φ
+
+private theorem relOpenTruthSupport_mono (R : World Const → World Const → Prop)
+    (hRTrans : ∀ {U V Z}, R U V → R V Z → R U Z) {W V : World Const} (hWV : R W V) :
+    {Γ : Ctx Base} → (φ : Formula (WithParams Const) Γ) →
+      RelOpenTruthSupport R W φ → RelOpenTruthSupport R V φ
+  | _, .var _, _ | _, .const _, _ | _, .app _ _, _ | _, .top, _ | _, .bot, _ | _, .eq _ _, _ => by
+      simp [RelOpenTruthSupport]
+  | _, .and φ ψ, h | _, .imp φ ψ, h => by
+      rw [RelOpenTruthSupport] at h ⊢
+      exact ⟨relOpenTruthSupport_mono R hRTrans hWV φ h.1,
+        relOpenTruthSupport_mono R hRTrans hWV ψ h.2⟩
+  | _, .not φ, h | _, .all φ, h => by
+      rw [RelOpenTruthSupport] at h ⊢
+      exact relOpenTruthSupport_mono R hRTrans hWV φ h
+  | _, .or φ ψ, h => by
+      rw [RelOpenTruthSupport] at h ⊢
+      exact ⟨relOpenTruthSupport_mono R hRTrans hWV φ h.1,
+        relOpenTruthSupport_mono R hRTrans hWV ψ h.2.1,
+        fun U hVU ρ => h.2.2 U (hRTrans hWV hVU) ρ⟩
+  | _, .ex φ, h => by
+      rw [RelOpenTruthSupport] at h ⊢
+      exact ⟨relOpenTruthSupport_mono R hRTrans hWV φ h.1,
+        fun U hVU ρ => h.2 U (hRTrans hWV hVU) ρ⟩
+termination_by _Γ φ _ => sizeOf φ
+
 /-- Support obligations for the open truth bridge induction.  Atomic, boolean
 negative, implication, and universal cases need no local support data; the
 local disjunction and existential clauses require support after every
 environmental closing at every successor world. -/
-def OpenTruthSupport
-    (W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const) :
-    {Γ : Ctx Base} → Formula (WithParams Const) Γ → Prop
-  | _, .var _ => True
-  | _, .const _ => True
-  | _, .app _ _ => True
-  | _, .top => True
-  | _, .bot => True
-  | _, .and φ ψ => OpenTruthSupport W φ ∧ OpenTruthSupport W ψ
-  | _, .or φ ψ =>
-      OpenTruthSupport W φ ∧ OpenTruthSupport W ψ ∧
-        ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-          Le (Base := Base) (Const := Const) W V →
-            ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-              SupportedAt (Base := Base) (Const := Const) V (subst ρ (.or φ ψ))
-  | _, .imp φ ψ => OpenTruthSupport W φ ∧ OpenTruthSupport W ψ
-  | _, .not φ => OpenTruthSupport W φ
-  | _, .eq _ _ => True
-  | _, .all φ => OpenTruthSupport W φ
-  | _, .ex φ =>
-      OpenTruthSupport W φ ∧
-        ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-          Le (Base := Base) (Const := Const) W V →
-            ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-              SupportedAt (Base := Base) (Const := Const) V (subst ρ (.ex φ))
-termination_by _Γ φ => sizeOf φ
+abbrev OpenTruthSupport (W : World Const) {Γ : Ctx Base}
+    (φ : Formula (WithParams Const) Γ) : Prop :=
+  RelOpenTruthSupport (Le (Base := Base) (Const := Const)) W φ
 
 /-- Level-aware support obligations for the level-recursive open truth bridge.
 This is the raw-world version of `OpenTruthSupport`: local disjunction and
 existential support is required only along the level-aware preorder. -/
-def LevelOpenTruthSupport
-    (W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const) :
-    {Γ : Ctx Base} → Formula (WithParams Const) Γ → Prop
-  | _, .var _ => True
-  | _, .const _ => True
-  | _, .app _ _ => True
-  | _, .top => True
-  | _, .bot => True
-  | _, .and φ ψ => LevelOpenTruthSupport W φ ∧ LevelOpenTruthSupport W ψ
-  | _, .or φ ψ =>
-      LevelOpenTruthSupport W φ ∧ LevelOpenTruthSupport W ψ ∧
-        ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-          LevelLe (Base := Base) (Const := Const) W V →
-            ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-              SupportedAt (Base := Base) (Const := Const) V (subst ρ (.or φ ψ))
-  | _, .imp φ ψ => LevelOpenTruthSupport W φ ∧ LevelOpenTruthSupport W ψ
-  | _, .not φ => LevelOpenTruthSupport W φ
-  | _, .eq _ _ => True
-  | _, .all φ => LevelOpenTruthSupport W φ
-  | _, .ex φ =>
-      LevelOpenTruthSupport W φ ∧
-        ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-          LevelLe (Base := Base) (Const := Const) W V →
-            ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-              SupportedAt (Base := Base) (Const := Const) V (subst ρ (.ex φ))
-termination_by _Γ φ => sizeOf φ
+abbrev LevelOpenTruthSupport (W : World Const) {Γ : Ctx Base}
+    (φ : Formula (WithParams Const) Γ) : Prop :=
+  RelOpenTruthSupport (LevelLe (Base := Base) (Const := Const)) W φ
 
 /-- Ordinary support obligations imply the level-aware ones by forgetting the
 level component of accessibility. -/
-theorem levelOpenTruthSupport_of_openTruthSupport
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const} :
-    {Γ : Ctx Base} → (φ : Formula (WithParams Const) Γ) →
-      OpenTruthSupport (Base := Base) (Const := Const) W φ →
-        LevelOpenTruthSupport (Base := Base) (Const := Const) W φ
-  | _, .var _, _ => by simp [LevelOpenTruthSupport]
-  | _, .const _, _ => by simp [LevelOpenTruthSupport]
-  | _, .app _ _, _ => by simp [LevelOpenTruthSupport]
-  | _, .top, _ => by simp [LevelOpenTruthSupport]
-  | _, .bot, _ => by simp [LevelOpenTruthSupport]
-  | _, .and φ ψ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          OpenTruthSupport (Base := Base) (Const := Const) W ψ := by
-        simpa [OpenTruthSupport] using h
-      have hPair : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          LevelOpenTruthSupport (Base := Base) (Const := Const) W ψ :=
-        ⟨levelOpenTruthSupport_of_openTruthSupport φ h'.1,
-          levelOpenTruthSupport_of_openTruthSupport ψ h'.2⟩
-      simpa [LevelOpenTruthSupport] using hPair
-  | _, .or φ ψ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          OpenTruthSupport (Base := Base) (Const := Const) W ψ ∧
-            ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-              Le (Base := Base) (Const := Const) W V →
-                ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-                  SupportedAt (Base := Base) (Const := Const) V (subst ρ (.or φ ψ)) := by
-        simpa [OpenTruthSupport] using h
-      have hPair : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          LevelOpenTruthSupport (Base := Base) (Const := Const) W ψ ∧
-            ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-              LevelLe (Base := Base) (Const := Const) W V →
-                ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-                  SupportedAt (Base := Base) (Const := Const) V (subst ρ (.or φ ψ)) := by
-        refine ⟨levelOpenTruthSupport_of_openTruthSupport φ h'.1,
-          levelOpenTruthSupport_of_openTruthSupport ψ h'.2.1, ?_⟩
-        intro V hWV ρ
-        exact h'.2.2 V hWV.2 ρ
-      simpa [LevelOpenTruthSupport] using hPair
-  | _, .imp φ ψ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          OpenTruthSupport (Base := Base) (Const := Const) W ψ := by
-        simpa [OpenTruthSupport] using h
-      have hPair : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          LevelOpenTruthSupport (Base := Base) (Const := Const) W ψ :=
-        ⟨levelOpenTruthSupport_of_openTruthSupport φ h'.1,
-          levelOpenTruthSupport_of_openTruthSupport ψ h'.2⟩
-      simpa [LevelOpenTruthSupport] using hPair
-  | _, .not φ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ := by
-        simpa [OpenTruthSupport] using h
-      simpa [LevelOpenTruthSupport] using levelOpenTruthSupport_of_openTruthSupport φ h'
-  | _, .eq _ _, _ => by simp [LevelOpenTruthSupport]
-  | _, .all φ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ := by
-        simpa [OpenTruthSupport] using h
-      simpa [LevelOpenTruthSupport] using levelOpenTruthSupport_of_openTruthSupport φ h'
-  | _, .ex φ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-            Le (Base := Base) (Const := Const) W V →
-              ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-                SupportedAt (Base := Base) (Const := Const) V (subst ρ (.ex φ)) := by
-        simpa [OpenTruthSupport] using h
-      have hPair : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-            LevelLe (Base := Base) (Const := Const) W V →
-              ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-                SupportedAt (Base := Base) (Const := Const) V (subst ρ (.ex φ)) := by
-        refine ⟨levelOpenTruthSupport_of_openTruthSupport φ h'.1, ?_⟩
-        intro V hWV ρ
-        exact h'.2 V hWV.2 ρ
-      simpa [LevelOpenTruthSupport] using hPair
-termination_by _Γ φ _ => sizeOf φ
+theorem levelOpenTruthSupport_of_openTruthSupport {W : World Const} {Γ : Ctx Base}
+    (φ : Formula (WithParams Const) Γ) (h : OpenTruthSupport W φ) :
+    LevelOpenTruthSupport W φ :=
+  relOpenTruthSupport_imp (R := Le) (R' := LevelLe) (fun h => h.2) φ h
 
 /-- `LevelOpenTruthSupport` is monotone along level-aware successor worlds. -/
-theorem levelOpenTruthSupport_mono
-    {W V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    (hWV : LevelLe (Base := Base) (Const := Const) W V) :
-    {Γ : Ctx Base} → (φ : Formula (WithParams Const) Γ) →
-      LevelOpenTruthSupport (Base := Base) (Const := Const) W φ →
-        LevelOpenTruthSupport (Base := Base) (Const := Const) V φ
-  | _, .var _, _ => by simp [LevelOpenTruthSupport]
-  | _, .const _, _ => by simp [LevelOpenTruthSupport]
-  | _, .app _ _, _ => by simp [LevelOpenTruthSupport]
-  | _, .top, _ => by simp [LevelOpenTruthSupport]
-  | _, .bot, _ => by simp [LevelOpenTruthSupport]
-  | _, .and φ ψ, h => by
-      have h' : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          LevelOpenTruthSupport (Base := Base) (Const := Const) W ψ := by
-        simpa [LevelOpenTruthSupport] using h
-      have hPair : LevelOpenTruthSupport (Base := Base) (Const := Const) V φ ∧
-          LevelOpenTruthSupport (Base := Base) (Const := Const) V ψ :=
-        ⟨levelOpenTruthSupport_mono hWV φ h'.1,
-          levelOpenTruthSupport_mono hWV ψ h'.2⟩
-      simpa [LevelOpenTruthSupport] using hPair
-  | _, .or φ ψ, h => by
-      have h' : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          LevelOpenTruthSupport (Base := Base) (Const := Const) W ψ ∧
-            ∀ U : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-              LevelLe (Base := Base) (Const := Const) W U →
-                ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-                  SupportedAt (Base := Base) (Const := Const) U (subst ρ (.or φ ψ)) := by
-        simpa [LevelOpenTruthSupport] using h
-      have hPair : LevelOpenTruthSupport (Base := Base) (Const := Const) V φ ∧
-          LevelOpenTruthSupport (Base := Base) (Const := Const) V ψ ∧
-            ∀ U : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-              LevelLe (Base := Base) (Const := Const) V U →
-                ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-                  SupportedAt (Base := Base) (Const := Const) U (subst ρ (.or φ ψ)) := by
-        refine ⟨levelOpenTruthSupport_mono hWV φ h'.1,
-          levelOpenTruthSupport_mono hWV ψ h'.2.1, ?_⟩
-        intro U hVU ρ
-        exact h'.2.2 U (levelLe_trans (Base := Base) (Const := Const) hWV hVU) ρ
-      simpa [LevelOpenTruthSupport] using hPair
-  | _, .imp φ ψ, h => by
-      have h' : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          LevelOpenTruthSupport (Base := Base) (Const := Const) W ψ := by
-        simpa [LevelOpenTruthSupport] using h
-      have hPair : LevelOpenTruthSupport (Base := Base) (Const := Const) V φ ∧
-          LevelOpenTruthSupport (Base := Base) (Const := Const) V ψ :=
-        ⟨levelOpenTruthSupport_mono hWV φ h'.1,
-          levelOpenTruthSupport_mono hWV ψ h'.2⟩
-      simpa [LevelOpenTruthSupport] using hPair
-  | _, .not φ, h => by
-      have h' : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ := by
-        simpa [LevelOpenTruthSupport] using h
-      simpa [LevelOpenTruthSupport] using levelOpenTruthSupport_mono hWV φ h'
-  | _, .eq _ _, _ => by simp [LevelOpenTruthSupport]
-  | _, .all φ, h => by
-      have h' : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ := by
-        simpa [LevelOpenTruthSupport] using h
-      simpa [LevelOpenTruthSupport] using levelOpenTruthSupport_mono hWV φ h'
-  | _, .ex φ, h => by
-      have h' : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          ∀ U : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-            LevelLe (Base := Base) (Const := Const) W U →
-              ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-                SupportedAt (Base := Base) (Const := Const) U (subst ρ (.ex φ)) := by
-        simpa [LevelOpenTruthSupport] using h
-      have hPair : LevelOpenTruthSupport (Base := Base) (Const := Const) V φ ∧
-          ∀ U : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-            LevelLe (Base := Base) (Const := Const) V U →
-              ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-                SupportedAt (Base := Base) (Const := Const) U (subst ρ (.ex φ)) := by
-        refine ⟨levelOpenTruthSupport_mono hWV φ h'.1, ?_⟩
-        intro U hVU ρ
-        exact h'.2 U (levelLe_trans (Base := Base) (Const := Const) hWV hVU) ρ
-      simpa [LevelOpenTruthSupport] using hPair
-termination_by _Γ φ _ => sizeOf φ
+theorem levelOpenTruthSupport_mono {W V : World Const} (hWV : LevelLe W V) {Γ : Ctx Base}
+    (φ : Formula (WithParams Const) Γ) (h : LevelOpenTruthSupport W φ) :
+    LevelOpenTruthSupport V φ :=
+  relOpenTruthSupport_mono (LevelLe (Base := Base) (Const := Const)) levelLe_trans hWV φ h
 
 /-- A formula is supported above a world when every ordinary carrier-extension
 successor supports every closed instance of it.  This is stronger than a
 single `SupportedAt W (subst ρ φ)` fact, and matches the `Le` successors used
 by implication and universal forcing. -/
-def OpenSupportedAbove
-    (W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const)
-    {Γ : Ctx Base} (φ : Formula (WithParams Const) Γ) : Prop :=
-  ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-    Le (Base := Base) (Const := Const) W V →
-      ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ,
-        SupportedAt (Base := Base) (Const := Const) V (subst ρ φ)
+abbrev OpenSupportedAbove (W : World Const) {Γ : Ctx Base}
+    (φ : Formula (WithParams Const) Γ) : Prop :=
+  RelOpenSupportedAbove (Le (Base := Base) (Const := Const)) W φ
 
 /-- Level-aware support above a world.  This is the support invariant supplied
 by the raw level construction; turning it into `OpenSupportedAbove` for the
 ordinary carrier preorder requires an additional theorem that ordinary
 successors preserve or increase levels. -/
-def LevelOpenSupportedAbove
-    (W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const)
-    {Γ : Ctx Base} (φ : Formula (WithParams Const) Γ) : Prop :=
-  ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-    LevelLe (Base := Base) (Const := Const) W V →
-      ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ,
-        SupportedAt (Base := Base) (Const := Const) V (subst ρ φ)
+abbrev LevelOpenSupportedAbove (W : World Const) {Γ : Ctx Base}
+    (φ : Formula (WithParams Const) Γ) : Prop :=
+  RelOpenSupportedAbove (LevelLe (Base := Base) (Const := Const)) W φ
 
 /-- A formula is open-supported at a world when every closed environment
 instance is inside that world's current parameter budget. -/
-def OpenSupportedAt
-    (W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const)
-    {Γ : Ctx Base} (φ : Formula (WithParams Const) Γ) : Prop :=
+def OpenSupportedAt (W : World Const) {Γ : Ctx Base}
+    (φ : Formula (WithParams Const) Γ) : Prop :=
   ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ,
-    SupportedAt (Base := Base) (Const := Const) W (subst ρ φ)
+    SupportedAt W (subst ρ φ)
 
 /-- Parameter-budget support for an open term before closing it by an
 environment. -/
-def TermSupportedAt
-    (W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const)
-    {Γ : Ctx Base} {τ : Ty Base} (t : Term (WithParams Const) Γ τ) : Prop :=
+def TermSupportedAt (W : World Const) {Γ : Ctx Base} {τ : Ty Base}
+    (t : Term (WithParams Const) Γ τ) : Prop :=
   maxParam t ≤ W.level
 
 /-- Renaming variables does not change the parameter constants occurring in a
 term. -/
-theorem maxParam_rename
-    {Γ Δ : Ctx Base} {τ : Ty Base} (ρ : Rename Base Γ Δ)
+theorem maxParam_rename {Γ Δ : Ctx Base} {τ : Ty Base} (ρ : Rename Base Γ Δ)
     (t : Term (WithParams Const) Γ τ) :
-    maxParam (rename (Base := Base) (Const := WithParams Const) ρ t) =
-      maxParam t := by
+    maxParam (rename (Base := Base) (Const := WithParams Const) ρ t) = maxParam t := by
   induction t generalizing Δ with
-  | var v => rfl
-  | const c => rfl
-  | app f t hf ht =>
-      simp [rename, maxParam, hf (ρ := ρ), ht (ρ := ρ)]
-  | lam t ih =>
+  | var _ | const _ | top | bot => rfl
+  | app _ _ h1 h2 | and _ _ h1 h2 | or _ _ h1 h2 | imp _ _ h1 h2 | eq _ _ h1 h2 =>
+      simp [rename, maxParam, h1 (ρ := ρ), h2 (ρ := ρ)]
+  | not _ ih => simp [rename, maxParam, ih (ρ := ρ)]
+  | lam _ ih | all _ ih | ex _ ih =>
       simp [rename, maxParam, ih (ρ := Rename.lift (Base := Base) ρ)]
-  | top => rfl
-  | bot => rfl
-  | and φ ψ hφ hψ =>
-      simp [rename, maxParam, hφ (ρ := ρ), hψ (ρ := ρ)]
-  | or φ ψ hφ hψ =>
-      simp [rename, maxParam, hφ (ρ := ρ), hψ (ρ := ρ)]
-  | imp φ ψ hφ hψ =>
-      simp [rename, maxParam, hφ (ρ := ρ), hψ (ρ := ρ)]
-  | not φ hφ =>
-      simp [rename, maxParam, hφ (ρ := ρ)]
-  | eq s t hs ht =>
-      simp [rename, maxParam, hs (ρ := ρ), ht (ρ := ρ)]
-  | all φ hφ =>
-      simp [rename, maxParam, hφ (ρ := Rename.lift (Base := Base) ρ)]
-  | ex φ hφ =>
-      simp [rename, maxParam, hφ (ρ := Rename.lift (Base := Base) ρ)]
 
-theorem maxParam_weaken
-    {Γ : Ctx Base} {σ τ : Ty Base} (t : Term (WithParams Const) Γ τ) :
-    maxParam (weaken (Base := Base) (Const := WithParams Const) (σ := σ) t) =
-      maxParam t := by
+theorem maxParam_weaken {Γ : Ctx Base} {σ τ : Ty Base} (t : Term (WithParams Const) Γ τ) :
+    maxParam (weaken (Base := Base) (Const := WithParams Const) (σ := σ) t) = maxParam t := by
   simpa [weaken] using
-    (maxParam_rename (Base := Base) (Const := Const)
-      (Rename.weaken (Base := Base) (Γ := Γ) (σ := σ)) t)
+    maxParam_rename (Base := Base) (Const := Const)
+      (Rename.weaken (Base := Base) (Γ := Γ) (σ := σ)) t
 
 /-- A closed environment is supported at a world when every term it assigns to
 a variable stays inside that world's current parameter budget. -/
-def EnvSupportedAt
-    (W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const)
-    {Γ : Ctx Base} (ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ) : Prop :=
-  ∀ {τ : Ty Base} (v : Var Γ τ),
-    TermSupportedAt (Base := Base) (Const := Const) W (ρ v)
+def EnvSupportedAt (W : World Const) {Γ : Ctx Base}
+    (ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ) : Prop :=
+  ∀ {τ : Ty Base} (v : Var Γ τ), TermSupportedAt W (ρ v)
 
 /-- A substitution is supported at a world when every image term stays inside
 that world's current parameter budget.  Unlike `EnvSupportedAt`, this allows
 nonempty codomains and is therefore the form needed under binders. -/
-def SubstSupportedAt
-    (W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const)
-    {Γ Δ : Ctx Base} (σs : Subst (WithParams Const) Γ Δ) : Prop :=
-  ∀ {τ : Ty Base} (v : Var Γ τ),
-    TermSupportedAt (Base := Base) (Const := Const) W (σs v)
+def SubstSupportedAt (W : World Const) {Γ Δ : Ctx Base}
+    (σs : Subst (WithParams Const) Γ Δ) : Prop :=
+  ∀ {τ : Ty Base} (v : Var Γ τ), TermSupportedAt W (σs v)
 
-theorem substSupportedAt_of_envSupportedAt
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ}
-    (hρ : EnvSupportedAt (Base := Base) (Const := Const) W ρ) :
-    SubstSupportedAt (Base := Base) (Const := Const) W ρ := hρ
+theorem substSupportedAt_of_envSupportedAt {W : World Const} {Γ : Ctx Base}
+    {ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ}
+    (hρ : EnvSupportedAt W ρ) : SubstSupportedAt W ρ :=
+  hρ
 
-theorem envSupportedAt_empty
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const} :
-    EnvSupportedAt (Base := Base) (Const := Const) W
-      (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) := by
-  intro τ v
-  cases v
+theorem envSupportedAt_empty {W : World Const} :
+    EnvSupportedAt W (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) :=
+  fun v => nomatch v
 
-theorem envSupportedAt_extend
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {σ : Ty Base}
+theorem envSupportedAt_extend {W : World Const} {Γ : Ctx Base} {σ : Ty Base}
     {ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ}
     {t : ClosedTerm (WithParams Const) σ}
-    (hρ : EnvSupportedAt (Base := Base) (Const := Const) W ρ)
-    (ht : TermSupportedAt (Base := Base) (Const := Const) W t) :
-    EnvSupportedAt (Base := Base) (Const := Const) W
-      (ClosedEnv.extend (Base := Base) (Const := WithParams Const) ρ t) := by
+    (hρ : EnvSupportedAt W ρ) (ht : TermSupportedAt W t) :
+    EnvSupportedAt W (ClosedEnv.extend (Base := Base) (Const := WithParams Const) ρ t) := by
   intro τ v
   cases v with
-  | vz =>
-      simpa [ClosedEnv.extend] using ht
-  | vs v =>
-      simpa [ClosedEnv.extend] using hρ v
+  | vz => simpa [ClosedEnv.extend] using ht
+  | vs v => simpa [ClosedEnv.extend] using hρ v
 
-theorem substSupportedAt_lift
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ Δ : Ctx Base} {σ : Ty Base}
-    {σs : Subst (WithParams Const) Γ Δ}
-    (hσs : SubstSupportedAt (Base := Base) (Const := Const) W σs) :
-    SubstSupportedAt (Base := Base) (Const := Const) W
-      (Subst.lift (Base := Base) (Const := WithParams Const) (σ := σ) σs) := by
+theorem substSupportedAt_lift {W : World Const} {Γ Δ : Ctx Base} {σ : Ty Base}
+    {σs : Subst (WithParams Const) Γ Δ} (hσs : SubstSupportedAt W σs) :
+    SubstSupportedAt W (Subst.lift (Base := Base) (Const := WithParams Const) (σ := σ) σs) := by
   intro τ v
   cases v with
-  | vz =>
-      simp [Subst.lift, TermSupportedAt, maxParam]
-  | vs v =>
-      simpa [Subst.lift, TermSupportedAt, maxParam_rename] using hσs v
+  | vz => simp [Subst.lift, TermSupportedAt, maxParam]
+  | vs v => simpa [Subst.lift, TermSupportedAt, maxParam_rename] using hσs v
 
 /-- Substitution by supported image terms preserves the world's parameter
 budget.  This is the binder-aware support theorem used by quantifier and
 abstraction cases. -/
-theorem termSupportedAt_subst
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ Δ : Ctx Base} {τ : Ty Base}
-    {σs : Subst (WithParams Const) Γ Δ}
-    (hσs : SubstSupportedAt (Base := Base) (Const := Const) W σs)
-    (t : Term (WithParams Const) Γ τ)
-    (ht : TermSupportedAt (Base := Base) (Const := Const) W t) :
-    TermSupportedAt (Base := Base) (Const := Const) W (subst σs t) := by
+theorem termSupportedAt_subst {W : World Const} {Γ Δ : Ctx Base} {τ : Ty Base}
+    {σs : Subst (WithParams Const) Γ Δ} (hσs : SubstSupportedAt W σs)
+    (t : Term (WithParams Const) Γ τ) (ht : TermSupportedAt W t) :
+    TermSupportedAt W (subst σs t) := by
   induction t generalizing Δ with
-  | var v =>
-      simpa [TermSupportedAt, subst] using hσs v
-  | const c =>
-      simpa [TermSupportedAt, subst, maxParam] using ht
-  | app f t hf ht' =>
-      have hBound : maxParam f ≤ W.level ∧ maxParam t ≤ W.level := by
-        exact (Nat.max_le).mp (by simpa [TermSupportedAt, maxParam] using ht)
-      exact (by
-        simpa [TermSupportedAt, subst, maxParam] using
-          (Nat.max_le).mpr
-            ⟨hf hσs hBound.1, ht' hσs hBound.2⟩)
-  | lam body ih =>
-      exact (by
-        simpa [TermSupportedAt, subst, maxParam] using
-          ih (substSupportedAt_lift (Base := Base) (Const := Const) hσs)
-            (by simpa [TermSupportedAt, maxParam] using ht))
-  | top =>
-      simp [TermSupportedAt, subst, maxParam]
-  | bot =>
-      simp [TermSupportedAt, subst, maxParam]
-  | and φ ψ hφ hψ =>
-      have hBound : maxParam φ ≤ W.level ∧ maxParam ψ ≤ W.level := by
-        exact (Nat.max_le).mp (by simpa [TermSupportedAt, maxParam] using ht)
-      exact (by
-        simpa [TermSupportedAt, subst, maxParam] using
-          (Nat.max_le).mpr
-            ⟨hφ hσs hBound.1, hψ hσs hBound.2⟩)
-  | or φ ψ hφ hψ =>
-      have hBound : maxParam φ ≤ W.level ∧ maxParam ψ ≤ W.level := by
-        exact (Nat.max_le).mp (by simpa [TermSupportedAt, maxParam] using ht)
-      exact (by
-        simpa [TermSupportedAt, subst, maxParam] using
-          (Nat.max_le).mpr
-            ⟨hφ hσs hBound.1, hψ hσs hBound.2⟩)
-  | imp φ ψ hφ hψ =>
-      have hBound : maxParam φ ≤ W.level ∧ maxParam ψ ≤ W.level := by
-        exact (Nat.max_le).mp (by simpa [TermSupportedAt, maxParam] using ht)
-      exact (by
-        simpa [TermSupportedAt, subst, maxParam] using
-          (Nat.max_le).mpr
-            ⟨hφ hσs hBound.1, hψ hσs hBound.2⟩)
-  | not φ hφ =>
-      exact (by
-        simpa [TermSupportedAt, subst, maxParam] using
-          hφ hσs (by simpa [TermSupportedAt, maxParam] using ht))
-  | eq s t hs ht' =>
-      have hBound : maxParam s ≤ W.level ∧ maxParam t ≤ W.level := by
-        exact (Nat.max_le).mp (by simpa [TermSupportedAt, maxParam] using ht)
-      exact (by
-        simpa [TermSupportedAt, subst, maxParam] using
-          (Nat.max_le).mpr
-            ⟨hs hσs hBound.1, ht' hσs hBound.2⟩)
-  | all φ hφ =>
-      exact (by
-        simpa [TermSupportedAt, subst, maxParam] using
-          hφ (substSupportedAt_lift (Base := Base) (Const := Const) hσs)
-            (by simpa [TermSupportedAt, maxParam] using ht))
-  | ex φ hφ =>
-      exact (by
-        simpa [TermSupportedAt, subst, maxParam] using
-          hφ (substSupportedAt_lift (Base := Base) (Const := Const) hσs)
-            (by simpa [TermSupportedAt, maxParam] using ht))
+  | var v => simpa [TermSupportedAt, subst] using hσs v
+  | const _ => simpa [TermSupportedAt, subst, maxParam] using ht
+  | top | bot => simp [TermSupportedAt, subst, maxParam]
+  | app _ _ h1 h2 | and _ _ h1 h2 | or _ _ h1 h2 | imp _ _ h1 h2 | eq _ _ h1 h2 =>
+      have hB := Nat.max_le.mp (by simpa [TermSupportedAt, maxParam] using ht)
+      simpa [TermSupportedAt, subst, maxParam] using Nat.max_le.mpr ⟨h1 hσs hB.1, h2 hσs hB.2⟩
+  | not _ ih =>
+      simpa [TermSupportedAt, subst, maxParam] using
+        ih hσs (by simpa [TermSupportedAt, maxParam] using ht)
+  | lam _ ih | all _ ih | ex _ ih =>
+      simpa [TermSupportedAt, subst, maxParam] using
+        ih (substSupportedAt_lift hσs) (by simpa [TermSupportedAt, maxParam] using ht)
 
 /-- Bounded open support: every closing environment whose assigned terms are
 supported at the world closes the term to a supported closed term. -/
-def BoundedTermSupportedAt
-    (W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const)
-    {Γ : Ctx Base} {τ : Ty Base} (t : Term (WithParams Const) Γ τ) : Prop :=
+def BoundedTermSupportedAt (W : World Const) {Γ : Ctx Base} {τ : Ty Base}
+    (t : Term (WithParams Const) Γ τ) : Prop :=
   ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ,
-    EnvSupportedAt (Base := Base) (Const := Const) W ρ →
-      TermSupportedAt (Base := Base) (Const := Const) W (subst ρ t)
+    EnvSupportedAt W ρ → TermSupportedAt W (subst ρ t)
 
 /-- Bounded open support specialized to proposition-valued terms. -/
-abbrev BoundedOpenSupportedAt
-    (W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const)
-    {Γ : Ctx Base} (φ : Formula (WithParams Const) Γ) : Prop :=
-  BoundedTermSupportedAt (Base := Base) (Const := Const) W φ
+abbrev BoundedOpenSupportedAt (W : World Const) {Γ : Ctx Base}
+    (φ : Formula (WithParams Const) Γ) : Prop :=
+  BoundedTermSupportedAt W φ
 
-theorem boundedTermSupportedAt_of_termSupportedAt
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {τ : Ty Base} {t : Term (WithParams Const) Γ τ}
-    (ht : TermSupportedAt (Base := Base) (Const := Const) W t) :
-    BoundedTermSupportedAt (Base := Base) (Const := Const) W t := by
-  intro ρ hρ
-  exact termSupportedAt_subst (Base := Base) (Const := Const)
-    (substSupportedAt_of_envSupportedAt (Base := Base) (Const := Const) hρ) t ht
+theorem boundedTermSupportedAt_of_termSupportedAt {W : World Const} {Γ : Ctx Base} {τ : Ty Base}
+    {t : Term (WithParams Const) Γ τ} (ht : TermSupportedAt W t) :
+    BoundedTermSupportedAt W t :=
+  fun _ hρ => termSupportedAt_subst (substSupportedAt_of_envSupportedAt hρ) t ht
 
-theorem termSupportedAt_subst_of_bounded
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {τ : Ty Base} {t : Term (WithParams Const) Γ τ}
-    (ht : BoundedTermSupportedAt (Base := Base) (Const := Const) W t)
+theorem termSupportedAt_subst_of_bounded {W : World Const} {Γ : Ctx Base} {τ : Ty Base}
+    {t : Term (WithParams Const) Γ τ} (ht : BoundedTermSupportedAt W t)
     {ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ}
-    (hρ : EnvSupportedAt (Base := Base) (Const := Const) W ρ) :
-    TermSupportedAt (Base := Base) (Const := Const) W (subst ρ t) :=
+    (hρ : EnvSupportedAt W ρ) : TermSupportedAt W (subst ρ t) :=
   ht ρ hρ
 
-theorem supportedAt_of_boundedOpenSupportedAt
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ : Formula (WithParams Const) Γ}
-    (hφ : BoundedOpenSupportedAt (Base := Base) (Const := Const) W φ)
+theorem supportedAt_of_boundedOpenSupportedAt {W : World Const} {Γ : Ctx Base}
+    {φ : Formula (WithParams Const) Γ} (hφ : BoundedOpenSupportedAt W φ)
     {ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ}
-    (hρ : EnvSupportedAt (Base := Base) (Const := Const) W ρ) :
-    SupportedAt (Base := Base) (Const := Const) W (subst ρ φ) :=
+    (hρ : EnvSupportedAt W ρ) : SupportedAt W (subst ρ φ) :=
   hφ ρ hρ
 
-theorem supportedAt_instantiate_of_bounded_body
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hφ : BoundedOpenSupportedAt (Base := Base) (Const := Const) W φ)
-    {t : ClosedTerm (WithParams Const) σ}
-    (ht : TermSupportedAt (Base := Base) (Const := Const) W t) :
-    SupportedAt (Base := Base) (Const := Const) W
-      (instantiate (Base := Base) t φ) := by
-  have hρ :
-      EnvSupportedAt (Base := Base) (Const := Const) W
-        (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-          (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) :=
-    envSupportedAt_extend (Base := Base) (Const := Const)
-      envSupportedAt_empty ht
+theorem supportedAt_instantiate_of_bounded_body {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]} (hφ : BoundedOpenSupportedAt W φ)
+    {t : ClosedTerm (WithParams Const) σ} (ht : TermSupportedAt W t) :
+    SupportedAt W (instantiate (Base := Base) t φ) := by
   simpa [ClosedEnv.subst_extend_empty] using
-    supportedAt_of_boundedOpenSupportedAt (Base := Base) (Const := Const)
-      (W := W) (φ := φ) hφ hρ
+    supportedAt_of_boundedOpenSupportedAt hφ (envSupportedAt_extend envSupportedAt_empty ht)
 
-theorem termSupportedAt_mono
-    {W V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {τ : Ty Base} {t : Term (WithParams Const) Γ τ}
-    (hWV : LevelLe (Base := Base) (Const := Const) W V)
-    (ht : TermSupportedAt (Base := Base) (Const := Const) W t) :
-    TermSupportedAt (Base := Base) (Const := Const) V t :=
+theorem termSupportedAt_mono {W V : World Const} {Γ : Ctx Base} {τ : Ty Base}
+    {t : Term (WithParams Const) Γ τ} (hWV : LevelLe W V) (ht : TermSupportedAt W t) :
+    TermSupportedAt V t :=
   Nat.le_trans ht hWV.1
 
-theorem envSupportedAt_mono
-    {W V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ}
-    (hWV : LevelLe (Base := Base) (Const := Const) W V)
-    (hρ : EnvSupportedAt (Base := Base) (Const := Const) W ρ) :
-    EnvSupportedAt (Base := Base) (Const := Const) V ρ := by
-  intro τ v
-  exact termSupportedAt_mono (Base := Base) (Const := Const) hWV (hρ v)
-
-theorem termSupportedAt_subst_of_bounded_mono
-    {W V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {τ : Ty Base} {t : Term (WithParams Const) Γ τ}
-    (hWV : LevelLe (Base := Base) (Const := Const) W V)
-    (ht : BoundedTermSupportedAt (Base := Base) (Const := Const) W t)
+theorem envSupportedAt_mono {W V : World Const} {Γ : Ctx Base}
     {ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ}
-    (hρ : EnvSupportedAt (Base := Base) (Const := Const) W ρ) :
-    TermSupportedAt (Base := Base) (Const := Const) V (subst ρ t) :=
-  termSupportedAt_mono (Base := Base) (Const := Const) hWV
-    (termSupportedAt_subst_of_bounded (Base := Base) (Const := Const) ht hρ)
+    (hWV : LevelLe W V) (hρ : EnvSupportedAt W ρ) : EnvSupportedAt V ρ :=
+  fun v => termSupportedAt_mono hWV (hρ v)
 
-theorem supportedAt_of_boundedOpenSupportedAt_mono
-    {W V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ : Formula (WithParams Const) Γ}
-    (hWV : LevelLe (Base := Base) (Const := Const) W V)
-    (hφ : BoundedOpenSupportedAt (Base := Base) (Const := Const) W φ)
+theorem termSupportedAt_subst_of_bounded_mono {W V : World Const} {Γ : Ctx Base} {τ : Ty Base}
+    {t : Term (WithParams Const) Γ τ} (hWV : LevelLe W V) (ht : BoundedTermSupportedAt W t)
     {ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ}
-    (hρ : EnvSupportedAt (Base := Base) (Const := Const) W ρ) :
-    SupportedAt (Base := Base) (Const := Const) V (subst ρ φ) :=
-  termSupportedAt_subst_of_bounded_mono (Base := Base) (Const := Const)
-    hWV hφ hρ
+    (hρ : EnvSupportedAt W ρ) : TermSupportedAt V (subst ρ t) :=
+  termSupportedAt_mono hWV (ht ρ hρ)
 
-theorem supportedAt_instantiate_of_bounded_body_mono
-    {W V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hWV : LevelLe (Base := Base) (Const := Const) W V)
-    (hφ : BoundedOpenSupportedAt (Base := Base) (Const := Const) W φ)
-    {t : ClosedTerm (WithParams Const) σ}
-    (ht : TermSupportedAt (Base := Base) (Const := Const) W t) :
-    SupportedAt (Base := Base) (Const := Const) V
-      (instantiate (Base := Base) t φ) :=
-  supportedAt_mono (Base := Base) (Const := Const) hWV
-    (supportedAt_instantiate_of_bounded_body (Base := Base) (Const := Const)
-      hφ ht)
+theorem supportedAt_of_boundedOpenSupportedAt_mono {W V : World Const} {Γ : Ctx Base}
+    {φ : Formula (WithParams Const) Γ} (hWV : LevelLe W V) (hφ : BoundedOpenSupportedAt W φ)
+    {ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ}
+    (hρ : EnvSupportedAt W ρ) : SupportedAt V (subst ρ φ) :=
+  termSupportedAt_subst_of_bounded_mono hWV hφ hρ
 
-theorem supportedAt_instantiate_of_termSupportedAt_body_mono
-    {W V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hWV : LevelLe (Base := Base) (Const := Const) W V)
-    (hφ : TermSupportedAt (Base := Base) (Const := Const) W φ)
-    {t : ClosedTerm (WithParams Const) σ}
-    (ht : TermSupportedAt (Base := Base) (Const := Const) W t) :
-    SupportedAt (Base := Base) (Const := Const) V
-      (instantiate (Base := Base) t φ) :=
-  supportedAt_instantiate_of_bounded_body_mono (Base := Base) (Const := Const)
-    hWV
-    (boundedTermSupportedAt_of_termSupportedAt (Base := Base) (Const := Const) hφ)
-    ht
+theorem supportedAt_instantiate_of_bounded_body_mono {W V : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]} (hWV : LevelLe W V) (hφ : BoundedOpenSupportedAt W φ)
+    {t : ClosedTerm (WithParams Const) σ} (ht : TermSupportedAt W t) :
+    SupportedAt V (instantiate (Base := Base) t φ) :=
+  supportedAt_mono hWV (supportedAt_instantiate_of_bounded_body hφ ht)
 
-theorem supportedAt_instantiate_of_supported_all
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hAll : SupportedAt (Base := Base) (Const := Const)
-      W (.all φ : ClosedFormula (WithParams Const)))
-    {t : ClosedTerm (WithParams Const) σ}
-    (ht : TermSupportedAt (Base := Base) (Const := Const) W t) :
-    SupportedAt (Base := Base) (Const := Const) W
-      (instantiate (Base := Base) t φ) :=
-  supportedAt_instantiate_of_termSupportedAt_body_mono
-    (Base := Base) (Const := Const)
-    (levelLe_refl (Base := Base) (Const := Const) W)
-    (supported_all_body (Base := Base) (Const := Const) (W := W) hAll)
-    ht
+theorem supportedAt_instantiate_of_termSupportedAt_body_mono {W V : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]} (hWV : LevelLe W V) (hφ : TermSupportedAt W φ)
+    {t : ClosedTerm (WithParams Const) σ} (ht : TermSupportedAt W t) :
+    SupportedAt V (instantiate (Base := Base) t φ) :=
+  supportedAt_instantiate_of_bounded_body_mono hWV (boundedTermSupportedAt_of_termSupportedAt hφ) ht
 
-theorem supportedAt_instantiate_of_supported_ex
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hEx : SupportedAt (Base := Base) (Const := Const)
-      W (.ex φ : ClosedFormula (WithParams Const)))
-    {t : ClosedTerm (WithParams Const) σ}
-    (ht : TermSupportedAt (Base := Base) (Const := Const) W t) :
-    SupportedAt (Base := Base) (Const := Const) W
-      (instantiate (Base := Base) t φ) :=
-  supportedAt_instantiate_of_termSupportedAt_body_mono
-    (Base := Base) (Const := Const)
-    (levelLe_refl (Base := Base) (Const := Const) W)
-    (supported_ex_body (Base := Base) (Const := Const) (W := W) hEx)
-    ht
+theorem supportedAt_instantiate_of_supported_all {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]}
+    (hAll : SupportedAt W (.all φ : ClosedFormula (WithParams Const)))
+    {t : ClosedTerm (WithParams Const) σ} (ht : TermSupportedAt W t) :
+    SupportedAt W (instantiate (Base := Base) t φ) :=
+  supportedAt_instantiate_of_termSupportedAt_body_mono (levelLe_refl W) (supported_all_body hAll) ht
 
-theorem supportedAt_instantiate_of_supported_all_above
-    {W V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hWV : LevelLe (Base := Base) (Const := Const) W V)
-    (hAll : SupportedAt (Base := Base) (Const := Const)
-      W (.all φ : ClosedFormula (WithParams Const)))
-    {t : ClosedTerm (WithParams Const) σ}
-    (ht : TermSupportedAt (Base := Base) (Const := Const) V t) :
-    SupportedAt (Base := Base) (Const := Const) V
-      (instantiate (Base := Base) t φ) :=
-  supportedAt_instantiate_of_supported_all (Base := Base) (Const := Const)
-    (supportedAt_mono (Base := Base) (Const := Const) hWV hAll) ht
+theorem supportedAt_instantiate_of_supported_ex {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]}
+    (hEx : SupportedAt W (.ex φ : ClosedFormula (WithParams Const)))
+    {t : ClosedTerm (WithParams Const) σ} (ht : TermSupportedAt W t) :
+    SupportedAt W (instantiate (Base := Base) t φ) :=
+  supportedAt_instantiate_of_termSupportedAt_body_mono (levelLe_refl W) (supported_ex_body hEx) ht
 
-theorem supportedAt_instantiate_of_supported_ex_above
-    {W V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hWV : LevelLe (Base := Base) (Const := Const) W V)
-    (hEx : SupportedAt (Base := Base) (Const := Const)
-      W (.ex φ : ClosedFormula (WithParams Const)))
-    {t : ClosedTerm (WithParams Const) σ}
-    (ht : TermSupportedAt (Base := Base) (Const := Const) V t) :
-    SupportedAt (Base := Base) (Const := Const) V
-      (instantiate (Base := Base) t φ) :=
-  supportedAt_instantiate_of_supported_ex (Base := Base) (Const := Const)
-    (supportedAt_mono (Base := Base) (Const := Const) hWV hEx) ht
+theorem supportedAt_instantiate_of_supported_all_above {W V : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]} (hWV : LevelLe W V)
+    (hAll : SupportedAt W (.all φ : ClosedFormula (WithParams Const)))
+    {t : ClosedTerm (WithParams Const) σ} (ht : TermSupportedAt V t) :
+    SupportedAt V (instantiate (Base := Base) t φ) :=
+  supportedAt_instantiate_of_supported_all (supportedAt_mono hWV hAll) ht
 
-theorem boundedTermSupportedAt_var
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {τ : Ty Base} (v : Var Γ τ) :
-    BoundedTermSupportedAt (Base := Base) (Const := Const) W
-      (.var v : Term (WithParams Const) Γ τ) := by
-  intro ρ hρ
-  simpa [BoundedTermSupportedAt, TermSupportedAt, subst] using hρ v
+theorem supportedAt_instantiate_of_supported_ex_above {W V : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]} (hWV : LevelLe W V)
+    (hEx : SupportedAt W (.ex φ : ClosedFormula (WithParams Const)))
+    {t : ClosedTerm (WithParams Const) σ} (ht : TermSupportedAt V t) :
+    SupportedAt V (instantiate (Base := Base) t φ) :=
+  supportedAt_instantiate_of_supported_ex (supportedAt_mono hWV hEx) ht
 
-theorem boundedTermSupportedAt_const
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {τ : Ty Base} (c : WithParams Const τ)
-    (hc : TermSupportedAt (Base := Base) (Const := Const) W
-      (.const c : Term (WithParams Const) Γ τ)) :
-    BoundedTermSupportedAt (Base := Base) (Const := Const) W
-      (.const c : Term (WithParams Const) Γ τ) := by
-  intro ρ _hρ
-  simpa [TermSupportedAt, subst, maxParam] using hc
+theorem boundedTermSupportedAt_var {W : World Const} {Γ : Ctx Base} {τ : Ty Base} (v : Var Γ τ) :
+    BoundedTermSupportedAt W (.var v : Term (WithParams Const) Γ τ) :=
+  fun _ hρ => by simpa [TermSupportedAt, subst] using hρ v
 
-theorem boundedTermSupportedAt_app
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {σ τ : Ty Base}
+theorem boundedTermSupportedAt_const {W : World Const} {Γ : Ctx Base} {τ : Ty Base}
+    (c : WithParams Const τ) (hc : TermSupportedAt W (.const c : Term (WithParams Const) Γ τ)) :
+    BoundedTermSupportedAt W (.const c : Term (WithParams Const) Γ τ) :=
+  fun _ _ => by simpa [TermSupportedAt, subst, maxParam] using hc
+
+theorem boundedTermSupportedAt_app {W : World Const} {Γ : Ctx Base} {σ τ : Ty Base}
     {f : Term (WithParams Const) Γ (σ ⇒ τ)} {t : Term (WithParams Const) Γ σ}
-    (hf : BoundedTermSupportedAt (Base := Base) (Const := Const) W f)
-    (ht : BoundedTermSupportedAt (Base := Base) (Const := Const) W t) :
-    BoundedTermSupportedAt (Base := Base) (Const := Const) W (.app f t) := by
-  intro ρ hρ
-  have hf' := hf ρ hρ
-  have ht' := ht ρ hρ
-  simpa [BoundedTermSupportedAt, TermSupportedAt, subst, maxParam] using
-    (Nat.max_le).mpr ⟨hf', ht'⟩
+    (hf : BoundedTermSupportedAt W f) (ht : BoundedTermSupportedAt W t) :
+    BoundedTermSupportedAt W (.app f t) :=
+  fun ρ hρ => by simpa [TermSupportedAt, subst, maxParam] using Nat.max_le.mpr ⟨hf ρ hρ, ht ρ hρ⟩
 
-theorem boundedOpenSupportedAt_var
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} (v : Var Γ propTy) :
-    BoundedOpenSupportedAt (Base := Base) (Const := Const) W
-      (.var v : Formula (WithParams Const) Γ) :=
-  boundedTermSupportedAt_var (Base := Base) (Const := Const) v
+theorem boundedOpenSupportedAt_var {W : World Const} {Γ : Ctx Base} (v : Var Γ propTy) :
+    BoundedOpenSupportedAt W (.var v : Formula (WithParams Const) Γ) :=
+  boundedTermSupportedAt_var v
 
-theorem boundedOpenSupportedAt_const
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} (c : WithParams Const propTy)
-    (hc : TermSupportedAt (Base := Base) (Const := Const) W
-      (.const c : Formula (WithParams Const) Γ)) :
-    BoundedOpenSupportedAt (Base := Base) (Const := Const) W
-      (.const c : Formula (WithParams Const) Γ) :=
-  boundedTermSupportedAt_const (Base := Base) (Const := Const) c hc
+theorem boundedOpenSupportedAt_const {W : World Const} {Γ : Ctx Base}
+    (c : WithParams Const propTy)
+    (hc : TermSupportedAt W (.const c : Formula (WithParams Const) Γ)) :
+    BoundedOpenSupportedAt W (.const c : Formula (WithParams Const) Γ) :=
+  boundedTermSupportedAt_const c hc
 
-theorem boundedOpenSupportedAt_atom_app
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {σ : Ty Base}
+theorem boundedOpenSupportedAt_atom_app {W : World Const} {Γ : Ctx Base} {σ : Ty Base}
     {f : Term (WithParams Const) Γ (σ ⇒ propTy)} {t : Term (WithParams Const) Γ σ}
-    (hf : BoundedTermSupportedAt (Base := Base) (Const := Const) W f)
-    (ht : BoundedTermSupportedAt (Base := Base) (Const := Const) W t) :
-    BoundedOpenSupportedAt (Base := Base) (Const := Const) W (.app f t) :=
-  boundedTermSupportedAt_app (Base := Base) (Const := Const) hf ht
+    (hf : BoundedTermSupportedAt W f) (ht : BoundedTermSupportedAt W t) :
+    BoundedOpenSupportedAt W (.app f t) :=
+  boundedTermSupportedAt_app hf ht
 
-theorem boundedOpenSupportedAt_top
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} :
-    BoundedOpenSupportedAt (Base := Base) (Const := Const) W
-      (.top : Formula (WithParams Const) Γ) := by
-  intro ρ _hρ
-  simp [TermSupportedAt, subst, maxParam]
+theorem boundedOpenSupportedAt_top {W : World Const} {Γ : Ctx Base} :
+    BoundedOpenSupportedAt W (.top : Formula (WithParams Const) Γ) :=
+  fun _ _ => by simp [TermSupportedAt, subst, maxParam]
 
-theorem boundedOpenSupportedAt_bot
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} :
-    BoundedOpenSupportedAt (Base := Base) (Const := Const) W
-      (.bot : Formula (WithParams Const) Γ) := by
-  intro ρ _hρ
-  simp [TermSupportedAt, subst, maxParam]
+theorem boundedOpenSupportedAt_bot {W : World Const} {Γ : Ctx Base} :
+    BoundedOpenSupportedAt W (.bot : Formula (WithParams Const) Γ) :=
+  fun _ _ => by simp [TermSupportedAt, subst, maxParam]
 
-theorem boundedOpenSupportedAt_and
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ ψ : Formula (WithParams Const) Γ}
-    (hφ : BoundedOpenSupportedAt (Base := Base) (Const := Const) W φ)
-    (hψ : BoundedOpenSupportedAt (Base := Base) (Const := Const) W ψ) :
-    BoundedOpenSupportedAt (Base := Base) (Const := Const) W (.and φ ψ) := by
-  intro ρ hρ
-  have hφ' := hφ ρ hρ
-  have hψ' := hψ ρ hρ
-  simpa [BoundedTermSupportedAt, TermSupportedAt, subst, maxParam] using
-    (Nat.max_le).mpr ⟨hφ', hψ'⟩
+theorem boundedOpenSupportedAt_and {W : World Const} {Γ : Ctx Base}
+    {φ ψ : Formula (WithParams Const) Γ}
+    (hφ : BoundedOpenSupportedAt W φ) (hψ : BoundedOpenSupportedAt W ψ) :
+    BoundedOpenSupportedAt W (.and φ ψ) :=
+  fun ρ hρ => by simpa [TermSupportedAt, subst, maxParam] using Nat.max_le.mpr ⟨hφ ρ hρ, hψ ρ hρ⟩
 
-theorem boundedOpenSupportedAt_or
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ ψ : Formula (WithParams Const) Γ}
-    (hφ : BoundedOpenSupportedAt (Base := Base) (Const := Const) W φ)
-    (hψ : BoundedOpenSupportedAt (Base := Base) (Const := Const) W ψ) :
-    BoundedOpenSupportedAt (Base := Base) (Const := Const) W (.or φ ψ) := by
-  intro ρ hρ
-  have hφ' := hφ ρ hρ
-  have hψ' := hψ ρ hρ
-  simpa [BoundedTermSupportedAt, TermSupportedAt, subst, maxParam] using
-    (Nat.max_le).mpr ⟨hφ', hψ'⟩
+theorem boundedOpenSupportedAt_or {W : World Const} {Γ : Ctx Base}
+    {φ ψ : Formula (WithParams Const) Γ}
+    (hφ : BoundedOpenSupportedAt W φ) (hψ : BoundedOpenSupportedAt W ψ) :
+    BoundedOpenSupportedAt W (.or φ ψ) :=
+  fun ρ hρ => by simpa [TermSupportedAt, subst, maxParam] using Nat.max_le.mpr ⟨hφ ρ hρ, hψ ρ hρ⟩
 
-theorem boundedOpenSupportedAt_imp
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ ψ : Formula (WithParams Const) Γ}
-    (hφ : BoundedOpenSupportedAt (Base := Base) (Const := Const) W φ)
-    (hψ : BoundedOpenSupportedAt (Base := Base) (Const := Const) W ψ) :
-    BoundedOpenSupportedAt (Base := Base) (Const := Const) W (.imp φ ψ) := by
-  intro ρ hρ
-  have hφ' := hφ ρ hρ
-  have hψ' := hψ ρ hρ
-  simpa [BoundedTermSupportedAt, TermSupportedAt, subst, maxParam] using
-    (Nat.max_le).mpr ⟨hφ', hψ'⟩
+theorem boundedOpenSupportedAt_imp {W : World Const} {Γ : Ctx Base}
+    {φ ψ : Formula (WithParams Const) Γ}
+    (hφ : BoundedOpenSupportedAt W φ) (hψ : BoundedOpenSupportedAt W ψ) :
+    BoundedOpenSupportedAt W (.imp φ ψ) :=
+  fun ρ hρ => by simpa [TermSupportedAt, subst, maxParam] using Nat.max_le.mpr ⟨hφ ρ hρ, hψ ρ hρ⟩
 
-theorem boundedOpenSupportedAt_not
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ : Formula (WithParams Const) Γ}
-    (hφ : BoundedOpenSupportedAt (Base := Base) (Const := Const) W φ) :
-    BoundedOpenSupportedAt (Base := Base) (Const := Const) W (.not φ) := by
-  intro ρ hρ
-  simpa [BoundedTermSupportedAt, TermSupportedAt, subst, maxParam] using hφ ρ hρ
+theorem boundedOpenSupportedAt_not {W : World Const} {Γ : Ctx Base}
+    {φ : Formula (WithParams Const) Γ} (hφ : BoundedOpenSupportedAt W φ) :
+    BoundedOpenSupportedAt W (.not φ) :=
+  fun ρ hρ => by simpa [TermSupportedAt, subst, maxParam] using hφ ρ hρ
 
-theorem boundedOpenSupportedAt_eq
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {τ : Ty Base} {s t : Term (WithParams Const) Γ τ}
-    (hs : BoundedTermSupportedAt (Base := Base) (Const := Const) W s)
-    (ht : BoundedTermSupportedAt (Base := Base) (Const := Const) W t) :
-    BoundedOpenSupportedAt (Base := Base) (Const := Const) W
-      (.eq s t : Formula (WithParams Const) Γ) := by
-  intro ρ hρ
-  have hs' := hs ρ hρ
-  have ht' := ht ρ hρ
-  simpa [BoundedTermSupportedAt, TermSupportedAt, subst, maxParam] using
-    (Nat.max_le).mpr ⟨hs', ht'⟩
+theorem boundedOpenSupportedAt_eq {W : World Const} {Γ : Ctx Base} {τ : Ty Base}
+    {s t : Term (WithParams Const) Γ τ}
+    (hs : BoundedTermSupportedAt W s) (ht : BoundedTermSupportedAt W t) :
+    BoundedOpenSupportedAt W (.eq s t : Formula (WithParams Const) Γ) :=
+  fun ρ hρ => by simpa [TermSupportedAt, subst, maxParam] using Nat.max_le.mpr ⟨hs ρ hρ, ht ρ hρ⟩
 
-theorem termSupportedAt_lam
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {σ τ : Ty Base} {body : Term (WithParams Const) (σ :: Γ) τ}
-    (hbody : TermSupportedAt (Base := Base) (Const := Const) W body) :
-    TermSupportedAt (Base := Base) (Const := Const) W (.lam body) := by
+theorem termSupportedAt_lam {W : World Const} {Γ : Ctx Base} {σ τ : Ty Base}
+    {body : Term (WithParams Const) (σ :: Γ) τ} (hbody : TermSupportedAt W body) :
+    TermSupportedAt W (.lam body) := by
   simpa [TermSupportedAt, maxParam] using hbody
 
-theorem termSupportedAt_all
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {σ : Ty Base} {φ : Formula (WithParams Const) (σ :: Γ)}
-    (hφ : TermSupportedAt (Base := Base) (Const := Const) W φ) :
-    TermSupportedAt (Base := Base) (Const := Const) W (.all φ : Formula (WithParams Const) Γ) := by
+theorem termSupportedAt_all {W : World Const} {Γ : Ctx Base} {σ : Ty Base}
+    {φ : Formula (WithParams Const) (σ :: Γ)} (hφ : TermSupportedAt W φ) :
+    TermSupportedAt W (.all φ : Formula (WithParams Const) Γ) := by
   simpa [TermSupportedAt, maxParam] using hφ
 
-theorem termSupportedAt_ex
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {σ : Ty Base} {φ : Formula (WithParams Const) (σ :: Γ)}
-    (hφ : TermSupportedAt (Base := Base) (Const := Const) W φ) :
-    TermSupportedAt (Base := Base) (Const := Const) W (.ex φ : Formula (WithParams Const) Γ) := by
+theorem termSupportedAt_ex {W : World Const} {Γ : Ctx Base} {σ : Ty Base}
+    {φ : Formula (WithParams Const) (σ :: Γ)} (hφ : TermSupportedAt W φ) :
+    TermSupportedAt W (.ex φ : Formula (WithParams Const) Γ) := by
   simpa [TermSupportedAt, maxParam] using hφ
 
-theorem boundedTermSupportedAt_lam_of_termSupportedAt
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {σ τ : Ty Base} {body : Term (WithParams Const) (σ :: Γ) τ}
-    (hbody : TermSupportedAt (Base := Base) (Const := Const) W body) :
-    BoundedTermSupportedAt (Base := Base) (Const := Const) W (.lam body) :=
-  boundedTermSupportedAt_of_termSupportedAt (Base := Base) (Const := Const)
-    (termSupportedAt_lam (Base := Base) (Const := Const) hbody)
+theorem boundedTermSupportedAt_lam_of_termSupportedAt {W : World Const} {Γ : Ctx Base}
+    {σ τ : Ty Base} {body : Term (WithParams Const) (σ :: Γ) τ} (hbody : TermSupportedAt W body) :
+    BoundedTermSupportedAt W (.lam body) :=
+  boundedTermSupportedAt_of_termSupportedAt (termSupportedAt_lam hbody)
 
-theorem boundedOpenSupportedAt_all_of_termSupportedAt
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {σ : Ty Base} {φ : Formula (WithParams Const) (σ :: Γ)}
-    (hφ : TermSupportedAt (Base := Base) (Const := Const) W φ) :
-    BoundedOpenSupportedAt (Base := Base) (Const := Const) W
-      (.all φ : Formula (WithParams Const) Γ) :=
-  boundedTermSupportedAt_of_termSupportedAt (Base := Base) (Const := Const)
-    (termSupportedAt_all (Base := Base) (Const := Const) hφ)
+theorem boundedOpenSupportedAt_all_of_termSupportedAt {W : World Const} {Γ : Ctx Base} {σ : Ty Base}
+    {φ : Formula (WithParams Const) (σ :: Γ)} (hφ : TermSupportedAt W φ) :
+    BoundedOpenSupportedAt W (.all φ : Formula (WithParams Const) Γ) :=
+  boundedTermSupportedAt_of_termSupportedAt (termSupportedAt_all hφ)
 
-theorem boundedOpenSupportedAt_ex_of_termSupportedAt
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {σ : Ty Base} {φ : Formula (WithParams Const) (σ :: Γ)}
-    (hφ : TermSupportedAt (Base := Base) (Const := Const) W φ) :
-    BoundedOpenSupportedAt (Base := Base) (Const := Const) W
-      (.ex φ : Formula (WithParams Const) Γ) :=
-  boundedTermSupportedAt_of_termSupportedAt (Base := Base) (Const := Const)
-    (termSupportedAt_ex (Base := Base) (Const := Const) hφ)
+theorem boundedOpenSupportedAt_ex_of_termSupportedAt {W : World Const} {Γ : Ctx Base} {σ : Ty Base}
+    {φ : Formula (WithParams Const) (σ :: Γ)} (hφ : TermSupportedAt W φ) :
+    BoundedOpenSupportedAt W (.ex φ : Formula (WithParams Const) Γ) :=
+  boundedTermSupportedAt_of_termSupportedAt (termSupportedAt_ex hφ)
 
-theorem openSupportedAbove_mono
-    {W V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ : Formula (WithParams Const) Γ}
-    (hWV : Le (Base := Base) (Const := Const) W V)
-    (hφ : OpenSupportedAbove (Base := Base) (Const := Const) W φ) :
-    OpenSupportedAbove (Base := Base) (Const := Const) V φ := by
-  intro U hVU ρ
-  exact hφ U (le_trans (Base := Base) (Const := Const) hWV hVU) ρ
+theorem openSupportedAbove_mono {W V : World Const} {Γ : Ctx Base}
+    {φ : Formula (WithParams Const) Γ} (hWV : Le W V) (hφ : OpenSupportedAbove W φ) :
+    OpenSupportedAbove V φ :=
+  fun U hVU ρ => hφ U (le_trans hWV hVU) ρ
 
-theorem levelOpenSupportedAbove_mono
-    {W V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ : Formula (WithParams Const) Γ}
-    (hWV : LevelLe (Base := Base) (Const := Const) W V)
-    (hφ : LevelOpenSupportedAbove (Base := Base) (Const := Const) W φ) :
-    LevelOpenSupportedAbove (Base := Base) (Const := Const) V φ := by
-  intro U hVU ρ
-  exact hφ U (levelLe_trans (Base := Base) (Const := Const) hWV hVU) ρ
+theorem levelOpenSupportedAbove_mono {W V : World Const} {Γ : Ctx Base}
+    {φ : Formula (WithParams Const) Γ} (hWV : LevelLe W V) (hφ : LevelOpenSupportedAbove W φ) :
+    LevelOpenSupportedAbove V φ :=
+  fun U hVU ρ => hφ U (levelLe_trans hWV hVU) ρ
 
-theorem openSupportedAt_mono
-    {W V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ : Formula (WithParams Const) Γ}
-    (hWV : LevelLe (Base := Base) (Const := Const) W V)
-    (hφ : OpenSupportedAt (Base := Base) (Const := Const) W φ) :
-    OpenSupportedAt (Base := Base) (Const := Const) V φ := by
-  intro ρ
-  exact supportedAt_mono (Base := Base) (Const := Const) hWV (hφ ρ)
+theorem openSupportedAt_mono {W V : World Const} {Γ : Ctx Base}
+    {φ : Formula (WithParams Const) Γ} (hWV : LevelLe W V) (hφ : OpenSupportedAt W φ) :
+    OpenSupportedAt V φ :=
+  fun ρ => supportedAt_mono hWV (hφ ρ)
 
-theorem levelOpenSupportedAbove_of_openSupportedAt
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ : Formula (WithParams Const) Γ}
-    (hφ : OpenSupportedAt (Base := Base) (Const := Const) W φ) :
-    LevelOpenSupportedAbove (Base := Base) (Const := Const) W φ := by
-  intro V hWV ρ
-  exact openSupportedAt_mono (Base := Base) (Const := Const) hWV hφ ρ
+theorem levelOpenSupportedAbove_of_openSupportedAt {W : World Const} {Γ : Ctx Base}
+    {φ : Formula (WithParams Const) Γ} (hφ : OpenSupportedAt W φ) :
+    LevelOpenSupportedAbove W φ :=
+  fun _ hWV ρ => openSupportedAt_mono hWV hφ ρ
 
-theorem levelOpenSupportedAbove_of_openSupportedAbove
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ : Formula (WithParams Const) Γ}
-    (hφ : OpenSupportedAbove (Base := Base) (Const := Const) W φ) :
-    LevelOpenSupportedAbove (Base := Base) (Const := Const) W φ := by
-  intro V hWV ρ
-  exact hφ V hWV.2 ρ
+theorem levelOpenSupportedAbove_of_openSupportedAbove {W : World Const} {Γ : Ctx Base}
+    {φ : Formula (WithParams Const) Γ} (hφ : OpenSupportedAbove W φ) :
+    LevelOpenSupportedAbove W φ :=
+  fun V hWV ρ => hφ V hWV.2 ρ
 
-theorem openSupportedAbove_of_levelOpenSupportedAbove
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ : Formula (WithParams Const) Γ}
-    (hLevel :
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W V → W.level ≤ V.level)
-    (hφ : LevelOpenSupportedAbove (Base := Base) (Const := Const) W φ) :
-    OpenSupportedAbove (Base := Base) (Const := Const) W φ := by
-  intro V hWV ρ
-  exact hφ V ⟨hLevel V hWV, hWV⟩ ρ
+theorem openSupportedAbove_of_levelOpenSupportedAbove {W : World Const} {Γ : Ctx Base}
+    {φ : Formula (WithParams Const) Γ}
+    (hLevel : ∀ V : World Const, Le W V → W.level ≤ V.level)
+    (hφ : LevelOpenSupportedAbove W φ) : OpenSupportedAbove W φ :=
+  fun V hWV ρ => hφ V ⟨hLevel V hWV, hWV⟩ ρ
 
-theorem openSupportedAt_of_closed_supportedAt
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ : ClosedFormula (WithParams Const)}
-    (hφ : SupportedAt (Base := Base) (Const := Const) W φ) :
-    OpenSupportedAt (Base := Base) (Const := Const) W φ := by
-  intro ρ
-  simpa [ClosedEnv.subst_empty] using hφ
+theorem openSupportedAt_of_closed_supportedAt {W : World Const}
+    {φ : ClosedFormula (WithParams Const)} (hφ : SupportedAt W φ) : OpenSupportedAt W φ :=
+  fun _ => by simpa [ClosedEnv.subst_empty] using hφ
 
-theorem levelOpenSupportedAbove_of_closed_supportedAt
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ : ClosedFormula (WithParams Const)}
-    (hφ : SupportedAt (Base := Base) (Const := Const) W φ) :
-    LevelOpenSupportedAbove (Base := Base) (Const := Const) W φ :=
-  levelOpenSupportedAbove_of_openSupportedAt (Base := Base) (Const := Const)
-    (openSupportedAt_of_closed_supportedAt (Base := Base) (Const := Const) hφ)
+theorem levelOpenSupportedAbove_of_closed_supportedAt {W : World Const}
+    {φ : ClosedFormula (WithParams Const)} (hφ : SupportedAt W φ) :
+    LevelOpenSupportedAbove W φ :=
+  levelOpenSupportedAbove_of_openSupportedAt (openSupportedAt_of_closed_supportedAt hφ)
 
-theorem levelOpenTruthSupport_var
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} (v : Var Γ propTy) :
-    LevelOpenTruthSupport (Base := Base) (Const := Const) W
-      (.var v : Formula (WithParams Const) Γ) := by
-  simp [LevelOpenTruthSupport]
+theorem levelOpenTruthSupport_var {W : World Const} {Γ : Ctx Base} (v : Var Γ propTy) :
+    LevelOpenTruthSupport W (.var v : Formula (WithParams Const) Γ) := by
+  simp [RelOpenTruthSupport]
 
-theorem levelOpenTruthSupport_const
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} (c : WithParams Const propTy) :
-    LevelOpenTruthSupport (Base := Base) (Const := Const) W
-      (.const c : Formula (WithParams Const) Γ) := by
-  simp [LevelOpenTruthSupport]
+theorem levelOpenTruthSupport_const {W : World Const} {Γ : Ctx Base}
+    (c : WithParams Const propTy) :
+    LevelOpenTruthSupport W (.const c : Formula (WithParams Const) Γ) := by
+  simp [RelOpenTruthSupport]
 
-theorem levelOpenTruthSupport_atom_app
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {σ : Ty Base}
+theorem levelOpenTruthSupport_atom_app {W : World Const} {Γ : Ctx Base} {σ : Ty Base}
     (f : Term (WithParams Const) Γ (σ ⇒ propTy)) (t : Term (WithParams Const) Γ σ) :
-    LevelOpenTruthSupport (Base := Base) (Const := Const) W (.app f t) := by
-  simp [LevelOpenTruthSupport]
+    LevelOpenTruthSupport W (.app f t) := by
+  simp [RelOpenTruthSupport]
 
-theorem levelOpenTruthSupport_top
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} :
-    LevelOpenTruthSupport (Base := Base) (Const := Const) W
-      (.top : Formula (WithParams Const) Γ) := by
-  simp [LevelOpenTruthSupport]
+theorem levelOpenTruthSupport_top {W : World Const} {Γ : Ctx Base} :
+    LevelOpenTruthSupport W (.top : Formula (WithParams Const) Γ) := by
+  simp [RelOpenTruthSupport]
 
-theorem levelOpenTruthSupport_bot
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} :
-    LevelOpenTruthSupport (Base := Base) (Const := Const) W
-      (.bot : Formula (WithParams Const) Γ) := by
-  simp [LevelOpenTruthSupport]
+theorem levelOpenTruthSupport_bot {W : World Const} {Γ : Ctx Base} :
+    LevelOpenTruthSupport W (.bot : Formula (WithParams Const) Γ) := by
+  simp [RelOpenTruthSupport]
 
-theorem levelOpenTruthSupport_and
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ ψ : Formula (WithParams Const) Γ}
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : LevelOpenTruthSupport (Base := Base) (Const := Const) W ψ) :
-    LevelOpenTruthSupport (Base := Base) (Const := Const) W (.and φ ψ) := by
-  simpa [LevelOpenTruthSupport] using And.intro hφ hψ
+theorem levelOpenTruthSupport_and {W : World Const} {Γ : Ctx Base}
+    {φ ψ : Formula (WithParams Const) Γ}
+    (hφ : LevelOpenTruthSupport W φ) (hψ : LevelOpenTruthSupport W ψ) :
+    LevelOpenTruthSupport W (.and φ ψ) := by
+  rw [LevelOpenTruthSupport, RelOpenTruthSupport]; exact ⟨hφ, hψ⟩
 
-theorem levelOpenTruthSupport_or_of_levelOpenSupportedAbove
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ ψ : Formula (WithParams Const) Γ}
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : LevelOpenTruthSupport (Base := Base) (Const := Const) W ψ)
-    (hOr : LevelOpenSupportedAbove (Base := Base) (Const := Const) W (.or φ ψ)) :
-    LevelOpenTruthSupport (Base := Base) (Const := Const) W (.or φ ψ) := by
-  have h : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-      LevelOpenTruthSupport (Base := Base) (Const := Const) W ψ ∧
-        ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-          LevelLe (Base := Base) (Const := Const) W V →
-            ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ,
-              SupportedAt (Base := Base) (Const := Const) V (subst ρ (.or φ ψ)) :=
-    ⟨hφ, hψ, hOr⟩
-  simpa [LevelOpenTruthSupport] using h
+theorem levelOpenTruthSupport_or_of_levelOpenSupportedAbove {W : World Const} {Γ : Ctx Base}
+    {φ ψ : Formula (WithParams Const) Γ}
+    (hφ : LevelOpenTruthSupport W φ) (hψ : LevelOpenTruthSupport W ψ)
+    (hOr : LevelOpenSupportedAbove W (.or φ ψ)) :
+    LevelOpenTruthSupport W (.or φ ψ) := by
+  rw [LevelOpenTruthSupport, RelOpenTruthSupport]; exact ⟨hφ, hψ, hOr⟩
 
-theorem levelOpenTruthSupport_ex_of_levelOpenSupportedAbove
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {σ : Ty Base} {φ : Formula (WithParams Const) (σ :: Γ)}
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hEx : LevelOpenSupportedAbove (Base := Base) (Const := Const) W
-      (.ex φ : Formula (WithParams Const) Γ)) :
-    LevelOpenTruthSupport (Base := Base) (Const := Const) W
-      (.ex φ : Formula (WithParams Const) Γ) := by
-  have h : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        LevelLe (Base := Base) (Const := Const) W V →
-          ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ,
-            SupportedAt (Base := Base) (Const := Const) V (subst ρ (.ex φ)) :=
-    ⟨hφ, hEx⟩
-  simpa [LevelOpenTruthSupport] using h
+theorem levelOpenTruthSupport_ex_of_levelOpenSupportedAbove {W : World Const} {Γ : Ctx Base}
+    {σ : Ty Base} {φ : Formula (WithParams Const) (σ :: Γ)}
+    (hφ : LevelOpenTruthSupport W φ)
+    (hEx : LevelOpenSupportedAbove W (.ex φ : Formula (WithParams Const) Γ)) :
+    LevelOpenTruthSupport W (.ex φ : Formula (WithParams Const) Γ) := by
+  rw [LevelOpenTruthSupport, RelOpenTruthSupport]; exact ⟨hφ, hEx⟩
 
-theorem levelOpenTruthSupport_or_of_supportedAt
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ ψ : ClosedFormula (WithParams Const)}
-    (hSupport : SupportedAt (Base := Base) (Const := Const) W (.or φ ψ))
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : LevelOpenTruthSupport (Base := Base) (Const := Const) W ψ) :
-    LevelOpenTruthSupport (Base := Base) (Const := Const) W (.or φ ψ) :=
-  levelOpenTruthSupport_or_of_levelOpenSupportedAbove
-    (Base := Base) (Const := Const) hφ hψ
-    (levelOpenSupportedAbove_of_closed_supportedAt
-      (Base := Base) (Const := Const) hSupport)
+theorem levelOpenTruthSupport_or_of_supportedAt {W : World Const}
+    {φ ψ : ClosedFormula (WithParams Const)} (hSupport : SupportedAt W (.or φ ψ))
+    (hφ : LevelOpenTruthSupport W φ) (hψ : LevelOpenTruthSupport W ψ) :
+    LevelOpenTruthSupport W (.or φ ψ) :=
+  levelOpenTruthSupport_or_of_levelOpenSupportedAbove hφ hψ
+    (levelOpenSupportedAbove_of_closed_supportedAt hSupport)
 
-theorem levelOpenTruthSupport_imp
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ ψ : Formula (WithParams Const) Γ}
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : LevelOpenTruthSupport (Base := Base) (Const := Const) W ψ) :
-    LevelOpenTruthSupport (Base := Base) (Const := Const) W (.imp φ ψ) := by
-  simpa [LevelOpenTruthSupport] using And.intro hφ hψ
+theorem levelOpenTruthSupport_imp {W : World Const} {Γ : Ctx Base}
+    {φ ψ : Formula (WithParams Const) Γ}
+    (hφ : LevelOpenTruthSupport W φ) (hψ : LevelOpenTruthSupport W ψ) :
+    LevelOpenTruthSupport W (.imp φ ψ) := by
+  rw [LevelOpenTruthSupport, RelOpenTruthSupport]; exact ⟨hφ, hψ⟩
 
-theorem levelOpenTruthSupport_not
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ : Formula (WithParams Const) Γ}
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ) :
-    LevelOpenTruthSupport (Base := Base) (Const := Const) W (.not φ) := by
-  simpa [LevelOpenTruthSupport] using hφ
+theorem levelOpenTruthSupport_not {W : World Const} {Γ : Ctx Base}
+    {φ : Formula (WithParams Const) Γ} (hφ : LevelOpenTruthSupport W φ) :
+    LevelOpenTruthSupport W (.not φ) := by
+  rw [LevelOpenTruthSupport, RelOpenTruthSupport]; exact hφ
 
-theorem levelOpenTruthSupport_eq
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {τ : Ty Base} (s t : Term (WithParams Const) Γ τ) :
-    LevelOpenTruthSupport (Base := Base) (Const := Const) W
-      (.eq s t : Formula (WithParams Const) Γ) := by
-  simp [LevelOpenTruthSupport]
+theorem levelOpenTruthSupport_eq {W : World Const} {Γ : Ctx Base} {τ : Ty Base}
+    (s t : Term (WithParams Const) Γ τ) :
+    LevelOpenTruthSupport W (.eq s t : Formula (WithParams Const) Γ) := by
+  simp [RelOpenTruthSupport]
 
-theorem levelOpenTruthSupport_all
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {σ : Ty Base} {φ : Formula (WithParams Const) (σ :: Γ)}
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ) :
-    LevelOpenTruthSupport (Base := Base) (Const := Const) W
-      (.all φ : Formula (WithParams Const) Γ) := by
-  simpa [LevelOpenTruthSupport] using hφ
+theorem levelOpenTruthSupport_all {W : World Const} {Γ : Ctx Base} {σ : Ty Base}
+    {φ : Formula (WithParams Const) (σ :: Γ)} (hφ : LevelOpenTruthSupport W φ) :
+    LevelOpenTruthSupport W (.all φ : Formula (WithParams Const) Γ) := by
+  rw [LevelOpenTruthSupport, RelOpenTruthSupport]; exact hφ
 
-theorem levelOpenTruthSupport_ex_of_supportedAt
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hSupport : SupportedAt (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const)))
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ) :
-    LevelOpenTruthSupport (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const)) :=
-  levelOpenTruthSupport_ex_of_levelOpenSupportedAbove
-    (Base := Base) (Const := Const) hφ
-    (levelOpenSupportedAbove_of_closed_supportedAt
-      (Base := Base) (Const := Const) hSupport)
+theorem levelOpenTruthSupport_ex_of_supportedAt {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]}
+    (hSupport : SupportedAt W (.ex φ : ClosedFormula (WithParams Const)))
+    (hφ : LevelOpenTruthSupport W φ) :
+    LevelOpenTruthSupport W (.ex φ : ClosedFormula (WithParams Const)) :=
+  levelOpenTruthSupport_ex_of_levelOpenSupportedAbove hφ
+    (levelOpenSupportedAbove_of_closed_supportedAt hSupport)
 
-theorem openTruthSupport_or_of_openSupportedAbove
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ ψ : Formula (WithParams Const) Γ}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : OpenTruthSupport (Base := Base) (Const := Const) W ψ)
-    (hOr : OpenSupportedAbove (Base := Base) (Const := Const) W (.or φ ψ)) :
-    OpenTruthSupport (Base := Base) (Const := Const) W (.or φ ψ) := by
-  have h : OpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-      OpenTruthSupport (Base := Base) (Const := Const) W ψ ∧
-        ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-          Le (Base := Base) (Const := Const) W V →
-            ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ,
-              SupportedAt (Base := Base) (Const := Const) V (subst ρ (.or φ ψ)) :=
-    ⟨hφ, hψ, hOr⟩
-  simpa [OpenTruthSupport] using h
+theorem openTruthSupport_or_of_openSupportedAbove {W : World Const} {Γ : Ctx Base}
+    {φ ψ : Formula (WithParams Const) Γ}
+    (hφ : OpenTruthSupport W φ) (hψ : OpenTruthSupport W ψ)
+    (hOr : OpenSupportedAbove W (.or φ ψ)) : OpenTruthSupport W (.or φ ψ) := by
+  rw [OpenTruthSupport, RelOpenTruthSupport]; exact ⟨hφ, hψ, hOr⟩
 
-theorem openTruthSupport_or_of_levelOpenSupportedAbove
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ ψ : Formula (WithParams Const) Γ}
-    (hLevel :
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W V → W.level ≤ V.level)
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : OpenTruthSupport (Base := Base) (Const := Const) W ψ)
-    (hOr : LevelOpenSupportedAbove (Base := Base) (Const := Const) W (.or φ ψ)) :
-    OpenTruthSupport (Base := Base) (Const := Const) W (.or φ ψ) :=
-  openTruthSupport_or_of_openSupportedAbove (Base := Base) (Const := Const) hφ hψ
-    (openSupportedAbove_of_levelOpenSupportedAbove
-      (Base := Base) (Const := Const) hLevel hOr)
+theorem openTruthSupport_or_of_levelOpenSupportedAbove {W : World Const} {Γ : Ctx Base}
+    {φ ψ : Formula (WithParams Const) Γ}
+    (hLevel : ∀ V : World Const, Le W V → W.level ≤ V.level)
+    (hφ : OpenTruthSupport W φ) (hψ : OpenTruthSupport W ψ)
+    (hOr : LevelOpenSupportedAbove W (.or φ ψ)) : OpenTruthSupport W (.or φ ψ) :=
+  openTruthSupport_or_of_openSupportedAbove hφ hψ
+    (openSupportedAbove_of_levelOpenSupportedAbove hLevel hOr)
 
-theorem openTruthSupport_ex_of_openSupportedAbove
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {σ : Ty Base} {φ : Formula (WithParams Const) (σ :: Γ)}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hEx : OpenSupportedAbove (Base := Base) (Const := Const) W
-      (.ex φ : Formula (WithParams Const) Γ)) :
-    OpenTruthSupport (Base := Base) (Const := Const) W
-      (.ex φ : Formula (WithParams Const) Γ) := by
-  have h : OpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W V →
-          ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ,
-            SupportedAt (Base := Base) (Const := Const) V (subst ρ (.ex φ)) :=
-    ⟨hφ, hEx⟩
-  simpa [OpenTruthSupport] using h
+theorem openTruthSupport_ex_of_openSupportedAbove {W : World Const} {Γ : Ctx Base} {σ : Ty Base}
+    {φ : Formula (WithParams Const) (σ :: Γ)} (hφ : OpenTruthSupport W φ)
+    (hEx : OpenSupportedAbove W (.ex φ : Formula (WithParams Const) Γ)) :
+    OpenTruthSupport W (.ex φ : Formula (WithParams Const) Γ) := by
+  rw [OpenTruthSupport, RelOpenTruthSupport]; exact ⟨hφ, hEx⟩
 
-theorem openTruthSupport_ex_of_levelOpenSupportedAbove
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {σ : Ty Base} {φ : Formula (WithParams Const) (σ :: Γ)}
-    (hLevel :
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W V → W.level ≤ V.level)
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hEx : LevelOpenSupportedAbove (Base := Base) (Const := Const) W
-      (.ex φ : Formula (WithParams Const) Γ)) :
-    OpenTruthSupport (Base := Base) (Const := Const) W
-      (.ex φ : Formula (WithParams Const) Γ) :=
-  openTruthSupport_ex_of_openSupportedAbove (Base := Base) (Const := Const) hφ
-    (openSupportedAbove_of_levelOpenSupportedAbove
-      (Base := Base) (Const := Const) hLevel hEx)
+theorem openTruthSupport_ex_of_levelOpenSupportedAbove {W : World Const} {Γ : Ctx Base} {σ : Ty Base}
+    {φ : Formula (WithParams Const) (σ :: Γ)}
+    (hLevel : ∀ V : World Const, Le W V → W.level ≤ V.level)
+    (hφ : OpenTruthSupport W φ)
+    (hEx : LevelOpenSupportedAbove W (.ex φ : Formula (WithParams Const) Γ)) :
+    OpenTruthSupport W (.ex φ : Formula (WithParams Const) Γ) :=
+  openTruthSupport_ex_of_openSupportedAbove hφ
+    (openSupportedAbove_of_levelOpenSupportedAbove hLevel hEx)
+
+/-! ## Structural open truth bridge induction -/
+
+private theorem relOpenTruthBridge_of_support (R : World Const → World Const → Prop)
+    (hImp : ∀ {W : World Const} {Γ : Ctx Base} {φ ψ : Formula (WithParams Const) Γ},
+      RelOpenTruthBridge R W φ → RelOpenTruthBridge R W ψ → RelOpenTruthBridge R W (.imp φ ψ))
+    (hNot : ∀ {W : World Const} {Γ : Ctx Base} {φ : Formula (WithParams Const) Γ},
+      RelOpenTruthBridge R W φ → RelOpenTruthBridge R W (.not φ))
+    (hAll : ∀ {W : World Const} {Γ : Ctx Base} {σ : Ty Base}
+      {φ : Formula (WithParams Const) (σ :: Γ)},
+      RelOpenTruthBridge R W φ → RelOpenTruthBridge R W (.all φ))
+    (hEx : ∀ {W : World Const} {Γ : Ctx Base} {σ : Ty Base}
+      {φ : Formula (WithParams Const) (σ :: Γ)},
+      (∀ V : World Const, R W V →
+        ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) Γ,
+          SupportedAt V (subst ρ (.ex φ : Formula (WithParams Const) Γ))) →
+      RelOpenTruthBridge R W φ → RelOpenTruthBridge R W (.ex φ))
+    (W : World Const) :
+    {Γ : Ctx Base} → (φ : Formula (WithParams Const) Γ) →
+      RelOpenTruthSupport R W φ → RelOpenTruthBridge R W φ
+  | _, .var _, _ => fun _ _ _ => by simp [RelRecursiveForcesOpen, Forces, Atom]
+  | _, .const _, _ => fun _ _ _ => by simp [RelRecursiveForcesOpen, Forces, Atom, subst]
+  | _, .app _ _, _ => fun _ _ _ => by simp [RelRecursiveForcesOpen, Forces, Atom, subst]
+  | _, .top, _ => fun V _ _ =>
+      ⟨fun _ => by simpa [subst] using forces_top V, fun _ => by simp [RelRecursiveForcesOpen]⟩
+  | _, .bot, _ => fun V _ _ =>
+      ⟨fun h => by simp [RelRecursiveForcesOpen] at h,
+        fun h => False.elim (forces_bot V (by simpa [subst] using h))⟩
+  | _, .eq _ _, _ => fun _ _ _ => by simp [RelRecursiveForcesOpen, Forces, EqVal, subst]
+  | _, .and φ ψ, h => by
+      rw [RelOpenTruthSupport] at h
+      have hφ := relOpenTruthBridge_of_support R hImp hNot hAll hEx W φ h.1
+      have hψ := relOpenTruthBridge_of_support R hImp hNot hAll hEx W ψ h.2
+      intro V hWV ρ
+      rw [RelRecursiveForcesOpen, subst, forces_and]
+      exact and_congr (hφ V hWV ρ) (hψ V hWV ρ)
+  | _, .or φ ψ, h => by
+      rw [RelOpenTruthSupport] at h
+      have hφ := relOpenTruthBridge_of_support R hImp hNot hAll hEx W φ h.1
+      have hψ := relOpenTruthBridge_of_support R hImp hNot hAll hEx W ψ h.2.1
+      intro V hWV ρ
+      rw [RelRecursiveForcesOpen, subst,
+        forces_or_at (W := V) (by simpa [subst] using h.2.2 V hWV ρ)]
+      exact or_congr (hφ V hWV ρ) (hψ V hWV ρ)
+  | _, .imp φ ψ, h => by
+      rw [RelOpenTruthSupport] at h
+      exact hImp (relOpenTruthBridge_of_support R hImp hNot hAll hEx W φ h.1)
+        (relOpenTruthBridge_of_support R hImp hNot hAll hEx W ψ h.2)
+  | _, .not φ, h => by
+      rw [RelOpenTruthSupport] at h
+      exact hNot (relOpenTruthBridge_of_support R hImp hNot hAll hEx W φ h)
+  | _, .all φ, h => by
+      rw [RelOpenTruthSupport] at h
+      exact hAll (relOpenTruthBridge_of_support R hImp hNot hAll hEx W φ h)
+  | _, .ex φ, h => by
+      rw [RelOpenTruthSupport] at h
+      exact hEx h.2 (relOpenTruthBridge_of_support R hImp hNot hAll hEx W φ h.1)
+termination_by _Γ φ _ => sizeOf φ
 
 /-- Structural open truth bridge induction, conditional exactly on the local
 support obligations for disjunctions and existentials. -/
 theorem openTruthBridge_of_support
-    (P : SchedulerProvider (Base := Base) Const)
-    (W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const) :
-    {Γ : Ctx Base} → (φ : Formula (WithParams Const) Γ) →
-      OpenTruthSupport (Base := Base) (Const := Const) W φ →
-        OpenTruthBridge (Base := Base) (Const := Const) W φ
-  | _, .var v, _ => openTruthBridge_var (Base := Base) (Const := Const) v
-  | _, .const c, _ => openTruthBridge_const (Base := Base) (Const := Const) c
-  | _, .app f t, _ => openTruthBridge_atom_app (Base := Base) (Const := Const) f t
-  | _, .top, _ => openTruthBridge_top (Base := Base) (Const := Const)
-  | _, .bot, _ => openTruthBridge_bot (Base := Base) (Const := Const)
-  | _, .and φ ψ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          OpenTruthSupport (Base := Base) (Const := Const) W ψ := by
-        simpa [OpenTruthSupport] using h
-      exact openTruthBridge_and (Base := Base) (Const := Const)
-        (openTruthBridge_of_support P W φ h'.1)
-        (openTruthBridge_of_support P W ψ h'.2)
-  | _, .or φ ψ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          OpenTruthSupport (Base := Base) (Const := Const) W ψ ∧
-            ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-              Le (Base := Base) (Const := Const) W V →
-                ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-                  SupportedAt (Base := Base) (Const := Const) V (subst ρ (.or φ ψ)) := by
-        simpa [OpenTruthSupport] using h
-      exact openTruthBridge_or_supported (Base := Base) (Const := Const)
-        (by intro V hWV ρ; exact h'.2.2 V hWV ρ)
-        (openTruthBridge_of_support P W φ h'.1)
-        (openTruthBridge_of_support P W ψ h'.2.1)
-  | _, .imp φ ψ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          OpenTruthSupport (Base := Base) (Const := Const) W ψ := by
-        simpa [OpenTruthSupport] using h
-      exact openTruthBridge_imp (Base := Base) (Const := Const) P
-        (openTruthBridge_of_support P W φ h'.1)
-        (openTruthBridge_of_support P W ψ h'.2)
-  | _, .not φ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ := by
-        simpa [OpenTruthSupport] using h
-      exact openTruthBridge_not (Base := Base) (Const := Const) P
-        (openTruthBridge_of_support P W φ h')
-  | _, .eq s t, _ => openTruthBridge_eq (Base := Base) (Const := Const) s t
-  | _, .all φ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ := by
-        simpa [OpenTruthSupport] using h
-      exact openTruthBridge_all (Base := Base) (Const := Const) P
-        (openTruthBridge_of_support P W φ h')
-  | _, .ex φ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-            Le (Base := Base) (Const := Const) W V →
-              ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-                SupportedAt (Base := Base) (Const := Const) V (subst ρ (.ex φ)) := by
-        simpa [OpenTruthSupport] using h
-      exact openTruthBridge_ex_supported (Base := Base) (Const := Const)
-        (by intro V hWV ρ; exact h'.2 V hWV ρ)
-        (openTruthBridge_of_support P W φ h'.1)
-termination_by _Γ φ _ => sizeOf φ
+    (P : SchedulerProvider (Base := Base) Const) (W : World Const) {Γ : Ctx Base}
+    (φ : Formula (WithParams Const) Γ) (h : OpenTruthSupport W φ) :
+    OpenTruthBridge W φ :=
+  relOpenTruthBridge_of_support (Le (Base := Base) (Const := Const))
+    (openTruthBridge_imp P) (openTruthBridge_not P) (openTruthBridge_all P)
+    openTruthBridge_ex_supported W φ h
+
+/-- Level-recursive structural open truth bridge induction using the
+level-native support predicate.  This is the preferred raw-world bridge: it
+does not require ordinary carrier successors to preserve levels. -/
+theorem levelRecursiveOpenTruthBridge_of_levelSupport
+    (P : SchedulerProvider (Base := Base) Const) (W : World Const) {Γ : Ctx Base}
+    (φ : Formula (WithParams Const) Γ) (h : LevelOpenTruthSupport W φ) :
+    LevelRecursiveOpenTruthBridge W φ :=
+  relOpenTruthBridge_of_support (LevelLe (Base := Base) (Const := Const))
+    (levelRecursiveOpenTruthBridge_imp P) (levelRecursiveOpenTruthBridge_not P)
+    (levelRecursiveOpenTruthBridge_all P) levelRecursiveOpenTruthBridge_ex_supported W φ h
 
 /-- Level-recursive structural open truth bridge induction, conditional on the
 same support obligations as `openTruthBridge_of_support`.  The local
 disjunction and existential support hypotheses are read along the carrier
 component of the level-aware preorder. -/
 theorem levelRecursiveOpenTruthBridge_of_support
-    (P : SchedulerProvider (Base := Base) Const)
-    (W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const) :
-    {Γ : Ctx Base} → (φ : Formula (WithParams Const) Γ) →
-      OpenTruthSupport (Base := Base) (Const := Const) W φ →
-        LevelRecursiveOpenTruthBridge (Base := Base) (Const := Const) W φ
-  | _, .var v, _ => levelRecursiveOpenTruthBridge_var (Base := Base) (Const := Const) v
-  | _, .const c, _ => levelRecursiveOpenTruthBridge_const (Base := Base) (Const := Const) c
-  | _, .app f t, _ => levelRecursiveOpenTruthBridge_atom_app (Base := Base) (Const := Const) f t
-  | _, .top, _ => levelRecursiveOpenTruthBridge_top (Base := Base) (Const := Const)
-  | _, .bot, _ => levelRecursiveOpenTruthBridge_bot (Base := Base) (Const := Const)
-  | _, .and φ ψ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          OpenTruthSupport (Base := Base) (Const := Const) W ψ := by
-        simpa [OpenTruthSupport] using h
-      exact levelRecursiveOpenTruthBridge_and (Base := Base) (Const := Const)
-        (levelRecursiveOpenTruthBridge_of_support P W φ h'.1)
-        (levelRecursiveOpenTruthBridge_of_support P W ψ h'.2)
-  | _, .or φ ψ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          OpenTruthSupport (Base := Base) (Const := Const) W ψ ∧
-            ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-              Le (Base := Base) (Const := Const) W V →
-                ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-                  SupportedAt (Base := Base) (Const := Const) V (subst ρ (.or φ ψ)) := by
-        simpa [OpenTruthSupport] using h
-      exact levelRecursiveOpenTruthBridge_or_supported (Base := Base) (Const := Const)
-        (by intro V hWV ρ; exact h'.2.2 V hWV.2 ρ)
-        (levelRecursiveOpenTruthBridge_of_support P W φ h'.1)
-        (levelRecursiveOpenTruthBridge_of_support P W ψ h'.2.1)
-  | _, .imp φ ψ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          OpenTruthSupport (Base := Base) (Const := Const) W ψ := by
-        simpa [OpenTruthSupport] using h
-      exact levelRecursiveOpenTruthBridge_imp (Base := Base) (Const := Const) P
-        (levelRecursiveOpenTruthBridge_of_support P W φ h'.1)
-        (levelRecursiveOpenTruthBridge_of_support P W ψ h'.2)
-  | _, .not φ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ := by
-        simpa [OpenTruthSupport] using h
-      exact levelRecursiveOpenTruthBridge_not (Base := Base) (Const := Const) P
-        (levelRecursiveOpenTruthBridge_of_support P W φ h')
-  | _, .eq s t, _ => levelRecursiveOpenTruthBridge_eq (Base := Base) (Const := Const) s t
-  | _, .all φ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ := by
-        simpa [OpenTruthSupport] using h
-      exact levelRecursiveOpenTruthBridge_all (Base := Base) (Const := Const) P
-        (levelRecursiveOpenTruthBridge_of_support P W φ h')
-  | _, .ex φ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-            Le (Base := Base) (Const := Const) W V →
-              ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-                SupportedAt (Base := Base) (Const := Const) V (subst ρ (.ex φ)) := by
-        simpa [OpenTruthSupport] using h
-      exact levelRecursiveOpenTruthBridge_ex_supported (Base := Base) (Const := Const)
-        (by intro V hWV ρ; exact h'.2 V hWV.2 ρ)
-        (levelRecursiveOpenTruthBridge_of_support P W φ h'.1)
-termination_by _Γ φ _ => sizeOf φ
+    (P : SchedulerProvider (Base := Base) Const) (W : World Const) {Γ : Ctx Base}
+    (φ : Formula (WithParams Const) Γ) (h : OpenTruthSupport W φ) :
+    LevelRecursiveOpenTruthBridge W φ :=
+  levelRecursiveOpenTruthBridge_of_levelSupport P W φ (levelOpenTruthSupport_of_openTruthSupport φ h)
 
 theorem levelRecursiveBodyClosedTruthBridge_of_support
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ) :
-    LevelRecursiveBodyClosedTruthBridge (Base := Base) (Const := Const) W φ :=
-  levelRecursiveBodyClosedTruthBridge_of_openTruthBridge (Base := Base) (Const := Const)
-    (levelRecursiveOpenTruthBridge_of_support (Base := Base) (Const := Const) P W φ hφ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]} (hφ : OpenTruthSupport W φ) :
+    LevelRecursiveBodyClosedTruthBridge W φ :=
+  levelRecursiveBodyClosedTruthBridge_of_openTruthBridge
+    (levelRecursiveOpenTruthBridge_of_support P W φ hφ)
 
 theorem levelRecursiveClosedTruthAt_of_support
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ : ClosedFormula (WithParams Const)}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ) :
-    LevelRecursiveClosedTruthAt (Base := Base) (Const := Const) W φ :=
-  levelRecursiveClosedTruthAt_of_openTruthBridge (Base := Base) (Const := Const)
-    (levelRecursiveOpenTruthBridge_of_support (Base := Base) (Const := Const) P W φ hφ)
-
-/-- Level-recursive structural open truth bridge induction using the
-level-native support predicate.  This is the preferred raw-world bridge: it
-does not require ordinary carrier successors to preserve levels. -/
-theorem levelRecursiveOpenTruthBridge_of_levelSupport
-    (P : SchedulerProvider (Base := Base) Const)
-    (W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const) :
-    {Γ : Ctx Base} → (φ : Formula (WithParams Const) Γ) →
-      LevelOpenTruthSupport (Base := Base) (Const := Const) W φ →
-        LevelRecursiveOpenTruthBridge (Base := Base) (Const := Const) W φ
-  | _, .var v, _ => levelRecursiveOpenTruthBridge_var (Base := Base) (Const := Const) v
-  | _, .const c, _ => levelRecursiveOpenTruthBridge_const (Base := Base) (Const := Const) c
-  | _, .app f t, _ => levelRecursiveOpenTruthBridge_atom_app (Base := Base) (Const := Const) f t
-  | _, .top, _ => levelRecursiveOpenTruthBridge_top (Base := Base) (Const := Const)
-  | _, .bot, _ => levelRecursiveOpenTruthBridge_bot (Base := Base) (Const := Const)
-  | _, .and φ ψ, h => by
-      have h' : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          LevelOpenTruthSupport (Base := Base) (Const := Const) W ψ := by
-        simpa [LevelOpenTruthSupport] using h
-      exact levelRecursiveOpenTruthBridge_and (Base := Base) (Const := Const)
-        (levelRecursiveOpenTruthBridge_of_levelSupport P W φ h'.1)
-        (levelRecursiveOpenTruthBridge_of_levelSupport P W ψ h'.2)
-  | _, .or φ ψ, h => by
-      have h' : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          LevelOpenTruthSupport (Base := Base) (Const := Const) W ψ ∧
-            ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-              LevelLe (Base := Base) (Const := Const) W V →
-                ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-                  SupportedAt (Base := Base) (Const := Const) V (subst ρ (.or φ ψ)) := by
-        simpa [LevelOpenTruthSupport] using h
-      exact levelRecursiveOpenTruthBridge_or_supported (Base := Base) (Const := Const)
-        (by intro V hWV ρ; exact h'.2.2 V hWV ρ)
-        (levelRecursiveOpenTruthBridge_of_levelSupport P W φ h'.1)
-        (levelRecursiveOpenTruthBridge_of_levelSupport P W ψ h'.2.1)
-  | _, .imp φ ψ, h => by
-      have h' : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          LevelOpenTruthSupport (Base := Base) (Const := Const) W ψ := by
-        simpa [LevelOpenTruthSupport] using h
-      exact levelRecursiveOpenTruthBridge_imp (Base := Base) (Const := Const) P
-        (levelRecursiveOpenTruthBridge_of_levelSupport P W φ h'.1)
-        (levelRecursiveOpenTruthBridge_of_levelSupport P W ψ h'.2)
-  | _, .not φ, h => by
-      have h' : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ := by
-        simpa [LevelOpenTruthSupport] using h
-      exact levelRecursiveOpenTruthBridge_not (Base := Base) (Const := Const) P
-        (levelRecursiveOpenTruthBridge_of_levelSupport P W φ h')
-  | _, .eq s t, _ => levelRecursiveOpenTruthBridge_eq (Base := Base) (Const := Const) s t
-  | _, .all φ, h => by
-      have h' : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ := by
-        simpa [LevelOpenTruthSupport] using h
-      exact levelRecursiveOpenTruthBridge_all (Base := Base) (Const := Const) P
-        (levelRecursiveOpenTruthBridge_of_levelSupport P W φ h')
-  | _, .ex φ, h => by
-      have h' : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-            LevelLe (Base := Base) (Const := Const) W V →
-              ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-                SupportedAt (Base := Base) (Const := Const) V (subst ρ (.ex φ)) := by
-        simpa [LevelOpenTruthSupport] using h
-      exact levelRecursiveOpenTruthBridge_ex_supported (Base := Base) (Const := Const)
-        (by intro V hWV ρ; exact h'.2 V hWV ρ)
-        (levelRecursiveOpenTruthBridge_of_levelSupport P W φ h'.1)
-termination_by _Γ φ _ => sizeOf φ
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
+    {φ : ClosedFormula (WithParams Const)} (hφ : OpenTruthSupport W φ) :
+    LevelRecursiveClosedTruthAt W φ :=
+  levelRecursiveClosedTruthAt_of_openTruthBridge
+    (levelRecursiveOpenTruthBridge_of_support P W φ hφ)
 
 theorem levelRecursiveBodyClosedTruthBridge_of_levelSupport
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ) :
-    LevelRecursiveBodyClosedTruthBridge (Base := Base) (Const := Const) W φ :=
-  levelRecursiveBodyClosedTruthBridge_of_openTruthBridge (Base := Base) (Const := Const)
-    (levelRecursiveOpenTruthBridge_of_levelSupport
-      (Base := Base) (Const := Const) P W φ hφ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]} (hφ : LevelOpenTruthSupport W φ) :
+    LevelRecursiveBodyClosedTruthBridge W φ :=
+  levelRecursiveBodyClosedTruthBridge_of_openTruthBridge
+    (levelRecursiveOpenTruthBridge_of_levelSupport P W φ hφ)
 
 theorem levelRecursiveClosedTruthAt_of_levelSupport
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ : ClosedFormula (WithParams Const)}
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ) :
-    LevelRecursiveClosedTruthAt (Base := Base) (Const := Const) W φ :=
-  levelRecursiveClosedTruthAt_of_openTruthBridge (Base := Base) (Const := Const)
-    (levelRecursiveOpenTruthBridge_of_levelSupport
-      (Base := Base) (Const := Const) P W φ hφ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
+    {φ : ClosedFormula (WithParams Const)} (hφ : LevelOpenTruthSupport W φ) :
+    LevelRecursiveClosedTruthAt W φ :=
+  levelRecursiveClosedTruthAt_of_openTruthBridge
+    (levelRecursiveOpenTruthBridge_of_levelSupport P W φ hφ)
 
 theorem levelRecursiveClosedTruthAbove_of_levelSupport
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ : ClosedFormula (WithParams Const)}
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W φ := by
-  intro V hWV
-  exact levelRecursiveClosedTruthAt_of_levelSupport (Base := Base) (Const := Const) P
-    (levelOpenTruthSupport_mono (Base := Base) (Const := Const) hWV φ hφ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
+    {φ : ClosedFormula (WithParams Const)} (hφ : LevelOpenTruthSupport W φ) :
+    LevelRecursiveClosedTruthAbove W φ :=
+  fun _ hWV => levelRecursiveClosedTruthAt_of_levelSupport P (levelOpenTruthSupport_mono hWV φ hφ)
 
 theorem levelRecursiveClosedTruthAbove_atom_const_of_levelSupport
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
     (c : WithParams Const propTy) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W
-      (.const c : ClosedFormula (WithParams Const)) :=
-  levelRecursiveClosedTruthAbove_of_levelSupport (Base := Base) (Const := Const) P
-    (levelOpenTruthSupport_const (Base := Base) (Const := Const) c)
+    LevelRecursiveClosedTruthAbove W (.const c : ClosedFormula (WithParams Const)) :=
+  levelRecursiveClosedTruthAbove_of_levelSupport P (levelOpenTruthSupport_const c)
 
 theorem levelRecursiveClosedTruthAbove_atom_app_of_levelSupport
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} (f : ClosedTerm (WithParams Const) (σ ⇒ propTy))
-    (t : ClosedTerm (WithParams Const) σ) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W
-      (.app f t : ClosedFormula (WithParams Const)) :=
-  levelRecursiveClosedTruthAbove_of_levelSupport (Base := Base) (Const := Const) P
-    (levelOpenTruthSupport_atom_app (Base := Base) (Const := Const) f t)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    (f : ClosedTerm (WithParams Const) (σ ⇒ propTy)) (t : ClosedTerm (WithParams Const) σ) :
+    LevelRecursiveClosedTruthAbove W (.app f t : ClosedFormula (WithParams Const)) :=
+  levelRecursiveClosedTruthAbove_of_levelSupport P (levelOpenTruthSupport_atom_app f t)
 
 theorem levelRecursiveClosedTruthAbove_top_of_levelSupport
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const} :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W
-      (.top : ClosedFormula (WithParams Const)) :=
-  levelRecursiveClosedTruthAbove_of_levelSupport (Base := Base) (Const := Const) P
-    (levelOpenTruthSupport_top (Base := Base) (Const := Const))
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} :
+    LevelRecursiveClosedTruthAbove W (.top : ClosedFormula (WithParams Const)) :=
+  levelRecursiveClosedTruthAbove_of_levelSupport P levelOpenTruthSupport_top
 
 theorem levelRecursiveClosedTruthAbove_bot_of_levelSupport
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const} :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W
-      (.bot : ClosedFormula (WithParams Const)) :=
-  levelRecursiveClosedTruthAbove_of_levelSupport (Base := Base) (Const := Const) P
-    (levelOpenTruthSupport_bot (Base := Base) (Const := Const))
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} :
+    LevelRecursiveClosedTruthAbove W (.bot : ClosedFormula (WithParams Const)) :=
+  levelRecursiveClosedTruthAbove_of_levelSupport P levelOpenTruthSupport_bot
 
 theorem levelRecursiveClosedTruthAbove_and_of_levelSupport
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
     {φ ψ : ClosedFormula (WithParams Const)}
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : LevelOpenTruthSupport (Base := Base) (Const := Const) W ψ) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W (.and φ ψ) :=
-  levelRecursiveClosedTruthAbove_of_levelSupport (Base := Base) (Const := Const) P
-    (levelOpenTruthSupport_and (Base := Base) (Const := Const) hφ hψ)
+    (hφ : LevelOpenTruthSupport W φ) (hψ : LevelOpenTruthSupport W ψ) :
+    LevelRecursiveClosedTruthAbove W (.and φ ψ) :=
+  levelRecursiveClosedTruthAbove_of_levelSupport P (levelOpenTruthSupport_and hφ hψ)
 
 theorem levelRecursiveClosedTruthAbove_or_of_levelSupportAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
     {φ ψ : ClosedFormula (WithParams Const)}
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : LevelOpenTruthSupport (Base := Base) (Const := Const) W ψ)
-    (hOr : LevelOpenSupportedAbove (Base := Base) (Const := Const) W (.or φ ψ)) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W (.or φ ψ) :=
-  levelRecursiveClosedTruthAbove_of_levelSupport (Base := Base) (Const := Const) P
-    (levelOpenTruthSupport_or_of_levelOpenSupportedAbove
-      (Base := Base) (Const := Const) hφ hψ hOr)
+    (hφ : LevelOpenTruthSupport W φ) (hψ : LevelOpenTruthSupport W ψ)
+    (hOr : LevelOpenSupportedAbove W (.or φ ψ)) :
+    LevelRecursiveClosedTruthAbove W (.or φ ψ) :=
+  levelRecursiveClosedTruthAbove_of_levelSupport P
+    (levelOpenTruthSupport_or_of_levelOpenSupportedAbove hφ hψ hOr)
 
 theorem levelRecursiveClosedTruthAbove_ex_of_levelSupportAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hEx : LevelOpenSupportedAbove (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const))) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const)) :=
-  levelRecursiveClosedTruthAbove_of_levelSupport (Base := Base) (Const := Const) P
-    (levelOpenTruthSupport_ex_of_levelOpenSupportedAbove
-      (Base := Base) (Const := Const) hφ hEx)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]} (hφ : LevelOpenTruthSupport W φ)
+    (hEx : LevelOpenSupportedAbove W (.ex φ : ClosedFormula (WithParams Const))) :
+    LevelRecursiveClosedTruthAbove W (.ex φ : ClosedFormula (WithParams Const)) :=
+  levelRecursiveClosedTruthAbove_of_levelSupport P
+    (levelOpenTruthSupport_ex_of_levelOpenSupportedAbove hφ hEx)
 
 theorem levelRecursiveClosedTruthAbove_or_of_levelSupport_supportedAt
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ ψ : ClosedFormula (WithParams Const)}
-    (hSupport : SupportedAt (Base := Base) (Const := Const) W (.or φ ψ))
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : LevelOpenTruthSupport (Base := Base) (Const := Const) W ψ) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W (.or φ ψ) :=
-  levelRecursiveClosedTruthAbove_of_levelSupport (Base := Base) (Const := Const) P
-    (levelOpenTruthSupport_or_of_supportedAt
-      (Base := Base) (Const := Const) hSupport hφ hψ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
+    {φ ψ : ClosedFormula (WithParams Const)} (hSupport : SupportedAt W (.or φ ψ))
+    (hφ : LevelOpenTruthSupport W φ) (hψ : LevelOpenTruthSupport W ψ) :
+    LevelRecursiveClosedTruthAbove W (.or φ ψ) :=
+  levelRecursiveClosedTruthAbove_of_levelSupport P
+    (levelOpenTruthSupport_or_of_supportedAt hSupport hφ hψ)
 
 theorem levelRecursiveClosedTruthAbove_imp_of_levelSupport
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
     {φ ψ : ClosedFormula (WithParams Const)}
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : LevelOpenTruthSupport (Base := Base) (Const := Const) W ψ) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W (.imp φ ψ) :=
-  levelRecursiveClosedTruthAbove_of_levelSupport (Base := Base) (Const := Const) P
-    (levelOpenTruthSupport_imp (Base := Base) (Const := Const) hφ hψ)
+    (hφ : LevelOpenTruthSupport W φ) (hψ : LevelOpenTruthSupport W ψ) :
+    LevelRecursiveClosedTruthAbove W (.imp φ ψ) :=
+  levelRecursiveClosedTruthAbove_of_levelSupport P (levelOpenTruthSupport_imp hφ hψ)
 
 theorem levelRecursiveClosedTruthAbove_not_of_levelSupport
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ : ClosedFormula (WithParams Const)}
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W (.not φ) :=
-  levelRecursiveClosedTruthAbove_of_levelSupport (Base := Base) (Const := Const) P
-    (levelOpenTruthSupport_not (Base := Base) (Const := Const) hφ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
+    {φ : ClosedFormula (WithParams Const)} (hφ : LevelOpenTruthSupport W φ) :
+    LevelRecursiveClosedTruthAbove W (.not φ) :=
+  levelRecursiveClosedTruthAbove_of_levelSupport P (levelOpenTruthSupport_not hφ)
 
 theorem levelRecursiveClosedTruthAbove_eq_of_levelSupport
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {τ : Ty Base} (s t : ClosedTerm (WithParams Const) τ) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W
-      (.eq s t : ClosedFormula (WithParams Const)) :=
-  levelRecursiveClosedTruthAbove_of_levelSupport (Base := Base) (Const := Const) P
-    (levelOpenTruthSupport_eq (Base := Base) (Const := Const) s t)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {τ : Ty Base}
+    (s t : ClosedTerm (WithParams Const) τ) :
+    LevelRecursiveClosedTruthAbove W (.eq s t : ClosedFormula (WithParams Const)) :=
+  levelRecursiveClosedTruthAbove_of_levelSupport P (levelOpenTruthSupport_eq s t)
 
 theorem levelRecursiveClosedTruthAbove_all_of_levelSupport
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W
-      (.all φ : ClosedFormula (WithParams Const)) :=
-  levelRecursiveClosedTruthAbove_of_levelSupport (Base := Base) (Const := Const) P
-    (levelOpenTruthSupport_all (Base := Base) (Const := Const) hφ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]} (hφ : LevelOpenTruthSupport W φ) :
+    LevelRecursiveClosedTruthAbove W (.all φ : ClosedFormula (WithParams Const)) :=
+  levelRecursiveClosedTruthAbove_of_levelSupport P (levelOpenTruthSupport_all hφ)
 
 theorem levelRecursiveClosedTruthAbove_ex_of_levelSupport_supportedAt
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hSupport : SupportedAt (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const)))
-    (hφ : LevelOpenTruthSupport (Base := Base) (Const := Const) W φ) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const)) :=
-  levelRecursiveClosedTruthAbove_of_levelSupport (Base := Base) (Const := Const) P
-    (levelOpenTruthSupport_ex_of_supportedAt
-      (Base := Base) (Const := Const) hSupport hφ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]}
+    (hSupport : SupportedAt W (.ex φ : ClosedFormula (WithParams Const)))
+    (hφ : LevelOpenTruthSupport W φ) :
+    LevelRecursiveClosedTruthAbove W (.ex φ : ClosedFormula (WithParams Const)) :=
+  levelRecursiveClosedTruthAbove_of_levelSupport P
+    (levelOpenTruthSupport_ex_of_supportedAt hSupport hφ)
 
 theorem openTruthBridge_or_of_openSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ ψ : Formula (WithParams Const) Γ}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : OpenTruthSupport (Base := Base) (Const := Const) W ψ)
-    (hOr : OpenSupportedAbove (Base := Base) (Const := Const) W (.or φ ψ)) :
-    OpenTruthBridge (Base := Base) (Const := Const) W (.or φ ψ) :=
-  openTruthBridge_of_support (Base := Base) (Const := Const) P W (.or φ ψ)
-    (openTruthSupport_or_of_openSupportedAbove
-      (Base := Base) (Const := Const) hφ hψ hOr)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {Γ : Ctx Base}
+    {φ ψ : Formula (WithParams Const) Γ}
+    (hφ : OpenTruthSupport W φ) (hψ : OpenTruthSupport W ψ)
+    (hOr : OpenSupportedAbove W (.or φ ψ)) : OpenTruthBridge W (.or φ ψ) :=
+  openTruthBridge_of_support P W (.or φ ψ) (openTruthSupport_or_of_openSupportedAbove hφ hψ hOr)
 
 theorem openTruthBridge_or_of_levelOpenSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ ψ : Formula (WithParams Const) Γ}
-    (hLevel :
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W V → W.level ≤ V.level)
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : OpenTruthSupport (Base := Base) (Const := Const) W ψ)
-    (hOr : LevelOpenSupportedAbove (Base := Base) (Const := Const) W (.or φ ψ)) :
-    OpenTruthBridge (Base := Base) (Const := Const) W (.or φ ψ) :=
-  openTruthBridge_of_support (Base := Base) (Const := Const) P W (.or φ ψ)
-    (openTruthSupport_or_of_levelOpenSupportedAbove
-      (Base := Base) (Const := Const) hLevel hφ hψ hOr)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {Γ : Ctx Base}
+    {φ ψ : Formula (WithParams Const) Γ}
+    (hLevel : ∀ V : World Const, Le W V → W.level ≤ V.level)
+    (hφ : OpenTruthSupport W φ) (hψ : OpenTruthSupport W ψ)
+    (hOr : LevelOpenSupportedAbove W (.or φ ψ)) : OpenTruthBridge W (.or φ ψ) :=
+  openTruthBridge_of_support P W (.or φ ψ)
+    (openTruthSupport_or_of_levelOpenSupportedAbove hLevel hφ hψ hOr)
 
 theorem openTruthBridge_ex_of_openSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {σ : Ty Base} {φ : Formula (WithParams Const) (σ :: Γ)}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hEx : OpenSupportedAbove (Base := Base) (Const := Const) W
-      (.ex φ : Formula (WithParams Const) Γ)) :
-    OpenTruthBridge (Base := Base) (Const := Const) W
-      (.ex φ : Formula (WithParams Const) Γ) :=
-  openTruthBridge_of_support (Base := Base) (Const := Const) P W (.ex φ)
-    (openTruthSupport_ex_of_openSupportedAbove
-      (Base := Base) (Const := Const) hφ hEx)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {Γ : Ctx Base} {σ : Ty Base}
+    {φ : Formula (WithParams Const) (σ :: Γ)} (hφ : OpenTruthSupport W φ)
+    (hEx : OpenSupportedAbove W (.ex φ : Formula (WithParams Const) Γ)) :
+    OpenTruthBridge W (.ex φ : Formula (WithParams Const) Γ) :=
+  openTruthBridge_of_support P W (.ex φ) (openTruthSupport_ex_of_openSupportedAbove hφ hEx)
 
 theorem openTruthBridge_ex_of_levelOpenSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {σ : Ty Base} {φ : Formula (WithParams Const) (σ :: Γ)}
-    (hLevel :
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W V → W.level ≤ V.level)
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hEx : LevelOpenSupportedAbove (Base := Base) (Const := Const) W
-      (.ex φ : Formula (WithParams Const) Γ)) :
-    OpenTruthBridge (Base := Base) (Const := Const) W
-      (.ex φ : Formula (WithParams Const) Γ) :=
-  openTruthBridge_of_support (Base := Base) (Const := Const) P W (.ex φ)
-    (openTruthSupport_ex_of_levelOpenSupportedAbove
-      (Base := Base) (Const := Const) hLevel hφ hEx)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {Γ : Ctx Base} {σ : Ty Base}
+    {φ : Formula (WithParams Const) (σ :: Γ)}
+    (hLevel : ∀ V : World Const, Le W V → W.level ≤ V.level)
+    (hφ : OpenTruthSupport W φ)
+    (hEx : LevelOpenSupportedAbove W (.ex φ : Formula (WithParams Const) Γ)) :
+    OpenTruthBridge W (.ex φ : Formula (WithParams Const) Γ) :=
+  openTruthBridge_of_support P W (.ex φ)
+    (openTruthSupport_ex_of_levelOpenSupportedAbove hLevel hφ hEx)
 
 theorem closedTruthAt_or_of_openSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
     {φ ψ : ClosedFormula (WithParams Const)}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : OpenTruthSupport (Base := Base) (Const := Const) W ψ)
-    (hOr : OpenSupportedAbove (Base := Base) (Const := Const) W (.or φ ψ)) :
-    ClosedTruthAt (Base := Base) (Const := Const) W (.or φ ψ) :=
-  closedTruthAt_of_openTruthBridge (Base := Base) (Const := Const)
-    (openTruthBridge_or_of_openSupportedAbove
-      (Base := Base) (Const := Const) P hφ hψ hOr)
+    (hφ : OpenTruthSupport W φ) (hψ : OpenTruthSupport W ψ)
+    (hOr : OpenSupportedAbove W (.or φ ψ)) : ClosedTruthAt W (.or φ ψ) :=
+  closedTruthAt_of_openTruthBridge (openTruthBridge_or_of_openSupportedAbove P hφ hψ hOr)
 
 theorem closedTruthAt_or_of_levelOpenSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
     {φ ψ : ClosedFormula (WithParams Const)}
-    (hLevel :
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W V → W.level ≤ V.level)
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : OpenTruthSupport (Base := Base) (Const := Const) W ψ)
-    (hOr : LevelOpenSupportedAbove (Base := Base) (Const := Const) W (.or φ ψ)) :
-    ClosedTruthAt (Base := Base) (Const := Const) W (.or φ ψ) :=
-  closedTruthAt_of_openTruthBridge (Base := Base) (Const := Const)
-    (openTruthBridge_or_of_levelOpenSupportedAbove
-      (Base := Base) (Const := Const) P hLevel hφ hψ hOr)
+    (hLevel : ∀ V : World Const, Le W V → W.level ≤ V.level)
+    (hφ : OpenTruthSupport W φ) (hψ : OpenTruthSupport W ψ)
+    (hOr : LevelOpenSupportedAbove W (.or φ ψ)) : ClosedTruthAt W (.or φ ψ) :=
+  closedTruthAt_of_openTruthBridge
+    (openTruthBridge_or_of_levelOpenSupportedAbove P hLevel hφ hψ hOr)
 
 theorem closedTruthAt_ex_of_openSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hEx : OpenSupportedAbove (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const))) :
-    ClosedTruthAt (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const)) :=
-  closedTruthAt_of_openTruthBridge (Base := Base) (Const := Const)
-    (openTruthBridge_ex_of_openSupportedAbove
-      (Base := Base) (Const := Const) P hφ hEx)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]} (hφ : OpenTruthSupport W φ)
+    (hEx : OpenSupportedAbove W (.ex φ : ClosedFormula (WithParams Const))) :
+    ClosedTruthAt W (.ex φ : ClosedFormula (WithParams Const)) :=
+  closedTruthAt_of_openTruthBridge (openTruthBridge_ex_of_openSupportedAbove P hφ hEx)
 
 theorem closedTruthAt_ex_of_levelOpenSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hLevel :
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W V → W.level ≤ V.level)
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hEx : LevelOpenSupportedAbove (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const))) :
-    ClosedTruthAt (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const)) :=
-  closedTruthAt_of_openTruthBridge (Base := Base) (Const := Const)
-    (openTruthBridge_ex_of_levelOpenSupportedAbove
-      (Base := Base) (Const := Const) P hLevel hφ hEx)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]}
+    (hLevel : ∀ V : World Const, Le W V → W.level ≤ V.level)
+    (hφ : OpenTruthSupport W φ)
+    (hEx : LevelOpenSupportedAbove W (.ex φ : ClosedFormula (WithParams Const))) :
+    ClosedTruthAt W (.ex φ : ClosedFormula (WithParams Const)) :=
+  closedTruthAt_of_openTruthBridge
+    (openTruthBridge_ex_of_levelOpenSupportedAbove P hLevel hφ hEx)
 
 /-- `OpenTruthSupport` is monotone along ordinary carrier extension.  This is
 the support invariant needed by implication and universal clauses, whose
 successors are ordered by `Le`, not only by the level-aware preorder. -/
-theorem openTruthSupport_mono
-    {W V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    (hWV : Le (Base := Base) (Const := Const) W V) :
-    {Γ : Ctx Base} → (φ : Formula (WithParams Const) Γ) →
-      OpenTruthSupport (Base := Base) (Const := Const) W φ →
-        OpenTruthSupport (Base := Base) (Const := Const) V φ
-  | _, .var _, _ => by simp [OpenTruthSupport]
-  | _, .const _, _ => by simp [OpenTruthSupport]
-  | _, .app _ _, _ => by simp [OpenTruthSupport]
-  | _, .top, _ => by simp [OpenTruthSupport]
-  | _, .bot, _ => by simp [OpenTruthSupport]
-  | _, .and φ ψ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          OpenTruthSupport (Base := Base) (Const := Const) W ψ := by
-        simpa [OpenTruthSupport] using h
-      have hV : OpenTruthSupport (Base := Base) (Const := Const) V φ ∧
-          OpenTruthSupport (Base := Base) (Const := Const) V ψ :=
-        ⟨openTruthSupport_mono hWV φ h'.1, openTruthSupport_mono hWV ψ h'.2⟩
-      simpa [OpenTruthSupport] using hV
-  | _, .or φ ψ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          OpenTruthSupport (Base := Base) (Const := Const) W ψ ∧
-            ∀ U : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-              Le (Base := Base) (Const := Const) W U →
-                ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-                  SupportedAt (Base := Base) (Const := Const) U (subst ρ (.or φ ψ)) := by
-        simpa [OpenTruthSupport] using h
-      have hV : OpenTruthSupport (Base := Base) (Const := Const) V φ ∧
-          OpenTruthSupport (Base := Base) (Const := Const) V ψ ∧
-            ∀ U : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-              Le (Base := Base) (Const := Const) V U →
-                ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-                  SupportedAt (Base := Base) (Const := Const) U (subst ρ (.or φ ψ)) := by
-        refine ⟨openTruthSupport_mono hWV φ h'.1,
-          openTruthSupport_mono hWV ψ h'.2.1, ?_⟩
-        intro U hVU ρ
-        exact h'.2.2 U (le_trans (Base := Base) (Const := Const) hWV hVU) ρ
-      simpa [OpenTruthSupport] using hV
-  | _, .imp φ ψ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          OpenTruthSupport (Base := Base) (Const := Const) W ψ := by
-        simpa [OpenTruthSupport] using h
-      have hV : OpenTruthSupport (Base := Base) (Const := Const) V φ ∧
-          OpenTruthSupport (Base := Base) (Const := Const) V ψ :=
-        ⟨openTruthSupport_mono hWV φ h'.1, openTruthSupport_mono hWV ψ h'.2⟩
-      simpa [OpenTruthSupport] using hV
-  | _, .not φ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ := by
-        simpa [OpenTruthSupport] using h
-      simpa [OpenTruthSupport] using openTruthSupport_mono hWV φ h'
-  | _, .eq _ _, _ => by simp [OpenTruthSupport]
-  | _, .all φ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ := by
-        simpa [OpenTruthSupport] using h
-      simpa [OpenTruthSupport] using openTruthSupport_mono hWV φ h'
-  | _, .ex φ, h => by
-      have h' : OpenTruthSupport (Base := Base) (Const := Const) W φ ∧
-          ∀ U : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-            Le (Base := Base) (Const := Const) W U →
-              ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-                SupportedAt (Base := Base) (Const := Const) U (subst ρ (.ex φ)) := by
-        simpa [OpenTruthSupport] using h
-      have hV : OpenTruthSupport (Base := Base) (Const := Const) V φ ∧
-          ∀ U : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-            Le (Base := Base) (Const := Const) V U →
-              ∀ ρ : ClosedEnv (Base := Base) (Const := WithParams Const) _,
-                SupportedAt (Base := Base) (Const := Const) U (subst ρ (.ex φ)) := by
-        refine ⟨openTruthSupport_mono hWV φ h'.1, ?_⟩
-        intro U hVU ρ
-        exact h'.2 U (le_trans (Base := Base) (Const := Const) hWV hVU) ρ
-      simpa [OpenTruthSupport] using hV
-termination_by _Γ φ _ => sizeOf φ
+theorem openTruthSupport_mono {W V : World Const} (hWV : Le W V) {Γ : Ctx Base}
+    (φ : Formula (WithParams Const) Γ) (h : OpenTruthSupport W φ) :
+    OpenTruthSupport V φ :=
+  relOpenTruthSupport_mono (Le (Base := Base) (Const := Const)) le_trans hWV φ h
 
 theorem bodyClosedTruthBridge_of_support
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ) :
-    BodyClosedTruthBridge (Base := Base) (Const := Const) W φ :=
-  bodyClosedTruthBridge_of_openTruthBridge (Base := Base) (Const := Const)
-    (openTruthBridge_of_support (Base := Base) (Const := Const) P W φ hφ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]} (hφ : OpenTruthSupport W φ) :
+    BodyClosedTruthBridge W φ :=
+  bodyClosedTruthBridge_of_openTruthBridge (openTruthBridge_of_support P W φ hφ)
 
 theorem closedTruthAt_of_support
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ : ClosedFormula (WithParams Const)}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ) :
-    ClosedTruthAt (Base := Base) (Const := Const) W φ :=
-  closedTruthAt_of_openTruthBridge (Base := Base) (Const := Const)
-    (openTruthBridge_of_support (Base := Base) (Const := Const) P W φ hφ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
+    {φ : ClosedFormula (WithParams Const)} (hφ : OpenTruthSupport W φ) :
+    ClosedTruthAt W φ :=
+  closedTruthAt_of_openTruthBridge (openTruthBridge_of_support P W φ hφ)
 
 theorem closedTruthAbove_of_support
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ : ClosedFormula (WithParams Const)}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ) :
-    ClosedTruthAbove (Base := Base) (Const := Const) W φ := by
-  intro V hWV
-  exact closedTruthAt_of_support (Base := Base) (Const := Const) P
-    (openTruthSupport_mono (Base := Base) (Const := Const) hWV φ hφ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
+    {φ : ClosedFormula (WithParams Const)} (hφ : OpenTruthSupport W φ) :
+    ClosedTruthAbove W φ :=
+  fun _ hWV => closedTruthAt_of_support P (openTruthSupport_mono hWV φ hφ)
 
 theorem levelClosedTruthAbove_of_support
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ : ClosedFormula (WithParams Const)}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ) :
-    LevelClosedTruthAbove (Base := Base) (Const := Const) W φ :=
-  levelClosedTruthAbove_of_closedTruthAbove (Base := Base) (Const := Const)
-    (closedTruthAbove_of_support (Base := Base) (Const := Const) P hφ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
+    {φ : ClosedFormula (WithParams Const)} (hφ : OpenTruthSupport W φ) :
+    LevelClosedTruthAbove W φ :=
+  levelClosedTruthAbove_of_closedTruthAbove (closedTruthAbove_of_support P hφ)
 
 theorem levelRecursiveClosedTruthAbove_of_support
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ : ClosedFormula (WithParams Const)}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W φ := by
-  intro V hWV
-  exact levelRecursiveClosedTruthAt_of_support (Base := Base) (Const := Const) P
-    (openTruthSupport_mono (Base := Base) (Const := Const) hWV.2 φ hφ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
+    {φ : ClosedFormula (WithParams Const)} (hφ : OpenTruthSupport W φ) :
+    LevelRecursiveClosedTruthAbove W φ :=
+  fun _ hWV => levelRecursiveClosedTruthAt_of_support P (openTruthSupport_mono hWV.2 φ hφ)
 
 theorem levelRecursiveClosedTruthAbove_or_of_supportedAt
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ ψ : ClosedFormula (WithParams Const)}
-    (hSupport : SupportedAt (Base := Base) (Const := Const) W (.or φ ψ))
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : OpenTruthSupport (Base := Base) (Const := Const) W ψ) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W (.or φ ψ) :=
-  levelRecursiveClosedTruthAbove_or_supportedAt (Base := Base) (Const := Const)
-    hSupport
-    (levelRecursiveClosedTruthAbove_of_support (Base := Base) (Const := Const) P hφ)
-    (levelRecursiveClosedTruthAbove_of_support (Base := Base) (Const := Const) P hψ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
+    {φ ψ : ClosedFormula (WithParams Const)} (hSupport : SupportedAt W (.or φ ψ))
+    (hφ : OpenTruthSupport W φ) (hψ : OpenTruthSupport W ψ) :
+    LevelRecursiveClosedTruthAbove W (.or φ ψ) :=
+  levelRecursiveClosedTruthAbove_or_supportedAt hSupport
+    (levelRecursiveClosedTruthAbove_of_support P hφ)
+    (levelRecursiveClosedTruthAbove_of_support P hψ)
 
 theorem levelRecursiveClosedTruthAbove_ex_of_supportedAt
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hSupport : SupportedAt (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const)))
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const)) :=
-  levelRecursiveClosedTruthAbove_ex_supportedAt (Base := Base) (Const := Const)
-    hSupport
-    (levelRecursiveBodyClosedTruthBridge_of_support
-      (Base := Base) (Const := Const) P hφ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]}
+    (hSupport : SupportedAt W (.ex φ : ClosedFormula (WithParams Const)))
+    (hφ : OpenTruthSupport W φ) :
+    LevelRecursiveClosedTruthAbove W (.ex φ : ClosedFormula (WithParams Const)) :=
+  levelRecursiveClosedTruthAbove_ex_supportedAt hSupport
+    (levelRecursiveBodyClosedTruthBridge_of_support P hφ)
 
 theorem levelRecursiveOpenTruthBridge_or_of_openSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ ψ : Formula (WithParams Const) Γ}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : OpenTruthSupport (Base := Base) (Const := Const) W ψ)
-    (hOr : OpenSupportedAbove (Base := Base) (Const := Const) W (.or φ ψ)) :
-    LevelRecursiveOpenTruthBridge (Base := Base) (Const := Const) W (.or φ ψ) :=
-  levelRecursiveOpenTruthBridge_or_supported (Base := Base) (Const := Const)
-    (by intro V hWV ρ; exact hOr V hWV.2 ρ)
-    (levelRecursiveOpenTruthBridge_of_support (Base := Base) (Const := Const) P W φ hφ)
-    (levelRecursiveOpenTruthBridge_of_support (Base := Base) (Const := Const) P W ψ hψ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {Γ : Ctx Base}
+    {φ ψ : Formula (WithParams Const) Γ}
+    (hφ : OpenTruthSupport W φ) (hψ : OpenTruthSupport W ψ)
+    (hOr : OpenSupportedAbove W (.or φ ψ)) : LevelRecursiveOpenTruthBridge W (.or φ ψ) :=
+  levelRecursiveOpenTruthBridge_or_supported (fun V hWV ρ => hOr V hWV.2 ρ)
+    (levelRecursiveOpenTruthBridge_of_support P W φ hφ)
+    (levelRecursiveOpenTruthBridge_of_support P W ψ hψ)
 
 theorem levelRecursiveOpenTruthBridge_or_of_levelOpenSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {φ ψ : Formula (WithParams Const) Γ}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : OpenTruthSupport (Base := Base) (Const := Const) W ψ)
-    (hOr : LevelOpenSupportedAbove (Base := Base) (Const := Const) W (.or φ ψ)) :
-    LevelRecursiveOpenTruthBridge (Base := Base) (Const := Const) W (.or φ ψ) :=
-  levelRecursiveOpenTruthBridge_or_supported (Base := Base) (Const := Const)
-    (by intro V hWV ρ; exact hOr V hWV ρ)
-    (levelRecursiveOpenTruthBridge_of_support (Base := Base) (Const := Const) P W φ hφ)
-    (levelRecursiveOpenTruthBridge_of_support (Base := Base) (Const := Const) P W ψ hψ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {Γ : Ctx Base}
+    {φ ψ : Formula (WithParams Const) Γ}
+    (hφ : OpenTruthSupport W φ) (hψ : OpenTruthSupport W ψ)
+    (hOr : LevelOpenSupportedAbove W (.or φ ψ)) : LevelRecursiveOpenTruthBridge W (.or φ ψ) :=
+  levelRecursiveOpenTruthBridge_or_supported hOr
+    (levelRecursiveOpenTruthBridge_of_support P W φ hφ)
+    (levelRecursiveOpenTruthBridge_of_support P W ψ hψ)
 
 theorem levelRecursiveOpenTruthBridge_ex_of_openSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {σ : Ty Base} {φ : Formula (WithParams Const) (σ :: Γ)}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hEx : OpenSupportedAbove (Base := Base) (Const := Const) W
-      (.ex φ : Formula (WithParams Const) Γ)) :
-    LevelRecursiveOpenTruthBridge (Base := Base) (Const := Const) W
-      (.ex φ : Formula (WithParams Const) Γ) :=
-  levelRecursiveOpenTruthBridge_ex_supported (Base := Base) (Const := Const)
-    (by intro V hWV ρ; exact hEx V hWV.2 ρ)
-    (levelRecursiveOpenTruthBridge_of_support (Base := Base) (Const := Const) P W φ hφ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {Γ : Ctx Base} {σ : Ty Base}
+    {φ : Formula (WithParams Const) (σ :: Γ)} (hφ : OpenTruthSupport W φ)
+    (hEx : OpenSupportedAbove W (.ex φ : Formula (WithParams Const) Γ)) :
+    LevelRecursiveOpenTruthBridge W (.ex φ : Formula (WithParams Const) Γ) :=
+  levelRecursiveOpenTruthBridge_ex_supported (fun V hWV ρ => hEx V hWV.2 ρ)
+    (levelRecursiveOpenTruthBridge_of_support P W φ hφ)
 
 theorem levelRecursiveOpenTruthBridge_ex_of_levelOpenSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {Γ : Ctx Base} {σ : Ty Base} {φ : Formula (WithParams Const) (σ :: Γ)}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hEx : LevelOpenSupportedAbove (Base := Base) (Const := Const) W
-      (.ex φ : Formula (WithParams Const) Γ)) :
-    LevelRecursiveOpenTruthBridge (Base := Base) (Const := Const) W
-      (.ex φ : Formula (WithParams Const) Γ) :=
-  levelRecursiveOpenTruthBridge_ex_supported (Base := Base) (Const := Const)
-    (by intro V hWV ρ; exact hEx V hWV ρ)
-    (levelRecursiveOpenTruthBridge_of_support (Base := Base) (Const := Const) P W φ hφ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {Γ : Ctx Base} {σ : Ty Base}
+    {φ : Formula (WithParams Const) (σ :: Γ)} (hφ : OpenTruthSupport W φ)
+    (hEx : LevelOpenSupportedAbove W (.ex φ : Formula (WithParams Const) Γ)) :
+    LevelRecursiveOpenTruthBridge W (.ex φ : Formula (WithParams Const) Γ) :=
+  levelRecursiveOpenTruthBridge_ex_supported hEx
+    (levelRecursiveOpenTruthBridge_of_support P W φ hφ)
 
 theorem levelRecursiveClosedTruthAt_or_of_openSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
     {φ ψ : ClosedFormula (WithParams Const)}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : OpenTruthSupport (Base := Base) (Const := Const) W ψ)
-    (hOr : OpenSupportedAbove (Base := Base) (Const := Const) W (.or φ ψ)) :
-    LevelRecursiveClosedTruthAt (Base := Base) (Const := Const) W (.or φ ψ) :=
-  levelRecursiveClosedTruthAt_of_openTruthBridge (Base := Base) (Const := Const)
-    (levelRecursiveOpenTruthBridge_or_of_openSupportedAbove
-      (Base := Base) (Const := Const) P hφ hψ hOr)
+    (hφ : OpenTruthSupport W φ) (hψ : OpenTruthSupport W ψ)
+    (hOr : OpenSupportedAbove W (.or φ ψ)) : LevelRecursiveClosedTruthAt W (.or φ ψ) :=
+  levelRecursiveClosedTruthAt_of_openTruthBridge
+    (levelRecursiveOpenTruthBridge_or_of_openSupportedAbove P hφ hψ hOr)
 
 theorem levelRecursiveClosedTruthAt_or_of_levelOpenSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
     {φ ψ : ClosedFormula (WithParams Const)}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : OpenTruthSupport (Base := Base) (Const := Const) W ψ)
-    (hOr : LevelOpenSupportedAbove (Base := Base) (Const := Const) W (.or φ ψ)) :
-    LevelRecursiveClosedTruthAt (Base := Base) (Const := Const) W (.or φ ψ) :=
-  levelRecursiveClosedTruthAt_of_openTruthBridge (Base := Base) (Const := Const)
-    (levelRecursiveOpenTruthBridge_or_of_levelOpenSupportedAbove
-      (Base := Base) (Const := Const) P hφ hψ hOr)
+    (hφ : OpenTruthSupport W φ) (hψ : OpenTruthSupport W ψ)
+    (hOr : LevelOpenSupportedAbove W (.or φ ψ)) : LevelRecursiveClosedTruthAt W (.or φ ψ) :=
+  levelRecursiveClosedTruthAt_of_openTruthBridge
+    (levelRecursiveOpenTruthBridge_or_of_levelOpenSupportedAbove P hφ hψ hOr)
 
 theorem levelRecursiveClosedTruthAt_ex_of_openSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hEx : OpenSupportedAbove (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const))) :
-    LevelRecursiveClosedTruthAt (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const)) :=
-  levelRecursiveClosedTruthAt_of_openTruthBridge (Base := Base) (Const := Const)
-    (levelRecursiveOpenTruthBridge_ex_of_openSupportedAbove
-      (Base := Base) (Const := Const) P hφ hEx)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]} (hφ : OpenTruthSupport W φ)
+    (hEx : OpenSupportedAbove W (.ex φ : ClosedFormula (WithParams Const))) :
+    LevelRecursiveClosedTruthAt W (.ex φ : ClosedFormula (WithParams Const)) :=
+  levelRecursiveClosedTruthAt_of_openTruthBridge
+    (levelRecursiveOpenTruthBridge_ex_of_openSupportedAbove P hφ hEx)
 
 theorem levelRecursiveClosedTruthAt_ex_of_levelOpenSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hEx : LevelOpenSupportedAbove (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const))) :
-    LevelRecursiveClosedTruthAt (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const)) :=
-  levelRecursiveClosedTruthAt_of_openTruthBridge (Base := Base) (Const := Const)
-    (levelRecursiveOpenTruthBridge_ex_of_levelOpenSupportedAbove
-      (Base := Base) (Const := Const) P hφ hEx)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]} (hφ : OpenTruthSupport W φ)
+    (hEx : LevelOpenSupportedAbove W (.ex φ : ClosedFormula (WithParams Const))) :
+    LevelRecursiveClosedTruthAt W (.ex φ : ClosedFormula (WithParams Const)) :=
+  levelRecursiveClosedTruthAt_of_openTruthBridge
+    (levelRecursiveOpenTruthBridge_ex_of_levelOpenSupportedAbove P hφ hEx)
 
 theorem levelRecursiveClosedTruthAbove_or_of_openSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
     {φ ψ : ClosedFormula (WithParams Const)}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : OpenTruthSupport (Base := Base) (Const := Const) W ψ)
-    (hOr : OpenSupportedAbove (Base := Base) (Const := Const) W (.or φ ψ)) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W (.or φ ψ) := by
-  intro V hWV
-  exact levelRecursiveClosedTruthAt_or_of_openSupportedAbove
-    (Base := Base) (Const := Const) P
-    (openTruthSupport_mono (Base := Base) (Const := Const) hWV.2 φ hφ)
-    (openTruthSupport_mono (Base := Base) (Const := Const) hWV.2 ψ hψ)
-    (openSupportedAbove_mono (Base := Base) (Const := Const) hWV.2 hOr)
+    (hφ : OpenTruthSupport W φ) (hψ : OpenTruthSupport W ψ)
+    (hOr : OpenSupportedAbove W (.or φ ψ)) : LevelRecursiveClosedTruthAbove W (.or φ ψ) :=
+  fun _ hWV => levelRecursiveClosedTruthAt_or_of_openSupportedAbove P
+    (openTruthSupport_mono hWV.2 φ hφ) (openTruthSupport_mono hWV.2 ψ hψ)
+    (openSupportedAbove_mono hWV.2 hOr)
 
 theorem levelRecursiveClosedTruthAbove_or_of_levelOpenSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
     {φ ψ : ClosedFormula (WithParams Const)}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : OpenTruthSupport (Base := Base) (Const := Const) W ψ)
-    (hOr : LevelOpenSupportedAbove (Base := Base) (Const := Const) W (.or φ ψ)) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W (.or φ ψ) := by
-  intro V hWV
-  exact levelRecursiveClosedTruthAt_or_of_levelOpenSupportedAbove
-    (Base := Base) (Const := Const) P
-    (openTruthSupport_mono (Base := Base) (Const := Const) hWV.2 φ hφ)
-    (openTruthSupport_mono (Base := Base) (Const := Const) hWV.2 ψ hψ)
-    (levelOpenSupportedAbove_mono (Base := Base) (Const := Const) hWV hOr)
+    (hφ : OpenTruthSupport W φ) (hψ : OpenTruthSupport W ψ)
+    (hOr : LevelOpenSupportedAbove W (.or φ ψ)) : LevelRecursiveClosedTruthAbove W (.or φ ψ) :=
+  fun _ hWV => levelRecursiveClosedTruthAt_or_of_levelOpenSupportedAbove P
+    (openTruthSupport_mono hWV.2 φ hφ) (openTruthSupport_mono hWV.2 ψ hψ)
+    (levelOpenSupportedAbove_mono hWV hOr)
 
 theorem levelRecursiveClosedTruthAbove_ex_of_openSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hEx : OpenSupportedAbove (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const))) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const)) := by
-  intro V hWV
-  exact levelRecursiveClosedTruthAt_ex_of_openSupportedAbove
-    (Base := Base) (Const := Const) P
-    (openTruthSupport_mono (Base := Base) (Const := Const) hWV.2 φ hφ)
-    (openSupportedAbove_mono (Base := Base) (Const := Const) hWV.2 hEx)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]} (hφ : OpenTruthSupport W φ)
+    (hEx : OpenSupportedAbove W (.ex φ : ClosedFormula (WithParams Const))) :
+    LevelRecursiveClosedTruthAbove W (.ex φ : ClosedFormula (WithParams Const)) :=
+  fun _ hWV => levelRecursiveClosedTruthAt_ex_of_openSupportedAbove P
+    (openTruthSupport_mono hWV.2 φ hφ) (openSupportedAbove_mono hWV.2 hEx)
 
 theorem levelRecursiveClosedTruthAbove_ex_of_levelOpenSupportedAbove
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hEx : LevelOpenSupportedAbove (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const))) :
-    LevelRecursiveClosedTruthAbove (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const)) := by
-  intro V hWV
-  exact levelRecursiveClosedTruthAt_ex_of_levelOpenSupportedAbove
-    (Base := Base) (Const := Const) P
-    (openTruthSupport_mono (Base := Base) (Const := Const) hWV.2 φ hφ)
-    (levelOpenSupportedAbove_mono (Base := Base) (Const := Const) hWV hEx)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]} (hφ : OpenTruthSupport W φ)
+    (hEx : LevelOpenSupportedAbove W (.ex φ : ClosedFormula (WithParams Const))) :
+    LevelRecursiveClosedTruthAbove W (.ex φ : ClosedFormula (WithParams Const)) :=
+  fun _ hWV => levelRecursiveClosedTruthAt_ex_of_levelOpenSupportedAbove P
+    (openTruthSupport_mono hWV.2 φ hφ) (levelOpenSupportedAbove_mono hWV hEx)
 
-theorem bodyClosedTruthBridge_const
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} (c : WithParams Const propTy) :
-    BodyClosedTruthBridge (Base := Base) (Const := Const) W
-      (.const c : Formula (WithParams Const) [σ]) := by
-  intro V _hWV t
-  simp [RecursiveForcesOpen, Forces, Atom, instantiate, subst]
+/-! ## Body-closed and raw-refutation truth bridges -/
 
-theorem bodyClosedTruthBridge_atom_app
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ τ : Ty Base} (f : Term (WithParams Const) [σ] (τ ⇒ propTy))
-    (a : Term (WithParams Const) [σ] τ) :
-    BodyClosedTruthBridge (Base := Base) (Const := Const) W
-      (.app f a : Formula (WithParams Const) [σ]) := by
-  intro V _hWV t
-  simp [RecursiveForcesOpen, Forces, Atom, instantiate, subst]
+theorem bodyClosedTruthBridge_const {W : World Const} {σ : Ty Base}
+    (c : WithParams Const propTy) :
+    BodyClosedTruthBridge W (.const c : Formula (WithParams Const) [σ]) :=
+  bodyClosedTruthBridge_of_openTruthBridge (openTruthBridge_const c)
 
-theorem bodyClosedTruthBridge_top
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} :
-    BodyClosedTruthBridge (Base := Base) (Const := Const) W
-      (.top : Formula (WithParams Const) [σ]) := by
-  intro V _hWV t
-  constructor
-  · intro _
-    simpa [instantiate, subst] using
-      (forces_top (Base := Base) (Const := Const) V)
-  · intro _
-    simp [RecursiveForcesOpen]
+theorem bodyClosedTruthBridge_atom_app {W : World Const} {σ τ : Ty Base}
+    (f : Term (WithParams Const) [σ] (τ ⇒ propTy)) (a : Term (WithParams Const) [σ] τ) :
+    BodyClosedTruthBridge W (.app f a : Formula (WithParams Const) [σ]) :=
+  bodyClosedTruthBridge_of_openTruthBridge (openTruthBridge_atom_app f a)
 
-theorem bodyClosedTruthBridge_bot
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} :
-    BodyClosedTruthBridge (Base := Base) (Const := Const) W
-      (.bot : Formula (WithParams Const) [σ]) := by
-  intro V _hWV t
-  constructor
-  · intro h
-    simp [RecursiveForcesOpen] at h
-  · intro h
-    exact False.elim (forces_bot (Base := Base) (Const := Const) V
-      (by simpa [instantiate, subst] using h))
+theorem bodyClosedTruthBridge_top {W : World Const} {σ : Ty Base} :
+    BodyClosedTruthBridge W (.top : Formula (WithParams Const) [σ]) :=
+  bodyClosedTruthBridge_of_openTruthBridge openTruthBridge_top
 
-theorem bodyClosedTruthBridge_eq
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ τ : Ty Base} (s t : Term (WithParams Const) [σ] τ) :
-    BodyClosedTruthBridge (Base := Base) (Const := Const) W
-      (.eq s t : Formula (WithParams Const) [σ]) := by
-  intro V _hWV a
-  simp [RecursiveForcesOpen, Forces, EqVal, instantiate, subst]
+theorem bodyClosedTruthBridge_bot {W : World Const} {σ : Ty Base} :
+    BodyClosedTruthBridge W (.bot : Formula (WithParams Const) [σ]) :=
+  bodyClosedTruthBridge_of_openTruthBridge openTruthBridge_bot
 
-theorem bodyClosedTruthBridge_and
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ ψ : Formula (WithParams Const) [σ]}
-    (hφ : BodyClosedTruthBridge (Base := Base) (Const := Const) W φ)
-    (hψ : BodyClosedTruthBridge (Base := Base) (Const := Const) W ψ) :
-    BodyClosedTruthBridge (Base := Base) (Const := Const) W (.and φ ψ) := by
+theorem bodyClosedTruthBridge_eq {W : World Const} {σ τ : Ty Base}
+    (s t : Term (WithParams Const) [σ] τ) :
+    BodyClosedTruthBridge W (.eq s t : Formula (WithParams Const) [σ]) :=
+  bodyClosedTruthBridge_of_openTruthBridge (openTruthBridge_eq s t)
+
+theorem bodyClosedTruthBridge_and {W : World Const} {σ : Ty Base}
+    {φ ψ : Formula (WithParams Const) [σ]}
+    (hφ : BodyClosedTruthBridge W φ) (hψ : BodyClosedTruthBridge W ψ) :
+    BodyClosedTruthBridge W (.and φ ψ) := by
   intro V hWV t
-  constructor
-  · intro h
-    have hPair :
-        RecursiveForcesOpen (Base := Base) (Const := Const) V φ
-            (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-              (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) ∧
-          RecursiveForcesOpen (Base := Base) (Const := Const) V ψ
-            (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-              (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) := by
-      simpa [RecursiveForcesOpen] using h
-    have hAnd : Forces (Base := Base) (Const := Const) V
-        (.and (instantiate (Base := Base) t φ) (instantiate (Base := Base) t ψ)) :=
-      (forces_and (Base := Base) (Const := Const)).mpr
-        ⟨(hφ V hWV t).mp hPair.1, (hψ V hWV t).mp hPair.2⟩
-    simpa [instantiate, subst] using hAnd
-  · intro h
-    have hAnd : Forces (Base := Base) (Const := Const) V
-        (.and (instantiate (Base := Base) t φ) (instantiate (Base := Base) t ψ)) := by
-      simpa [instantiate, subst] using h
-    have hPair :
-        RecursiveForcesOpen (Base := Base) (Const := Const) V φ
-            (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-              (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) ∧
-          RecursiveForcesOpen (Base := Base) (Const := Const) V ψ
-            (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-              (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) :=
-      ⟨(hφ V hWV t).mpr ((forces_and (Base := Base) (Const := Const)).mp hAnd).1,
-        (hψ V hWV t).mpr ((forces_and (Base := Base) (Const := Const)).mp hAnd).2⟩
-    simpa [RecursiveForcesOpen] using hPair
+  rw [RelRecursiveForcesOpen, instantiate, subst, forces_and]
+  exact and_congr (hφ V hWV t) (hψ V hWV t)
 
-theorem bodyClosedTruthBridge_or_supported
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ ψ : Formula (WithParams Const) [σ]}
-    (hSupport :
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W V →
-          ∀ t : ClosedTerm (WithParams Const) σ,
-            SupportedAt (Base := Base) (Const := Const) V
-              (instantiate (Base := Base) t (.or φ ψ : Formula (WithParams Const) [σ])))
-    (hφ : BodyClosedTruthBridge (Base := Base) (Const := Const) W φ)
-    (hψ : BodyClosedTruthBridge (Base := Base) (Const := Const) W ψ) :
-    BodyClosedTruthBridge (Base := Base) (Const := Const) W (.or φ ψ) := by
+theorem bodyClosedTruthBridge_or_supported {W : World Const} {σ : Ty Base}
+    {φ ψ : Formula (WithParams Const) [σ]}
+    (hSupport : ∀ V : World Const, Le W V → ∀ t : ClosedTerm (WithParams Const) σ,
+      SupportedAt V (instantiate (Base := Base) t (.or φ ψ : Formula (WithParams Const) [σ])))
+    (hφ : BodyClosedTruthBridge W φ) (hψ : BodyClosedTruthBridge W ψ) :
+    BodyClosedTruthBridge W (.or φ ψ) := by
   intro V hWV t
-  constructor
-  · intro h
-    have hOr : Forces (Base := Base) (Const := Const) V
-        (.or (instantiate (Base := Base) t φ) (instantiate (Base := Base) t ψ)) := by
-      rcases (by simpa [RecursiveForcesOpen] using h) with hφ' | hψ'
-      · exact (forces_or_at (Base := Base) (Const := Const)
-          (W := V) (by simpa [instantiate, subst] using hSupport V hWV t)).mpr
-          (Or.inl ((hφ V hWV t).mp hφ'))
-      · exact (forces_or_at (Base := Base) (Const := Const)
-          (W := V) (by simpa [instantiate, subst] using hSupport V hWV t)).mpr
-          (Or.inr ((hψ V hWV t).mp hψ'))
-    simpa [instantiate, subst] using hOr
-  · intro h
-    have hOr : Forces (Base := Base) (Const := Const) V
-        (.or (instantiate (Base := Base) t φ) (instantiate (Base := Base) t ψ)) := by
-      simpa [instantiate, subst] using h
-    rcases (forces_or_at (Base := Base) (Const := Const)
-        (W := V) (by simpa [instantiate, subst] using hSupport V hWV t)).mp hOr with hφ' | hψ'
-    · simpa [RecursiveForcesOpen] using
-        (Or.inl ((hφ V hWV t).mpr hφ') :
-          RecursiveForcesOpen (Base := Base) (Const := Const) V φ
-              (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-                (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) ∨
-            RecursiveForcesOpen (Base := Base) (Const := Const) V ψ
-              (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-                (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t))
-    · simpa [RecursiveForcesOpen] using
-        (Or.inr ((hψ V hWV t).mpr hψ') :
-          RecursiveForcesOpen (Base := Base) (Const := Const) V φ
-              (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-                (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) ∨
-            RecursiveForcesOpen (Base := Base) (Const := Const) V ψ
-              (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-                (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t))
+  rw [RelRecursiveForcesOpen, instantiate, subst,
+    forces_or_at (W := V) (by simpa [instantiate, subst] using hSupport V hWV t)]
+  exact or_congr (hφ V hWV t) (hψ V hWV t)
 
 theorem bodyClosedTruthBridge_imp
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ ψ : Formula (WithParams Const) [σ]}
-    (hφ : BodyClosedTruthBridge (Base := Base) (Const := Const) W φ)
-    (hψ : BodyClosedTruthBridge (Base := Base) (Const := Const) W ψ) :
-    BodyClosedTruthBridge (Base := Base) (Const := Const) W (.imp φ ψ) := by
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    {φ ψ : Formula (WithParams Const) [σ]}
+    (hφ : BodyClosedTruthBridge W φ) (hψ : BodyClosedTruthBridge W ψ) :
+    BodyClosedTruthBridge W (.imp φ ψ) := by
   intro V hWV t
-  constructor
-  · intro h
-    have hRec :
-        ∀ U : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-          Le (Base := Base) (Const := Const) V U →
-            RecursiveForcesOpen (Base := Base) (Const := Const) U φ
-              (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-                (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) →
-              RecursiveForcesOpen (Base := Base) (Const := Const) U ψ
-                (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-                  (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) := by
-      simpa [RecursiveForcesOpen] using h
-    have hImp : Forces (Base := Base) (Const := Const) V
-        (.imp (instantiate (Base := Base) t φ) (instantiate (Base := Base) t ψ)) := by
-      apply (forces_imp_provider (Base := Base) (Const := Const) P V).mpr
-      intro U hVU hφU
-      exact (hψ U (le_trans (Base := Base) (Const := Const) hWV hVU) t).mp
-        (hRec U hVU
-          ((hφ U (le_trans (Base := Base) (Const := Const) hWV hVU) t).mpr hφU))
-    simpa [instantiate, subst] using hImp
-  · intro h
-    have hImp : Forces (Base := Base) (Const := Const) V
-        (.imp (instantiate (Base := Base) t φ) (instantiate (Base := Base) t ψ)) := by
-      simpa [instantiate, subst] using h
-    have hRec :
-        ∀ U : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-          Le (Base := Base) (Const := Const) V U →
-            RecursiveForcesOpen (Base := Base) (Const := Const) U φ
-              (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-                (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) →
-              RecursiveForcesOpen (Base := Base) (Const := Const) U ψ
-                (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-                  (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) := by
-      intro U hVU hφU
-      exact (hψ U (le_trans (Base := Base) (Const := Const) hWV hVU) t).mpr
-        ((forces_imp_provider (Base := Base) (Const := Const) P V).mp hImp U hVU
-          ((hφ U (le_trans (Base := Base) (Const := Const) hWV hVU) t).mp hφU))
-    simpa [RecursiveForcesOpen] using hRec
+  rw [RelRecursiveForcesOpen, instantiate, subst, forces_imp_provider P V]
+  exact forall₂_congr fun U hVU => imp_congr
+    (hφ U (le_trans hWV hVU) t) (hψ U (le_trans hWV hVU) t)
 
 theorem bodyClosedTruthBridge_not
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hφ : BodyClosedTruthBridge (Base := Base) (Const := Const) W φ) :
-    BodyClosedTruthBridge (Base := Base) (Const := Const) W (.not φ) := by
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]} (hφ : BodyClosedTruthBridge W φ) :
+    BodyClosedTruthBridge W (.not φ) := by
   intro V hWV t
-  constructor
-  · intro h
-    have hRec :
-        ∀ U : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-          Le (Base := Base) (Const := Const) V U →
-            ¬ RecursiveForcesOpen (Base := Base) (Const := Const) U φ
-              (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-                (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) := by
-      simpa [RecursiveForcesOpen] using h
-    have hNot : Forces (Base := Base) (Const := Const) V
-        (.not (instantiate (Base := Base) t φ)) := by
-      apply (forces_not_provider (Base := Base) (Const := Const) P V).mpr
-      intro U hVU hφU
-      exact hRec U hVU
-        ((hφ U (le_trans (Base := Base) (Const := Const) hWV hVU) t).mpr hφU)
-    simpa [instantiate, subst] using hNot
-  · intro h
-    have hNot : Forces (Base := Base) (Const := Const) V
-        (.not (instantiate (Base := Base) t φ)) := by
-      simpa [instantiate, subst] using h
-    have hRec :
-        ∀ U : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-          Le (Base := Base) (Const := Const) V U →
-            ¬ RecursiveForcesOpen (Base := Base) (Const := Const) U φ
-              (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-                (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) := by
-      intro U hVU hφU
-      exact (forces_not_provider (Base := Base) (Const := Const) P V).mp hNot U hVU
-        ((hφ U (le_trans (Base := Base) (Const := Const) hWV hVU) t).mp hφU)
-    simpa [RecursiveForcesOpen] using hRec
+  rw [RelRecursiveForcesOpen, instantiate, subst, forces_not_provider P V]
+  exact forall₂_congr fun U hVU => not_congr (hφ U (le_trans hWV hVU) t)
 
-theorem closedTruthAt_atom_const
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    (c : WithParams Const propTy) :
-    ClosedTruthAt (Base := Base) (Const := Const) W
-      (.const c : ClosedFormula (WithParams Const)) :=
-  recursiveForces_iff_forces_atom_const (Base := Base) (Const := Const) c
+theorem closedTruthAt_atom_const {W : World Const} (c : WithParams Const propTy) :
+    ClosedTruthAt W (.const c : ClosedFormula (WithParams Const)) :=
+  recursiveForces_iff_forces_atom_const c
 
-theorem closedTruthAt_atom_app
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} (f : ClosedTerm (WithParams Const) (σ ⇒ propTy))
-    (t : ClosedTerm (WithParams Const) σ) :
-    ClosedTruthAt (Base := Base) (Const := Const) W
-      (.app f t : ClosedFormula (WithParams Const)) :=
-  recursiveForces_iff_forces_atom_app (Base := Base) (Const := Const) f t
+theorem closedTruthAt_atom_app {W : World Const} {σ : Ty Base}
+    (f : ClosedTerm (WithParams Const) (σ ⇒ propTy)) (t : ClosedTerm (WithParams Const) σ) :
+    ClosedTruthAt W (.app f t : ClosedFormula (WithParams Const)) :=
+  recursiveForces_iff_forces_atom_app f t
 
-theorem closedTruthAt_top
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const} :
-    ClosedTruthAt (Base := Base) (Const := Const) W
-      (.top : ClosedFormula (WithParams Const)) :=
-  recursiveForces_iff_forces_top (Base := Base) (Const := Const)
+theorem closedTruthAt_top {W : World Const} :
+    ClosedTruthAt W (.top : ClosedFormula (WithParams Const)) :=
+  recursiveForces_iff_forces_top
 
-theorem closedTruthAt_bot
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const} :
-    ClosedTruthAt (Base := Base) (Const := Const) W
-      (.bot : ClosedFormula (WithParams Const)) :=
-  recursiveForces_iff_forces_bot (Base := Base) (Const := Const)
+theorem closedTruthAt_bot {W : World Const} :
+    ClosedTruthAt W (.bot : ClosedFormula (WithParams Const)) :=
+  recursiveForces_iff_forces_bot
 
-theorem closedTruthAt_eq
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {s t : ClosedTerm (WithParams Const) σ} :
-    ClosedTruthAt (Base := Base) (Const := Const) W
-      (.eq s t : ClosedFormula (WithParams Const)) :=
-  recursiveForces_iff_forces_eq (Base := Base) (Const := Const)
+theorem closedTruthAt_eq {W : World Const} {σ : Ty Base}
+    {s t : ClosedTerm (WithParams Const) σ} :
+    ClosedTruthAt W (.eq s t : ClosedFormula (WithParams Const)) :=
+  recursiveForces_iff_forces_eq
 
-theorem closedTruthAt_and
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ ψ : ClosedFormula (WithParams Const)}
-    (hφ : ClosedTruthAt (Base := Base) (Const := Const) W φ)
-    (hψ : ClosedTruthAt (Base := Base) (Const := Const) W ψ) :
-    ClosedTruthAt (Base := Base) (Const := Const) W (.and φ ψ) :=
-  recursiveForces_iff_forces_and (Base := Base) (Const := Const) hφ hψ
+theorem closedTruthAt_and {W : World Const} {φ ψ : ClosedFormula (WithParams Const)}
+    (hφ : ClosedTruthAt W φ) (hψ : ClosedTruthAt W ψ) : ClosedTruthAt W (.and φ ψ) :=
+  recursiveForces_iff_forces_and hφ hψ
 
-theorem closedTruthAbove_and
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ ψ : ClosedFormula (WithParams Const)}
-    (hφ : ClosedTruthAbove (Base := Base) (Const := Const) W φ)
-    (hψ : ClosedTruthAbove (Base := Base) (Const := Const) W ψ) :
-    ClosedTruthAbove (Base := Base) (Const := Const) W (.and φ ψ) := by
-  intro V hWV
-  exact closedTruthAt_and (Base := Base) (Const := Const) (hφ V hWV) (hψ V hWV)
+theorem closedTruthAbove_and {W : World Const} {φ ψ : ClosedFormula (WithParams Const)}
+    (hφ : ClosedTruthAbove W φ) (hψ : ClosedTruthAbove W ψ) : ClosedTruthAbove W (.and φ ψ) :=
+  fun V hWV => closedTruthAt_and (hφ V hWV) (hψ V hWV)
 
-theorem levelClosedTruthAbove_and
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ ψ : ClosedFormula (WithParams Const)}
-    (hφ : LevelClosedTruthAbove (Base := Base) (Const := Const) W φ)
-    (hψ : LevelClosedTruthAbove (Base := Base) (Const := Const) W ψ) :
-    LevelClosedTruthAbove (Base := Base) (Const := Const) W (.and φ ψ) := by
-  intro V hWV
-  exact closedTruthAt_and (Base := Base) (Const := Const) (hφ V hWV) (hψ V hWV)
+theorem levelClosedTruthAbove_and {W : World Const} {φ ψ : ClosedFormula (WithParams Const)}
+    (hφ : LevelClosedTruthAbove W φ) (hψ : LevelClosedTruthAbove W ψ) :
+    LevelClosedTruthAbove W (.and φ ψ) :=
+  fun V hWV => closedTruthAt_and (hφ V hWV) (hψ V hWV)
 
-theorem closedTruthAt_or_supported
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ ψ : ClosedFormula (WithParams Const)}
-    (hSupport : SupportedAt (Base := Base) (Const := Const) W (.or φ ψ))
-    (hφ : ClosedTruthAt (Base := Base) (Const := Const) W φ)
-    (hψ : ClosedTruthAt (Base := Base) (Const := Const) W ψ) :
-    ClosedTruthAt (Base := Base) (Const := Const) W (.or φ ψ) :=
-  recursiveForces_iff_forces_or_supported
-    (Base := Base) (Const := Const) hSupport hφ hψ
+theorem closedTruthAt_or_supported {W : World Const} {φ ψ : ClosedFormula (WithParams Const)}
+    (hSupport : SupportedAt W (.or φ ψ))
+    (hφ : ClosedTruthAt W φ) (hψ : ClosedTruthAt W ψ) : ClosedTruthAt W (.or φ ψ) :=
+  recursiveForces_iff_forces_or_supported hSupport hφ hψ
 
-theorem levelClosedTruthAbove_or_supported
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ ψ : ClosedFormula (WithParams Const)}
-    (hSupport : SupportedAt (Base := Base) (Const := Const) W (.or φ ψ))
-    (hφ : LevelClosedTruthAbove (Base := Base) (Const := Const) W φ)
-    (hψ : LevelClosedTruthAbove (Base := Base) (Const := Const) W ψ) :
-    LevelClosedTruthAbove (Base := Base) (Const := Const) W (.or φ ψ) := by
-  intro V hWV
-  exact closedTruthAt_or_supported (Base := Base) (Const := Const)
-    (supportedAt_mono (Base := Base) (Const := Const) hWV hSupport)
-    (hφ V hWV) (hψ V hWV)
+theorem levelClosedTruthAbove_or_supported {W : World Const}
+    {φ ψ : ClosedFormula (WithParams Const)} (hSupport : SupportedAt W (.or φ ψ))
+    (hφ : LevelClosedTruthAbove W φ) (hψ : LevelClosedTruthAbove W ψ) :
+    LevelClosedTruthAbove W (.or φ ψ) :=
+  fun V hWV => closedTruthAt_or_supported (supportedAt_mono hWV hSupport) (hφ V hWV) (hψ V hWV)
 
 theorem closedTruthAt_imp
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
     {φ ψ : ClosedFormula (WithParams Const)}
-    (hSucc :
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W V →
-          ClosedTruthAt (Base := Base) (Const := Const) V φ ∧
-            ClosedTruthAt (Base := Base) (Const := Const) V ψ) :
-    ClosedTruthAt (Base := Base) (Const := Const) W (.imp φ ψ) :=
-  recursiveForces_iff_forces_imp (Base := Base) (Const := Const) P hSucc
+    (hSucc : ∀ V : World Const, Le W V → ClosedTruthAt V φ ∧ ClosedTruthAt V ψ) :
+    ClosedTruthAt W (.imp φ ψ) :=
+  recursiveForces_iff_forces_imp P hSucc
 
 theorem closedTruthAt_imp_of_above
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
     {φ ψ : ClosedFormula (WithParams Const)}
-    (hφ : ClosedTruthAbove (Base := Base) (Const := Const) W φ)
-    (hψ : ClosedTruthAbove (Base := Base) (Const := Const) W ψ) :
-    ClosedTruthAt (Base := Base) (Const := Const) W (.imp φ ψ) := by
-  exact closedTruthAt_imp (Base := Base) (Const := Const) P
-    (fun V hWV => ⟨hφ V hWV, hψ V hWV⟩)
+    (hφ : ClosedTruthAbove W φ) (hψ : ClosedTruthAbove W ψ) : ClosedTruthAt W (.imp φ ψ) :=
+  closedTruthAt_imp P (fun V hWV => ⟨hφ V hWV, hψ V hWV⟩)
 
 theorem closedTruthAbove_imp
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
     {φ ψ : ClosedFormula (WithParams Const)}
-    (hφ : ClosedTruthAbove (Base := Base) (Const := Const) W φ)
-    (hψ : ClosedTruthAbove (Base := Base) (Const := Const) W ψ) :
-    ClosedTruthAbove (Base := Base) (Const := Const) W (.imp φ ψ) := by
-  intro V hWV
-  exact closedTruthAt_imp_of_above (Base := Base) (Const := Const) P
-    (closedTruthAbove_mono (Base := Base) (Const := Const) hWV hφ)
-    (closedTruthAbove_mono (Base := Base) (Const := Const) hWV hψ)
+    (hφ : ClosedTruthAbove W φ) (hψ : ClosedTruthAbove W ψ) : ClosedTruthAbove W (.imp φ ψ) :=
+  fun _ hWV => closedTruthAt_imp_of_above P
+    (closedTruthAbove_mono hWV hφ) (closedTruthAbove_mono hWV hψ)
 
 /-- Negative implication truth step, level-aware form.  If `φ → ψ` is absent
 from the carrier, the supported successor construction produces a level-growing
 counterworld; truth for the two subformulas at that counterworld refutes
 recursive forcing of the implication. -/
-theorem not_recursiveForces_imp_of_not_mem
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
+theorem not_recursiveForces_imp_of_not_mem {W : World Const}
     (S : ClosedTheorySet.RawAlternatingStageScheduler (Base := Base) (Const := Const) W.level)
     {φ ψ : ClosedFormula (WithParams Const)}
-    (hφAvoid :
-      ClosedTheorySet.FormulaAvoidsParamLayersFrom (Base := Base) (Const := Const) W.level φ)
-    (hψAvoid :
-      ClosedTheorySet.FormulaAvoidsParamLayersFrom (Base := Base) (Const := Const) W.level ψ)
-    (hφTruth : LevelClosedTruthAbove (Base := Base) (Const := Const) W φ)
-    (hψTruth : LevelClosedTruthAbove (Base := Base) (Const := Const) W ψ)
+    (hφAvoid : ClosedTheorySet.FormulaAvoidsParamLayersFrom (Base := Base) (Const := Const) W.level φ)
+    (hψAvoid : ClosedTheorySet.FormulaAvoidsParamLayersFrom (Base := Base) (Const := Const) W.level ψ)
+    (hφTruth : LevelClosedTruthAbove W φ) (hψTruth : LevelClosedTruthAbove W ψ)
     (hNotImp : (.imp φ ψ : ClosedFormula (WithParams Const)) ∉ W.carrier) :
-    ¬ RecursiveForces (Base := Base) (Const := Const) W (.imp φ ψ) := by
+    ¬ RecursiveForces W (.imp φ ψ) := by
   intro hRec
-  obtain ⟨V, _hLevelEq, hWV, hφV, hψNotV⟩ :=
-    exists_level_successor_for_imp (Base := Base) (Const := Const)
-      W S hφAvoid hψAvoid hNotImp
-  have hRecImp :
-      ∀ U : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W U →
-          RecursiveForces (Base := Base) (Const := Const) U φ →
-            RecursiveForces (Base := Base) (Const := Const) U ψ := by
-    simpa [RecursiveForces, RecursiveForcesOpen] using hRec
-  have hφRec : RecursiveForces (Base := Base) (Const := Const) V φ :=
-    (hφTruth V hWV).mpr hφV
-  have hψRec : RecursiveForces (Base := Base) (Const := Const) V ψ :=
-    hRecImp V hWV.2 hφRec
-  exact hψNotV ((hψTruth V hWV).mp hψRec)
+  obtain ⟨V, _, hWV, hφV, hψNotV⟩ := exists_level_successor_for_imp W S hφAvoid hψAvoid hNotImp
+  exact hψNotV ((hψTruth V hWV).mp ((recursiveForces_imp.mp hRec) V hWV.2 ((hφTruth V hWV).mpr hφV)))
 
 /-- Local implication truth step assembled from the raw successor
 construction.  The forward direction uses the level-growing counterworld; the
 reverse direction is ordinary carrier monotonicity plus modus ponens. -/
-theorem closedTruthAt_imp_of_raw_refutation
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
+theorem closedTruthAt_imp_of_raw_refutation {W : World Const}
     (S : ClosedTheorySet.RawAlternatingStageScheduler (Base := Base) (Const := Const) W.level)
     {φ ψ : ClosedFormula (WithParams Const)}
-    (hφAvoid :
-      ClosedTheorySet.FormulaAvoidsParamLayersFrom (Base := Base) (Const := Const) W.level φ)
-    (hψAvoid :
-      ClosedTheorySet.FormulaAvoidsParamLayersFrom (Base := Base) (Const := Const) W.level ψ)
-    (hφTruth : ClosedTruthAbove (Base := Base) (Const := Const) W φ)
-    (hψTruth : ClosedTruthAbove (Base := Base) (Const := Const) W ψ) :
-    ClosedTruthAt (Base := Base) (Const := Const) W (.imp φ ψ) := by
+    (hφAvoid : ClosedTheorySet.FormulaAvoidsParamLayersFrom (Base := Base) (Const := Const) W.level φ)
+    (hψAvoid : ClosedTheorySet.FormulaAvoidsParamLayersFrom (Base := Base) (Const := Const) W.level ψ)
+    (hφTruth : ClosedTruthAbove W φ) (hψTruth : ClosedTruthAbove W ψ) :
+    ClosedTruthAt W (.imp φ ψ) := by
   constructor
   · intro hRec
     by_contra hNotImp
-    exact not_recursiveForces_imp_of_not_mem (Base := Base) (Const := Const)
-      S hφAvoid hψAvoid
-      (levelClosedTruthAbove_of_closedTruthAbove (Base := Base) (Const := Const) hφTruth)
-      (levelClosedTruthAbove_of_closedTruthAbove (Base := Base) (Const := Const) hψTruth)
-      hNotImp hRec
+    exact not_recursiveForces_imp_of_not_mem S hφAvoid hψAvoid
+      (levelClosedTruthAbove_of_closedTruthAbove hφTruth)
+      (levelClosedTruthAbove_of_closedTruthAbove hψTruth) hNotImp hRec
   · intro hImp
-    have hRecImp :
-        ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-          Le (Base := Base) (Const := Const) W V →
-            RecursiveForces (Base := Base) (Const := Const) V φ →
-              RecursiveForces (Base := Base) (Const := Const) V ψ := by
-      intro V hWV hφRec
-      have hφMem : Forces (Base := Base) (Const := Const) V φ :=
-        (hφTruth V hWV).mp hφRec
-      have hψMem : Forces (Base := Base) (Const := Const) V ψ :=
-        SupportedCanonicalMembership.imp_mp_mem (Base := Base) (Const := Const)
-          (W := V) (hWV hImp) hφMem
-      exact (hψTruth V hWV).mpr hψMem
-    simpa [RecursiveForces, RecursiveForcesOpen] using hRecImp
+    exact recursiveForces_imp.mpr fun V hWV hφRec =>
+      (hψTruth V hWV).mpr (SupportedCanonicalMembership.imp_mp_mem (W := V) (hWV hImp)
+        ((hφTruth V hWV).mp hφRec))
 
 /-- Implication truth above a world, using the raw successor construction at
 each ordinary successor whose level is known not to decrease. -/
 theorem closedTruthAbove_imp_of_raw_refutation
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
     {φ ψ : ClosedFormula (WithParams Const)}
-    (hLevel :
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W V → W.level ≤ V.level)
-    (hSupport : SupportedAt (Base := Base) (Const := Const) W (.imp φ ψ))
-    (hφTruth : ClosedTruthAbove (Base := Base) (Const := Const) W φ)
-    (hψTruth : ClosedTruthAbove (Base := Base) (Const := Const) W ψ) :
-    ClosedTruthAbove (Base := Base) (Const := Const) W (.imp φ ψ) := by
+    (hLevel : ∀ V : World Const, Le W V → W.level ≤ V.level)
+    (hSupport : SupportedAt W (.imp φ ψ))
+    (hφTruth : ClosedTruthAbove W φ) (hψTruth : ClosedTruthAbove W ψ) :
+    ClosedTruthAbove W (.imp φ ψ) := by
   intro V hWV
-  have hWVLevel : LevelLe (Base := Base) (Const := Const) W V :=
-    ⟨hLevel V hWV, hWV⟩
-  have hSupportV : SupportedAt (Base := Base) (Const := Const) V (.imp φ ψ) :=
-    supportedAt_mono (Base := Base) (Const := Const) hWVLevel hSupport
-  have hφAvoid :
-      ClosedTheorySet.FormulaAvoidsParamLayersFrom
-        (Base := Base) (Const := Const) V.level φ :=
-    ClosedTheorySet.FormulaAvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const)
-      (supported_imp_left (Base := Base) (Const := Const) (W := V) hSupportV)
-      (ClosedTheorySet.FormulaAvoidsParamLayersFrom.of_maxParam
-        (Base := Base) (Const := Const) φ)
-  have hψAvoid :
-      ClosedTheorySet.FormulaAvoidsParamLayersFrom
-        (Base := Base) (Const := Const) V.level ψ :=
-    ClosedTheorySet.FormulaAvoidsParamLayersFrom.mono
-      (Base := Base) (Const := Const)
-      (supported_imp_right (Base := Base) (Const := Const) (W := V) hSupportV)
-      (ClosedTheorySet.FormulaAvoidsParamLayersFrom.of_maxParam
-        (Base := Base) (Const := Const) ψ)
-  exact closedTruthAt_imp_of_raw_refutation (Base := Base) (Const := Const)
-    (P.scheduler V.level) hφAvoid hψAvoid
-    (closedTruthAbove_mono (Base := Base) (Const := Const) hWV hφTruth)
-    (closedTruthAbove_mono (Base := Base) (Const := Const) hWV hψTruth)
+  have hSupportV : SupportedAt V (.imp φ ψ) := supportedAt_mono ⟨hLevel V hWV, hWV⟩ hSupport
+  exact closedTruthAt_imp_of_raw_refutation (P.scheduler V.level)
+    (FormulaAvoidsParamLayersFrom.mono (supported_imp_left hSupportV)
+      (FormulaAvoidsParamLayersFrom.of_maxParam φ))
+    (FormulaAvoidsParamLayersFrom.mono (supported_imp_right hSupportV)
+      (FormulaAvoidsParamLayersFrom.of_maxParam ψ))
+    (closedTruthAbove_mono hWV hφTruth) (closedTruthAbove_mono hWV hψTruth)
 
 theorem closedTruthAt_not
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ : ClosedFormula (WithParams Const)}
-    (hSucc : ClosedTruthAbove (Base := Base) (Const := Const) W φ) :
-    ClosedTruthAt (Base := Base) (Const := Const) W (.not φ) :=
-  recursiveForces_iff_forces_not (Base := Base) (Const := Const) P hSucc
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
+    {φ : ClosedFormula (WithParams Const)} (hSucc : ClosedTruthAbove W φ) :
+    ClosedTruthAt W (.not φ) :=
+  recursiveForces_iff_forces_not P hSucc
 
 theorem closedTruthAbove_not
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ : ClosedFormula (WithParams Const)}
-    (hφ : ClosedTruthAbove (Base := Base) (Const := Const) W φ) :
-    ClosedTruthAbove (Base := Base) (Const := Const) W (.not φ) := by
-  intro V hWV
-  exact closedTruthAt_not (Base := Base) (Const := Const) P
-    (closedTruthAbove_mono (Base := Base) (Const := Const) hWV hφ)
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const}
+    {φ : ClosedFormula (WithParams Const)} (hφ : ClosedTruthAbove W φ) :
+    ClosedTruthAbove W (.not φ) :=
+  fun _ hWV => closedTruthAt_not P (closedTruthAbove_mono hWV hφ)
 
 theorem closedTruthAt_all
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hBody :
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W V →
-          ∀ t : ClosedTerm (WithParams Const) σ,
-            RecursiveForcesOpen (Base := Base) (Const := Const) V φ
-                (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-                  (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) ↔
-              Forces (Base := Base) (Const := Const) V
-                (instantiate (Base := Base) t φ)) :
-    ClosedTruthAt (Base := Base) (Const := Const) W
-      (.all φ : ClosedFormula (WithParams Const)) :=
-  recursiveForces_iff_forces_all (Base := Base) (Const := Const) P hBody
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]}
+    (hBody : ∀ V : World Const, Le W V → ∀ t : ClosedTerm (WithParams Const) σ,
+      RecursiveForcesOpen V φ (singleEnv t) ↔ Forces V (instantiate (Base := Base) t φ)) :
+    ClosedTruthAt W (.all φ : ClosedFormula (WithParams Const)) :=
+  recursiveForces_iff_forces_all P hBody
 
 /-- Negative universal truth step, level-aware form.  If `∀x.φ` is absent from
 the carrier, the supported successor construction omits one fresh parameter
 instance; a body truth bridge at that level-growing successor refutes recursive
 forcing of the universal. -/
-theorem not_recursiveForces_all_of_not_mem
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {m k : Nat}
+theorem not_recursiveForces_all_of_not_mem {W : World Const} {m k : Nat}
     (S : ClosedTheorySet.RawAlternatingStageScheduler (Base := Base) (Const := Const) (m + 1))
     {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
     (hm : W.level ≤ m)
-    (hφfresh :
-      NoConstOccurrence (param σ (Nat.pair m k) : WithParams Const σ) φ)
-    (hφfuture :
-      ∀ (τ : Ty Base) (r j : Nat), m + 1 ≤ r →
-        NoConstOccurrence (param τ (Nat.pair r j) : WithParams Const τ) φ)
-    (hBody :
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        LevelLe (Base := Base) (Const := Const) W V →
-          ∀ t : ClosedTerm (WithParams Const) σ,
-            RecursiveForcesOpen (Base := Base) (Const := Const) V φ
-                (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-                  (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) ↔
-              Forces (Base := Base) (Const := Const) V
-                (instantiate (Base := Base) t φ))
+    (hφfresh : NoConstOccurrence (param σ (Nat.pair m k) : WithParams Const σ) φ)
+    (hφfuture : ∀ (τ : Ty Base) (r j : Nat), m + 1 ≤ r →
+      NoConstOccurrence (param τ (Nat.pair r j) : WithParams Const τ) φ)
+    (hBody : ∀ V : World Const, LevelLe W V → ∀ t : ClosedTerm (WithParams Const) σ,
+      RecursiveForcesOpen V φ (singleEnv t) ↔ Forces V (instantiate (Base := Base) t φ))
     (hNotAll : (.all φ : ClosedFormula (WithParams Const)) ∉ W.carrier) :
-    ¬ RecursiveForces (Base := Base) (Const := Const) W
-      (.all φ : ClosedFormula (WithParams Const)) := by
+    ¬ RecursiveForces W (.all φ : ClosedFormula (WithParams Const)) := by
   intro hRec
-  let c : ClosedTerm (WithParams Const) σ := .const (param σ (Nat.pair m k))
-  obtain ⟨V, _hLevelEq, hWV, hInstNot⟩ :=
-    exists_level_successor_for_all (Base := Base) (Const := Const)
-      W (m := m) (k := k) S hm hφfresh hφfuture hNotAll
-  have hRecAll :
-      ∀ U : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W U →
-          ∀ t : ClosedTerm (WithParams Const) σ,
-            RecursiveForcesOpen (Base := Base) (Const := Const) U φ
-              (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-                (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) := by
-    simpa [RecursiveForces, RecursiveForcesOpen] using hRec
-  have hOpen :=
-    hRecAll V hWV.2 c
-  have hForces :=
-    (hBody V hWV c).mp hOpen
-  exact hInstNot hForces
+  obtain ⟨V, _, hWV, hInstNot⟩ :=
+    exists_level_successor_for_all W (m := m) (k := k) S hm hφfresh hφfuture hNotAll
+  exact hInstNot ((hBody V hWV (.const (param σ (Nat.pair m k)))).mp
+    ((recursiveForces_all_open.mp hRec) V hWV.2 (.const (param σ (Nat.pair m k)))))
 
 /-- Local universal truth step assembled from the raw successor construction.
 The same body bridge handles ordinary recursive successors and the
 level-growing counterworld used for refutation. -/
-theorem closedTruthAt_all_of_raw_refutation
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {m k : Nat}
+theorem closedTruthAt_all_of_raw_refutation {W : World Const} {m k : Nat}
     (S : ClosedTheorySet.RawAlternatingStageScheduler (Base := Base) (Const := Const) (m + 1))
     {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
     (hm : W.level ≤ m)
-    (hφfresh :
-      NoConstOccurrence (param σ (Nat.pair m k) : WithParams Const σ) φ)
-    (hφfuture :
-      ∀ (τ : Ty Base) (r j : Nat), m + 1 ≤ r →
-        NoConstOccurrence (param τ (Nat.pair r j) : WithParams Const τ) φ)
-    (hBody : BodyClosedTruthBridge (Base := Base) (Const := Const) W φ) :
-    ClosedTruthAt (Base := Base) (Const := Const) W
-      (.all φ : ClosedFormula (WithParams Const)) := by
+    (hφfresh : NoConstOccurrence (param σ (Nat.pair m k) : WithParams Const σ) φ)
+    (hφfuture : ∀ (τ : Ty Base) (r j : Nat), m + 1 ≤ r →
+      NoConstOccurrence (param τ (Nat.pair r j) : WithParams Const τ) φ)
+    (hBody : BodyClosedTruthBridge W φ) :
+    ClosedTruthAt W (.all φ : ClosedFormula (WithParams Const)) := by
   constructor
   · intro hRec
     by_contra hNotAll
-    exact not_recursiveForces_all_of_not_mem (Base := Base) (Const := Const)
-      S hm hφfresh hφfuture
+    exact not_recursiveForces_all_of_not_mem S hm hφfresh hφfuture
       (fun V hWV t => hBody V hWV.2 t) hNotAll hRec
   · intro hAll
-    have hRecAll :
-        ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-          Le (Base := Base) (Const := Const) W V →
-            ∀ t : ClosedTerm (WithParams Const) σ,
-              RecursiveForcesOpen (Base := Base) (Const := Const) V φ
-                (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-                  (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) := by
-      intro V hWV t
-      have hInstMem : Forces (Base := Base) (Const := Const) V
-          (instantiate (Base := Base) t φ) :=
-        SupportedCanonicalMembership.all_elim_mem (Base := Base) (Const := Const)
-          (W := V) t (hWV hAll)
-      exact (hBody V hWV t).mpr hInstMem
-    simpa [RecursiveForces, RecursiveForcesOpen] using hRecAll
+    exact recursiveForces_all_open.mpr fun V hWV t =>
+      (hBody V hWV t).mpr (SupportedCanonicalMembership.all_elim_mem (W := V) t (hWV hAll))
 
 /-- Universal truth above a world, using the raw successor construction at
 each ordinary successor whose level is known not to decrease. -/
 theorem closedTruthAbove_all_of_raw_refutation
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hLevel :
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W V → W.level ≤ V.level)
-    (hSupport : SupportedAt (Base := Base) (Const := Const)
-      W (.all φ : ClosedFormula (WithParams Const)))
-    (hBody : BodyClosedTruthBridge (Base := Base) (Const := Const) W φ) :
-    ClosedTruthAbove (Base := Base) (Const := Const) W
-      (.all φ : ClosedFormula (WithParams Const)) := by
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]}
+    (hLevel : ∀ V : World Const, Le W V → W.level ≤ V.level)
+    (hSupport : SupportedAt W (.all φ : ClosedFormula (WithParams Const)))
+    (hBody : BodyClosedTruthBridge W φ) :
+    ClosedTruthAbove W (.all φ : ClosedFormula (WithParams Const)) := by
   intro V hWV
-  have hWVLevel : LevelLe (Base := Base) (Const := Const) W V :=
-    ⟨hLevel V hWV, hWV⟩
-  have hSupportV : SupportedAt (Base := Base) (Const := Const) V
-      (.all φ : ClosedFormula (WithParams Const)) :=
-    supportedAt_mono (Base := Base) (Const := Const) hWVLevel hSupport
   have hφLevel : maxParam φ ≤ V.level :=
-    supported_all_body (Base := Base) (Const := Const) (W := V) hSupportV
-  have hφfresh :
-      NoConstOccurrence (param σ (Nat.pair V.level 0) : WithParams Const σ) φ :=
-    noConstOccurrence_param_of_ge (Nat.pair V.level 0) φ
-      (Nat.le_trans hφLevel (Nat.left_le_pair V.level 0))
-  have hφfuture :
-      ∀ (τ : Ty Base) (r j : Nat), V.level + 1 ≤ r →
-        NoConstOccurrence (param τ (Nat.pair r j) : WithParams Const τ) φ := by
-    intro τ r j hVr
-    have hφr : maxParam φ ≤ r := by
-      omega
-    exact noConstOccurrence_param_of_ge (Nat.pair r j) φ
-      (Nat.le_trans hφr (Nat.left_le_pair r j))
-  exact closedTruthAt_all_of_raw_refutation (Base := Base) (Const := Const)
-    (P.scheduler (V.level + 1)) (m := V.level) (k := 0) (Nat.le_refl V.level)
-    hφfresh hφfuture
-    (bodyClosedTruthBridge_mono (Base := Base) (Const := Const) hWV hBody)
+    supported_all_body (supportedAt_mono ⟨hLevel V hWV, hWV⟩ hSupport)
+  exact closedTruthAt_all_of_raw_refutation (P.scheduler (V.level + 1))
+    (m := V.level) (k := 0) (Nat.le_refl _)
+    (noConstOccurrence_param_of_ge (Nat.pair V.level 0) φ
+      (Nat.le_trans hφLevel (Nat.left_le_pair V.level 0)))
+    (fun _ r j hVr => noConstOccurrence_param_of_ge (Nat.pair r j) φ
+      (Nat.le_trans (by omega) (Nat.left_le_pair r j)))
+    (bodyClosedTruthBridge_mono hWV hBody)
 
 /-- The global invariant needed to use level-supported local clauses along the
 ordinary carrier preorder.  Canonical frames are expected to supply this once,
 rather than every connective reproving it. -/
 def CarrierLevelMonotone : Prop :=
-  ∀ {W V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const},
-    Le (Base := Base) (Const := Const) W V → W.level ≤ V.level
+  ∀ {W V : World Const}, Le W V → W.level ≤ V.level
 
 /-- Disjunction truth above a world from level support and global level
 monotonicity. -/
 theorem closedTruthAbove_or_of_levelOpenSupportedAbove
     (P : SchedulerProvider (Base := Base) Const)
     (hLeLevel : CarrierLevelMonotone (Base := Base) (Const := Const))
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ ψ : ClosedFormula (WithParams Const)}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : OpenTruthSupport (Base := Base) (Const := Const) W ψ)
-    (hOr : LevelOpenSupportedAbove (Base := Base) (Const := Const) W (.or φ ψ)) :
-    ClosedTruthAbove (Base := Base) (Const := Const) W (.or φ ψ) := by
-  intro V hWV
-  have hWVLevel : LevelLe (Base := Base) (Const := Const) W V :=
-    ⟨hLeLevel hWV, hWV⟩
-  exact closedTruthAt_or_of_levelOpenSupportedAbove (Base := Base) (Const := Const) P
-    (fun U hVU => hLeLevel hVU)
-    (openTruthSupport_mono (Base := Base) (Const := Const) hWV φ hφ)
-    (openTruthSupport_mono (Base := Base) (Const := Const) hWV ψ hψ)
-    (levelOpenSupportedAbove_mono (Base := Base) (Const := Const) hWVLevel hOr)
+    {W : World Const} {φ ψ : ClosedFormula (WithParams Const)}
+    (hφ : OpenTruthSupport W φ) (hψ : OpenTruthSupport W ψ)
+    (hOr : LevelOpenSupportedAbove W (.or φ ψ)) : ClosedTruthAbove W (.or φ ψ) :=
+  fun _ hWV => closedTruthAt_or_of_levelOpenSupportedAbove P (fun _ hVU => hLeLevel hVU)
+    (openTruthSupport_mono hWV φ hφ) (openTruthSupport_mono hWV ψ hψ)
+    (levelOpenSupportedAbove_mono ⟨hLeLevel hWV, hWV⟩ hOr)
 
 /-- Existential truth above a world from level support and global level
 monotonicity. -/
 theorem closedTruthAbove_ex_of_levelOpenSupportedAbove
     (P : SchedulerProvider (Base := Base) Const)
     (hLeLevel : CarrierLevelMonotone (Base := Base) (Const := Const))
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hEx : LevelOpenSupportedAbove (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const))) :
-    ClosedTruthAbove (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const)) := by
-  intro V hWV
-  have hWVLevel : LevelLe (Base := Base) (Const := Const) W V :=
-    ⟨hLeLevel hWV, hWV⟩
-  exact closedTruthAt_ex_of_levelOpenSupportedAbove (Base := Base) (Const := Const) P
-    (fun U hVU => hLeLevel hVU)
-    (openTruthSupport_mono (Base := Base) (Const := Const) hWV φ hφ)
-    (levelOpenSupportedAbove_mono (Base := Base) (Const := Const) hWVLevel hEx)
+    {W : World Const} {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
+    (hφ : OpenTruthSupport W φ)
+    (hEx : LevelOpenSupportedAbove W (.ex φ : ClosedFormula (WithParams Const))) :
+    ClosedTruthAbove W (.ex φ : ClosedFormula (WithParams Const)) :=
+  fun _ hWV => closedTruthAt_ex_of_levelOpenSupportedAbove P (fun _ hVU => hLeLevel hVU)
+    (openTruthSupport_mono hWV φ hφ) (levelOpenSupportedAbove_mono ⟨hLeLevel hWV, hWV⟩ hEx)
 
 /-- Supported implication truth above a world, packaged for the closed truth
 induction interface. -/
 theorem closedTruthAbove_imp_of_support_raw_refutation
     (P : SchedulerProvider (Base := Base) Const)
     (hLeLevel : CarrierLevelMonotone (Base := Base) (Const := Const))
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {φ ψ : ClosedFormula (WithParams Const)}
-    (hSupport : SupportedAt (Base := Base) (Const := Const) W (.imp φ ψ))
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ)
-    (hψ : OpenTruthSupport (Base := Base) (Const := Const) W ψ) :
-    ClosedTruthAbove (Base := Base) (Const := Const) W (.imp φ ψ) :=
-  closedTruthAbove_imp_of_raw_refutation (Base := Base) (Const := Const) P
-    (fun _ hWV => hLeLevel hWV) hSupport
-    (closedTruthAbove_of_support (Base := Base) (Const := Const) P hφ)
-    (closedTruthAbove_of_support (Base := Base) (Const := Const) P hψ)
+    {W : World Const} {φ ψ : ClosedFormula (WithParams Const)}
+    (hSupport : SupportedAt W (.imp φ ψ))
+    (hφ : OpenTruthSupport W φ) (hψ : OpenTruthSupport W ψ) :
+    ClosedTruthAbove W (.imp φ ψ) :=
+  closedTruthAbove_imp_of_raw_refutation P (fun _ hWV => hLeLevel hWV) hSupport
+    (closedTruthAbove_of_support P hφ) (closedTruthAbove_of_support P hψ)
 
 /-- Supported universal truth above a world, packaged for the closed truth
 induction interface. -/
 theorem closedTruthAbove_all_of_support_raw_refutation
     (P : SchedulerProvider (Base := Base) Const)
     (hLeLevel : CarrierLevelMonotone (Base := Base) (Const := Const))
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hSupport : SupportedAt (Base := Base) (Const := Const)
-      W (.all φ : ClosedFormula (WithParams Const)))
-    (hφ : OpenTruthSupport (Base := Base) (Const := Const) W φ) :
-    ClosedTruthAbove (Base := Base) (Const := Const) W
-      (.all φ : ClosedFormula (WithParams Const)) :=
-  closedTruthAbove_all_of_raw_refutation (Base := Base) (Const := Const) P
-    (fun _ hWV => hLeLevel hWV) hSupport
-    (bodyClosedTruthBridge_of_support (Base := Base) (Const := Const) P hφ)
+    {W : World Const} {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
+    (hSupport : SupportedAt W (.all φ : ClosedFormula (WithParams Const)))
+    (hφ : OpenTruthSupport W φ) :
+    ClosedTruthAbove W (.all φ : ClosedFormula (WithParams Const)) :=
+  closedTruthAbove_all_of_raw_refutation P (fun _ hWV => hLeLevel hWV) hSupport
+    (bodyClosedTruthBridge_of_support P hφ)
 
-theorem closedTruthAt_ex_supported
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hSupport : SupportedAt (Base := Base) (Const := Const)
-      W (.ex φ : ClosedFormula (WithParams Const)))
-    (hBody :
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W V →
-          ∀ t : ClosedTerm (WithParams Const) σ,
-            RecursiveForcesOpen (Base := Base) (Const := Const) V φ
-                (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-                  (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) ↔
-              Forces (Base := Base) (Const := Const) V
-                (instantiate (Base := Base) t φ)) :
-    ClosedTruthAt (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const)) :=
-  recursiveForces_iff_forces_ex_supported
-    (Base := Base) (Const := Const) hSupport hBody
+theorem closedTruthAt_ex_supported {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]}
+    (hSupport : SupportedAt W (.ex φ : ClosedFormula (WithParams Const)))
+    (hBody : ∀ V : World Const, Le W V → ∀ t : ClosedTerm (WithParams Const) σ,
+      RecursiveForcesOpen V φ (singleEnv t) ↔ Forces V (instantiate (Base := Base) t φ)) :
+    ClosedTruthAt W (.ex φ : ClosedFormula (WithParams Const)) :=
+  recursiveForces_iff_forces_ex_supported hSupport hBody
 
-theorem levelClosedTruthAbove_ex_supported
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hSupport : SupportedAt (Base := Base) (Const := Const)
-      W (.ex φ : ClosedFormula (WithParams Const)))
-    (hBody :
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W V →
-          ∀ t : ClosedTerm (WithParams Const) σ,
-            RecursiveForcesOpen (Base := Base) (Const := Const) V φ
-                (ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-                  (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t) ↔
-              Forces (Base := Base) (Const := Const) V
-                (instantiate (Base := Base) t φ)) :
-    LevelClosedTruthAbove (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const)) := by
-  intro V hWV
-  exact closedTruthAt_ex_supported (Base := Base) (Const := Const)
-    (supportedAt_mono (Base := Base) (Const := Const) hWV hSupport)
-    (fun U hVU t =>
-      hBody U (le_trans (Base := Base) (Const := Const) hWV.2 hVU) t)
+theorem levelClosedTruthAbove_ex_supported {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]}
+    (hSupport : SupportedAt W (.ex φ : ClosedFormula (WithParams Const)))
+    (hBody : ∀ V : World Const, Le W V → ∀ t : ClosedTerm (WithParams Const) σ,
+      RecursiveForcesOpen V φ (singleEnv t) ↔ Forces V (instantiate (Base := Base) t φ)) :
+    LevelClosedTruthAbove W (.ex φ : ClosedFormula (WithParams Const)) :=
+  fun _ hWV => closedTruthAt_ex_supported (supportedAt_mono hWV hSupport)
+    (fun U hVU t => hBody U (le_trans hWV.2 hVU) t)
 
 theorem closedTruthAt_all_of_bodyBridge
-    (P : SchedulerProvider (Base := Base) Const)
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hBody : BodyClosedTruthBridge (Base := Base) (Const := Const) W φ) :
-    ClosedTruthAt (Base := Base) (Const := Const) W
-      (.all φ : ClosedFormula (WithParams Const)) :=
-  closedTruthAt_all (Base := Base) (Const := Const) P hBody
+    (P : SchedulerProvider (Base := Base) Const) {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]} (hBody : BodyClosedTruthBridge W φ) :
+    ClosedTruthAt W (.all φ : ClosedFormula (WithParams Const)) :=
+  closedTruthAt_all P hBody
 
-theorem closedTruthAt_ex_supported_of_bodyBridge
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hSupport : SupportedAt (Base := Base) (Const := Const)
-      W (.ex φ : ClosedFormula (WithParams Const)))
-    (hBody : BodyClosedTruthBridge (Base := Base) (Const := Const) W φ) :
-    ClosedTruthAt (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const)) :=
-  closedTruthAt_ex_supported (Base := Base) (Const := Const) hSupport hBody
+theorem closedTruthAt_ex_supported_of_bodyBridge {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]}
+    (hSupport : SupportedAt W (.ex φ : ClosedFormula (WithParams Const)))
+    (hBody : BodyClosedTruthBridge W φ) :
+    ClosedTruthAt W (.ex φ : ClosedFormula (WithParams Const)) :=
+  closedTruthAt_ex_supported hSupport hBody
 
-theorem levelClosedTruthAbove_ex_supported_of_bodyBridge
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    {σ : Ty Base} {φ : Formula (WithParams Const) [σ]}
-    (hSupport : SupportedAt (Base := Base) (Const := Const)
-      W (.ex φ : ClosedFormula (WithParams Const)))
-    (hBody : BodyClosedTruthBridge (Base := Base) (Const := Const) W φ) :
-    LevelClosedTruthAbove (Base := Base) (Const := Const) W
-      (.ex φ : ClosedFormula (WithParams Const)) :=
-  levelClosedTruthAbove_ex_supported (Base := Base) (Const := Const) hSupport hBody
+theorem levelClosedTruthAbove_ex_supported_of_bodyBridge {W : World Const} {σ : Ty Base}
+    {φ : Formula (WithParams Const) [σ]}
+    (hSupport : SupportedAt W (.ex φ : ClosedFormula (WithParams Const)))
+    (hBody : BodyClosedTruthBridge W φ) :
+    LevelClosedTruthAbove W (.ex φ : ClosedFormula (WithParams Const)) :=
+  levelClosedTruthAbove_ex_supported hSupport hBody
 
-theorem closedTruthAt_all_prop_var_recursive
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const}
-    (hTruth :
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W V →
-          ∀ t : ClosedFormula (WithParams Const),
-            ClosedTruthAt (Base := Base) (Const := Const) V t) :
-    RecursiveForces (Base := Base) (Const := Const) W
-        (.all (.var .vz) : ClosedFormula (WithParams Const)) ↔
-      ∀ V : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const,
-        Le (Base := Base) (Const := Const) W V →
-          ∀ t : ClosedFormula (WithParams Const),
-            RecursiveForces (Base := Base) (Const := Const) V
-              (instantiate (Base := Base) t
-                (.var .vz : Formula (WithParams Const) [propTy])) :=
-  recursiveForces_all_prop_var_recursive_of_truth
-    (Base := Base) (Const := Const) hTruth
+theorem closedTruthAt_all_prop_var_recursive {W : World Const}
+    (hTruth : ∀ V : World Const, Le W V → ∀ t : ClosedFormula (WithParams Const),
+      ClosedTruthAt V t) :
+    RecursiveForces W (.all (.var .vz) : ClosedFormula (WithParams Const)) ↔
+      ∀ V : World Const, Le W V → ∀ t : ClosedFormula (WithParams Const),
+        RecursiveForces V
+          (instantiate (Base := Base) t (.var .vz : Formula (WithParams Const) [propTy])) :=
+  recursiveForces_all_prop_var_recursive_of_truth hTruth
 
-theorem bodyClosedTruthBridge_prop_var
-    {W : ClosedTheorySet.SupportedPresentedIntuitionisticWorld (Base := Base) Const} :
-    BodyClosedTruthBridge (Base := Base) (Const := Const) W
-      (.var .vz : Formula (WithParams Const) [propTy]) := by
-  intro V _hWV t
-  simpa [instantiate, subst, Subst.single] using
-    (recursiveForcesOpen_prop_var_extend_empty
-      (Base := Base) (Const := Const) (W := V) t)
-
+theorem bodyClosedTruthBridge_prop_var {W : World Const} :
+    BodyClosedTruthBridge W (.var .vz : Formula (WithParams Const) [propTy]) :=
+  fun V _ t => by
+    simpa [instantiate, subst, Subst.single] using
+      recursiveForcesOpen_prop_var_extend_empty (W := V) t
 
 end SupportedCanonicalFrame
 

@@ -11,6 +11,16 @@ The generated ParserPack returns occurrence-preserving CSTs.  This module
 lowers those trees to the `Atom` carrier consumed by the existing MORK
 semantics.  The lowering is independent of parser execution and fails closed
 on malformed CSTs or values outside the compact ordinary-MM2 representation.
+
+## References
+
+- D. E. Knuth, *Semantics of Context-Free Languages*, Mathematical Systems
+  Theory 2(2):127–145, 1968 (synthesized attribute evaluation over CSTs).
+- E. Visser, *Syntax Definition for Language Prototyping*, PhD thesis,
+  University of Amsterdam, 1997 (scannerless parsing with explicit parse-forest
+  disambiguation and lexical follow-restriction filters).
+- D. Grune & C. J. H. Jacobs, *Parsing Techniques: A Practical Guide*,
+  2nd ed., Springer, 2008 (parse-forest disambiguation and derivation trees).
 -/
 
 set_option autoImplicit false
@@ -52,15 +62,11 @@ private inductive Attribute where
 def codepointsToString (codepoints : List Nat) : String :=
   String.ofList (codepoints.map Char.ofNat)
 
-private theorem codepointsToString_112 :
-    codepointsToString [112] = "p" := by
-  apply String.toList_injective
-  simp [codepointsToString]
+private theorem codepointsToString_112 : codepointsToString [112] = "p" := by
+  apply String.toList_injective; simp [codepointsToString]
 
-private theorem codepointsToString_120 :
-    codepointsToString [120] = "x" := by
-  apply String.toList_injective
-  simp [codepointsToString]
+private theorem codepointsToString_120 : codepointsToString [120] = "x" := by
+  apply String.toList_injective; simp [codepointsToString]
 
 private def lexicalScalar? (className : String)
     (children : List Attribute) : Option Nat :=
@@ -371,86 +377,74 @@ theorem codepointsToString_stringScalars (value : String) :
     Char.ofNat_toNat]
 
 private theorem elaborate_canonical_gap_empty (cursor : Nat) :
-    elaborateTree (canonicalGapEmpty cursor) = .ok .unit := by
-  rfl
+    elaborateTree (canonicalGapEmpty cursor) = .ok .unit := rfl
 
 private theorem elaborate_canonical_space_gap (cursor : Nat) :
-    elaborateTree (canonicalWhitespaceGap ' ' cursor) = .ok .unit := by
-  rfl
+    elaborateTree (canonicalWhitespaceGap ' ' cursor) = .ok .unit := rfl
 
 private theorem elaborate_canonical_line_feed_gap (cursor : Nat) :
-    elaborateTree (canonicalWhitespaceGap '\n' cursor) = .ok .unit := by
-  rfl
+    elaborateTree (canonicalWhitespaceGap '\n' cursor) = .ok .unit := rfl
 
-private theorem elaborate_canonical_final_gap_empty (cursor : Nat) :
-    elaborateTree (canonicalFinalGapEmpty cursor) = .ok .unit := by
-  rfl
-
-private theorem elaborate_canonical_final_line_feed_gap (cursor : Nat) :
-    elaborateTree (canonicalFinalLineFeedGap cursor) = .ok .unit := by
-  rfl
-
-private theorem elaborate_canonical_bare_head
-    (character : Char) (cursor : Nat)
-    (safe : isBareSymbolHead character = true) :
-    elaborateTree
-        (canonicalLexical "mm2:lex-bare-head" character cursor) =
+private theorem elaborate_canonical_lexical
+    (label className : String) (character : Char) (cursor : Nat)
+    (hLex : elaborateLexicalNode? label [.terminal [character.toNat]] =
+      (lexicalScalar? className [.terminal [character.toNat]]).map .scalar)
+    (admitted : mm2ParserProfile.classAccepts? className character.toNat = some true) :
+    elaborateTree (canonicalLexical label character cursor) =
       .ok (.scalar character.toNat) := by
-  have admitted :=
-    (isBareSymbolHead_eq_true_iff_class character).mp safe
   simp [canonicalLexical, canonicalNode, elaborateTree, elaborateTrees,
-    elaborateNode, elaborateLexicalNode?, lexicalScalar?,
-    admitted]
+    elaborateNode, hLex, lexicalScalar?, admitted]
 
-private theorem elaborate_canonical_bare_char
-    (character : Char) (cursor : Nat)
-    (safe : isBareSymbolChar character = true) :
-    elaborateTree
-        (canonicalLexical "mm2:lex-bare-char" character cursor) =
-      .ok (.scalar character.toNat) := by
-  have admitted :=
-    (isBareSymbolChar_eq_true_iff_class character).mp safe
-  simp [canonicalLexical, canonicalNode, elaborateTree, elaborateTrees,
-    elaborateNode, elaborateLexicalNode?, lexicalScalar?,
-    admitted]
-
-private theorem elaborate_canonical_variable_char
-    (character : Char) (cursor : Nat)
-    (safe : isVariableChar character = true) :
-    elaborateTree
-        (canonicalLexical "mm2:lex-variable-char" character cursor) =
-      .ok (.scalar character.toNat) := by
-  have admitted :=
-    (isVariableChar_eq_true_iff_class character).mp safe
-  simp [canonicalLexical, canonicalNode, elaborateTree, elaborateTrees,
-    elaborateNode, elaborateLexicalNode?, lexicalScalar?,
-    admitted]
-
-private theorem elaborate_canonical_bare_tail :
+private theorem elaborate_canonical_char_list
+    (pred : Char → Bool) (tree : List Char → Nat → CST)
+    (emptyLabel consLabel lexLabel : String)
+    (hEmpty : ∀ cursor, tree [] cursor = canonicalNode emptyLabel cursor cursor)
+    (hCons : ∀ ch rest cursor,
+      tree (ch :: rest) cursor =
+        canonicalNode consLabel cursor (cursor + (ch :: rest).length)
+          [canonicalLexical lexLabel ch cursor, tree rest (cursor + 1)])
+    (hEmptyElab : elaborateNode emptyLabel [] = .ok (.codepoints []))
+    (hConsElab : ∀ h t,
+      elaborateNode consLabel [.scalar h, .codepoints t] =
+        .ok (.codepoints (h :: t)))
+    (hLexElab : ∀ ch cursor, pred ch = true →
+      elaborateTree (canonicalLexical lexLabel ch cursor) = .ok (.scalar ch.toNat)) :
     ∀ (characters : List Char) (cursor : Nat),
-      characters.all isBareSymbolChar = true →
-        elaborateTree (canonicalBareTailCST characters cursor) =
+      characters.all pred = true →
+        elaborateTree (tree characters cursor) =
           .ok (.codepoints (characters.map Char.toNat))
-  | [], _, _ => by rfl
-  | character :: rest, cursor, safe => by
+  | [], cursor, _ => by
+      rw [hEmpty]; simp [canonicalNode, elaborateTree, elaborateTrees, hEmptyElab]
+  | ch :: rest, cursor, safe => by
       simp only [List.all_cons, Bool.and_eq_true] at safe
-      simp [canonicalBareTailCST, canonicalNode, elaborateTree,
-        elaborateTrees, elaborateNode, elaborateLexicalNode?,
-        elaborate_canonical_bare_char character cursor safe.1,
-        elaborate_canonical_bare_tail rest (cursor + 1) safe.2]
+      rw [hCons]
+      simp [canonicalNode, elaborateTree, elaborateTrees,
+        hLexElab ch cursor safe.1,
+        elaborate_canonical_char_list pred tree emptyLabel consLabel lexLabel
+          hEmpty hCons hEmptyElab hConsElab hLexElab rest (cursor + 1) safe.2,
+        hConsElab]
 
-private theorem elaborate_canonical_variable_chars :
-    ∀ (characters : List Char) (cursor : Nat),
-      characters.all isVariableChar = true →
-        elaborateTree (canonicalVariableCharsCST characters cursor) =
-          .ok (.codepoints (characters.map Char.toNat))
-  | [], _, _ => by rfl
-  | character :: rest, cursor, safe => by
-      simp only [List.all_cons, Bool.and_eq_true] at safe
-      simp [canonicalVariableCharsCST, canonicalNode, elaborateTree,
-        elaborateTrees, elaborateNode, elaborateLexicalNode?,
-        elaborate_canonical_variable_char character cursor safe.1,
-        elaborate_canonical_variable_chars rest (cursor + 1) safe.2]
+private theorem elaborate_canonical_bare_tail (characters : List Char) (cursor : Nat)
+    (safe : characters.all isBareSymbolChar = true) :
+    elaborateTree (canonicalBareTailCST characters cursor) =
+      .ok (.codepoints (characters.map Char.toNat)) :=
+  elaborate_canonical_char_list isBareSymbolChar canonicalBareTailCST
+    "mm2:bare-tail-empty" "mm2:bare-tail-cons" "mm2:lex-bare-char"
+    (fun _ => rfl) (fun _ _ _ => rfl) rfl (fun _ _ => rfl)
+    (fun ch c h => elaborate_canonical_lexical "mm2:lex-bare-char" "MM2BareCharClass" ch c rfl
+      ((isBareSymbolChar_eq_true_iff_class ch).mp h))
+    characters cursor safe
+
+private theorem elaborate_canonical_variable_chars (characters : List Char) (cursor : Nat)
+    (safe : characters.all isVariableChar = true) :
+    elaborateTree (canonicalVariableCharsCST characters cursor) =
+      .ok (.codepoints (characters.map Char.toNat)) :=
+  elaborate_canonical_char_list isVariableChar canonicalVariableCharsCST
+    "mm2:variable-chars-empty" "mm2:variable-chars-cons" "mm2:lex-variable-char"
+    (fun _ => rfl) (fun _ _ _ => rfl) rfl (fun _ _ => rfl)
+    (fun ch c h => elaborate_canonical_lexical "mm2:lex-variable-char" "MM2VariableCharClass" ch c rfl
+      ((isVariableChar_eq_true_iff_class ch).mp h))
+    characters cursor safe
 
 mutual
   private theorem elaborate_canonical_atom
@@ -461,21 +455,15 @@ mutual
     | symbol value =>
         simp only [atomSafe] at safe
         cases characters : value.toList with
-        | nil =>
-            simp [bareSymbolSafe, characters] at safe
+        | nil => simp [bareSymbolSafe, characters] at safe
         | cons head tail =>
             simp only [bareSymbolSafe, characters, Bool.and_eq_true] at safe
-            have decoded :
-                codepointsToString ((head :: tail).map Char.toNat) = value := by
-              calc
-                codepointsToString ((head :: tail).map Char.toNat) =
-                    codepointsToString (stringScalars value) := by
-                  congr 1
-                  simp [stringScalars, characters]
-                _ = value := codepointsToString_stringScalars value
+            have decoded : codepointsToString ((head :: tail).map Char.toNat) = value := by
+              simpa [stringScalars, characters] using codepointsToString_stringScalars value
+            have hHead := elaborate_canonical_lexical "mm2:lex-bare-head" "MM2BareHeadClass"
+              head cursor rfl ((isBareSymbolHead_eq_true_iff_class head).mp safe.1.2)
             simp [canonicalAtomCST, characters, canonicalNode, elaborateTree,
-              elaborateTrees, elaborateNode, elaborateLexicalNode?,
-              elaborate_canonical_bare_head head cursor safe.1.2,
+              elaborateTrees, elaborateNode, elaborateLexicalNode?, hHead,
               elaborate_canonical_bare_tail tail (cursor + 1) safe.2]
             simpa using decoded
     | var name =>
@@ -484,8 +472,7 @@ mutual
           elaborateNode, elaborateLexicalNode?,
           elaborate_canonical_variable_chars name.toList (cursor + 1) safe]
         simpa [stringScalars] using codepointsToString_stringScalars name
-    | grounded value =>
-        simp [atomSafe] at safe
+    | grounded _ => simp [atomSafe] at safe
     | expression atoms =>
         simp only [atomSafe, Bool.and_eq_true] at safe
         simp [canonicalAtomCST, canonicalNode, elaborateTree, elaborateTrees,
@@ -521,15 +508,14 @@ private theorem atomsSafe_eq_all (atoms : List Atom) :
     atomsSafe atoms = atoms.all atomSafe := by
   induction atoms with
   | nil => rfl
-  | cons atom rest induction =>
-      simp [atomsSafe, induction]
+  | cons atom rest ih => simp [atomsSafe, ih]
 
 private theorem elaborate_canonical_program_tail :
     ∀ (atoms : List Atom) (cursor : Nat),
       atomsSafe atoms = true →
         elaborateTree (canonicalProgramTailCST atoms cursor) =
           .ok (.program atoms)
-  | [], _, _ => by rfl
+  | [], _, _ => rfl
   | atom :: rest, cursor, safe => by
       simp only [atomsSafe, Bool.and_eq_true] at safe
       rw [canonicalProgramTailCST]
@@ -564,8 +550,7 @@ theorem elaborate_canonical_program
       .program program := by
   simp only [programSafe, Bool.and_eq_true] at safe
   have recursiveSafe : atomsSafe program = true := by
-    rw [atomsSafe_eq_all]
-    exact safe.1
+    rw [atomsSafe_eq_all]; exact safe.1
   simp [elaborateRootCST, finishElaboration,
     elaborate_canonical_program_tree program cursor recursiveSafe,
     finishAttribute, programSafe, safe]
@@ -582,22 +567,18 @@ mutual
         rw [canonicalAtomScalars, ordinaryAtomString.eq_1]
     | var name =>
         rw [canonicalAtomScalars, ordinaryAtomString.eq_2]
-        simp [stringScalars,
-          String.toList_append]
-    | grounded value =>
-        simp [atomSafe] at safe
+        simp [stringScalars, String.toList_append]
+    | grounded _ => simp [atomSafe] at safe
     | expression atoms =>
         simp only [atomSafe, Bool.and_eq_true] at safe
         cases atoms with
         | nil =>
             rw [canonicalAtomScalars, ordinaryAtomString.eq_4,
               ordinaryAtomString.renderAtoms.eq_1]
-            simp [stringScalars]
-            rfl
+            simp [stringScalars]; rfl
         | cons atom rest =>
-            rw [canonicalAtomScalars, ordinaryAtomString.eq_4]
-            rw [canonicalAtomsScalars_eq_stringScalars_ordinaryAtomsString
-              (atom :: rest) safe.2]
+            rw [canonicalAtomScalars, ordinaryAtomString.eq_4,
+              canonicalAtomsScalars_eq_stringScalars_ordinaryAtomsString (atom :: rest) safe.2]
             simp [stringScalars, String.toList_append]
 
   /-- The canonical expression-body scalars agree with the renderer's
@@ -608,26 +589,19 @@ mutual
         stringScalars (ordinaryAtomString.renderAtoms atoms) := by
     cases atoms with
     | nil =>
-        rw [canonicalAtomsScalars,
-          ordinaryAtomString.renderAtoms.eq_1]
+        rw [canonicalAtomsScalars, ordinaryAtomString.renderAtoms.eq_1]
         simp [stringScalars]
     | cons atom rest =>
         simp only [atomsSafe, Bool.and_eq_true] at safe
         cases rest with
         | nil =>
-            rw [canonicalAtomsScalars,
-              ordinaryAtomString.renderAtoms.eq_2]
-            simpa using
-              canonicalAtomScalars_eq_stringScalars_ordinaryAtomString
-                atom safe.1
+            rw [canonicalAtomsScalars, ordinaryAtomString.renderAtoms.eq_2]
+            simpa using canonicalAtomScalars_eq_stringScalars_ordinaryAtomString atom safe.1
         | cons next tail =>
-            rw [canonicalAtomsScalars]
-            rw [ordinaryAtomString.renderAtoms.eq_3 atom (next :: tail)
-              (by simp)]
-            rw [canonicalAtomScalars_eq_stringScalars_ordinaryAtomString
-              atom safe.1]
-            rw [canonicalAtomsScalars_eq_stringScalars_ordinaryAtomsString
-              (next :: tail) safe.2]
+            rw [canonicalAtomsScalars,
+              ordinaryAtomString.renderAtoms.eq_3 atom (next :: tail) (by simp),
+              canonicalAtomScalars_eq_stringScalars_ordinaryAtomString atom safe.1,
+              canonicalAtomsScalars_eq_stringScalars_ordinaryAtomsString (next :: tail) safe.2]
             simp [stringScalars, String.toList_append]
 end
 
@@ -638,14 +612,11 @@ theorem canonicalProgramScalars_eq_stringScalars_ordinaryProgramString
     canonicalProgramScalars program =
       stringScalars (ordinaryProgramString program) := by
   induction program with
-  | nil =>
-      simp [canonicalProgramScalars, ordinaryProgramString, stringScalars]
-  | cons atom rest induction =>
+  | nil => simp [canonicalProgramScalars, ordinaryProgramString, stringScalars]
+  | cons atom rest ih =>
       simp only [atomsSafe, Bool.and_eq_true] at safe
-      rw [canonicalProgramScalars, ordinaryProgramString]
-      rw [canonicalAtomScalars_eq_stringScalars_ordinaryAtomString
-        atom safe.1]
-      rw [induction safe.2]
+      rw [canonicalProgramScalars, ordinaryProgramString,
+        canonicalAtomScalars_eq_stringScalars_ordinaryAtomString atom safe.1, ih safe.2]
       simp [stringScalars, String.toList_append]
 
 /-- Rendering and canonical parser input are one representation, not two
@@ -656,35 +627,28 @@ theorem renderProgram?_eq_canonical_scalars
       some (codepointsToString (canonicalProgramScalars program)) := by
   simp only [programSafe, Bool.and_eq_true] at safe
   have recursiveSafe : atomsSafe program = true := by
-    rw [atomsSafe_eq_all]
-    exact safe.1
+    rw [atomsSafe_eq_all]; exact safe.1
   rw [renderProgram?]
   simp [programSafe, safe,
-    canonicalProgramScalars_eq_stringScalars_ordinaryProgramString
-      program recursiveSafe,
+    canonicalProgramScalars_eq_stringScalars_ordinaryProgramString program recursiveSafe,
     codepointsToString_stringScalars]
 
 /-! ## Canonical ParserPack derivation -/
 
-private theorem mm2LexicalPositionValid
-    (position : Nat) (within : position < 8) :
+private theorem mm2LexicalPositionValid (position : Nat) (within : position < 8) :
     position < mm2ParserPackPlan.lexical.productions.length := by
-  rw [mm2_parser_pack_inventory.2.1]
-  exact within
+  rw [mm2_parser_pack_inventory.2.1]; exact within
 
-private theorem mm2StructuralPositionValid
-    (position : Nat) (within : position < 29) :
+private theorem mm2StructuralPositionValid (position : Nat) (within : position < 29) :
     position < mm2ParserPackPlan.structural.length := by
-  rw [mm2_parser_pack_inventory.2.2]
-  exact within
+  rw [mm2_parser_pack_inventory.2.2]; exact within
 
 private theorem mm2LexicalSignatureAt
     (position : Nat) (within : position < 8)
     (expected : String × String × TerminalMatcher)
     (expectedAt : mm2LexicalSignatures[position]? = some expected) :
     let valid := mm2LexicalPositionValid position within
-    let row := mm2ParserPackPlan.lexical.productions.get
-      ⟨position, valid⟩
+    let row := mm2ParserPackPlan.lexical.productions.get ⟨position, valid⟩
     row.resultSort = expected.1 ∧
       row.label = expected.2.1 ∧ row.matcher = expected.2.2 := by
   have signatures := congrArg (fun rows => rows[position]?)
@@ -694,13 +658,10 @@ private theorem mm2LexicalSignatureAt
   rcases signatures with ⟨row, rowAt, fields⟩
   have valid := mm2LexicalPositionValid position within
   rw [List.getElem?_eq_getElem valid] at rowAt
-  have rowExact :
-      mm2ParserPackPlan.lexical.productions.get ⟨position, valid⟩ = row :=
-    Option.some.inj rowAt
+  have := Option.some.inj rowAt
   subst row
-  exact ⟨congrArg (fun signature => signature.1) fields,
-    congrArg (fun signature => signature.2.1) fields,
-    congrArg (fun signature => signature.2.2) fields⟩
+  exact ⟨congrArg Prod.fst fields, congrArg (fun s => s.2.1) fields,
+    congrArg (fun s => s.2.2) fields⟩
 
 private theorem mm2StructuralSignatureAt
     (position : Nat) (within : position < 29)
@@ -717,143 +678,71 @@ private theorem mm2StructuralSignatureAt
   rcases signatures with ⟨row, rowAt, fields⟩
   have valid := mm2StructuralPositionValid position within
   rw [List.getElem?_eq_getElem valid] at rowAt
-  have rowExact :
-      mm2ParserPackPlan.structural.get ⟨position, valid⟩ = row :=
-    Option.some.inj rowAt
+  have := Option.some.inj rowAt
   subst row
-  exact ⟨congrArg (fun signature => signature.1) fields,
-    congrArg (fun signature => signature.2.1) fields,
-    congrArg (fun signature => signature.2.2) fields⟩
+  exact ⟨congrArg Prod.fst fields, congrArg (fun s => s.2.1) fields,
+    congrArg (fun s => s.2.2) fields⟩
 
-private def canonicalBareHeadDerivation
+private def mkLexical
+    (pos : Nat) (within : pos < 8)
+    (sort label className : String)
+    (hSig : mm2LexicalSignatures[pos]? = some (sort, label, .class className))
     (before after : List Nat) (character : Char)
-    (safe : isBareSymbolHead character = true) :
+    (hClass : mm2ParserProfile.classAccepts? className character.toNat = some true) :
     ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-      (before ++ character.toNat :: after) "MM2BareHead"
+      (before ++ character.toNat :: after) sort
       before.length (before.length + 1)
-      (canonicalLexical "mm2:lex-bare-head" character before.length) := by
-  have signature := mm2LexicalSignatureAt 1 (by decide)
-    ("MM2BareHead", "mm2:lex-bare-head",
-      TerminalMatcher.class "MM2BareHeadClass") (by decide)
-  refine ParserPackDerivesAt.lexical
-    (matcher := .class "MM2BareHeadClass")
-    (resultSort := "MM2BareHead") (ruleLabel := "mm2:lex-bare-head")
-    (children := [.terminal [character.toNat]
-      before.length (before.length + 1)])
-    1 (mm2LexicalPositionValid 1 (by decide)) signature.2.2
-      signature.1 signature.2.1 ?_
-  exact ⟨.classMember (codepoint := character.toNat) (by simp)
-    ((isBareSymbolHead_eq_true_iff_class character).mp safe), rfl⟩
+      (canonicalLexical label character before.length) := by
+  have sig := mm2LexicalSignatureAt pos within (sort, label, .class className) hSig
+  exact ParserPackDerivesAt.lexical
+    (matcher := .class className) (resultSort := sort) (ruleLabel := label)
+    (children := [.terminal [character.toNat] before.length (before.length + 1)])
+    pos (mm2LexicalPositionValid pos within) sig.2.2 sig.1 sig.2.1
+    ⟨.classMember (codepoint := character.toNat) (by simp) hClass, rfl⟩
 
-private def canonicalBareCharDerivation
-    (before after : List Nat) (character : Char)
-    (safe : isBareSymbolChar character = true) :
+private def mkStructural
+    (pos : Nat) (within : pos < 29)
+    {input : List Nat} {start stop : Nat} {children : List CST}
+    (sort label : String) (items : List PackItem)
+    (hSig : mm2StructuralSignatures[pos]? = some (sort, label, items))
+    (hItems : ParserPackItemsDeriveAt mm2ParserProfile mm2ParserPackPlan
+      input items start stop children) :
     ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-      (before ++ character.toNat :: after) "MM2BareChar"
-      before.length (before.length + 1)
-      (canonicalLexical "mm2:lex-bare-char" character before.length) := by
-  have signature := mm2LexicalSignatureAt 2 (by decide)
-    ("MM2BareChar", "mm2:lex-bare-char",
-      TerminalMatcher.class "MM2BareCharClass") (by decide)
-  refine ParserPackDerivesAt.lexical
-    (matcher := .class "MM2BareCharClass")
-    (resultSort := "MM2BareChar") (ruleLabel := "mm2:lex-bare-char")
-    (children := [.terminal [character.toNat]
-      before.length (before.length + 1)])
-    2 (mm2LexicalPositionValid 2 (by decide)) signature.2.2
-      signature.1 signature.2.1 ?_
-  exact ⟨.classMember (codepoint := character.toNat) (by simp)
-    ((isBareSymbolChar_eq_true_iff_class character).mp safe), rfl⟩
-
-private def canonicalVariableCharDerivation
-    (before after : List Nat) (character : Char)
-    (safe : isVariableChar character = true) :
-    ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-      (before ++ character.toNat :: after) "MM2VariableChar"
-      before.length (before.length + 1)
-      (canonicalLexical "mm2:lex-variable-char" character before.length) := by
-  have signature := mm2LexicalSignatureAt 3 (by decide)
-    ("MM2VariableChar", "mm2:lex-variable-char",
-      TerminalMatcher.class "MM2VariableCharClass") (by decide)
-  refine ParserPackDerivesAt.lexical
-    (matcher := .class "MM2VariableCharClass")
-    (resultSort := "MM2VariableChar")
-    (ruleLabel := "mm2:lex-variable-char")
-    (children := [.terminal [character.toNat]
-      before.length (before.length + 1)])
-    3 (mm2LexicalPositionValid 3 (by decide)) signature.2.2
-      signature.1 signature.2.1 ?_
-  exact ⟨.classMember (codepoint := character.toNat) (by simp)
-    ((isVariableChar_eq_true_iff_class character).mp safe), rfl⟩
-
-private def canonicalWhitespaceDerivation
-    (before after : List Nat) (character : Char)
-    (safe : isWhitespace character = true) :
-    ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-      (before ++ character.toNat :: after) "MM2Whitespace"
-      before.length (before.length + 1)
-      (canonicalLexical "mm2:lex-whitespace" character before.length) := by
-  have signature := mm2LexicalSignatureAt 0 (by decide)
-    ("MM2Whitespace", "mm2:lex-whitespace",
-      TerminalMatcher.class "MM2WhitespaceClass") (by decide)
-  refine ParserPackDerivesAt.lexical
-    (matcher := .class "MM2WhitespaceClass")
-    (resultSort := "MM2Whitespace") (ruleLabel := "mm2:lex-whitespace")
-    (children := [.terminal [character.toNat]
-      before.length (before.length + 1)])
-    0 (mm2LexicalPositionValid 0 (by decide)) signature.2.2
-      signature.1 signature.2.1 ?_
-  exact ⟨.classMember (codepoint := character.toNat) (by simp)
-    ((isWhitespace_eq_true_iff_class character).mp safe), rfl⟩
-
-private def canonicalGapEmptyDerivation
-    (input : List Nat) (cursor : Nat) :
-    ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan input "MM2Gap"
-      cursor cursor (canonicalGapEmpty cursor) := by
-  have signature := mm2StructuralSignatureAt 8 (by decide)
-    ("MM2Gap", "mm2:gap-empty", []) (by decide)
+      input sort start stop (canonicalNode label start stop children) := by
+  have sig := mm2StructuralSignatureAt pos within (sort, label, items) hSig
   refine ParserPackDerivesAt.structural
-    (resultSort := "MM2Gap") (ruleLabel := "mm2:gap-empty")
-    8 (mm2StructuralPositionValid 8 (by decide)) signature.1
-      signature.2.1 ?_
-  rw [signature.2.2]
-  exact .nil
+    (resultSort := sort) (ruleLabel := label)
+    pos (mm2StructuralPositionValid pos within) sig.1 sig.2.1 ?_
+  rwa [sig.2.2]
 
-private def canonicalFinalGapEmptyDerivation
-    (input : List Nat) (cursor : Nat) :
-    ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan input
-      "MM2FinalGap" cursor cursor (canonicalFinalGapEmpty cursor) := by
-  have signature := mm2StructuralSignatureAt 12 (by decide)
-    ("MM2FinalGap", "mm2:final-gap-regular",
-      [.nonterminal "MM2Gap"]) (by decide)
-  refine ParserPackDerivesAt.structural
-    (resultSort := "MM2FinalGap")
-    (ruleLabel := "mm2:final-gap-regular")
-    12 (mm2StructuralPositionValid 12 (by decide)) signature.1
-      signature.2.1 ?_
-  rw [signature.2.2]
-  exact .nonterminal (canonicalGapEmptyDerivation input cursor) .nil
+private def canonicalBareHeadDerivation (before after : List Nat) (character : Char)
+    (safe : isBareSymbolHead character = true) :=
+  mkLexical 1 (by decide) "MM2BareHead" "mm2:lex-bare-head" "MM2BareHeadClass"
+    (by decide) before after character ((isBareSymbolHead_eq_true_iff_class character).mp safe)
 
-private def canonicalWhitespaceUnitDerivation
-    (before after : List Nat) (character : Char)
-    (safe : isWhitespace character = true) :
-    ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-      (before ++ character.toNat :: after) "MM2GapUnit"
-      before.length (before.length + 1)
-      (canonicalNode "mm2:gap-whitespace" before.length
-        (before.length + 1)
-        [canonicalLexical "mm2:lex-whitespace" character before.length]) := by
-  have signature := mm2StructuralSignatureAt 10 (by decide)
-    ("MM2GapUnit", "mm2:gap-whitespace",
-      [.nonterminal "MM2Whitespace"]) (by decide)
-  refine ParserPackDerivesAt.structural
-    (resultSort := "MM2GapUnit")
-    (ruleLabel := "mm2:gap-whitespace")
-    10 (mm2StructuralPositionValid 10 (by decide)) signature.1
-      signature.2.1 ?_
-  rw [signature.2.2]
-  exact .nonterminal
-    (canonicalWhitespaceDerivation before after character safe) .nil
+private def canonicalBareCharDerivation (before after : List Nat) (character : Char)
+    (safe : isBareSymbolChar character = true) :=
+  mkLexical 2 (by decide) "MM2BareChar" "mm2:lex-bare-char" "MM2BareCharClass"
+    (by decide) before after character ((isBareSymbolChar_eq_true_iff_class character).mp safe)
+
+private def canonicalVariableCharDerivation (before after : List Nat) (character : Char)
+    (safe : isVariableChar character = true) :=
+  mkLexical 3 (by decide) "MM2VariableChar" "mm2:lex-variable-char" "MM2VariableCharClass"
+    (by decide) before after character ((isVariableChar_eq_true_iff_class character).mp safe)
+
+private def canonicalWhitespaceDerivation (before after : List Nat) (character : Char)
+    (safe : isWhitespace character = true) :=
+  mkLexical 0 (by decide) "MM2Whitespace" "mm2:lex-whitespace" "MM2WhitespaceClass"
+    (by decide) before after character ((isWhitespace_eq_true_iff_class character).mp safe)
+
+private def canonicalGapEmptyDerivation (input : List Nat) (cursor : Nat) :=
+  mkStructural (input := input) (start := cursor) (stop := cursor)
+    8 (by decide) "MM2Gap" "mm2:gap-empty" [] (by decide) .nil
+
+private def canonicalFinalGapEmptyDerivation (input : List Nat) (cursor : Nat) :=
+  mkStructural 12 (by decide) "MM2FinalGap" "mm2:final-gap-regular"
+    [.nonterminal "MM2Gap"] (by decide)
+    (.nonterminal (canonicalGapEmptyDerivation input cursor) .nil)
 
 private def canonicalWhitespaceGapDerivation
     (before after : List Nat) (character : Char)
@@ -861,125 +750,75 @@ private def canonicalWhitespaceGapDerivation
     ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
       (before ++ character.toNat :: after) "MM2Gap"
       before.length (before.length + 1)
-      (canonicalWhitespaceGap character before.length) := by
-  have signature := mm2StructuralSignatureAt 9 (by decide)
-    ("MM2Gap", "mm2:gap-cons",
-      [.nonterminal "MM2GapUnit", .nonterminal "MM2Gap"]) (by decide)
-  refine ParserPackDerivesAt.structural
-    (resultSort := "MM2Gap") (ruleLabel := "mm2:gap-cons")
-    9 (mm2StructuralPositionValid 9 (by decide)) signature.1
-      signature.2.1 ?_
-  rw [signature.2.2]
-  exact .nonterminal
-    (canonicalWhitespaceUnitDerivation before after character safe)
-    (.nonterminal
-      (canonicalGapEmptyDerivation (before ++ character.toNat :: after)
-        (before.length + 1)) .nil)
+      (canonicalWhitespaceGap character before.length) :=
+  let wsUnit := mkStructural 10 (by decide) "MM2GapUnit" "mm2:gap-whitespace"
+    [.nonterminal "MM2Whitespace"] (by decide)
+    (.nonterminal (canonicalWhitespaceDerivation before after character safe) .nil)
+  mkStructural 9 (by decide) "MM2Gap" "mm2:gap-cons"
+    [.nonterminal "MM2GapUnit", .nonterminal "MM2Gap"] (by decide)
+    (.nonterminal wsUnit
+      (.nonterminal (canonicalGapEmptyDerivation (before ++ character.toNat :: after)
+        (before.length + 1)) .nil))
 
-private def canonicalBareTailDerivation :
-    ∀ (before after : List Nat) (characters : List Char),
-      characters.all isBareSymbolChar = true →
+private def mkCharListDerivation
+    (pred : Char → Bool) (tree : List Char → Nat → CST)
+    (listSort charSort emptyLabel consLabel lexLabel : String)
+    (emptyPos consPos : Nat) (hEmptyLt : emptyPos < 29) (hConsLt : consPos < 29)
+    (hEmptySig : mm2StructuralSignatures[emptyPos]? = some (listSort, emptyLabel, []))
+    (hConsSig : mm2StructuralSignatures[consPos]? =
+      some (listSort, consLabel, [.nonterminal charSort, .nonterminal listSort]))
+    (hEmptyTree : ∀ c, tree [] c = canonicalNode emptyLabel c c)
+    (hConsTree : ∀ ch r c,
+      tree (ch :: r) c = canonicalNode consLabel c (c + (ch :: r).length)
+        [canonicalLexical lexLabel ch c, tree r (c + 1)])
+    (hCharDeriv : ∀ before after ch, pred ch = true →
       ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-        (before ++ characters.map Char.toNat ++ after) "MM2BareTail"
+        (before ++ ch.toNat :: after) charSort before.length (before.length + 1)
+        (canonicalLexical lexLabel ch before.length)) :
+    ∀ (before after : List Nat) (characters : List Char),
+      characters.all pred = true →
+      ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
+        (before ++ characters.map Char.toNat ++ after) listSort
         before.length (before.length + characters.length)
-        (canonicalBareTailCST characters before.length)
+        (tree characters before.length)
   | before, after, [], _ => by
-      have signature := mm2StructuralSignatureAt 20 (by decide)
-        ("MM2BareTail", "mm2:bare-tail-empty", []) (by decide)
-      refine ParserPackDerivesAt.structural
-        (resultSort := "MM2BareTail")
-        (ruleLabel := "mm2:bare-tail-empty")
-        20 (mm2StructuralPositionValid 20 (by decide)) signature.1
-          signature.2.1 ?_
-      rw [signature.2.2]
-      exact .nil
-  | before, after, character :: rest, safe => by
+      rw [hEmptyTree]
+      exact mkStructural emptyPos hEmptyLt listSort emptyLabel [] hEmptySig .nil
+  | before, after, ch :: rest, safe => by
       simp only [List.all_cons, Bool.and_eq_true] at safe
-      have head := canonicalBareCharDerivation before
-        (rest.map Char.toNat ++ after) character safe.1
-      have tail := canonicalBareTailDerivation
-        (before ++ [character.toNat]) after rest safe.2
+      have hHead := hCharDeriv before (rest.map Char.toNat ++ after) ch safe.1
+      have hTail := mkCharListDerivation pred tree listSort charSort emptyLabel consLabel lexLabel
+        emptyPos consPos hEmptyLt hConsLt hEmptySig hConsSig hEmptyTree hConsTree hCharDeriv
+        (before ++ [ch.toNat]) after rest safe.2
       have headExact :
           ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-            (before ++ (character :: rest).map Char.toNat ++ after)
-            "MM2BareChar" before.length (before.length + 1)
-            (canonicalLexical "mm2:lex-bare-char" character
-              before.length) := by
-        simpa [List.append_assoc] using head
+            (before ++ (ch :: rest).map Char.toNat ++ after) charSort
+            before.length (before.length + 1) (canonicalLexical lexLabel ch before.length) := by
+        simpa [List.append_assoc] using hHead
       have tailExact :
           ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-            (before ++ (character :: rest).map Char.toNat ++ after)
-            "MM2BareTail" (before.length + 1)
-            (before.length + (character :: rest).length)
-            (canonicalBareTailCST rest (before.length + 1)) := by
-        simpa [List.append_assoc, Nat.add_assoc, Nat.add_comm,
-          Nat.add_left_comm] using tail
-      have signature := mm2StructuralSignatureAt 21 (by decide)
-        ("MM2BareTail", "mm2:bare-tail-cons",
-          [.nonterminal "MM2BareChar", .nonterminal "MM2BareTail"])
-        (by decide)
-      rw [canonicalBareTailCST]
-      refine ParserPackDerivesAt.structural
-        (resultSort := "MM2BareTail")
-        (ruleLabel := "mm2:bare-tail-cons")
-        21 (mm2StructuralPositionValid 21 (by decide)) signature.1
-          signature.2.1 ?_
-      rw [signature.2.2]
-      exact .nonterminal headExact (.nonterminal tailExact .nil)
+            (before ++ (ch :: rest).map Char.toNat ++ after) listSort
+            (before.length + 1) (before.length + (ch :: rest).length)
+            (tree rest (before.length + 1)) := by
+        simpa [List.append_assoc, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hTail
+      rw [hConsTree]
+      exact mkStructural consPos hConsLt listSort consLabel
+        [.nonterminal charSort, .nonterminal listSort] hConsSig
+        (.nonterminal headExact (.nonterminal tailExact .nil))
 
-private def canonicalVariableCharsDerivation :
-    ∀ (before after : List Nat) (characters : List Char),
-      characters.all isVariableChar = true →
-      ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-        (before ++ characters.map Char.toNat ++ after) "MM2VariableChars"
-        before.length (before.length + characters.length)
-        (canonicalVariableCharsCST characters before.length)
-  | before, after, [], _ => by
-      have signature := mm2StructuralSignatureAt 23 (by decide)
-        ("MM2VariableChars", "mm2:variable-chars-empty", []) (by decide)
-      refine ParserPackDerivesAt.structural
-        (resultSort := "MM2VariableChars")
-        (ruleLabel := "mm2:variable-chars-empty")
-        23 (mm2StructuralPositionValid 23 (by decide)) signature.1
-          signature.2.1 ?_
-      rw [signature.2.2]
-      exact .nil
-  | before, after, character :: rest, safe => by
-      simp only [List.all_cons, Bool.and_eq_true] at safe
-      have head := canonicalVariableCharDerivation before
-        (rest.map Char.toNat ++ after) character safe.1
-      have tail := canonicalVariableCharsDerivation
-        (before ++ [character.toNat]) after rest safe.2
-      have headExact :
-          ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-            (before ++ (character :: rest).map Char.toNat ++ after)
-            "MM2VariableChar" before.length (before.length + 1)
-            (canonicalLexical "mm2:lex-variable-char" character
-              before.length) := by
-        simpa [List.append_assoc] using head
-      have tailExact :
-          ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-            (before ++ (character :: rest).map Char.toNat ++ after)
-            "MM2VariableChars" (before.length + 1)
-            (before.length + (character :: rest).length)
-            (canonicalVariableCharsCST rest (before.length + 1)) := by
-        simpa [List.append_assoc, Nat.add_assoc, Nat.add_comm,
-          Nat.add_left_comm] using tail
-      have signature := mm2StructuralSignatureAt 24 (by decide)
-        ("MM2VariableChars", "mm2:variable-chars-cons",
-          [.nonterminal "MM2VariableChar",
-           .nonterminal "MM2VariableChars"]) (by decide)
-      rw [canonicalVariableCharsCST]
-      refine ParserPackDerivesAt.structural
-        (resultSort := "MM2VariableChars")
-        (ruleLabel := "mm2:variable-chars-cons")
-        24 (mm2StructuralPositionValid 24 (by decide)) signature.1
-          signature.2.1 ?_
-      rw [signature.2.2]
-      exact .nonterminal headExact (.nonterminal tailExact .nil)
+private def canonicalBareTailDerivation :=
+  mkCharListDerivation isBareSymbolChar canonicalBareTailCST "MM2BareTail" "MM2BareChar"
+    "mm2:bare-tail-empty" "mm2:bare-tail-cons" "mm2:lex-bare-char"
+    20 21 (by decide) (by decide) (by decide) (by decide)
+    (fun _ => rfl) (fun _ _ _ => rfl) canonicalBareCharDerivation
 
-private def canonicalCharMatch
-    (before after : List Nat) (codepoint : Nat) :
+private def canonicalVariableCharsDerivation :=
+  mkCharListDerivation isVariableChar canonicalVariableCharsCST "MM2VariableChars"
+    "MM2VariableChar" "mm2:variable-chars-empty" "mm2:variable-chars-cons"
+    "mm2:lex-variable-char" 23 24 (by decide) (by decide) (by decide) (by decide)
+    (fun _ => rfl) (fun _ _ _ => rfl) canonicalVariableCharDerivation
+
+private def canonicalCharMatch (before after : List Nat) (codepoint : Nat) :
     TerminalMatchesAt mm2ParserProfile (before ++ codepoint :: after)
       (.char codepoint) before.length (before.length + 1) :=
   .char (codepoint := codepoint) (by simp)
@@ -996,140 +835,54 @@ mutual
     | symbol value =>
         simp only [atomSafe] at safe
         cases characters : value.toList with
-        | nil =>
-            simp [bareSymbolSafe, characters] at safe
+        | nil => simp [bareSymbolSafe, characters] at safe
         | cons head tail =>
             simp only [bareSymbolSafe, characters, Bool.and_eq_true] at safe
-            have headDerivation := canonicalBareHeadDerivation before
+            have hHead := canonicalBareHeadDerivation before
               (tail.map Char.toNat ++ after) head safe.1.2
-            have tailDerivation := canonicalBareTailDerivation
-              (before ++ [head.toNat]) after tail safe.2
+            have hTail := canonicalBareTailDerivation (before ++ [head.toNat]) after tail safe.2
             have headExact :
                 ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-                  (before ++ (head :: tail).map Char.toNat ++ after)
-                  "MM2BareHead" before.length (before.length + 1)
-                  (canonicalLexical "mm2:lex-bare-head" head
-                    before.length) := by
-              simpa [List.append_assoc] using headDerivation
+                  (before ++ (head :: tail).map Char.toNat ++ after) "MM2BareHead"
+                  before.length (before.length + 1)
+                  (canonicalLexical "mm2:lex-bare-head" head before.length) := by
+              simpa [List.append_assoc] using hHead
             have tailExact :
                 ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-                  (before ++ (head :: tail).map Char.toNat ++ after)
-                  "MM2BareTail" (before.length + 1)
-                  (before.length + (head :: tail).length)
+                  (before ++ (head :: tail).map Char.toNat ++ after) "MM2BareTail"
+                  (before.length + 1) (before.length + (head :: tail).length)
                   (canonicalBareTailCST tail (before.length + 1)) := by
-              simpa [List.append_assoc, Nat.add_assoc, Nat.add_comm,
-                Nat.add_left_comm] using tailDerivation
-            have symbolSignature := mm2StructuralSignatureAt 18 (by decide)
-              ("MM2Symbol", "mm2:symbol-bare",
-                [.nonterminal "MM2BareHead", .nonterminal "MM2BareTail"])
-              (by decide)
-            have symbolDerivation :
-                ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-                  (before ++ (head :: tail).map Char.toNat ++ after)
-                  "MM2Symbol" before.length
-                  (before.length + (head :: tail).length)
-                  (canonicalNode "mm2:symbol-bare" before.length
-                    (before.length + (head :: tail).length)
-                    [canonicalLexical "mm2:lex-bare-head" head
-                      before.length,
-                     canonicalBareTailCST tail (before.length + 1)]) := by
-              refine ParserPackDerivesAt.structural
-                (resultSort := "MM2Symbol")
-                (ruleLabel := "mm2:symbol-bare")
-                18 (mm2StructuralPositionValid 18 (by decide))
-                  symbolSignature.1 symbolSignature.2.1 ?_
-              rw [symbolSignature.2.2]
-              exact .nonterminal headExact (.nonterminal tailExact .nil)
-            have atomSignature := mm2StructuralSignatureAt 2 (by decide)
-              ("MM2Atom", "mm2:atom-symbol",
-                [.nonterminal "MM2Symbol"]) (by decide)
-            have result :
-                ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-                  (before ++ (head :: tail).map Char.toNat ++ after)
-                  "MM2Atom" before.length
-                  (before.length + (head :: tail).length)
-                  (canonicalNode "mm2:atom-symbol" before.length
-                    (before.length + (head :: tail).length)
-                    [canonicalNode "mm2:symbol-bare" before.length
-                      (before.length + (head :: tail).length)
-                      [canonicalLexical "mm2:lex-bare-head" head
-                        before.length,
-                       canonicalBareTailCST tail (before.length + 1)]]) := by
-              refine ParserPackDerivesAt.structural
-                (resultSort := "MM2Atom")
-                (ruleLabel := "mm2:atom-symbol")
-                2 (mm2StructuralPositionValid 2 (by decide))
-                  atomSignature.1 atomSignature.2.1 ?_
-              rw [atomSignature.2.2]
-              exact .nonterminal symbolDerivation .nil
-            simpa [canonicalAtomScalars, stringScalars, characters,
-              canonicalAtomCST] using result
+              simpa [List.append_assoc, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hTail
+            have symDeriv := mkStructural 18 (by decide) "MM2Symbol" "mm2:symbol-bare"
+              [.nonterminal "MM2BareHead", .nonterminal "MM2BareTail"] (by decide)
+              (.nonterminal headExact (.nonterminal tailExact .nil))
+            have result := mkStructural 2 (by decide) "MM2Atom" "mm2:atom-symbol"
+              [.nonterminal "MM2Symbol"] (by decide) (.nonterminal symDeriv .nil)
+            simpa [canonicalAtomScalars, stringScalars, characters, canonicalAtomCST] using result
     | var name =>
         simp only [atomSafe, variableNameSafe] at safe
         let characters := name.toList
-        have charactersDerivation := canonicalVariableCharsDerivation
-          (before ++ [36]) after characters safe
+        have hChars := canonicalVariableCharsDerivation (before ++ [36]) after characters safe
         have charactersExact :
             ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-              (before ++ (36 :: characters.map Char.toNat) ++ after)
-              "MM2VariableChars" (before.length + 1)
-              (before.length + 1 + characters.length)
-              (canonicalVariableCharsCST characters
-                (before.length + 1)) := by
-          simpa [List.append_assoc] using charactersDerivation
+              (before ++ (36 :: characters.map Char.toNat) ++ after) "MM2VariableChars"
+              (before.length + 1) (before.length + 1 + characters.length)
+              (canonicalVariableCharsCST characters (before.length + 1)) := by
+          simpa [List.append_assoc] using hChars
         have dollarExact :
             TerminalMatchesAt mm2ParserProfile
               (before ++ (36 :: characters.map Char.toNat) ++ after)
               (.char 36) before.length (before.length + 1) := by
-          simpa [List.append_assoc] using canonicalCharMatch before
-            (characters.map Char.toNat ++ after) 36
-        have variableSignature := mm2StructuralSignatureAt 22 (by decide)
-          ("MM2Variable", "mm2:variable",
-            [.terminal (.char 36), .nonterminal "MM2VariableChars"])
-          (by decide)
-        have variableDerivation :
-            ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-              (before ++ (36 :: characters.map Char.toNat) ++ after)
-              "MM2Variable" before.length
-              (before.length + 1 + characters.length)
-              (canonicalNode "mm2:variable" before.length
-                (before.length + 1 + characters.length)
-                [canonicalVariableCharsCST characters
-                  (before.length + 1)]) := by
-          refine ParserPackDerivesAt.structural
-            (resultSort := "MM2Variable")
-            (ruleLabel := "mm2:variable")
-            22 (mm2StructuralPositionValid 22 (by decide))
-              variableSignature.1 variableSignature.2.1 ?_
-          rw [variableSignature.2.2]
-          exact .terminal dollarExact
-            (.nonterminal charactersExact .nil)
-        have atomSignature := mm2StructuralSignatureAt 3 (by decide)
-          ("MM2Atom", "mm2:atom-variable",
-            [.nonterminal "MM2Variable"]) (by decide)
-        have result :
-            ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-              (before ++ (36 :: characters.map Char.toNat) ++ after)
-              "MM2Atom" before.length
-              (before.length + 1 + characters.length)
-              (canonicalNode "mm2:atom-variable" before.length
-                (before.length + 1 + characters.length)
-                [canonicalNode "mm2:variable" before.length
-                  (before.length + 1 + characters.length)
-                  [canonicalVariableCharsCST characters
-                    (before.length + 1)]]) := by
-          refine ParserPackDerivesAt.structural
-            (resultSort := "MM2Atom")
-            (ruleLabel := "mm2:atom-variable")
-            3 (mm2StructuralPositionValid 3 (by decide)) atomSignature.1
-              atomSignature.2.1 ?_
-          rw [atomSignature.2.2]
-          exact .nonterminal variableDerivation .nil
-        simpa [characters, canonicalAtomScalars, stringScalars,
-          canonicalAtomCST, Nat.add_assoc, Nat.add_comm,
-          Nat.add_left_comm] using result
-    | grounded value =>
-        simp [atomSafe] at safe
+          simpa [List.append_assoc] using
+            canonicalCharMatch before (characters.map Char.toNat ++ after) 36
+        have varDeriv := mkStructural 22 (by decide) "MM2Variable" "mm2:variable"
+          [.terminal (.char 36), .nonterminal "MM2VariableChars"] (by decide)
+          (.terminal dollarExact (.nonterminal charactersExact .nil))
+        have result := mkStructural 3 (by decide) "MM2Atom" "mm2:atom-variable"
+          [.nonterminal "MM2Variable"] (by decide) (.nonterminal varDeriv .nil)
+        simpa [characters, canonicalAtomScalars, stringScalars, canonicalAtomCST,
+          Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using result
+    | grounded _ => simp [atomSafe] at safe
     | expression atoms =>
         simp only [atomSafe, Bool.and_eq_true] at safe
         let body := canonicalAtomsScalars atoms
@@ -1137,72 +890,33 @@ mutual
             TerminalMatchesAt mm2ParserProfile
               (before ++ (40 :: body ++ 41 :: after)) (.char 40)
               before.length (before.length + 1) := by
-          simpa [List.append_assoc] using
-            canonicalCharMatch before (body ++ 41 :: after) 40
+          simpa [List.append_assoc] using canonicalCharMatch before (body ++ 41 :: after) 40
         have gapExact := canonicalGapEmptyDerivation
           (before ++ (40 :: body ++ 41 :: after)) (before.length + 1)
-        have atomsDerivation := canonicalAtomsDerivation
-          (before ++ [40]) (41 :: after) atoms safe.2
+        have hAtoms := canonicalAtomsDerivation (before ++ [40]) (41 :: after) atoms safe.2
         have atomsExact :
             ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
               (before ++ (40 :: body ++ 41 :: after)) "MM2Atoms"
               (before.length + 1) (before.length + 1 + body.length)
               (canonicalAtomsCST atoms (before.length + 1)) := by
-          simpa [body, List.append_assoc] using atomsDerivation
+          simpa [body, List.append_assoc] using hAtoms
         have rightExact :
             TerminalMatchesAt mm2ParserProfile
               (before ++ (40 :: body ++ 41 :: after)) (.char 41)
-              (before.length + 1 + body.length)
-              (before.length + body.length + 2) := by
-          have right := canonicalCharMatch
-            (before ++ [40] ++ body) after 41
-          convert right using 1 <;>
-            simp [List.append_assoc] <;> omega
-        have expressionSignature := mm2StructuralSignatureAt 5 (by decide)
-          ("MM2Expression", "mm2:expression",
-            [.terminal (.char 40), .nonterminal "MM2Gap",
-             .nonterminal "MM2Atoms", .terminal (.char 41)]) (by decide)
-        have expressionDerivation :
-            ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-              (before ++ (40 :: body ++ 41 :: after)) "MM2Expression"
-              before.length (before.length + body.length + 2)
-              (canonicalNode "mm2:expression" before.length
-                (before.length + body.length + 2)
-                [canonicalGapEmpty (before.length + 1),
-                 canonicalAtomsCST atoms (before.length + 1)]) := by
-          refine ParserPackDerivesAt.structural
-            (resultSort := "MM2Expression")
-            (ruleLabel := "mm2:expression")
-            5 (mm2StructuralPositionValid 5 (by decide))
-              expressionSignature.1 expressionSignature.2.1 ?_
-          rw [expressionSignature.2.2]
-          exact .terminal leftExact
-            (.nonterminal gapExact
-              (.nonterminal atomsExact (.terminal rightExact .nil)))
-        have atomSignature := mm2StructuralSignatureAt 4 (by decide)
-          ("MM2Atom", "mm2:atom-expression",
-            [.nonterminal "MM2Expression"]) (by decide)
-        have result :
-            ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-              (before ++ (40 :: body ++ 41 :: after)) "MM2Atom"
-              before.length (before.length + body.length + 2)
-              (canonicalNode "mm2:atom-expression" before.length
-                (before.length + body.length + 2)
-                [canonicalNode "mm2:expression" before.length
-                  (before.length + body.length + 2)
-                  [canonicalGapEmpty (before.length + 1),
-                   canonicalAtomsCST atoms (before.length + 1)]]) := by
-          refine ParserPackDerivesAt.structural
-            (resultSort := "MM2Atom")
-            (ruleLabel := "mm2:atom-expression")
-            4 (mm2StructuralPositionValid 4 (by decide)) atomSignature.1
-              atomSignature.2.1 ?_
-          rw [atomSignature.2.2]
-          exact .nonterminal expressionDerivation .nil
-        convert result using 1 <;>
-          simp [body, canonicalAtomScalars, canonicalAtomCST,
-            List.append_assoc]
-        all_goals omega
+              (before.length + 1 + body.length) (before.length + body.length + 2) := by
+          have right := canonicalCharMatch (before ++ [40] ++ body) after 41
+          convert right using 1 <;> simp [List.append_assoc] <;> omega
+        have exprDeriv := mkStructural 5 (by decide) "MM2Expression" "mm2:expression"
+          [.terminal (.char 40), .nonterminal "MM2Gap",
+           .nonterminal "MM2Atoms", .terminal (.char 41)] (by decide)
+          (.terminal leftExact (.nonterminal gapExact
+            (.nonterminal atomsExact (.terminal rightExact .nil))))
+        have result := mkStructural 4 (by decide) "MM2Atom" "mm2:atom-expression"
+          [.nonterminal "MM2Expression"] (by decide) (.nonterminal exprDeriv .nil)
+        convert result using 1
+        · simp [body, canonicalAtomScalars, List.append_assoc]
+        · simp [body, canonicalAtomScalars]; omega
+        · simp [body, canonicalAtomCST, canonicalGapEmpty]
 
   private def canonicalAtomsDerivation
       (before after : List Nat) (atoms : List Atom)
@@ -1213,147 +927,64 @@ mutual
         (canonicalAtomsCST atoms before.length) := by
     cases atoms with
     | nil =>
-        have signature := mm2StructuralSignatureAt 6 (by decide)
-          ("MM2Atoms", "mm2:atoms-empty", []) (by decide)
-        refine ParserPackDerivesAt.structural
-          (resultSort := "MM2Atoms") (ruleLabel := "mm2:atoms-empty")
-          6 (mm2StructuralPositionValid 6 (by decide)) signature.1
-            signature.2.1 ?_
-        rw [signature.2.2]
-        exact .nil
+        exact mkStructural 6 (by decide) "MM2Atoms" "mm2:atoms-empty" [] (by decide) .nil
     | cons atom rest =>
         simp only [atomsSafe, Bool.and_eq_true] at safe
         cases rest with
         | nil =>
             let atomScalars := canonicalAtomScalars atom
-            have atomDerivation := canonicalAtomDerivation before after
-              atom safe.1
-            have gapDerivation := canonicalGapEmptyDerivation
-              (before ++ atomScalars ++ after)
-              (before.length + atomScalars.length)
-            have emptyDerivation := canonicalAtomsDerivation
-              (before ++ atomScalars) after [] (by rfl)
-            have emptyExact :
-                ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-                  (before ++ atomScalars ++ after) "MM2Atoms"
-                  (before.length + atomScalars.length)
-                  (before.length + atomScalars.length)
-                  (canonicalNode "mm2:atoms-empty"
-                    (before.length + atomScalars.length)
-                    (before.length + atomScalars.length)) := by
-              simpa [atomScalars, canonicalAtomsScalars,
-                canonicalAtomsCST, canonicalNode, List.append_assoc] using
-                emptyDerivation
-            have signature := mm2StructuralSignatureAt 7 (by decide)
-              ("MM2Atoms", "mm2:atoms-cons",
-                [.nonterminal "MM2Atom", .nonterminal "MM2Gap",
-                 .nonterminal "MM2Atoms"]) (by decide)
-            rw [canonicalAtomsScalars, canonicalAtomsCST]
-            simp only [List.append_nil]
-            refine ParserPackDerivesAt.structural
-              (resultSort := "MM2Atoms") (ruleLabel := "mm2:atoms-cons")
-              7 (mm2StructuralPositionValid 7 (by decide)) signature.1
-                signature.2.1 ?_
-            rw [signature.2.2]
-            exact .nonterminal atomDerivation
-              (.nonterminal gapDerivation (.nonterminal emptyExact .nil))
+            have atomDeriv := canonicalAtomDerivation before after atom safe.1
+            have gapDeriv := canonicalGapEmptyDerivation
+              (before ++ atomScalars ++ after) (before.length + atomScalars.length)
+            have emptyDeriv := mkStructural (input := before ++ atomScalars ++ after)
+              (start := before.length + atomScalars.length)
+              (stop := before.length + atomScalars.length)
+              6 (by decide) "MM2Atoms" "mm2:atoms-empty" [] (by decide) .nil
+            rw [canonicalAtomsScalars, canonicalAtomsCST]; simp only [List.append_nil]
+            exact mkStructural 7 (by decide) "MM2Atoms" "mm2:atoms-cons"
+              [.nonterminal "MM2Atom", .nonterminal "MM2Gap", .nonterminal "MM2Atoms"] (by decide)
+              (.nonterminal atomDeriv (.nonterminal gapDeriv (.nonterminal emptyDeriv .nil)))
         | cons next tail =>
             let atomScalars := canonicalAtomScalars atom
             let restScalars := canonicalAtomsScalars (next :: tail)
-            have atomDerivation := canonicalAtomDerivation before
-              (32 :: restScalars ++ after) atom safe.1
-            have spaceDerivation := canonicalWhitespaceGapDerivation
-              (before ++ atomScalars) (restScalars ++ after) ' '
-              (by decide)
-            have restDerivation := canonicalAtomsDerivation
+            have hAtom := canonicalAtomDerivation before (32 :: restScalars ++ after) atom safe.1
+            have hSpace := canonicalWhitespaceGapDerivation
+              (before ++ atomScalars) (restScalars ++ after) ' ' (by decide)
+            have hRest := canonicalAtomsDerivation
               (before ++ atomScalars ++ [32]) after (next :: tail) safe.2
             have atomExact :
                 ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-                  (before ++ atomScalars ++ 32 :: restScalars ++ after)
-                  "MM2Atom" before.length
-                  (before.length + atomScalars.length)
+                  (before ++ atomScalars ++ 32 :: restScalars ++ after) "MM2Atom"
+                  before.length (before.length + atomScalars.length)
                   (canonicalAtomCST atom before.length) := by
-              simpa [atomScalars, restScalars, List.append_assoc] using
-                atomDerivation
+              simpa [atomScalars, restScalars, List.append_assoc] using hAtom
             have spaceExact :
                 ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-                  (before ++ atomScalars ++ 32 :: restScalars ++ after)
-                  "MM2Gap" (before.length + atomScalars.length)
-                  (before.length + atomScalars.length + 1)
-                  (canonicalWhitespaceGap ' '
-                    (before.length + atomScalars.length)) := by
-              simpa [atomScalars, restScalars, List.append_assoc] using
-                spaceDerivation
+                  (before ++ atomScalars ++ 32 :: restScalars ++ after) "MM2Gap"
+                  (before.length + atomScalars.length) (before.length + atomScalars.length + 1)
+                  (canonicalWhitespaceGap ' ' (before.length + atomScalars.length)) := by
+              simpa [atomScalars, restScalars, List.append_assoc] using hSpace
             have restExact :
                 ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-                  (before ++ atomScalars ++ 32 :: restScalars ++ after)
-                  "MM2Atoms" (before.length + atomScalars.length + 1)
-                  (before.length + atomScalars.length + 1 +
-                    restScalars.length)
-                  (canonicalAtomsCST (next :: tail)
-                    (before.length + atomScalars.length + 1)) := by
-              simpa [atomScalars, restScalars, List.append_assoc,
-                Nat.add_assoc] using restDerivation
-            have signature := mm2StructuralSignatureAt 7 (by decide)
-              ("MM2Atoms", "mm2:atoms-cons",
-                [.nonterminal "MM2Atom", .nonterminal "MM2Gap",
-                 .nonterminal "MM2Atoms"]) (by decide)
-            dsimp [atomScalars, restScalars] at atomExact spaceExact restExact
-            have atomForBody :
-                ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-                  (before ++ (canonicalAtomScalars atom ++
-                    32 :: canonicalAtomsScalars (next :: tail)) ++ after)
-                  "MM2Atom" before.length
-                  (before.length + (canonicalAtomScalars atom).length)
-                  (canonicalAtomCST atom before.length) := by
-              simpa [List.append_assoc] using atomExact
-            have spaceForBody :
-                ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-                  (before ++ (canonicalAtomScalars atom ++
-                    32 :: canonicalAtomsScalars (next :: tail)) ++ after)
-                  "MM2Gap" (before.length + (canonicalAtomScalars atom).length)
-                  (before.length + (canonicalAtomScalars atom).length + 1)
-                  (canonicalWhitespaceGap ' '
-                    (before.length + (canonicalAtomScalars atom).length)) := by
-              simpa [List.append_assoc] using spaceExact
-            have restForBody :
-                ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-                  (before ++ (canonicalAtomScalars atom ++
-                    32 :: canonicalAtomsScalars (next :: tail)) ++ after)
-                  "MM2Atoms"
-                  (before.length + (canonicalAtomScalars atom).length + 1)
-                  (before.length + (canonicalAtomScalars atom ++
-                    32 :: canonicalAtomsScalars (next :: tail)).length)
-                  (canonicalAtomsCST (next :: tail)
-                    (before.length + (canonicalAtomScalars atom).length + 1)) := by
-              convert restExact using 1 <;>
-                simp [List.append_assoc]
-              all_goals omega
-            rw [canonicalAtomsScalars, canonicalAtomsCST]
-            refine ParserPackDerivesAt.structural
-              (resultSort := "MM2Atoms") (ruleLabel := "mm2:atoms-cons")
-              7 (mm2StructuralPositionValid 7 (by decide)) signature.1
-                signature.2.1 ?_
-            rw [signature.2.2]
-            exact .nonterminal atomForBody
-              (.nonterminal spaceForBody (.nonterminal restForBody .nil))
+                  (before ++ atomScalars ++ 32 :: restScalars ++ after) "MM2Atoms"
+                  (before.length + atomScalars.length + 1)
+                  (before.length + atomScalars.length + 1 + restScalars.length)
+                  (canonicalAtomsCST (next :: tail) (before.length + atomScalars.length + 1)) := by
+              simpa [atomScalars, restScalars, List.append_assoc, Nat.add_assoc] using hRest
+            have res := mkStructural 7 (by decide) "MM2Atoms" "mm2:atoms-cons"
+              [.nonterminal "MM2Atom", .nonterminal "MM2Gap", .nonterminal "MM2Atoms"] (by decide)
+              (.nonterminal atomExact (.nonterminal spaceExact (.nonterminal restExact .nil)))
+            convert res using 1
+            · simp [canonicalAtomsScalars, atomScalars, restScalars, List.append_assoc]
+            · simp [canonicalAtomsScalars, atomScalars, restScalars]; omega
+            · simp [canonicalAtomsCST, canonicalAtomsScalars, atomScalars, restScalars,
+                canonicalNode]; omega
 end
 
-private def canonicalFinalLineFeedGapDerivation (before : List Nat) :
-    ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
-      (before ++ [10]) "MM2FinalGap" before.length (before.length + 1)
-      (canonicalFinalLineFeedGap before.length) := by
-  have gap := canonicalWhitespaceGapDerivation before [] '\n' (by decide)
-  have signature := mm2StructuralSignatureAt 12 (by decide)
-    ("MM2FinalGap", "mm2:final-gap-regular",
-      [.nonterminal "MM2Gap"]) (by decide)
-  refine ParserPackDerivesAt.structural
-    (resultSort := "MM2FinalGap")
-    (ruleLabel := "mm2:final-gap-regular")
-    12 (mm2StructuralPositionValid 12 (by decide)) signature.1
-      signature.2.1 ?_
-  rw [signature.2.2]
-  exact .nonterminal gap .nil
+private def canonicalFinalLineFeedGapDerivation (before : List Nat) :=
+  mkStructural 12 (by decide) "MM2FinalGap" "mm2:final-gap-regular"
+    [.nonterminal "MM2Gap"] (by decide)
+    (.nonterminal (canonicalWhitespaceGapDerivation before [] '\n' (by decide)) .nil)
 
 /-- Exact recursive ParserPack execution for the line feed and remaining
 top-level occurrences after one canonical MM2 atom. -/
@@ -1366,58 +997,36 @@ private def canonicalProgramTailDerivation :
         (before.length + 1 + (canonicalProgramScalars program).length)
         (canonicalProgramTailCST program before.length)
   | before, [], _ => by
-      have finalGap := canonicalFinalLineFeedGapDerivation before
-      have signature := mm2StructuralSignatureAt 0 (by decide)
-        ("MM2Program", "mm2:program-empty",
-          [.nonterminal "MM2FinalGap"]) (by decide)
       rw [canonicalProgramTailCST, canonicalProgramScalars]
-      refine ParserPackDerivesAt.structural
-        (resultSort := "MM2Program")
-        (ruleLabel := "mm2:program-empty")
-        0 (mm2StructuralPositionValid 0 (by decide)) signature.1
-          signature.2.1 ?_
-      rw [signature.2.2]
-      exact .nonterminal finalGap .nil
+      exact mkStructural 0 (by decide) "MM2Program" "mm2:program-empty"
+        [.nonterminal "MM2FinalGap"] (by decide)
+        (.nonterminal (canonicalFinalLineFeedGapDerivation before) .nil)
   | before, atom :: rest, safe => by
       simp only [List.all_cons, Bool.and_eq_true] at safe
       let atomScalars := canonicalAtomScalars atom
       let restScalars := canonicalProgramScalars rest
-      have gapDerivation := canonicalWhitespaceGapDerivation before
+      have gapDeriv := canonicalWhitespaceGapDerivation before
         (atomScalars ++ 10 :: restScalars) '\n' (by decide)
-      have atomDerivation := canonicalAtomDerivation (before ++ [10])
-        (10 :: restScalars) atom safe.1
-      have restDerivation := canonicalProgramTailDerivation
-        (before ++ [10] ++ atomScalars) rest safe.2
+      have hAtom := canonicalAtomDerivation (before ++ [10]) (10 :: restScalars) atom safe.1
+      have hRest := canonicalProgramTailDerivation (before ++ [10] ++ atomScalars) rest safe.2
       have atomExact :
           ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
             (before ++ 10 :: (atomScalars ++ 10 :: restScalars)) "MM2Atom"
             (before.length + 1) (before.length + 1 + atomScalars.length)
             (canonicalAtomCST atom (before.length + 1)) := by
-        simpa [atomScalars, restScalars, List.append_assoc] using atomDerivation
+        simpa [atomScalars, restScalars, List.append_assoc] using hAtom
       have restExact :
           ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
             (before ++ 10 :: (atomScalars ++ 10 :: restScalars)) "MM2Program"
             (before.length + 1 + atomScalars.length)
             (before.length + 1 + (atomScalars ++ 10 :: restScalars).length)
-            (canonicalProgramTailCST rest
-              (before.length + 1 + atomScalars.length)) := by
+            (canonicalProgramTailCST rest (before.length + 1 + atomScalars.length)) := by
         simpa [atomScalars, restScalars, List.append_assoc, Nat.add_assoc,
-          Nat.add_comm, Nat.add_left_comm] using restDerivation
-      have signature := mm2StructuralSignatureAt 1 (by decide)
-        ("MM2Program", "mm2:program-cons",
-          [.nonterminal "MM2Gap", .nonterminal "MM2Atom",
-           .nonterminal "MM2Program"]) (by decide)
+          Nat.add_comm, Nat.add_left_comm] using hRest
       rw [canonicalProgramTailCST, canonicalProgramScalars]
-      dsimp [atomScalars, restScalars] at gapDerivation atomExact restExact
-      refine ParserPackDerivesAt.structural
-        (resultSort := "MM2Program")
-        (ruleLabel := "mm2:program-cons")
-        1 (mm2StructuralPositionValid 1 (by decide)) signature.1
-          signature.2.1 ?_
-      rw [signature.2.2]
-      exact .nonterminal gapDerivation
-        (.nonterminal atomExact
-          (.nonterminal restExact .nil))
+      exact mkStructural 1 (by decide) "MM2Program" "mm2:program-cons"
+        [.nonterminal "MM2Gap", .nonterminal "MM2Atom", .nonterminal "MM2Program"] (by decide)
+        (.nonterminal gapDeriv (.nonterminal atomExact (.nonterminal restExact .nil)))
 
 /-- Every canonically rendered syntax-safe MM2 program has an exact
 whole-input derivation in the ParserPack generated from `mm2Syntax`. -/
@@ -1428,57 +1037,34 @@ theorem canonical_program_has_parser_derivation
   simp only [programSafe, Bool.and_eq_true] at safe
   cases program with
   | nil =>
-      have finalGap := canonicalFinalGapEmptyDerivation [] 0
-      have signature := mm2StructuralSignatureAt 0 (by decide)
-        ("MM2Program", "mm2:program-empty",
-          [.nonterminal "MM2FinalGap"]) (by decide)
       refine ⟨?_⟩
       rw [canonicalProgramScalars, canonicalProgramCST]
-      refine ParserPackDerivesAt.structural
-        (resultSort := "MM2Program")
-        (ruleLabel := "mm2:program-empty")
-        0 (mm2StructuralPositionValid 0 (by decide)) signature.1
-          signature.2.1 ?_
-      rw [signature.2.2]
-      exact .nonterminal finalGap .nil
+      exact mkStructural 0 (by decide) "MM2Program" "mm2:program-empty"
+        [.nonterminal "MM2FinalGap"] (by decide)
+        (.nonterminal (canonicalFinalGapEmptyDerivation [] 0) .nil)
   | cons atom rest =>
       simp only [List.all_cons, Bool.and_eq_true] at safe
       let atomScalars := canonicalAtomScalars atom
       let restScalars := canonicalProgramScalars rest
-      have gapDerivation := canonicalGapEmptyDerivation
-        (atomScalars ++ 10 :: restScalars) 0
-      have atomDerivation := canonicalAtomDerivation []
-        (10 :: restScalars) atom safe.1.1
-      have tailDerivation := canonicalProgramTailDerivation atomScalars
-        rest safe.1.2
+      have gapDeriv := canonicalGapEmptyDerivation (atomScalars ++ 10 :: restScalars) 0
+      have hAtom := canonicalAtomDerivation [] (10 :: restScalars) atom safe.1.1
+      have hTail := canonicalProgramTailDerivation atomScalars rest safe.1.2
       have atomExact :
           ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
             (atomScalars ++ 10 :: restScalars) "MM2Atom" 0
             atomScalars.length (canonicalAtomCST atom 0) := by
-        simpa [atomScalars, restScalars] using atomDerivation
+        simpa [atomScalars, restScalars] using hAtom
       have tailExact :
           ParserPackDerivesAt mm2ParserProfile mm2ParserPackPlan
             (atomScalars ++ 10 :: restScalars) "MM2Program"
             atomScalars.length (atomScalars ++ 10 :: restScalars).length
             (canonicalProgramTailCST rest atomScalars.length) := by
-        simpa [atomScalars, restScalars, Nat.add_assoc, Nat.add_comm,
-          Nat.add_left_comm] using tailDerivation
-      have signature := mm2StructuralSignatureAt 1 (by decide)
-        ("MM2Program", "mm2:program-cons",
-          [.nonterminal "MM2Gap", .nonterminal "MM2Atom",
-           .nonterminal "MM2Program"]) (by decide)
+        simpa [atomScalars, restScalars, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hTail
       refine ⟨?_⟩
       simp only [canonicalProgramCST, canonicalProgramScalars, Nat.zero_add]
-      dsimp [atomScalars, restScalars] at gapDerivation atomExact tailExact
-      refine ParserPackDerivesAt.structural
-        (resultSort := "MM2Program")
-        (ruleLabel := "mm2:program-cons")
-        1 (mm2StructuralPositionValid 1 (by decide)) signature.1
-          signature.2.1 ?_
-      rw [signature.2.2]
-      exact .nonterminal gapDerivation
-        (.nonterminal atomExact
-          (.nonterminal tailExact .nil))
+      exact mkStructural 1 (by decide) "MM2Program" "mm2:program-cons"
+        [.nonterminal "MM2Gap", .nonterminal "MM2Atom", .nonterminal "MM2Program"] (by decide)
+        (.nonterminal gapDeriv (.nonterminal atomExact (.nonterminal tailExact .nil)))
 
 /-- The complete reference parser recovers the canonical CST within the
 source-sensitive height bound certified for the generated MM2 ParserPack. -/
@@ -1561,8 +1147,7 @@ private def endBoundaryAdmitted (atom finalGap : CST) : Bool :=
   atomTreeRightDelimited atom || finalGapIsEmpty finalGap ||
     finalGapStartsWithWhitespace finalGap
 
-private def followingBoundaryAdmitted
-    (atom gap nextAtom : CST) : Bool :=
+private def followingBoundaryAdmitted (atom gap nextAtom : CST) : Bool :=
   atomTreeRightDelimited atom || regularGapStartsWithWhitespace gap ||
     atomTreeStartsWithReaderDelimiter nextAtom
 
@@ -1608,8 +1193,7 @@ mutual
             | _ => false
           else if label == "mm2:atoms-cons" then
             match children with
-            | atom :: gap :: rest :: [] =>
-                atomsBoundaryAdmitted atom gap rest
+            | atom :: gap :: rest :: [] => atomsBoundaryAdmitted atom gap rest
             | _ => false
           else true
         boundary && readerTokenBoundariesList children
@@ -1642,28 +1226,15 @@ private theorem readerTokenBoundaries_neutralNode
 
 private theorem readerTokenBoundaries_atomsCons
     (start stop : Nat) (atom gap rest : CST) :
-    readerTokenBoundaries
-        (.node "mm2:atoms-cons" start stop [atom, gap, rest]) =
+    readerTokenBoundaries (.node "mm2:atoms-cons" start stop [atom, gap, rest]) =
       (atomsBoundaryAdmitted atom gap rest &&
         readerTokenBoundaries atom && readerTokenBoundaries gap &&
         readerTokenBoundaries rest) := by
   rw [readerTokenBoundaries.eq_def]
   simp [readerTokenBoundariesList, Bool.and_assoc]
 
-private theorem readerTokenBoundaries_programCons
-    (start stop : Nat) (gap atom rest : CST) :
-    readerTokenBoundaries
-        (.node "mm2:program-cons" start stop [gap, atom, rest]) =
-      (programBoundaryAdmitted atom rest &&
-        readerTokenBoundaries gap && readerTokenBoundaries atom &&
-        readerTokenBoundaries rest) := by
-  rw [readerTokenBoundaries.eq_def]
-  simp [readerTokenBoundariesList, Bool.and_assoc]
-
-@[simp] private theorem canonicalGapEmpty_readerTokenBoundaries
-    (cursor : Nat) :
-    readerTokenBoundaries (canonicalGapEmpty cursor) = true := by
-  rfl
+@[simp] private theorem canonicalGapEmpty_readerTokenBoundaries (cursor : Nat) :
+    readerTokenBoundaries (canonicalGapEmpty cursor) = true := rfl
 
 @[simp] private theorem canonicalWhitespaceGap_readerTokenBoundaries
     (character : Char) (cursor : Nat) :
@@ -1675,30 +1246,26 @@ private theorem readerTokenBoundaries_programCons
     (atom : CST) (atomStop : Nat) :
     atomsBoundaryAdmitted atom (canonicalGapEmpty atomStop)
         (canonicalNode "mm2:atoms-empty" atomStop atomStop) = true := by
-  simp [atomsBoundaryAdmitted, canonicalGapEmpty, canonicalNode,
-    regularGapIsEmpty]
+  simp [atomsBoundaryAdmitted, canonicalGapEmpty, canonicalNode, regularGapIsEmpty]
 
 @[simp] private theorem atomsBoundaryAdmitted_canonicalCons
-    (atom : CST) (gapCursor nextCursor : Nat) (next : Atom)
-    (rest : List Atom) :
+    (atom : CST) (gapCursor nextCursor : Nat) (next : Atom) (rest : List Atom) :
     atomsBoundaryAdmitted atom (canonicalWhitespaceGap ' ' gapCursor)
         (canonicalAtomsCST (next :: rest) nextCursor) = true := by
   cases rest <;>
     simp [atomsBoundaryAdmitted, canonicalWhitespaceGap, canonicalNode,
-      canonicalAtomsCST, followingBoundaryAdmitted,
-      regularGapStartsWithWhitespace]
+      canonicalAtomsCST, followingBoundaryAdmitted, regularGapStartsWithWhitespace]
 
 @[simp] private theorem programBoundaryAdmitted_canonicalProgramTail
     (atom : CST) (program : List Atom) (cursor : Nat) :
-    programBoundaryAdmitted atom (canonicalProgramTailCST program cursor) =
-      true := by
+    programBoundaryAdmitted atom (canonicalProgramTailCST program cursor) = true := by
   cases program with
   | nil =>
       simp [programBoundaryAdmitted, canonicalProgramTailCST,
         canonicalFinalLineFeedGap, canonicalWhitespaceGap, canonicalGapEmpty,
         canonicalNode, endBoundaryAdmitted, finalGapStartsWithWhitespace,
         regularGapStartsWithWhitespace]
-  | cons next rest =>
+  | cons _ _ =>
       simp [programBoundaryAdmitted, canonicalProgramTailCST,
         canonicalWhitespaceGap, canonicalNode, followingBoundaryAdmitted,
         regularGapStartsWithWhitespace]
@@ -1708,19 +1275,18 @@ private theorem canonicalBareTail_readerTokenBoundaries
     readerTokenBoundaries (canonicalBareTailCST characters cursor) = true := by
   induction characters generalizing cursor with
   | nil => rfl
-  | cons character rest induction =>
+  | cons _ _ ih =>
       simp [canonicalBareTailCST, canonicalLexical, canonicalNode,
-        readerTokenBoundaries, readerTokenBoundariesList, induction]
+        readerTokenBoundaries, readerTokenBoundariesList, ih]
 
 private theorem canonicalVariableChars_readerTokenBoundaries
     (characters : List Char) (cursor : Nat) :
-    readerTokenBoundaries
-        (canonicalVariableCharsCST characters cursor) = true := by
+    readerTokenBoundaries (canonicalVariableCharsCST characters cursor) = true := by
   induction characters generalizing cursor with
   | nil => rfl
-  | cons character rest induction =>
+  | cons _ _ ih =>
       simp [canonicalVariableCharsCST, canonicalLexical, canonicalNode,
-        readerTokenBoundaries, readerTokenBoundariesList, induction]
+        readerTokenBoundaries, readerTokenBoundariesList, ih]
 
 mutual
   private theorem canonicalAtom_readerTokenBoundaries
@@ -1730,41 +1296,28 @@ mutual
     | symbol value =>
         cases characters : value.toList with
         | nil => simp [atomSafe, bareSymbolSafe, characters] at safe
-        | cons head tail =>
-            simp [canonicalAtomCST, characters, canonicalLexical,
-              canonicalNode, readerTokenBoundaries,
-              readerTokenBoundariesList,
+        | cons _ _ =>
+            simp [canonicalAtomCST, characters, canonicalLexical, canonicalNode,
+              readerTokenBoundaries, readerTokenBoundariesList,
               canonicalBareTail_readerTokenBoundaries]
-    | var name =>
+    | var _ =>
         simp [canonicalAtomCST, canonicalNode, readerTokenBoundaries,
-          readerTokenBoundariesList,
-          canonicalVariableChars_readerTokenBoundaries]
-    | grounded value => simp [atomSafe] at safe
+          readerTokenBoundariesList, canonicalVariableChars_readerTokenBoundaries]
+    | grounded _ => simp [atomSafe] at safe
     | expression atoms =>
         simp only [atomSafe, Bool.and_eq_true] at safe
-        have body := canonicalAtoms_readerTokenBoundaries atoms
-          (cursor + 1) safe.2
-        let stop := cursor + (canonicalAtomsScalars atoms).length + 2
-        have expressionBoundary :
-            readerTokenBoundaries
-                (.node "mm2:expression" cursor stop
-                  [canonicalGapEmpty (cursor + 1),
-                   canonicalAtomsCST atoms (cursor + 1)]) = true := by
-          apply readerTokenBoundaries_neutralNode
-          · decide
-          · decide
-          · simp [readerTokenBoundariesList, body]
-        have atomBoundary :
-            readerTokenBoundaries
-                (.node "mm2:atom-expression" cursor stop
-                  [.node "mm2:expression" cursor stop
-                    [canonicalGapEmpty (cursor + 1),
-                     canonicalAtomsCST atoms (cursor + 1)]]) = true := by
-          apply readerTokenBoundaries_neutralNode
-          · decide
-          · decide
-          · simp [readerTokenBoundariesList, expressionBoundary]
-        simpa [canonicalAtomCST, canonicalNode, stop] using atomBoundary
+        have body := canonicalAtoms_readerTokenBoundaries atoms (cursor + 1) safe.2
+        have exprBoundary := readerTokenBoundaries_neutralNode "mm2:expression" cursor
+          (cursor + (canonicalAtomsScalars atoms).length + 2)
+          [canonicalGapEmpty (cursor + 1), canonicalAtomsCST atoms (cursor + 1)]
+          (by decide) (by decide) (by simp [readerTokenBoundariesList, body])
+        have atomBoundary := readerTokenBoundaries_neutralNode "mm2:atom-expression" cursor
+          (cursor + (canonicalAtomsScalars atoms).length + 2)
+          [canonicalNode "mm2:expression" cursor
+            (cursor + (canonicalAtomsScalars atoms).length + 2)
+            [canonicalGapEmpty (cursor + 1), canonicalAtomsCST atoms (cursor + 1)]]
+          (by decide) (by decide) (by simp [readerTokenBoundariesList, canonicalNode, exprBoundary])
+        simpa [canonicalAtomCST, canonicalNode] using atomBoundary
 
   private theorem canonicalAtoms_readerTokenBoundaries
       (atoms : List Atom) (cursor : Nat) (safe : atomsSafe atoms = true) :
@@ -1773,76 +1326,17 @@ mutual
     | nil => rfl
     | cons atom rest =>
         simp only [atomsSafe, Bool.and_eq_true] at safe
+        have hAtom := canonicalAtom_readerTokenBoundaries atom cursor safe.1
         cases rest with
         | nil =>
-            have atomBoundary := canonicalAtom_readerTokenBoundaries atom
-              cursor safe.1
-            have gapBoundary := canonicalGapEmpty_readerTokenBoundaries
-              (cursor + (canonicalAtomScalars atom).length)
-            have localBoundary := atomsBoundaryAdmitted_canonicalEmpty
-              (canonicalAtomCST atom cursor)
-              (cursor + (canonicalAtomScalars atom).length)
-            have nodeBoundary := readerTokenBoundaries_atomsCons cursor
-              (cursor + (canonicalAtomScalars atom).length)
-              (canonicalAtomCST atom cursor)
-              (canonicalGapEmpty
-                (cursor + (canonicalAtomScalars atom).length))
-              (canonicalNode "mm2:atoms-empty"
-                (cursor + (canonicalAtomScalars atom).length)
-                (cursor + (canonicalAtomScalars atom).length))
-            have restBoundary :
-                readerTokenBoundaries
-                    (canonicalNode "mm2:atoms-empty"
-                      (cursor + (canonicalAtomScalars atom).length)
-                      (cursor + (canonicalAtomScalars atom).length)) = true := by
-              rfl
-            have admittedNode :
-                readerTokenBoundaries
-                    (.node "mm2:atoms-cons" cursor
-                      (cursor + (canonicalAtomScalars atom).length)
-                      [canonicalAtomCST atom cursor,
-                       canonicalGapEmpty
-                         (cursor + (canonicalAtomScalars atom).length),
-                       canonicalNode "mm2:atoms-empty"
-                         (cursor + (canonicalAtomScalars atom).length)
-                         (cursor + (canonicalAtomScalars atom).length)]) = true := by
-              rw [nodeBoundary, localBoundary, atomBoundary, gapBoundary,
-                restBoundary]
-              rfl
-            simpa [canonicalAtomsCST, canonicalNode] using admittedNode
+            rw [canonicalAtomsCST, canonicalNode, readerTokenBoundaries_atomsCons]
+            simp [hAtom, atomsBoundaryAdmitted, regularGapIsEmpty, canonicalGapEmpty,
+              canonicalNode, readerTokenBoundaries, readerTokenBoundariesList]
         | cons next tail =>
-            have atomBoundary := canonicalAtom_readerTokenBoundaries atom
-              cursor safe.1
-            have gapBoundary := canonicalWhitespaceGap_readerTokenBoundaries
-              ' ' (cursor + (canonicalAtomScalars atom).length)
-            have restBoundary := canonicalAtoms_readerTokenBoundaries
-              (next :: tail)
+            have hRest := canonicalAtoms_readerTokenBoundaries (next :: tail)
               (cursor + (canonicalAtomScalars atom).length + 1) safe.2
-            have localBoundary := atomsBoundaryAdmitted_canonicalCons
-              (canonicalAtomCST atom cursor)
-              (cursor + (canonicalAtomScalars atom).length)
-              (cursor + (canonicalAtomScalars atom).length + 1) next tail
-            have nodeBoundary := readerTokenBoundaries_atomsCons cursor
-              (cursor + (canonicalAtomsScalars (atom :: next :: tail)).length)
-              (canonicalAtomCST atom cursor)
-              (canonicalWhitespaceGap ' '
-                (cursor + (canonicalAtomScalars atom).length))
-              (canonicalAtomsCST (next :: tail)
-                (cursor + (canonicalAtomScalars atom).length + 1))
-            have admittedNode :
-                readerTokenBoundaries
-                    (.node "mm2:atoms-cons" cursor
-                      (cursor +
-                        (canonicalAtomsScalars (atom :: next :: tail)).length)
-                      [canonicalAtomCST atom cursor,
-                       canonicalWhitespaceGap ' '
-                         (cursor + (canonicalAtomScalars atom).length),
-                       canonicalAtomsCST (next :: tail)
-                         (cursor + (canonicalAtomScalars atom).length + 1)]) = true := by
-              rw [nodeBoundary, localBoundary, atomBoundary, gapBoundary,
-                restBoundary]
-              rfl
-            simpa [canonicalAtomsCST, canonicalNode] using admittedNode
+            rw [canonicalAtomsCST, canonicalNode, readerTokenBoundaries_atomsCons]
+            simp [hAtom, hRest]
 end
 
 private theorem canonicalProgramTail_readerTokenBoundaries
@@ -1854,13 +1348,12 @@ private theorem canonicalProgramTail_readerTokenBoundaries
       simp [canonicalProgramTailCST, canonicalFinalLineFeedGap,
         canonicalWhitespaceGap, canonicalGapEmpty, canonicalLexical,
         canonicalNode, readerTokenBoundaries, readerTokenBoundariesList]
-  | cons atom rest induction =>
+  | cons atom rest ih =>
       simp only [atomsSafe, Bool.and_eq_true] at safe
-      simp [canonicalProgramTailCST, canonicalWhitespaceGap,
-        canonicalGapEmpty, canonicalLexical, canonicalNode,
-        readerTokenBoundaries, readerTokenBoundariesList,
+      simp [canonicalProgramTailCST, canonicalWhitespaceGap, canonicalGapEmpty,
+        canonicalLexical, canonicalNode, readerTokenBoundaries, readerTokenBoundariesList,
         canonicalAtom_readerTokenBoundaries atom (cursor + 1) safe.1,
-        induction (cursor + 1 + (canonicalAtomScalars atom).length) safe.2]
+        ih (cursor + 1 + (canonicalAtomScalars atom).length) safe.2]
 
 /-- Every canonical renderer tree satisfies the reader's maximal-token
 boundary discipline, for arbitrary representation-safe MM2 programs. -/
@@ -1870,8 +1363,7 @@ theorem canonicalProgram_readerTokenBoundaries
     readerTokenBoundaries (canonicalProgramCST program cursor) = true := by
   simp only [programSafe, Bool.and_eq_true] at safe
   have recursiveSafe : atomsSafe program = true := by
-    rw [atomsSafe_eq_all]
-    exact safe.1
+    rw [atomsSafe_eq_all]; exact safe.1
   cases program with
   | nil =>
       simp [canonicalProgramCST, canonicalFinalGapEmpty, canonicalGapEmpty,
@@ -1907,40 +1399,13 @@ theorem canonical_program_is_parsed
     tokenBoundaries := canonicalProgram_readerTokenBoundaries program 0 safe
     lowering := elaborate_canonical_program program 0 safe }⟩
 
-/-- The actual ordinary renderer spelling is accepted by the generated
-ParserPack and lowers back to the exact source atom occurrences. -/
-theorem render_program_has_exact_parser_lowering
+private theorem canonical_parsed_for_rendered
     (program : List Atom) (safe : programSafe program = true) :
-    ∃ rendered,
-      renderProgram? program = some rendered ∧
-      Nonempty (ParsedProgram (stringScalars rendered)) := by
-  have safeParts :
-      program.all atomSafe = true ∧ programVariableBudget program = true := by
-    simpa only [programSafe, Bool.and_eq_true] using safe
-  have recursiveSafe : atomsSafe program = true := by
-    rw [atomsSafe_eq_all]
-    exact safeParts.1
-  have parsed := canonical_program_is_parsed program safe
-  rw [canonicalProgramScalars_eq_stringScalars_ordinaryProgramString
-    program recursiveSafe] at parsed
-  exact ⟨ordinaryProgramString program, by simp [renderProgram?, safe], parsed⟩
-
-/-- Any successful ordinary-MM2 rendering—not only a separately chosen
-canonical witness—has a generated parse whose lowering recovers the exact
-source atom occurrences. -/
-theorem successful_render_has_exact_parser_lowering
-    {program : List Atom} {rendered : String}
-    (renderedExact : renderProgram? program = some rendered) :
-    ∃ parsed : ParsedProgram (stringScalars rendered),
+    ∃ parsed : ParsedProgram (stringScalars (ordinaryProgramString program)),
       parsed.atoms = program := by
-  rcases (renderProgram?_eq_some_iff program rendered).mp renderedExact with
-    ⟨safe, rfl⟩
-  have safeParts :
-      program.all atomSafe = true ∧ programVariableBudget program = true := by
-    simpa only [programSafe, Bool.and_eq_true] using safe
   have recursiveSafe : atomsSafe program = true := by
     rw [atomsSafe_eq_all]
-    exact safeParts.1
+    exact ((Bool.and_eq_true _ _).mp safe).1
   obtain ⟨derivation⟩ := canonical_program_has_parser_derivation program safe
   rw [canonicalProgramScalars_eq_stringScalars_ordinaryProgramString
     program recursiveSafe] at derivation
@@ -1951,40 +1416,43 @@ theorem successful_render_has_exact_parser_lowering
     tokenBoundaries := canonicalProgram_readerTokenBoundaries program 0 safe
     lowering := elaborate_canonical_program program 0 safe }, rfl⟩
 
+/-- The actual ordinary renderer spelling is accepted by the generated
+ParserPack and lowers back to the exact source atom occurrences. -/
+theorem render_program_has_exact_parser_lowering
+    (program : List Atom) (safe : programSafe program = true) :
+    ∃ rendered,
+      renderProgram? program = some rendered ∧
+      Nonempty (ParsedProgram (stringScalars rendered)) := by
+  obtain ⟨parsed, _⟩ := canonical_parsed_for_rendered program safe
+  exact ⟨ordinaryProgramString program, by simp [renderProgram?, safe], ⟨parsed⟩⟩
+
+/-- Any successful ordinary-MM2 rendering—not only a separately chosen
+canonical witness—has a generated parse whose lowering recovers the exact
+source atom occurrences. -/
+theorem successful_render_has_exact_parser_lowering
+    {program : List Atom} {rendered : String}
+    (renderedExact : renderProgram? program = some rendered) :
+    ∃ parsed : ParsedProgram (stringScalars rendered),
+      parsed.atoms = program := by
+  rcases (renderProgram?_eq_some_iff program rendered).mp renderedExact with ⟨safe, rfl⟩
+  exact canonical_parsed_for_rendered program safe
+
 theorem programSafe_of_elaborateRootCST_eq_program
     {tree : CST} {atoms : List Atom}
     (lowering : elaborateRootCST tree = .program atoms) :
     programSafe atoms = true := by
-  have finishAttribute_safe : ∀ (result : Attribute) (values : List Atom),
-      finishAttribute result = .program values →
-        programSafe values = true
-    | .terminal _, _, contradiction => by
-        simp [finishAttribute] at contradiction
-    | .unit, _, contradiction => by
-        simp [finishAttribute] at contradiction
-    | .scalar _, _, contradiction => by
-        simp [finishAttribute] at contradiction
-    | .codepoints _, _, contradiction => by
-        simp [finishAttribute] at contradiction
-    | .atom _, _, contradiction => by
-        simp [finishAttribute] at contradiction
-    | .atoms _, _, contradiction => by
-        simp [finishAttribute] at contradiction
-    | .program source, target, exact => by
-        by_cases safe : programSafe source = true
-        · simp [finishAttribute, safe] at exact
-          subst target
-          exact safe
-        · simp [finishAttribute, safe] at exact
-  have finishElaboration_safe :
-      ∀ (result : Except ElaborationError Attribute) (values : List Atom),
-      finishElaboration result = .program values →
-        programSafe values = true
-    | .ok result, values, exact =>
-        finishAttribute_safe result values exact
-    | .error _, _, contradiction => by
-        simp [finishElaboration] at contradiction
-  exact finishElaboration_safe (elaborateTree tree) atoms lowering
+  unfold elaborateRootCST finishElaboration at lowering
+  cases hTree : elaborateTree tree with
+  | error _ => simp [hTree] at lowering
+  | ok attr =>
+      rw [hTree] at lowering
+      cases attr with
+      | program source =>
+          unfold finishAttribute at lowering
+          by_cases hs : programSafe source = true
+          · simp [hs] at lowering; exact lowering ▸ hs
+          · simp [hs] at lowering
+      | _ => simp [finishAttribute] at lowering
 
 theorem ParsedProgram.safe {input : List Nat} (parsed : ParsedProgram input) :
     programSafe parsed.atoms = true :=
@@ -2007,10 +1475,8 @@ private theorem eraseDups_nodup :
       simp at member
 termination_by atoms => atoms.length
 decreasing_by
-  have shorter :=
-    List.length_filter_le (fun other => !other == atom) atoms
-  simp only [List.length_cons]
-  omega
+  have shorter := List.length_filter_le (fun other => !other == atom) atoms
+  simp only [List.length_cons]; omega
 
 theorem ParsedProgram.initialSupport_nodup
     {input : List Nat} (parsed : ParsedProgram input) :
@@ -2049,92 +1515,58 @@ theorem render_parse_execution_commutes
             (reflectiveNativeListExactTargetNativeType policy target).pred ↔
           ReflectiveComputable.cReflectiveSourceWorkQueueStep
             policy parsed.initialSupport = some target := by
-  have safeParts :
-      program.all atomSafe = true ∧ programVariableBudget program = true := by
-    simpa only [programSafe, Bool.and_eq_true] using safe
-  have recursiveSafe : atomsSafe program = true := by
-    rw [atomsSafe_eq_all]
-    exact safeParts.1
-  obtain ⟨canonicalDerivation⟩ :=
-    canonical_program_has_parser_derivation program safe
-  let rendered := ordinaryProgramString program
-  have derivation :
-      ParserPackRootDerives mm2ParserProfile mm2ParserPackPlan
-        (stringScalars rendered) (canonicalProgramCST program 0) := by
-    simpa [rendered,
-      canonicalProgramScalars_eq_stringScalars_ordinaryProgramString
-        program recursiveSafe] using canonicalDerivation
-  let parsed : ParsedProgram (stringScalars rendered) := {
-    tree := canonicalProgramCST program 0
-    atoms := program
-    derivation := derivation
-    tokenBoundaries := canonicalProgram_readerTokenBoundaries program 0 safe
-    lowering := elaborate_canonical_program program 0 safe
-  }
-  refine ⟨rendered, parsed, by simp [rendered, renderProgram?, safe], rfl,
-    rfl, ?_⟩
+  obtain ⟨parsed, hAtoms⟩ := canonical_parsed_for_rendered program safe
+  refine ⟨ordinaryProgramString program, parsed, by simp [renderProgram?, safe],
+    hAtoms, by simp [ParsedProgram.initialSupport, hAtoms], ?_⟩
   intro policy target
   exact parsed.execution_native_type_iff policy target
 
 /-! ## Exact parser and lowering canaries -/
 
-private def node (label : String) (start stop : Nat)
-    (children : List CST := []) : CST :=
-  .node label start stop children
-
 private def lexical (label : String) (codepoint start : Nat) : CST :=
-  node label start (start + 1) [.terminal [codepoint] start (start + 1)]
-
-private def gapEmpty (cursor : Nat) : CST :=
-  node "mm2:gap-empty" cursor cursor
-
-private def finalGapEmpty (cursor : Nat) : CST :=
-  node "mm2:final-gap-regular" cursor cursor [gapEmpty cursor]
+  canonicalNode label start (start + 1) [.terminal [codepoint] start (start + 1)]
 
 private def emptyProgramTree : CST :=
-  node "mm2:program-empty" 0 0 [finalGapEmpty 0]
+  canonicalNode "mm2:program-empty" 0 0 [canonicalFinalGapEmpty 0]
 
 private def emptyExpressionTree : CST :=
-  node "mm2:program-cons" 0 2
-    [gapEmpty 0,
-     node "mm2:atom-expression" 0 2
-       [node "mm2:expression" 0 2
-         [gapEmpty 1, node "mm2:atoms-empty" 1 1]],
-     node "mm2:program-empty" 2 2 [finalGapEmpty 2]]
+  canonicalNode "mm2:program-cons" 0 2
+    [canonicalGapEmpty 0,
+     canonicalNode "mm2:atom-expression" 0 2
+       [canonicalNode "mm2:expression" 0 2
+         [canonicalGapEmpty 1, canonicalNode "mm2:atoms-empty" 1 1]],
+     canonicalNode "mm2:program-empty" 2 2 [canonicalFinalGapEmpty 2]]
 
 private def pVariableXTree : CST :=
-  node "mm2:program-cons" 0 6
-    [gapEmpty 0,
-     node "mm2:atom-expression" 0 6
-       [node "mm2:expression" 0 6
-         [gapEmpty 1,
-          node "mm2:atoms-cons" 1 5
-            [node "mm2:atom-symbol" 1 2
-               [node "mm2:symbol-bare" 1 2
+  canonicalNode "mm2:program-cons" 0 6
+    [canonicalGapEmpty 0,
+     canonicalNode "mm2:atom-expression" 0 6
+       [canonicalNode "mm2:expression" 0 6
+         [canonicalGapEmpty 1,
+          canonicalNode "mm2:atoms-cons" 1 5
+            [canonicalNode "mm2:atom-symbol" 1 2
+               [canonicalNode "mm2:symbol-bare" 1 2
                  [lexical "mm2:lex-bare-head" 112 1,
-                  node "mm2:bare-tail-empty" 2 2]],
-             node "mm2:gap-cons" 2 3
-               [node "mm2:gap-whitespace" 2 3
+                  canonicalNode "mm2:bare-tail-empty" 2 2]],
+             canonicalNode "mm2:gap-cons" 2 3
+               [canonicalNode "mm2:gap-whitespace" 2 3
                   [lexical "mm2:lex-whitespace" 32 2],
-                gapEmpty 3],
-             node "mm2:atoms-cons" 3 5
-               [node "mm2:atom-variable" 3 5
-                  [node "mm2:variable" 3 5
-                    [node "mm2:variable-chars-cons" 4 5
+                canonicalGapEmpty 3],
+             canonicalNode "mm2:atoms-cons" 3 5
+               [canonicalNode "mm2:atom-variable" 3 5
+                  [canonicalNode "mm2:variable" 3 5
+                    [canonicalNode "mm2:variable-chars-cons" 4 5
                       [lexical "mm2:lex-variable-char" 120 4,
-                       node "mm2:variable-chars-empty" 5 5]]],
-                gapEmpty 5,
-                node "mm2:atoms-empty" 5 5]]]],
-     node "mm2:program-empty" 6 6 [finalGapEmpty 6]]
+                       canonicalNode "mm2:variable-chars-empty" 5 5]]],
+                canonicalGapEmpty 5,
+                canonicalNode "mm2:atoms-empty" 5 5]]]],
+     canonicalNode "mm2:program-empty" 6 6 [canonicalFinalGapEmpty 6]]
 
 theorem empty_program_elaborates_exactly :
-    elaborateRootCST emptyProgramTree = .program [] := by
-  rfl
+    elaborateRootCST emptyProgramTree = .program [] := rfl
 
 theorem empty_expression_elaborates_exactly :
-    elaborateRootCST emptyExpressionTree =
-      .program [.expression []] := by
-  rfl
+    elaborateRootCST emptyExpressionTree = .program [.expression []] := rfl
 
 theorem symbol_variable_expression_elaborates_exactly :
     elaborateRootCST pVariableXTree =
@@ -2146,11 +1578,9 @@ theorem symbol_variable_expression_elaborates_exactly :
         [.expression [.symbol (codepointsToString [112]),
         .var (codepointsToString [120])]]
     else ElaborationOutcome.unsupportedRepresentation) =
-      ElaborationOutcome.program
-        [.expression [.symbol "p", .var "x"]]
+      ElaborationOutcome.program [.expression [.symbol "p", .var "x"]]
   rw [codepointsToString_112, codepointsToString_120]
-  rw [show programSafe
-      [.expression [.symbol "p", .var "x"]] = true by
+  rw [show programSafe [.expression [.symbol "p", .var "x"]] = true by
     simp [programSafe, programVariableBudget, atomVariableBudget,
       atomVariableNames, atomsVariableNames, atomSafe, atomsSafe, bareSymbolSafe,
       variableNameSafe, morkUtf8Bytes, Char.utf8Size]
@@ -2158,53 +1588,56 @@ theorem symbol_variable_expression_elaborates_exactly :
   simp
 
 private def emptyVariableTree : CST :=
-  node "mm2:program-cons" 0 1
-    [gapEmpty 0,
-     node "mm2:atom-variable" 0 1
-       [node "mm2:variable" 0 1
-         [node "mm2:variable-chars-empty" 1 1]],
-     node "mm2:program-empty" 1 1 [finalGapEmpty 1]]
+  canonicalNode "mm2:program-cons" 0 1
+    [canonicalGapEmpty 0,
+     canonicalNode "mm2:atom-variable" 0 1
+       [canonicalNode "mm2:variable" 0 1
+         [canonicalNode "mm2:variable-chars-empty" 1 1]],
+     canonicalNode "mm2:program-empty" 1 1 [canonicalFinalGapEmpty 1]]
 
 /-- The ordinary MORK reader admits bare `$` as the empty-spelling variable,
 and canonical lowering preserves that exact atom. -/
 theorem empty_variable_elaborates_exactly :
-    elaborateRootCST emptyVariableTree = .program [.var ""] := by
-  rfl
+    elaborateRootCST emptyVariableTree = .program [.var ""] := rfl
 
 private def malformedProgramTree : CST :=
-  node "mm2:program-empty" 0 0 []
+  canonicalNode "mm2:program-empty" 0 0 []
 
 theorem malformed_program_tree_is_rejected :
-    elaborateRootCST malformedProgramTree = .malformedCST := by
-  rfl
+    elaborateRootCST malformedProgramTree = .malformedCST := rfl
 
 private def eofCommentPTree : CST :=
-  node "mm2:program-empty" 0 2
-    [node "mm2:final-gap-comment" 0 2
-      [gapEmpty 0,
-       node "mm2:eof-comment" 0 2
-         [node "mm2:comment-tail-cons" 1 2
+  canonicalNode "mm2:program-empty" 0 2
+    [canonicalNode "mm2:final-gap-comment" 0 2
+      [canonicalGapEmpty 0,
+       canonicalNode "mm2:eof-comment" 0 2
+         [canonicalNode "mm2:comment-tail-cons" 1 2
            [lexical "mm2:lex-comment-char" 112 1,
-            node "mm2:comment-tail-empty" 2 2]]]]
+            canonicalNode "mm2:comment-tail-empty" 2 2]]]]
 
 /-- An EOF comment consumes its complete tail.  The character after `;`
 cannot be exposed as a top-level executable atom. -/
 theorem eof_comment_elaborates_to_empty_program :
-    elaborateRootCST eofCommentPTree = .program [] := by
-  rfl
+    elaborateRootCST eofCommentPTree = .program [] := rfl
 
 theorem duplicate_syntax_branches_remain_visible :
-    (elaborateBranches [emptyProgramTree, emptyProgramTree]).length = 2 := by
-  rfl
+    (elaborateBranches [emptyProgramTree, emptyProgramTree]).length = 2 := rfl
 
 theorem duplicate_syntax_branches_resolve_semantically :
-    resolvePrograms [emptyProgramTree, emptyProgramTree] = .unique [] := by
-  rfl
+    resolvePrograms [emptyProgramTree, emptyProgramTree] = .unique [] := rfl
 
 theorem distinct_programs_are_not_silently_selected :
     resolvePrograms [emptyProgramTree, emptyExpressionTree] =
-      .ambiguous [[], [.expression []]] := by
-  rfl
+      .ambiguous [[], [.expression []]] := rfl
+
+private theorem derivation_of_enumerated {fuel : Nat} {input : List Nat} {tree : CST}
+    (h : ∃ row ∈ enumerateRootWithin fuel mm2ParserProfile mm2ParserPackPlan input,
+      row.tree = tree) :
+    Nonempty (ParserPackRootDerives mm2ParserProfile mm2ParserPackPlan input tree) := by
+  obtain ⟨row, member, treeExact⟩ := h
+  obtain ⟨replay⟩ := enumerateDerivationsWithin_sound member
+  rw [treeExact] at replay
+  exact ⟨replay.derivation⟩
 
 theorem generated_parser_accepts_empty_program :
     ∃ row ∈ enumerateRootWithin 6 mm2ParserProfile mm2ParserPackPlan [],
@@ -2213,11 +1646,8 @@ theorem generated_parser_accepts_empty_program :
 
 theorem generated_parser_empty_program_has_semantic_derivation :
     Nonempty (ParserPackRootDerives mm2ParserProfile mm2ParserPackPlan []
-      emptyProgramTree) := by
-  obtain ⟨row, member, treeExact⟩ := generated_parser_accepts_empty_program
-  obtain ⟨replay⟩ := enumerateDerivationsWithin_sound member
-  rw [treeExact] at replay
-  exact ⟨replay.derivation⟩
+      emptyProgramTree) :=
+  derivation_of_enumerated generated_parser_accepts_empty_program
 
 private def emptyExpressionInput : List Nat := [40, 41]
 
@@ -2229,12 +1659,8 @@ theorem generated_parser_accepts_empty_expression :
 
 theorem generated_parser_empty_expression_has_semantic_derivation :
     Nonempty (ParserPackRootDerives mm2ParserProfile mm2ParserPackPlan
-      emptyExpressionInput emptyExpressionTree) := by
-  obtain ⟨row, member, treeExact⟩ :=
-    generated_parser_accepts_empty_expression
-  obtain ⟨replay⟩ := enumerateDerivationsWithin_sound member
-  rw [treeExact] at replay
-  exact ⟨replay.derivation⟩
+      emptyExpressionInput emptyExpressionTree) :=
+  derivation_of_enumerated generated_parser_accepts_empty_expression
 
 private def pVariableXInput : List Nat := [40, 112, 32, 36, 120, 41]
 
@@ -2249,14 +1675,12 @@ theorem generated_symbol_variable_expression_is_admitted :
   obtain ⟨row, member, treeExact⟩ :=
     generated_parser_accepts_symbol_variable_expression
   obtain ⟨replay⟩ := enumerateDerivationsWithin_sound member
-  refine ⟨{
+  exact ⟨{
     tree := row.tree
     atoms := [.expression [.symbol "p", .var "x"]]
     derivation := replay.derivation
     tokenBoundaries := by rw [treeExact]; decide +kernel
-    lowering := ?_ }⟩
-  rw [treeExact]
-  exact symbol_variable_expression_elaborates_exactly
+    lowering := treeExact ▸ symbol_variable_expression_elaborates_exactly }⟩
 
 private def eofCommentPInput : List Nat := [59, 112]
 

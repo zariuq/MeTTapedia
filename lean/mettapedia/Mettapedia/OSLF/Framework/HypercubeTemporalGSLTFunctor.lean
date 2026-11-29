@@ -93,7 +93,8 @@ noncomputable def vertexTemporalOSLF (v : ProbabilityVertex) :
     OSLFTypeSystem (langRewriteSystem (vertexTemporalLanguageDef v)) :=
   langOSLF (vertexTemporalLanguageDef v)
 
-noncomputable def vertexTemporalGalois (v : ProbabilityVertex) :=
+theorem vertexTemporalGalois (v : ProbabilityVertex) :
+    GaloisConnection (langDiamond (vertexTemporalLanguageDef v)) (langBox (vertexTemporalLanguageDef v)) :=
   langGalois (vertexTemporalLanguageDef v)
 
 /-! ## Diamond Monotonicity -/

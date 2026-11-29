@@ -112,6 +112,7 @@ theorem membership_step_of_mem (environment : Engine.RelationEnv)
     exact .nil bindings
   have valid := ReferenceStep.StepValid.rule membership_rule_at
     (by simpa only [ReflectiveCanonical.matchPatternForRule_eq_syntactic] using matched) premises
+    (ReferenceStep.ruleReduct?_of_readsByCapture (by decide +kernel) _)
   rw [membership_rule_right] at valid
   exact ⟨.rule 0 bindings [], valid⟩
 
@@ -134,7 +135,7 @@ theorem membership_step_only_mem (environment : Engine.RelationEnv)
       (.apply "HasFact" [factStore facts, selected]) target) : selected ∈ facts := by
   obtain ⟨witness, valid⟩ := step
   cases valid with
-  | @rule _ index rule initial final witnesses found matched premises =>
+  | @rule _ _ index rule initial final witnesses found matched premises =>
     have bound : index < language.rewrites.length := by
       by_contra outside
       rw [List.getElem?_eq_none (by omega)] at found

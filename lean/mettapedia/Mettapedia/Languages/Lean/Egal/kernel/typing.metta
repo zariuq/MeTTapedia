@@ -103,7 +103,34 @@
 ; ---- the prover ----
 
 (= (conv:prove-with (Prover.lean) $E $ctx $p)
-   (let $found (typ:prove $E $ctx () $p) (if (== $found None) (empty) $found)))
+   (let $found (typ:prove $E $ctx () $p)
+     (if (== $found None)
+         (let $by-value (typ:proof-hypothesis-by-value $E $ctx $p) (if (== $by-value None) (empty) $by-value))
+         $found)))
+; A computation's side condition is stated of computed terms (a numeral as LeanNum 1), and a
+; hypothesis states its fact as it was read (Lean_Nat_succ_node (LeanNum 0)): a proof
+; hypothesis that is the same fact once both are computed proves the side condition.
+(= (typ:proof-hypothesis-by-value $E $ctx $p)
+   (case (typ:parts (mgt:beta $p))
+     (((Member $z $T)
+       (if (== $z (Tm.named (egal:id "Empty"))) (typ:hyp-by-value $E $ctx $z $T 0 (length-of (mg:hypotheses $ctx))) None))
+      ($other None))))
+(= (typ:hyp-by-value $E $ctx $z $T $i $n)
+   (if (>= $i $n) None
+       (let $h (mg:hyp (eq:theory $E) $ctx $i)
+         (case (typ:parts (mgt:beta (mg:proposition $h)))
+           (((Member $z1 $T1)
+             (if (== $z1 $z)
+                 (let $r (typ:retype-values $E $ctx $z $T1 $T $h)
+                   (if (== $r None) (typ:hyp-by-value $E $ctx $z $T (+ $i 1) $n) $r))
+                 (typ:hyp-by-value $E $ctx $z $T (+ $i 1) $n)))
+            ($other (typ:hyp-by-value $E $ctx $z $T (+ $i 1) $n)))))))
+(= (typ:retype-values $E $ctx $t $T1 $T $thm)
+   (let* (($s1 (conv:run $E $ctx (Cv.strong (egal:evaluator)) $T1))
+          ($s2 (conv:run $E $ctx (Cv.strong (egal:evaluator)) $T)))
+     (if (== (conv:result $T1 $s1) (conv:result $T $s2))
+         (typ:from-value $E $ctx $t $T $s2 (typ:to-value $E $ctx $t $T1 $s1 $thm))
+         None)))
 ; At a redex: the term a rule is being applied to.  A premise that types a
 ; field of a constructor node in the redex can then be proved from the type
 ; of the node (invert.metta).
@@ -682,8 +709,31 @@
         ($other None)))))
 (= (typ:by-type $E $ctx $t $T $inferred)
    (case $inferred
-     (((Typed $T1 $thm) (if (== $T1 $T) $thm (typ:retype $E $ctx $t $T1 $T $thm)))
+     (((Typed $T1 $thm)
+       (if (== $T1 $T) $thm
+           (let $in-universe (typ:proposition-in-universe $E $ctx $t $T1 $T $thm)
+             (if (== $in-universe None) (typ:retype $E $ctx $t $T1 $T $thm) $in-universe))))
       ($other None))))
+; A proposition lies in every universe, as Prop : Type u (Lean_prop_In_LeanUniv): a term
+; whose type is LeanProp is in LeanUniv l.  The lemma is about any proposition, so no lemma
+; found by the term's head states it.
+(= (typ:proposition-in-universe $E $ctx $t $T1 $T $thm)
+   (if (== $T1 (Tm.named (egal:id "LeanProp")))
+       (case $T
+         (((Tm.app (Tm.named $u) $l)
+           (if (== $u (egal:id "LeanUniv"))
+               (let $nat (typ:prove $E $ctx () (Tm.app (Tm.named (egal:id "nat_p")) $l))
+                 (if (== $nat None) None
+                     (case (mg:try-term-app (mg:known-in (eq:theory $E) $ctx (egal:id "Lean_prop_In_LeanUniv")) $l)
+                       (((Error $c1 $w1) None)
+                        ($k1 (case (mg:try-proof-app $k1 $nat)
+                               (((Error $c2 $w2) None)
+                                ($k2 (case (mg:try-term-app $k2 $t)
+                                       (((Error $c3 $w3) None)
+                                        ($k3 (case (mg:try-proof-app $k3 $thm) (((Error $c4 $w4) None) ($ok $ok))))))))))))))
+               None))
+          ($other None)))
+       None))
 (= (typ:retype $E $ctx $t $T1 $T $thm) (typ:retype-by-values $E $ctx $t $T1 $T $thm))
 (= (typ:retype-by-values $E $ctx $t $T1 $T $thm)
    (let* (($a1 (conv:run $E $ctx (egal:evaluator) $T1))
@@ -693,15 +743,182 @@
      (if (== (conv:result $T1 $a1) (conv:result $T $a2))
          (typ:from-value $E $ctx $t $T $a2 (typ:to-value $E $ctx $t $T1 $a1 $thm))
          (typ:retype-inside $E $ctx $t $T1 $T $thm))))
-; The two types as values also inside their binders (a proposition that
-; quantifies, a function type): equal there, they are the same type.
+; Two types compared as Lean's kernel compares them, lazily (lazy delta reduction):
+; equal as written; or the same name applied to as many arguments, each pair equal in
+; turn; or else the side whose head has the greater definitional height takes one step
+; (both sides, at equal heights), and the two are compared again.  A step computes only
+; the arguments its equations take apart, to weak head form, and where no equation then
+; applies the term stays as written: a definition stuck on a variable is not unfolded
+; for nothing.  The answer is (Both C1 C2), the conversions of the two types to one
+; value, or None; the fuel bounds the steps.  The kernel converts by beta, so the terms
+; compared are taken beta-normal.
+(= (typ:lazy-fuel) 64)
+(= (typ:whnf-fuel) 32)
+(= (typ:lazy-equal $E $ctx $A $B $fuel)
+   (if (== $A $B) (Both Same Same)
+       (if (< $fuel 1) None
+           (let $args (typ:lazy-args $E $ctx $A $B $fuel)
+             (if (== $args None) (typ:lazy-step $E $ctx $A $B $fuel) $args)))))
+; The same name at as many arguments: the arguments compared in turn, each equation
+; carried into the term at its place.
+(= (typ:lazy-args $E $ctx $A $B $fuel)
+   (let $n (mgt:spine-length $A)
+     (if (and (> $n 0) (and (== $n (mgt:spine-length $B)) (== (mgt:head $A) (mgt:head $B))))
+         (case (mgt:head $A)
+           (((Tm.named $id) (typ:lazy-pairs $E $ctx $A $B $A $B () (Both Same Same) $fuel))
+            ($other None)))
+         None)))
+(= (typ:lazy-pairs $E $ctx $A $B $n1 $n2 $path $acc $fuel)
+   (case ($n1 $n2)
+     ((((Tm.app $f1 $x1) (Tm.app $f2 $x2))
+       (let $left (typ:lazy-pairs $E $ctx $A $B $f1 $f2 (mgt:snoc $path fun) $acc $fuel)
+         (if (== $left None) None
+             (if (== $x1 $x2) $left
+                 (if (or (mgt:whole $E $x1) (mgt:whole $E $x2))
+                     (case (typ:lazy-equal $E $ctx $x1 $x2 (- $fuel 1))
+                       (((Both $c1 $c2)
+                         (case $left
+                           (((Both $a1 $a2)
+                             (Both (typ:lazy-lift $E $ctx $A $a1 (mgt:snoc $path arg) $x1 $c1)
+                                   (typ:lazy-lift $E $ctx $B $a2 (mgt:snoc $path arg) $x2 $c2))))))
+                        ($none None)))
+                     None)))))
+      ($other $acc))))
+; The conversion C of the part X at PATH, carried into the term T whose conversion so far
+; is A.
+(= (typ:lazy-lift $E $ctx $T $a $path $x $c)
+   (case $c
+     ((Same $a)
+      ($step (conv:join $E $ctx $T $a (conv:lift $E $ctx (conv:result $T $a) $path $x $c))))))
+; The side whose head has the greater height takes a step, both at equal heights; a side
+; that cannot step leaves it to the other.  Two heads of height 0 (constructors, numerals,
+; variables) are not unfolded: they differ as written, and the comparison is left to the
+; values.
+(= (typ:lazy-step $E $ctx $A $B $fuel)
+   (let* (($hA (typ:head-height $E $ctx $A)) ($hB (typ:head-height $E $ctx $B)))
+     (if (> $hA $hB) (typ:lazy-left $E $ctx $A $B $fuel True)
+         (if (< $hA $hB) (typ:lazy-right $E $ctx $A $B $fuel True)
+             (if (== $hA 0) None (typ:lazy-both $E $ctx $A $B $fuel))))))
+(= (typ:lazy-left $E $ctx $A $B $fuel $either)
+   (let $s (typ:unfold-step $E $ctx $A)
+     (if (== $s Same)
+         (if $either (typ:lazy-right $E $ctx $A $B $fuel False) None)
+         (case (typ:lazy-equal $E $ctx (mgt:beta (conv:result $A $s)) $B (- $fuel 1))
+           (((Both $c1 $c2) (Both (conv:join $E $ctx $A $s $c1) $c2))
+            ($none None))))))
+(= (typ:lazy-right $E $ctx $A $B $fuel $either)
+   (let $s (typ:unfold-step $E $ctx $B)
+     (if (== $s Same)
+         (if $either (typ:lazy-left $E $ctx $A $B $fuel False) None)
+         (case (typ:lazy-equal $E $ctx $A (mgt:beta (conv:result $B $s)) (- $fuel 1))
+           (((Both $c1 $c2) (Both $c1 (conv:join $E $ctx $B $s $c2)))
+            ($none None))))))
+; Where one side's step reaches the other side as written (a numeral and its successor
+; form, each stepping to the other), that step decides.
+(= (typ:lazy-both $E $ctx $A $B $fuel)
+   (let* (($sA (typ:unfold-step $E $ctx $A)) ($sB (typ:unfold-step $E $ctx $B)))
+     (if (and (== $sA Same) (== $sB Same)) None
+       (if (== (mgt:beta (conv:result $A $sA)) $B) (Both $sA Same)
+         (if (== (mgt:beta (conv:result $B $sB)) $A) (Both Same $sB)
+         (case (typ:lazy-equal $E $ctx (mgt:beta (conv:result $A $sA)) (mgt:beta (conv:result $B $sB)) (- $fuel 1))
+           (((Both $c1 $c2) (Both (conv:join $E $ctx $A $sA $c1) (conv:join $E $ctx $B $sB $c2)))
+            ($none None))))))))
+; The definitional height of a name: one more than the greatest height of the names the
+; right sides of its equations use; a name with no equation (a constructor, a variable)
+; has height 0.  It orders unfolding as Lean's reducibility hints do.
+(= (typ:head-height $E $ctx $t)
+   (let $h (mgt:head $t) (case $h (((Tm.named $id) (typ:height-in $E $ctx $h ())) ($other 0)))))
+(= (typ:height-in $E $ctx $h $visiting)
+   (let $kept (collapse (match &self (TypHeight $h $n) $n))
+     (if (== $kept ())
+         (let* (($n (typ:height-by $E $ctx $h (cons-atom $h $visiting))) ($done (add-atom &self (TypHeight $h $n)))) $n)
+         (car-atom $kept))))
+(= (typ:height-by $E $ctx $h $visiting)
+   (let $names (conv:declared lean $h)
+     (if (== $names ()) 0 (+ 1 (typ:rules-height $E $ctx $names $visiting 0)))))
+(= (typ:rules-height $E $ctx $names $visiting $best)
+   (if (== $names ()) $best
+       (let $n (case (conv:sides-of $E $ctx (car-atom $names))
+                 (((Sides $l $r) (typ:names-height $E $ctx (typ:names-in $r ()) $visiting 0))
+                  ($other 0)))
+         (typ:rules-height $E $ctx (cdr-atom $names) $visiting (if (> $n $best) $n $best)))))
+(= (typ:names-height $E $ctx $names $visiting $best)
+   (if (== $names ()) $best
+       (let* (($g (car-atom $names))
+              ($n (if (== (mgt:position $g $visiting 0) None) (typ:height-in $E $ctx $g $visiting) 0)))
+         (typ:names-height $E $ctx (cdr-atom $names) $visiting (if (> $n $best) $n $best)))))
+(= (typ:names-in $t $acc)
+   (case $t
+     (((Tm.app $f $x) (typ:names-in $x (typ:names-in $f $acc)))
+      ((Tm.lam $A $b) (typ:names-in $b $acc))
+      ((Tm.named $id) (if (== (mgt:position $t $acc 0) None) (cons-atom $t $acc) $acc))
+      ($other $acc))))
+; One step at a term's root: arithmetic between numerals, or an equation of the reading
+; applied there as the term stands, or after the arguments its equations take apart are
+; brought to weak head form; where none applies, the term stays as written (Same).
+(= (typ:unfold-step $E $ctx $t)
+   (let $now (typ:root-step $E $ctx $t)
+     (if (not (== $now Same)) $now
+         (let $h (mgt:head $t)
+           (if (== (conv:declared lean $h) ()) Same
+               (let $args (typ:whnf-args $E $ctx (conv:needed $E $ctx lean $h) $t $t () Same)
+                 (if (== $args Same) Same
+                     (let $again (typ:root-step $E $ctx (conv:result $t $args))
+                       (if (== $again Same) Same (conv:join $E $ctx $t $args $again))))))))))
+(= (typ:root-step $E $ctx $t)
+   (let $number (conv:run $E $ctx (Cv.orelse (Cv.numeral) (Cv.numeral-lemma)) $t)
+     (egal:learned (if (== $number Same) (egal:rules-at $E $ctx $t) $number))))
+(= (typ:whnf-args $E $ctx $flags $t $node $path $acc)
+   (case $node
+     (((Tm.app $f $x)
+       (let $acc1 (typ:whnf-args $E $ctx $flags $t $f (mgt:snoc $path fun) $acc)
+         (if (conv:eval-flag $flags (mgt:spine-length $f))
+             (if (mgt:whole $E $x)
+                 (typ:lazy-lift $E $ctx $t $acc1 (mgt:snoc $path arg) $x (typ:whnf $E $ctx $x (typ:whnf-fuel)))
+                 $acc1)
+             $acc1)))
+      ($other $acc))))
+; A term in weak head form: steps at its root while one applies.
+(= (typ:whnf $E $ctx $t $fuel)
+   (if (< $fuel 1) Same
+       (let $s (typ:unfold-step $E $ctx $t)
+         (if (== $s Same) Same
+             (conv:join $E $ctx $t $s (typ:whnf $E $ctx (conv:result $t $s) (- $fuel 1)))))))
+; Two types compared lazily first; where that finds no common value, as values also
+; inside their binders (a proposition that quantifies, a function type): equal there,
+; they are the same type.
 (= (typ:retype-inside $E $ctx $t $T1 $T $thm)
+   (case (typ:lazy-equal $E $ctx (mgt:beta $T1) (mgt:beta $T) (typ:lazy-fuel))
+     (((Both $c1 $c2) (typ:from-value $E $ctx $t $T $c2 (typ:to-value $E $ctx $t $T1 $c1 $thm)))
+      ($none (typ:retype-strong $E $ctx $t $T1 $T $thm)))))
+(= (typ:retype-strong $E $ctx $t $T1 $T $thm)
    (let* (($s1 (conv:run $E $ctx (Cv.strong (egal:evaluator)) $T1))
           ($s2 (conv:run $E $ctx (Cv.strong (egal:evaluator)) $T)))
      (if (== (conv:result $T1 $s1) (conv:result $T $s2))
          (typ:from-value $E $ctx $t $T $s2 (typ:to-value $E $ctx $t $T1 $s1 $thm))
          (let $checked (collapse (mg:exact (eq:theory $E) $ctx (typ:member $t $T) $thm))
-           (if (== $checked ()) None (car-atom $checked))))))
+           (if (== $checked ()) (typ:retype-by-beta $E $ctx $t $T1 $T $s1 $s2 $thm) (car-atom $checked))))))
+; Set-theoretic beta holds at an argument in the function's domain.  Strong evaluation
+; computes the root, the arguments the root needs and the inside of binders, so a redex that
+; is an argument no rule needs (a side of an equation) stays as it is.  Where the two values
+; still differ, beta is applied wherever its side condition is proved, and they are compared
+; again.
+(= (typ:retype-by-beta $E $ctx $t $T1 $T $s1 $s2 $thm)
+   (let* (($v1 (conv:result $T1 $s1)) ($v2 (conv:result $T $s2))
+          ($b1 (conv:run $E $ctx (typ:beta-sweep) $v1))
+          ($b2 (conv:run $E $ctx (typ:beta-sweep) $v2)))
+     (if (and (== (conv:result $v1 $b1) (conv:result $v2 $b2)) (not (and (== $b1 Same) (== $b2 Same))))
+         (typ:from-value $E $ctx $t $T (conv:join $E $ctx $T $s2 $b2)
+           (typ:to-value $E $ctx $t $T1 (conv:join $E $ctx $T1 $s1 $b1) $thm))
+         (typ:retype-convertible $E $ctx $t $T1 $T $s1 $s2 $thm))))
+(= (typ:beta-sweep) (Cv.repeat (Cv.top-down (Cv.rule (egal:id "beta") (Prover.lean)))))
+; Two values the kernel finds convertible (a definition unfolded, a function
+; written as its eta-contraction): t :e T1 is carried to the first value, the
+; kernel restates it as the second, and it is carried back to T.
+(= (typ:retype-convertible $E $ctx $t $T1 $T $s1 $s2 $thm)
+   (let $at (collapse (mg:exact (eq:theory $E) $ctx (typ:member $t (conv:result $T $s2))
+                                (typ:to-value $E $ctx $t $T1 $s1 $thm)))
+     (if (== $at ()) None (typ:from-value $E $ctx $t $T $s2 (car-atom $at)))))
 ; t :e T1 and T1 = N give t :e N;  t :e N and T = N give t :e T.
 (= (typ:to-value $E $ctx $t $T1 $a1 $thm)
    (case $a1

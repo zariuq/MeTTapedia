@@ -100,7 +100,7 @@ theorem questionsOf_eq_nil (sites : Pattern) :
       | some elements =>
           simp only
           rw [List.flatMap_eq_nil_iff]
-          exact fun element _ => questionsOf_eq_nil sites body _ asks
+          exact fun element _ => questionsOf_eq_nil (bodySites sites collection parameter) body _ asks
 
 theorem premisesAtUsing_irrelevant (relEnv : RelationEnv) (language : LanguageDef)
     (recursive other : Pattern → List (Witness × Pattern)) (sites : Pattern) :

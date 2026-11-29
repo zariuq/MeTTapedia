@@ -101,6 +101,21 @@ theorem option_mapM_exists {α : Type u} {β : Type v} (emit : α → Option β)
       obtain ⟨tail, remaining⟩ := ih (fun input present => each input (List.mem_cons_of_mem first present))
       exact ⟨head :: tail, by simp [List.mapM_cons, computed, remaining]⟩
 
+/-- A finite traversal has a common allowance when each entry eventually
+succeeds. This concerns existence of results, not stability of their values. -/
+theorem option_mapM_eventually {α : Type u} {β : Type v} (emit : Nat → α → Option β) (inputs : List α)
+    (each : ∀ input ∈ inputs, ∃ lower, ∀ allowance, lower ≤ allowance → ∃ output, emit allowance input = some output) :
+    ∃ lower, ∀ allowance, lower ≤ allowance → ∃ outputs, inputs.mapM (emit allowance) = some outputs := by
+  induction inputs with
+  | nil => exact ⟨0, fun _ _ => ⟨[], rfl⟩⟩
+  | cons first rest ih =>
+    obtain ⟨m, ready⟩ := each first List.mem_cons_self
+    obtain ⟨n, later⟩ := ih (fun a member => each a (List.mem_cons_of_mem _ member))
+    refine ⟨max m n, fun allowance enough => ?_⟩
+    obtain ⟨head, computed⟩ := ready allowance (Nat.le_trans (Nat.le_max_left _ _) enough)
+    obtain ⟨tail, remaining⟩ := later allowance (Nat.le_trans (Nat.le_max_right _ _) enough)
+    exact ⟨head :: tail, by simp [List.mapM_cons, computed, remaining]⟩
+
 #print axioms option_mapM_forall₂
 #print axioms option_mapM_getElem?
 #print axioms option_mapM_input

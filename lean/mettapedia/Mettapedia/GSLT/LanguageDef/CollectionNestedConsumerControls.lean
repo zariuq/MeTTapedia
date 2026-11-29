@@ -5,6 +5,7 @@ import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
 import Mettapedia.Languages.ProcessCalculi.OrientedRho.Module
 import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledCoverage
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
 import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 import Mettapedia.OSLF.MeTTaIL.ReferenceStep
 import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceContinuation
@@ -1522,10 +1523,13 @@ end Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls.SearchAgreement
 /-!
 # Proper authored collection wrappers and operational source joins
 
-The source constructors below fix the declared HashBag wrapper shape. The
-wrong-kind control separates slot-directed representation lowering from
-source eligibility. Typed joins derive captured and result typing from the
-source; the permitted Box context remains explicit.
+The source presentation is the module's rule as written (`written`), in the
+applied spelling `(Flow (Tokens {…}))`; the elaborated module writes it in the
+representation of its terms, as the core does. The source constructors below
+fix the declared HashBag wrapper shape. The wrong-kind control separates
+slot-directed representation lowering from source eligibility. Typed joins
+derive captured and result typing from the source; the permitted Box context
+remains explicit.
 -/
 
 namespace Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls.AuthoredAgreement
@@ -1534,7 +1538,12 @@ set_option maxHeartbeats 1600000
 
 open Mettapedia.OSLF.MeTTaIL Syntax Match Engine CoreReduction ReferenceStep
 
-def sourceRule : RewriteRule := authored.rewrites[0]'(by cbv)
+/-- The module's rules as written, over the elaborated grammar. -/
+def written : LanguageDef :=
+  { authored with «rewrites» := ((ModuleSource.BareCollectionSpelling.writtenLanguage
+    CollectionNestedGuardedPetri.library CollectionNestedGuardedPetri.module).map (·.rewrites)).getD [] }
+
+def sourceRule : RewriteRule := written.rewrites[0]'(by cbv)
 
 def wrappedMarking (items : List Pattern) : Pattern :=
   .apply "Tokens" [.collection .hashBag items none]
@@ -1545,10 +1554,10 @@ def wrappedWorkflow (items : List Pattern) : Pattern :=
 def wrappedBox (items : List Pattern) : Pattern :=
   .apply "Box" [wrappedWorkflow items]
 
-def lower : Pattern → Pattern := unwrap (bareLabels authored)
+def lower : Pattern → Pattern := unwrap (bareLabels written)
 
-theorem source_rule_selected : authored.rewrites = [sourceRule] := by cbv
-theorem bare_labels : bareLabels authored = [("Tokens", .hashBag)] := by cbv
+theorem source_rule_selected : written.rewrites = [sourceRule] := by cbv
+theorem bare_labels : bareLabels written = [("Tokens", .hashBag)] := by cbv
 theorem source_rule_left : sourceRule.left =
     .apply "Flow" [.apply "Tokens" [.collection .hashBag [token "A"] (some "rest")]] := by cbv
 theorem source_rule_right : sourceRule.right =
@@ -1592,7 +1601,7 @@ theorem origin_indices_exact (items : List Pattern) :
   rw [matches_exact]
 
 theorem lower_token («name» : String) : lower (token «name») = token «name» := by
-  simp only [lower, bare_labels, token, unwrap, List.map_nil]
+  simp only [lower, bare_labels, token, unwrap]
   cases found : List.lookup «name» [("Tokens", CollType.hashBag)] <;> rfl
 
 theorem lowered_reduct (rest : List Pattern) :
@@ -1669,14 +1678,14 @@ theorem guarded_application (permitted : Bool) (lang : LanguageDef)
       exact applyRuleBindings_eq_applyBindings rule bindings aligned
 
 theorem source_steps (permitted : Bool) (items : List Pattern) :
-    rewriteStepWithPremisesUsing (RootAgreement.relations permitted) authored
+    rewriteStepWithPremisesUsing (RootAgreement.relations permitted) written
       (wrappedWorkflow items) =
       if permitted then items.zipIdx.flatMap (fun (value, index) =>
         if value = token "A" then [wrappedWorkflow (token "B" :: items.eraseIdx index)]
         else []) else [] := by
   simp only [rewriteStepWithPremisesUsing, source_rule_selected, List.flatMap_cons,
     List.flatMap_nil, List.append_nil]
-  rw [guarded_application permitted authored sourceRule _ source_rule_premises (by cbv)]
+  rw [guarded_application permitted written sourceRule _ source_rule_premises (by cbv)]
   rw [source_matches]
   cases permitted <;> simp only [Bool.false_eq_true, ↓reduceIte]
   rw [List.map_flatMap]
@@ -1723,7 +1732,7 @@ theorem lower_token_iff («name» : String) (pattern : Pattern) :
                 simp [result]
 
 theorem guarded_execution_square (permitted : Bool) (items : List Pattern) :
-    (rewriteStepWithPremisesUsing (RootAgreement.relations permitted) authored
+    (rewriteStepWithPremisesUsing (RootAgreement.relations permitted) written
       (wrappedWorkflow items)).map lower =
       rewriteStepWithPremisesUsing (RootAgreement.relations permitted) language
         (lower (wrappedWorkflow items)) := by
@@ -1737,7 +1746,7 @@ theorem guarded_execution_square (permitted : Bool) (items : List Pattern) :
   · simp [selected, (lower_token_iff "A" value).not.mpr selected]
 
 theorem actual_rule_reduction :
-    reduceRewrite (canonicalGrammar authored) sourceRule = .ok RootAgreement.rule := by cbv
+    reduceRewrite (canonicalGrammar written) sourceRule = .ok RootAgreement.rule := by cbv
 
 theorem actual_left_reduction : lower sourceRule.left = RootAgreement.rule.left := by cbv
 
@@ -1745,7 +1754,7 @@ theorem actual_right_reduction : lower sourceRule.right = RootAgreement.rule.rig
 
 theorem rule_origin_retained : sourceRule.«name» = RootAgreement.rule.«name» := by cbv
 
-theorem no_equations_discarded : authored.equations = [] ∧ language.equations = [] := by cbv
+theorem no_equations_discarded : written.equations = [] ∧ language.equations = [] := by cbv
 
 theorem nullary_premises_iff (rel : RelationEnv) (lang : LanguageDef)
     (sites : Pattern) (initial final : Bindings) (witnesses : List Witness) :
@@ -1763,13 +1772,13 @@ theorem reference_iff_engine (rel : RelationEnv) (lang : LanguageDef)
     (rule : RewriteRule) (source target : Pattern)
     (selected : lang.rewrites = [rule])
     (premises : rule.premises = [.relationQuery "permit" []])
-    (binderFree : Match.binderFree rule.right = true) :
+    (binderFree : Match.binderFree rule.right = true) (byCapture : readsByCapture rule = true) :
     Step rel lang source target ↔
       target ∈ applyRuleWithPremisesUsing rel lang rule source := by
   constructor
   · rintro ⟨witness, valid⟩
     cases valid with
-    | @rule source index actual initial final witnesses declared matched held =>
+    | @rule source _ index actual initial final witnesses declared matched held reduced =>
         have actualEq : actual = rule := by
           rw [selected] at declared
           cases index with
@@ -1780,10 +1789,11 @@ theorem reference_iff_engine (rel : RelationEnv) (lang : LanguageDef)
         have finalMember := nullary_premises_iff rel lang _ initial final witnesses held
         simp only [applyRuleWithPremisesUsing, ReflectiveCanonical.matchPatternForRule_eq_syntactic,
           List.mem_flatMap, List.mem_map]
+        have targetEq := Option.some.inj (reduced.symm.trans (ruleReduct?_of_readsByCapture byCapture final))
         refine ⟨initial, ?_, final, ?_, ?_⟩
         · simpa using matched
         · simpa [applyPremisesWithEnv, premises] using finalMember
-        · rw [ReflectiveSubstitution.applyBindingsForRule_eq_syntactic, applyRuleBindings,
+        · rw [targetEq, ReflectiveSubstitution.applyBindingsForRule_eq_syntactic, applyRuleBindings,
             applyBindingsScoped_zero_of_binderFree _ _ _ binderFree,
             applyBindingsScoped_zero_of_binderFree _ _ _ binderFree]
   · simp only [applyRuleWithPremisesUsing, ReflectiveCanonical.matchPatternForRule_eq_syntactic,
@@ -1796,6 +1806,7 @@ theorem reference_iff_engine (rel : RelationEnv) (lang : LanguageDef)
       exact .cons (.base rfl member) (.nil final)
     have result := StepValid.rule (relEnv := rel) (language := lang) (source := source)
       (index := 0) (rule := rule) (by simp [selected]) (by simpa using matched) valid
+      (ruleReduct?_of_readsByCapture byCapture final)
     refine ⟨.rule 0 initial [.base final], ?_⟩
     have computed : ReflectiveSubstitution.applyBindingsForRule lang rule final =
         applyBindingsScoped (captureSites rule) final 0 rule.right := by
@@ -1807,10 +1818,10 @@ theorem reference_iff_engine (rel : RelationEnv) (lang : LanguageDef)
 
 
 theorem authored_reference_iff_engine (permitted : Bool) (source target : Pattern) :
-    Step (RootAgreement.relations permitted) authored source target ↔
-      target ∈ rewriteStepWithPremisesUsing (RootAgreement.relations permitted) authored source := by
-  rw [reference_iff_engine _ authored sourceRule source target source_rule_selected
-    source_rule_premises (by cbv)]
+    Step (RootAgreement.relations permitted) written source target ↔
+      target ∈ rewriteStepWithPremisesUsing (RootAgreement.relations permitted) written source := by
+  rw [reference_iff_engine _ written sourceRule source target source_rule_selected
+    source_rule_premises (by cbv) (by cbv)]
   simp [rewriteStepWithPremisesUsing, source_rule_selected]
 
 theorem core_reference_iff_engine (permitted : Bool) (source target : Pattern) :
@@ -1818,12 +1829,12 @@ theorem core_reference_iff_engine (permitted : Bool) (source target : Pattern) :
       target ∈ rewriteStepWithPremisesUsing (RootAgreement.relations permitted) language source := by
   have selected : language.rewrites = [RootAgreement.rule] := by cbv
   rw [reference_iff_engine _ language RootAgreement.rule source target selected
-    core_rule_premises (by cbv)]
+    core_rule_premises (by cbv) (by cbv)]
   simp [rewriteStepWithPremisesUsing, selected]
 
 theorem authored_reference_iff_core_reference (permitted : Bool)
     (items : List Pattern) (output : Pattern) :
-    (∃ target, Step (RootAgreement.relations permitted) authored (wrappedWorkflow items) target ∧
+    (∃ target, Step (RootAgreement.relations permitted) written (wrappedWorkflow items) target ∧
       lower target = output) ↔
       Step (RootAgreement.relations permitted) language (lower (wrappedWorkflow items)) output := by
   rw [core_reference_iff_engine, ← guarded_execution_square]
@@ -1835,11 +1846,11 @@ theorem authored_reference_iff_core_reference (permitted : Bool)
     exact ⟨target, (authored_reference_iff_engine _ _ _).mpr published, endpoint⟩
 
 theorem refused_source (items : List Pattern) :
-    rewriteStepWithPremisesUsing (RootAgreement.relations false) authored
+    rewriteStepWithPremisesUsing (RootAgreement.relations false) written
       (wrappedWorkflow items) = [] := by rw [source_steps]; rfl
 
 theorem permitted_equal_tokens :
-    rewriteStepWithPremisesUsing (RootAgreement.relations true) authored
+    rewriteStepWithPremisesUsing (RootAgreement.relations true) written
       (wrappedWorkflow [token "A", token "A", token "B"]) =
       [wrappedWorkflow [token "B", token "A", token "B"],
        wrappedWorkflow [token "B", token "A", token "B"]] := by
@@ -1847,11 +1858,11 @@ theorem permitted_equal_tokens :
   cbv
 
 theorem wrong_wrapper_refused (items : List Pattern) :
-    rewriteStepWithPremisesUsing (RootAgreement.relations true) authored
+    rewriteStepWithPremisesUsing (RootAgreement.relations true) written
       (.apply "Flow" [.apply "Other" [marking items]]) = [] := by
   simp only [rewriteStepWithPremisesUsing, source_rule_selected, List.flatMap_cons,
     List.flatMap_nil, List.append_nil]
-  rw [guarded_application true authored sourceRule _ source_rule_premises (by cbv)]
+  rw [guarded_application true written sourceRule _ source_rule_premises (by cbv)]
   rw [source_rule_left]
   simp [match_unary, matchPattern]
 
@@ -1864,7 +1875,7 @@ def wrongKindWrapper : Pattern :=
 theorem malformed_wrapper_retained : lower malformedWrapper = malformedWrapper := by cbv
 
 theorem malformed_wrapper_refused :
-    rewriteStepWithPremisesUsing (RootAgreement.relations true) authored malformedWrapper = [] ∧
+    rewriteStepWithPremisesUsing (RootAgreement.relations true) written malformedWrapper = [] ∧
       rewriteStepWithPremisesUsing (RootAgreement.relations true) language
         (lower malformedWrapper) = [] := by cbv
 
@@ -1872,7 +1883,7 @@ theorem wrong_kind_declaration_assigns_carrier :
     lower wrongKindWrapper = workflow [token "A"] := by cbv
 
 theorem wrong_kind_separates_raw_presentations :
-    rewriteStepWithPremisesUsing (RootAgreement.relations true) authored wrongKindWrapper = [] ∧
+    rewriteStepWithPremisesUsing (RootAgreement.relations true) written wrongKindWrapper = [] ∧
       rewriteStepWithPremisesUsing (RootAgreement.relations true) language
         (lower wrongKindWrapper) = [workflow [token "B"]] := by cbv
 
@@ -1893,7 +1904,7 @@ theorem lower_box_context (term : Pattern) :
   simp [lower, bare_labels, unwrap, List.lookup]
 
 theorem boxed_execution_square (permitted : Bool) (items : List Pattern) :
-    ((rewriteStepWithPremisesUsing (RootAgreement.relations permitted) authored
+    ((rewriteStepWithPremisesUsing (RootAgreement.relations permitted) written
       (wrappedWorkflow items)).map (fun target => .apply "Box" [target])).map lower =
       (rewriteStepWithPremisesUsing (RootAgreement.relations permitted) language
         (lower (wrappedWorkflow items))).map (fun target => .apply "Box" [target]) := by
@@ -2238,7 +2249,7 @@ theorem authored_reference_iff_root_firing (permitted : Bool) (items : List Patt
     (target : Pattern)
     (sourceTyped : OpenPatternWellSorted (environment permitted).language (environment permitted).free []
       (.base "Workflow") (lower (wrappedWorkflow items))) :
-    (∃ authoredTarget, ReferenceStep.Step (relations permitted) authored
+    (∃ authoredTarget, ReferenceStep.Step (relations permitted) written
       (wrappedWorkflow items) authoredTarget ∧ lower authoredTarget = target) ↔
       ∃ trace captured completed history,
         GeneralPremise.RootFiring (environment permitted) [] (.base "Workflow")
@@ -2253,7 +2264,7 @@ theorem authored_box_reference_iff_contextual_instance (permitted : Bool)
     (items : List Pattern) (target : Pattern)
     (sourceTyped : OpenPatternWellSorted (environment permitted).language (environment permitted).free []
       (.base "Workflow") (lower (wrappedWorkflow items))) :
-    (∃ authoredTarget, ReferenceStep.Step (relations permitted) authored
+    (∃ authoredTarget, ReferenceStep.Step (relations permitted) written
       (wrappedWorkflow items) authoredTarget ∧ lower (.apply "Box" [authoredTarget]) = target) ↔
       ∃ (site : TypedContextualEquationExecution.Site (environment permitted).language
           (environment permitted).free [] (.base "Workspace") [BoxAgreement.boxContext]
@@ -2320,7 +2331,7 @@ theorem authored_reference_iff_search_publication (permitted : Bool) (depth : Na
     (items : List Pattern) (target : Pattern)
     (sourceTyped : OpenPatternWellSorted (environment permitted).language (environment permitted).free []
       (.base "Workflow") (lower (wrappedWorkflow items))) :
-    (∃ authoredTarget, ReferenceStep.Step (relations permitted) authored
+    (∃ authoredTarget, ReferenceStep.Step (relations permitted) written
       (wrappedWorkflow items) authoredTarget ∧ Same target (lower (.apply "Box" [authoredTarget]))) ↔
       ∃ work receipt, receipt ∈
         (CollectionOccurrenceSearch.search (plan permitted) [] (.base "Workspace") depth).publication
@@ -2931,7 +2942,8 @@ set_option maxHeartbeats 4000000
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 
 @[local cbv_eval] private theorem source_origin_eq_fields (first second : Origin) :
-    (first = second) = (first.inst = second.inst ∧ first.name = second.name) := by
+    (first = second) =
+      (first.inst = second.inst ∧ first.kind = second.kind ∧ first.name = second.name) := by
   cases first
   cases second
   simp
@@ -3157,6 +3169,13 @@ private theorem actual_div_core :
     (language.rewrites[2]?).map (fun row => (row.left,row.right,row.premises)) =
       some (chaos,chaos,[]) := by cbv
 
+/-- The sum and division rules are read by the capture convention. -/
+private theorem actual_sum_byCapture : (language.rewrites[1]?).map ReferenceStep.readsByCapture = some true := by
+  cbv
+
+private theorem actual_div_byCapture : (language.rewrites[2]?).map ReferenceStep.readsByCapture = some true := by
+  cbv
+
 private def expandedSumWitness : ReferenceStep.Witness :=
   .rule 1 [("rest",sum []),("S",chaos)]
     [.premiseStep (.rule 2 [] []) chaos [("T",chaos)]
@@ -3188,9 +3207,17 @@ theorem actual_expanded_sum_reference :
   have divTarget : Match.applyBindingsScoped (ReferenceStep.captureSites divRule) [] 0 divRule.right = chaos := by
     rw [divRight]
     rfl
-  have child : ReferenceStep.StepValid Engine.RelationEnv.empty language chaos (.rule 2 [] []) chaos := by
-    have root := ReferenceStep.StepValid.rule divDeclared divMatched divBodies
-    simpa only [divTarget] using root
+  have divReads : ReferenceStep.readsByCapture divRule = true := by
+    have read := actual_div_byCapture
+    rw [divDeclared] at read
+    exact Option.some.inj read
+  have sumReads : ReferenceStep.readsByCapture sumRule = true := by
+    have read := actual_sum_byCapture
+    rw [sumDeclared] at read
+    exact Option.some.inj read
+  have child : ReferenceStep.StepValid Engine.RelationEnv.empty language chaos (.rule 2 [] []) chaos :=
+    ReferenceStep.StepValid.rule divDeclared divMatched divBodies
+      (by rw [ReferenceStep.ruleReduct?_of_readsByCapture divReads, divTarget])
   have sourceRead : Match.applyBindingsScoped (ReferenceStep.captureSites sumRule) initial
       (ReferenceStep.stepDepth (ReferenceStep.captureSites sumRule) (.congruence (.fvar "S") (.fvar "T")))
       (.fvar "S") = chaos := by
@@ -3220,8 +3247,11 @@ theorem actual_expanded_sum_reference :
       sum [chaos] := by
     rw [sumSites,sumRight]
     decide +kernel
-  have root := ReferenceStep.StepValid.rule sumDeclared matched premises
-  simpa only [targetRead,expandedSumWitness,initial,final] using root
+  have root : ReferenceStep.StepValid Engine.RelationEnv.empty language (sum [chaos])
+      (.rule 1 initial [.premiseStep (.rule 2 [] []) chaos [("T",chaos)] final]) (sum [chaos]) :=
+    ReferenceStep.StepValid.rule sumDeclared matched premises
+      (by rw [ReferenceStep.ruleReduct?_of_readsByCapture sumReads, targetRead])
+  simpa only [expandedSumWitness,initial,final] using root
 
 /-- The actual authored singleton equation licenses this original source
 step modulo equations at the unwrapped process representative. -/
@@ -3440,7 +3470,7 @@ theorem sum_inverse_row {binding : Option RuleBindingSpec}
     (declared : language.rewrites[1]? = some (sumRuleWith binding)) :
     DirectedInverseRow (fun schema => binderFree schema = true) environment proc 1
       (sumRuleWith binding) (GeneralRuleBindingInference.inferredSpec (sumRuleWith binding)) := by
-  refine ⟨specification_of_declared declared,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
+  refine ⟨specification_of_declared declared,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
   · cbv
   · cbv
   · change (["S","rest","T"] : List String).Nodup
@@ -3458,12 +3488,15 @@ theorem sum_inverse_row {binding : Option RuleBindingSpec}
   · cbv
   · cbv
   · cbv
+  · have read := actual_sum_byCapture
+    rw [declared] at read
+    exact Option.some.inj read
 
 theorem div_inverse_row {binding : Option RuleBindingSpec}
     (declared : language.rewrites[2]? = some (divRuleWith binding)) :
     DirectedInverseRow (fun schema => binderFree schema = true) environment proc 2
       (divRuleWith binding) (GeneralRuleBindingInference.inferredSpec (divRuleWith binding)) := by
-  refine ⟨specification_of_declared declared,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
+  refine ⟨specification_of_declared declared,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
   · cbv
   · cbv
   · change ([] : List String).Nodup
@@ -3477,6 +3510,9 @@ theorem div_inverse_row {binding : Option RuleBindingSpec}
   · cbv
   · cbv
   · cbv
+  · have read := actual_div_byCapture
+    rw [declared] at read
+    exact Option.some.inj read
 
 /-- Primitive row and child-source roles establish eligibility for the
 existing authored witness; no child firing or target typing is assumed. -/
@@ -3553,7 +3589,7 @@ theorem actual_sum_missing_child_refused : ¬ ReferenceStep.StepValid Engine.Rel
     intro target held
     obtain ⟨binding,selected⟩ := actual_sum_template
     cases held with
-    | @rule _ _ rule _ _ _ declared _ premises =>
+    | @rule _ _ _ rule _ _ _ declared _ premises _ =>
       have same : rule = sumRuleWith binding := Option.some.inj (declared.symm.trans selected)
       subst rule
       cases premises

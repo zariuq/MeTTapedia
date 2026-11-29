@@ -95,6 +95,24 @@ theorem combos_singleton : ∀ (L : List Atom), combos [L] = L.map fun r => [r]
       rw [List.map_cons, ← combos_singleton rest]
       rfl
 
+/-- A nonempty tuple of answerable arguments produces combinations with an answerable head. -/
+theorem combos_answerable_head {α : Type} {accepts : α → List Atom → Prop}
+    {args : List α} {choices : List (List Atom)}
+    (related : List.Forall₂ (fun arg L => accepts arg L ∧ ∀ a ∈ L, Answerable a) args choices)
+    (nonempty : args ≠ []) :
+    ∀ c ∈ combos choices, ∃ head rest, c = head :: rest ∧ Answerable head := by
+  intro c member
+  cases c with
+  | nil =>
+      have lengthZero : args.length = 0 :=
+        (List.Forall₂.length_eq related).trans (combos_length member).symm
+      exact (nonempty (List.length_eq_zero_iff.mp lengthZero)).elim
+  | cons head rest =>
+      refine ⟨head, rest, rfl, combos_answerable ?_ _ member head List.mem_cons_self⟩
+      intro L inChoices a inAnswers
+      obtain ⟨_, answer⟩ := forall₂_right_exists related L inChoices
+      exact answer.2 a inAnswers
+
 /-! ## HE: the argument tuple, then the calls -/
 
 /-- HE's equation query on every call value of `(f vals)` returns answers `A`. -/
@@ -137,6 +155,38 @@ theorem clean_of_erase {R : List Result} {L : List Atom} (erased : R.map (fun r 
   apply clean
   rw [← erased]
   exact List.mem_map.mpr ⟨r, member, rfl⟩
+
+/-- The singleton frame wraps an answer and keeps its activation frame. -/
+theorem tupleSingleton_of_answerable {r : Result} (clean : Answerable r.1.erase) :
+    Completed.tupleSingleton r = (.expression .active [r.1], r.2) := by
+  unfold Completed.tupleSingleton
+  rw [emptyOrError_false clean]
+  rfl
+
+/-- The singleton frame gives the ordered product of one list of answers. -/
+theorem tupleSingleton_readout {R : List Result} {L : List Atom}
+    (erased : R.map (fun r => r.1.erase) = L) (clean : ∀ a ∈ L, Answerable a) :
+    (R.map Completed.tupleSingleton).map (fun r => r.1.erase) =
+      (combos [L]).map Atom.expression := by
+  rw [List.map_map]
+  have mapped : R.map ((fun r : Result => r.1.erase) ∘ Completed.tupleSingleton) =
+      (R.map fun r => r.1.erase).map fun a => Atom.expression [a] := by
+    rw [List.map_map]
+    apply List.map_congr_left
+    intro r member
+    simp only [Function.comp_apply, tupleSingleton_of_answerable (clean_of_erase erased clean r member),
+      Entry.Value.erase, List.map_cons, List.map_nil]
+  rw [mapped, erased, combos_singleton, List.map_map]
+  rfl
+
+/-- The branches frame prepends each answer in order, retaining duplicate combinations. -/
+theorem tupleBranches_readout (Ls : List (List Atom)) {R : List Result} {L : List Atom}
+    (erased : R.map (fun r => r.1.erase) = L) :
+    R.flatMap (fun h => (combos Ls).map fun c => Atom.expression (h.1.erase :: c)) =
+      (combos (L :: Ls)).map Atom.expression := by
+  rw [← erased]
+  simp only [combos, List.flatMap_map, List.map_flatMap, List.map_map]
+  rfl
 
 /-- Prepend an atom to an expression's items. -/
 def prependAtom (x : Atom) : Atom → Atom
@@ -281,25 +331,10 @@ theorem tuple_product_of_steps
           cases rest
           obtain ⟨R, eraseR, argumentPath⟩ := here.1 live scope activation (.singleton :: stack) emitted
           have clean := HENested.clean_of_erase eraseR here.2
-          have singled : ∀ r ∈ R, Completed.tupleSingleton r = (.expression .active [r.1], r.2) := by
-            intro r member
-            unfold Completed.tupleSingleton
-            rw [HENested.emptyOrError_false (clean r member)]
-            rfl
-          refine ⟨R.map Completed.tupleSingleton, ?_, ?_, ?_⟩
-          · rw [List.map_map]
-            have mapped : R.map ((fun r : Result => r.1.erase) ∘ Completed.tupleSingleton) =
-                (R.map fun r => r.1.erase).map fun a => Atom.expression [a] := by
-              rw [List.map_map]
-              apply List.map_congr_left
-              intro r member
-              simp only [Function.comp_apply, singled r member, Entry.Value.erase, List.map_cons,
-                List.map_nil]
-            rw [mapped, eraseR, combos_singleton, List.map_map]
-            rfl
+          refine ⟨R.map Completed.tupleSingleton, HENested.tupleSingleton_readout eraseR here.2, ?_, ?_⟩
           · intro r member
             obtain ⟨r', member', rfl⟩ := List.mem_map.mp member
-            exact ⟨_, by rw [singled r' member']⟩
+            exact ⟨_, by rw [HENested.tupleSingleton_of_answerable (clean r' member')]⟩
           · refine compose (step (.internal .tupleSingleton)) ?_
             refine compose argumentPath ?_
             exact step (.internal .singleton)
@@ -312,35 +347,13 @@ theorem tuple_product_of_steps
             (.branches live scope (v2 :: rest) :: stack) emitted
           have clean := HENested.clean_of_erase eraseR here.2
           have tailRuns := tuple_product_of_steps compose step atoms (v2 :: rest) Ls' (List.cons_ne_nil _ _) later
-          have tailClean : ∀ c ∈ combos Ls', ∃ c0 cs, c = c0 :: cs ∧ Answerable c0 := by
-            intro c member
-            have lengths := combos_length member
-            have positive : Ls'.length = (v2 :: rest).length := (List.Forall₂.length_eq later).symm
-            obtain ⟨c0, cs, rfl⟩ : ∃ c0 cs, c = c0 :: cs := by
-              cases c with
-              | nil =>
-                  simp only [List.length_nil] at lengths
-                  simp only [List.length_cons] at positive
-                  omega
-              | cons c0 cs => exact ⟨c0, cs, rfl⟩
-            refine ⟨c0, cs, rfl, ?_⟩
-            have allClean : ∀ L' ∈ Ls', ∀ a ∈ L', Answerable a := by
-              intro L' member' a inside
-              obtain ⟨t', both⟩ := forall₂_right_exists later L' member'
-              exact both.2 a inside
-            exact combos_answerable allClean _ member c0 List.mem_cons_self
+          have tailClean := combos_answerable_head later (List.cons_ne_nil _ _)
           obtain ⟨R', eraseR', shapeR', loop⟩ := branches_loop_of_steps (path := path) compose step atoms (live := live)
             (fun live' activation' stack' emitted' => tailRuns live' scope activation' stack' emitted')
             tailClean R clean stack emitted
           refine ⟨R', ?_, shapeR', ?_⟩
           · rw [eraseR']
-            have flat : R.flatMap (fun h => (combos Ls').map fun c => Atom.expression (h.1.erase :: c)) =
-                (R.map fun h => h.1.erase).flatMap
-                  (fun a => (combos Ls').map fun c => Atom.expression (a :: c)) := by
-              rw [List.flatMap_map]
-            rw [flat, eraseR]
-            simp only [combos, List.map_flatMap, List.map_map]
-            rfl
+            exact HENested.tupleBranches_readout Ls' eraseR
           · refine compose (step (.internal .tupleCons)) ?_
             refine compose argumentPath ?_
             refine compose (step (.internal .branches)) ?_

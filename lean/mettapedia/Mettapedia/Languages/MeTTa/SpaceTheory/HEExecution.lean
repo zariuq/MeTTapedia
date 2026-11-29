@@ -143,21 +143,26 @@ variable {Context World : Type} {first second : World → Context → Space}
   {services : WorldServices Context World} {dispatch : GroundedDispatch}
   {lookup : CastLookup} {policy : Policy} {admission : ArgumentService}
 
-/-- A local HE step only uses the effective spaces of the initial
+/-- A local HE step in the historical profile only uses the effective spaces of the initial
 context and its retained child contexts. Native and grounded effects still
 use their actual world, including any updates they perform. -/
 theorem local_rewrite_of_same_snapshot
     {initial final : World} {ctx : Context}
     {source target : Control Context × List Continuation}
-    (step : WorldLocalStepWith admission first services dispatch lookup policy initial ctx source final target)
-    (same : ∀ name ∈ ctx :: source.1.contexts, first initial name = second initial name) :
+    {planning : Option (Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed.CallPlanner Context World)}
+    (step : WorldLocalStepWith admission first services dispatch lookup policy initial ctx source final target
+      (planning := planning))
+    (same : ∀ name ∈ ctx :: source.1.contexts, first initial name = second initial name)
+    (unplanned : planning = none := by rfl) :
     WorldLocalStepWith admission second services dispatch lookup policy initial ctx source final target := by
   induction step with
   | core incoming ordinary localStep outgoing =>
     exact .core incoming ordinary (by simpa only [same _ List.mem_cons_self] using localStep) outgoing
+  | plannedCore | plan | plannedCast | offersNil | offersDiagnostic | offersInvoke | offersTuple =>
+    cases unplanned
   | context child ih =>
     apply WorldLocalStepWith.context
-    apply ih
+    apply ih _ unplanned
     intro name within
     exact same name (List.mem_cons_of_mem _ within)
   | contextReturn => exact .contextReturn

@@ -20,7 +20,7 @@ theory** of the equations. The disciplines below read the context, each in its o
   than it was captured but does not lower one used shallower, so without this a bound variable of the value would
   change binder: `λy. Lam (λx. App x x)` would be an η-instance of `λy. y`. With it, the η-law `Lam (λx. App F x) = F`
   reads its side condition, `x` not free in `F`;
-- `closed`: each declared variable is bound to a closed object of its declared type, with scoped values.
+- `closed`: each declared variable is bound to a closed object term of its declared type, with scoped values.
 
 A closed binding is fresh, a fresh binding is sorted, and a sorted binding is admitted raw (`BindingsAdmitted.mono`,
 `ScopeAdmitted.mono`), so the disciplined equivalences are contained in one another (`DisciplinedEquivalent.mono`,
@@ -36,6 +36,12 @@ occurrences in the binder context there (`WellSorted.hasType_typedAt`), so the i
 binder context of the place it rewrites, as the binding disciplines above cannot: they see a binding without its place.
 Frames that keep types carry the judgment (`TypedEquivalent.fill`), in particular every typed occurrence of base type
 (`TypedEquivalent.congr`), and it is contained in the discipline it interprets (`TypedEquivalent.toDisciplined`).
+
+**The sorted equation theory** (`EquationSemantics.SortedEquationEquiv`) reads each orientation of an equation as a
+rule, lifting a value captured outside a binder to its use under it. On an aligned language whose orientations are
+aligned rules (`OrientationsAligned`) its instances are reference instances
+(`authoredEquation_of_sortedEquationInstance`), and its theory of closed terms is contained in the reference
+equivalence (`equivalent_of_sortedEquationEquiv`).
 -/
 
 set_option autoImplicit false
@@ -71,9 +77,9 @@ def BindingsAdmitted (language : LanguageDef) : EquationDiscipline → List (Str
   | .raw, _, _ => True
   | .sorted, typeContext, bindings | .fresh, typeContext, bindings => ∀ name type, (name, type) ∈ typeContext →
       ∃ free bound, HasType language free bound (applyBindings bindings (.fvar name)) type
-  | .closed, typeContext, bindings => ∀ name type, (name, type) ∈ typeContext →
-      isObjectPattern (applyBindings bindings (.fvar name)) = true ∧
-        HasType language FreeTypeContext.empty [] (applyBindings bindings (.fvar name)) type
+  | .closed, typeContext, bindings =>
+      Mettapedia.GSLT.LanguageDef.EquationSemantics.SortedBindings language FreeTypeContext.empty []
+        Mettapedia.GSLT.LanguageDef.EquationSemantics.BinderScope.empty typeContext bindings
 
 /-- **A stricter discipline admits fewer bindings.** -/
 theorem BindingsAdmitted.mono {language : LanguageDef} :
@@ -85,12 +91,12 @@ theorem BindingsAdmitted.mono {language : LanguageDef} :
   | .sorted, .sorted, _, _, _, admitted => admitted
   | .fresh, .sorted, _, _, _, admitted => admitted
   | .closed, .sorted, _, _, _, admitted => fun name type member =>
-    ⟨FreeTypeContext.empty, [], (admitted name type member).2⟩
+    ⟨FreeTypeContext.empty, [], (admitted name type member).1⟩
   | .raw, .fresh, order, _, _, _ => absurd order (by decide)
   | .sorted, .fresh, order, _, _, _ => absurd order (by decide)
   | .fresh, .fresh, _, _, _, admitted => admitted
   | .closed, .fresh, _, _, _, admitted => fun name type member =>
-    ⟨FreeTypeContext.empty, [], (admitted name type member).2⟩
+    ⟨FreeTypeContext.empty, [], (admitted name type member).1⟩
   | .raw, .closed, order, _, _, _ => absurd order (by decide)
   | .sorted, .closed, order, _, _, _ => absurd order (by decide)
   | .fresh, .closed, order, _, _, _ => absurd order (by decide)
@@ -284,7 +290,8 @@ theorem disciplinedEquivalent_iff_eq_of_isEquationFree (free : language.isEquati
 theorem bindingsAdmitted_closed_iff {language : LanguageDef} {typeContext : List (String × TypeExpr)}
     {bindings : Bindings} :
     BindingsAdmitted language .closed typeContext bindings ↔
-      Mettapedia.GSLT.LanguageDef.EquationSemantics.SortedBindings language typeContext bindings :=
+      Mettapedia.GSLT.LanguageDef.EquationSemantics.SortedBindings language FreeTypeContext.empty []
+        Mettapedia.GSLT.LanguageDef.EquationSemantics.BinderScope.empty typeContext bindings :=
   Iff.rfl
 
 /-- **The disciplines differ only on authored equations.** -/
@@ -447,5 +454,85 @@ theorem TypedEquivalent.congr {context : OneHoleContext} {focusBound : List Type
         (fun _ => termFormed.object),
       selected.replace (representationCompatible_of_base selected.focus_typed term) termFormed.typed,
       formedFrame term termFormed.formed⟩) equivalent
+
+/-! ## The sorted equation theory inside the reference relation
+
+The sorted theory reads each orientation of an equation as a rule and fires it with the rule applier, which lifts a
+value from its capture depth to its use depth. The reference relation's authored instances lift the same way, reading
+the capture depths at every binding site of the matched side and the premises. On equations the ordinary matcher
+reads, whose orientations' premises are aligned and whose premise outputs are used no deeper than they are bound, the
+two read alike, so every sorted instance is a reference instance, binder motion included, and the sorted theory is
+contained in the reference one. -/
+
+/-- **Equations whose orientations are aligned rules**: each orientation, read as a rule, is interpreted alike by the
+reference relation and by the least contextual relation (`ruleAligned`). Unlike `EquationsAligned`, an orientation may
+lift a matched value across a binder. -/
+def OrientationsAligned (language : LanguageDef) : Prop :=
+  ∀ equation ∈ language.equations, ∀ orientation,
+    ruleAligned (ScopedEquationExecution.orientedRule equation orientation) = true
+
+open Mettapedia.GSLT.LanguageDef.EquationSemantics (SortedEquationInstance SortedEquationInstanceAt
+  SortedEquationGenerator SortedEquationContextStep SortedEquationEquiv derivedInstance_of_sorted)
+
+variable {relEnv : RelationEnv} {language : LanguageDef}
+
+/-- **A sorted equation instance is a reference instance**, on an aligned language whose equations the ordinary
+matcher reads and whose equations' orientations are aligned rules: the premises have witnesses at the orientation's
+binding sites, and the reference instantiation, which lifts each value from its capture depth, is the rule
+applier's. -/
+theorem authoredEquation_of_sortedEquationInstance (profile : ReferenceProfile language)
+    (aligned : OrientationsAligned language) (raw : ∀ equation ∈ language.equations, readsRaw equation = true)
+    {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
+    (sorted : SortedEquationInstance (ContextualStep.engineBasePremises relEnv) language bound type source target) :
+    AuthoredEquation relEnv language source target := by
+  obtain ⟨fuel, instance'⟩ := sorted
+  cases instance' with
+  | @oriented equation orientation _ _ _ _ final member raw _ matched premises _ _ _ applied =>
+      have ruleIs := aligned equation member orientation
+      have instantiated := instantiate_right language final ruleIs
+      rw [applied] at instantiated
+      have premisesAligned := (ruleAligned_parts ruleIs).2.1
+      cases orientation with
+      | forward =>
+          obtain ⟨witnesses, valid⟩ := premisesValid_of_premisesAt relEnv language profile premisesAligned premises
+          rw [← instantiated]
+          exact .forward member raw matched valid
+      | reverse =>
+          obtain ⟨witnesses, valid⟩ := premisesValid_of_premisesAt relEnv language profile premisesAligned premises
+          rw [← instantiated]
+          exact .reverse member raw matched valid
+  | declared member notRaw => exact absurd (raw _ member) (by simp [notRaw])
+
+/-- A sorted generator is a reference generator. -/
+theorem generator_of_sortedEquationGenerator (profile : ReferenceProfile language)
+    (aligned : OrientationsAligned language) (raw : ∀ equation ∈ language.equations, readsRaw equation = true)
+    {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
+    (generator : SortedEquationGenerator (ContextualStep.engineBasePremises relEnv) language bound type source target) :
+    Generator relEnv language source target :=
+  generator.imp (authoredEquation_of_sortedEquationInstance profile aligned raw) derivedInstance_of_sorted
+
+/-- **A typed-place sorted step is a reference equation step.** -/
+theorem equationStep_of_sortedEquationContextStep (profile : ReferenceProfile language)
+    (aligned : OrientationsAligned language) (raw : ∀ equation ∈ language.equations, readsRaw equation = true)
+    {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
+    (step : SortedEquationContextStep (ContextualStep.engineBasePremises relEnv) language bound type source target) :
+    EquationStep relEnv language source target := by
+  cases step with
+  | inContext context _ _ generator =>
+      exact .inContext context (generator_of_sortedEquationGenerator profile aligned raw generator)
+
+/-- **The sorted theory of closed terms is contained in the reference equivalence**, binder motion included. -/
+theorem equivalent_of_sortedEquationEquiv (profile : ReferenceProfile language)
+    (aligned : OrientationsAligned language) (raw : ∀ equation ∈ language.equations, readsRaw equation = true)
+    {left right : Pattern}
+    (equivalent : SortedEquationEquiv (ContextualStep.engineBasePremises relEnv) language left right) :
+    Equivalent relEnv language left right := by
+  induction equivalent with
+  | rel _ _ step =>
+      obtain ⟨_, step⟩ := step
+      exact Relation.EqvGen.rel _ _ (equationStep_of_sortedEquationContextStep profile aligned raw step)
+  | refl _ => exact Relation.EqvGen.refl _
+  | symm _ _ _ inductionHypothesis => exact Relation.EqvGen.symm _ _ inductionHypothesis
+  | trans _ _ _ _ _ first second => exact Relation.EqvGen.trans _ _ _ first second
 
 end Mettapedia.OSLF.MeTTaIL.ReferenceStep

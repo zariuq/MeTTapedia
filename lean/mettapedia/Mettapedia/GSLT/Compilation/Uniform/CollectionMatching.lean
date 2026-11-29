@@ -11,10 +11,17 @@ collection by position, and binding its rest to the elements left, in their orde
 fixed relations on rows say this:
 
 * `pick`: an element of a list beside the list without it (`pick_sound`, `pick_complete`);
-* `wrap`: the row of a bag or a set with a given list (`wrap_sound`, `wrap_complete`).
+* `wrap`: the row of a collection of a kind with a given list (`wrap_sound`, `wrap_complete`).
 
-Read the other way, `insert` and `unwrap` turn a match into an instantiation of the same pattern (`invertGoals`);
-`unwrap` also gives an instantiation the list of a bag or set rest (`Instantiation.buildRow`).
+A vector pattern matches its elements in order, and binds its rest to the vector of the elements after them
+(`MatchRel.vectorRest`). A vector rest held as its list (a name in `rests`) closes the row of the elements; any
+other rest is bound whole, as a bag's or a set's is: a fresh list closes the row of the elements, and `wrap` makes
+the rest's value from that list.
+
+Read the other way, `insert` and `unwrap` turn a match into an instantiation of the same pattern (`invertGoals`).
+`unwrap` is the list of a collection of a kind, tagged with the kind (`unwrap_inv`, `unwrap_complete`): it gives an
+instantiation the list of a rest it splices (`Instantiation.buildRow`), and a quantified premise the list of its
+collection, whatever its kind.
 -/
 
 set_option autoImplicit false
@@ -112,7 +119,7 @@ theorem encode_collection (kind : CollType) (items : List Pattern) :
       .app (.sym 6) (.app (.sym (collectionCode kind)) (.app (encodeList items) (.sym 0))) := by
   simp [encode, RootRewritesOnTheStep.optionRow]
 
-/-- The relation that wraps a list as a bag or a set. -/
+/-- The relation that wraps a list as a collection of a kind. -/
 def wrapRelation : ℕ := 4
 
 /-- Wrapping a list as a collection of the kind. -/
@@ -120,8 +127,17 @@ def wrapClause (kind : CollType) : Clause :=
   { relation := wrapRelation, input := appTerm (symTerm (collectionCode kind)) (.var 0),
     output := collectionTerm kind (.var 0), body := [] }
 
-/-- The clauses of wrapping: a bag, a set. -/
-def wrapClauses : List Clause := [wrapClause .hashBag, wrapClause .hashSet]
+/-- The clauses of wrapping: a vector, a bag, a set. -/
+def wrapClauses : List Clause := [wrapClause .vec, wrapClause .hashBag, wrapClause .hashSet]
+
+theorem mem_wrapClauses {c : Clause} : c ∈ wrapClauses ↔ ∃ kind, c = wrapClause kind := by
+  constructor
+  · intro inside
+    simp only [wrapClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
+    rcases inside with rfl | rfl | rfl
+    exacts [⟨_, rfl⟩, ⟨_, rfl⟩, ⟨_, rfl⟩]
+  · rintro ⟨kind, rfl⟩
+    cases kind <;> simp [wrapClauses]
 
 /-- **A derived wrap is the collection of the kind with the list.** -/
 theorem wrap_sound (onlyWraps : ∀ c ∈ program, c.relation = wrapRelation → c ∈ wrapClauses)
@@ -133,26 +149,18 @@ theorem wrap_sound (onlyWraps : ∀ c ∈ program, c.relation = wrapRelation →
   | zero => exact derivedAt.elim
   | succ depth =>
       obtain ⟨c, member, isWrap, θ, input, output, -⟩ := derivedAt
-      have wrapped := onlyWraps c member isWrap
-      simp only [wrapClauses, List.mem_cons, List.not_mem_nil, or_false] at wrapped
-      rcases wrapped with rfl | rfl
-      all_goals
-        simp only [wrapClause, inst_collectionTerm, RootRewritesOnTheStep.inst_appTerm,
-          RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq, Expr.sym.injEq]
-          at input output
-        obtain ⟨kindIs, listIs⟩ := input
-        rw [← output, listIs, encode_collection, Mettapedia.OSLF.MeTTaIL.PatternCode.collectionCode_injective kindIs]
+      obtain ⟨_, rfl⟩ := mem_wrapClauses.mp (onlyWraps c member isWrap)
+      simp only [wrapClause, inst_collectionTerm, RootRewritesOnTheStep.inst_appTerm,
+        RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq, Expr.sym.injEq]
+        at input output
+      obtain ⟨kindIs, listIs⟩ := input
+      rw [← output, listIs, encode_collection, Mettapedia.OSLF.MeTTaIL.PatternCode.collectionCode_injective kindIs]
 
-/-- **A bag or a set with a list is a derived wrap.** -/
-theorem wrap_complete (included : ∀ c ∈ wrapClauses, c ∈ program) {kind : CollType} (unordered : kind ≠ .vec)
-    (xs : List Pattern) :
+/-- **A collection of a kind with a list is a derived wrap.** -/
+theorem wrap_complete (included : ∀ c ∈ wrapClauses, c ∈ program) {kind : CollType} (xs : List Pattern) :
     Derives R program wrapRelation (.app (.sym (collectionCode kind)) (encodeList xs))
       (encode (.collection kind xs none)) := by
-  have member : wrapClause kind ∈ program := by
-    cases kind with
-    | vec => exact absurd rfl unordered
-    | hashBag => exact included _ (by simp [wrapClauses])
-    | hashSet => exact included _ (by simp [wrapClauses])
+  have member : wrapClause kind ∈ program := included _ (mem_wrapClauses.mpr ⟨kind, rfl⟩)
   have clause := derives_of_clause (R := R) member (pick [encodeList xs]) (fun _ inside => absurd inside List.not_mem_nil)
   simpa [wrapClause, pick, inst_collectionTerm, encode_collection] using clause
 
@@ -213,7 +221,10 @@ def restRow (kind : CollType) : Option String → Tm
 
 mutual
   /-- **A pattern at a matching position**: its row pattern, the goals that pick the elements of its bags and sets
-  and wrap their rests, and the next fresh list. A name in `rests` is a vector rest. -/
+  and wrap the rests of its collections, and the next fresh list. A name in `rests` is a vector rest, held as its
+  list, which closes the row of the vector's elements. A vector's rest that is not one is bound whole, as a bag's
+  or a set's is: the row of the elements is closed by a fresh list, and a wrap of that list as a vector is the
+  rest's value. -/
   def matchRow (rests avoid : List String) : ℕ → Pattern → Option (Tm × List Goal × ℕ)
     | next, .fvar name =>
         some (if name ∈ rests then vectorTerm (.var (labelCode name)) else .var (labelCode name), [], next)
@@ -225,7 +236,9 @@ mutual
     | next, .collection .vec elements (some rest) =>
         if rest ∈ rests then (matchRows rests avoid next elements (.var (labelCode rest))).map fun found =>
           (vectorTerm found.1, found.2.1, found.2.2)
-        else none
+        else (matchRows rests avoid (next + 1) elements (.var (listUnknown avoid next))).map fun found =>
+          (vectorTerm found.1, found.2.1 ++ [.ask wrapRelation (appTerm (symTerm (collectionCode .vec))
+            (.var (listUnknown avoid next))) (restRow .vec (some rest))], found.2.2)
     | next, .collection .hashBag elements rest =>
         if rest.all (fun name => !rests.contains name) then
           (pickGoals rests avoid (next + 1) .hashBag (.var (listUnknown avoid next)) elements rest).map fun found =>
@@ -347,6 +360,23 @@ theorem bag_of_picks {kind : CollType} (unordered : kind ≠ .vec) {elements : L
   obtain ⟨bindings, matched, valued, covered⟩ := matching witness (by simpa only [names] using holds)
   exact ⟨bindings, .collection unordered matched, valued, by simpa only [names] using covered⟩
 
+/-- The case of a vector with a rest, once its elements match a prefix: the rest is the vector of what is left. -/
+theorem vector_of_rest {elements heads tail : List Pattern} {restName : String} {bindings witness : Bindings}
+    (lengths : heads.length = elements.length) (matched : MatchArgsRel elements heads bindings)
+    (valued : BindingsValued bindings (lookupOrFvar witness)) (covered : Covers bindings (namesList elements))
+    (restValue : lookupOrFvar witness restName = .collection .vec tail none) :
+    ∃ found, MatchRel (.collection .vec elements (some restName)) (.collection .vec (heads ++ tail) none) found ∧
+      BindingsValued found (lookupOrFvar witness) ∧
+        Covers found (names (.collection .vec elements (some restName))) := by
+  obtain ⟨merged, mergedOk, mergedValued⟩ :=
+    mergeBindings_some_of_valued bindings _ _ valued (valued_single restValue)
+  have takeIs : (heads ++ tail).take elements.length = heads := by
+    rw [← lengths, List.take_left]
+  have dropIs : (heads ++ tail).drop elements.length = tail := by
+    rw [← lengths, List.drop_left]
+  refine ⟨merged, .vectorRest (by rw [takeIs]; exact matched) (by rw [dropIs]; exact mergedOk), mergedValued, ?_⟩
+  simpa only [names, Option.toList_some] using covers_merge mergedOk covered (covers_single restName _)
+
 mutual
   /-- **A clause instance whose matching goals hold is a match**: it captures every name, and for any witness of
   the names, the matcher matches the term with bindings the witness values. -/
@@ -440,16 +470,30 @@ mutual
             obtain ⟨tail', restValue, restListed⟩ := restHolds
             have sameTail : tail' = tail := RootRewritesOnTheStep.encodeList_inj _ _ (restListed.symm.trans closed)
             subst sameTail
-            obtain ⟨merged, mergedOk, mergedValued⟩ :=
-              mergeBindings_some_of_valued bindings _ _ valued (valued_single restValue)
-            have takeIs : (heads ++ tail').take elements.length = heads := by
-              rw [← lengths, List.take_left]
-            have dropIs : (heads ++ tail').drop elements.length = tail' := by
-              rw [← lengths, List.drop_left]
-            refine ⟨merged, .vectorRest (by rw [takeIs]; exact matched) (by rw [dropIs]; exact mergedOk),
-              mergedValued, ?_⟩
-            simpa only [names, Option.toList_some] using covers_merge mergedOk covered (covers_single restName _)
-        · cases lowered
+            exact vector_of_rest lengths matched valued covered restValue
+        · rename_i notRest
+          simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
+          obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
+          obtain ⟨items, rfl, listed⟩ := collection_of_row (kind := .vec) met
+          obtain ⟨heads, tail, rfl, lengths, closed, captured, matching⟩ :=
+            matchRows_sound collections elements found listed fun g inside => goals g (List.mem_append_left _ inside)
+          have wrapped := goals _ (List.mem_append_right _ List.mem_cons_self)
+          rw [DemandTransformation.inst_unknown] at closed
+          simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm, restRow,
+            DemandTransformation.inst_unknown, closed] at wrapped
+          have restIs := wrap_sound collections.onlyWraps wrapped
+          refine ⟨fun name inside => ?_, fun witness holds => ?_⟩
+          · simp only [names, Option.toList_some, List.mem_append, List.mem_singleton] at inside
+            rcases inside with inElements | rfl
+            · exact captured name inElements
+            · simp only [Captured, if_neg notRest]
+              exact ⟨_, restIs⟩
+          · obtain ⟨bindings, matched, valued, covered⟩ :=
+              matching witness fun name inside => holds name (by simp [names, inside])
+            have restHolds := holds restName (by simp [names])
+            simp only [Holds, if_neg notRest] at restHolds
+            exact vector_of_rest lengths matched valued covered
+              (RootRewritesOnTheStep.encode_injective (restHolds.symm.trans restIs))
     | .collection .hashBag elements rest, next, _, _, _, lowered, θ, s, met, goals => by
         simp only [matchRow] at lowered
         split at lowered
@@ -677,7 +721,7 @@ mutual
         rcases within u inside with inClose | inScope
         · simp at inClose
         · exact inScope.widen (fun name member => by simpa [names] using member) le_rfl le_rfl
-    | .collection .vec elements (some restName), _, _, _, _, lowered => by
+    | .collection .vec elements (some restName), next, _, _, _, lowered => by
         simp only [matchRow] at lowered
         split at lowered
         · simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
@@ -689,7 +733,26 @@ mutual
           · simp only [DemandTransformation.unknowns_unknown, List.mem_singleton] at inClose
             exact .inl ⟨restName, by simp [names], inClose⟩
           · exact inScope.widen (fun name member => by simp [names, member]) le_rfl le_rfl
-        · cases lowered
+        · simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
+          obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
+          dsimp only
+          obtain ⟨ordered, within⟩ := matchRows_scope elements found
+          refine ⟨by omega, fun u inside => ?_⟩
+          have listed : u = listUnknown avoid next →
+              InScope avoid (names (.collection .vec elements (some restName))) next last u :=
+            fun same => .inr ⟨next, le_rfl, by omega, same⟩
+          rw [unknowns_vectorTerm, List.flatMap_append, ← List.append_assoc] at inside
+          rcases List.mem_append.mp inside with inElements | inWrap
+          · rcases within u inElements with inClose | inScope
+            · simp only [DemandTransformation.unknowns_unknown, List.mem_singleton] at inClose
+              exact listed inClose
+            · exact inScope.widen (fun name member => by simp [names, member]) (by omega) le_rfl
+          · simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, goalUnknowns, restRow,
+              RootRewritesOnTheStep.unknowns_appTerm, RootRewritesOnTheStep.unknowns_symTerm,
+              DemandTransformation.unknowns_unknown, List.nil_append, List.mem_append, List.mem_singleton] at inWrap
+            rcases inWrap with isList | isRest
+            · exact listed isList
+            · exact .inl ⟨restName, by simp [names], isRest⟩
     | .collection .hashBag elements rest, next, _, _, _, lowered => by
         simp only [matchRow] at lowered
         split at lowered
@@ -1011,7 +1074,7 @@ mutual
               rw [List.append_nil] at listed
               exact OrderedRows.inst_vectorTerm listed
         | _ => cases matched
-    | .collection .vec elements (some restName), _, _, _, _, lowered, named, s, found, matched, data, witness, above,
+    | .collection .vec elements (some restName), next, _, _, _, lowered, named, s, found, matched, data, witness, above,
         θ, holds => by
         simp only [matchRow] at lowered
         split at lowered
@@ -1046,7 +1109,65 @@ mutual
                 rw [List.take_append_drop] at listed
                 exact OrderedRows.inst_vectorTerm listed
           | _ => cases matched
-        · cases lowered
+        · rename_i notRest
+          simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
+          obtain ⟨⟨list, elementGoals, last⟩, rowFound, rfl, rfl, rfl⟩ := lowered
+          dsimp only
+          have ordered := (matchRows_scope elements rowFound).1
+          cases s with
+          | collection kind' items termRest =>
+              cases matched with
+              | collection notVector _ => exact absurd rfl notVector
+              | vectorRest prefixMatched merged =>
+                simp only [OrderedMatching.isData, Bool.and_eq_true, Option.isNone_iff_eq_none] at data
+                obtain ⟨rfl, data⟩ := data
+                have restNamed := named restName (by simp [names])
+                have restValue := lookup_of_extends_single (extends_of_merge_right merged above)
+                have restHolds := holds restName (by simp [names])
+                simp only [Holds, if_neg notRest, restValue] at restHolds
+                have prefixData : OrderedMatching.isDataList (items.take elements.length) = true :=
+                  OrderedMatching.isDataList_iff.mpr fun term member =>
+                    OrderedMatching.isDataList_iff.mp data term (List.mem_of_mem_take member)
+                obtain ⟨θ₁, θ₁Is⟩ : ∃ θ₁ : ℕ → Expr,
+                    θ₁ = Function.update θ (listUnknown avoid next) (encodeList (items.drop elements.length)) :=
+                  ⟨_, rfl⟩
+                have onNames : ∀ name ∈ names (.collection .vec elements (some restName)),
+                    θ₁ (labelCode name) = θ (labelCode name) := fun name inside => by
+                  rw [θ₁Is]
+                  exact Function.update_of_ne (listUnknown_ne (named name inside) next).symm _ _
+                have freshList : ∀ k, next + 1 ≤ k → listUnknown avoid next ≠ listUnknown avoid k :=
+                  fun k low same => by
+                    have := listUnknown_injective avoid same
+                    omega
+                obtain ⟨θ', agree, listed, goalsHold⟩ := matchRows_complete included elements rowFound
+                  (fun name inside => named name (by simp [names, inside])) prefixMatched prefixData
+                  (extends_of_merge_left merged above)
+                  (fun name inside => holds_congr (onNames name (by simp [names, inside]))
+                    (holds name (by simp [names, inside])))
+                  (tail := items.drop elements.length) (by simp [θ₁Is])
+                  (fun u inside => by
+                    simp only [DemandTransformation.unknowns_unknown, List.mem_singleton] at inside
+                    subst inside
+                    exact fun k low _ => freshList k low)
+                have listKept : θ' (listUnknown avoid next) = encodeList (items.drop elements.length) := by
+                  rw [agree _ fun k low _ => freshList k low]
+                  simp [θ₁Is]
+                have restKept : θ' (labelCode restName) = θ (labelCode restName) := by
+                  rw [agree _ (untouched_name restNamed _ _)]
+                  exact onNames restName (by simp [names])
+                refine ⟨θ', fun u untouched => ?_, ?_, fun g inside => ?_⟩
+                · rw [agree u fun k low high => untouched k (by omega) high, θ₁Is]
+                  exact Function.update_of_ne (untouched next le_rfl (by omega)) _ _
+                · rw [List.take_append_drop] at listed
+                  exact OrderedRows.inst_vectorTerm listed
+                · rcases List.mem_append.mp inside with inElements | isWrap
+                  · exact goalsHold g inElements
+                  · rw [List.mem_singleton] at isWrap
+                    subst isWrap
+                    simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
+                      restRow, DemandTransformation.inst_unknown, listKept, restKept, restHolds]
+                    exact wrap_complete included.wraps _
+          | _ => cases matched
     | .collection .hashBag elements rest, next, _, _, _, lowered, named, s, found, matched, data, witness, above,
         θ, holds => by
         simp only [matchRow] at lowered
@@ -1061,7 +1182,7 @@ mutual
                 simp only [OrderedMatching.isData, Bool.and_eq_true, Option.isNone_iff_eq_none] at data
                 obtain ⟨rfl, data⟩ := data
                 exact bag_complete (pickGoals_scope elements picked).1 named holds fun θ₁ holds₁ listed untouched =>
-                  pickGoals_complete included elements picked (by decide) restOutside
+                  pickGoals_complete included elements picked restOutside
                     (fun name inside => named name (by simpa [names] using inside)) bagMatched data above holds₁ listed
                     untouched
           | _ => cases matched
@@ -1080,7 +1201,7 @@ mutual
                 simp only [OrderedMatching.isData, Bool.and_eq_true, Option.isNone_iff_eq_none] at data
                 obtain ⟨rfl, data⟩ := data
                 exact bag_complete (pickGoals_scope elements picked).1 named holds fun θ₁ holds₁ listed untouched =>
-                  pickGoals_complete included elements picked (by decide) restOutside
+                  pickGoals_complete included elements picked restOutside
                     (fun name inside => named name (by simpa [names] using inside)) bagMatched data above holds₁ listed
                     untouched
           | _ => cases matched
@@ -1202,7 +1323,7 @@ mutual
 
   theorem pickGoals_complete (included : CollectionClausesIn program) : ∀ (elements : List Pattern) {next next' : ℕ}
       {kind : CollType} {list : Tm} {rest : Option String} {goals : List Goal},
-      pickGoals rests avoid next kind list elements rest = some (goals, next') → kind ≠ .vec →
+      pickGoals rests avoid next kind list elements rest = some (goals, next') →
       rest.all (fun name => !rests.contains name) = true →
       (∀ name ∈ namesList elements ++ rest.toList, name ∈ avoid) → ∀ {items : List Pattern} {found : Bindings},
       MatchBagRel elements rest kind items found → OrderedMatching.isDataList items = true → ∀ {witness : Bindings},
@@ -1210,14 +1331,14 @@ mutual
       (∀ name ∈ namesList elements ++ rest.toList, Holds rests θ witness name) → inst θ list = encodeList items →
       (∀ u ∈ unknowns list, Untouched avoid next next' u) →
       ∃ θ', AgreeOutside avoid next next' θ θ' ∧ ∀ g ∈ goals, goalHolds R (Derives R program) θ' g
-    | [], _, _, kind, list, rest, _, lowered, unordered, outside, _, items, found, matched, _, witness, above, θ,
+    | [], _, _, kind, list, rest, _, lowered, outside, _, items, found, matched, _, witness, above, θ,
         holds, listed, _ => by
         simp only [pickGoals, Option.some.injEq, Prod.mk.injEq] at lowered
         obtain ⟨rfl, rfl⟩ := lowered
         refine ⟨θ, AgreeOutside.refl θ, fun g inside => ?_⟩
         rw [List.mem_singleton] at inside
         subst inside
-        have wrapped := wrap_complete (R := R) included.wraps unordered items
+        have wrapped := wrap_complete (R := R) included.wraps (kind := kind) items
         simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm, listed]
         cases rest with
         | none =>
@@ -1230,7 +1351,7 @@ mutual
             simp only [Holds, if_neg notRest] at held
             rw [lookup_of_extends_single above] at held
             simpa [restRow, held] using wrapped
-    | element :: elements, next, _, kind, list, rest, _, lowered, unordered, outside, named, items, found, matched,
+    | element :: elements, next, _, kind, list, rest, _, lowered, outside, named, items, found, matched,
         data, witness, above, θ, holds, listed, listUntouched => by
         simp only [pickGoals, Option.bind_eq_some_iff, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
         obtain ⟨⟨row, elementGoals, middle⟩, rowFound, ⟨laterGoals, last⟩, laterFound, rfl, rfl⟩ := lowered
@@ -1262,7 +1383,7 @@ mutual
           have laterData : OrderedMatching.isDataList (items.eraseIdx index) = true :=
             OrderedMatching.isDataList_iff.mpr fun term member =>
               OrderedMatching.isDataList_iff.mp data term (List.mem_of_mem_eraseIdx member)
-          obtain ⟨θ₃, agree₃, laterHolds⟩ := pickGoals_complete included elements laterFound unordered outside
+          obtain ⟨θ₃, agree₃, laterHolds⟩ := pickGoals_complete included elements laterFound outside
             laterNamed laterMatched laterData (extends_of_merge_right merged above)
             (fun name inside => holds_congr (onLaterNames name inside) (holds name (by
               rcases List.mem_append.mp inside with inElements | inRest
@@ -1305,9 +1426,9 @@ end
 
 end Complete
 
-/-! ## Unwrapping a bag or a set into its list -/
+/-! ## The list of a collection of a kind -/
 
-/-- The relation that unwraps a bag or a set into its kind and list. -/
+/-- **The list of a collection of a kind**: the relation from a collection's row to its kind and its list. -/
 def unwrapRelation : ℕ := 5
 
 /-- Unwrapping a collection of the kind. -/
@@ -1315,43 +1436,51 @@ def unwrapClause (kind : CollType) : Clause :=
   { relation := unwrapRelation, input := collectionTerm kind (.var 0),
     output := appTerm (symTerm (collectionCode kind)) (.var 0), body := [] }
 
-/-- The clauses of unwrapping: a bag, a set. -/
-def unwrapClauses : List Clause := [unwrapClause .hashBag, unwrapClause .hashSet]
+/-- The clauses of unwrapping: a vector, a bag, a set. -/
+def unwrapClauses : List Clause := [unwrapClause .vec, unwrapClause .hashBag, unwrapClause .hashSet]
+
+theorem mem_unwrapClauses {c : Clause} : c ∈ unwrapClauses ↔ ∃ kind, c = unwrapClause kind := by
+  constructor
+  · intro inside
+    simp only [unwrapClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
+    rcases inside with rfl | rfl | rfl
+    exacts [⟨_, rfl⟩, ⟨_, rfl⟩, ⟨_, rfl⟩]
+  · rintro ⟨kind, rfl⟩
+    cases kind <;> simp [unwrapClauses]
 
 section Unwrap
 
 variable {R : Relations} {program : List Clause}
 
-/-- **A derived unwrap reads a collection of the kind off its list.** -/
-theorem unwrap_sound (onlyUnwraps : ∀ c ∈ program, c.relation = unwrapRelation → c ∈ unwrapClauses)
-    {kind : CollType} {x list : Expr}
-    (derived : Derives R program unwrapRelation x (.app (.sym (collectionCode kind)) list)) :
-    x = .app (.sym 6) (.app (.sym (collectionCode kind)) (.app list (.sym 0))) := by
+/-- **A derived unwrap is a collection's row, its kind and its list.** -/
+theorem unwrap_inv (onlyUnwraps : ∀ c ∈ program, c.relation = unwrapRelation → c ∈ unwrapClauses) {x y : Expr}
+    (derived : Derives R program unwrapRelation x y) :
+    ∃ kind list, x = .app (.sym 6) (.app (.sym (collectionCode kind)) (.app list (.sym 0))) ∧
+      y = .app (.sym (collectionCode kind)) list := by
   obtain ⟨depth, derivedAt⟩ := derived
   cases depth with
   | zero => exact derivedAt.elim
   | succ depth =>
       obtain ⟨c, member, isUnwrap, θ, input, output, -⟩ := derivedAt
-      have unwrapped := onlyUnwraps c member isUnwrap
-      simp only [unwrapClauses, List.mem_cons, List.not_mem_nil, or_false] at unwrapped
-      rcases unwrapped with rfl | rfl
-      all_goals
-        simp only [unwrapClause, inst_collectionTerm, RootRewritesOnTheStep.inst_appTerm,
-          RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq, Expr.sym.injEq]
-          at input output
-        obtain ⟨kindIs, listIs⟩ := output
-        rw [← input, listIs, ← kindIs]
+      obtain ⟨kind, rfl⟩ := mem_unwrapClauses.mp (onlyUnwraps c member isUnwrap)
+      simp only [unwrapClause, inst_collectionTerm, RootRewritesOnTheStep.inst_appTerm,
+        RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown] at input output
+      exact ⟨kind, θ 0, input.symm, output.symm⟩
 
-/-- **A collection of the kind is unwrapped into its list.** -/
-theorem unwrap_complete (included : ∀ c ∈ unwrapClauses, c ∈ program) {kind : CollType} (unordered : kind ≠ .vec)
-    (list : Expr) :
+/-- **A derived unwrap of a kind reads a collection of the kind off its list.** -/
+theorem unwrap_sound (onlyUnwraps : ∀ c ∈ program, c.relation = unwrapRelation → c ∈ unwrapClauses)
+    {kind : CollType} {x list : Expr}
+    (derived : Derives R program unwrapRelation x (.app (.sym (collectionCode kind)) list)) :
+    x = .app (.sym 6) (.app (.sym (collectionCode kind)) (.app list (.sym 0))) := by
+  obtain ⟨kind', list', rfl, same⟩ := unwrap_inv onlyUnwraps derived
+  simp only [Expr.app.injEq, Expr.sym.injEq] at same
+  rw [Mettapedia.OSLF.MeTTaIL.PatternCode.collectionCode_injective same.1, same.2]
+
+/-- **A collection of a kind is unwrapped into its list.** -/
+theorem unwrap_complete (included : ∀ c ∈ unwrapClauses, c ∈ program) {kind : CollType} (list : Expr) :
     Derives R program unwrapRelation (.app (.sym 6) (.app (.sym (collectionCode kind)) (.app list (.sym 0))))
       (.app (.sym (collectionCode kind)) list) := by
-  have member : unwrapClause kind ∈ program := by
-    cases kind with
-    | vec => exact absurd rfl unordered
-    | hashBag => exact included _ (by simp [unwrapClauses])
-    | hashSet => exact included _ (by simp [unwrapClauses])
+  have member : unwrapClause kind ∈ program := included _ (mem_unwrapClauses.mpr ⟨kind, rfl⟩)
   have clause := derives_of_clause (R := R) member (pick [list]) (fun _ inside => absurd inside List.not_mem_nil)
   simpa [unwrapClause, pick, inst_collectionTerm] using clause
 
@@ -1473,19 +1602,12 @@ theorem wrap_of_unwrap (collections : CollectionProgram program) {x y : Expr}
   | zero => exact derivedAt.elim
   | succ depth =>
       obtain ⟨c, member, isUnwrap, θ, input, output, -⟩ := derivedAt
-      have unwrapped := collections.onlyUnwraps c member isUnwrap
-      simp only [unwrapClauses, List.mem_cons, List.not_mem_nil, or_false] at unwrapped
-      rcases unwrapped with rfl | rfl
-      · have clause := derives_of_clause (R := R) (collections.wraps (wrapClause .hashBag) (by simp [wrapClauses])) θ
-          (fun _ inside => absurd inside List.not_mem_nil)
-        simp only [unwrapClause, wrapClause] at input output clause
-        rw [← input, ← output]
-        exact clause
-      · have clause := derives_of_clause (R := R) (collections.wraps (wrapClause .hashSet) (by simp [wrapClauses])) θ
-          (fun _ inside => absurd inside List.not_mem_nil)
-        simp only [unwrapClause, wrapClause] at input output clause
-        rw [← input, ← output]
-        exact clause
+      obtain ⟨kind, rfl⟩ := mem_unwrapClauses.mp (collections.onlyUnwraps c member isUnwrap)
+      have clause := derives_of_clause (R := R) (collections.wraps (wrapClause kind)
+        (mem_wrapClauses.mpr ⟨kind, rfl⟩)) θ (fun _ inside => absurd inside List.not_mem_nil)
+      simp only [unwrapClause, wrapClause] at input output clause
+      rw [← input, ← output]
+      exact clause
 
 /-- **A derived wrap is an unwrap read back.** -/
 theorem unwrap_of_wrap (collections : CollectionProgram program) {x y : Expr}
@@ -1495,21 +1617,12 @@ theorem unwrap_of_wrap (collections : CollectionProgram program) {x y : Expr}
   | zero => exact derivedAt.elim
   | succ depth =>
       obtain ⟨c, member, isWrap, θ, input, output, -⟩ := derivedAt
-      have wrapped := collections.onlyWraps c member isWrap
-      simp only [wrapClauses, List.mem_cons, List.not_mem_nil, or_false] at wrapped
-      rcases wrapped with rfl | rfl
-      · have clause := derives_of_clause (R := R)
-          (collections.unwraps (unwrapClause .hashBag) (by simp [unwrapClauses])) θ
-          (fun _ inside => absurd inside List.not_mem_nil)
-        simp only [unwrapClause, wrapClause] at input output clause
-        rw [← input, ← output]
-        exact clause
-      · have clause := derives_of_clause (R := R)
-          (collections.unwraps (unwrapClause .hashSet) (by simp [unwrapClauses])) θ
-          (fun _ inside => absurd inside List.not_mem_nil)
-        simp only [unwrapClause, wrapClause] at input output clause
-        rw [← input, ← output]
-        exact clause
+      obtain ⟨kind, rfl⟩ := mem_wrapClauses.mp (collections.onlyWraps c member isWrap)
+      have clause := derives_of_clause (R := R) (collections.unwraps (unwrapClause kind)
+        (mem_unwrapClauses.mpr ⟨kind, rfl⟩)) θ (fun _ inside => absurd inside List.not_mem_nil)
+      simp only [unwrapClause, wrapClause] at input output clause
+      rw [← input, ← output]
+      exact clause
 
 end ReadBack
 
@@ -1607,7 +1720,14 @@ mutual
         · simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨list, elementGoals, last⟩, found, -, rfl, -⟩ := lowered
           exact matchRows_matching elements found
-        · cases lowered
+        · simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
+          obtain ⟨⟨list, elementGoals, last⟩, found, -, rfl, -⟩ := lowered
+          intro g inside
+          rcases List.mem_append.mp inside with inElements | isWrap
+          · exact matchRows_matching elements found g inElements
+          · rw [List.mem_singleton] at isWrap
+            subst isWrap
+            exact .inr rfl
     | .collection .hashBag elements rest, _, _, _, _, lowered => by
         simp only [matchRow] at lowered
         split at lowered
@@ -1713,16 +1833,13 @@ theorem wrap_decodes (onlyWraps : ∀ c ∈ program, c.relation = wrapRelation �
   | zero => exact derivedAt.elim
   | succ depth =>
       obtain ⟨c, member, isWrap, θ, input, output, -⟩ := derivedAt
-      have wrapped := onlyWraps c member isWrap
-      simp only [wrapClauses, List.mem_cons, List.not_mem_nil, or_false] at wrapped
-      rcases wrapped with rfl | rfl
-      all_goals
-        simp only [wrapClause, inst_collectionTerm, RootRewritesOnTheStep.inst_appTerm,
-          RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
-        obtain ⟨-, listIs⟩ := input
-        rw [listIs] at output
-        obtain ⟨items, -, itemsIs⟩ := encode_closed_inv output
-        exact ⟨items, itemsIs⟩
+      obtain ⟨_, rfl⟩ := mem_wrapClauses.mp (onlyWraps c member isWrap)
+      simp only [wrapClause, inst_collectionTerm, RootRewritesOnTheStep.inst_appTerm,
+        RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
+      obtain ⟨-, listIs⟩ := input
+      rw [listIs] at output
+      obtain ⟨items, -, itemsIs⟩ := encode_closed_inv output
+      exact ⟨items, itemsIs⟩
 
 mutual
   /-- **A matching lowering whose goals hold, at names that are terms, is a term.** -/
@@ -1773,7 +1890,20 @@ mutual
           obtain ⟨heads, headsListed⟩ := matchRows_decodes collections elements found goals
             (fun name inside => captured name (by simp [names, inside])) (tail := tail) (by simpa using listed)
           exact ⟨.collection .vec (heads ++ tail) none, OrderedRows.inst_vectorTerm headsListed⟩
-        · cases lowered
+        · rename_i notRest
+          simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
+          obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
+          have restCaptured := captured restName (by simp [names])
+          simp only [Captured, if_neg notRest] at restCaptured
+          obtain ⟨value, valued⟩ := restCaptured
+          have wrapped := goals _ (List.mem_append_right _ List.mem_cons_self)
+          simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm, restRow,
+            DemandTransformation.inst_unknown, valued] at wrapped
+          obtain ⟨tail, listed⟩ := wrap_decodes collections.onlyWraps wrapped
+          obtain ⟨heads, headsListed⟩ := matchRows_decodes collections elements found
+            (fun g inside => goals g (List.mem_append_left _ inside))
+            (fun name inside => captured name (by simp [names, inside])) (tail := tail) (by simpa using listed)
+          exact ⟨.collection .vec (heads ++ tail) none, OrderedRows.inst_vectorTerm headsListed⟩
     | .collection .hashBag elements rest, next, _, _, _, lowered, θ, goals, captured => by
         simp only [matchRow] at lowered
         split at lowered
@@ -1933,7 +2063,7 @@ mutual
         obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
         obtain ⟨flows, named⟩ := matchRows_moded elements found fun u inside => rowBound u (by simpa using inside)
         exact ⟨flows, fun name inside => named name (by simpa [names] using inside)⟩
-    | .collection .vec elements (some restName), _, _, _, _, lowered, bound, rowBound => by
+    | .collection .vec elements (some restName), next, _, _, _, lowered, bound, rowBound => by
         simp only [matchRow] at lowered
         split at lowered
         · simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
@@ -1946,7 +2076,23 @@ mutual
           · refine List.mem_append_left _ (rowBound _ ?_)
             rw [unknowns_vectorTerm]
             exact matchRows_close elements found _ (by simp)
-        · cases lowered
+        · simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
+          obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
+          obtain ⟨flows, named⟩ := matchRows_moded elements found fun u inside => rowBound u (by simpa using inside)
+          have listBound : listUnknown avoid next ∈ bound := rowBound _ (by
+            rw [unknowns_vectorTerm]
+            exact matchRows_close elements found _ (by simp))
+          refine ⟨flows.append (.cons (fun x inside => ?_) (.nil _)), fun name inside => ?_⟩
+          · simp only [goalInputs, RootRewritesOnTheStep.unknowns_appTerm, RootRewritesOnTheStep.unknowns_symTerm,
+              DemandTransformation.unknowns_unknown, List.nil_append, List.mem_singleton] at inside
+            subst inside
+            exact List.mem_append_left _ listBound
+          · simp only [names, Option.toList_some, List.mem_append, List.mem_singleton] at inside
+            rcases inside with inElements | rfl
+            · have here := named name inElements
+              simp only [List.flatMap_append, List.mem_append] at here ⊢
+              tauto
+            · simp [goalUnknowns, restRow]
     | .collection .hashBag elements rest, _, _, _, _, lowered, bound, rowBound => by
         simp only [matchRow] at lowered
         split at lowered
@@ -2112,7 +2258,26 @@ mutual
             subst inClose
             exact List.mem_append_left _ (named restName (by simp [names]))
           · exact inBound
-        · cases lowered
+        · simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
+          obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
+          obtain ⟨flows, rowBound⟩ := matchRows_readBack elements found
+            fun name inside => named name (by simp [names, inside])
+          refine ⟨?_, fun u inside => ?_⟩
+          · rw [invertGoals_append]
+            refine InputsBound.append ?_ (flows.mono fun x inside => List.mem_append_left _ inside)
+            simp only [invertGoals, List.map_cons, List.map_nil, List.reverse_cons, List.reverse_nil, List.nil_append]
+            refine .cons (fun x inside => ?_) (.nil _)
+            simp only [invertGoal, goalInputs, restRow, DemandTransformation.unknowns_unknown,
+              List.mem_singleton] at inside
+            subst inside
+            exact named restName (by simp [names])
+          · rw [unknowns_vectorTerm] at inside
+            rcases rowBound u inside with inClose | inBound
+            · simp only [DemandTransformation.unknowns_unknown, List.mem_singleton] at inClose
+              subst inClose
+              simp [goalUnknowns]
+            · simp only [List.flatMap_append, List.mem_append] at inBound ⊢
+              tauto
     | .collection .hashBag elements rest, _, _, _, _, lowered, bound, named => by
         simp only [matchRow] at lowered
         split at lowered
@@ -2327,7 +2492,27 @@ mutual
               rw [← RootRewritesOnTheStep.encodeList_inj _ _ closed]
               simpa [OrderedMatching.isData] using restData
           simpa [OrderedMatching.isData] using itemsData
-        · cases lowered
+        · rename_i notRest
+          simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
+          obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
+          obtain ⟨items, rfl, listed⟩ := collection_of_row (kind := .vec) met
+          have restHolds := holds restName (by simp [names])
+          have restData := data restName (by simp [names])
+          simp only [Holds, if_neg notRest] at restHolds
+          have wrapped := goals _ (List.mem_append_right _ List.mem_cons_self)
+          simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm, restRow,
+            DemandTransformation.inst_unknown] at wrapped
+          have itemsData := matchRows_data collections elements found listed
+            (fun g inside => goals g (List.mem_append_left _ inside))
+            (fun name inside => holds name (by simp [names, inside]))
+            (fun name inside => data name (by simp [names, inside]))
+            fun tail closed => by
+              rw [DemandTransformation.inst_unknown] at closed
+              rw [closed] at wrapped
+              rw [RootRewritesOnTheStep.encode_injective
+                (restHolds.symm.trans (wrap_sound collections.onlyWraps wrapped))] at restData
+              simpa [OrderedMatching.isData] using restData
+          simpa [OrderedMatching.isData] using itemsData
     | .collection .hashBag elements rest, next, _, _, _, lowered, θ, s, witness, met, goals, holds, data => by
         simp only [matchRow] at lowered
         split at lowered

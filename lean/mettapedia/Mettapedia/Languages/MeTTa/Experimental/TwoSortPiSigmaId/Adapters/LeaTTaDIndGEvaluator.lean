@@ -1,3 +1,6 @@
+import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.TerminalReadout
+import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.UnificationObservation
+import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.OrderedQueryReadout
 import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CICGuestBridge
 import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ClosedAtomMatchTactic
 import MettaHyperonFull.Minimal.Stdlib
@@ -6,7 +9,7 @@ import MettaHyperonFull.Proofs.Correspondence
 import MettaHyperonFull.Proofs.IndexingComplete
 import MettaHyperonFull.Proofs.Substitution
 import MettaHyperonFull.Proofs.TypeSoundness
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.RuntimeCorrectness
+import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QuotedArgumentRows
 import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.StateObservation
 import Std.Data.HashMap.Lemmas
 /-!
@@ -33,6 +36,7 @@ open Metta.Minimal
 open Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ContextualStep
 open Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QueryOpBridge
 open Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.RuntimeCorrectness
+open Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.TerminalReadout
 open Mettapedia.Languages.MeTTa.LeaTTa (resolveStates_init_world)
 open Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Syntax
 open Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSpec
@@ -1810,6 +1814,38 @@ theorem convReadoutAfterNxNy_mvar_vars_only
   intro x hx
   simpa [convReadoutAfterNxNy, hNx, mExpr, mSym, mVar, mBool,
     Metta.Atom.vars] using hx
+
+private theorem takeBeforeMarker (base suffix : List Char) (plain : '#' ∉ base) :
+    (base ++ '#' :: suffix).takeWhile (· != '#') = base := by
+  induction base with
+  | nil => rfl
+  | cons head tail ih =>
+      have headPlain : head ≠ '#' := fun same => plain (by simp [same])
+      have tailPlain : '#' ∉ tail := fun contained => plain (by simp [contained])
+      simp [headPlain, ih tailPlain]
+
+/-- The delimiter recovers the original name when that name is unmarked. -/
+theorem counterSuffix_base (counter : Nat) (name : String) (plain : '#' ∉ name.toList) :
+    (counterSuffix counter name).toList.takeWhile (· != '#') = name.toList := by
+  simp only [counterSuffix, String.toList_append, List.append_assoc]
+  rw [show "#".toList = ['#'] by decide]
+  exact takeBeforeMarker name.toList (toString counter).toList plain
+
+theorem counterSuffix_ne_of_ne_base (leftCounter rightCounter : Nat) {left right : String}
+    (leftPlain : '#' ∉ left.toList) (rightPlain : '#' ∉ right.toList) (different : left ≠ right) :
+    counterSuffix leftCounter left ≠ counterSuffix rightCounter right := by
+  intro equal
+  apply different
+  apply String.ext
+  have observed := congrArg (fun name : String => name.toList.takeWhile (· != '#')) equal
+  rwa [counterSuffix_base leftCounter left leftPlain, counterSuffix_base rightCounter right rightPlain] at observed
+
+theorem counterSuffix_ne_plain (counter : Nat) (name : String) {plainName : String}
+    (plain : '#' ∉ plainName.toList) : counterSuffix counter name ≠ plainName := by
+  intro equal
+  apply plain
+  rw [← equal]
+  simp [counterSuffix, String.toList_append]
 
 theorem counterSuffix_et_ne_initial_ny
     (counter : Nat) {v : String} (hv : v = "e" ∨ v = "t") :
@@ -4064,6 +4100,36 @@ example : ¬ RenamedBindingKeysFreshForPayloads id
     (letRuleBindings "template" (.sym "value") (.sym "body")) := by
   intro fresh
   exact ((letRuleBindings_rename_fresh_iff _ _ _ _).mp fresh "template" (by simp)).2.2 rfl
+
+/-- The three authored keys must each stay distinct from every visible name. -/
+private theorem letRuleRenamedKey_ne
+    (rename : String → String) (visible : String)
+    (patternFresh : rename "pattern" ≠ visible)
+    (atomFresh : rename "atom" ≠ visible)
+    (templateFresh : rename "template" ≠ visible)
+    {key : String} (present : key ∈ ["template", "atom", "pattern"]) :
+    rename key ≠ visible := by
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at present
+  rcases present with rfl | rfl | rfl
+  · exact templateFresh
+  · exact atomFresh
+  · exact patternFresh
+
+/-- A closed value contributes no names. The template's open names and the
+ambient equality endpoint still have separate freshness obligations. -/
+private theorem letRuleBindings_rename_fresh_closed_value
+    (rename : String → String) (binder : String) (atom template : Metta.Atom)
+    (closed : atom.vars = [])
+    (patternFresh : rename "pattern" ≠ binder)
+    (atomFresh : rename "atom" ≠ binder)
+    (templateFresh : rename "template" ≠ binder)
+    (avoidTemplate : ∀ key ∈ ["template", "atom", "pattern"],
+      rename key ≠ binder → rename key ∉ template.vars) :
+    RenamedBindingKeysFreshForPayloads rename (letRuleBindings binder atom template) := by
+  apply (letRuleBindings_rename_fresh_iff _ _ _ _).mpr
+  intro key present
+  have avoidBinder := letRuleRenamedKey_ne rename binder patternFresh atomFresh templateFresh present
+  exact ⟨by rw [closed]; exact List.not_mem_nil, avoidTemplate key present avoidBinder, avoidBinder⟩
 
 theorem let_instantiate_bindings
     (binder : String) (atom template : Metta.Atom)
@@ -20653,21 +20719,6 @@ theorem interpretFuel_kernelDefControlEnv_conv_root_eq
   let rootBnd : Metta.Bindings := (renameBindings f coreB).reverse
   let root := convFreshReadoutAt St.init.counter sig rawLeft rawRight
   let st' : St := { counter := St.init.counter + 1, world := St.init.world }
-  have hstep :
-      interpretStack1 kernelDefControlEnv fuel St.init (evalItemNil target) =
-        ([evalResult [] root rootBnd], st') := by
-    change interpretStack1 kernelDefControlEnv fuel St.init
-        { stack := { atom := Metta.Atom.expr [Metta.Atom.sym "eval", target] } :: [],
-          bnd := [] } =
-      ([evalResult [] root rootBnd], st')
-    rw [interpretStack1_eval_queryOp_of_instantiated_noReduce
-      kernelDefControlEnv fuel St.init [] target [] "conv"
-        [sigAtom sig, termAtom rawLeft, termAtom rawRight]]
-    · simpa [target, convQuery, root, rootBnd, coreB, f, st', mExpr, mSym] using
-        queryOp_kernelDefControlEnv_conv_eq sig rawLeft rawRight
-    · simp [target, convQuery, mExpr, mSym, Metta.instantiate_nil]
-    · exact callGrounded_conv_of_stdGroundings kernelDefControlEnv sig rawLeft rawRight (by rfl)
-    · simp [isEmbeddedOp]
   have hclosedB : ClosedValueBindings coreB := by
     exact ClosedValueBindings.val (termAtom_vars_nil rawRight)
       (ClosedValueBindings.val (termAtom_vars_nil rawLeft)
@@ -20686,17 +20737,17 @@ theorem interpretFuel_kernelDefControlEnv_conv_root_eq
         conv_freshened_rhs_notFunction sig rawLeft rawRight
     exact evalResult_nil_eq_finItem_of_not_function
       (a := root) (b := rootBnd) hnot
-  have hfinal : isFinal (evalResult [] root rootBnd) = true := by
-    simp [heval, finItem, isFinal]
-  have hpair : finalPair (evalResult [] root rootBnd) = (root, rootBnd) := by
-    rw [heval]
-    change (Metta.instantiate rootBnd root, rootBnd) = (root, rootBnd)
-    simp [hrootStable]
   have hnotEmpty : (root != emptyA) = true := by
     simpa [root, convFreshReadoutAt, rootBnd, coreB, f] using
       conv_freshened_rhs_notEmpty sig rawLeft rawRight
-  rw [interpretFuel, hstep]
-  simp [interpretFuel, hfinal, hpair, hnotEmpty, root, rootBnd, coreB, f, st']
+  refine interpretFuel_eval_query_single_readout kernelDefControlEnv fuel St.init
+    st' target [] "conv"
+    [sigAtom sig, termAtom rawLeft, termAtom rawRight] root rootBnd root ?_ ?_ ?_ ?_ heval hrootStable hnotEmpty
+  · simp [target, convQuery, mExpr, mSym, Metta.instantiate_nil]
+  · exact callGrounded_conv_of_stdGroundings kernelDefControlEnv sig rawLeft rawRight (by rfl)
+  · simp [isEmbeddedOp]
+  · simpa [target, convQuery, root, rootBnd, coreB, f, st', mExpr, mSym] using
+      queryOp_kernelDefControlEnv_conv_eq sig rawLeft rawRight
 
 private theorem convFreshBindings_closed
     (counter : Nat) (sig : DIndGArtifactSig)
@@ -31121,6 +31172,24 @@ private theorem mettaEvalExprPartFold_true_pair_implies_acc_or_recursive_bnd_any
             stBefore, recBnd, hNoErr, hPPart, hPBefore, hrootEq, hrootMem,
             hnotNR, hnotSelf, hrecMem⟩
 
+private theorem kernelDefControlEnv_let_true_mem_quotedRowsFold
+    {fuel : Nat} {st stArg : St} {pattern bodyQuery template : Metta.Atom}
+    {argPairs : List (Metta.Atom × Metta.Bindings)} {outBnd : Metta.Bindings}
+    (hTypes : KernelDefControlEnvTypeWorld st.world)
+    (hArg : mettaEval kernelDefControlEnv fuel st [] bodyQuery = (argPairs, stArg))
+    (hmem : (mBool true, outBnd) ∈ (mettaEval kernelDefControlEnv (fuel + 1) st []
+      (mExpr "let" [pattern, bodyQuery, template])).1) :
+    (mBool true, outBnd) ∈ ((quotedEvalQuotedRows [] [pattern, bodyQuery, template]
+      pattern template argPairs).foldl
+      (mettaEvalExprPartFoldStep kernelDefControlEnv fuel
+        ([pattern, bodyQuery, template].flatMap Metta.Atom.vars)
+        "let" [pattern, bodyQuery, template] [] false) ([], stArg)).1 :=
+  mettaEval_quotedEvalQuotedRows_fold_mem kernelDefControlEnv fuel st stArg "let"
+    pattern bodyQuery template argPairs (mBool true, outBnd)
+    (by simp [mBool, Metta.Atom.isError]) hArg
+    (kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld st pattern bodyQuery template hTypes)
+    (by simp [Metta.Atom.isError]) hmem
+
 private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies_left_nf_pair_exists
     (fuel : Nat) (st : St)
     (hTypes : KernelDefControlEnvTypeWorld st.world)
@@ -31143,35 +31212,10 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
   cases hArg :
       mettaEval kernelDefControlEnv fuel st [] bodyQuery with
   | mk argPairs stArg =>
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([pattern, q.1],
-            restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2)))
-      let parts : List (List Metta.Atom × Metta.Bindings) :=
-        parts0.map
-          (completeQuotedTailArgument [pattern, bodyQuery, template] template)
-      have hPolicy :
-          RecursionNeutralApplicationPolicy kernelDefControlEnv st.world "let"
-            [pattern, bodyQuery, template] [false, true, false] false :=
-        kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld st pattern bodyQuery template hTypes
-      have hmemParts :
-          (mBool true, outBnd) ∈
-            (parts.foldl
-              (mettaEvalExprPartFoldStep kernelDefControlEnv fuel qvars
-                "let" [pattern, bodyQuery, template] [] false)
-              ([], stArg)).1 := by
-        change
-          (mBool true, outBnd) ∈
-            (mettaEval kernelDefControlEnv (fuel + 1) st []
-              (Metta.Atom.expr
-                [Metta.Atom.sym "let", pattern, bodyQuery, template])).1
-          at hmem
-        simpa [qvars, parts, parts0] using
-          (mettaEval_quoted_eval_quoted_mem_implies_partFold_mem
-            kernelDefControlEnv fuel st stArg "let" pattern bodyQuery template
-            argPairs (mBool true, outBnd)
-            (by simp [mBool, Metta.Atom.isError]) hArg hPolicy
-            (by simp [Metta.Atom.isError]) hmem)
+      let parts := quotedEvalQuotedRows [] [pattern, bodyQuery, template]
+        pattern template argPairs
+      have hmemParts := kernelDefControlEnv_let_true_mem_quotedRowsFold
+        (pattern := pattern) (template := template) hTypes hArg hmem
       have hRootNotTrue :
           ∀ part ∈ parts,
             Metta.Atom.expr (Metta.Atom.sym "let" :: part.1) ≠ mBool true := by
@@ -31189,151 +31233,13 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
           ⟨part, hpartMem, _stPart, _pairs, _stRoot, _root, _rootBnd,
             _stBefore, _recBnd, _hNoErr, _hrootEq, _hrootMem, _hnotNR,
             _hnotSelf, _hrecMem⟩
-        rcases List.mem_map.mp hpartMem with ⟨part0, hpart0Mem, _hpartEq⟩
-        rcases List.mem_map.mp hpart0Mem with ⟨q, hqMem, _hqEq⟩
+        obtain ⟨q, hqMem, _⟩ := quotedEvalQuotedRows_mem_origin hpartMem
         exact ⟨q.1, q.2, by
           have hArg1 :
               (mettaEval kernelDefControlEnv fuel st [] bodyQuery).1 =
                 argPairs := by
             simp [hArg]
           simpa [bodyQuery, hArg1] using hqMem⟩
-
-private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies_left_nf_and_recursive_root_pair_exists
-    (fuel : Nat) (st : St)
-    (hTypes : KernelDefControlEnvTypeWorld st.world)
-    (nxBinder nyBinder : String)
-    (sig : DIndGArtifactSig) (rawLeft rawRight : DIndGArtifactTerm)
-    (outBnd : Metta.Bindings)
-    (hmem :
-      (mBool true, outBnd) ∈
-        (mettaEval kernelDefControlEnv (fuel + 1) st []
-          (convReadoutNamed nxBinder nyBinder sig rawLeft rawRight)).1) :
-    ∃ nx nxBnd partBnd stPart pairs stRoot root rootBnd stBefore recBnd,
-      (nx, nxBnd) ∈
-        (mettaEval kernelDefControlEnv fuel st []
-          (nfQuery sig rawLeft)).1 ∧
-      partBnd =
-        restrictBnd
-          (([mVar nxBinder, nfQuery sig rawLeft,
-              convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
-            Metta.Atom.vars)
-          ((Metta.Bindings.merge [] nxBnd).head?.getD nxBnd) ∧
-      interpretFuel kernelDefControlEnv (fuel + 1) stPart
-          [{ stack := atomToStack
-              (Metta.Atom.expr
-                [ Metta.Atom.sym "eval"
-                , Metta.Atom.expr
-                    (Metta.Atom.sym "let" ::
-                      [ mVar nxBinder
-                      , nx
-                      , Metta.instantiate partBnd
-                          (convReadoutAfterNxNamed nyBinder sig rawRight
-                            (mVar nxBinder)) ]) ]) [],
-             bnd := [] }] [] =
-        (pairs, stRoot) ∧
-      (root, rootBnd) ∈ pairs ∧
-      (root == notReducibleA) = false ∧
-      (root ==
-          Metta.Atom.expr
-            (Metta.Atom.sym "let" ::
-              [ mVar nxBinder
-              , nx
-              , Metta.instantiate partBnd
-                  (convReadoutAfterNxNamed nyBinder sig rawRight
-                    (mVar nxBinder)) ])) = false ∧
-      (mBool true, recBnd) ∈
-        (mettaEval kernelDefControlEnv fuel stBefore
-          (restrictBnd
-            (([mVar nxBinder, nfQuery sig rawLeft,
-                convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
-              Metta.Atom.vars)
-            ((Metta.Bindings.merge partBnd rootBnd).head?.getD rootBnd))
-          root).1 := by
-  let pattern := mVar nxBinder
-  let bodyQuery := nfQuery sig rawLeft
-  let template :=
-    convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)
-  let qvars := ([pattern, bodyQuery, template]).flatMap Metta.Atom.vars
-  cases hArg :
-      mettaEval kernelDefControlEnv fuel st [] bodyQuery with
-  | mk argPairs stArg =>
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([pattern, q.1],
-            restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2)))
-      let parts : List (List Metta.Atom × Metta.Bindings) :=
-        parts0.map
-          (completeQuotedTailArgument [pattern, bodyQuery, template] template)
-      have hPolicy :
-          RecursionNeutralApplicationPolicy kernelDefControlEnv st.world "let"
-            [pattern, bodyQuery, template] [false, true, false] false :=
-        kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld st pattern bodyQuery template hTypes
-      have hmemParts :
-          (mBool true, outBnd) ∈
-            (parts.foldl
-              (mettaEvalExprPartFoldStep kernelDefControlEnv fuel qvars
-                "let" [pattern, bodyQuery, template] [] false)
-             ([], stArg)).1 := by
-        change
-          (mBool true, outBnd) ∈
-            (mettaEval kernelDefControlEnv (fuel + 1) st []
-              (Metta.Atom.expr
-                [Metta.Atom.sym "let", pattern, bodyQuery, template])).1
-          at hmem
-        simpa [qvars, parts, parts0] using
-          (mettaEval_quoted_eval_quoted_mem_implies_partFold_mem
-            kernelDefControlEnv fuel st stArg "let" pattern bodyQuery template
-            argPairs (mBool true, outBnd)
-            (by simp [mBool, Metta.Atom.isError]) hArg hPolicy
-            (by simp [Metta.Atom.isError]) hmem)
-      have hRootNotTrue :
-          ∀ part ∈ parts,
-            Metta.Atom.expr (Metta.Atom.sym "let" :: part.1) ≠ mBool true := by
-        intro part _hpart
-        simp [mBool]
-      have hReturns : false = false := rfl
-      rcases
-          mettaEvalExprPartFold_true_pair_implies_acc_or_recursive_bnd_any_local_with_noerr
-            kernelDefControlEnv fuel qvars "let"
-            [pattern, bodyQuery, template] [] false parts ([], stArg) outBnd
-            hRootNotTrue hReturns hmemParts with
-        hinit | hpart
-      · cases hinit
-      · rcases hpart with
-          ⟨part, hpartMem, stPart, pairs, stRoot, root, rootBnd,
-            stBefore, recBnd, hNoErr, hrootEq, hrootMem, hnotNR, hnotSelf,
-            hrecMem⟩
-        rcases List.mem_map.mp hpartMem with ⟨part0, hpart0Mem, hpartEq⟩
-        rcases List.mem_map.mp hpart0Mem with ⟨q, hqMem, hqEq⟩
-        have hNoErr0 :
-            ((completeQuotedTailArgument [pattern, bodyQuery, template]
-                template part0).1.zip [pattern, bodyQuery, template]).find?
-              (fun pair => (pair.1 == emptyA || pair.1.isError) && pair.1 != pair.2) = none := by
-          rw [hpartEq]
-          exact hNoErr
-        have hcomplete0 :=
-          completeQuotedTailArgument_eq_append_of_completed_clean
-            [pattern, bodyQuery, template] template part0 hNoErr0
-        have hpartFull :
-            part = (part0.1 ++ [Metta.instantiate part0.2 template], part0.2) := by
-          rw [← hpartEq, hcomplete0]
-        rw [← hqEq] at hpartFull
-        rw [hpartFull] at hrootEq hnotSelf hrecMem
-        refine
-          ⟨q.1, q.2,
-            restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2),
-            stPart, pairs, stRoot, root, rootBnd, stBefore, recBnd,
-            ?_, rfl, ?_, ?_, ?_, ?_, ?_⟩
-        · have hArg1 :
-              (mettaEval kernelDefControlEnv fuel st [] bodyQuery).1 =
-                argPairs := by
-            simp [hArg]
-          simpa [bodyQuery, hArg1] using hqMem
-        · simpa [pattern, bodyQuery, template, qvars, mExpr, mSym] using hrootEq
-        · exact hrootMem
-        · exact hnotNR
-        · simpa [pattern, bodyQuery, template, qvars, mExpr, mSym] using hnotSelf
-        · simpa [pattern, bodyQuery, template, qvars, mExpr, mSym] using hrecMem
 
 private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies_left_nf_and_recursive_root_pair_exists_with_noerr
     (fuel : Nat) (st : St)
@@ -31403,35 +31309,10 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
   cases hArg :
       mettaEval kernelDefControlEnv fuel st [] bodyQuery with
   | mk argPairs stArg =>
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([pattern, q.1],
-            restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2)))
-      let parts : List (List Metta.Atom × Metta.Bindings) :=
-        parts0.map
-          (completeQuotedTailArgument [pattern, bodyQuery, template] template)
-      have hPolicy :
-          RecursionNeutralApplicationPolicy kernelDefControlEnv st.world "let"
-            [pattern, bodyQuery, template] [false, true, false] false :=
-        kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld st pattern bodyQuery template hTypes
-      have hmemParts :
-          (mBool true, outBnd) ∈
-            (parts.foldl
-              (mettaEvalExprPartFoldStep kernelDefControlEnv fuel qvars
-                "let" [pattern, bodyQuery, template] [] false)
-             ([], stArg)).1 := by
-        change
-          (mBool true, outBnd) ∈
-            (mettaEval kernelDefControlEnv (fuel + 1) st []
-              (Metta.Atom.expr
-                [Metta.Atom.sym "let", pattern, bodyQuery, template])).1
-          at hmem
-        simpa [qvars, parts, parts0] using
-          (mettaEval_quoted_eval_quoted_mem_implies_partFold_mem
-            kernelDefControlEnv fuel st stArg "let" pattern bodyQuery template
-            argPairs (mBool true, outBnd)
-            (by simp [mBool, Metta.Atom.isError]) hArg hPolicy
-            (by simp [Metta.Atom.isError]) hmem)
+      let parts := quotedEvalQuotedRows [] [pattern, bodyQuery, template]
+        pattern template argPairs
+      have hmemParts := kernelDefControlEnv_let_true_mem_quotedRowsFold
+        (pattern := pattern) (template := template) hTypes hArg hmem
       have hRootNotTrue :
           ∀ part ∈ parts,
             Metta.Atom.expr (Metta.Atom.sym "let" :: part.1) ≠ mBool true := by
@@ -31449,17 +31330,9 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
           ⟨part, hpartMem, stPart, pairs, stRoot, root, rootBnd,
             stBefore, recBnd, hNoErr, hrootEq, hrootMem, hnotNR,
             hnotSelf, hrecMem⟩
-        rcases List.mem_map.mp hpartMem with ⟨part0, hpart0Mem, hpartEq⟩
-        rcases List.mem_map.mp hpart0Mem with ⟨q, hqMem, hqEq⟩
-        cases hpartEq
-        cases hqEq
-        have hcomplete :=
-          completeQuotedTailArgument_eq_append_of_completed_clean
-            [pattern, bodyQuery, template] template
-            ([pattern, q.1],
-              restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2))
-            hNoErr
-        rw [hcomplete] at hNoErr hrootEq hnotSelf hrecMem
+        obtain ⟨q, hqMem, hpartFull⟩ :=
+          quotedEvalQuotedRows_clean_origin hpartMem hNoErr
+        rw [hpartFull] at hNoErr hrootEq hnotSelf hrecMem
         refine
           ⟨q.1, q.2,
             restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2),
@@ -31476,6 +31349,74 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
         · exact hnotNR
         · simpa [pattern, bodyQuery, template, qvars, mExpr, mSym] using hnotSelf
         · simpa [pattern, bodyQuery, template, qvars, mExpr, mSym] using hrecMem
+
+private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies_left_nf_and_recursive_root_pair_exists
+    (fuel : Nat) (st : St)
+    (hTypes : KernelDefControlEnvTypeWorld st.world)
+    (nxBinder nyBinder : String)
+    (sig : DIndGArtifactSig) (rawLeft rawRight : DIndGArtifactTerm)
+    (outBnd : Metta.Bindings)
+    (hmem :
+      (mBool true, outBnd) ∈
+        (mettaEval kernelDefControlEnv (fuel + 1) st []
+          (convReadoutNamed nxBinder nyBinder sig rawLeft rawRight)).1) :
+    ∃ nx nxBnd partBnd stPart pairs stRoot root rootBnd stBefore recBnd,
+      (nx, nxBnd) ∈
+        (mettaEval kernelDefControlEnv fuel st []
+          (nfQuery sig rawLeft)).1 ∧
+      partBnd =
+        restrictBnd
+          (([mVar nxBinder, nfQuery sig rawLeft,
+              convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
+            Metta.Atom.vars)
+          ((Metta.Bindings.merge [] nxBnd).head?.getD nxBnd) ∧
+      interpretFuel kernelDefControlEnv (fuel + 1) stPart
+          [{ stack := atomToStack
+              (Metta.Atom.expr
+                [ Metta.Atom.sym "eval"
+                , Metta.Atom.expr
+                    (Metta.Atom.sym "let" ::
+                      [ mVar nxBinder
+                      , nx
+                      , Metta.instantiate partBnd
+                          (convReadoutAfterNxNamed nyBinder sig rawRight
+                            (mVar nxBinder)) ]) ]) [],
+             bnd := [] }] [] =
+        (pairs, stRoot) ∧
+      (root, rootBnd) ∈ pairs ∧
+      (root == notReducibleA) = false ∧
+      (root ==
+          Metta.Atom.expr
+            (Metta.Atom.sym "let" ::
+              [ mVar nxBinder
+              , nx
+              , Metta.instantiate partBnd
+                  (convReadoutAfterNxNamed nyBinder sig rawRight
+                    (mVar nxBinder)) ])) = false ∧
+      (mBool true, recBnd) ∈
+        (mettaEval kernelDefControlEnv fuel stBefore
+          (restrictBnd
+            (([mVar nxBinder, nfQuery sig rawLeft,
+                convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
+              Metta.Atom.vars)
+            ((Metta.Bindings.merge partBnd rootBnd).head?.getD rootBnd))
+          root).1 := by
+  obtain ⟨nx, nxBnd, partBnd, stPart, pairs, stRoot, root, rootBnd, stBefore, recBnd,
+      evidence1, evidence2, _, evidence4, evidence5, evidence6, evidence7, evidence8⟩ :=
+    mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies_left_nf_and_recursive_root_pair_exists_with_noerr
+      fuel st hTypes nxBinder nyBinder sig rawLeft rawRight outBnd hmem
+  exact ⟨nx, nxBnd, partBnd, stPart, pairs, stRoot, root, rootBnd, stBefore, recBnd,
+    evidence1, evidence2, evidence4, evidence5, evidence6, evidence7, evidence8⟩
+
+/-- The completed rows required by the state-preservation premise. These
+include the appended form of a stopped row. The actual evaluation uses
+`quotedEvalQuotedRows`, which preserves a changed argument error. -/
+private abbrev appendedQuotedRows (scope : List String) (seed : Metta.Bindings)
+    (pattern template : Metta.Atom) (results : List (Metta.Atom × Metta.Bindings)) :
+    List (List Metta.Atom × Metta.Bindings) :=
+  let partialRows := results.map fun row =>
+    ([pattern, row.1], restrictBnd scope ((Metta.Bindings.merge seed row.2).head?.getD row.2))
+  partialRows.map fun row => (row.1 ++ [Metta.instantiate row.2 template], row.2)
 
 private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies_left_nf_and_recursive_root_pair_exists_with_noerr_state_pred
     (fuel : Nat) (st : St)
@@ -31495,14 +31436,7 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
       let qvars := ([pattern, bodyQuery, template]).flatMap Metta.Atom.vars
       let argPairs :=
         (mettaEval kernelDefControlEnv fuel st [] bodyQuery).1
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([pattern, q.1],
-            restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2)))
-      let parts : List (List Metta.Atom × Metta.Bindings) :=
-        parts0.map
-          (fun part0 =>
-            (part0.1 ++ [Metta.instantiate part0.2 template], part0.2))
+      let parts := appendedQuotedRows qvars [] pattern template argPairs
       ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
         (part : List Metta.Atom × Metta.Bindings),
         part ∈ parts →
@@ -31576,31 +31510,10 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
         argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
           ([pattern, q.1],
             restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2)))
-      let parts : List (List Metta.Atom × Metta.Bindings) :=
-        parts0.map
-          (completeQuotedTailArgument [pattern, bodyQuery, template] template)
-      have hPolicy :
-          RecursionNeutralApplicationPolicy kernelDefControlEnv st.world "let"
-            [pattern, bodyQuery, template] [false, true, false] false :=
-        kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld st pattern bodyQuery template hTypes
-      have hmemParts :
-          (mBool true, outBnd) ∈
-            (parts.foldl
-              (mettaEvalExprPartFoldStep kernelDefControlEnv fuel qvars
-                "let" [pattern, bodyQuery, template] [] false)
-             ([], stArg)).1 := by
-        change
-          (mBool true, outBnd) ∈
-            (mettaEval kernelDefControlEnv (fuel + 1) st []
-              (Metta.Atom.expr
-                [Metta.Atom.sym "let", pattern, bodyQuery, template])).1
-          at hmem
-        simpa [qvars, parts, parts0] using
-          (mettaEval_quoted_eval_quoted_mem_implies_partFold_mem
-            kernelDefControlEnv fuel st stArg "let" pattern bodyQuery template
-            argPairs (mBool true, outBnd)
-            (by simp [mBool, Metta.Atom.isError]) hArg hPolicy
-            (by simp [Metta.Atom.isError]) hmem)
+      let parts := quotedEvalQuotedRows [] [pattern, bodyQuery, template]
+        pattern template argPairs
+      have hmemParts := kernelDefControlEnv_let_true_mem_quotedRowsFold
+        (pattern := pattern) (template := template) hTypes hArg hmem
       have hRootNotTrue :
           ∀ part ∈ parts,
             Metta.Atom.expr (Metta.Atom.sym "let" :: part.1) ≠ mBool true := by
@@ -31642,7 +31555,7 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
               hPartStepState acc0
                 (part0.1 ++ [Metta.instantiate part0.2 template], part0.2)
                 (by
-                  simpa [pattern, bodyQuery, template, qvars, parts0,
+                  simpa [pattern, bodyQuery, template, qvars, appendedQuotedRows, parts0,
                     hArg1] using hpartFull)
                 hP
             simpa [pattern, bodyQuery, template, qvars, hArg1,
@@ -31659,17 +31572,9 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
           ⟨part, hpartMem, stPart, pairs, stRoot, root, rootBnd,
             stBefore, recBnd, hNoErr, hPPart, hrootEq, hrootMem,
             hnotNR, hnotSelf, hrecMem⟩
-        rcases List.mem_map.mp hpartMem with ⟨part0, hpart0Mem, hpartEq⟩
-        rcases List.mem_map.mp hpart0Mem with ⟨q, hqMem, hqEq⟩
-        cases hpartEq
-        cases hqEq
-        have hcomplete :=
-          completeQuotedTailArgument_eq_append_of_completed_clean
-            [pattern, bodyQuery, template] template
-            ([pattern, q.1],
-              restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2))
-            hNoErr
-        rw [hcomplete] at hNoErr hrootEq hnotSelf hrecMem
+        obtain ⟨q, hqMem, hpartFull⟩ :=
+          quotedEvalQuotedRows_clean_origin hpartMem hNoErr
+        rw [hpartFull] at hNoErr hrootEq hnotSelf hrecMem
         refine
           ⟨q.1, q.2,
             restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2),
@@ -31753,14 +31658,7 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
       let qvars := ([pattern, bodyQuery, template]).flatMap Metta.Atom.vars
       let argPairs :=
         (mettaEval kernelDefControlEnv fuel st [] bodyQuery).1
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([pattern, q.1],
-            restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2)))
-      let parts : List (List Metta.Atom × Metta.Bindings) :=
-        parts0.map
-          (fun part0 =>
-            (part0.1 ++ [Metta.instantiate part0.2 template], part0.2))
+      let parts := appendedQuotedRows qvars [] pattern template argPairs
       ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
         (part : List Metta.Atom × Metta.Bindings),
         part ∈ parts →
@@ -31813,119 +31711,12 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
               Metta.Atom.vars)
             ((Metta.Bindings.merge partBnd rootBnd).head?.getD rootBnd))
           root).1 := by
-  let pattern := mVar nxBinder
-  let bodyQuery := nfQuery sig rawLeft
-  let template :=
-    convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)
-  let qvars := ([pattern, bodyQuery, template]).flatMap Metta.Atom.vars
-  cases hArg :
-      mettaEval kernelDefControlEnv fuel st [] bodyQuery with
-  | mk argPairs stArg =>
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([pattern, q.1],
-            restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2)))
-      let parts : List (List Metta.Atom × Metta.Bindings) :=
-        parts0.map
-          (completeQuotedTailArgument [pattern, bodyQuery, template] template)
-      have hPolicy :
-          RecursionNeutralApplicationPolicy kernelDefControlEnv st.world "let"
-            [pattern, bodyQuery, template] [false, true, false] false :=
-        kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld st pattern bodyQuery template hTypes
-      have hmemParts :
-          (mBool true, outBnd) ∈
-            (parts.foldl
-              (mettaEvalExprPartFoldStep kernelDefControlEnv fuel qvars
-                "let" [pattern, bodyQuery, template] [] false)
-             ([], stArg)).1 := by
-        change
-          (mBool true, outBnd) ∈
-            (mettaEval kernelDefControlEnv (fuel + 1) st []
-              (Metta.Atom.expr
-                [Metta.Atom.sym "let", pattern, bodyQuery, template])).1
-          at hmem
-        simpa [qvars, parts, parts0] using
-          (mettaEval_quoted_eval_quoted_mem_implies_partFold_mem
-            kernelDefControlEnv fuel st stArg "let" pattern bodyQuery template
-            argPairs (mBool true, outBnd)
-            (by simp [mBool, Metta.Atom.isError]) hArg hPolicy
-            (by simp [Metta.Atom.isError]) hmem)
-      have hRootNotTrue :
-          ∀ part ∈ parts,
-            Metta.Atom.expr (Metta.Atom.sym "let" :: part.1) ≠ mBool true := by
-        intro part _hpart
-        simp [mBool]
-      have hReturns : false = false := rfl
-      have hArgStateLocal : P stArg := by
-        have hArg2 :
-            (mettaEval kernelDefControlEnv fuel st [] bodyQuery).2 =
-              stArg := by
-          simp [hArg]
-        simpa [bodyQuery, hArg2] using hArgState
-      have hPartStepStateLocal :
-          ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
-            (part : List Metta.Atom × Metta.Bindings),
-            part ∈ parts →
-              P acc0.2 →
-                P (mettaEvalExprPartFoldStep kernelDefControlEnv fuel qvars
-                  "let" [pattern, bodyQuery, template] [] false acc0 part).2 := by
-        intro acc0 part hpart hP
-        have hArg1 :
-            (mettaEval kernelDefControlEnv fuel st [] bodyQuery).1 =
-              argPairs := by
-          simp [hArg]
-        rcases List.mem_map.mp hpart with ⟨part0, hpart0, rfl⟩
-        apply
-          mettaEvalExprPartFoldStep_completeQuotedTail_preserves_state_pred
-            kernelDefControlEnv fuel qvars "let"
-            [pattern, bodyQuery, template] [] false template part0 acc0 P hP
-        have hpartFull :
-            (part0.1 ++ [Metta.instantiate part0.2 template], part0.2) ∈
-              parts0.map (fun row =>
-                (row.1 ++ [Metta.instantiate row.2 template], row.2)) :=
-          List.mem_map.mpr ⟨part0, hpart0, rfl⟩
-        apply hPartStepState acc0
-          (part0.1 ++ [Metta.instantiate part0.2 template], part0.2)
-        · simpa [pattern, bodyQuery, template, qvars, parts0, hArg1] using
-            hpartFull
-        · exact hP
-      rcases
-          mettaEvalExprPartFold_true_pair_implies_acc_or_recursive_bnd_any_local_with_noerr_state_pred
-            kernelDefControlEnv fuel qvars "let"
-            [pattern, bodyQuery, template] [] false parts ([], stArg) outBnd P
-            hArgStateLocal hPartStepStateLocal hRootNotTrue hReturns hmemParts with
-        hinit | hpart
-      · cases hinit
-      · rcases hpart with
-          ⟨part, hpartMem, stPart, pairs, stRoot, root, rootBnd,
-            stBefore, recBnd, hNoErr, hPPart, hrootEq, hrootMem, hnotNR,
-            hnotSelf, hrecMem⟩
-        rcases List.mem_map.mp hpartMem with ⟨part0, hpart0Mem, hpartEq⟩
-        rcases List.mem_map.mp hpart0Mem with ⟨q, hqMem, hqEq⟩
-        cases hpartEq
-        cases hqEq
-        have hcomplete :=
-          completeQuotedTailArgument_eq_append_of_completed_clean
-            [pattern, bodyQuery, template] template
-            ([pattern, q.1],
-              restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2))
-            hNoErr
-        rw [hcomplete] at hrootEq hnotSelf hrecMem
-        refine
-          ⟨q.1, q.2,
-            restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2),
-            stPart, pairs, stRoot, root, rootBnd, stBefore, recBnd,
-            hPPart, ?_, rfl, ?_, ?_, ?_, ?_, ?_⟩
-        · have hArg1 :
-              (mettaEval kernelDefControlEnv fuel st [] bodyQuery).1 =
-                argPairs := by
-            simp [hArg]
-          simpa [bodyQuery, hArg1] using hqMem
-        · simpa [pattern, bodyQuery, template, qvars, mExpr, mSym] using hrootEq
-        · exact hrootMem
-        · exact hnotNR
-        · simpa [pattern, bodyQuery, template, qvars, mExpr, mSym] using hnotSelf
-        · simpa [pattern, bodyQuery, template, qvars, mExpr, mSym] using hrecMem
+  obtain ⟨nx, nxBnd, partBnd, stPart, pairs, stRoot, root, rootBnd, stBefore, recBnd,
+      _, evidence2, evidence3, evidence4, evidence5, evidence6, evidence7, evidence8, evidence9⟩ :=
+    mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies_left_nf_and_recursive_root_pair_exists_with_noerr_state_pred
+      fuel st hTypes nxBinder nyBinder sig rawLeft rawRight outBnd P hArgState hPartStepState hmem
+  exact ⟨nx, nxBnd, partBnd, stPart, pairs, stRoot, root, rootBnd, stBefore, recBnd,
+    evidence2, evidence3, evidence4, evidence5, evidence6, evidence7, evidence8, evidence9⟩
 
 private theorem atom_isError_false_of_beq_nfQuery_true
     (sig : DIndGArtifactSig) (raw : DIndGArtifactTerm) (a : Metta.Atom)
@@ -31999,284 +31790,6 @@ private theorem nfQuery_middle_nonterminal_of_find_none
   · cases hValue : (out == emptyA || out.isError) <;>
       simp [hValue] at hTerminal ⊢
 
-private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies_left_nf_and_recursive_root_pair_exists_state_pred_before
-    (fuel : Nat) (st : St)
-    (hTypes : KernelDefControlEnvTypeWorld st.world)
-    (nxBinder nyBinder : String)
-    (sig : DIndGArtifactSig) (rawLeft rawRight : DIndGArtifactTerm)
-    (outBnd : Metta.Bindings)
-    (P : St → Prop)
-    (hArgState :
-      P (mettaEval kernelDefControlEnv fuel st []
-        (nfQuery sig rawLeft)).2)
-    (hPartStepState :
-      let pattern := mVar nxBinder
-      let bodyQuery := nfQuery sig rawLeft
-      let template :=
-        convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)
-      let qvars := ([pattern, bodyQuery, template]).flatMap Metta.Atom.vars
-      let argPairs :=
-        (mettaEval kernelDefControlEnv fuel st [] bodyQuery).1
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([pattern, q.1],
-            restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2)))
-      let parts : List (List Metta.Atom × Metta.Bindings) :=
-        parts0.map
-          (fun part0 =>
-            (part0.1 ++ [Metta.instantiate part0.2 template], part0.2))
-      ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
-        (part : List Metta.Atom × Metta.Bindings),
-        part ∈ parts →
-          P acc0.2 →
-            P (mettaEvalExprPartFoldStep kernelDefControlEnv fuel qvars
-              "let" [pattern, bodyQuery, template] [] false acc0 part).2)
-    (hRootState :
-      let pattern := mVar nxBinder
-      let bodyQuery := nfQuery sig rawLeft
-      let template :=
-        convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)
-      let qvars := ([pattern, bodyQuery, template]).flatMap Metta.Atom.vars
-      let argPairs :=
-        (mettaEval kernelDefControlEnv fuel st [] bodyQuery).1
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([pattern, q.1],
-            restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2)))
-      let parts : List (List Metta.Atom × Metta.Bindings) :=
-        parts0.map
-          (fun part0 =>
-            (part0.1 ++ [Metta.instantiate part0.2 template], part0.2))
-      ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
-        (part : List Metta.Atom × Metta.Bindings),
-        part ∈ parts →
-          P acc0.2 →
-            P (interpretFuel kernelDefControlEnv (fuel + 1) acc0.2
-              [{ stack := atomToStack (Metta.Atom.expr [Metta.Atom.sym "eval",
-                  Metta.Atom.expr (Metta.Atom.sym "let" :: part.1)]) [],
-                 bnd := [] }] []).2)
-    (hRecState :
-      let pattern := mVar nxBinder
-      let bodyQuery := nfQuery sig rawLeft
-      let template :=
-        convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)
-      let qvars := ([pattern, bodyQuery, template]).flatMap Metta.Atom.vars
-      ∀ (partBnd : Metta.Bindings)
-        (acc0 : List (Metta.Atom × Metta.Bindings) × St)
-        (p : Metta.Atom × Metta.Bindings),
-        P acc0.2 →
-          P (mettaEval kernelDefControlEnv fuel acc0.2
-            (restrictBnd qvars
-              ((Metta.Bindings.merge partBnd p.2).head?.getD p.2))
-            p.1).2)
-    (hmem :
-      (mBool true, outBnd) ∈
-        (mettaEval kernelDefControlEnv (fuel + 1) st []
-          (convReadoutNamed nxBinder nyBinder sig rawLeft rawRight)).1) :
-    ∃ nx nxBnd partBnd stPart pairs stRoot root rootBnd stBefore recBnd,
-      P stPart ∧
-      P stBefore ∧
-      (nx, nxBnd) ∈
-        (mettaEval kernelDefControlEnv fuel st []
-          (nfQuery sig rawLeft)).1 ∧
-      partBnd =
-        restrictBnd
-          (([mVar nxBinder, nfQuery sig rawLeft,
-              convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
-            Metta.Atom.vars)
-          ((Metta.Bindings.merge [] nxBnd).head?.getD nxBnd) ∧
-      interpretFuel kernelDefControlEnv (fuel + 1) stPart
-          [{ stack := atomToStack
-              (Metta.Atom.expr
-                [ Metta.Atom.sym "eval"
-                , Metta.Atom.expr
-                    (Metta.Atom.sym "let" ::
-                      [ mVar nxBinder
-                      , nx
-                      , Metta.instantiate partBnd
-                          (convReadoutAfterNxNamed nyBinder sig rawRight
-                            (mVar nxBinder)) ]) ]) [],
-             bnd := [] }] [] =
-        (pairs, stRoot) ∧
-      (root, rootBnd) ∈ pairs ∧
-      (root == notReducibleA) = false ∧
-      (root ==
-          Metta.Atom.expr
-            (Metta.Atom.sym "let" ::
-              [ mVar nxBinder
-              , nx
-              , Metta.instantiate partBnd
-                  (convReadoutAfterNxNamed nyBinder sig rawRight
-                    (mVar nxBinder)) ])) = false ∧
-      (mBool true, recBnd) ∈
-        (mettaEval kernelDefControlEnv fuel stBefore
-          (restrictBnd
-            (([mVar nxBinder, nfQuery sig rawLeft,
-                convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
-              Metta.Atom.vars)
-            ((Metta.Bindings.merge partBnd rootBnd).head?.getD rootBnd))
-          root).1 := by
-  let pattern := mVar nxBinder
-  let bodyQuery := nfQuery sig rawLeft
-  let template :=
-    convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)
-  let qvars := ([pattern, bodyQuery, template]).flatMap Metta.Atom.vars
-  cases hArg :
-      mettaEval kernelDefControlEnv fuel st [] bodyQuery with
-  | mk argPairs stArg =>
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([pattern, q.1],
-            restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2)))
-      let parts : List (List Metta.Atom × Metta.Bindings) :=
-        parts0.map
-          (completeQuotedTailArgument [pattern, bodyQuery, template] template)
-      have hPolicy :
-          RecursionNeutralApplicationPolicy kernelDefControlEnv st.world "let"
-            [pattern, bodyQuery, template] [false, true, false] false :=
-        kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld st pattern bodyQuery template hTypes
-      have hmemParts :
-          (mBool true, outBnd) ∈
-            (parts.foldl
-              (mettaEvalExprPartFoldStep kernelDefControlEnv fuel qvars
-                "let" [pattern, bodyQuery, template] [] false)
-             ([], stArg)).1 := by
-        change
-          (mBool true, outBnd) ∈
-            (mettaEval kernelDefControlEnv (fuel + 1) st []
-              (Metta.Atom.expr
-                [Metta.Atom.sym "let", pattern, bodyQuery, template])).1
-          at hmem
-        simpa [qvars, parts, parts0] using
-          (mettaEval_quoted_eval_quoted_mem_implies_partFold_mem
-            kernelDefControlEnv fuel st stArg "let" pattern bodyQuery template
-            argPairs (mBool true, outBnd)
-            (by simp [mBool, Metta.Atom.isError]) hArg hPolicy
-            (by simp [Metta.Atom.isError]) hmem)
-      have hRootNotTrue :
-          ∀ part ∈ parts,
-            Metta.Atom.expr (Metta.Atom.sym "let" :: part.1) ≠ mBool true := by
-        intro part _hpart
-        simp [mBool]
-      have hReturns : false = false := rfl
-      have hArgStateLocal : P stArg := by
-        have hArg2 :
-            (mettaEval kernelDefControlEnv fuel st [] bodyQuery).2 =
-              stArg := by
-          simp [hArg]
-        simpa [bodyQuery, hArg2] using hArgState
-      have hPartStepStateLocal :
-          ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
-            (part : List Metta.Atom × Metta.Bindings),
-            part ∈ parts →
-              P acc0.2 →
-                P (mettaEvalExprPartFoldStep kernelDefControlEnv fuel qvars
-                  "let" [pattern, bodyQuery, template] [] false acc0 part).2 := by
-        intro acc0 part hpart hP
-        have hArg1 :
-            (mettaEval kernelDefControlEnv fuel st [] bodyQuery).1 =
-              argPairs := by
-          simp [hArg]
-        rcases List.mem_map.mp hpart with ⟨part0, hpart0, rfl⟩
-        apply
-          mettaEvalExprPartFoldStep_completeQuotedTail_preserves_state_pred
-            kernelDefControlEnv fuel qvars "let"
-            [pattern, bodyQuery, template] [] false template part0 acc0 P hP
-        have hpartFull :
-            (part0.1 ++ [Metta.instantiate part0.2 template], part0.2) ∈
-              parts0.map (fun row =>
-                (row.1 ++ [Metta.instantiate row.2 template], row.2)) :=
-          List.mem_map.mpr ⟨part0, hpart0, rfl⟩
-        apply hPartStepState acc0
-          (part0.1 ++ [Metta.instantiate part0.2 template], part0.2)
-        · simpa [pattern, bodyQuery, template, qvars, parts0, hArg1] using
-            hpartFull
-        · exact hP
-      have hRootStateLocal :
-          ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
-            (part : List Metta.Atom × Metta.Bindings),
-            part ∈ parts →
-              (part.1.zip [pattern, bodyQuery, template]).find?
-                  (fun ho => (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2) = none →
-                P acc0.2 →
-                  P (interpretFuel kernelDefControlEnv (fuel + 1) acc0.2
-                    [{ stack := atomToStack (Metta.Atom.expr [Metta.Atom.sym "eval",
-                        Metta.Atom.expr (Metta.Atom.sym "let" :: part.1)]) [],
-                       bnd := [] }] []).2 := by
-        intro acc0 part hpart hNoErr hP
-        have hArg1 :
-            (mettaEval kernelDefControlEnv fuel st [] bodyQuery).1 =
-              argPairs := by
-          simp [hArg]
-        rcases List.mem_map.mp hpart with ⟨part0, hpart0, rfl⟩
-        have hcomplete :=
-          completeQuotedTailArgument_eq_append_of_completed_clean
-            [pattern, bodyQuery, template] template part0 hNoErr
-        have hpartFull :
-            (part0.1 ++ [Metta.instantiate part0.2 template], part0.2) ∈
-              parts0.map (fun row =>
-                (row.1 ++ [Metta.instantiate row.2 template], row.2)) :=
-          List.mem_map.mpr ⟨part0, hpart0, rfl⟩
-        have hroot :=
-          hRootState acc0
-            (part0.1 ++ [Metta.instantiate part0.2 template], part0.2)
-            (by
-              simpa [pattern, bodyQuery, template, qvars, parts0,
-                hArg1] using hpartFull)
-            hP
-        simpa [pattern, bodyQuery, template, qvars, hArg1, hcomplete] using
-          hroot
-      have hRecStateLocal :
-          ∀ (partBnd : Metta.Bindings)
-            (acc0 : List (Metta.Atom × Metta.Bindings) × St)
-            (p : Metta.Atom × Metta.Bindings),
-            P acc0.2 →
-              P (mettaEval kernelDefControlEnv fuel acc0.2
-                (restrictBnd qvars
-                  ((Metta.Bindings.merge partBnd p.2).head?.getD p.2))
-                p.1).2 := by
-        intro partBnd acc0 p hP
-        have hrec := hRecState partBnd acc0 p hP
-        simpa [pattern, bodyQuery, template, qvars] using hrec
-      rcases
-          mettaEvalExprPartFold_true_pair_implies_acc_or_recursive_bnd_any_local_with_noerr_state_pred_before
-            kernelDefControlEnv fuel qvars "let"
-            [pattern, bodyQuery, template] [] false parts ([], stArg) outBnd P
-            hArgStateLocal hPartStepStateLocal hRootStateLocal hRecStateLocal
-            hRootNotTrue hReturns hmemParts with
-        hinit | hpart
-      · cases hinit
-      · rcases hpart with
-          ⟨part, hpartMem, stPart, pairs, stRoot, root, rootBnd,
-            stBefore, recBnd, hNoErr, hPPart, hPBefore, hrootEq, hrootMem,
-            hnotNR, hnotSelf, hrecMem⟩
-        rcases List.mem_map.mp hpartMem with ⟨part0, hpart0Mem, hpartEq⟩
-        rcases List.mem_map.mp hpart0Mem with ⟨q, hqMem, hqEq⟩
-        cases hpartEq
-        cases hqEq
-        have hcomplete :=
-          completeQuotedTailArgument_eq_append_of_completed_clean
-            [pattern, bodyQuery, template] template
-            ([pattern, q.1],
-              restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2))
-            hNoErr
-        rw [hcomplete] at hrootEq hnotSelf hrecMem
-        refine
-          ⟨q.1, q.2,
-            restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2),
-            stPart, pairs, stRoot, root, rootBnd, stBefore, recBnd,
-            hPPart, hPBefore, ?_, rfl, ?_, ?_, ?_, ?_, ?_⟩
-        · have hArg1 :
-              (mettaEval kernelDefControlEnv fuel st [] bodyQuery).1 =
-                argPairs := by
-            simp [hArg]
-          simpa [bodyQuery, hArg1] using hqMem
-        · simpa [pattern, bodyQuery, template, qvars, mExpr, mSym] using hrootEq
-        · exact hrootMem
-        · exact hnotNR
-        · simpa [pattern, bodyQuery, template, qvars, mExpr, mSym] using hnotSelf
-        · simpa [pattern, bodyQuery, template, qvars, mExpr, mSym] using hrecMem
-
 private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies_left_nf_and_recursive_root_pair_exists_with_noerr_state_pred_before
     (fuel : Nat) (st : St)
     (hTypes : KernelDefControlEnvTypeWorld st.world)
@@ -32295,14 +31808,7 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
       let qvars := ([pattern, bodyQuery, template]).flatMap Metta.Atom.vars
       let argPairs :=
         (mettaEval kernelDefControlEnv fuel st [] bodyQuery).1
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([pattern, q.1],
-            restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2)))
-      let parts : List (List Metta.Atom × Metta.Bindings) :=
-        parts0.map
-          (fun part0 =>
-            (part0.1 ++ [Metta.instantiate part0.2 template], part0.2))
+      let parts := appendedQuotedRows qvars [] pattern template argPairs
       ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
         (part : List Metta.Atom × Metta.Bindings),
         part ∈ parts →
@@ -32317,14 +31823,7 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
       let qvars := ([pattern, bodyQuery, template]).flatMap Metta.Atom.vars
       let argPairs :=
         (mettaEval kernelDefControlEnv fuel st [] bodyQuery).1
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([pattern, q.1],
-            restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2)))
-      let parts : List (List Metta.Atom × Metta.Bindings) :=
-        parts0.map
-          (fun part0 =>
-            (part0.1 ++ [Metta.instantiate part0.2 template], part0.2))
+      let parts := appendedQuotedRows qvars [] pattern template argPairs
       ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
         (part : List Metta.Atom × Metta.Bindings),
         part ∈ parts →
@@ -32415,31 +31914,10 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
         argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
           ([pattern, q.1],
             restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2)))
-      let parts : List (List Metta.Atom × Metta.Bindings) :=
-        parts0.map
-          (completeQuotedTailArgument [pattern, bodyQuery, template] template)
-      have hPolicy :
-          RecursionNeutralApplicationPolicy kernelDefControlEnv st.world "let"
-            [pattern, bodyQuery, template] [false, true, false] false :=
-        kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld st pattern bodyQuery template hTypes
-      have hmemParts :
-          (mBool true, outBnd) ∈
-            (parts.foldl
-              (mettaEvalExprPartFoldStep kernelDefControlEnv fuel qvars
-                "let" [pattern, bodyQuery, template] [] false)
-             ([], stArg)).1 := by
-        change
-          (mBool true, outBnd) ∈
-            (mettaEval kernelDefControlEnv (fuel + 1) st []
-              (Metta.Atom.expr
-                [Metta.Atom.sym "let", pattern, bodyQuery, template])).1
-          at hmem
-        simpa [qvars, parts, parts0] using
-          (mettaEval_quoted_eval_quoted_mem_implies_partFold_mem
-            kernelDefControlEnv fuel st stArg "let" pattern bodyQuery template
-            argPairs (mBool true, outBnd)
-            (by simp [mBool, Metta.Atom.isError]) hArg hPolicy
-            (by simp [Metta.Atom.isError]) hmem)
+      let parts := quotedEvalQuotedRows [] [pattern, bodyQuery, template]
+        pattern template argPairs
+      have hmemParts := kernelDefControlEnv_let_true_mem_quotedRowsFold
+        (pattern := pattern) (template := template) hTypes hArg hmem
       have hRootNotTrue :
           ∀ part ∈ parts,
             Metta.Atom.expr (Metta.Atom.sym "let" :: part.1) ≠ mBool true := by
@@ -32476,7 +31954,7 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
           List.mem_map.mpr ⟨part0, hpart0, rfl⟩
         apply hPartStepState acc0
           (part0.1 ++ [Metta.instantiate part0.2 template], part0.2)
-        · simpa [pattern, bodyQuery, template, qvars, parts0, hArg1] using
+        · simpa [pattern, bodyQuery, template, qvars, appendedQuotedRows, parts0, hArg1] using
             hpartFull
         · exact hP
       have hRootStateLocal :
@@ -32508,7 +31986,7 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
           hRootState acc0
             (part0.1 ++ [Metta.instantiate part0.2 template], part0.2)
             (by
-              simpa [pattern, bodyQuery, template, qvars, parts0,
+              simpa [pattern, bodyQuery, template, qvars, appendedQuotedRows, parts0,
                 hArg1] using hpartFull)
             hP
         simpa [pattern, bodyQuery, template, qvars, hArg1, hcomplete] using
@@ -32537,17 +32015,9 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
           ⟨part, hpartMem, stPart, pairs, stRoot, root, rootBnd,
             stBefore, recBnd, hNoErr, hPPart, hPBefore, hrootEq, hrootMem,
             hnotNR, hnotSelf, hrecMem⟩
-        rcases List.mem_map.mp hpartMem with ⟨part0, hpart0Mem, hpartEq⟩
-        rcases List.mem_map.mp hpart0Mem with ⟨q, hqMem, hqEq⟩
-        cases hpartEq
-        cases hqEq
-        have hcomplete :=
-          completeQuotedTailArgument_eq_append_of_completed_clean
-            [pattern, bodyQuery, template] template
-            ([pattern, q.1],
-              restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2))
-            hNoErr
-        rw [hcomplete] at hNoErr hrootEq hnotSelf hrecMem
+        obtain ⟨q, hqMem, hpartFull⟩ :=
+          quotedEvalQuotedRows_clean_origin hpartMem hNoErr
+        rw [hpartFull] at hNoErr hrootEq hnotSelf hrecMem
         refine
           ⟨q.1, q.2,
             restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2),
@@ -32565,6 +32035,116 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
         · simpa [pattern, bodyQuery, template, qvars, mExpr, mSym] using hnotSelf
         · simpa [pattern, bodyQuery, template, qvars, mExpr, mSym] using hrecMem
 
+private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies_left_nf_and_recursive_root_pair_exists_state_pred_before
+    (fuel : Nat) (st : St)
+    (hTypes : KernelDefControlEnvTypeWorld st.world)
+    (nxBinder nyBinder : String)
+    (sig : DIndGArtifactSig) (rawLeft rawRight : DIndGArtifactTerm)
+    (outBnd : Metta.Bindings)
+    (P : St → Prop)
+    (hArgState :
+      P (mettaEval kernelDefControlEnv fuel st []
+        (nfQuery sig rawLeft)).2)
+    (hPartStepState :
+      let pattern := mVar nxBinder
+      let bodyQuery := nfQuery sig rawLeft
+      let template :=
+        convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)
+      let qvars := ([pattern, bodyQuery, template]).flatMap Metta.Atom.vars
+      let argPairs :=
+        (mettaEval kernelDefControlEnv fuel st [] bodyQuery).1
+      let parts := appendedQuotedRows qvars [] pattern template argPairs
+      ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
+        (part : List Metta.Atom × Metta.Bindings),
+        part ∈ parts →
+          P acc0.2 →
+            P (mettaEvalExprPartFoldStep kernelDefControlEnv fuel qvars
+              "let" [pattern, bodyQuery, template] [] false acc0 part).2)
+    (hRootState :
+      let pattern := mVar nxBinder
+      let bodyQuery := nfQuery sig rawLeft
+      let template :=
+        convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)
+      let qvars := ([pattern, bodyQuery, template]).flatMap Metta.Atom.vars
+      let argPairs :=
+        (mettaEval kernelDefControlEnv fuel st [] bodyQuery).1
+      let parts := appendedQuotedRows qvars [] pattern template argPairs
+      ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
+        (part : List Metta.Atom × Metta.Bindings),
+        part ∈ parts →
+          P acc0.2 →
+            P (interpretFuel kernelDefControlEnv (fuel + 1) acc0.2
+              [{ stack := atomToStack (Metta.Atom.expr [Metta.Atom.sym "eval",
+                  Metta.Atom.expr (Metta.Atom.sym "let" :: part.1)]) [],
+                 bnd := [] }] []).2)
+    (hRecState :
+      let pattern := mVar nxBinder
+      let bodyQuery := nfQuery sig rawLeft
+      let template :=
+        convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)
+      let qvars := ([pattern, bodyQuery, template]).flatMap Metta.Atom.vars
+      ∀ (partBnd : Metta.Bindings)
+        (acc0 : List (Metta.Atom × Metta.Bindings) × St)
+        (p : Metta.Atom × Metta.Bindings),
+        P acc0.2 →
+          P (mettaEval kernelDefControlEnv fuel acc0.2
+            (restrictBnd qvars
+              ((Metta.Bindings.merge partBnd p.2).head?.getD p.2))
+            p.1).2)
+    (hmem :
+      (mBool true, outBnd) ∈
+        (mettaEval kernelDefControlEnv (fuel + 1) st []
+          (convReadoutNamed nxBinder nyBinder sig rawLeft rawRight)).1) :
+    ∃ nx nxBnd partBnd stPart pairs stRoot root rootBnd stBefore recBnd,
+      P stPart ∧
+      P stBefore ∧
+      (nx, nxBnd) ∈
+        (mettaEval kernelDefControlEnv fuel st []
+          (nfQuery sig rawLeft)).1 ∧
+      partBnd =
+        restrictBnd
+          (([mVar nxBinder, nfQuery sig rawLeft,
+              convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
+            Metta.Atom.vars)
+          ((Metta.Bindings.merge [] nxBnd).head?.getD nxBnd) ∧
+      interpretFuel kernelDefControlEnv (fuel + 1) stPart
+          [{ stack := atomToStack
+              (Metta.Atom.expr
+                [ Metta.Atom.sym "eval"
+                , Metta.Atom.expr
+                    (Metta.Atom.sym "let" ::
+                      [ mVar nxBinder
+                      , nx
+                      , Metta.instantiate partBnd
+                          (convReadoutAfterNxNamed nyBinder sig rawRight
+                            (mVar nxBinder)) ]) ]) [],
+             bnd := [] }] [] =
+        (pairs, stRoot) ∧
+      (root, rootBnd) ∈ pairs ∧
+      (root == notReducibleA) = false ∧
+      (root ==
+          Metta.Atom.expr
+            (Metta.Atom.sym "let" ::
+              [ mVar nxBinder
+              , nx
+              , Metta.instantiate partBnd
+                  (convReadoutAfterNxNamed nyBinder sig rawRight
+                    (mVar nxBinder)) ])) = false ∧
+      (mBool true, recBnd) ∈
+        (mettaEval kernelDefControlEnv fuel stBefore
+          (restrictBnd
+            (([mVar nxBinder, nfQuery sig rawLeft,
+                convReadoutAfterNxNamed nyBinder sig rawRight (mVar nxBinder)]).flatMap
+              Metta.Atom.vars)
+            ((Metta.Bindings.merge partBnd rootBnd).head?.getD rootBnd))
+          root).1 := by
+  obtain ⟨nx, nxBnd, partBnd, stPart, pairs, stRoot, root, rootBnd, stBefore, recBnd,
+      _, evidence2, evidence3, evidence4, evidence5, evidence6, evidence7, evidence8, evidence9, evidence10⟩ :=
+    mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies_left_nf_and_recursive_root_pair_exists_with_noerr_state_pred_before
+      fuel st hTypes nxBinder nyBinder sig rawLeft rawRight outBnd P hArgState hPartStepState hRootState hRecState hmem
+  exact ⟨nx, nxBnd, partBnd, stPart, pairs, stRoot, root, rootBnd, stBefore, recBnd,
+    evidence2, evidence3, evidence4, evidence5, evidence6, evidence7, evidence8, evidence9, evidence10⟩
+
 private theorem mettaEval_kernelDefControlEnv_let_true_pair_implies_eval_arg_pair_exists
     (fuel : Nat) (st : St)
     (hTypes : KernelDefControlEnvTypeWorld st.world)
@@ -32581,35 +32161,10 @@ private theorem mettaEval_kernelDefControlEnv_let_true_pair_implies_eval_arg_pai
   cases hArg :
       mettaEval kernelDefControlEnv fuel st [] bodyQuery with
   | mk argPairs stArg =>
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([pattern, q.1],
-            restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2)))
-      let parts : List (List Metta.Atom × Metta.Bindings) :=
-        parts0.map
-          (completeQuotedTailArgument [pattern, bodyQuery, template] template)
-      have hPolicy :
-          RecursionNeutralApplicationPolicy kernelDefControlEnv st.world "let"
-            [pattern, bodyQuery, template] [false, true, false] false :=
-        kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld st pattern bodyQuery template hTypes
-      have hmemParts :
-          (mBool true, outBnd) ∈
-            (parts.foldl
-              (mettaEvalExprPartFoldStep kernelDefControlEnv fuel qvars
-                "let" [pattern, bodyQuery, template] [] false)
-              ([], stArg)).1 := by
-        change
-          (mBool true, outBnd) ∈
-            (mettaEval kernelDefControlEnv (fuel + 1) st []
-              (Metta.Atom.expr
-                [Metta.Atom.sym "let", pattern, bodyQuery, template])).1
-          at hmem
-        simpa [qvars, parts, parts0] using
-          (mettaEval_quoted_eval_quoted_mem_implies_partFold_mem
-            kernelDefControlEnv fuel st stArg "let" pattern bodyQuery template
-            argPairs (mBool true, outBnd)
-            (by simp [mBool, Metta.Atom.isError]) hArg hPolicy
-            (by simp [Metta.Atom.isError]) hmem)
+      let parts := quotedEvalQuotedRows [] [pattern, bodyQuery, template]
+        pattern template argPairs
+      have hmemParts := kernelDefControlEnv_let_true_mem_quotedRowsFold
+        (pattern := pattern) (template := template) hTypes hArg hmem
       have hRootNotTrue :
           ∀ part ∈ parts,
             Metta.Atom.expr (Metta.Atom.sym "let" :: part.1) ≠ mBool true := by
@@ -32627,8 +32182,7 @@ private theorem mettaEval_kernelDefControlEnv_let_true_pair_implies_eval_arg_pai
           ⟨part, hpartMem, _stPart, _pairs, _stRoot, _root, _rootBnd,
             _stBefore, _recBnd, _hNoErr, _hrootEq, _hrootMem, _hnotNR,
             _hnotSelf, _hrecMem⟩
-        rcases List.mem_map.mp hpartMem with ⟨part0, hpart0Mem, _hpartEq⟩
-        rcases List.mem_map.mp hpart0Mem with ⟨q, hqMem, _hqEq⟩
+        obtain ⟨q, hqMem, _⟩ := quotedEvalQuotedRows_mem_origin hpartMem
         exact ⟨q.1, q.2, by
           have hArg1 :
               (mettaEval kernelDefControlEnv fuel st [] bodyQuery).1 =
@@ -33125,13 +32679,7 @@ private theorem mettaEval_kernelDefControlEnv_let_true_pair_implies_arg_and_recu
         let sourceArgs := [pattern, bodyQuery, template]
         let patternOut := Metta.instantiate seed pattern
         let qvars := expectedApplicationRetentionScope seed sourceArgs
-        let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-          argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-            ([patternOut, q.1],
-              restrictBnd qvars
-                ((Metta.Bindings.merge seed q.2).head?.getD q.2)))
-        let parts := parts0.map
-          (completeQuotedTailArgument sourceArgs template)
+        let parts := quotedEvalQuotedRows seed sourceArgs patternOut template argPairs
         ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
           (part : List Metta.Atom × Metta.Bindings),
           part ∈ parts →
@@ -33143,14 +32691,7 @@ private theorem mettaEval_kernelDefControlEnv_let_true_pair_implies_arg_and_recu
         (argPairs : List (Metta.Atom × Metta.Bindings)),
         let sourceArgs := [pattern, bodyQuery, template]
         let patternOut := Metta.instantiate seed pattern
-        let qvars := expectedApplicationRetentionScope seed sourceArgs
-        let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-          argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-            ([patternOut, q.1],
-              restrictBnd qvars
-                ((Metta.Bindings.merge seed q.2).head?.getD q.2)))
-        let parts := parts0.map
-          (completeQuotedTailArgument sourceArgs template)
+        let parts := quotedEvalQuotedRows seed sourceArgs patternOut template argPairs
         ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
           (part : List Metta.Atom × Metta.Bindings),
           part ∈ parts →
@@ -33260,7 +32801,7 @@ private theorem mettaEval_kernelDefControlEnv_let_true_pair_implies_arg_and_recu
           P acc0.2 →
             P (mettaEvalExprPartFoldStep kernelDefControlEnv fuel qvars
               "let" sourceArgs seed false acc0 part).2 := by
-    simpa [sourceArgs, patternOut, qvars, parts0, parts] using
+    simpa [sourceArgs, patternOut, qvars, parts0, parts, quotedEvalQuotedRows] using
       hPartStepState seed argPairs
   have hRootStateLocal :
       ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
@@ -33580,14 +33121,8 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutAfterNxNamed_true_pair_
             convReadoutAfterNxNy nx (mVar nyBinder)]
         let patternOut := Metta.instantiate seed (mVar nyBinder)
         let qvars := expectedApplicationRetentionScope seed sourceArgs
-        let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-          argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-            ([patternOut, q.1],
-              restrictBnd qvars
-                ((Metta.Bindings.merge seed q.2).head?.getD q.2)))
-        let parts := parts0.map
-          (completeQuotedTailArgument sourceArgs
-            (convReadoutAfterNxNy nx (mVar nyBinder)))
+        let parts := quotedEvalQuotedRows seed sourceArgs patternOut
+          (convReadoutAfterNxNy nx (mVar nyBinder)) argPairs
         ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
           (part : List Metta.Atom × Metta.Bindings),
           part ∈ parts →
@@ -33601,15 +33136,8 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutAfterNxNamed_true_pair_
           [mVar nyBinder, nfQuery sig rawRight,
             convReadoutAfterNxNy nx (mVar nyBinder)]
         let patternOut := Metta.instantiate seed (mVar nyBinder)
-        let qvars := expectedApplicationRetentionScope seed sourceArgs
-        let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-          argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-            ([patternOut, q.1],
-              restrictBnd qvars
-                ((Metta.Bindings.merge seed q.2).head?.getD q.2)))
-        let parts := parts0.map
-          (completeQuotedTailArgument sourceArgs
-            (convReadoutAfterNxNy nx (mVar nyBinder)))
+        let parts := quotedEvalQuotedRows seed sourceArgs patternOut
+          (convReadoutAfterNxNy nx (mVar nyBinder)) argPairs
         ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
           (part : List Metta.Atom × Metta.Bindings),
           part ∈ parts →
@@ -34397,14 +33925,8 @@ private theorem mettaEval_kernelDefControlEnv_embedded_unify_success_true_pair_i
           convReadoutAfterNxNy nx (mVar nyBinder)]
       let patternOut := Metta.instantiate seed (mVar nyBinder)
       let qvars := expectedApplicationRetentionScope seed sourceArgs
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([patternOut, q.1],
-            restrictBnd qvars
-              ((Metta.Bindings.merge seed q.2).head?.getD q.2)))
-      let parts := parts0.map
-        (completeQuotedTailArgument sourceArgs
-          (convReadoutAfterNxNy nx (mVar nyBinder)))
+      let parts := quotedEvalQuotedRows seed sourceArgs patternOut
+        (convReadoutAfterNxNy nx (mVar nyBinder)) argPairs
       ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
         (part : List Metta.Atom × Metta.Bindings),
         part ∈ parts →
@@ -34418,15 +33940,8 @@ private theorem mettaEval_kernelDefControlEnv_embedded_unify_success_true_pair_i
         [mVar nyBinder, nfQuery sig rawRight,
           convReadoutAfterNxNy nx (mVar nyBinder)]
       let patternOut := Metta.instantiate seed (mVar nyBinder)
-      let qvars := expectedApplicationRetentionScope seed sourceArgs
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([patternOut, q.1],
-            restrictBnd qvars
-              ((Metta.Bindings.merge seed q.2).head?.getD q.2)))
-      let parts := parts0.map
-        (completeQuotedTailArgument sourceArgs
-          (convReadoutAfterNxNy nx (mVar nyBinder)))
+      let parts := quotedEvalQuotedRows seed sourceArgs patternOut
+        (convReadoutAfterNxNy nx (mVar nyBinder)) argPairs
       ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
         (part : List Metta.Atom × Metta.Bindings),
         part ∈ parts →
@@ -34997,14 +34512,8 @@ private theorem mettaEval_kernelDefControlEnv_recursive_unify_var_success_true_p
           convReadoutAfterNxNy nx (mVar nyBinder)]
       let patternOut := Metta.instantiate seed (mVar nyBinder)
       let qvars := expectedApplicationRetentionScope seed sourceArgs
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([patternOut, q.1],
-            restrictBnd qvars
-              ((Metta.Bindings.merge seed q.2).head?.getD q.2)))
-      let parts := parts0.map
-        (completeQuotedTailArgument sourceArgs
-          (convReadoutAfterNxNy nx (mVar nyBinder)))
+      let parts := quotedEvalQuotedRows seed sourceArgs patternOut
+        (convReadoutAfterNxNy nx (mVar nyBinder)) argPairs
       ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
         (part : List Metta.Atom × Metta.Bindings),
         part ∈ parts →
@@ -35018,15 +34527,8 @@ private theorem mettaEval_kernelDefControlEnv_recursive_unify_var_success_true_p
         [mVar nyBinder, nfQuery sig rawRight,
           convReadoutAfterNxNy nx (mVar nyBinder)]
       let patternOut := Metta.instantiate seed (mVar nyBinder)
-      let qvars := expectedApplicationRetentionScope seed sourceArgs
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([patternOut, q.1],
-            restrictBnd qvars
-              ((Metta.Bindings.merge seed q.2).head?.getD q.2)))
-      let parts := parts0.map
-        (completeQuotedTailArgument sourceArgs
-          (convReadoutAfterNxNy nx (mVar nyBinder)))
+      let parts := quotedEvalQuotedRows seed sourceArgs patternOut
+        (convReadoutAfterNxNy nx (mVar nyBinder)) argPairs
       ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
         (part : List Metta.Atom × Metta.Bindings),
         part ∈ parts →
@@ -38321,20 +37823,6 @@ theorem interpretFuel_kernelDefControlEnv_nf_def_root_eq
   let st' : St :=
     { counter := st.counter + nfDefCandidatePreWithIndGZeroIota.length + 1,
       world := st.world }
-  have hstep :
-      interpretStack1 kernelDefControlEnv fuel st (evalItemNil target) =
-        ([evalResult [] root m], st') := by
-    change interpretStack1 kernelDefControlEnv fuel st
-        { stack := { atom := Metta.Atom.expr [Metta.Atom.sym "eval", target] } :: [],
-          bnd := [] } =
-      ([evalResult [] root m], st')
-    rw [interpretStack1_eval_queryOp_of_instantiated_noReduce
-      kernelDefControlEnv fuel st [] target [] "nf" [sigAtom sig, termAtom (.defn name)]]
-    · simpa [target, root, m, f, coreB, counter, st', nfQuery, mExpr, mSym] using
-        queryOp_kernelDefControlEnv_nf_def_eq st sig name hStatic hImports
-    · simp [target, nfQuery, mExpr, mSym, Metta.instantiate_nil]
-    · exact kernelDefControlEnv_callGrounded_nf st sig (.defn name)
-    · simp [isEmbeddedOp]
   have hclosedB : ClosedValueBindings coreB := by
     exact ClosedValueBindings.val (declNameAtom_vars_nil name)
       (ClosedValueBindings.val (sigAtom_vars_nil sig) ClosedValueBindings.nil)
@@ -38353,15 +37841,9 @@ theorem interpretFuel_kernelDefControlEnv_nf_def_root_eq
       isFunctionResult, mExpr, mSym, mVar]
   have heval : evalResult [] root m = finItem [] root m :=
     evalResult_nil_eq_finItem_of_not_function (a := root) (b := m) hnotFunction
-  have hfinal : isFinal (evalResult [] root m) = true := by
-    simp [heval, finItem, isFinal]
   have hrootStable : Metta.instantiate m root = root := by
     simpa [root] using instantiate_closed_value_bindings_idempotent hclosedM
       (freshenRule counter nfDefRuleLhs nfDefRuleRhs).2
-  have hpair : finalPair (evalResult [] root m) = (root, m) := by
-    rw [heval]
-    change (Metta.instantiate m root, m) = (root, m)
-    simp [hrootStable]
   have hnotEmpty : (root != emptyA) = true := by
     change (Metta.instantiate m
       (freshenRule counter nfDefRuleLhs nfDefRuleRhs).2 != emptyA) = true
@@ -38373,8 +37855,14 @@ theorem interpretFuel_kernelDefControlEnv_nf_def_root_eq
       Metta.Subst.apply, Metta.Subst.lookup,
       Mettapedia.Languages.MeTTa.HE.CanonAbsorbsFreshening.renBy,
       mExpr, mSym, mVar]
-  rw [interpretFuel, hstep]
-  simp [interpretFuel, hfinal, hpair, hnotEmpty, root, m, f, coreB, counter, st']
+  refine interpretFuel_eval_query_single_readout kernelDefControlEnv fuel st
+    st' target [] "nf"
+    [sigAtom sig, termAtom (.defn name)] root m root ?_ ?_ ?_ ?_ heval hrootStable hnotEmpty
+  · simp [target, nfQuery, mExpr, mSym, Metta.instantiate_nil]
+  · exact kernelDefControlEnv_callGrounded_nf st sig (.defn name)
+  · simp [isEmbeddedOp]
+  · simpa [target, root, m, f, coreB, counter, st', nfQuery, mExpr, mSym] using
+      queryOp_kernelDefControlEnv_nf_def_eq st sig name hStatic hImports
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem queryOp_kernelDefControlEnv_primary_def_body_of_eq
@@ -39570,37 +39058,22 @@ theorem interpretFuel_kernelDefControlEnv_nf_indG_zero_iota_root_eq
   let st' : St :=
     { counter := st.counter + nfDefCandidatePreWithIndGZeroIota.length + 1,
       world := st.world }
-  have hstep :
-      interpretStack1 kernelDefControlEnv fuel st (evalItemNil target) =
-        ([evalResult [] root rootBnd], st') := by
-    change interpretStack1 kernelDefControlEnv fuel st
-        { stack := { atom := Metta.Atom.expr [Metta.Atom.sym "eval", target] } :: [],
-          bnd := [] } =
-      ([evalResult [] root rootBnd], st')
-    rw [interpretStack1_eval_queryOp_of_instantiated_noReduce
-      kernelDefControlEnv fuel st [] target [] "nf"
-        [sigAtom sig, termAtom cicStage3IndGZeroRawRuntime]]
-    · simpa [target, root, rootBnd, st', nfQuery, mExpr, mSym] using
-        queryOp_kernelDefControlEnv_nf_indG_zero_iota_eq st sig hStatic hImports
-    · simp [target, nfQuery, mExpr, mSym, Metta.instantiate_nil]
-    · exact kernelDefControlEnv_callGrounded_nf st sig cicStage3IndGZeroRawRuntime
-    · simp [isEmbeddedOp]
   have heval : evalResult [] root rootBnd = finItem [] root rootBnd := by
     simp [root, nfIndGZeroIotaReadout, termAtom, declNameAtom, evalResult,
       mExpr, mSym]
-  have hfinal : isFinal (evalResult [] root rootBnd) = true := by
-    simp [heval, finItem, isFinal]
   have hrootStable : Metta.instantiate rootBnd root = root := by
     simpa [root, nfIndGZeroIotaReadout] using
       instantiate_eq_self_of_vars_nil rootBnd (termAtom_vars_nil (.con `z))
-  have hpair : finalPair (evalResult [] root rootBnd) = (root, rootBnd) := by
-    rw [heval]
-    change (Metta.instantiate rootBnd root, rootBnd) = (root, rootBnd)
-    simp [hrootStable]
   have hnotEmpty : (root != emptyA) = true := by
     simp [root, nfIndGZeroIotaReadout, termAtom, declNameAtom, mExpr, mSym]
-  rw [interpretFuel, hstep]
-  simp [interpretFuel, hfinal, hpair, hnotEmpty, root, rootBnd, st']
+  refine interpretFuel_eval_query_single_readout kernelDefControlEnv fuel st
+    st' target [] "nf"
+    [sigAtom sig, termAtom cicStage3IndGZeroRawRuntime] root rootBnd root ?_ ?_ ?_ ?_ heval hrootStable hnotEmpty
+  · simp [target, nfQuery, mExpr, mSym, Metta.instantiate_nil]
+  · exact kernelDefControlEnv_callGrounded_nf st sig cicStage3IndGZeroRawRuntime
+  · simp [isEmbeddedOp]
+  · simpa [target, root, rootBnd, st', nfQuery, mExpr, mSym] using
+      queryOp_kernelDefControlEnv_nf_indG_zero_iota_eq st sig hStatic hImports
 
 theorem mettaEval_kernelDefControlEnv_nf_indG_zero_iota_body_eq_state
     (fuel : Nat) (st : St) (sig : DIndGArtifactSig)
@@ -40641,43 +40114,28 @@ theorem interpretFuel_kernelDefControlEnv_def_body_of_ddef_root_eq
   let m : Metta.Bindings := (renameBindings f coreB).reverse
   let root := defBodyOfDDefReadout rest defName type body queryName
   let st' : St := { counter := st.counter + 1, world := st.world }
-  have hstep :
-      interpretStack1 kernelDefControlEnv fuel st (evalItemNil target) =
-        ([evalResult [] root m], st') := by
-    change interpretStack1 kernelDefControlEnv fuel st
-        { stack := { atom := Metta.Atom.expr [Metta.Atom.sym "eval", target] } :: [],
-          bnd := [] } =
-      ([evalResult [] root m], st')
-    rw [interpretStack1_eval_queryOp_of_instantiated_noReduce
-      kernelDefControlEnv fuel st [] target [] "def-body-of"
-        [sigAtom (sigWithHeadDecl (.ddef defName type body) rest),
-          declNameAtom queryName]]
-    · simpa [target, defBodyOfQueryAtom, mExpr, mSym, root, m, f, coreB, st'] using
-        queryOp_kernelDefControlEnv_def_body_of_ddef_eq
-          st rest defName type body queryName hStatic hImports
-    · simp [target, defBodyOfQueryAtom, mExpr, mSym, Metta.instantiate_nil]
-    · exact kernelDefControlEnv_callGrounded_def_body_of
-        [sigAtom (sigWithHeadDecl (.ddef defName type body) rest),
-          declNameAtom queryName]
-    · simp [isEmbeddedOp]
   have heval : evalResult [] root m = finItem [] root m := by
     simp [root, defBodyOfDDefReadout, defBodyOfQueryAtom, evalResult,
       mExpr, mSym]
-  have hfinal : isFinal (evalResult [] root m) = true := by
-    simp [heval, finItem, isFinal]
   have hrootClosed : root.vars = [] := by
     simp [root, defBodyOfDDefReadout, defBodyOfQueryAtom, declNameAtom_vars_nil,
       termAtom_vars_nil, sigAtom_vars_nil, mExpr, mSym, Metta.Atom.vars]
   have hrootStable : Metta.instantiate m root = root := by
     exact instantiate_eq_self_of_vars_nil m hrootClosed
-  have hpair : finalPair (evalResult [] root m) = (root, m) := by
-    rw [heval]
-    change (Metta.instantiate m root, m) = (root, m)
-    simp [hrootStable]
   have hnotEmpty : (root != emptyA) = true := by
     simp [root, defBodyOfDDefReadout, defBodyOfQueryAtom, mExpr, mSym]
-  rw [interpretFuel, hstep]
-  simp [interpretFuel, hfinal, hpair, hnotEmpty, root, m, f, coreB, st']
+  refine interpretFuel_eval_query_single_readout kernelDefControlEnv fuel st
+    st' target [] "def-body-of"
+    [sigAtom (sigWithHeadDecl (.ddef defName type body) rest),
+          declNameAtom queryName] root m root ?_ ?_ ?_ ?_ heval hrootStable hnotEmpty
+  · simp [target, defBodyOfQueryAtom, mExpr, mSym, Metta.instantiate_nil]
+  · exact kernelDefControlEnv_callGrounded_def_body_of
+      [sigAtom (sigWithHeadDecl (.ddef defName type body) rest),
+        declNameAtom queryName]
+  · simp [isEmbeddedOp]
+  · simpa [target, defBodyOfQueryAtom, mExpr, mSym, root, m, f, coreB, st'] using
+      queryOp_kernelDefControlEnv_def_body_of_ddef_eq
+        st rest defName type body queryName hStatic hImports
 
 theorem interpretFuel_kernelDefControlEnv_let_root_contains_fuel
     (fuel : Nat) (st : St)
@@ -41049,21 +40507,6 @@ theorem interpretFuel_kernelDefControlEnv_let_root_eq
   let m : Metta.Bindings := (renameBindings f coreB).reverse
   let root := mExpr "unify" [atom, mVar binder, template, mSym "Empty"]
   let st' : St := { counter := st.counter + 1, world := st.world }
-  have hstep :
-      interpretStack1 kernelDefControlEnv fuel st (evalItemNil target) =
-        ([evalResult [] root m], st') := by
-    change interpretStack1 kernelDefControlEnv fuel st
-        { stack := { atom := Metta.Atom.expr [Metta.Atom.sym "eval", target] } :: [],
-          bnd := [] } =
-      ([evalResult [] root m], st')
-    rw [interpretStack1_eval_queryOp_of_instantiated_noReduce
-      kernelDefControlEnv fuel st [] target [] "let" [mVar binder, atom, template]]
-    · simpa [target, root, m, f, coreB, st', mExpr, mSym, mVar] using
-        queryOp_kernelDefControlEnv_let_eq
-          st binder atom template hStatic hImports hAtomNonVar hTemplateNonVar hFresh
-    · simp [target, mExpr, mSym, Metta.instantiate_nil]
-    · exact kernelDefControlEnv_callGrounded_let [mVar binder, atom, template]
-    · simp [isEmbeddedOp]
   have hf : Function.Injective f := by
     simpa [f] using counterSuffix_injective st.counter
   have hPatternKey : "pattern" ∈ bindingRuleKeys coreB := by
@@ -41132,16 +40575,17 @@ theorem interpretFuel_kernelDefControlEnv_let_root_eq
       _ = root := Metta.instantiate_nil root
   have heval : evalResult [] root m = finItem [] root m := by
     simp [root, evalResult, mExpr, mSym]
-  have hfinal : isFinal (evalResult [] root m) = true := by
-    simp [heval, finItem, isFinal]
-  have hpair : finalPair (evalResult [] root m) = (root, m) := by
-    rw [heval]
-    change (Metta.instantiate m root, m) = (root, m)
-    simp [hrootStable]
   have hnotEmpty : (root != emptyA) = true := by
     simp [root, mExpr, mSym]
-  rw [interpretFuel, hstep]
-  simp [interpretFuel, hfinal, hpair, hnotEmpty, root, m, f, coreB, st']
+  refine interpretFuel_eval_query_single_readout kernelDefControlEnv fuel st
+    st' target [] "let"
+    [mVar binder, atom, template] root m root ?_ ?_ ?_ ?_ heval hrootStable hnotEmpty
+  · simp [target, mExpr, mSym, Metta.instantiate_nil]
+  · exact kernelDefControlEnv_callGrounded_let [mVar binder, atom, template]
+  · simp [isEmbeddedOp]
+  · simpa [target, root, m, f, coreB, st', mExpr, mSym, mVar] using
+      queryOp_kernelDefControlEnv_let_eq
+        st binder atom template hStatic hImports hAtomNonVar hTemplateNonVar hFresh
 
 private theorem interpretFuel_kernelDefControlEnv_let_root_selfExtra
     (fuel : Nat) (st : St)
@@ -42072,14 +41516,8 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_instantiated_bind
           convReadoutAfterNxNy nx (mVar nyBinder)]
       let patternOut := Metta.instantiate seed (mVar nyBinder)
       let qvars := expectedApplicationRetentionScope seed sourceArgs
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([patternOut, q.1],
-            restrictBnd qvars
-              ((Metta.Bindings.merge seed q.2).head?.getD q.2)))
-      let parts := parts0.map
-        (completeQuotedTailArgument sourceArgs
-          (convReadoutAfterNxNy nx (mVar nyBinder)))
+      let parts := quotedEvalQuotedRows seed sourceArgs patternOut
+        (convReadoutAfterNxNy nx (mVar nyBinder)) argPairs
       ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
         (part : List Metta.Atom × Metta.Bindings),
         part ∈ parts →
@@ -42093,15 +41531,8 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_instantiated_bind
         [mVar nyBinder, nfQuery sig rawRight,
           convReadoutAfterNxNy nx (mVar nyBinder)]
       let patternOut := Metta.instantiate seed (mVar nyBinder)
-      let qvars := expectedApplicationRetentionScope seed sourceArgs
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([patternOut, q.1],
-            restrictBnd qvars
-              ((Metta.Bindings.merge seed q.2).head?.getD q.2)))
-      let parts := parts0.map
-        (completeQuotedTailArgument sourceArgs
-          (convReadoutAfterNxNy nx (mVar nyBinder)))
+      let parts := quotedEvalQuotedRows seed sourceArgs patternOut
+        (convReadoutAfterNxNy nx (mVar nyBinder)) argPairs
       ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
         (part : List Metta.Atom × Metta.Bindings),
         part ∈ parts →
@@ -42715,14 +42146,7 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
       let qvars := ([pattern, bodyQuery, template]).flatMap Metta.Atom.vars
       let argPairs :=
         (mettaEval kernelDefControlEnv (fuel + 2) st [] bodyQuery).1
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([pattern, q.1],
-            restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2)))
-      let parts : List (List Metta.Atom × Metta.Bindings) :=
-        parts0.map
-          (fun part0 =>
-            (part0.1 ++ [Metta.instantiate part0.2 template], part0.2))
+      let parts := appendedQuotedRows qvars [] pattern template argPairs
       ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
         (part : List Metta.Atom × Metta.Bindings),
         part ∈ parts →
@@ -42884,14 +42308,7 @@ private theorem mettaEval_kernelDefControlEnv_convReadoutNamed_true_pair_implies
       let qvars := ([pattern, bodyQuery, template]).flatMap Metta.Atom.vars
       let argPairs :=
         (mettaEval kernelDefControlEnv (fuel + 2) st [] bodyQuery).1
-      let parts0 : List (List Metta.Atom × Metta.Bindings) :=
-        argPairs.map (fun q : Metta.Atom × Metta.Bindings =>
-          ([pattern, q.1],
-            restrictBnd qvars ((Metta.Bindings.merge [] q.2).head?.getD q.2)))
-      let parts : List (List Metta.Atom × Metta.Bindings) :=
-        parts0.map
-          (fun part0 =>
-            (part0.1 ++ [Metta.instantiate part0.2 template], part0.2))
+      let parts := appendedQuotedRows qvars [] pattern template argPairs
       ∀ (acc0 : List (Metta.Atom × Metta.Bindings) × St)
         (part : List Metta.Atom × Metta.Bindings),
         part ∈ parts →
@@ -48181,43 +47598,12 @@ private theorem queryOp_kernelDefControlEnv_nf_srt_eq
           nfDefRulePair = [] := by
     simpa [target, Nat.add_assoc] using
       queryOpItems_nf_def_on_srt_eq_nil (st.counter + 7) sig sort
-  unfold queryOp
-  rw [hNotVarHead]
-  simp only [Bool.false_eq_true, ↓reduceIte]
-  rw [candidatesW_eq_candidates_of_no_selfRules
-    kernelDefControlEnv st.world target hStatic hImports]
-  rw [hCand]
-  rw [List.foldl_append]
-  simp only [List.foldl_cons, List.foldl_nil,
-    Metta.Minimal.queryOpFoldStep, freshenRuleAvoiding_counter]
-  let items : List Item :=
-    (((((((Metta.Minimal.queryOpItemsOfRule [] target [] st.counter nfVarRulePair ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1) nfSrtRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1) nfConRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1 + 1) (nfPiRuleLhs, nfPiRuleRhs)) ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1 + 1 + 1) nfLamRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1 + 1 + 1 + 1) nfBadRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1 + 1 + 1 + 1 + 1)
-          nfIndGZeroIotaRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1 + 1 + 1 + 1 + 1 + 1)
-          nfDefRulePair)
-  let stOut : St :=
-    { counter := st.counter + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1, world := st.world }
-  change
-    (if items.isEmpty = true then
-        ([finItem [] notReducibleA []], stOut)
-      else
-        (items, stOut)) =
-      ( [evalResult [] (termAtom (.srt sort))
-          ((renameBindings (counterSuffix (st.counter + 1))
-            (nfSrtRuleBindings sig sort)).reverse)]
-      , { counter := st.counter + 8, world := st.world })
-  have hItems :
-      items =
-        [evalResult [] (termAtom (.srt sort)) rootBnd] := by
-    simp [items, hVar, hSrt, hCon, hPi, hLam, hBad, hIota, hDef]
-  rw [hItems]
-  simp [rootBnd, stOut, Nat.add_assoc]
+  change queryOp kernelDefControlEnv st [] target [] = _
+  rw [queryOp_eq_orderedQueryItems _ _ _ _ _ hNotVarHead,
+    candidatesW_eq_candidates_of_no_selfRules kernelDefControlEnv st.world target hStatic hImports,
+    hCand]
+  simp [orderedQueryItems, hVar, hSrt, hCon, hPi, hLam, hBad, hIota, hDef, rootBnd,
+    Nat.add_assoc]
 
 /-- Exact `nf Srt` query readout under one closed public binding.  All seven
 non-selected candidates are shown empty under the repaired capture-avoiding
@@ -48313,39 +47699,13 @@ private theorem queryOp_kernelDefControlEnv_nf_srt_eq_singleton_closed
     simpa [target, nfDefRulePair, nfDefRuleLhs] using
       queryOpItems_nf_ctor_on_srt_eq_nil_from (st.counter + 7) sig sort incoming
         "Def" [mVar "x"] nfDefRuleRhs (by decide)
-  unfold queryOp
-  rw [hNotVarHead]
-  simp only [Bool.false_eq_true, ↓reduceIte]
-  rw [candidatesW_eq_candidates_of_no_selfRules
-    kernelDefControlEnv st.world target hStatic hImports]
-  rw [hCand]
-  rw [List.foldl_append]
-  simp only [List.foldl_cons, List.foldl_nil,
-    Metta.Minimal.queryOpFoldStep, freshenRuleAvoiding_counter]
-  let items : List Item :=
-    (((((((Metta.Minimal.queryOpItemsOfRule [] target incoming st.counter nfVarRulePair ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 1) nfSrtRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 2) nfConRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 3)
-          (nfPiRuleLhs, nfPiRuleRhs)) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 4) nfLamRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 5) nfBadRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 6)
-          nfIndGZeroIotaRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 7)
-          nfDefRulePair)
-  let stOut : St := { counter := st.counter + 8, world := st.world }
-  change
-    (if items.isEmpty = true then
-        ([finItem [] notReducibleA incoming], stOut)
-      else
-        (items, stOut)) =
-      ([evalResult [] (termAtom (.srt sort)) rootBnd],
-        { counter := st.counter + 8, world := st.world })
-  have hItems : items = [evalResult [] (termAtom (.srt sort)) rootBnd] := by
-    simp [items, hVar, hSrt, hCon, hPi, hLam, hBad, hIota, hDef]
-  rw [hItems]
-  simp [rootBnd, stOut]
+  change queryOp kernelDefControlEnv st [] target incoming = _
+  rw [queryOp_eq_orderedQueryItems _ _ _ _ _ hNotVarHead,
+    candidatesW_eq_candidates_of_no_selfRules kernelDefControlEnv st.world target hStatic hImports,
+    hCand]
+  simp [orderedQueryItems, hVar, hSrt, hCon, hPi, hLam, hBad, hIota, hDef, rootBnd,
+    Nat.add_assoc]
+  rfl
 
 /-- The exact root reduction for `nf Srt` under one closed public binding.
 The singleton query equation fixes both the result order and the state seen by
@@ -48378,39 +47738,23 @@ private theorem interpretFuel_kernelDefControlEnv_nf_srt_root_eq_singleton_close
   have htargetClosed : target.vars = [] := by
     simp [target, nfQuery, sigAtom_vars_nil, termAtom_vars_nil, mExpr, mSym,
       Metta.Atom.vars]
-  have hstep :
-      interpretStack1 kernelDefControlEnv fuel st (evalItemBnd incoming target) =
-        ([evalResult [] root rootBnd], st') := by
-    change interpretStack1 kernelDefControlEnv fuel st
-        { stack :=
-            { atom := Metta.Atom.expr [Metta.Atom.sym "eval", target] } :: [],
-          bnd := incoming } =
-      ([evalResult [] root rootBnd], st')
-    rw [interpretStack1_eval_queryOp_of_instantiated_noReduce
-      kernelDefControlEnv fuel st [] target incoming "nf"
-        [sigAtom sig, termAtom (.srt sort)]]
-    · simpa [target, incoming, root, rootBnd, st', nfQuery, mExpr, mSym] using
-        queryOp_kernelDefControlEnv_nf_srt_eq_singleton_closed
-          st sig sort binder value hStatic hImports hclosedValue hFresh
-    · simpa [target, nfQuery, mExpr, mSym] using
-        instantiate_eq_self_of_vars_nil incoming htargetClosed
-    · exact kernelDefControlEnv_callGrounded_nf st sig (.srt sort)
-    · simp [isEmbeddedOp]
   have heval : evalResult [] root rootBnd = finItem [] root rootBnd := by
     simp [root, termAtom, sortAtom, evalResult, mExpr, mSym]
-  have hfinal : isFinal (evalResult [] root rootBnd) = true := by
-    simp [heval, finItem, isFinal]
   have hrootStable : Metta.instantiate rootBnd root = root := by
     exact instantiate_eq_self_of_vars_nil rootBnd
       (by simpa [root] using termAtom_vars_nil (.srt sort))
-  have hpair : finalPair (evalResult [] root rootBnd) = (root, rootBnd) := by
-    rw [heval]
-    change (Metta.instantiate rootBnd root, rootBnd) = (root, rootBnd)
-    simp [hrootStable]
   have hnotEmpty : (root != emptyA) = true := by
     simp [root, termAtom_ne_empty]
-  rw [interpretFuel, hstep]
-  simp [interpretFuel, hfinal, hpair, hnotEmpty, root, rootBnd, st', incoming]
+  refine interpretFuel_eval_query_single_readout kernelDefControlEnv fuel st
+    st' target incoming "nf"
+    [sigAtom sig, termAtom (.srt sort)] root rootBnd root ?_ ?_ ?_ ?_ heval hrootStable hnotEmpty
+  · simpa [target, nfQuery, mExpr, mSym] using
+      instantiate_eq_self_of_vars_nil incoming htargetClosed
+  · exact kernelDefControlEnv_callGrounded_nf st sig (.srt sort)
+  · simp [isEmbeddedOp]
+  · simpa [target, incoming, root, rootBnd, st', nfQuery, mExpr, mSym] using
+      queryOp_kernelDefControlEnv_nf_srt_eq_singleton_closed
+        st sig sort binder value hStatic hImports hclosedValue hFresh
 
 theorem interpretFuel_kernelDefControlEnv_nf_srt_root_eq
     {fuel : Nat} {st : St} (sig : DIndGArtifactSig) (sort : DIndGArtifactSort)
@@ -48428,34 +47772,20 @@ theorem interpretFuel_kernelDefControlEnv_nf_srt_root_eq
     (renameBindings (counterSuffix (st.counter + 1))
       (nfSrtRuleBindings sig sort)).reverse
   let st' : St := { counter := st.counter + 8, world := st.world }
-  have hstep :
-      interpretStack1 kernelDefControlEnv fuel st (evalItemNil target) =
-        ([evalResult [] root rootBnd], st') := by
-    change interpretStack1 kernelDefControlEnv fuel st
-        { stack := { atom := Metta.Atom.expr [Metta.Atom.sym "eval", target] } :: [],
-          bnd := [] } =
-      ([evalResult [] root rootBnd], st')
-    rw [interpretStack1_eval_queryOp_of_instantiated_noReduce
-      kernelDefControlEnv fuel st [] target [] "nf" [sigAtom sig, termAtom (.srt sort)]]
-    · simpa [target, root, rootBnd, st', nfQuery, mExpr, mSym] using
-        queryOp_kernelDefControlEnv_nf_srt_eq st sig sort hStatic hImports
-    · simp [target, nfQuery, mExpr, mSym, Metta.instantiate_nil]
-    · exact kernelDefControlEnv_callGrounded_nf st sig (.srt sort)
-    · simp [isEmbeddedOp]
   have heval : evalResult [] root rootBnd = finItem [] root rootBnd := by
     simp [root, termAtom, sortAtom, evalResult, mExpr, mSym]
-  have hfinal : isFinal (evalResult [] root rootBnd) = true := by
-    simp [heval, finItem, isFinal]
   have hrootStable : Metta.instantiate rootBnd root = root := by
     exact instantiate_eq_self_of_vars_nil rootBnd (termAtom_vars_nil (.srt sort))
-  have hpair : finalPair (evalResult [] root rootBnd) = (root, rootBnd) := by
-    rw [heval]
-    change (Metta.instantiate rootBnd root, rootBnd) = (root, rootBnd)
-    simp [hrootStable]
   have hnotEmpty : (root != emptyA) = true := by
     simp [root, termAtom_ne_empty]
-  rw [interpretFuel, hstep]
-  simp [interpretFuel, hfinal, hpair, hnotEmpty, root, rootBnd, st']
+  refine interpretFuel_eval_query_single_readout kernelDefControlEnv fuel st
+    st' target [] "nf"
+    [sigAtom sig, termAtom (.srt sort)] root rootBnd root ?_ ?_ ?_ ?_ heval hrootStable hnotEmpty
+  · simp [target, nfQuery, mExpr, mSym, Metta.instantiate_nil]
+  · exact kernelDefControlEnv_callGrounded_nf st sig (.srt sort)
+  · simp [isEmbeddedOp]
+  · simpa [target, root, rootBnd, st', nfQuery, mExpr, mSym] using
+      queryOp_kernelDefControlEnv_nf_srt_eq st sig sort hStatic hImports
 
 theorem mettaEval_kernelDefControlEnv_nf_srt_body_eq_state
     (fuel : Nat) (st : St) (sig : DIndGArtifactSig) (sort : DIndGArtifactSort)
@@ -49095,44 +48425,13 @@ private theorem queryOp_kernelDefControlEnv_nf_var_eq_singleton_closed
       mExpr, mSym] using
       queryOpItems_nf_ctor_mismatch_eq_nil_from (st.counter + 7) sig "Var"
         [mNat k] incoming "Def" [mVar "x"] nfDefRuleRhs (by decide)
-  unfold queryOp
-  rw [hNotVarHead]
-  simp only [Bool.false_eq_true, ↓reduceIte]
-  rw [candidatesW_eq_candidates_of_no_selfRules
-    kernelDefControlEnv st.world target hStatic hImports]
-  rw [hCand]
-  rw [List.foldl_append]
-  simp only [List.foldl_cons, List.foldl_nil,
-    Metta.Minimal.queryOpFoldStep, freshenRuleAvoiding_counter]
-  let items : List Item :=
-    (((((((Metta.Minimal.queryOpItemsOfRule [] target incoming st.counter
-          nfVarRulePair ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 1)
-          nfSrtRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 2)
-          nfConRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 3)
-          (nfPiRuleLhs, nfPiRuleRhs)) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 4)
-          nfLamRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 5)
-          nfBadRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 6)
-          nfIndGZeroIotaRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 7)
-          nfDefRulePair)
-  let stOut : St := { counter := st.counter + 8, world := st.world }
-  change
-    (if items.isEmpty = true then
-        ([finItem [] notReducibleA incoming], stOut)
-      else
-        (items, stOut)) =
-      ([evalResult [] (termAtom (.var k)) rootBnd],
-        { counter := st.counter + 8, world := st.world })
-  have hItems : items = [evalResult [] (termAtom (.var k)) rootBnd] := by
-    simp [items, hVar, hSrt, hCon, hPi, hLam, hBad, hIota, hDef]
-  rw [hItems]
-  simp [rootBnd, stOut]
+  change queryOp kernelDefControlEnv st [] target incoming = _
+  rw [queryOp_eq_orderedQueryItems _ _ _ _ _ hNotVarHead,
+    candidatesW_eq_candidates_of_no_selfRules kernelDefControlEnv st.world target hStatic hImports,
+    hCand]
+  simp [orderedQueryItems, hVar, hSrt, hCon, hPi, hLam, hBad, hIota, hDef, rootBnd,
+    Nat.add_assoc]
+  rfl
 
 private theorem queryOp_kernelDefControlEnv_nf_var_eq
     (st : St) (sig : DIndGArtifactSig) (k : Nat)
@@ -49195,43 +48494,12 @@ private theorem queryOp_kernelDefControlEnv_nf_var_eq
       Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1 + 1 + 1 + 1 + 1 + 1)
           nfDefRulePair = [] := by
     simpa [target, Nat.add_assoc] using queryOpItems_nf_def_on_var_eq_nil (st.counter + 7) sig k
-  unfold queryOp
-  rw [hNotVarHead]
-  simp only [Bool.false_eq_true, ↓reduceIte]
-  rw [candidatesW_eq_candidates_of_no_selfRules
-    kernelDefControlEnv st.world target hStatic hImports]
-  rw [hCand]
-  rw [List.foldl_append]
-  simp only [List.foldl_cons, List.foldl_nil,
-    Metta.Minimal.queryOpFoldStep, freshenRuleAvoiding_counter]
-  let items : List Item :=
-    (((((((Metta.Minimal.queryOpItemsOfRule [] target [] st.counter nfVarRulePair ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1) nfSrtRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1) nfConRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1 + 1) (nfPiRuleLhs, nfPiRuleRhs)) ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1 + 1 + 1) nfLamRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1 + 1 + 1 + 1) nfBadRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1 + 1 + 1 + 1 + 1)
-          nfIndGZeroIotaRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1 + 1 + 1 + 1 + 1 + 1)
-          nfDefRulePair)
-  let stOut : St :=
-    { counter := st.counter + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1, world := st.world }
-  change
-    (if items.isEmpty = true then
-        ([finItem [] notReducibleA []], stOut)
-      else
-        (items, stOut)) =
-      ( [evalResult [] (termAtom (.var k))
-          ((renameBindings (counterSuffix st.counter)
-            (nfVarRuleBindings sig k)).reverse)]
-      , { counter := st.counter + 8, world := st.world })
-  have hItems :
-      items =
-        [evalResult [] (termAtom (.var k)) rootBnd] := by
-    simp [items, hVar, hSrt, hCon, hPi, hLam, hBad, hIota, hDef]
-  rw [hItems]
-  simp [rootBnd, stOut, Nat.add_assoc]
+  change queryOp kernelDefControlEnv st [] target [] = _
+  rw [queryOp_eq_orderedQueryItems _ _ _ _ _ hNotVarHead,
+    candidatesW_eq_candidates_of_no_selfRules kernelDefControlEnv st.world target hStatic hImports,
+    hCand]
+  simp [orderedQueryItems, hVar, hSrt, hCon, hPi, hLam, hBad, hIota, hDef, rootBnd,
+    Nat.add_assoc]
 
 theorem interpretFuel_kernelDefControlEnv_nf_var_root_eq
     {fuel : Nat} {st : St} (sig : DIndGArtifactSig) (k : Nat)
@@ -49249,34 +48517,20 @@ theorem interpretFuel_kernelDefControlEnv_nf_var_root_eq
     (renameBindings (counterSuffix st.counter)
       (nfVarRuleBindings sig k)).reverse
   let st' : St := { counter := st.counter + 8, world := st.world }
-  have hstep :
-      interpretStack1 kernelDefControlEnv fuel st (evalItemNil target) =
-        ([evalResult [] root rootBnd], st') := by
-    change interpretStack1 kernelDefControlEnv fuel st
-        { stack := { atom := Metta.Atom.expr [Metta.Atom.sym "eval", target] } :: [],
-          bnd := [] } =
-      ([evalResult [] root rootBnd], st')
-    rw [interpretStack1_eval_queryOp_of_instantiated_noReduce
-      kernelDefControlEnv fuel st [] target [] "nf" [sigAtom sig, termAtom (.var k)]]
-    · simpa [target, root, rootBnd, st', nfQuery, mExpr, mSym] using
-        queryOp_kernelDefControlEnv_nf_var_eq st sig k hStatic hImports
-    · simp [target, nfQuery, mExpr, mSym, Metta.instantiate_nil]
-    · exact kernelDefControlEnv_callGrounded_nf st sig (.var k)
-    · simp [isEmbeddedOp]
   have heval : evalResult [] root rootBnd = finItem [] root rootBnd := by
     simp [root, termAtom, evalResult, mExpr, mSym]
-  have hfinal : isFinal (evalResult [] root rootBnd) = true := by
-    simp [heval, finItem, isFinal]
   have hrootStable : Metta.instantiate rootBnd root = root := by
     exact instantiate_eq_self_of_vars_nil rootBnd (termAtom_vars_nil (.var k))
-  have hpair : finalPair (evalResult [] root rootBnd) = (root, rootBnd) := by
-    rw [heval]
-    change (Metta.instantiate rootBnd root, rootBnd) = (root, rootBnd)
-    rw [hrootStable]
   have hnotEmpty : (root != emptyA) = true := by
     simp [root]
-  rw [interpretFuel, hstep]
-  simp [interpretFuel, hfinal, hpair, hnotEmpty, root, rootBnd, st']
+  refine interpretFuel_eval_query_single_readout kernelDefControlEnv fuel st
+    st' target [] "nf"
+    [sigAtom sig, termAtom (.var k)] root rootBnd root ?_ ?_ ?_ ?_ heval hrootStable hnotEmpty
+  · simp [target, nfQuery, mExpr, mSym, Metta.instantiate_nil]
+  · exact kernelDefControlEnv_callGrounded_nf st sig (.var k)
+  · simp [isEmbeddedOp]
+  · simpa [target, root, rootBnd, st', nfQuery, mExpr, mSym] using
+      queryOp_kernelDefControlEnv_nf_var_eq st sig k hStatic hImports
 
 /-- Exact root reduction for `nf Var` under one closed public binding. -/
 private theorem interpretFuel_kernelDefControlEnv_nf_var_root_eq_singleton_closed
@@ -49304,38 +48558,23 @@ private theorem interpretFuel_kernelDefControlEnv_nf_var_root_eq_singleton_close
     (renameBindings (counterSuffix st.counter)
       (nfVarRuleBindings sig k)).reverse ++ incoming
   let st' : St := { counter := st.counter + 8, world := st.world }
-  have hstep :
-      interpretStack1 kernelDefControlEnv fuel st (evalItemBnd incoming target) =
-        ([evalResult [] root rootBnd], st') := by
-    change interpretStack1 kernelDefControlEnv fuel st
-        { stack := { atom := Metta.Atom.expr [Metta.Atom.sym "eval", target] } :: [],
-          bnd := incoming } =
-      ([evalResult [] root rootBnd], st')
-    rw [interpretStack1_eval_queryOp_of_instantiated_noReduce
-      kernelDefControlEnv fuel st [] target incoming "nf"
-        [sigAtom sig, termAtom (.var k)]]
-    · simpa [target, root, rootBnd, st', nfQuery, mExpr, mSym] using
-        queryOp_kernelDefControlEnv_nf_var_eq_singleton_closed
-          st sig k binder value hStatic hImports hclosedValue hFresh
-    · exact instantiate_eq_self_of_vars_nil incoming (by
-        simp [target, nfQuery, sigAtom_vars_nil sig, termAtom_vars_nil (.var k),
-          mExpr, mSym, Metta.Atom.vars])
-    · exact kernelDefControlEnv_callGrounded_nf st sig (.var k)
-    · simp [isEmbeddedOp]
   have heval : evalResult [] root rootBnd = finItem [] root rootBnd := by
     simp [root, termAtom, evalResult, mExpr, mSym]
-  have hfinal : isFinal (evalResult [] root rootBnd) = true := by
-    simp [heval, finItem, isFinal]
   have hrootStable : Metta.instantiate rootBnd root = root := by
     exact instantiate_eq_self_of_vars_nil rootBnd (termAtom_vars_nil (.var k))
-  have hpair : finalPair (evalResult [] root rootBnd) = (root, rootBnd) := by
-    rw [heval]
-    change (Metta.instantiate rootBnd root, rootBnd) = (root, rootBnd)
-    rw [hrootStable]
   have hnotEmpty : (root != emptyA) = true := by
     simp [root]
-  rw [interpretFuel, hstep]
-  simp [interpretFuel, hfinal, hpair, hnotEmpty, root, rootBnd, st', incoming]
+  refine interpretFuel_eval_query_single_readout kernelDefControlEnv fuel st
+    st' target incoming "nf"
+    [sigAtom sig, termAtom (.var k)] root rootBnd root ?_ ?_ ?_ ?_ heval hrootStable hnotEmpty
+  · exact instantiate_eq_self_of_vars_nil incoming (by
+      simp [target, nfQuery, sigAtom_vars_nil sig, termAtom_vars_nil (.var k),
+        mExpr, mSym, Metta.Atom.vars])
+  · exact kernelDefControlEnv_callGrounded_nf st sig (.var k)
+  · simp [isEmbeddedOp]
+  · simpa [target, root, rootBnd, st', nfQuery, mExpr, mSym] using
+      queryOp_kernelDefControlEnv_nf_var_eq_singleton_closed
+        st sig k binder value hStatic hImports hclosedValue hFresh
 
 theorem mettaEval_kernelDefControlEnv_nf_var_body_eq_state
     (fuel : Nat) (st : St) (sig : DIndGArtifactSig) (k : Nat)
@@ -49870,44 +49109,13 @@ private theorem queryOp_kernelDefControlEnv_nf_con_eq_singleton_closed
       mExpr, mSym] using
       queryOpItems_nf_ctor_mismatch_eq_nil_from (st.counter + 7) sig "Con"
         [declNameAtom decl] incoming "Def" [mVar "x"] nfDefRuleRhs (by decide)
-  unfold queryOp
-  rw [hNotVarHead]
-  simp only [Bool.false_eq_true, ↓reduceIte]
-  rw [candidatesW_eq_candidates_of_no_selfRules
-    kernelDefControlEnv st.world target hStatic hImports]
-  rw [hCand]
-  rw [List.foldl_append]
-  simp only [List.foldl_cons, List.foldl_nil,
-    Metta.Minimal.queryOpFoldStep, freshenRuleAvoiding_counter]
-  let items : List Item :=
-    (((((((Metta.Minimal.queryOpItemsOfRule [] target incoming st.counter
-          nfVarRulePair ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 1)
-          nfSrtRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 2)
-          nfConRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 3)
-          (nfPiRuleLhs, nfPiRuleRhs)) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 4)
-          nfLamRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 5)
-          nfBadRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 6)
-          nfIndGZeroIotaRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 7)
-          nfDefRulePair)
-  let stOut : St := { counter := st.counter + 8, world := st.world }
-  change
-    (if items.isEmpty = true then
-        ([finItem [] notReducibleA incoming], stOut)
-      else
-        (items, stOut)) =
-      ([evalResult [] (termAtom (.con decl)) rootBnd],
-        { counter := st.counter + 8, world := st.world })
-  have hItems : items = [evalResult [] (termAtom (.con decl)) rootBnd] := by
-    simp [items, hVar, hSrt, hCon, hPi, hLam, hBad, hIota, hDef]
-  rw [hItems]
-  simp [rootBnd, stOut]
+  change queryOp kernelDefControlEnv st [] target incoming = _
+  rw [queryOp_eq_orderedQueryItems _ _ _ _ _ hNotVarHead,
+    candidatesW_eq_candidates_of_no_selfRules kernelDefControlEnv st.world target hStatic hImports,
+    hCand]
+  simp [orderedQueryItems, hVar, hSrt, hCon, hPi, hLam, hBad, hIota, hDef, rootBnd,
+    Nat.add_assoc]
+  rfl
 
 
 /-- The concrete root machine reduces `nf Con` from the retained caller state. -/
@@ -49936,38 +49144,23 @@ private theorem interpretFuel_kernelDefControlEnv_nf_con_root_eq_singleton_close
     (renameBindings (counterSuffix (st.counter + 2))
       (nfConRuleBindings sig decl)).reverse ++ incoming
   let st' : St := { counter := st.counter + 8, world := st.world }
-  have hstep :
-      interpretStack1 kernelDefControlEnv fuel st (evalItemBnd incoming target) =
-        ([evalResult [] root rootBnd], st') := by
-    change interpretStack1 kernelDefControlEnv fuel st
-        { stack := { atom := Metta.Atom.expr [Metta.Atom.sym "eval", target] } :: [],
-          bnd := incoming } =
-      ([evalResult [] root rootBnd], st')
-    rw [interpretStack1_eval_queryOp_of_instantiated_noReduce
-      kernelDefControlEnv fuel st [] target incoming "nf"
-        [sigAtom sig, termAtom (.con decl)]]
-    · simpa [target, root, rootBnd, st', nfQuery, mExpr, mSym] using
-        queryOp_kernelDefControlEnv_nf_con_eq_singleton_closed
-          st sig decl binder value hStatic hImports hclosedValue hFresh
-    · exact instantiate_eq_self_of_vars_nil incoming (by
-        simp [target, nfQuery, sigAtom_vars_nil sig, termAtom_vars_nil (.con decl),
-          mExpr, mSym, Metta.Atom.vars])
-    · exact kernelDefControlEnv_callGrounded_nf st sig (.con decl)
-    · simp [isEmbeddedOp]
   have heval : evalResult [] root rootBnd = finItem [] root rootBnd := by
     simp [root, termAtom, evalResult, mExpr, mSym]
-  have hfinal : isFinal (evalResult [] root rootBnd) = true := by
-    simp [heval, finItem, isFinal]
   have hrootStable : Metta.instantiate rootBnd root = root := by
     exact instantiate_eq_self_of_vars_nil rootBnd (termAtom_vars_nil (.con decl))
-  have hpair : finalPair (evalResult [] root rootBnd) = (root, rootBnd) := by
-    rw [heval]
-    change (Metta.instantiate rootBnd root, rootBnd) = (root, rootBnd)
-    rw [hrootStable]
   have hnotEmpty : (root != emptyA) = true := by
     simp [root]
-  rw [interpretFuel, hstep]
-  simp [interpretFuel, hfinal, hpair, hnotEmpty, root, rootBnd, st', incoming]
+  refine interpretFuel_eval_query_single_readout kernelDefControlEnv fuel st
+    st' target incoming "nf"
+    [sigAtom sig, termAtom (.con decl)] root rootBnd root ?_ ?_ ?_ ?_ heval hrootStable hnotEmpty
+  · exact instantiate_eq_self_of_vars_nil incoming (by
+      simp [target, nfQuery, sigAtom_vars_nil sig, termAtom_vars_nil (.con decl),
+        mExpr, mSym, Metta.Atom.vars])
+  · exact kernelDefControlEnv_callGrounded_nf st sig (.con decl)
+  · simp [isEmbeddedOp]
+  · simpa [target, root, rootBnd, st', nfQuery, mExpr, mSym] using
+      queryOp_kernelDefControlEnv_nf_con_eq_singleton_closed
+        st sig decl binder value hStatic hImports hclosedValue hFresh
 
 
 /-- Constructor normalization projects away only the selected rule's fresh
@@ -50350,42 +49543,12 @@ private theorem queryOp_kernelDefControlEnv_nf_con_eq
           nfDefRulePair = [] := by
     simpa [target, Nat.add_assoc] using
       queryOpItems_nf_def_on_con_eq_nil (st.counter + 7) sig name
-  unfold queryOp
-  rw [hNotVarHead]
-  simp only [Bool.false_eq_true, ↓reduceIte]
-  rw [candidatesW_eq_candidates_of_no_selfRules
-    kernelDefControlEnv st.world target hStatic hImports]
-  rw [hCand]
-  simp only [List.foldl_cons, List.foldl_nil,
-    Metta.Minimal.queryOpFoldStep, freshenRuleAvoiding_counter]
-  let items : List Item :=
-      (((((((Metta.Minimal.queryOpItemsOfRule [] target [] st.counter nfVarRulePair ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1) nfSrtRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1) nfConRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1 + 1) (nfPiRuleLhs, nfPiRuleRhs)) ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1 + 1 + 1) nfLamRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1 + 1 + 1 + 1) nfBadRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1 + 1 + 1 + 1 + 1)
-          nfIndGZeroIotaRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target [] (st.counter + 1 + 1 + 1 + 1 + 1 + 1 + 1)
-          nfDefRulePair)
-  let stOut : St :=
-    { counter := st.counter + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1, world := st.world }
-  change
-    (if items.isEmpty = true then
-        ([finItem [] notReducibleA []], stOut)
-      else
-        (items, stOut)) =
-      ( [evalResult [] (termAtom (.con name))
-          ((renameBindings (counterSuffix (st.counter + 2))
-            (nfConRuleBindings sig name)).reverse)]
-      , { counter := st.counter + 8, world := st.world })
-  have hItems :
-      items =
-        [evalResult [] (termAtom (.con name)) rootBnd] := by
-    simp [items, hVar, hSrt, hCon, hPi, hLam, hBad, hIota, hDef]
-  rw [hItems]
-  simp [rootBnd, stOut, Nat.add_assoc]
+  change queryOp kernelDefControlEnv st [] target [] = _
+  rw [queryOp_eq_orderedQueryItems _ _ _ _ _ hNotVarHead,
+    candidatesW_eq_candidates_of_no_selfRules kernelDefControlEnv st.world target hStatic hImports,
+    hCand]
+  simp [orderedQueryItems, hVar, hSrt, hCon, hPi, hLam, hBad, hIota, hDef, rootBnd,
+    Nat.add_assoc]
 
 theorem interpretFuel_kernelDefControlEnv_nf_con_root_eq
     {fuel : Nat} {st : St} (sig : DIndGArtifactSig)
@@ -50404,34 +49567,20 @@ theorem interpretFuel_kernelDefControlEnv_nf_con_root_eq
     (renameBindings (counterSuffix (st.counter + 2))
       (nfConRuleBindings sig name)).reverse
   let st' : St := { counter := st.counter + 8, world := st.world }
-  have hstep :
-      interpretStack1 kernelDefControlEnv fuel st (evalItemNil target) =
-        ([evalResult [] root rootBnd], st') := by
-    change interpretStack1 kernelDefControlEnv fuel st
-        { stack := { atom := Metta.Atom.expr [Metta.Atom.sym "eval", target] } :: [],
-          bnd := [] } =
-      ([evalResult [] root rootBnd], st')
-    rw [interpretStack1_eval_queryOp_of_instantiated_noReduce
-      kernelDefControlEnv fuel st [] target [] "nf" [sigAtom sig, termAtom (.con name)]]
-    · simpa [target, root, rootBnd, st', nfQuery, mExpr, mSym] using
-        queryOp_kernelDefControlEnv_nf_con_eq st sig name hStatic hImports
-    · simp [target, nfQuery, mExpr, mSym, Metta.instantiate_nil]
-    · exact kernelDefControlEnv_callGrounded_nf st sig (.con name)
-    · simp [isEmbeddedOp]
   have heval : evalResult [] root rootBnd = finItem [] root rootBnd := by
     simp [root, termAtom, declNameAtom, evalResult, mExpr, mSym]
-  have hfinal : isFinal (evalResult [] root rootBnd) = true := by
-    simp [heval, finItem, isFinal]
   have hrootStable : Metta.instantiate rootBnd root = root := by
     exact instantiate_eq_self_of_vars_nil rootBnd (termAtom_vars_nil (.con name))
-  have hpair : finalPair (evalResult [] root rootBnd) = (root, rootBnd) := by
-    rw [heval]
-    change (Metta.instantiate rootBnd root, rootBnd) = (root, rootBnd)
-    simp [hrootStable]
   have hnotEmpty : (root != emptyA) = true := by
     simp [root]
-  rw [interpretFuel, hstep]
-  simp [interpretFuel, hfinal, hpair, hnotEmpty, root, rootBnd, st']
+  refine interpretFuel_eval_query_single_readout kernelDefControlEnv fuel st
+    st' target [] "nf"
+    [sigAtom sig, termAtom (.con name)] root rootBnd root ?_ ?_ ?_ ?_ heval hrootStable hnotEmpty
+  · simp [target, nfQuery, mExpr, mSym, Metta.instantiate_nil]
+  · exact kernelDefControlEnv_callGrounded_nf st sig (.con name)
+  · simp [isEmbeddedOp]
+  · simpa [target, root, rootBnd, st', nfQuery, mExpr, mSym] using
+      queryOp_kernelDefControlEnv_nf_con_eq st sig name hStatic hImports
 
 theorem mettaEval_kernelDefControlEnv_nf_con_body_eq_state
     (fuel : Nat) (st : St) (sig : DIndGArtifactSig)
@@ -50809,22 +49958,6 @@ theorem interpretFuel_kernelDefControlEnv_nf_pi_root_eq
     (renameBindings (counterSuffix (st.counter + nfPiCandidatePre.length))
       (nfPiRuleBindings sig rawDomain rawBody)).reverse
   let st' : St := { counter := st.counter + nfPiCandidatePre.length + 5, world := st.world }
-  have hstep :
-      interpretStack1 kernelDefControlEnv fuel st (evalItemNil target) =
-        ([evalResult [] root rootBnd], st') := by
-    change interpretStack1 kernelDefControlEnv fuel st
-        { stack := { atom := Metta.Atom.expr [Metta.Atom.sym "eval", target] } :: [],
-          bnd := [] } =
-      ([evalResult [] root rootBnd], st')
-    rw [interpretStack1_eval_queryOp_of_instantiated_noReduce
-      kernelDefControlEnv fuel st [] target [] "nf"
-        [sigAtom sig, termAtom (.pi rawDomain rawBody)]]
-    · simpa [target, root, rootBnd, st', nfQuery, mExpr, mSym,
-        Nat.add_assoc] using
-        queryOp_kernelDefControlEnv_nf_pi_eq st sig rawDomain rawBody hStatic hImports
-    · simp [target, nfQuery, mExpr, mSym, Metta.instantiate_nil]
-    · exact kernelDefControlEnv_callGrounded_nf st sig (.pi rawDomain rawBody)
-    · simp [isEmbeddedOp]
   have hclosedB : ClosedValueBindings (nfPiRuleBindings sig rawDomain rawBody) := by
     exact ClosedValueBindings.val (termAtom_vars_nil rawDomain)
       (ClosedValueBindings.val (termAtom_vars_nil rawBody)
@@ -50838,22 +49971,23 @@ theorem interpretFuel_kernelDefControlEnv_nf_pi_root_eq
     simp [root, nfPiReadout, isFunctionResult, mExpr, mSym]
   have heval : evalResult [] root rootBnd = finItem [] root rootBnd :=
     evalResult_nil_eq_finItem_of_not_function (a := root) (b := rootBnd) hnotFunction
-  have hfinal : isFinal (evalResult [] root rootBnd) = true := by
-    simp [heval, finItem, isFinal]
   have hrootStable : Metta.instantiate rootBnd root = root := by
     have hrootClosed : root.vars = [] := by
       simp [root, nfPiReadout, sigAtom_vars_nil sig,
         termAtom_vars_nil rawDomain, termAtom_vars_nil rawBody, mExpr, mSym,
         Metta.Atom.vars]
     exact instantiate_eq_self_of_vars_nil rootBnd hrootClosed
-  have hpair : finalPair (evalResult [] root rootBnd) = (root, rootBnd) := by
-    rw [heval]
-    change (Metta.instantiate rootBnd root, rootBnd) = (root, rootBnd)
-    simp [hrootStable]
   have hnotEmpty : (root != emptyA) = true := by
     simp [root, nfPiReadout, mExpr, mSym]
-  rw [interpretFuel, hstep]
-  simp [interpretFuel, hfinal, hpair, hnotEmpty, root, rootBnd, st']
+  refine interpretFuel_eval_query_single_readout kernelDefControlEnv fuel st
+    st' target [] "nf"
+    [sigAtom sig, termAtom (.pi rawDomain rawBody)] root rootBnd root ?_ ?_ ?_ ?_ heval hrootStable hnotEmpty
+  · simp [target, nfQuery, mExpr, mSym, Metta.instantiate_nil]
+  · exact kernelDefControlEnv_callGrounded_nf st sig (.pi rawDomain rawBody)
+  · simp [isEmbeddedOp]
+  · simpa [target, root, rootBnd, st', nfQuery, mExpr, mSym,
+      Nat.add_assoc] using
+      queryOp_kernelDefControlEnv_nf_pi_eq st sig rawDomain rawBody hStatic hImports
 
 private theorem fresh_nf_lam_rule_match
     (counter : Nat) (sig : DIndGArtifactSig)
@@ -51372,44 +50506,13 @@ private theorem queryOp_kernelDefControlEnv_nf_lam_eq_singleton_closed
       queryOpItems_nf_ctor_mismatch_eq_nil_from (st.counter + 7) sig "Lam"
         [termAtom rawDomain, termAtom rawBody] incoming "Def" [mVar "x"]
         nfDefRuleRhs (by decide)
-  unfold queryOp
-  rw [hNotVarHead]
-  simp only [Bool.false_eq_true, ↓reduceIte]
-  rw [candidatesW_eq_candidates_of_no_selfRules
-    kernelDefControlEnv st.world target hStatic hImports]
-  rw [hCand]
-  rw [List.foldl_append]
-  simp only [List.foldl_cons, List.foldl_nil,
-    Metta.Minimal.queryOpFoldStep, freshenRuleAvoiding_counter]
-  let items : List Item :=
-    (((((((Metta.Minimal.queryOpItemsOfRule [] target incoming st.counter
-          nfVarRulePair ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 1)
-          nfSrtRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 2)
-          nfConRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 3)
-          (nfPiRuleLhs, nfPiRuleRhs)) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 4)
-          nfLamRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 5)
-          nfBadRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 6)
-          nfIndGZeroIotaRulePair) ++
-        Metta.Minimal.queryOpItemsOfRule [] target incoming (st.counter + 7)
-          nfDefRulePair)
-  let stOut : St := { counter := st.counter + 8, world := st.world }
-  change
-    (if items.isEmpty = true then
-        ([finItem [] notReducibleA incoming], stOut)
-      else
-        (items, stOut)) =
-      ([evalResult [] root rootBnd],
-        { counter := st.counter + 8, world := st.world })
-  have hItems : items = [evalResult [] root rootBnd] := by
-    simp [items, hVar, hSrt, hCon, hPi, hLam, hBad, hIota, hDef]
-  rw [hItems]
-  simp [root, rootBnd, stOut]
+  change queryOp kernelDefControlEnv st [] target incoming = _
+  rw [queryOp_eq_orderedQueryItems _ _ _ _ _ hNotVarHead,
+    candidatesW_eq_candidates_of_no_selfRules kernelDefControlEnv st.world target hStatic hImports,
+    hCand]
+  simp [orderedQueryItems, hVar, hSrt, hCon, hPi, hLam, hBad, hIota, hDef, root, rootBnd,
+    Nat.add_assoc]
+  rfl
 
 theorem interpretFuel_kernelDefControlEnv_nf_lam_root_eq
     {fuel : Nat} {st : St} (sig : DIndGArtifactSig)
@@ -51428,22 +50531,6 @@ theorem interpretFuel_kernelDefControlEnv_nf_lam_root_eq
     (renameBindings (counterSuffix (st.counter + nfLamCandidatePre.length))
       (nfLamRuleBindings sig rawDomain rawBody)).reverse
   let st' : St := { counter := st.counter + nfLamCandidatePre.length + 4, world := st.world }
-  have hstep :
-      interpretStack1 kernelDefControlEnv fuel st (evalItemNil target) =
-        ([evalResult [] root rootBnd], st') := by
-    change interpretStack1 kernelDefControlEnv fuel st
-        { stack := { atom := Metta.Atom.expr [Metta.Atom.sym "eval", target] } :: [],
-          bnd := [] } =
-      ([evalResult [] root rootBnd], st')
-    rw [interpretStack1_eval_queryOp_of_instantiated_noReduce
-      kernelDefControlEnv fuel st [] target [] "nf"
-        [sigAtom sig, termAtom (.lam rawDomain rawBody)]]
-    · simpa [target, root, rootBnd, st', nfQuery, mExpr, mSym,
-        Nat.add_assoc] using
-        queryOp_kernelDefControlEnv_nf_lam_eq st sig rawDomain rawBody hStatic hImports
-    · simp [target, nfQuery, mExpr, mSym, Metta.instantiate_nil]
-    · exact kernelDefControlEnv_callGrounded_nf st sig (.lam rawDomain rawBody)
-    · simp [isEmbeddedOp]
   have hclosedB : ClosedValueBindings (nfLamRuleBindings sig rawDomain rawBody) := by
     exact ClosedValueBindings.val (termAtom_vars_nil rawDomain)
       (ClosedValueBindings.val (termAtom_vars_nil rawBody)
@@ -51457,22 +50544,23 @@ theorem interpretFuel_kernelDefControlEnv_nf_lam_root_eq
     simp [root, nfLamReadout, isFunctionResult, mExpr, mSym]
   have heval : evalResult [] root rootBnd = finItem [] root rootBnd :=
     evalResult_nil_eq_finItem_of_not_function (a := root) (b := rootBnd) hnotFunction
-  have hfinal : isFinal (evalResult [] root rootBnd) = true := by
-    simp [heval, finItem, isFinal]
   have hrootStable : Metta.instantiate rootBnd root = root := by
     have hrootClosed : root.vars = [] := by
       simp [root, nfLamReadout, sigAtom_vars_nil sig,
         termAtom_vars_nil rawDomain, termAtom_vars_nil rawBody, mExpr, mSym,
         Metta.Atom.vars]
     exact instantiate_eq_self_of_vars_nil rootBnd hrootClosed
-  have hpair : finalPair (evalResult [] root rootBnd) = (root, rootBnd) := by
-    rw [heval]
-    change (Metta.instantiate rootBnd root, rootBnd) = (root, rootBnd)
-    simp [hrootStable]
   have hnotEmpty : (root != emptyA) = true := by
     simp [root, nfLamReadout, mExpr, mSym]
-  rw [interpretFuel, hstep]
-  simp [interpretFuel, hfinal, hpair, hnotEmpty, root, rootBnd, st']
+  refine interpretFuel_eval_query_single_readout kernelDefControlEnv fuel st
+    st' target [] "nf"
+    [sigAtom sig, termAtom (.lam rawDomain rawBody)] root rootBnd root ?_ ?_ ?_ ?_ heval hrootStable hnotEmpty
+  · simp [target, nfQuery, mExpr, mSym, Metta.instantiate_nil]
+  · exact kernelDefControlEnv_callGrounded_nf st sig (.lam rawDomain rawBody)
+  · simp [isEmbeddedOp]
+  · simpa [target, root, rootBnd, st', nfQuery, mExpr, mSym,
+      Nat.add_assoc] using
+      queryOp_kernelDefControlEnv_nf_lam_eq st sig rawDomain rawBody hStatic hImports
 
 /-- Exact root reduction for `nf Lam` under one closed public binding. -/
 private theorem interpretFuel_kernelDefControlEnv_nf_lam_root_eq_singleton_closed
@@ -51501,47 +50589,32 @@ private theorem interpretFuel_kernelDefControlEnv_nf_lam_root_eq_singleton_close
     (renameBindings (counterSuffix (st.counter + 4))
       (nfLamRuleBindings sig rawDomain rawBody)).reverse ++ incoming
   let st' : St := { counter := st.counter + 8, world := st.world }
-  have hstep :
-      interpretStack1 kernelDefControlEnv fuel st (evalItemBnd incoming target) =
-        ([evalResult [] root rootBnd], st') := by
-    change interpretStack1 kernelDefControlEnv fuel st
-        { stack := { atom := Metta.Atom.expr [Metta.Atom.sym "eval", target] } :: [],
-          bnd := incoming } =
-      ([evalResult [] root rootBnd], st')
-    rw [interpretStack1_eval_queryOp_of_instantiated_noReduce
-      kernelDefControlEnv fuel st [] target incoming "nf"
-        [sigAtom sig, termAtom (.lam rawDomain rawBody)]]
-    · simpa [target, root, rootBnd, st', nfQuery, mExpr, mSym] using
-        queryOp_kernelDefControlEnv_nf_lam_eq_singleton_closed st sig
-          rawDomain rawBody binder value hStatic hImports hclosedValue hFresh
-    · exact instantiate_eq_self_of_vars_nil incoming (by
-        simp [target, nfQuery, sigAtom_vars_nil sig,
-          termAtom_vars_nil (.lam rawDomain rawBody), mExpr, mSym,
-          Metta.Atom.vars])
-    · exact kernelDefControlEnv_callGrounded_nf st sig
-        (.lam rawDomain rawBody)
-    · simp [isEmbeddedOp]
   have hnotFunction : isFunctionResult root = false := by
     simp [root, nfLamReadout, isFunctionResult, mExpr, mSym]
   have heval : evalResult [] root rootBnd = finItem [] root rootBnd :=
     evalResult_nil_eq_finItem_of_not_function (a := root) (b := rootBnd)
       hnotFunction
-  have hfinal : isFinal (evalResult [] root rootBnd) = true := by
-    simp [heval, finItem, isFinal]
   have hrootClosed : root.vars = [] := by
     simp [root, nfLamReadout, sigAtom_vars_nil sig,
       termAtom_vars_nil rawDomain, termAtom_vars_nil rawBody, mExpr, mSym,
       Metta.Atom.vars]
   have hrootStable : Metta.instantiate rootBnd root = root :=
     instantiate_eq_self_of_vars_nil rootBnd hrootClosed
-  have hpair : finalPair (evalResult [] root rootBnd) = (root, rootBnd) := by
-    rw [heval]
-    change (Metta.instantiate rootBnd root, rootBnd) = (root, rootBnd)
-    rw [hrootStable]
   have hnotEmpty : (root != emptyA) = true := by
     simp [root, nfLamReadout, mExpr, mSym]
-  rw [interpretFuel, hstep]
-  simp [interpretFuel, hfinal, hpair, hnotEmpty, root, rootBnd, st', incoming]
+  refine interpretFuel_eval_query_single_readout kernelDefControlEnv fuel st
+    st' target incoming "nf"
+    [sigAtom sig, termAtom (.lam rawDomain rawBody)] root rootBnd root ?_ ?_ ?_ ?_ heval hrootStable hnotEmpty
+  · exact instantiate_eq_self_of_vars_nil incoming (by
+      simp [target, nfQuery, sigAtom_vars_nil sig,
+        termAtom_vars_nil (.lam rawDomain rawBody), mExpr, mSym,
+        Metta.Atom.vars])
+  · exact kernelDefControlEnv_callGrounded_nf st sig
+      (.lam rawDomain rawBody)
+  · simp [isEmbeddedOp]
+  · simpa [target, root, rootBnd, st', nfQuery, mExpr, mSym] using
+      queryOp_kernelDefControlEnv_nf_lam_eq_singleton_closed st sig
+        rawDomain rawBody binder value hStatic hImports hclosedValue hFresh
 
 /-- A live selected `nf Lam` application preserves one closed public binding
 provided the exposed recursive readout does so.  This is the single
@@ -53262,17 +52335,9 @@ theorem mettaEval_kernelDefControlEnv_nonWitness_body_if_false_nf_mem_with_ambie
     intro w
     simpa [bodyAtom] using termAtom_not_var leattaDefControlNonWitnessBody w
   have hBodyUnify :
-      Metta.Bindings.unifyValues [bodyAtom, bodyAtom] = some [] := by
-    have hdecomp : Metta.Unify.decomposeEq bodyAtom bodyAtom = some [] := by
-      simp [bodyAtom, leattaDefControlNonWitnessBody, termAtom, sortAtom,
-        Metta.Unify.decomposeEq, Metta.Unify.decomposeList, mExpr, mSym]
-    have hrounds : ∀ rounds,
-        Metta.Unify.unifyRounds rounds [(bodyAtom, bodyAtom)] [] = some [] := by
-      intro rounds
-      cases rounds <;>
-        simp [Metta.Unify.unifyRounds, Metta.Unify.decomposeAll, hdecomp]
-    simp only [Metta.Bindings.unifyValues, List.map, List.sum]
-    exact hrounds _
+      Metta.Bindings.unifyValues [bodyAtom, bodyAtom] = some [] :=
+    Metta.unifyValues_pair_of_beq_self
+      (by simpa only [bodyAtom] using termAtom_beq_self_true leattaDefControlNonWitnessBody)
   have hIncomingClosed : ClosedValueBindings incoming :=
     ClosedValueBindings.val
       (by simpa [bodyAtom] using termAtom_vars_nil leattaDefControlNonWitnessBody)
@@ -53564,17 +52629,9 @@ private theorem mettaEval_kernelDefControlEnv_nonWitness_body_if_false_nf_mem_un
   have hNonVar : ∀ name, bodyAtom ≠ Metta.Atom.var name := by
     intro name
     simpa [bodyAtom] using termAtom_not_var leattaDefControlNonWitnessBody name
-  have hUnify : Metta.Bindings.unifyValues [bodyAtom, bodyAtom] = some [] := by
-    have hdecomp : Metta.Unify.decomposeEq bodyAtom bodyAtom = some [] := by
-      simp [bodyAtom, leattaDefControlNonWitnessBody, termAtom, sortAtom,
-        Metta.Unify.decomposeEq, Metta.Unify.decomposeList, mExpr, mSym]
-    have hrounds : ∀ rounds,
-        Metta.Unify.unifyRounds rounds [(bodyAtom, bodyAtom)] [] = some [] := by
-      intro rounds
-      cases rounds <;>
-        simp [Metta.Unify.unifyRounds, Metta.Unify.decomposeAll, hdecomp]
-    simp only [Metta.Bindings.unifyValues, List.map, List.sum]
-    exact hrounds _
+  have hUnify : Metta.Bindings.unifyValues [bodyAtom, bodyAtom] = some [] :=
+    Metta.unifyValues_pair_of_beq_self
+      (by simpa only [bodyAtom] using termAtom_beq_self_true leattaDefControlNonWitnessBody)
   have hAmbient : restrictBnd [binder, binder, binder] singleton = singleton :=
     restrictBnd_triple_singleton_val binder bodyAtom hResolve hNonVar hUnify
   rw [hAmbient]
@@ -53651,18 +52708,9 @@ private theorem mettaEval_kernelDefControlEnv_nonWitness_body_if_false_nf_mem_un
       simp [relation, value, leattaDefControlNonWitnessBody, termAtom, sortAtom,
         mExpr, mSym]
     have hunify :
-        Metta.Bindings.unifyValues [value, value] = some [] := by
-      have hdecomp :
-          Metta.Unify.decomposeEq value value = some [] := by
-        simp [value, leattaDefControlNonWitnessBody, termAtom, sortAtom,
-          Metta.Unify.decomposeEq, Metta.Unify.decomposeList, mExpr, mSym]
-      have hrounds : ∀ rounds,
-          Metta.Unify.unifyRounds rounds [(value, value)] [] = some [] := by
-        intro rounds
-        cases rounds <;>
-          simp [Metta.Unify.unifyRounds, Metta.Unify.decomposeAll, hdecomp]
-      simp only [Metta.Bindings.unifyValues, List.map, List.sum]
-      exact hrounds _
+        Metta.Bindings.unifyValues [value, value] = some [] :=
+      Metta.unifyValues_pair_of_beq_self
+        (by simpa only [value] using termAtom_beq_self_true leattaDefControlNonWitnessBody)
     have hsame :
         Metta.Bindings.addVarBinding [relation] binder value = [[relation]] := by
       apply Metta.Bindings.addVarBinding_nochange (values := [value])
@@ -53797,6 +52845,47 @@ private theorem mettaEval_kernelDefControlEnv_nonWitness_nf_def_unify_body_mem
       hTypes hNoErr hAtomNonVar hNoLoop hRootNotEmpty hRootNotNR hRootNotSelf hFinal
       (by simpa [bodyAtom] using termAtom_isError_false leattaDefControlNonWitnessBody)
 
+/-- A checked raw let match emits exactly its unification continuation and
+increments the fresh-name counter once. The continuation has a different head
+from the input let and from the exhausted readout. -/
+private theorem kernelDefControlEnv_let_root_readout
+    (fuel : Nat) (st : St) (binder : String) (atom template : Metta.Atom)
+    (static : st.world.selfExtra = []) (imports : st.world.selfImports = [])
+    (atomNonVar : ∀ name, atom ≠ Metta.Atom.var name)
+    (templateNonVar : ∀ name, template ≠ Metta.Atom.var name)
+    (fresh : RenamedBindingKeysFreshForPayloads (counterSuffix st.counter)
+      (letRuleBindings binder atom template)) :
+    let input := mExpr "let" [mVar binder, atom, template]
+    let output := mExpr "unify" [atom, mVar binder, template, mSym "Empty"]
+    let bindings := (renameBindings (counterSuffix st.counter)
+      (letRuleBindings binder atom template)).reverse
+    interpretFuel kernelDefControlEnv (fuel + 1) st [evalItemNil input] [] =
+        ([(output, bindings)], { counter := st.counter + 1, world := st.world }) ∧
+      (output == notReducibleA) = false ∧ (output == input) = false :=
+  ⟨interpretFuel_kernelDefControlEnv_let_root_eq fuel st binder atom template
+    static imports atomNonVar templateNonVar fresh, rfl, rfl⟩
+
+/-- The evaluated let row keeps its binder and continuation. The
+replacement body must be nonterminal, and the unchanged slots use their
+own non-error evidence. -/
+private theorem let_argument_row_no_changed_stop (binder : String)
+    (body source template : Metta.Atom)
+    (bodyNonterminal : (body == emptyA || body.isError) = false)
+    (templateSafe : template.isError = false) :
+    (([mVar binder, body, template].zip [mVar binder, source, template]).find?
+      (fun pair => (pair.1 == emptyA || pair.1.isError) && pair.1 != pair.2)) = none := by
+  have binderGuard := changedArgumentStop_self_eq_false_of_not_error (mVar binder) rfl
+  have templateGuard := changedArgumentStop_self_eq_false_of_not_error template templateSafe
+  simp [List.find?, binderGuard, bodyNonterminal, templateGuard]
+
+private theorem encoded_let_argument_row_no_changed_stop (binder : String)
+    (body : DIndGArtifactTerm) (source template : Metta.Atom)
+    (templateSafe : template.isError = false) :
+    (([mVar binder, termAtom body, template].zip [mVar binder, source, template]).find?
+      (fun pair => (pair.1 == emptyA || pair.1.isError) && pair.1 != pair.2)) = none :=
+  let_argument_row_no_changed_stop binder (termAtom body) source template
+    (by simp only [termAtom_beq_empty_false, termAtom_isError_false, Bool.false_or]) templateSafe
+
 private theorem mettaEval_kernelDefControlEnv_nonWitness_nf_def_let_body_mem
     (fuel : Nat) (st : St)
     (hWorld : st.world = St.init.world) :
@@ -53868,18 +52957,8 @@ private theorem mettaEval_kernelDefControlEnv_nonWitness_nf_def_let_body_mem
         [mVar binder, bodyQuery, template] [false, true, false] false :=
     kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld
       st (mVar binder) bodyQuery template hTypes
-  have hNoErr :
-      (([mVar binder, bodyAtom, template].zip
-          [mVar binder, bodyQuery, template]).find?
-        (fun ho : Metta.Atom × Metta.Atom => (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2)) = none := by
-    have hBodyNoErr : bodyAtom.isError = false := by
-      simpa [bodyAtom] using termAtom_isError_false leattaDefControlNonWitnessBody
-    have hVarNoErr : (mVar binder).isError = false := by
-      rfl
-    have hTemplateNoErr : template.isError = false := by
-      simp [template, mExpr, mSym, Metta.Atom.isError]
-    simp [List.find?, hBodyNoErr, hVarNoErr,
-      bodyAtom, bodyQuery, template, mExpr, mSym]
+  have hNoErr :=
+    encoded_let_argument_row_no_changed_stop binder leattaDefControlNonWitnessBody bodyQuery template (by rfl)
   have hBodyNonVar : ∀ w, bodyAtom ≠ Metta.Atom.var w := by
     intro w
     simpa [bodyAtom] using termAtom_not_var leattaDefControlNonWitnessBody w
@@ -53887,96 +52966,29 @@ private theorem mettaEval_kernelDefControlEnv_nonWitness_nf_def_let_body_mem
     intro w
     simp [template, mExpr, mSym]
   have hPatternNe :
-      counterSuffix stAtom.counter "pattern" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, leattaDefControlNonWitnessNfDefFreshBinder, counterSuffix] at hc
+      counterSuffix stAtom.counter "pattern" ≠ binder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hAtomNe :
-      counterSuffix stAtom.counter "atom" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, leattaDefControlNonWitnessNfDefFreshBinder, counterSuffix] at hc
+      counterSuffix stAtom.counter "atom" ≠ binder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hTemplateNe :
-      counterSuffix stAtom.counter "template" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, leattaDefControlNonWitnessNfDefFreshBinder, counterSuffix] at hc
-  have hFresh :
-      RenamedBindingKeysFreshForPayloads (counterSuffix stAtom.counter)
-        (letRuleBindings binder bodyAtom template) := by
-    apply (letRuleBindings_rename_fresh_iff _ _ _ _).mpr
-    intro key hkey
-    simp at hkey
-    have hKeyNe : counterSuffix stAtom.counter key ≠ binder := by
-      rcases hkey with rfl | rfl | rfl
-      · exact hTemplateNe
-      · exact hAtomNe
-      · exact hPatternNe
-    refine ⟨?_, ?_, hKeyNe⟩
-    · simpa [bodyAtom] using
-        (by
-          rw [termAtom_vars_nil leattaDefControlNonWitnessBody]
-          simp : counterSuffix stAtom.counter key ∉
-            (termAtom leattaDefControlNonWitnessBody).vars)
-    · simp [template, sigAtom_vars_nil, mExpr, mSym, mVar,
-        Metta.Atom.vars, hKeyNe]
-  have hRoot :
-      interpretFuel kernelDefControlEnv (fuel + 6 + 1) stAtom
-          [evalItemNil (mExpr "let" [mVar binder, bodyAtom, template])] [] =
-        ([(root, rootBnd)], stRoot) := by
-    have hStaticAtom : stAtom.world.selfExtra = [] := by
-      simpa [stAtom, hWorld] using (show St.init.world.selfExtra = [] by rfl)
-    have hImportsAtom : stAtom.world.selfImports = [] := by
-      simpa [stAtom, hWorld] using (show St.init.world.selfImports = [] by rfl)
-    simpa [root, rootBnd, stRoot, Nat.add_assoc] using
-      interpretFuel_kernelDefControlEnv_let_root_eq
-        (fuel := fuel + 6) (st := stAtom)
-        binder bodyAtom template hStaticAtom hImportsAtom
-        hBodyNonVar hTemplateNonVar hFresh
-  have hRootNotNR : (root == notReducibleA) = false := by
-    rfl
-  have hRootNotSelf :
-      (root == mExpr "let" [mVar binder, bodyAtom, template]) = false := by
-    rfl
-  have hBinderPatternNe : binder ≠ counterSuffix stAtom.counter "pattern" :=
-    hPatternNe.symm
-  have hBinderAtomNe : binder ≠ counterSuffix stAtom.counter "atom" :=
-    hAtomNe.symm
-  have hBinderTemplateNe : binder ≠ counterSuffix stAtom.counter "template" :=
-    hTemplateNe.symm
-  have hPatternBeq : (counterSuffix stAtom.counter "pattern" == binder) = false :=
-    beq_eq_false_iff_ne.mpr hPatternNe
-  have hAtomBeq : (counterSuffix stAtom.counter "atom" == binder) = false :=
-    beq_eq_false_iff_ne.mpr hAtomNe
-  have hTemplateBeq : (counterSuffix stAtom.counter "template" == binder) = false :=
-    beq_eq_false_iff_ne.mpr hTemplateNe
-  have hBinderPatternBeq : (binder == counterSuffix stAtom.counter "pattern") = false :=
-    beq_eq_false_iff_ne.mpr hPatternNe.symm
-  have hBinderAtomBeq : (binder == counterSuffix stAtom.counter "atom") = false :=
-    beq_eq_false_iff_ne.mpr hAtomNe.symm
-  have hBinderTemplateBeq : (binder == counterSuffix stAtom.counter "template") = false :=
-    beq_eq_false_iff_ne.mpr hTemplateNe.symm
-  have hTemplateAtom :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "atom" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hTemplatePattern :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hAtomTemplate :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplateAtom h.symm
-  have hAtomPattern :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hPatternTemplate :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplatePattern h.symm
-  have hPatternAtom :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "atom" := by
-    intro h
-    exact hAtomPattern h.symm
+      counterSuffix stAtom.counter "template" ≠ binder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
+  have hBodyClosed : bodyAtom.vars = [] := by
+    simpa [bodyAtom] using termAtom_vars_nil leattaDefControlNonWitnessBody
+  have hFresh := letRuleBindings_rename_fresh_closed_value
+    (counterSuffix stAtom.counter) binder bodyAtom template hBodyClosed
+    hPatternNe hAtomNe hTemplateNe (by
+      intro key _ hKeyNe
+      simp [template, sigAtom_vars_nil, mExpr, mSym, mVar,
+        Metta.Atom.vars, hKeyNe])
+  have hStaticAtom : stAtom.world.selfExtra = [] := by
+    simpa [stAtom, hWorld] using (show St.init.world.selfExtra = [] by rfl)
+  have hImportsAtom : stAtom.world.selfImports = [] := by
+    simpa [stAtom, hWorld] using (show St.init.world.selfImports = [] by rfl)
+  obtain ⟨hRoot, hRootNotNR, hRootNotSelf⟩ :=
+    kernelDefControlEnv_let_root_readout (fuel + 6) stAtom binder bodyAtom template
+      hStaticAtom hImportsAtom hBodyNonVar hTemplateNonVar hFresh
   have hLetBndNil :
       restrictBnd (([mVar binder, bodyQuery, template]).flatMap Atom.vars)
           ((Metta.Bindings.merge [] rootBnd).head?.getD rootBnd) = [] := by
@@ -54216,30 +53228,8 @@ private theorem leattaDefControlPropToType0Witness_nfDefIfTemplate_instantiated_
 private theorem unifyValues_cicStage3RawIdentityWitness_self :
     Metta.Bindings.unifyValues
         [termAtom cicStage3RawIdentityWitness,
-         termAtom cicStage3RawIdentityWitness] = some [] := by
-  have hZero :
-      Metta.Ground.equiv (Metta.Ground.int 0) (Metta.Ground.int 0) = true := by
-    unfold Metta.Ground.equiv
-    change Metta.instBEqGround.beq
-      (Metta.Ground.int 0) (Metta.Ground.int 0) = true
-    unfold Metta.instBEqGround.beq
-    simp
-  have hdecomp :
-      Metta.Unify.decomposeEq
-          (termAtom cicStage3RawIdentityWitness)
-          (termAtom cicStage3RawIdentityWitness) = some [] := by
-    simp [Metta.Unify.decomposeEq, Metta.Unify.decomposeList,
-      cicStage3RawIdentityWitness, termAtom, sortAtom, mExpr, mSym, mNat,
-      hZero]
-  have hrounds : ∀ rounds,
-      Metta.Unify.unifyRounds rounds
-          [(termAtom cicStage3RawIdentityWitness,
-            termAtom cicStage3RawIdentityWitness)] [] = some [] := by
-    intro rounds
-    cases rounds <;>
-      simp [Metta.Unify.unifyRounds, Metta.Unify.decomposeAll, hdecomp]
-  simp only [Metta.Bindings.unifyValues, List.map, List.sum]
-  exact hrounds _
+         termAtom cicStage3RawIdentityWitness] = some [] :=
+  Metta.unifyValues_pair_of_beq_self (termAtom_beq_self_true cicStage3RawIdentityWitness)
 
 private theorem interpretFuel_kernelDefControlEnv_if_false_root_eq_with_keyed_ambient
     {fuel : Nat} {st : St}
@@ -55094,18 +54084,8 @@ private theorem mettaEval_kernelDefControlEnv_propToType0Witness_nf_def_let_body
         [mVar binder, bodyQuery, template] [false, true, false] false :=
     kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld
       st (mVar binder) bodyQuery template hTypes
-  have hNoErr :
-      (([mVar binder, bodyAtom, template].zip
-          [mVar binder, bodyQuery, template]).find?
-        (fun ho : Metta.Atom × Metta.Atom => (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2)) = none := by
-    have hBodyNoErr : bodyAtom.isError = false := by
-      simpa [bodyAtom] using termAtom_isError_false cicStage3RawIdentityWitness
-    have hVarNoErr : (mVar binder).isError = false := by
-      rfl
-    have hTemplateNoErr : template.isError = false := by
-      simp [template, mExpr, mSym, Metta.Atom.isError]
-    simp [List.find?, hBodyNoErr, hVarNoErr,
-      bodyAtom, bodyQuery, template, mExpr, mSym]
+  have hNoErr :=
+    encoded_let_argument_row_no_changed_stop binder cicStage3RawIdentityWitness bodyQuery template (by rfl)
   have hBodyNonVar : ∀ w, bodyAtom ≠ Metta.Atom.var w := by
     intro w
     simpa [bodyAtom] using termAtom_not_var cicStage3RawIdentityWitness w
@@ -55113,84 +54093,29 @@ private theorem mettaEval_kernelDefControlEnv_propToType0Witness_nf_def_let_body
     intro w
     simp [template, mExpr, mSym]
   have hPatternNe :
-      counterSuffix stAtom.counter "pattern" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, leattaDefControlPropToType0WitnessNfDefFreshBinder, counterSuffix] at hc
+      counterSuffix stAtom.counter "pattern" ≠ binder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hAtomNe :
-      counterSuffix stAtom.counter "atom" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, leattaDefControlPropToType0WitnessNfDefFreshBinder, counterSuffix] at hc
+      counterSuffix stAtom.counter "atom" ≠ binder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hTemplateNe :
-      counterSuffix stAtom.counter "template" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, leattaDefControlPropToType0WitnessNfDefFreshBinder, counterSuffix] at hc
-  have hFresh :
-      RenamedBindingKeysFreshForPayloads (counterSuffix stAtom.counter)
-        (letRuleBindings binder bodyAtom template) := by
-    apply (letRuleBindings_rename_fresh_iff _ _ _ _).mpr
-    intro key hkey
-    simp at hkey
-    have hKeyNe : counterSuffix stAtom.counter key ≠ binder := by
-      rcases hkey with rfl | rfl | rfl
-      · exact hTemplateNe
-      · exact hAtomNe
-      · exact hPatternNe
-    refine ⟨?_, ?_, hKeyNe⟩
-    · simpa [bodyAtom] using
-        (by
-          rw [termAtom_vars_nil cicStage3RawIdentityWitness]
-          simp : counterSuffix stAtom.counter key ∉
-            (termAtom cicStage3RawIdentityWitness).vars)
-    · simp [template, sigAtom_vars_nil, mExpr, mSym, mVar,
-        Metta.Atom.vars, hKeyNe]
-  have hRoot :
-      interpretFuel kernelDefControlEnv (fuel + 9 + 1) stAtom
-          [evalItemNil (mExpr "let" [mVar binder, bodyAtom, template])] [] =
-        ([(root, rootBnd)], stRoot) := by
-    have hStaticAtom : stAtom.world.selfExtra = [] := by
-      simpa [stAtom, hWorld] using (show St.init.world.selfExtra = [] by rfl)
-    have hImportsAtom : stAtom.world.selfImports = [] := by
-      simpa [stAtom, hWorld] using (show St.init.world.selfImports = [] by rfl)
-    simpa [root, rootBnd, stRoot, Nat.add_assoc] using
-      interpretFuel_kernelDefControlEnv_let_root_eq
-        (fuel := fuel + 9) (st := stAtom)
-        binder bodyAtom template hStaticAtom hImportsAtom
-        hBodyNonVar hTemplateNonVar hFresh
-  have hRootNotNR : (root == notReducibleA) = false := by
-    rfl
-  have hRootNotSelf :
-      (root == mExpr "let" [mVar binder, bodyAtom, template]) = false := by
-    rfl
-  have hBinderPatternNe : binder ≠ counterSuffix stAtom.counter "pattern" :=
-    hPatternNe.symm
-  have hBinderAtomNe : binder ≠ counterSuffix stAtom.counter "atom" :=
-    hAtomNe.symm
-  have hBinderTemplateNe : binder ≠ counterSuffix stAtom.counter "template" :=
-    hTemplateNe.symm
-  have hTemplateAtom :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "atom" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hTemplatePattern :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hAtomTemplate :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplateAtom h.symm
-  have hAtomPattern :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hPatternTemplate :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplatePattern h.symm
-  have hPatternAtom :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "atom" := by
-    intro h
-    exact hAtomPattern h.symm
+      counterSuffix stAtom.counter "template" ≠ binder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
+  have hBodyClosed : bodyAtom.vars = [] := by
+    simpa [bodyAtom] using termAtom_vars_nil cicStage3RawIdentityWitness
+  have hFresh := letRuleBindings_rename_fresh_closed_value
+    (counterSuffix stAtom.counter) binder bodyAtom template hBodyClosed
+    hPatternNe hAtomNe hTemplateNe (by
+      intro key _ hKeyNe
+      simp [template, sigAtom_vars_nil, mExpr, mSym, mVar,
+        Metta.Atom.vars, hKeyNe])
+  have hStaticAtom : stAtom.world.selfExtra = [] := by
+    simpa [stAtom, hWorld] using (show St.init.world.selfExtra = [] by rfl)
+  have hImportsAtom : stAtom.world.selfImports = [] := by
+    simpa [stAtom, hWorld] using (show St.init.world.selfImports = [] by rfl)
+  obtain ⟨hRoot, hRootNotNR, hRootNotSelf⟩ :=
+    kernelDefControlEnv_let_root_readout (fuel + 9) stAtom binder bodyAtom template
+      hStaticAtom hImportsAtom hBodyNonVar hTemplateNonVar hFresh
   have hLetBndNil :
       restrictBnd (([mVar binder, bodyQuery, template]).flatMap Atom.vars)
           ((Metta.Bindings.merge [] rootBnd).head?.getD rootBnd) = [] := by
@@ -55649,18 +54574,8 @@ private theorem mettaEval_kernelDefControlEnv_propToType0Witness_nf_def_let_body
         [mVar binder, bodyQuery, template] [false, true, false] false :=
     kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld
       st (mVar binder) bodyQuery template hTypes
-  have hNoErr :
-      (([mVar binder, bodyAtom, template].zip
-          [mVar binder, bodyQuery, template]).find?
-        (fun ho : Metta.Atom × Metta.Atom => (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2)) = none := by
-    have hBodyNoErr : bodyAtom.isError = false := by
-      simpa [bodyAtom] using termAtom_isError_false cicStage3RawIdentityWitness
-    have hVarNoErr : (mVar binder).isError = false := by
-      rfl
-    have hTemplateNoErr : template.isError = false := by
-      simp [template, mExpr, mSym, Metta.Atom.isError]
-    simp [List.find?, hBodyNoErr, hVarNoErr,
-      bodyAtom, bodyQuery, template, mExpr, mSym]
+  have hNoErr :=
+    encoded_let_argument_row_no_changed_stop binder cicStage3RawIdentityWitness bodyQuery template (by rfl)
   have hBodyNonVar : ∀ w, bodyAtom ≠ Metta.Atom.var w := by
     intro w
     simpa [bodyAtom] using termAtom_not_var cicStage3RawIdentityWitness w
@@ -55673,70 +54588,21 @@ private theorem mettaEval_kernelDefControlEnv_propToType0Witness_nf_def_let_body
     simpa [stAtom] using hFreshLet (v := "atom") (Or.inr (Or.inl rfl))
   have hTemplateNe : counterSuffix stAtom.counter "template" ≠ binder := by
     simpa [stAtom] using hFreshLet (v := "template") (Or.inr (Or.inr rfl))
-  have hFresh :
-      RenamedBindingKeysFreshForPayloads (counterSuffix stAtom.counter)
-        (letRuleBindings binder bodyAtom template) := by
-    apply (letRuleBindings_rename_fresh_iff _ _ _ _).mpr
-    intro key hkey
-    simp at hkey
-    have hKeyNe : counterSuffix stAtom.counter key ≠ binder := by
-      rcases hkey with rfl | rfl | rfl
-      · exact hTemplateNe
-      · exact hAtomNe
-      · exact hPatternNe
-    refine ⟨?_, ?_, hKeyNe⟩
-    · simpa [bodyAtom] using
-        (by
-          rw [termAtom_vars_nil cicStage3RawIdentityWitness]
-          simp : counterSuffix stAtom.counter key ∉
-            (termAtom cicStage3RawIdentityWitness).vars)
-    · simp [template, sigAtom_vars_nil, mExpr, mSym, mVar,
-        Metta.Atom.vars, hKeyNe]
-  have hRoot :
-      interpretFuel kernelDefControlEnv (fuel + 9 + 1) stAtom
-          [evalItemNil (mExpr "let" [mVar binder, bodyAtom, template])] [] =
-        ([(root, rootBnd)], stRoot) := by
-    have hStaticAtom : stAtom.world.selfExtra = [] := by
-      simpa [stAtom, hWorld] using (show St.init.world.selfExtra = [] by rfl)
-    have hImportsAtom : stAtom.world.selfImports = [] := by
-      simpa [stAtom, hWorld] using (show St.init.world.selfImports = [] by rfl)
-    simpa [root, rootBnd, stAtom, stRoot, Nat.add_assoc] using
-      interpretFuel_kernelDefControlEnv_let_root_eq
-        (fuel := fuel + 9) (st := stAtom)
-        binder bodyAtom template hStaticAtom hImportsAtom
-        hBodyNonVar hTemplateNonVar hFresh
-  have hRootNotNR : (root == notReducibleA) = false := by
-    rfl
-  have hRootNotSelf :
-      (root == mExpr "let" [mVar binder, bodyAtom, template]) = false := by
-    rfl
-  have hBinderPatternNe : binder ≠ counterSuffix stAtom.counter "pattern" :=
-    hPatternNe.symm
-  have hBinderAtomNe : binder ≠ counterSuffix stAtom.counter "atom" :=
-    hAtomNe.symm
-  have hBinderTemplateNe : binder ≠ counterSuffix stAtom.counter "template" :=
-    hTemplateNe.symm
-  have hTemplateAtom :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "atom" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hTemplatePattern :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hAtomTemplate :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplateAtom h.symm
-  have hAtomPattern :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hPatternTemplate :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplatePattern h.symm
-  have hPatternAtom :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "atom" := by
-    intro h
-    exact hAtomPattern h.symm
+  have hBodyClosed : bodyAtom.vars = [] := by
+    simpa [bodyAtom] using termAtom_vars_nil cicStage3RawIdentityWitness
+  have hFresh := letRuleBindings_rename_fresh_closed_value
+    (counterSuffix stAtom.counter) binder bodyAtom template hBodyClosed
+    hPatternNe hAtomNe hTemplateNe (by
+      intro key _ hKeyNe
+      simp [template, sigAtom_vars_nil, mExpr, mSym, mVar,
+        Metta.Atom.vars, hKeyNe])
+  have hStaticAtom : stAtom.world.selfExtra = [] := by
+    simpa [stAtom, hWorld] using (show St.init.world.selfExtra = [] by rfl)
+  have hImportsAtom : stAtom.world.selfImports = [] := by
+    simpa [stAtom, hWorld] using (show St.init.world.selfImports = [] by rfl)
+  obtain ⟨hRoot, hRootNotNR, hRootNotSelf⟩ :=
+    kernelDefControlEnv_let_root_readout (fuel + 9) stAtom binder bodyAtom template
+      hStaticAtom hImportsAtom hBodyNonVar hTemplateNonVar hFresh
   have hLetBndNil :
       restrictBnd (([mVar binder, bodyQuery, template]).flatMap Atom.vars)
           ((Metta.Bindings.merge [] rootBnd).head?.getD rootBnd) = [] := by
@@ -60480,52 +59346,6 @@ theorem evaluator_conv_named_readout_true_value_implies_left_right_nf_values_and
       (sig := sig) (rawLeft := rawLeft) (rawRight := rawRight)
       hStatic hmem
 
-theorem evaluator_conv_named_readout_true_value_implies_left_right_nf_values_and_tail_value_exists_of_world_obligations
-    (fuel : Nat)
-    {sig : DIndGArtifactSig} {rawLeft rawRight : DIndGArtifactTerm}
-    (hStatic :
-      let nxBinder := counterSuffix St.init.counter "nx"
-      let nyBinder := counterSuffix St.init.counter "ny"
-      let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
-      ConvReadoutNamedNfExtractionObligations
-        (fuel + 2) stNamed nxBinder nyBinder sig rawLeft rawRight)
-    (hWorld :
-      let nxBinder := counterSuffix St.init.counter "nx"
-      let nyBinder := counterSuffix St.init.counter "ny"
-      let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
-      ConvReadoutNamedNfExtractionWorldObligations
-        (fuel + 2) stNamed nxBinder nyBinder sig rawLeft rawRight)
-    (hmem :
-      let nxBinder := counterSuffix St.init.counter "nx"
-      let nyBinder := counterSuffix St.init.counter "ny"
-      let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (((fuel + 2) + 2) + 1) stNamed []
-          (convReadoutNamed nxBinder nyBinder sig rawLeft rawRight)).1.map (·.1)) :
-    ∃ nx ny seed branchState tailStBefore tailValueEnv,
-      let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
-      ConvReadoutNfContinuation (fuel + 2) sig rawRight seed branchState ∧
-      branchState.world = St.init.world ∧
-      tailStBefore.world = St.init.world ∧
-      nx ∈
-        (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
-          (nfQuery sig rawLeft)).1.map (·.1) ∧
-      ny ∈
-        (mettaEval kernelDefControlEnv (fuel + 2) branchState seed
-          (nfQuery sig rawRight)).1.map (·.1) ∧
-      mBool true ∈
-        (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
-          (convReadoutAfterNxNy nx ny)).1.map (·.1) := by
-  dsimp at hStatic hWorld hmem ⊢
-  exact
-    mettaEval_kernelDefControlEnv_convReadoutNamed_true_value_implies_left_right_nf_values_and_tail_value_exists_of_world_obligations
-      (fuel := fuel)
-      (st := { counter := St.init.counter + 1, world := St.init.world })
-      (nxBinder := counterSuffix St.init.counter "nx")
-      (nyBinder := counterSuffix St.init.counter "ny")
-      (sig := sig) (rawLeft := rawLeft) (rawRight := rawRight)
-      hStatic hWorld hmem
-
 theorem evaluator_conv_named_readout_true_value_implies_left_right_nf_values_and_tail_value_exists_of_world_obligations_with_no_errors
     (fuel : Nat)
     {sig : DIndGArtifactSig} {rawLeft rawRight : DIndGArtifactTerm}
@@ -60573,6 +59393,49 @@ theorem evaluator_conv_named_readout_true_value_implies_left_right_nf_values_and
       (nyBinder := counterSuffix St.init.counter "ny")
       (sig := sig) (rawLeft := rawLeft) (rawRight := rawRight)
       hStatic hWorld hmem
+
+theorem evaluator_conv_named_readout_true_value_implies_left_right_nf_values_and_tail_value_exists_of_world_obligations
+    (fuel : Nat)
+    {sig : DIndGArtifactSig} {rawLeft rawRight : DIndGArtifactTerm}
+    (hStatic :
+      let nxBinder := counterSuffix St.init.counter "nx"
+      let nyBinder := counterSuffix St.init.counter "ny"
+      let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
+      ConvReadoutNamedNfExtractionObligations
+        (fuel + 2) stNamed nxBinder nyBinder sig rawLeft rawRight)
+    (hWorld :
+      let nxBinder := counterSuffix St.init.counter "nx"
+      let nyBinder := counterSuffix St.init.counter "ny"
+      let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
+      ConvReadoutNamedNfExtractionWorldObligations
+        (fuel + 2) stNamed nxBinder nyBinder sig rawLeft rawRight)
+    (hmem :
+      let nxBinder := counterSuffix St.init.counter "nx"
+      let nyBinder := counterSuffix St.init.counter "ny"
+      let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
+      mBool true ∈
+        (mettaEval kernelDefControlEnv (((fuel + 2) + 2) + 1) stNamed []
+          (convReadoutNamed nxBinder nyBinder sig rawLeft rawRight)).1.map (·.1)) :
+    ∃ nx ny seed branchState tailStBefore tailValueEnv,
+      let stNamed : St := { counter := St.init.counter + 1, world := St.init.world }
+      ConvReadoutNfContinuation (fuel + 2) sig rawRight seed branchState ∧
+      branchState.world = St.init.world ∧
+      tailStBefore.world = St.init.world ∧
+      nx ∈
+        (mettaEval kernelDefControlEnv ((fuel + 2) + 2) stNamed []
+          (nfQuery sig rawLeft)).1.map (·.1) ∧
+      ny ∈
+        (mettaEval kernelDefControlEnv (fuel + 2) branchState seed
+          (nfQuery sig rawRight)).1.map (·.1) ∧
+      mBool true ∈
+        (mettaEval kernelDefControlEnv (fuel + 1) tailStBefore tailValueEnv
+          (convReadoutAfterNxNy nx ny)).1.map (·.1) := by
+  obtain ⟨nx, ny, seed, branchState, tailStBefore, tailValueEnv,
+      evidence1, evidence2, evidence3, evidence4, _, evidence6, _, evidence8⟩ :=
+    evaluator_conv_named_readout_true_value_implies_left_right_nf_values_and_tail_value_exists_of_world_obligations_with_no_errors
+      fuel (sig := sig) (rawLeft := rawLeft) (rawRight := rawRight) hStatic hWorld hmem
+  exact ⟨nx, ny, seed, branchState, tailStBefore, tailValueEnv,
+    evidence1, evidence2, evidence3, evidence4, evidence6, evidence8⟩
 
 theorem evaluator_conv_true_left_nf_pair_exists
     {sig : DIndGArtifactSig} {rawLeft rawRight : DIndGArtifactTerm}
@@ -60807,18 +59670,8 @@ private theorem mettaEval_kernelDefControlEnv_propToType0Witness_convReadoutAfte
         [mVar binder, bodyQuery, template] [false, true, false] false :=
     kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld
       st (mVar binder) bodyQuery template hTypes
-  have hNoErr :
-      (([mVar binder, bodyAtom, template].zip
-          [mVar binder, bodyQuery, template]).find?
-        (fun ho : Metta.Atom × Metta.Atom => (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2)) = none := by
-    have hBodyNoErr : bodyAtom.isError = false := by
-      simpa [bodyAtom] using termAtom_isError_false cicStage3RawIdentityWitness
-    have hVarNoErr : (mVar binder).isError = false := by
-      rfl
-    have hTemplateNoErr : template.isError = false := by
-      simp [template, mExpr, mSym, Metta.Atom.isError]
-    simp [List.find?, hBodyNoErr, hVarNoErr,
-      bodyAtom, bodyQuery, template, mExpr, mSym]
+  have hNoErr :=
+    encoded_let_argument_row_no_changed_stop binder cicStage3RawIdentityWitness bodyQuery template (by rfl)
   have hBodyNonVar : ∀ w, bodyAtom ≠ Metta.Atom.var w := by
     intro w
     simpa [bodyAtom] using termAtom_not_var cicStage3RawIdentityWitness w
@@ -60826,84 +59679,29 @@ private theorem mettaEval_kernelDefControlEnv_propToType0Witness_convReadoutAfte
     intro w
     simp [template, mExpr, mSym]
   have hPatternNe :
-      counterSuffix stAtom.counter "pattern" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "pattern" ≠ binder :=
+    counterSuffix_ne_plain _ _ (by decide)
   have hAtomNe :
-      counterSuffix stAtom.counter "atom" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "atom" ≠ binder :=
+    counterSuffix_ne_plain _ _ (by decide)
   have hTemplateNe :
-      counterSuffix stAtom.counter "template" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
-  have hFresh :
-      RenamedBindingKeysFreshForPayloads (counterSuffix stAtom.counter)
-        (letRuleBindings binder bodyAtom template) := by
-    apply (letRuleBindings_rename_fresh_iff _ _ _ _).mpr
-    intro key hkey
-    simp at hkey
-    have hKeyNe : counterSuffix stAtom.counter key ≠ binder := by
-      rcases hkey with rfl | rfl | rfl
-      · exact hTemplateNe
-      · exact hAtomNe
-      · exact hPatternNe
-    refine ⟨?_, ?_, hKeyNe⟩
-    · simpa [bodyAtom] using
-        (by
-          rw [termAtom_vars_nil cicStage3RawIdentityWitness]
-          simp : counterSuffix stAtom.counter key ∉
-            (termAtom cicStage3RawIdentityWitness).vars)
-    · simp [template, bodyAtom, termAtom_vars_nil cicStage3RawIdentityWitness,
-        mExpr, mSym, mVar, mBool, Metta.Atom.vars, hKeyNe]
-  have hRoot :
-      interpretFuel kernelDefControlEnv (fuel + 7 + 1) stAtom
-          [evalItemNil (mExpr "let" [mVar binder, bodyAtom, template])] [] =
-        ([(root, rootBnd)], stRoot) := by
-    have hStaticAtom : stAtom.world.selfExtra = [] := by
-      simpa [stAtom] using hStatic
-    have hImportsAtom : stAtom.world.selfImports = [] := by
-      simpa [stAtom] using hImports
-    simpa [root, rootBnd, stAtom, stRoot, Nat.add_assoc] using
-      interpretFuel_kernelDefControlEnv_let_root_eq
-        (fuel := fuel + 7) (st := stAtom)
-        binder bodyAtom template hStaticAtom hImportsAtom
-        hBodyNonVar hTemplateNonVar hFresh
-  have hRootNotNR : (root == notReducibleA) = false := by
-    rfl
-  have hRootNotSelf :
-      (root == mExpr "let" [mVar binder, bodyAtom, template]) = false := by
-    rfl
-  have hBinderPatternNe : binder ≠ counterSuffix stAtom.counter "pattern" :=
-    hPatternNe.symm
-  have hBinderAtomNe : binder ≠ counterSuffix stAtom.counter "atom" :=
-    hAtomNe.symm
-  have hBinderTemplateNe : binder ≠ counterSuffix stAtom.counter "template" :=
-    hTemplateNe.symm
-  have hTemplateAtom :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "atom" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hTemplatePattern :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hAtomTemplate :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplateAtom h.symm
-  have hAtomPattern :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hPatternTemplate :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplatePattern h.symm
-  have hPatternAtom :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "atom" := by
-    intro h
-    exact hAtomPattern h.symm
+      counterSuffix stAtom.counter "template" ≠ binder :=
+    counterSuffix_ne_plain _ _ (by decide)
+  have hBodyClosed : bodyAtom.vars = [] := by
+    simpa [bodyAtom] using termAtom_vars_nil cicStage3RawIdentityWitness
+  have hFresh := letRuleBindings_rename_fresh_closed_value
+    (counterSuffix stAtom.counter) binder bodyAtom template hBodyClosed
+    hPatternNe hAtomNe hTemplateNe (by
+      intro key _ hKeyNe
+      simp [template, bodyAtom, termAtom_vars_nil cicStage3RawIdentityWitness,
+        mExpr, mSym, mVar, mBool, Metta.Atom.vars, hKeyNe])
+  have hStaticAtom : stAtom.world.selfExtra = [] := by
+    simpa [stAtom] using hStatic
+  have hImportsAtom : stAtom.world.selfImports = [] := by
+    simpa [stAtom] using hImports
+  obtain ⟨hRoot, hRootNotNR, hRootNotSelf⟩ :=
+    kernelDefControlEnv_let_root_readout (fuel + 7) stAtom binder bodyAtom template
+      hStaticAtom hImportsAtom hBodyNonVar hTemplateNonVar hFresh
   have hLetBndNil :
       restrictBnd (([mVar binder, bodyQuery, template]).flatMap Atom.vars)
           ((Metta.Bindings.merge [] rootBnd).head?.getD rootBnd) = [] := by
@@ -61515,20 +60313,14 @@ private theorem propToType0Witness_convReadoutAfterNx_let_ny_root_nx_ambient_res
           , mBool false
           , mExpr "==" [bodyAtom, mVar "ny"] ] ]
   have hPatternNe :
-      counterSuffix counter "pattern" ≠ "ny" := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [counterSuffix] at hc
+      counterSuffix counter "pattern" ≠ "ny" :=
+    counterSuffix_ne_plain _ _ (by decide)
   have hAtomNe :
-      counterSuffix counter "atom" ≠ "ny" := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [counterSuffix] at hc
+      counterSuffix counter "atom" ≠ "ny" :=
+    counterSuffix_ne_plain _ _ (by decide)
   have hTemplateNe :
-      counterSuffix counter "template" ≠ "ny" := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [counterSuffix] at hc
+      counterSuffix counter "template" ≠ "ny" :=
+    counterSuffix_ne_plain _ _ (by decide)
   have hBinderPatternNe : "ny" ≠ counterSuffix counter "pattern" :=
     hPatternNe.symm
   have hBinderAtomNe : "ny" ≠ counterSuffix counter "atom" :=
@@ -61565,20 +60357,14 @@ private theorem propToType0Witness_convReadoutAfterNx_let_ny_root_nx_ambient_res
     intro h
     exact hAtomPattern h.symm
   have hTemplateOuter :
-      counterSuffix counter "template" ≠ "nx" := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [counterSuffix] at hc
+      counterSuffix counter "template" ≠ "nx" :=
+    counterSuffix_ne_plain _ _ (by decide)
   have hAtomOuter :
-      counterSuffix counter "atom" ≠ "nx" := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [counterSuffix] at hc
+      counterSuffix counter "atom" ≠ "nx" :=
+    counterSuffix_ne_plain _ _ (by decide)
   have hPatternOuter :
-      counterSuffix counter "pattern" ≠ "nx" := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [counterSuffix] at hc
+      counterSuffix counter "pattern" ≠ "nx" :=
+    counterSuffix_ne_plain _ _ (by decide)
   have hOuterTemplate : "nx" ≠ counterSuffix counter "template" :=
     hTemplateOuter.symm
   have hOuterAtom : "nx" ≠ counterSuffix counter "atom" :=
@@ -61637,25 +60423,9 @@ private theorem propToType0Witness_convReadoutAfterNx_let_ny_root_nx_ambient_res
       Metta.Bindings.lookupVal,
       ]
   have hunify :
-      Metta.Bindings.unifyValues [bodyAtom, bodyAtom] = some [] := by
-    have hZero :
-        Metta.Ground.equiv (Metta.Ground.int 0) (Metta.Ground.int 0) = true := by
-      unfold Metta.Ground.equiv
-      change Metta.instBEqGround.beq (Metta.Ground.int 0) (Metta.Ground.int 0) = true
-      unfold Metta.instBEqGround.beq
-      simp
-    have hdecomp :
-        Metta.Unify.decomposeEq bodyAtom bodyAtom = some [] := by
-      simp [Metta.Unify.decomposeEq, Metta.Unify.decomposeList,
-        bodyAtom, cicStage3RawIdentityWitness, termAtom, sortAtom, mExpr, mSym, mNat,
-        hZero]
-    have hrounds : ∀ fuel,
-        Metta.Unify.unifyRounds fuel [(bodyAtom, bodyAtom)] [] = some [] := by
-      intro fuel
-      cases fuel <;>
-        simp [Metta.Unify.unifyRounds, Metta.Unify.decomposeAll, hdecomp]
-    simp only [Metta.Bindings.unifyValues, List.map, List.sum]
-    exact hrounds _
+      Metta.Bindings.unifyValues [bodyAtom, bodyAtom] = some [] :=
+    Metta.unifyValues_pair_of_beq_self
+      (by simpa only [bodyAtom] using termAtom_beq_self_true cicStage3RawIdentityWitness)
   have hAddSame :
       Metta.Bindings.addVarBinding merged "nx" bodyAtom = [merged] := by
     rw [Metta.Bindings.addVarBinding_nochange
@@ -62329,18 +61099,8 @@ private theorem mettaEval_kernelDefControlEnv_propToType0Witness_convReadoutAfte
       hTypes (by simp [binder, outerBinder])
       (by simp [bodyQuery, nfQuery, sigAtom_vars_nil, termAtom_vars_nil,
         mExpr, mSym, Metta.Atom.vars]) hBodyUnify hAtom
-  have hNoErr :
-      (([mVar binder, bodyAtom, template].zip
-          [mVar binder, bodyQuery, template]).find?
-        (fun ho : Metta.Atom × Metta.Atom => (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2)) = none := by
-    have hBodyNoErr : bodyAtom.isError = false := by
-      simpa [bodyAtom] using termAtom_isError_false cicStage3RawIdentityWitness
-    have hVarNoErr : (mVar binder).isError = false := by
-      rfl
-    have hTemplateNoErr : template.isError = false := by
-      simp [template, mExpr, mSym, Metta.Atom.isError]
-    simp [List.find?, hBodyNoErr, hVarNoErr,
-      bodyAtom, bodyQuery, template, mExpr, mSym]
+  have hNoErr :=
+    encoded_let_argument_row_no_changed_stop binder cicStage3RawIdentityWitness bodyQuery template (by rfl)
   have hBodyNonVar : ∀ w, bodyAtom ≠ Metta.Atom.var w := by
     intro w
     simpa [bodyAtom] using termAtom_not_var cicStage3RawIdentityWitness w
@@ -62348,15 +61108,11 @@ private theorem mettaEval_kernelDefControlEnv_propToType0Witness_convReadoutAfte
     intro w
     simp [template, mExpr, mSym]
   have hPatternFresh :
-      counterSuffix stAtom.counter "pattern" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "pattern" ≠ binder :=
+    counterSuffix_ne_plain _ _ (by decide)
   have hTemplateFresh :
-      counterSuffix stAtom.counter "template" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "template" ≠ binder :=
+    counterSuffix_ne_plain _ _ (by decide)
   have hAmbientKeys :
       ∀ x, x ∈ bindingValueKeys ambient → x = outerBinder := by
     intro x hx
@@ -62372,10 +61128,8 @@ private theorem mettaEval_kernelDefControlEnv_propToType0Witness_convReadoutAfte
       simp [outerBinder, counterSuffix] at hc
     · have hc := congrArg String.toList h
       simp [outerBinder, counterSuffix] at hc
-  have hAtomBinder : counterSuffix stAtom.counter "atom" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+  have hAtomBinder : counterSuffix stAtom.counter "atom" ≠ binder :=
+    counterSuffix_ne_plain _ _ (by decide)
   have hMerge :
       Metta.Bindings.merge ambient
           (renameBindings (counterSuffix stAtom.counter)
@@ -62749,18 +61503,8 @@ private theorem mettaEval_kernelDefControlEnv_namedConversion_of_singleton
       hTypes hBinderOuterNe
       (by simp [bodyQuery, nfQuery, sigAtom_vars_nil, termAtom_vars_nil,
         mExpr, mSym, Metta.Atom.vars]) hBodyUnify hAtom
-  have hNoErr :
-      (([mVar binder, bodyAtom, template].zip
-          [mVar binder, bodyQuery, template]).find?
-        (fun ho : Metta.Atom × Metta.Atom => (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2)) = none := by
-    have hBodyNoErr : bodyAtom.isError = false := by
-      simpa [bodyAtom] using termAtom_isError_false raw
-    have hVarNoErr : (mVar binder).isError = false := by
-      rfl
-    have hTemplateNoErr : template.isError = false := by
-      simp [template, mExpr, mSym, Metta.Atom.isError]
-    simp [List.find?, hBodyNoErr, hVarNoErr,
-      bodyAtom, bodyQuery, template, mExpr, mSym]
+  have hNoErr :=
+    encoded_let_argument_row_no_changed_stop binder raw bodyQuery template (by rfl)
   have hBodyNonVar : ∀ w, bodyAtom ≠ Metta.Atom.var w := by
     intro w
     simpa [bodyAtom] using termAtom_not_var raw w
@@ -62768,10 +61512,8 @@ private theorem mettaEval_kernelDefControlEnv_namedConversion_of_singleton
     intro w
     simp [template, mExpr, mSym]
   have hPatternFresh :
-      counterSuffix stAtom.counter "pattern" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "pattern" ≠ binder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hAmbientKeys :
       ∀ x, x ∈ bindingValueKeys ambient → x = outerBinder := by
     intro x hx
@@ -62790,15 +61532,11 @@ private theorem mettaEval_kernelDefControlEnv_namedConversion_of_singleton
   have hBinderPatternNe : binder ≠ counterSuffix stAtom.counter "pattern" :=
     hPatternFresh.symm
   have hAtomFresh :
-      counterSuffix stAtom.counter "atom" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "atom" ≠ binder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hTemplateFresh :
-      counterSuffix stAtom.counter "template" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "template" ≠ binder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hBinderAtomNe : binder ≠ counterSuffix stAtom.counter "atom" :=
     hAtomFresh.symm
   have hBinderTemplateNe : binder ≠ counterSuffix stAtom.counter "template" :=
@@ -63673,19 +62411,8 @@ private theorem mettaEval_kernelDefControlEnv_propToType0Witness_convReadoutName
         [mVar binder, bodyQuery, template] [false, true, false] false :=
     kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld
       st (mVar binder) bodyQuery template hTypes
-  have hNoErr :
-      (([mVar binder, bodyAtom, template].zip
-          [mVar binder, bodyQuery, template]).find?
-        (fun ho : Metta.Atom × Metta.Atom => (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2)) = none := by
-    have hBodyNoErr : bodyAtom.isError = false := by
-      simpa [bodyAtom] using termAtom_isError_false cicStage3RawIdentityWitness
-    have hVarNoErr : (mVar binder).isError = false := by
-      rfl
-    have hTemplateNoErr : template.isError = false := by
-      simp [template, convReadoutAfterNxNamed, mExpr, mSym, mVar, mBool,
-        Metta.Atom.isError]
-    simp [List.find?, hBodyNoErr, hVarNoErr, hTemplateNoErr,
-      bodyAtom, bodyQuery, template]
+  have hNoErr :=
+    encoded_let_argument_row_no_changed_stop binder cicStage3RawIdentityWitness bodyQuery template (by rfl)
   have hBodyNonVar : ∀ w, bodyAtom ≠ Metta.Atom.var w := by
     intro w
     simpa [bodyAtom] using termAtom_not_var cicStage3RawIdentityWitness w
@@ -63693,111 +62420,41 @@ private theorem mettaEval_kernelDefControlEnv_propToType0Witness_convReadoutName
     intro w
     simp [template, convReadoutAfterNxNamed, mExpr, mSym]
   have hPatternNe :
-      counterSuffix stAtom.counter "pattern" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "pattern" ≠ binder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hAtomNe :
-      counterSuffix stAtom.counter "atom" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "atom" ≠ binder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hTemplateNe :
-      counterSuffix stAtom.counter "template" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "template" ≠ binder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hPatternOtherNe :
-      counterSuffix stAtom.counter "pattern" ≠ otherBinder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [otherBinder, counterSuffix] at hc
+      counterSuffix stAtom.counter "pattern" ≠ otherBinder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hAtomOtherNe :
-      counterSuffix stAtom.counter "atom" ≠ otherBinder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [otherBinder, counterSuffix] at hc
+      counterSuffix stAtom.counter "atom" ≠ otherBinder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hTemplateOtherNe :
-      counterSuffix stAtom.counter "template" ≠ otherBinder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [otherBinder, counterSuffix] at hc
-  have hFresh :
-      RenamedBindingKeysFreshForPayloads (counterSuffix stAtom.counter)
-        (letRuleBindings binder bodyAtom template) := by
-    apply (letRuleBindings_rename_fresh_iff _ _ _ _).mpr
-    intro key hkey
-    simp at hkey
-    have hKeyNe : counterSuffix stAtom.counter key ≠ binder := by
-      rcases hkey with rfl | rfl | rfl
-      · exact hTemplateNe
-      · exact hAtomNe
-      · exact hPatternNe
-    have hKeyOtherNe : counterSuffix stAtom.counter key ≠ otherBinder := by
-      rcases hkey with rfl | rfl | rfl
-      · exact hTemplateOtherNe
-      · exact hAtomOtherNe
-      · exact hPatternOtherNe
-    refine ⟨?_, ?_, hKeyNe⟩
-    · simpa [bodyAtom] using
-        (by
-          rw [termAtom_vars_nil cicStage3RawIdentityWitness]
-          simp : counterSuffix stAtom.counter key ∉
-            (termAtom cicStage3RawIdentityWitness).vars)
-    · simp [template, convReadoutAfterNxNamed, sigAtom_vars_nil,
+      counterSuffix stAtom.counter "template" ≠ otherBinder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
+  have hBodyClosed : bodyAtom.vars = [] := by
+    simpa [bodyAtom] using termAtom_vars_nil cicStage3RawIdentityWitness
+  have hFresh := letRuleBindings_rename_fresh_closed_value
+    (counterSuffix stAtom.counter) binder bodyAtom template hBodyClosed
+    hPatternNe hAtomNe hTemplateNe (by
+      intro key hkey hKeyNe
+      have hKeyOtherNe := letRuleRenamedKey_ne (counterSuffix stAtom.counter)
+        otherBinder hPatternOtherNe hAtomOtherNe hTemplateOtherNe hkey
+      simp [template, convReadoutAfterNxNamed, sigAtom_vars_nil,
         termAtom_vars_nil cicStage3RawIdentityWitness, mExpr, mSym, mVar,
-        mBool, Metta.Atom.vars, hKeyNe, hKeyOtherNe]
-  have hRoot :
-      interpretFuel kernelDefControlEnv (fuel + 9 + 1) stAtom
-          [evalItemNil (mExpr "let" [mVar binder, bodyAtom, template])] [] =
-        ([(root, rootBnd)], stRoot) := by
-    have hStaticAtom : stAtom.world.selfExtra = [] := by
-      simpa [stAtom] using hStatic
-    have hImportsAtom : stAtom.world.selfImports = [] := by
-      simpa [stAtom] using hImports
-    simpa [root, rootBnd, stAtom, stRoot, Nat.add_assoc] using
-      interpretFuel_kernelDefControlEnv_let_root_eq
-        (fuel := fuel + 9) (st := stAtom)
-        binder bodyAtom template hStaticAtom hImportsAtom
-        hBodyNonVar hTemplateNonVar hFresh
-  have hRootNotNR : (root == notReducibleA) = false := by
-    rfl
-  have hRootNotSelf :
-      (root == mExpr "let" [mVar binder, bodyAtom, template]) = false := by
-    rfl
-  have hBinderPatternNe : binder ≠ counterSuffix stAtom.counter "pattern" :=
-    hPatternNe.symm
-  have hBinderAtomNe : binder ≠ counterSuffix stAtom.counter "atom" :=
-    hAtomNe.symm
-  have hBinderTemplateNe : binder ≠ counterSuffix stAtom.counter "template" :=
-    hTemplateNe.symm
-  have hOtherPatternNe : otherBinder ≠ counterSuffix stAtom.counter "pattern" :=
-    hPatternOtherNe.symm
-  have hOtherAtomNe : otherBinder ≠ counterSuffix stAtom.counter "atom" :=
-    hAtomOtherNe.symm
-  have hOtherTemplateNe : otherBinder ≠ counterSuffix stAtom.counter "template" :=
-    hTemplateOtherNe.symm
-  have hTemplateAtom :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "atom" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hTemplatePattern :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hAtomTemplate :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplateAtom h.symm
-  have hAtomPattern :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hPatternTemplate :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplatePattern h.symm
-  have hPatternAtom :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "atom" := by
-    intro h
-    exact hAtomPattern h.symm
+        mBool, Metta.Atom.vars, hKeyNe, hKeyOtherNe])
+  have hStaticAtom : stAtom.world.selfExtra = [] := by
+    simpa [stAtom] using hStatic
+  have hImportsAtom : stAtom.world.selfImports = [] := by
+    simpa [stAtom] using hImports
+  obtain ⟨hRoot, hRootNotNR, hRootNotSelf⟩ :=
+    kernelDefControlEnv_let_root_readout (fuel + 9) stAtom binder bodyAtom template
+      hStaticAtom hImportsAtom hBodyNonVar hTemplateNonVar hFresh
   have hLetBndNil :
       restrictBnd (([mVar binder, bodyQuery, template]).flatMap Atom.vars)
           ((Metta.Bindings.merge [] rootBnd).head?.getD rootBnd) = [] := by
@@ -63879,19 +62536,8 @@ private theorem mettaEval_kernelDefControlEnv_propToType0Witness_convReadoutName
         [mVar binder, bodyQuery, template] [false, true, false] false :=
     kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld
       st (mVar binder) bodyQuery template hTypes
-  have hNoErr :
-      (([mVar binder, bodyAtom, template].zip
-          [mVar binder, bodyQuery, template]).find?
-        (fun ho : Metta.Atom × Metta.Atom => (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2)) = none := by
-    have hBodyNoErr : bodyAtom.isError = false := by
-      simpa [bodyAtom] using termAtom_isError_false cicStage3RawIdentityWitness
-    have hVarNoErr : (mVar binder).isError = false := by
-      rfl
-    have hTemplateNoErr : template.isError = false := by
-      simp [template, convReadoutAfterNxNamed, mExpr, mSym, mVar, mBool,
-        Metta.Atom.isError]
-    simp [List.find?, hBodyNoErr, hVarNoErr, hTemplateNoErr,
-      bodyAtom, bodyQuery, template]
+  have hNoErr :=
+    encoded_let_argument_row_no_changed_stop binder cicStage3RawIdentityWitness bodyQuery template (by rfl)
   have hBodyNonVar : ∀ w, bodyAtom ≠ Metta.Atom.var w := by
     intro w
     simpa [bodyAtom] using termAtom_not_var cicStage3RawIdentityWitness w
@@ -63899,111 +62545,41 @@ private theorem mettaEval_kernelDefControlEnv_propToType0Witness_convReadoutName
     intro w
     simp [template, convReadoutAfterNxNamed, mExpr, mSym]
   have hPatternNe :
-      counterSuffix stAtom.counter "pattern" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "pattern" ≠ binder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hAtomNe :
-      counterSuffix stAtom.counter "atom" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "atom" ≠ binder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hTemplateNe :
-      counterSuffix stAtom.counter "template" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "template" ≠ binder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hPatternOtherNe :
-      counterSuffix stAtom.counter "pattern" ≠ otherBinder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [otherBinder, counterSuffix] at hc
+      counterSuffix stAtom.counter "pattern" ≠ otherBinder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hAtomOtherNe :
-      counterSuffix stAtom.counter "atom" ≠ otherBinder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [otherBinder, counterSuffix] at hc
+      counterSuffix stAtom.counter "atom" ≠ otherBinder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hTemplateOtherNe :
-      counterSuffix stAtom.counter "template" ≠ otherBinder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [otherBinder, counterSuffix] at hc
-  have hFresh :
-      RenamedBindingKeysFreshForPayloads (counterSuffix stAtom.counter)
-        (letRuleBindings binder bodyAtom template) := by
-    apply (letRuleBindings_rename_fresh_iff _ _ _ _).mpr
-    intro key hkey
-    simp at hkey
-    have hKeyNe : counterSuffix stAtom.counter key ≠ binder := by
-      rcases hkey with rfl | rfl | rfl
-      · exact hTemplateNe
-      · exact hAtomNe
-      · exact hPatternNe
-    have hKeyOtherNe : counterSuffix stAtom.counter key ≠ otherBinder := by
-      rcases hkey with rfl | rfl | rfl
-      · exact hTemplateOtherNe
-      · exact hAtomOtherNe
-      · exact hPatternOtherNe
-    refine ⟨?_, ?_, hKeyNe⟩
-    · simpa [bodyAtom] using
-        (by
-          rw [termAtom_vars_nil cicStage3RawIdentityWitness]
-          simp : counterSuffix stAtom.counter key ∉
-            (termAtom cicStage3RawIdentityWitness).vars)
-    · simp [template, convReadoutAfterNxNamed, sigAtom_vars_nil,
+      counterSuffix stAtom.counter "template" ≠ otherBinder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
+  have hBodyClosed : bodyAtom.vars = [] := by
+    simpa [bodyAtom] using termAtom_vars_nil cicStage3RawIdentityWitness
+  have hFresh := letRuleBindings_rename_fresh_closed_value
+    (counterSuffix stAtom.counter) binder bodyAtom template hBodyClosed
+    hPatternNe hAtomNe hTemplateNe (by
+      intro key hkey hKeyNe
+      have hKeyOtherNe := letRuleRenamedKey_ne (counterSuffix stAtom.counter)
+        otherBinder hPatternOtherNe hAtomOtherNe hTemplateOtherNe hkey
+      simp [template, convReadoutAfterNxNamed, sigAtom_vars_nil,
         termAtom_vars_nil cicStage3RawIdentityWitness, mExpr, mSym, mVar,
-        mBool, Metta.Atom.vars, hKeyNe, hKeyOtherNe]
-  have hRoot :
-      interpretFuel kernelDefControlEnv (fuel + 11 + 1) stAtom
-          [evalItemNil (mExpr "let" [mVar binder, bodyAtom, template])] [] =
-        ([(root, rootBnd)], stRoot) := by
-    have hStaticAtom : stAtom.world.selfExtra = [] := by
-      simpa [hWorldAtom] using (show St.init.world.selfExtra = [] by rfl)
-    have hImportsAtom : stAtom.world.selfImports = [] := by
-      simpa [hWorldAtom] using (show St.init.world.selfImports = [] by rfl)
-    simpa [root, rootBnd, stRoot, Nat.add_assoc] using
-      interpretFuel_kernelDefControlEnv_let_root_eq
-        (fuel := fuel + 11) (st := stAtom)
-        binder bodyAtom template hStaticAtom hImportsAtom
-        hBodyNonVar hTemplateNonVar hFresh
-  have hRootNotNR : (root == notReducibleA) = false := by
-    rfl
-  have hRootNotSelf :
-      (root == mExpr "let" [mVar binder, bodyAtom, template]) = false := by
-    rfl
-  have hBinderPatternNe : binder ≠ counterSuffix stAtom.counter "pattern" :=
-    hPatternNe.symm
-  have hBinderAtomNe : binder ≠ counterSuffix stAtom.counter "atom" :=
-    hAtomNe.symm
-  have hBinderTemplateNe : binder ≠ counterSuffix stAtom.counter "template" :=
-    hTemplateNe.symm
-  have hOtherPatternNe : otherBinder ≠ counterSuffix stAtom.counter "pattern" :=
-    hPatternOtherNe.symm
-  have hOtherAtomNe : otherBinder ≠ counterSuffix stAtom.counter "atom" :=
-    hAtomOtherNe.symm
-  have hOtherTemplateNe : otherBinder ≠ counterSuffix stAtom.counter "template" :=
-    hTemplateOtherNe.symm
-  have hTemplateAtom :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "atom" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hTemplatePattern :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hAtomTemplate :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplateAtom h.symm
-  have hAtomPattern :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hPatternTemplate :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplatePattern h.symm
-  have hPatternAtom :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "atom" := by
-    intro h
-    exact hAtomPattern h.symm
+        mBool, Metta.Atom.vars, hKeyNe, hKeyOtherNe])
+  have hStaticAtom : stAtom.world.selfExtra = [] := by
+    simpa [hWorldAtom] using (show St.init.world.selfExtra = [] by rfl)
+  have hImportsAtom : stAtom.world.selfImports = [] := by
+    simpa [hWorldAtom] using (show St.init.world.selfImports = [] by rfl)
+  obtain ⟨hRoot, hRootNotNR, hRootNotSelf⟩ :=
+    kernelDefControlEnv_let_root_readout (fuel + 11) stAtom binder bodyAtom template
+      hStaticAtom hImportsAtom hBodyNonVar hTemplateNonVar hFresh
   have hLetBndNil :
       restrictBnd (([mVar binder, bodyQuery, template]).flatMap Atom.vars)
           ((Metta.Bindings.merge [] rootBnd).head?.getD rootBnd) = [] := by
@@ -64537,19 +63113,8 @@ private theorem mettaEval_kernelDefControlEnv_propToType0Witness_convReadout_tru
         [mVar binder, bodyQuery, template] [false, true, false] false :=
     kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld
       st (mVar binder) bodyQuery template hTypes
-  have hNoErr :
-      (([mVar binder, bodyAtom, template].zip
-          [mVar binder, bodyQuery, template]).find?
-        (fun ho : Metta.Atom × Metta.Atom => (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2)) = none := by
-    have hBodyNoErr : bodyAtom.isError = false := by
-      simpa [bodyAtom] using termAtom_isError_false cicStage3RawIdentityWitness
-    have hVarNoErr : (mVar binder).isError = false := by
-      rfl
-    have hTemplateNoErr : template.isError = false := by
-      simp [template, convReadoutAfterNx, mExpr, mSym, mVar, mBool,
-        Metta.Atom.isError]
-    simp [List.find?, hBodyNoErr, hVarNoErr, hTemplateNoErr,
-      bodyAtom, bodyQuery, template]
+  have hNoErr :=
+    encoded_let_argument_row_no_changed_stop binder cicStage3RawIdentityWitness bodyQuery template (by rfl)
   have hBodyNonVar : ∀ w, bodyAtom ≠ Metta.Atom.var w := by
     intro w
     simpa [bodyAtom] using termAtom_not_var cicStage3RawIdentityWitness w
@@ -64557,86 +63122,43 @@ private theorem mettaEval_kernelDefControlEnv_propToType0Witness_convReadout_tru
     intro w
     simp [template, convReadoutAfterNx, mExpr, mSym]
   have hPatternNe :
-      counterSuffix stAtom.counter "pattern" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "pattern" ≠ binder :=
+    counterSuffix_ne_plain _ _ (by decide)
   have hAtomNe :
-      counterSuffix stAtom.counter "atom" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "atom" ≠ binder :=
+    counterSuffix_ne_plain _ _ (by decide)
   have hTemplateNe :
-      counterSuffix stAtom.counter "template" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "template" ≠ binder :=
+    counterSuffix_ne_plain _ _ (by decide)
   have hPatternOtherNe :
-      counterSuffix stAtom.counter "pattern" ≠ otherBinder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [otherBinder, counterSuffix] at hc
+      counterSuffix stAtom.counter "pattern" ≠ otherBinder :=
+    counterSuffix_ne_plain _ _ (by decide)
   have hAtomOtherNe :
-      counterSuffix stAtom.counter "atom" ≠ otherBinder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [otherBinder, counterSuffix] at hc
+      counterSuffix stAtom.counter "atom" ≠ otherBinder :=
+    counterSuffix_ne_plain _ _ (by decide)
   have hTemplateOtherNe :
-      counterSuffix stAtom.counter "template" ≠ otherBinder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [otherBinder, counterSuffix] at hc
-  have hFresh :
-      RenamedBindingKeysFreshForPayloads (counterSuffix stAtom.counter)
-        (letRuleBindings binder bodyAtom template) := by
-    apply (letRuleBindings_rename_fresh_iff _ _ _ _).mpr
-    intro key hkey
-    simp at hkey
-    have hKeyNe : counterSuffix stAtom.counter key ≠ binder := by
-      rcases hkey with rfl | rfl | rfl
-      · exact hTemplateNe
-      · exact hAtomNe
-      · exact hPatternNe
-    have hKeyOtherNe : counterSuffix stAtom.counter key ≠ otherBinder := by
-      rcases hkey with rfl | rfl | rfl
-      · exact hTemplateOtherNe
-      · exact hAtomOtherNe
-      · exact hPatternOtherNe
-    have hKeyNyNe : counterSuffix stAtom.counter key ≠ "ny" := by
-      simpa [otherBinder] using hKeyOtherNe
-    refine ⟨?_, ?_, hKeyNe⟩
-    · simpa [bodyAtom] using
-        (by
-          rw [termAtom_vars_nil cicStage3RawIdentityWitness]
-          simp : counterSuffix stAtom.counter key ∉
-            (termAtom cicStage3RawIdentityWitness).vars)
-    · simp [template, convReadoutAfterNx,
+      counterSuffix stAtom.counter "template" ≠ otherBinder :=
+    counterSuffix_ne_plain _ _ (by decide)
+  have hBodyClosed : bodyAtom.vars = [] := by
+    simpa [bodyAtom] using termAtom_vars_nil cicStage3RawIdentityWitness
+  have hFresh := letRuleBindings_rename_fresh_closed_value
+    (counterSuffix stAtom.counter) binder bodyAtom template hBodyClosed
+    hPatternNe hAtomNe hTemplateNe (by
+      intro key hkey hKeyNe
+      have hKeyOtherNe := letRuleRenamedKey_ne (counterSuffix stAtom.counter)
+        otherBinder hPatternOtherNe hAtomOtherNe hTemplateOtherNe hkey
+      have hKeyNyNe : counterSuffix stAtom.counter key ≠ "ny" := by
+        simpa [otherBinder] using hKeyOtherNe
+      simp [template, convReadoutAfterNx,
         sigAtom_vars_nil, termAtom_vars_nil cicStage3RawIdentityWitness,
-        mExpr, mSym, mVar, mBool, Metta.Atom.vars, hKeyNe, hKeyNyNe]
-  have hRoot :
-      interpretFuel kernelDefControlEnv (fuel + 9 + 1) stAtom
-          [evalItemNil (mExpr "let" [mVar binder, bodyAtom, template])] [] =
-        ([(root, rootBnd)], stRoot) := by
-    have hStaticAtom : stAtom.world.selfExtra = [] := by
-      simpa [stAtom] using hStatic
-    have hImportsAtom : stAtom.world.selfImports = [] := by
-      simpa [stAtom] using hImports
-    simpa [root, rootBnd, stAtom, stRoot, Nat.add_assoc] using
-      interpretFuel_kernelDefControlEnv_let_root_eq
-        (fuel := fuel + 9) (st := stAtom)
-        binder bodyAtom template hStaticAtom hImportsAtom
-        hBodyNonVar hTemplateNonVar hFresh
-  have hRootNotNR : (root == notReducibleA) = false := by
-    rfl
-  have hRootNotSelf :
-      (root == mExpr "let" [mVar binder, bodyAtom, template]) = false := by
-    rfl
-  have hBinderPatternNe : binder ≠ counterSuffix stAtom.counter "pattern" :=
-    hPatternNe.symm
-  have hBinderAtomNe : binder ≠ counterSuffix stAtom.counter "atom" :=
-    hAtomNe.symm
-  have hBinderTemplateNe : binder ≠ counterSuffix stAtom.counter "template" :=
-    hTemplateNe.symm
+        mExpr, mSym, mVar, mBool, Metta.Atom.vars, hKeyNe, hKeyNyNe])
+  have hStaticAtom : stAtom.world.selfExtra = [] := by
+    simpa [stAtom] using hStatic
+  have hImportsAtom : stAtom.world.selfImports = [] := by
+    simpa [stAtom] using hImports
+  obtain ⟨hRoot, hRootNotNR, hRootNotSelf⟩ :=
+    kernelDefControlEnv_let_root_readout (fuel + 9) stAtom binder bodyAtom template
+      hStaticAtom hImportsAtom hBodyNonVar hTemplateNonVar hFresh
   have hOtherPatternNe : otherBinder ≠ counterSuffix stAtom.counter "pattern" :=
     hPatternOtherNe.symm
   have hOtherAtomNe : otherBinder ≠ counterSuffix stAtom.counter "atom" :=
@@ -64657,27 +63179,6 @@ private theorem mettaEval_kernelDefControlEnv_propToType0Witness_convReadout_tru
     simpa [otherBinder] using hOtherTemplateNe
   have hBinderOtherNe : binder ≠ otherBinder := by decide
   have hOtherBinderNe : otherBinder ≠ binder := by decide
-  have hTemplateAtom :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "atom" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hTemplatePattern :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hAtomTemplate :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplateAtom h.symm
-  have hAtomPattern :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hPatternTemplate :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplatePattern h.symm
-  have hPatternAtom :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "atom" := by
-    intro h
-    exact hAtomPattern h.symm
   have hLetBndNil :
       restrictBnd (([mVar binder, bodyQuery, template]).flatMap Atom.vars)
           ((Metta.Bindings.merge [] rootBnd).head?.getD rootBnd) = [] := by
@@ -69675,216 +68176,201 @@ private theorem kernelCoreEnv_callGrounded_infer_withPropToType0Witness
   simp [callGrounded, GroundingTable.lookup, kernelCoreEnv, MinEnv.ofAtomsGT,
     stdGroundings, Metta.Builtins.table, Metta.Builtins.mathTable]
 
-private theorem infer_withPropToType0Witness_raw_notEmbedded
-    (raw : DIndGArtifactTerm) :
-    isEmbeddedOp
-      (Metta.Atom.expr
-        [ Metta.Atom.sym "infer"
-        , sigAtom cicStage3RawArtifactSigWithPropToType0Witness
-        , Metta.Atom.sym "CtxNil"
-        , termAtom raw ]) = false := by
-  cases raw <;> rfl
-
 set_option backward.isDefEq.respectTransparency false in
-private theorem kernelCoreEnv_infer_interpretFuel_explicit_notReducible_of_queryOp
-    (raw : DIndGArtifactTerm)
+theorem infer_core_mettaEval_readout_of_queryOp_notReducible
+    (sig : DIndGArtifactSig) (raw : DIndGArtifactTerm)
     (hQuery :
       queryOp kernelCoreEnv St.init []
-        (inferQuery cicStage3RawArtifactSigWithPropToType0Witness raw) [] =
+        (inferQuery sig raw) [] =
         ([{ stack := [{ atom := notReducibleA, fin := true }] }],
          { counter := 3, world := St.init.world })) :
-    interpretFuel kernelCoreEnv 1 St.init
-      [{ stack :=
-          atomToStack
-            (Metta.Atom.expr
-              [ Metta.Atom.sym "eval"
-              , Metta.Atom.expr
-                  [ Metta.Atom.sym "infer"
-                  , sigAtom cicStage3RawArtifactSigWithPropToType0Witness
-                  , Metta.Atom.sym "CtxNil"
-                  , termAtom raw ] ])
-            [] }] [] =
-      ([(notReducibleA, [])], { counter := 3, world := St.init.world }) := by
-  have hQuery' :
-      queryOp kernelCoreEnv St.init []
-        (Metta.Atom.expr
-          [ Metta.Atom.sym "infer"
-          , sigAtom cicStage3RawArtifactSigWithPropToType0Witness
-          , Metta.Atom.sym "CtxNil"
-          , termAtom raw ]) [] =
-        ([{ stack := [{ atom := notReducibleA, fin := true }] }],
-         { counter := 3, world := St.init.world }) := by
-    simpa [inferQuery, ctxNilAtom, mExpr, mSym] using hQuery
-  unfold interpretFuel
-  rw [show interpretStack1 kernelCoreEnv 0 St.init
-        { stack :=
+    (mettaEval kernelCoreEnv 1 St.init []
+        (inferQuery sig raw)).1.map (·.1) =
+      [inferQuery sig raw] := by
+  unfold inferQuery mExpr mSym
+  rw [mettaEval_eq_evaluateSelectedApplication_of_exactPolicy
+    kernelCoreEnv 0 St.init "infer" [sigAtom sig, ctxNilAtom, termAtom raw]
+    [false, false, false] true
+    (kernelCoreEnv_infer_recursionNeutralPolicy St.init (sigAtom sig) ctxNilAtom (termAtom raw)
+      kernelCoreEnvTypeWorld_init.infer)
+    (by simp [Metta.Atom.isError])]
+  simp only [evaluateSelectedApplication, Nat.reduceAdd,
+    List.zip_cons_cons, List.zip_nil_right, List.foldl_cons, List.foldl_nil,
+    Bool.false_eq_true, if_true, if_false]
+  have hSig : (sigAtom sig).isError = false := sigAtom_isError_false sig
+  have hCtx : ctxNilAtom.isError = false := by
+    rfl
+  have hTerm : (termAtom raw).isError = false := termAtom_isError_false raw
+  simp [Metta.instantiate_nil, hSig, hCtx, hTerm]
+  refine ⟨[], ?_⟩
+  let evalItem : Item :=
+    { stack := atomToStack (Metta.Atom.expr
+        [ Metta.Atom.sym "eval"
+        , Metta.Atom.expr
+            [ Metta.Atom.sym "infer"
+            , sigAtom sig
+            , Metta.Atom.sym "CtxNil"
+            , termAtom raw ] ]) [], bnd := [] }
+  have hInterp :
+      interpretFuel kernelCoreEnv 1 St.init [evalItem] [] =
+        ([(notReducibleA, [])], { counter := 3, world := St.init.world }) := by
+    have hQuery' :
+        queryOp kernelCoreEnv St.init []
+          (Metta.Atom.expr
+            [ Metta.Atom.sym "infer"
+            , sigAtom sig
+            , Metta.Atom.sym "CtxNil"
+            , termAtom raw ]) [] =
+          ([{ stack := [{ atom := notReducibleA, fin := true }] }],
+           { counter := 3, world := St.init.world }) := by
+      simpa [inferQuery, ctxNilAtom, mExpr, mSym] using hQuery
+    unfold interpretFuel
+    rw [show interpretStack1 kernelCoreEnv 0 St.init evalItem =
+          ([{ stack := [{ atom := notReducibleA, fin := true }] }],
+           { counter := 3, world := St.init.world }) by
+        rw [show evalItem =
+            { stack := atomToStack (Metta.Atom.expr
+                [ Metta.Atom.sym "eval"
+                , Metta.Atom.expr
+                    [ Metta.Atom.sym "infer"
+                    , sigAtom sig
+                    , Metta.Atom.sym "CtxNil"
+                    , termAtom raw ] ]) [], bnd := [] } by rfl]
+        rw [show
             atomToStack
               (Metta.Atom.expr
                 [ Metta.Atom.sym "eval"
                 , Metta.Atom.expr
                     [ Metta.Atom.sym "infer"
-                    , sigAtom cicStage3RawArtifactSigWithPropToType0Witness
+                    , sigAtom sig
                     , Metta.Atom.sym "CtxNil"
-                    , termAtom raw ] ]) []
-          bnd := [] } =
-        ([{ stack := [{ atom := notReducibleA, fin := true }] }],
-         { counter := 3, world := St.init.world }) by
-      rw [show
-          atomToStack
+                    , termAtom raw ] ]) [] =
+            [{ atom := Metta.Atom.expr
+                [ Metta.Atom.sym "eval"
+                , Metta.Atom.expr
+                    [ Metta.Atom.sym "infer"
+                    , sigAtom sig
+                    , Metta.Atom.sym "CtxNil"
+                    , termAtom raw ] ] }] by
+          simp [atomToStack_eval]]
+        rw [interpretStack1_eval_eq]
+        unfold evalOp
+        rw [show Metta.instantiate []
             (Metta.Atom.expr
-              [ Metta.Atom.sym "eval"
-              , Metta.Atom.expr
-                  [ Metta.Atom.sym "infer"
-                  , sigAtom cicStage3RawArtifactSigWithPropToType0Witness
-                  , Metta.Atom.sym "CtxNil"
-                  , termAtom raw ] ]) [] =
-          [{ atom := Metta.Atom.expr
-              [ Metta.Atom.sym "eval"
-              , Metta.Atom.expr
-                  [ Metta.Atom.sym "infer"
-                  , sigAtom cicStage3RawArtifactSigWithPropToType0Witness
-                  , Metta.Atom.sym "CtxNil"
-                  , termAtom raw ] ] }] by
-        simp [atomToStack_eval]]
-      rw [interpretStack1_eval_eq]
-      unfold evalOp
-      rw [show Metta.instantiate []
-          (Metta.Atom.expr
-            [ Metta.Atom.sym "infer"
-            , sigAtom cicStage3RawArtifactSigWithPropToType0Witness
-            , Metta.Atom.sym "CtxNil"
-            , termAtom raw ]) =
-          Metta.Atom.expr
-            [ Metta.Atom.sym "infer"
-            , sigAtom cicStage3RawArtifactSigWithPropToType0Witness
-            , Metta.Atom.sym "CtxNil"
-            , termAtom raw ] by
-        simpa using Metta.instantiate_nil
-          (Metta.Atom.expr
-            [ Metta.Atom.sym "infer"
-            , sigAtom cicStage3RawArtifactSigWithPropToType0Witness
-            , Metta.Atom.sym "CtxNil"
-            , termAtom raw ])]
-      have hCall :
-          callGrounded kernelCoreEnv.gt "infer"
-            [ resolveStates St.init.world
-                (subTokens St.init.world
-                  (sigAtom cicStage3RawArtifactSigWithPropToType0Witness))
-            , resolveStates St.init.world
-                (subTokens St.init.world (Metta.Atom.sym "CtxNil"))
-            , resolveStates St.init.world
-                (subTokens St.init.world (termAtom raw)) ] =
-            ReduceResult.noReduce := by
-        simp [callGrounded, GroundingTable.lookup, kernelCoreEnv, MinEnv.ofAtomsGT,
-          stdGroundings, Metta.Builtins.table, Metta.Builtins.mathTable]
-      have hEmbed := infer_withPropToType0Witness_raw_notEmbedded raw
-      simp [hCall, hQuery', hEmbed]]
-  simp [interpretFuel, finalPair, isFinal, Metta.instantiate,
-    ]
-
-private theorem infer_withPropToType0Witness_core_mettaEval_readout_of_queryOp_notReducible
-    (raw : DIndGArtifactTerm)
-    (hQuery :
-      queryOp kernelCoreEnv St.init []
-        (inferQuery cicStage3RawArtifactSigWithPropToType0Witness raw) [] =
-        ([{ stack := [{ atom := notReducibleA, fin := true }] }],
-         { counter := 3, world := St.init.world })) :
-    (mettaEval kernelCoreEnv 1 St.init []
-        (inferQuery cicStage3RawArtifactSigWithPropToType0Witness raw)).1.map (·.1) =
-      [inferQuery cicStage3RawArtifactSigWithPropToType0Witness raw] := by
-  unfold inferQuery mExpr mSym
-  rw [mettaEval_eq_evaluateSelectedApplication_of_exactPolicy
-    kernelCoreEnv 0 St.init "infer"
-    [sigAtom cicStage3RawArtifactSigWithPropToType0Witness, ctxNilAtom, termAtom raw]
-    [false, false, false] true
-    (kernelCoreEnv_infer_recursionNeutralPolicy St.init
-      (sigAtom cicStage3RawArtifactSigWithPropToType0Witness)
-      ctxNilAtom (termAtom raw) kernelCoreEnvTypeWorld_init.infer)
-    (by simp [Metta.Atom.isError])]
-  rw [evaluateSelectedApplication_eq_factored]
-  have hNoError :
-      (([sigAtom cicStage3RawArtifactSigWithPropToType0Witness,
-          ctxNilAtom, termAtom raw].zip
-          [sigAtom cicStage3RawArtifactSigWithPropToType0Witness,
-            ctxNilAtom, termAtom raw]).find?
-        (fun pair => (pair.1 == emptyA || pair.1.isError) && pair.1 != pair.2)) = none := by
-    have hSig :
-        (sigAtom cicStage3RawArtifactSigWithPropToType0Witness).isError = false :=
-      sigAtom_isError_false cicStage3RawArtifactSigWithPropToType0Witness
-    have hCtx : ctxNilAtom.isError = false := by
-      simp [ctxNilAtom, mSym, Metta.Atom.isError]
-    have hTerm : (termAtom raw).isError = false :=
-      termAtom_isError_false raw
-    simp [hSig, hCtx, hTerm]
-  rw [show [false, false, false] =
-      List.replicate
-        [sigAtom cicStage3RawArtifactSigWithPropToType0Witness,
-          ctxNilAtom, termAtom raw].length false by rfl]
-  rw [evaluateSelectedApplicationFactored_all_quoted_eq_mettaEvalExprPartFoldStep
-    kernelCoreEnv 0 St.init [] "infer"
-      [sigAtom cicStage3RawArtifactSigWithPropToType0Witness,
-        ctxNilAtom, termAtom raw] true hNoError]
-  unfold mettaEvalExprPartFoldStep
-  rw [hNoError]
-  simp only [List.nil_append]
-  rw [show interpretFuel kernelCoreEnv 1 St.init
-      [{ stack := atomToStack
-          (Metta.Atom.expr [Metta.Atom.sym "eval",
-            Metta.Atom.expr [Metta.Atom.sym "infer",
-              sigAtom cicStage3RawArtifactSigWithPropToType0Witness, ctxNilAtom,
-              termAtom raw]]) [] }] [] =
-      ([(notReducibleA, [])], { counter := 3, world := St.init.world }) by
-    simpa [ctxNilAtom, mExpr, mSym] using
-      kernelCoreEnv_infer_interpretFuel_explicit_notReducible_of_queryOp raw hQuery]
-  unfold mettaEvalExprRootFoldStep
+              [ Metta.Atom.sym "infer"
+              , sigAtom sig
+              , Metta.Atom.sym "CtxNil"
+              , termAtom raw ]) =
+            Metta.Atom.expr
+              [ Metta.Atom.sym "infer"
+              , sigAtom sig
+              , Metta.Atom.sym "CtxNil"
+              , termAtom raw ] by
+          simpa using Metta.instantiate_nil
+            (Metta.Atom.expr
+              [ Metta.Atom.sym "infer"
+              , sigAtom sig
+              , Metta.Atom.sym "CtxNil"
+              , termAtom raw ])]
+        have hCall :
+            callGrounded kernelCoreEnv.gt "infer"
+              [ resolveStates St.init.world
+                  (subTokens St.init.world (sigAtom sig))
+              , resolveStates St.init.world
+                  (subTokens St.init.world (Metta.Atom.sym "CtxNil"))
+              , resolveStates St.init.world
+                  (subTokens St.init.world (termAtom raw)) ] =
+              ReduceResult.noReduce := by
+          simp [callGrounded, GroundingTable.lookup, kernelCoreEnv,
+            MinEnv.ofAtomsGT, stdGroundings, Metta.Builtins.table,
+            Metta.Builtins.mathTable]
+        have hEmbed :
+            isEmbeddedOp
+              (Metta.Atom.expr
+                [ Metta.Atom.sym "infer"
+                , sigAtom sig
+                , Metta.Atom.sym "CtxNil"
+                , termAtom raw ]) = false := by
+          cases raw <;> rfl
+        simp [hCall, hQuery', hEmbed]]
+    simp [interpretFuel, finalPair, isFinal, Metta.instantiate,
+      ]
+  have hInterp' :
+      interpretFuel kernelCoreEnv 1 St.init
+          [{ stack := atomToStack
+              (Metta.Atom.expr [Metta.Atom.sym "eval",
+                Metta.Atom.expr
+                  [Metta.Atom.sym "infer", sigAtom sig, ctxNilAtom,
+                    termAtom raw]]) [] }] [] =
+        ([(notReducibleA, [])], { counter := 3, world := St.init.world }) := by
+    simpa [evalItem, ctxNilAtom, mSym] using hInterp
+  rw [hInterp']
   simp only [List.foldl_cons, List.foldl_nil]
   rw [show (notReducibleA == notReducibleA) = true by rfl]
-  simp [ctxNilAtom, mSym]
+  rfl
 
-private theorem evaluator_infer_withPropToType0Witness_false_of_readout_self
-    (raw rawType : DIndGArtifactTerm)
+theorem evaluator_infer_false_of_readout_self
+    (sig : DIndGArtifactSig) (raw rawType : DIndGArtifactTerm)
     (hReadout :
       (mettaEval kernelCoreEnv 1 St.init []
-          (inferQuery cicStage3RawArtifactSigWithPropToType0Witness raw)).1.map (·.1) =
-        [inferQuery cicStage3RawArtifactSigWithPropToType0Witness raw])
-    (hinfer :
-      evaluator.infer cicStage3RawArtifactSigWithPropToType0Witness raw rawType) :
+          (inferQuery sig raw)).1.map (·.1) =
+        [inferQuery sig raw])
+    (hinfer : evaluator.infer sig raw rawType) :
     False := by
   change termAtom rawType ∈
     (mettaEval kernelCoreEnv 1 St.init []
-      (inferQuery cicStage3RawArtifactSigWithPropToType0Witness raw)).1.map (·.1) at hinfer
+      (inferQuery sig raw)).1.map (·.1) at hinfer
   rw [hReadout] at hinfer
   cases rawType <;>
     simp [inferQuery, termAtom, sortAtom, ctxNilAtom, mExpr, mSym, mNat,
       declNameAtom] at hinfer
 
+private abbrev InferTerminalRefusal (sig : DIndGArtifactSig) (raw : DIndGArtifactTerm) : Prop :=
+  queryOp kernelCoreEnv St.init [] (inferQuery sig raw) [] =
+    ([{ stack := [{ atom := notReducibleA, fin := true }] }],
+      { counter := 3, world := St.init.world })
+
+private abbrev InferRetainsQuery (sig : DIndGArtifactSig) (raw : DIndGArtifactTerm) : Prop :=
+  (mettaEval kernelCoreEnv 1 St.init [] (inferQuery sig raw)).1.map (·.1) =
+    [inferQuery sig raw]
+
+private structure InferRefusal (sig : DIndGArtifactSig) (raw : DIndGArtifactTerm) : Prop where
+  terminal : InferTerminalRefusal sig raw
+  retainsQuery : InferRetainsQuery sig raw
+  noResult : ∀ {rawType : DIndGArtifactTerm}, evaluator.infer sig raw rawType → False
+
+private theorem inferRefusalOfTerminal (sig : DIndGArtifactSig) (raw : DIndGArtifactTerm)
+    (terminal : InferTerminalRefusal sig raw) : InferRefusal sig raw :=
+  let retained := infer_core_mettaEval_readout_of_queryOp_notReducible sig raw terminal
+  ⟨terminal, retained, fun hinfer => evaluator_infer_false_of_readout_self sig raw _ retained hinfer⟩
+
+private theorem inferWithWitnessRefusal (raw : DIndGArtifactTerm)
+    (hType : raw ≠ .srt .type) (hKind : raw ≠ .srt .kind)
+    (hBad : ∀ reason, raw ≠ .bad reason) :
+    InferRefusal cicStage3RawArtifactSigWithPropToType0Witness raw := by
+  apply inferRefusalOfTerminal
+  simpa only [InferTerminalRefusal, finItem] using
+    kernelCoreEnv_infer_queryOp_other_withPropToType0Witness raw hType hKind hBad
+
+private theorem infer_defn_withPropToType0Witness_refusal
+    (name : DeclName) : InferRefusal cicStage3RawArtifactSigWithPropToType0Witness (.defn name) :=
+  inferWithWitnessRefusal (.defn name) (by simp) (by simp) (by intro reason h; cases h)
+
 theorem kernelCoreEnv_infer_queryOp_defn_withPropToType0Witness
-    (name : DeclName) :
-    queryOp kernelCoreEnv St.init []
-      (inferQuery cicStage3RawArtifactSigWithPropToType0Witness (.defn name)) [] =
-      ([{ stack := [{ atom := notReducibleA, fin := true }] }],
-       { counter := 3, world := St.init.world }) := by
-  simpa [finItem] using
-    kernelCoreEnv_infer_queryOp_other_withPropToType0Witness (.defn name)
-      (by simp) (by simp) (by intro reason h; cases h)
+    (name : DeclName) : InferTerminalRefusal cicStage3RawArtifactSigWithPropToType0Witness (.defn name) :=
+  (infer_defn_withPropToType0Witness_refusal name).terminal
 
 theorem infer_defn_withPropToType0Witness_core_mettaEval_readout
-    (name : DeclName) :
-    (mettaEval kernelCoreEnv 1 St.init []
-        (inferQuery cicStage3RawArtifactSigWithPropToType0Witness (.defn name))).1.map (·.1) =
-      [inferQuery cicStage3RawArtifactSigWithPropToType0Witness (.defn name)] := by
-  exact infer_withPropToType0Witness_core_mettaEval_readout_of_queryOp_notReducible
-    (.defn name) (kernelCoreEnv_infer_queryOp_defn_withPropToType0Witness name)
+    (name : DeclName) : InferRetainsQuery cicStage3RawArtifactSigWithPropToType0Witness (.defn name) :=
+  (infer_defn_withPropToType0Witness_refusal name).retainsQuery
 
 theorem evaluator_infer_defn_withPropToType0Witness_false
     (name : DeclName) {rawType : DIndGArtifactTerm}
     (hinfer :
       evaluator.infer cicStage3RawArtifactSigWithPropToType0Witness
         (.defn name) rawType) :
-    False := by
-  exact evaluator_infer_withPropToType0Witness_false_of_readout_self
-    (.defn name) rawType
-    (infer_defn_withPropToType0Witness_core_mettaEval_readout name) hinfer
+    False :=
+  (infer_defn_withPropToType0Witness_refusal name).noResult hinfer
 
 theorem infer_sound_defn_withPropToType0Witness
     (name : DeclName) {rawType : DIndGArtifactTerm} {term type : ScopedTerm 0}
@@ -69901,41 +68387,28 @@ theorem infer_sound_defn_withPropToType0Witness
         rawType type) :
     HasTypeDecl
       (envOfSpecs cicStage3RawArtifactSigWithPropToType0Witness.translatedSpecs)
-      .nil term type := by
-  exact False.elim
-    (evaluator_infer_defn_withPropToType0Witness_false name hinfer)
+      .nil term type :=
+  False.elim ((infer_defn_withPropToType0Witness_refusal name).noResult hinfer)
+
+private theorem infer_pi_withPropToType0Witness_refusal
+    (rawDomain rawBody : DIndGArtifactTerm) : InferRefusal cicStage3RawArtifactSigWithPropToType0Witness (.pi rawDomain rawBody) :=
+  inferWithWitnessRefusal (.pi rawDomain rawBody) (by simp) (by simp) (by intro reason h; cases h)
 
 theorem kernelCoreEnv_infer_queryOp_pi_withPropToType0Witness
-    (rawDomain rawBody : DIndGArtifactTerm) :
-    queryOp kernelCoreEnv St.init []
-      (inferQuery cicStage3RawArtifactSigWithPropToType0Witness
-        (.pi rawDomain rawBody)) [] =
-      ([{ stack := [{ atom := notReducibleA, fin := true }] }],
-       { counter := 3, world := St.init.world }) := by
-  simpa [finItem] using
-    kernelCoreEnv_infer_queryOp_other_withPropToType0Witness (.pi rawDomain rawBody)
-      (by simp) (by simp) (by intro reason h; cases h)
+    (rawDomain rawBody : DIndGArtifactTerm) : InferTerminalRefusal cicStage3RawArtifactSigWithPropToType0Witness (.pi rawDomain rawBody) :=
+  (infer_pi_withPropToType0Witness_refusal rawDomain rawBody).terminal
 
 theorem infer_pi_withPropToType0Witness_core_mettaEval_readout
-    (rawDomain rawBody : DIndGArtifactTerm) :
-    (mettaEval kernelCoreEnv 1 St.init []
-        (inferQuery cicStage3RawArtifactSigWithPropToType0Witness
-          (.pi rawDomain rawBody))).1.map (·.1) =
-      [inferQuery cicStage3RawArtifactSigWithPropToType0Witness
-        (.pi rawDomain rawBody)] := by
-  exact infer_withPropToType0Witness_core_mettaEval_readout_of_queryOp_notReducible
-    (.pi rawDomain rawBody)
-    (kernelCoreEnv_infer_queryOp_pi_withPropToType0Witness rawDomain rawBody)
+    (rawDomain rawBody : DIndGArtifactTerm) : InferRetainsQuery cicStage3RawArtifactSigWithPropToType0Witness (.pi rawDomain rawBody) :=
+  (infer_pi_withPropToType0Witness_refusal rawDomain rawBody).retainsQuery
 
 theorem evaluator_infer_pi_withPropToType0Witness_false
     (rawDomain rawBody : DIndGArtifactTerm) {rawType : DIndGArtifactTerm}
     (hinfer :
       evaluator.infer cicStage3RawArtifactSigWithPropToType0Witness
         (.pi rawDomain rawBody) rawType) :
-    False := by
-  exact evaluator_infer_withPropToType0Witness_false_of_readout_self
-    (.pi rawDomain rawBody) rawType
-    (infer_pi_withPropToType0Witness_core_mettaEval_readout rawDomain rawBody) hinfer
+    False :=
+  (infer_pi_withPropToType0Witness_refusal rawDomain rawBody).noResult hinfer
 
 theorem infer_sound_pi_withPropToType0Witness
     (rawDomain rawBody : DIndGArtifactTerm)
@@ -69953,41 +68426,28 @@ theorem infer_sound_pi_withPropToType0Witness
         rawType type) :
     HasTypeDecl
       (envOfSpecs cicStage3RawArtifactSigWithPropToType0Witness.translatedSpecs)
-      .nil term type := by
-  exact False.elim
-    (evaluator_infer_pi_withPropToType0Witness_false rawDomain rawBody hinfer)
+      .nil term type :=
+  False.elim ((infer_pi_withPropToType0Witness_refusal rawDomain rawBody).noResult hinfer)
+
+private theorem infer_lam_withPropToType0Witness_refusal
+    (rawDomain rawBody : DIndGArtifactTerm) : InferRefusal cicStage3RawArtifactSigWithPropToType0Witness (.lam rawDomain rawBody) :=
+  inferWithWitnessRefusal (.lam rawDomain rawBody) (by simp) (by simp) (by intro reason h; cases h)
 
 theorem kernelCoreEnv_infer_queryOp_lam_withPropToType0Witness
-    (rawDomain rawBody : DIndGArtifactTerm) :
-    queryOp kernelCoreEnv St.init []
-      (inferQuery cicStage3RawArtifactSigWithPropToType0Witness
-        (.lam rawDomain rawBody)) [] =
-      ([{ stack := [{ atom := notReducibleA, fin := true }] }],
-       { counter := 3, world := St.init.world }) := by
-  simpa [finItem] using
-    kernelCoreEnv_infer_queryOp_other_withPropToType0Witness (.lam rawDomain rawBody)
-      (by simp) (by simp) (by intro reason h; cases h)
+    (rawDomain rawBody : DIndGArtifactTerm) : InferTerminalRefusal cicStage3RawArtifactSigWithPropToType0Witness (.lam rawDomain rawBody) :=
+  (infer_lam_withPropToType0Witness_refusal rawDomain rawBody).terminal
 
 theorem infer_lam_withPropToType0Witness_core_mettaEval_readout
-    (rawDomain rawBody : DIndGArtifactTerm) :
-    (mettaEval kernelCoreEnv 1 St.init []
-        (inferQuery cicStage3RawArtifactSigWithPropToType0Witness
-          (.lam rawDomain rawBody))).1.map (·.1) =
-      [inferQuery cicStage3RawArtifactSigWithPropToType0Witness
-        (.lam rawDomain rawBody)] := by
-  exact infer_withPropToType0Witness_core_mettaEval_readout_of_queryOp_notReducible
-    (.lam rawDomain rawBody)
-    (kernelCoreEnv_infer_queryOp_lam_withPropToType0Witness rawDomain rawBody)
+    (rawDomain rawBody : DIndGArtifactTerm) : InferRetainsQuery cicStage3RawArtifactSigWithPropToType0Witness (.lam rawDomain rawBody) :=
+  (infer_lam_withPropToType0Witness_refusal rawDomain rawBody).retainsQuery
 
 theorem evaluator_infer_lam_withPropToType0Witness_false
     (rawDomain rawBody : DIndGArtifactTerm) {rawType : DIndGArtifactTerm}
     (hinfer :
       evaluator.infer cicStage3RawArtifactSigWithPropToType0Witness
         (.lam rawDomain rawBody) rawType) :
-    False := by
-  exact evaluator_infer_withPropToType0Witness_false_of_readout_self
-    (.lam rawDomain rawBody) rawType
-    (infer_lam_withPropToType0Witness_core_mettaEval_readout rawDomain rawBody) hinfer
+    False :=
+  (infer_lam_withPropToType0Witness_refusal rawDomain rawBody).noResult hinfer
 
 theorem infer_sound_lam_withPropToType0Witness
     (rawDomain rawBody : DIndGArtifactTerm)
@@ -70005,41 +68465,28 @@ theorem infer_sound_lam_withPropToType0Witness
         rawType type) :
     HasTypeDecl
       (envOfSpecs cicStage3RawArtifactSigWithPropToType0Witness.translatedSpecs)
-      .nil term type := by
-  exact False.elim
-    (evaluator_infer_lam_withPropToType0Witness_false rawDomain rawBody hinfer)
+      .nil term type :=
+  False.elim ((infer_lam_withPropToType0Witness_refusal rawDomain rawBody).noResult hinfer)
+
+private theorem infer_app_withPropToType0Witness_refusal
+    (rawFn rawArg : DIndGArtifactTerm) : InferRefusal cicStage3RawArtifactSigWithPropToType0Witness (.app rawFn rawArg) :=
+  inferWithWitnessRefusal (.app rawFn rawArg) (by simp) (by simp) (by intro reason h; cases h)
 
 theorem kernelCoreEnv_infer_queryOp_app_withPropToType0Witness
-    (rawFn rawArg : DIndGArtifactTerm) :
-    queryOp kernelCoreEnv St.init []
-      (inferQuery cicStage3RawArtifactSigWithPropToType0Witness
-        (.app rawFn rawArg)) [] =
-      ([{ stack := [{ atom := notReducibleA, fin := true }] }],
-       { counter := 3, world := St.init.world }) := by
-  simpa [finItem] using
-    kernelCoreEnv_infer_queryOp_other_withPropToType0Witness (.app rawFn rawArg)
-      (by simp) (by simp) (by intro reason h; cases h)
+    (rawFn rawArg : DIndGArtifactTerm) : InferTerminalRefusal cicStage3RawArtifactSigWithPropToType0Witness (.app rawFn rawArg) :=
+  (infer_app_withPropToType0Witness_refusal rawFn rawArg).terminal
 
 theorem infer_app_withPropToType0Witness_core_mettaEval_readout
-    (rawFn rawArg : DIndGArtifactTerm) :
-    (mettaEval kernelCoreEnv 1 St.init []
-        (inferQuery cicStage3RawArtifactSigWithPropToType0Witness
-          (.app rawFn rawArg))).1.map (·.1) =
-      [inferQuery cicStage3RawArtifactSigWithPropToType0Witness
-        (.app rawFn rawArg)] := by
-  exact infer_withPropToType0Witness_core_mettaEval_readout_of_queryOp_notReducible
-    (.app rawFn rawArg)
-    (kernelCoreEnv_infer_queryOp_app_withPropToType0Witness rawFn rawArg)
+    (rawFn rawArg : DIndGArtifactTerm) : InferRetainsQuery cicStage3RawArtifactSigWithPropToType0Witness (.app rawFn rawArg) :=
+  (infer_app_withPropToType0Witness_refusal rawFn rawArg).retainsQuery
 
 theorem evaluator_infer_app_withPropToType0Witness_false
     (rawFn rawArg : DIndGArtifactTerm) {rawType : DIndGArtifactTerm}
     (hinfer :
       evaluator.infer cicStage3RawArtifactSigWithPropToType0Witness
         (.app rawFn rawArg) rawType) :
-    False := by
-  exact evaluator_infer_withPropToType0Witness_false_of_readout_self
-    (.app rawFn rawArg) rawType
-    (infer_app_withPropToType0Witness_core_mettaEval_readout rawFn rawArg) hinfer
+    False :=
+  (infer_app_withPropToType0Witness_refusal rawFn rawArg).noResult hinfer
 
 theorem infer_sound_app_withPropToType0Witness
     (rawFn rawArg : DIndGArtifactTerm)
@@ -70057,9 +68504,17 @@ theorem infer_sound_app_withPropToType0Witness
         rawType type) :
     HasTypeDecl
       (envOfSpecs cicStage3RawArtifactSigWithPropToType0Witness.translatedSpecs)
-      .nil term type := by
-  exact False.elim
-    (evaluator_infer_app_withPropToType0Witness_false rawFn rawArg hinfer)
+      .nil term type :=
+  False.elim ((infer_app_withPropToType0Witness_refusal rawFn rawArg).noResult hinfer)
+
+private theorem infer_indG_withPropToType0Witness_refusal
+    (familyName : DeclName)
+    (params : List DIndGArtifactTerm)
+    (motive : DIndGArtifactTerm)
+    (cases : List (DeclName × DIndGArtifactTerm))
+    (indices : List DIndGArtifactTerm)
+    (scrutinee : DIndGArtifactTerm) : InferRefusal cicStage3RawArtifactSigWithPropToType0Witness (.indG familyName params motive cases indices scrutinee) :=
+  inferWithWitnessRefusal (.indG familyName params motive cases indices scrutinee) (by simp) (by simp) (by intro reason h; cases h)
 
 theorem kernelCoreEnv_infer_queryOp_indG_withPropToType0Witness
     (familyName : DeclName)
@@ -70067,16 +68522,8 @@ theorem kernelCoreEnv_infer_queryOp_indG_withPropToType0Witness
     (motive : DIndGArtifactTerm)
     (cases : List (DeclName × DIndGArtifactTerm))
     (indices : List DIndGArtifactTerm)
-    (scrutinee : DIndGArtifactTerm) :
-    queryOp kernelCoreEnv St.init []
-      (inferQuery cicStage3RawArtifactSigWithPropToType0Witness
-        (.indG familyName params motive cases indices scrutinee)) [] =
-      ([{ stack := [{ atom := notReducibleA, fin := true }] }],
-       { counter := 3, world := St.init.world }) := by
-  simpa [finItem] using
-    kernelCoreEnv_infer_queryOp_other_withPropToType0Witness
-      (.indG familyName params motive cases indices scrutinee)
-      (by simp) (by simp) (by intro reason h; cases h)
+    (scrutinee : DIndGArtifactTerm) : InferTerminalRefusal cicStage3RawArtifactSigWithPropToType0Witness (.indG familyName params motive cases indices scrutinee) :=
+  (infer_indG_withPropToType0Witness_refusal familyName params motive cases indices scrutinee).terminal
 
 theorem infer_indG_withPropToType0Witness_core_mettaEval_readout
     (familyName : DeclName)
@@ -70084,16 +68531,8 @@ theorem infer_indG_withPropToType0Witness_core_mettaEval_readout
     (motive : DIndGArtifactTerm)
     (cases : List (DeclName × DIndGArtifactTerm))
     (indices : List DIndGArtifactTerm)
-    (scrutinee : DIndGArtifactTerm) :
-    (mettaEval kernelCoreEnv 1 St.init []
-        (inferQuery cicStage3RawArtifactSigWithPropToType0Witness
-          (.indG familyName params motive cases indices scrutinee))).1.map (·.1) =
-      [inferQuery cicStage3RawArtifactSigWithPropToType0Witness
-        (.indG familyName params motive cases indices scrutinee)] := by
-  exact infer_withPropToType0Witness_core_mettaEval_readout_of_queryOp_notReducible
-    (.indG familyName params motive cases indices scrutinee)
-    (kernelCoreEnv_infer_queryOp_indG_withPropToType0Witness
-      familyName params motive cases indices scrutinee)
+    (scrutinee : DIndGArtifactTerm) : InferRetainsQuery cicStage3RawArtifactSigWithPropToType0Witness (.indG familyName params motive cases indices scrutinee) :=
+  (infer_indG_withPropToType0Witness_refusal familyName params motive cases indices scrutinee).retainsQuery
 
 theorem evaluator_infer_indG_withPropToType0Witness_false
     (familyName : DeclName)
@@ -70106,11 +68545,8 @@ theorem evaluator_infer_indG_withPropToType0Witness_false
     (hinfer :
       evaluator.infer cicStage3RawArtifactSigWithPropToType0Witness
         (.indG familyName params motive cases indices scrutinee) rawType) :
-    False := by
-  exact evaluator_infer_withPropToType0Witness_false_of_readout_self
-    (.indG familyName params motive cases indices scrutinee) rawType
-    (infer_indG_withPropToType0Witness_core_mettaEval_readout
-      familyName params motive cases indices scrutinee) hinfer
+    False :=
+  (infer_indG_withPropToType0Witness_refusal familyName params motive cases indices scrutinee).noResult hinfer
 
 theorem infer_sound_indG_withPropToType0Witness
     (familyName : DeclName)
@@ -70133,10 +68569,8 @@ theorem infer_sound_indG_withPropToType0Witness
         rawType type) :
     HasTypeDecl
       (envOfSpecs cicStage3RawArtifactSigWithPropToType0Witness.translatedSpecs)
-      .nil term type := by
-  exact False.elim
-    (evaluator_infer_indG_withPropToType0Witness_false
-      familyName params motive cases indices scrutinee hinfer)
+      .nil term type :=
+  False.elim ((infer_indG_withPropToType0Witness_refusal familyName params motive cases indices scrutinee).noResult hinfer)
 
 theorem infer_sound_var_withPropToType0Witness
     (index : Nat) {rawType : DIndGArtifactTerm} {term type : ScopedTerm 0}
@@ -75712,16 +74146,9 @@ private theorem mettaEval_kernelDefControlEnv_cicStage3RawArtifactSig_con_z_conv
   let outerBinder := counterSuffix St.init.counter "nx"
   let bodyAtom := termAtom (.con `z)
   let next : St := { counter := st.counter + 8, world := st.world }
-  have hBodyUnify : Metta.Bindings.unifyValues [bodyAtom, bodyAtom] = some [] := by
-    have hdec : Metta.Unify.decomposeEq bodyAtom bodyAtom = some [] := by
-      simp [bodyAtom, termAtom, declNameAtom, Metta.Unify.decomposeEq,
-        Metta.Unify.decomposeList, mExpr, mSym]
-    have hrounds : ∀ rounds,
-        Metta.Unify.unifyRounds rounds [(bodyAtom, bodyAtom)] [] = some [] := by
-      intro rounds
-      cases rounds <;> simp [Metta.Unify.unifyRounds, Metta.Unify.decomposeAll, hdec]
-    simp only [Metta.Bindings.unifyValues, List.map, List.sum]
-    exact hrounds _
+  have hBodyUnify : Metta.Bindings.unifyValues [bodyAtom, bodyAtom] = some [] :=
+    Metta.unifyValues_pair_of_beq_self
+      (by simpa only [bodyAtom] using termAtom_beq_self_true (.con `z))
   have hEval :=
     mettaEval_kernelDefControlEnv_nf_con_body_eq_state_singleton_closed
       (fuel + 4) st cicStage3RawArtifactSig `z outerBinder bodyAtom
@@ -75880,19 +74307,8 @@ private theorem mettaEval_kernelDefControlEnv_cicStage3RawArtifactSig_con_z_conv
     simpa [ambient] using
       restrictBnd_triple_singleton_val outerBinder bodyAtom hresolveOuter
         hAtomNonVar
-        (by
-          have hdecomp :
-              Metta.Unify.decomposeEq bodyAtom bodyAtom = some [] := by
-            simp [bodyAtom, termAtom, declNameAtom,
-              Metta.Unify.decomposeEq, Metta.Unify.decomposeList, mExpr, mSym]
-          have hrounds : ∀ rounds,
-              Metta.Unify.unifyRounds rounds [(bodyAtom, bodyAtom)] [] =
-                some [] := by
-            intro rounds
-            cases rounds <;>
-              simp [Metta.Unify.unifyRounds, Metta.Unify.decomposeAll, hdecomp]
-          simp only [Metta.Bindings.unifyValues, List.map, List.sum]
-          exact hrounds _)
+        (Metta.unifyValues_pair_of_beq_self
+          (by simpa only [bodyAtom] using termAtom_beq_self_true (.con `z)))
   have hRootNotNR :
       (Metta.instantiate [Metta.BindingRel.val outerBinder bodyAtom]
         (Metta.instantiate [Metta.BindingRel.val outerBinder bodyAtom] template) ==
@@ -75983,19 +74399,8 @@ private theorem mettaEval_kernelDefControlEnv_cicStage3RawArtifactSig_indG_zero_
     exact kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld st
       (mVar binder) bodyQuery template
       (kernelDefControlEnvTypeWorld_of_world_eq_init hWorld)
-  have hNoErr :
-      (([mVar binder, bodyAtom, template].zip
-          [mVar binder, bodyQuery, template]).find?
-        (fun ho : Metta.Atom × Metta.Atom => (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2)) = none := by
-    have hBodyNoErr : bodyAtom.isError = false := by
-      simpa [bodyAtom] using termAtom_isError_false (.con `z)
-    have hVarNoErr : (mVar binder).isError = false := by
-      rfl
-    have hTemplateNoErr : template.isError = false := by
-      simp [template, convReadoutAfterNxNamed, mExpr, mSym, mVar, mBool,
-        Metta.Atom.isError]
-    simp [List.find?, hBodyNoErr, hVarNoErr, hTemplateNoErr,
-      bodyAtom, bodyQuery, template]
+  have hNoErr :=
+    encoded_let_argument_row_no_changed_stop binder (.con `z) bodyQuery template (by rfl)
   have hBodyNonVar : ∀ w, bodyAtom ≠ Metta.Atom.var w := by
     intro w
     simpa [bodyAtom] using termAtom_not_var (.con `z) w
@@ -76003,78 +74408,41 @@ private theorem mettaEval_kernelDefControlEnv_cicStage3RawArtifactSig_indG_zero_
     intro w
     simp [template, convReadoutAfterNxNamed, mExpr, mSym]
   have hPatternNe :
-      counterSuffix stAtom.counter "pattern" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "pattern" ≠ binder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hAtomNe :
-      counterSuffix stAtom.counter "atom" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "atom" ≠ binder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hTemplateNe :
-      counterSuffix stAtom.counter "template" ≠ binder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [binder, counterSuffix] at hc
+      counterSuffix stAtom.counter "template" ≠ binder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hPatternOtherNe :
-      counterSuffix stAtom.counter "pattern" ≠ otherBinder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [otherBinder, counterSuffix] at hc
+      counterSuffix stAtom.counter "pattern" ≠ otherBinder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hAtomOtherNe :
-      counterSuffix stAtom.counter "atom" ≠ otherBinder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [otherBinder, counterSuffix] at hc
+      counterSuffix stAtom.counter "atom" ≠ otherBinder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
   have hTemplateOtherNe :
-      counterSuffix stAtom.counter "template" ≠ otherBinder := by
-    intro h
-    have hc := congrArg String.toList h
-    simp [otherBinder, counterSuffix] at hc
-  have hFresh :
-      RenamedBindingKeysFreshForPayloads (counterSuffix stAtom.counter)
-        (letRuleBindings binder bodyAtom template) := by
-    apply (letRuleBindings_rename_fresh_iff _ _ _ _).mpr
-    intro key hkey
-    simp at hkey
-    have hKeyNe : counterSuffix stAtom.counter key ≠ binder := by
-      rcases hkey with rfl | rfl | rfl
-      · exact hTemplateNe
-      · exact hAtomNe
-      · exact hPatternNe
-    have hKeyOtherNe : counterSuffix stAtom.counter key ≠ otherBinder := by
-      rcases hkey with rfl | rfl | rfl
-      · exact hTemplateOtherNe
-      · exact hAtomOtherNe
-      · exact hPatternOtherNe
-    refine ⟨?_, ?_, hKeyNe⟩
-    · simpa [bodyAtom] using
-        (by
-          rw [termAtom_vars_nil (.con `z)]
-          simp : counterSuffix stAtom.counter key ∉
-            (termAtom (.con `z)).vars)
-    · simp [template, convReadoutAfterNxNamed, sigAtom_vars_nil,
+      counterSuffix stAtom.counter "template" ≠ otherBinder :=
+    counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
+  have hBodyClosed : bodyAtom.vars = [] := by
+    simpa [bodyAtom] using termAtom_vars_nil (.con `z)
+  have hFresh := letRuleBindings_rename_fresh_closed_value
+    (counterSuffix stAtom.counter) binder bodyAtom template hBodyClosed
+    hPatternNe hAtomNe hTemplateNe (by
+      intro key hkey hKeyNe
+      have hKeyOtherNe := letRuleRenamedKey_ne (counterSuffix stAtom.counter)
+        otherBinder hPatternOtherNe hAtomOtherNe hTemplateOtherNe hkey
+      simp [template, convReadoutAfterNxNamed, sigAtom_vars_nil,
         termAtom_vars_nil (.con `z), mExpr, mSym, mVar,
-        mBool, Metta.Atom.vars, hKeyNe, hKeyOtherNe]
-  have hRoot :
-      interpretFuel kernelDefControlEnv (fuel + 9 + 1) stAtom
-          [evalItemNil (mExpr "let" [mVar binder, bodyAtom, template])] [] =
-        ([(root, rootBnd)], stRoot) := by
-    have hStaticAtom : stAtom.world.selfExtra = [] := by
-      simpa [stAtom] using hStatic
-    have hImportsAtom : stAtom.world.selfImports = [] := by
-      simpa [stAtom] using hImports
-    simpa [root, rootBnd, stAtom, stRoot, Nat.add_assoc] using
-      interpretFuel_kernelDefControlEnv_let_root_eq
-        (fuel := fuel + 9) (st := stAtom)
-        binder bodyAtom template hStaticAtom hImportsAtom
-        hBodyNonVar hTemplateNonVar hFresh
-  have hRootNotNR : (root == notReducibleA) = false := by
-    rfl
-  have hRootNotSelf :
-      (root == mExpr "let" [mVar binder, bodyAtom, template]) = false := by
-    rfl
+        mBool, Metta.Atom.vars, hKeyNe, hKeyOtherNe])
+  have hStaticAtom : stAtom.world.selfExtra = [] := by
+    simpa [stAtom] using hStatic
+  have hImportsAtom : stAtom.world.selfImports = [] := by
+    simpa [stAtom] using hImports
+  obtain ⟨hRoot, hRootNotNR, hRootNotSelf⟩ :=
+    kernelDefControlEnv_let_root_readout (fuel + 9) stAtom binder bodyAtom template
+      hStaticAtom hImportsAtom hBodyNonVar hTemplateNonVar hFresh
   have hLetBndNil :
       restrictBnd (([mVar binder, bodyQuery, template]).flatMap Atom.vars)
           ((Metta.Bindings.merge [] rootBnd).head?.getD rootBnd) = [] := by
@@ -79353,18 +77721,8 @@ private theorem mettaEval_kernelDefControlEnv_primary_nf_def_let_body_eq_named_g
         [mVar binder, bodyQuery, template] [false, true, false] false :=
     kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld
       st (mVar binder) bodyQuery template hTypes
-  have hNoErr :
-      (([mVar binder, bodyAtom, template].zip
-          [mVar binder, bodyQuery, template]).find?
-        (fun ho : Metta.Atom × Metta.Atom => (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2)) = none := by
-    have hBodyNoErr : bodyAtom.isError = false := by
-      simp [bodyAtom, defBodyOfQueryAtom, mExpr, mSym, Metta.Atom.isError]
-    have hVarNoErr : (mVar binder).isError = false := by
-      rfl
-    have hTemplateNoErr : template.isError = false := by
-      simp [template, mExpr, mSym, Metta.Atom.isError]
-    simp [List.find?, hBodyNoErr, hVarNoErr,
-      bodyAtom, bodyQuery, template, mExpr, mSym]
+  have hNoErr :=
+    let_argument_row_no_changed_stop binder bodyAtom bodyQuery template (by rfl) (by rfl)
   have hBodyNonVar : ∀ w, bodyAtom ≠ Metta.Atom.var w := by
     intro w
     simp [bodyAtom, defBodyOfQueryAtom, mExpr, mSym]
@@ -79377,40 +77735,22 @@ private theorem mettaEval_kernelDefControlEnv_primary_nf_def_let_body_eq_named_g
     simpa [stAtom] using hFreshLet (v := "atom") (Or.inr (Or.inl rfl))
   have hTemplateNe : counterSuffix stAtom.counter "template" ≠ binder := by
     simpa [stAtom] using hFreshLet (v := "template") (Or.inr (Or.inr rfl))
-  have hFresh :
-      RenamedBindingKeysFreshForPayloads (counterSuffix stAtom.counter)
-        (letRuleBindings binder bodyAtom template) := by
-    apply (letRuleBindings_rename_fresh_iff _ _ _ _).mpr
-    intro key hkey
-    simp at hkey
-    have hKeyNe : counterSuffix stAtom.counter key ≠ binder := by
-      rcases hkey with rfl | rfl | rfl
-      · exact hTemplateNe
-      · exact hAtomNe
-      · exact hPatternNe
-    refine ⟨?_, ?_, hKeyNe⟩
-    · simp [bodyAtom, defBodyOfQueryAtom, sigAtom_vars_nil,
+  have hBodyClosed : bodyAtom.vars = [] := by
+    simp [bodyAtom, defBodyOfQueryAtom, sigAtom_vars_nil,
         declNameAtom_vars_nil, mExpr, mSym, Metta.Atom.vars]
-    · simp [template, sigAtom_vars_nil, mExpr, mSym, mVar,
-        Metta.Atom.vars, hKeyNe]
-  have hRoot :
-      interpretFuel kernelDefControlEnv (fuel + 5 + 1) stAtom
-          [evalItemNil (mExpr "let" [mVar binder, bodyAtom, template])] [] =
-        ([(root, rootBnd)], stRoot) := by
-    have hStaticAtom : stAtom.world.selfExtra = [] := by
-      simpa [stAtom] using hStatic
-    have hImportsAtom : stAtom.world.selfImports = [] := by
-      simpa [stAtom] using hImports
-    simpa [root, rootBnd, stAtom, stRoot, Nat.add_assoc] using
-      interpretFuel_kernelDefControlEnv_let_root_eq
-        (fuel := fuel + 5) (st := stAtom)
-        binder bodyAtom template hStaticAtom hImportsAtom
-        hBodyNonVar hTemplateNonVar hFresh
-  have hRootNotNR : (root == notReducibleA) = false := by
-    rfl
-  have hRootNotSelf :
-      (root == mExpr "let" [mVar binder, bodyAtom, template]) = false := by
-    rfl
+  have hFresh := letRuleBindings_rename_fresh_closed_value
+    (counterSuffix stAtom.counter) binder bodyAtom template hBodyClosed
+    hPatternNe hAtomNe hTemplateNe (by
+      intro key _ hKeyNe
+      simp [template, sigAtom_vars_nil, mExpr, mSym, mVar,
+        Metta.Atom.vars, hKeyNe])
+  have hStaticAtom : stAtom.world.selfExtra = [] := by
+    simpa [stAtom] using hStatic
+  have hImportsAtom : stAtom.world.selfImports = [] := by
+    simpa [stAtom] using hImports
+  obtain ⟨hRoot, hRootNotNR, hRootNotSelf⟩ :=
+    kernelDefControlEnv_let_root_readout (fuel + 5) stAtom binder bodyAtom template
+      hStaticAtom hImportsAtom hBodyNonVar hTemplateNonVar hFresh
   have hLetBndNil :
       restrictBnd (([mVar binder, bodyQuery, template]).flatMap Atom.vars)
           ((Metta.Bindings.merge [] rootBnd).head?.getD rootBnd) = [] := by
@@ -80345,35 +78685,23 @@ private theorem convSoundCicStage3RawArtifactSig_namedReadoutFuelFalseAt_two :
           hRootMem with
       ⟨hRootEq, hRootBndEq, _hStRootEq⟩
     have hPatternNx :
-        counterSuffix stPart.counter "pattern" ≠ nxBinder := by
-      intro h
-      have hc := congrArg String.toList h
-      simp [nxBinder, counterSuffix] at hc
+        counterSuffix stPart.counter "pattern" ≠ nxBinder :=
+      counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
     have hAtomNx :
-        counterSuffix stPart.counter "atom" ≠ nxBinder := by
-      intro h
-      have hc := congrArg String.toList h
-      simp [nxBinder, counterSuffix] at hc
+        counterSuffix stPart.counter "atom" ≠ nxBinder :=
+      counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
     have hTemplateNx :
-        counterSuffix stPart.counter "template" ≠ nxBinder := by
-      intro h
-      have hc := congrArg String.toList h
-      simp [nxBinder, counterSuffix] at hc
+        counterSuffix stPart.counter "template" ≠ nxBinder :=
+      counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
     have hPatternNy :
-        counterSuffix stPart.counter "pattern" ≠ nyBinder := by
-      intro h
-      have hc := congrArg String.toList h
-      simp [nyBinder, counterSuffix] at hc
+        counterSuffix stPart.counter "pattern" ≠ nyBinder :=
+      counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
     have hAtomNy :
-        counterSuffix stPart.counter "atom" ≠ nyBinder := by
-      intro h
-      have hc := congrArg String.toList h
-      simp [nyBinder, counterSuffix] at hc
+        counterSuffix stPart.counter "atom" ≠ nyBinder :=
+      counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
     have hTemplateNy :
-        counterSuffix stPart.counter "template" ≠ nyBinder := by
-      intro h
-      have hc := congrArg String.toList h
-      simp [nyBinder, counterSuffix] at hc
+        counterSuffix stPart.counter "template" ≠ nyBinder :=
+      counterSuffix_ne_of_ne_base _ _ (by decide) (by decide) (by decide)
     have hNxNy : nxBinder ≠ nyBinder := by
       intro h
       exact (by decide : "nx" ≠ "ny")
@@ -81816,155 +80144,6 @@ theorem conv_sound_cicStage3RawArtifactSig_of_mid_fuel_false_obligations_tail_va
         hMidFalse)
       hNamedObligations hTailValues hExtract hContinuationExtract
 
-set_option backward.isDefEq.respectTransparency false in
-theorem infer_core_mettaEval_readout_of_queryOp_notReducible
-    (sig : DIndGArtifactSig) (raw : DIndGArtifactTerm)
-    (hQuery :
-      queryOp kernelCoreEnv St.init []
-        (inferQuery sig raw) [] =
-        ([{ stack := [{ atom := notReducibleA, fin := true }] }],
-         { counter := 3, world := St.init.world })) :
-    (mettaEval kernelCoreEnv 1 St.init []
-        (inferQuery sig raw)).1.map (·.1) =
-      [inferQuery sig raw] := by
-  unfold inferQuery mExpr mSym
-  rw [mettaEval_eq_evaluateSelectedApplication_of_exactPolicy
-    kernelCoreEnv 0 St.init "infer" [sigAtom sig, ctxNilAtom, termAtom raw]
-    [false, false, false] true
-    (kernelCoreEnv_infer_recursionNeutralPolicy St.init (sigAtom sig) ctxNilAtom (termAtom raw)
-      kernelCoreEnvTypeWorld_init.infer)
-    (by simp [Metta.Atom.isError])]
-  simp only [evaluateSelectedApplication, Nat.reduceAdd,
-    List.zip_cons_cons, List.zip_nil_right, List.foldl_cons, List.foldl_nil,
-    Bool.false_eq_true, if_true, if_false]
-  have hSig : (sigAtom sig).isError = false := sigAtom_isError_false sig
-  have hCtx : ctxNilAtom.isError = false := by
-    rfl
-  have hTerm : (termAtom raw).isError = false := termAtom_isError_false raw
-  simp [Metta.instantiate_nil, hSig, hCtx, hTerm]
-  refine ⟨[], ?_⟩
-  let evalItem : Item :=
-    { stack := atomToStack (Metta.Atom.expr
-        [ Metta.Atom.sym "eval"
-        , Metta.Atom.expr
-            [ Metta.Atom.sym "infer"
-            , sigAtom sig
-            , Metta.Atom.sym "CtxNil"
-            , termAtom raw ] ]) [], bnd := [] }
-  have hInterp :
-      interpretFuel kernelCoreEnv 1 St.init [evalItem] [] =
-        ([(notReducibleA, [])], { counter := 3, world := St.init.world }) := by
-    have hQuery' :
-        queryOp kernelCoreEnv St.init []
-          (Metta.Atom.expr
-            [ Metta.Atom.sym "infer"
-            , sigAtom sig
-            , Metta.Atom.sym "CtxNil"
-            , termAtom raw ]) [] =
-          ([{ stack := [{ atom := notReducibleA, fin := true }] }],
-           { counter := 3, world := St.init.world }) := by
-      simpa [inferQuery, ctxNilAtom, mExpr, mSym] using hQuery
-    unfold interpretFuel
-    rw [show interpretStack1 kernelCoreEnv 0 St.init evalItem =
-          ([{ stack := [{ atom := notReducibleA, fin := true }] }],
-           { counter := 3, world := St.init.world }) by
-        rw [show evalItem =
-            { stack := atomToStack (Metta.Atom.expr
-                [ Metta.Atom.sym "eval"
-                , Metta.Atom.expr
-                    [ Metta.Atom.sym "infer"
-                    , sigAtom sig
-                    , Metta.Atom.sym "CtxNil"
-                    , termAtom raw ] ]) [], bnd := [] } by rfl]
-        rw [show
-            atomToStack
-              (Metta.Atom.expr
-                [ Metta.Atom.sym "eval"
-                , Metta.Atom.expr
-                    [ Metta.Atom.sym "infer"
-                    , sigAtom sig
-                    , Metta.Atom.sym "CtxNil"
-                    , termAtom raw ] ]) [] =
-            [{ atom := Metta.Atom.expr
-                [ Metta.Atom.sym "eval"
-                , Metta.Atom.expr
-                    [ Metta.Atom.sym "infer"
-                    , sigAtom sig
-                    , Metta.Atom.sym "CtxNil"
-                    , termAtom raw ] ] }] by
-          simp [atomToStack_eval]]
-        rw [interpretStack1_eval_eq]
-        unfold evalOp
-        rw [show Metta.instantiate []
-            (Metta.Atom.expr
-              [ Metta.Atom.sym "infer"
-              , sigAtom sig
-              , Metta.Atom.sym "CtxNil"
-              , termAtom raw ]) =
-            Metta.Atom.expr
-              [ Metta.Atom.sym "infer"
-              , sigAtom sig
-              , Metta.Atom.sym "CtxNil"
-              , termAtom raw ] by
-          simpa using Metta.instantiate_nil
-            (Metta.Atom.expr
-              [ Metta.Atom.sym "infer"
-              , sigAtom sig
-              , Metta.Atom.sym "CtxNil"
-              , termAtom raw ])]
-        have hCall :
-            callGrounded kernelCoreEnv.gt "infer"
-              [ resolveStates St.init.world
-                  (subTokens St.init.world (sigAtom sig))
-              , resolveStates St.init.world
-                  (subTokens St.init.world (Metta.Atom.sym "CtxNil"))
-              , resolveStates St.init.world
-                  (subTokens St.init.world (termAtom raw)) ] =
-              ReduceResult.noReduce := by
-          simp [callGrounded, GroundingTable.lookup, kernelCoreEnv,
-            MinEnv.ofAtomsGT, stdGroundings, Metta.Builtins.table,
-            Metta.Builtins.mathTable]
-        have hEmbed :
-            isEmbeddedOp
-              (Metta.Atom.expr
-                [ Metta.Atom.sym "infer"
-                , sigAtom sig
-                , Metta.Atom.sym "CtxNil"
-                , termAtom raw ]) = false := by
-          cases raw <;> rfl
-        simp [hCall, hQuery', hEmbed]]
-    simp [interpretFuel, finalPair, isFinal, Metta.instantiate,
-      ]
-  have hInterp' :
-      interpretFuel kernelCoreEnv 1 St.init
-          [{ stack := atomToStack
-              (Metta.Atom.expr [Metta.Atom.sym "eval",
-                Metta.Atom.expr
-                  [Metta.Atom.sym "infer", sigAtom sig, ctxNilAtom,
-                    termAtom raw]]) [] }] [] =
-        ([(notReducibleA, [])], { counter := 3, world := St.init.world }) := by
-    simpa [evalItem, ctxNilAtom, mSym] using hInterp
-  rw [hInterp']
-  simp only [List.foldl_cons, List.foldl_nil]
-  rw [show (notReducibleA == notReducibleA) = true by rfl]
-  rfl
-
-theorem evaluator_infer_false_of_readout_self
-    (sig : DIndGArtifactSig) (raw rawType : DIndGArtifactTerm)
-    (hReadout :
-      (mettaEval kernelCoreEnv 1 St.init []
-          (inferQuery sig raw)).1.map (·.1) =
-        [inferQuery sig raw])
-    (hinfer : evaluator.infer sig raw rawType) :
-    False := by
-  change termAtom rawType ∈
-    (mettaEval kernelCoreEnv 1 St.init []
-      (inferQuery sig raw)).1.map (·.1) at hinfer
-  rw [hReadout] at hinfer
-  cases rawType <;>
-    simp [inferQuery, termAtom, sortAtom, ctxNilAtom, mExpr, mSym, mNat,
-      declNameAtom] at hinfer
-
 private def cicStage3RawArtifactSigAtom : Metta.Atom :=
   Metta.Atom.expr
     [Metta.Atom.sym "SCons", declAtom cicStage3RawNatDecl, Metta.Atom.sym "SNil"]
@@ -82694,34 +80873,40 @@ private theorem kernelCoreEnv_infer_queryOp_other
     kernelCoreEnv St.init { counter := 3, world := St.init.world }
     [] target [] candidates hHead hCandidates hFold
 
+private theorem inferCoreRefusal (sig : DIndGArtifactSig) (raw : DIndGArtifactTerm)
+    (hType : raw ≠ .srt .type) (hKind : raw ≠ .srt .kind)
+    (hBad : ∀ reason, raw ≠ .bad reason) : InferRefusal sig raw := by
+  apply inferRefusalOfTerminal
+  simpa only [InferTerminalRefusal, finItem] using
+    kernelCoreEnv_infer_queryOp_other sig raw hType hKind hBad
+
+example : ¬ InferRefusal cicStage3RawArtifactSig (.srt .type) := by
+  intro refusal
+  apply refusal.noResult (rawType := .srt .kind)
+  change termAtom (.srt .kind) ∈
+    (mettaEval kernelCoreEnv 1 St.init []
+      (inferQuery cicStage3RawArtifactSig (.srt .type))).1.map (·.1)
+  rw [infer_srt_type_core_mettaEval_readout]
+  simp
+
+private theorem infer_con_refusal
+    (name : DeclName) : InferRefusal cicStage3RawArtifactSig (.con name) :=
+  inferCoreRefusal cicStage3RawArtifactSig (.con name) (by simp) (by simp) (by intro reason h; cases h)
+
 theorem kernelCoreEnv_infer_queryOp_con
-    (name : DeclName) :
-    queryOp kernelCoreEnv St.init []
-      (inferQuery cicStage3RawArtifactSig (.con name)) [] =
-      ([{ stack := [{ atom := notReducibleA, fin := true }] }],
-       { counter := 3, world := St.init.world }) := by
-  simpa [finItem] using
-    kernelCoreEnv_infer_queryOp_other cicStage3RawArtifactSig (.con name)
-      (by simp) (by simp) (by intro reason h; cases h)
+    (name : DeclName) : InferTerminalRefusal cicStage3RawArtifactSig (.con name) :=
+  (infer_con_refusal name).terminal
 
 theorem infer_con_core_mettaEval_readout
-    (name : DeclName) :
-    (mettaEval kernelCoreEnv 1 St.init []
-        (inferQuery cicStage3RawArtifactSig (.con name))).1.map (·.1) =
-      [inferQuery cicStage3RawArtifactSig (.con name)] := by
-  exact
-    infer_core_mettaEval_readout_of_queryOp_notReducible
-      cicStage3RawArtifactSig (.con name)
-      (kernelCoreEnv_infer_queryOp_con name)
+    (name : DeclName) : InferRetainsQuery cicStage3RawArtifactSig (.con name) :=
+  (infer_con_refusal name).retainsQuery
 
 theorem evaluator_infer_con_false
     (name : DeclName) {rawType : DIndGArtifactTerm}
     (hinfer :
       evaluator.infer cicStage3RawArtifactSig (.con name) rawType) :
-    False := by
-  exact evaluator_infer_false_of_readout_self
-    cicStage3RawArtifactSig (.con name) rawType
-    (infer_con_core_mettaEval_readout name) hinfer
+    False :=
+  (infer_con_refusal name).noResult hinfer
 
 theorem infer_sound_con
     (name : DeclName) {rawType : DIndGArtifactTerm} {term type : ScopedTerm 0}
@@ -82734,37 +80919,27 @@ theorem infer_sound_con
       DIndGArtifactTermTranslates cicStage3RawArtifactSig.nameTranslates 0
         rawType type) :
     HasTypeDecl (envOfSpecs cicStage3RawArtifactSig.translatedSpecs)
-      .nil term type := by
-  exact False.elim (evaluator_infer_con_false name hinfer)
+      .nil term type :=
+  False.elim ((infer_con_refusal name).noResult hinfer)
+
+private theorem infer_defn_refusal
+    (name : DeclName) : InferRefusal cicStage3RawArtifactSig (.defn name) :=
+  inferCoreRefusal cicStage3RawArtifactSig (.defn name) (by simp) (by simp) (by intro reason h; cases h)
 
 theorem kernelCoreEnv_infer_queryOp_defn
-    (name : DeclName) :
-    queryOp kernelCoreEnv St.init []
-      (inferQuery cicStage3RawArtifactSig (.defn name)) [] =
-      ([{ stack := [{ atom := notReducibleA, fin := true }] }],
-       { counter := 3, world := St.init.world }) := by
-  simpa [finItem] using
-    kernelCoreEnv_infer_queryOp_other cicStage3RawArtifactSig (.defn name)
-      (by simp) (by simp) (by intro reason h; cases h)
+    (name : DeclName) : InferTerminalRefusal cicStage3RawArtifactSig (.defn name) :=
+  (infer_defn_refusal name).terminal
 
 theorem infer_defn_core_mettaEval_readout
-    (name : DeclName) :
-    (mettaEval kernelCoreEnv 1 St.init []
-        (inferQuery cicStage3RawArtifactSig (.defn name))).1.map (·.1) =
-      [inferQuery cicStage3RawArtifactSig (.defn name)] := by
-  exact
-    infer_core_mettaEval_readout_of_queryOp_notReducible
-      cicStage3RawArtifactSig (.defn name)
-      (kernelCoreEnv_infer_queryOp_defn name)
+    (name : DeclName) : InferRetainsQuery cicStage3RawArtifactSig (.defn name) :=
+  (infer_defn_refusal name).retainsQuery
 
 theorem evaluator_infer_defn_false
     (name : DeclName) {rawType : DIndGArtifactTerm}
     (hinfer :
       evaluator.infer cicStage3RawArtifactSig (.defn name) rawType) :
-    False := by
-  exact evaluator_infer_false_of_readout_self
-    cicStage3RawArtifactSig (.defn name) rawType
-    (infer_defn_core_mettaEval_readout name) hinfer
+    False :=
+  (infer_defn_refusal name).noResult hinfer
 
 theorem infer_sound_defn
     (name : DeclName) {rawType : DIndGArtifactTerm} {term type : ScopedTerm 0}
@@ -82777,40 +80952,28 @@ theorem infer_sound_defn
       DIndGArtifactTermTranslates cicStage3RawArtifactSig.nameTranslates 0
         rawType type) :
     HasTypeDecl (envOfSpecs cicStage3RawArtifactSig.translatedSpecs)
-      .nil term type := by
-  exact False.elim (evaluator_infer_defn_false name hinfer)
+      .nil term type :=
+  False.elim ((infer_defn_refusal name).noResult hinfer)
+
+private theorem infer_pi_refusal
+    (rawDomain rawBody : DIndGArtifactTerm) : InferRefusal cicStage3RawArtifactSig (.pi rawDomain rawBody) :=
+  inferCoreRefusal cicStage3RawArtifactSig (.pi rawDomain rawBody) (by simp) (by simp) (by intro reason h; cases h)
 
 theorem kernelCoreEnv_infer_queryOp_pi
-    (rawDomain rawBody : DIndGArtifactTerm) :
-    queryOp kernelCoreEnv St.init []
-      (inferQuery cicStage3RawArtifactSig (.pi rawDomain rawBody)) [] =
-      ([{ stack := [{ atom := notReducibleA, fin := true }] }],
-       { counter := 3, world := St.init.world }) := by
-  simpa [finItem] using
-    kernelCoreEnv_infer_queryOp_other cicStage3RawArtifactSig
-      (.pi rawDomain rawBody) (by simp) (by simp)
-      (by intro reason h; cases h)
+    (rawDomain rawBody : DIndGArtifactTerm) : InferTerminalRefusal cicStage3RawArtifactSig (.pi rawDomain rawBody) :=
+  (infer_pi_refusal rawDomain rawBody).terminal
 
 theorem infer_pi_core_mettaEval_readout
-    (rawDomain rawBody : DIndGArtifactTerm) :
-    (mettaEval kernelCoreEnv 1 St.init []
-        (inferQuery cicStage3RawArtifactSig
-          (.pi rawDomain rawBody))).1.map (·.1) =
-      [inferQuery cicStage3RawArtifactSig (.pi rawDomain rawBody)] := by
-  exact
-    infer_core_mettaEval_readout_of_queryOp_notReducible
-      cicStage3RawArtifactSig (.pi rawDomain rawBody)
-      (kernelCoreEnv_infer_queryOp_pi rawDomain rawBody)
+    (rawDomain rawBody : DIndGArtifactTerm) : InferRetainsQuery cicStage3RawArtifactSig (.pi rawDomain rawBody) :=
+  (infer_pi_refusal rawDomain rawBody).retainsQuery
 
 theorem evaluator_infer_pi_false
     (rawDomain rawBody : DIndGArtifactTerm) {rawType : DIndGArtifactTerm}
     (hinfer :
       evaluator.infer cicStage3RawArtifactSig
         (.pi rawDomain rawBody) rawType) :
-    False := by
-  exact evaluator_infer_false_of_readout_self
-    cicStage3RawArtifactSig (.pi rawDomain rawBody) rawType
-    (infer_pi_core_mettaEval_readout rawDomain rawBody) hinfer
+    False :=
+  (infer_pi_refusal rawDomain rawBody).noResult hinfer
 
 theorem infer_sound_pi
     (rawDomain rawBody : DIndGArtifactTerm)
@@ -82825,40 +80988,28 @@ theorem infer_sound_pi
       DIndGArtifactTermTranslates cicStage3RawArtifactSig.nameTranslates 0
         rawType type) :
     HasTypeDecl (envOfSpecs cicStage3RawArtifactSig.translatedSpecs)
-      .nil term type := by
-  exact False.elim (evaluator_infer_pi_false rawDomain rawBody hinfer)
+      .nil term type :=
+  False.elim ((infer_pi_refusal rawDomain rawBody).noResult hinfer)
+
+private theorem infer_lam_refusal
+    (rawDomain rawBody : DIndGArtifactTerm) : InferRefusal cicStage3RawArtifactSig (.lam rawDomain rawBody) :=
+  inferCoreRefusal cicStage3RawArtifactSig (.lam rawDomain rawBody) (by simp) (by simp) (by intro reason h; cases h)
 
 theorem kernelCoreEnv_infer_queryOp_lam
-    (rawDomain rawBody : DIndGArtifactTerm) :
-    queryOp kernelCoreEnv St.init []
-      (inferQuery cicStage3RawArtifactSig (.lam rawDomain rawBody)) [] =
-      ([{ stack := [{ atom := notReducibleA, fin := true }] }],
-       { counter := 3, world := St.init.world }) := by
-  simpa [finItem] using
-    kernelCoreEnv_infer_queryOp_other cicStage3RawArtifactSig
-      (.lam rawDomain rawBody) (by simp) (by simp)
-      (by intro reason h; cases h)
+    (rawDomain rawBody : DIndGArtifactTerm) : InferTerminalRefusal cicStage3RawArtifactSig (.lam rawDomain rawBody) :=
+  (infer_lam_refusal rawDomain rawBody).terminal
 
 theorem infer_lam_core_mettaEval_readout
-    (rawDomain rawBody : DIndGArtifactTerm) :
-    (mettaEval kernelCoreEnv 1 St.init []
-        (inferQuery cicStage3RawArtifactSig
-          (.lam rawDomain rawBody))).1.map (·.1) =
-      [inferQuery cicStage3RawArtifactSig (.lam rawDomain rawBody)] := by
-  exact
-    infer_core_mettaEval_readout_of_queryOp_notReducible
-      cicStage3RawArtifactSig (.lam rawDomain rawBody)
-      (kernelCoreEnv_infer_queryOp_lam rawDomain rawBody)
+    (rawDomain rawBody : DIndGArtifactTerm) : InferRetainsQuery cicStage3RawArtifactSig (.lam rawDomain rawBody) :=
+  (infer_lam_refusal rawDomain rawBody).retainsQuery
 
 theorem evaluator_infer_lam_false
     (rawDomain rawBody : DIndGArtifactTerm) {rawType : DIndGArtifactTerm}
     (hinfer :
       evaluator.infer cicStage3RawArtifactSig
         (.lam rawDomain rawBody) rawType) :
-    False := by
-  exact evaluator_infer_false_of_readout_self
-    cicStage3RawArtifactSig (.lam rawDomain rawBody) rawType
-    (infer_lam_core_mettaEval_readout rawDomain rawBody) hinfer
+    False :=
+  (infer_lam_refusal rawDomain rawBody).noResult hinfer
 
 theorem infer_sound_lam
     (rawDomain rawBody : DIndGArtifactTerm)
@@ -82873,40 +81024,28 @@ theorem infer_sound_lam
       DIndGArtifactTermTranslates cicStage3RawArtifactSig.nameTranslates 0
         rawType type) :
     HasTypeDecl (envOfSpecs cicStage3RawArtifactSig.translatedSpecs)
-      .nil term type := by
-  exact False.elim (evaluator_infer_lam_false rawDomain rawBody hinfer)
+      .nil term type :=
+  False.elim ((infer_lam_refusal rawDomain rawBody).noResult hinfer)
+
+private theorem infer_app_refusal
+    (rawFn rawArg : DIndGArtifactTerm) : InferRefusal cicStage3RawArtifactSig (.app rawFn rawArg) :=
+  inferCoreRefusal cicStage3RawArtifactSig (.app rawFn rawArg) (by simp) (by simp) (by intro reason h; cases h)
 
 theorem kernelCoreEnv_infer_queryOp_app
-    (rawFn rawArg : DIndGArtifactTerm) :
-    queryOp kernelCoreEnv St.init []
-      (inferQuery cicStage3RawArtifactSig (.app rawFn rawArg)) [] =
-      ([{ stack := [{ atom := notReducibleA, fin := true }] }],
-       { counter := 3, world := St.init.world }) := by
-  simpa [finItem] using
-    kernelCoreEnv_infer_queryOp_other cicStage3RawArtifactSig
-      (.app rawFn rawArg) (by simp) (by simp)
-      (by intro reason h; cases h)
+    (rawFn rawArg : DIndGArtifactTerm) : InferTerminalRefusal cicStage3RawArtifactSig (.app rawFn rawArg) :=
+  (infer_app_refusal rawFn rawArg).terminal
 
 theorem infer_app_core_mettaEval_readout
-    (rawFn rawArg : DIndGArtifactTerm) :
-    (mettaEval kernelCoreEnv 1 St.init []
-        (inferQuery cicStage3RawArtifactSig
-          (.app rawFn rawArg))).1.map (·.1) =
-      [inferQuery cicStage3RawArtifactSig (.app rawFn rawArg)] := by
-  exact
-    infer_core_mettaEval_readout_of_queryOp_notReducible
-      cicStage3RawArtifactSig (.app rawFn rawArg)
-      (kernelCoreEnv_infer_queryOp_app rawFn rawArg)
+    (rawFn rawArg : DIndGArtifactTerm) : InferRetainsQuery cicStage3RawArtifactSig (.app rawFn rawArg) :=
+  (infer_app_refusal rawFn rawArg).retainsQuery
 
 theorem evaluator_infer_app_false
     (rawFn rawArg : DIndGArtifactTerm) {rawType : DIndGArtifactTerm}
     (hinfer :
       evaluator.infer cicStage3RawArtifactSig
         (.app rawFn rawArg) rawType) :
-    False := by
-  exact evaluator_infer_false_of_readout_self
-    cicStage3RawArtifactSig (.app rawFn rawArg) rawType
-    (infer_app_core_mettaEval_readout rawFn rawArg) hinfer
+    False :=
+  (infer_app_refusal rawFn rawArg).noResult hinfer
 
 theorem infer_sound_app
     (rawFn rawArg : DIndGArtifactTerm)
@@ -82921,8 +81060,17 @@ theorem infer_sound_app
       DIndGArtifactTermTranslates cicStage3RawArtifactSig.nameTranslates 0
         rawType type) :
     HasTypeDecl (envOfSpecs cicStage3RawArtifactSig.translatedSpecs)
-      .nil term type := by
-  exact False.elim (evaluator_infer_app_false rawFn rawArg hinfer)
+      .nil term type :=
+  False.elim ((infer_app_refusal rawFn rawArg).noResult hinfer)
+
+private theorem infer_indG_refusal
+    (familyName : DeclName)
+    (params : List DIndGArtifactTerm)
+    (motive : DIndGArtifactTerm)
+    (cases : List (DeclName × DIndGArtifactTerm))
+    (indices : List DIndGArtifactTerm)
+    (scrutinee : DIndGArtifactTerm) : InferRefusal cicStage3RawArtifactSig (.indG familyName params motive cases indices scrutinee) :=
+  inferCoreRefusal cicStage3RawArtifactSig (.indG familyName params motive cases indices scrutinee) (by simp) (by simp) (by intro reason h; cases h)
 
 theorem kernelCoreEnv_infer_queryOp_indG
     (familyName : DeclName)
@@ -82930,16 +81078,8 @@ theorem kernelCoreEnv_infer_queryOp_indG
     (motive : DIndGArtifactTerm)
     (cases : List (DeclName × DIndGArtifactTerm))
     (indices : List DIndGArtifactTerm)
-    (scrutinee : DIndGArtifactTerm) :
-    queryOp kernelCoreEnv St.init []
-      (inferQuery cicStage3RawArtifactSig
-        (.indG familyName params motive cases indices scrutinee)) [] =
-      ([{ stack := [{ atom := notReducibleA, fin := true }] }],
-       { counter := 3, world := St.init.world }) := by
-  simpa [finItem] using
-    kernelCoreEnv_infer_queryOp_other cicStage3RawArtifactSig
-      (.indG familyName params motive cases indices scrutinee)
-      (by simp) (by simp) (by intro reason h; cases h)
+    (scrutinee : DIndGArtifactTerm) : InferTerminalRefusal cicStage3RawArtifactSig (.indG familyName params motive cases indices scrutinee) :=
+  (infer_indG_refusal familyName params motive cases indices scrutinee).terminal
 
 theorem infer_indG_core_mettaEval_readout
     (familyName : DeclName)
@@ -82947,18 +81087,8 @@ theorem infer_indG_core_mettaEval_readout
     (motive : DIndGArtifactTerm)
     (cases : List (DeclName × DIndGArtifactTerm))
     (indices : List DIndGArtifactTerm)
-    (scrutinee : DIndGArtifactTerm) :
-    (mettaEval kernelCoreEnv 1 St.init []
-        (inferQuery cicStage3RawArtifactSig
-          (.indG familyName params motive cases indices scrutinee))).1.map (·.1) =
-      [inferQuery cicStage3RawArtifactSig
-        (.indG familyName params motive cases indices scrutinee)] := by
-  exact
-    infer_core_mettaEval_readout_of_queryOp_notReducible
-      cicStage3RawArtifactSig
-      (.indG familyName params motive cases indices scrutinee)
-      (kernelCoreEnv_infer_queryOp_indG
-        familyName params motive cases indices scrutinee)
+    (scrutinee : DIndGArtifactTerm) : InferRetainsQuery cicStage3RawArtifactSig (.indG familyName params motive cases indices scrutinee) :=
+  (infer_indG_refusal familyName params motive cases indices scrutinee).retainsQuery
 
 theorem evaluator_infer_indG_false
     (familyName : DeclName)
@@ -82971,12 +81101,8 @@ theorem evaluator_infer_indG_false
     (hinfer :
       evaluator.infer cicStage3RawArtifactSig
         (.indG familyName params motive cases indices scrutinee) rawType) :
-    False := by
-  exact evaluator_infer_false_of_readout_self
-    cicStage3RawArtifactSig
-    (.indG familyName params motive cases indices scrutinee) rawType
-    (infer_indG_core_mettaEval_readout
-      familyName params motive cases indices scrutinee) hinfer
+    False :=
+  (infer_indG_refusal familyName params motive cases indices scrutinee).noResult hinfer
 
 theorem infer_sound_indG
     (familyName : DeclName)
@@ -82996,10 +81122,8 @@ theorem infer_sound_indG
       DIndGArtifactTermTranslates cicStage3RawArtifactSig.nameTranslates 0
         rawType type) :
     HasTypeDecl (envOfSpecs cicStage3RawArtifactSig.translatedSpecs)
-      .nil term type := by
-  exact False.elim
-    (evaluator_infer_indG_false
-      familyName params motive cases indices scrutinee hinfer)
+      .nil term type :=
+  False.elim ((infer_indG_refusal familyName params motive cases indices scrutinee).noResult hinfer)
 
 theorem infer_sound_var
     (index : Nat) {rawType : DIndGArtifactTerm} {term type : ScopedTerm 0}
@@ -85437,18 +83561,8 @@ private theorem cicStage3RawArtifactSig_primary_nf_defn_fresh_root_output_isErro
         [mVar binder, bodyQuery, template] [false, true, false] false :=
     kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld st
       (mVar binder) bodyQuery template hTypes
-  have hNoErr :
-      (([mVar binder, bodyAtom, template].zip
-          [mVar binder, bodyQuery, template]).find?
-        (fun ho : Metta.Atom × Metta.Atom => (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2)) = none := by
-    have hBodyNoErr : bodyAtom.isError = false := by
-      simp [bodyAtom, defBodyOfQueryAtom, mExpr, mSym, Metta.Atom.isError]
-    have hVarNoErr : (mVar binder).isError = false := by
-      rfl
-    have hTemplateNoErr : template.isError = false := by
-      simp [template, mExpr, mSym, Metta.Atom.isError]
-    simp [List.find?, hBodyNoErr, hVarNoErr,
-      bodyAtom, bodyQuery, template, mExpr, mSym]
+  have hNoErr :=
+    let_argument_row_no_changed_stop binder bodyAtom bodyQuery template (by rfl) (by rfl)
   have hBodyNonVar : ∀ w, bodyAtom ≠ Metta.Atom.var w := by
     intro w
     simp [bodyAtom, defBodyOfQueryAtom, mExpr, mSym]
@@ -85461,22 +83575,15 @@ private theorem cicStage3RawArtifactSig_primary_nf_defn_fresh_root_output_isErro
     simpa [stAtom] using hFreshLet (v := "atom") (Or.inr (Or.inl rfl))
   have hTemplateNe : counterSuffix stAtom.counter "template" ≠ binder := by
     simpa [stAtom] using hFreshLet (v := "template") (Or.inr (Or.inr rfl))
-  have hFresh :
-      RenamedBindingKeysFreshForPayloads (counterSuffix stAtom.counter)
-        (letRuleBindings binder bodyAtom template) := by
-    apply (letRuleBindings_rename_fresh_iff _ _ _ _).mpr
-    intro key hkey
-    simp at hkey
-    have hKeyNe : counterSuffix stAtom.counter key ≠ binder := by
-      rcases hkey with rfl | rfl | rfl
-      · exact hTemplateNe
-      · exact hAtomNe
-      · exact hPatternNe
-    refine ⟨?_, ?_, hKeyNe⟩
-    · simp [bodyAtom, defBodyOfQueryAtom, sigAtom_vars_nil,
+  have hBodyClosed : bodyAtom.vars = [] := by
+    simp [bodyAtom, defBodyOfQueryAtom, sigAtom_vars_nil,
         declNameAtom_vars_nil, mExpr, mSym, Metta.Atom.vars]
-    · simp [template, sigAtom_vars_nil, mExpr, mSym, mVar,
-        Metta.Atom.vars, hKeyNe]
+  have hFresh := letRuleBindings_rename_fresh_closed_value
+    (counterSuffix stAtom.counter) binder bodyAtom template hBodyClosed
+    hPatternNe hAtomNe hTemplateNe (by
+      intro key _ hKeyNe
+      simp [template, sigAtom_vars_nil, mExpr, mSym, mVar,
+        Metta.Atom.vars, hKeyNe])
   have hRoot :
       interpretFuel kernelDefControlEnv (1 + 1) stAtom
           [evalItemNil (mExpr "let" [mVar binder, bodyAtom, template])] [] =
@@ -85510,33 +83617,6 @@ private theorem cicStage3RawArtifactSig_primary_nf_defn_fresh_root_output_isErro
           simpa [leattaDefControlPrimaryNfDefFreshRootNamed, bodyQuery,
             bodyAtom, template, mExpr, mSym, mVar] using hOut) with
     ⟨finalBnd, hFinal⟩
-  have hBinderPatternNe : binder ≠ counterSuffix stAtom.counter "pattern" :=
-    hPatternNe.symm
-  have hBinderAtomNe : binder ≠ counterSuffix stAtom.counter "atom" :=
-    hAtomNe.symm
-  have hBinderTemplateNe : binder ≠ counterSuffix stAtom.counter "template" :=
-    hTemplateNe.symm
-  have hTemplateAtom :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "atom" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hTemplatePattern :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hAtomTemplate :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplateAtom h.symm
-  have hAtomPattern :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hPatternTemplate :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplatePattern h.symm
-  have hPatternAtom :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "atom" := by
-    intro h
-    exact hAtomPattern h.symm
   have hLetBndNil :
       restrictBnd (([mVar binder, bodyQuery, template]).flatMap Atom.vars)
           ((Metta.Bindings.merge [] rootBnd).head?.getD rootBnd) = [] := by
@@ -85618,18 +83698,8 @@ private theorem cicStage3RawArtifactSig_primary_nf_defn_fresh_root_output_isErro
         [mVar binder, bodyQuery, template] [false, true, false] false :=
     kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld st
       (mVar binder) bodyQuery template hTypes
-  have hNoErr :
-      (([mVar binder, bodyAtom, template].zip
-          [mVar binder, bodyQuery, template]).find?
-        (fun ho : Metta.Atom × Metta.Atom => (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2)) = none := by
-    have hBodyNoErr : bodyAtom.isError = false := by
-      simp [bodyAtom, defBodyOfQueryAtom, mExpr, mSym, Metta.Atom.isError]
-    have hVarNoErr : (mVar binder).isError = false := by
-      rfl
-    have hTemplateNoErr : template.isError = false := by
-      simp [template, mExpr, mSym, Metta.Atom.isError]
-    simp [List.find?, hBodyNoErr, hVarNoErr,
-      bodyAtom, bodyQuery, template, mExpr, mSym]
+  have hNoErr :=
+    let_argument_row_no_changed_stop binder bodyAtom bodyQuery template (by rfl) (by rfl)
   have hBodyNonVar : ∀ w, bodyAtom ≠ Metta.Atom.var w := by
     intro w
     simp [bodyAtom, defBodyOfQueryAtom, mExpr, mSym]
@@ -85642,22 +83712,15 @@ private theorem cicStage3RawArtifactSig_primary_nf_defn_fresh_root_output_isErro
     simpa [stAtom] using hFreshLet (v := "atom") (Or.inr (Or.inl rfl))
   have hTemplateNe : counterSuffix stAtom.counter "template" ≠ binder := by
     simpa [stAtom] using hFreshLet (v := "template") (Or.inr (Or.inr rfl))
-  have hFresh :
-      RenamedBindingKeysFreshForPayloads (counterSuffix stAtom.counter)
-        (letRuleBindings binder bodyAtom template) := by
-    apply (letRuleBindings_rename_fresh_iff _ _ _ _).mpr
-    intro key hkey
-    simp at hkey
-    have hKeyNe : counterSuffix stAtom.counter key ≠ binder := by
-      rcases hkey with rfl | rfl | rfl
-      · exact hTemplateNe
-      · exact hAtomNe
-      · exact hPatternNe
-    refine ⟨?_, ?_, hKeyNe⟩
-    · simp [bodyAtom, defBodyOfQueryAtom, sigAtom_vars_nil,
+  have hBodyClosed : bodyAtom.vars = [] := by
+    simp [bodyAtom, defBodyOfQueryAtom, sigAtom_vars_nil,
         declNameAtom_vars_nil, mExpr, mSym, Metta.Atom.vars]
-    · simp [template, sigAtom_vars_nil, mExpr, mSym, mVar,
-        Metta.Atom.vars, hKeyNe]
+  have hFresh := letRuleBindings_rename_fresh_closed_value
+    (counterSuffix stAtom.counter) binder bodyAtom template hBodyClosed
+    hPatternNe hAtomNe hTemplateNe (by
+      intro key _ hKeyNe
+      simp [template, sigAtom_vars_nil, mExpr, mSym, mVar,
+        Metta.Atom.vars, hKeyNe])
   have hRoot :
       interpretFuel kernelDefControlEnv (2 + 1) stAtom
           [evalItemNil (mExpr "let" [mVar binder, bodyAtom, template])] [] =
@@ -85691,33 +83754,6 @@ private theorem cicStage3RawArtifactSig_primary_nf_defn_fresh_root_output_isErro
           simpa [leattaDefControlPrimaryNfDefFreshRootNamed, bodyQuery,
             bodyAtom, template, mExpr, mSym, mVar] using hOut) with
     ⟨finalBnd, hFinal⟩
-  have hBinderPatternNe : binder ≠ counterSuffix stAtom.counter "pattern" :=
-    hPatternNe.symm
-  have hBinderAtomNe : binder ≠ counterSuffix stAtom.counter "atom" :=
-    hAtomNe.symm
-  have hBinderTemplateNe : binder ≠ counterSuffix stAtom.counter "template" :=
-    hTemplateNe.symm
-  have hTemplateAtom :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "atom" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hTemplatePattern :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hAtomTemplate :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplateAtom h.symm
-  have hAtomPattern :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hPatternTemplate :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplatePattern h.symm
-  have hPatternAtom :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "atom" := by
-    intro h
-    exact hAtomPattern h.symm
   have hLetBndNil :
       restrictBnd (([mVar binder, bodyQuery, template]).flatMap Atom.vars)
           ((Metta.Bindings.merge [] rootBnd).head?.getD rootBnd) = [] := by
@@ -85805,18 +83841,8 @@ private theorem cicStage3RawArtifactSig_primary_nf_defn_fresh_root_output_isErro
         [mVar binder, bodyQuery, template] [false, true, false] false :=
     kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld st
       (mVar binder) bodyQuery template hTypes
-  have hNoErr :
-      (([mVar binder, bodyAtom, template].zip
-          [mVar binder, bodyQuery, template]).find?
-        (fun ho : Metta.Atom × Metta.Atom => (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2)) = none := by
-    have hBodyNoErr : bodyAtom.isError = false := by
-      simp [bodyAtom, defBodyOfQueryAtom, mExpr, mSym, Metta.Atom.isError]
-    have hVarNoErr : (mVar binder).isError = false := by
-      rfl
-    have hTemplateNoErr : template.isError = false := by
-      simp [template, mExpr, mSym, Metta.Atom.isError]
-    simp [List.find?, hBodyNoErr, hVarNoErr,
-      bodyAtom, bodyQuery, template, mExpr, mSym]
+  have hNoErr :=
+    let_argument_row_no_changed_stop binder bodyAtom bodyQuery template (by rfl) (by rfl)
   have hBodyNonVar : ∀ w, bodyAtom ≠ Metta.Atom.var w := by
     intro w
     simp [bodyAtom, defBodyOfQueryAtom, mExpr, mSym]
@@ -85829,22 +83855,15 @@ private theorem cicStage3RawArtifactSig_primary_nf_defn_fresh_root_output_isErro
     simpa [stAtom] using hFreshLet (v := "atom") (Or.inr (Or.inl rfl))
   have hTemplateNe : counterSuffix stAtom.counter "template" ≠ binder := by
     simpa [stAtom] using hFreshLet (v := "template") (Or.inr (Or.inr rfl))
-  have hFresh :
-      RenamedBindingKeysFreshForPayloads (counterSuffix stAtom.counter)
-        (letRuleBindings binder bodyAtom template) := by
-    apply (letRuleBindings_rename_fresh_iff _ _ _ _).mpr
-    intro key hkey
-    simp at hkey
-    have hKeyNe : counterSuffix stAtom.counter key ≠ binder := by
-      rcases hkey with rfl | rfl | rfl
-      · exact hTemplateNe
-      · exact hAtomNe
-      · exact hPatternNe
-    refine ⟨?_, ?_, hKeyNe⟩
-    · simp [bodyAtom, defBodyOfQueryAtom, sigAtom_vars_nil,
+  have hBodyClosed : bodyAtom.vars = [] := by
+    simp [bodyAtom, defBodyOfQueryAtom, sigAtom_vars_nil,
         declNameAtom_vars_nil, mExpr, mSym, Metta.Atom.vars]
-    · simp [template, sigAtom_vars_nil, mExpr, mSym, mVar,
-        Metta.Atom.vars, hKeyNe]
+  have hFresh := letRuleBindings_rename_fresh_closed_value
+    (counterSuffix stAtom.counter) binder bodyAtom template hBodyClosed
+    hPatternNe hAtomNe hTemplateNe (by
+      intro key _ hKeyNe
+      simp [template, sigAtom_vars_nil, mExpr, mSym, mVar,
+        Metta.Atom.vars, hKeyNe])
   have hRoot :
       interpretFuel kernelDefControlEnv (fuelBase + 2 + 1) stAtom
           [evalItemNil (mExpr "let" [mVar binder, bodyAtom, template])] [] =
@@ -85879,33 +83898,6 @@ private theorem cicStage3RawArtifactSig_primary_nf_defn_fresh_root_output_isErro
           simpa [leattaDefControlPrimaryNfDefFreshRootNamed, bodyQuery,
             bodyAtom, template, mExpr, mSym, mVar, Nat.add_assoc] using hOut) with
     ⟨finalBnd, hFinal⟩
-  have hBinderPatternNe : binder ≠ counterSuffix stAtom.counter "pattern" :=
-    hPatternNe.symm
-  have hBinderAtomNe : binder ≠ counterSuffix stAtom.counter "atom" :=
-    hAtomNe.symm
-  have hBinderTemplateNe : binder ≠ counterSuffix stAtom.counter "template" :=
-    hTemplateNe.symm
-  have hTemplateAtom :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "atom" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hTemplatePattern :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hAtomTemplate :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplateAtom h.symm
-  have hAtomPattern :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hPatternTemplate :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplatePattern h.symm
-  have hPatternAtom :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "atom" := by
-    intro h
-    exact hAtomPattern h.symm
   have hLetBndNil :
       restrictBnd (([mVar binder, bodyQuery, template]).flatMap Atom.vars)
           ((Metta.Bindings.merge [] rootBnd).head?.getD rootBnd) = [] := by
@@ -89005,19 +86997,8 @@ private theorem cicStage3RawArtifactSig_primary_nf_defn_fresh_root_world_of_two_
         [mVar binder, bodyQuery, template] [false, true, false] false :=
     kernelDefControlEnv_let_recursionNeutralPolicy_of_typeWorld st
       (mVar binder) bodyQuery template hTypes
-  have hNoErr :
-      (([mVar binder, bodyAtom, template].zip
-          [mVar binder, bodyQuery, template]).find?
-        (fun ho : Metta.Atom × Metta.Atom => (ho.1 == emptyA || ho.1.isError) && ho.1 != ho.2)) =
-        none := by
-    have hBodyNoErr : bodyAtom.isError = false := by
-      simp [bodyAtom, defBodyOfQueryAtom, mExpr, mSym, Metta.Atom.isError]
-    have hVarNoErr : (mVar binder).isError = false := by
-      rfl
-    have hTemplateNoErr : template.isError = false := by
-      simp [template, mExpr, mSym, Metta.Atom.isError]
-    simp [List.find?, hBodyNoErr, hVarNoErr,
-      bodyAtom, bodyQuery, template, mExpr, mSym]
+  have hNoErr :=
+    let_argument_row_no_changed_stop binder bodyAtom bodyQuery template (by rfl) (by rfl)
   have hBodyNonVar : ∀ w, bodyAtom ≠ Metta.Atom.var w := by
     intro w
     simp [bodyAtom, defBodyOfQueryAtom, mExpr, mSym]
@@ -89030,22 +87011,15 @@ private theorem cicStage3RawArtifactSig_primary_nf_defn_fresh_root_world_of_two_
     simpa [stAtom] using hFreshLet (v := "atom") (Or.inr (Or.inl rfl))
   have hTemplateNe : counterSuffix stAtom.counter "template" ≠ binder := by
     simpa [stAtom] using hFreshLet (v := "template") (Or.inr (Or.inr rfl))
-  have hFresh :
-      RenamedBindingKeysFreshForPayloads (counterSuffix stAtom.counter)
-        (letRuleBindings binder bodyAtom template) := by
-    apply (letRuleBindings_rename_fresh_iff _ _ _ _).mpr
-    intro key hkey
-    simp at hkey
-    have hKeyNe : counterSuffix stAtom.counter key ≠ binder := by
-      rcases hkey with rfl | rfl | rfl
-      · exact hTemplateNe
-      · exact hAtomNe
-      · exact hPatternNe
-    refine ⟨?_, ?_, hKeyNe⟩
-    · simp [bodyAtom, defBodyOfQueryAtom, sigAtom_vars_nil,
+  have hBodyClosed : bodyAtom.vars = [] := by
+    simp [bodyAtom, defBodyOfQueryAtom, sigAtom_vars_nil,
         declNameAtom_vars_nil, mExpr, mSym, Metta.Atom.vars]
-    · simp [template, sigAtom_vars_nil, mExpr, mSym, mVar,
-        Metta.Atom.vars, hKeyNe]
+  have hFresh := letRuleBindings_rename_fresh_closed_value
+    (counterSuffix stAtom.counter) binder bodyAtom template hBodyClosed
+    hPatternNe hAtomNe hTemplateNe (by
+      intro key _ hKeyNe
+      simp [template, sigAtom_vars_nil, mExpr, mSym, mVar,
+        Metta.Atom.vars, hKeyNe])
   have hRoot :
       interpretFuel kernelDefControlEnv (fuelBase + 1 + 1) stAtom
           [evalItemNil (mExpr "let" [mVar binder, bodyAtom, template])] [] =
@@ -89064,33 +87038,6 @@ private theorem cicStage3RawArtifactSig_primary_nf_defn_fresh_root_world_of_two_
   have hRootNotSelf :
       (root == mExpr "let" [mVar binder, bodyAtom, template]) = false := by
     rfl
-  have hBinderPatternNe : binder ≠ counterSuffix stAtom.counter "pattern" :=
-    hPatternNe.symm
-  have hBinderAtomNe : binder ≠ counterSuffix stAtom.counter "atom" :=
-    hAtomNe.symm
-  have hBinderTemplateNe : binder ≠ counterSuffix stAtom.counter "template" :=
-    hTemplateNe.symm
-  have hTemplateAtom :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "atom" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hTemplatePattern :
-      counterSuffix stAtom.counter "template" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hAtomTemplate :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplateAtom h.symm
-  have hAtomPattern :
-      counterSuffix stAtom.counter "atom" ≠ counterSuffix stAtom.counter "pattern" :=
-    (counterSuffix_injective stAtom.counter).ne (by decide)
-  have hPatternTemplate :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "template" := by
-    intro h
-    exact hTemplatePattern h.symm
-  have hPatternAtom :
-      counterSuffix stAtom.counter "pattern" ≠ counterSuffix stAtom.counter "atom" := by
-    intro h
-    exact hAtomPattern h.symm
   have hLetBndNil :
       restrictBnd (([mVar binder, bodyQuery, template]).flatMap Atom.vars)
           ((Metta.Bindings.merge [] rootBnd).head?.getD rootBnd) = [] := by

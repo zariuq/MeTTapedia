@@ -304,13 +304,9 @@ def afterRejectedPullsAndPulledHead
           (by simpa [afterPulledHead] using resourceBarrier)
           offset.tailOwnership nextSnapshot outerAgrees
 
-/-- Failure catch-up retains the exact stronger chronology needed to
-reactivate the eagerly pulled head.
+section
 
-The result is indexed by the transformed zipper's literal head snapshot.
-Thus no proof token from another cursor, resource, or payload can be paired
-with this post-failure state. -/
-theorem activationChronology_afterRejectedPullsAndPulledHead
+variable
     {alpha support : List (LogicVar × String)}
     {qterm : Atom}
     {opened : OpenedCall}
@@ -329,6 +325,14 @@ theorem activationChronology_afterRejectedPullsAndPulledHead
     {resources : List RetainedAlternativeSegment}
     {callerScope outerScope : CutScopeId}
     {context : ActiveProductContext}
+
+/-- Failure catch-up retains the exact stronger chronology needed to
+reactivate the eagerly pulled head.
+
+The result is indexed by the transformed zipper's literal head snapshot.
+Thus no proof token from another cursor, resource, or payload can be paired
+with this post-failure state. -/
+theorem activationChronology_afterRejectedPullsAndPulledHead
     (payloadContext :
       ActiveProductPayloadContext alpha support qterm opened finish selected
         selectedTail bodyBarrier callerBarrier callerReferences
@@ -359,24 +363,6 @@ the same persistent allocator endpoints.
 Rejected pulls and the final head advance preserve `reservedUntil`; consuming
 the executable head preserves `finalCounter`. -/
 theorem endpointsBelow_afterRejectedPullsAndPulledHead
-    {alpha support : List (LogicVar × String)}
-    {qterm : Atom}
-    {opened : OpenedCall}
-    {finish : PreparedCursor} {selected : ClauseBranch}
-    {selectedTail : List ClauseBranch}
-    {next : PreparedCursor}
-    {nextBranch : ClauseBranch} {nextClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextBranchTail : List ClauseBranch}
-    {nextCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextAltTail : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt}
-    {bodyBarrier callerBarrier : Nat}
-    {callerReferences : List PeTTaSpec.PrologCore.Goal}
-    {callerExecutables : List Mettapedia.Languages.MeTTa.PLeaTTa.Goal}
-    {outer : List ControlSegment}
-    {active : RetainedAlternativeSegment}
-    {resources : List RetainedAlternativeSegment}
-    {callerScope outerScope : CutScopeId}
-    {context : ActiveProductContext}
     (payloadContext :
       ActiveProductPayloadContext alpha support qterm opened finish selected
         selectedTail bodyBarrier callerBarrier callerReferences
@@ -420,27 +406,41 @@ theorem endpointsBelow_afterRejectedPullsAndPulledHead
           by simpa [afterPulledHead] using below.2.1,
           below.2.2⟩
 
+/-- The transition retains the outer cells and logical representative.
+Its head cursor records the actual advance. -/
+private theorem readouts_afterRejectedPullsAndPulledHead
+    (payloadContext :
+      ActiveProductPayloadContext alpha support qterm opened finish selected
+        selectedTail bodyBarrier callerBarrier callerReferences
+        callerExecutables outer active resources callerScope outerScope
+        context)
+    {count : Nat}
+    (pulls :
+      RejectedPullsN count (finish.advance selected selectedTail) next)
+    (offset :
+      PulledHeadOffsetAgrees alpha next nextBranch nextClause nextBranchTail
+        nextCopied active nextAltTail) :
+    (ActiveProductPayloadContext.outerPayload
+        (afterRejectedPullsAndPulledHead payloadContext pulls offset) =
+      ActiveProductPayloadContext.outerPayload payloadContext) ∧
+    (SourceControlResourcePayloadContextAgrees.tail
+        (afterRejectedPullsAndPulledHead payloadContext pulls offset) =
+      SourceControlResourcePayloadContextAgrees.tail payloadContext) ∧
+    (ActiveProductPayloadContext.cellCount
+        (afterRejectedPullsAndPulledHead payloadContext pulls offset) =
+      ActiveProductPayloadContext.cellCount payloadContext) ∧
+    ((SourceControlResourcePayloadContextAgrees.headCell
+        (afterRejectedPullsAndPulledHead payloadContext pulls offset)).cursor =
+      next.advance nextBranch nextBranchTail) ∧
+    ((PostFailurePayloadOffsetContext.headSnapshot
+      (afterRejectedPullsAndPulledHead payloadContext pulls offset)).residualRepresentative =
+      (SourceControlResourcePayloadContextAgrees.headCell payloadContext).snapshot.residualRepresentative) := by
+  cases payloadContext
+  exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+
 /-- Failure catch-up rewrites only the active payload cell; the complete
 outer payload zipper is the identical Type-valued object. -/
 theorem outerPayload_afterRejectedPullsAndPulledHead
-    {alpha support : List (LogicVar × String)}
-    {qterm : Atom}
-    {opened : OpenedCall}
-    {finish : PreparedCursor} {selected : ClauseBranch}
-    {selectedTail : List ClauseBranch}
-    {next : PreparedCursor}
-    {nextBranch : ClauseBranch} {nextClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextBranchTail : List ClauseBranch}
-    {nextCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextAltTail : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt}
-    {bodyBarrier callerBarrier : Nat}
-    {callerReferences : List PeTTaSpec.PrologCore.Goal}
-    {callerExecutables : List Mettapedia.Languages.MeTTa.PLeaTTa.Goal}
-    {outer : List ControlSegment}
-    {active : RetainedAlternativeSegment}
-    {resources : List RetainedAlternativeSegment}
-    {callerScope outerScope : CutScopeId}
-    {context : ActiveProductContext}
     (payloadContext :
       ActiveProductPayloadContext alpha support qterm opened finish selected
         selectedTail bodyBarrier callerBarrier callerReferences
@@ -454,32 +454,13 @@ theorem outerPayload_afterRejectedPullsAndPulledHead
         nextCopied active nextAltTail) :
     ActiveProductPayloadContext.outerPayload
         (afterRejectedPullsAndPulledHead payloadContext pulls offset) =
-      ActiveProductPayloadContext.outerPayload payloadContext := by
-  cases payloadContext
-  rfl
+      ActiveProductPayloadContext.outerPayload payloadContext :=
+  (readouts_afterRejectedPullsAndPulledHead payloadContext pulls offset).1
 
 /-- Failure catch-up changes only the active payload cell.  The generic
 linear tail eliminator therefore returns the identical outer zipper before
 and after the one-head offset is installed. -/
 theorem tail_afterRejectedPullsAndPulledHead
-    {alpha support : List (LogicVar × String)}
-    {qterm : Atom}
-    {opened : OpenedCall}
-    {finish : PreparedCursor} {selected : ClauseBranch}
-    {selectedTail : List ClauseBranch}
-    {next : PreparedCursor}
-    {nextBranch : ClauseBranch} {nextClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextBranchTail : List ClauseBranch}
-    {nextCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextAltTail : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt}
-    {bodyBarrier callerBarrier : Nat}
-    {callerReferences : List PeTTaSpec.PrologCore.Goal}
-    {callerExecutables : List Mettapedia.Languages.MeTTa.PLeaTTa.Goal}
-    {outer : List ControlSegment}
-    {active : RetainedAlternativeSegment}
-    {resources : List RetainedAlternativeSegment}
-    {callerScope outerScope : CutScopeId}
-    {context : ActiveProductContext}
     (payloadContext :
       ActiveProductPayloadContext alpha support qterm opened finish selected
         selectedTail bodyBarrier callerBarrier callerReferences
@@ -493,33 +474,14 @@ theorem tail_afterRejectedPullsAndPulledHead
         nextCopied active nextAltTail) :
     SourceControlResourcePayloadContextAgrees.tail
         (afterRejectedPullsAndPulledHead payloadContext pulls offset) =
-      SourceControlResourcePayloadContextAgrees.tail payloadContext := by
-  cases payloadContext
-  rfl
+      SourceControlResourcePayloadContextAgrees.tail payloadContext :=
+  (readouts_afterRejectedPullsAndPulledHead payloadContext pulls offset).2.1
 
 /-- Rejected-prefix cursor transport and eager head consumption preserve the
 historical control origin of every exact payload occurrence.  Only the head's
 operational resource and cursor indices change; its origin and the literal
 outer zipper remain frozen. -/
 theorem controlOrigins_afterRejectedPullsAndPulledHead
-    {alpha support : List (LogicVar × String)}
-    {qterm : Atom}
-    {opened : OpenedCall}
-    {finish : PreparedCursor} {selected : ClauseBranch}
-    {selectedTail : List ClauseBranch}
-    {next : PreparedCursor}
-    {nextBranch : ClauseBranch} {nextClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextBranchTail : List ClauseBranch}
-    {nextCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextAltTail : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt}
-    {bodyBarrier callerBarrier : Nat}
-    {callerReferences : List PeTTaSpec.PrologCore.Goal}
-    {callerExecutables : List Mettapedia.Languages.MeTTa.PLeaTTa.Goal}
-    {outer : List ControlSegment}
-    {active : RetainedAlternativeSegment}
-    {resources : List RetainedAlternativeSegment}
-    {callerScope outerScope : CutScopeId}
-    {context : ActiveProductContext}
     {baseAlts : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt} {frames : List Frame}
     {barriers : Option Nat}
     (payloadContext :
@@ -576,24 +538,6 @@ phantom call generation of the active snapshot.  All four historical
 frontiers and the exact predicate cut identity remain unchanged; the literal
 outer activation-origin suffix is reused. -/
 theorem activationOrigins_afterRejectedPullsAndPulledHead
-    {alpha support : List (LogicVar × String)}
-    {qterm : Atom}
-    {opened : OpenedCall}
-    {finish : PreparedCursor} {selected : ClauseBranch}
-    {selectedTail : List ClauseBranch}
-    {next : PreparedCursor}
-    {nextBranch : ClauseBranch} {nextClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextBranchTail : List ClauseBranch}
-    {nextCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextAltTail : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt}
-    {bodyBarrier callerBarrier : Nat}
-    {callerReferences : List PeTTaSpec.PrologCore.Goal}
-    {callerExecutables : List Mettapedia.Languages.MeTTa.PLeaTTa.Goal}
-    {outer : List ControlSegment}
-    {active : RetainedAlternativeSegment}
-    {resources : List RetainedAlternativeSegment}
-    {callerScope outerScope : CutScopeId}
-    {context : ActiveProductContext}
     {session : Session}
     (payloadContext :
       ActiveProductPayloadContext alpha support qterm opened finish selected
@@ -658,24 +602,6 @@ cursor, while `afterPulledHead` preserves the resource allocation seed.
 Every older cell and its recursive chronology are the literal original
 tail. -/
 theorem activationOrdered_afterRejectedPullsAndPulledHead
-    {alpha support : List (LogicVar × String)}
-    {qterm : Atom}
-    {opened : OpenedCall}
-    {finish : PreparedCursor} {selected : ClauseBranch}
-    {selectedTail : List ClauseBranch}
-    {next : PreparedCursor}
-    {nextBranch : ClauseBranch} {nextClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextBranchTail : List ClauseBranch}
-    {nextCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextAltTail : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt}
-    {bodyBarrier callerBarrier : Nat}
-    {callerReferences : List PeTTaSpec.PrologCore.Goal}
-    {callerExecutables : List Mettapedia.Languages.MeTTa.PLeaTTa.Goal}
-    {outer : List ControlSegment}
-    {active : RetainedAlternativeSegment}
-    {resources : List RetainedAlternativeSegment}
-    {callerScope outerScope : CutScopeId}
-    {context : ActiveProductContext}
     (payloadContext :
       ActiveProductPayloadContext alpha support qterm opened finish selected
         selectedTail bodyBarrier callerBarrier callerReferences
@@ -726,24 +652,6 @@ theorem activationOrdered_afterRejectedPullsAndPulledHead
 /-- The offset phase neither drops nor duplicates a payload-bearing retained
 resource. -/
 theorem cellCount_afterRejectedPullsAndPulledHead
-    {alpha support : List (LogicVar × String)}
-    {qterm : Atom}
-    {opened : OpenedCall}
-    {finish : PreparedCursor} {selected : ClauseBranch}
-    {selectedTail : List ClauseBranch}
-    {next : PreparedCursor}
-    {nextBranch : ClauseBranch} {nextClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextBranchTail : List ClauseBranch}
-    {nextCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextAltTail : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt}
-    {bodyBarrier callerBarrier : Nat}
-    {callerReferences : List PeTTaSpec.PrologCore.Goal}
-    {callerExecutables : List Mettapedia.Languages.MeTTa.PLeaTTa.Goal}
-    {outer : List ControlSegment}
-    {active : RetainedAlternativeSegment}
-    {resources : List RetainedAlternativeSegment}
-    {callerScope outerScope : CutScopeId}
-    {context : ActiveProductContext}
     (payloadContext :
       ActiveProductPayloadContext alpha support qterm opened finish selected
         selectedTail bodyBarrier callerBarrier callerReferences
@@ -757,31 +665,12 @@ theorem cellCount_afterRejectedPullsAndPulledHead
         nextCopied active nextAltTail) :
     ActiveProductPayloadContext.cellCount
         (afterRejectedPullsAndPulledHead payloadContext pulls offset) =
-      ActiveProductPayloadContext.cellCount payloadContext := by
-  cases payloadContext
-  rfl
+      ActiveProductPayloadContext.cellCount payloadContext :=
+  (readouts_afterRejectedPullsAndPulledHead payloadContext pulls offset).2.2.1
 
 /-- The transformed dependent zipper exposes the exact one-head-advanced
 cursor at its first payload cell. -/
 theorem headCursor_afterRejectedPullsAndPulledHead
-    {alpha support : List (LogicVar × String)}
-    {qterm : Atom}
-    {opened : OpenedCall}
-    {finish : PreparedCursor} {selected : ClauseBranch}
-    {selectedTail : List ClauseBranch}
-    {next : PreparedCursor}
-    {nextBranch : ClauseBranch} {nextClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextBranchTail : List ClauseBranch}
-    {nextCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextAltTail : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt}
-    {bodyBarrier callerBarrier : Nat}
-    {callerReferences : List PeTTaSpec.PrologCore.Goal}
-    {callerExecutables : List Mettapedia.Languages.MeTTa.PLeaTTa.Goal}
-    {outer : List ControlSegment}
-    {active : RetainedAlternativeSegment}
-    {resources : List RetainedAlternativeSegment}
-    {callerScope outerScope : CutScopeId}
-    {context : ActiveProductContext}
     (payloadContext :
       ActiveProductPayloadContext alpha support qterm opened finish selected
         selectedTail bodyBarrier callerBarrier callerReferences
@@ -795,32 +684,13 @@ theorem headCursor_afterRejectedPullsAndPulledHead
         nextCopied active nextAltTail) :
     (SourceControlResourcePayloadContextAgrees.headCell
         (afterRejectedPullsAndPulledHead payloadContext pulls offset)).cursor =
-      next.advance nextBranch nextBranchTail := by
-  cases payloadContext
-  rfl
+      next.advance nextBranch nextBranchTail :=
+  (readouts_afterRejectedPullsAndPulledHead payloadContext pulls offset).2.2.2.1
 
 /-- Failure catch-up changes cursor and executable ownership metadata but
 preserves the immutable logical representative stored in the retained head
 payload. -/
 theorem headSnapshotRepresentative_afterRejectedPullsAndPulledHead
-    {alpha support : List (LogicVar × String)}
-    {qterm : Atom}
-    {opened : OpenedCall}
-    {finish : PreparedCursor} {selected : ClauseBranch}
-    {selectedTail : List ClauseBranch}
-    {next : PreparedCursor}
-    {nextBranch : ClauseBranch} {nextClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextBranchTail : List ClauseBranch}
-    {nextCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextAltTail : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt}
-    {bodyBarrier callerBarrier : Nat}
-    {callerReferences : List PeTTaSpec.PrologCore.Goal}
-    {callerExecutables : List Mettapedia.Languages.MeTTa.PLeaTTa.Goal}
-    {outer : List ControlSegment}
-    {active : RetainedAlternativeSegment}
-    {resources : List RetainedAlternativeSegment}
-    {callerScope outerScope : CutScopeId}
-    {context : ActiveProductContext}
     (payloadContext :
       ActiveProductPayloadContext alpha support qterm opened finish selected
         selectedTail bodyBarrier callerBarrier callerReferences
@@ -834,31 +704,12 @@ theorem headSnapshotRepresentative_afterRejectedPullsAndPulledHead
         nextCopied active nextAltTail) :
     (PostFailurePayloadOffsetContext.headSnapshot
       (afterRejectedPullsAndPulledHead payloadContext pulls offset)).residualRepresentative =
-      (SourceControlResourcePayloadContextAgrees.headCell payloadContext).snapshot.residualRepresentative := by
-  cases payloadContext
-  rfl
+      (SourceControlResourcePayloadContextAgrees.headCell payloadContext).snapshot.residualRepresentative :=
+  (readouts_afterRejectedPullsAndPulledHead payloadContext pulls offset).2.2.2.2
 
 /-- Consequently the operational source cursor cannot be confused with the
 payload cursor already owned by the eager executable head. -/
 theorem sourceCursor_ne_payloadHead
-    {alpha support : List (LogicVar × String)}
-    {qterm : Atom}
-    {opened : OpenedCall}
-    {finish : PreparedCursor} {selected : ClauseBranch}
-    {selectedTail : List ClauseBranch}
-    {next : PreparedCursor}
-    {nextBranch : ClauseBranch} {nextClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextBranchTail : List ClauseBranch}
-    {nextCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause}
-    {nextAltTail : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt}
-    {bodyBarrier callerBarrier : Nat}
-    {callerReferences : List PeTTaSpec.PrologCore.Goal}
-    {callerExecutables : List Mettapedia.Languages.MeTTa.PLeaTTa.Goal}
-    {outer : List ControlSegment}
-    {active : RetainedAlternativeSegment}
-    {resources : List RetainedAlternativeSegment}
-    {callerScope outerScope : CutScopeId}
-    {context : ActiveProductContext}
     (payloadContext :
       ActiveProductPayloadContext alpha support qterm opened finish selected
         selectedTail bodyBarrier callerBarrier callerReferences
@@ -877,6 +728,7 @@ theorem sourceCursor_ne_payloadHead
   exact
     Mettapedia.Languages.MeTTa.PLeaTTa.PrologCurrentSessionFailurePayloadTransitionBridge.PulledHeadOffsetAgrees.sourceCursor_ne_advanced
       offset
+end
 
 end ActiveProductPayloadContext
 

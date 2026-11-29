@@ -142,20 +142,12 @@ theorem elimAnyUnder_exact_subst : ∀ {n : Nat} (locals : List (Tm Head n)) (an
       have pieceTyped := elimAnyUnder_typed_subst _ T l r computed (liftSub σ) (by simpa using fixes.lift)
         (by simp; omega) formedD typesD tl' tr'
       exact pieceTyped piece member
-    obtain ⟨w, hw, tPi⟩ := Typed.isType tl formed
     change Equal S.R Γ (.lam (Presentation.subst (liftSub σ) l)) (.lam (Presentation.subst (liftSub σ) r))
       (.pi (Presentation.subst σ D) (Presentation.subst (liftSub σ) T)) ↔ _
-    constructor
-    · intro same piece member
-      obtain ⟨original, inside, rfl⟩ := List.mem_map.mp member
-      rw [Piece.subst_under]
-      exact (Piece.holds_under facts formed isD (typed original inside)).mpr
-        (below.mp (lam_equal_inv facts formed same) original inside)
-    · intro held
-      exact .lamCong tPi hw (below.mpr fun original inside =>
-        (Piece.holds_under facts formed isD (typed original inside)).mp (by
-          have := held _ (List.mem_map.mpr ⟨original, inside, rfl⟩)
-          rwa [Piece.subst_under] at this))
+    refine (ContextualDependentSpinesMany.equal_lambdas_iff_pieces_under facts formed isD tl
+      (pieces := inner.map (fun piece => piece.subst (liftSub σ)))
+      (List.forall_mem_map.mpr typed) (below.trans List.forall_mem_map.symm)).trans ?_
+    simp only [List.forall_mem_map, Piece.subst_under]
   · obtain ⟨_, TL, TR, read⟩ := elimAnyBase_spec base
     have moved := elimLocal_subst σ fixes bound left right read
     exact (elim_exact_any facts roots heads algebra rigid complete formed (elimLocal_parts types _ _ moved) tl
@@ -203,9 +195,7 @@ theorem elimAnyUnder_typed : ∀ {n : Nat} (locals : List (Tm Head n)) (annotati
   · obtain ⟨⟨u, hu, tD⟩, _⟩ := IsType.pi_parts (Typed.isType tl formed)
     have below := elimAnyUnder_typed _ T l r (formed.snoc ⟨u, hu, tD⟩) (types.under D) computed
       (Typed.lam_inv facts tl formed) (Typed.lam_inv facts tr formed)
-    intro piece member
-    obtain ⟨original, inside, rfl⟩ := List.mem_map.mp member
-    exact Piece.typed_under formed ⟨u, hu, tD⟩ (below original inside)
+    exact Piece.map_under_typed formed ⟨u, hu, tD⟩ below
   · obtain ⟨_, TL, TR, read⟩ := elimAnyBase_spec base
     exact elimParts_pieces_typed facts formed (elimLocal_parts types left right read) tl tr
 

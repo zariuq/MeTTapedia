@@ -217,6 +217,7 @@ structure StepSetLanguage (relEnv : RelationEnv) (language : LanguageDef) (carri
   rules : ∀ rule ∈ language.rewrites, NestedElement language carrier.category (List.replicate depth width) rule.left ∧
     (patternNames rule.left).Nodup ∧
       (PremisesCanon relEnv language rule.premises ∨ ∃ premise source target, MemberStep rule premise source target)
+  byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
 
 /-- **The presentations listed to a state's height**: `width` copies at each of the state's height and the rules'
 `depth` levels. -/
@@ -243,7 +244,8 @@ variable {relEnv : RelationEnv}
 matched with the same labels and up to canonical form, the rule steps with the same labels to a contractum with the
 same canonical form. -/
 theorem memberStep_at {rule : RewriteRule} {premise : Premise} {source target : String}
-    (step : MemberStep rule premise source target) {index : ℕ} (found : language.rewrites[index]? = some rule)
+    (step : MemberStep rule premise source target) (reads : readsByCapture rule = true) {index : ℕ}
+    (found : language.rewrites[index]? = some rule)
     {redex partner : Pattern} {initial initial' final matchedTarget : Bindings} {candidate candidate' : Pattern}
     {child child' : Witness} (matched : MatchRel rule.left redex initial) (matched' : MatchRel rule.left partner initial')
     (same : BagForms.BindingsSame initial initial') (targetMatched : matchedTarget ∈ matchPattern (.fvar target) candidate)
@@ -282,7 +284,7 @@ theorem memberStep_at {rule : RewriteRule} {premise : Premise} {source target : 
   have matchedFinal : initial' ∈ matchPatternForRule language rule partner := by
     rw [matchPatternForRule_eq_syntactic]
     exact matchPattern_iff_matchRel.mpr matched'
-  refine ⟨_, _, .rule found matchedFinal premisesValid, fun label => ?_,
+  refine ⟨_, _, .rule found matchedFinal premisesValid (ruleReduct?_of_readsByCapture reads _), fun label => ?_,
     (BagForms.applyBindingsScoped_same (captureSites rule) resultSame 0 rule.right).symm⟩
   cases label <;> simp [StepLabel.admits, ruleOf, premiseStepsList, premiseSteps, agree]
 
@@ -298,8 +300,11 @@ theorem step_listed_below (lang : StepSetLanguage relEnv language carrier width 
   | 0, _, small, _, _, _, _ => absurd small (Nat.not_lt_zero _)
   | bound + 1, _, small, redex, _, valid, redexHolds => by
     cases valid with
-    | @rule _ index rule initial final witnesses found matched premises =>
+    | @rule _ _ index rule initial final witnesses found matched premises reduced =>
       obtain ⟨element, distinct, shape⟩ := lang.rules rule (List.mem_of_getElem? found)
+      have reads := lang.byCapture rule (List.mem_of_getElem? found)
+      rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
+      subst reduced
       have wide : ∀ value ∈ List.replicate (height (BagForms.sortBags redex) + depth) width, width ≤ value :=
         fun value member => (List.eq_of_mem_replicate member).ge
       have element' := element.mono (boundsLe_replicate (by simp) wide)
@@ -316,7 +321,7 @@ theorem step_listed_below (lang : StepSetLanguage relEnv language carrier width 
           exact matchPattern_iff_matchRel.mpr matched'
         exact ⟨partner, listed, .rule index bindings' witnesses',
           applyBindingsScoped (captureSites rule) (BagForms.canonBindings final) 0 rule.right,
-          .rule found matchedFinal premises',
+          .rule found matchedFinal premises' (ruleReduct?_of_readsByCapture reads _),
           fun label => BagForms.admits_rule label index _ _ (noSteps.trans noSteps'.symm),
           BagForms.applyBindingsScoped_same (captureSites rule) (BagForms.bindingsSame_canon final) 0 rule.right⟩
       · rw [step.premises] at premises
@@ -349,7 +354,7 @@ theorem step_listed_below (lang : StepSetLanguage relEnv language carrier width 
                   cases present
               rw [applyBindings_fvar_of_find?_none found?] at stepped
               obtain ⟨witness', contractum', fired, agree, sameContractum⟩ :=
-                memberStep_at step found matchedRel matched' same targetMatched merged
+                memberStep_at step reads found matchedRel matched' same targetMatched merged
                   (by rw [applyBindings_fvar_of_find?_none missing]; exact stepped) rfl (fun _ => rfl)
               exact ⟨partner, listed, witness', contractum', fired, agree, sameContractum⟩
             | some entry =>
@@ -414,7 +419,7 @@ theorem step_listed_below (lang : StepSetLanguage relEnv language carrier width 
                     exact sameValue.symm
                   simp [pick, named, sameClass]
               obtain ⟨witness', contractum', fired, agree', sameContractum⟩ :=
-                memberStep_at step found matchedRel matched' same targetMatched merged
+                memberStep_at step reads found matchedRel matched' same targetMatched merged
                   (by rw [movedChild]; exact stepped') sameCandidate agree
               exact ⟨partner, listed, witness', contractum', fired, agree', sameContractum⟩
 

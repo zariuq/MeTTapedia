@@ -43,7 +43,7 @@ theorem result_instantiated (sites atom gap result : Pattern) :
 theorem step (environment : Engine.RelationEnv) (atom gap result : Pattern)
     (projected : Reference.groundAtom? atom = some result) :
     ReferenceStep.Step environment language (call (source atom gap)) result := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨20,rule,rule_at,initial atom gap,?_,extended atom gap result,?_,result_instantiated _ _ _ _⟩
   · rw [match_source]
     exact List.mem_singleton_self _

@@ -1192,7 +1192,7 @@ structure ConceptFormationITVBridgeProfile where
 
 /-- Public profile for the finite/projective PLN ITV bridge over credal concept
 formation. -/
-noncomputable def conceptFormationITVBridgeProfile :
+theorem conceptFormationITVBridgeProfile :
     ConceptFormationITVBridgeProfile where
   untypedReadout := conceptFormationWidthComplementITV_readout
   typedReadout := conceptFormationTypedWidthComplementITV_readout

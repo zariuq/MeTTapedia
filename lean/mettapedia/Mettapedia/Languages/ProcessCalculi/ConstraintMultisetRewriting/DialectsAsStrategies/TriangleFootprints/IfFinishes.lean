@@ -205,6 +205,46 @@ theorem fine_argumentTail {head : Entry.Value} {R : List Result}
     cases step with
     | internal l => cases l; rfl) next
 
+/-- Discharge an append using a proof plan for an empty remaining batch. -/
+private theorem fine_append_empty {remaining : Mettapedia.Languages.MeTTa.HE.RecursiveTasks.Contextual.Task}
+    {results : List Result}
+    (empty : ∀ rest : List Continuation,
+      Fine dispatch lookup policy ⟨space, .returning [], rest, emitted⟩ →
+      Fine dispatch lookup policy ⟨space, .work remaining, rest, emitted⟩)
+    (next : Fine dispatch lookup policy ⟨space, .returning results, stack, emitted⟩) :
+    Fine dispatch lookup policy ⟨space, .returning results, .append remaining :: stack, emitted⟩ := by
+  apply fine_append
+  apply empty
+  apply fine_prepend
+  simpa only [List.append_nil] using next
+
+/-- Returning an argument tail prefixes every result before continuing past the last branch. -/
+theorem fine_argumentTail_last {head original : Entry.Value}
+    {requests : List Completed.ArgumentRequest} {results : List Result}
+    (next : Fine dispatch lookup policy
+      ⟨space, .returning (results.map (Completed.argumentPrepend head)), stack, emitted⟩) :
+    Fine dispatch lookup policy ⟨space, .returning results, .argumentTail head ::
+      .append (.argumentBranches live scope original requests []) :: stack, emitted⟩ :=
+  fine_argumentTail (fine_append_empty (fun _ => fine_argumentBranches_nil) next)
+
+/-- The last function branch passes the assembled results to the outer continuation. -/
+theorem fine_functionAssemble_last {head : Entry.Value}
+    {requests : List Completed.ArgumentRequest} {results : List Result}
+    (next : Fine dispatch lookup policy
+      ⟨space, .returning (results.map (Completed.functionAssemble head)), stack, emitted⟩) :
+    Fine dispatch lookup policy ⟨space, .returning results, .functionAssemble head ::
+      .append (.functionBranches live scope requests []) :: stack, emitted⟩ :=
+  fine_functionAssemble (fine_append_empty (fun _ => fine_functionBranches_nil) next)
+
+/-- The invocation continuation preserves the returned batch after its last activation. -/
+theorem fine_append_invocations_last {expected : Atom} {signature : SelectedTypePolicy}
+    {operator : Entry.Value} {arguments : List Entry.Value} {results : List Result}
+    (next : Fine dispatch lookup policy ⟨space, .returning results, stack, emitted⟩) :
+    Fine dispatch lookup policy ⟨space, .returning results,
+      .append (.invocations live scope expected signature operator arguments []) :: stack,
+      emitted⟩ :=
+  fine_append_empty (fun _ => fine_invocations_nil) next
+
 end Frames
 
 /-! ## Casts and deliveries -/
@@ -301,6 +341,48 @@ theorem fine_deliver_closed {space : Space} {live : List Atom} {scope : List Str
       | atomFunction entered => cases Entry.functional entered entry
       | atomFallback entered => cases Entry.functional entered entry
       | atomSelectionFailed entered => cases Entry.functional entered entry
+
+/-- Closed arguments demanded as `Atom` deliver one ordered packet in the incoming frame.
+Each occurrence contributes a position, even when two arguments are equal. -/
+theorem fine_closed_arguments {space : Space} {scope : List String} {emitted : List Result}
+    {frame : Frame} (arguments : List Atom)
+    (closed : ∀ a ∈ arguments, ∀ name, ¬ AtomOccurs a name)
+    {live : List Atom} {stack : List Continuation}
+    (next : Fine dispatch lookup policy ⟨space,
+      .returning [(Entry.Value.argumentPacket (arguments.map Entry.Value.ofAtom), frame)],
+      stack, emitted⟩) :
+    Fine dispatch lookup policy ⟨space, .work (.arguments live scope
+      (arguments.map fun a => (Entry.Value.ofAtom a, Atom.atomType)) frame), stack, emitted⟩ := by
+  induction arguments generalizing live stack with
+  | nil => exact fine_argumentsNil next
+  | cons a rest ih =>
+      apply fine_argumentsCons
+      refine fine_deliver_closed (closed a List.mem_cons_self) ?_
+      apply fine_arguments_frame
+      refine fine_argumentBranches_continue (fun ⟨_, changed⟩ => changed rfl) ?_
+      refine ih (fun child member => closed child (List.mem_cons_of_mem _ member)) ?_
+      apply fine_argumentTail_last
+      simpa only [List.map_cons, List.map_nil, Completed.argumentPrepend_packet] using next
+
+/-- One continuing argument followed by closed arguments returns their ordered packet.
+The continuation receives the reached frame and the original head value. -/
+theorem fine_arguments_frame_singleton_closed {space : Space} {scope : List String}
+    {emitted : List Result} {head : Result} {original : Entry.Value}
+    (arguments : List Atom) (closed : ∀ a ∈ arguments, ∀ name, ¬ AtomOccurs a name)
+    (active : ¬ Completed.ArgumentStopped original head)
+    {live : List Atom} {stack : List Continuation}
+    (next : Fine dispatch lookup policy ⟨space,
+      .returning [(Entry.Value.argumentPacket
+        (head.1 :: arguments.map Entry.Value.ofAtom), head.2)],
+      stack, emitted⟩) :
+    Fine dispatch lookup policy ⟨space, .returning [head],
+      .arguments live scope original (arguments.map fun a => (Entry.Value.ofAtom a, Atom.atomType)) ::
+        stack, emitted⟩ := by
+  apply fine_arguments_frame
+  refine fine_argumentBranches_continue active ?_
+  refine fine_closed_arguments arguments closed ?_
+  apply fine_argumentTail_last
+  simpa only [List.map_cons, List.map_nil, Completed.argumentPrepend_packet] using next
 
 /-! ## The query of `(if b y n)` under `$t` -/
 
@@ -443,41 +525,13 @@ theorem fine_branch_function {atoms : List Atom} (program : IfProgram atoms) {b 
   refine fine_data_cast (DataAtom.grounded (.bool b)) (bool_cast_entry b) (bool_types_in _ b)
     (keeping_renewal (bool_matches _)) (bool_accepts _) ?_
   intro fr1
-  apply fine_arguments_frame
-  refine fine_argumentBranches_continue ?_ ?_
+  refine fine_arguments_frame_singleton_closed [y, n] ?_ ?_ ?_
+  · simpa [List.forall_mem_cons] using And.intro closedY closedN
   · rintro ⟨stopped, _⟩
     exact (DataAtom.grounded (.bool b)).not_stopped (by simpa using stopped)
-  apply fine_argumentsCons
-  refine fine_deliver_closed closedY ?_
-  apply fine_arguments_frame
-  refine fine_argumentBranches_continue ?_ ?_
-  · rintro ⟨_, different⟩
-    exact different rfl
-  apply fine_argumentsCons
-  refine fine_deliver_closed closedN ?_
-  apply fine_arguments_frame
-  refine fine_argumentBranches_continue ?_ ?_
-  · rintro ⟨_, different⟩
-    exact different rfl
-  apply fine_argumentsNil
-  apply fine_argumentTail
-  apply fine_append
-  apply fine_argumentBranches_nil
-  apply fine_prepend
-  apply fine_argumentTail
-  apply fine_append
-  apply fine_argumentBranches_nil
-  apply fine_prepend
-  apply fine_argumentTail
-  apply fine_append
-  apply fine_argumentBranches_nil
-  apply fine_prepend
-  apply fine_functionAssemble
-  apply fine_append
-  apply fine_functionBranches_nil
-  apply fine_prepend
+  apply fine_functionAssemble_last
   apply cont
-  simp [Completed.functionAssemble, Completed.argumentPrepend, Entry.Value.erase,
+  simp [Completed.functionAssemble, Entry.Value.erase,
     Entry.Value.erase_ofAtom, callOf, app]
 
 /-! ## Every run of `(if b y n)` -/
@@ -595,9 +649,7 @@ theorem branch_fine (notHost : ¬ dispatch.executable (.symbol "if")) (policy : 
   apply fine_append
   apply fine_calls_nil
   apply fine_prepend
-  apply fine_append
-  apply fine_invocations_nil
-  apply fine_prepend
+  apply fine_append_invocations_last
   refine fine_publish (clean _ (by simpa using eraseQ)) ?_
   exact fine_top _ _
 

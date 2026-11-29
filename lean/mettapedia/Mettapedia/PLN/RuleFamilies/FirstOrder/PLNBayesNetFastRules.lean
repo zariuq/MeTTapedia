@@ -873,7 +873,7 @@ theorem chainBN_plnDeductionStrength_exact
     Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation.pln_deduction_from_total_probability
       (μ := (μ (cpt := cpt))) (A := (A : Set ChainBN.JointSpace))
       (B := (B : Set ChainBN.JointSpace)) (C := (C : Set ChainBN.JointSpace))
-      (hA := measurable_A) (hB := measurable_B) (hC := measurable_C)
+      measurable_A measurable_B measurable_C
       hA_pos hB_pos hB_lt1 hAB_pos hABc_pos h_pos_indep h_neg_indep
 
 end Deduction

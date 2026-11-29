@@ -257,7 +257,7 @@ theorem revisionMany_countPairEvidence_posteriorFamilyTypedWidthComplementITV_pe
   · simp [hpos, hneg]
 
 /-- Compact public handle for Revision's family-level Walley envelope. -/
-noncomputable def revisionCredalEnvelopeProfile :
+theorem revisionCredalEnvelopeProfile :
     RevisionCredalEnvelopeProfile where
   finiteBayesianGrounding := revisionBayesianGroundingProfile
   posteriorFamilyRatioMembership :=

@@ -1,3 +1,4 @@
+import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32FixtureWords
 import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32HiddenStageReplayCertificate
 import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32AuthenticatedAffineSiLUReplaySite1Invocation0GeneratedFixture
 import Mathlib.Tactic
@@ -19,26 +20,10 @@ noncomputable section
 -- source probe SHA-256: beb12bfe26f0d944d8a2c55afb8bbb3b1937978f40a171bdae2875ae190c117b
 -- affine-SiLU batch SHA-256: 81f257339a7fd2b3946233a65f1406c5d1d7d26f735c3c8d5fbb50ba31fa8c8c
 
-def invocation0Row0Activation : FiniteFloat32Word where
-  word := 3178282396
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row0Error : FiniteFloat32Word where
-  word := 3009557970
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row0Sum : FiniteFloat32Word where
-  word := 3178282410
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row0Center : FiniteFloat32Word where
-  word := 3178282410
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row0Activation := 3178282396
+finite_float32_word invocation0Row0Error := 3009557970
+finite_float32_word invocation0Row0Sum := 3178282410
+finite_float32_word invocation0Row0Center := 3178282410
 def invocation0Row0Add : Float32AddReplay where
   left := invocation0Row0Activation
   right := invocation0Row0Error
@@ -61,26 +46,10 @@ theorem invocation0Row0AddMask_is_accepted : invocation0Row0AddMask.check = true
     boolRat, invocation0Row0Activation, invocation0Row0Error, invocation0Row0Sum, invocation0Row0Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row1Activation : FiniteFloat32Word where
-  word := 1051129306
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row1Error : FiniteFloat32Word where
-  word := 2997837127
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row1Sum : FiniteFloat32Word where
-  word := 1051129305
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row1Center : FiniteFloat32Word where
-  word := 1051129305
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row1Activation := 1051129306
+finite_float32_word invocation0Row1Error := 2997837127
+finite_float32_word invocation0Row1Sum := 1051129305
+finite_float32_word invocation0Row1Center := 1051129305
 def invocation0Row1Add : Float32AddReplay where
   left := invocation0Row1Activation
   right := invocation0Row1Error
@@ -103,26 +72,10 @@ theorem invocation0Row1AddMask_is_accepted : invocation0Row1AddMask.check = true
     boolRat, invocation0Row1Activation, invocation0Row1Error, invocation0Row1Sum, invocation0Row1Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row2Activation : FiniteFloat32Word where
-  word := 3188524301
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row2Error : FiniteFloat32Word where
-  word := 853741036
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row2Sum : FiniteFloat32Word where
-  word := 3188524299
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row2Center : FiniteFloat32Word where
-  word := 3188524299
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row2Activation := 3188524301
+finite_float32_word invocation0Row2Error := 853741036
+finite_float32_word invocation0Row2Sum := 3188524299
+finite_float32_word invocation0Row2Center := 3188524299
 def invocation0Row2Add : Float32AddReplay where
   left := invocation0Row2Activation
   right := invocation0Row2Error
@@ -145,26 +98,10 @@ theorem invocation0Row2AddMask_is_accepted : invocation0Row2AddMask.check = true
     boolRat, invocation0Row2Activation, invocation0Row2Error, invocation0Row2Sum, invocation0Row2Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row3Activation : FiniteFloat32Word where
-  word := 3191671741
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row3Error : FiniteFloat32Word where
-  word := 859146218
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row3Sum : FiniteFloat32Word where
-  word := 3191671738
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row3Center : FiniteFloat32Word where
-  word := 3191671738
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row3Activation := 3191671741
+finite_float32_word invocation0Row3Error := 859146218
+finite_float32_word invocation0Row3Sum := 3191671738
+finite_float32_word invocation0Row3Center := 3191671738
 def invocation0Row3Add : Float32AddReplay where
   left := invocation0Row3Activation
   right := invocation0Row3Error
@@ -187,26 +124,10 @@ theorem invocation0Row3AddMask_is_accepted : invocation0Row3AddMask.check = true
     boolRat, invocation0Row3Activation, invocation0Row3Error, invocation0Row3Sum, invocation0Row3Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row4Activation : FiniteFloat32Word where
-  word := 3176248043
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row4Error : FiniteFloat32Word where
-  word := 859490350
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row4Sum : FiniteFloat32Word where
-  word := 3176248031
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row4Center : FiniteFloat32Word where
-  word := 3176248031
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row4Activation := 3176248043
+finite_float32_word invocation0Row4Error := 859490350
+finite_float32_word invocation0Row4Sum := 3176248031
+finite_float32_word invocation0Row4Center := 3176248031
 def invocation0Row4Add : Float32AddReplay where
   left := invocation0Row4Activation
   right := invocation0Row4Error
@@ -229,26 +150,10 @@ theorem invocation0Row4AddMask_is_accepted : invocation0Row4AddMask.check = true
     boolRat, invocation0Row4Activation, invocation0Row4Error, invocation0Row4Sum, invocation0Row4Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row5Activation : FiniteFloat32Word where
-  word := 3183515013
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row5Error : FiniteFloat32Word where
-  word := 862609527
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row5Sum : FiniteFloat32Word where
-  word := 3183515006
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row5Center : FiniteFloat32Word where
-  word := 3183515006
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row5Activation := 3183515013
+finite_float32_word invocation0Row5Error := 862609527
+finite_float32_word invocation0Row5Sum := 3183515006
+finite_float32_word invocation0Row5Center := 3183515006
 def invocation0Row5Add : Float32AddReplay where
   left := invocation0Row5Activation
   right := invocation0Row5Error
@@ -271,26 +176,10 @@ theorem invocation0Row5AddMask_is_accepted : invocation0Row5AddMask.check = true
     boolRat, invocation0Row5Activation, invocation0Row5Error, invocation0Row5Sum, invocation0Row5Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row6Activation : FiniteFloat32Word where
-  word := 1033858162
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row6Error : FiniteFloat32Word where
-  word := 855754582
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row6Sum : FiniteFloat32Word where
-  word := 1033858166
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row6Center : FiniteFloat32Word where
-  word := 1033858166
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row6Activation := 1033858162
+finite_float32_word invocation0Row6Error := 855754582
+finite_float32_word invocation0Row6Sum := 1033858166
+finite_float32_word invocation0Row6Center := 1033858166
 def invocation0Row6Add : Float32AddReplay where
   left := invocation0Row6Activation
   right := invocation0Row6Error
@@ -313,26 +202,10 @@ theorem invocation0Row6AddMask_is_accepted : invocation0Row6AddMask.check = true
     boolRat, invocation0Row6Activation, invocation0Row6Error, invocation0Row6Sum, invocation0Row6Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row7Activation : FiniteFloat32Word where
-  word := 3192532365
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row7Error : FiniteFloat32Word where
-  word := 798808189
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row7Sum : FiniteFloat32Word where
-  word := 3192532365
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row7Center : FiniteFloat32Word where
-  word := 3192532365
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row7Activation := 3192532365
+finite_float32_word invocation0Row7Error := 798808189
+finite_float32_word invocation0Row7Sum := 3192532365
+finite_float32_word invocation0Row7Center := 3192532365
 def invocation0Row7Add : Float32AddReplay where
   left := invocation0Row7Activation
   right := invocation0Row7Error
@@ -355,26 +228,10 @@ theorem invocation0Row7AddMask_is_accepted : invocation0Row7AddMask.check = true
     boolRat, invocation0Row7Activation, invocation0Row7Error, invocation0Row7Sum, invocation0Row7Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row8Activation : FiniteFloat32Word where
-  word := 1033326814
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row8Error : FiniteFloat32Word where
-  word := 840546658
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row8Sum : FiniteFloat32Word where
-  word := 1033326815
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row8Center : FiniteFloat32Word where
-  word := 1033326815
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row8Activation := 1033326814
+finite_float32_word invocation0Row8Error := 840546658
+finite_float32_word invocation0Row8Sum := 1033326815
+finite_float32_word invocation0Row8Center := 1033326815
 def invocation0Row8Add : Float32AddReplay where
   left := invocation0Row8Activation
   right := invocation0Row8Error
@@ -397,26 +254,10 @@ theorem invocation0Row8AddMask_is_accepted : invocation0Row8AddMask.check = true
     boolRat, invocation0Row8Activation, invocation0Row8Error, invocation0Row8Sum, invocation0Row8Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row9Activation : FiniteFloat32Word where
-  word := 3196963838
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row9Error : FiniteFloat32Word where
-  word := 856787158
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row9Sum : FiniteFloat32Word where
-  word := 3196963837
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row9Center : FiniteFloat32Word where
-  word := 3196963837
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row9Activation := 3196963838
+finite_float32_word invocation0Row9Error := 856787158
+finite_float32_word invocation0Row9Sum := 3196963837
+finite_float32_word invocation0Row9Center := 3196963837
 def invocation0Row9Add : Float32AddReplay where
   left := invocation0Row9Activation
   right := invocation0Row9Error
@@ -439,26 +280,10 @@ theorem invocation0Row9AddMask_is_accepted : invocation0Row9AddMask.check = true
     boolRat, invocation0Row9Activation, invocation0Row9Error, invocation0Row9Sum, invocation0Row9Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row10Activation : FiniteFloat32Word where
-  word := 1043818237
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row10Error : FiniteFloat32Word where
-  word := 864440790
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row10Sum : FiniteFloat32Word where
-  word := 1043818241
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row10Center : FiniteFloat32Word where
-  word := 1043818241
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row10Activation := 1043818237
+finite_float32_word invocation0Row10Error := 864440790
+finite_float32_word invocation0Row10Sum := 1043818241
+finite_float32_word invocation0Row10Center := 1043818241
 def invocation0Row10Add : Float32AddReplay where
   left := invocation0Row10Activation
   right := invocation0Row10Error
@@ -481,26 +306,10 @@ theorem invocation0Row10AddMask_is_accepted : invocation0Row10AddMask.check = tr
     boolRat, invocation0Row10Activation, invocation0Row10Error, invocation0Row10Sum, invocation0Row10Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row11Activation : FiniteFloat32Word where
-  word := 1049656177
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row11Error : FiniteFloat32Word where
-  word := 848325889
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row11Sum : FiniteFloat32Word where
-  word := 1049656178
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row11Center : FiniteFloat32Word where
-  word := 1049656178
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row11Activation := 1049656177
+finite_float32_word invocation0Row11Error := 848325889
+finite_float32_word invocation0Row11Sum := 1049656178
+finite_float32_word invocation0Row11Center := 1049656178
 def invocation0Row11Add : Float32AddReplay where
   left := invocation0Row11Activation
   right := invocation0Row11Error
@@ -523,26 +332,10 @@ theorem invocation0Row11AddMask_is_accepted : invocation0Row11AddMask.check = tr
     boolRat, invocation0Row11Activation, invocation0Row11Error, invocation0Row11Sum, invocation0Row11Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row12Activation : FiniteFloat32Word where
-  word := 1043758997
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row12Error : FiniteFloat32Word where
-  word := 850461340
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row12Sum : FiniteFloat32Word where
-  word := 1043758998
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row12Center : FiniteFloat32Word where
-  word := 1043758998
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row12Activation := 1043758997
+finite_float32_word invocation0Row12Error := 850461340
+finite_float32_word invocation0Row12Sum := 1043758998
+finite_float32_word invocation0Row12Center := 1043758998
 def invocation0Row12Add : Float32AddReplay where
   left := invocation0Row12Activation
   right := invocation0Row12Error
@@ -565,26 +358,10 @@ theorem invocation0Row12AddMask_is_accepted : invocation0Row12AddMask.check = tr
     boolRat, invocation0Row12Activation, invocation0Row12Error, invocation0Row12Sum, invocation0Row12Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row13Activation : FiniteFloat32Word where
-  word := 3137929551
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row13Error : FiniteFloat32Word where
-  word := 3001211472
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row13Sum : FiniteFloat32Word where
-  word := 3137929664
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row13Center : FiniteFloat32Word where
-  word := 3137929664
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row13Activation := 3137929551
+finite_float32_word invocation0Row13Error := 3001211472
+finite_float32_word invocation0Row13Sum := 3137929664
+finite_float32_word invocation0Row13Center := 3137929664
 def invocation0Row13Add : Float32AddReplay where
   left := invocation0Row13Activation
   right := invocation0Row13Error
@@ -607,26 +384,10 @@ theorem invocation0Row13AddMask_is_accepted : invocation0Row13AddMask.check = tr
     boolRat, invocation0Row13Activation, invocation0Row13Error, invocation0Row13Sum, invocation0Row13Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row14Activation : FiniteFloat32Word where
-  word := 3183365878
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row14Error : FiniteFloat32Word where
-  word := 847561229
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row14Sum : FiniteFloat32Word where
-  word := 3183365876
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row14Center : FiniteFloat32Word where
-  word := 3183365876
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row14Activation := 3183365878
+finite_float32_word invocation0Row14Error := 847561229
+finite_float32_word invocation0Row14Sum := 3183365876
+finite_float32_word invocation0Row14Center := 3183365876
 def invocation0Row14Add : Float32AddReplay where
   left := invocation0Row14Activation
   right := invocation0Row14Error
@@ -649,26 +410,10 @@ theorem invocation0Row14AddMask_is_accepted : invocation0Row14AddMask.check = tr
     boolRat, invocation0Row14Activation, invocation0Row14Error, invocation0Row14Sum, invocation0Row14Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row15Activation : FiniteFloat32Word where
-  word := 1044553462
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row15Error : FiniteFloat32Word where
-  word := 3000609832
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row15Sum : FiniteFloat32Word where
-  word := 1044553460
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row15Center : FiniteFloat32Word where
-  word := 1044553460
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row15Activation := 1044553462
+finite_float32_word invocation0Row15Error := 3000609832
+finite_float32_word invocation0Row15Sum := 1044553460
+finite_float32_word invocation0Row15Center := 1044553460
 def invocation0Row15Add : Float32AddReplay where
   left := invocation0Row15Activation
   right := invocation0Row15Error
@@ -691,26 +436,10 @@ theorem invocation0Row15AddMask_is_accepted : invocation0Row15AddMask.check = tr
     boolRat, invocation0Row15Activation, invocation0Row15Error, invocation0Row15Sum, invocation0Row15Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row16Activation : FiniteFloat32Word where
-  word := 1022856585
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row16Error : FiniteFloat32Word where
-  word := 3010582190
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row16Sum : FiniteFloat32Word where
-  word := 1022856555
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row16Center : FiniteFloat32Word where
-  word := 1022856555
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row16Activation := 1022856585
+finite_float32_word invocation0Row16Error := 3010582190
+finite_float32_word invocation0Row16Sum := 1022856555
+finite_float32_word invocation0Row16Center := 1022856555
 def invocation0Row16Add : Float32AddReplay where
   left := invocation0Row16Activation
   right := invocation0Row16Error
@@ -733,26 +462,10 @@ theorem invocation0Row16AddMask_is_accepted : invocation0Row16AddMask.check = tr
     boolRat, invocation0Row16Activation, invocation0Row16Error, invocation0Row16Sum, invocation0Row16Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row17Activation : FiniteFloat32Word where
-  word := 1026520658
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row17Error : FiniteFloat32Word where
-  word := 857594973
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row17Sum : FiniteFloat32Word where
-  word := 1026520668
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row17Center : FiniteFloat32Word where
-  word := 1026520668
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row17Activation := 1026520658
+finite_float32_word invocation0Row17Error := 857594973
+finite_float32_word invocation0Row17Sum := 1026520668
+finite_float32_word invocation0Row17Center := 1026520668
 def invocation0Row17Add : Float32AddReplay where
   left := invocation0Row17Activation
   right := invocation0Row17Error
@@ -775,26 +488,10 @@ theorem invocation0Row17AddMask_is_accepted : invocation0Row17AddMask.check = tr
     boolRat, invocation0Row17Activation, invocation0Row17Error, invocation0Row17Sum, invocation0Row17Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row18Activation : FiniteFloat32Word where
-  word := 1068885118
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row18Error : FiniteFloat32Word where
-  word := 3011623290
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row18Sum : FiniteFloat32Word where
-  word := 1068885117
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row18Center : FiniteFloat32Word where
-  word := 1068885117
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row18Activation := 1068885118
+finite_float32_word invocation0Row18Error := 3011623290
+finite_float32_word invocation0Row18Sum := 1068885117
+finite_float32_word invocation0Row18Center := 1068885117
 def invocation0Row18Add : Float32AddReplay where
   left := invocation0Row18Activation
   right := invocation0Row18Error
@@ -817,26 +514,10 @@ theorem invocation0Row18AddMask_is_accepted : invocation0Row18AddMask.check = tr
     boolRat, invocation0Row18Activation, invocation0Row18Error, invocation0Row18Sum, invocation0Row18Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row19Activation : FiniteFloat32Word where
-  word := 3193658171
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row19Error : FiniteFloat32Word where
-  word := 841151841
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row19Sum : FiniteFloat32Word where
-  word := 3193658170
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row19Center : FiniteFloat32Word where
-  word := 3193658170
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row19Activation := 3193658171
+finite_float32_word invocation0Row19Error := 841151841
+finite_float32_word invocation0Row19Sum := 3193658170
+finite_float32_word invocation0Row19Center := 3193658170
 def invocation0Row19Add : Float32AddReplay where
   left := invocation0Row19Activation
   right := invocation0Row19Error
@@ -859,26 +540,10 @@ theorem invocation0Row19AddMask_is_accepted : invocation0Row19AddMask.check = tr
     boolRat, invocation0Row19Activation, invocation0Row19Error, invocation0Row19Sum, invocation0Row19Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row20Activation : FiniteFloat32Word where
-  word := 1061093941
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row20Error : FiniteFloat32Word where
-  word := 3000642305
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row20Sum : FiniteFloat32Word where
-  word := 1061093941
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row20Center : FiniteFloat32Word where
-  word := 1061093941
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row20Activation := 1061093941
+finite_float32_word invocation0Row20Error := 3000642305
+finite_float32_word invocation0Row20Sum := 1061093941
+finite_float32_word invocation0Row20Center := 1061093941
 def invocation0Row20Add : Float32AddReplay where
   left := invocation0Row20Activation
   right := invocation0Row20Error
@@ -901,26 +566,10 @@ theorem invocation0Row20AddMask_is_accepted : invocation0Row20AddMask.check = tr
     boolRat, invocation0Row20Activation, invocation0Row20Error, invocation0Row20Sum, invocation0Row20Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row21Activation : FiniteFloat32Word where
-  word := 3196101637
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row21Error : FiniteFloat32Word where
-  word := 849011868
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row21Sum : FiniteFloat32Word where
-  word := 3196101636
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row21Center : FiniteFloat32Word where
-  word := 3196101636
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row21Activation := 3196101637
+finite_float32_word invocation0Row21Error := 849011868
+finite_float32_word invocation0Row21Sum := 3196101636
+finite_float32_word invocation0Row21Center := 3196101636
 def invocation0Row21Add : Float32AddReplay where
   left := invocation0Row21Activation
   right := invocation0Row21Error
@@ -943,26 +592,10 @@ theorem invocation0Row21AddMask_is_accepted : invocation0Row21AddMask.check = tr
     boolRat, invocation0Row21Activation, invocation0Row21Error, invocation0Row21Sum, invocation0Row21Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row22Activation : FiniteFloat32Word where
-  word := 3189710524
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row22Error : FiniteFloat32Word where
-  word := 850815984
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row22Sum : FiniteFloat32Word where
-  word := 3189710523
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row22Center : FiniteFloat32Word where
-  word := 3189710523
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row22Activation := 3189710524
+finite_float32_word invocation0Row22Error := 850815984
+finite_float32_word invocation0Row22Sum := 3189710523
+finite_float32_word invocation0Row22Center := 3189710523
 def invocation0Row22Add : Float32AddReplay where
   left := invocation0Row22Activation
   right := invocation0Row22Error
@@ -985,26 +618,10 @@ theorem invocation0Row22AddMask_is_accepted : invocation0Row22AddMask.check = tr
     boolRat, invocation0Row22Activation, invocation0Row22Error, invocation0Row22Sum, invocation0Row22Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row23Activation : FiniteFloat32Word where
-  word := 1056187609
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row23Error : FiniteFloat32Word where
-  word := 847911597
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row23Sum : FiniteFloat32Word where
-  word := 1056187610
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row23Center : FiniteFloat32Word where
-  word := 1056187610
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row23Activation := 1056187609
+finite_float32_word invocation0Row23Error := 847911597
+finite_float32_word invocation0Row23Sum := 1056187610
+finite_float32_word invocation0Row23Center := 1056187610
 def invocation0Row23Add : Float32AddReplay where
   left := invocation0Row23Activation
   right := invocation0Row23Error
@@ -1027,26 +644,10 @@ theorem invocation0Row23AddMask_is_accepted : invocation0Row23AddMask.check = tr
     boolRat, invocation0Row23Activation, invocation0Row23Error, invocation0Row23Sum, invocation0Row23Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row24Activation : FiniteFloat32Word where
-  word := 3169243607
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row24Error : FiniteFloat32Word where
-  word := 3004091553
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row24Sum : FiniteFloat32Word where
-  word := 3169243625
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row24Center : FiniteFloat32Word where
-  word := 3169243625
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row24Activation := 3169243607
+finite_float32_word invocation0Row24Error := 3004091553
+finite_float32_word invocation0Row24Sum := 3169243625
+finite_float32_word invocation0Row24Center := 3169243625
 def invocation0Row24Add : Float32AddReplay where
   left := invocation0Row24Activation
   right := invocation0Row24Error
@@ -1069,26 +670,10 @@ theorem invocation0Row24AddMask_is_accepted : invocation0Row24AddMask.check = tr
     boolRat, invocation0Row24Activation, invocation0Row24Error, invocation0Row24Sum, invocation0Row24Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row25Activation : FiniteFloat32Word where
-  word := 1060245589
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row25Error : FiniteFloat32Word where
-  word := 3006568341
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row25Sum : FiniteFloat32Word where
-  word := 1060245588
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row25Center : FiniteFloat32Word where
-  word := 1060245588
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row25Activation := 1060245589
+finite_float32_word invocation0Row25Error := 3006568341
+finite_float32_word invocation0Row25Sum := 1060245588
+finite_float32_word invocation0Row25Center := 1060245588
 def invocation0Row25Add : Float32AddReplay where
   left := invocation0Row25Activation
   right := invocation0Row25Error
@@ -1111,26 +696,10 @@ theorem invocation0Row25AddMask_is_accepted : invocation0Row25AddMask.check = tr
     boolRat, invocation0Row25Activation, invocation0Row25Error, invocation0Row25Sum, invocation0Row25Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row26Activation : FiniteFloat32Word where
-  word := 3187957176
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row26Error : FiniteFloat32Word where
-  word := 854437713
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row26Sum : FiniteFloat32Word where
-  word := 3187957174
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row26Center : FiniteFloat32Word where
-  word := 3187957174
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row26Activation := 3187957176
+finite_float32_word invocation0Row26Error := 854437713
+finite_float32_word invocation0Row26Sum := 3187957174
+finite_float32_word invocation0Row26Center := 3187957174
 def invocation0Row26Add : Float32AddReplay where
   left := invocation0Row26Activation
   right := invocation0Row26Error
@@ -1153,26 +722,10 @@ theorem invocation0Row26AddMask_is_accepted : invocation0Row26AddMask.check = tr
     boolRat, invocation0Row26Activation, invocation0Row26Error, invocation0Row26Sum, invocation0Row26Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row27Activation : FiniteFloat32Word where
-  word := 1064631696
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row27Error : FiniteFloat32Word where
-  word := 3010569345
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row27Sum : FiniteFloat32Word where
-  word := 1064631695
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row27Center : FiniteFloat32Word where
-  word := 1064631695
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row27Activation := 1064631696
+finite_float32_word invocation0Row27Error := 3010569345
+finite_float32_word invocation0Row27Sum := 1064631695
+finite_float32_word invocation0Row27Center := 1064631695
 def invocation0Row27Add : Float32AddReplay where
   left := invocation0Row27Activation
   right := invocation0Row27Error
@@ -1195,26 +748,10 @@ theorem invocation0Row27AddMask_is_accepted : invocation0Row27AddMask.check = tr
     boolRat, invocation0Row27Activation, invocation0Row27Error, invocation0Row27Sum, invocation0Row27Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row28Activation : FiniteFloat32Word where
-  word := 1045606881
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row28Error : FiniteFloat32Word where
-  word := 3003744180
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row28Sum : FiniteFloat32Word where
-  word := 1045606879
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row28Center : FiniteFloat32Word where
-  word := 1045606879
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row28Activation := 1045606881
+finite_float32_word invocation0Row28Error := 3003744180
+finite_float32_word invocation0Row28Sum := 1045606879
+finite_float32_word invocation0Row28Center := 1045606879
 def invocation0Row28Add : Float32AddReplay where
   left := invocation0Row28Activation
   right := invocation0Row28Error
@@ -1237,26 +774,10 @@ theorem invocation0Row28AddMask_is_accepted : invocation0Row28AddMask.check = tr
     boolRat, invocation0Row28Activation, invocation0Row28Error, invocation0Row28Sum, invocation0Row28Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row29Activation : FiniteFloat32Word where
-  word := 1049334931
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row29Error : FiniteFloat32Word where
-  word := 830944822
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row29Sum : FiniteFloat32Word where
-  word := 1049334931
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row29Center : FiniteFloat32Word where
-  word := 1049334931
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row29Activation := 1049334931
+finite_float32_word invocation0Row29Error := 830944822
+finite_float32_word invocation0Row29Sum := 1049334931
+finite_float32_word invocation0Row29Center := 1049334931
 def invocation0Row29Add : Float32AddReplay where
   left := invocation0Row29Activation
   right := invocation0Row29Error
@@ -1279,26 +800,10 @@ theorem invocation0Row29AddMask_is_accepted : invocation0Row29AddMask.check = tr
     boolRat, invocation0Row29Activation, invocation0Row29Error, invocation0Row29Sum, invocation0Row29Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row30Activation : FiniteFloat32Word where
-  word := 3138308084
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row30Error : FiniteFloat32Word where
-  word := 861329693
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row30Sum : FiniteFloat32Word where
-  word := 3138307869
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row30Center : FiniteFloat32Word where
-  word := 3138307869
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row30Activation := 3138308084
+finite_float32_word invocation0Row30Error := 861329693
+finite_float32_word invocation0Row30Sum := 3138307869
+finite_float32_word invocation0Row30Center := 3138307869
 def invocation0Row30Add : Float32AddReplay where
   left := invocation0Row30Activation
   right := invocation0Row30Error
@@ -1321,26 +826,10 @@ theorem invocation0Row30AddMask_is_accepted : invocation0Row30AddMask.check = tr
     boolRat, invocation0Row30Activation, invocation0Row30Error, invocation0Row30Sum, invocation0Row30Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row31Activation : FiniteFloat32Word where
-  word := 1058464601
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row31Error : FiniteFloat32Word where
-  word := 852298624
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row31Sum : FiniteFloat32Word where
-  word := 1058464601
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row31Center : FiniteFloat32Word where
-  word := 1058464601
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row31Activation := 1058464601
+finite_float32_word invocation0Row31Error := 852298624
+finite_float32_word invocation0Row31Sum := 1058464601
+finite_float32_word invocation0Row31Center := 1058464601
 def invocation0Row31Add : Float32AddReplay where
   left := invocation0Row31Activation
   right := invocation0Row31Error
@@ -1363,26 +852,10 @@ theorem invocation0Row31AddMask_is_accepted : invocation0Row31AddMask.check = tr
     boolRat, invocation0Row31Activation, invocation0Row31Error, invocation0Row31Sum, invocation0Row31Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row32Activation : FiniteFloat32Word where
-  word := 1049040329
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row32Error : FiniteFloat32Word where
-  word := 840066181
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row32Sum : FiniteFloat32Word where
-  word := 1049040329
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row32Center : FiniteFloat32Word where
-  word := 1049040329
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row32Activation := 1049040329
+finite_float32_word invocation0Row32Error := 840066181
+finite_float32_word invocation0Row32Sum := 1049040329
+finite_float32_word invocation0Row32Center := 1049040329
 def invocation0Row32Add : Float32AddReplay where
   left := invocation0Row32Activation
   right := invocation0Row32Error
@@ -1405,26 +878,10 @@ theorem invocation0Row32AddMask_is_accepted : invocation0Row32AddMask.check = tr
     boolRat, invocation0Row32Activation, invocation0Row32Error, invocation0Row32Sum, invocation0Row32Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row33Activation : FiniteFloat32Word where
-  word := 3193406634
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row33Error : FiniteFloat32Word where
-  word := 808107233
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row33Sum : FiniteFloat32Word where
-  word := 3193406634
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row33Center : FiniteFloat32Word where
-  word := 3193406634
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row33Activation := 3193406634
+finite_float32_word invocation0Row33Error := 808107233
+finite_float32_word invocation0Row33Sum := 3193406634
+finite_float32_word invocation0Row33Center := 3193406634
 def invocation0Row33Add : Float32AddReplay where
   left := invocation0Row33Activation
   right := invocation0Row33Error
@@ -1447,26 +904,10 @@ theorem invocation0Row33AddMask_is_accepted : invocation0Row33AddMask.check = tr
     boolRat, invocation0Row33Activation, invocation0Row33Error, invocation0Row33Sum, invocation0Row33Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row34Activation : FiniteFloat32Word where
-  word := 3192207284
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row34Error : FiniteFloat32Word where
-  word := 852468387
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row34Sum : FiniteFloat32Word where
-  word := 3192207282
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row34Center : FiniteFloat32Word where
-  word := 3192207282
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row34Activation := 3192207284
+finite_float32_word invocation0Row34Error := 852468387
+finite_float32_word invocation0Row34Sum := 3192207282
+finite_float32_word invocation0Row34Center := 3192207282
 def invocation0Row34Add : Float32AddReplay where
   left := invocation0Row34Activation
   right := invocation0Row34Error
@@ -1489,26 +930,10 @@ theorem invocation0Row34AddMask_is_accepted : invocation0Row34AddMask.check = tr
     boolRat, invocation0Row34Activation, invocation0Row34Error, invocation0Row34Sum, invocation0Row34Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row35Activation : FiniteFloat32Word where
-  word := 3190554022
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row35Error : FiniteFloat32Word where
-  word := 864003914
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row35Sum : FiniteFloat32Word where
-  word := 3190554018
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row35Center : FiniteFloat32Word where
-  word := 3190554018
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row35Activation := 3190554022
+finite_float32_word invocation0Row35Error := 864003914
+finite_float32_word invocation0Row35Sum := 3190554018
+finite_float32_word invocation0Row35Center := 3190554018
 def invocation0Row35Add : Float32AddReplay where
   left := invocation0Row35Activation
   right := invocation0Row35Error
@@ -1531,26 +956,10 @@ theorem invocation0Row35AddMask_is_accepted : invocation0Row35AddMask.check = tr
     boolRat, invocation0Row35Activation, invocation0Row35Error, invocation0Row35Sum, invocation0Row35Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row36Activation : FiniteFloat32Word where
-  word := 1065402603
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row36Error : FiniteFloat32Word where
-  word := 2997433367
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row36Sum : FiniteFloat32Word where
-  word := 1065402603
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row36Center : FiniteFloat32Word where
-  word := 1065402603
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row36Activation := 1065402603
+finite_float32_word invocation0Row36Error := 2997433367
+finite_float32_word invocation0Row36Sum := 1065402603
+finite_float32_word invocation0Row36Center := 1065402603
 def invocation0Row36Add : Float32AddReplay where
   left := invocation0Row36Activation
   right := invocation0Row36Error
@@ -1573,26 +982,10 @@ theorem invocation0Row36AddMask_is_accepted : invocation0Row36AddMask.check = tr
     boolRat, invocation0Row36Activation, invocation0Row36Error, invocation0Row36Sum, invocation0Row36Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row37Activation : FiniteFloat32Word where
-  word := 3180293229
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row37Error : FiniteFloat32Word where
-  word := 860199821
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row37Sum : FiniteFloat32Word where
-  word := 3180293223
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row37Center : FiniteFloat32Word where
-  word := 3180293223
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row37Activation := 3180293229
+finite_float32_word invocation0Row37Error := 860199821
+finite_float32_word invocation0Row37Sum := 3180293223
+finite_float32_word invocation0Row37Center := 3180293223
 def invocation0Row37Add : Float32AddReplay where
   left := invocation0Row37Activation
   right := invocation0Row37Error
@@ -1615,26 +1008,10 @@ theorem invocation0Row37AddMask_is_accepted : invocation0Row37AddMask.check = tr
     boolRat, invocation0Row37Activation, invocation0Row37Error, invocation0Row37Sum, invocation0Row37Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row38Activation : FiniteFloat32Word where
-  word := 3196082837
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row38Error : FiniteFloat32Word where
-  word := 864406161
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row38Sum : FiniteFloat32Word where
-  word := 3196082835
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row38Center : FiniteFloat32Word where
-  word := 3196082835
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row38Activation := 3196082837
+finite_float32_word invocation0Row38Error := 864406161
+finite_float32_word invocation0Row38Sum := 3196082835
+finite_float32_word invocation0Row38Center := 3196082835
 def invocation0Row38Add : Float32AddReplay where
   left := invocation0Row38Activation
   right := invocation0Row38Error
@@ -1657,26 +1034,10 @@ theorem invocation0Row38AddMask_is_accepted : invocation0Row38AddMask.check = tr
     boolRat, invocation0Row38Activation, invocation0Row38Error, invocation0Row38Sum, invocation0Row38Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row39Activation : FiniteFloat32Word where
-  word := 1013544315
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row39Error : FiniteFloat32Word where
-  word := 856838030
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row39Sum : FiniteFloat32Word where
-  word := 1013544352
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row39Center : FiniteFloat32Word where
-  word := 1013544352
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row39Activation := 1013544315
+finite_float32_word invocation0Row39Error := 856838030
+finite_float32_word invocation0Row39Sum := 1013544352
+finite_float32_word invocation0Row39Center := 1013544352
 def invocation0Row39Add : Float32AddReplay where
   left := invocation0Row39Activation
   right := invocation0Row39Error
@@ -1699,26 +1060,10 @@ theorem invocation0Row39AddMask_is_accepted : invocation0Row39AddMask.check = tr
     boolRat, invocation0Row39Activation, invocation0Row39Error, invocation0Row39Sum, invocation0Row39Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row40Activation : FiniteFloat32Word where
-  word := 1063280744
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row40Error : FiniteFloat32Word where
-  word := 3008820782
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row40Sum : FiniteFloat32Word where
-  word := 1063280743
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row40Center : FiniteFloat32Word where
-  word := 1063280743
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row40Activation := 1063280744
+finite_float32_word invocation0Row40Error := 3008820782
+finite_float32_word invocation0Row40Sum := 1063280743
+finite_float32_word invocation0Row40Center := 1063280743
 def invocation0Row40Add : Float32AddReplay where
   left := invocation0Row40Activation
   right := invocation0Row40Error
@@ -1741,26 +1086,10 @@ theorem invocation0Row40AddMask_is_accepted : invocation0Row40AddMask.check = tr
     boolRat, invocation0Row40Activation, invocation0Row40Error, invocation0Row40Sum, invocation0Row40Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row41Activation : FiniteFloat32Word where
-  word := 3192874492
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row41Error : FiniteFloat32Word where
-  word := 3008861449
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row41Sum : FiniteFloat32Word where
-  word := 3192874495
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row41Center : FiniteFloat32Word where
-  word := 3192874495
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row41Activation := 3192874492
+finite_float32_word invocation0Row41Error := 3008861449
+finite_float32_word invocation0Row41Sum := 3192874495
+finite_float32_word invocation0Row41Center := 3192874495
 def invocation0Row41Add : Float32AddReplay where
   left := invocation0Row41Activation
   right := invocation0Row41Error
@@ -1783,26 +1112,10 @@ theorem invocation0Row41AddMask_is_accepted : invocation0Row41AddMask.check = tr
     boolRat, invocation0Row41Activation, invocation0Row41Error, invocation0Row41Sum, invocation0Row41Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row42Activation : FiniteFloat32Word where
-  word := 1055177256
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row42Error : FiniteFloat32Word where
-  word := 858376724
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row42Sum : FiniteFloat32Word where
-  word := 1055177257
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row42Center : FiniteFloat32Word where
-  word := 1055177257
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row42Activation := 1055177256
+finite_float32_word invocation0Row42Error := 858376724
+finite_float32_word invocation0Row42Sum := 1055177257
+finite_float32_word invocation0Row42Center := 1055177257
 def invocation0Row42Add : Float32AddReplay where
   left := invocation0Row42Activation
   right := invocation0Row42Error
@@ -1825,26 +1138,10 @@ theorem invocation0Row42AddMask_is_accepted : invocation0Row42AddMask.check = tr
     boolRat, invocation0Row42Activation, invocation0Row42Error, invocation0Row42Sum, invocation0Row42Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row43Activation : FiniteFloat32Word where
-  word := 1020150948
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row43Error : FiniteFloat32Word where
-  word := 818957725
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row43Sum : FiniteFloat32Word where
-  word := 1020150949
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row43Center : FiniteFloat32Word where
-  word := 1020150949
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row43Activation := 1020150948
+finite_float32_word invocation0Row43Error := 818957725
+finite_float32_word invocation0Row43Sum := 1020150949
+finite_float32_word invocation0Row43Center := 1020150949
 def invocation0Row43Add : Float32AddReplay where
   left := invocation0Row43Activation
   right := invocation0Row43Error
@@ -1867,26 +1164,10 @@ theorem invocation0Row43AddMask_is_accepted : invocation0Row43AddMask.check = tr
     boolRat, invocation0Row43Activation, invocation0Row43Error, invocation0Row43Sum, invocation0Row43Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row44Activation : FiniteFloat32Word where
-  word := 1034908312
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row44Error : FiniteFloat32Word where
-  word := 3000100990
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row44Sum : FiniteFloat32Word where
-  word := 1034908309
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row44Center : FiniteFloat32Word where
-  word := 1034908309
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row44Activation := 1034908312
+finite_float32_word invocation0Row44Error := 3000100990
+finite_float32_word invocation0Row44Sum := 1034908309
+finite_float32_word invocation0Row44Center := 1034908309
 def invocation0Row44Add : Float32AddReplay where
   left := invocation0Row44Activation
   right := invocation0Row44Error
@@ -1909,26 +1190,10 @@ theorem invocation0Row44AddMask_is_accepted : invocation0Row44AddMask.check = tr
     boolRat, invocation0Row44Activation, invocation0Row44Error, invocation0Row44Sum, invocation0Row44Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row45Activation : FiniteFloat32Word where
-  word := 1044859760
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row45Error : FiniteFloat32Word where
-  word := 2995987582
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row45Sum : FiniteFloat32Word where
-  word := 1044859759
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row45Center : FiniteFloat32Word where
-  word := 1044859759
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row45Activation := 1044859760
+finite_float32_word invocation0Row45Error := 2995987582
+finite_float32_word invocation0Row45Sum := 1044859759
+finite_float32_word invocation0Row45Center := 1044859759
 def invocation0Row45Add : Float32AddReplay where
   left := invocation0Row45Activation
   right := invocation0Row45Error
@@ -1951,26 +1216,10 @@ theorem invocation0Row45AddMask_is_accepted : invocation0Row45AddMask.check = tr
     boolRat, invocation0Row45Activation, invocation0Row45Error, invocation0Row45Sum, invocation0Row45Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row46Activation : FiniteFloat32Word where
-  word := 3159682254
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row46Error : FiniteFloat32Word where
-  word := 3004265285
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row46Sum : FiniteFloat32Word where
-  word := 3159682290
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row46Center : FiniteFloat32Word where
-  word := 3159682290
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row46Activation := 3159682254
+finite_float32_word invocation0Row46Error := 3004265285
+finite_float32_word invocation0Row46Sum := 3159682290
+finite_float32_word invocation0Row46Center := 3159682290
 def invocation0Row46Add : Float32AddReplay where
   left := invocation0Row46Activation
   right := invocation0Row46Error
@@ -1993,26 +1242,10 @@ theorem invocation0Row46AddMask_is_accepted : invocation0Row46AddMask.check = tr
     boolRat, invocation0Row46Activation, invocation0Row46Error, invocation0Row46Sum, invocation0Row46Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row47Activation : FiniteFloat32Word where
-  word := 1007239095
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row47Error : FiniteFloat32Word where
-  word := 841827406
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row47Sum : FiniteFloat32Word where
-  word := 1007239106
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row47Center : FiniteFloat32Word where
-  word := 1007239106
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row47Activation := 1007239095
+finite_float32_word invocation0Row47Error := 841827406
+finite_float32_word invocation0Row47Sum := 1007239106
+finite_float32_word invocation0Row47Center := 1007239106
 def invocation0Row47Add : Float32AddReplay where
   left := invocation0Row47Activation
   right := invocation0Row47Error
@@ -2035,26 +1268,10 @@ theorem invocation0Row47AddMask_is_accepted : invocation0Row47AddMask.check = tr
     boolRat, invocation0Row47Activation, invocation0Row47Error, invocation0Row47Sum, invocation0Row47Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row48Activation : FiniteFloat32Word where
-  word := 3196291993
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row48Error : FiniteFloat32Word where
-  word := 2971416673
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row48Sum : FiniteFloat32Word where
-  word := 3196291993
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row48Center : FiniteFloat32Word where
-  word := 3196291993
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row48Activation := 3196291993
+finite_float32_word invocation0Row48Error := 2971416673
+finite_float32_word invocation0Row48Sum := 3196291993
+finite_float32_word invocation0Row48Center := 3196291993
 def invocation0Row48Add : Float32AddReplay where
   left := invocation0Row48Activation
   right := invocation0Row48Error
@@ -2077,26 +1294,10 @@ theorem invocation0Row48AddMask_is_accepted : invocation0Row48AddMask.check = tr
     boolRat, invocation0Row48Activation, invocation0Row48Error, invocation0Row48Sum, invocation0Row48Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row49Activation : FiniteFloat32Word where
-  word := 3191020324
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row49Error : FiniteFloat32Word where
-  word := 849627694
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row49Sum : FiniteFloat32Word where
-  word := 3191020323
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row49Center : FiniteFloat32Word where
-  word := 3191020323
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row49Activation := 3191020324
+finite_float32_word invocation0Row49Error := 849627694
+finite_float32_word invocation0Row49Sum := 3191020323
+finite_float32_word invocation0Row49Center := 3191020323
 def invocation0Row49Add : Float32AddReplay where
   left := invocation0Row49Activation
   right := invocation0Row49Error
@@ -2119,26 +1320,10 @@ theorem invocation0Row49AddMask_is_accepted : invocation0Row49AddMask.check = tr
     boolRat, invocation0Row49Activation, invocation0Row49Error, invocation0Row49Sum, invocation0Row49Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row50Activation : FiniteFloat32Word where
-  word := 1015254925
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row50Error : FiniteFloat32Word where
-  word := 2989010348
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row50Sum : FiniteFloat32Word where
-  word := 1015254920
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row50Center : FiniteFloat32Word where
-  word := 1015254920
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row50Activation := 1015254925
+finite_float32_word invocation0Row50Error := 2989010348
+finite_float32_word invocation0Row50Sum := 1015254920
+finite_float32_word invocation0Row50Center := 1015254920
 def invocation0Row50Add : Float32AddReplay where
   left := invocation0Row50Activation
   right := invocation0Row50Error
@@ -2161,26 +1346,10 @@ theorem invocation0Row50AddMask_is_accepted : invocation0Row50AddMask.check = tr
     boolRat, invocation0Row50Activation, invocation0Row50Error, invocation0Row50Sum, invocation0Row50Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row51Activation : FiniteFloat32Word where
-  word := 3196910900
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row51Error : FiniteFloat32Word where
-  word := 864721429
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row51Sum : FiniteFloat32Word where
-  word := 3196910898
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row51Center : FiniteFloat32Word where
-  word := 3196910898
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row51Activation := 3196910900
+finite_float32_word invocation0Row51Error := 864721429
+finite_float32_word invocation0Row51Sum := 3196910898
+finite_float32_word invocation0Row51Center := 3196910898
 def invocation0Row51Add : Float32AddReplay where
   left := invocation0Row51Activation
   right := invocation0Row51Error
@@ -2203,26 +1372,10 @@ theorem invocation0Row51AddMask_is_accepted : invocation0Row51AddMask.check = tr
     boolRat, invocation0Row51Activation, invocation0Row51Error, invocation0Row51Sum, invocation0Row51Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row52Activation : FiniteFloat32Word where
-  word := 3196539195
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row52Error : FiniteFloat32Word where
-  word := 858013231
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row52Sum : FiniteFloat32Word where
-  word := 3196539194
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row52Center : FiniteFloat32Word where
-  word := 3196539194
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row52Activation := 3196539195
+finite_float32_word invocation0Row52Error := 858013231
+finite_float32_word invocation0Row52Sum := 3196539194
+finite_float32_word invocation0Row52Center := 3196539194
 def invocation0Row52Add : Float32AddReplay where
   left := invocation0Row52Activation
   right := invocation0Row52Error
@@ -2245,26 +1398,10 @@ theorem invocation0Row52AddMask_is_accepted : invocation0Row52AddMask.check = tr
     boolRat, invocation0Row52Activation, invocation0Row52Error, invocation0Row52Sum, invocation0Row52Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row53Activation : FiniteFloat32Word where
-  word := 3181147666
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row53Error : FiniteFloat32Word where
-  word := 2998596112
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row53Sum : FiniteFloat32Word where
-  word := 3181147669
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row53Center : FiniteFloat32Word where
-  word := 3181147669
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row53Activation := 3181147666
+finite_float32_word invocation0Row53Error := 2998596112
+finite_float32_word invocation0Row53Sum := 3181147669
+finite_float32_word invocation0Row53Center := 3181147669
 def invocation0Row53Add : Float32AddReplay where
   left := invocation0Row53Activation
   right := invocation0Row53Error
@@ -2287,26 +1424,10 @@ theorem invocation0Row53AddMask_is_accepted : invocation0Row53AddMask.check = tr
     boolRat, invocation0Row53Activation, invocation0Row53Error, invocation0Row53Sum, invocation0Row53Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row54Activation : FiniteFloat32Word where
-  word := 3196504287
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row54Error : FiniteFloat32Word where
-  word := 857597239
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row54Sum : FiniteFloat32Word where
-  word := 3196504286
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row54Center : FiniteFloat32Word where
-  word := 3196504286
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row54Activation := 3196504287
+finite_float32_word invocation0Row54Error := 857597239
+finite_float32_word invocation0Row54Sum := 3196504286
+finite_float32_word invocation0Row54Center := 3196504286
 def invocation0Row54Add : Float32AddReplay where
   left := invocation0Row54Activation
   right := invocation0Row54Error
@@ -2329,26 +1450,10 @@ theorem invocation0Row54AddMask_is_accepted : invocation0Row54AddMask.check = tr
     boolRat, invocation0Row54Activation, invocation0Row54Error, invocation0Row54Sum, invocation0Row54Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row55Activation : FiniteFloat32Word where
-  word := 3193900910
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row55Error : FiniteFloat32Word where
-  word := 850058621
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row55Sum : FiniteFloat32Word where
-  word := 3193900909
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row55Center : FiniteFloat32Word where
-  word := 3193900909
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row55Activation := 3193900910
+finite_float32_word invocation0Row55Error := 850058621
+finite_float32_word invocation0Row55Sum := 3193900909
+finite_float32_word invocation0Row55Center := 3193900909
 def invocation0Row55Add : Float32AddReplay where
   left := invocation0Row55Activation
   right := invocation0Row55Error
@@ -2371,26 +1476,10 @@ theorem invocation0Row55AddMask_is_accepted : invocation0Row55AddMask.check = tr
     boolRat, invocation0Row55Activation, invocation0Row55Error, invocation0Row55Sum, invocation0Row55Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row56Activation : FiniteFloat32Word where
-  word := 3180614285
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row56Error : FiniteFloat32Word where
-  word := 843440291
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row56Sum : FiniteFloat32Word where
-  word := 3180614283
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row56Center : FiniteFloat32Word where
-  word := 3180614283
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row56Activation := 3180614285
+finite_float32_word invocation0Row56Error := 843440291
+finite_float32_word invocation0Row56Sum := 3180614283
+finite_float32_word invocation0Row56Center := 3180614283
 def invocation0Row56Add : Float32AddReplay where
   left := invocation0Row56Activation
   right := invocation0Row56Error
@@ -2413,26 +1502,10 @@ theorem invocation0Row56AddMask_is_accepted : invocation0Row56AddMask.check = tr
     boolRat, invocation0Row56Activation, invocation0Row56Error, invocation0Row56Sum, invocation0Row56Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row57Activation : FiniteFloat32Word where
-  word := 3195972957
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row57Error : FiniteFloat32Word where
-  word := 776872290
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row57Sum : FiniteFloat32Word where
-  word := 3195972957
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row57Center : FiniteFloat32Word where
-  word := 3195972957
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row57Activation := 3195972957
+finite_float32_word invocation0Row57Error := 776872290
+finite_float32_word invocation0Row57Sum := 3195972957
+finite_float32_word invocation0Row57Center := 3195972957
 def invocation0Row57Add : Float32AddReplay where
   left := invocation0Row57Activation
   right := invocation0Row57Error
@@ -2455,26 +1528,10 @@ theorem invocation0Row57AddMask_is_accepted : invocation0Row57AddMask.check = tr
     boolRat, invocation0Row57Activation, invocation0Row57Error, invocation0Row57Sum, invocation0Row57Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row58Activation : FiniteFloat32Word where
-  word := 3189312911
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row58Error : FiniteFloat32Word where
-  word := 3005841033
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row58Sum : FiniteFloat32Word where
-  word := 3189312914
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row58Center : FiniteFloat32Word where
-  word := 3189312914
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row58Activation := 3189312911
+finite_float32_word invocation0Row58Error := 3005841033
+finite_float32_word invocation0Row58Sum := 3189312914
+finite_float32_word invocation0Row58Center := 3189312914
 def invocation0Row58Add : Float32AddReplay where
   left := invocation0Row58Activation
   right := invocation0Row58Error
@@ -2497,26 +1554,10 @@ theorem invocation0Row58AddMask_is_accepted : invocation0Row58AddMask.check = tr
     boolRat, invocation0Row58Activation, invocation0Row58Error, invocation0Row58Sum, invocation0Row58Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row59Activation : FiniteFloat32Word where
-  word := 3189326585
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row59Error : FiniteFloat32Word where
-  word := 854744282
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row59Sum : FiniteFloat32Word where
-  word := 3189326583
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row59Center : FiniteFloat32Word where
-  word := 3189326583
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row59Activation := 3189326585
+finite_float32_word invocation0Row59Error := 854744282
+finite_float32_word invocation0Row59Sum := 3189326583
+finite_float32_word invocation0Row59Center := 3189326583
 def invocation0Row59Add : Float32AddReplay where
   left := invocation0Row59Activation
   right := invocation0Row59Error
@@ -2539,26 +1580,10 @@ theorem invocation0Row59AddMask_is_accepted : invocation0Row59AddMask.check = tr
     boolRat, invocation0Row59Activation, invocation0Row59Error, invocation0Row59Sum, invocation0Row59Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row60Activation : FiniteFloat32Word where
-  word := 1067468001
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row60Error : FiniteFloat32Word where
-  word := 3012406524
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row60Sum : FiniteFloat32Word where
-  word := 1067468000
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row60Center : FiniteFloat32Word where
-  word := 1067468000
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row60Activation := 1067468001
+finite_float32_word invocation0Row60Error := 3012406524
+finite_float32_word invocation0Row60Sum := 1067468000
+finite_float32_word invocation0Row60Center := 1067468000
 def invocation0Row60Add : Float32AddReplay where
   left := invocation0Row60Activation
   right := invocation0Row60Error
@@ -2581,26 +1606,10 @@ theorem invocation0Row60AddMask_is_accepted : invocation0Row60AddMask.check = tr
     boolRat, invocation0Row60Activation, invocation0Row60Error, invocation0Row60Sum, invocation0Row60Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row61Activation : FiniteFloat32Word where
-  word := 3173990008
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row61Error : FiniteFloat32Word where
-  word := 842019584
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row61Sum : FiniteFloat32Word where
-  word := 3173990005
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row61Center : FiniteFloat32Word where
-  word := 3173990005
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row61Activation := 3173990008
+finite_float32_word invocation0Row61Error := 842019584
+finite_float32_word invocation0Row61Sum := 3173990005
+finite_float32_word invocation0Row61Center := 3173990005
 def invocation0Row61Add : Float32AddReplay where
   left := invocation0Row61Activation
   right := invocation0Row61Error
@@ -2623,26 +1632,10 @@ theorem invocation0Row61AddMask_is_accepted : invocation0Row61AddMask.check = tr
     boolRat, invocation0Row61Activation, invocation0Row61Error, invocation0Row61Sum, invocation0Row61Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row62Activation : FiniteFloat32Word where
-  word := 3188655324
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row62Error : FiniteFloat32Word where
-  word := 3010138901
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row62Sum : FiniteFloat32Word where
-  word := 3188655328
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row62Center : FiniteFloat32Word where
-  word := 3188655328
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row62Activation := 3188655324
+finite_float32_word invocation0Row62Error := 3010138901
+finite_float32_word invocation0Row62Sum := 3188655328
+finite_float32_word invocation0Row62Center := 3188655328
 def invocation0Row62Add : Float32AddReplay where
   left := invocation0Row62Activation
   right := invocation0Row62Error
@@ -2665,26 +1658,10 @@ theorem invocation0Row62AddMask_is_accepted : invocation0Row62AddMask.check = tr
     boolRat, invocation0Row62Activation, invocation0Row62Error, invocation0Row62Sum, invocation0Row62Center,
     FiniteFloat32Word.toRat, float32Exponent, float32Mantissa]
 
-def invocation0Row63Activation : FiniteFloat32Word where
-  word := 1039735731
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row63Error : FiniteFloat32Word where
-  word := 836741545
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row63Sum : FiniteFloat32Word where
-  word := 1039735732
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row63Center : FiniteFloat32Word where
-  word := 1039735732
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row63Activation := 1039735731
+finite_float32_word invocation0Row63Error := 836741545
+finite_float32_word invocation0Row63Sum := 1039735732
+finite_float32_word invocation0Row63Center := 1039735732
 def invocation0Row63Add : Float32AddReplay where
   left := invocation0Row63Activation
   right := invocation0Row63Error

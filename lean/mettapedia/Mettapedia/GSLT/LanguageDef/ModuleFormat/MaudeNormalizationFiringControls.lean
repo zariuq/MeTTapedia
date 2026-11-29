@@ -31,7 +31,7 @@ theorem subject_typed : Maude.HasSort theory.signature [] same "Element" := by
   exact .cons e0_typed (.cons e0_typed .nil)
 
 theorem captures_inferred :
-    SortedBindingsIn prepared.language (freeContext []) (context row) [("X", encode e0)] := by
+    SortedBindings prepared.language (freeContext []) [] BinderScope.empty (context row) [("X", encode e0)] := by
   apply matched_row_sorted prepared [] row same "Element" (prepare_valid preparation)
   · rw [original_source]
     decide_cbv

@@ -1,0 +1,4 @@
+exact lam_Pi Lean_Nat (fun y0 => (Lean_Decidable (Lean_Int_NonNeg_Prop (Lean_Int_ofNat_node y0))))
+  (fun y0 => (Lean_Decidable_isTrue_node (Lean_Int_NonNeg_Prop (Lean_Int_ofNat_node y0)) 0))
+  (fun y0 Hy0 => (Lean_Decidable_isTrue_typed (Lean_Int_NonNeg_Prop (Lean_Int_ofNat_node y0)) 0
+    (Lean_Int_NonNeg_mk_proof_ok y0 Hy0))).

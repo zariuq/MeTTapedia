@@ -8,9 +8,14 @@ A rule's premises are fixed by its language, so they are constants here. For a
 relation environment whose tuples are computable on codes, every premise that
 the base evaluator answers is computable on codes as a function of the bindings
 it extends (`basePremise_computable`): a freshness condition, a relation query,
-and the premises it leaves to the contextual step (congruence, scoped steps)
-or does not answer (quantifiers). Choosing among a fixed list of computable
-functions by position is computable (`table_computable`).
+a quantified premise, which holds when its body does at every element of a
+closed collection (`forAllStep_computable`), and the premises it leaves to the
+contextual step (congruence, scoped steps). Choosing among a fixed list of
+computable functions by position is computable (`table_computable`).
+
+A premise that asks the step itself reads the answers from a table listing
+answers for terms (`lookupTable`); a table listing a stepper's answers for some
+terms reads as the stepper at those terms (`lookupTable_zip`).
 -/
 
 set_option autoImplicit false
@@ -23,6 +28,7 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.Substitution
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (bindParameter)
 open Mettapedia.OSLF.MeTTaIL.PatternCode
 open Mettapedia.OSLF.MeTTaIL.PatternCode.CodeComputable'
 open CodeComputable
@@ -187,18 +193,129 @@ theorem freshness_computable (relEnv : RelationEnv) (language : LanguageDef) (co
   simp only [premiseStepWithEnv]
   cases resolveFreshVarName bindings condition.varName <;> rfl
 
+/-! ## Quantified premises -/
+
+/-- The elements of a closed collection. -/
+def collectionElements : Option Pattern → Option (List Pattern)
+  | some (.collection _ elements none) => some elements
+  | _ => none
+
+theorem collectionElements_computable : CodeComputable collectionElements := by
+  have onValue : CodeComputable₂ fun (_ : Option Pattern) (value : Pattern) =>
+      @Pattern.casesOn (fun _ => Option (List Pattern)) value (fun _ => none) (fun _ => none) (fun _ _ => none)
+        (fun _ _ => none) (fun _ _ _ => none) (fun _ _ => none)
+        (fun _ elements rest => Option.casesOn (motive := fun _ => Option (List Pattern)) rest (some elements)
+          fun _ => none) :=
+    (casesOn (pattern := fun input : Option Pattern × Pattern => input.2) snd (const none) (const none)
+      (const none) (const none) (const none) (const none)
+      (optionString_casesOn (snd.comp (snd.comp snd)) (option_some (fst.comp (snd.comp snd))) (const none))).of_eq
+      fun _ => rfl
+  refine (option_casesOn id (const none) onValue).of_eq fun option => ?_
+  rcases option with _ | ⟨_ | _ | _ | _ | _ | _ | ⟨_, _, _ | _⟩⟩ <;> rfl
+
+theorem bindParameter_computable (parameter : String) :
+    CodeComputable fun input : Bindings × Pattern => bindParameter input.1 parameter input.2 := by
+  have kept : CodeComputable fun input : Bindings × Pattern => input.1.filter (·.1 != parameter) :=
+    list_filter fst (CodeComputable.not (stringBEq.comp (pair (fst.comp snd) (const parameter))))
+  exact (list_cons (pair (const parameter) snd) kept).of_eq fun _ => rfl
+
+/-- A quantified premise holds at the elements of the closed collection its name is bound to. -/
+theorem forAllStep_eq (body : Bindings → List Bindings) (bindings : Bindings) (collection parameter : String) :
+    forAllStep body bindings collection parameter =
+      Option.casesOn (motive := fun _ => List Bindings) (collectionElements (bindings.lookup collection)) []
+        fun elements =>
+          if elements.all fun element => !(body (bindParameter bindings parameter element)).isEmpty then
+            [bindings] else [] := by
+  unfold forAllStep
+  rcases bindings.lookup collection with _ | ⟨_ | _ | _ | _ | _ | _ | ⟨_, _, _ | _⟩⟩ <;> rfl
+
+/-- **A quantified premise depends on its body only at the elements of its collection.** -/
+theorem forAllStep_congr {body other : Bindings → List Bindings} {bindings : Bindings} {collection parameter : String}
+    (agree : ∀ elements, collectionElements (bindings.lookup collection) = some elements → ∀ element ∈ elements,
+      body (bindParameter bindings parameter element) = other (bindParameter bindings parameter element)) :
+    forAllStep body bindings collection parameter = forAllStep other bindings collection parameter := by
+  rw [forAllStep_eq, forAllStep_eq]
+  cases found : collectionElements (bindings.lookup collection) with
+  | none => rfl
+  | some elements =>
+      have same : (elements.all fun element => !(body (bindParameter bindings parameter element)).isEmpty) =
+          elements.all fun element => !(other (bindParameter bindings parameter element)).isEmpty :=
+        Bool.eq_iff_iff.mpr (by
+          simp only [List.all_eq_true]
+          exact forall₂_congr fun element member => by rw [agree elements found element member])
+      dsimp only
+      rw [same]
+
+/-- **A quantified premise whose body is computable on codes is computable on codes.** -/
+theorem forAllStep_computable {α : Type} [Coded α] {body : α → Bindings → List Bindings} {bindings : α → Bindings}
+    (hBody : CodeComputable fun input : α × Bindings => body input.1 input.2) (hBindings : CodeComputable bindings)
+    (collection parameter : String) :
+    CodeComputable fun input : α => forAllStep (body input) (bindings input) collection parameter := by
+  have elementsOf : CodeComputable fun input : α => collectionElements ((bindings input).lookup collection) :=
+    collectionElements_computable.comp (lookup_computable.comp (pair hBindings (const collection)))
+  have answered : CodeComputable fun y : (α × List Pattern) × Pattern =>
+      body y.1.1 (bindParameter (bindings y.1.1) parameter y.2) :=
+    hBody.comp (pair (fst.comp fst) ((bindParameter_computable parameter).comp (pair (hBindings.comp (fst.comp fst)) snd)))
+  have holds : CodeComputable₂ fun (x : α × List Pattern) (element : Pattern) =>
+      !(body x.1 (bindParameter (bindings x.1) parameter element)).isEmpty :=
+    (CodeComputable.not (nat_eq (list_length answered) (const 0))).of_eq fun y => by
+      beta_reduce
+      cases body y.1.1 (bindParameter (bindings y.1.1) parameter y.2) <;> rfl
+  have decided : CodeComputable₂ fun (input : α) (elements : List Pattern) =>
+      if elements.all (fun element => !(body input (bindParameter (bindings input) parameter element)).isEmpty) then
+        [bindings input] else [] :=
+    CodeComputable.ite (list_all snd holds) (list_cons (hBindings.comp fst) (const [])) (const [])
+  exact (option_casesOn elementsOf (const []) decided).of_eq fun input => (forAllStep_eq _ _ _ _).symm
+
 /-- **Every premise of the base evaluator is computable on codes** in the bindings it extends, when the
 relation environment is. -/
 theorem basePremise_computable (relEnv : RelationEnv) (relations : CodeComputable₂ relEnv.tuples)
-    (language : LanguageDef) (premise : Premise) :
-    CodeComputable fun bindings : Bindings => engineBasePremises relEnv language bindings premise := by
-  cases premise with
-  | freshness condition => exact freshness_computable relEnv language condition
-  | congruence source target => exact (const []).of_eq fun _ => rfl
-  | scopedStep step => exact (const []).of_eq fun _ => rfl
-  | relationQuery relation arguments =>
-      exact relationQueryStep_computable relEnv relations language relation arguments
-  | forAll collection parameter body => exact (const []).of_eq fun _ => rfl
+    (language : LanguageDef) :
+    ∀ premise : Premise, CodeComputable fun bindings : Bindings => engineBasePremises relEnv language bindings premise
+  | .freshness condition => freshness_computable relEnv language condition
+  | .congruence _ _ => (const []).of_eq fun _ => rfl
+  | .scopedStep _ => (const []).of_eq fun _ => rfl
+  | .relationQuery relation arguments => relationQueryStep_computable relEnv relations language relation arguments
+  | .forAll collection parameter body =>
+      (forAllStep_computable (body := fun _ inner => engineBasePremises relEnv language inner body)
+        ((basePremise_computable relEnv relations language body).comp snd) id collection parameter).of_eq
+        fun bindings => by
+          simp only [engineBasePremises_eq_premiseStepWithEnv, premiseStepWithEnv]
+
+/-! ## Tables of answers -/
+
+/-- Answers listed for terms. -/
+abbrev Table (β : Type) := List (Pattern × List β)
+
+/-- **A table read as a stepper**: the answers listed for a term, or none. -/
+def lookupTable {β : Type} (table : Table β) (term : Pattern) : List β :=
+  ((table.find? fun entry => entry.1 == term).map Prod.snd).getD []
+
+theorem lookupTable_computable {β : Type} [Coded β] : CodeComputable₂ (lookupTable (β := β)) :=
+  (option_getD (option_map (list_find? fst (patternBEq.comp (pair (fst.comp snd) (snd.comp fst))))
+    (snd.comp snd)) (const [])).of_eq fun _ => rfl
+
+/-- A table listing a stepper's answers for some terms reads as the stepper at those terms. -/
+theorem lookupTable_zip {β : Type} (recursive : Pattern → List β) (questions : List Pattern) {question : Pattern}
+    (asked : question ∈ questions) :
+    lookupTable (questions.zip (questions.map recursive)) question = recursive question := by
+  unfold lookupTable
+  cases found : (questions.zip (questions.map recursive)).find? fun entry => entry.1 == question with
+  | none =>
+      exfalso
+      have absent := List.find?_eq_none.mp found (question, recursive question)
+        (List.mem_iff_getElem.mpr (by
+          obtain ⟨index, bound, same⟩ := List.mem_iff_getElem.mp asked
+          exact ⟨index, by simpa using bound, by simp [same]⟩))
+      simp at absent
+  | some entry =>
+      have keyed := List.find?_some found
+      have member := List.mem_of_find?_eq_some found
+      obtain ⟨index, bound, same⟩ := List.mem_iff_getElem.mp member
+      have key : entry.1 = question := by simpa using keyed
+      simp only [Option.map_some, Option.getD_some]
+      rw [← same, ← key, ← same]
+      simp
 
 end Mettapedia.OSLF.MeTTaIL.EngineCoded
 

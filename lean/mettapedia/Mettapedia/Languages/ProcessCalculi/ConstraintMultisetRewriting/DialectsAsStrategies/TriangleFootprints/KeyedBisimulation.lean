@@ -95,9 +95,15 @@ theorem keyed_to_space {world afterWorld : KeyedWorld} {label : Unit}
       world label before afterWorld after) :
     WorldLocalStepWith .historical spaceView spaceServices dispatch lookup policy
       (keyedView world ()) label before (keyedView afterWorld ()) after := by
+  generalize active : (none : Option (Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed.CallPlanner
+    Unit KeyedWorld)) = planning at step
+  have unplanned := active.symm
+  clear active
   induction step with
   | core unscoped managed moved unscopedAfter => exact .core unscoped managed moved unscopedAfter
-  | context _ ih => exact .context ih
+  | plannedCore | plan | plannedCast | offersNil | offersDiagnostic | offersInvoke | offersTuple =>
+    cases unplanned
+  | context _ ih => exact .context (ih unplanned)
   | contextReturn => exact .contextReturn
   | evalc => exact .evalc
   | metta => exact .metta
@@ -130,14 +136,20 @@ theorem space_to_keyed {space afterSpace : Space} {label : Unit}
       ∃ afterWorld : KeyedWorld, keyedView afterWorld () = afterSpace ∧
         WorldLocalStepWith .historical keyedView keyedServices dispatch lookup policy
           world label before afterWorld after := by
+  generalize active : (none : Option (Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed.CallPlanner
+    Unit Space)) = planning at step
+  have unplanned := active.symm
+  clear active
   induction step with
   | core unscoped managed moved unscopedAfter =>
       intro world presents
       subst presents
       exact ⟨world, rfl, .core unscoped managed moved unscopedAfter⟩
+  | plannedCore | plan | plannedCast | offersNil | offersDiagnostic | offersInvoke | offersTuple =>
+    cases unplanned
   | context _ ih =>
       intro world presents
-      obtain ⟨afterWorld, presentsAfter, keyed⟩ := ih world presents
+      obtain ⟨afterWorld, presentsAfter, keyed⟩ := ih unplanned world presents
       exact ⟨afterWorld, presentsAfter, .context keyed⟩
   | contextReturn =>
       intro world presents

@@ -72,9 +72,9 @@ theorem zero_not_element : ¬ Maude.HasSort theory.signature [] zero "Element" :
     simp_all [Maude.SortedControls.zero, Maude.SortedControls.unit, Maude.SortedControls.combine]
 
 theorem wrong_sort_bindings_refused :
-    ¬ SortedBindingsIn prepared.language (freeContext []) (context row) [("X", encode zero)] := by
+    ¬ SortedBindings prepared.language (freeContext []) [] BinderScope.empty (context row) [("X", encode zero)] := by
   intro sorted
-  have valueTyped := (sorted "X" (.base "Element") (by decide_cbv)).2
+  have valueTyped := (sorted "X" (.base "Element") (by decide_cbv)).1
   have applied : applyBindings [("X", encode zero)] (.fvar "X") = encode zero := by rw [applyBindings]; rfl
   rw [applied] at valueTyped
   have sourceTyped := (prepared_typing_iff prepared [] zero "Element").mp valueTyped

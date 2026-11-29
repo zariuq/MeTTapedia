@@ -27,6 +27,15 @@ successor per match row, while the kernel fires an executable once on all of its
 rows, so a theorem below states the kernel's output only when the rule has a single
 row or when its successors are compared after the last row.  Test S6 differs from
 the kernel (see there).
+
+### References
+- J. Meseguer, *Conditional rewriting logic as a unified model of concurrency*,
+  Theoretical Computer Science 96(1):73–155, 1992 (rewriting logic over multiset spaces).
+- F. Baader and T. Nipkow, *Term Rewriting and All That*, Cambridge University Press, 1998
+  (first-order term matching and substitution composition).
+- G. D. Plotkin, *A structural approach to operational semantics*,
+  Journal of Logic and Algebraic Programming 60–61:17–139, 2004 (correspondence between
+  executable evaluators and structural operational specifications).
 -/
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK.Conformance
@@ -503,35 +512,19 @@ mutual
 theorem cmatchAtom_eq_matchAtom (σ : Subst) (pat conc : Atom) :
     cmatchAtom σ pat conc = matchAtom σ pat conc := by
   unfold cmatchAtom matchAtom
-  match pat, conc with
-  | .var _, _ => rfl
-  | .symbol _, .symbol _ => rfl
-  | .symbol _, .var _ => rfl
-  | .symbol _, .grounded _ => rfl
-  | .symbol _, .expression _ => rfl
-  | .grounded _, .grounded _ => rfl
-  | .grounded _, .var _ => rfl
-  | .grounded _, .symbol _ => rfl
-  | .grounded _, .expression _ => rfl
-  | .expression ps, .expression cs =>
-    exact cmatchAtomList_eq_matchAtomList σ ps cs
-  | .expression _, .var _ => rfl
-  | .expression _, .symbol _ => rfl
-  | .expression _, .grounded _ => rfl
+  cases pat <;> cases conc <;>
+    first | rfl | exact cmatchAtomList_eq_matchAtomList σ _ _
 
 /-- Mutual companion: `cmatchAtomList` = `matchAtom.matchAtomList`. -/
 theorem cmatchAtomList_eq_matchAtomList (σ : Subst) (pats concs : List Atom) :
     cmatchAtomList σ pats concs = matchAtom.matchAtomList σ pats concs := by
   match pats, concs with
-  | [], [] => simp [cmatchAtomList, matchAtom.matchAtomList]
-  | [], _ :: _ => simp [cmatchAtomList, matchAtom.matchAtomList]
-  | _ :: _, [] => simp [cmatchAtomList, matchAtom.matchAtomList]
   | p :: ps, c :: cs =>
-    simp only [cmatchAtomList, matchAtom.matchAtomList]
-    rw [cmatchAtom_eq_matchAtom σ p c]
+    simp only [cmatchAtomList, matchAtom.matchAtomList, cmatchAtom_eq_matchAtom σ p c]
     cases matchAtom σ p c with
     | none => rfl
     | some σ' => exact cmatchAtomList_eq_matchAtomList σ' ps cs
+  | [], [] | [], _ :: _ | _ :: _, [] => rfl
 end
 
 /-- Applying a single `add` sink on a list and projecting to `Finset` equals
@@ -541,9 +534,7 @@ theorem capplySink_add_toFinset (s : List Atom) (σ : Subst) (a : Atom) :
     (if isGroundAtom (applySubst σ a) then s ++ [applySubst σ a] else s).toFinset =
     applySink s.toFinset σ (.add a) := by
   simp only [applySink]
-  split_ifs with hg
-  · simp [List.toFinset_append]
-  · rfl
+  split_ifs <;> simp [List.toFinset_append]
 
 /-- Applying a `head` sink to one row and projecting to `Finset` agrees with
 the singleton-row specification. -/
@@ -554,12 +545,10 @@ theorem capplySink_head_toFinset (s : List Atom) (σ : Subst) (count : Nat)
      else s).toFinset = applySink s.toFinset σ (.head count a) := by
   simp only [applySink]
   split_ifs with hready hc
-  · -- selected singleton, already contains
-    symm; rw [Finset.union_eq_left]
+  · symm; rw [Finset.union_eq_left]
     exact Finset.singleton_subset_iff.mpr
       (List.mem_toFinset.mpr (List.contains_iff_mem.mp hc))
-  · -- selected singleton, not already present
-    rw [List.toFinset_append]; simp
+  · rw [List.toFinset_append]; simp
   · rfl
 
 /-- The singleton-row `tail` projection obeys the same support law. -/
@@ -567,14 +556,8 @@ theorem capplySink_tail_toFinset (s : List Atom) (σ : Subst) (count : Nat)
     (a : Atom) :
     (if count > 0 && isGroundAtom (applySubst σ a) then
        if s.contains (applySubst σ a) then s else s ++ [applySubst σ a]
-     else s).toFinset = applySink s.toFinset σ (.tail count a) := by
-  simp only [applySink]
-  split_ifs with hready hc
-  · symm; rw [Finset.union_eq_left]
-    exact Finset.singleton_subset_iff.mpr
-      (List.mem_toFinset.mpr (List.contains_iff_mem.mp hc))
-  · rw [List.toFinset_append]; simp
-  · rfl
+     else s).toFinset = applySink s.toFinset σ (.tail count a) :=
+  capplySink_head_toFinset s σ count a
 
 /-- For `remove` sinks, the `Nodup` hypothesis guarantees that `List.erase`
     (removing first occurrence) agrees with `Finset.erase` (removing the element).
@@ -659,77 +642,22 @@ theorem capplySinkStep_toFinset_remove (s : List Atom) (hnd : s.Nodup) (σ : Sub
 
 /-! ### Sinks composition correspondence -/
 
-/-- For templates without `remove` sinks, the computable `capplySinks` on a list
-    corresponds to spec-level `applySinks` via `toFinset`, unconditionally.
-    No `Nodup` hypothesis needed because `add` and `head` sinks don't need it. -/
-theorem capplySinks_toFinset_no_remove (s : List Atom) (σ : Subst) (tmpl : Template)
-    (hno_rm : ∀ sink ∈ tmpl.sinks, sink.isRemove = false) :
-    (capplySinks s σ tmpl).toFinset = applySinks s.toFinset σ tmpl := by
-  simp only [capplySinks, applySinks]
-  -- Both are foldl over tmpl.sinks; prove by induction on the sink list
-  suffices h : ∀ (sinks : List Sink) (acc : List Atom),
-      (∀ sink ∈ sinks, sink.isRemove = false) →
-      (sinks.foldl (fun s' sink =>
-        match sink with
-        | .add a => let a' := applySubst σ a
-                    if isGroundAtom a' then s' ++ [a'] else s'
-        | .remove a => s'.erase (applySubst σ a)
-        | .head count a => let a' := applySubst σ a
-                     if count > 0 && isGroundAtom a' then
-                       if s'.contains a' then s' else s' ++ [a']
-                     else s'
-        | .tail count a => let a' := applySubst σ a
-                     if count > 0 && isGroundAtom a' then
-                       if s'.contains a' then s' else s' ++ [a']
-                     else s'
-      ) acc).toFinset = sinks.foldl (applySink · σ) acc.toFinset by
-    exact h tmpl.sinks s hno_rm
-  intro sinks
-  induction sinks with
-  | nil => intro _ _; rfl
-  | cons sink rest ih =>
-    intro acc hno_rm'
-    simp only [List.foldl]
-    have hsink : sink.isRemove = false := hno_rm' sink List.mem_cons_self
-    have hrest : ∀ s ∈ rest, s.isRemove = false :=
-      fun s hs => hno_rm' s (List.mem_cons_of_mem _ hs)
-    cases sink with
-    | add a =>
-      have hstep := capplySink_add_toFinset acc σ a
-      conv_rhs => rw [← hstep]
-      exact ih _ hrest
-    | head count a =>
-      have hstep := capplySink_head_toFinset acc σ count a
-      conv_rhs => rw [← hstep]
-      exact ih _ hrest
-    | tail count a =>
-      have hstep := capplySink_tail_toFinset acc σ count a
-      conv_rhs => rw [← hstep]
-      exact ih _ hrest
-    | remove _ => simp [Sink.isRemove] at hsink
-
 /-- For templates with `NodupSafe`, the computable `capplySinks` on a list
-    corresponds to spec-level `applySinks` via `toFinset`.
-    Subsumes `capplySinks_toFinset_no_remove` (trivially satisfied when
-    no sinks are removes). -/
+    corresponds to spec-level `applySinks` via `toFinset`. -/
 theorem capplySinks_toFinset_safe (s : List Atom) (σ : Subst) (tmpl : Template)
     (hsafe : NodupSafe s σ tmpl.sinks) :
     (capplySinks s σ tmpl).toFinset = applySinks s.toFinset σ tmpl := by
   simp only [capplySinks_eq_foldl, applySinks]
-  -- Generalize: induction on sinks with a local NodupSafe
   suffices h : ∀ (sinks : List Sink) (acc : List Atom),
-      (∀ (i : Fin sinks.length), sinks[i].isRemove = true →
-        (sinks.take i |>.foldl (capplySinkStep σ) acc).Nodup) →
+      NodupSafe acc σ sinks →
       (sinks.foldl (capplySinkStep σ) acc).toFinset =
-        sinks.foldl (applySink · σ) acc.toFinset by
-    exact h tmpl.sinks s hsafe
+        sinks.foldl (applySink · σ) acc.toFinset from h tmpl.sinks s hsafe
   intro sinks
   induction sinks with
   | nil => intro _ _; rfl
   | cons sink rest ih =>
     intro acc hsafe_local
-    simp only [List.foldl, capplySinkStep]
-    -- Per-sink step correspondence
+    simp only [List.foldl]
     have hacc_step : (capplySinkStep σ acc sink).toFinset =
         applySink acc.toFinset σ sink := by
       cases sink with
@@ -738,21 +666,22 @@ theorem capplySinks_toFinset_safe (s : List Atom) (σ : Subst) (tmpl : Template)
       | tail count a => exact capplySink_tail_toFinset acc σ count a
       | remove a =>
         have hnd : acc.Nodup := by
-          have := hsafe_local ⟨0, by simp [List.length]⟩
-          simp [Sink.isRemove, List.take] at this
-          exact this
+          simpa [Sink.isRemove, List.take] using hsafe_local ⟨0, by simp⟩
         exact capplySink_remove_toFinset acc hnd σ a
-    -- Apply IH with shifted NodupSafe
     rw [← hacc_step]
-    -- The foldl body matches capplySinkStep; show the goal reduces
-    change (rest.foldl (capplySinkStep σ) (capplySinkStep σ acc sink)).toFinset =
-      rest.foldl (applySink · σ) (capplySinkStep σ acc sink).toFinset
     exact ih (capplySinkStep σ acc sink) fun ⟨i, hi⟩ hrem => by
-      have hlt : i + 1 < (sink :: rest).length := by simp [List.length]; omega
-      have := hsafe_local ⟨i + 1, hlt⟩
-      specialize this (by simpa using hrem)
-      simp only [List.take_succ_cons, List.foldl] at this
-      exact this
+      have := hsafe_local ⟨i + 1, by simp; omega⟩ (by simpa using hrem)
+      simpa only [List.take_succ_cons, List.foldl] using this
+
+/-- For templates without `remove` sinks, the computable `capplySinks` on a list
+    corresponds to spec-level `applySinks` via `toFinset`, unconditionally.
+    Special case of `capplySinks_toFinset_safe`. -/
+theorem capplySinks_toFinset_no_remove (s : List Atom) (σ : Subst) (tmpl : Template)
+    (hno_rm : ∀ sink ∈ tmpl.sinks, sink.isRemove = false) :
+    (capplySinks s σ tmpl).toFinset = applySinks s.toFinset σ tmpl :=
+  capplySinks_toFinset_safe s σ tmpl fun i hrem => by
+    have := hno_rm _ (List.getElem_mem i.isLt)
+    exact absurd (hrem.symm.trans this) (by decide)
 
 /-! ### Foldl correspondence for multi-match firing -/
 
@@ -810,6 +739,16 @@ theorem foldl_capplySinks_toFinset
 
 /-! ### Match-pattern consumed membership -/
 
+private theorem mem_filterMap_cmatchAtom {s : CSpace} {σ σ' : Subst} {pat a : Atom}
+    (h : (σ', a) ∈ s.filterMap fun x => (cmatchAtom σ pat x).map (·, x)) :
+    a ∈ s ∧ matchAtom σ pat a = some σ' := by
+  rw [List.mem_filterMap] at h
+  obtain ⟨a', ha', hmap⟩ := h
+  simp only [Option.map_eq_some_iff] at hmap
+  obtain ⟨σ'', hm, heq⟩ := hmap
+  cases heq
+  exact ⟨ha', cmatchAtom_eq_matchAtom σ pat a ▸ hm⟩
+
 /-- Every atom in the consumed list returned by `cmatchPattern` belongs to
     the input space `s`.  This is a soundness property: consumed atoms
     always come from the space being searched. -/
@@ -817,37 +756,25 @@ theorem cmatchPattern_consumed_subset (σ₀ : Subst) (s : CSpace) (p : Pattern)
     (σ : Subst) (consumed : List Atom)
     (hmatch : (σ, consumed) ∈ cmatchPattern σ₀ s p) :
     ∀ a ∈ consumed, a ∈ s := by
-  -- cmatchPattern unfolds to cmatchPattern.go p.atoms σ₀ []
-  simp only [cmatchPattern] at hmatch
-  -- Prove the generalized statement about go
-  suffices h : ∀ (pats : List Atom) (σ_in : Subst) (consumed_in : List Atom)
-      (σ_out : Subst) (consumed_out : List Atom),
+  suffices h : ∀ (pats : List Atom) (σ_in consumed_in : _) (σ_out consumed_out : _),
       (σ_out, consumed_out) ∈ cmatchPattern.go s pats σ_in consumed_in →
       (∀ a ∈ consumed_in, a ∈ s) →
-      ∀ a ∈ consumed_out, a ∈ s by
-    exact h p.atoms σ₀ [] σ consumed hmatch (fun _ h => absurd h List.not_mem_nil)
+      ∀ a ∈ consumed_out, a ∈ s from
+    h p.atoms σ₀ [] σ consumed hmatch (fun _ h => absurd h List.not_mem_nil)
   intro pats
   induction pats with
   | nil =>
-    intro σ_in consumed_in σ_out consumed_out hmem hprev
+    intro _ _ _ _ hmem hprev
     simp only [cmatchPattern.go, List.mem_singleton, Prod.mk.injEq] at hmem
-    obtain ⟨_, rfl⟩ := hmem
-    exact hprev
+    exact hmem.2 ▸ hprev
   | cons pat rest ih =>
     intro σ_in consumed_in σ_out consumed_out hmem hprev
-    simp only [cmatchPattern.go] at hmem
-    rw [List.mem_flatMap] at hmem
+    simp only [cmatchPattern.go, List.mem_flatMap] at hmem
     obtain ⟨⟨σ'', a_matched⟩, hmem_found, hmem_go⟩ := hmem
     apply ih σ'' (a_matched :: consumed_in) σ_out consumed_out hmem_go
     intro a ha
-    simp only [List.mem_cons] at ha
-    rcases ha with rfl | ha
-    · -- a_matched came from the support relation
-      rw [List.mem_filterMap] at hmem_found
-      obtain ⟨a', ha'_mem, ha'_map⟩ := hmem_found
-      simp only [Option.map_eq_some_iff] at ha'_map
-      obtain ⟨_, _, heq⟩ := ha'_map
-      exact (Prod.mk.inj heq).2 ▸ ha'_mem
+    rcases List.mem_cons.mp ha with rfl | ha
+    · exact (mem_filterMap_cmatchAtom hmem_found).1
     · exact hprev a ha
 
 /-! ### Match-pattern substitution extension -/
@@ -859,40 +786,23 @@ theorem cmatchPattern_subst_extends (σ₀ : Subst) (s : CSpace) (p : Pattern)
     (σ : Subst) (consumed : List Atom)
     (hmatch : (σ, consumed) ∈ cmatchPattern σ₀ s p) :
     ∀ v a, (v, a) ∈ σ₀ → (v, a) ∈ σ := by
-  simp only [cmatchPattern] at hmatch
-  -- Generalize over go, with the property that matchAtom extends substitutions
-  suffices h : ∀ (pats : List Atom) (σ_in : Subst) (consumed_in : List Atom)
-      (σ_out : Subst) (consumed_out : List Atom),
+  suffices h : ∀ (pats : List Atom) (σ_in consumed_in : _) (σ_out consumed_out : _),
       (σ_out, consumed_out) ∈ cmatchPattern.go s pats σ_in consumed_in →
-      ∀ v a, (v, a) ∈ σ_in → (v, a) ∈ σ_out by
-    exact h p.atoms σ₀ [] σ consumed hmatch
+      ∀ v a, (v, a) ∈ σ_in → (v, a) ∈ σ_out from
+    h p.atoms σ₀ [] σ consumed hmatch
   intro pats
   induction pats with
   | nil =>
-    intro σ_in consumed_in σ_out consumed_out hmem
+    intro _ _ _ _ hmem _ _ hv
     simp only [cmatchPattern.go, List.mem_singleton, Prod.mk.injEq] at hmem
-    obtain ⟨rfl, _⟩ := hmem
-    intro _ _ h; exact h
+    exact hmem.1 ▸ hv
   | cons pat rest ih =>
-    intro σ_in consumed_in σ_out consumed_out hmem
-    simp only [cmatchPattern.go] at hmem
-    rw [List.mem_flatMap] at hmem
+    intro σ_in consumed_in σ_out consumed_out hmem v a hva_in
+    simp only [cmatchPattern.go, List.mem_flatMap] at hmem
     obtain ⟨⟨σ'', a_matched⟩, hmem_found, hmem_go⟩ := hmem
-    intro v a hva_in
-    -- Need: (v, a) ∈ σ_out
-    -- Step 1: (v, a) ∈ σ_in → (v, a) ∈ σ'' (matchAtom extends)
-    -- Step 2: (v, a) ∈ σ'' → (v, a) ∈ σ_out (IH on rest)
-    apply ih σ'' (a_matched :: consumed_in) σ_out consumed_out hmem_go
-    -- Need: (v, a) ∈ σ''
-    rw [List.mem_filterMap] at hmem_found
-    obtain ⟨conc, _, hmap⟩ := hmem_found
-    simp only [Option.map_eq_some_iff] at hmap
-    obtain ⟨σ_mid, hmatch_atom, heq⟩ := hmap
-    -- heq : (σ_mid, conc) = (σ'', a_matched)
-    have hσ : σ_mid = σ'' := by exact (Prod.mk.inj heq).1
-    rw [cmatchAtom_eq_matchAtom] at hmatch_atom
-    rw [← hσ]
-    exact Mettapedia.Languages.ProcessCalculi.MORK.matchAtom_extends σ_in pat conc σ_mid hmatch_atom v a hva_in
+    exact ih σ'' (a_matched :: consumed_in) σ_out consumed_out hmem_go v a
+      (Mettapedia.Languages.ProcessCalculi.MORK.matchAtom_extends σ_in pat a_matched σ''
+        (mem_filterMap_cmatchAtom hmem_found).2 v a hva_in)
 
 /-! ### Forward soundness: cmatchPattern → matchPattern -/
 
@@ -904,55 +814,32 @@ theorem cmatchPattern_toFinset_sound (σ₀ : Subst) (s : CSpace) (p : Pattern)
     (σ : Subst) (consumed : List Atom)
     (hmatch : (σ, consumed) ∈ cmatchPattern σ₀ s p) :
     (σ, consumed.toFinset) ∈ matchPattern σ₀ s.toFinset p := by
-  simp only [cmatchPattern] at hmatch
-  simp only [matchPattern]
-  -- Generalize over go, relating list-consumed to Finset-consumed
   suffices h : ∀ (pats : List Atom) (σ_in : Subst)
       (consumed_in : List Atom) (consumed_fs : Finset Atom)
       (σ_out : Subst) (consumed_out : List Atom),
       consumed_fs = consumed_in.toFinset →
       (σ_out, consumed_out) ∈ cmatchPattern.go s pats σ_in consumed_in →
-      (σ_out, consumed_out.toFinset) ∈ matchPattern.go s.toFinset pats σ_in consumed_fs by
-    exact h p.atoms σ₀ [] ∅ σ consumed (by simp) hmatch
+      (σ_out, consumed_out.toFinset) ∈ matchPattern.go s.toFinset pats σ_in consumed_fs from
+    h p.atoms σ₀ [] ∅ σ consumed (by simp) hmatch
   intro pats
   induction pats with
   | nil =>
-    intro σ_in consumed_in consumed_fs σ_out consumed_out hfs hmem
+    intro _ _ _ _ _ hfs hmem
     simp only [cmatchPattern.go, List.mem_singleton, Prod.mk.injEq] at hmem
     obtain ⟨rfl, rfl⟩ := hmem
     simp only [matchPattern.go, List.mem_singleton, Prod.mk.injEq]
     exact ⟨trivial, hfs.symm⟩
   | cons pat rest ih =>
     intro σ_in consumed_in consumed_fs σ_out consumed_out hfs hmem
-    simp only [cmatchPattern.go] at hmem
-    rw [List.mem_flatMap] at hmem
+    simp only [cmatchPattern.go, List.mem_flatMap] at hmem
     obtain ⟨⟨σ_mid, a⟩, hmem_found, hmem_go⟩ := hmem
-    -- Extract: a came from the support relation, cmatchAtom matched
-    rw [List.mem_filterMap] at hmem_found
-    obtain ⟨a', ha'_avail, ha'_match⟩ := hmem_found
-    simp only [Option.map_eq_some_iff] at ha'_match
-    obtain ⟨σ_mid', hcmatch, heq⟩ := ha'_match
-    -- heq : (σ_mid', a') = (σ_mid, a)
-    cases heq
-    -- Now a' = a and σ_mid' = σ_mid in the context
-    have ha_in_support : a ∈ s.toFinset :=
-      List.mem_toFinset.mpr ha'_avail
-    -- matchAtom correspondence
-    rw [cmatchAtom_eq_matchAtom] at hcmatch
-    -- (σ_mid, a) ∈ matchOneInSpace σ_in pat s.toFinset
+    obtain ⟨ha_s, hm⟩ := mem_filterMap_cmatchAtom hmem_found
     have hmatch_spec := Mettapedia.Languages.ProcessCalculi.MORK.matchOneInSpace_mem
-      σ_in pat s.toFinset a ha_in_support σ_mid hcmatch
-    -- Consumed correspondence: (a :: consumed_in).toFinset = consumed_fs ∪ {a}
-    have hcons_fs : consumed_fs ∪ {a} = (a :: consumed_in).toFinset := by
-      simp [List.toFinset_cons, hfs]
-    -- hmem_go has (σ_mid, a).1 and (σ_mid, a).2; simplify
-    simp only at hmem_go
-    -- Goal: (σ_out, consumed_out.toFinset) ∈ matchPattern.go ...
-    simp only [matchPattern.go]
-    rw [List.mem_flatMap]
+      σ_in pat s.toFinset a (List.mem_toFinset.mpr ha_s) σ_mid hm
+    simp only [matchPattern.go, List.mem_flatMap]
     exact ⟨(σ_mid, a), hmatch_spec,
            ih σ_mid (a :: consumed_in) (consumed_fs ∪ {a})
-             σ_out consumed_out hcons_fs hmem_go⟩
+             σ_out consumed_out (by simp [List.toFinset_cons, hfs]) hmem_go⟩
 
 /-! ### Forward soundness: cfireRule → fireRule -/
 
@@ -967,8 +854,7 @@ theorem cfireRule_toFinset_sound (s : CSpace) (r : ExecRule) (s' : CSpace)
   simp only [cfireRule, List.mem_map] at hs'
   obtain ⟨⟨σ, consumed⟩, hmatch, rfl⟩ := hs'
   simp only [fireRule, List.mem_map]
-  have hmatch_spec := cmatchPattern_toFinset_sound [] s r.pat σ consumed hmatch
-  exact ⟨(σ, consumed.toFinset), hmatch_spec,
+  exact ⟨(σ, consumed.toFinset), cmatchPattern_toFinset_sound [] s r.pat σ consumed hmatch,
          (capplySinks_toFinset_safe s σ r.tmpl (hsafe σ)).symm⟩
 
 /-! ### Backward soundness: matchPattern → cmatchPattern -/
@@ -986,8 +872,6 @@ theorem matchPattern_toFinset_complete (σ₀ : Subst) (s : CSpace) (p : Pattern
     (hmatch : (σ, consumed_fs) ∈ matchPattern σ₀ s.toFinset p) :
     ∃ consumed : List Atom, (σ, consumed) ∈ cmatchPattern σ₀ s p ∧
       consumed.toFinset = consumed_fs := by
-  simp only [cmatchPattern, matchPattern] at *
-  -- Generalize over go, relating Finset-consumed back to list-consumed
   suffices h : ∀ (pats : List Atom) (σ_in : Subst)
       (consumed_in : List Atom) (consumed_fs_in : Finset Atom)
       (σ_out : Subst) (consumed_fs_out : Finset Atom),
@@ -995,41 +879,28 @@ theorem matchPattern_toFinset_complete (σ₀ : Subst) (s : CSpace) (p : Pattern
       (σ_out, consumed_fs_out) ∈ matchPattern.go s.toFinset pats σ_in consumed_fs_in →
       ∃ consumed_out : List Atom,
         (σ_out, consumed_out) ∈ cmatchPattern.go s pats σ_in consumed_in ∧
-        consumed_out.toFinset = consumed_fs_out by
-    exact h p.atoms σ₀ [] ∅ σ consumed_fs (by simp) hmatch
+        consumed_out.toFinset = consumed_fs_out from
+    h p.atoms σ₀ [] ∅ σ consumed_fs (by simp) hmatch
   intro pats
   induction pats with
   | nil =>
-    intro σ_in consumed_in consumed_fs_in σ_out consumed_fs_out hfs hmem
+    intro _ consumed_in _ _ _ hfs hmem
     simp only [matchPattern.go, List.mem_singleton, Prod.mk.injEq] at hmem
     obtain ⟨rfl, rfl⟩ := hmem
     exact ⟨consumed_in, by simp [cmatchPattern.go], hfs.symm⟩
   | cons pat rest ih =>
     intro σ_in consumed_in consumed_fs_in σ_out consumed_fs_out hfs hmem
-    simp only [matchPattern.go] at hmem
-    rw [List.mem_flatMap] at hmem
+    simp only [matchPattern.go, List.mem_flatMap] at hmem
     obtain ⟨⟨σ_mid, a⟩, hmatch_one, hmem_go⟩ := hmem
-    -- Extract: a ∈ s.toFinset, matchAtom σ_in pat a = some σ_mid
-    have ⟨ha_avail, hm⟩ := Mettapedia.Languages.ProcessCalculi.MORK.matchOneInSpace_spec
+    obtain ⟨ha_avail, hm⟩ := Mettapedia.Languages.ProcessCalculi.MORK.matchOneInSpace_spec
       σ_in pat s.toFinset σ_mid a hmatch_one
-    -- a ∈ s (via toFinset)
-    have ha_in_s : a ∈ s := List.mem_toFinset.mp ha_avail
-    -- cmatchAtom = matchAtom, so match succeeds
     rw [← cmatchAtom_eq_matchAtom] at hm
-    -- (σ_mid, a) is found by computable filterMap
-    have hfound : (σ_mid, a) ∈ s.filterMap
-        (fun a' => (cmatchAtom σ_in pat a').map (·, a')) := by
-      rw [List.mem_filterMap]
-      exact ⟨a, ha_in_s, by simp [hm]⟩
-    -- Consumed correspondence for IH
-    have hcons_fs : consumed_fs_in ∪ {a} = (a :: consumed_in).toFinset := by
-      simp [List.toFinset_cons, hfs]
-    -- Apply IH
+    have hfound : (σ_mid, a) ∈ s.filterMap (fun a' => (cmatchAtom σ_in pat a').map (·, a')) :=
+      List.mem_filterMap.mpr ⟨a, List.mem_toFinset.mp ha_avail, by simp [hm]⟩
     obtain ⟨consumed_out, hgo, hfs_out⟩ := ih σ_mid (a :: consumed_in)
-      (consumed_fs_in ∪ {a}) σ_out consumed_fs_out hcons_fs hmem_go
+      (consumed_fs_in ∪ {a}) σ_out consumed_fs_out (by simp [List.toFinset_cons, hfs]) hmem_go
     exact ⟨consumed_out, by
-      simp only [cmatchPattern.go]
-      rw [List.mem_flatMap]
+      simp only [cmatchPattern.go, List.mem_flatMap]
       exact ⟨(σ_mid, a), hfound, hgo⟩, hfs_out⟩
 
 /-! ### Backward soundness: fireRule → cfireRule -/
@@ -1043,14 +914,10 @@ theorem fireRule_toFinset_complete (s : CSpace) (r : ExecRule)
     ∃ s' : CSpace, s' ∈ cfireRule s r ∧ s'.toFinset = s'_fs := by
   simp only [fireRule, List.mem_map] at hs'
   obtain ⟨⟨σ, consumed_fs⟩, hmatch, rfl⟩ := hs'
-  -- Backward soundness gives a computable match
-  obtain ⟨consumed, hcmatch, _hfs⟩ :=
-    matchPattern_toFinset_complete [] s r.pat σ consumed_fs hmatch
-  -- capplySinks correspondence
-  have hsinks := capplySinks_toFinset_safe s σ r.tmpl (hsafe σ)
-  exact ⟨capplySinks s σ r.tmpl, by
-    simp only [cfireRule, List.mem_map]
-    exact ⟨(σ, consumed), hcmatch, rfl⟩, hsinks⟩
+  obtain ⟨consumed, hcmatch, _⟩ := matchPattern_toFinset_complete [] s r.pat σ consumed_fs hmatch
+  exact ⟨capplySinks s σ r.tmpl,
+    List.mem_map.mpr ⟨(σ, consumed), hcmatch, rfl⟩,
+    capplySinks_toFinset_safe s σ r.tmpl (hsafe σ)⟩
 
 /-! ### Source-side correspondence: cmatchSourceFactor → matchSourceFactor -/
 
@@ -1066,14 +933,8 @@ theorem cmatchSourceFactor_sound (σ : Subst) (s : CSpace) (src : SourceFactor)
   match src with
   | .btm pat =>
     simp only [cmatchSourceFactor, matchSourceFactor, matchOneInSpace] at h ⊢
-    rw [List.mem_filterMap] at h ⊢
-    obtain ⟨a', ha'_mem, ha'_match⟩ := h
-    simp only [Option.map_eq_some_iff] at ha'_match
-    obtain ⟨σ'', hcmatch, heq⟩ := ha'_match
-    cases heq
-    rw [cmatchAtom_eq_matchAtom] at hcmatch
-    exact ⟨a, Finset.mem_toList.mpr (List.mem_toFinset.mpr ha'_mem),
-           by simp [hcmatch]⟩
+    obtain ⟨ha_s, hm⟩ := mem_filterMap_cmatchAtom h
+    exact List.mem_filterMap.mpr ⟨a, Finset.mem_toList.mpr (List.mem_toFinset.mpr ha_s), by simp [hm]⟩
   | .eqConstraint pat witness =>
     simp only [cmatchSourceFactor, matchSourceFactor] at h ⊢
     split at h
@@ -1087,25 +948,15 @@ theorem cmatchSourceFactor_sound (σ : Subst) (s : CSpace) (src : SourceFactor)
         obtain ⟨rfl, rfl⟩ := h
         rw [cmatchAtom_eq_matchAtom] at hm
         simp [hm]
-      | none =>
-        rw [hm] at h; simp at h
+      | none => rw [hm] at h; simp at h
     · simp at h
   | .neqConstraint pat witness =>
     simp only [cmatchSourceFactor, matchSourceFactor, matchOneInSpace] at h ⊢
-    rw [List.mem_filterMap] at h
-    obtain ⟨a', ha'_mem, ha'_match⟩ := h
-    simp only [Option.map_eq_some_iff] at ha'_match
-    obtain ⟨σ'', hcmatch, heq⟩ := ha'_match
-    cases heq
-    rw [cmatchAtom_eq_matchAtom] at hcmatch
-    rw [List.mem_filterMap]
-    have ha_ne : a ≠ applySubst σ pat := by
-      intro heq; rw [heq] at ha'_mem; exact hnd.not_mem_erase ha'_mem
-    have ha_mem_s : a ∈ s := List.mem_of_mem_erase ha'_mem
-    have ha_in_erase : a ∈ (s.toFinset.erase (applySubst σ pat)).toList := by
-      rw [Finset.mem_toList, Finset.mem_erase]
-      exact ⟨ha_ne, List.mem_toFinset.mpr ha_mem_s⟩
-    exact ⟨a, ha_in_erase, by simp [hcmatch]⟩
+    obtain ⟨ha_erase, hm⟩ := mem_filterMap_cmatchAtom h
+    have ha_ne : a ≠ applySubst σ pat := fun heq => hnd.not_mem_erase (heq ▸ ha_erase)
+    exact List.mem_filterMap.mpr ⟨a,
+      Finset.mem_toList.mpr (Finset.mem_erase.mpr ⟨ha_ne, List.mem_toFinset.mpr (List.mem_of_mem_erase ha_erase)⟩),
+      by simp [hm]⟩
 
 /-- Forward soundness: cmatchSourceFactors results have spec-level
     counterparts in matchSourceFactors. -/
@@ -1114,37 +965,28 @@ theorem cmatchSourceFactors_toFinset_sound (σ₀ : Subst) (s : CSpace)
     (factors : List SourceFactor) (σ : Subst) (consumed : List Atom)
     (hmatch : (σ, consumed) ∈ cmatchSourceFactors σ₀ s factors) :
     (σ, consumed.toFinset) ∈ matchSourceFactors σ₀ s.toFinset factors := by
-  simp only [cmatchSourceFactors] at hmatch
-  simp only [matchSourceFactors]
   suffices h : ∀ (fs : List SourceFactor) (σ_in : Subst)
       (consumed_in : List Atom) (consumed_fs : Finset Atom)
       (σ_out : Subst) (consumed_out : List Atom),
       consumed_fs = consumed_in.toFinset →
       (σ_out, consumed_out) ∈ cmatchSourceFactors.go s fs σ_in consumed_in →
-      (σ_out, consumed_out.toFinset) ∈ matchSourceFactors.go s.toFinset fs σ_in consumed_fs by
-    exact h factors σ₀ [] ∅ σ consumed (by simp) hmatch
+      (σ_out, consumed_out.toFinset) ∈ matchSourceFactors.go s.toFinset fs σ_in consumed_fs from
+    h factors σ₀ [] ∅ σ consumed (by simp) hmatch
   intro fs
   induction fs with
   | nil =>
-    intro σ_in ci cf σ_out co hfs hmem
+    intro _ _ _ _ _ hfs hmem
     simp only [cmatchSourceFactors.go, List.mem_singleton, Prod.mk.injEq] at hmem
     obtain ⟨rfl, rfl⟩ := hmem
     simp only [matchSourceFactors.go, List.mem_singleton, Prod.mk.injEq]
     exact ⟨trivial, hfs.symm⟩
   | cons src rest ih =>
     intro σ_in ci cf σ_out co hfs hmem
-    simp only [cmatchSourceFactors.go] at hmem
-    rw [List.mem_flatMap] at hmem
+    simp only [cmatchSourceFactors.go, List.mem_flatMap] at hmem
     obtain ⟨⟨σ_mid, a⟩, hmem_found, hmem_go⟩ := hmem
-    have hspec := cmatchSourceFactor_sound σ_in s src hnd
-      σ_mid a hmem_found
-    simp only at hmem_go
-    have hcons_fs : cf ∪ {a} = (a :: ci).toFinset := by
-      simp [List.toFinset_cons, hfs]
-    simp only [matchSourceFactors.go]
-    rw [List.mem_flatMap]
-    exact ⟨(σ_mid, a), hspec,
-           ih σ_mid (a :: ci) (cf ∪ {a}) σ_out co hcons_fs hmem_go⟩
+    simp only [matchSourceFactors.go, List.mem_flatMap]
+    exact ⟨(σ_mid, a), cmatchSourceFactor_sound σ_in s src hnd σ_mid a hmem_found,
+           ih σ_mid (a :: ci) (cf ∪ {a}) σ_out co (by simp [List.toFinset_cons, hfs]) hmem_go⟩
 
 /-- Forward soundness: cmatchInputSpec results have spec-level counterparts. -/
 theorem cmatchInputSpec_toFinset_sound (σ₀ : Subst) (s : CSpace)
@@ -1153,12 +995,8 @@ theorem cmatchInputSpec_toFinset_sound (σ₀ : Subst) (s : CSpace)
     (hmatch : (σ, consumed) ∈ cmatchInputSpec σ₀ s input) :
     (σ, consumed.toFinset) ∈ matchInputSpec σ₀ s.toFinset input := by
   match input with
-  | .compat pat =>
-    simp only [cmatchInputSpec, matchInputSpec] at hmatch ⊢
-    exact cmatchPattern_toFinset_sound σ₀ s pat σ consumed hmatch
-  | .explicit factors =>
-    simp only [cmatchInputSpec, matchInputSpec] at hmatch ⊢
-    exact cmatchSourceFactors_toFinset_sound σ₀ s hnd factors σ consumed hmatch
+  | .compat pat => exact cmatchPattern_toFinset_sound σ₀ s pat σ consumed hmatch
+  | .explicit factors => exact cmatchSourceFactors_toFinset_sound σ₀ s hnd factors σ consumed hmatch
 
 /-- Forward soundness: every space returned by `cfireSourceRule` has a
     spec-level counterpart in `fireSourceRule`.
@@ -1171,8 +1009,8 @@ theorem cfireSourceRule_toFinset_sound (s : CSpace) (r : SourceExecRule) (s' : C
   simp only [cfireSourceRule, List.mem_map, List.mem_filter] at hs'
   obtain ⟨⟨σ, consumed⟩, ⟨hmatch, hguards⟩, rfl⟩ := hs'
   simp only [fireSourceRule, List.mem_map, List.mem_filter]
-  have hmatch_spec := cmatchInputSpec_toFinset_sound [] s hnd r.input σ consumed hmatch
-  exact ⟨(σ, consumed.toFinset), ⟨hmatch_spec, hguards⟩,
+  exact ⟨(σ, consumed.toFinset),
+         ⟨cmatchInputSpec_toFinset_sound [] s hnd r.input σ consumed hmatch, hguards⟩,
          (capplySinks_toFinset_safe s σ r.tmpl (hsafe σ)).symm⟩
 
 /-! ### Backward completeness: matchSourceFactor → cmatchSourceFactor -/
@@ -1186,15 +1024,13 @@ theorem cmatchSourceFactor_complete (σ : Subst) (s : CSpace) (src : SourceFacto
     (σ', a) ∈ cmatchSourceFactor σ s src := by
   match src with
   | .btm pat =>
-    simp only [cmatchSourceFactor, matchSourceFactor, matchOneInSpace] at h ⊢
-    rw [List.mem_filterMap] at h ⊢
+    simp only [cmatchSourceFactor, matchSourceFactor, matchOneInSpace, List.mem_filterMap] at h ⊢
     obtain ⟨a', ha'_mem, ha'_match⟩ := h
-    have ha'_in_s : a' ∈ s := List.mem_toFinset.mp (Finset.mem_toList.mp ha'_mem)
     simp only [Option.map_eq_some_iff] at ha'_match
     obtain ⟨σ'', hmatch, heq⟩ := ha'_match
     cases heq
     rw [← cmatchAtom_eq_matchAtom] at hmatch
-    exact ⟨a, ha'_in_s, by simp [hmatch]⟩
+    exact ⟨a, List.mem_toFinset.mp (Finset.mem_toList.mp ha'_mem), by simp [hmatch]⟩
   | .eqConstraint pat witness =>
     simp only [cmatchSourceFactor, matchSourceFactor] at h ⊢
     split at h
@@ -1207,26 +1043,17 @@ theorem cmatchSourceFactor_complete (σ : Subst) (s : CSpace) (src : SourceFacto
         rw [hm] at h; simp only [List.mem_singleton, Prod.mk.injEq] at h
         obtain ⟨rfl, rfl⟩ := h
         rw [← cmatchAtom_eq_matchAtom] at hm; simp [hm]
-      | none =>
-        rw [hm] at h; simp at h
+      | none => rw [hm] at h; simp at h
     · simp at h
   | .neqConstraint pat witness =>
-    simp only [cmatchSourceFactor, matchSourceFactor, matchOneInSpace] at h ⊢
-    rw [List.mem_filterMap] at h ⊢
+    simp only [cmatchSourceFactor, matchSourceFactor, matchOneInSpace, List.mem_filterMap] at h ⊢
     obtain ⟨a', ha'_mem, ha'_match⟩ := h
     simp only [Option.map_eq_some_iff] at ha'_match
     obtain ⟨σ'', hmatch, heq⟩ := ha'_match
     cases heq
     rw [← cmatchAtom_eq_matchAtom] at hmatch
-    -- a ∈ (s.toFinset.erase target).toList → a ∈ s.erase target
-    have ha_fs : a ∈ s.toFinset.erase (applySubst σ pat) :=
-      Finset.mem_toList.mp ha'_mem
-    rw [Finset.mem_erase] at ha_fs
-    have ha_in_s : a ∈ s := List.mem_toFinset.mp ha_fs.2
-    have ha_ne : a ≠ applySubst σ pat := ha_fs.1
-    have ha_in_erase : a ∈ s.erase (applySubst σ pat) :=
-      (List.mem_erase_of_ne ha_ne).mpr ha_in_s
-    exact ⟨a, ha_in_erase, by simp [hmatch]⟩
+    have ⟨ha_ne, ha_fs⟩ := Finset.mem_erase.mp (Finset.mem_toList.mp ha'_mem)
+    exact ⟨a, (List.mem_erase_of_ne ha_ne).mpr (List.mem_toFinset.mp ha_fs), by simp [hmatch]⟩
 
 /-- Backward completeness for source factors: every `matchSourceFactors` result
     has a computable counterpart in `cmatchSourceFactors`. -/
@@ -1236,7 +1063,6 @@ theorem cmatchSourceFactors_toFinset_complete (σ₀ : Subst) (s : CSpace)
     (hmatch : (σ, consumed_fs) ∈ matchSourceFactors σ₀ s.toFinset factors) :
     ∃ consumed : List Atom, (σ, consumed) ∈ cmatchSourceFactors σ₀ s factors ∧
       consumed.toFinset = consumed_fs := by
-  simp only [cmatchSourceFactors, matchSourceFactors] at *
   suffices h : ∀ (fs : List SourceFactor) (σ_in : Subst)
       (consumed_in : List Atom) (consumed_fs_in : Finset Atom)
       (σ_out : Subst) (consumed_fs_out : Finset Atom),
@@ -1244,31 +1070,24 @@ theorem cmatchSourceFactors_toFinset_complete (σ₀ : Subst) (s : CSpace)
       (σ_out, consumed_fs_out) ∈ matchSourceFactors.go s.toFinset fs σ_in consumed_fs_in →
       ∃ consumed_out : List Atom,
         (σ_out, consumed_out) ∈ cmatchSourceFactors.go s fs σ_in consumed_in ∧
-        consumed_out.toFinset = consumed_fs_out by
-    exact h factors σ₀ [] ∅ σ consumed_fs (by simp) hmatch
+        consumed_out.toFinset = consumed_fs_out from
+    h factors σ₀ [] ∅ σ consumed_fs (by simp) hmatch
   intro fs
   induction fs with
   | nil =>
-    intro σ_in ci cf σ_out cf_out hfs hmem
+    intro _ ci _ _ _ hfs hmem
     simp only [matchSourceFactors.go, List.mem_singleton, Prod.mk.injEq] at hmem
     obtain ⟨rfl, rfl⟩ := hmem
     exact ⟨ci, by simp [cmatchSourceFactors.go], hfs.symm⟩
   | cons src rest ih =>
     intro σ_in ci cf σ_out cf_out hfs hmem
-    simp only [matchSourceFactors.go] at hmem
-    rw [List.mem_flatMap] at hmem
+    simp only [matchSourceFactors.go, List.mem_flatMap] at hmem
     obtain ⟨⟨σ_mid, a⟩, hmatch_one, hmem_go⟩ := hmem
-    have hmatch_comp : (σ_mid, a) ∈ cmatchSourceFactor σ_in s src :=
-      cmatchSourceFactor_complete σ_in s src σ_mid a hmatch_one
-    -- Consumed correspondence for IH
-    have hcons_fs : cf ∪ {a} = (a :: ci).toFinset := by
-      simp [List.toFinset_cons, hfs]
     obtain ⟨consumed_out, hgo, hfs_out⟩ := ih σ_mid (a :: ci)
-      (cf ∪ {a}) σ_out cf_out hcons_fs hmem_go
+      (cf ∪ {a}) σ_out cf_out (by simp [List.toFinset_cons, hfs]) hmem_go
     exact ⟨consumed_out, by
-      simp only [cmatchSourceFactors.go]
-      rw [List.mem_flatMap]
-      exact ⟨(σ_mid, a), hmatch_comp, hgo⟩, hfs_out⟩
+      simp only [cmatchSourceFactors.go, List.mem_flatMap]
+      exact ⟨(σ_mid, a), cmatchSourceFactor_complete σ_in s src σ_mid a hmatch_one, hgo⟩, hfs_out⟩
 
 /-- Backward completeness for input spec: every `matchInputSpec` result
     has a computable counterpart in `cmatchInputSpec`. -/
@@ -1279,12 +1098,8 @@ theorem cmatchInputSpec_toFinset_complete (σ₀ : Subst) (s : CSpace)
     ∃ consumed : List Atom, (σ, consumed) ∈ cmatchInputSpec σ₀ s input ∧
       consumed.toFinset = consumed_fs := by
   match input with
-  | .compat pat =>
-    simp only [cmatchInputSpec, matchInputSpec] at hmatch ⊢
-    exact matchPattern_toFinset_complete σ₀ s pat σ consumed_fs hmatch
-  | .explicit factors =>
-    simp only [cmatchInputSpec, matchInputSpec] at hmatch ⊢
-    exact cmatchSourceFactors_toFinset_complete σ₀ s hnd factors σ consumed_fs hmatch
+  | .compat pat => exact matchPattern_toFinset_complete σ₀ s pat σ consumed_fs hmatch
+  | .explicit factors => exact cmatchSourceFactors_toFinset_complete σ₀ s hnd factors σ consumed_fs hmatch
 
 /-- Backward completeness for source rule firing: every spec-level
     `fireSourceRule` result has a computable counterpart in `cfireSourceRule`. -/
@@ -1295,12 +1110,11 @@ theorem fireSourceRule_toFinset_complete (s : CSpace) (r : SourceExecRule)
     ∃ s' : CSpace, s' ∈ cfireSourceRule s r ∧ s'.toFinset = s'_fs := by
   simp only [fireSourceRule, List.mem_map, List.mem_filter] at hs'
   obtain ⟨⟨σ, consumed_fs⟩, ⟨hmatch, hguards⟩, rfl⟩ := hs'
-  obtain ⟨consumed, hcmatch, _hfs⟩ :=
+  obtain ⟨consumed, hcmatch, _⟩ :=
     cmatchInputSpec_toFinset_complete [] s hnd r.input σ consumed_fs hmatch
-  refine ⟨capplySinks s σ r.tmpl, ?_, ?_⟩
-  · simp only [cfireSourceRule, List.mem_map, List.mem_filter]
-    exact ⟨(σ, consumed), ⟨hcmatch, hguards⟩, rfl⟩
-  · exact (capplySinks_toFinset_safe s σ r.tmpl (hsafe σ))
+  exact ⟨capplySinks s σ r.tmpl,
+    List.mem_map.mpr ⟨(σ, consumed), List.mem_filter.mpr ⟨hcmatch, hguards⟩, rfl⟩,
+    capplySinks_toFinset_safe s σ r.tmpl (hsafe σ)⟩
 
 end Correspondence
 

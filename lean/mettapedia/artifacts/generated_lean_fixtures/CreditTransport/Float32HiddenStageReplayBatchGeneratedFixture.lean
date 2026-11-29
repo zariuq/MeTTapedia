@@ -1,3 +1,4 @@
+import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32FixtureWords
 import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32HiddenStageReplayCertificate
 import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32AffineSiLUMessyReplayBatchGeneratedFixture
 import Mathlib.Tactic
@@ -19,26 +20,10 @@ noncomputable section
 -- source probe SHA-256: 73e07f928513b525872a3c22a830bac75bc2c0a5878162666952383625652ec0
 -- affine-SiLU batch SHA-256: 8f24fdb071be7bf364767108c36847ef2ec172eb4021d6cc5e237063a589bcdf
 
-def invocation0Row0Activation : FiniteFloat32Word where
-  word := 1052433121
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row0Error : FiniteFloat32Word where
-  word := 1036831949
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row0Sum : FiniteFloat32Word where
-  word := 1055788564
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation0Row0Center : FiniteFloat32Word where
-  word := 1055788564
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation0Row0Activation := 1052433121
+finite_float32_word invocation0Row0Error := 1036831949
+finite_float32_word invocation0Row0Sum := 1055788564
+finite_float32_word invocation0Row0Center := 1055788564
 def invocation0Row0Add : Float32AddReplay where
   left := invocation0Row0Activation
   right := invocation0Row0Error
@@ -76,26 +61,10 @@ theorem hiddenReplay0_is_accepted : hiddenReplay0.check = true := by
   · exact ⟨(Float32AddMaskReplay.check_eq_true_iff invocation0Row0AddMask).mp
         invocation0Row0AddMask_is_accepted, rfl, rfl⟩
 
-def invocation1Row0Activation : FiniteFloat32Word where
-  word := 3193117594
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation1Row0Error : FiniteFloat32Word where
-  word := 1036831949
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation1Row0Sum : FiniteFloat32Word where
-  word := 3185142375
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
-def invocation1Row0Center : FiniteFloat32Word where
-  word := 2147483648
-  word_lt_two_pow_32 := by norm_num
-  exponent_lt_255 := by norm_num [float32Exponent]
-
+finite_float32_word invocation1Row0Activation := 3193117594
+finite_float32_word invocation1Row0Error := 1036831949
+finite_float32_word invocation1Row0Sum := 3185142375
+finite_float32_word invocation1Row0Center := 2147483648
 def invocation1Row0Add : Float32AddReplay where
   left := invocation1Row0Activation
   right := invocation1Row0Error

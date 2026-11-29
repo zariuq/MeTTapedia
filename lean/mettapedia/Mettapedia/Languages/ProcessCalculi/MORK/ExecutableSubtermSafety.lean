@@ -77,7 +77,7 @@ theorem extractRawExecFact_mem_rawExecSubterms
     raw ∈ rawExecSubterms atom := by
   cases atom <;> simp [rawExecSubterms, extracted]
 
-private theorem rawExecFact_atom_eq_of_extract
+theorem rawExecFact_atom_eq_of_extract
     {atom : Atom} {raw : RawExecFact}
     (extracted : extractRawExecFact atom = some raw) :
     raw.atom = atom := by
@@ -86,6 +86,79 @@ private theorem rawExecFact_atom_eq_of_extract
   next equal =>
     injection extracted with rawEqual
     exact congrArg RawExecFact.atom rawEqual.symm
+
+/-- Decompose any hereditary raw-directive property on an expression into its root
+directive (if any) and its children's nested directives. -/
+theorem rawExecSubterms_expression_iff {P : RawExecFact → Prop} {children : List Atom} :
+    (∀ raw ∈ rawExecSubterms (.expression children), P raw) ↔
+      (∀ raw, extractRawExecFact (.expression children) = some raw → P raw) ∧
+        (∀ raw ∈ rawExecSubtermsList children, P raw) := by
+  constructor
+  · intro h
+    exact ⟨fun raw hex => h raw (by simp [rawExecSubterms, hex]),
+      fun raw hmem => h raw (by simp [rawExecSubterms, hmem])⟩
+  · rintro ⟨hroot, hbelow⟩ raw hmem
+    simp only [rawExecSubterms, List.mem_append, Option.mem_toList] at hmem
+    rcases hmem with h | h
+    · exact hroot raw h
+    · exact hbelow raw h
+
+theorem rawExecSubterms_expression_of_none {P : RawExecFact → Prop} {children : List Atom}
+    (absent : extractRawExecFact (.expression children) = none)
+    (below : ∀ raw ∈ rawExecSubtermsList children, P raw) :
+    ∀ raw ∈ rawExecSubterms (.expression children), P raw :=
+  rawExecSubterms_expression_iff.mpr
+    ⟨fun _ hex => (by rw [absent] at hex; cases hex), below⟩
+
+/-- A fixed `exec` head with a non-directive arity cannot become a directive
+after substitution, because substitution preserves expression arity. -/
+theorem extractRawExecFact_applySubst_execHead_none
+    (substitution : Subst) (tail : List Atom)
+    (absent : extractRawExecFact (.expression (.symbol "exec" :: tail)) = none) :
+    extractRawExecFact
+      (applySubst substitution (.expression (.symbol "exec" :: tail))) = none := by
+  cases tail with
+  | nil => rfl
+  | cons _ tail =>
+      cases tail with
+      | nil => rfl
+      | cons _ tail =>
+          cases tail with
+          | nil => rfl
+          | cons _ tail =>
+              cases tail with
+              | nil => simp [extractRawExecFact] at absent
+              | cons _ _ => rfl
+
+/-- Any expression without a variable head that is not already a valid
+`(exec loc in out)` shell stays non-directive after substitution. -/
+theorem extractRawExecFact_applySubst_none_of_not_varHead
+    (substitution : Subst) (children : List Atom)
+    (notVarHead : ∀ name tail, children ≠ .var name :: tail)
+    (absent : extractRawExecFact (.expression children) = none) :
+    extractRawExecFact (applySubst substitution (.expression children)) = none := by
+  cases children with
+  | nil => rfl
+  | cons head tail =>
+      cases head with
+      | var name => exact absurd rfl (notVarHead name tail)
+      | grounded _ | expression _ => rfl
+      | symbol name =>
+          by_cases h : name = "exec"
+          · subst h; exact extractRawExecFact_applySubst_execHead_none substitution tail absent
+          · simp [applySubst, applySubst.applySubstList, extractRawExecFact, h]
+
+/-- Transport any hereditary raw-directive property across `applySubst` on a
+non-directive, non-variable-headed expression directly from its children. -/
+theorem rawExecSubterms_applySubst_expression_of_none {P : RawExecFact → Prop}
+    (substitution : Subst) (children : List Atom)
+    (notVarHead : ∀ name tail, children ≠ .var name :: tail)
+    (absent : extractRawExecFact (.expression children) = none)
+    (below : ∀ raw ∈ rawExecSubtermsList (applySubst.applySubstList substitution children), P raw) :
+    ∀ raw ∈ rawExecSubterms (applySubst substitution (.expression children)), P raw :=
+  rawExecSubterms_expression_of_none
+    (extractRawExecFact_applySubst_none_of_not_varHead substitution children notVarHead absent)
+    below
 
 mutual
   /-- Nested executable inventory is transitively closed below every selected

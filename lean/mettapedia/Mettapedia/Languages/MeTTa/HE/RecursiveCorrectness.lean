@@ -719,6 +719,7 @@ variable {Context World : Type} {environment : WorldEnvironment Context World} {
 /-- Ordinary transitions read the reached world's space. Their completed
 source reconstruction retains the worlds of every saved child. -/
 private theorem core_source_back
+    {planning : Option (Completed.CallPlanner Context World)}
     {label : Context} {world childWorld finalWorld : World}
     {before after : Control Context} {flatBefore flatAfter : Control}
     {stack remaining : List Continuation} {current pending : List Result}
@@ -726,10 +727,11 @@ private theorem core_source_back
       (flatBefore,stack) (flatAfter,remaining))
     (first : UnscopedControl before flatBefore) (managed : managedContextControl before = false)
     (last : UnscopedControl after flatAfter)
-    (controlled : after.WorldSourceRel environment policy label world current childWorld)
-    (continued : WorldStackRel environment policy label childWorld remaining current pending finalWorld) :
-    ∃ initial initialWorld, before.WorldSourceRel environment policy label world initial initialWorld ∧
-      WorldStackRel environment policy label initialWorld stack initial pending finalWorld := by
+    (entry : ∀ planner, planning = some planner → SharedEntry policy flatBefore)
+    (controlled : after.WorldSourceRel environment policy label world current childWorld (planning := planning))
+    (continued : WorldStackRel environment policy label childWorld remaining current pending finalWorld (planning := planning)) :
+    ∃ initial initialWorld, before.WorldSourceRel environment policy label world initial initialWorld (planning := planning) ∧
+      WorldStackRel environment policy label initialWorld stack initial pending finalWorld (planning := planning) := by
   cases advanced with
   | delivered entered =>
       cases first
@@ -737,57 +739,72 @@ private theorem core_source_back
       cases controlled
       exact ⟨_,_,.work (.delivered entered),continued⟩
   | cast entered casted transported =>
-      cases first
-      cases last
-      cases controlled
-      exact ⟨_,_,.work (.cast entered casted transported),continued⟩
+      cases planning with
+      | some planner => cases Entry.functional (entry planner rfl) entered
+      | none =>
+          cases first
+          cases last
+          cases controlled
+          exact ⟨_,_,.work (.cast entered casted transported),continued⟩
   | atomTuple entered shaped untyped =>
-      cases first
-      cases last
-      cases controlled with
-      | work tuple =>
-          cases continued with
-          | cons called remaining =>
-              cases called with
-              | calls calls =>
-                  cases remaining with
-                  | cons published rest =>
-                      cases published with
-                      | publish priority =>
-                          exact ⟨_,_,.work (.tuple entered shaped untyped tuple calls priority),rest⟩
-  | atomFunction entered shaped selected =>
-      cases first
-      cases last
-      cases controlled with
-      | work invoked =>
-          cases continued with
-          | cons published rest =>
-              cases published with
-              | publish priority => exact ⟨_,_,.work (.function entered shaped selected invoked priority),rest⟩
-  | atomFallback entered shaped selected =>
-      cases first
-      cases last
-      cases controlled with
-      | work tuple =>
-          cases continued with
-          | cons called remaining =>
-              cases called with
-              | calls calls =>
-                  cases remaining with
-                  | cons diagnosed remaining =>
-                      cases diagnosed
+      cases planning with
+      | some planner => cases Entry.functional (entry planner rfl) entered
+      | none =>
+          cases first
+          cases last
+          cases controlled with
+          | work tuple =>
+              cases continued with
+              | cons called remaining =>
+                  cases called with
+                  | calls calls =>
                       cases remaining with
                       | cons published rest =>
                           cases published with
-                          | publish priority => exact ⟨_,_,.work (.fallback entered shaped selected tuple calls priority),rest⟩
+                          | publish priority =>
+                              exact ⟨_,_,.work (.tuple entered shaped untyped tuple calls priority),rest⟩
+  | atomFunction entered shaped selected =>
+      cases planning with
+      | some planner => cases Entry.functional (entry planner rfl) entered
+      | none =>
+          cases first
+          cases last
+          cases controlled with
+          | work invoked =>
+              cases continued with
+              | cons published rest =>
+                  cases published with
+                  | publish priority => exact ⟨_,_,.work (.function entered shaped selected invoked priority),rest⟩
+  | atomFallback entered shaped selected =>
+      cases planning with
+      | some planner => cases Entry.functional (entry planner rfl) entered
+      | none =>
+          cases first
+          cases last
+          cases controlled with
+          | work tuple =>
+              cases continued with
+              | cons called remaining =>
+                  cases called with
+                  | calls calls =>
+                      cases remaining with
+                      | cons diagnosed remaining =>
+                          cases diagnosed
+                          cases remaining with
+                          | cons published rest =>
+                              cases published with
+                              | publish priority => exact ⟨_,_,.work (.fallback entered shaped selected tuple calls priority),rest⟩
   | atomSelectionFailed entered shaped selected =>
-      cases first
-      cases last
-      cases controlled
-      cases continued with
-      | cons published rest =>
-          cases published with
-          | publish priority => exact ⟨_,_,.work (.selectionFailed entered shaped selected priority),rest⟩
+      cases planning with
+      | some planner => cases Entry.functional (entry planner rfl) entered
+      | none =>
+          cases first
+          cases last
+          cases controlled
+          cases continued with
+          | cons published rest =>
+              cases published with
+              | publish priority => exact ⟨_,_,.work (.selectionFailed entered shaped selected priority),rest⟩
   | tupleNil =>
       cases first
       cases last
@@ -1250,16 +1267,58 @@ private theorem core_source_back
 /-- Every local world transition reconstructs a source completion. A native
 reply changes the world once; nested contexts return that actual world. -/
 theorem local_source_back
+    {planning : Option (Completed.CallPlanner Context World)}
     {label : Context} {world afterWorld childWorld finalWorld : World}
     {before after : Control Context × List Continuation} {current pending : List Result}
-    (advanced : WorldLocalStep (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy
+    (advanced : WorldLocalStep (planning := planning) (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy
       world label before afterWorld after)
-    (controlled : after.1.WorldSourceRel environment policy label afterWorld current childWorld)
-    (continued : WorldStackRel environment policy label childWorld after.2 current pending finalWorld) :
-    ∃ initial initialWorld, before.1.WorldSourceRel environment policy label world initial initialWorld ∧
-      WorldStackRel environment policy label initialWorld before.2 initial pending finalWorld := by
+    (controlled : after.1.WorldSourceRel environment policy label afterWorld current childWorld (planning := planning))
+    (continued : WorldStackRel environment policy label childWorld after.2 current pending finalWorld (planning := planning)) :
+    ∃ initial initialWorld, before.1.WorldSourceRel environment policy label world initial initialWorld (planning := planning) ∧
+      WorldStackRel environment policy label initialWorld before.2 initial pending finalWorld (planning := planning) := by
   induction advanced generalizing current pending childWorld finalWorld with
-  | core first managed primitive last => exact core_source_back primitive first managed last controlled continued
+  | core first managed primitive last =>
+      exact core_source_back primitive first managed last (fun _ impossible => nomatch impossible) controlled continued
+  | plannedCore first managed entry primitive last =>
+      exact core_source_back primitive first managed last (fun _ _ => entry) controlled continued
+  | plan entered shaped selected =>
+      cases controlled with
+      | work queued =>
+          cases continued with
+          | cons published rest =>
+              cases published with
+              | publish priority => exact ⟨_,_,.work (.planned entered shaped selected queued priority),rest⟩
+  | plannedCast entered casted =>
+      cases controlled
+      exact ⟨_,_,.work (.plannedCast entered casted),continued⟩
+  | offersNil =>
+      cases controlled
+      exact ⟨_,_,.work .nil,continued⟩
+  | offersDiagnostic =>
+      cases controlled with
+      | work later =>
+          cases continued with
+          | cons prepended rest =>
+              cases prepended
+              exact ⟨_,_,.work (.diagnostic later),rest⟩
+  | offersInvoke =>
+      cases controlled with
+      | work invoked =>
+          cases continued with
+          | cons appended rest =>
+              cases appended with
+              | append later => exact ⟨_,_,.work (.invoke invoked later),rest⟩
+  | offersTuple =>
+      cases controlled with
+      | work assembled =>
+          cases continued with
+          | cons called remaining =>
+              cases called with
+              | calls evaluated =>
+                  cases remaining with
+                  | cons appended rest =>
+                      cases appended with
+                      | append later => exact ⟨_,_,.work (.tuple assembled evaluated later),rest⟩
   | context _ ih =>
       cases controlled with
       | context child inner =>
@@ -1357,10 +1416,11 @@ theorem local_source_back
           exact ⟨_,_,.work ⟨_,provided,rfl,.rejected loaded impossible restored⟩,continued⟩
 
 theorem step_source_back
+    {planning : Option (Completed.CallPlanner Context World)}
     {before after : WorldConfiguration Context World} {answers : List Result} {finalWorld : World}
-    (advanced : WorldStep (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy before after)
-    (source : after.SourceRel environment policy answers finalWorld) :
-    before.SourceRel environment policy answers finalWorld := by
+    (advanced : WorldStep (planning := planning) (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy before after)
+    (source : after.SourceRel environment policy answers finalWorld (planning := planning)) :
+    before.SourceRel environment policy answers finalWorld (planning := planning) := by
   obtain ⟨current,pending,childWorld,controlled,continued,same⟩ := source
   cases advanced with
   | internal advance =>
@@ -1373,10 +1433,11 @@ theorem step_source_back
       simpa only [List.append_assoc,List.singleton_append] using same
 
 theorem steps_source_back
+    {planning : Option (Completed.CallPlanner Context World)}
     {before after : WorldConfiguration Context World} {answers : List Result} {finalWorld : World}
-    (path : WorldSteps (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy before after)
-    (source : after.SourceRel environment policy answers finalWorld) :
-    before.SourceRel environment policy answers finalWorld := by
+    (path : WorldSteps (planning := planning) (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy before after)
+    (source : after.SourceRel environment policy answers finalWorld (planning := planning)) :
+    before.SourceRel environment policy answers finalWorld (planning := planning) := by
   revert source
   induction path using Relation.ReflTransGen.head_induction_on with
   | refl => exact fun source => source

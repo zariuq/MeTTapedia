@@ -190,7 +190,8 @@ noncomputable def vertexOSLF (v : ProbabilityVertex) :
   langOSLF (vertexLanguageDef v)
 
 /-- The Galois connection at a hypercube vertex. -/
-noncomputable def vertexGalois (v : ProbabilityVertex) :=
+theorem vertexGalois (v : ProbabilityVertex) :
+    GaloisConnection (langDiamond (vertexLanguageDef v)) (langBox (vertexLanguageDef v)) :=
   langGalois (vertexLanguageDef v)
 
 /-! ## §7: Diamond Modality Transport

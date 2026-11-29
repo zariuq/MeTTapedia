@@ -122,6 +122,9 @@ def ordinaryAtom (code : Presentation Context World) (task : Task) (world : Worl
 def nativeExtras (request : NativeRequest) : List Expr :=
   [atom request.name.erase, atom request.operation.erase, atom request.argument.erase, atom (frameData request.frame)]
 
+def requestArguments (code : Presentation Context World) (request : NativeRequest) (world : World)
+    (scope : Context) : List Expr := atom (code.context scope) :: atom (code.world world) :: nativeExtras request
+
 def requestFields (code : Presentation Context World) (request : NativeRequest)
     (world : World) (scope : Context) (stack : List Continuation)
     (parents : List (Parent Context)) (emitted : List Result) : List Expr :=
@@ -166,12 +169,14 @@ theorem asks_native (c : Condition Nat Tm) (member : c ∈ rule.conditions) : c.
   obtain rfl : c = ask := List.mem_singleton.mp member
   rfl
 
-/-- The actual rule has exactly the primitive host's alternatives from a
-represented request, even when the host changes the shared world. -/
-theorem native_rewrite_iff (code : Presentation Context World) (services : WorldServices Context World)
+/-- Only the relation at this request's arguments matters to the rule. In particular a
+finite provider need not answer any other request at this port. -/
+theorem native_rewrite_at (code : Presentation Context World) (services : WorldServices Context World) (rel : Relations)
     (request : NativeRequest) (world : World) (scope : Context) (stack : List Continuation)
-    (parents : List (Parent Context)) (emitted : List Result) (after : Multiset Expr) :
-    RelationStep (operations code services) rule {requestAtom code request world scope stack parents emitted} after ↔
+    (parents : List (Parent Context)) (emitted : List Result) (after : Multiset Expr)
+    (atInput : ∀ reply, rel 0 (requestArguments code request world scope) reply ↔
+      operations code services 0 (requestArguments code request world scope) reply) :
+    RelationStep rel rule {requestAtom code request world scope stack parents emitted} after ↔
       ∃ answers updated, services.nativeCall scope world request.name.erase request.operation.erase
         request.argument.erase request.frame answers updated ∧
         after = {returnAtom code updated scope answers stack parents emitted} := by
@@ -186,11 +191,13 @@ theorem native_rewrite_iff (code : Presentation Context World) (services : World
     simp only [requestFields, workFields, commonFields, nativeExtras, List.cons_append, List.nil_append,
       List.map_cons, List.map_nil, List.cons.injEq, and_true] at actualFields
     rcases actualFields with ⟨e0, e1, e2, e3, e4, _, e6, e7, e8, e9⟩
-    have chosen := conditions ask List.mem_cons_self
-    simp only [ask, List.map_cons, List.map_nil, instance_var, inst_appTerm, e1, e0, e6, e7, e8, e9] at chosen
+    have chosen : operations code services 0 (requestArguments code request world scope)
+        (.app (values 10) (values 11)) := (atInput _).mp (by
+      simpa only [requestArguments, nativeExtras, ask, List.map_cons, List.map_nil,
+        instance_var, inst_appTerm, e1, e0, e6, e7, e8, e9] using conditions ask List.mem_cons_self)
     obtain ⟨_, foundScope, foundWorld, name, operation, argument, frame, answers, updated, inputs, fired, pair⟩ :=
       chosen
-    simp only [List.cons.injEq, and_true, atom_injective.eq_iff, code.context_injective.eq_iff,
+    simp only [requestArguments, nativeExtras, List.cons.injEq, and_true, atom_injective.eq_iff, code.context_injective.eq_iff,
       code.world_injective.eq_iff, frameData_injective.eq_iff] at inputs
     obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := inputs
     have replies := Expr.app.inj pair
@@ -207,11 +214,25 @@ theorem native_rewrite_iff (code : Presentation Context World) (services : World
         workFields, commonFields, nativeExtras]
     · intro condition member
       obtain rfl : condition = ask := List.mem_singleton.mp member
-      refine ⟨rfl, scope, world, request.name.erase, request.operation.erase, request.argument.erase,
-        request.frame, answers, updated, ?_, fired, ?_⟩
-      all_goals simp [ask, instance_var, values, all, requestFields, workFields, commonFields, nativeExtras]
+      have authorized : operations code services 0 (requestArguments code request world scope)
+          (.app (atom (code.world updated)) (answerField answers)) :=
+        ⟨rfl, scope, world, request.name.erase, request.operation.erase, request.argument.erase,
+          request.frame, answers, updated, rfl, fired, rfl⟩
+      simpa [ask, instance_var, values, all, requestFields, requestArguments, workFields, commonFields,
+        nativeExtras] using (atInput _).mpr authorized
     · simp [made, instantiate_packet, instance_var, values, all, returnAtom, requestFields,
         workFields, commonFields, nativeExtras]
+
+/-- The actual rule has exactly the primitive host's alternatives from a represented request,
+even when the host changes the shared world. -/
+theorem native_rewrite_iff (code : Presentation Context World) (services : WorldServices Context World)
+    (request : NativeRequest) (world : World) (scope : Context) (stack : List Continuation)
+    (parents : List (Parent Context)) (emitted : List Result) (after : Multiset Expr) :
+    RelationStep (operations code services) rule {requestAtom code request world scope stack parents emitted} after ↔
+      ∃ answers updated, services.nativeCall scope world request.name.erase request.operation.erase
+        request.argument.erase request.frame answers updated ∧
+        after = {returnAtom code updated scope answers stack parents emitted} :=
+  native_rewrite_at code services (operations code services) request world scope stack parents emitted after (fun _ => Iff.rfl)
 
 theorem rule_restricted : rule.RangeRestrictedWith := by
   unfold rule

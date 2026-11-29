@@ -1381,6 +1381,32 @@ noncomputable def
       (fun data : V13RealLinearNoTargetTwoBudgetPairSumWitnessSigma i₀ rows =>
         data.2.2.val.val) h
 
+/-- A common scale distributes over a partition's sum. Each counted
+fibre keeps its own weight and its multiplicity. -/
+private theorem sum_mul_le_mul_sum_of_count_bounds
+    {α : Type*} [Fintype α] (hits fibres : α → Nat) (denominator cap : Nat)
+    (bounded : ∀ a, hits a * denominator ≤ cap * fibres a) :
+    (∑ a, hits a) * denominator ≤ cap * (∑ a, fibres a) := by
+  rw [Finset.sum_mul, Finset.mul_sum]
+  exact Finset.sum_le_sum fun a _ => bounded a
+
+/-- Dependent pairs count actual witnesses in each index fibre. -/
+private theorem card_sigma_mul_le_of_fibre_bound
+    {α : Type*} [Fintype α] (fibre : α → Type*) [∀ a, Fintype (fibre a)]
+    (denominator cap : Nat) (bounded : ∀ a, Fintype.card (fibre a) * denominator ≤ cap) :
+    Fintype.card ((a : α) × fibre a) * denominator ≤ Fintype.card α * cap := by
+  classical
+  rw [Fintype.card_sigma]
+  have bound :=
+    sum_mul_le_mul_sum_of_count_bounds (fun a => Fintype.card (fibre a))
+      (fun _ => 1) denominator cap (by simpa using bounded)
+  simpa [Nat.mul_comm cap] using bound
+
+private theorem card_subtype_support_le
+    {α : Type*} [Fintype α] (admitted : Finset α → Prop) [DecidablePred admitted] :
+    Fintype.card {s : Finset α // admitted s} ≤ 2 ^ Fintype.card α :=
+  (Fintype.card_subtype_le admitted).trans_eq Fintype.card_finset
+
 theorem
     v13RealLinearNoTargetTwoBudgetPairSumWitnessSigma_card_mul_two_pow_le
     {m : Nat} (i₀ : Fin m) (rows : V13RealLinearBudgetedRowset m 2) :
@@ -1433,71 +1459,15 @@ theorem
         intro A
         exact hneq A.property
       simp [hzero]
-  have hinner :
-      ∀ row₀ : Row,
-        Fintype.card
-            (Σ row₁ : Row,
-              {A : V13RealLinearNoTargetFixedPairSumTargetMapSet
-                  i₀ row₀.val row₁.val // row₀ ≠ row₁}) *
-          M ≤ R * (4 * N) := by
-    intro row₀
-    rw [Fintype.card_sigma]
-    rw [Finset.sum_mul]
-    calc
-      (∑ row₁ : Row,
-          Fintype.card
-              {A : V13RealLinearNoTargetFixedPairSumTargetMapSet
-                  i₀ row₀.val row₁.val // row₀ ≠ row₁} *
-            M) ≤
-          ∑ _row₁ : Row, 4 * N := by
-            apply Finset.sum_le_sum
-            intro row₁ _hrow₁
-            exact hterm row₀ row₁
-      _ = R * (4 * N) := by
-        rw [Finset.sum_const]
-        simp [R]
-  change
-    Fintype.card
-        (Σ row₀ : Row,
-          Σ row₁ : Row,
-            {A : V13RealLinearNoTargetFixedPairSumTargetMapSet
-                i₀ row₀.val row₁.val // row₀ ≠ row₁}) *
-      M ≤ 16 * N
-  let W :=
-    Σ row₀ : Row,
-      Σ row₁ : Row,
-        {A : V13RealLinearNoTargetFixedPairSumTargetMapSet
-            i₀ row₀.val row₁.val // row₀ ≠ row₁}
-  change Fintype.card W * M ≤ 16 * N
-  have hcardW :
-      Fintype.card W =
-        ∑ row₀ : Row,
-          Fintype.card
-            (Σ row₁ : Row,
-              {A : V13RealLinearNoTargetFixedPairSumTargetMapSet
-                  i₀ row₀.val row₁.val // row₀ ≠ row₁}) := by
-    dsimp [W]
-    exact Fintype.card_sigma
-  rw [hcardW]
-  rw [Finset.sum_mul]
+  let fibre := fun row₀ row₁ : Row =>
+    {A : V13RealLinearNoTargetFixedPairSumTargetMapSet i₀ row₀.val row₁.val // row₀ ≠ row₁}
   calc
-    (∑ row₀ : Row,
-        Fintype.card
-            (Σ row₁ : Row,
-              {A : V13RealLinearNoTargetFixedPairSumTargetMapSet
-                  i₀ row₀.val row₁.val // row₀ ≠ row₁}) *
-          M) ≤
-        ∑ _row₀ : Row, R * (4 * N) := by
-          apply Finset.sum_le_sum
-          intro row₀ _hrow₀
-          exact hinner row₀
-    _ = R * (R * (4 * N)) := by
-      rw [Finset.sum_const]
-      simp [R]
-    _ = (R * R) * (4 * N) := by ring
-    _ ≤ 4 * (4 * N) := by
-      exact Nat.mul_le_mul_right (4 * N)
-        (Nat.mul_le_mul hRle hRle)
+    Fintype.card (V13RealLinearNoTargetTwoBudgetPairSumWitnessSigma i₀ rows) * M ≤
+        R * (R * (4 * N)) :=
+      card_sigma_mul_le_of_fibre_bound
+        (fun row₀ => (row₁ : Row) × fibre row₀ row₁) M (R * (4 * N))
+        (fun row₀ => card_sigma_mul_le_of_fibre_bound (fibre row₀) M (4 * N) (hterm row₀))
+    _ ≤ 2 * (2 * (4 * N)) := Nat.mul_le_mul hRle (Nat.mul_le_mul_right _ hRle)
     _ = 16 * N := by ring
 
 theorem
@@ -2032,124 +2002,26 @@ theorem
     4 * 2 ^ rows.card *
       Fintype.card (V13RealLinearNoTargetRowsMap m i₀) := by
   classical
-  let N := Fintype.card (V13RealLinearNoTargetRowsMap m i₀)
-  let M := 2 ^ m
-  have hSupportLe :
-      Fintype.card
-          {support : Finset {r : Fin m // r ∈ rows} //
-            0 < support.card} ≤
-        2 ^ rows.card := by
-    calc
-      Fintype.card
-          {support : Finset {r : Fin m // r ∈ rows} //
-            0 < support.card} ≤
-          Fintype.card (Finset {r : Fin m // r ∈ rows}) := by
-        exact Fintype.card_subtype_le
-          (fun support : Finset {r : Fin m // r ∈ rows} =>
-            0 < support.card)
-      _ = 2 ^ Fintype.card {r : Fin m // r ∈ rows} :=
-        Fintype.card_finset
-      _ = 2 ^ rows.card := by simp
-  have hterm :
-      ∀ support :
-          {support : Finset {r : Fin m // r ∈ rows} //
-            0 < support.card},
-        Fintype.card
-            (V13RealLinearNoTargetFixedSupportSumTargetMapSet i₀
-              (v13RealLinearFreshFullSupport rows row support.val)) *
-          M ≤ 4 * N := by
-    intro support
-    have htwo :
-        2 ≤ (v13RealLinearFreshFullSupport rows row support.val).card := by
-      rw [v13RealLinearFreshFullSupport_card hrow support.val]
-      omega
-    simpa [M, N] using
-      v13RealLinearNoTargetFixedSupportSumTargetMapSet_card_mul_two_pow_le_noTarget
-        i₀ (v13RealLinearFreshFullSupport rows row support.val) htwo
-  change
-    Fintype.card
-        ((support :
-            {support : Finset {r : Fin m // r ∈ rows} //
-              0 < support.card}) ×
-          V13RealLinearNoTargetFixedSupportSumTargetMapSet i₀
-            (v13RealLinearFreshFullSupport rows row support.val)) *
-      M ≤ 4 * 2 ^ rows.card * N
-  have hcardSigma :
-      Fintype.card
-          ((support :
-              {support : Finset {r : Fin m // r ∈ rows} //
-                0 < support.card}) ×
-            V13RealLinearNoTargetFixedSupportSumTargetMapSet i₀
-              (v13RealLinearFreshFullSupport rows row support.val)) =
-        ∑ support :
-            {support : Finset {r : Fin m // r ∈ rows} //
-              0 < support.card},
-          Fintype.card
-            (V13RealLinearNoTargetFixedSupportSumTargetMapSet i₀
-              (v13RealLinearFreshFullSupport rows row support.val)) := by
-    let sigmaFinset :
-        Finset
-          ((support :
-              {support : Finset {r : Fin m // r ∈ rows} //
-                0 < support.card}) ×
-            V13RealLinearNoTargetFixedSupportSumTargetMapSet i₀
-              (v13RealLinearFreshFullSupport rows row support.val)) :=
-      Finset.univ.sigma
-        (fun support :
-            {support : Finset {r : Fin m // r ∈ rows} //
-              0 < support.card} =>
-          (Finset.univ :
-            Finset
-              (V13RealLinearNoTargetFixedSupportSumTargetMapSet i₀
-                (v13RealLinearFreshFullSupport rows row support.val))))
-    have hcard :
-        Fintype.card
-            ((support :
-                {support : Finset {r : Fin m // r ∈ rows} //
-                  0 < support.card}) ×
-              V13RealLinearNoTargetFixedSupportSumTargetMapSet i₀
-                (v13RealLinearFreshFullSupport rows row support.val)) =
-          sigmaFinset.card := by
-      have hsigUniv : sigmaFinset = Finset.univ := by
-        dsimp only [sigmaFinset]
-        exact Finset.univ_sigma_univ
-      rw [← Finset.card_univ, ← hsigUniv]
-    have hsigma :
-        sigmaFinset.card =
-          ∑ support :
-              {support : Finset {r : Fin m // r ∈ rows} //
-                0 < support.card},
-            Fintype.card
-              (V13RealLinearNoTargetFixedSupportSumTargetMapSet i₀
-                (v13RealLinearFreshFullSupport rows row support.val)) := by
-      simp [sigmaFinset]
-    exact hcard.trans hsigma
-  rw [hcardSigma]
-  rw [Finset.sum_mul]
+  let Row := {r : Fin m // r ∈ rows}
+  let Support := {s : Finset Row // 0 < s.card}
+  let fibre := fun s : Support =>
+    V13RealLinearNoTargetFixedSupportSumTargetMapSet i₀
+      (v13RealLinearFreshFullSupport rows row s.val)
+  let maps := Fintype.card (V13RealLinearNoTargetRowsMap m i₀)
+  have supportBound : Fintype.card Support ≤ 2 ^ rows.card := by
+    simpa [Support, Row] using (card_subtype_support_le fun s : Finset Row => 0 < s.card)
   calc
-    (∑ support :
-        {support : Finset {r : Fin m // r ∈ rows} //
-          0 < support.card},
-        Fintype.card
-            (V13RealLinearNoTargetFixedSupportSumTargetMapSet i₀
-              (v13RealLinearFreshFullSupport rows row support.val)) *
-          M) ≤
-        ∑ _support :
-            {support : Finset {r : Fin m // r ∈ rows} //
-              0 < support.card}, 4 * N := by
-          apply Finset.sum_le_sum
-          intro support _hsupport
-          exact hterm support
-    _ =
-        Fintype.card
-          {support : Finset {r : Fin m // r ∈ rows} //
-            0 < support.card} *
-          (4 * N) := by
-      rw [Finset.sum_const]
-      simp
-    _ ≤ 2 ^ rows.card * (4 * N) := by
-      exact Nat.mul_le_mul_right (4 * N) hSupportLe
-    _ = 4 * 2 ^ rows.card * N := by ring
+    Fintype.card (V13RealLinearNoTargetFreshRowCosetHitSupportSigma i₀ rows row) * 2 ^ m ≤
+        Fintype.card Support * (4 * maps) := by
+      apply card_sigma_mul_le_of_fibre_bound fibre
+      intro s
+      exact v13RealLinearNoTargetFixedSupportSumTargetMapSet_card_mul_two_pow_le_noTarget
+        i₀ (v13RealLinearFreshFullSupport rows row s.val) (by
+          rw [v13RealLinearFreshFullSupport_card hrow s.val]
+          have nonempty := s.property
+          omega)
+    _ ≤ 2 ^ rows.card * (4 * maps) := Nat.mul_le_mul_right _ supportBound
+    _ = 4 * 2 ^ rows.card * maps := by ring
 
 theorem
     v13RealLinearNoTargetFreshRowCosetHitMapSet_card_mul_two_pow_le
@@ -2226,122 +2098,23 @@ theorem
       2 ^ m ≤
   4 * 2 ^ j * Fintype.card (V13RealLinearNoTargetRowsMap m i₀) := by
   classical
-  let N := Fintype.card (V13RealLinearNoTargetRowsMap m i₀)
-  let M := 2 ^ m
-  have hRowLe : Fintype.card {row : Fin m // row ∈ rows.1} ≤ j := by
-    simpa using rows.2
-  have hSupportLe :
-      Fintype.card
-          {support : Finset {row : Fin m // row ∈ rows.1} //
-            2 ≤ support.card} ≤
-        2 ^ j := by
+  let Row := {r : Fin m // r ∈ rows.1}
+  let Support := {s : Finset Row // 2 ≤ s.card}
+  let fibre := fun s : Support => V13RealLinearNoTargetFixedSupportSumTargetMapSet i₀ s.val
+  let maps := Fintype.card (V13RealLinearNoTargetRowsMap m i₀)
+  have supportBound : Fintype.card Support ≤ 2 ^ j := by
     calc
-      Fintype.card
-          {support : Finset {row : Fin m // row ∈ rows.1} //
-            2 ≤ support.card} ≤
-          Fintype.card (Finset {row : Fin m // row ∈ rows.1}) := by
-        exact Fintype.card_subtype_le
-          (fun support :
-            Finset {row : Fin m // row ∈ rows.1} =>
-              2 ≤ support.card)
-      _ = 2 ^ Fintype.card {row : Fin m // row ∈ rows.1} :=
-        Fintype.card_finset
-      _ ≤ 2 ^ j := by
-        exact Nat.pow_le_pow_right (by norm_num : 0 < 2) hRowLe
-  have hterm :
-      ∀ support :
-          {support : Finset {row : Fin m // row ∈ rows.1} //
-            2 ≤ support.card},
-        Fintype.card
-            (V13RealLinearNoTargetFixedSupportSumTargetMapSet
-              i₀ support.val) *
-          M ≤ 4 * N := by
-    intro support
-    simpa [M, N] using
-      v13RealLinearNoTargetFixedSupportSumTargetMapSet_card_mul_two_pow_le_noTarget
-        i₀ support.val support.property
-  change
-    Fintype.card
-        ((support :
-            {support : Finset {row : Fin m // row ∈ rows.1} //
-              2 ≤ support.card}) ×
-          V13RealLinearNoTargetFixedSupportSumTargetMapSet i₀ support.val) *
-      M ≤ 4 * 2 ^ j * N
-  have hcardSigma :
-      Fintype.card
-          ((support :
-              {support : Finset {row : Fin m // row ∈ rows.1} //
-                2 ≤ support.card}) ×
-            V13RealLinearNoTargetFixedSupportSumTargetMapSet i₀ support.val) =
-        ∑ support :
-            {support : Finset {row : Fin m // row ∈ rows.1} //
-              2 ≤ support.card},
-          Fintype.card
-            (V13RealLinearNoTargetFixedSupportSumTargetMapSet
-              i₀ support.val) := by
-    let sigmaFinset :
-        Finset
-          ((support :
-              {support : Finset {row : Fin m // row ∈ rows.1} //
-                2 ≤ support.card}) ×
-            V13RealLinearNoTargetFixedSupportSumTargetMapSet
-              i₀ support.val) :=
-      Finset.univ.sigma
-        (fun support :
-            {support : Finset {row : Fin m // row ∈ rows.1} //
-              2 ≤ support.card} =>
-          (Finset.univ :
-            Finset
-              (V13RealLinearNoTargetFixedSupportSumTargetMapSet
-                i₀ support.val)))
-    have hcard :
-        Fintype.card
-            ((support :
-                {support : Finset {row : Fin m // row ∈ rows.1} //
-                  2 ≤ support.card}) ×
-              V13RealLinearNoTargetFixedSupportSumTargetMapSet
-                i₀ support.val) =
-          sigmaFinset.card := by
-      have hsigUniv : sigmaFinset = Finset.univ := by
-        dsimp only [sigmaFinset]
-        exact Finset.univ_sigma_univ
-      rw [← Finset.card_univ, ← hsigUniv]
-    have hsigma :
-        sigmaFinset.card =
-          ∑ support :
-              {support : Finset {row : Fin m // row ∈ rows.1} //
-                2 ≤ support.card},
-            Fintype.card
-              (V13RealLinearNoTargetFixedSupportSumTargetMapSet
-                i₀ support.val) := by
-      simp [sigmaFinset]
-    exact hcard.trans hsigma
-  rw [hcardSigma]
-  rw [Finset.sum_mul]
+      Fintype.card Support ≤ 2 ^ rows.1.card := by
+        simpa [Support, Row] using (card_subtype_support_le fun s : Finset Row => 2 ≤ s.card)
+      _ ≤ 2 ^ j := Nat.pow_le_pow_right (by decide : 0 < 2) rows.2
   calc
-    (∑ support :
-        {support : Finset {row : Fin m // row ∈ rows.1} //
-          2 ≤ support.card},
-        Fintype.card
-            (V13RealLinearNoTargetFixedSupportSumTargetMapSet
-              i₀ support.val) *
-          M) ≤
-        ∑ _support :
-            {support : Finset {row : Fin m // row ∈ rows.1} //
-              2 ≤ support.card}, 4 * N := by
-          apply Finset.sum_le_sum
-          intro support _hsupport
-          exact hterm support
-    _ =
-        Fintype.card
-          {support : Finset {row : Fin m // row ∈ rows.1} //
-            2 ≤ support.card} *
-          (4 * N) := by
-      rw [Finset.sum_const]
-      simp
-    _ ≤ 2 ^ j * (4 * N) := by
-      exact Nat.mul_le_mul_right (4 * N) hSupportLe
-    _ = 4 * 2 ^ j * N := by ring
+    Fintype.card (V13RealLinearNoTargetSupportSumWitnessSigma i₀ rows) * 2 ^ m ≤
+        Fintype.card Support * (4 * maps) :=
+      card_sigma_mul_le_of_fibre_bound fibre (2 ^ m) (4 * maps) fun s =>
+        v13RealLinearNoTargetFixedSupportSumTargetMapSet_card_mul_two_pow_le_noTarget
+          i₀ s.val s.property
+    _ ≤ 2 ^ j * (4 * maps) := Nat.mul_le_mul_right _ supportBound
+    _ = 4 * 2 ^ j * maps := by ring
 
 theorem
     V13RealLinearNoTargetBudgetedRowsetGenerationCountingBound_allBudget
@@ -4318,6 +4091,37 @@ theorem v13RealLinearRowView_eq_of_A_eq_rhs_eq
   subst A₁
   exact Prod.ext (by funext probe; rfl) hrhs
 
+/-- For a fixed sequential observer, the transcript on the rows already read
+determines the whole ordered prefix, including repeated reads. -/
+private theorem sequentialPrefixVector_eq_iff_rowsTranscript_eq
+    {m q : Nat} (observer : V13RealLinearSequentialRowObserver m q)
+    (left right : V13RealLinearPublic m) (n : Nat) :
+    v13RealLinearSequentialPrefixTranscriptVectorOf observer left n =
+      v13RealLinearSequentialPrefixTranscriptVectorOf observer right n ↔
+    v13RealLinearRowsTranscript
+        (v13RealLinearSequentialPrefixTranscriptVectorRows
+          (v13RealLinearSequentialPrefixTranscriptVectorOf observer left n)) left =
+      v13RealLinearRowsTranscript
+        (v13RealLinearSequentialPrefixTranscriptVectorRows
+          (v13RealLinearSequentialPrefixTranscriptVectorOf observer left n)) right := by
+  rw [v13RealLinearSequentialPrefixTranscriptVectorOf_rows]
+  constructor
+  · intro equal
+    apply v13RealLinearRowsTranscript_eq_of_sequentialPrefixTranscript_eq
+    simpa only [v13RealLinearSequentialPrefixTranscriptVectorOf_toList] using
+      congrArg v13RealLinearSequentialPrefixTranscriptVectorToList equal
+  · intro same
+    have trace :
+        v13RealLinearSequentialRowPrefixTranscriptOf observer right n =
+          v13RealLinearSequentialRowPrefixTranscriptOf observer left n :=
+      v13RealLinearSequentialRowRunAux_eq_of_final_rowsTranscript_eq observer left right n [] same
+    apply List.ofFn_inj.mp
+    change v13RealLinearSequentialPrefixTranscriptVectorToList
+        (v13RealLinearSequentialPrefixTranscriptVectorOf observer left n) =
+      v13RealLinearSequentialPrefixTranscriptVectorToList
+        (v13RealLinearSequentialPrefixTranscriptVectorOf observer right n)
+    simpa only [v13RealLinearSequentialPrefixTranscriptVectorOf_toList] using trace.symm
+
 theorem
     v13RealLinearSequentialPrefixTranscriptVectorOf_eq_of_A_eq_rhs
     {m q : Nat} (observer : V13RealLinearSequentialRowObserver m q)
@@ -4334,95 +4138,30 @@ theorem
       v13RealLinearSequentialPrefixTranscriptVectorOf observer public₁ n := by
   induction n with
   | zero =>
-      funext k
-      exact Fin.elim0 k
+    funext k
+    exact Fin.elim0 k
   | succ n ih =>
-      have hrhsPrev :
-          v13RealLinearSequentialPrefixTranscriptVectorRhs
-              (v13RealLinearSequentialPrefixTranscriptVectorOf observer
-                public₀ n) =
-            v13RealLinearSequentialPrefixTranscriptVectorRhs
-              (v13RealLinearSequentialPrefixTranscriptVectorOf observer
-                public₁ n) := by
-        funext k
-        have h := congrFun hrhs k.castSucc
-        simpa [v13RealLinearSequentialPrefixTranscriptVectorRhs,
-          v13RealLinearSequentialPrefixTranscriptVectorOf_castSucc]
-          using h
-      have hpref := ih hrhsPrev
-      have hprefixList :
-          v13RealLinearSequentialRowPrefixTranscriptOf
-              observer public₀ n =
-            v13RealLinearSequentialRowPrefixTranscriptOf
-              observer public₁ n := by
-        have hlist :=
-          congrArg v13RealLinearSequentialPrefixTranscriptVectorToList hpref
-        simpa [v13RealLinearSequentialPrefixTranscriptVectorOf_toList]
-          using hlist
+    have priorRhs :
+        v13RealLinearSequentialPrefixTranscriptVectorRhs
+          (v13RealLinearSequentialPrefixTranscriptVectorOf observer public₀ n) =
+        v13RealLinearSequentialPrefixTranscriptVectorRhs
+          (v13RealLinearSequentialPrefixTranscriptVectorOf observer public₁ n) := by
       funext k
-      by_cases hk : (k : Nat) < n
-      · let k' : Fin n := ⟨k.1, hk⟩
-        have hkEq : k = k'.castSucc := by
-          apply Fin.ext
-          rfl
-        calc
-          v13RealLinearSequentialPrefixTranscriptVectorOf observer public₀
-              (n + 1) k =
-            v13RealLinearSequentialPrefixTranscriptVectorOf observer public₀
-              (n + 1) k'.castSucc := by rw [hkEq]
-          _ =
-            v13RealLinearSequentialPrefixTranscriptVectorOf observer public₀
-              n k' :=
-            v13RealLinearSequentialPrefixTranscriptVectorOf_castSucc
-              observer public₀ n k'
-          _ =
-            v13RealLinearSequentialPrefixTranscriptVectorOf observer public₁
-              n k' := by rw [hpref]
-          _ =
-            v13RealLinearSequentialPrefixTranscriptVectorOf observer public₁
-              (n + 1) k'.castSucc :=
-            (v13RealLinearSequentialPrefixTranscriptVectorOf_castSucc
-              observer public₁ n k').symm
-          _ =
-            v13RealLinearSequentialPrefixTranscriptVectorOf observer public₁
-              (n + 1) k := by rw [hkEq]
-      · have hkLast : k = ⟨n, Nat.lt_succ_self n⟩ := by
-          apply Fin.ext
-          exact
-            le_antisymm
-              (Nat.le_of_lt_succ k.2)
-              (Nat.le_of_not_gt hk)
-        subst k
-        have hchoose :
-            observer.chooseRow
-                (v13RealLinearSequentialRowPrefixTranscriptOf
-                  observer public₀ n) =
-              observer.chooseRow
-                (v13RealLinearSequentialRowPrefixTranscriptOf
-                  observer public₁ n) := by
-          rw [hprefixList]
-        have hrhsLast :
-            (v13RealLinearRowView
-                (observer.chooseRow
-                  (v13RealLinearSequentialRowPrefixTranscriptOf
-                    observer public₀ n))
-                public₀).2 =
-              (v13RealLinearRowView
-                (observer.chooseRow
-                  (v13RealLinearSequentialRowPrefixTranscriptOf
-                    observer public₀ n))
-                public₁).2 := by
-          have h := congrFun hrhs ⟨n, Nat.lt_succ_self n⟩
-          simpa [v13RealLinearSequentialPrefixTranscriptVectorRhs,
-            v13RealLinearSequentialPrefixTranscriptVectorOf_last,
-            hprefixList] using h
-        rw [v13RealLinearSequentialPrefixTranscriptVectorOf_last,
-          v13RealLinearSequentialPrefixTranscriptVectorOf_last]
-        apply Prod.ext
-        · exact hchoose
-        · simpa [hchoose] using
-            v13RealLinearRowView_eq_of_A_eq_rhs_eq
-              hA hrhsLast
+      simpa only [v13RealLinearSequentialPrefixTranscriptVectorRhs,
+        v13RealLinearSequentialPrefixTranscriptVectorOf_castSucc] using congrFun hrhs k.castSucc
+    have prior := ih priorRhs
+    have trace :
+        v13RealLinearSequentialRowPrefixTranscriptOf observer public₀ n =
+          v13RealLinearSequentialRowPrefixTranscriptOf observer public₁ n := by
+      simpa only [v13RealLinearSequentialPrefixTranscriptVectorOf_toList] using
+        congrArg v13RealLinearSequentialPrefixTranscriptVectorToList prior
+    funext k
+    refine Fin.lastCases ?_ (fun j => ?_) k
+    · have rhs := congrFun hrhs (Fin.last n)
+      simp only [v13RealLinearSequentialPrefixTranscriptVectorRhs, Fin.last,
+        v13RealLinearSequentialPrefixTranscriptVectorOf_last, trace] at rhs ⊢
+      exact Prod.ext rfl (v13RealLinearRowView_eq_of_A_eq_rhs_eq hA rhs)
+    · simpa only [v13RealLinearSequentialPrefixTranscriptVectorOf_castSucc] using congrFun prior j
 
 noncomputable def
     v13RealLinearNoTargetSequentialTraceFirstCosetHitActiveFixedMapTranscriptCylinder_witness
@@ -4688,41 +4427,27 @@ theorem
     simpa [
       v13RealLinearNoTargetSequentialTraceFirstCosetHitActiveFixedMapTranscriptCylinder_generatedPrefix_lastRow_eq]
       using hlast
-  have hprefixList :
-      v13RealLinearSequentialRowPrefixTranscriptOf
-          observer public₀ (t : Nat) =
-        v13RealLinearSequentialRowPrefixTranscriptOf
-          observer public₁ (t : Nat) := by
-    have hlist :=
-      congrArg v13RealLinearSequentialPrefixTranscriptVectorToList hinitVec
-    simpa [
+  have hprefix :
+      v13RealLinearSequentialPrefixTranscriptVectorOf observer public₀ (t : Nat) =
+        v13RealLinearSequentialPrefixTranscriptVectorOf observer public₁ (t : Nat) := by
+    simpa only [
       v13RealLinearNoTargetSequentialTraceFirstCosetHitActiveFixedMapTranscriptCylinder_generatedPrefix,
-      witness₀, witness₁, public₀, public₁,
-      v13RealLinearSequentialPrefixTranscriptVectorOf_init,
-      v13RealLinearSequentialPrefixTranscriptVectorOf_toList]
-      using hlist
-  have hprefixRows₀ :
-      v13RealLinearSequentialRowTranscriptRows
-          (v13RealLinearSequentialRowPrefixTranscriptOf
-            observer public₀ (t : Nat)) =
-        activeIdx₀.1.rows := by
-    have hinitRows :=
-      v13RealLinearNoTargetSequentialTraceFirstCosetHitActiveFixedMapTranscriptCylinder_generatedPrefix_init_rows_eq
-        i₀ observer t activeIdx₀
-    simpa [
+      v13RealLinearSequentialPrefixTranscriptVectorOf_init] using hinitVec
+  have equalRows :
+      v13RealLinearSequentialPrefixTranscriptVectorRows
+        (v13RealLinearSequentialPrefixTranscriptVectorOf observer public₀ (t : Nat)) =
+      activeIdx₀.1.rows := by
+    simpa only [
       v13RealLinearNoTargetSequentialTraceFirstCosetHitActiveFixedMapTranscriptCylinder_generatedPrefix,
-      witness₀, public₀,
-      v13RealLinearSequentialPrefixTranscriptVectorOf_init,
-      v13RealLinearSequentialPrefixTranscriptVectorOf_rows]
-      using hinitRows
+      v13RealLinearSequentialPrefixTranscriptVectorOf_init] using
+        v13RealLinearNoTargetSequentialTraceFirstCosetHitActiveFixedMapTranscriptCylinder_generatedPrefix_init_rows_eq
+          i₀ observer t activeIdx₀
   have hrowsTranscript :
       v13RealLinearRowsTranscript activeIdx₀.1.rows public₀ =
         v13RealLinearRowsTranscript activeIdx₀.1.rows public₁ := by
-    have hprefixTranscript :=
-      v13RealLinearRowsTranscript_eq_of_sequentialPrefixTranscript_eq
-        observer public₀ public₁ (t : Nat) hprefixList
-    rw [hprefixRows₀] at hprefixTranscript
-    exact hprefixTranscript
+    have same := (sequentialPrefixVector_eq_iff_rowsTranscript_eq observer public₀ public₁ _).mp hprefix
+    rw [equalRows] at same
+    exact same
   have htranscript₀ :
       v13RealLinearRowsTranscript activeIdx₀.1.rows public₀ =
         activeIdx₀.1.transcript := by
@@ -4754,7 +4479,7 @@ theorem
                       _ = v13RealLinearRowsTranscript rows₀ public₁ :=
                         hrowsTranscript
                       _ = transcript₁ := htranscript₁
-                  clear hpref hinitVec hprefixList hprefixRows₀
+                  clear hpref hinitVec hprefix equalRows
                   clear hrowsTranscript htranscript₀ htranscript₁
                   clear witness₀ witness₁ public₀ public₁ hactive₀ hactive₁
                   subst transcript₁
@@ -5406,7 +5131,7 @@ theorem
           i₀ observer t omega) ≤
       1 := by
   classical
-  letI :=
+  let :=
     v13RealLinearNoTargetSequentialTraceFirstCosetHitActiveGeneratedPrefixCellIndexForWorld_subsingleton
       i₀ observer t omega
   exact Fintype.card_le_one_iff_subsingleton.mpr inferInstance
@@ -6011,59 +5736,12 @@ theorem
             v13RealLinearRowView row public₀) :
     v13RealLinearSequentialPrefixTranscriptVectorOf observer public₁ n =
       pref := by
-  classical
-  have hrows₀ :
-      v13RealLinearSequentialRowTranscriptRows
-          (v13RealLinearSequentialRowPrefixTranscriptOf observer public₀ n) =
-        v13RealLinearSequentialPrefixTranscriptVectorRows pref := by
-    have hrows :=
-      congrArg v13RealLinearSequentialPrefixTranscriptVectorRows hpref₀
-    simpa [v13RealLinearSequentialPrefixTranscriptVectorOf_rows]
-      using hrows
-  have hsameRows :
-      v13RealLinearRowsTranscript
-          (v13RealLinearSequentialRowTranscriptRows
-            (v13RealLinearSequentialRowPrefixTranscriptOf observer public₀ n))
-          public₀ =
-        v13RealLinearRowsTranscript
-          (v13RealLinearSequentialRowTranscriptRows
-            (v13RealLinearSequentialRowPrefixTranscriptOf observer public₀ n))
-          public₁ := by
-    funext row
-    have hrowPref :
-        row.1 ∈ v13RealLinearSequentialPrefixTranscriptVectorRows pref := by
-      rw [← hrows₀]
-      exact row.2
-    exact (hsame row.1 hrowPref).symm
-  have hprefix :
-      v13RealLinearSequentialRowPrefixTranscriptOf observer public₁ n =
-        v13RealLinearSequentialRowPrefixTranscriptOf observer public₀ n := by
-    simpa [v13RealLinearSequentialRowPrefixTranscriptOf] using
-      v13RealLinearSequentialRowRunAux_eq_of_final_rowsTranscript_eq
-        observer public₀ public₁ n [] hsameRows
-  have hlist :
-      v13RealLinearSequentialPrefixTranscriptVectorToList
-          (v13RealLinearSequentialPrefixTranscriptVectorOf observer
-            public₁ n) =
-        v13RealLinearSequentialPrefixTranscriptVectorToList pref := by
-    calc
-      v13RealLinearSequentialPrefixTranscriptVectorToList
-          (v13RealLinearSequentialPrefixTranscriptVectorOf observer
-            public₁ n) =
-        v13RealLinearSequentialRowPrefixTranscriptOf observer public₁ n := by
-          rw [v13RealLinearSequentialPrefixTranscriptVectorOf_toList]
-      _ =
-        v13RealLinearSequentialRowPrefixTranscriptOf observer public₀ n :=
-          hprefix
-      _ =
-        v13RealLinearSequentialPrefixTranscriptVectorToList
-          (v13RealLinearSequentialPrefixTranscriptVectorOf observer
-            public₀ n) := by
-          rw [v13RealLinearSequentialPrefixTranscriptVectorOf_toList]
-      _ =
-        v13RealLinearSequentialPrefixTranscriptVectorToList pref := by
-          rw [hpref₀]
-  exact List.ofFn_inj.mp hlist
+  subst pref
+  have same := (sequentialPrefixVector_eq_iff_rowsTranscript_eq observer public₀ public₁ n).mpr
+  apply Eq.symm
+  apply same
+  funext row
+  exact (hsame row.1 row.2).symm
 
 /-- Maps in a fixed prefix class whose fresh row is pinned to the target plus
 the recorded functionals on a fixed nonempty prefix support. -/
@@ -8626,6 +8304,31 @@ def
         (V13RealLinearAdaptiveQRowWorld m
           (V13RealLinearNoTargetRowsMap m i₀))
 
+/-- Sum the conditioned counts over the actual ordered-prefix partition.
+The sum counts all worlds in that partition and preserves the prefix ordering in its index. -/
+private theorem orderedPrefix_packing_of_conditioned_counts
+    {m q : Nat} (i₀ : Fin m) (observer : V13RealLinearSequentialRowObserver m q)
+    (t : Fin q)
+    (hits : V13RealLinearSequentialPrefixTranscriptVector m (t : Nat) → Nat)
+    (conditioned : ∀ pref,
+      hits pref * 2 ^ m ≤
+        (4 * 2 ^ (v13RealLinearSequentialPrefixTranscriptVectorRows pref).card) *
+          Fintype.card (V13RealLinearNoTargetSequentialPrefixWorldSet i₀ observer t pref)) :
+    (∑ pref, hits pref) * 2 ^ m ≤
+      (4 * 2 ^ (t : Nat)) *
+        Fintype.card (V13RealLinearAdaptiveQRowWorld m (V13RealLinearNoTargetRowsMap m i₀)) := by
+  let cells := fun pref => Fintype.card
+    (V13RealLinearNoTargetSequentialPrefixWorldSet i₀ observer t pref)
+  have sumCells : (∑ pref, cells pref) =
+      Fintype.card (V13RealLinearAdaptiveQRowWorld m (V13RealLinearNoTargetRowsMap m i₀)) :=
+    v13RealLinearNoTargetSequentialPrefixWorldSet_sum_card_eq_world i₀ observer t
+  rw [← sumCells]
+  apply sum_mul_le_mul_sum_of_count_bounds hits cells
+  intro pref
+  exact (conditioned pref).trans <| Nat.mul_le_mul_right _ <|
+    Nat.mul_le_mul_left 4 <| Nat.pow_le_pow_right (by decide : 0 < 2)
+      (v13RealLinearSequentialPrefixTranscriptVectorRows_card_le pref)
+
 theorem
     V13RealLinearNoTargetRowsSequentialTraceTrueFirstCosetHitOrderedPrefixPackingBound_of_conditionedCounting
     {m q : Nat} (i₀ : Fin m)
@@ -8637,101 +8340,9 @@ theorem
       i₀ observer := by
   classical
   intro t
-  let Hit := fun pref :
-      V13RealLinearSequentialPrefixTranscriptVector m (t : Nat) =>
-    Fintype.card
-      (V13RealLinearNoTargetSequentialTraceTrueFirstCosetHitOrderedPrefixWorldSet
-        i₀ observer t pref)
-  let Class := fun pref :
-      V13RealLinearSequentialPrefixTranscriptVector m (t : Nat) =>
-    Fintype.card
-      (V13RealLinearNoTargetSequentialPrefixWorldSet
-        i₀ observer t pref)
-  let Q := 4 * 2 ^ (t : Nat)
-  have hconditionedSum :
-      (∑ pref :
-          V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-        Hit pref) *
-        2 ^ m ≤
-      ∑ pref :
-          V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-        (4 *
-            2 ^ (v13RealLinearSequentialPrefixTranscriptVectorRows pref).card) *
-          Class pref := by
-    calc
-      (∑ pref :
-          V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-        Hit pref) *
-        2 ^ m =
-          ∑ pref :
-              V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-            Hit pref * 2 ^ m := by
-            rw [Finset.sum_mul]
-      _ ≤
-          ∑ pref :
-              V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-            (4 *
-                2 ^ (v13RealLinearSequentialPrefixTranscriptVectorRows pref).card) *
-              Class pref := by
-            apply Finset.sum_le_sum
-            intro pref _hpref
-            simpa [Hit, Class] using hconditioned t pref
-  have htoStep :
-      (∑ pref :
-          V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-        (4 *
-            2 ^ (v13RealLinearSequentialPrefixTranscriptVectorRows pref).card) *
-          Class pref) ≤
-      ∑ pref :
-          V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-        Q * Class pref := by
-    apply Finset.sum_le_sum
-    intro pref _hpref
-    have hrows :
-        (v13RealLinearSequentialPrefixTranscriptVectorRows pref).card ≤
-          (t : Nat) :=
-      v13RealLinearSequentialPrefixTranscriptVectorRows_card_le pref
-    have hpow :
-        2 ^ (v13RealLinearSequentialPrefixTranscriptVectorRows pref).card ≤
-          2 ^ (t : Nat) :=
-      Nat.pow_le_pow_right (by norm_num : 0 < 2) hrows
-    have hcoef :
-        4 *
-            2 ^ (v13RealLinearSequentialPrefixTranscriptVectorRows pref).card ≤
-          Q := by
-      exact Nat.mul_le_mul_left 4 hpow
-    exact Nat.mul_le_mul_right (Class pref) hcoef
-  have hclassSum :
-      (∑ pref :
-          V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-        Q * Class pref) =
-      Q *
-        Fintype.card
-          (V13RealLinearAdaptiveQRowWorld m
-            (V13RealLinearNoTargetRowsMap m i₀)) := by
-    calc
-      (∑ pref :
-          V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-        Q * Class pref) =
-          Q *
-            ∑ pref :
-                V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-              Class pref := by
-            rw [← Finset.mul_sum]
-      _ =
-          Q *
-            Fintype.card
-              (V13RealLinearAdaptiveQRowWorld m
-                (V13RealLinearNoTargetRowsMap m i₀)) := by
-            rw [
-              v13RealLinearNoTargetSequentialPrefixWorldSet_sum_card_eq_world
-                i₀ observer t]
-  exact
-    (hconditionedSum.trans htoStep).trans_eq
-      (by
-        simpa [Hit, Class, Q,
-          V13RealLinearNoTargetRowsSequentialTraceTrueFirstCosetHitOrderedPrefixPackingBound]
-          using hclassSum)
+  exact orderedPrefix_packing_of_conditioned_counts i₀ observer t
+    (fun pref => Fintype.card (V13RealLinearNoTargetSequentialTraceTrueFirstCosetHitOrderedPrefixWorldSet i₀ observer t pref))
+    (fun pref => hconditioned t pref)
 
 theorem
     V13RealLinearNoTargetRowsSequentialTraceTrueFirstCosetHitOrderedPrefixPackingBound_unconditional
@@ -9317,101 +8928,9 @@ theorem
       i₀ observer := by
   classical
   intro t
-  let Hit := fun pref :
-      V13RealLinearSequentialPrefixTranscriptVector m (t : Nat) =>
-    Fintype.card
-      (V13RealLinearNoTargetSequentialTraceFirstCosetHitOrderedPrefixWorldSet
-        i₀ observer t pref)
-  let Class := fun pref :
-      V13RealLinearSequentialPrefixTranscriptVector m (t : Nat) =>
-    Fintype.card
-      (V13RealLinearNoTargetSequentialPrefixWorldSet
-        i₀ observer t pref)
-  let Q := 4 * 2 ^ (t : Nat)
-  have hconditionedSum :
-      (∑ pref :
-          V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-        Hit pref) *
-        2 ^ m ≤
-      ∑ pref :
-          V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-        (4 *
-            2 ^ (v13RealLinearSequentialPrefixTranscriptVectorRows pref).card) *
-          Class pref := by
-    calc
-      (∑ pref :
-          V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-        Hit pref) *
-        2 ^ m =
-          ∑ pref :
-              V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-            Hit pref * 2 ^ m := by
-            rw [Finset.sum_mul]
-      _ ≤
-          ∑ pref :
-              V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-            (4 *
-                2 ^ (v13RealLinearSequentialPrefixTranscriptVectorRows pref).card) *
-              Class pref := by
-            apply Finset.sum_le_sum
-            intro pref _hpref
-            simpa [Hit, Class] using hconditioned t pref
-  have htoStep :
-      (∑ pref :
-          V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-        (4 *
-            2 ^ (v13RealLinearSequentialPrefixTranscriptVectorRows pref).card) *
-          Class pref) ≤
-      ∑ pref :
-          V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-        Q * Class pref := by
-    apply Finset.sum_le_sum
-    intro pref _hpref
-    have hrows :
-        (v13RealLinearSequentialPrefixTranscriptVectorRows pref).card ≤
-          (t : Nat) :=
-      v13RealLinearSequentialPrefixTranscriptVectorRows_card_le pref
-    have hpow :
-        2 ^ (v13RealLinearSequentialPrefixTranscriptVectorRows pref).card ≤
-          2 ^ (t : Nat) :=
-      Nat.pow_le_pow_right (by norm_num : 0 < 2) hrows
-    have hcoef :
-        4 *
-            2 ^ (v13RealLinearSequentialPrefixTranscriptVectorRows pref).card ≤
-          Q := by
-      exact Nat.mul_le_mul_left 4 hpow
-    exact Nat.mul_le_mul_right (Class pref) hcoef
-  have hclassSum :
-      (∑ pref :
-          V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-        Q * Class pref) =
-      Q *
-        Fintype.card
-          (V13RealLinearAdaptiveQRowWorld m
-            (V13RealLinearNoTargetRowsMap m i₀)) := by
-    calc
-      (∑ pref :
-          V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-        Q * Class pref) =
-          Q *
-            ∑ pref :
-                V13RealLinearSequentialPrefixTranscriptVector m (t : Nat),
-              Class pref := by
-            rw [← Finset.mul_sum]
-      _ =
-          Q *
-            Fintype.card
-              (V13RealLinearAdaptiveQRowWorld m
-                (V13RealLinearNoTargetRowsMap m i₀)) := by
-            rw [
-              v13RealLinearNoTargetSequentialPrefixWorldSet_sum_card_eq_world
-                i₀ observer t]
-  exact
-    (hconditionedSum.trans htoStep).trans_eq
-      (by
-        simpa [Hit, Class, Q,
-          V13RealLinearNoTargetRowsSequentialTraceCosetHitOrderedPrefixPackingBound]
-          using hclassSum)
+  exact orderedPrefix_packing_of_conditioned_counts i₀ observer t
+    (fun pref => Fintype.card (V13RealLinearNoTargetSequentialTraceFirstCosetHitOrderedPrefixWorldSet i₀ observer t pref))
+    (fun pref => hconditioned t pref)
 
 theorem
     V13RealLinearNoTargetRowsSequentialTraceCosetHitFixedPrefixPackingBound_of_transcriptPacking

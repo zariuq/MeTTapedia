@@ -37,6 +37,16 @@ structure Prepared (packed : PackedOccurrences.Layout) (native : Native) where
   identity : ∀ index, Reads native (wordAt (banks index) 0).cell.address (packed.occurrences[index.val]).1
   term : ∀ index, Reads native (wordAt (banks index) 1).cell.address (packed.occurrences[index.val]).2
 
+def Prepared.after_registers {packed : PackedOccurrences.Layout} {before after : Native}
+    {regs : Finset Register} (prepared : Prepared packed before) (frame : X86StateFrame.Frame regs ∅ before after) :
+    Prepared packed after where
+  lookupCode := prepared.lookupCode
+  banks := prepared.banks
+  resident := ⟨prepared.resident.countRead.preserved frame (by simp),
+    fun i => (prepared.resident.pointerRead i).preserved frame (by simp)⟩
+  identity := fun i => (prepared.identity i).preserved frame (by simp)
+  term := fun i => (prepared.term i).preserved frame (by simp)
+
 theorem selected_pair {T : Type*} (codes : Codes T) {packed : PackedOccurrences.Layout}
     {ordinal id : ℕ} {term : T} (found : PackedOccurrences.at? codes packed ordinal = some (id, term)) :
     ∃ index : Fin packed.occurrences.size, index.val = ordinal ∧

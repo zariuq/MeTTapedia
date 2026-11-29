@@ -159,8 +159,12 @@ inductive Rule (space : Space) (lookup : TypeLookupRel) (matching : Matching) :
       Rule space lookup matching []
         (.functionType (.expression (.symbol "->" :: (arguments ++ [result]))) arguments result)
   | argumentsNil (before : Bindings) : Rule space lookup matching [] (.arguments [] [] before before)
+  | argumentsKind (argument expected : Atom) (arguments expectedTypes : List Atom)
+      (before after : Bindings) (cut : ArgumentKindCut expected (getMetaType argument)) :
+      Rule space lookup matching [.arguments arguments expectedTypes before after]
+        (.arguments (argument :: arguments) (expected :: expectedTypes) before after)
   | argumentsCons (argument expected actual : Atom) (arguments expectedTypes : List Atom)
-      (before next after : Bindings) :
+      (before next after : Bindings) (notCut : ¬ArgumentKindCut expected (getMetaType argument)) :
       Rule space lookup matching [.typeAt before argument expected actual,
         .matchTypes expected actual before next, .arguments arguments expectedTypes next after]
         (.arguments (argument :: arguments) (expected :: expectedTypes) before after)
@@ -182,6 +186,7 @@ inductive Rule (space : Space) (lookup : TypeLookupRel) (matching : Matching) :
   | badArgument (operator functionType expected returnType bad expectedArg actual : Atom)
       (argumentsBefore argumentsAfter typesBefore typesAfter : List Atom) (before atBad : Bindings)
       (lengths : argumentsAfter.length = typesAfter.length)
+      (notCut : ¬ArgumentKindCut expectedArg (getMetaType bad))
       (badMatch : ∀ candidate, ¬TypeMatchRel expectedArg actual atBad candidate)
       (noSuccess : ∀ after, ¬ApplicationSuccessRel space
         (.expression (operator :: (argumentsBefore ++ bad :: argumentsAfter))) functionType expected
@@ -252,12 +257,13 @@ theorem local_sound {space : Space} {lookup : TypeLookupRel} {matching : Matchin
   | castBatchFailure _ _ _ _ failed => exact .failure (children 0) failed
   | functionType => rfl
   | argumentsNil => exact .nil _
-  | argumentsCons => exact .cons (children 0) (children 1) (children 2)
+  | argumentsKind _ _ _ _ _ _ cut => exact .kind cut (children 0)
+  | argumentsCons _ _ _ _ _ _ _ _ notCut => exact .cons notCut (children 0) (children 1) (children 2)
   | application => exact .mk rfl (children 0) (children 1) (children 2)
   | applicable => exact .success (children 0)
   | wrongArity _ _ _ _ _ _ _ different => exact .wrongArity rfl (children 0) different
-  | badArgument _ _ _ _ _ _ _ _ _ _ _ _ _ lengths badMatch noSuccess =>
-      exact .badArgument rfl (children 0) lengths (children 1) (children 2) badMatch noSuccess
+  | badArgument _ _ _ _ _ _ _ _ _ _ _ _ _ lengths notCut badMatch noSuccess =>
+      exact .badArgument rfl (children 0) lengths (children 1) notCut (children 2) badMatch noSuccess
   | badReturn _ _ _ _ _ _ _ _ badMatch noSuccess =>
       exact .badReturn rfl (children 0) (children 1) badMatch noSuccess
 

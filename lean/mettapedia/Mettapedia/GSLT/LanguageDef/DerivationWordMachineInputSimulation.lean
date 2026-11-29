@@ -720,13 +720,10 @@ theorem input_source_encodes_running
       serviceStatePattern
     EncodesConfig host (record :: remainingRecords) (.running before)
       source := by
-  dsimp only
-  constructor
-  · simp [DerivationCheckMachineBinary.decodeProgramUsing?,
-      recordInstructionDecoded, remainingDecoded]
-  · simp [runningPattern?, nodesEncoded, serviceStateEncoded, rootEncoded,
-      recordsPattern, recordsCons, DerivationWordMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
+  exact record_source_encodes_running host rootState rootPatternValue record
+    remainingRecords (.input actualId formula provenance relevance) remainingInstructions oldNodes expectedId serviceState
+    serviceStatePattern nodesPatternValue recordInstructionDecoded remainingDecoded
+    rootEncoded serviceStateEncoded nodesEncoded
 
 #print axioms input_source_encodes_running
 
@@ -808,31 +805,8 @@ theorem input_index_fault_semantic_square_encoded_root
       EncodesConfig host remainingRecords (.halted (.fault failure))
         target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host
-          (.input actualId formula provenance relevance) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern actualId, formulaPattern, provenancePattern,
-           relevancePattern relevance]) := by
-    simp [instructionPattern?, formulaEncoded, provenanceEncoded,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern actualId, formulaPattern, provenancePattern,
-           relevancePattern relevance]) := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern actualId, formulaPattern, provenancePattern,
-           relevancePattern relevance]]
-    exact decodeDecision_wordsPattern_exact host record
-      (.input actualId formula provenance relevance)
-      (DerivationCheckMachineLanguageDef.a "dcm:input"
-        [indexPattern actualId, formulaPattern, provenancePattern,
-         relevancePattern relevance])
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_input_words_exact host record actualId formula provenance relevance
+    formulaPattern provenancePattern formulaEncoded provenanceEncoded recordInstructionDecoded
   have expectedIdDiffers : expectedId ≠ actualId := Ne.symm idsDiffer
   have indexFaulted :
       indexDecision expectedId actualId =
@@ -916,30 +890,8 @@ theorem input_relevance_fault_semantic_square_encoded_root
       EncodesConfig host remainingRecords (.halted (.fault failure))
         target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host (.input id formula provenance relevance) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern id, formulaPattern, provenancePattern,
-           relevancePattern relevance]) := by
-    simp [instructionPattern?, formulaEncoded, provenanceEncoded,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern id, formulaPattern, provenancePattern,
-           relevancePattern relevance]) := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern id, formulaPattern, provenancePattern,
-           relevancePattern relevance]]
-    exact decodeDecision_wordsPattern_exact host record
-      (.input id formula provenance relevance)
-      (DerivationCheckMachineLanguageDef.a "dcm:input"
-        [indexPattern id, formulaPattern, provenancePattern,
-         relevancePattern relevance])
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_input_words_exact host record id formula provenance relevance
+    formulaPattern provenancePattern formulaEncoded provenanceEncoded recordInstructionDecoded
   have indexAccepted :
       indexDecision id id =
         DerivationCheckMachineLanguageDef.a "dcm:decision-index"
@@ -1032,30 +984,8 @@ theorem input_decision_fault_semantic_square_encoded_root
       EncodesConfig host remainingRecords (.halted (.fault failure))
         target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host (.input id formula provenance relevance) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern id, formulaPattern, provenancePattern,
-           relevancePattern relevance]) := by
-    simp [instructionPattern?, formulaEncoded, provenanceEncoded,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern id, formulaPattern, provenancePattern,
-           relevancePattern relevance]) := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern id, formulaPattern, provenancePattern,
-           relevancePattern relevance]]
-    exact decodeDecision_wordsPattern_exact host record
-      (.input id formula provenance relevance)
-      (DerivationCheckMachineLanguageDef.a "dcm:input"
-        [indexPattern id, formulaPattern, provenancePattern,
-         relevancePattern relevance])
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_input_words_exact host record id formula provenance relevance
+    formulaPattern provenancePattern formulaEncoded provenanceEncoded recordInstructionDecoded
   have serviceStateDecoded :=
     decodeServiceState_encodeServiceState host serviceState
       serviceStatePattern serviceStateEncoded
@@ -1179,30 +1109,8 @@ theorem input_accept_semantic_square_encoded_root
         [target] ∧
       EncodesConfig host remainingRecords (.running after) target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host (.input id formula provenance relevance) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern id, formulaPattern, provenancePattern,
-           relevancePattern relevance]) := by
-    simp [instructionPattern?, formulaEncoded, provenanceEncoded,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern id, formulaPattern, provenancePattern,
-           relevancePattern relevance]) := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern id, formulaPattern, provenancePattern,
-           relevancePattern relevance]]
-    exact decodeDecision_wordsPattern_exact host record
-      (.input id formula provenance relevance)
-      (DerivationCheckMachineLanguageDef.a "dcm:input"
-        [indexPattern id, formulaPattern, provenancePattern,
-         relevancePattern relevance])
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_input_words_exact host record id formula provenance relevance
+    formulaPattern provenancePattern formulaEncoded provenanceEncoded recordInstructionDecoded
   have serviceStateDecoded :=
     decodeServiceState_encodeServiceState host serviceState
       serviceStatePattern serviceStateEncoded

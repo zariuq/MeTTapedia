@@ -469,10 +469,11 @@ theorem step_sound {goals : List Pattern} {witness : Witness} {target : Pattern}
     (valid : StepValid relEnv (presentation definition.1) (stack goals) witness target) :
     ∃ goals', target = stack goals' ∧ ModedResolves definition goals goals' ∧ ∀ goal ∈ goals', ProperGoal goal := by
   cases valid with
-  | rule found matched premises =>
+  | rule found matched premises reduced =>
     rename_i index rewrite initial final witnesses
     obtain ⟨rule, inRules, isModed, rfl⟩ := presentation_rule found
     cases premises
+    cases reduced
     rw [matchPatternForRule_eq_syntactic] at matched
     obtain ⟨goal, rest, conclusionBindings, rfl, conclusionMatched, merged⟩ := match_stack matched
     obtain ⟨instantiated, fresh, _, _⟩ :=
@@ -504,7 +505,7 @@ theorem step_complete {goals goals' : List Pattern} (proper : ∀ goal ∈ goals
     refine matchPattern_iff_matchRel.mpr (MatchRel.vectorRest (prefixBindings := bindings) ?_ (merge_rest fresh))
     exact .cons (matchPattern_iff_matchRel.mp matched) .nil (by simp [mergeBindings])
   have fired := StepValid.rule (relEnv := relEnv) found
-    (by rw [matchPatternForRule_eq_syntactic]; exact stackMatched) (PremisesValid.nil _)
+    (by rw [matchPatternForRule_eq_syntactic]; exact stackMatched) (PremisesValid.nil _) rfl
   rw [fire_stack isModed] at fired
   have samePremises : rule.premises.map (applyBindings bindings) = premises := by
     rw [premisesShape]

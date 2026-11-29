@@ -110,7 +110,7 @@ theorem conditional_upper_bound_from_frechet
   have hA_real_pos : 0 < μ.real A := lt_of_le_of_ne hA_real_nonneg hA_real_ne.symm
   -- Expand condProb
   have h_condProb : condProb μ B A = μ.real (B ∩ A) / μ.real A := by
-    unfold condProb; simp [hA]
+    unfold condProb; simp
   rw [h_condProb]
   -- Fréchet upper bound gives: μ.real (B ∩ A) ≤ min (μ.real B) (μ.real A)
   have h1 : μ.real (B ∩ A) ≤ μ.real B := measureReal_mono (Set.inter_subset_left)
@@ -135,7 +135,7 @@ theorem conditional_lower_bound_from_frechet
   have hA_real_pos : 0 < μ.real A := lt_of_le_of_ne hA_real_nonneg hA_real_ne.symm
   -- Expand condProb
   have h_condProb : condProb μ B A = μ.real (B ∩ A) / μ.real A := by
-    unfold condProb; simp [hA_pos]
+    unfold condProb; simp
   rw [h_condProb, Set.inter_comm]
   -- Need: max 0 ((μ.real A + μ.real B - 1) / μ.real A) ≤ μ.real (A ∩ B) / μ.real A
   apply max_le
@@ -193,7 +193,6 @@ theorem frechet_bounds_iff_consistency
   -- condProb μ B A = μ.real (B ∩ A) / μ.real A = μ.real (A ∩ B) / μ.real A
   have h_condProb : condProb μ B A = μ.real (A ∩ B) / μ.real A := by
     unfold condProb
-    simp [hA_pos]
     rw [Set.inter_comm]
   constructor
   · -- Forward: consistency → Fréchet bounds
@@ -257,18 +256,7 @@ These corollaries show that PLN's consistency check is **sound** and **complete*
 /-- Conditional probability is in [0,1] -/
 lemma condProb_mem_Icc (μ : Measure Ω) [IsProbabilityMeasure μ] (A B : Set Ω) :
     condProb μ A B ∈ Set.Icc (0 : ℝ) 1 := by
-  unfold condProb
-  split_ifs with h
-  · exact ⟨le_refl 0, zero_le_one⟩
-  · constructor
-    · apply div_nonneg measureReal_nonneg
-      exact measureReal_nonneg
-    · have hB_le : μ.real (A ∩ B) ≤ μ.real B := measureReal_mono Set.inter_subset_right
-      have hB_pos : 0 < μ.real B := by
-        have hne := measureReal_ne_zero_of_measure_ne_zero μ h
-        exact lt_of_le_of_ne measureReal_nonneg hne.symm
-      rw [div_le_one hB_pos]
-      exact hB_le
+  exact ⟨condProb_nonneg μ A B, condProb_le_one μ A B⟩
 
 /-- If inputs satisfy PLN consistency, the deduction formula is valid.
 
@@ -301,7 +289,7 @@ theorem pln_consistency_implies_valid_probability
     unfold simpleDeductionStrengthFormula
     simp only [h_AB, h_BC, and_self]
     -- pB ≥ 0.99 means pB > 0.99 or pB = 0.99
-    push_neg at hpB_small
+    push Not at hpB_small
     by_cases hpB_big : μ.real B > 0.99
     · simp only [hpB_big, ↓reduceIte]; exact hpC
     · -- pB ≤ 0.99 and pB ≥ 0.99, so pB = 0.99

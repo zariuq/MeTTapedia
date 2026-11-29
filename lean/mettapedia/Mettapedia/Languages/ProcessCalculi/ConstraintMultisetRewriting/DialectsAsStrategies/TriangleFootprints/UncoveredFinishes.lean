@@ -522,78 +522,56 @@ theorem if_source_uncovered {atoms : List Atom} (program : IfProgram atoms) {g :
                           exact absurd stoppedCondition (call_not_stopped call.ordinary.head)
                       | continuing _ yesArguments restCondition =>
                           cases restCondition
-                          cases yesArguments with
-                          | cons yesRel yesBranches =>
-                              have yesDelivered := atom_demand_source yesRel
-                              subst yesDelivered
-                              rw [readY] at yesBranches
-                              cases yesBranches with
-                              | stopped stopped _ =>
-                                  obtain ⟨_, different⟩ := stopped
-                                  exact absurd rfl different
-                              | continuing _ noArguments restYes =>
-                                  cases restYes
-                                  cases noArguments with
-                                  | cons noRel noBranches =>
-                                      have noDelivered := atom_demand_source noRel
-                                      subst noDelivered
-                                      rw [readN] at noBranches
-                                      cases noBranches with
-                                      | stopped stopped _ =>
-                                          obtain ⟨_, different⟩ := stopped
-                                          exact absurd rfl different
-                                      | continuing _ packets restNo =>
-                                          cases restNo
-                                          cases packets
-                                          rw [returnType] at calls
-                                          simp only [List.map_cons, List.map_nil, List.append_nil,
-                                            Completed.argumentPrepend_packet] at calls
-                                          cases calls with
-                                          | cons callRel restCalls =>
-                                              cases restCalls
-                                              have assembled : ∀ frame : Frame,
-                                                  (Completed.functionAssemble
-                                                    (Entry.Value.ofAtom (.symbol "if"))
-                                                    (Entry.Value.argumentPacket
-                                                      [r.1, Entry.Value.ofAtom y,
-                                                        Entry.Value.ofAtom n], frame)).1.erase =
-                                                    callC (.expression (.symbol g :: args)) y n :=
-                                                fun frame => by
-                                                  simp [Completed.functionAssemble,
-                                                    Entry.Value.erase, Entry.Value.erase_ofAtom,
-                                                    rErase, callC, app]
-                                              have answered : ∀ {value : Entry.Value}
-                                                  {frame' : Frame} {children : List Result},
-                                                  value.erase =
-                                                    callC (.expression (.symbol g :: args)) y n →
-                                                  Completed.CallRel (Space.ofList atoms) dispatch
-                                                    Completed.scopedLookup live scope value (.var u)
-                                                    frame' children (policy := policy) →
-                                                  children.map (fun r => r.1.erase) =
-                                                    [callC (.expression (.symbol g :: args)) y n] := by
-                                                intro value frame' children erased called
-                                                cases called with
-                                                | error failed =>
-                                                    exact absurd failed
-                                                      (HERuns.value_not_error if_data erased)
-                                                | embedded _ _ instruction _ _ =>
-                                                    rw [erased] at instruction
-                                                    simp [Minimal.embeddedInstruction] at instruction
-                                                | absent _ _ _ => simp [erased]
-                                                | equations _ _ frontier nonempty _ =>
-                                                    rw [erased] at frontier
-                                                    exact absurd (if_frontier_empty program call
-                                                      shape _ _ _ frame'.certified.satisfiable
-                                                      frontier) nonempty
-                                              exact publish_answers
-                                                (by simp only [List.append_nil]
-                                                    exact answered (assembled _) callRel)
-                                                (fun a member => by
-                                                  rw [List.mem_singleton] at member
-                                                  subst member
-                                                  exact uncovered_answerable call shape.dataYes
-                                                    shape.dataNo)
-                                                priority
+                          rw [AtomDemands.argumentsRel_pair_fixed yesArguments (readY _) (readN _)] at calls
+                          rw [returnType] at calls
+                          simp only [List.map_cons, List.map_nil, List.append_nil,
+                            Completed.argumentPrepend_packet] at calls
+                          cases calls with
+                          | cons callRel restCalls =>
+                              cases restCalls
+                              have assembled : ∀ frame : Frame,
+                                  (Completed.functionAssemble
+                                    (Entry.Value.ofAtom (.symbol "if"))
+                                    (Entry.Value.argumentPacket
+                                      [r.1, Entry.Value.ofAtom y,
+                                        Entry.Value.ofAtom n], frame)).1.erase =
+                                    callC (.expression (.symbol g :: args)) y n :=
+                                fun frame => by
+                                  simp [Completed.functionAssemble,
+                                    Entry.Value.erase, Entry.Value.erase_ofAtom,
+                                    rErase, callC, app]
+                              have answered : ∀ {value : Entry.Value}
+                                  {frame' : Frame} {children : List Result},
+                                  value.erase =
+                                    callC (.expression (.symbol g :: args)) y n →
+                                  Completed.CallRel (Space.ofList atoms) dispatch
+                                    Completed.scopedLookup live scope value (.var u)
+                                    frame' children (policy := policy) →
+                                  children.map (fun r => r.1.erase) =
+                                    [callC (.expression (.symbol g :: args)) y n] := by
+                                intro value frame' children erased called
+                                cases called with
+                                | error failed =>
+                                    exact absurd failed
+                                      (HERuns.value_not_error if_data erased)
+                                | embedded _ _ instruction _ _ =>
+                                    rw [erased] at instruction
+                                    simp [Minimal.embeddedInstruction] at instruction
+                                | absent _ _ _ => simp [erased]
+                                | equations _ _ frontier nonempty _ =>
+                                    rw [erased] at frontier
+                                    exact absurd (if_frontier_empty program call
+                                      shape _ _ _ frame'.certified.satisfiable
+                                      frontier) nonempty
+                              exact publish_answers
+                                (by simp only [List.append_nil]
+                                    exact answered (assembled _) callRel)
+                                (fun a member => by
+                                  rw [List.mem_singleton] at member
+                                  subst member
+                                  exact uncovered_answerable call shape.dataYes
+                                    shape.dataNo)
+                                priority
 
 /-- **Every run of `(if c y n)` with an uncovered condition, at every frame, finishes with the call
 itself**, on the scoped lookup. -/
@@ -714,40 +692,12 @@ theorem fine_if_uncovered (notHost : ¬ dispatch.executable (.symbol "if")) (pol
           refine fine_uncovered_call program.rows call ?_
           intro R eraseR
           obtain ⟨r, rfl, rErase⟩ := List.map_eq_singleton_iff.mp eraseR
-          apply fine_arguments_frame
-          refine fine_argumentBranches_continue ?_ ?_
+          refine fine_arguments_frame_singleton_closed [y, n] ?_ ?_ ?_
+          · simpa [List.forall_mem_cons] using And.intro closedYes closedNo
           · rintro ⟨stopped, _⟩
             rw [rErase] at stopped
             exact call_not_stopped call.ordinary.head stopped
-          apply fine_argumentsCons
-          refine fine_deliver_closed closedYes ?_
-          apply fine_arguments_frame
-          refine fine_argumentBranches_continue ?_ ?_
-          · rintro ⟨_, different⟩
-            exact different rfl
-          apply fine_argumentsCons
-          refine fine_deliver_closed closedNo ?_
-          apply fine_arguments_frame
-          refine fine_argumentBranches_continue ?_ ?_
-          · rintro ⟨_, different⟩
-            exact different rfl
-          apply fine_argumentsNil
-          apply fine_argumentTail
-          apply fine_append
-          apply fine_argumentBranches_nil
-          apply fine_prepend
-          apply fine_argumentTail
-          apply fine_append
-          apply fine_argumentBranches_nil
-          apply fine_prepend
-          apply fine_argumentTail
-          apply fine_append
-          apply fine_argumentBranches_nil
-          apply fine_prepend
-          apply fine_functionAssemble
-          apply fine_append
-          apply fine_functionBranches_nil
-          apply fine_prepend
+          apply fine_functionAssemble_last
           apply fine_calls_frame
           apply fine_calls_cons
           have assembledErase : (Completed.functionAssemble (Entry.Value.ofAtom (.symbol "if"))
@@ -766,9 +716,7 @@ theorem fine_if_uncovered (notHost : ¬ dispatch.executable (.symbol "if")) (pol
           apply fine_append
           apply fine_calls_nil
           apply fine_prepend
-          apply fine_append
-          apply fine_invocations_nil
-          apply fine_prepend
+          apply fine_append_invocations_last
           refine fine_publish (clean _ (by simpa using eraseQ)) ?_
           apply cont
           rw [publish_erase]

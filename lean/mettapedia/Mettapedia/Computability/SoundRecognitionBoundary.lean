@@ -1,3 +1,4 @@
+import Mettapedia.Tools.AuditStandardAxioms
 import Mettapedia.Computability.HaltingGate
 
 /-!
@@ -104,6 +105,4 @@ theorem halting_recognizer_has_strict_extension
 
 end Mettapedia.Computability.SoundRecognitionBoundary
 
-#print axioms Mettapedia.Computability.SoundRecognitionBoundary.exists_strict_sound_extension
-#print axioms Mettapedia.Computability.SoundRecognitionBoundary.observation_property_has_strict_extension
-#print axioms Mettapedia.Computability.SoundRecognitionBoundary.halting_recognizer_has_strict_extension
+#audit_current_standard_axioms

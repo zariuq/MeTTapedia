@@ -526,8 +526,43 @@ theorem operationRights_of_returned (occurrence : NeedOccurrence) (paid : Nat) :
   unfold operationRights
   rfl
 
-/-- Acceptance is the conjunction of the cut checks. It is not a separate
-soundness field: an empty request still has to hold the operation's rights. -/
+private theorem cut_acceptance_iff {Result : Type*}
+    (accept : Result) (reject : Refusal → Result) (distinct : ∀ reason, reject reason ≠ accept)
+    (empty uniformPaths uniformSpines agrees expectedPath expectedSpine : Bool)
+    (needed held requested : Rights) :
+    (if empty then reject .incompleteResidual
+      else if !uniformPaths || !uniformSpines then reject .splitWorlds
+      else if !agrees then reject .incoherentResidual
+      else if !expectedPath then reject .staleWorld
+      else if !expectedSpine then reject .changedDependency
+      else if !(decide (needed ⊆ held)) then reject .missingRights
+      else if (restrict? held requested).isNone then reject .missingRights
+      else accept) = accept ↔
+    empty = false ∧ uniformPaths = true ∧ uniformSpines = true ∧ agrees = true ∧
+      expectedPath = true ∧ expectedSpine = true ∧ needed ⊆ held ∧
+      ∃ granted, restrict? held requested = some granted := by
+  simp [ite_eq_iff, distinct, Option.ne_none_iff_exists', and_assoc]
+
+/-- The cut checks characterize checkpoint admission, including the
+independent requirements for operation rights and requested rights. -/
+theorem checkpoint_accepts_iff
+    (expectedPath : WorldPath)
+    (expectedSpine : List (HeapUpdate Unit Nat Unit))
+    (requested : Rights) (account : ProducerAccount)
+    : checkpoint expectedPath expectedSpine requested account = .accept account ↔
+    account.cut.isEmpty = false ∧
+      pathsUniform account.cut = true ∧
+      spinesUniform account.cut = true ∧
+      cutAgrees account = true ∧
+      allPaths account.cut expectedPath = true ∧
+      allSpines account.cut expectedSpine = true ∧
+      operationRights account.cut ⊆ account.rights ∧
+      ∃ granted, restrict? account.rights requested = some granted :=
+  cut_acceptance_iff (Admit.accept account) (fun reason => Admit.reject reason account)
+    (fun _ h => Admit.noConfusion h) account.cut.isEmpty (pathsUniform account.cut)
+    (spinesUniform account.cut) (cutAgrees account) (allPaths account.cut expectedPath)
+    (allSpines account.cut expectedSpine) (operationRights account.cut) account.rights requested
+
 theorem checkpoint_accepts_only_a_coherent_cut
     (expectedPath : WorldPath)
     (expectedSpine : List (HeapUpdate Unit Nat Unit))
@@ -540,109 +575,8 @@ theorem checkpoint_accepts_only_a_coherent_cut
       allPaths account.cut expectedPath = true ∧
       allSpines account.cut expectedSpine = true ∧
       operationRights account.cut ⊆ account.rights ∧
-      ∃ granted, restrict? account.rights requested = some granted := by
-  unfold checkpoint at admitted
-  cases hEmpty : account.cut.isEmpty with
-  | true => simp [hEmpty] at admitted
-  | false =>
-      cases hWorlds : (!pathsUniform account.cut || !spinesUniform account.cut) with
-      | true => simp [hEmpty, hWorlds] at admitted
-      | false =>
-          cases hAgrees : (!cutAgrees account) with
-          | true => simp [hEmpty, hWorlds, hAgrees] at admitted
-          | false =>
-              cases hPaths : (!allPaths account.cut expectedPath) with
-              | true => simp [hEmpty, hWorlds, hAgrees, hPaths] at admitted
-              | false =>
-                  cases hSpines : (!allSpines account.cut expectedSpine) with
-                  | true => simp [hEmpty, hWorlds, hAgrees, hPaths, hSpines] at admitted
-                  | false =>
-                      cases hRights : (!(decide (operationRights account.cut ⊆ account.rights))) with
-                      | true =>
-                          simp [hEmpty, hWorlds, hAgrees, hPaths, hSpines, hRights] at admitted
-                      | false =>
-                          cases hRestrict : (restrict? account.rights requested).isNone with
-                          | true =>
-                              simp [hEmpty, hWorlds, hAgrees, hPaths, hSpines, hRights, hRestrict]
-                                at admitted
-                          | false =>
-                              have pathsHeld : pathsUniform account.cut = true := by
-                                cases hp : pathsUniform account.cut with
-                                | false =>
-                                    exfalso
-                                    have contra : true = false := by
-                                      have uniform :
-                                          (!pathsUniform account.cut ||
-                                            !spinesUniform account.cut) = true := by simp [hp]
-                                      exact uniform.symm.trans hWorlds
-                                    cases contra
-                                | true => rfl
-                              have spinesHeld : spinesUniform account.cut = true := by
-                                cases hs : spinesUniform account.cut with
-                                | false =>
-                                    exfalso
-                                    have contra : true = false := by
-                                      have uniform :
-                                          (!pathsUniform account.cut ||
-                                            !spinesUniform account.cut) = true := by
-                                        simp [pathsHeld, hs]
-                                      exact uniform.symm.trans hWorlds
-                                    cases contra
-                                | true => rfl
-                              have agreesHeld : cutAgrees account = true := by
-                                cases hc : cutAgrees account with
-                                | false =>
-                                    exfalso
-                                    have contra : true = false := by
-                                      have negated : (!cutAgrees account) = true := by simp [hc]
-                                      exact negated.symm.trans hAgrees
-                                    cases contra
-                                | true => rfl
-                              have pathsExpected : allPaths account.cut expectedPath = true := by
-                                cases hc : allPaths account.cut expectedPath with
-                                | false =>
-                                    exfalso
-                                    have contra : true = false := by
-                                      have negated : (!allPaths account.cut expectedPath) = true := by
-                                        simp [hc]
-                                      exact negated.symm.trans hPaths
-                                    cases contra
-                                | true => rfl
-                              have spinesExpected : allSpines account.cut expectedSpine = true := by
-                                cases hc : allSpines account.cut expectedSpine with
-                                | false =>
-                                    exfalso
-                                    have contra : true = false := by
-                                      have negated :
-                                          (!allSpines account.cut expectedSpine) = true := by simp [hc]
-                                      exact negated.symm.trans hSpines
-                                    cases contra
-                                | true => rfl
-                              have rightsHeld : operationRights account.cut ⊆ account.rights := by
-                                cases hc : decide (operationRights account.cut ⊆ account.rights) with
-                                | false =>
-                                    exfalso
-                                    have contra : true = false := by
-                                      have negated :
-                                          (!(decide (operationRights account.cut ⊆ account.rights))) =
-                                            true := by simp [hc]
-                                      exact negated.symm.trans hRights
-                                    cases contra
-                                | true => exact of_decide_eq_true hc
-                              have attenuatedSome :
-                                  ∃ granted, restrict? account.rights requested = some granted := by
-                                cases hr : restrict? account.rights requested with
-                                | none =>
-                                    exfalso
-                                    have contra : true = false := by
-                                      have negated :
-                                          (restrict? account.rights requested).isNone = true := by
-                                        simp [hr]
-                                      exact negated.symm.trans hRestrict
-                                    cases contra
-                                | some granted => exact ⟨granted, rfl⟩
-                              exact ⟨rfl, pathsHeld, spinesHeld, agreesHeld, pathsExpected,
-                                spinesExpected, rightsHeld, attenuatedSome⟩
+      ∃ granted, restrict? account.rights requested = some granted :=
+  (checkpoint_accepts_iff expectedPath expectedSpine requested account).mp admitted
 
 theorem accepted_resume_sequences_the_account
     (expectedPath : WorldPath)
@@ -2224,64 +2158,13 @@ private theorem payload_checkpoint_agrees
     payloadPathsUniform account.cut = true ∧
       payloadSpinesUniform account.cut = true ∧
       payloadCutAgrees account = true := by
-  unfold payloadCheckpoint at admitted
-  cases hEmpty : account.cut.isEmpty with
-  | true => simp [hEmpty] at admitted
-  | false =>
-      cases hWorlds : (!payloadPathsUniform account.cut || !payloadSpinesUniform account.cut) with
-      | true => simp [hEmpty, hWorlds] at admitted
-      | false =>
-          cases hAgrees : (!payloadCutAgrees account) with
-          | true => simp [hEmpty, hWorlds, hAgrees] at admitted
-          | false =>
-              cases hPaths : (!payloadAllPaths account.cut expectedPath) with
-              | true => simp [hEmpty, hWorlds, hAgrees, hPaths] at admitted
-              | false =>
-                  cases hSpines : (!payloadAllSpines account.cut expectedSpine) with
-                  | true => simp [hEmpty, hWorlds, hAgrees, hPaths, hSpines] at admitted
-                  | false =>
-                      cases hRights :
-                          (!(decide (payloadOperationRights account.cut ⊆ account.rights))) with
-                      | true =>
-                          simp [hEmpty, hWorlds, hAgrees, hPaths, hSpines, hRights] at admitted
-                      | false =>
-                          cases hRestrict : (restrict? account.rights requested).isNone with
-                          | true =>
-                              simp [hEmpty, hWorlds, hAgrees, hPaths, hSpines, hRights, hRestrict]
-                                at admitted
-                          | false =>
-                              have pathsHeld : payloadPathsUniform account.cut = true := by
-                                cases hp : payloadPathsUniform account.cut with
-                                | false =>
-                                    have contra : true = false := by
-                                      have uniform :
-                                          (!payloadPathsUniform account.cut ||
-                                            !payloadSpinesUniform account.cut) = true := by
-                                        simp [hp]
-                                      exact uniform.symm.trans hWorlds
-                                    cases contra
-                                | true => rfl
-                              have spinesHeld : payloadSpinesUniform account.cut = true := by
-                                cases hs : payloadSpinesUniform account.cut with
-                                | false =>
-                                    have contra : true = false := by
-                                      have uniform :
-                                          (!payloadPathsUniform account.cut ||
-                                            !payloadSpinesUniform account.cut) = true := by
-                                        simp [pathsHeld, hs]
-                                      exact uniform.symm.trans hWorlds
-                                    cases contra
-                                | true => rfl
-                              have agreesHeld : payloadCutAgrees account = true := by
-                                cases hc : payloadCutAgrees account with
-                                | false =>
-                                    have contra : true = false := by
-                                      have negated : (!payloadCutAgrees account) = true := by
-                                        simp [hc]
-                                      exact negated.symm.trans hAgrees
-                                    cases contra
-                                | true => rfl
-                              exact ⟨pathsHeld, spinesHeld, agreesHeld⟩
+  have checks := (cut_acceptance_iff (PayloadAdmit.accept account)
+    (fun reason => PayloadAdmit.reject reason account) (fun _ h => PayloadAdmit.noConfusion h)
+    account.cut.isEmpty (payloadPathsUniform account.cut) (payloadSpinesUniform account.cut)
+    (payloadCutAgrees account) (payloadAllPaths account.cut expectedPath)
+    (payloadAllSpines account.cut expectedSpine) (payloadOperationRights account.cut)
+    account.rights requested).mp admitted
+  exact ⟨checks.2.1, checks.2.2.1, checks.2.2.2.1⟩
 
 theorem payload_singleton_spine_needs_recorded
     (expectedPath : WorldPath)
@@ -4326,10 +4209,8 @@ theorem admitRetainedCut_keeps {Account : Type}
       rightsHeld requestHeld : Bool) (account : Account) :
     (admitRetainedCut nonempty uniformPaths uniformSpines agrees expectedPath
       expectedSpine rightsHeld requestHeld account).kept = account := by
-  cases nonempty <;> cases uniformPaths <;> cases uniformSpines <;> cases agrees <;>
-    cases expectedPath <;> cases expectedSpine <;> cases rightsHeld <;>
-    cases requestHeld <;>
-    simp [admitRetainedCut, RetainedAdmit.kept]
+  unfold admitRetainedCut
+  repeat' first | rfl | split
 
 theorem joint_source_cut_continues (first second : Nat) :
     contributions jointSource (first + second) jointInitial =

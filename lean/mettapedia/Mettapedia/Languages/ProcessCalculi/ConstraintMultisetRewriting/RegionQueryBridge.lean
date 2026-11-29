@@ -1,3 +1,4 @@
+import Mettapedia.Tools.AuditStandardAxioms
 import Mathlib
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsGrades
 
@@ -144,12 +145,4 @@ end Seen
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionQueryBridge
 
-#print axioms Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionQueryBridge.finset_isBest_iff
-#print axioms Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionQueryBridge.multiset_isBest_iff
-#print axioms Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionQueryBridge.mem_maxSelector_iff_best
-#print axioms Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionQueryBridge.region_eq_seen
-#print axioms Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionQueryBridge.observe_region_eq_observe_seen
-#print axioms Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionQueryBridge.labels_region_eq_labels_seen
-#print axioms Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionQueryBridge.sum_region_eq_sum_seen
-#print axioms Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionQueryBridge.card_region_eq_card_seen
-#print axioms Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionQueryBridge.isBest_region_iff_best_seen
+#audit_current_standard_axioms

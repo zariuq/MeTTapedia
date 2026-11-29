@@ -97,6 +97,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     ∃ after steps scratch rootWrites new, PackedRootedWorklist.advance ⟨terms, (left, right) :: pending, history⟩ old = some (result, new) ∧
       (X86FuelPrefix.fetches steps).run before = .ok () after ∧
       X86StateFrame.Frame clobbers (scratch ∪ rootWrites) before after ∧ Writes term map d.solver agenda trail scratch ∧
+      NativeAgendaFloor.Keeps agenda resident.equations.size scratch ∧
       Covered roots rootWrites ∧
       NativeTermArena.Ready term terms after ∧ Extends terms result ∧ lookup after 13 = some 1 ∧
       Held d roots new after ∧ ValidAt result new ∧ new.size = old.size ∧
@@ -136,17 +137,19 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       simp [PackedRootedWorklist.advance, looked, computed, remapped, moved]
     refine ⟨after, steps, scratch, assigned, new, rooted, ran, all,
       .union (.union (.union (.graph graphUsed) (.binding traceUsed)) (.pending pendingUsed)) .headers,
+      (((NativeAgendaFloor.graph space graphUsed).union (NativeAgendaFloor.trail_records space.trailAgenda.symm traceUsed)).union
+        (NativeAgendaFloor.pending pendingUsed)).union (NativeAgendaFloor.headers space.trailAgenda.symm),
       Covered.rootWrites rootUsed, NativeRemapSnapshot.ready_restrict extendsSource parked.dispatch.termReady,
       (fun _ seen => Option.some.inj seen ▸ extendsSource), parked.dispatch.one,
       nextHeld, (fun _ seen => Option.some.inj seen ▸ relocated), exact, ?_⟩
     exact ⟨⟨updated, _, nextRoot, parked, equationsRead, traceRead⟩, count, by simp [trailDemand], endpoint⟩
   · have notBound : ∀ name value, action ≠ .bindVar name value := fun n v eq => binding ⟨n, v, eq⟩
-    obtain ⟨after, steps, bytes, ran, framed, writes, original, later, one, arrived⟩ :=
+    obtain ⟨after, steps, bytes, ran, framed, writes, kept, original, later, one, arrived⟩ :=
       NativeSolverStep.fetched_other other extra vector code.toCorePlaced point controls space terms left right pending history
         resident symbols lTerm rTerm leftRead rightRead action looked result advanced bounds notBound
     exact ⟨after, steps, bytes, ∅, old, PackedRootedWorklist.advance_other looked advanced notBound old, ran,
       framed.mono (Finset.Subset.refl _) Finset.subset_union_left,
-      writes, Covered.empty roots, original, later, one, held_after rootSpace held framed writes,
+      writes, kept, Covered.empty roots, original, later, one, held_after rootSpace held framed writes,
       (fun _ seen => valid.keep (later _ seen)), rfl, arrived⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedSolverStep

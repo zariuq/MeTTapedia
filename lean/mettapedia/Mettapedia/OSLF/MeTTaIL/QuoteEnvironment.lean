@@ -1,3 +1,4 @@
+import Mettapedia.Tools.AuditStandardAxioms
 import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
 import Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
 
@@ -512,36 +513,4 @@ end Controls
 
 end Mettapedia.OSLF.MeTTaIL.QuoteEnvironment
 
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.lift_insertAt
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.liftBVars_eq_substitute
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.substitute_single_liftBVars
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.substitute_substitute_single
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.liftBVars_substitute_single
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.instantiateBVar_instantiateBVar
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.transparent_eq_instantiateBVar
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.wellScopedAssignment_single
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.transparent_isWellScopedAt
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.transparent_transparent
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.realize_liftBVars
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.realize_lift
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.realize_substitute
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.realize_transparent
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.substitute_eq_self_of_fixes
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.lift_fixes
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.substitute_closure
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.substitute_contextualQuote
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.substitute_sealedQuote
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.substituteEnvironment_comp
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.closure_isWellScopedAt
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.environmentScopedAt_substitute
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.contextualQuote_isWellScopedAt
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.realize_closure_cons
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.spellings_inScope
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.contextualSpelling_realizes
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.sealed_rejects
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.transparent_realizes
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.contextual_keeps_environment
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.control_observation
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.control_results_inScope
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.raw_dangles
-#print axioms Mettapedia.OSLF.MeTTaIL.QuoteEnvironment.sealed_agreement
+#audit_current_standard_axioms

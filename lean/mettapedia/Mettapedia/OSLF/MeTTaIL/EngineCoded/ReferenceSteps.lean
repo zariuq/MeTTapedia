@@ -1,16 +1,18 @@
 import Mettapedia.OSLF.MeTTaIL.EngineCoded.ReferencePremises
 import Mettapedia.OSLF.MeTTaIL.EngineCoded.Rewriting
+import Mettapedia.OSLF.MeTTaIL.EngineCoded.DeclaredInstantiation
 import Mettapedia.Computability.CodedRelations
 
 /-!
 # The reference relation computed on codes
 
 `stepsAt fuel source` lists the reference steps of a term with their witnesses, every derivation at
-most `fuel` rule layers deep. One more layer is a dialogue with the layer below: in round `r` every
-rule instance still running asks what the `r`-th premise of its rule asks the step (`questionsOf`),
-all the questions of the round are answered together, and every instance reads its answers from the
-round's table (`advanceItems`). After as many rounds as the longest premise list, the instances are
-the complete premise derivations (`itemsAfter_rounds`, `stepsAt_succ_eq`).
+most `fuel` rule layers deep. One more layer is a dialogue with the layer below (`instancesAfter`): in
+round `r` every rule instance still running asks what the `r`-th premise of its rule asks the step
+(`questionsOf`), all the questions of the round are answered together, and every instance passes its
+premise reading its answers from the round's table (`passItem`). An instance depends on its stepper
+only through its questions (`passItem_congr`), so after as many rounds as the longest premise list,
+the instances are the complete premise derivations (`proceedFor_passItem`, `stepsAt_succ_eq`).
 
 So the reference executor is computable on codes when the relation environment is
 (`stepsAt_computable`), and **the reference relation of every language is recursively enumerable on
@@ -44,9 +46,10 @@ theorem questionsOf_computable (sites : Pattern) :
       (list_cons (applyBindingsScoped_computable.comp (pair (pair (const sites) (pair id (const _)))
         (const step.source))) (const [])).of_eq fun _ => rfl
   | .forAll collection parameter body => by
-      have inner := questionsOf_computable sites body
+      have inner := questionsOf_computable (bodySites sites collection parameter) body
       have each : CodeComputable₂ fun (bindings : Bindings) (elements : List Pattern) =>
-          elements.flatMap fun element => questionsOf sites (bindParameter bindings parameter element) body :=
+          elements.flatMap fun element =>
+            questionsOf (bodySites sites collection parameter) (bindParameter bindings parameter element) body :=
         list_flatMap snd (inner.comp ((bindParameter_computable parameter).comp (pair (fst.comp fst) snd)))
       refine (option_casesOn (collectionElements_computable.comp (lookup_computable.comp (pair id (const collection))))
         (const []) each).of_eq fun bindings => ?_
@@ -62,61 +65,22 @@ def sitesAt (index : ℕ) : Pattern := captureSites (ruleAt language index)
 
 theorem questionsAt_computable :
     CodeComputable fun input : ℕ × ℕ × Bindings =>
-      questionsOf (sitesAt language input.1) input.2.2 (premiseAt language input.1 input.2.1) := by
-  have perRule : ∀ rule : RewriteRule, CodeComputable fun input : ℕ × Bindings =>
-      questionsOf (captureSites rule) input.2 (rule.premises.getD input.1 noPremise) := by
-    intro rule
-    refine (tableOr_computable (questionsOf_computable (captureSites rule) noPremise)
-      (rule.premises.map fun premise bindings => questionsOf (captureSites rule) bindings premise)
-      (fun f member => ?_)).of_eq fun input => ?_
-    · obtain ⟨premise, _, rfl⟩ := List.mem_map.mp member
-      exact questionsOf_computable (captureSites rule) premise
-    · simp only [List.getD_eq_getElem?_getD, List.getElem?_map]
-      cases rule.premises[input.1]? <;> rfl
-  refine (tableOr_computable (perRule noRule) (language.rewrites.map fun rule (input : ℕ × Bindings) =>
-    questionsOf (captureSites rule) input.2 (rule.premises.getD input.1 noPremise)) (fun f member => ?_)).of_eq
-    fun input => ?_
-  · obtain ⟨rule, _, rfl⟩ := List.mem_map.mp member
-    exact perRule rule
-  · simp only [sitesAt, premiseAt, ruleAt, List.getD_eq_getElem?_getD, List.getElem?_map]
-    cases language.rewrites[input.1]? <;> rfl
+      questionsOf (sitesAt language input.1) input.2.2 (premiseAt language input.1 input.2.1) :=
+  (atPremise_computable language (evaluate := fun rule premise bindings => questionsOf (captureSites rule) bindings premise)
+    fun rule premise => questionsOf_computable (captureSites rule) premise).of_eq fun _ => rfl
 
 theorem premiseTableAt_computable (relations : CodeComputable₂ relEnv.tuples) :
-    CodeComputable fun input : ℕ × ℕ × Table × Bindings =>
+    CodeComputable fun input : ℕ × ℕ × Table (Witness × Pattern) × Bindings =>
       premiseAtUsing relEnv language (lookupTable input.2.2.1) (sitesAt language input.1) input.2.2.2
-        (premiseAt language input.1 input.2.1) := by
-  have perRule : ∀ rule : RewriteRule, CodeComputable fun input : ℕ × Table × Bindings =>
-      premiseAtUsing relEnv language (lookupTable input.2.1) (captureSites rule) input.2.2
-        (rule.premises.getD input.1 noPremise) := by
-    intro rule
-    refine (tableOr_computable (premiseAtTable_computable relEnv language relations (captureSites rule) noPremise)
-      (rule.premises.map fun premise (input : Table × Bindings) =>
-        premiseAtUsing relEnv language (lookupTable input.1) (captureSites rule) input.2 premise)
-      (fun f member => ?_)).of_eq fun input => ?_
-    · obtain ⟨premise, _, rfl⟩ := List.mem_map.mp member
-      exact premiseAtTable_computable relEnv language relations (captureSites rule) premise
-    · simp only [List.getD_eq_getElem?_getD, List.getElem?_map]
-      cases rule.premises[input.1]? <;> rfl
-  refine (tableOr_computable (perRule noRule) (language.rewrites.map fun rule (input : ℕ × Table × Bindings) =>
-    premiseAtUsing relEnv language (lookupTable input.2.1) (captureSites rule) input.2.2
-      (rule.premises.getD input.1 noPremise)) (fun f member => ?_)).of_eq fun input => ?_
-  · obtain ⟨rule, _, rfl⟩ := List.mem_map.mp member
-    exact perRule rule
-  · simp only [sitesAt, premiseAt, ruleAt, List.getD_eq_getElem?_getD, List.getElem?_map]
-    cases language.rewrites[input.1]? <;> rfl
+        (premiseAt language input.1 input.2.1) :=
+  (atPremise_computable language (evaluate := fun rule premise (input : Table (Witness × Pattern) × Bindings) =>
+      premiseAtUsing relEnv language (lookupTable input.1) (captureSites rule) input.2 premise)
+    fun rule premise => premiseAtTable_computable relEnv language relations (captureSites rule) premise).of_eq
+    fun _ => rfl
 
-theorem rightAt_computable :
-    CodeComputable fun input : ℕ × Bindings =>
-      applyBindingsScoped (sitesAt language input.1) input.2 0 (ruleAt language input.1).right := by
-  have perRule : ∀ rule : RewriteRule, CodeComputable fun bindings : Bindings =>
-      applyBindingsScoped (captureSites rule) bindings 0 rule.right := fun rule =>
-    applyBindingsScoped_computable.comp (pair (pair (const _) (pair id (const 0))) (const _))
-  refine (tableOr_computable (perRule noRule) (language.rewrites.map fun rule bindings =>
-    applyBindingsScoped (captureSites rule) bindings 0 rule.right) (fun f member => ?_)).of_eq fun input => ?_
-  · obtain ⟨rule, _, rfl⟩ := List.mem_map.mp member
-    exact perRule rule
-  · simp only [sitesAt, ruleAt, List.getD_eq_getElem?_getD, List.getElem?_map]
-    cases language.rewrites[input.1]? <;> rfl
+theorem ruleReductAt_computable :
+    CodeComputable fun input : ℕ × Bindings => ruleReduct? (ruleAt language input.1) input.2 :=
+  atRule_computable language (evaluate := fun rule bindings => ruleReduct? rule bindings) ruleReduct?_computable
 
 /-! ## One layer as rounds of questions -/
 
@@ -129,45 +93,27 @@ def startOf (source : Pattern) : List Item :=
   (List.range language.rewrites.length).flatMap fun index =>
     (matchPatternForRule language (ruleAt language index) source).map fun initial => (index, initial, initial, [])
 
-/-- What the instances ask in a round. -/
-def roundQuestions (round : ℕ) (items : List Item) : List Pattern :=
-  items.flatMap fun item => questionsOf (sitesAt language item.1) item.2.2.1 (premiseAt language item.1 round)
+/-- What an instance asks in a round: what the premise of its rule there asks. -/
+def itemQuestions (round : ℕ) (item : Item) : List Pattern :=
+  questionsOf (sitesAt language item.1) item.2.2.1 (premiseAt language item.1 round)
 
-/-- An instance passes its premise of a round, reading its answers from the round's table. -/
-def passItem (round : ℕ) (table : Table) (item : Item) : List Item :=
+/-- An instance passes its premise of a round with a stepper; an instance whose premises are all passed
+stays as it is. -/
+def passItem (round : ℕ) (recursive : Pattern → List (Witness × Pattern)) (item : Item) : List Item :=
   if round < countAt language item.1 then
-    (premiseAtUsing relEnv language (lookupTable table) (sitesAt language item.1) item.2.2.1
+    (premiseAtUsing relEnv language recursive (sitesAt language item.1) item.2.2.1
       (premiseAt language item.1 round)).map fun entry => (item.1, item.2.1, entry.2, item.2.2.2 ++ [entry.1])
   else [item]
 
-/-- One round: the questions of every instance are answered together, and every instance passes its
-premise against the round's table. -/
-def advanceItems (round : ℕ) (items : List Item) (answers : List (List (Witness × Pattern))) : List Item :=
-  items.flatMap (passItem relEnv language round ((roundQuestions language round items).zip answers))
-
-/-- The rule instances after the rounds answered so far. -/
-def itemsAfter (source : Pattern) (answers : List (List (List (Witness × Pattern)))) : List Item :=
-  (answers.foldl (fun progress round => (progress.1 + 1, advanceItems relEnv language progress.1 progress.2 round))
-    (0, startOf language source)).2
-
 /-- The questions of the next round. -/
 def askItems (source : Pattern) (answers : List (List (List (Witness × Pattern)))) : List Pattern :=
-  roundQuestions language answers.length (itemsAfter relEnv language source answers)
+  nextQuestions (itemQuestions language) (passItem relEnv language) (startOf language source) answers
 
 /-- The steps of the rule instances after the last round. -/
 def finishItems (source : Pattern) (answers : List (List (List (Witness × Pattern)))) : List (Witness × Pattern) :=
-  (itemsAfter relEnv language source answers).map fun item =>
-    (.rule item.1 item.2.1 item.2.2.2, applyBindingsScoped (sitesAt language item.1) item.2.2.1 0
-      (ruleAt language item.1).right)
-
-theorem itemsAfter_append (source : Pattern) (answers : List (List (List (Witness × Pattern))))
-    (round : List (List (Witness × Pattern))) :
-    itemsAfter relEnv language source (answers ++ [round]) =
-      advanceItems relEnv language answers.length (itemsAfter relEnv language source answers) round := by
-  unfold itemsAfter
-  rw [List.foldl_append, List.foldl_cons, List.foldl_nil]
-  dsimp only
-  rw [foldl_counts (advanceItems relEnv language), Nat.zero_add]
+  (instancesAfter (itemQuestions language) (passItem relEnv language) (startOf language source) answers).filterMap
+    fun item => (ruleReduct? (ruleAt language item.1) item.2.2.1).map fun target =>
+      (.rule item.1 item.2.1 item.2.2.2, target)
 
 theorem premisesAtUsing_append (recursive : Pattern → List (Witness × Pattern)) (sites : Pattern) :
     ∀ (first second : List Premise) (bindings : Bindings),
@@ -196,16 +142,20 @@ theorem premisesAtUsing_single (recursive : Pattern → List (Witness × Pattern
   simp only [premisesAtUsing, List.map_cons, List.map_nil]
   exact flatMap_singleton_eq_map _ _
 
-/-- An instance passes its premise with the stepper itself, as the premise list does. -/
-theorem passItem_eq (k : ℕ) (round : ℕ) (item : Item) :
-    (if round < countAt language item.1 then
-      (premiseAtUsing relEnv language (stepsAt relEnv language k) (sitesAt language item.1) item.2.2.1
-        (premiseAt language item.1 round)).map fun entry => (item.1, item.2.1, entry.2, item.2.2.2 ++ [entry.1])
-    else [item]) =
-      (premisesAtUsing relEnv language (stepsAt relEnv language k) (sitesAt language item.1) item.2.2.1
+/-- An instance depends on its stepper only through its questions. -/
+theorem passItem_congr (round : ℕ) (item : Item) {recursive other : Pattern → List (Witness × Pattern)}
+    (agree : ∀ question ∈ itemQuestions language round item, other question = recursive question) :
+    passItem relEnv language round other item = passItem relEnv language round recursive item := by
+  unfold passItem
+  rw [premiseAtUsing_congr relEnv language _ _ _ agree]
+
+/-- An instance passes its premise of a round as the premise list does. -/
+theorem passItem_eq (recursive : Pattern → List (Witness × Pattern)) (round : ℕ) (item : Item) :
+    passItem relEnv language round recursive item =
+      (premisesAtUsing relEnv language recursive (sitesAt language item.1) item.2.2.1
         ((ruleAt language item.1).premises[round]?.toList)).map fun rest =>
           (item.1, item.2.1, rest.2, item.2.2.2 ++ rest.1) := by
-  unfold countAt
+  unfold passItem countAt
   by_cases within : round < (ruleAt language item.1).premises.length
   · rw [if_pos within, List.getElem?_eq_getElem within, Option.toList_some]
     have same : premiseAt language item.1 round = (ruleAt language item.1).premises[round] := by
@@ -216,56 +166,20 @@ theorem passItem_eq (k : ℕ) (round : ℕ) (item : Item) :
   · rw [if_neg within, List.getElem?_eq_none (Nat.le_of_not_lt within), Option.toList_none]
     simp [premisesAtUsing]
 
-/-- An instance reading its answers from a table that agrees with the stepper on its questions passes its
-premise as the premise list does. -/
-theorem passItem_table (k r : ℕ) (table : Table) (item : Item)
-    (agree : ∀ question ∈ questionsOf (sitesAt language item.1) item.2.2.1 (premiseAt language item.1 r),
-      lookupTable table question = stepsAt relEnv language k question) :
-    passItem relEnv language r table item =
-      (premisesAtUsing relEnv language (stepsAt relEnv language k) (sitesAt language item.1) item.2.2.1
-        ((ruleAt language item.1).premises[r]?.toList)).map fun rest =>
-          (item.1, item.2.1, rest.2, item.2.2.2 ++ rest.1) := by
-  unfold passItem
-  rw [premiseAtUsing_congr relEnv language _ _ _ agree]
-  exact passItem_eq relEnv language k r item
-
 /-- **After `r` rounds, the instances are the derivations of the first `r` premises of each rule.** -/
-theorem itemsAfter_rounds (k : ℕ) (source : Pattern) :
-    ∀ r : ℕ, itemsAfter relEnv language source
-        ((fun answers => answers ++ [(askItems relEnv language source answers).map (stepsAt relEnv language k)])^[r]
-          []) =
+theorem proceedFor_passItem (recursive : Pattern → List (Witness × Pattern)) (source : Pattern) :
+    ∀ r : ℕ, proceedFor (passItem relEnv language) recursive (startOf language source) r =
       (startOf language source).flatMap fun item =>
-        (premisesAtUsing relEnv language (stepsAt relEnv language k) (sitesAt language item.1) item.2.2.1
+        (premisesAtUsing relEnv language recursive (sitesAt language item.1) item.2.2.1
           ((ruleAt language item.1).premises.take r)).map fun entry => (item.1, item.2.1, entry.2, item.2.2.2 ++ entry.1)
-  | 0 => by simp [itemsAfter, premisesAtUsing]
+  | 0 => by simp [proceedFor, premisesAtUsing]
   | r + 1 => by
-      have counted := iterate_length (fun answers => answers ++
-        [(askItems relEnv language source answers).map (stepsAt relEnv language k)]) (fun _ => by simp) r []
-      rw [List.length_nil, Nat.zero_add] at counted
-      rw [Function.iterate_succ_apply', itemsAfter_append, counted, askItems, counted,
-        itemsAfter_rounds k source r]
-      unfold advanceItems
-      rw [List.flatMap_assoc]
-      refine List.flatMap_congr fun item started => ?_
+      show (proceedFor (passItem relEnv language) recursive (startOf language source) r).flatMap _ = _
+      rw [proceedFor_passItem recursive source r, List.flatMap_assoc]
+      refine List.flatMap_congr fun item _ => ?_
       rw [List.flatMap_map, List.take_add_one, premisesAtUsing_append, List.map_flatMap]
-      refine List.flatMap_congr fun entry derived => ?_
-      have asked : ∀ question ∈ questionsOf (sitesAt language item.1) entry.2 (premiseAt language item.1 r),
-          lookupTable ((roundQuestions language r ((startOf language source).flatMap fun item =>
-            (premisesAtUsing relEnv language (stepsAt relEnv language k) (sitesAt language item.1) item.2.2.1
-              ((ruleAt language item.1).premises.take r)).map fun entry =>
-                (item.1, item.2.1, entry.2, item.2.2.2 ++ entry.1))).zip
-            ((roundQuestions language r ((startOf language source).flatMap fun item =>
-              (premisesAtUsing relEnv language (stepsAt relEnv language k) (sitesAt language item.1) item.2.2.1
-                ((ruleAt language item.1).premises.take r)).map fun entry =>
-                  (item.1, item.2.1, entry.2, item.2.2.2 ++ entry.1))).map (stepsAt relEnv language k)))
-            question = stepsAt relEnv language k question := by
-        intro question member
-        refine lookupTable_zip _ _ ?_
-        unfold roundQuestions
-        refine List.mem_flatMap.mpr ⟨(item.1, item.2.1, entry.2, item.2.2.2 ++ entry.1),
-          List.mem_flatMap.mpr ⟨item, started, List.mem_map.mpr ⟨entry, derived, rfl⟩⟩, member⟩
-      rw [passItem_table relEnv language k r _ (item.1, item.2.1, entry.2, item.2.2.2 ++ entry.1) asked,
-        List.map_map]
+      refine List.flatMap_congr fun entry _ => ?_
+      rw [passItem_eq, List.map_map]
       congr 1
       funext rest
       simp [List.append_assoc]
@@ -277,10 +191,12 @@ theorem stepsAt_succ_eq (k : ℕ) (source : Pattern) :
         (fun _ source answers => finishItems relEnv language source answers) (stepsAt relEnv language k) k source
         (roundsOf language) [] := by
   rw [conversation_eq]
-  unfold finishItems
-  rw [itemsAfter_rounds relEnv language k source (roundsOf language)]
+  unfold askItems finishItems
+  rw [instancesAfter_rounds (stepsAt relEnv language k) (startOf language source)
+      (fun r item _ agree => passItem_congr relEnv language r item agree) (roundsOf language),
+    proceedFor_passItem relEnv language (stepsAt relEnv language k) source (roundsOf language)]
   unfold startOf
-  rw [stepsAt, List.flatMap_assoc, List.map_flatMap]
+  rw [stepsAt, List.flatMap_assoc, List.filterMap_flatMap]
   refine List.flatMap_congr fun index inRange => ?_
   have within : index < language.rewrites.length := List.mem_range.mp inRange
   have found : language.rewrites[index]? = some (ruleAt language index) := by
@@ -289,10 +205,10 @@ theorem stepsAt_succ_eq (k : ℕ) (source : Pattern) :
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem within, Option.getD_some]
   rw [found]
   dsimp only
-  rw [List.flatMap_map, List.map_flatMap]
+  rw [List.flatMap_map, List.filterMap_flatMap]
   congr 1
   funext initial
-  rw [List.take_of_length_le (countAt_le_roundsOf language index), List.map_map]
+  rw [List.take_of_length_le (countAt_le_roundsOf language index), List.filterMap_map]
   rfl
 
 /-! ## Computability -/
@@ -305,19 +221,20 @@ theorem startOf_computable : CodeComputable (startOf language) := by
       (pair (snd.comp fst) (pair snd (pair snd (const []))))
   exact (list_flatMap (list_range (const language.rewrites.length)) image).of_eq fun _ => rfl
 
-theorem roundQuestions_computable :
-    CodeComputable fun input : ℕ × List Item => roundQuestions language input.1 input.2 :=
-  (list_flatMap snd ((questionsAt_computable language).comp (pair (fst.comp snd)
-    (pair (fst.comp fst) (fst.comp (snd.comp (snd.comp snd))))))).of_eq fun _ => rfl
+theorem itemQuestions_computable :
+    CodeComputable fun input : ℕ × Item => itemQuestions language input.1 input.2 :=
+  ((questionsAt_computable language).comp (pair (fst.comp snd)
+    (pair fst (fst.comp (snd.comp (snd.comp snd)))))).of_eq fun _ => rfl
 
 theorem passItem_computable (relations : CodeComputable₂ relEnv.tuples) :
-    CodeComputable fun input : ℕ × Table × Item => passItem relEnv language input.1 input.2.1 input.2.2 := by
-  have evaluated : CodeComputable fun input : ℕ × Table × Item =>
+    CodeComputable fun input : ℕ × Table (Witness × Pattern) × Item =>
+      passItem relEnv language input.1 (lookupTable input.2.1) input.2.2 := by
+  have evaluated : CodeComputable fun input : ℕ × Table (Witness × Pattern) × Item =>
       premiseAtUsing relEnv language (lookupTable input.2.1) (sitesAt language input.2.2.1) input.2.2.2.2.1
         (premiseAt language input.2.2.1 input.1) :=
     (premiseTableAt_computable relEnv language relations).comp (pair (fst.comp (snd.comp snd))
       (pair fst (pair (fst.comp snd) (fst.comp (snd.comp (snd.comp (snd.comp snd)))))))
-  have extended : CodeComputable₂ fun (input : ℕ × Table × Item) (entry : Witness × Bindings) =>
+  have extended : CodeComputable₂ fun (input : ℕ × Table (Witness × Pattern) × Item) (entry : Witness × Bindings) =>
       ((input.2.2.1, input.2.2.2.1, entry.2, input.2.2.2.2.2 ++ [entry.1]) : Item) :=
     pair (fst.comp (snd.comp (snd.comp fst))) (pair (fst.comp (snd.comp (snd.comp (snd.comp fst))))
       (pair (snd.comp snd) (list_append (snd.comp (snd.comp (snd.comp (snd.comp (snd.comp fst)))))
@@ -327,35 +244,15 @@ theorem passItem_computable (relations : CodeComputable₂ relEnv.tuples) :
   unfold passItem
   by_cases within : input.1 < countAt language input.2.2.1 <;> simp [within]
 
-theorem advanceItems_computable (relations : CodeComputable₂ relEnv.tuples) :
-    CodeComputable fun input : ℕ × List Item × List (List (Witness × Pattern)) =>
-      advanceItems relEnv language input.1 input.2.1 input.2.2 := by
-  have table : CodeComputable fun input : ℕ × List Item × List (List (Witness × Pattern)) =>
-      (roundQuestions language input.1 input.2.1).zip input.2.2 :=
-    (list_zipWith (combine := fun _ (question : Pattern) (answer : List (Witness × Pattern)) => (question, answer))
-      (Pattern.bvar 0) [] ((roundQuestions_computable language).comp (pair fst (fst.comp snd))) (snd.comp snd)
-      (pair (fst.comp snd) (snd.comp snd))).of_eq fun _ => rfl
-  exact (list_flatMap (fst.comp snd) ((passItem_computable relEnv language relations).comp
-    (pair (fst.comp fst) (pair (table.comp fst) snd)))).of_eq fun _ => rfl
-
-theorem itemsAfter_computable (relations : CodeComputable₂ relEnv.tuples) :
-    CodeComputable fun input : Pattern × List (List (List (Witness × Pattern))) =>
-      itemsAfter relEnv language input.1 input.2 := by
-  have stepped : CodeComputable fun y : (Pattern × List (List (List (Witness × Pattern)))) × (ℕ × List Item) ×
-      List (List (Witness × Pattern)) => (y.2.1.1 + 1, advanceItems relEnv language y.2.1.1 y.2.1.2 y.2.2) :=
-    pair (nat_add (fst.comp (fst.comp snd)) (const 1))
-      ((advanceItems_computable relEnv language relations).comp (pair (fst.comp (fst.comp snd))
-        (pair (snd.comp (fst.comp snd)) (snd.comp snd))))
-  exact (snd.comp (list_foldl snd (pair (const 0) ((startOf_computable language).comp fst)) stepped)).of_eq
-    fun _ => rfl
-
 theorem finishImage_computable :
     CodeComputable₂ fun (_ : ℕ × Pattern × List (List (List (Witness × Pattern)))) (item : Item) =>
-      ((Witness.rule item.1 item.2.1 item.2.2.2 : Witness),
-        applyBindingsScoped (sitesAt language item.1) item.2.2.1 0 (ruleAt language item.1).right) :=
-  pair (rule_computable.comp (pair (fst.comp snd) (pair (fst.comp (snd.comp snd))
-    (snd.comp (snd.comp (snd.comp snd))))))
-    ((rightAt_computable language).comp (pair (fst.comp snd) (fst.comp (snd.comp (snd.comp snd)))))
+      (ruleReduct? (ruleAt language item.1) item.2.2.1).map fun target =>
+        ((Witness.rule item.1 item.2.1 item.2.2.2 : Witness), target) :=
+  option_map (image := fun (input : (ℕ × Pattern × List (List (List (Witness × Pattern)))) × Item) target =>
+      ((Witness.rule input.2.1 input.2.2.1 input.2.2.2.2 : Witness), target))
+    ((ruleReductAt_computable language).comp (pair (fst.comp snd) (fst.comp (snd.comp (snd.comp snd)))))
+    (pair (rule_computable.comp (pair (fst.comp (snd.comp fst)) (pair (fst.comp (snd.comp (snd.comp fst)))
+      (snd.comp (snd.comp (snd.comp (snd.comp fst))))))) snd)
 
 /-- **The reference executor is computable on codes** in the depth and the term, when the relation
 environment is. -/
@@ -365,10 +262,11 @@ theorem stepsAt_computable (relations : CodeComputable₂ relEnv.tuples) :
     (ask := fun _ source answers => askItems relEnv language source answers)
     (finish := fun _ source answers => finishItems relEnv language source answers)
     (fun _ => rfl) (stepsAt_succ_eq relEnv language) (const []) (const _)
-    ((roundQuestions_computable language).comp (pair (list_length (snd.comp snd))
-      ((itemsAfter_computable relEnv language relations).comp snd)))
-    ((list_map ((itemsAfter_computable relEnv language relations).comp snd) (finishImage_computable language)).of_eq
-      fun _ => rfl)
+    ((nextQuestions_computable (itemQuestions_computable language) (passItem_computable relEnv language relations)
+      (startOf_computable language)).comp snd)
+    ((list_filterMap ((instancesAfter_computable (itemQuestions_computable language)
+      (passItem_computable relEnv language relations) (startOf_computable language)).comp snd)
+      (finishImage_computable language)).of_eq fun _ => rfl)
 
 /-- **The reference relation is recursively enumerable on codes** when its relation environment is
 computable on codes. -/

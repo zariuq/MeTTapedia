@@ -15,6 +15,12 @@ form; a canonical sum offers the canonical forms of its summands. The calls of a
 renaming (`offers_rename`), and what a call's body offers uses only the call's names (`freeIn_offered`). A step
 therefore reaches a block with a redex at its front (`step_block`), and the canonical form steps too, to a contractum
 with the same canonical form (`simulation`).
+
+### References
+- R. Milner, *Communication and Concurrency*, Prentice-Hall, 1989 (CCS with parametric process
+  constants and guarded recursive definitions).
+- R. Milner, *Communicating and Mobile Systems: The π-Calculus*, Cambridge University Press, 1999
+  (structural congruence normal forms and reaction semantics).
 -/
 
 set_option autoImplicit false
@@ -36,19 +42,65 @@ open Mettapedia.OSLF.MeTTaIL.ContextSubstitution (substitute)
 
 /-! ## Typing -/
 
+private theorem ccsRecCalc_no_name_term {rule : GrammarRule} (member : rule ∈ ccsRecCalc.terms)
+    (catIs : TypeExpr.base "Name" = TypeExpr.base rule.category) : False := by
+  have h : ∀ r ∈ ccsRecCalc.terms, r.category ≠ "Name" := by
+    simp [ccsRecCalc, ccsCalc, callRule, constZeroRule, constSuccRule, argumentsNilRule, argumentsConsRule]
+  exact h rule member (TypeExpr.base.inj catIs).symm
+
+private theorem ccsRecCalc_unary_typed {free : FreeTypeContext} {bound : List TypeExpr}
+    {label cat : String} {arg : Pattern} {ty : TypeExpr}
+    (typed : HasType ccsRecCalc free bound (.apply label [arg]) (.base cat))
+    (h : ∀ r ∈ ccsRecCalc.terms, r.label = label → r.params.map parameterType? = [some ty]) :
+    HasType ccsRecCalc free bound arg ty := by
+  obtain ⟨rule, member, labelIs, -, -, arguments⟩ := hasType_apply_inversion typed
+  have hp := h rule member labelIs.symm
+  cases hparams : rule.params with
+  | nil => simp [hparams] at hp
+  | cons p ps =>
+      cases ps with
+      | nil =>
+          simp only [hparams, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hp
+          rw [hparams] at arguments
+          cases arguments with
+          | cons _ tEq argTyped _ =>
+              rw [hp, Option.some.injEq] at tEq
+              exact tEq ▸ argTyped
+      | cons _ _ => simp [hparams] at hp
+
+private theorem ccsRecCalc_binary_typed {free : FreeTypeContext} {bound : List TypeExpr}
+    {label cat : String} {arg₁ arg₂ : Pattern} {ty₁ ty₂ : TypeExpr}
+    (typed : HasType ccsRecCalc free bound (.apply label [arg₁, arg₂]) (.base cat))
+    (h : ∀ r ∈ ccsRecCalc.terms, r.label = label → r.params.map parameterType? = [some ty₁, some ty₂]) :
+    HasType ccsRecCalc free bound arg₁ ty₁ ∧ HasType ccsRecCalc free bound arg₂ ty₂ := by
+  obtain ⟨rule, member, labelIs, -, -, arguments⟩ := hasType_apply_inversion typed
+  have hp := h rule member labelIs.symm
+  cases hparams : rule.params with
+  | nil => simp [hparams] at hp
+  | cons p₁ ps =>
+      cases ps with
+      | nil => simp [hparams] at hp
+      | cons p₂ ps' =>
+          cases ps' with
+          | nil =>
+              simp only [hparams, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hp
+              rw [hparams] at arguments
+              cases arguments with
+              | cons _ t₁Eq arg₁Typed rest =>
+                  cases rest with
+                  | cons _ t₂Eq arg₂Typed _ =>
+                      rw [hp.1, Option.some.injEq] at t₁Eq
+                      rw [hp.2, Option.some.injEq] at t₂Eq
+                      exact ⟨t₁Eq ▸ arg₁Typed, t₂Eq ▸ arg₂Typed⟩
+          | cons _ _ => simp [hparams] at hp
+
 /-- **The summands of a typed sum are guards.** -/
 theorem sum_guards {free : FreeTypeContext} {bound : List TypeExpr} {guards : List Pattern} {tail : Option String}
     (typed : HasType ccsRecCalc free bound (.apply "CSum" [.collection .hashBag guards tail]) (.base "Proc")) :
     ∀ guard ∈ guards, HasType ccsRecCalc free bound guard (.base "Guard") := by
-  obtain ⟨rule, member, labelIs, -, -, parameterName, elementSort, argument, params, -, argumentsIs, argumentTyped⟩ :=
-    multiset_argument (block := ccsBlock) typed (by simp)
-  have sortIs : elementSort = "Guard" := by
-    simp only [ccsRecCalc, List.mem_cons, List.not_mem_nil, or_false] at member
-    rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      simp_all [ccsCalc, callRule, constZeroRule, constSuccRule, argumentsNilRule, argumentsConsRule, TypeExpr.bag]
-  subst sortIs
-  simp only [List.cons.injEq, and_true] at argumentsIs
-  subst argumentsIs
+  have argumentTyped := ccsRecCalc_unary_typed (ty := .collection .hashBag (.base "Guard")) typed (by
+    simp [ccsRecCalc, ccsCalc, callRule, constZeroRule, constSuccRule, argumentsNilRule,
+      argumentsConsRule, parameterType?, TypeExpr.bag])
   rcases hasType_collection_inversion argumentTyped with ⟨elementType, typeIs, elementsTyped⟩ |
     ⟨rule', -, -, -, -, typeIs, -⟩
   · simp only [TypeExpr.collection.injEq, true_and] at typeIs
@@ -60,49 +112,27 @@ theorem sum_guards {free : FreeTypeContext} {bound : List TypeExpr} {guards : Li
 theorem prefix_parts {free : FreeTypeContext} {bound : List TypeExpr} {label : String} {name continuation : Pattern}
     (isPrefix : label = "CAct" ∨ label = "CCoAct")
     (typed : HasType ccsRecCalc free bound (.apply label [name, continuation]) (.base "Guard")) :
-    HasType ccsRecCalc free bound name (.base "Name") ∧ HasType ccsRecCalc free bound continuation (.base "Proc") := by
-  obtain ⟨rule, member, labelIs, -, -, arguments⟩ := hasType_apply_inversion typed
-  simp only [ccsRecCalc, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases isPrefix with rfl | rfl <;>
-    rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    simp [ccsCalc, callRule, constZeroRule, constSuccRule, argumentsNilRule, argumentsConsRule] at labelIs <;>
-    · cases arguments with
-      | cons _ nameType nameTyped rest =>
-          cases rest with
-          | cons _ continuationType continuationTyped _ =>
-              simp only [parameterType?, Option.some.injEq] at nameType continuationType
-              subst nameType continuationType
-              exact ⟨nameTyped, continuationTyped⟩
+    HasType ccsRecCalc free bound name (.base "Name") ∧ HasType ccsRecCalc free bound continuation (.base "Proc") :=
+  ccsRecCalc_binary_typed typed (by
+    rcases isPrefix with rfl | rfl <;>
+      simp [ccsRecCalc, ccsCalc, callRule, constZeroRule, constSuccRule, argumentsNilRule,
+        argumentsConsRule, parameterType?])
 
 /-- **A typed silent prefix** carries a process. -/
 theorem tau_part {free : FreeTypeContext} {bound : List TypeExpr} {continuation : Pattern}
     (typed : HasType ccsRecCalc free bound (tau continuation) (.base "Guard")) :
-    HasType ccsRecCalc free bound continuation (.base "Proc") := by
-  obtain ⟨rule, member, labelIs, -, -, arguments⟩ := hasType_apply_inversion typed
-  simp only [ccsRecCalc, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    simp [ccsCalc, callRule, constZeroRule, constSuccRule, argumentsNilRule, argumentsConsRule] at labelIs
-  cases arguments with
-  | cons _ continuationType continuationTyped _ =>
-      simp only [parameterType?, Option.some.injEq] at continuationType
-      subst continuationType
-      exact continuationTyped
+    HasType ccsRecCalc free bound continuation (.base "Proc") :=
+  ccsRecCalc_unary_typed typed (by
+    simp [ccsRecCalc, ccsCalc, callRule, constZeroRule, constSuccRule, argumentsNilRule,
+      argumentsConsRule, parameterType?])
 
 /-- **The arguments of a typed call** are a typed list of arguments. -/
 theorem call_arguments {free : FreeTypeContext} {bound : List TypeExpr} {name args : Pattern}
     (typed : HasType ccsRecCalc free bound (.apply "CCall" [name, args]) (.base "Proc")) :
-    HasType ccsRecCalc free bound args (.base "Args") := by
-  obtain ⟨rule, member, labelIs, -, -, arguments⟩ := hasType_apply_inversion typed
-  simp only [ccsRecCalc, List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    simp [ccsCalc, callRule, constZeroRule, constSuccRule, argumentsNilRule, argumentsConsRule] at labelIs
-  cases arguments with
-  | cons _ _ _ rest =>
-      cases rest with
-      | cons _ argsType argsTyped _ =>
-          simp only [parameterType?, Option.some.injEq] at argsType
-          subst argsType
-          exact argsTyped
+    HasType ccsRecCalc free bound args (.base "Args") :=
+  (ccsRecCalc_binary_typed (ty₁ := .base "Const") typed (by
+    simp [ccsRecCalc, ccsCalc, callRule, constZeroRule, constSuccRule, argumentsNilRule,
+      argumentsConsRule, parameterType?])).2
 
 /-- **The members of a typed list of arguments are names.** -/
 theorem arguments_names {free : FreeTypeContext} {bound : List TypeExpr} :
@@ -110,21 +140,14 @@ theorem arguments_names {free : FreeTypeContext} {bound : List TypeExpr} :
       ∀ name ∈ names, HasType ccsRecCalc free bound name (.base "Name")
   | [], _ => by simp
   | first :: others, typed => by
-      obtain ⟨rule, member, labelIs, -, -, argumentsTyped⟩ := hasType_apply_inversion typed
-      simp only [ccsRecCalc, List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        simp [ccsCalc, callRule, constZeroRule, constSuccRule, argumentsNilRule, argumentsConsRule]
-          at labelIs
-      cases argumentsTyped with
-      | cons _ firstType firstTyped rest =>
-          cases rest with
-          | cons _ restType restTyped _ =>
-              simp only [parameterType?, Option.some.injEq] at firstType restType
-              subst firstType restType
-              intro name member'
-              rcases List.mem_cons.mp member' with rfl | inOthers
-              · exact firstTyped
-              · exact arguments_names restTyped name inOthers
+      obtain ⟨firstTyped, restTyped⟩ :=
+        ccsRecCalc_binary_typed (ty₁ := .base "Name") (ty₂ := .base "Args") typed (by
+          simp [ccsRecCalc, ccsCalc, callRule, constZeroRule, constSuccRule, argumentsNilRule,
+            argumentsConsRule, parameterType?])
+      intro name member'
+      rcases List.mem_cons.mp member' with rfl | inOthers
+      · exact firstTyped
+      · exact arguments_names restTyped name inOthers
 
 theorem arguments_objects : ∀ {names : List Pattern}, isObjectPattern (arguments names) = true →
     ∀ name ∈ names, isObjectPattern name = true
@@ -144,19 +167,15 @@ theorem name_variable {free : FreeTypeContext} {bound : List TypeExpr} {name : P
   | bvar index => exact .inl ⟨index, rfl⟩
   | fvar held => exact .inr ⟨held, rfl⟩
   | apply label args =>
-      obtain ⟨rule, member, -, -, typeIs, -⟩ := hasType_apply_inversion typed
-      simp only [ccsRecCalc, List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        simp [ccsCalc, callRule, constZeroRule, constSuccRule, argumentsNilRule, argumentsConsRule] at typeIs
+      obtain ⟨_, member, -, -, typeIs, -⟩ := hasType_apply_inversion typed
+      exact (ccsRecCalc_no_name_term member typeIs).elim
   | lambda => cases typed
   | multiLambda => cases typed
   | subst => simp [isObjectPattern] at object
   | collection kind elements rest =>
-      rcases hasType_collection_inversion typed with ⟨_, typeIs, _⟩ | ⟨rule, _, _, member, _, typeIs, _⟩
+      rcases hasType_collection_inversion typed with ⟨_, typeIs, _⟩ | ⟨_, _, _, member, _, typeIs, _⟩
       · cases typeIs
-      · simp only [ccsRecCalc, List.mem_cons, List.not_mem_nil, or_false] at member
-        rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          simp [ccsCalc, callRule, constZeroRule, constSuccRule, argumentsNilRule, argumentsConsRule] at typeIs
+      · exact (ccsRecCalc_no_name_term member typeIs).elim
 
 /-! ## What a component offers -/
 
@@ -175,44 +194,61 @@ theorem lookup_constant {definitions : List Definition} {name : Pattern} {defini
   have holds := List.find?_some indexFound
   exact ⟨index, (beq_iff_eq.mp holds).symm⟩
 
+/-- What a typed component offers are guards. -/
+theorem offers_guards_typed {definitions : List Definition} (admitted : admits definitions = true)
+    {free : FreeTypeContext} {bound : List TypeExpr} {component : Pattern} {guards : List Pattern}
+    (typed : HasType ccsRecCalc free bound component (.base "Proc")) (offered : offers definitions component = some guards) :
+    ∀ guard ∈ guards, HasType ccsRecCalc free bound guard (.base "Guard") := by
+  rcases offers_cases offered with ⟨tail, rfl⟩ | ⟨name, args, rfl, found⟩
+  · exact sum_guards typed
+  · obtain ⟨definition, names, lookupFound, namesFound, rfl⟩ := body_some found
+    obtain ⟨rfl, length⟩ := arguments_of_argumentsOf namesFound
+    exact instantiate_typed admitted (lookup_mem lookupFound) length (arguments_names (call_arguments typed))
+
+/-- What an object component offers are objects. -/
+theorem offers_guards_objects {definitions : List Definition} (admitted : admits definitions = true)
+    {component : Pattern} {guards : List Pattern} (object : isObjectPattern component = true)
+    (offered : offers definitions component = some guards) : ∀ guard ∈ guards, isObjectPattern guard = true := by
+  rcases offers_cases offered with ⟨tail, rfl⟩ | ⟨name, args, rfl, found⟩
+  · cases bag_tail_none (kind := .hashBag) (elements := guards) (tail := tail)
+      (by simpa [isObjectPattern, isObjectPatternList] using object)
+    exact Steps.object_of_sum object
+  · obtain ⟨definition, names, lookupFound, namesFound, rfl⟩ := body_some found
+    obtain ⟨rfl, -⟩ := arguments_of_argumentsOf namesFound
+    have argsObject : isObjectPattern (arguments names) = true := by
+      simp only [isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at object
+      exact object.2
+    exact instantiate_objects admitted (lookup_mem lookupFound) (arguments_objects argsObject)
+
 /-- **What a typed object component offers are typed object guards.** -/
 theorem offers_typed {definitions : List Definition} (admitted : admits definitions = true) {free : FreeTypeContext}
     {bound : List TypeExpr} {component : Pattern} {guards : List Pattern}
     (typed : HasType ccsRecCalc free bound component (.base "Proc")) (object : isObjectPattern component = true)
     (offered : offers definitions component = some guards) :
-    ∀ guard ∈ guards, HasType ccsRecCalc free bound guard (.base "Guard") ∧ isObjectPattern guard = true := by
-  rcases offers_cases offered with ⟨tail, rfl⟩ | ⟨name, args, rfl, found⟩
-  · cases bag_tail_none (kind := .hashBag) (elements := guards) (tail := tail)
-      (by simpa [isObjectPattern, isObjectPatternList] using object)
-    intro guard member
-    exact ⟨sum_guards typed guard member, Steps.object_of_sum object guard member⟩
-  · obtain ⟨definition, names, lookupFound, namesFound, rfl⟩ := body_some found
-    obtain ⟨rfl, length⟩ := arguments_of_argumentsOf namesFound
-    have argsObject : isObjectPattern (arguments names) = true := by
-      simp only [isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at object
-      exact object.2
-    intro guard member
-    exact ⟨instantiate_typed admitted (lookup_mem lookupFound) length
-        (arguments_names (call_arguments typed)) guard member,
-      instantiate_objects admitted (lookup_mem lookupFound) (arguments_objects argsObject) guard member⟩
+    ∀ guard ∈ guards, HasType ccsRecCalc free bound guard (.base "Guard") ∧ isObjectPattern guard = true :=
+  fun guard member =>
+    ⟨offers_guards_typed admitted typed offered guard member,
+     offers_guards_objects admitted object offered guard member⟩
+
+private theorem isWellScopedListAt_mem {depth : Nat} {patterns : List Pattern} {pattern : Pattern}
+    (wellScoped : Pattern.isWellScopedListAt depth patterns = true) (member : pattern ∈ patterns) :
+    pattern.isWellScopedAt depth = true := by
+  induction patterns with
+  | nil => cases member
+  | cons first others inner =>
+      simp only [Pattern.isWellScopedListAt, Bool.and_eq_true] at wellScoped
+      rcases List.mem_cons.mp member with rfl | inOthers
+      · exact wellScoped.1
+      · exact inner wellScoped.2 inOthers
 
 /-- A typing derivation bounds the free indices. -/
 theorem freeIn_lt {depth index : Nat} {pattern : Pattern} (wellScoped : pattern.isWellScopedAt depth = true)
     (free : FreeIn index pattern) : index < depth := by
   induction free generalizing depth with
   | bvar => simpa [Pattern.isWellScopedAt] using wellScoped
-  | @apply index label arguments argument member _ recurse =>
-      apply recurse
-      simp only [Pattern.isWellScopedAt] at wellScoped
-      induction arguments with
-      | nil => cases member
-      | cons first others inner =>
-          simp only [Pattern.isWellScopedListAt, Bool.and_eq_true] at wellScoped
-          rcases List.mem_cons.mp member with rfl | inOthers
-          · exact wellScoped.1
-          · exact inner inOthers wellScoped.2
+  | @apply _ _ _ _ member _ recurse => exact recurse (isWellScopedListAt_mem wellScoped member)
   | lambda _ recurse => exact Nat.lt_of_succ_lt_succ (recurse (by simpa [Pattern.isWellScopedAt] using wellScoped))
-  | @multiLambda index arity _ _ _ recurse =>
+  | @multiLambda _ arity _ _ _ recurse =>
       have := recurse (depth := depth + arity) (by simpa [Pattern.isWellScopedAt] using wellScoped)
       omega
   | substBody _ recurse =>
@@ -221,16 +257,7 @@ theorem freeIn_lt {depth index : Nat} {pattern : Pattern} (wellScoped : pattern.
   | substReplacement _ recurse =>
       simp only [Pattern.isWellScopedAt, Bool.and_eq_true] at wellScoped
       exact recurse wellScoped.2
-  | @element index kind elements element rest member _ recurse =>
-      apply recurse
-      simp only [Pattern.isWellScopedAt] at wellScoped
-      induction elements with
-      | nil => cases member
-      | cons first others inner =>
-          simp only [Pattern.isWellScopedListAt, Bool.and_eq_true] at wellScoped
-          rcases List.mem_cons.mp member with rfl | inOthers
-          · exact wellScoped.1
-          · exact inner inOthers wellScoped.2
+  | @element _ _ _ _ _ member _ recurse => exact recurse (isWellScopedListAt_mem wellScoped member)
 
 /-- The free indices of a summand of an admitted definition are its parameters. -/
 theorem guard_freeIn {definitions : List Definition} (admitted : admits definitions = true)
@@ -279,7 +306,7 @@ theorem offers_rename {definitions : List Definition} (admitted : admits definit
     rw [show definition.arity = (names.map (rename relabel)).length by simp [length], argumentsOf_arguments]
     simp [instantiate_rename admitted (lookup_mem lookupFound) relabel length]
 
-/-- **What a component offers uses only the component's named.** -/
+/-- **What a component offers uses only the component's names.** -/
 theorem freeIn_offered {definitions : List Definition} (admitted : admits definitions = true) {component : Pattern}
     {guards : List Pattern} (offered : offers definitions component = some guards) {guard : Pattern}
     (member : guard ∈ guards) {index : Nat} (free : FreeIn index guard) : FreeIn index component := by
@@ -320,6 +347,16 @@ theorem canonArgument_constant (canonical : Pattern → Pattern) (index : Nat) :
     canonArgument canonical (constant index) = canonical (constant index) := by
   cases index <;> rfl
 
+private theorem arguments_atom (names : List Pattern) :
+    decompose ccsBlock (arguments names) = Prenex.atom (arguments names) := by
+  cases names <;>
+    exact decompose_atom (by simp [arguments]) (by simp [arguments]) (by simp [arguments])
+      (by intro label argument equal; cases equal)
+
+private theorem canonArgument_arguments (canonical : Pattern → Pattern) (names : List Pattern) :
+    canonArgument canonical (arguments names) = canonical (arguments names) := by
+  cases names <;> rfl
+
 /-- **A numeral is its own canonical form.** -/
 theorem canonComponentWith_constant : ∀ (fuel index : Nat),
     canonComponentWith ccsBlock fuel (constant index) = constant index
@@ -357,17 +394,11 @@ theorem canonComponentWith_arguments : ∀ {names : List Pattern}, (∀ name ∈
       have firstCanon : canonArgument (canonWith ccsBlock fuel) first = first := by
         rcases named first (by simp) with ⟨index, rfl⟩ | ⟨held, rfl⟩ <;> rfl
       have othersCanon : canonArgument (canonWith ccsBlock fuel) (arguments others) = arguments others := by
-        have shape : canonArgument (canonWith ccsBlock fuel) (arguments others) =
-            canonWith ccsBlock fuel (arguments others) := by
-          cases others <;> rfl
-        rw [shape]
+        rw [canonArgument_arguments]
         cases fuel with
         | zero => rfl
         | succ fuel =>
-            rw [canonWith_atom fuel (by
-              cases others <;>
-                exact decompose_atom (by simp [arguments]) (by simp [arguments]) (by simp [arguments])
-                  (by intro label argument equal; cases equal))]
+            rw [canonWith_atom fuel (arguments_atom others)]
             exact canonComponentWith_arguments (fun name member => named name (by simp [member])) fuel
       rw [firstCanon, othersCanon]
 
@@ -386,20 +417,12 @@ theorem canon_call {free : FreeTypeContext} {bound : List TypeExpr} {index : Nat
   | zero => rfl
   | succ fuel =>
       simp only [canonComponentWith, List.mem_singleton, List.map_cons, List.map_nil]
-      rw [if_neg (by decide : ¬ ("CCall" = "CSum")), canonArgument_constant]
-      have argsShape : canonArgument (canonWith ccsBlock fuel) (arguments names) =
-          canonWith ccsBlock fuel (arguments names) := by
-        cases names <;> rfl
-      rw [argsShape]
+      rw [if_neg (by decide : ¬ ("CCall" = "CSum")), canonArgument_constant, canonArgument_arguments]
       cases fuel with
       | zero => rfl
       | succ fuel =>
           rw [canonWith_atom fuel (constant_atom index), canonComponentWith_constant,
-            canonWith_atom fuel (by
-              cases names <;>
-                exact decompose_atom (by simp [arguments]) (by simp [arguments]) (by simp [arguments])
-                  (by intro label argument equal; cases equal)),
-            canonComponentWith_arguments named]
+            canonWith_atom fuel (arguments_atom names), canonComponentWith_arguments named]
 
 /-- **The canonical form of a typed sum** is the sum of its canonical summands. -/
 theorem canon_sum {free : FreeTypeContext} {bound : List TypeExpr} (fuel : Nat) {guards : List Pattern}
@@ -488,32 +511,6 @@ theorem result_rename (admitted : admits definitions = true) (relabel : Nat → 
   cases redex <;> rfl
 
 end Redex
-
-/-- What a typed component offers are guards. -/
-theorem offers_guards_typed {definitions : List Definition} (admitted : admits definitions = true)
-    {free : FreeTypeContext} {bound : List TypeExpr} {component : Pattern} {guards : List Pattern}
-    (typed : HasType ccsRecCalc free bound component (.base "Proc")) (offered : offers definitions component = some guards) :
-    ∀ guard ∈ guards, HasType ccsRecCalc free bound guard (.base "Guard") := by
-  rcases offers_cases offered with ⟨tail, rfl⟩ | ⟨name, args, rfl, found⟩
-  · exact sum_guards typed
-  · obtain ⟨definition, names, lookupFound, namesFound, rfl⟩ := body_some found
-    obtain ⟨rfl, length⟩ := arguments_of_argumentsOf namesFound
-    exact instantiate_typed admitted (lookup_mem lookupFound) length (arguments_names (call_arguments typed))
-
-/-- What an object component offers are objects. -/
-theorem offers_guards_objects {definitions : List Definition} (admitted : admits definitions = true)
-    {component : Pattern} {guards : List Pattern} (object : isObjectPattern component = true)
-    (offered : offers definitions component = some guards) : ∀ guard ∈ guards, isObjectPattern guard = true := by
-  rcases offers_cases offered with ⟨tail, rfl⟩ | ⟨name, args, rfl, found⟩
-  · cases bag_tail_none (kind := .hashBag) (elements := guards) (tail := tail)
-      (by simpa [isObjectPattern, isObjectPatternList] using object)
-    exact Steps.object_of_sum object
-  · obtain ⟨definition, names, lookupFound, namesFound, rfl⟩ := body_some found
-    obtain ⟨rfl, -⟩ := arguments_of_argumentsOf namesFound
-    have argsObject : isObjectPattern (arguments names) = true := by
-      simp only [isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at object
-      exact object.2
-    exact instantiate_objects admitted (lookup_mem lookupFound) (arguments_objects argsObject)
 
 /-- **A component offering a guard that is its own block is its own block.** -/
 theorem Offer.atom (offer : Offer definitions) (guardAtom : decompose ccsBlock offer.guard = Prenex.atom offer.guard) :
@@ -842,29 +839,28 @@ theorem typed_of_raw (admitted : admits definitions = true) {source target : Pat
       cases bag_tail_none object
       have members := members_of_bag (block := ccsBlock) typed
       have objects := bag_objects object
-      have firstMember := List.getElem_mem hi
-      have secondMember := List.mem_of_mem_eraseIdx (List.getElem_mem hj)
-      have actTyped := acting ▸ offers_guards_typed admitted (members _ firstMember) first _ (List.getElem_mem hk)
-      have coactTyped := coacting ▸ offers_guards_typed admitted (members _ secondMember) second _
-        (List.getElem_mem hl)
-      have actObject := acting ▸ offers_guards_objects admitted (objects _ firstMember) first _ (List.getElem_mem hk)
-      have coactObject := coacting ▸ offers_guards_objects admitted (objects _ secondMember) second _
-        (List.getElem_mem hl)
-      have released : Members ccsRecCalc ccsBlock free bound
-          (continuation :: continuation' :: (elements.eraseIdx i).eraseIdx j) := by
-        intro element member
-        simp only [List.mem_cons] at member
-        rcases member with rfl | rfl | inRest
-        · exact (prefix_parts (.inl rfl) actTyped).2
-        · exact (prefix_parts (.inr rfl) coactTyped).2
-        · exact members element (List.mem_of_mem_eraseIdx (List.mem_of_mem_eraseIdx inRest))
-      refine ⟨bag_typed (block := ccsBlock) released, isObject_bag.mpr ?_⟩
-      intro element member
-      simp only [List.mem_cons] at member
-      rcases member with rfl | rfl | inRest
-      · exact Steps.object_of_prefix actObject
-      · exact Steps.object_of_prefix coactObject
-      · exact objects element (List.mem_of_mem_eraseIdx (List.mem_of_mem_eraseIdx inRest))
+      let redex : Redex definitions :=
+        .react ⟨elements[i], guards, first, k, hk⟩ ⟨(elements.eraseIdx i)[j], guards', second, l, hl⟩ name
+          continuation continuation' acting coacting
+      have inParts : ∀ p ∈ redex.parts, p ∈ elements := by
+        intro p hp
+        simp only [redex, Redex.parts, List.mem_cons, List.not_mem_nil, or_false] at hp
+        rcases hp with rfl | rfl
+        · exact List.getElem_mem hi
+        · exact List.mem_of_mem_eraseIdx (List.getElem_mem hj)
+      have releasedTyped := redex.result_members admitted fun p hp => members p (inParts p hp)
+      have releasedObj := redex.result_objects admitted fun p hp => objects p (inParts p hp)
+      refine ⟨bag_typed (block := ccsBlock) fun element member => ?_, isObject_bag.mpr fun element member => ?_⟩
+      · rcases List.mem_cons.mp member with rfl | h
+        · exact releasedTyped _ (by simp [redex, Redex.result])
+        · rcases List.mem_cons.mp h with rfl | inRest
+          · exact releasedTyped _ (by simp [redex, Redex.result])
+          · exact members element (List.mem_of_mem_eraseIdx (List.mem_of_mem_eraseIdx inRest))
+      · rcases List.mem_cons.mp member with rfl | h
+        · exact releasedObj _ (by simp [redex, Redex.result])
+        · rcases List.mem_cons.mp h with rfl | inRest
+          · exact releasedObj _ (by simp [redex, Redex.result])
+          · exact objects element (List.mem_of_mem_eraseIdx (List.mem_of_mem_eraseIdx inRest))
   | @tau source guards k hk continuation offered taken =>
       intro free bound typed object
       have tauTyped := taken ▸ offers_guards_typed admitted typed offered _ (List.getElem_mem hk)

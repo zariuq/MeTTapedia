@@ -83,14 +83,6 @@ theorem step_firstRule_intrinsicDirect_empty_of_strict
 -- Combined with `step_eq_components`, this shows `step = intrinsicDirect`.
 
 open MeTTailCore.MeTTaIL.Match in
-/-- matchPattern returns [] when the two .apply heads differ. -/
-private theorem matchPattern_diff_head (h ctor : String) (pArgs tArgs : List Pattern)
-    (hNe : h ≠ ctor) :
-    matchPattern (.apply h pArgs) (.apply ctor tArgs) = [] := by
-  unfold matchPattern
-  simp [beq_iff_eq, hNe]
-
-open MeTTailCore.MeTTaIL.Match in
 /-- matchPattern returns [] for non-apply/non-fvar patterns against .apply terms. -/
 private theorem matchPattern_nonApply_apply (p : Pattern) (ctor : String) (tArgs : List Pattern)
     (hNotApply : ∀ h as, p ≠ .apply h as) (hNotFvar : ∀ x, p ≠ .fvar x) :
@@ -103,18 +95,6 @@ private theorem matchPattern_nonApply_apply (p : Pattern) (ctor : String) (tArgs
   | multiLambda n body => simp [matchPattern]
   | subst body repl => simp [matchPattern]
   | collection ct elems rest => simp [matchPattern]
-
-open MeTTailCore.MeTTaIL.Match in
-/-- matchPatternMeTTa returns [] when heads differ and pattern head is not "cons". -/
-private theorem matchPatternMeTTa_diff_head (h ctor : String) (pArgs tArgs : List Pattern)
-    (hNe : h ≠ ctor) (hNCons : h ≠ "cons") :
-    matchPatternMeTTa (.apply h pArgs) (.apply ctor tArgs) = [] := by
-  unfold matchPatternMeTTa
-  have hDiff := matchPattern_diff_head h ctor pArgs tArgs hNe
-  simp [hDiff]
-  -- After simp: match on .apply h pArgs for "cons" check
-  -- h ≠ "cons" so the cons branch doesn't fire
-  split <;> simp_all
 
 open MeTTailCore.MeTTaIL.Match in
 /-- matchPatternMeTTa returns [] for non-apply/non-fvar patterns against .apply terms. -/
@@ -172,10 +152,11 @@ theorem stepCompatRewrite_empty_of_noOverlap_builtin
     (hBuiltin : builtinHeads.contains ctor = true) :
     Session.stepCompatRewrite s (.apply ctor argsV) = [] := by
   have hRules := Session.noOverlap_implies_disjoint_rules s hNoOverlap
-  exact Semantics.Dispatch.compatRewriteStep_empty_of_disjoint_heads
+  exact Semantics.Dispatch.compatRewriteStep_empty_of_disjoint_nonvariable_heads
     _ s ctor argsV
     (fun r hr => ruleDisjointFromBuiltins_conditions r (hRules r hr) ctor hBuiltin)
-    (fun h pArgs hNe hNCons => matchPatternMeTTa_diff_head h ctor pArgs argsV hNe hNCons)
+    (fun h pArgs hNe hND hNCons =>
+      MeTTailCore.MeTTaIL.Match.matchPatternMeTTa_apply_ne_of_plain_head h ctor pArgs argsV hNe hND hNCons)
     (fun p hNotApply hNotFvar => matchPatternMeTTa_nonApply_apply p ctor argsV hNotApply hNotFvar)
 
 open MeTTailCore.MeTTaIL.Match in
@@ -196,7 +177,7 @@ theorem stepGeneratedRewrite_empty_of_noOverlap_builtin
     obtain ⟨hHead, hNoFvar⟩ := ruleDisjointFromBuiltins_conditions r hD ctor hBuiltin
     cases hL : r.left with
     | apply h as =>
-        exact matchPattern_diff_head h ctor as argsV (hHead h as hL).1
+        exact matchPattern_apply_ne_of_plain_head h ctor as argsV (hHead h as hL).1 (hHead h as hL).2.1
     | fvar x => exact absurd hL (hNoFvar x)
     | bvar n => exact matchPattern_nonApply_apply _ ctor argsV (fun h as hc => by cases hc) (fun x hc => by cases hc)
     | lambda body => exact matchPattern_nonApply_apply _ ctor argsV (fun h as hc => by cases hc) (fun x hc => by cases hc)

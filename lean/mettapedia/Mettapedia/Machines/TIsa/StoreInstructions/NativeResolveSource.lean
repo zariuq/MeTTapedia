@@ -94,6 +94,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     letI : VectorOpcodeHandlers := vector
     ∃ after steps bytes, (X86FuelPrefix.fetches steps).run before = .ok () after ∧
       X86StateFrame.Frame (clobbers dst) bytes before after ∧ Writes term map frame agenda trail bytes ∧
+      NativeAgendaFloor.Keeps agenda stored.size bytes ∧
       Answer symbols term trail dst after solution ∧
       executeInstructionWith (SymbolicExecution.profile facts).step state (.transform (.test .resolve level target)) =
         .ok (match solution with
@@ -108,7 +109,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
   have used := NativeSolverResources.occupied_at_start fuel (stored.size + (newer.length + originalBase.length))
     oldTrail.size (.working work) needed plan
   have fits : stored.size + (newer.length + originalBase.length) ≤ ac := (used.trans available).agenda
-  obtain ⟨mid, first, prepBytes, started, prepFrame, prepared, installed⟩ :=
+  obtain ⟨mid, first, prepBytes, started, prepFrame, prepared, prepKept, installed⟩ :=
     NativeResolvePrepare.fetched other extra vector code.prepare point controls space terms stored oldTrail localRoot baseRoot newer
       originalBase live basePointer localChain baseChain trailEmpty
   rw [if_pos fits] at installed
@@ -120,11 +121,12 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
   have planned : NativeSolverResources.planned fuel seed.equations.size seed.bindings.size (.working work) = some needed := by
     rw [size, history]
     exact plan
-  obtain ⟨after, second, testBytes, ran, testFrame, writes, answer, endpoint⟩ :=
+  obtain ⟨after, second, testBytes, ran, testFrame, writes, testKept, answer, endpoint⟩ :=
     NativeResolveTest.fetched other extra vector dst code.test atTest (controls.transport prepFrame NativeResolvePrepare.clobbers_data)
       space symbols work seed _ typedRead fuel wordBudget needed planned available
+  have lo : stored.size ≤ seed.equations.size := by rw [size]; omega
   exact ⟨after, first + second, prepBytes ∪ testBytes, X86FuelPrefix.fetches_then first second before mid after started ran,
-    prepFrame.trans testFrame, .union prepared writes, answer,
+    prepFrame.trans testFrame, .union prepared writes, prepKept.union (testKept.weaken lo), answer,
     NativeResolveTest.source_test state facts level target, endpoint⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveSource

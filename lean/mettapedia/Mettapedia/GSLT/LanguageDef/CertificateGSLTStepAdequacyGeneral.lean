@@ -1,5 +1,6 @@
 import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepTraceLanguage
 import Mettapedia.OSLF.Framework.TypeSynthesis
+import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
 
 /-!
 # General trace adequacy: the adequate fragment of direct trace languages
@@ -1788,66 +1789,13 @@ section FuelMonotonicity
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 
-private theorem stepAt_mono_bundle (base : BasePremiseEvaluator)
-    (lang : LanguageDef) :
-    ∀ fuel : Nat,
-      (∀ {source target : Pattern},
-        StepAt base lang fuel source target →
-          StepAt base lang (fuel + 1) source target) ∧
-      (∀ {bindings result : Bindings} {premise : Premise},
-        PremiseAt base lang fuel bindings premise result →
-          PremiseAt base lang (fuel + 1) bindings premise result) ∧
-      (∀ {initial final : Bindings} {premises : List Premise},
-        PremisesAt base lang fuel initial premises final →
-          PremisesAt base lang (fuel + 1) initial premises final) := by
-  intro fuel
-  induction fuel using Nat.strong_induction_on with
-  | _ fuel inductionHypothesis =>
-      have stepPart : ∀ {source target : Pattern},
-          StepAt base lang fuel source target →
-            StepAt base lang (fuel + 1) source target := by
-        intro source target evidence
-        cases evidence with
-        | rule ruleMember matchMember premisesEvidence applyEq =>
-            rename_i innerFuel rule initialBindings finalBindings
-            exact .rule ruleMember matchMember
-              ((inductionHypothesis innerFuel (by omega)).2.2
-                premisesEvidence) applyEq
-      have premisePart : ∀ {bindings result : Bindings} {premise : Premise},
-          PremiseAt base lang fuel bindings premise result →
-            PremiseAt base lang (fuel + 1) bindings premise result := by
-        intro bindings result premise evidence
-        cases evidence with
-        | freshness baseEvidence => exact .freshness baseEvidence
-        | relationQuery baseEvidence => exact .relationQuery baseEvidence
-        | forAll baseEvidence => exact .forAll baseEvidence
-        | congruence stepEvidence matchEvidence mergeEvidence =>
-            exact .congruence (stepPart stepEvidence) matchEvidence
-              mergeEvidence
-        | scopedRoot empty stepEvidence matchEvidence mergeEvidence =>
-            exact .scopedRoot empty (stepPart stepEvidence) matchEvidence
-              mergeEvidence
-      refine ⟨stepPart, premisePart, ?_⟩
-      intro initial final premises evidence
-      induction premises generalizing initial with
-      | nil =>
-          cases evidence with
-          | nil => exact .nil _
-      | cons premise rest listHypothesis =>
-          cases evidence with
-          | cons premiseEvidence restEvidence =>
-              exact .cons (premisePart premiseEvidence)
-                (listHypothesis restEvidence)
-
 /-- One authored step at a bounded contextual depth remains valid at every
 larger depth. -/
 theorem stepAt_mono {base : BasePremiseEvaluator} {lang : LanguageDef}
     {fuel fuel' : Nat} (le : fuel ≤ fuel') {source target : Pattern}
     (evidence : StepAt base lang fuel source target) :
-    StepAt base lang fuel' source target := by
-  induction le with
-  | refl => exact evidence
-  | step _ ih => exact (stepAt_mono_bundle base lang _).1 ih
+    StepAt base lang fuel' source target :=
+  evidence.mono_fuel le
 
 /-- Premise-chain evidence at a bounded contextual depth remains valid at
 every larger depth. -/
@@ -1855,10 +1803,8 @@ theorem premisesAt_mono {base : BasePremiseEvaluator} {lang : LanguageDef}
     {fuel fuel' : Nat} (le : fuel ≤ fuel') {initial final : Bindings}
     {premises : List Premise}
     (evidence : PremisesAt base lang fuel initial premises final) :
-    PremisesAt base lang fuel' initial premises final := by
-  induction le with
-  | refl => exact evidence
-  | step _ ih => exact (stepAt_mono_bundle base lang _).2.2 ih
+    PremisesAt base lang fuel' initial premises final :=
+  evidence.mono_fuel le
 
 end FuelMonotonicity
 

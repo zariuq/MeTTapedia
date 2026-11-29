@@ -1026,7 +1026,7 @@ theorem physical_reserved_save_ruleScoped_step
 /-- The reserved physical frame reconstructs the same source-derived save
 output witness as the one-edge frame, without accepting a target-supplied
 node, occurrence, or matcher substitution. -/
-def physical_reserved_save_output_witness
+theorem physical_reserved_save_output_witness
     {source : SourcePrefix} {target : ValidatedCalculusLanguageDef}
     {context : BoundaryContext} {before after : MachineState source target}
     {ledger : NodeOccurrenceLedger before}

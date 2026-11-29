@@ -1,3 +1,4 @@
+import Mettapedia.Languages.MeTTa.HE.Spec.ScopedArgumentPlans
 import Mettapedia.Languages.MeTTa.HE.Spec.EquationFrontierFrames
 import Mettapedia.Languages.MeTTa.HE.Spec.CompletedInvocation
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TriangleFootprints.DemandSpine
@@ -34,7 +35,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.HE (Space Bindings isErrorAtom)
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps (EquationWork EquationFrontierRel)
-open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed (Policy Result CastLookup Frame)
+open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed (Policy Result CastLookup Frame NeutralArgument NeutralArguments)
 open Mettapedia.Languages.MeTTa.HE.Spec.Type (TypeMatchRel StorageTypesRel rawTypeLookupRel
   FunctionTypeRel)
 open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation (TypeSubst)
@@ -148,38 +149,12 @@ theorem cond_checks {atoms : List Atom} {c y n Tc Ty Tn : Atom}
       (rawTypeLookupRel (Space.ofList atoms)) policy (callC c y n) Atom.undefinedType signature
       Completed.Frame.empty frames errors) :
     ∃ after, frames = [after] ∧ after.bindings = Bindings.empty := by
-  have projections := if_projections functionType
-  cases checks with
-  | wrongArity shaped arity =>
-      simp only [callC, app, Atom.expression.injEq, List.cons.injEq] at shaped
-      obtain ⟨_, rfl⟩ := shaped
-      rw [projections.1] at arity
-      exact absurd rfl arity
-  | checked shaped arguments returned =>
-      simp only [callC, app, Atom.expression.injEq, List.cons.injEq] at shaped
-      obtain ⟨_, rfl⟩ := shaped
-      rw [projections.1] at arguments
-      obtain ⟨f1, same1, rest1⟩ := accepted_step typesC (fun out matched => keepsC _ out matched)
-        ⟨_, Completed.Frame.preserved_type_match policy _ (acceptsC _)⟩ arguments
-      obtain ⟨f2, same2, rest2⟩ := accepted_step typesY (fun _ matched =>
-        Mettapedia.Languages.MeTTa.HE.Spec.Type.TypeMatchRel.wildcard_output matched
-          (Or.inr (Or.inl rfl))) (atom_demand_accepts _ _) rest1
-      obtain ⟨f3, same3, rest3⟩ := accepted_step typesN (fun _ matched =>
-        Mettapedia.Languages.MeTTa.HE.Spec.Type.TypeMatchRel.wildcard_output matched
-          (Or.inr (Or.inl rfl))) (atom_demand_accepts _ _) rest2
-      cases rest3
-      obtain ⟨returnCheck, rest', returnChecked, nilReturn, rfl⟩ :=
-        List.forall₂_cons_left_iff.mp returned
-      obtain rfl := List.forall₂_nil_left_iff.mp nilReturn
-      cases returnChecked with
-      | accepted renewed =>
-          refine ⟨_, rfl, ?_⟩
-          rw [Mettapedia.Languages.MeTTa.HE.Spec.Type.TypeMatchRel.wildcard_output renewed.source
-            (Or.inl rfl), same3, same2, same1]
-          rfl
-      | rejected rejectedAll =>
-          obtain ⟨output, matched⟩ := undefined_accepts (policy := policy) _ f3
-          exact (rejectedAll output matched).elim
+  let test : NeutralArgument Completed.rawLookup (Space.ofList atoms) c (sym "Bool") _ :=
+    ⟨Completed.raw_lookup_singleton (typesC), acceptsC, fun matched => keepsC _ _ matched⟩
+  let plan := raw_if_arguments test typesY typesN
+  have admitted := (if_projections functionType).1.symm ▸ plan
+  obtain ⟨after, shape, bindings, _, _⟩ := admitted.application_readout (scope := []) (.inl rfl) checks
+  exact ⟨after, shape, bindings⟩
 
 /-- **Every admission of `(if c y n)` selects `if`'s arrow with one activation, with no bindings.** -/
 theorem cond_selection {atoms : List Atom} (program : IfCallProgram atoms) {c y n Tc Ty Tn : Atom}
@@ -196,24 +171,8 @@ theorem cond_selection {atoms : List Atom} (program : IfCallProgram atoms) {c y 
   obtain ⟨candidates, queried, scanned⟩ := chosenRel
   have same := StorageTypesRel.unique
     (show StorageTypesRel (Space.ofList atoms) (.symbol "if") candidates from queried) program.types
-  cases scanned with
-  | nil => cases same
-  | nonFunction notArrow _ =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨rfl, rfl⟩ := same
-      exact absurd ⟨_, _, ifPolicy.isFunction⟩ notArrow
-  | selected checks nonempty =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨functionType, rfl⟩ := same
-      obtain ⟨after, rfl, bindings⟩ := cond_checks typesC acceptsC keepsC typesY typesN
-        functionType checks
-      exact ⟨_, after, functionType, bindings, rfl⟩
-  | rejected checks rest =>
-      simp only [List.cons.injEq] at same
-      obtain ⟨functionType, rfl⟩ := same
-      obtain ⟨after, impossible, _⟩ := cond_checks typesC acceptsC keepsC typesY typesN
-        functionType checks
-      cases impossible
+  subst candidates
+  exact scanned.singleton_selected ⟨_, _, ifPolicy.isFunction⟩ (cond_checks typesC acceptsC keepsC typesY typesN)
 
 /-! ## The query of `(if b y n)` with a value branch -/
 
@@ -406,46 +365,32 @@ theorem computed_source {atoms : List Atom} (program : IfCallProgram atoms) {c :
                 (Completed.ArgumentBranchesRel.singleton_continuing_iff (fun stop =>
                   (DataAtom.grounded (.bool b)).not_stopped (by
                     simpa only [Entry.Value.erase_ofAtom] using stop.1))).mp conditionBranches
-              cases yesArguments with
-              | cons yesRel yesBranches =>
-                  have yesDelivered := atom_demand_source yesRel
-                  subst yesDelivered
-                  rw [readY] at yesBranches
-                  obtain ⟨_, noArguments, rfl⟩ :=
-                    yesBranches.continuing_singleton (fun stop => stop.2 rfl)
-                  cases noArguments with
-                  | cons noRel noBranches =>
-                      have noDelivered := atom_demand_source noRel
-                      subst noDelivered
-                      rw [readN] at noBranches
-                      obtain ⟨_, packets, rfl⟩ :=
-                        noBranches.continuing_singleton (fun stop => stop.2 rfl)
-                      cases packets
-                      rw [returnType] at calls
-                      simp only [List.map_cons, List.map_nil,
-                        Completed.argumentPrepend_packet] at calls
-                      cases calls with
-                      | cons callRel restCalls =>
-                          cases restCalls
-                          have assembled : ∀ frame : Frame,
-                              (Completed.functionAssemble
-                                (Entry.Value.ofAtom (.symbol "if"))
-                                (Entry.Value.argumentPacket
-                                  [Entry.Value.ofAtom (.grounded (.bool b)),
-                                    Entry.Value.ofAtom y,
-                                    Entry.Value.ofAtom n], frame)).1.erase =
-                                callOf b y n := fun frame => by
-                            simp [Completed.functionAssemble, Entry.Value.erase,
-                              Entry.Value.erase_ofAtom, callOf, app]
-                          have answered := value_call_source program branches
-                            (assembled _) callRel
-                          exact publish_answers
-                            (by simp only [List.append_nil]; exact answered)
-                            (fun a member => by
-                              rw [List.mem_singleton] at member
-                              subst member
-                              exact value_answerable branches.takenValue)
-                            priority
+              rw [AtomDemands.argumentsRel_pair_fixed yesArguments (readY _) (readN _)] at calls
+              rw [returnType] at calls
+              simp only [List.map_cons, List.map_nil,
+                Completed.argumentPrepend_packet] at calls
+              cases calls with
+              | cons callRel restCalls =>
+                  cases restCalls
+                  have assembled : ∀ frame : Frame,
+                      (Completed.functionAssemble
+                        (Entry.Value.ofAtom (.symbol "if"))
+                        (Entry.Value.argumentPacket
+                          [Entry.Value.ofAtom (.grounded (.bool b)),
+                            Entry.Value.ofAtom y,
+                            Entry.Value.ofAtom n], frame)).1.erase =
+                        callOf b y n := fun frame => by
+                    simp [Completed.functionAssemble, Entry.Value.erase,
+                      Entry.Value.erase_ofAtom, callOf, app]
+                  have answered := value_call_source program branches
+                    (assembled _) callRel
+                  exact publish_answers
+                    (by simp only [List.append_nil]; exact answered)
+                    (fun a member => by
+                      rw [List.mem_singleton] at member
+                      subst member
+                      exact value_answerable branches.takenValue)
+                    priority
 
 /-! ## A complete run -/
 

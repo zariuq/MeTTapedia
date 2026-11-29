@@ -61,6 +61,7 @@ import Mettapedia.Machines.NameSupplies.CeTTaNames
 import Mettapedia.Machines.NameSupplies.Pedigree
 import Mettapedia.Machines.NameSupplies.BalancedPieces
 import Mettapedia.Machines.NameSupplies.SiblingPushes
+import Mettapedia.Machines.NameSupplies.ContentNames
 
 /-!
 # Abstract-machine foundations

@@ -56,6 +56,20 @@ programs themselves return `1` and `2`.
   (`isEmpty_elimination_reflective`); in particular the two sealed programs
   above are told apart (`quote_separates_sealed`).  Seals give abstraction only
   against code that cannot reflect on the program text.
+
+## References
+
+- M. Felleisen, *On the Expressive Power of Programming Languages*, Science of
+  Computer Programming 17(1–3) (1991), 35–75 (Def. 3.3 eliminability, macro
+  expressibility, Thm. 3.14 conservativity).
+- J. H. Morris, *Protection in Programming Languages*, Communications of the
+  ACM 16(1) (1973), 15–21 (dynamic sealing and brand-based encapsulation).
+- E. Sumii and B. C. Pierce, *A Bisimulation for Dynamic Sealing*, Theoretical
+  Computer Science 375(1–3) (2007), 169–192 (relational noninterference for
+  dynamic sealing).
+- M. Wand, *The Theory of Fexprs is Trivial*, Lisp and Symbolic Computation
+  11(3) (1998), 189–199 (program-text reflection trivializes contextual
+  equivalence).
 -/
 
 set_option autoImplicit false
@@ -378,7 +392,6 @@ theorem observe_sealed_datum (n : Int) :
 
 theorem observe_opened (n : Int) : observe (opened n) = some (.num n) := rfl
 
-
 /-! ## Noninterference: sealed values whose seal nobody keeps are indistinguishable
 
 The relation `VRel secret` relates values that agree except for the contents
@@ -419,7 +432,8 @@ theorem below_truth (bound : Nat) (b : Bool) : Below bound (truth b) := by
 theorem below_listVal {bound : Nat} : ∀ {values : List Val}, (∀ v ∈ values, Below bound v) →
     Below bound (listVal values)
   | [], _ => .nil
-  | v :: rest, h => .cons (h v (by simp)) (below_listVal fun w hw => h w (by simp [hw]))
+  | v :: _, h => .cons (h v List.mem_cons_self)
+      (below_listVal fun w hw => h w (List.mem_cons_of_mem _ hw))
 
 /-- Values that agree except for the contents of sealed values of a secret
 brand, with no seal of a secret brand. -/
@@ -455,31 +469,25 @@ theorem Grows.trans {secret secret' secret'' : Nat → Prop} {bound bound' : Nat
     (first : Grows secret secret' bound) (second : Grows secret' secret'' bound')
     (le : bound ≤ bound') : Grows secret secret'' bound :=
   ⟨fun b h => second.1 b (first.1 b h), fun b h =>
-    (second.2 b h).elim (fun h' => first.2 b h') (fun h' => Or.inr (Nat.le_trans le h'))⟩
+    (second.2 b h).elim (first.2 b) fun h' => Or.inr (Nat.le_trans le h')⟩
 
 /-- Values whose brands are below `bound` stay related when the secret brands
 grow by brands at least `bound`. -/
 theorem VRel.extend {secret secret' : Nat → Prop} {bound : Nat} (grows : Grows secret secret' bound)
     {v w : Val} (rel : VRel secret v w) (below : Below bound v) : VRel secret' v w := by
+  have notSec {b : Nat} (hns : ¬ secret b) (lt : b < bound) : ¬ secret' b :=
+    fun h => (grows.2 b h).elim hns fun le => Nat.lt_irrefl _ (Nat.lt_of_lt_of_le lt le)
   induction rel with
   | sym name => exact .sym name
   | num value => exact .num value
   | nil => exact .nil
   | cons _ _ ihHead ihTail =>
-      cases below with
-      | cons headBelow tailBelow => exact .cons (ihHead headBelow) (ihTail tailBelow)
-  | @key brand notSecret =>
-      cases below with
-      | key lt =>
-          exact .key fun isSecret =>
-            (grows.2 brand isSecret).elim notSecret fun le => Nat.lt_irrefl _ (Nat.lt_of_lt_of_le lt le)
-  | @box brand identity c d notSecret _ ih =>
-      cases below with
-      | box lt contentBelow =>
-          exact .box (fun isSecret =>
-            (grows.2 brand isSecret).elim notSecret fun le => Nat.lt_irrefl _ (Nat.lt_of_lt_of_le lt le))
-            (ih contentBelow)
-  | secretBox c d isSecret => exact .secretBox c d (grows.1 _ isSecret)
+      cases below with | cons h1 h2 => exact .cons (ihHead h1) (ihTail h2)
+  | key hns =>
+      cases below with | key lt => exact .key (notSec hns lt)
+  | box hns _ ih =>
+      cases below with | box lt hb => exact .box (notSec hns lt) (ih hb)
+  | secretBox c d hs => exact .secretBox c d (grows.1 _ hs)
 
 /-- Related values print alike: printing shows no content of a sealed value. -/
 theorem print_rel {secret : Nat → Prop} {v w : Val} (rel : VRel secret v w) : print v = print w := by
@@ -491,17 +499,12 @@ theorem print_rel {secret : Nat → Prop} {v w : Val} (rel : VRel secret v w) : 
 theorem same_rel {secret : Nat → Prop} {a c : Val} (left : VRel secret a c) :
     ∀ {b d : Val}, VRel secret b d → same a b = same c d := by
   induction left with
-  | sym name => intro b d right; cases right <;> rfl
-  | num value => intro b d right; cases right <;> rfl
-  | nil => intro b d right; cases right <;> rfl
   | cons _ _ ihHead ihTail =>
-      intro b d right
+      intro _ _ right
       cases right with
-      | cons rightHead rightTail => simp [same, ihHead rightHead, ihTail rightTail]
+      | cons r1 r2 => simp [same, ihHead r1, ihTail r2]
       | _ => rfl
-  | key _ => intro b d right; cases right <;> rfl
-  | box _ _ _ => intro b d right; cases right <;> rfl
-  | secretBox _ _ _ => intro b d right; cases right <;> rfl
+  | _ => intro _ _ right; cases right <;> rfl
 
 theorem VRel.eq_sym_one {secret : Nat → Prop} {v w : Val} (rel : VRel secret v w) :
     (v = .sym 1) ↔ (w = .sym 1) := by
@@ -521,36 +524,28 @@ theorem findEntry_rel {secret : Nat → Prop} {wanted wanted' : Val} (rel : VRel
   | [], [], .nil => Or.inl ⟨rfl, rfl⟩
   | _ :: _, _ :: _, .cons head tail => by
       cases head with
-      | @cons entryKey content entryKey' content' keyRel contentRel =>
-          have sameKey := same_rel keyRel rel
-          simp only [findEntry, sameKey]
+      | cons keyRel contentRel =>
+          simp only [findEntry, same_rel keyRel rel]
           split
           · exact Or.inr ⟨_, _, rfl, rfl, contentRel⟩
           · exact findEntry_rel rel tail
-      | sym => simpa [findEntry] using findEntry_rel rel tail
-      | num => simpa [findEntry] using findEntry_rel rel tail
-      | nil => simpa [findEntry] using findEntry_rel rel tail
-      | key => simpa [findEntry] using findEntry_rel rel tail
-      | box => simpa [findEntry] using findEntry_rel rel tail
-      | secretBox => simpa [findEntry] using findEntry_rel rel tail
+      | _ => simpa [findEntry] using findEntry_rel rel tail
 
 theorem findEntry_below {bound : Nat} {wanted : Val} :
     ∀ {store : List Val} {c : Val}, (∀ v ∈ store, Below bound v) → findEntry wanted store = some c →
       Below bound c
   | [], _, _, found => by simp [findEntry] at found
-  | entry :: rest, c, below, found => by
+  | entry :: _, _, below, found => by
       cases entry with
-      | cons entryKey content =>
+      | cons _ _ =>
           simp only [findEntry] at found
           split at found
           · cases found
-            have entryBelow := below _ List.mem_cons_self
-            cases entryBelow with
-            | cons _ contentBelow => exact contentBelow
-          · exact findEntry_below (fun v hv => below v (by simp [hv])) found
+            cases below _ List.mem_cons_self with | cons _ hb => exact hb
+          · exact findEntry_below (fun v hv => below v (List.mem_cons_of_mem _ hv)) found
       | _ =>
           simp only [findEntry] at found
-          exact findEntry_below (fun v hv => below v (by simp [hv])) found
+          exact findEntry_below (fun v hv => below v (List.mem_cons_of_mem _ hv)) found
 
 /-- Related environments: the same names, related values. -/
 def EnvRel (secret : Nat → Prop) (env env' : Env) : Prop :=
@@ -567,15 +562,15 @@ theorem EnvRel.extend {secret secret' : Nat → Prop} {bound : Nat} (grows : Gro
     ∀ {env env' : Env}, EnvRel secret env env' → EnvBelow bound env → EnvRel secret' env env'
   | [], [], .nil, _ => .nil
   | _ :: _, _ :: _, .cons ⟨sameName, rel⟩ tail, below =>
-      .cons ⟨sameName, rel.extend grows (below _ (by simp))⟩
-        (EnvRel.extend grows tail fun p hp => below p (by simp [hp]))
+      .cons ⟨sameName, rel.extend grows (below _ List.mem_cons_self)⟩
+        (EnvRel.extend grows tail fun p hp => below p (List.mem_cons_of_mem _ hp))
 
 theorem lookup_rel {secret : Nat → Prop} :
     ∀ {env env' : Env}, EnvRel secret env env' → ∀ name : Nat,
       (lookup env name = none ∧ lookup env' name = none) ∨
         ∃ v w, lookup env name = some v ∧ lookup env' name = some w ∧ VRel secret v w
   | [], [], .nil, _ => Or.inl ⟨rfl, rfl⟩
-  | (n, v) :: _, (n', w) :: _, .cons ⟨sameName, rel⟩ tail, name => by
+  | (_, v) :: _, (_, w) :: _, .cons ⟨sameName, rel⟩ tail, name => by
       simp only at sameName
       subst sameName
       simp only [lookup]
@@ -586,12 +581,11 @@ theorem lookup_rel {secret : Nat → Prop} :
 theorem lookup_below {bound : Nat} :
     ∀ {env : Env} {name : Nat} {v : Val}, EnvBelow bound env → lookup env name = some v → Below bound v
   | [], _, _, _, found => by simp [lookup] at found
-  | (n, value) :: rest, name, v, below, found => by
+  | (n, value) :: _, _, _, below, found => by
       simp only [lookup] at found
       split at found
-      · cases found
-        exact below (n, value) (by simp)
-      · exact lookup_below (fun p hp => below p (by simp [hp])) found
+      · cases found; exact below (n, value) List.mem_cons_self
+      · exact lookup_below (fun p hp => below p (List.mem_cons_of_mem _ hp)) found
 
 /-- Related states: related spaces, equal counters, every secret brand already
 created, every stored brand below the next brand. -/
@@ -638,6 +632,35 @@ theorem ORel.bind {secret : Nat → Prop} {bound : Nat} {r r' : Option (Val × S
   | some secret' grows le vrel below srel =>
       exact (cont secret' _ _ _ _ grows le vrel below srel).weaken grows le
 
+/-- Sequencing two sub-evaluations against the same pair of environments,
+extending the first value's relation and bound across the second step. -/
+private theorem ORel.bind₂ {secret : Nat → Prop} {env env' : Env} {s t : State}
+    {e₁ e₁' e₂ e₂' : Expr}
+    (h₁ : ORel secret s.nextBrand (eval e₁ env s) (eval e₁' env' t))
+    (h₂ : ∀ secret₁ s₁ t₁, EnvRel secret₁ env env' → EnvBelow s₁.nextBrand env → SRel secret₁ s₁ t₁ →
+      ORel secret₁ s₁.nextBrand (eval e₂ env s₁) (eval e₂' env' t₁))
+    (envRel : EnvRel secret env env') (envBelow : EnvBelow s.nextBrand env)
+    {k k' : Val × State → Val × State → Option (Val × State)}
+    (cont : ∀ (secret₂ : Nat → Prop) (v w v' w' : Val) (s₂ t₂ : State),
+      EnvRel secret₂ env env' → EnvBelow s₂.nextBrand env →
+      VRel secret₂ v w → Below s₂.nextBrand v →
+      VRel secret₂ v' w' → Below s₂.nextBrand v' → SRel secret₂ s₂ t₂ →
+        ORel secret₂ s₂.nextBrand (k (v, s₂) (v', s₂)) (k' (w, t₂) (w', t₂)))
+    (hk : ∀ r r', k r r' = k (r.1, r'.2) r')
+    (hk' : ∀ r r', k' r r' = k' (r.1, r'.2) r') :
+    ORel secret s.nextBrand
+      ((eval e₁ env s).bind fun r => (eval e₂ env r.2).bind fun r' => k r r')
+      ((eval e₁' env' t).bind fun r => (eval e₂' env' r.2).bind fun r' => k' r r') := by
+  refine h₁.bind fun secret₁ v w s₁ t₁ grows₁ le₁ vrel₁ below₁ srel₁ => ?_
+  have envRel₁ := envRel.extend grows₁ envBelow
+  have envBelow₁ := envBelow.mono le₁
+  refine (h₂ secret₁ s₁ t₁ envRel₁ envBelow₁ srel₁).bind
+    fun secret₂ v' w' s₂ t₂ grows₂ le₂ vrel₂ below₂ srel₂ => ?_
+  rw [hk, hk']
+  exact cont secret₂ v w v' w' s₂ t₂
+    (envRel₁.extend grows₂ envBelow₁) (envBelow₁.mono le₂)
+    (vrel₁.extend grows₂ below₁) (below₁.mono le₂) vrel₂ below₂ srel₂
+
 /-- Programs that agree except that some positions hold `sealed 1` on the left
 and `sealed 2` on the right; quoted code agrees exactly. -/
 inductive ERel : Expr → Expr → Prop
@@ -665,14 +688,28 @@ theorem Ctx.plug_erel : ∀ context : Ctx, context.quoteFree = true →
   | .hole, _ => .sealed
   | .var name, _ => .var name
   | .lit datum, _ => .lit datum
-  | .cons a b, h => by
-      simp only [Ctx.quoteFree, Bool.and_eq_true] at h
-      exact .cons (Ctx.plug_erel a h.1) (Ctx.plug_erel b h.2)
+  | .all, _ => .all
+  | .newSeal, _ => .newSeal
   | .car a, h => .car (Ctx.plug_erel a h)
   | .cdr a, h => .cdr (Ctx.plug_erel a h)
+  | .add a, h => .add (Ctx.plug_erel a h)
+  | .assoc a, h => .assoc (Ctx.plug_erel a h)
+  | .quote _, h => absurd h Bool.false_ne_true
+  | .cons a b, h => by
+      rcases Bool.and_eq_true _ _ ▸ h with ⟨h1, h2⟩
+      exact .cons (Ctx.plug_erel a h1) (Ctx.plug_erel b h2)
   | .eq a b, h => by
-      simp only [Ctx.quoteFree, Bool.and_eq_true] at h
-      exact .eq (Ctx.plug_erel a h.1) (Ctx.plug_erel b h.2)
+      rcases Bool.and_eq_true _ _ ▸ h with ⟨h1, h2⟩
+      exact .eq (Ctx.plug_erel a h1) (Ctx.plug_erel b h2)
+  | .lett name a b, h => by
+      rcases Bool.and_eq_true _ _ ▸ h with ⟨h1, h2⟩
+      exact .lett name (Ctx.plug_erel a h1) (Ctx.plug_erel b h2)
+  | .seal a b, h => by
+      rcases Bool.and_eq_true _ _ ▸ h with ⟨h1, h2⟩
+      exact .seal (Ctx.plug_erel a h1) (Ctx.plug_erel b h2)
+  | .unseal a b, h => by
+      rcases Bool.and_eq_true _ _ ▸ h with ⟨h1, h2⟩
+      exact .unseal (Ctx.plug_erel a h1) (Ctx.plug_erel b h2)
   | .cond a b c, h => by
       simp only [Ctx.quoteFree, Bool.and_eq_true] at h
       exact .cond (Ctx.plug_erel a h.1.1) (Ctx.plug_erel b h.1.2) (Ctx.plug_erel c h.2)
@@ -680,21 +717,6 @@ theorem Ctx.plug_erel : ∀ context : Ctx, context.quoteFree = true →
       simp only [Ctx.quoteFree, Bool.and_eq_true] at h
       exact .ifEq (Ctx.plug_erel a h.1.1.1) (Ctx.plug_erel b h.1.1.2) (Ctx.plug_erel c h.1.2)
         (Ctx.plug_erel d h.2)
-  | .lett name a b, h => by
-      simp only [Ctx.quoteFree, Bool.and_eq_true] at h
-      exact .lett name (Ctx.plug_erel a h.1) (Ctx.plug_erel b h.2)
-  | .add a, h => .add (Ctx.plug_erel a h)
-  | .all, _ => .all
-  | .assoc a, h => .assoc (Ctx.plug_erel a h)
-  | .quote _, h => by simp [Ctx.quoteFree] at h
-  | .newSeal, _ => .newSeal
-  | .seal a b, h => by
-      simp only [Ctx.quoteFree, Bool.and_eq_true] at h
-      exact .seal (Ctx.plug_erel a h.1) (Ctx.plug_erel b h.2)
-  | .unseal a b, h => by
-      simp only [Ctx.quoteFree, Bool.and_eq_true] at h
-      exact .unseal (Ctx.plug_erel a h.1) (Ctx.plug_erel b h.2)
-
 
 theorem forall₂_extend {secret secret' : Nat → Prop} {bound : Nat} (grows : Grows secret secret' bound) :
     ∀ {first second : List Val}, List.Forall₂ (VRel secret) first second →
@@ -706,8 +728,7 @@ theorem forall₂_extend {secret secret' : Nat → Prop} {bound : Nat} (grows : 
 
 theorem VRel.key_not_secret {secret : Nat → Prop} {brand brand' : Nat}
     (rel : VRel secret (.key brand) (.key brand')) : ¬ secret brand := by
-  cases rel with
-  | key notSecret => exact notSecret
+  cases rel with | key notSecret => exact notSecret
 
 /-- **Evaluation preserves the relation.** -/
 theorem eval_rel {e e' : Expr} (rel : ERel e e') :
@@ -716,9 +737,8 @@ theorem eval_rel {e e' : Expr} (rel : ERel e e') :
         ORel secret s.nextBrand (eval e env s) (eval e' env' t) := by
   induction rel with
   | sealed =>
-      intro secret env env' s t _ _ srel
-      have brand := srel.brand
-      have box := srel.box
+      intro secret _ _ s t _ _ srel
+      have brand := srel.brand; have box := srel.box
       show ORel secret s.nextBrand
         (Option.some (.box s.nextBrand s.nextBox (.num 1),
           { store := s.store, nextBrand := s.nextBrand + 1, nextBox := s.nextBox + 1 }))
@@ -726,220 +746,154 @@ theorem eval_rel {e e' : Expr} (rel : ERel e e') :
           { store := t.store, nextBrand := t.nextBrand + 1, nextBox := t.nextBox + 1 }))
       rw [← brand, ← box]
       have grows : Grows secret (fun b => secret b ∨ b = s.nextBrand) s.nextBrand :=
-        ⟨fun _ h => Or.inl h, fun _ h => h.elim Or.inl fun equal => Or.inr (Nat.le_of_eq equal.symm)⟩
-      refine .some (fun b => secret b ∨ b = s.nextBrand) grows (Nat.le_succ _)
-        (.secretBox _ _ (Or.inr rfl)) (.box (Nat.lt_succ_self _) (.num 1)) ⟨?_, ?_, ?_, ?_, ?_⟩
-      · exact forall₂_extend grows srel.store srel.below
-      · simp [brand]
-      · simp [box]
-      · intro b hb
-        rcases hb with hb | hb
-        · exact Nat.lt_succ_of_lt (srel.fresh b hb)
-        · simp [hb]
-      · intro v hv
-        exact (srel.below v hv).mono (Nat.le_succ _)
+        ⟨fun _ h => Or.inl h, fun _ h => h.elim Or.inl fun eq => Or.inr (Nat.le_of_eq eq.symm)⟩
+      exact .some (fun b => secret b ∨ b = s.nextBrand) grows (Nat.le_succ _)
+        (.secretBox _ _ (Or.inr rfl)) (.box (Nat.lt_succ_self _) (.num 1))
+        ⟨forall₂_extend grows srel.store srel.below, by simp [brand], by simp [box],
+          fun b hb => hb.elim (fun h => Nat.lt_succ_of_lt (srel.fresh b h)) (by rintro rfl; exact Nat.lt_succ_self _),
+          fun v hv => (srel.below v hv).mono (Nat.le_succ _)⟩
   | var name =>
       intro secret env env' s t envRel envBelow srel
-      rcases lookup_rel envRel name with ⟨first, second⟩ | ⟨v, w, first, second, vrel⟩
-      · simp only [eval, first, second, Option.map_none]
-        exact .none
-      · simp only [eval, first, second, Option.map_some]
-        exact .ret (Nat.le_refl _) vrel (lookup_below envBelow first) srel
+      rcases lookup_rel envRel name with ⟨h1, h2⟩ | ⟨_, _, h1, h2, vrel⟩
+      · simp only [eval, h1, h2, Option.map_none]; exact .none
+      · simp only [eval, h1, h2, Option.map_some]
+        exact .ret (Nat.le_refl _) vrel (lookup_below envBelow h1) srel
   | lit datum =>
-      intro secret env env' s t _ _ srel
+      intro _ _ _ _ _ _ _ srel
       exact .ret (Nat.le_refl _) (VRel.datum _ datum) (Datum.toVal_below _ datum) srel
-  | cons _ _ ihHead ihTail =>
+  | cons _ _ ih1 ih2 =>
       intro secret env env' s t envRel envBelow srel
-      refine (ihHead secret env env' s t envRel envBelow srel).bind ?_
-      intro secret₁ v w s₁ t₁ grows₁ le₁ vrel₁ below₁ srel₁
-      refine (ihTail secret₁ env env' s₁ t₁ (envRel.extend grows₁ envBelow) (envBelow.mono le₁)
-        srel₁).bind ?_
-      intro secret₂ v' w' s₂ t₂ grows₂ le₂ vrel₂ below₂ srel₂
-      exact .ret (Nat.le_refl _) (.cons (vrel₁.extend grows₂ below₁) vrel₂)
-        (.cons (below₁.mono le₂) below₂) srel₂
+      exact ORel.bind₂ (ih1 secret env env' s t envRel envBelow srel)
+        (fun s1 => ih2 s1 env env') envRel envBelow
+        (fun _ _ _ _ _ _ _ _ _ v1 b1 v2 b2 sr => .ret (Nat.le_refl _) (.cons v1 v2) (.cons b1 b2) sr)
+        (fun _ _ => rfl) (fun _ _ => rfl)
   | car _ ih =>
       intro secret env env' s t envRel envBelow srel
-      refine (ih secret env env' s t envRel envBelow srel).bind ?_
-      intro secret₁ v w s₁ t₁ _ _ vrel₁ below₁ srel₁
-      cases vrel₁ with
-      | cons vrelHead _ =>
-          cases below₁ with
-          | cons belowHead _ => exact .ret (Nat.le_refl _) vrelHead belowHead srel₁
-      | sym => exact .none
-      | num => exact .none
-      | nil => exact .none
-      | key => exact .none
-      | box => exact .none
-      | secretBox => exact .none
+      refine (ih secret env env' s t envRel envBelow srel).bind fun _ _ _ _ _ _ _ vrel below sr => ?_
+      cases vrel with
+      | cons vh _ => cases below with | cons bh _ => exact .ret (Nat.le_refl _) vh bh sr
+      | _ => exact .none
   | cdr _ ih =>
       intro secret env env' s t envRel envBelow srel
-      refine (ih secret env env' s t envRel envBelow srel).bind ?_
-      intro secret₁ v w s₁ t₁ _ _ vrel₁ below₁ srel₁
-      cases vrel₁ with
-      | cons _ vrelTail =>
-          cases below₁ with
-          | cons _ belowTail => exact .ret (Nat.le_refl _) vrelTail belowTail srel₁
-      | sym => exact .none
-      | num => exact .none
-      | nil => exact .none
-      | key => exact .none
-      | box => exact .none
-      | secretBox => exact .none
-  | eq _ _ ihLeft ihRight =>
+      refine (ih secret env env' s t envRel envBelow srel).bind fun _ _ _ _ _ _ _ vrel below sr => ?_
+      cases vrel with
+      | cons _ vt => cases below with | cons _ bt => exact .ret (Nat.le_refl _) vt bt sr
+      | _ => exact .none
+  | eq _ _ ih1 ih2 =>
       intro secret env env' s t envRel envBelow srel
-      refine (ihLeft secret env env' s t envRel envBelow srel).bind ?_
-      intro secret₁ v w s₁ t₁ grows₁ le₁ vrel₁ below₁ srel₁
-      refine (ihRight secret₁ env env' s₁ t₁ (envRel.extend grows₁ envBelow) (envBelow.mono le₁)
-        srel₁).bind ?_
-      intro secret₂ v' w' s₂ t₂ grows₂ le₂ vrel₂ below₂ srel₂
-      have sameValues : same v v' = same w w' := same_rel (vrel₁.extend grows₂ below₁) vrel₂
-      show ORel secret₂ s₂.nextBrand (Option.some (truth (same v v'), s₂))
-        (Option.some (truth (same w w'), t₂))
-      rw [sameValues]
-      exact .ret (Nat.le_refl _) (VRel.truth _ _) (below_truth _ _) srel₂
+      exact ORel.bind₂ (ih1 secret env env' s t envRel envBelow srel)
+        (fun s1 => ih2 s1 env env') envRel envBelow
+        (fun _ v w v' w' s₂ t₂ _ _ v1 _ v2 _ sr => by
+          show ORel _ s₂.nextBrand (Option.some (truth (same v v'), s₂)) (Option.some (truth (same w w'), t₂))
+          rw [same_rel v1 v2]
+          exact .ret (Nat.le_refl _) (VRel.truth _ _) (below_truth _ _) sr)
+        (fun _ _ => rfl) (fun _ _ => rfl)
   | cond _ _ _ ihTest ihYes ihNo =>
       intro secret env env' s t envRel envBelow srel
-      refine (ihTest secret env env' s t envRel envBelow srel).bind ?_
-      intro secret₁ v w s₁ t₁ grows₁ le₁ vrel₁ _ srel₁
+      refine (ihTest secret env env' s t envRel envBelow srel).bind fun secret₁ v w s₁ t₁ grows₁ le₁ vrel₁ _ sr => ?_
       show ORel secret₁ s₁.nextBrand (if v = .sym 1 then eval _ env s₁ else eval _ env s₁)
         (if w = .sym 1 then eval _ env' t₁ else eval _ env' t₁)
-      by_cases isTrue : v = .sym 1
-      · rw [if_pos isTrue, if_pos ((VRel.eq_sym_one vrel₁).mp isTrue)]
-        exact ihYes secret₁ env env' s₁ t₁ (envRel.extend grows₁ envBelow) (envBelow.mono le₁) srel₁
-      · rw [if_neg isTrue, if_neg fun h => isTrue ((VRel.eq_sym_one vrel₁).mpr h)]
-        exact ihNo secret₁ env env' s₁ t₁ (envRel.extend grows₁ envBelow) (envBelow.mono le₁) srel₁
-  | ifEq _ _ _ _ ihLeft ihRight ihYes ihNo =>
+      by_cases h : v = .sym 1
+      · rw [if_pos h, if_pos ((VRel.eq_sym_one vrel₁).mp h)]
+        exact ihYes secret₁ env env' s₁ t₁ (envRel.extend grows₁ envBelow) (envBelow.mono le₁) sr
+      · rw [if_neg h, if_neg fun hw => h ((VRel.eq_sym_one vrel₁).mpr hw)]
+        exact ihNo secret₁ env env' s₁ t₁ (envRel.extend grows₁ envBelow) (envBelow.mono le₁) sr
+  | ifEq _ _ _ _ ih1 ih2 ihYes ihNo =>
       intro secret env env' s t envRel envBelow srel
-      refine (ihLeft secret env env' s t envRel envBelow srel).bind ?_
-      intro secret₁ v w s₁ t₁ grows₁ le₁ vrel₁ below₁ srel₁
-      refine (ihRight secret₁ env env' s₁ t₁ (envRel.extend grows₁ envBelow) (envBelow.mono le₁)
-        srel₁).bind ?_
-      intro secret₂ v' w' s₂ t₂ grows₂ le₂ vrel₂ _ srel₂
-      have sameValues : same v v' = same w w' := same_rel (vrel₁.extend grows₂ below₁) vrel₂
-      have envRel₂ := (envRel.extend grows₁ envBelow).extend grows₂ (envBelow.mono le₁)
-      have envBelow₂ := envBelow.mono (Nat.le_trans le₁ le₂)
-      show ORel secret₂ s₂.nextBrand (if same v v' then eval _ env s₂ else eval _ env s₂)
-        (if same w w' then eval _ env' t₂ else eval _ env' t₂)
-      rw [sameValues]
-      split
-      · exact ihYes secret₂ env env' s₂ t₂ envRel₂ envBelow₂ srel₂
-      · exact ihNo secret₂ env env' s₂ t₂ envRel₂ envBelow₂ srel₂
+      exact ORel.bind₂ (ih1 secret env env' s t envRel envBelow srel)
+        (fun s1 => ih2 s1 env env') envRel envBelow
+        (fun secret₂ v w v' w' s₂ t₂ er eb v1 _ v2 _ sr => by
+          show ORel secret₂ s₂.nextBrand (if same v v' then eval _ env s₂ else eval _ env s₂)
+            (if same w w' then eval _ env' t₂ else eval _ env' t₂)
+          rw [same_rel v1 v2]
+          split
+          · exact ihYes secret₂ env env' s₂ t₂ er eb sr
+          · exact ihNo secret₂ env env' s₂ t₂ er eb sr)
+        (fun _ _ => rfl) (fun _ _ => rfl)
   | lett name _ _ ihBound ihBody =>
       intro secret env env' s t envRel envBelow srel
-      refine (ihBound secret env env' s t envRel envBelow srel).bind ?_
-      intro secret₁ v w s₁ t₁ grows₁ le₁ vrel₁ below₁ srel₁
-      refine ihBody secret₁ ((name, v) :: env) ((name, w) :: env') s₁ t₁
-        (.cons ⟨rfl, vrel₁⟩ (envRel.extend grows₁ envBelow)) ?_ srel₁
-      intro p hp
-      rcases List.mem_cons.mp hp with rfl | hp
-      · exact below₁
-      · exact envBelow.mono le₁ p hp
+      refine (ihBound secret env env' s t envRel envBelow srel).bind
+        fun secret₁ v w s₁ t₁ grows₁ le₁ vrel₁ below₁ sr =>
+        ihBody secret₁ ((name, v) :: env) ((name, w) :: env') s₁ t₁
+          (.cons ⟨rfl, vrel₁⟩ (envRel.extend grows₁ envBelow))
+          (fun p hp => (List.mem_cons.mp hp).elim (fun h => h ▸ below₁) (envBelow.mono le₁ p)) sr
   | add _ ih =>
       intro secret env env' s t envRel envBelow srel
-      refine (ih secret env env' s t envRel envBelow srel).bind ?_
-      intro secret₁ v w s₁ t₁ _ _ vrel₁ below₁ srel₁
-      refine .ret (Nat.le_refl _) vrel₁ below₁ ⟨?_, srel₁.brand, srel₁.box, srel₁.fresh, ?_⟩
-      · exact List.rel_append srel₁.store (.cons vrel₁ .nil)
-      · intro x hx
-        rcases List.mem_append.mp hx with hx | hx
-        · exact srel₁.below x hx
-        · rw [List.mem_singleton.mp hx]
-          exact below₁
+      refine (ih secret env env' s t envRel envBelow srel).bind fun _ _ _ _ _ _ _ vrel below sr =>
+        .ret (Nat.le_refl _) vrel below
+          ⟨List.rel_append sr.store (.cons vrel .nil), sr.brand, sr.box, sr.fresh,
+            fun x hx => (List.mem_append.mp hx).elim (sr.below x)
+              fun h => by rw [List.mem_singleton.mp h]; exact below⟩
   | all =>
-      intro secret env env' s t _ _ srel
+      intro _ _ _ _ _ _ _ srel
       exact .ret (Nat.le_refl _) (VRel.listVal srel.store) (below_listVal srel.below) srel
   | assoc _ ih =>
       intro secret env env' s t envRel envBelow srel
-      refine (ih secret env env' s t envRel envBelow srel).bind ?_
-      intro secret₁ v w s₁ t₁ _ _ vrel₁ _ srel₁
-      show ORel secret₁ s₁.nextBrand ((findEntry v s₁.store).map fun c => (c, s₁))
+      refine (ih secret env env' s t envRel envBelow srel).bind fun _ v w s₁ t₁ _ _ vrel _ sr => ?_
+      show ORel _ s₁.nextBrand ((findEntry v s₁.store).map fun c => (c, s₁))
         ((findEntry w t₁.store).map fun c => (c, t₁))
-      rcases findEntry_rel vrel₁ srel₁.store with ⟨first, second⟩ | ⟨c, d, first, second, crel⟩
-      · rw [first, second]
-        exact .none
-      · rw [first, second]
-        exact .ret (Nat.le_refl _) crel (findEntry_below srel₁.below first) srel₁
-  | quote code =>
-      intro secret env env' s t _ _ srel
+      rcases findEntry_rel vrel sr.store with ⟨h1, h2⟩ | ⟨_, _, h1, h2, crel⟩
+      · rw [h1, h2]; exact .none
+      · rw [h1, h2]; exact .ret (Nat.le_refl _) crel (findEntry_below sr.below h1) sr
+  | quote _ =>
+      intro _ _ _ _ _ _ _ srel
       exact .ret (Nat.le_refl _) (VRel.datum _ _) (Datum.toVal_below _ _) srel
   | newSeal =>
-      intro secret env env' s t _ _ srel
+      intro secret _ _ s t _ _ srel
       have brand := srel.brand
       show ORel secret s.nextBrand
         (Option.some (.key s.nextBrand, { s with nextBrand := s.nextBrand + 1 }))
         (Option.some (.key t.nextBrand, { t with nextBrand := t.nextBrand + 1 }))
       rw [← brand]
-      refine .ret (Nat.le_succ _) (.key fun h => Nat.lt_irrefl _ (srel.fresh _ h))
-        (.key (Nat.lt_succ_self _)) ⟨srel.store, by simp [brand], srel.box, ?_, ?_⟩
-      · intro b hb
-        exact Nat.lt_succ_of_lt (srel.fresh b hb)
-      · intro v hv
-        exact (srel.below v hv).mono (Nat.le_succ _)
-  | «seal» _ _ ihSealer ihValue =>
+      exact .ret (Nat.le_succ _) (.key fun h => Nat.lt_irrefl _ (srel.fresh _ h))
+        (.key (Nat.lt_succ_self _))
+        ⟨srel.store, by simp [brand], srel.box,
+          fun b hb => Nat.lt_succ_of_lt (srel.fresh b hb),
+          fun v hv => (srel.below v hv).mono (Nat.le_succ _)⟩
+  | «seal» _ _ ih1 ih2 =>
       intro secret env env' s t envRel envBelow srel
-      refine (ihSealer secret env env' s t envRel envBelow srel).bind ?_
-      intro secret₁ v w s₁ t₁ grows₁ le₁ vrel₁ below₁ srel₁
-      refine (ihValue secret₁ env env' s₁ t₁ (envRel.extend grows₁ envBelow) (envBelow.mono le₁)
-        srel₁).bind ?_
-      intro secret₂ v' w' s₂ t₂ grows₂ le₂ vrel₂ below₂ srel₂
-      have vrel₁' := vrel₁.extend grows₂ below₁
-      cases vrel₁' with
-      | @key brand notSecret =>
-          cases below₁ with
-          | key lt =>
-              show ORel secret₂ s₂.nextBrand
-                (Option.some (.box brand s₂.nextBox v', { s₂ with nextBox := s₂.nextBox + 1 }))
-                (Option.some (.box brand t₂.nextBox w', { t₂ with nextBox := t₂.nextBox + 1 }))
-              rw [← srel₂.box]
-              exact .ret (Nat.le_refl _) (.box notSecret vrel₂)
-                (.box (Nat.lt_of_lt_of_le lt le₂) below₂)
-                ⟨srel₂.store, srel₂.brand, by simp [srel₂.box], srel₂.fresh, srel₂.below⟩
-      | sym => exact .none
-      | num => exact .none
-      | nil => exact .none
-      | cons => exact .none
-      | box => exact .none
-      | secretBox => exact .none
-  | «unseal» _ _ ihUnsealer ihValue =>
+      exact ORel.bind₂ (ih1 secret env env' s t envRel envBelow srel)
+        (fun s1 => ih2 s1 env env') envRel envBelow
+        (fun secret₂ _ _ v' w' s₂ t₂ _ _ v1 b1 v2 b2 sr => by
+          cases v1 with
+          | @key brand hns =>
+              cases b1 with
+              | key lt =>
+                  show ORel secret₂ s₂.nextBrand
+                    (Option.some (.box brand s₂.nextBox v', { s₂ with nextBox := s₂.nextBox + 1 }))
+                    (Option.some (.box brand t₂.nextBox w', { t₂ with nextBox := t₂.nextBox + 1 }))
+                  rw [← sr.box]
+                  exact .ret (Nat.le_refl _) (.box hns v2) (.box lt b2)
+                    ⟨sr.store, sr.brand, by simp [sr.box], sr.fresh, sr.below⟩
+          | _ => exact .none)
+        (fun _ _ => rfl) (fun _ _ => rfl)
+  | «unseal» _ _ ih1 ih2 =>
       intro secret env env' s t envRel envBelow srel
-      refine (ihUnsealer secret env env' s t envRel envBelow srel).bind ?_
-      intro secret₁ v w s₁ t₁ grows₁ le₁ vrel₁ below₁ srel₁
-      refine (ihValue secret₁ env env' s₁ t₁ (envRel.extend grows₁ envBelow) (envBelow.mono le₁)
-        srel₁).bind ?_
-      intro secret₂ v' w' s₂ t₂ grows₂ le₂ vrel₂ below₂ srel₂
-      have vrel₁' := vrel₁.extend grows₂ below₁
-      cases vrel₁' with
-      | @key brand notSecret =>
-          cases vrel₂ with
-          | @box brand' identity c d notSecret' contentRel =>
-              cases below₂ with
-              | box _ contentBelow =>
+      exact ORel.bind₂ (ih1 secret env env' s t envRel envBelow srel)
+        (fun s1 => ih2 s1 env env') envRel envBelow
+        (fun secret₂ _ _ _ _ s₂ t₂ _ _ v1 _ v2 b2 sr => by
+          cases v1 with
+          | @key brand hns =>
+              cases v2 with
+              | @box brand' _ c d _ crel =>
+                  cases b2 with
+                  | box _ cb =>
+                      show ORel secret₂ s₂.nextBrand
+                        (if brand = brand' then Option.some (c, s₂) else none)
+                        (if brand = brand' then Option.some (d, t₂) else none)
+                      split
+                      · exact .ret (Nat.le_refl _) crel cb sr
+                      · exact .none
+              | @secretBox brand' _ c d hsec =>
                   show ORel secret₂ s₂.nextBrand
                     (if brand = brand' then Option.some (c, s₂) else none)
                     (if brand = brand' then Option.some (d, t₂) else none)
                   split
-                  · exact .ret (Nat.le_refl _) contentRel contentBelow srel₂
+                  · rename_i heq; subst heq; exact absurd hsec hns
                   · exact .none
-          | @secretBox brand' identity c d isSecret =>
-              show ORel secret₂ s₂.nextBrand
-                (if brand = brand' then Option.some (c, s₂) else none)
-                (if brand = brand' then Option.some (d, t₂) else none)
-              split
-              · rename_i same
-                subst same
-                exact absurd isSecret notSecret
-              · exact .none
-          | sym => exact .none
-          | num => exact .none
-          | nil => exact .none
-          | cons => exact .none
-          | key => exact .none
-      | sym => exact .none
-      | num => exact .none
-      | nil => exact .none
-      | cons => exact .none
-      | box => exact .none
-      | secretBox => exact .none
+              | _ => exact .none
+          | _ => exact .none)
+        (fun _ _ => rfl) (fun _ _ => rfl)
 
 /-- The initial states are related, with no secret brand. -/
 theorem srel_init : SRel (fun _ => False) State.init State.init :=
@@ -957,7 +911,6 @@ theorem observe_plug_sealed (context : Ctx) (noQuote : context.quoteFree = true)
   cases rel with
   | none => rfl
   | some _ _ _ vrel _ _ => simp [print_rel vrel]
-
 
 /-! ## The two languages -/
 
@@ -990,8 +943,7 @@ theorem sealed_equiv : withSeals.Equiv ⟨sealed 1, rfl⟩ ⟨sealed 2, rfl⟩ :
 
 /-- …while opening them shows `1` and `2`. -/
 theorem opened_apart : observe (opened 1) ≠ observe (opened 2) := by
-  rw [observe_opened, observe_opened]
-  simp
+  rw [observe_opened, observe_opened]; simp
 
 /-! ## Transparency of the seal-free core -/
 
@@ -1024,27 +976,24 @@ theorem plain_listVal : ∀ {values : List Val}, (∀ v ∈ values, Plain v) →
 theorem listVal_injective : Function.Injective listVal := by
   intro first second equal
   induction first generalizing second with
-  | nil => cases second with
-    | nil => rfl
-    | cons _ _ => simp [listVal] at equal
-  | cons head tail ih => cases second with
-    | nil => simp [listVal] at equal
-    | cons head' tail' =>
-        simp only [listVal, Val.cons.injEq] at equal
-        rw [equal.1, ih equal.2]
+  | nil => cases second <;> simp_all [listVal]
+  | cons _ _ ih =>
+      cases second with
+      | nil => simp [listVal] at equal
+      | cons _ _ =>
+          simp only [listVal, Val.cons.injEq] at equal
+          rw [equal.1, ih equal.2]
 
 theorem findEntry_plain {wanted : Val} :
     ∀ {store : List Val} {c : Val}, (∀ v ∈ store, Plain v) → findEntry wanted store = some c → Plain c
   | [], _, _, found => by simp [findEntry] at found
-  | entry :: rest, c, plain, found => by
+  | entry :: _, _, plain, found => by
       cases entry with
-      | cons entryKey content =>
+      | cons _ _ =>
           simp only [findEntry] at found
           split at found
           · cases found
-            have entryPlain := plain _ List.mem_cons_self
-            cases entryPlain with
-            | cons _ contentPlain => exact contentPlain
+            cases plain _ List.mem_cons_self with | cons _ hp => exact hp
           · exact findEntry_plain (fun v hv => plain v (List.mem_cons_of_mem _ hv)) found
       | _ =>
           simp only [findEntry] at found
@@ -1053,11 +1002,10 @@ theorem findEntry_plain {wanted : Val} :
 theorem lookup_plain : ∀ {env : Env} {name : Nat} {v : Val}, (∀ p ∈ env, Plain p.2) →
     lookup env name = some v → Plain v
   | [], _, _, _, found => by simp [lookup] at found
-  | (n, value) :: _, name, v, plain, found => by
+  | (n, value) :: _, _, _, plain, found => by
       simp only [lookup] at found
       split at found
-      · cases found
-        exact plain (n, value) List.mem_cons_self
+      · cases found; exact plain (n, value) List.mem_cons_self
       · exact lookup_plain (fun p hp => plain p (List.mem_cons_of_mem _ hp)) found
 
 /-- A seal-free outcome from state `s`: no result, or a plain value and a plain
@@ -1089,84 +1037,60 @@ theorem eval_plain : ∀ (e : Expr), e.sealFree = true → ∀ (env : Env) (s : 
   | .var name, _, env, s, envPlain, storePlain => by
       cases found : lookup env name with
       | none => simp only [eval, found, Option.map_none]; exact .none
-      | some v =>
+      | some _ =>
           simp only [eval, found, Option.map_some]
           exact .some (lookup_plain envPlain found) storePlain rfl rfl
-  | .lit datum, _, _, s, _, storePlain => .some (Datum.toVal_plain datum) storePlain rfl rfl
+  | .lit datum, _, _, _, _, storePlain => .some (Datum.toVal_plain datum) storePlain rfl rfl
   | .cons a b, h, env, s, envPlain, storePlain => by
       simp only [Expr.sealFree, Bool.and_eq_true] at h
-      refine (eval_plain a h.1 env s envPlain storePlain).bind ?_
-      intro v s₁ plain₁ store₁ _ _
-      refine (eval_plain b h.2 env s₁ envPlain store₁).bind ?_
-      intro v' s₂ plain₂ store₂ _ _
-      exact .some (.cons plain₁ plain₂) store₂ rfl rfl
-  | .car a, h, env, s, envPlain, storePlain => by
-      refine (eval_plain a h env s envPlain storePlain).bind ?_
-      intro v s₁ plain₁ store₁ _ _
-      cases plain₁ with
-      | cons plainHead _ => exact .some plainHead store₁ rfl rfl
-      | _ => exact .none
-  | .cdr a, h, env, s, envPlain, storePlain => by
-      refine (eval_plain a h env s envPlain storePlain).bind ?_
-      intro v s₁ plain₁ store₁ _ _
-      cases plain₁ with
-      | cons _ plainTail => exact .some plainTail store₁ rfl rfl
-      | _ => exact .none
+      exact (eval_plain a h.1 env s envPlain storePlain).bind fun _ s₁ p₁ st₁ _ _ =>
+        (eval_plain b h.2 env s₁ envPlain st₁).bind fun _ _ p₂ st₂ _ _ =>
+          .some (.cons p₁ p₂) st₂ rfl rfl
+  | .car a, h, env, s, envPlain, storePlain =>
+      (eval_plain a h env s envPlain storePlain).bind fun _ _ p₁ st₁ _ _ => by
+        cases p₁ with | cons ph _ => exact .some ph st₁ rfl rfl | _ => exact .none
+  | .cdr a, h, env, s, envPlain, storePlain =>
+      (eval_plain a h env s envPlain storePlain).bind fun _ _ p₁ st₁ _ _ => by
+        cases p₁ with | cons _ pt => exact .some pt st₁ rfl rfl | _ => exact .none
   | .eq a b, h, env, s, envPlain, storePlain => by
       simp only [Expr.sealFree, Bool.and_eq_true] at h
-      refine (eval_plain a h.1 env s envPlain storePlain).bind ?_
-      intro v s₁ _ store₁ _ _
-      refine (eval_plain b h.2 env s₁ envPlain store₁).bind ?_
-      intro v' s₂ _ store₂ _ _
-      exact .some (plain_truth _) store₂ rfl rfl
+      exact (eval_plain a h.1 env s envPlain storePlain).bind fun _ s₁ _ st₁ _ _ =>
+        (eval_plain b h.2 env s₁ envPlain st₁).bind fun _ _ _ st₂ _ _ =>
+          .some (plain_truth _) st₂ rfl rfl
   | .cond a b c, h, env, s, envPlain, storePlain => by
       simp only [Expr.sealFree, Bool.and_eq_true] at h
-      refine (eval_plain a h.1.1 env s envPlain storePlain).bind ?_
-      intro v s₁ _ store₁ _ _
+      refine (eval_plain a h.1.1 env s envPlain storePlain).bind fun v s₁ _ st₁ _ _ => ?_
       show PlainOut s₁ (if v = .sym 1 then eval b env s₁ else eval c env s₁)
       split
-      · exact eval_plain b h.1.2 env s₁ envPlain store₁
-      · exact eval_plain c h.2 env s₁ envPlain store₁
+      · exact eval_plain b h.1.2 env s₁ envPlain st₁
+      · exact eval_plain c h.2 env s₁ envPlain st₁
   | .ifEq a b c d, h, env, s, envPlain, storePlain => by
       simp only [Expr.sealFree, Bool.and_eq_true] at h
-      refine (eval_plain a h.1.1.1 env s envPlain storePlain).bind ?_
-      intro v s₁ _ store₁ _ _
-      refine (eval_plain b h.1.1.2 env s₁ envPlain store₁).bind ?_
-      intro v' s₂ _ store₂ _ _
+      refine (eval_plain a h.1.1.1 env s envPlain storePlain).bind fun v s₁ _ st₁ _ _ =>
+        (eval_plain b h.1.1.2 env s₁ envPlain st₁).bind fun v' s₂ _ st₂ _ _ => ?_
       show PlainOut s₂ (if same v v' then eval c env s₂ else eval d env s₂)
       split
-      · exact eval_plain c h.1.2 env s₂ envPlain store₂
-      · exact eval_plain d h.2 env s₂ envPlain store₂
+      · exact eval_plain c h.1.2 env s₂ envPlain st₂
+      · exact eval_plain d h.2 env s₂ envPlain st₂
   | .lett name a b, h, env, s, envPlain, storePlain => by
       simp only [Expr.sealFree, Bool.and_eq_true] at h
-      refine (eval_plain a h.1 env s envPlain storePlain).bind ?_
-      intro v s₁ plain₁ store₁ _ _
-      refine eval_plain b h.2 ((name, v) :: env) s₁ ?_ store₁
-      intro p hp
-      rcases List.mem_cons.mp hp with rfl | hp
-      · exact plain₁
-      · exact envPlain p hp
-  | .add a, h, env, s, envPlain, storePlain => by
-      refine (eval_plain a h env s envPlain storePlain).bind ?_
-      intro v s₁ plain₁ store₁ _ _
-      refine .some plain₁ ?_ rfl rfl
-      intro x hx
-      rcases List.mem_append.mp hx with hx | hx
-      · exact store₁ x hx
-      · rw [List.mem_singleton.mp hx]
-        exact plain₁
-  | .all, _, _, s, _, storePlain => .some (plain_listVal storePlain) storePlain rfl rfl
-  | .assoc a, h, env, s, envPlain, storePlain => by
-      refine (eval_plain a h env s envPlain storePlain).bind ?_
-      intro v s₁ _ store₁ _ _
-      show PlainOut s₁ ((findEntry v s₁.store).map fun c => (c, s₁))
-      cases found : findEntry v s₁.store with
-      | none => exact .none
-      | some c => exact .some (findEntry_plain store₁ found) store₁ rfl rfl
-  | .quote code, _, _, s, _, storePlain => .some (Datum.toVal_plain _) storePlain rfl rfl
-  | .newSeal, h, _, _, _, _ => by simp [Expr.sealFree] at h
-  | .seal _ _, h, _, _, _, _ => by simp [Expr.sealFree] at h
-  | .unseal _ _, h, _, _, _, _ => by simp [Expr.sealFree] at h
+      exact (eval_plain a h.1 env s envPlain storePlain).bind fun v s₁ p₁ st₁ _ _ =>
+        eval_plain b h.2 ((name, v) :: env) s₁
+          (fun p hp => (List.mem_cons.mp hp).elim (fun h => h ▸ p₁) (envPlain p)) st₁
+  | .add a, h, env, s, envPlain, storePlain =>
+      (eval_plain a h env s envPlain storePlain).bind fun _ _ p₁ st₁ _ _ =>
+        .some p₁ (fun x hx => (List.mem_append.mp hx).elim (st₁ x)
+          fun h => (List.mem_singleton.mp h) ▸ p₁) rfl rfl
+  | .all, _, _, _, _, storePlain => .some (plain_listVal storePlain) storePlain rfl rfl
+  | .assoc a, h, env, s, envPlain, storePlain =>
+      (eval_plain a h env s envPlain storePlain).bind fun v s₁ _ st₁ _ _ => by
+        show PlainOut s₁ ((findEntry v s₁.store).map fun c => (c, s₁))
+        cases found : findEntry v s₁.store with
+        | none => exact .none
+        | some _ => exact .some (findEntry_plain st₁ found) st₁ rfl rfl
+  | .quote _, _, _, _, _, storePlain => .some (Datum.toVal_plain _) storePlain rfl rfl
+  | .newSeal, h, _, _, _, _ | .seal _ _, h, _, _, _, _ | .unseal _ _, h, _, _, _, _ => by
+      simp [Expr.sealFree] at h
 
 /-- `(let $r [·] ($r . (all)))`: read back the value of the hole and the whole
 space. -/
@@ -1183,32 +1107,27 @@ theorem observe_readout (e : Expr) :
 and space. -/
 theorem outcome_eq_of_equiv {p q : sealFreeCore.Phrase} (equivalent : sealFreeCore.Equiv p q) :
     eval p.1 [] State.init = eval q.1 [] State.init := by
-  have observed := equivalent ⟨readout, rfl, rfl⟩
-  change observe (readout.plug p.1) = observe (readout.plug q.1) at observed
+  have observed : observe (readout.plug p.1) = observe (readout.plug q.1) :=
+    equivalent ⟨readout, rfl, rfl⟩
   rw [observe_readout, observe_readout] at observed
   have plainP := eval_plain p.1 p.2.2 [] State.init (fun _ h => by simp at h) (fun _ h => by simp [State.init] at h)
   have plainQ := eval_plain q.1 q.2.2 [] State.init (fun _ h => by simp at h) (fun _ h => by simp [State.init] at h)
   generalize eval p.1 [] State.init = first at observed plainP ⊢
   generalize eval q.1 [] State.init = second at observed plainQ ⊢
   cases plainP with
-  | none => cases plainQ with
-    | none => rfl
-    | some => simp at observed
+  | none => cases plainQ with | none => rfl | some => simp at observed
   | @some v s' plain store brand box =>
-    cases plainQ with
-    | none => simp at observed
-    | @some w t' plain' store' brand' box' =>
-        simp only [Option.map_some, Option.some.injEq] at observed
-        rw [print_plain (.cons plain (plain_listVal store)),
-          print_plain (.cons plain' (plain_listVal store'))] at observed
-        simp only [Val.cons.injEq] at observed
-        have sameStore := listVal_injective observed.2
-        have sameState : s' = t' := by
-          cases s'
-          cases t'
+      cases plainQ with
+      | none => simp at observed
+      | @some w t' plain' store' brand' box' =>
+          simp only [Option.map_some, Option.some.injEq] at observed
+          rw [print_plain (.cons plain (plain_listVal store)),
+            print_plain (.cons plain' (plain_listVal store'))] at observed
+          simp only [Val.cons.injEq] at observed
+          have sameStore := listVal_injective observed.2
+          cases s'; cases t'
           simp only at sameStore brand box brand' box'
-          simp [sameStore, brand, box, brand', box']
-        rw [observed.1, sameState]
+          simp [observed.1, sameStore, brand, box, brand', box']
 
 /-! ## No elimination -/
 
@@ -1244,67 +1163,19 @@ namespace SealElimination
 variable (Φ : SealElimination)
 
 /-- The translation is the identity on the seal-free core. -/
-theorem map_id : ∀ e : Expr, e.quoteFree = true → e.sealFree = true → Φ.map e = e
-  | .var name, _, _ => Φ.map_var name
-  | .lit datum, _, _ => Φ.map_lit datum
-  | .cons a b, hq, hs => by
-      simp only [Expr.quoteFree, Expr.sealFree, Bool.and_eq_true] at hq hs
-      rw [Φ.map_cons, map_id a hq.1 hs.1, map_id b hq.2 hs.2]
-  | .car a, hq, hs => by rw [Φ.map_car, map_id a hq hs]
-  | .cdr a, hq, hs => by rw [Φ.map_cdr, map_id a hq hs]
-  | .eq a b, hq, hs => by
-      simp only [Expr.quoteFree, Expr.sealFree, Bool.and_eq_true] at hq hs
-      rw [Φ.map_eq, map_id a hq.1 hs.1, map_id b hq.2 hs.2]
-  | .cond a b c, hq, hs => by
-      simp only [Expr.quoteFree, Expr.sealFree, Bool.and_eq_true] at hq hs
-      rw [Φ.map_cond, map_id a hq.1.1 hs.1.1, map_id b hq.1.2 hs.1.2, map_id c hq.2 hs.2]
-  | .ifEq a b c d, hq, hs => by
-      simp only [Expr.quoteFree, Expr.sealFree, Bool.and_eq_true] at hq hs
-      rw [Φ.map_ifEq, map_id a hq.1.1.1 hs.1.1.1, map_id b hq.1.1.2 hs.1.1.2, map_id c hq.1.2 hs.1.2,
-        map_id d hq.2 hs.2]
-  | .lett name a b, hq, hs => by
-      simp only [Expr.quoteFree, Expr.sealFree, Bool.and_eq_true] at hq hs
-      rw [Φ.map_lett, map_id a hq.1 hs.1, map_id b hq.2 hs.2]
-  | .add a, hq, hs => by rw [Φ.map_add, map_id a hq hs]
-  | .all, _, _ => Φ.map_all
-  | .assoc a, hq, hs => by rw [Φ.map_assoc, map_id a hq hs]
-  | .quote _, hq, _ => by simp [Expr.quoteFree] at hq
-  | .newSeal, _, hs => by simp [Expr.sealFree] at hs
-  | .seal _ _, _, hs => by simp [Expr.sealFree] at hs
-  | .unseal _ _, _, hs => by simp [Expr.sealFree] at hs
+theorem map_id : ∀ e : Expr, e.quoteFree = true → e.sealFree = true → Φ.map e = e := by
+  intro e
+  induction e <;> simp_all [Expr.quoteFree, Expr.sealFree, Φ.map_var, Φ.map_lit, Φ.map_cons,
+    Φ.map_car, Φ.map_cdr, Φ.map_eq, Φ.map_cond, Φ.map_ifEq, Φ.map_lett, Φ.map_add, Φ.map_all,
+    Φ.map_assoc]
 
 /-- The translation commutes with filling a context of the core. -/
 theorem map_plug : ∀ (c : Ctx), c.quoteFree = true → c.sealFree = true → ∀ e : Expr,
-    Φ.map (c.plug e) = c.plug (Φ.map e)
-  | .hole, _, _, _ => rfl
-  | .var name, _, _, _ => Φ.map_var name
-  | .lit datum, _, _, _ => Φ.map_lit datum
-  | .cons a b, hq, hs, e => by
-      simp only [Ctx.quoteFree, Ctx.sealFree, Bool.and_eq_true] at hq hs
-      simp only [Ctx.plug, Φ.map_cons, map_plug a hq.1 hs.1, map_plug b hq.2 hs.2]
-  | .car a, hq, hs, e => by simp only [Ctx.plug, Φ.map_car, map_plug a hq hs]
-  | .cdr a, hq, hs, e => by simp only [Ctx.plug, Φ.map_cdr, map_plug a hq hs]
-  | .eq a b, hq, hs, e => by
-      simp only [Ctx.quoteFree, Ctx.sealFree, Bool.and_eq_true] at hq hs
-      simp only [Ctx.plug, Φ.map_eq, map_plug a hq.1 hs.1, map_plug b hq.2 hs.2]
-  | .cond a b c, hq, hs, e => by
-      simp only [Ctx.quoteFree, Ctx.sealFree, Bool.and_eq_true] at hq hs
-      simp only [Ctx.plug, Φ.map_cond, map_plug a hq.1.1 hs.1.1, map_plug b hq.1.2 hs.1.2,
-        map_plug c hq.2 hs.2]
-  | .ifEq a b c d, hq, hs, e => by
-      simp only [Ctx.quoteFree, Ctx.sealFree, Bool.and_eq_true] at hq hs
-      simp only [Ctx.plug, Φ.map_ifEq, map_plug a hq.1.1.1 hs.1.1.1, map_plug b hq.1.1.2 hs.1.1.2,
-        map_plug c hq.1.2 hs.1.2, map_plug d hq.2 hs.2]
-  | .lett name a b, hq, hs, e => by
-      simp only [Ctx.quoteFree, Ctx.sealFree, Bool.and_eq_true] at hq hs
-      simp only [Ctx.plug, Φ.map_lett, map_plug a hq.1 hs.1, map_plug b hq.2 hs.2]
-  | .add a, hq, hs, e => by simp only [Ctx.plug, Φ.map_add, map_plug a hq hs]
-  | .all, _, _, _ => Φ.map_all
-  | .assoc a, hq, hs, e => by simp only [Ctx.plug, Φ.map_assoc, map_plug a hq hs]
-  | .quote _, hq, _, _ => by simp [Ctx.quoteFree] at hq
-  | .newSeal, _, hs, _ => by simp [Ctx.sealFree] at hs
-  | .seal _ _, _, hs, _ => by simp [Ctx.sealFree] at hs
-  | .unseal _ _, _, hs, _ => by simp [Ctx.sealFree] at hs
+    Φ.map (c.plug e) = c.plug (Φ.map e) := by
+  intro c
+  induction c <;> simp_all [Ctx.quoteFree, Ctx.sealFree, Ctx.plug, Φ.map_var, Φ.map_lit,
+    Φ.map_cons, Φ.map_car, Φ.map_cdr, Φ.map_eq, Φ.map_cond, Φ.map_ifEq, Φ.map_lett, Φ.map_add,
+    Φ.map_all, Φ.map_assoc]
 
 /-- A seal elimination is an elimination in the general sense. -/
 def toElimination : Elimination sealExtension where
@@ -1320,22 +1191,19 @@ homomorphic in the constructs of the core preserves the observation of every
 program.  A fortiori seals are not macro-expressible. -/
 theorem isEmpty_sealElimination : IsEmpty SealElimination := by
   refine ⟨fun Φ => ?_⟩
-  have outcomes := outcome_eq_of_equiv (Φ.toElimination.equiv_map sealed_equiv)
-  change eval (Φ.map (sealed 1)) [] State.init = eval (Φ.map (sealed 2)) [] State.init at outcomes
+  have outcomes : eval (Φ.map (sealed 1)) [] State.init = eval (Φ.map (sealed 2)) [] State.init :=
+    outcome_eq_of_equiv (Φ.toElimination.equiv_map sealed_equiv)
   have first := Φ.observe_map (opened 1) rfl
   have second := Φ.observe_map (opened 2) rfl
   rw [observe_opened] at first second
-  simp only [sealed, opened, Φ.map_lett] at outcomes first second
-  unfold observe at first second
-  simp only [eval] at outcomes first second
+  simp only [sealed, opened, Φ.map_lett, observe, eval] at outcomes first second
   cases key : eval (Φ.map .newSeal) [] State.init with
   | none => simp [key] at first
-  | some r =>
+  | some _ =>
       simp only [key, Option.bind_some] at outcomes first second
       rw [outcomes] at first
       rw [first] at second
       simp at second
-
 
 /-! ## Control: a library emulation, and the leaks that defeat it
 
@@ -1381,35 +1249,9 @@ def emulate : Expr → Expr
 /-- On programs without `quote`, the emulation writes neither `quote` nor a seal
 construct (condition E1). -/
 theorem emulate_free : ∀ e : Expr, e.quoteFree = true →
-    (emulate e).quoteFree = true ∧ (emulate e).sealFree = true
-  | .var _, _ | .lit _, _ | .all, _ | .newSeal, _ => ⟨rfl, rfl⟩
-  | .cons a b, h | .eq a b, h | .seal a b, h | .unseal a b, h => by
-      simp only [Expr.quoteFree, Bool.and_eq_true] at h
-      have ha := emulate_free a h.1
-      have hb := emulate_free b h.2
-      simp_all [emulate, Expr.quoteFree, Expr.sealFree]
-  | .car a, h | .cdr a, h | .add a, h | .assoc a, h => by
-      have ha := emulate_free a h
-      simp_all [emulate, Expr.quoteFree, Expr.sealFree]
-  | .cond a b c, h => by
-      simp only [Expr.quoteFree, Bool.and_eq_true] at h
-      have ha := emulate_free a h.1.1
-      have hb := emulate_free b h.1.2
-      have hc := emulate_free c h.2
-      simp_all [emulate, Expr.quoteFree, Expr.sealFree]
-  | .ifEq a b c d, h => by
-      simp only [Expr.quoteFree, Bool.and_eq_true] at h
-      have ha := emulate_free a h.1.1.1
-      have hb := emulate_free b h.1.1.2
-      have hc := emulate_free c h.1.2
-      have hd := emulate_free d h.2
-      simp_all [emulate, Expr.quoteFree, Expr.sealFree]
-  | .lett _ a b, h => by
-      simp only [Expr.quoteFree, Bool.and_eq_true] at h
-      have ha := emulate_free a h.1
-      have hb := emulate_free b h.2
-      simp_all [emulate, Expr.quoteFree, Expr.sealFree]
-  | .quote _, h => by simp [Expr.quoteFree] at h
+    (emulate e).quoteFree = true ∧ (emulate e).sealFree = true := by
+  intro e
+  induction e <;> simp_all [emulate, Expr.quoteFree, Expr.sealFree]
 
 /-- **The emulation is a candidate**: it satisfies E1 and E2, so what no
 candidate satisfies is E3. -/
@@ -1518,174 +1360,39 @@ def desugarCtx : Ctx → Ctx
   | .unseal a b => .unseal (desugarCtx a) (desugarCtx b)
 
 /-- The translation computes what the sugar computes. -/
-theorem eval_desugar : ∀ (e : Expr) (env : Env) (s : State), eval (desugar e) env s = eval e env s
-  | .var _, _, _ | .lit _, _, _ | .all, _, _ | .quote _, _, _ | .newSeal, _, _ => rfl
-  | .cons a b, env, s => by
-      simp only [desugar, eval, eval_desugar a]
-      congr 1
-      funext r
-      rw [eval_desugar b]
-  | .car a, env, s => by simp only [desugar, eval, eval_desugar a]
-  | .cdr a, env, s => by simp only [desugar, eval, eval_desugar a]
-  | .eq a b, env, s => by
-      simp only [desugar, eval, eval_desugar a]
-      congr 1
-      funext r
-      rw [eval_desugar b]
-  | .cond a b c, env, s => by
-      simp only [desugar, eval, eval_desugar a]
-      congr 1
-      funext r
-      rw [eval_desugar b, eval_desugar c]
-  | .ifEq a b c d, env, s => by
-      simp only [desugar, eval, eval_desugar a, Option.bind_assoc, Option.bind_some]
-      congr 1
-      funext r
-      rw [eval_desugar b]
-      congr 1
-      funext r'
-      rw [eval_desugar c, eval_desugar d]
+theorem eval_desugar : ∀ (e : Expr) (env : Env) (s : State), eval (desugar e) env s = eval e env s := by
+  intro e
+  induction e with
+  | ifEq a b c d iha ihb ihc ihd =>
+      intro env s
+      simp only [desugar, eval, iha, Option.bind_assoc, Option.bind_some]
+      congr 1; funext r
+      rw [ihb]
+      congr 1; funext r'
+      rw [ihc, ihd]
       cases same r.1 r'.1 <;> simp [truth]
-  | .lett name a b, env, s => by
-      simp only [desugar, eval, eval_desugar a]
-      congr 1
-      funext r
-      exact eval_desugar b _ _
-  | .add a, env, s => by simp only [desugar, eval, eval_desugar a]
-  | .assoc a, env, s => by simp only [desugar, eval, eval_desugar a]
-  | .seal a b, env, s => by
-      simp only [desugar, eval, eval_desugar a]
-      congr 1
-      funext r
-      rw [eval_desugar b]
-  | .unseal a b, env, s => by
-      simp only [desugar, eval, eval_desugar a]
-      congr 1
-      funext r
-      rw [eval_desugar b]
+  | _ => intro env s; simp_all [desugar, eval]
 
-theorem desugar_id : ∀ e : Expr, e.ifEqFree = true → desugar e = e
-  | .var _, _ | .lit _, _ | .all, _ | .quote _, _ | .newSeal, _ => rfl
-  | .cons a b, h | .eq a b, h | .seal a b, h | .unseal a b, h => by
-      simp only [Expr.ifEqFree, Bool.and_eq_true] at h
-      simp [desugar, desugar_id a h.1, desugar_id b h.2]
-  | .car a, h | .cdr a, h | .add a, h | .assoc a, h => by
-      simp [desugar, desugar_id a h]
-  | .cond a b c, h => by
-      simp only [Expr.ifEqFree, Bool.and_eq_true] at h
-      simp [desugar, desugar_id a h.1.1, desugar_id b h.1.2, desugar_id c h.2]
-  | .ifEq _ _ _ _, h => by simp [Expr.ifEqFree] at h
-  | .lett _ a b, h => by
-      simp only [Expr.ifEqFree, Bool.and_eq_true] at h
-      simp [desugar, desugar_id a h.1, desugar_id b h.2]
+theorem desugar_id : ∀ e : Expr, e.ifEqFree = true → desugar e = e := by
+  intro e; induction e <;> simp_all [Expr.ifEqFree, desugar]
 
-theorem desugarCtx_id : ∀ c : Ctx, c.ifEqFree = true → desugarCtx c = c
-  | .hole, _ | .var _, _ | .lit _, _ | .all, _ | .quote _, _ | .newSeal, _ => rfl
-  | .cons a b, h | .eq a b, h | .seal a b, h | .unseal a b, h => by
-      simp only [Ctx.ifEqFree, Bool.and_eq_true] at h
-      simp [desugarCtx, desugarCtx_id a h.1, desugarCtx_id b h.2]
-  | .car a, h | .cdr a, h | .add a, h | .assoc a, h => by
-      simp [desugarCtx, desugarCtx_id a h]
-  | .cond a b c, h => by
-      simp only [Ctx.ifEqFree, Bool.and_eq_true] at h
-      simp [desugarCtx, desugarCtx_id a h.1.1, desugarCtx_id b h.1.2, desugarCtx_id c h.2]
-  | .ifEq _ _ _ _, h => by simp [Ctx.ifEqFree] at h
-  | .lett _ a b, h => by
-      simp only [Ctx.ifEqFree, Bool.and_eq_true] at h
-      simp [desugarCtx, desugarCtx_id a h.1, desugarCtx_id b h.2]
+theorem desugarCtx_id : ∀ c : Ctx, c.ifEqFree = true → desugarCtx c = c := by
+  intro c; induction c <;> simp_all [Ctx.ifEqFree, desugarCtx]
 
 /-- The Translation Lemma for the sugar, on contexts that do not quote. -/
 theorem desugar_plug : ∀ c : Ctx, c.quoteFree = true → ∀ e : Expr,
-    desugar (c.plug e) = (desugarCtx c).plug (desugar e)
-  | .hole, _, _ | .var _, _, _ | .lit _, _, _ | .all, _, _ | .newSeal, _, _ => rfl
-  | .cons a b, h, e | .eq a b, h, e | .seal a b, h, e | .unseal a b, h, e => by
-      simp only [Ctx.quoteFree, Bool.and_eq_true] at h
-      simp [Ctx.plug, desugar, desugarCtx, desugar_plug a h.1 e, desugar_plug b h.2 e]
-  | .car a, h, e | .cdr a, h, e | .add a, h, e | .assoc a, h, e => by
-      simp [Ctx.plug, desugar, desugarCtx, desugar_plug a h e]
-  | .cond a b c, h, e => by
-      simp only [Ctx.quoteFree, Bool.and_eq_true] at h
-      simp [Ctx.plug, desugar, desugarCtx, desugar_plug a h.1.1 e, desugar_plug b h.1.2 e,
-        desugar_plug c h.2 e]
-  | .ifEq a b c d, h, e => by
-      simp only [Ctx.quoteFree, Bool.and_eq_true] at h
-      simp [Ctx.plug, desugar, desugarCtx, desugar_plug a h.1.1.1 e, desugar_plug b h.1.1.2 e,
-        desugar_plug c h.1.2 e, desugar_plug d h.2 e]
-  | .lett _ a b, h, e => by
-      simp only [Ctx.quoteFree, Bool.and_eq_true] at h
-      simp [Ctx.plug, desugar, desugarCtx, desugar_plug a h.1 e, desugar_plug b h.2 e]
-  | .quote _, h, _ => by simp [Ctx.quoteFree] at h
+    desugar (c.plug e) = (desugarCtx c).plug (desugar e) := by
+  intro c; induction c <;> simp_all [Ctx.quoteFree, Ctx.plug, desugar, desugarCtx]
 
-theorem desugar_quoteFree : ∀ e : Expr, e.quoteFree = true → (desugar e).quoteFree = true
-  | .var _, _ | .lit _, _ | .all, _ | .newSeal, _ => rfl
-  | .cons a b, h | .eq a b, h | .seal a b, h | .unseal a b, h => by
-      simp only [Expr.quoteFree, Bool.and_eq_true] at h
-      simp [desugar, Expr.quoteFree, desugar_quoteFree a h.1, desugar_quoteFree b h.2]
-  | .car a, h | .cdr a, h | .add a, h | .assoc a, h => by
-      simp [desugar, Expr.quoteFree, desugar_quoteFree a h]
-  | .cond a b c, h => by
-      simp only [Expr.quoteFree, Bool.and_eq_true] at h
-      simp [desugar, Expr.quoteFree, desugar_quoteFree a h.1.1, desugar_quoteFree b h.1.2,
-        desugar_quoteFree c h.2]
-  | .ifEq a b c d, h => by
-      simp only [Expr.quoteFree, Bool.and_eq_true] at h
-      simp [desugar, Expr.quoteFree, desugar_quoteFree a h.1.1.1, desugar_quoteFree b h.1.1.2,
-        desugar_quoteFree c h.1.2, desugar_quoteFree d h.2]
-  | .lett _ a b, h => by
-      simp only [Expr.quoteFree, Bool.and_eq_true] at h
-      simp [desugar, Expr.quoteFree, desugar_quoteFree a h.1, desugar_quoteFree b h.2]
-  | .quote _, h => by simp [Expr.quoteFree] at h
+theorem desugar_quoteFree : ∀ e : Expr, e.quoteFree = true → (desugar e).quoteFree = true := by
+  intro e; induction e <;> simp_all [Expr.quoteFree, desugar]
 
-theorem desugar_ifEqFree : ∀ e : Expr, e.quoteFree = true → (desugar e).ifEqFree = true
-  | .var _, _ | .lit _, _ | .all, _ | .newSeal, _ => rfl
-  | .cons a b, h | .eq a b, h | .seal a b, h | .unseal a b, h => by
-      simp only [Expr.quoteFree, Bool.and_eq_true] at h
-      simp [desugar, Expr.ifEqFree, desugar_ifEqFree a h.1, desugar_ifEqFree b h.2]
-  | .car a, h | .cdr a, h | .add a, h | .assoc a, h => by
-      simp [desugar, Expr.ifEqFree, desugar_ifEqFree a h]
-  | .cond a b c, h => by
-      simp only [Expr.quoteFree, Bool.and_eq_true] at h
-      simp [desugar, Expr.ifEqFree, desugar_ifEqFree a h.1.1, desugar_ifEqFree b h.1.2,
-        desugar_ifEqFree c h.2]
-  | .ifEq a b c d, h => by
-      simp only [Expr.quoteFree, Bool.and_eq_true] at h
-      simp [desugar, Expr.ifEqFree, desugar_ifEqFree a h.1.1.1, desugar_ifEqFree b h.1.1.2,
-        desugar_ifEqFree c h.1.2, desugar_ifEqFree d h.2]
-  | .lett _ a b, h => by
-      simp only [Expr.quoteFree, Bool.and_eq_true] at h
-      simp [desugar, Expr.ifEqFree, desugar_ifEqFree a h.1, desugar_ifEqFree b h.2]
-  | .quote _, h => by simp [Expr.quoteFree] at h
+theorem desugar_ifEqFree : ∀ e : Expr, e.quoteFree = true → (desugar e).ifEqFree = true := by
+  intro e; induction e <;> simp_all [Expr.quoteFree, Expr.ifEqFree, desugar]
 
 theorem desugarCtx_free : ∀ c : Ctx, c.quoteFree = true →
-    (desugarCtx c).quoteFree = true ∧ (desugarCtx c).ifEqFree = true
-  | .hole, _ | .var _, _ | .lit _, _ | .all, _ | .newSeal, _ => ⟨rfl, rfl⟩
-  | .cons a b, h | .eq a b, h | .seal a b, h | .unseal a b, h => by
-      simp only [Ctx.quoteFree, Bool.and_eq_true] at h
-      have ha := desugarCtx_free a h.1
-      have hb := desugarCtx_free b h.2
-      simp_all [desugarCtx, Ctx.quoteFree, Ctx.ifEqFree]
-  | .car a, h | .cdr a, h | .add a, h | .assoc a, h => by
-      have ha := desugarCtx_free a h
-      simp_all [desugarCtx, Ctx.quoteFree, Ctx.ifEqFree]
-  | .cond a b c, h => by
-      simp only [Ctx.quoteFree, Bool.and_eq_true] at h
-      have ha := desugarCtx_free a h.1.1
-      have hb := desugarCtx_free b h.1.2
-      have hc := desugarCtx_free c h.2
-      simp_all [desugarCtx, Ctx.quoteFree, Ctx.ifEqFree]
-  | .ifEq a b c d, h => by
-      simp only [Ctx.quoteFree, Bool.and_eq_true] at h
-      have ha := desugarCtx_free a h.1.1.1
-      have hb := desugarCtx_free b h.1.1.2
-      have hc := desugarCtx_free c h.1.2
-      have hd := desugarCtx_free d h.2
-      simp_all [desugarCtx, Ctx.quoteFree, Ctx.ifEqFree]
-  | .lett _ a b, h => by
-      simp only [Ctx.quoteFree, Bool.and_eq_true] at h
-      have ha := desugarCtx_free a h.1
-      have hb := desugarCtx_free b h.2
-      simp_all [desugarCtx, Ctx.quoteFree, Ctx.ifEqFree]
-  | .quote _, h => by simp [Ctx.quoteFree] at h
+    (desugarCtx c).quoteFree = true ∧ (desugarCtx c).ifEqFree = true := by
+  intro c; induction c <;> simp_all [Ctx.quoteFree, Ctx.ifEqFree, desugarCtx]
 
 /-- The language without `ifEq` (and without `quote`). -/
 def sugarFree : Language (Option Val) where
@@ -1710,8 +1417,7 @@ def desugarElimination : MacroElimination sugarExtension where
     rw [desugar_plug c.1 c.2.1, desugarCtx_id c.1 c.2.2])
   observe_map e := by
     show observe (desugar e.1) = observe e.1
-    unfold observe
-    rw [eval_desugar]
+    simp only [observe, eval_desugar]
   mapContext c := ⟨desugarCtx c.1, desugarCtx_free c.1 c.2⟩
   map_plug c e := Subtype.ext (desugar_plug c.1 c.2 e.1)
 
@@ -1720,7 +1426,6 @@ creates an equivalence. -/
 theorem sugar_conservative (p q : sugarFree.Phrase) :
     withSeals.Equiv (sugarExtension.embed p) (sugarExtension.embed q) ↔ sugarFree.Equiv p q :=
   desugarElimination.embed_equiv_iff p q
-
 
 /-! ## Control: reflection on program text trivialises equivalence
 
@@ -1731,64 +1436,46 @@ apart, and no construct at all is eliminable, not even `ifEq`. -/
 theorem Datum.toVal_injective : Function.Injective Datum.toVal := by
   intro first
   induction first with
-  | sym name => intro second h; cases second <;> simp_all [Datum.toVal]
-  | num value => intro second h; cases second <;> simp_all [Datum.toVal]
-  | nil => intro second h; cases second <;> simp_all [Datum.toVal]
-  | cons head tail ihHead ihTail =>
+  | cons _ _ ih1 ih2 =>
       intro second h
-      cases second with
-      | cons head' tail' =>
-          simp only [Datum.toVal, Val.cons.injEq] at h
-          rw [ihHead h.1, ihTail h.2]
-      | _ => simp [Datum.toVal] at h
+      cases second <;> simp only [Datum.toVal, Val.cons.injEq, reduceCtorEq] at h
+      exact congrArg₂ Datum.cons (ih1 h.1) (ih2 h.2)
+  | _ => intro second h; cases second <;> simp_all [Datum.toVal]
 
 theorem encode_injective : Function.Injective encode := by
   intro first
   induction first with
-  | var name =>
-      intro second h
-      cases second <;> simp [encode] at h
-      rw [Int.ofNat_inj.mp h]
-  | lit datum => intro second h; cases second <;> simp_all [encode]
-  | cons a b iha ihb =>
-      intro second h
-      cases second <;> simp [encode] at h
-      rw [iha h.1, ihb h.2]
-  | car a ih => intro second h; cases second <;> simp [encode] at h; rw [ih h]
-  | cdr a ih => intro second h; cases second <;> simp [encode] at h; rw [ih h]
-  | eq a b iha ihb =>
-      intro second h
-      cases second <;> simp [encode] at h
-      rw [iha h.1, ihb h.2]
-  | cond a b c iha ihb ihc =>
-      intro second h
-      cases second <;> simp [encode] at h
-      rw [iha h.1, ihb h.2.1, ihc h.2.2]
-  | ifEq a b c d iha ihb ihc ihd =>
-      intro second h
-      cases second <;> simp [encode] at h
-      rw [iha h.1, ihb h.2.1, ihc h.2.2.1, ihd h.2.2.2]
-  | lett name a b iha ihb =>
-      intro second h
-      cases second <;> simp [encode] at h
-      rw [Int.ofNat_inj.mp h.1, iha h.2.1, ihb h.2.2]
-  | add a ih => intro second h; cases second <;> simp [encode] at h; rw [ih h]
-  | all => intro second h; cases second <;> simp_all [encode]
-  | assoc a ih => intro second h; cases second <;> simp [encode] at h; rw [ih h]
-  | quote a ih => intro second h; cases second <;> simp [encode] at h; rw [ih h]
-  | newSeal => intro second h; cases second <;> simp_all [encode]
-  | «seal» a b iha ihb =>
-      intro second h
-      cases second <;> simp [encode] at h
-      rw [iha h.1, ihb h.2]
-  | «unseal» a b iha ihb =>
-      intro second h
-      cases second <;> simp [encode] at h
-      rw [iha h.1, ihb h.2]
+  | var _ | lit _ | all | newSeal =>
+      intro second h; cases second <;> simp_all [encode, Int.ofNat_inj]
+  | car _ ih | cdr _ ih | add _ ih | assoc _ ih | quote _ ih =>
+      intro second h; cases second <;> simp only [encode, Datum.cons.injEq, Datum.sym.injEq,
+        reduceCtorEq, true_and, false_and, Nat.reduceEqDiff] at h
+      exact congrArg _ (ih h)
+  | cons _ _ ih1 ih2 | eq _ _ ih1 ih2 | «seal» _ _ ih1 ih2 | «unseal» _ _ ih1 ih2 =>
+      intro second h; cases second <;> simp only [encode, Datum.cons.injEq, Datum.sym.injEq,
+        reduceCtorEq, true_and, false_and, Nat.reduceEqDiff] at h
+      exact congrArg₂ _ (ih1 h.1) (ih2 h.2)
+  | cond _ _ _ ih1 ih2 ih3 =>
+      intro second h; cases second <;> simp only [encode, Datum.cons.injEq, Datum.sym.injEq,
+        reduceCtorEq, true_and, false_and, Nat.reduceEqDiff] at h
+      rw [ih1 h.1, ih2 h.2.1, ih3 h.2.2]
+  | ifEq _ _ _ _ ih1 ih2 ih3 ih4 =>
+      intro second h; cases second <;> simp only [encode, Datum.cons.injEq, Datum.sym.injEq,
+        reduceCtorEq, true_and, false_and, Nat.reduceEqDiff] at h
+      rw [ih1 h.1, ih2 h.2.1, ih3 h.2.2.1, ih4 h.2.2.2]
+  | lett _ _ _ ih1 ih2 =>
+      intro second h; cases second <;> simp only [encode, Datum.cons.injEq, Datum.sym.injEq,
+        Datum.num.injEq, Int.ofNat_inj, reduceCtorEq, true_and, false_and, Nat.reduceEqDiff] at h
+      rw [h.1, ih1 h.2.1, ih2 h.2.2]
 
 /-- What `(quote E)` shows is the text of `E`. -/
 theorem observe_quote (e : Expr) : observe (.quote e) = some (encode e).toVal := by
   simp [observe, eval, print_plain (Datum.toVal_plain _)]
+
+private theorem observe_quote_injective {first second : Expr}
+    (h : observe (.quote first) = observe (.quote second)) : first = second := by
+  rw [observe_quote, observe_quote, Option.some.injEq] at h
+  exact encode_injective (Datum.toVal_injective h)
 
 /-- The core with `quote`, with seals. -/
 def reflective : Language (Option Val) where
@@ -1811,12 +1498,8 @@ def reflectiveExtension : Extension reflectiveSealFree reflective where
   observe_embed _ := rfl
 
 /-- `(quote [·])` reads its hole back. -/
-theorem quote_quotes : Quotes reflectiveExtension ⟨.quote .hole, rfl⟩ := by
-  intro first second h
-  have observed : observe (.quote (show Expr from first)) = observe (.quote (show Expr from second)) :=
-    h
-  rw [observe_quote, observe_quote, Option.some.injEq] at observed
-  exact encode_injective (Datum.toVal_injective observed)
+theorem quote_quotes : Quotes reflectiveExtension ⟨.quote .hole, rfl⟩ :=
+  fun _ _ h => observe_quote_injective h
 
 /-- **With reflection, seals give no abstraction**: the two sealed programs are
 told apart. -/
@@ -1827,8 +1510,7 @@ theorem quote_separates_sealed : ¬ reflective.Equiv (sealed 1) (sealed 2) := fu
 theorem isEmpty_elimination_reflective : IsEmpty (Elimination reflectiveExtension) :=
   isEmpty_elimination_of_quotes quote_quotes ⟨.newSeal, fun base equal => by
     have free := base.2
-    change base.1 = .newSeal at equal
-    rw [equal] at free
+    rw [show base.1 = .newSeal from equal] at free
     simp [Expr.sealFree] at free⟩
 
 /-- The core with `quote`, without `ifEq`. -/
@@ -1844,12 +1526,8 @@ def reflectiveSugarExtension : Extension reflectiveSugarFree reflective where
   plug_embed _ _ := rfl
   observe_embed _ := rfl
 
-theorem quote_quotes_sugar : Quotes reflectiveSugarExtension ⟨.quote .hole, rfl⟩ := by
-  intro first second h
-  have observed : observe (.quote (show Expr from first)) = observe (.quote (show Expr from second)) :=
-    h
-  rw [observe_quote, observe_quote, Option.some.injEq] at observed
-  exact encode_injective (Datum.toVal_injective observed)
+theorem quote_quotes_sugar : Quotes reflectiveSugarExtension ⟨.quote .hole, rfl⟩ :=
+  fun _ _ h => observe_quote_injective h
 
 /-- **With reflection, not even sugar is eliminable**: compare
 `desugarElimination` without `quote`. -/
@@ -1857,8 +1535,7 @@ theorem isEmpty_elimination_sugar_reflective : IsEmpty (Elimination reflectiveSu
   isEmpty_elimination_of_quotes quote_quotes_sugar
     ⟨.ifEq .all .all .all .all, fun base equal => by
       have free := base.2
-      change base.1 = .ifEq .all .all .all .all at equal
-      rw [equal] at free
+      rw [show base.1 = .ifEq .all .all .all .all from equal] at free
       simp [Expr.ifEqFree] at free⟩
 
 /-! ## Axiom audit -/

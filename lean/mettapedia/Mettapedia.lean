@@ -713,6 +713,11 @@ import Mettapedia.GSLT.Core.GSLT
 import Mettapedia.GSLT.Core.MultiRewrite
 import Mettapedia.GSLT.Core.MultiRewrite.Comm
 import Mettapedia.GSLT.Core.WriterGSLT
+import Mettapedia.GSLT.Core.AnnotatedHornLeastModel
+import Mettapedia.GSLT.Weighting.ClauseNormalForm
+import Mettapedia.GSLT.Dynamics.DecorationInstances
+import Mettapedia.GSLT.Amplitude
+import Mettapedia.GSLT.Compilation.FiniteInference
 import Mettapedia.GSLT.Core.ReservesSelfModel
 import Mettapedia.GSLT.LanguageDef.MultiRewriteExtension
 import Mettapedia.GSLT.LanguageDef.MultiRewriteJoin

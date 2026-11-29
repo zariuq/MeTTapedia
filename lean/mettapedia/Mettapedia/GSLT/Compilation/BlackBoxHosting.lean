@@ -1,3 +1,4 @@
+import Mettapedia.Tools.AuditStandardAxioms
 import Mettapedia.GSLT.Compilation.ContextualReferenceOnTheStep
 import Mettapedia.GSLT.Compilation.Uniform.QueryRulesOnTheStep
 
@@ -266,9 +267,4 @@ theorem compile_union (inputs : String → ℕ → Bool) (language : LanguageDef
 
 end Mettapedia.GSLT.Compilation.BlackBoxHosting
 
-#print axioms Mettapedia.GSLT.Compilation.BlackBoxHosting.blackBoxHosted_iff
-#print axioms Mettapedia.GSLT.Compilation.BlackBoxHosting.box_step
-#print axioms Mettapedia.GSLT.Compilation.BlackBoxHosting.Union.steps_of_union_not_union
-#print axioms Mettapedia.GSLT.Compilation.BlackBoxHosting.Union.union_box_fires
-#print axioms Mettapedia.GSLT.Compilation.BlackBoxHosting.Union.parts_box_stuck
-#print axioms Mettapedia.GSLT.Compilation.BlackBoxHosting.compile_union
+#audit_current_standard_axioms

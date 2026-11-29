@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
 import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
 import Mettapedia.GSLT.LanguageDef.TptpFofNnfLanguageDef
 import Mettapedia.GSLT.LanguageDef.TptpFofPrenexSemantics
@@ -44,36 +45,30 @@ private def ctor (label category : String)
 
 /-! ## Quantifier-free matrix and prenex-prefix constructors -/
 
-def matrixTerms : List GrammarRule := [
-  ctor "tptp-fof-prenex:matrix-verum" "TptpFofPrenex:Matrix" [],
-  ctor "tptp-fof-prenex:matrix-falsum" "TptpFofPrenex:Matrix" [],
-  ctor "tptp-fof-prenex:matrix-positive" "TptpFofPrenex:Matrix"
-    [("relation", "TptpFofSymbol:PredicateHead"),
-     ("arguments", "TptpResolvedFof:Terms")],
-  ctor "tptp-fof-prenex:matrix-negative" "TptpFofPrenex:Matrix"
-    [("relation", "TptpFofSymbol:PredicateHead"),
-     ("arguments", "TptpResolvedFof:Terms")],
-  ctor "tptp-fof-prenex:matrix-equal" "TptpFofPrenex:Matrix"
-    [("left", "TptpResolvedFof:Term"),
-     ("right", "TptpResolvedFof:Term")],
-  ctor "tptp-fof-prenex:matrix-not-equal" "TptpFofPrenex:Matrix"
-    [("left", "TptpResolvedFof:Term"),
-     ("right", "TptpResolvedFof:Term")],
-  ctor "tptp-fof-prenex:matrix-and" "TptpFofPrenex:Matrix"
-    [("left", "TptpFofPrenex:Matrix"),
-     ("right", "TptpFofPrenex:Matrix")],
-  ctor "tptp-fof-prenex:matrix-or" "TptpFofPrenex:Matrix"
-    [("left", "TptpFofPrenex:Matrix"),
-     ("right", "TptpFofPrenex:Matrix")]
+def a (label : String) (arguments : List Pattern := []) : Pattern :=
+  .apply label arguments
+
+declare_base_sort_operators matrixTerms (a, ctor) [
+  matrixVerum "tptp-fof-prenex:matrix-verum" "TptpFofPrenex:Matrix" [],
+  matrixFalsum "tptp-fof-prenex:matrix-falsum" "TptpFofPrenex:Matrix" [],
+  matrixPositive "tptp-fof-prenex:matrix-positive" "TptpFofPrenex:Matrix"
+    [(relation : "TptpFofSymbol:PredicateHead"), (arguments : "TptpResolvedFof:Terms")],
+  matrixNegative "tptp-fof-prenex:matrix-negative" "TptpFofPrenex:Matrix"
+    [(relation : "TptpFofSymbol:PredicateHead"), (arguments : "TptpResolvedFof:Terms")],
+  matrixEqual "tptp-fof-prenex:matrix-equal" "TptpFofPrenex:Matrix"
+    [(left : "TptpResolvedFof:Term"), (right : "TptpResolvedFof:Term")],
+  matrixNotEqual "tptp-fof-prenex:matrix-not-equal" "TptpFofPrenex:Matrix"
+    [(left : "TptpResolvedFof:Term"), (right : "TptpResolvedFof:Term")],
+  matrixAnd "tptp-fof-prenex:matrix-and" "TptpFofPrenex:Matrix"
+    [(left : "TptpFofPrenex:Matrix"), (right : "TptpFofPrenex:Matrix")],
+  matrixOr "tptp-fof-prenex:matrix-or" "TptpFofPrenex:Matrix"
+    [(left : "TptpFofPrenex:Matrix"), (right : "TptpFofPrenex:Matrix")]
 ]
 
-def prenexTerms : List GrammarRule := [
-  ctor "tptp-fof-prenex:matrix" "TptpFofPrenex:Form"
-    [("body", "TptpFofPrenex:Matrix")],
-  ctor "tptp-fof-prenex:all" "TptpFofPrenex:Form"
-    [("body", "TptpFofPrenex:Form")],
-  ctor "tptp-fof-prenex:ex" "TptpFofPrenex:Form"
-    [("body", "TptpFofPrenex:Form")]
+declare_base_sort_operators prenexTerms (a, ctor) [
+  matrix "tptp-fof-prenex:matrix" "TptpFofPrenex:Form" [(body : "TptpFofPrenex:Matrix")],
+  all "tptp-fof-prenex:all" "TptpFofPrenex:Form" [(body : "TptpFofPrenex:Form")],
+  ex "tptp-fof-prenex:ex" "TptpFofPrenex:Form" [(body : "TptpFofPrenex:Form")]
 ]
 
 def language : LanguageDef := {
@@ -136,27 +131,6 @@ theorem theory_no_step (source target : Pattern) :
 
 /-! ## Canonical semantic encoding -/
 
-def a (label : String) (arguments : List Pattern := []) : Pattern :=
-  .apply label arguments
-
-def matrixVerum : Pattern := a "tptp-fof-prenex:matrix-verum"
-def matrixFalsum : Pattern := a "tptp-fof-prenex:matrix-falsum"
-def matrixPositive (relation arguments : Pattern) : Pattern :=
-  a "tptp-fof-prenex:matrix-positive" [relation, arguments]
-def matrixNegative (relation arguments : Pattern) : Pattern :=
-  a "tptp-fof-prenex:matrix-negative" [relation, arguments]
-def matrixEqual (left right : Pattern) : Pattern :=
-  a "tptp-fof-prenex:matrix-equal" [left, right]
-def matrixNotEqual (left right : Pattern) : Pattern :=
-  a "tptp-fof-prenex:matrix-not-equal" [left, right]
-def matrixAnd (left right : Pattern) : Pattern :=
-  a "tptp-fof-prenex:matrix-and" [left, right]
-def matrixOr (left right : Pattern) : Pattern :=
-  a "tptp-fof-prenex:matrix-or" [left, right]
-
-def matrix (body : Pattern) : Pattern := a "tptp-fof-prenex:matrix" [body]
-def all (body : Pattern) : Pattern := a "tptp-fof-prenex:all" [body]
-def ex (body : Pattern) : Pattern := a "tptp-fof-prenex:ex" [body]
 
 /-- Encode a quantifier-free formula into the matrix sort.  The impossible
 quantifier branches consume the actual `QuantifierFree` evidence rather than

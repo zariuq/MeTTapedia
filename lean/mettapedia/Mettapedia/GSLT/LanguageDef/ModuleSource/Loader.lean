@@ -15,12 +15,7 @@ private partial def load (path : System.FilePath) (active : List String)
   let key := resolved.toString
   if let some name := loaded.lookup key then return (name,loaded)
   if active.contains key then throwError "cyclic module import: {key}"
-  let text ← IO.FS.readFile resolved
-  activateScoped `Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
-  activateScoped `Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-  let .ok parsed := Parser.runParserCategory (← getEnv) `moduleFile (stripBlockComments text) key
-    | throwError "module parser refused {key}"
-  let moduleSyntax : TSyntax `moduleFile := ⟨parsed⟩
+  let moduleSyntax ← readModuleSyntax (← IO.FS.readFile resolved) key
   let `(moduleFile| $imports:moduleImport* Module $name:ident { $_theories:moduleTheory* $[$_entry:moduleEntry]? }) := moduleSyntax
     | throwError "invalid module declaration in {key}"
   if loaded.any (fun entry => entry.2 == name.getId) then
@@ -30,12 +25,9 @@ private partial def load (path : System.FilePath) (active : List String)
     let `(moduleImport| import $file:str as $_qualifier:ident) := declaration
       | throwError "invalid module import in {key}"
     let child := resolved.parent.getD "." / file.getString
-    let (childName,next) ← load child (key :: active) current
-    let expected := Name.mkSimple ((file.getString.splitOn "/").getLast!.replace ".module" "")
-    unless childName == expected do
-      throwError "import {file.getString} declares {childName}; the existing module format expects {expected}"
+    let (_, next) ← load child (key :: active) current
     current := next
-  elabModuleFile moduleSyntax
+  elabModuleFile (resolved.fileName.getD key) moduleSyntax
   pure (name.getId,(key,name.getId) :: current)
 
 syntax (name := moduleTreeCommand) "#module_tree " str " as " ident : command

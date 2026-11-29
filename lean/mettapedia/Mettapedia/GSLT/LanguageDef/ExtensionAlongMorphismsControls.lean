@@ -532,7 +532,8 @@ theorem premise_square_needed :
         (.apply "a" []) := by
   refine ⟨?_, ⟨.apply "b" [], by rw [answerStep, gate_open]; simp, rfl⟩, ?_⟩
   · intro commutes
-    have square := commutes _ (List.mem_singleton_self _) _ (List.mem_singleton_self _) []
+    have square := commutes _ (List.mem_singleton_self _) (.relationQuery "open" [])
+      (by simp [Mettapedia.OSLF.MeTTaIL.ContextualStep.baseQueries]) []
     simp [everyPremiseHolds, noPremiseHolds] at square
   · rintro ⟨next, stepped, _⟩
     rw [answerStep, gate_closed] at stepped

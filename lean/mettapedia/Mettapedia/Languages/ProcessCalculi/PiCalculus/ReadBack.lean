@@ -11,6 +11,13 @@ form** (`normal`): its bags nested as the translation nests parallel composition
 
 A named pattern **reads back** as a named process (`readBack`), its bound variables given fresh names. The read-back's
 translation is the normal form, opened at the names of the variables free in it (`piToPattern_readBack`).
+
+## References
+
+- R. Milner, J. Parrow, and D. Walker, *A Calculus of Mobile Processes*, I&C 100(1):1–77, 1992;
+  D. Sangiorgi and D. Walker, *The π-calculus: A Theory of Mobile Processes*, CUP, 2001.
+- A. Charguéraud, *The Locally Nameless Representation*, Journal of Automated Reasoning
+  49(3):363–408, 2012 (opening/closing correspondence between de Bruijn indices and fresh names).
 -/
 
 set_option autoImplicit false
@@ -157,54 +164,37 @@ theorem closeFVar_open {name : String} {env : List Name} (absentEnv : name ∉ e
       simp only [substitute, closeFVar]
       have different : (other == name) = false := by simpa [beq_iff_eq] using fun same => absent same.symm
       simp [different]
-  | happly constructor arguments recurse =>
+  | happly _ _ recurse | hcollection _ _ _ recurse =>
       intro level absent wellScoped
       simp only [freeVars, List.mem_flatMap, not_exists, not_and] at absent
       simp only [Pattern.isWellScopedAt, Mettapedia.OSLF.MeTTaIL.ScopedPattern.isWellScopedListAt_eq_true_iff] at wellScoped
       simp only [substitute, substituteList_eq_map, closeFVar, List.map_map]
       congr 1
-      exact List.map_congr_left fun argument member =>
-        recurse argument member level (absent argument member) (wellScoped argument member)
-  | hlambda binder body recurse =>
+      exact List.map_congr_left fun arg member =>
+        recurse arg member level (absent arg member) (wellScoped arg member)
+  | hlambda _ _ recurse =>
       intro level absent wellScoped
-      simp only [freeVars] at absent
-      simp only [Pattern.isWellScopedAt] at wellScoped
+      simp only [freeVars, Pattern.isWellScopedAt] at absent wellScoped
       simp only [substitute, closeFVar, Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift_lift]
       congr 1
-      have deeper : body.isWellScopedAt (level + 1 + env.length + 1) = true := by
-        rw [show level + 1 + env.length + 1 = level + env.length + 1 + 1 by omega]
-        exact wellScoped
-      exact recurse (level + 1) absent deeper
-  | hmultiLambda arity binders body recurse =>
+      exact recurse (level + 1) absent (by rwa [show level + 1 + env.length + 1 = level + env.length + 1 + 1 by omega])
+  | hmultiLambda arity _ _ recurse =>
       intro level absent wellScoped
-      simp only [freeVars] at absent
-      simp only [Pattern.isWellScopedAt] at wellScoped
+      simp only [freeVars, Pattern.isWellScopedAt] at absent wellScoped
       simp only [substitute, closeFVar, Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift_lift]
       congr 1
-      have deeper : body.isWellScopedAt (level + arity + env.length + 1) = true := by
-        rw [show level + arity + env.length + 1 = level + env.length + 1 + arity by omega]
-        exact wellScoped
       rw [show level + 1 + arity = level + arity + 1 by omega]
-      exact recurse (level + arity) absent deeper
-  | hsubst body replacement bodyRecurse replacementRecurse =>
+      exact recurse (level + arity) absent
+        (by rwa [show level + arity + env.length + 1 = level + env.length + 1 + arity by omega])
+  | hsubst _ _ bodyRecurse replacementRecurse =>
       intro level absent wellScoped
       simp only [freeVars, List.mem_append, not_or] at absent
       simp only [Pattern.isWellScopedAt, Bool.and_eq_true] at wellScoped
       simp only [substitute, closeFVar, Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift_lift]
       congr 1
-      · have deeper : body.isWellScopedAt (level + 1 + env.length + 1) = true := by
-          rw [show level + 1 + env.length + 1 = level + env.length + 1 + 1 by omega]
-          exact wellScoped.1
-        exact bodyRecurse (level + 1) absent.1 deeper
+      · exact bodyRecurse (level + 1) absent.1
+          (by rw [show level + 1 + env.length + 1 = level + env.length + 1 + 1 by omega]; exact wellScoped.1)
       · exact replacementRecurse level absent.2 wellScoped.2
-  | hcollection kind elements rest recurse =>
-      intro level absent wellScoped
-      simp only [freeVars, List.mem_flatMap, not_exists, not_and] at absent
-      simp only [Pattern.isWellScopedAt, Mettapedia.OSLF.MeTTaIL.ScopedPattern.isWellScopedListAt_eq_true_iff] at wellScoped
-      simp only [substitute, substituteList_eq_map, closeFVar, List.map_map]
-      congr 1
-      exact List.map_congr_left fun element member =>
-        recurse element member level (absent element member) (wellScoped element member)
 
 /-- An assignment of variables: no bag is assigned. -/
 def VariableAssignment (assignment : Assignment) : Prop := ∀ index, isName (assignment index) = true
@@ -273,15 +263,41 @@ theorem named_cases {pattern : Pattern} (named : Named pattern = true) :
     exact .inr (.inr (.inr (.inr (.inr ⟨_, _, rfl, named.1, named.2⟩))))
   · cases named
 
-theorem mem_freeVars_components {pattern : Pattern} {name : String} {element : Pattern}
-    (member : element ∈ piComponents pattern) (free : name ∈ freeVars element) : name ∈ freeVars pattern := by
+private theorem mem_piComponents_cases {pattern element : Pattern} (member : element ∈ piComponents pattern) :
+    element = pattern ∨ ∃ elements, pattern = .collection .hashBag elements none ∧ element ∈ elements := by
   cases pattern with
   | collection kind elements rest =>
       cases kind <;> cases rest <;> simp only [piComponents, List.mem_singleton] at member
       all_goals first
-        | (subst member; exact free)
-        | (simp only [freeVars, List.mem_flatMap]; exact ⟨element, member, free⟩)
-  | _ => simp only [piComponents, List.mem_singleton] at member; subst member; exact free
+        | exact .inl member
+        | exact .inr ⟨elements, rfl, member⟩
+  | _ => simp only [piComponents, List.mem_singleton] at member; exact .inl member
+
+private theorem sizeOf_lt_of_collection_mem {elements : List Pattern} {element : Pattern} {size : Nat}
+    (small : sizeOf (Pattern.collection .hashBag elements none) < size + 1) (member : element ∈ elements) :
+    sizeOf element < size := by
+  have := List.sizeOf_lt_of_mem member
+  simp only [Pattern.collection.sizeOf_spec] at small
+  omega
+
+private theorem sizeOf_lt_of_nu {binder : Option String} {body : Pattern} {size : Nat}
+    (small : sizeOf (Pattern.apply "PiNu" [.lambda binder body]) < size + 1) : sizeOf body < size := by
+  simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small; omega
+
+private theorem sizeOf_lt_of_inp {channel : Pattern} {binder : Option String} {body : Pattern} {size : Nat}
+    (small : sizeOf (Pattern.apply "PiInp" [channel, .lambda binder body]) < size + 1) : sizeOf body < size := by
+  simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small; omega
+
+private theorem sizeOf_lt_of_rep {channel : Pattern} {binder : Option String} {body : Pattern} {size : Nat}
+    (small : sizeOf (Pattern.apply "PiRep" [.apply "PiInp" [channel, .lambda binder body]]) < size + 1) :
+    sizeOf body < size := by
+  simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small; omega
+
+theorem mem_freeVars_components {pattern : Pattern} {name : String} {element : Pattern}
+    (member : element ∈ piComponents pattern) (free : name ∈ freeVars element) : name ∈ freeVars pattern := by
+  rcases mem_piComponents_cases member with rfl | ⟨elements, rfl, inside⟩
+  · exact free
+  · simp only [freeVars, List.mem_flatMap]; exact ⟨element, inside, free⟩
 
 theorem freeVars_piPar {first second : Pattern} {name : String} (free : name ∈ freeVars (piPar first second)) :
     name ∈ freeVars first ∨ name ∈ freeVars second := by
@@ -303,15 +319,11 @@ theorem freeVars_piParList {name : String} : ∀ {patterns : List Pattern}, name
 theorem scoped_components {pattern : Pattern} {depth : Nat} (wellScoped : pattern.isWellScopedAt depth = true) :
     ∀ element ∈ piComponents pattern, element.isWellScopedAt depth = true := by
   intro element member
-  cases pattern with
-  | collection kind elements rest =>
-      cases kind <;> cases rest <;> simp only [piComponents, List.mem_singleton] at member
-      all_goals first
-        | (subst member; exact wellScoped)
-        | (simp only [Pattern.isWellScopedAt,
-            Mettapedia.OSLF.MeTTaIL.ScopedPattern.isWellScopedListAt_eq_true_iff] at wellScoped
-           exact wellScoped element member)
-  | _ => simp only [piComponents, List.mem_singleton] at member; subst member; exact wellScoped
+  rcases mem_piComponents_cases member with rfl | ⟨elements, rfl, inside⟩
+  · exact wellScoped
+  · simp only [Pattern.isWellScopedAt,
+      Mettapedia.OSLF.MeTTaIL.ScopedPattern.isWellScopedListAt_eq_true_iff] at wellScoped
+    exact wellScoped element inside
 
 theorem scoped_piPar {first second : Pattern} {depth : Nat} (firstScoped : first.isWellScopedAt depth = true)
     (secondScoped : second.isWellScopedAt depth = true) : (piPar first second).isWellScopedAt depth = true := by
@@ -334,15 +346,21 @@ theorem normal_facts : ∀ (size : Nat) {pattern : Pattern}, sizeOf pattern < si
       (∀ name ∈ freeVars (normal pattern), name ∈ freeVars pattern)
   | 0, _, small, _ => absurd small (Nat.not_lt_zero _)
   | size + 1, pattern, small, named => by
+      have channelBinder : ∀ {channel body : Pattern}
+          (inner : (∀ depth, body.isWellScopedAt depth = true → (normal body).isWellScopedAt depth = true) ∧
+            ∀ name ∈ freeVars (normal body), name ∈ freeVars body),
+          (∀ depth, (channel.isWellScopedAt depth && body.isWellScopedAt (depth + 1)) = true →
+            (channel.isWellScopedAt depth && (normal body).isWellScopedAt (depth + 1)) = true) ∧
+          (∀ name, name ∈ freeVars channel ∨ name ∈ freeVars (normal body) →
+            name ∈ freeVars channel ∨ name ∈ freeVars body) := fun inner =>
+        ⟨fun _ h => by simp only [Bool.and_eq_true] at h ⊢; exact ⟨h.1, inner.1 _ h.2⟩,
+         fun name h => h.imp_right (inner.2 name)⟩
       rcases named_cases named with rfl | ⟨elements, rfl, elementsNamed⟩ | ⟨binder, body, rfl, bodyNamed⟩ |
         ⟨channel, binder, body, rfl, _, bodyNamed⟩ | ⟨channel, binder, body, rfl, _, bodyNamed⟩ |
         ⟨channel, datum, rfl, _, _⟩
       · exact ⟨fun _ wellScoped => wellScoped, fun _ free => free⟩
       · have each : ∀ element ∈ elements, _ := fun element member =>
-          normal_facts size (show sizeOf element < size by
-            have := List.sizeOf_lt_of_mem member
-            simp only [Pattern.collection.sizeOf_spec] at small
-            omega) (namedList_iff.mp elementsNamed element member)
+          normal_facts size (sizeOf_lt_of_collection_mem small member) (namedList_iff.mp elementsNamed element member)
         simp only [normal, normalList_eq_map]
         refine ⟨fun depth wellScoped => scoped_piParList fun normalized member => ?_, fun name free => ?_⟩
         · obtain ⟨element, elementMember, rfl⟩ := List.mem_map.mp member
@@ -353,39 +371,19 @@ theorem normal_facts : ∀ (size : Nat) {pattern : Pattern}, sizeOf pattern < si
           obtain ⟨element, elementMember, rfl⟩ := List.mem_map.mp member
           simp only [freeVars, List.mem_flatMap]
           exact ⟨element, elementMember, (each element elementMember).2 name inside⟩
-      · have inner := normal_facts size (show sizeOf body < size by
-          simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-          omega) bodyNamed
-        simp only [normal]
-        refine ⟨fun depth wellScoped => ?_, fun name free => ?_⟩
-        · simp only [Pattern.isWellScopedAt, Pattern.isWellScopedListAt, Bool.and_true] at wellScoped ⊢
-          exact inner.1 _ wellScoped
-        · simp only [freeVars, List.flatMap_cons, List.flatMap_nil, List.append_nil] at free ⊢
-          exact inner.2 name free
-      · have inner := normal_facts size (show sizeOf body < size by
-          simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-          omega) bodyNamed
-        simp only [normal]
-        refine ⟨fun depth wellScoped => ?_, fun name free => ?_⟩
-        · simp only [Pattern.isWellScopedAt, Pattern.isWellScopedListAt, Bool.and_true, Bool.and_eq_true] at wellScoped ⊢
-          exact ⟨wellScoped.1, inner.1 _ wellScoped.2⟩
-        · simp only [freeVars, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.mem_append] at free ⊢
-          rcases free with free | free
-          · exact .inl free
-          · exact .inr (inner.2 name free)
-      · have inner := normal_facts size (show sizeOf body < size by
-          simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-          omega) bodyNamed
-        simp only [normal]
-        refine ⟨fun depth wellScoped => ?_, fun name free => ?_⟩
-        · simp only [Pattern.isWellScopedAt, Pattern.isWellScopedListAt, Bool.and_true, Bool.and_eq_true] at wellScoped ⊢
-          exact ⟨wellScoped.1, inner.1 _ wellScoped.2⟩
-        · simp only [freeVars, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.mem_append] at free ⊢
-          rcases free with free | free
-          · exact .inl free
-          · exact .inr (inner.2 name free)
-      · simp only [normal]
-        exact ⟨fun _ wellScoped => wellScoped, fun _ free => free⟩
+      · have inner := normal_facts size (sizeOf_lt_of_nu small) bodyNamed
+        simp only [normal, Pattern.isWellScopedAt, Pattern.isWellScopedListAt, Bool.and_true,
+          freeVars, List.flatMap_cons, List.flatMap_nil, List.append_nil]
+        exact ⟨fun _ h => inner.1 _ h, inner.2⟩
+      · have inner := channelBinder (channel := channel) (normal_facts size (sizeOf_lt_of_inp small) bodyNamed)
+        simp only [normal, Pattern.isWellScopedAt, Pattern.isWellScopedListAt, Bool.and_true,
+          freeVars, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.mem_append]
+        exact inner
+      · have inner := channelBinder (channel := channel) (normal_facts size (sizeOf_lt_of_rep small) bodyNamed)
+        simp only [normal, Pattern.isWellScopedAt, Pattern.isWellScopedListAt, Bool.and_true,
+          freeVars, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.mem_append]
+        exact inner
+      · exact ⟨fun _ wellScoped => wellScoped, fun _ free => free⟩
 
 
 /-! ## The read-back's translation -/
@@ -407,102 +405,54 @@ theorem piToPattern_readBack (avoid : Finset Name) : ∀ (size : Nat) {pattern :
       piToPattern (readBack avoid env pattern) = openWith env (normal pattern)
   | 0, _, _, small, _, _, _ => absurd small (Nat.not_lt_zero _)
   | size + 1, pattern, env, small, named, wellScoped, avoided => by
-      have facts := normal_facts (size + 1) small named
+      have closeBody : ∀ {body : Pattern}, sizeOf body < size → Named body = true →
+          body.isWellScopedAt (env.length + 1) = true → (∀ name ∈ freeVars body, name ∈ avoid) →
+          closeFVar 0 (fresh (avoid ∪ env.toFinset))
+              (piToPattern (readBack avoid (fresh (avoid ∪ env.toFinset) :: env) body)) =
+            substitute (lift 1 (envAssignment env)) (normal body) := fun {body} smaller bodyNamed bodyScoped bodyAvoided => by
+        have fresh' := fresh_not_mem (avoid ∪ env.toFinset)
+        simp only [Finset.mem_union, List.mem_toFinset, not_or] at fresh'
+        have bodyScoped' : body.isWellScopedAt (fresh (avoid ∪ env.toFinset) :: env).length = true := by
+          simpa using bodyScoped
+        have inner := piToPattern_readBack avoid size (fresh (avoid ∪ env.toFinset) :: env)
+          smaller bodyNamed bodyScoped' bodyAvoided
+        have bodyFacts := normal_facts size smaller bodyNamed
+        have closed := closeFVar_open fresh'.2 (normal body) 0
+          (fun free => fresh'.1 (bodyAvoided _ (bodyFacts.2 _ free)))
+          (bodyFacts.1 _ (by simpa [Nat.add_comm] using bodyScoped'))
+        simp only [lift_zero, Nat.zero_add] at closed
+        rw [inner, openWith, closed]
       rcases named_cases named with rfl | ⟨elements, rfl, elementsNamed⟩ | ⟨binder, body, rfl, bodyNamed⟩ |
         ⟨channel, binder, body, rfl, channelNamed, bodyNamed⟩ | ⟨channel, binder, body, rfl, channelNamed, bodyNamed⟩ |
         ⟨channel, datum, rfl, channelNamed, datumNamed⟩
       · simp [readBack, normal, piToPattern, openWith, substitute]
-      · have attached : (elements.attach.map fun ⟨element, _⟩ => readBack avoid env element) =
-            elements.map (readBack avoid env) := by simp
-        simp only [readBack]
-        rw [attached]
-        simp only [normal, normalList_eq_map, openWith, piToPattern_parList,
-          substitute_piParList (envAssignment_variables env), List.map_map]
+      · simp only [readBack, List.map_attach_eq_pmap, List.pmap_eq_map, normal, normalList_eq_map, openWith,
+          piToPattern_parList, substitute_piParList (envAssignment_variables env), List.map_map]
         congr 1
-        apply List.map_congr_left
-        intro element member
+        refine List.map_congr_left fun element member => ?_
         simp only [Pattern.isWellScopedAt,
           Mettapedia.OSLF.MeTTaIL.ScopedPattern.isWellScopedListAt_eq_true_iff] at wellScoped
         simp only [freeVars, List.mem_flatMap] at avoided
-        exact piToPattern_readBack avoid size env (by
-            have := List.sizeOf_lt_of_mem member
-            simp only [Pattern.collection.sizeOf_spec] at small
-            omega)
+        exact piToPattern_readBack avoid size env (sizeOf_lt_of_collection_mem small member)
           (namedList_iff.mp elementsNamed element member) (wellScoped element member)
           (fun name free => avoided name ⟨element, member, free⟩)
-      · have smaller : sizeOf body < size := by
-          simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-          omega
-        have fresh' := fresh_not_mem (avoid ∪ env.toFinset)
-        simp only [Finset.mem_union, List.mem_toFinset, not_or] at fresh'
-        have bodyScoped : body.isWellScopedAt (fresh (avoid ∪ env.toFinset) :: env).length = true := by
-          simp only [Pattern.isWellScopedAt, Pattern.isWellScopedListAt, Bool.and_true] at wellScoped
-          simpa using wellScoped
-        have bodyAvoided : ∀ name ∈ freeVars body, name ∈ avoid := fun name free => avoided name (by
-          simp only [freeVars, List.flatMap_cons, List.flatMap_nil, List.append_nil]
-          exact free)
-        have inner := piToPattern_readBack avoid size (fresh (avoid ∪ env.toFinset) :: env) smaller bodyNamed bodyScoped
-          bodyAvoided
-        have bodyFacts := normal_facts size smaller bodyNamed
-        have closed := closeFVar_open fresh'.2 (normal body) 0
-          (fun free => fresh'.1 (bodyAvoided _ (bodyFacts.2 _ free)))
-          (bodyFacts.1 _ (by simpa [Nat.add_comm] using bodyScoped))
-        simp only [lift_zero, Nat.zero_add] at closed
+      · simp only [Pattern.isWellScopedAt, Pattern.isWellScopedListAt, Bool.and_true] at wellScoped
         simp only [readBack, piToPattern, normal, openWith, substitute, substituteList_eq_map, List.map_cons,
           List.map_nil]
-        rw [inner]
-        unfold openWith
-        rw [closed]
-      · have smaller : sizeOf body < size := by
-          simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-          omega
-        have fresh' := fresh_not_mem (avoid ∪ env.toFinset)
-        simp only [Finset.mem_union, List.mem_toFinset, not_or] at fresh'
-        have bodyScoped : body.isWellScopedAt (fresh (avoid ∪ env.toFinset) :: env).length = true := by
-          simp only [Pattern.isWellScopedAt, Pattern.isWellScopedListAt, Bool.and_true, Bool.and_eq_true] at wellScoped
-          simpa using wellScoped.2
-        have bodyAvoided : ∀ name ∈ freeVars body, name ∈ avoid := fun name free => avoided name (by
-          simp only [freeVars, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.mem_append]
-          exact .inr free)
-        have inner := piToPattern_readBack avoid size (fresh (avoid ∪ env.toFinset) :: env) smaller bodyNamed bodyScoped
-          bodyAvoided
-        have bodyFacts := normal_facts size smaller bodyNamed
-        have closed := closeFVar_open fresh'.2 (normal body) 0
-          (fun free => fresh'.1 (bodyAvoided _ (bodyFacts.2 _ free)))
-          (bodyFacts.1 _ (by simpa [Nat.add_comm] using bodyScoped))
-        simp only [lift_zero, Nat.zero_add] at closed
+        rw [closeBody (sizeOf_lt_of_nu small) bodyNamed wellScoped (fun name free => avoided name (by
+          simpa [freeVars] using free))]
+      · simp only [Pattern.isWellScopedAt, Pattern.isWellScopedListAt, Bool.and_true, Bool.and_eq_true] at wellScoped
         simp only [readBack, piToPattern, normal, openWith, substitute, substituteList_eq_map, List.map_cons,
           List.map_nil]
-        rw [inner]
-        unfold openWith
-        rw [closed, substitute_name channelNamed (by
-          simp only [Pattern.isWellScopedAt, Pattern.isWellScopedListAt, Bool.and_true, Bool.and_eq_true] at wellScoped
-          exact wellScoped.1)]
-      · have smaller : sizeOf body < size := by
-          simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-          omega
-        have fresh' := fresh_not_mem (avoid ∪ env.toFinset)
-        simp only [Finset.mem_union, List.mem_toFinset, not_or] at fresh'
-        have bodyScoped : body.isWellScopedAt (fresh (avoid ∪ env.toFinset) :: env).length = true := by
-          simp only [Pattern.isWellScopedAt, Pattern.isWellScopedListAt, Bool.and_true, Bool.and_eq_true] at wellScoped
-          simpa using wellScoped.2
-        have bodyAvoided : ∀ name ∈ freeVars body, name ∈ avoid := fun name free => avoided name (by
-          simp only [freeVars, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.mem_append]
-          exact .inr free)
-        have inner := piToPattern_readBack avoid size (fresh (avoid ∪ env.toFinset) :: env) smaller bodyNamed bodyScoped
-          bodyAvoided
-        have bodyFacts := normal_facts size smaller bodyNamed
-        have closed := closeFVar_open fresh'.2 (normal body) 0
-          (fun free => fresh'.1 (bodyAvoided _ (bodyFacts.2 _ free)))
-          (bodyFacts.1 _ (by simpa [Nat.add_comm] using bodyScoped))
-        simp only [lift_zero, Nat.zero_add] at closed
+        rw [substitute_name channelNamed wellScoped.1,
+          closeBody (sizeOf_lt_of_inp small) bodyNamed wellScoped.2 (fun name free => avoided name (by
+            simp [freeVars, free]))]
+      · simp only [Pattern.isWellScopedAt, Pattern.isWellScopedListAt, Bool.and_true, Bool.and_eq_true] at wellScoped
         simp only [readBack, piToPattern, normal, openWith, substitute, substituteList_eq_map, List.map_cons,
           List.map_nil]
-        rw [inner]
-        unfold openWith
-        rw [closed, substitute_name channelNamed (by
-          simp only [Pattern.isWellScopedAt, Pattern.isWellScopedListAt, Bool.and_true, Bool.and_eq_true] at wellScoped
-          exact wellScoped.1)]
+        rw [substitute_name channelNamed wellScoped.1,
+          closeBody (sizeOf_lt_of_rep small) bodyNamed wellScoped.2 (fun name free => avoided name (by
+            simp [freeVars, free]))]
       · simp only [Pattern.isWellScopedAt, Pattern.isWellScopedListAt, Bool.and_true, Bool.and_eq_true] at wellScoped
         simp only [readBack, piToPattern, normal, openWith, substitute, substituteList_eq_map, List.map_cons,
           List.map_nil, substitute_name channelNamed wellScoped.1, substitute_name datumNamed wellScoped.2]
@@ -574,77 +524,60 @@ theorem normal_equivalent {free : FreeTypeContext} : ∀ (size : Nat) {bound : L
         EquationEquiv (engineBasePremises RelationEnv.empty) piCalc pattern (normal pattern)
   | 0, _, _, small, _, _, _ => absurd small (Nat.not_lt_zero _)
   | size + 1, bound, pattern, small, typed, object, named => by
+      have inputStep : ∀ {channel : Pattern} {binder : Option String} {body : Pattern},
+          sizeOf body < size →
+          HasType piCalc free bound (.apply "PiInp" [channel, .lambda binder body]) (.base "Proc") →
+          isObjectPattern (.apply "PiInp" [channel, .lambda binder body]) = true →
+          Named body = true →
+          binder = none ∧
+            HasType piCalc free bound (.apply "PiInp" [channel, .lambda none (normal body)]) (.base "Proc") ∧
+            EquationEquiv (engineBasePremises RelationEnv.empty) piCalc body (normal body) :=
+        fun {channel binder body} smaller inTyped inObj bodyNamed => by
+          have binderIs := binder_none (binder := binder) (body := body) inTyped inObj (by simp)
+          subst binderIs
+          obtain ⟨channelTyped, bodyTyped⟩ := listener_parts inTyped
+          have bodyObject : isObjectPattern body = true := by
+            simp only [isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at inObj
+            exact inObj.2
+          obtain ⟨normalTyped, equivalent⟩ := normal_equivalent size smaller bodyTyped bodyObject bodyNamed
+          obtain ⟨_, member, labelIs, notBare, typeIs, _⟩ := hasType_apply_inversion inTyped
+          have params := (params_of_label member).1 labelIs.symm
+          have rebuilt := HasType.constructor (free := free) (bound := bound)
+            (arguments := [channel, .lambda none (normal body)]) member notBare
+            (by rw [params]; exact .cons trivial rfl channelTyped (.cons trivial rfl (.lambda normalTyped) .nil))
+          rw [← labelIs, ← typeIs] at rebuilt
+          exact ⟨rfl, rebuilt, equivalent⟩
       rcases named_cases named with rfl | ⟨elements, rfl, elementsNamed⟩ | ⟨binder, body, rfl, bodyNamed⟩ |
         ⟨channel, binder, body, rfl, _, bodyNamed⟩ | ⟨channel, binder, body, rfl, _, bodyNamed⟩ |
         ⟨channel, datum, rfl, _, _⟩
       · exact ⟨typed, .refl _⟩
       · simp only [normal, normalList_eq_map]
         have members := members_of_bag (block := piBlock) typed
-        refine piParList_equivalent elements fun element member => ?_
-        have inner := normal_equivalent size (show sizeOf element < size by
-            have := List.sizeOf_lt_of_mem member
-            simp only [Pattern.collection.sizeOf_spec] at small
-            omega) (members element member)
-          (bag_objects object element member)
-          (namedList_iff.mp elementsNamed element member)
-        exact ⟨members element member, inner⟩
+        exact piParList_equivalent elements fun element member =>
+          ⟨members element member, normal_equivalent size (sizeOf_lt_of_collection_mem small member)
+            (members element member) (bag_objects object element member)
+            (namedList_iff.mp elementsNamed element member)⟩
       · have binderIs := restriction_binder (block := piBlock) typed
         subst binderIs
-        have smaller : sizeOf body < size := by
-          simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-          omega
         have bodyObject : isObjectPattern body = true := by rwa [isObject_restriction] at object
-        obtain ⟨normalTyped, equivalent⟩ := normal_equivalent size smaller (restriction_typed typed) bodyObject bodyNamed
+        obtain ⟨normalTyped, equivalent⟩ := normal_equivalent size (sizeOf_lt_of_nu small)
+          (restriction_typed typed) bodyObject bodyNamed
         simp only [normal]
         have filled := equationEquiv_fill (.apply "PiNu" [] (.lambda none .hole) []) equivalent
         exact ⟨restrict_typed (block := piBlock) normalTyped, by simpa [OneHoleContext.fill] using filled⟩
-      · have binderIs := binder_none (binder := binder) (body := body) typed object (by simp)
-        subst binderIs
-        have smaller : sizeOf body < size := by
-          simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-          omega
-        obtain ⟨channelTyped, bodyTyped⟩ := listener_parts typed
-        have bodyObject : isObjectPattern body = true := by
-          simp only [isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at object
-          exact object.2
-        obtain ⟨normalTyped, equivalent⟩ := normal_equivalent size smaller bodyTyped bodyObject bodyNamed
-        obtain ⟨rule, member, labelIs, notBare, typeIs, arguments⟩ := hasType_apply_inversion typed
-        have params := (params_of_label member).1 labelIs.symm
+      · obtain ⟨rfl, rebuilt, equivalent⟩ := inputStep (sizeOf_lt_of_inp small) typed object bodyNamed
         simp only [normal]
         have filled := equationEquiv_fill (.apply "PiInp" [channel] (.lambda none .hole) []) equivalent
-        refine ⟨?_, by simpa [OneHoleContext.fill] using filled⟩
-        have rebuilt := HasType.constructor (free := free) (bound := bound) (arguments := [channel, .lambda none (normal body)])
-          member notBare (by rw [params]; exact .cons trivial rfl channelTyped (.cons trivial rfl (.lambda normalTyped) .nil))
-        rw [← labelIs, ← typeIs] at rebuilt
-        exact rebuilt
-      · -- a server: the replication of an input
-        have inputTyped : HasType piCalc free bound (.apply "PiInp" [channel, .lambda binder body]) (.base "Proc") :=
-          replicate_argument_typed (block := piRepBlock) typed
+        exact ⟨rebuilt, by simpa [OneHoleContext.fill] using filled⟩
+      · have inputTyped := replicate_argument_typed (block := piRepBlock) typed
         have inputObject : isObjectPattern (.apply "PiInp" [channel, .lambda binder body]) = true := by
-          simp only [isObjectPattern, isObjectPatternList, Bool.and_true] at object ⊢
-          exact object
-        have binderIs := binder_none (binder := binder) (body := body) inputTyped inputObject (by simp)
-        subst binderIs
-        have smaller : sizeOf body < size := by
-          simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-          omega
-        obtain ⟨channelTyped, bodyTyped⟩ := listener_parts inputTyped
-        have bodyObject : isObjectPattern body = true := by
-          simp only [isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at inputObject
-          exact inputObject.2
-        obtain ⟨normalTyped, equivalent⟩ := normal_equivalent size smaller bodyTyped bodyObject bodyNamed
-        obtain ⟨rule, member, labelIs, notBare, typeIs, arguments⟩ := hasType_apply_inversion inputTyped
-        have params := (params_of_label member).1 labelIs.symm
+          simpa only [isObjectPattern, isObjectPatternList, Bool.and_true] using object
+        obtain ⟨rfl, rebuilt, equivalent⟩ := inputStep (sizeOf_lt_of_rep small) inputTyped inputObject bodyNamed
         simp only [normal]
         have filled := equationEquiv_fill
           (.apply "PiRep" [] (.apply "PiInp" [channel] (.lambda none .hole) []) []) equivalent
-        refine ⟨?_, by simpa [OneHoleContext.fill] using filled⟩
-        have rebuilt := HasType.constructor (free := free) (bound := bound) (arguments := [channel, .lambda none (normal body)])
-          member notBare (by rw [params]; exact .cons trivial rfl channelTyped (.cons trivial rfl (.lambda normalTyped) .nil))
-        rw [← labelIs, ← typeIs] at rebuilt
-        exact replicate_typed (block := piRepBlock) rebuilt
-      · simp only [normal]
-        exact ⟨typed, .refl _⟩
+        exact ⟨replicate_typed (block := piRepBlock) rebuilt, by simpa [OneHoleContext.fill] using filled⟩
+      · exact ⟨typed, .refl _⟩
 
 
 /-! ## Substituting variables for variables -/
@@ -672,30 +605,21 @@ theorem normal_substitute : ∀ (size : Nat) {assignment : Assignment} {pattern 
       · simp [substitute, normal, Named]
       · have each : ∀ element ∈ elements, Named (substitute assignment element) = true ∧
             normal (substitute assignment element) = substitute assignment (normal element) :=
-          fun element member => normal_substitute size onVariables (by
-            have := List.sizeOf_lt_of_mem member
-            simp only [Pattern.collection.sizeOf_spec] at small
-            omega) (namedList_iff.mp elementsNamed element member)
+          fun element member => normal_substitute size onVariables
+            (sizeOf_lt_of_collection_mem small member) (namedList_iff.mp elementsNamed element member)
         simp only [substitute, substituteList_eq_map, normal, normalList_eq_map, Named]
         refine ⟨namedList_iff.mpr fun element member => ?_, ?_⟩
         · obtain ⟨original, originalMember, rfl⟩ := List.mem_map.mp member
           exact (each original originalMember).1
         · rw [substitute_piParList onVariables, List.map_map, List.map_map]
-          congr 1
-          exact List.map_congr_left fun element member => (each element member).2
-      · have inner := normal_substitute size (onVariables.lift 1) (by
-          simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-          omega) bodyNamed
+          congr 1; exact List.map_congr_left fun element member => (each element member).2
+      · have inner := normal_substitute size (onVariables.lift 1) (sizeOf_lt_of_nu small) bodyNamed
         simp only [substitute, substituteList_eq_map, List.map_cons, List.map_nil, normal, Named]
         exact ⟨inner.1, by rw [inner.2]⟩
-      · have inner := normal_substitute size (onVariables.lift 1) (by
-          simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-          omega) bodyNamed
+      · have inner := normal_substitute size (onVariables.lift 1) (sizeOf_lt_of_inp small) bodyNamed
         simp only [substitute, substituteList_eq_map, List.map_cons, List.map_nil, normal, Named, Bool.and_eq_true]
         exact ⟨⟨isName_substitute onVariables channelNamed, inner.1⟩, by rw [inner.2]⟩
-      · have inner := normal_substitute size (onVariables.lift 1) (by
-          simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-          omega) bodyNamed
+      · have inner := normal_substitute size (onVariables.lift 1) (sizeOf_lt_of_rep small) bodyNamed
         simp only [substitute, substituteList_eq_map, List.map_cons, List.map_nil, normal, Named, Bool.and_eq_true]
         exact ⟨⟨isName_substitute onVariables channelNamed, inner.1⟩, by rw [inner.2]⟩
       · simp only [substitute, substituteList_eq_map, List.map_cons, List.map_nil, normal, Named, Bool.and_eq_true]
@@ -733,36 +657,32 @@ theorem applySubst_open {old new : String} {env : List Name} (absentEnv : old �
       simp only [freeVars, List.mem_singleton] at absent
       have different : other ≠ old := fun same => absent same.symm
       simp [substitute, Mettapedia.OSLF.MeTTaIL.Substitution.applySubst_fvar_single, different]
-  | happly constructor arguments recurse =>
+  | happly _ _ recurse =>
       intro level absent object
       simp only [freeVars, List.mem_flatMap, not_exists, not_and] at absent
       simp only [isObjectPattern, Mettapedia.GSLT.LanguageDef.BagNormalForm.isObjectPatternList_iff] at object
       simp only [substitute, substituteList_eq_map, applySubst, List.map_map]
       congr 1
-      exact List.map_congr_left fun argument member =>
-        recurse argument member level (absent argument member) (object argument member)
-  | hlambda binder body recurse =>
+      exact List.map_congr_left fun arg member => recurse arg member level (absent arg member) (object arg member)
+  | hlambda _ _ recurse =>
       intro level absent object
-      simp only [freeVars] at absent
-      simp only [isObjectPattern] at object
+      simp only [freeVars, isObjectPattern] at absent object
       simp only [substitute, applySubst, Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift_lift]
       rw [recurse (level + 1) absent object]
-  | hmultiLambda arity binders body recurse =>
+  | hmultiLambda arity _ _ recurse =>
       intro level absent object
-      simp only [freeVars] at absent
-      simp only [isObjectPattern] at object
+      simp only [freeVars, isObjectPattern] at absent object
       simp only [substitute, applySubst, Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift_lift]
       rw [recurse (level + arity) absent object]
   | hsubst => intro _ _ object; simp [isObjectPattern] at object
-  | hcollection kind elements rest recurse =>
+  | hcollection _ _ _ recurse =>
       intro level absent object
       simp only [freeVars, List.mem_flatMap, not_exists, not_and] at absent
       simp only [isObjectPattern, Bool.and_eq_true,
         Mettapedia.GSLT.LanguageDef.BagNormalForm.isObjectPatternList_iff] at object
       simp only [substitute, substituteList_eq_map, applySubst, List.map_map]
       congr 1
-      exact List.map_congr_left fun element member =>
-        recurse element member level (absent element member) (object.2 element member)
+      exact List.map_congr_left fun elem member => recurse elem member level (absent elem member) (object.2 elem member)
 
 /-- **Opening a reception** is opening the continuation at the received name. -/
 theorem open_instantiate {env : List Name} {datum : Pattern} (named : isName datum = true)
@@ -809,42 +729,29 @@ theorem freeVars_substitute_variables (pattern : Pattern) : ∀ {assignment : As
   | hfvar other =>
       intro assignment _ name free
       exact .inl (by simpa [substitute] using free)
-  | happly constructor arguments recurse =>
+  | happly _ _ recurse | hcollection _ _ _ recurse =>
       intro assignment onVariables name free
       simp only [substitute, substituteList_eq_map, freeVars, List.mem_flatMap, List.mem_map] at free
-      obtain ⟨_, ⟨argument, member, rfl⟩, inside⟩ := free
-      rcases recurse argument member onVariables inside with here | there
-      · exact .inl (by simp only [freeVars, List.mem_flatMap]; exact ⟨argument, member, here⟩)
-      · exact .inr there
-  | hlambda binder body recurse =>
+      obtain ⟨_, ⟨arg, member, rfl⟩, inside⟩ := free
+      exact (recurse arg member onVariables inside).imp_left fun here => by
+        simp only [freeVars, List.mem_flatMap]; exact ⟨arg, member, here⟩
+  | hlambda _ _ recurse =>
       intro assignment onVariables name free
       simp only [substitute, freeVars] at free
-      rcases recurse (onVariables.lift 1) free with here | ⟨_, found⟩
-      · exact .inl (by simpa [freeVars] using here)
-      · exact .inr (onVariables.lift_fvar found)
-  | hmultiLambda arity binders body recurse =>
+      exact (recurse (onVariables.lift 1) free).imp (by simpa [freeVars] using ·) fun ⟨_, found⟩ =>
+        onVariables.lift_fvar found
+  | hmultiLambda arity _ _ recurse =>
       intro assignment onVariables name free
       simp only [substitute, freeVars] at free
-      rcases recurse (onVariables.lift arity) free with here | ⟨_, found⟩
-      · exact .inl (by simpa [freeVars] using here)
-      · exact .inr (onVariables.lift_fvar found)
-  | hsubst body replacement recurseBody recurseReplacement =>
+      exact (recurse (onVariables.lift arity) free).imp (by simpa [freeVars] using ·) fun ⟨_, found⟩ =>
+        onVariables.lift_fvar found
+  | hsubst _ _ recurseBody recurseReplacement =>
       intro assignment onVariables name free
       simp only [substitute, freeVars, List.mem_append] at free
       rcases free with free | free
-      · rcases recurseBody (onVariables.lift 1) free with here | ⟨_, found⟩
-        · exact .inl (by simp [freeVars, here])
-        · exact .inr (onVariables.lift_fvar found)
-      · rcases recurseReplacement onVariables free with here | there
-        · exact .inl (by simp [freeVars, here])
-        · exact .inr there
-  | hcollection kind elements rest recurse =>
-      intro assignment onVariables name free
-      simp only [substitute, substituteList_eq_map, freeVars, List.mem_flatMap, List.mem_map] at free
-      obtain ⟨_, ⟨element, member, rfl⟩, inside⟩ := free
-      rcases recurse element member onVariables inside with here | there
-      · exact .inl (by simp only [freeVars, List.mem_flatMap]; exact ⟨element, member, here⟩)
-      · exact .inr there
+      · exact (recurseBody (onVariables.lift 1) free).imp (fun h => by simp [freeVars, h]) fun ⟨_, found⟩ =>
+          onVariables.lift_fvar found
+      · exact (recurseReplacement onVariables free).imp_left fun h => by simp [freeVars, h]
 
 theorem isObject_of_name {channel : Pattern} (named : isName channel = true) : isObjectPattern channel = true := by
   cases channel <;> simp_all [isName, isObjectPattern]
@@ -859,45 +766,28 @@ theorem named_object : ∀ (size : Nat) {pattern : Pattern}, sizeOf pattern < si
         ⟨channel, datum, rfl, channelNamed, datumNamed⟩
       · simp [isObjectPattern, isObjectPatternList]
       · rw [isObject_bag]
-        intro element member
-        exact named_object size (by
-          have := List.sizeOf_lt_of_mem member
-          simp only [Pattern.collection.sizeOf_spec] at small
-          omega) (namedList_iff.mp elementsNamed element member)
-      · have inner := named_object size (by
-          simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-          omega) bodyNamed
-        simp [isObjectPattern, isObjectPatternList, inner]
-      · have inner := named_object size (by
-          simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-          omega) bodyNamed
-        simp [isObjectPattern, isObjectPatternList, inner, isObject_of_name channelNamed]
-      · have inner := named_object size (by
-          simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-          omega) bodyNamed
-        simp [isObjectPattern, isObjectPatternList, inner, isObject_of_name channelNamed]
+        exact fun element member => named_object size (sizeOf_lt_of_collection_mem small member)
+          (namedList_iff.mp elementsNamed element member)
+      · simp [isObjectPattern, isObjectPatternList, named_object size (sizeOf_lt_of_nu small) bodyNamed]
+      · simp [isObjectPattern, isObjectPatternList, named_object size (sizeOf_lt_of_inp small) bodyNamed,
+          isObject_of_name channelNamed]
+      · simp [isObjectPattern, isObjectPatternList, named_object size (sizeOf_lt_of_rep small) bodyNamed,
+          isObject_of_name channelNamed]
       · simp [isObjectPattern, isObjectPatternList, isObject_of_name channelNamed, isObject_of_name datumNamed]
 
 theorem components_named {pattern : Pattern} (named : Named pattern = true) :
     ∀ component ∈ piComponents pattern, Named component = true := by
   intro component member
-  cases pattern with
-  | collection kind elements rest =>
-      cases kind <;> cases rest <;> simp only [piComponents, List.mem_singleton] at member
-      all_goals first
-        | (subst member; exact named)
-        | exact namedList_iff.mp (by simpa [Named] using named) component member
-  | _ => simp only [piComponents, List.mem_singleton] at member; subst member; exact named
+  rcases mem_piComponents_cases member with rfl | ⟨_, rfl, inside⟩
+  · exact named
+  · exact namedList_iff.mp (by simpa [Named] using named) component inside
 
 theorem named_piPar {first second : Pattern} (firstNamed : Named first = true) (secondNamed : Named second = true) :
     Named (piPar first second) = true := by
   rw [piPar_components]
   simp only [Named]
-  apply namedList_iff.mpr
-  intro component member
-  rcases List.mem_append.mp member with inFirst | inSecond
-  · exact components_named firstNamed component inFirst
-  · exact components_named secondNamed component inSecond
+  exact namedList_iff.mpr fun component member =>
+    (List.mem_append.mp member).elim (components_named firstNamed _) (components_named secondNamed _)
 
 theorem named_piParList : ∀ {patterns : List Pattern}, (∀ pattern ∈ patterns, Named pattern = true) →
     Named (piParList patterns) = true
@@ -915,25 +805,13 @@ theorem named_normal : ∀ (size : Nat) {pattern : Pattern}, sizeOf pattern < si
         ⟨channel, datum, rfl, channelNamed, datumNamed⟩
       · rfl
       · simp only [normal, normalList_eq_map]
-        apply named_piParList
-        intro normalized member
+        refine named_piParList fun normalized member => ?_
         obtain ⟨element, elementMember, rfl⟩ := List.mem_map.mp member
-        exact named_normal size (by
-          have := List.sizeOf_lt_of_mem elementMember
-          simp only [Pattern.collection.sizeOf_spec] at small
-          omega) (namedList_iff.mp elementsNamed element elementMember)
-      · have inner := named_normal size (by
-          simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-          omega) bodyNamed
-        simpa [normal, Named] using inner
-      · have inner := named_normal size (by
-          simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-          omega) bodyNamed
-        simp [normal, Named, inner, channelNamed]
-      · have inner := named_normal size (by
-          simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec, Pattern.lambda.sizeOf_spec] at small
-          omega) bodyNamed
-        simp [normal, Named, inner, channelNamed]
+        exact named_normal size (sizeOf_lt_of_collection_mem small elementMember)
+          (namedList_iff.mp elementsNamed element elementMember)
+      · simpa [normal, Named] using named_normal size (sizeOf_lt_of_nu small) bodyNamed
+      · simp [normal, Named, named_normal size (sizeOf_lt_of_inp small) bodyNamed, channelNamed]
+      · simp [normal, Named, named_normal size (sizeOf_lt_of_rep small) bodyNamed, channelNamed]
       · simp [normal, Named, channelNamed, datumNamed]
 
 /-! ## Reading back a reception -/
@@ -1080,44 +958,30 @@ theorem rawStep_readBack (avoid : Finset Name) {source target : Pattern} (step :
       have allNamed := namedList_iff.mp (by simpa [Named] using named)
       have allScoped := scoped_bag wellScoped
       have allAvoided := avoided_bag avoided
-      have perm := pair_perm hi hj
-      have inputMember : elements[i] ∈ elements := List.getElem_mem hi
-      have outputMember : (elements.eraseIdx i)[j] ∈ elements := List.mem_of_mem_eraseIdx (List.getElem_mem hj)
-      have restMember : ∀ element ∈ (elements.eraseIdx i).eraseIdx j, element ∈ elements := fun element member =>
-        List.mem_of_mem_eraseIdx (List.mem_of_mem_eraseIdx member)
-      have inputNamed := allNamed _ inputMember
-      have outputNamed := allNamed _ outputMember
-      have inputScoped := allScoped _ inputMember
-      have outputScoped := allScoped _ outputMember
-      have inputAvoided := allAvoided _ inputMember
-      have outputAvoided := allAvoided _ outputMember
-      rw [input] at inputNamed inputScoped inputAvoided
-      rw [output] at outputNamed outputScoped outputAvoided
+      have inputMem : elements[i] ∈ elements := List.getElem_mem hi
+      have outputMem : (elements.eraseIdx i)[j] ∈ elements := List.mem_of_mem_eraseIdx (List.getElem_mem hj)
+      have inputNamed := input ▸ allNamed _ inputMem
+      have outputNamed := output ▸ allNamed _ outputMem
       simp only [Named, Bool.and_eq_true] at inputNamed outputNamed
-      have bodyScoped := scoped_lambda (scoped_binary inputScoped).2
-      have datumScoped := (scoped_binary outputScoped).2
-      have bodyAvoided := avoided_lambda (avoided_binary inputAvoided).2
-      have datumAvoided := (avoided_binary outputAvoided).2
+      have bodyScoped := scoped_lambda (scoped_binary (input ▸ allScoped _ inputMem)).2
+      have datumScoped := (scoped_binary (output ▸ allScoped _ outputMem)).2
+      have bodyAvoided := avoided_lambda (avoided_binary (input ▸ allAvoided _ inputMem)).2
+      have datumAvoided := (avoided_binary (output ▸ allAvoided _ outputMem)).2
       have received := instantiate_facts inputNamed.2 bodyScoped bodyAvoided outputNamed.2 datumScoped datumAvoided
       refine ⟨?_, ?_⟩
       · simp only [Named]
-        apply namedList_iff.mpr
-        intro element member
-        rcases List.mem_cons.mp member with rfl | inRest
-        · exact received.1
-        · exact allNamed _ (restMember _ inRest)
+        exact namedList_iff.mpr fun element member => (List.mem_cons.mp member).elim (· ▸ received.1)
+          fun inRest => allNamed _ (List.mem_of_mem_eraseIdx (List.mem_of_mem_eraseIdx inRest))
       · set rest := (elements.eraseIdx i).eraseIdx j
         rw [readBack_bag, readBack_bag]
         have before : Congruent (parList (elements.map (readBack avoid env)))
             ((readBack avoid env elements[i] ||| readBack avoid env (elements.eraseIdx i)[j]) |||
-              parList (rest.map (readBack avoid env))) := by
-          refine (parList_perm (perm.symm.map _)).trans ?_
-          simpa [parList] using (Congruent.assoc _ _ _).symm
+              parList (rest.map (readBack avoid env))) :=
+          (parList_perm ((pair_perm hi hj).symm.map _)).trans (by simpa [parList] using (Congruent.assoc _ _ _).symm)
         refine reduces_of_congruent before ?_ (Congruent.refl _)
         rw [input, output]
         simp only [readBack, List.map_cons, parList]
-        exact reduces_of_congruent (Congruent.refl _)
-          (reduces_parLeft _ ⟨.comm _ _ _ _⟩)
+        exact reduces_of_congruent (Congruent.refl _) (reduces_parLeft _ ⟨.comm _ _ _ _⟩)
           (Congruent.par (readBack_receive avoid inputNamed.2 bodyScoped bodyAvoided outputNamed.2 datumScoped
             datumAvoided) (Congruent.refl _))
   | @par elements tail i hi target inner recurse =>

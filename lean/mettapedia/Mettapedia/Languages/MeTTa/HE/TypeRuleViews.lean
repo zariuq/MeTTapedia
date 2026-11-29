@@ -60,6 +60,7 @@ def ruleName : Rule space lookup matching premises goal → String
   | .castBatchFailure .. => "cast-batch-failure"
   | .functionType .. => "function-type"
   | .argumentsNil .. => "arguments-nil"
+  | .argumentsKind .. => "arguments-kind"
   | .argumentsCons .. => "arguments-cons"
   | .application .. => "application"
   | .applicable .. => "applicable"
@@ -96,11 +97,16 @@ def ruleGuards : Rule space lookup matching premises goal → List Atom
       [guard "NoEarlierPolicyMatch" [expected, .expression earlier, bindingsData before]]
   | .castBatchFailure _ expected before types _ =>
       [guard "NoPolicyMatch" [expected, .expression types, bindingsData before]]
+  | .argumentsKind argument expected _ _ _ _ _ =>
+      [guard "KindCut" [expected, getMetaType argument]]
+  | .argumentsCons argument expected _ _ _ _ _ _ _ =>
+      [guard "NotKindCut" [expected, getMetaType argument]]
   | .wrongArity _ _ _ _ arguments argumentTypes _ _ =>
       [guard "DifferentLengths" [.expression arguments, .expression argumentTypes]]
   | .badArgument operator functionType expected _ bad expectedArg actual
-      beforeArgs afterArgs _ afterTypes before atBad _ _ _ =>
+      beforeArgs afterArgs _ afterTypes before atBad _ _ _ _ =>
       [guard "EqualLengths" [.expression afterArgs, .expression afterTypes],
+       guard "NotKindCut" [expectedArg, getMetaType bad],
        guard "NoStructuralMatch" [expectedArg, .expression [actual], bindingsData atBad],
        guard "NoApplication" [.expression (operator :: (beforeArgs ++ bad :: afterArgs)),
          functionType, expected, bindingsData before]]

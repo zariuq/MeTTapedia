@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.Contracts.OccurrenceExecution
+import Mettapedia.Languages.MeTTa.HE.WorldObservations
 import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationalExecution
 import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationalOnTheStep
 
@@ -34,15 +35,6 @@ open StateRulesOnTheStep (packet packet_eq_iff)
 open HENativeOnTransform (Presentation historyField historyField_injective)
 
 variable {Context World : Type}
-
-structure HEView where
-  published : List Result
-  finished : Bool
-
-def heView (state : WorldConfiguration Context World) : HEView :=
-  ⟨state.emitted, (worldObserve state).isSome⟩
-
-def heEmit (a b : HEView) : List Result := b.published.drop a.published.length
 
 def heEquationalView : HEEquationalExecution.State Context World → HEView
   | .pending request => ⟨request.emitted, false⟩

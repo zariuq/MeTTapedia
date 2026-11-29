@@ -79,6 +79,7 @@ structure TokenNet (language : LanguageDef) where
   typed : ∀ name ∈ tokens, HasType language FreeTypeContext.empty [] (token name) (.base sort)
   rules : ∀ rule ∈ language.rewrites, ∃ net : NetRule, net.Presents rule ∧ (∀ name ∈ net.consumed, name ∈ tokens) ∧
     ∀ name ∈ net.produced, name ∈ tokens
+  byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
 
 variable {language : LanguageDef} (net : TokenNet language) {relEnv : RelationEnv}
 
@@ -338,9 +339,11 @@ theorem step_iff {names : List String} (region : Region net names) {target : Pat
     have valid : StepValid relEnv language redex witness contractum := valid
     obtain ⟨others, rfl, perm⟩ := shape_of_objectEquivalent net toRedex
     cases valid with
-    | rule found matched premises =>
+    | rule found matched premises reduced =>
       have member := List.mem_of_getElem? found
       obtain ⟨netRule, presents, -, -⟩ := net.rules _ member
+      rw [ruleReduct?_of_readsByCapture (net.byCapture _ member), Option.some.injEq] at reduced
+      subst reduced
       rw [presents.1] at premises
       cases premises
       rw [matchPatternForRule_eq_syntactic, matchPattern_iff_matchRel, presents.2.1, marking] at matched
@@ -390,6 +393,7 @@ theorem step_iff {names : List String} (region : Region net names) {target : Pat
       rw [presents.1]
       exact .nil _
     have valid := StepValid.rule found matched premises
+      (ruleReduct?_of_readsByCapture (net.byCapture _ member) _)
     rw [contractum_eq presents] at valid
     exact ⟨state_marking names, targetState, _, _, _, toRedex, state_marking _, valid, state_marking _,
       Relation.EqvGen.trans _ _ _ toOthers toTarget, rfl⟩

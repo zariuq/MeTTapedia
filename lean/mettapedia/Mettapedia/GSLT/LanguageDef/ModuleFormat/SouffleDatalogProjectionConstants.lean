@@ -73,6 +73,13 @@ theorem result_instantiated (sites : Pattern) (kind : Kind) (payload : Pattern) 
   rw [rule_right]
   simp [applyBindingsScoped_apply, applyBindingsScoped_fvar_zero, bindings, applyBindings, result]
 
+theorem rule_byCapture (kind : Kind) : ReferenceStep.readsByCapture (rule kind) = true := by
+  cases kind <;> decide +kernel
+
+theorem rule_reduct (kind : Kind) (payload : Pattern) :
+    ReferenceStep.ruleReduct? (rule kind) (bindings payload) = some (result kind payload) := by
+  rw [ReferenceStep.ruleReduct?_of_readsByCapture (rule_byCapture kind), result_instantiated]
+
 theorem step (environment : Engine.RelationEnv) (kind : Kind) (payload : Pattern) :
     ReferenceStep.Step environment language (call kind payload) (result kind payload) := by
   have premises : ReferenceStep.PremisesValid environment language
@@ -84,16 +91,14 @@ theorem step (environment : Engine.RelationEnv) (kind : Kind) (payload : Pattern
       ReflectiveCanonical.matchPatternForRule language (rule kind) (call kind payload) := by
     simp only [ReflectiveCanonical.matchPatternForRule_eq_syntactic, cross_match, ↓reduceIte]
     exact List.mem_singleton_self _
-  have valid := ReferenceStep.StepValid.rule (rule_at kind) matched premises
-  rw [result_instantiated] at valid
-  exact ⟨_, valid⟩
+  exact ⟨_, ReferenceStep.StepValid.rule (rule_at kind) matched premises (rule_reduct kind payload)⟩
 
 theorem step_only_result (environment : Engine.RelationEnv) (kind : Kind) (payload : Pattern)
     {target : Pattern} (stepped : ReferenceStep.Step environment language (call kind payload) target) :
     target = result kind payload := by
   obtain ⟨witness, valid⟩ := stepped
   cases valid with
-  | @rule _ ruleIndex selected initial final witnesses found matched premises =>
+  | @rule _ _ ruleIndex selected initial final witnesses found matched premises reduced =>
     have candidate := candidate_of_match found
       (by simpa only [ReflectiveCanonical.matchPatternForRule_eq_syntactic, call] using matched)
     rw [constant_candidates] at candidate
@@ -114,7 +119,8 @@ theorem step_only_result (environment : Engine.RelationEnv) (kind : Kind) (paylo
       subst initial
       rw [rule_premises] at premises
       cases premises
-      exact result_instantiated _ _ _
+      rw [rule_reduct] at reduced
+      exact (Option.some.inj reduced).symm
     · simp [same] at matched
 
 theorem step_exact (environment : Engine.RelationEnv) (kind : Kind) (payload target : Pattern) :
@@ -156,7 +162,7 @@ theorem source_readback (environment : Engine.RelationEnv) {source target : Patt
     ∃ kind payload, source = .apply (sourceHead kind) [payload] := by
   obtain ⟨witness, valid⟩ := stepped
   cases valid with
-  | @rule _ ruleIndex selected initial final witnesses found matched premises =>
+  | @rule _ _ ruleIndex selected initial final witnesses found matched premises _ =>
     have ordinary : initial ∈ matchPattern selected.left (.apply "ProjectConstant" [source]) := by
       simpa only [ReflectiveCanonical.matchPatternForRule_eq_syntactic] using matched
     have candidate := candidate_of_match found ordinary

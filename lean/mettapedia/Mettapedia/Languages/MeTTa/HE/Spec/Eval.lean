@@ -349,6 +349,18 @@ theorem MetaTypeRel.eq {atom left right : Atom}
     left = right := by
   cases leftType <;> cases rightType <;> rfl
 
+/-- The relational metatype is HE's metatype of the atom. -/
+theorem metaTypeRel_iff {atom kind : Atom} : MetaTypeRel atom kind ↔ getMetaType atom = kind := by
+  constructor
+  · intro typed
+    cases typed <;> rfl
+  · rintro rfl
+    cases atom
+    · exact .symbol _
+    · exact .variable _
+    · exact .grounded _
+    · exact .expression _
+
 /-- Syntactic error atom.  The published `(Error ...)` pattern recognizes
 every expression headed by `Error`, independently of its tail shape. -/
 def IsErrorRel (atom : Atom) : Prop :=
@@ -4938,9 +4950,12 @@ theorem ArgumentsApplicableRel.rename (p : Equiv.Perm String)
       exact .nil _
   | cons argument arguments ih =>
       cases derivation with
-      | cons typed matched rest =>
+      | kind cut rest =>
+          exact .kind ((argumentKindCut_renameTypeVars_iff p).mpr cut) (ih rest)
+      | cons notCut typed matched rest =>
           change TypeOfRel context argument _ at typed
-          exact .cons (typed.rename p) (matched.rename p) (ih rest)
+          exact .cons (fun cut => notCut ((argumentKindCut_renameTypeVars_iff p).mp cut))
+            (typed.rename p) (matched.rename p) (ih rest)
 
 theorem ApplicationSuccessRel.rename (p : Equiv.Perm String)
     {context : Space} {expression functionType expected : Atom} {bindings output : Bindings}
@@ -4993,7 +5008,7 @@ theorem ApplicabilityRel.rename (p : Equiv.Perm String)
         ?_ ((functionType_iff p _ _ _).mpr function) ?_
       · simpa only [atom_expr, List.map_cons] using congrArg (renameTypeVars p) shape
       · simpa only [List.length_map] using arity
-  | badArgument shape function sameArity arguments typed noMatch noSuccess =>
+  | badArgument shape function sameArity arguments notCut typed noMatch noSuccess =>
       rename_i operator returnType argumentsBefore argumentsAfter typesBefore typesAfter
         badArgument expectedArgument actualType beforeBad
       change TypeOfRel context badArgument actualType at typed
@@ -5005,7 +5020,8 @@ theorem ApplicabilityRel.rename (p : Equiv.Perm String)
         (returnType := renameTypeVars p returnType)
         (argumentsAfter := argumentsAfter.map (renameTypeVars p))
         (typesAfter := typesAfter.map (renameTypeVars p))
-        ?_ ?_ ?_ (arguments.rename p) (typed.rename p) ?_ ?_
+        ?_ ?_ ?_ (arguments.rename p)
+        (fun cut => notCut ((argumentKindCut_renameTypeVars_iff p).mp cut)) (typed.rename p) ?_ ?_
       · simpa only [atom_expr, List.map_cons, List.map_append] using
           congrArg (renameTypeVars p) shape
       · simpa only [List.map_append, List.map_cons] using
@@ -6550,19 +6566,6 @@ theorem ArgumentChecksRel.source_member
       · obtain ⟨frame,member,actual,queried,matched⟩ := ih member
         exact ⟨frame,by simp [member],actual,queried,matched⟩
 
-theorem ApplicabilityArgumentsRel.source_member
-    {space lookup policy expression position arguments types frames outputs errors after}
-    (checked : ApplicabilityArgumentsRel space lookup policy expression position arguments types frames outputs errors)
-    (present : after ∈ outputs) :
-    ∃ before ∈ frames,
-      ArgumentsApplicableRel space (lookup := lookup) arguments types before.bindings after.bindings := by
-  induction checked with
-  | nil => exact ⟨after,present,.nil _⟩
-  | cons head _ ih =>
-      obtain ⟨next,member,tail⟩ := ih present
-      obtain ⟨before,member,actual,queried,matched⟩ := head.source_member member
-      exact ⟨before,member,.cons queried matched tail⟩
-
 theorem ApplicabilityArgumentsRel.length_eq
     {space lookup policy expression position arguments types frames outputs errors}
     (checked : ApplicabilityArgumentsRel space lookup policy expression position arguments types frames outputs errors) :
@@ -6590,18 +6593,6 @@ inductive ApplicationChecksRel (space : Space) (lookup : TypeLookupRel) (policy 
       ApplicationChecksRel space lookup policy expression expected selected before
         (checkedFrames returnChecks)
         (errors ++ (checkedFailures returnChecks).map (fun actual => mkError expression (.badType expected actual)))
-
-theorem ApplicationChecksRel.source_member {space lookup policy expression expected selected before frames errors after}
-    (checked : ApplicationChecksRel space lookup policy expression expected selected before frames errors)
-    (present : after ∈ frames) :
-    ApplicationSuccessRel space (lookup := lookup) expression selected.functionType expected before.bindings after.bindings := by
-  cases checked with
-  | wrongArity => cases present
-  | checked shaped arguments returned =>
-      obtain ⟨afterArguments,member,matched⟩ := TypeCheckRel.return_source_member returned present
-      obtain ⟨initial,member,applicable⟩ := arguments.source_member member
-      obtain rfl := List.mem_singleton.mp member
-      exact .mk shaped selected.isFunction applicable matched
 
 inductive InvocationSelection where
   | selected (signature : SelectedTypePolicy) (frames : List Frame)
@@ -9436,7 +9427,10 @@ inductive AdmissionScanRel (admit : ArgumentAdmission) (space : Space)
 
 /-- The historical complete-query profile remains an explicit instance.
 An operand-role profile changes only static applicability, not value casts,
-operator queries, recursive evaluation, or the continuation machine. -/
+operator queries, recursive evaluation, or the continuation machine. The
+historical profile compares every argument with its inferred types, as the
+published pseudocode does, also at `Atom` and at the argument's own metatype,
+where HE admits the argument by kind. -/
 inductive ArgumentService where
   | historical
   | role (admit : ArgumentAdmission)
@@ -9453,15 +9447,70 @@ abbrev ArgumentService.selection (service : ArgumentService) (space : Space)
         (lookup (invocationTypeScope scope live expression expected before.bindings) space)
         policy expression expected before candidates outcome
 
+structure CallSite where
+  live : List Atom
+  scope : List String
+  operator : Entry.Value
+  arguments : List Entry.Value
+  expected : Atom
+  caller : Frame
+
+def CallSite.expression (site : CallSite) : Atom :=
+  .expression ((site.operator :: site.arguments).map Entry.Value.erase)
+
+def CallSite.typeScope (site : CallSite) : List String :=
+  invocationTypeScope site.scope site.live site.expression site.expected site.caller.bindings
+
+/-- Entry supplies the materialized value. No application syntax is needed
+to describe its type query, its expected type or the protected scope. -/
+structure CastSite where
+  live : List Atom
+  scope : List String
+  value : Entry.Value
+  expected : Atom
+  caller : Frame
+
+def CastSite.typeScope (site : CastSite) : List String :=
+  invocationTypeScope site.scope site.live site.value.erase site.expected site.caller.bindings
+
+/-- Selection captures semantic work, not the reports of executing it. An
+invocation and each captured diagnostic carry their own reached frame. -/
+inductive CallOffer (Witness : Type) where
+  | tuple
+  | invoke (signature : SelectedTypePolicy) (frame : Witness)
+  | diagnostic (error : Atom) (frame : Witness)
+
+/-- The type-reading profile for a recursive evaluator. Application planning
+chooses work; casting only checks a reached value and returns its annotated
+occurrences. Neither service can run a body. -/
+structure CallPlanner (Context World : Type) where
+  select : Context → Policy → CallSite → World → List (CallOffer Frame) → World → Prop
+  castValue : Context → Policy → CastSite → World → List Result → World → Prop
+
 /-- A context identifies a mutable space. Its current contents come from the
-reached world. Only local host operations may change that world; neither
-bindings nor saved alternatives contain a private copy of it. -/
+reached world. Only local host operations may change its spaces; planning may
+advance run bookkeeping such as the private-name supply. Neither bindings
+nor saved alternatives contain a private copy of the world. -/
 structure WorldEnvironment (Context World : Type) where
   view : World → Context → Space
   services : WorldServices Context World
   dispatch : GroundedDispatch
   lookup : CastLookup
   arguments : ArgumentService := .historical
+
+/-- Planning is local to a reached call and does not write any context's
+space. Absence of a verdict is distinct from a completed empty offer list. -/
+def WorldEnvironment.Plans {Context World : Type} (environment : WorldEnvironment Context World)
+    (planner : CallPlanner Context World) (label : Context) (policy : Policy) (site : CallSite) (before : World)
+    (offers : List (CallOffer Frame)) (after : World) : Prop :=
+  planner.select label policy site before offers after ∧
+    ∀ context, environment.view after context = environment.view before context
+
+def WorldEnvironment.Casts {Context World : Type} (environment : WorldEnvironment Context World)
+    (planner : CallPlanner Context World) (label : Context) (policy : Policy) (site : CastSite) (before : World)
+    (reports : List Result) (after : World) : Prop :=
+  planner.castValue label policy site before reports after ∧
+    ∀ context, environment.view after context = environment.view before context
 
 /-- The existing read-only source profile is a world instance with no
 native operation and with space values as context labels. -/
@@ -9484,12 +9533,13 @@ variable {Context World : Type}
 mutual
 inductive AtomRel (environment : WorldEnvironment Context World) : Context → World →
     List Atom → List String → Entry.Value → Atom → Frame → List Result →
-      World → (policy : Policy := Policy.unmarked) → Prop where
-  | delivered {label world0 live scope value expected frame policy} :
+      World → (policy : Policy := Policy.unmarked) →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | delivered {label world0 live scope value expected frame policy planning} :
       Entry.Rel policy.reentry (frame.read policy value).status
         (frame.read policy value).erase expected .deliver →
       AtomRel environment label world0 live scope value expected frame
-        [(frame.read policy value,frame)] world0 (policy := policy)
+        [(frame.read policy value,frame)] world0 (policy := policy) (planning := planning)
   | cast {label world0 live scope value expected frame raw results policy} :
       Entry.Rel policy.reentry (frame.read policy value).status
         (frame.read policy value).erase expected .cast →
@@ -9501,6 +9551,12 @@ inductive AtomRel (environment : WorldEnvironment Context World) : Context → W
         (environment.lookup (invocationTypeScope scope live (frame.read policy value).erase expected frame.bindings) (environment.view world0 label))
         frame (frame.read policy value) expected) raw results →
       AtomRel environment label world0 live scope value expected frame results world0 (policy := policy)
+  | plannedCast {label world0 world1 live scope value expected frame results policy planner} :
+      Entry.Rel policy.reentry (frame.read policy value).status
+        (frame.read policy value).erase expected .cast →
+      environment.Casts planner label policy ⟨live, scope, frame.read policy value, expected, frame⟩ world0 results world1 →
+      AtomRel environment label world0 live scope value expected frame results world1
+        (policy := policy) (planning := some planner)
   | tuple {label world0 world1 world2 live scope value expected frame readiness operator arguments rows raw selected policy} :
       Entry.Rel policy.reentry (frame.read policy value).status
         (frame.read policy value).erase expected .interpret →
@@ -9547,374 +9603,426 @@ inductive AtomRel (environment : WorldEnvironment Context World) : Context → W
         ((diagnosticResults errors frame).map (readResult policy)) selected →
       AtomRel environment label world0 live scope value expected frame
         (selected.map (publishResult policy (frame.read policy value).erase)) world0 (policy := policy)
+  | planned {label world0 world1 world2 live scope value expected frame readiness operator arguments offers raw selected policy planner} :
+      Entry.Rel policy.reentry (frame.read policy value).status
+        (frame.read policy value).erase expected .interpret →
+      frame.read policy value = .expression readiness (operator :: arguments) →
+      environment.Plans planner label policy ⟨live, scope, operator, arguments, expected, frame⟩ world0 offers world1 →
+      CallOffersRel environment label policy ⟨live, scope, operator, arguments, expected, frame⟩ offers world1 raw world2 (planning := some planner) →
+      SuccessPriorityRel (fun result : Result => isErrorAtom result.1.erase)
+        (raw.map (readResult policy)) selected →
+      AtomRel environment label world0 live scope value expected frame
+        (selected.map (publishResult policy (frame.read policy value).erase)) world2 (policy := policy) (planning := some planner)
 
 inductive TupleRel (environment : WorldEnvironment Context World) : Context → World →
     List Atom → List String → List Entry.Value → Frame → List Result →
-      World → (policy : Policy := Policy.unmarked) → Prop where
-  | nil {label world0 live scope frame policy} :
+      World → (policy : Policy := Policy.unmarked) →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | nil {label world0 live scope frame policy planning} :
       TupleRel environment label world0 live scope [] frame
-        [(.expression .active [],frame)] world0 (policy := policy)
-  | singleton {label world0 world1 live scope value frame heads policy} :
-      AtomRel environment label world0 live scope value Atom.undefinedType frame heads world1 (policy := policy) →
+        [(.expression .active [],frame)] world0 (policy := policy) (planning := planning)
+  | singleton {label world0 world1 live scope value frame heads policy planning} :
+      AtomRel environment label world0 live scope value Atom.undefinedType frame heads world1 (policy := policy) (planning := planning) →
       TupleRel environment label world0 live scope [value] frame
-        (heads.map tupleSingleton) world1 (policy := policy)
-  | cons {label world0 world1 world2 live scope head second remaining frame heads results policy} :
+        (heads.map tupleSingleton) world1 (policy := policy) (planning := planning)
+  | cons {label world0 world1 world2 live scope head second remaining frame heads results policy planning} :
       AtomRel environment label world0
         (.expression ((second :: remaining).map Entry.Value.erase) :: live) scope
-        head Atom.undefinedType frame heads world1 (policy := policy) →
-      TupleBranchesRel environment label world1 live scope (second :: remaining) heads results world2 (policy := policy) →
-      TupleRel environment label world0 live scope (head :: second :: remaining) frame results world2 (policy := policy)
+        head Atom.undefinedType frame heads world1 (policy := policy) (planning := planning) →
+      TupleBranchesRel environment label world1 live scope (second :: remaining) heads results world2 (policy := policy) (planning := planning) →
+      TupleRel environment label world0 live scope (head :: second :: remaining) frame results world2 (policy := policy) (planning := planning)
 
 inductive TupleBranchesRel (environment : WorldEnvironment Context World) : Context → World →
     List Atom → List String → List Entry.Value → List Result → List Result →
-      World → (policy : Policy := Policy.unmarked) → Prop where
-  | nil {label world0 live scope tail policy} :
-      TupleBranchesRel environment label world0 live scope tail [] [] world0 (policy := policy)
-  | stopped {label world0 world1 live scope tail head heads rest policy} :
+      World → (policy : Policy := Policy.unmarked) →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | nil {label world0 live scope tail policy planning} :
+      TupleBranchesRel environment label world0 live scope tail [] [] world0 (policy := policy) (planning := planning)
+  | stopped {label world0 world1 live scope tail head heads rest policy planning} :
       IsEmptyOrErrorRel head.1.erase →
-      TupleBranchesRel environment label world0 live scope tail heads rest world1 (policy := policy) →
-      TupleBranchesRel environment label world0 live scope tail (head :: heads) (head :: rest) world1 (policy := policy)
-  | continuing {label world0 world1 world2 live scope tail head heads children rest policy} :
+      TupleBranchesRel environment label world0 live scope tail heads rest world1 (policy := policy) (planning := planning) →
+      TupleBranchesRel environment label world0 live scope tail (head :: heads) (head :: rest) world1 (policy := policy) (planning := planning)
+  | continuing {label world0 world1 world2 live scope tail head heads children rest policy planning} :
       ¬IsEmptyOrErrorRel head.1.erase →
-      TupleRel environment label world0 (head.1.erase :: live) scope tail head.2 children world1 (policy := policy) →
-      TupleBranchesRel environment label world1 live scope tail heads rest world2 (policy := policy) →
+      TupleRel environment label world0 (head.1.erase :: live) scope tail head.2 children world1 (policy := policy) (planning := planning) →
+      TupleBranchesRel environment label world1 live scope tail heads rest world2 (policy := policy) (planning := planning) →
       TupleBranchesRel environment label world0 live scope tail (head :: heads)
-        (children.map (tuplePrepend head.1) ++ rest) world2 (policy := policy)
+        (children.map (tuplePrepend head.1) ++ rest) world2 (policy := policy) (planning := planning)
 
 inductive ArgumentsRel (environment : WorldEnvironment Context World) : Context → World →
     List Atom → List String → List ArgumentRequest → Frame → List Result →
-      World → (policy : Policy := Policy.unmarked) → Prop where
-  | nil {label world0 live scope frame policy} :
+      World → (policy : Policy := Policy.unmarked) →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | nil {label world0 live scope frame policy planning} :
       ArgumentsRel environment label world0 live scope [] frame
-        [(Entry.Value.argumentPacket [],frame)] world0 (policy := policy)
-  | cons {label world0 world1 world2 live scope request requests frame heads results policy} :
+        [(Entry.Value.argumentPacket [],frame)] world0 (policy := policy) (planning := planning)
+  | cons {label world0 world1 world2 live scope request requests frame heads results policy planning} :
       AtomRel environment label world0 (argumentScope requests ++ live) scope
-        request.1 request.2 frame heads world1 (policy := policy) →
-      ArgumentBranchesRel environment label world1 live scope request.1 requests heads results world2 (policy := policy) →
-      ArgumentsRel environment label world0 live scope (request :: requests) frame results world2 (policy := policy)
+        request.1 request.2 frame heads world1 (policy := policy) (planning := planning) →
+      ArgumentBranchesRel environment label world1 live scope request.1 requests heads results world2 (policy := policy) (planning := planning) →
+      ArgumentsRel environment label world0 live scope (request :: requests) frame results world2 (policy := policy) (planning := planning)
 
 inductive ArgumentBranchesRel (environment : WorldEnvironment Context World) : Context → World →
     List Atom → List String → Entry.Value → List ArgumentRequest → List Result → List Result →
-      World → (policy : Policy := Policy.unmarked) → Prop where
-  | nil {label world0 live scope original requests policy} :
-      ArgumentBranchesRel environment label world0 live scope original requests [] [] world0 (policy := policy)
-  | stopped {label world0 world1 live scope original requests head heads rest policy} :
+      World → (policy : Policy := Policy.unmarked) →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | nil {label world0 live scope original requests policy planning} :
+      ArgumentBranchesRel environment label world0 live scope original requests [] [] world0 (policy := policy) (planning := planning)
+  | stopped {label world0 world1 live scope original requests head heads rest policy planning} :
       ArgumentStopped original head →
-      ArgumentBranchesRel environment label world0 live scope original requests heads rest world1 (policy := policy) →
+      ArgumentBranchesRel environment label world0 live scope original requests heads rest world1 (policy := policy) (planning := planning) →
       ArgumentBranchesRel environment label world0 live scope original requests (head :: heads)
-        (head :: rest) world1 (policy := policy)
-  | continuing {label world0 world1 world2 live scope original requests head heads children rest policy} :
+        (head :: rest) world1 (policy := policy) (planning := planning)
+  | continuing {label world0 world1 world2 live scope original requests head heads children rest policy planning} :
       ¬ArgumentStopped original head →
-      ArgumentsRel environment label world0 (head.1.erase :: live) scope requests head.2 children world1 (policy := policy) →
-      ArgumentBranchesRel environment label world1 live scope original requests heads rest world2 (policy := policy) →
+      ArgumentsRel environment label world0 (head.1.erase :: live) scope requests head.2 children world1 (policy := policy) (planning := planning) →
+      ArgumentBranchesRel environment label world1 live scope original requests heads rest world2 (policy := policy) (planning := planning) →
       ArgumentBranchesRel environment label world0 live scope original requests (head :: heads)
-        (children.map (argumentPrepend head.1) ++ rest) world2 (policy := policy)
+        (children.map (argumentPrepend head.1) ++ rest) world2 (policy := policy) (planning := planning)
 
 inductive FunctionRel (environment : WorldEnvironment Context World) : Context → World →
     List Atom → List String → Atom → SelectedTypePolicy → Entry.Value → List Entry.Value →
-      Frame → List Result → World → (policy : Policy := Policy.unmarked) → Prop where
-  | evaluated {label world0 world1 world2 live scope expected signature operator arguments frame heads results policy} :
+      Frame → List Result → World → (policy : Policy := Policy.unmarked) →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | evaluated {label world0 world1 world2 live scope expected signature operator arguments frame heads results policy planning} :
       arguments.length = signature.argumentTypes.length →
       AtomRel environment label world0 (signature.functionType :: arguments.map Entry.Value.erase ++ live)
         (scope ++ expectedApplicationScope (.expression ((operator :: arguments).map Entry.Value.erase)) expected)
-        operator signature.functionType frame heads world1 (policy := policy) →
+        operator signature.functionType frame heads world1 (policy := policy) (planning := planning) →
       FunctionBranchesRel environment label world1 live scope
-        (arguments.zip signature.argumentTypes) heads results world2 (policy := policy) →
-      FunctionRel environment label world0 live scope expected signature operator arguments frame results world2 (policy := policy)
+        (arguments.zip signature.argumentTypes) heads results world2 (policy := policy) (planning := planning) →
+      FunctionRel environment label world0 live scope expected signature operator arguments frame results world2 (policy := policy) (planning := planning)
 
 inductive FunctionBranchesRel (environment : WorldEnvironment Context World) : Context → World →
     List Atom → List String → List ArgumentRequest → List Result → List Result →
-      World → (policy : Policy := Policy.unmarked) → Prop where
-  | nil {label world0 live scope requests policy} :
-      FunctionBranchesRel environment label world0 live scope requests [] [] world0 (policy := policy)
-  | stopped {label world0 world1 live scope requests head heads rest policy} :
+      World → (policy : Policy := Policy.unmarked) →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | nil {label world0 live scope requests policy planning} :
+      FunctionBranchesRel environment label world0 live scope requests [] [] world0 (policy := policy) (planning := planning)
+  | stopped {label world0 world1 live scope requests head heads rest policy planning} :
       IsEmptyOrErrorRel head.1.erase →
-      FunctionBranchesRel environment label world0 live scope requests heads rest world1 (policy := policy) →
-      FunctionBranchesRel environment label world0 live scope requests (head :: heads) (head :: rest) world1 (policy := policy)
-  | continuing {label world0 world1 world2 live scope requests head heads children rest policy} :
+      FunctionBranchesRel environment label world0 live scope requests heads rest world1 (policy := policy) (planning := planning) →
+      FunctionBranchesRel environment label world0 live scope requests (head :: heads) (head :: rest) world1 (policy := policy) (planning := planning)
+  | continuing {label world0 world1 world2 live scope requests head heads children rest policy planning} :
       ¬IsEmptyOrErrorRel head.1.erase →
-      ArgumentsRel environment label world0 (head.1.erase :: live) scope requests head.2 children world1 (policy := policy) →
-      FunctionBranchesRel environment label world1 live scope requests heads rest world2 (policy := policy) →
+      ArgumentsRel environment label world0 (head.1.erase :: live) scope requests head.2 children world1 (policy := policy) (planning := planning) →
+      FunctionBranchesRel environment label world1 live scope requests heads rest world2 (policy := policy) (planning := planning) →
       FunctionBranchesRel environment label world0 live scope requests (head :: heads)
-        (children.map (functionAssemble head.1) ++ rest) world2 (policy := policy)
+        (children.map (functionAssemble head.1) ++ rest) world2 (policy := policy) (planning := planning)
 
 inductive InvocationsRel (environment : WorldEnvironment Context World) : Context → World →
     List Atom → List String → Atom → SelectedTypePolicy → Entry.Value → List Entry.Value →
-      List Frame → List Result → World → (policy : Policy := Policy.unmarked) → Prop where
-  | nil {label world0 live scope expected signature operator arguments policy} :
-      InvocationsRel environment label world0 live scope expected signature operator arguments [] [] world0 (policy := policy)
-  | cons {label world0 world1 world2 world3 live scope expected signature operator arguments frame frames interpreted called rest policy} :
+      List Frame → List Result → World → (policy : Policy := Policy.unmarked) →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | nil {label world0 live scope expected signature operator arguments policy planning} :
+      InvocationsRel environment label world0 live scope expected signature operator arguments [] [] world0 (policy := policy) (planning := planning)
+  | cons {label world0 world1 world2 world3 live scope expected signature operator arguments frame frames interpreted called rest policy planning} :
       FunctionRel environment label world0 (invocationReturnType signature :: live) scope expected signature operator
-        arguments frame interpreted world1 (policy := policy) →
-      CallsRel environment label world1 live scope (invocationReturnType signature) interpreted called world2 (policy := policy) →
-      InvocationsRel environment label world2 live scope expected signature operator arguments frames rest world3 (policy := policy) →
+        arguments frame interpreted world1 (policy := policy) (planning := planning) →
+      CallsRel environment label world1 live scope (invocationReturnType signature) interpreted called world2 (policy := policy) (planning := planning) →
+      InvocationsRel environment label world2 live scope expected signature operator arguments frames rest world3 (policy := policy) (planning := planning) →
       InvocationsRel environment label world0 live scope expected signature operator arguments (frame :: frames)
-        (called ++ rest) world3 (policy := policy)
+        (called ++ rest) world3 (policy := policy) (planning := planning)
 
 inductive CallsRel (environment : WorldEnvironment Context World) : Context → World →
     List Atom → List String → Atom → List Result → List Result →
-      World → (policy : Policy := Policy.unmarked) → Prop where
-  | nil {label world0 live scope expected policy} :
-      CallsRel environment label world0 live scope expected [] [] world0 (policy := policy)
-  | cons {label world0 world1 world2 live scope expected head heads children rest policy} :
-      CallRel environment label world0 live scope head.1 expected head.2 children world1 (policy := policy) →
-      CallsRel environment label world1 live scope expected heads rest world2 (policy := policy) →
-      CallsRel environment label world0 live scope expected (head :: heads) (children ++ rest) world2 (policy := policy)
+      World → (policy : Policy := Policy.unmarked) →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | nil {label world0 live scope expected policy planning} :
+      CallsRel environment label world0 live scope expected [] [] world0 (policy := policy) (planning := planning)
+  | cons {label world0 world1 world2 live scope expected head heads children rest policy planning} :
+      CallRel environment label world0 live scope head.1 expected head.2 children world1 (policy := policy) (planning := planning) →
+      CallsRel environment label world1 live scope expected heads rest world2 (policy := policy) (planning := planning) →
+      CallsRel environment label world0 live scope expected (head :: heads) (children ++ rest) world2 (policy := policy) (planning := planning)
 
 inductive CallRel (environment : WorldEnvironment Context World) : Context → World →
     List Atom → List String → Entry.Value → Atom → Frame → List Result →
-      World → (policy : Policy := Policy.unmarked) → Prop where
-  | error {label world0 live scope value expected frame policy} :
+      World → (policy : Policy := Policy.unmarked) →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | error {label world0 live scope value expected frame policy planning} :
       IsErrorRel value.erase →
-      CallRel environment label world0 live scope value expected frame [(value,frame)] world0 (policy := policy)
-  | embedded {label world0 world1 world2 live scope value expected frame raw results policy} :
+      CallRel environment label world0 live scope value expected frame [(value,frame)] world0 (policy := policy) (planning := planning)
+  | embedded {label world0 world1 world2 live scope value expected frame raw results policy planning} :
       ¬IsErrorRel value.erase →
       ¬Minimal.HostCall environment.dispatch value.erase →
       Minimal.embeddedInstruction value.erase = true →
-      InvocationRel environment label world0 (expected :: live) scope none value frame raw world1 (policy := policy) →
-      BoundaryBatchRel environment label world1 live scope none (.returned value expected) raw results world2 (policy := policy) →
-      CallRel environment label world0 live scope value expected frame results world2 (policy := policy)
-  | absent {label world0 live scope value expected frame policy} :
+      InvocationRel environment label world0 (expected :: live) scope none value frame raw world1 (policy := policy) (planning := planning) →
+      BoundaryBatchRel environment label world1 live scope none (.returned value expected) raw results world2 (policy := policy) (planning := planning) →
+      CallRel environment label world0 live scope value expected frame results world2 (policy := policy) (planning := planning)
+  | absent {label world0 live scope value expected frame policy planning} :
       ¬IsErrorRel value.erase →
       NonGroundedCallRel environment.dispatch value.erase →
       EquationFrontierRel (environment.view world0 label) (expected :: live) value.erase frame.bindings [] →
-      CallRel environment label world0 live scope value expected frame [(value,frame)] world0 (policy := policy)
-  | equations {label world0 world1 live scope value expected frame works results policy} :
+      CallRel environment label world0 live scope value expected frame [(value,frame)] world0 (policy := policy) (planning := planning)
+  | equations {label world0 world1 live scope value expected frame works results policy planning} :
       ¬IsErrorRel value.erase →
       NonGroundedCallRel environment.dispatch value.erase →
       EquationFrontierRel (environment.view world0 label) (expected :: live) value.erase frame.bindings works →
       works ≠ [] →
-      EquationBodiesRel environment label world0 live scope value expected frame works results world1 (policy := policy) →
-      CallRel environment label world0 live scope value expected frame results world1 (policy := policy)
-  | groundedDone {label world0 world1 live scope value expected frame operator arguments outcome results policy} :
+      EquationBodiesRel environment label world0 live scope value expected frame works results world1 (policy := policy) (planning := planning) →
+      CallRel environment label world0 live scope value expected frame results world1 (policy := policy) (planning := planning)
+  | groundedDone {label world0 world1 live scope value expected frame operator arguments outcome results policy planning} :
       value.erase = .expression (operator :: arguments) → environment.dispatch.executable operator →
       ¬IsErrorRel value.erase →
       environment.services.groundedAt label world0 live scope frame value outcome world1 →
       NativeOutcomeRel policy environment.dispatch operator arguments value (some expected) frame outcome (.done results) →
-      CallRel environment label world0 live scope value expected frame results world1 (policy := policy)
-  | groundedResume {label world0 world1 world2 live scope value expected frame operator arguments outcome rows results policy} :
+      CallRel environment label world0 live scope value expected frame results world1 (policy := policy) (planning := planning)
+  | groundedResume {label world0 world1 world2 live scope value expected frame operator arguments outcome rows results policy planning} :
       value.erase = .expression (operator :: arguments) → environment.dispatch.executable operator →
       ¬IsErrorRel value.erase →
       environment.services.groundedAt label world0 live scope frame value outcome world1 →
       NativeOutcomeRel policy environment.dispatch operator arguments value (some expected) frame outcome (.resume rows) →
       BoundaryBatchRel environment label world1 live scope none
-        (.native value (some expected) (environment.dispatch.valueProvenance operator arguments)) rows results world2 (policy := policy) →
-      CallRel environment label world0 live scope value expected frame results world2 (policy := policy)
+        (.native value (some expected) (environment.dispatch.valueProvenance operator arguments)) rows results world2 (policy := policy) (planning := planning) →
+      CallRel environment label world0 live scope value expected frame results world2 (policy := policy) (planning := planning)
 
 inductive EquationBodiesRel (environment : WorldEnvironment Context World) : Context → World →
     List Atom → List String → Entry.Value → Atom → Frame →
-      List EquationWork → List Result → World → (policy : Policy := Policy.unmarked) → Prop where
-  | nil {label world0 live scope original expected frame policy} :
-      EquationBodiesRel environment label world0 live scope original expected frame [] [] world0 (policy := policy)
-  | cons {label world0 world1 world2 world3 live scope original expected frame work works output children rest policy produced} :
+      List EquationWork → List Result → World → (policy : Policy := Policy.unmarked) →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | nil {label world0 live scope original expected frame policy planning} :
+      EquationBodiesRel environment label world0 live scope original expected frame [] [] world0 (policy := policy) (planning := planning)
+  | cons {label world0 world1 world2 world3 live scope original expected frame work works output children rest policy produced planning} :
       output.bindings = work.bindings →
       Entry.Value.UnifyRel policy.rebuilding frame.environment original (Entry.Value.ofAtom work.pattern)
         output.environment →
       BoundaryRel environment label world0 (expected :: live) scope (some original.erase) .producer
-        (output.read policy (Entry.Value.ofAtom work.body)) output produced world1 (policy := policy) →
-      BoundaryBatchRel environment label world1 live scope none (.returned original expected) produced children world2 (policy := policy) →
-      EquationBodiesRel environment label world2 live scope original expected frame works rest world3 (policy := policy) →
+        (output.read policy (Entry.Value.ofAtom work.body)) output produced world1 (policy := policy) (planning := planning) →
+      BoundaryBatchRel environment label world1 live scope none (.returned original expected) produced children world2 (policy := policy) (planning := planning) →
+      EquationBodiesRel environment label world2 live scope original expected frame works rest world3 (policy := policy) (planning := planning) →
       EquationBodiesRel environment label world0 live scope original expected frame (work :: works)
-        (children ++ rest) world3 (policy := policy)
+        (children ++ rest) world3 (policy := policy) (planning := planning)
 
 inductive ReturnRel (environment : WorldEnvironment Context World) : Context → World →
     List Atom → List String → Entry.Value → Atom → Entry.Value → Frame →
-      List Result → World → (policy : Policy := Policy.unmarked) → Prop where
-  | notReducible {label world0 live scope original expected value frame policy} :
+      List Result → World → (policy : Policy := Policy.unmarked) →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | notReducible {label world0 live scope original expected value frame policy planning} :
       value.erase = Atom.notReducible →
-      ReturnRel environment label world0 live scope original expected value frame [(original,frame)] world0 (policy := policy)
-  | stopped {label world0 live scope original expected value frame policy} :
+      ReturnRel environment label world0 live scope original expected value frame [(original,frame)] world0 (policy := policy) (planning := planning)
+  | stopped {label world0 live scope original expected value frame policy planning} :
       IsEmptyOrErrorRel value.erase →
-      ReturnRel environment label world0 live scope original expected value frame [(value,frame)] world0 (policy := policy)
-  | evaluate {label world0 world1 live scope original expected value frame results policy} :
+      ReturnRel environment label world0 live scope original expected value frame [(value,frame)] world0 (policy := policy) (planning := planning)
+  | evaluate {label world0 world1 live scope original expected value frame results policy planning} :
       value.erase ≠ Atom.notReducible →
       ¬IsEmptyOrErrorRel value.erase →
-      AtomRel environment label world0 live scope value expected frame results world1 (policy := policy) →
-      ReturnRel environment label world0 live scope original expected value frame results world1 (policy := policy)
+      AtomRel environment label world0 live scope value expected frame results world1 (policy := policy) (planning := planning) →
+      ReturnRel environment label world0 live scope original expected value frame results world1 (policy := policy) (planning := planning)
 
 inductive MinimalRel (environment : WorldEnvironment Context World) : Context → World → List Atom → List String → Option Atom →
-    Entry.Value → Frame → List Result → World → (policy : Policy := Policy.unmarked) → Prop where
-  | data {label world0 live scope caller value frame policy} :
+    Entry.Value → Frame → List Result → World → (policy : Policy := Policy.unmarked) →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | data {label world0 live scope caller value frame policy planning} :
       Minimal.embeddedInstruction value.erase = false →
-      MinimalRel environment label world0 live scope caller value frame [(value,frame)] world0 (policy := policy)
-  | eval {label world0 world1 live scope caller readiness operand frame results policy} :
-      InvocationRel environment label world0 live scope caller (frame.read policy operand) frame results world1 (policy := policy) →
-      MinimalRel environment label world0 live scope caller (.expression readiness [.symbol "eval",operand]) frame results world1 (policy := policy)
-  | chain {label world0 world1 world2 live scope caller readiness operand name template frame selected results policy} :
+      MinimalRel environment label world0 live scope caller value frame [(value,frame)] world0 (policy := policy) (planning := planning)
+  | eval {label world0 world1 live scope caller readiness operand frame results policy planning} :
+      InvocationRel environment label world0 live scope caller (frame.read policy operand) frame results world1 (policy := policy) (planning := planning) →
+      MinimalRel environment label world0 live scope caller (.expression readiness [.symbol "eval",operand]) frame results world1 (policy := policy) (planning := planning)
+  | chain {label world0 world1 world2 live scope caller readiness operand name template frame selected results policy planning} :
       MinimalRel environment label world0
         ((.expression [.symbol "chain",operand.erase,.var name,template.erase]) :: live) scope
-        (some (.expression [.symbol "chain",operand.erase,.var name,template.erase])) operand frame selected world1 (policy := policy) →
-      BoundaryBatchRel environment label world1 live scope caller (.chain name template) selected results world2 (policy := policy) →
+        (some (.expression [.symbol "chain",operand.erase,.var name,template.erase])) operand frame selected world1 (policy := policy) (planning := planning) →
+      BoundaryBatchRel environment label world1 live scope caller (.chain name template) selected results world2 (policy := policy) (planning := planning) →
       MinimalRel environment label world0 live scope caller
-        (.expression readiness [.symbol "chain",operand,.var name,template]) frame results world2 (policy := policy)
-  | unifyYes {label world0 live scope caller readiness target pattern yes no frame output policy} :
+        (.expression readiness [.symbol "chain",operand,.var name,template]) frame results world2 (policy := policy) (planning := planning)
+  | unifyYes {label world0 live scope caller readiness target pattern yes no frame output policy planning} :
       UnifyCandidateRel target.erase pattern.erase frame.bindings output.bindings →
       Entry.Value.UnifyRel policy.rebuilding frame.environment target pattern output.environment →
       MinimalRel environment label world0 live scope caller
         (.expression readiness [.symbol "unify",target,pattern,yes,no]) frame
-        [(output.read policy yes,output)] world0 (policy := policy)
-  | unifyNo {label world0 live scope caller readiness target pattern yes no frame policy} :
+        [(output.read policy yes,output)] world0 (policy := policy) (planning := planning)
+  | unifyNo {label world0 live scope caller readiness target pattern yes no frame policy planning} :
       UnifyNoMatchRel target.erase pattern.erase frame.bindings →
       MinimalRel environment label world0 live scope caller
-        (.expression readiness [.symbol "unify",target,pattern,yes,no]) frame [(no,frame)] world0 (policy := policy)
-  | unifyBadArity {label world0 live scope caller readiness tail frame policy} :
+        (.expression readiness [.symbol "unify",target,pattern,yes,no]) frame [(no,frame)] world0 (policy := policy) (planning := planning)
+  | unifyBadArity {label world0 live scope caller readiness tail frame policy planning} :
       tail.length ≠ 4 →
       MinimalRel environment label world0 live scope caller (.expression readiness (.symbol "unify" :: tail)) frame
         [(Entry.Value.ofAtom (mkErrorMessage (.expression (.symbol "unify" :: tail.map Entry.Value.erase))
-          (environment.dispatch.unifyBadArityMessage (.expression (.symbol "unify" :: tail.map Entry.Value.erase)))),frame)] world0 (policy := policy)
-  | consAtom {label world0 live scope caller readiness tailReadiness head tail frame policy} :
+          (environment.dispatch.unifyBadArityMessage (.expression (.symbol "unify" :: tail.map Entry.Value.erase)))),frame)] world0 (policy := policy) (planning := planning)
+  | consAtom {label world0 live scope caller readiness tailReadiness head tail frame policy planning} :
       MinimalRel environment label world0 live scope caller
         (.expression readiness [.symbol "cons-atom",head,.expression tailReadiness tail]) frame
-        [(.expression .active (head :: tail),frame)] world0 (policy := policy)
-  | deconsAtom {label world0 live scope caller readiness valueReadiness head tail frame policy} :
+        [(.expression .active (head :: tail),frame)] world0 (policy := policy) (planning := planning)
+  | deconsAtom {label world0 live scope caller readiness valueReadiness head tail frame policy planning} :
       MinimalRel environment label world0 live scope caller
         (.expression readiness [.symbol "decons-atom",.expression valueReadiness (head :: tail)]) frame
-        [(.expression .active [head,.expression .active tail],frame)] world0 (policy := policy)
-  | function {label world0 world1 world2 live scope caller readiness body bodyReadiness children frame raw results policy} :
+        [(.expression .active [head,.expression .active tail],frame)] world0 (policy := policy) (planning := planning)
+  | function {label world0 world1 world2 live scope caller readiness body bodyReadiness children frame raw results policy planning} :
       body = .expression bodyReadiness children →
       BodyRel environment label world0 ((.expression [.symbol "function",body.erase]) :: live) scope
-        (some (.expression [.symbol "function",body.erase])) body frame raw world1 (policy := policy) →
-      BoundaryBatchRel environment label world1 live scope caller .functionDone raw results world2 (policy := policy) →
-      MinimalRel environment label world0 live scope caller (.expression readiness [.symbol "function",body]) frame results world2 (policy := policy)
-  | evalc {label childLabel world0 world1 live scope caller readiness operand frame results policy} :
+        (some (.expression [.symbol "function",body.erase])) body frame raw world1 (policy := policy) (planning := planning) →
+      BoundaryBatchRel environment label world1 live scope caller .functionDone raw results world2 (policy := policy) (planning := planning) →
+      MinimalRel environment label world0 live scope caller (.expression readiness [.symbol "function",body]) frame results world2 (policy := policy) (planning := planning)
+  | evalc {label childLabel world0 world1 live scope caller readiness operand frame results policy planning} :
       InvocationRel environment childLabel world0 live scope caller
-        (frame.read policy operand) frame results world1 (policy := policy) →
+        (frame.read policy operand) frame results world1 (policy := policy) (planning := planning) →
       MinimalRel environment label world0 live scope caller
         (.expression readiness [.symbol "evalc",operand,.grounded (environment.services.contextPayload childLabel)])
-        frame results world1 (policy := policy)
-  | metta {label childLabel world0 world1 live scope caller readiness operand expected frame results policy} :
-      AtomRel environment childLabel world0 live scope operand expected.erase frame results world1 (policy := policy) →
+        frame results world1 (policy := policy) (planning := planning)
+  | metta {label childLabel world0 world1 live scope caller readiness operand expected frame results policy planning} :
+      AtomRel environment childLabel world0 live scope operand expected.erase frame results world1 (policy := policy) (planning := planning) →
       MinimalRel environment label world0 live scope caller
         (.expression readiness [.symbol "metta",operand,expected,.grounded (environment.services.contextPayload childLabel)])
-        frame results world1 (policy := policy)
-  | contextSpace {label world0 live scope caller readiness frame policy} :
+        frame results world1 (policy := policy) (planning := planning)
+  | contextSpace {label world0 live scope caller readiness frame policy planning} :
       MinimalRel environment label world0 live scope caller (.expression readiness [.symbol "context-space"])
-        frame [(.grounded (environment.services.contextPayload label),frame)] world0 (policy := policy)
-  | native {label world0 world1 live scope caller readiness name function arguments frame results policy} :
+        frame [(.grounded (environment.services.contextPayload label),frame)] world0 (policy := policy) (planning := planning)
+  | native {label world0 world1 live scope caller readiness name function arguments frame results policy planning} :
       environment.services.nativeCall label world0 name.erase function.erase arguments.erase frame results world1 →
       MinimalRel environment label world0 live scope caller
-        (.expression readiness [.symbol "call-native",name,function,arguments]) frame results world1 (policy := policy)
-  | collapseBind {label world0 world1 world2 live scope caller readiness operand frame children packed snapshots policy} :
+        (.expression readiness [.symbol "call-native",name,function,arguments]) frame results world1 (policy := policy) (planning := planning)
+  | collapseBind {label world0 world1 world2 live scope caller readiness operand frame children packed snapshots policy planning} :
       environment.services.snapshots = some snapshots →
-      MinimalRel environment label world0 live scope caller operand frame children world1 (policy := policy) →
+      MinimalRel environment label world0 live scope caller operand frame children world1 (policy := policy) (planning := planning) →
       CaptureRowsRel snapshots label world1 children [] packed world2 →
       MinimalRel environment label world0 live scope caller (.expression readiness [.symbol "collapse-bind",operand])
-        frame [(packed,frame)] world2 (policy := policy)
-  | superposeBind {label world0 live scope caller readiness tupleReadiness pairs frame results snapshots policy} :
+        frame [(packed,frame)] world2 (policy := policy) (planning := planning)
+  | superposeBind {label world0 live scope caller readiness tupleReadiness pairs frame results snapshots policy planning} :
       environment.services.snapshots = some snapshots →
       RestoreRowsRel snapshots label world0 policy frame pairs [] results →
       MinimalRel environment label world0 live scope caller
-        (.expression readiness [.symbol "superpose-bind",.expression tupleReadiness pairs]) frame results world0 (policy := policy)
+        (.expression readiness [.symbol "superpose-bind",.expression tupleReadiness pairs]) frame results world0 (policy := policy) (planning := planning)
 
 inductive BodyRel (environment : WorldEnvironment Context World) : Context → World → List Atom → List String → Option Atom →
-    Entry.Value → Frame → List Result → World → (policy : Policy := Policy.unmarked) → Prop where
-  | run {label world0 world1 world2 live scope caller value frame raw results policy} :
-      MinimalRel environment label world0 live scope caller value frame raw world1 (policy := policy) →
-      BoundaryBatchRel environment label world1 live scope caller .body raw results world2 (policy := policy) →
-      BodyRel environment label world0 live scope caller value frame results world2 (policy := policy)
+    Entry.Value → Frame → List Result → World → (policy : Policy := Policy.unmarked) →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | run {label world0 world1 world2 live scope caller value frame raw results policy planning} :
+      MinimalRel environment label world0 live scope caller value frame raw world1 (policy := policy) (planning := planning) →
+      BoundaryBatchRel environment label world1 live scope caller .body raw results world2 (policy := policy) (planning := planning) →
+      BodyRel environment label world0 live scope caller value frame results world2 (policy := policy) (planning := planning)
 
 inductive InvocationRel (environment : WorldEnvironment Context World) : Context → World → List Atom → List String → Option Atom →
-    Entry.Value → Frame → List Result → World → (policy : Policy := Policy.unmarked) → Prop where
-  | embedded {label world0 world1 live scope caller value frame results policy} :
+    Entry.Value → Frame → List Result → World → (policy : Policy := Policy.unmarked) →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | embedded {label world0 world1 live scope caller value frame results policy planning} :
       ¬Minimal.HostCall environment.dispatch value.erase →
       Minimal.embeddedInstruction value.erase = true →
-      MinimalRel environment label world0 live scope caller value frame results world1 (policy := policy) →
-      InvocationRel environment label world0 live scope caller value frame results world1 (policy := policy)
-  | absent {label world0 live scope caller value frame policy} :
+      MinimalRel environment label world0 live scope caller value frame results world1 (policy := policy) (planning := planning) →
+      InvocationRel environment label world0 live scope caller value frame results world1 (policy := policy) (planning := planning)
+  | absent {label world0 live scope caller value frame policy planning} :
       NonGroundedCallRel environment.dispatch value.erase →
       EquationFrontierRel (environment.view world0 label) live value.erase frame.bindings [] →
-      InvocationRel environment label world0 live scope caller value frame [(.symbol "NotReducible",frame)] world0 (policy := policy)
-  | equations {label world0 world1 live scope caller value frame works results policy} :
+      InvocationRel environment label world0 live scope caller value frame [(.symbol "NotReducible",frame)] world0 (policy := policy) (planning := planning)
+  | equations {label world0 world1 live scope caller value frame works results policy planning} :
       NonGroundedCallRel environment.dispatch value.erase →
       EquationFrontierRel (environment.view world0 label) live value.erase frame.bindings works →
       works ≠ [] →
-      InvocationEquationsRel environment label world0 live scope value frame works results world1 (policy := policy) →
-      InvocationRel environment label world0 live scope caller value frame results world1 (policy := policy)
-  | groundedDone {label world0 world1 live scope caller value frame operator arguments outcome results policy} :
+      InvocationEquationsRel environment label world0 live scope value frame works results world1 (policy := policy) (planning := planning) →
+      InvocationRel environment label world0 live scope caller value frame results world1 (policy := policy) (planning := planning)
+  | groundedDone {label world0 world1 live scope caller value frame operator arguments outcome results policy planning} :
       value.erase = .expression (operator :: arguments) → environment.dispatch.executable operator →
       environment.services.groundedAt label world0 live scope frame value outcome world1 →
       NativeOutcomeRel policy environment.dispatch operator arguments value none frame outcome (.done results) →
-      InvocationRel environment label world0 live scope caller value frame results world1 (policy := policy)
-  | groundedResume {label world0 world1 world2 live scope caller value frame operator arguments outcome rows results policy} :
+      InvocationRel environment label world0 live scope caller value frame results world1 (policy := policy) (planning := planning)
+  | groundedResume {label world0 world1 world2 live scope caller value frame operator arguments outcome rows results policy planning} :
       value.erase = .expression (operator :: arguments) → environment.dispatch.executable operator →
       environment.services.groundedAt label world0 live scope frame value outcome world1 →
       NativeOutcomeRel policy environment.dispatch operator arguments value none frame outcome (.resume rows) →
       BoundaryBatchRel environment label world1 live scope caller
-        (.native value none (environment.dispatch.valueProvenance operator arguments)) rows results world2 (policy := policy) →
-      InvocationRel environment label world0 live scope caller value frame results world2 (policy := policy)
+        (.native value none (environment.dispatch.valueProvenance operator arguments)) rows results world2 (policy := policy) (planning := planning) →
+      InvocationRel environment label world0 live scope caller value frame results world2 (policy := policy) (planning := planning)
 
 inductive InvocationEquationsRel (environment : WorldEnvironment Context World) : Context → World → List Atom → List String →
-    Entry.Value → Frame → List EquationWork → List Result → World → (policy : Policy := Policy.unmarked) → Prop where
-  | nil {label world0 live scope original frame policy} :
-      InvocationEquationsRel environment label world0 live scope original frame [] [] world0 (policy := policy)
-  | cons {label world0 world1 world2 live scope original frame work works output children rest policy} :
+    Entry.Value → Frame → List EquationWork → List Result → World → (policy : Policy := Policy.unmarked) →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | nil {label world0 live scope original frame policy planning} :
+      InvocationEquationsRel environment label world0 live scope original frame [] [] world0 (policy := policy) (planning := planning)
+  | cons {label world0 world1 world2 live scope original frame work works output children rest policy planning} :
       output.bindings = work.bindings →
       Entry.Value.UnifyRel policy.rebuilding frame.environment original (Entry.Value.ofAtom work.pattern) output.environment →
       BoundaryRel environment label world0 live scope (some original.erase) .producer
-        (output.read policy (Entry.Value.ofAtom work.body)) output children world1 (policy := policy) →
-      InvocationEquationsRel environment label world1 live scope original frame works rest world2 (policy := policy) →
-      InvocationEquationsRel environment label world0 live scope original frame (work :: works) (children ++ rest) world2 (policy := policy)
+        (output.read policy (Entry.Value.ofAtom work.body)) output children world1 (policy := policy) (planning := planning) →
+      InvocationEquationsRel environment label world1 live scope original frame works rest world2 (policy := policy) (planning := planning) →
+      InvocationEquationsRel environment label world0 live scope original frame (work :: works) (children ++ rest) world2 (policy := policy) (planning := planning)
 
 inductive BoundaryRel (environment : WorldEnvironment Context World) : Context → World → List Atom → List String → Option Atom →
-    Boundary → Entry.Value → Frame → List Result → World → (policy : Policy := Policy.unmarked) → Prop where
-  | chain {label world0 world1 live scope caller name template value frame results policy} :
+    Boundary → Entry.Value → Frame → List Result → World → (policy : Policy := Policy.unmarked) →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | chain {label world0 world1 live scope caller name template value frame results policy planning} :
       MinimalRel environment label world0 live scope caller
-        (substituteBinder policy name (frame.read policy value) template) frame results world1 (policy := policy) →
-      BoundaryRel environment label world0 live scope caller (.chain name template) value frame results world1 (policy := policy)
-  | bodyTerminal {label world0 live scope caller value frame policy} :
+        (substituteBinder policy name (frame.read policy value) template) frame results world1 (policy := policy) (planning := planning) →
+      BoundaryRel environment label world0 live scope caller (.chain name template) value frame results world1 (policy := policy) (planning := planning)
+  | bodyTerminal {label world0 live scope caller value frame policy planning} :
       Minimal.embeddedInstruction (frame.read policy value).erase = false →
-      BoundaryRel environment label world0 live scope caller .body value frame [(frame.read policy value,frame)] world0 (policy := policy)
-  | bodyResume {label world0 world1 live scope caller value frame results policy} :
+      BoundaryRel environment label world0 live scope caller .body value frame [(frame.read policy value,frame)] world0 (policy := policy) (planning := planning)
+  | bodyResume {label world0 world1 live scope caller value frame results policy planning} :
       Minimal.embeddedInstruction (frame.read policy value).erase = true →
-      BodyRel environment label world0 live scope caller (frame.read policy value) frame results world1 (policy := policy) →
-      BoundaryRel environment label world0 live scope caller .body value frame results world1 (policy := policy)
-  | functionReturn {label world0 live scope caller readiness returned frame policy} :
+      BodyRel environment label world0 live scope caller (frame.read policy value) frame results world1 (policy := policy) (planning := planning) →
+      BoundaryRel environment label world0 live scope caller .body value frame results world1 (policy := policy) (planning := planning)
+  | functionReturn {label world0 live scope caller readiness returned frame policy planning} :
       BoundaryRel environment label world0 live scope caller .functionDone
-        (.expression readiness [.symbol "return",returned]) frame [(returned,frame)] world0 (policy := policy)
-  | functionNoReturn {label world0 live scope caller value frame policy} :
+        (.expression readiness [.symbol "return",returned]) frame [(returned,frame)] world0 (policy := policy) (planning := planning)
+  | functionNoReturn {label world0 live scope caller value frame policy planning} :
       (∀ returned, value.erase ≠ .expression [.symbol "return",returned]) →
       BoundaryRel environment label world0 live scope caller .functionDone value frame
-        [(Entry.Value.ofAtom (Minimal.functionTerminalResult caller value.erase),frame)] world0 (policy := policy)
-  | producerRaw {label world0 live scope caller value frame policy} :
+        [(Entry.Value.ofAtom (Minimal.functionTerminalResult caller value.erase),frame)] world0 (policy := policy) (planning := planning)
+  | producerRaw {label world0 live scope caller value frame policy planning} :
       ¬FunctionPending policy value →
-      BoundaryRel environment label world0 live scope caller .producer value frame [(value,frame)] world0 (policy := policy)
-  | producerFunction {label world0 world1 live scope caller value frame results policy} :
+      BoundaryRel environment label world0 live scope caller .producer value frame [(value,frame)] world0 (policy := policy) (planning := planning)
+  | producerFunction {label world0 world1 live scope caller value frame results policy planning} :
       FunctionPending policy value →
-      MinimalRel environment label world0 live scope caller value frame results world1 (policy := policy) →
-      BoundaryRel environment label world0 live scope caller .producer value frame results world1 (policy := policy)
-  | returned {label world0 world1 live scope caller original expected value frame results policy} :
-      ReturnRel environment label world0 live scope original expected value frame results world1 (policy := policy) →
-      BoundaryRel environment label world0 live scope caller (.returned original expected) value frame results world1 (policy := policy)
-  | nativeEmittedRaw {label world0 world1 live scope caller original value frame results policy} :
-      BoundaryRel environment label world0 live scope (some original.erase) .producer value frame results world1 (policy := policy) →
-      BoundaryRel environment label world0 live scope caller (.native original none .emitted) value frame results world1 (policy := policy)
-  | nativeEmittedReturn {label world0 world1 world2 live scope caller original expected value frame produced results policy} :
-      BoundaryRel environment label world0 (expected :: live) scope (some original.erase) .producer value frame produced world1 (policy := policy) →
-      BoundaryBatchRel environment label world1 live scope caller (.returned original expected) produced results world2 (policy := policy) →
-      BoundaryRel environment label world0 live scope caller (.native original (some expected) .emitted) value frame results world2 (policy := policy)
-  | nativeCompletedRaw {label world0 live scope caller original value frame policy} :
-      BoundaryRel environment label world0 live scope caller (.native original none .completed) value frame [(value,frame)] world0 (policy := policy)
-  | nativeCompletedReturn {label world0 live scope caller original expected value frame results policy} :
+      MinimalRel environment label world0 live scope caller value frame results world1 (policy := policy) (planning := planning) →
+      BoundaryRel environment label world0 live scope caller .producer value frame results world1 (policy := policy) (planning := planning)
+  | returned {label world0 world1 live scope caller original expected value frame results policy planning} :
+      ReturnRel environment label world0 live scope original expected value frame results world1 (policy := policy) (planning := planning) →
+      BoundaryRel environment label world0 live scope caller (.returned original expected) value frame results world1 (policy := policy) (planning := planning)
+  | nativeEmittedRaw {label world0 world1 live scope caller original value frame results policy planning} :
+      BoundaryRel environment label world0 live scope (some original.erase) .producer value frame results world1 (policy := policy) (planning := planning) →
+      BoundaryRel environment label world0 live scope caller (.native original none .emitted) value frame results world1 (policy := policy) (planning := planning)
+  | nativeEmittedReturn {label world0 world1 world2 live scope caller original expected value frame produced results policy planning} :
+      BoundaryRel environment label world0 (expected :: live) scope (some original.erase) .producer value frame produced world1 (policy := policy) (planning := planning) →
+      BoundaryBatchRel environment label world1 live scope caller (.returned original expected) produced results world2 (policy := policy) (planning := planning) →
+      BoundaryRel environment label world0 live scope caller (.native original (some expected) .emitted) value frame results world2 (policy := policy) (planning := planning)
+  | nativeCompletedRaw {label world0 live scope caller original value frame policy planning} :
+      BoundaryRel environment label world0 live scope caller (.native original none .completed) value frame [(value,frame)] world0 (policy := policy) (planning := planning)
+  | nativeCompletedReturn {label world0 live scope caller original expected value frame results policy planning} :
       NativeCompletedReturnRel (environment.view world0 label)
         (environment.lookup (invocationTypeScope scope live original.erase expected frame.bindings) (environment.view world0 label))
         policy value expected frame results →
-      BoundaryRel environment label world0 live scope caller (.native original (some expected) .completed) value frame results world0 (policy := policy)
+      BoundaryRel environment label world0 live scope caller (.native original (some expected) .completed) value frame results world0 (policy := policy) (planning := planning)
 
 inductive BoundaryBatchRel (environment : WorldEnvironment Context World) : Context → World → List Atom → List String → Option Atom →
-    Boundary → List Result → List Result → World → (policy : Policy := Policy.unmarked) → Prop where
-  | nil {label world0 live scope caller boundary policy} :
-      BoundaryBatchRel environment label world0 live scope caller boundary [] [] world0 (policy := policy)
-  | cons {label world0 world1 world2 live scope caller boundary head heads children rest policy} :
-      BoundaryRel environment label world0 live scope caller boundary head.1 head.2 children world1 (policy := policy) →
-      BoundaryBatchRel environment label world1 live scope caller boundary heads rest world2 (policy := policy) →
-      BoundaryBatchRel environment label world0 live scope caller boundary (head :: heads) (children ++ rest) world2 (policy := policy)
+    Boundary → List Result → List Result → World → (policy : Policy := Policy.unmarked) →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | nil {label world0 live scope caller boundary policy planning} :
+      BoundaryBatchRel environment label world0 live scope caller boundary [] [] world0 (policy := policy) (planning := planning)
+  | cons {label world0 world1 world2 live scope caller boundary head heads children rest policy planning} :
+      BoundaryRel environment label world0 live scope caller boundary head.1 head.2 children world1 (policy := policy) (planning := planning) →
+      BoundaryBatchRel environment label world1 live scope caller boundary heads rest world2 (policy := policy) (planning := planning) →
+      BoundaryBatchRel environment label world0 live scope caller boundary (head :: heads) (children ++ rest) world2 (policy := policy) (planning := planning)
+
+/-- Execute a captured family in its order. Tuple and function work use the
+same recursive source judgments as every other occurrence. A diagnostic
+retains its own frame and does not touch the world. -/
+inductive CallOffersRel (environment : WorldEnvironment Context World) :
+    Context → Policy → CallSite → List (CallOffer Frame) → World → List Result → World →
+      (planning : Option (CallPlanner Context World) := none) → Prop where
+  | nil {label policy site world planning} : CallOffersRel environment label policy site [] world [] world (planning := planning)
+  | diagnostic {label policy site error frame offers world raw after planning} :
+      CallOffersRel environment label policy site offers world raw after (planning := planning) →
+      CallOffersRel environment label policy site (.diagnostic error frame :: offers) world
+        ((Entry.Value.ofAtom error, frame) :: raw) after (planning := planning)
+  | invoke {label policy site signature frame offers before middle after answers raw planning} :
+      InvocationsRel environment label before site.live site.scope site.expected signature
+        site.operator site.arguments [frame] answers middle (policy := policy) (planning := planning) →
+      CallOffersRel environment label policy site offers middle raw after (planning := planning) →
+      CallOffersRel environment label policy site (.invoke signature frame :: offers) before (answers ++ raw) after (planning := planning)
+  | tuple {label policy site offers before evaluated middle after rows answers raw planning} :
+      TupleRel environment label before (site.expected :: site.live) site.scope
+        (site.operator :: site.arguments) site.caller rows evaluated (policy := policy) (planning := planning) →
+      CallsRel environment label evaluated site.live site.scope site.expected rows answers middle (policy := policy) (planning := planning) →
+      CallOffersRel environment label policy site offers middle raw after (planning := planning) →
+      CallOffersRel environment label policy site (.tuple :: offers) before (answers ++ raw) after (planning := planning)
 
 end
 
 theorem BoundaryBatchRel.single_iff {Context World : Type} {environment : WorldEnvironment Context World}
-    {label world live scope caller site value frame results afterWorld policy} :
-    BoundaryBatchRel environment label world live scope caller site [(value,frame)] results afterWorld (policy := policy) ↔
-      BoundaryRel environment label world live scope caller site value frame results afterWorld (policy := policy) := by
+    {label world live scope caller site value frame results afterWorld policy planning} :
+    BoundaryBatchRel environment label world live scope caller site [(value,frame)] results afterWorld
+      (policy := policy) (planning := planning) ↔
+      BoundaryRel environment label world live scope caller site value frame results afterWorld
+        (policy := policy) (planning := planning) := by
   constructor
   · intro source
     cases source with
@@ -9928,19 +10036,20 @@ theorem BoundaryBatchRel.single_iff {Context World : Type} {environment : WorldE
 child occurrence with its full frame. It resumes in the reached world. -/
 theorem MinimalRel.collection_roundtrip {Context World : Type} {environment : WorldEnvironment Context World}
     {snapshots : SnapshotServices Context World} (provided : environment.services.snapshots = some snapshots)
-    (laws : snapshots.Laws) {label world childWorld afterWorld live scope caller operand rows packed policy}
+    (laws : snapshots.Laws) {label world childWorld afterWorld live scope caller operand rows packed policy planning}
     (child : MinimalRel environment label world ((collectionReplay operand).erase :: live) scope
-      (some (collectionReplay operand).erase) operand Frame.empty rows childWorld (policy := policy))
+      (some (collectionReplay operand).erase) operand Frame.empty rows childWorld
+      (policy := policy) (planning := planning))
     (captured : CaptureRowsRel snapshots label childWorld rows [] packed afterWorld) :
     MinimalRel environment label world live scope caller (collectionReplay operand) Frame.empty
-      (survivingRows rows) afterWorld (policy := policy) := by
+      (survivingRows rows) afterWorld (policy := policy) (planning := planning) := by
   obtain ⟨pairs,rfl,restored⟩ := captured.restore_roundtrip laws
   refine .chain (world1 := afterWorld) (selected := [(.expression .active pairs,Frame.empty)])
     (.collapseBind provided (by simpa [collectionReplay,Entry.Value.erase] using child) captured) ?_
   apply BoundaryBatchRel.single_iff.mpr
   apply BoundaryRel.chain
   simpa only [Frame.read_empty,substituteBinder_superpose] using
-    (MinimalRel.superposeBind (environment := environment) (policy := policy)
+    (MinimalRel.superposeBind (environment := environment) (policy := policy) (planning := planning)
       (readiness := .active) provided restored)
 
 end Stateful

@@ -4,8 +4,8 @@ import Mettapedia.Logic.LP.UnificationComplete
 /-!
 # Typing under unknown contexts, by equations
 
-A pattern has a type under some free and some bound contexts exactly when the equations it generates have a unifier
-(`typed_iff`). The generation reads the pattern once (`Generates`): a name's type is the unknown of that name, a loose
+A pattern has a type under a ground binder context, extended by some loose binders, and some free context exactly when
+the equations it generates under that context have a unifier (`typed_iff`). The generation reads the pattern once (`Generates`): a name's type is the unknown of that name, a loose
 index's type is the unknown of that index, and each binder, substitution and collection introduces unknowns at its
 position. A constructor's arguments are checked against the types of its declared parameters.
 -/
@@ -617,24 +617,34 @@ mutual
           simpa [notFirst] using agreeNodes path slot ⟨i, by omega, under⟩
 end
 
-/-- **A pattern has a type under some contexts exactly when the equations it generates have a unifier.** -/
-theorem typed_iff (p : Pattern) (T : TypeExpr) :
-    (∃ E, Generates language p (typeTerm T) [] [] E ∧ ∃ θ : Subst typeSignature, Unifies θ E) ↔
-      ∃ (free : FreeTypeContext) (bound : List TypeExpr), HasType language free bound p T := by
+/-- **A pattern has a type under a ground context, extended by some loose binders and with some free context, exactly
+when the equations it generates under the context have a unifier.** -/
+theorem typed_iff (Γ : List TypeExpr) (p : Pattern) (T : TypeExpr) :
+    (∃ E, Generates language p (typeTerm T) (Γ.map typeTerm) [] E ∧ ∃ θ : Subst typeSignature, Unifies θ E) ↔
+      ∃ (free : FreeTypeContext) (extra : List TypeExpr), HasType language free (Γ ++ extra) p T := by
   constructor
   · rintro ⟨E, generated, θ, unified⟩
     obtain ⟨bound, below⟩ := indicesBelow_exists p
     have typed := generates_sound θ bound generated unified below
-    simp only [List.map_nil, List.nil_append, decodeUnder, applyTerm_typeTerm, decodeType_typeTerm] at typed
+    have context : (Γ.map typeTerm).map (decodeUnder θ) = Γ := by
+      simp [decodeUnder, Function.comp_def]
+    rw [context] at typed
+    simp only [decodeUnder, applyTerm_typeTerm, decodeType_typeTerm] at typed
     exact ⟨_, _, typed⟩
-  · rintro ⟨free, bound, typed⟩
-    obtain ⟨E, generated, nodes, unifies⟩ := generates_complete typed [] (typeTerm T) []
+  · rintro ⟨free, extra, typed⟩
+    obtain ⟨E, generated, nodes, unifies⟩ := generates_complete typed (Γ.map typeTerm) (typeTerm T) []
     refine ⟨E, generated, fun u => match u with
       | .free name => typeTerm ((free name).getD (.base ""))
-      | .loose j => typeTerm (boundAt bound j)
+      | .loose j => typeTerm (boundAt extra j)
       | .node path slot => typeTerm (nodes path slot), unifies _ ?_ (applyTerm_typeTerm _ T) fun _ _ _ => rfl⟩
-    refine ⟨by simp, fun i _ _ inside => absurd inside (by simp), fun j type found => ?_, fun name type found => ?_⟩
-    · simp only [List.length_nil, Nat.zero_add] at found
+    refine ⟨by simp, fun i type found inside => ?_, fun j type found => ?_, fun name type found => ?_⟩
+    · simp only [List.length_map] at inside
+      refine ⟨typeTerm Γ[i], by simp [inside], ?_⟩
+      rw [List.getElem?_append_left inside, List.getElem?_eq_getElem inside, Option.some.injEq] at found
+      subst found
+      exact applyTerm_typeTerm _ _
+    · simp only [List.length_map] at found
+      rw [List.getElem?_append_right (by omega), Nat.add_sub_cancel_left] at found
       simp [boundAt, found]
     · simp [found]
 

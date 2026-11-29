@@ -11,6 +11,13 @@ Well-locatedness carries over to the blocks a reading takes apart:
 - back through a reindexing of a block's restrictions (`WellLocated.comap`);
 - to a block's innermost restrictions and the components using them, read at their own place
   (`WellLocated.innerPart`).
+
+## References
+
+- Luca Cardelli and Andrew D. Gordon, "Mobile Ambients", *Theoretical Computer Science*
+  240(1):177–213 (2000), §2.2 (ambient containment and restriction scoping).
+- L. Gregory Meredith and Matthias Radestock, "Namespace Logic: A Logic for a Reflective
+  Higher-Order Calculus", *ENTCS* 141(5):49–67 (2005) (spatial block decomposition).
 -/
 
 set_option autoImplicit false
@@ -32,22 +39,24 @@ theorem insideLoc_lift_place {isLoc : Pattern → Prop} {place : Pattern} (place
   | bvar outer =>
       simp only [liftBVars, Nat.zero_le, if_true, insideLoc, show ¬ outer + count < count by omega, if_false,
         show outer + count - count = outer by omega]
-  | fvar name => simp [liftBVars, insideLoc]
+  | fvar _ => simp [liftBVars, insideLoc]
   | _ => simp [isVariable] at placeVar
+
+private theorem insideLoc_of_placed {isLoc : Pattern → Prop} {place : Pattern} {count : Nat}
+    {components : List Pattern} (placeVar : isVariable place = true) (placeLoc : isLoc place) {at' : Pattern}
+    (h : at' = liftBVars 0 count place ∨ ∃ index < count, at' = .bvar index ∧ Marked components index) :
+    insideLoc isLoc count components at' := by
+  rcases h with rfl | ⟨_, below, rfl, isMarked⟩
+  · exact (insideLoc_lift_place placeVar count components).mpr placeLoc
+  · simpa [insideLoc, below] using isMarked
 
 /-- **The place of a component of a well-located block is a location there.** -/
 theorem WellLocated.placeInside {isLoc : Pattern → Prop} {place : Pattern} {count : Nat} {components : List Pattern}
     (well : WellLocated isLoc place ⟨count, components⟩) (locVariables : LocVariables isLoc) :
-    ∀ component ∈ components, ∀ at', placeAt component = some at' → insideLoc isLoc count components at' := by
-  intro component member at' isPlaced
-  rcases well.placed component member at' isPlaced with same | ⟨index, below, same, isMarked⟩
-  · change at' = liftBVars 0 count place at same
-    rw [same, insideLoc_lift_place (locVariables place well.placeIsLoc)]
-    exact well.placeIsLoc
-  · change index < count at below
-    rw [same]
-    simp only [insideLoc, below, if_true]
-    exact isMarked
+    ∀ component ∈ components, ∀ at', placeAt component = some at' → insideLoc isLoc count components at' :=
+  fun component member at' isPlaced =>
+    insideLoc_of_placed (locVariables place well.placeIsLoc) well.placeIsLoc
+      (well.placed component member at' isPlaced)
 
 /-- A capability's place, read off the capability. -/
 theorem placeAt_capability {label : String} (listed : label ∈ capabilities) (at' name continuation : Pattern) :
@@ -73,21 +82,15 @@ theorem placeAt_output {label : String} (listed : label ∈ outputs) (at' messag
 theorem underName_liftBVars {isLoc : Pattern → Prop} {pattern : Pattern} (isVar : isVariable pattern = true) :
     underName isLoc (liftBVars 0 1 pattern) ↔ isLoc pattern := by
   cases pattern with
-  | bvar index => simp [liftBVars, underName]
-  | fvar name => simp [liftBVars, underName]
+  | bvar _ | fvar _ => simp [liftBVars, underName]
   | _ => simp [isVariable] at isVar
 
 /-- Fewer locations outside a name binder are fewer locations under it. -/
 theorem underName_mono {isLoc isLoc' : Pattern → Prop} (smaller : ∀ pattern, isLoc' pattern → isLoc pattern) :
-    ∀ pattern, underName isLoc' pattern → underName isLoc pattern := by
-  intro pattern inside
-  cases pattern with
-  | bvar index =>
-      cases index with
-      | zero => exact inside.elim
-      | succ index => exact smaller _ inside
-  | fvar name => exact smaller _ inside
-  | _ => exact inside.elim
+    ∀ pattern, underName isLoc' pattern → underName isLoc pattern
+  | .bvar 0, h => h.elim
+  | .bvar (_ + 1), h | .fvar _, h => smaller _ h
+  | .apply _ _, h | .lambda _ _, h | .multiLambda _ _ _, h | .subst _ _, h | .collection _ _ _, h => h.elim
 
 /-- **Fewer locations, the place still one, keep a block well-located.** -/
 theorem WellLocated.mono {isLoc : Pattern → Prop} {place : Pattern} {form : Prenex}
@@ -99,46 +102,28 @@ theorem WellLocated.mono {isLoc : Pattern → Prop} {place : Pattern} {form : Pr
       capConts bodies capsIH repsIH capContsIH bodiesIH =>
       intro isLoc' smaller placeLoc'
       have insideSmaller : ∀ pattern, insideLoc isLoc' count components pattern →
-          insideLoc isLoc count components pattern := by
-        intro pattern inside
+          insideLoc isLoc count components pattern := fun pattern inside => by
         cases pattern with
-        | bvar index =>
-            simp only [insideLoc] at inside ⊢
-            split_ifs at inside ⊢
-            · exact inside
-            · exact smaller _ inside
-        | fvar name => exact smaller _ inside
+        | bvar _ => simp only [insideLoc] at inside ⊢; split_ifs at inside ⊢ <;> [exact inside; exact smaller _ inside]
+        | fvar _ => exact smaller _ inside
         | _ => simp [insideLoc] at inside
       have placeInside' : ∀ component ∈ components, ∀ at', placeAt component = some at' →
-          insideLoc isLoc' count components at' := by
-        intro component member at' isPlaced
-        rcases placed component member at' isPlaced with rfl | ⟨index, below, rfl, isMarked⟩
-        · rw [insideLoc_lift_place (locVariables place placeLoc)]
-          exact placeLoc'
-        · simp only [insideLoc, below, if_true]
-          exact isMarked
-      refine .intro placeLoc' kinds placed unique (fun component member name isName => ?_)
-        (fun component member label at' name continuation isCap listed => ?_)
-        (fun component member argument at' isRep isPlaced => ?_) repsPlaced nested
-        (fun component member message isMsgOf => ?_)
-        (fun component member at' message continuation isCapComponent => ?_)
-        (fun component member label at' binder body isInput listed => ?_)
-      · obtain ⟨isVar, apart⟩ := names component member name isName
-        exact ⟨isVar, fun inside => apart (insideSmaller _ inside)⟩
-      · have atInside := placeInside' component member at' (by rw [isCap]; exact placeAt_capability listed _ _ _)
-        exact capsIH component member label at' name continuation isCap listed
-          (insideLoc_locVariables isLoc count components) insideSmaller atInside
-      · exact repsIH component member argument at' isRep isPlaced (insideLoc_locVariables isLoc count components)
-          insideSmaller (placeInside' component member at' isPlaced)
-      · obtain ⟨isMsg, apart⟩ := messages component member message isMsgOf
-        exact ⟨isMsg, fun name inVariables inside => apart name inVariables (insideSmaller _ inside)⟩
-      · have atInside := placeInside' component member at' (by rw [isCapComponent]; exact placeAt_cap _ _ _)
-        exact capContsIH component member at' message continuation isCapComponent
-          (insideLoc_locVariables isLoc count components) insideSmaller atInside
-      · have atInside := placeInside' component member at' (by rw [isInput]; exact placeAt_input listed _ _)
-        exact bodiesIH component member label at' binder body isInput listed (underName_locVariables _)
-          (underName_mono insideSmaller)
-          ((underName_liftBVars (insideLoc_locVariables isLoc' count components at' atInside)).mpr atInside)
+          insideLoc isLoc' count components at' := fun c m a s =>
+        insideLoc_of_placed (locVariables place placeLoc) placeLoc' (placed c m a s)
+      exact .intro placeLoc' kinds placed unique
+        (fun c m name h => let ⟨v, ap⟩ := names c m name h; ⟨v, fun ins => ap (insideSmaller _ ins)⟩)
+        (fun c m l a n k hc hl => capsIH c m l a n k hc hl (insideLoc_locVariables isLoc count components)
+          insideSmaller (placeInside' c m a (hc ▸ placeAt_capability hl _ _ _)))
+        (fun c m arg a hr hs => repsIH c m arg a hr hs (insideLoc_locVariables isLoc count components)
+          insideSmaller (placeInside' c m a hs))
+        repsPlaced nested
+        (fun c m msg h => let ⟨im, ap⟩ := messages c m msg h; ⟨im, fun n iv ins => ap n iv (insideSmaller _ ins)⟩)
+        (fun c m a msg k hc => capContsIH c m a msg k hc (insideLoc_locVariables isLoc count components)
+          insideSmaller (placeInside' c m a (hc ▸ placeAt_cap _ _ _)))
+        (fun c m l a b bd hi hl =>
+          let atInside := placeInside' c m a (hi ▸ placeAt_input hl _ _)
+          bodiesIH c m l a b bd hi hl (underName_locVariables _) (underName_mono insideSmaller)
+            ((underName_liftBVars (insideLoc_locVariables isLoc' count components a atInside)).mpr atInside))
 
 /-- Locations inside a block are marked by fewer components only fewer. -/
 theorem insideLoc_sub {isLoc : Pattern → Prop} {count : Nat} {smaller components : List Pattern}
@@ -146,13 +131,12 @@ theorem insideLoc_sub {isLoc : Pattern → Prop} {count : Nat} {smaller componen
     ∀ pattern, insideLoc isLoc count smaller pattern → insideLoc isLoc count components pattern := by
   intro pattern inside
   cases pattern with
-  | bvar index =>
+  | bvar _ =>
       simp only [insideLoc] at inside ⊢
       split_ifs at inside ⊢
-      · obtain ⟨marker, member, isChild⟩ := inside
-        exact ⟨marker, sub marker member, isChild⟩
+      · obtain ⟨marker, member, isChild⟩ := inside; exact ⟨marker, sub marker member, isChild⟩
       · exact inside
-  | fvar name => exact inside
+  | fvar _ => exact inside
   | _ => simp [insideLoc] at inside
 
 /-- **Dropping components no ambient left needs keeps a block well-located**: the components left sit at the place or
@@ -164,61 +148,40 @@ theorem WellLocated.drop {isLoc : Pattern → Prop} {place : Pattern} {count : N
       childOf marker ≠ some (.bvar index)) :
     WellLocated isLoc place ⟨count, kept⟩ := by
   have inComponents : ∀ component ∈ kept, component ∈ components :=
-    fun component member => split.symm.subset (List.mem_append_right _ member)
-  have markedKept : ∀ component ∈ kept, ∀ index, placeAt component = some (.bvar index) → index < count →
-      Marked components index → Marked kept index := by
-    intro component member index isPlaced below ⟨marker, markerMember, isChild⟩
-    rcases List.mem_append.mp (split.subset markerMember) with inDropped | inKept
-    · exact absurd isChild (holds component member index isPlaced marker inDropped)
-    · exact ⟨marker, inKept, isChild⟩
+    fun _ member => split.symm.subset (List.mem_append_right _ member)
   have placedKept : ∀ component ∈ kept, ∀ at', placeAt component = some at' →
       at' = liftBVars 0 count place ∨ ∃ index < count, at' = .bvar index ∧ Marked kept index := by
     intro component member at' isPlaced
-    rcases well.placed component (inComponents component member) at' isPlaced with same | ⟨index, below, rfl, isMarked⟩
-    · exact .inl same
-    · exact .inr ⟨index, below, rfl, markedKept component member index isPlaced below isMarked⟩
-  have placeInside : ∀ component ∈ kept, ∀ at', placeAt component = some at' → insideLoc isLoc count kept at' := by
-    intro component member at' isPlaced
-    rcases placedKept component member at' isPlaced with rfl | ⟨index, below, rfl, isMarked⟩
-    · rw [insideLoc_lift_place (locVariables place well.placeIsLoc)]
-      exact well.placeIsLoc
-    · simp only [insideLoc, below, if_true]
-      exact isMarked
+    refine (well.placed component (inComponents component member) at' isPlaced).imp_right fun ⟨index, below, h, mk⟩ => ?_
+    subst h
+    obtain ⟨marker, markerMember, isChild⟩ := mk
+    exact ⟨index, below, rfl, (List.mem_append.mp (split.subset markerMember)).elim
+      (fun inDropped => absurd isChild (holds component member index isPlaced marker inDropped))
+      (fun inKept => ⟨marker, inKept, isChild⟩)⟩
+  have placeInside : ∀ component ∈ kept, ∀ at', placeAt component = some at' → insideLoc isLoc count kept at' :=
+    fun c m a s => insideLoc_of_placed (locVariables place well.placeIsLoc) well.placeIsLoc (placedKept c m a s)
   have insideSmaller := insideLoc_sub (isLoc := isLoc) (count := count) inComponents
-  refine .intro well.placeIsLoc (fun component member => well.kinds component (inComponents component member))
-    placedKept (fun index => ?_) (fun component member name isName => ?_)
-    (fun component member label at' name continuation isCap listed => ?_)
-    (fun component member argument at' isRep isPlaced => ?_)
-    (fun component member => well.repsPlaced component (inComponents component member))
-    (well.nested.sublist inComponents) (fun component member message isMsgOf => ?_)
-    (fun component member at' message continuation isCapComponent => ?_)
-    (fun component member label at' binder body isInput listed => ?_)
-  · have whole := well.unique index
-    simp only at whole
-    have counted := (split.filter fun component => childOf component == some (.bvar index)).length_eq
-    rw [List.filter_append, List.length_append] at counted
-    omega
-  · obtain ⟨isVar, apart⟩ := well.names component (inComponents component member) name isName
-    exact ⟨isVar, fun inside => apart (insideSmaller _ inside)⟩
-  · have atInside := placeInside component member at' (by rw [isCap]; exact placeAt_capability listed _ _ _)
-    cases well with
-    | intro _ _ _ _ _ caps _ _ _ _ _ _ =>
-        exact (caps component (inComponents component member) label at' name continuation isCap listed).mono
-          (insideLoc_locVariables isLoc count components) insideSmaller atInside
-  · cases well with
-    | intro _ _ _ _ _ _ reps _ _ _ _ _ =>
-        exact (reps component (inComponents component member) argument at' isRep isPlaced).mono
-          (insideLoc_locVariables isLoc count components) insideSmaller
-          (placeInside component member at' isPlaced)
-  · obtain ⟨isMsg, apart⟩ := well.messages component (inComponents component member) message isMsgOf
-    exact ⟨isMsg, fun name inVariables inside => apart name inVariables (insideSmaller _ inside)⟩
-  · have atInside := placeInside component member at' (by rw [isCapComponent]; exact placeAt_cap _ _ _)
-    exact (well.capConts component (inComponents component member) at' message continuation isCapComponent).mono
-      (insideLoc_locVariables isLoc count components) insideSmaller atInside
-  · have atInside := placeInside component member at' (by rw [isInput]; exact placeAt_input listed _ _)
-    exact (well.bodies component (inComponents component member) label at' binder body isInput listed).mono
-      (underName_locVariables _) (underName_mono insideSmaller)
-      ((underName_liftBVars (insideLoc_locVariables isLoc count kept at' atInside)).mpr atInside)
+  cases well with
+  | intro placeLoc kinds _ unique names caps reps repsPlaced nested messages capConts bodies =>
+      refine .intro placeLoc (fun c m => kinds c (inComponents c m)) placedKept
+        (fun index => by
+          have whole := unique index
+          have counted := (split.filter fun component => childOf component == some (.bvar index)).length_eq
+          rw [List.filter_append, List.length_append] at counted; omega)
+        (fun c m name h => let ⟨v, ap⟩ := names c (inComponents c m) name h; ⟨v, fun ins => ap (insideSmaller _ ins)⟩)
+        (fun c m l a n k hc hl => (caps c (inComponents c m) l a n k hc hl).mono
+          (insideLoc_locVariables isLoc count components) insideSmaller (placeInside c m a (hc ▸ placeAt_capability hl _ _ _)))
+        (fun c m arg a hr hs => (reps c (inComponents c m) arg a hr hs).mono
+          (insideLoc_locVariables isLoc count components) insideSmaller (placeInside c m a hs))
+        (fun c m => repsPlaced c (inComponents c m))
+        (nested.sublist inComponents)
+        (fun c m msg h => let ⟨im, ap⟩ := messages c (inComponents c m) msg h; ⟨im, fun n iv ins => ap n iv (insideSmaller _ ins)⟩)
+        (fun c m a msg k hc => (capConts c (inComponents c m) a msg k hc).mono
+          (insideLoc_locVariables isLoc count components) insideSmaller (placeInside c m a (hc ▸ placeAt_cap _ _ _)))
+        (fun c m l a b bd hi hl =>
+          let atInside := placeInside c m a (hi ▸ placeAt_input hl _ _)
+          (bodies c (inComponents c m) l a b bd hi hl).mono (underName_locVariables _) (underName_mono insideSmaller)
+            ((underName_liftBVars (insideLoc_locVariables isLoc count kept a atInside)).mpr atInside))
 
 /-- **One marker places an ambient at any one location**, whatever is asked of a child. -/
 theorem WellLocated.unique_any {isLoc : Pattern → Prop} {place : Pattern} {count : Nat} {components : List Pattern}
@@ -228,11 +191,10 @@ theorem WellLocated.unique_any {isLoc : Pattern → Prop} {place : Pattern} {cou
   cases child with
   | bvar index => exact well.unique index
   | _ =>
-      rw [List.filter_eq_nil_iff.mpr]
-      · simp
-      intro component member isChild
-      obtain ⟨index, -, same⟩ := childOf_bvar_of_kind (well.kinds component member) (beq_iff_eq.mp isChild)
-      cases same
+      rw [List.filter_eq_nil_iff.mpr fun component member isChild => by
+        obtain ⟨_, -, same⟩ := childOf_bvar_of_kind (well.kinds component member) (beq_iff_eq.mp isChild)
+        cases same]
+      simp
 
 /-! ## Reindexing restrictions -/
 
@@ -240,15 +202,15 @@ theorem WellLocated.unique_any {isLoc : Pattern → Prop} {place : Pattern} {cou
 theorem marked_comap {relabel : Nat → Nat} (injective : Function.Injective relabel) {components : List Pattern}
     (index : Nat) : Marked (components.map (rename relabel)) (relabel index) ↔ Marked components index := by
   constructor
-  · rintro ⟨component, member, isChild⟩
+  · rintro ⟨_, member, isChild⟩
     obtain ⟨original, inComponents, rfl⟩ := List.mem_map.mp member
     rw [childOf_rename] at isChild
-    obtain ⟨child, found, same⟩ := Option.map_eq_some_iff.mp isChild
-    obtain ⟨childIndex, rfl, mapped⟩ := rename_eq_bvar same
+    obtain ⟨_, found, same⟩ := Option.map_eq_some_iff.mp isChild
+    obtain ⟨_, rfl, mapped⟩ := rename_eq_bvar same
     exact ⟨original, inComponents, by rw [found, injective mapped]⟩
   · rintro ⟨component, member, isChild⟩
-    refine ⟨rename relabel component, List.mem_map.mpr ⟨component, member, rfl⟩, ?_⟩
-    rw [childOf_rename, isChild, Option.map_some, rename_bvar]
+    exact ⟨rename relabel component, List.mem_map.mpr ⟨component, member, rfl⟩,
+      by rw [childOf_rename, isChild, Option.map_some, rename_bvar]⟩
 
 /-- Locations inside a reindexed block are the reindexed locations. -/
 theorem insideLoc_comap {isLoc : Pattern → Prop} {count count' : Nat} {relabel : Nat → Nat}
@@ -261,13 +223,12 @@ theorem insideLoc_comap {isLoc : Pattern → Prop} {count count' : Nat} {relabel
   | bvar index =>
       simp only [rename_bvar, insideLoc]
       by_cases below : index < count'
-      · simp only [inside index below, below, if_true]
-        exact marked_comap injective index
+      · simp only [inside index below, below, if_true]; exact marked_comap injective index
       · obtain ⟨offset, rfl⟩ : ∃ offset, index = count' + offset := ⟨index - count', by omega⟩
         rw [outside offset]
         simp only [show ¬ count + offset < count by omega, below, if_false]
         rw [show count + offset - count = count' + offset - count' by omega]
-  | fvar name => simp [rename_fvar, insideLoc]
+  | fvar _ => simp [rename_fvar, insideLoc]
   | _ => simp [isVariable] at isVar
 
 /-- **A block whose reindexing is well-located is well-located**: its restrictions read back through an injective
@@ -281,138 +242,124 @@ theorem WellLocated.comap {isLoc : Pattern → Prop} {place : Pattern} {count co
   have member : ∀ {component}, component ∈ components →
       rename relabel component ∈ components.map (rename relabel) :=
     fun inComponents => List.mem_map.mpr ⟨_, inComponents, rfl⟩
-  have backInside : ∀ {index : Nat}, relabel index < count → index < count' := by
-    intro index below
+  have backInside : ∀ {index : Nat}, relabel index < count → index < count' := fun {index} below => by
     by_contra notBelow
     obtain ⟨offset, rfl⟩ : ∃ offset, index = count' + offset := ⟨index - count', by omega⟩
-    rw [outside offset] at below
-    omega
+    rw [outside offset] at below; omega
   have placeLifted : rename relabel (liftBVars 0 count' place) = liftBVars 0 count place := by
     have placeVar := locVariables place well.placeIsLoc
     cases place with
     | bvar outer =>
         simp only [liftBVars, Nat.zero_le, if_true, rename_bvar]
         rw [show outer + count' = count' + outer by omega, outside outer, Nat.add_comm]
-    | fvar name => simp [liftBVars, rename_fvar]
+    | fvar _ => simp [liftBVars, rename_fvar]
     | _ => simp [isVariable] at placeVar
   have compat := insideLoc_comap (isLoc := isLoc) injective inside outside components
-  have kindBack : ∀ {component}, component ∈ components → ComponentKind count' component := by
-    intro component inComponents
-    have kind := well.kinds _ (member inComponents)
+  have kindBack : ∀ {component}, component ∈ components → ComponentKind count' component := fun {component} inC => by
+    have kind := well.kinds _ (member inC)
     cases component with
     | apply label arguments =>
-        obtain ⟨label', arguments', same, arity⟩ := ComponentKind.apply_inv kind
+        obtain ⟨_, _, same, arity⟩ := ComponentKind.apply_inv kind
         simp only [rename_apply, Pattern.apply.injEq] at same
         obtain ⟨rfl, argumentsIs⟩ := same
         have arityHere : arguments.length = 3 ∨ arguments.length = 2 ∨ arguments.length = 1 := by
-          rw [← argumentsIs, List.length_map] at arity; exact arity
+          rwa [← argumentsIs, List.length_map] at arity
         match arguments, arityHere, kind with
-        | [parent, child, name], _, kind =>
+        | [_, _, _], _, kind =>
             simp only [rename_apply, List.map_cons, List.map_nil] at kind
-            rcases ComponentKind.triple_inv kind with ⟨isMarker, index, below, isChild⟩ | listed | rfl
-            · obtain ⟨original, rfl, mapped⟩ := rename_eq_bvar isChild
-              subst mapped
-              exact .marker isMarker (backInside below)
+            rcases ComponentKind.triple_inv kind with ⟨isMarker, _, below, isChild⟩ | listed | rfl
+            · obtain ⟨_, rfl, mapped⟩ := rename_eq_bvar isChild
+              exact .marker isMarker (backInside (mapped ▸ below))
             · exact .capability listed
             · exact .cap
-        | [first, second], _, kind =>
+        | [_, second], _, kind =>
             simp only [rename_apply, List.map_cons, List.map_nil] at kind
-            rcases ComponentKind.pair_inv kind with ⟨listed, binder, body, isLambda⟩ | listed
+            rcases ComponentKind.pair_inv kind with ⟨listed, _, _, isLambda⟩ | listed
             · cases second with
-              | lambda originalBinder originalBody => exact .input listed
+              | lambda _ _ => exact .input listed
               | _ => simp [rename_bvar, rename_fvar, rename_apply,
                   Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename_multiLambda,
                   Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename_subst,
                   Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename_collection] at isLambda
             · exact .output listed
-        | [argument], _, kind =>
+        | [_], _, kind =>
             simp only [rename_apply, List.map_cons, List.map_nil] at kind
-            obtain rfl := ComponentKind.single_inv kind
-            exact .replication
+            exact ComponentKind.single_inv kind ▸ .replication
     | _ =>
-        obtain ⟨label', arguments', same, -⟩ := ComponentKind.apply_inv kind
+        obtain ⟨_, _, same, -⟩ := ComponentKind.apply_inv kind
         simp [rename_bvar, rename_fvar, Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename_lambda,
           Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename_multiLambda,
           Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename_subst,
           Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename_collection] at same
-  refine .intro well.placeIsLoc (fun component inComponents => kindBack inComponents) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  · intro component inComponents at' isPlaced
-    have renamedPlaced := well.placed _ (member inComponents) (rename relabel at')
-      (by rw [placeAt_rename, isPlaced, Option.map_some])
-    rcases renamedPlaced with same | ⟨index, below, same, isMarked⟩
-    · rw [← placeLifted] at same
-      exact .inl (renamedInjective same)
-    · obtain ⟨original, rfl, mapped⟩ := rename_eq_bvar same
-      subst mapped
-      exact .inr ⟨original, backInside below, rfl, (marked_comap injective original).mp isMarked⟩
-  · intro index
-    refine le_trans (le_of_eq ?_) (well.unique (relabel index))
-    simp only
-    rw [List.filter_map, List.length_map]
-    congr 1
-    apply List.filter_congr
-    intro component inComponents
-    simp only [Function.comp, childOf_rename]
-    cases found : childOf component with
-    | none => simp
-    | some child =>
-        simp only [Option.map_some]
-        obtain ⟨childIndex, -, rfl⟩ := childOf_bvar_of_kind (kindBack inComponents) found
-        rw [Bool.eq_iff_iff]
-        simp only [rename_bvar, beq_iff_eq, Option.some.injEq, Pattern.bvar.injEq]
-        exact ⟨fun same => by rw [same], fun same => injective same⟩
-  · intro component inComponents name isName
-    obtain ⟨isVar, apart⟩ := well.names _ (member inComponents) (rename relabel name)
-      (by rw [nameOf_rename, isName, Option.map_some])
-    rw [isVariable_rename] at isVar
-    exact ⟨isVar, fun insideHere => apart ((compat name isVar).mpr insideHere)⟩
-  · intro component inComponents label at' name continuation isCap listed
-    subst isCap
-    cases well with
-    | intro _ _ _ _ _ caps _ _ _ _ _ _ =>
-        have inner := caps _ (member inComponents) label (rename relabel at') (rename relabel name)
+  cases well with
+  | intro placeLoc _ placed unique names caps reps repsPlaced nested messages capConts bodies =>
+      refine .intro placeLoc (fun _ inC => kindBack inC) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+      · intro _ inC at' isPlaced
+        rcases placed _ (member inC) (rename relabel at') (by rw [placeAt_rename, isPlaced, Option.map_some])
+          with same | ⟨_, below, same, isMarked⟩
+        · exact .inl (renamedInjective (same.trans placeLifted.symm))
+        · obtain ⟨original, rfl, mapped⟩ := rename_eq_bvar same
+          subst mapped
+          exact .inr ⟨original, backInside below, rfl, (marked_comap injective original).mp isMarked⟩
+      · intro index
+        refine le_trans (le_of_eq ?_) (unique (relabel index))
+        rw [List.filter_map, List.length_map]; congr 1
+        refine List.filter_congr fun component inC => ?_
+        simp only [Function.comp, childOf_rename]
+        cases found : childOf component with
+        | none => simp
+        | some child =>
+            obtain ⟨_, -, rfl⟩ := childOf_bvar_of_kind (kindBack inC) found
+            rw [Bool.eq_iff_iff]
+            simp only [Option.map_some, rename_bvar, beq_iff_eq, Option.some.injEq, Pattern.bvar.injEq]
+            exact ⟨congrArg relabel, fun s => injective s⟩
+      · intro _ inC name isName
+        obtain ⟨isVar, apart⟩ := names _ (member inC) (rename relabel name)
+          (by rw [nameOf_rename, isName, Option.map_some])
+        rw [isVariable_rename] at isVar
+        exact ⟨isVar, fun insideHere => apart ((compat name isVar).mpr insideHere)⟩
+      · intro _ inC label at' name continuation isCap listed
+        subst isCap
+        have inner := caps _ (member inC) label (rename relabel at') (rename relabel name)
           (rename relabel continuation) (by simp [rename_apply]) listed
         rw [decompose_renameOuter] at inner
         exact inner.unrename injective compat (insideLoc_locVariables isLoc count _) rfl rfl
-  · intro component inComponents argument at' isRep isPlaced
-    subst isRep
-    cases well with
-    | intro _ _ _ _ _ _ reps _ _ _ _ _ =>
-        have inner := reps _ (member inComponents) (rename relabel argument) (rename relabel at')
+      · intro _ inC argument at' isRep isPlaced
+        subst isRep
+        have inner := reps _ (member inC) (rename relabel argument) (rename relabel at')
           (by simp [rename_apply]) (by rw [placeAt_rename, isPlaced, Option.map_some])
         rw [decompose_renameOuter] at inner
         exact inner.unrename injective compat (insideLoc_locVariables isLoc count _) rfl rfl
-  · intro component inComponents argument isRep
-    subst isRep
-    have renamedPlaced := well.repsPlaced _ (member inComponents) (rename relabel argument) (by simp [rename_apply])
-    rw [placeAt_rename] at renamedPlaced
-    cases found : placeAt (Pattern.apply "LRep" [argument]) with
-    | none => rw [found] at renamedPlaced; cases renamedPlaced
-    | some at' => rfl
-  · obtain ⟨depth, grows⟩ := well.nested
-    refine ⟨depth ∘ relabel, fun component inComponents index child below childBelow isPlaced isChild => ?_⟩
-    exact grows _ (member inComponents) (relabel index) (relabel child) (inside index below) (inside child childBelow)
-      (by rw [placeAt_rename, isPlaced, Option.map_some, rename_bvar])
-      (by rw [childOf_rename, isChild, Option.map_some, rename_bvar])
-  · intro component inComponents message isMsgOf
-    obtain ⟨isMsg, apart⟩ := well.messages _ (member inComponents) (rename relabel message)
-      (by rw [messageOf_rename, isMsgOf, Option.map_some])
-    rw [isMessage_rename] at isMsg
-    exact ⟨isMsg, (messages_rename compat).mp apart⟩
-  · intro component inComponents at' message continuation isCapComponent
-    subst isCapComponent
-    have inner := well.capConts _ (member inComponents) (rename relabel at') (rename relabel message)
-      (rename relabel continuation) (by simp [rename_apply])
-    rw [decompose_renameOuter] at inner
-    exact inner.unrename injective compat (insideLoc_locVariables isLoc count _) rfl rfl
-  · intro component inComponents label at' binder body isInput listed
-    subst isInput
-    have inner := well.bodies _ (member inComponents) label (rename relabel at') binder
-      (rename (liftIndex 1 relabel) body)
-      (by simp [rename_apply, Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename_lambda]) listed
-    rw [decompose_renameOuter] at inner
-    exact inner.unrename (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.liftIndex_injective injective 1)
-      (underName_compat compat) (underName_locVariables _) (rename_liftBVars_place relabel 1 at').symm rfl
+      · intro _ inC argument isRep
+        subst isRep
+        have renamedPlaced := repsPlaced _ (member inC) (rename relabel argument) (by simp [rename_apply])
+        rw [placeAt_rename] at renamedPlaced
+        cases found : placeAt (Pattern.apply "LRep" [argument]) with
+        | none => rw [found] at renamedPlaced; cases renamedPlaced
+        | some _ => rfl
+      · obtain ⟨depth, grows⟩ := nested
+        exact ⟨depth ∘ relabel, fun _ inC i ch b cb isPlaced isChild =>
+          grows _ (member inC) (relabel i) (relabel ch) (inside i b) (inside ch cb)
+            (by rw [placeAt_rename, isPlaced, Option.map_some, rename_bvar])
+            (by rw [childOf_rename, isChild, Option.map_some, rename_bvar])⟩
+      · intro _ inC message isMsgOf
+        obtain ⟨isMsg, apart⟩ := messages _ (member inC) (rename relabel message)
+          (by rw [messageOf_rename, isMsgOf, Option.map_some])
+        rw [isMessage_rename] at isMsg
+        exact ⟨isMsg, (messages_rename compat).mp apart⟩
+      · intro _ inC at' message continuation isCapComponent
+        subst isCapComponent
+        have inner := capConts _ (member inC) (rename relabel at') (rename relabel message)
+          (rename relabel continuation) (by simp [rename_apply])
+        rw [decompose_renameOuter] at inner
+        exact inner.unrename injective compat (insideLoc_locVariables isLoc count _) rfl rfl
+      · intro _ inC label at' binder body isInput listed
+        subst isInput
+        have inner := bodies _ (member inC) label (rename relabel at') binder (rename (liftIndex 1 relabel) body)
+          (by simp [rename_apply, Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename_lambda]) listed
+        rw [decompose_renameOuter] at inner
+        exact inner.unrename (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.liftIndex_injective injective 1)
+          (underName_compat compat) (underName_locVariables _) (rename_liftBVars_place relabel 1 at').symm rfl
 
 /-! ## The innermost restrictions -/
 
@@ -428,80 +375,52 @@ theorem WellLocated.innerPart {isLoc : Pattern → Prop} {place home : Pattern} 
     (homeLoc : insideLoc isLoc count (rest ++ part) (liftBVars 0 owned home)) :
     WellLocated (fun pattern => insideLoc isLoc count (rest ++ part) (liftBVars 0 owned pattern)) home
       ⟨owned, part⟩ := by
-  have inWhole : ∀ component ∈ part, component ∈ rest ++ part := fun component member => List.mem_append_right _ member
-  have markedPart : ∀ index < owned, (Marked part index ↔ Marked (rest ++ part) index) := by
-    intro index below
-    constructor
-    · rintro ⟨marker, member, isChild⟩
-      exact ⟨marker, inWhole marker member, isChild⟩
-    · rintro ⟨marker, member, isChild⟩
-      rcases List.mem_append.mp member with inRest | inPart
-      · exact absurd (freeIn_child isChild) (restApart marker inRest index below)
-      · exact ⟨marker, inPart, isChild⟩
+  have inWhole : ∀ component ∈ part, component ∈ rest ++ part := fun _ m => List.mem_append_right _ m
+  have markedPart : ∀ index < owned, (Marked part index ↔ Marked (rest ++ part) index) := fun index below =>
+    ⟨fun ⟨m, hm, hc⟩ => ⟨m, inWhole m hm, hc⟩, fun ⟨m, hm, hc⟩ =>
+      (List.mem_append.mp hm).elim (fun h => absurd (freeIn_child hc) (restApart m h index below))
+        fun h => ⟨m, h, hc⟩⟩
   have insideSame : insideLoc (fun pattern => insideLoc isLoc count (rest ++ part) (liftBVars 0 owned pattern)) owned
       part = insideLoc isLoc count (rest ++ part) := by
-    funext pattern
-    apply propext
+    funext pattern; apply propext
     cases pattern with
     | bvar index =>
         by_cases below : index < owned
-        · simp only [insideLoc, below, if_true, show index < count by omega]
-          exact markedPart index below
+        · simp only [insideLoc, below, if_true, show index < count by omega]; exact markedPart index below
         · simp only [insideLoc, below, if_false, liftBVars, Nat.zero_le, if_true]
           rw [show index - owned + owned = index by omega]
-    | fvar name => simp [insideLoc, liftBVars]
+    | fvar _ => simp [insideLoc, liftBVars]
     | _ => simp [insideLoc]
-  refine .intro homeLoc (fun component member => ?_) (fun component member at' isPlaced => ?_) (fun index => ?_)
-    (fun component member name isName => ?_) ?_ ?_
-    (fun component member => well.repsPlaced component (inWhole component member)) ?_ ?_ ?_ ?_
-  · cases well.kinds component (inWhole component member) with
-    | marker isMarker below =>
-        obtain ⟨index, indexBelow, same⟩ := partChildren _ member _ (childOf_ofMarker isMarker _ _ _)
-        simp only [Pattern.bvar.injEq] at same
-        subst same
-        exact .marker isMarker indexBelow
-    | capability listed => exact .capability listed
-    | replication => exact .replication
-    | cap => exact .cap
-    | input listed => exact .input listed
-    | output listed => exact .output listed
-  · rcases partPlaced component member at' isPlaced with same | ⟨index, below, rfl⟩
-    · exact .inl same
-    · refine .inr ⟨index, below, rfl, (markedPart index below).mpr ?_⟩
-      rcases well.placed component (inWhole component member) _ isPlaced with same | ⟨other, -, same, isMarked⟩
-      · cases place with
-        | bvar outer => simp [liftBVars] at same; omega
-        | _ => simp [liftBVars] at same
-      · simp only [Pattern.bvar.injEq] at same
-        subst same
-        exact isMarked
-  · have whole : ((rest ++ part).filter fun component => childOf component == some (.bvar index)).length ≤ 1 :=
-      well.unique index
-    rw [List.filter_append, List.length_append] at whole
-    change (part.filter fun component => childOf component == some (.bvar index)).length ≤ 1
-    omega
-  · obtain ⟨isVar, apart⟩ := well.names component (inWhole component member) name isName
-    exact ⟨isVar, by rw [insideSame]; exact apart⟩
-  · intro component member label at' name continuation isCap listed
-    rw [insideSame]
-    cases well with
-    | intro _ _ _ _ _ caps _ _ _ _ _ _ => exact caps component (inWhole component member) label at' name continuation isCap listed
-  · intro component member argument at' isRep isPlaced
-    rw [insideSame]
-    cases well with
-    | intro _ _ _ _ _ _ reps _ _ _ _ _ => exact reps component (inWhole component member) argument at' isRep isPlaced
-  · obtain ⟨depth, grows⟩ := well.nested
-    exact ⟨depth, fun component member index child below childBelow isPlaced isChild =>
-      grows component (inWhole component member) index child (by change index < count; omega)
-        (by change child < count; omega) isPlaced isChild⟩
-  · intro component member message isMsgOf
-    obtain ⟨isMsg, apart⟩ := well.messages component (inWhole component member) message isMsgOf
-    exact ⟨isMsg, by rw [insideSame]; exact apart⟩
-  · intro component member at' message continuation isCapComponent
-    rw [insideSame]
-    exact well.capConts component (inWhole component member) at' message continuation isCapComponent
-  · intro component member label at' binder body isInput listed
-    rw [insideSame]
-    exact well.bodies component (inWhole component member) label at' binder body isInput listed
+  cases well with
+  | intro _ kinds placed unique names caps reps repsPlaced nested messages capConts bodies =>
+      refine .intro homeLoc
+        (fun c m => by
+          cases kinds c (inWhole c m) with
+          | marker isMarker _ =>
+              obtain ⟨_, indexBelow, same⟩ := partChildren _ m _ (childOf_ofMarker isMarker _ _ _)
+              exact .marker isMarker (Pattern.bvar.inj same ▸ indexBelow)
+          | capability l => exact .capability l
+          | replication => exact .replication
+          | cap => exact .cap
+          | input l => exact .input l
+          | output l => exact .output l)
+        (fun c m at' isPlaced => (partPlaced c m at' isPlaced).imp_right fun ⟨index, below, h⟩ => by
+          subst h
+          refine ⟨index, below, rfl, (markedPart index below).mpr ?_⟩
+          rcases placed c (inWhole c m) _ isPlaced with same | ⟨_, -, same, isMarked⟩
+          · cases place <;> simp [liftBVars] at same; omega
+          · exact Pattern.bvar.inj same ▸ isMarked)
+        (fun index => by
+          have whole := unique index
+          rw [List.filter_append, List.length_append] at whole; omega)
+        (fun c m n h => let ⟨v, ap⟩ := names c (inWhole c m) n h; ⟨v, insideSame.symm ▸ ap⟩)
+        (fun c m l a n k hc hl => insideSame.symm ▸ caps c (inWhole c m) l a n k hc hl)
+        (fun c m arg a hr hs => insideSame.symm ▸ reps c (inWhole c m) arg a hr hs)
+        (fun c m => repsPlaced c (inWhole c m))
+        (let ⟨depth, grows⟩ := nested
+         ⟨depth, fun c m i ch b cb hp hc => grows c (inWhole c m) i ch (by omega) (by omega) hp hc⟩)
+        (fun c m msg h => let ⟨im, ap⟩ := messages c (inWhole c m) msg h; ⟨im, insideSame.symm ▸ ap⟩)
+        (fun c m a msg k hc => insideSame.symm ▸ capConts c (inWhole c m) a msg k hc)
+        (fun c m l a b bd hi hl => insideSame.symm ▸ bodies c (inWhole c m) l a b bd hi hl)
 
 end Mettapedia.Languages.ProcessCalculi.Ambient.Decoding

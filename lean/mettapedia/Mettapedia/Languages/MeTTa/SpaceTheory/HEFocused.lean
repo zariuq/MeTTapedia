@@ -21,7 +21,7 @@ open Mettapedia.Languages.MeTTa.HE (Space)
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed
-  (ArgumentService CastLookup Frame Policy Result WorldServices)
+  (ArgumentService CallPlanner CastLookup Frame Policy Result WorldServices)
 open Mettapedia.Languages.MeTTa.HE.RecursiveTasks.Contextual
   (Task Control Continuation WorldConfiguration UnscopedControl)
 open Mettapedia.Languages.MeTTa.HE.RecursiveMachine.Contextual
@@ -138,16 +138,20 @@ inductive Move (admission : ArgumentService) (view : World → Context → Space
 
 theorem locate_local_step
     {world afterWorld : World} {scope : Context} {before after : Control Context × List Continuation}
+    {planning : Option (CallPlanner Context World)}
     (step : WorldLocalStepWith admission view services dispatch lookup policy world scope
-      before afterWorld after)
-    (parents : List (Parent Context)) (emitted : List Result) :
+      before afterWorld after (planning := planning))
+    (parents : List (Parent Context)) (emitted : List Result)
+    (unplanned : planning = none := by rfl) :
     Move admission view services dispatch lookup policy
       (locate world scope before.1 before.2 parents emitted)
       (locate afterWorld scope after.1 after.2 parents emitted) := by
   induction step generalizing parents with
   | core incoming unmanaged stepped outgoing =>
     cases incoming <;> exact .perform (.core (by constructor) unmanaged stepped outgoing)
-  | context stepped ih => exact ih (_ :: parents)
+  | plannedCore | plan | plannedCast | offersNil | offersDiagnostic | offersInvoke | offersTuple =>
+    cases unplanned
+  | context stepped ih => exact ih (_ :: parents) unplanned
   | contextReturn => exact .resume
   | evalc => exact .perform .evalc
   | metta => exact .perform .metta

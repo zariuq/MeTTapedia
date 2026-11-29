@@ -6,8 +6,8 @@ import Mettapedia.Machines.TIsa.Derivation.Machine
 The instruction set is read off the transitions of the abstract machine (`Derivation.step`). The
 machine's control component is the rule's code (its goals), the scan of a premise, a success
 continuation, a choice point, or the publication of a firing; each transition executes the
-instruction that component names (`Config.current`). Fourteen instructions cover the eighteen
-transitions:
+instruction that component names (`Config.current`). In the condition-free machine fourteen
+instructions cover eighteen transitions:
 
 | instruction | transition |
 |---|---|
@@ -31,6 +31,8 @@ exactly the loop that executes the current instruction (`step_eq_execute`). Only
 change the store, and only `fund` changes the allowance (`store_changes`, `allowance_changes`).
 The symbolic controller adds `checkSolution` for testing a principal solution and `publish` for
 installing its residual equations and entire occurrence delta together.
+Computed conditions use `askCondition` and `answerCandidate`; the condition operand is in the
+entered goal, and the existing `retry` also resumes a condition's candidate list.
 
 ## What t-ISA p1 already has
 
@@ -72,6 +74,8 @@ inductive Instruction (T : Type u) where
   | restart
   | checkSolution
   | publish
+  | askCondition
+  | answerCandidate
 
 variable {T : Type u} {V : Type v} {B : Type w}
 

@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
 import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
 import Mettapedia.GSLT.LanguageDef.TptpFofSkolemTermAgreement
 import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
@@ -54,47 +55,21 @@ def mkRule (name : String) (context : List (String × String))
 def congruence (source target : Pattern) : Premise :=
   .congruence source target
 
-def matrixRequest (environment source : Pattern) : Pattern :=
-  a "tptp-fof-skolemize:matrix-request" [environment, source]
-
-def matrixResult (environment source target : Pattern) : Pattern :=
-  a "tptp-fof-skolemize:matrix-result" [environment, source, target]
-
-def formRequest (environment targetDepth frontier source : Pattern) : Pattern :=
-  a "tptp-fof-skolemize:form-request"
-    [environment, targetDepth, frontier, source]
+declare_base_sort_operators operationTerms (a, ctor) [
+  matrixRequest "tptp-fof-skolemize:matrix-request" "TptpFofSkolemize:MatrixResult"
+    [(environment : "TptpFofSkolemTerm:Env"), (source : "TptpFofPrenex:Matrix")],
+  matrixResult "tptp-fof-skolemize:matrix-result" "TptpFofSkolemize:MatrixResult"
+    [(environment : "TptpFofSkolemTerm:Env"), (source : "TptpFofPrenex:Matrix"), (target : "TptpFofSkolem:Formula")],
+  formRequest "tptp-fof-skolemize:form-request" "TptpFofSkolemize:FormResult"
+    [(environment : "TptpFofSkolemTerm:Env"), (targetDepth : "TptpResolvedFof:Index"), (frontier : "TptpResolvedFof:Index"), (source : "TptpFofPrenex:Form")],
+  grammar_entry ctor "tptp-fof-skolemize:form-result" "TptpFofSkolemize:FormResult"
+    [("environment", "TptpFofSkolemTerm:Env"), ("targetDepth", "TptpResolvedFof:Index"), ("frontier", "TptpResolvedFof:Index"), ("source", "TptpFofPrenex:Form"), ("target", "TptpFofSkolem:Formula"), ("next", "TptpResolvedFof:Index"), ("introduced", "TptpFofSkolem:IntroducedList")]
+]
 
 def formResult (environment targetDepth frontier source target next
     introduced : Pattern) : Pattern :=
   a "tptp-fof-skolemize:form-result"
     [environment, targetDepth, frontier, source, target, next, introduced]
-
-def operationTerms : List GrammarRule := [
-  ctor "tptp-fof-skolemize:matrix-request"
-    "TptpFofSkolemize:MatrixResult"
-    [("environment", "TptpFofSkolemTerm:Env"),
-     ("source", "TptpFofPrenex:Matrix")],
-  ctor "tptp-fof-skolemize:matrix-result"
-    "TptpFofSkolemize:MatrixResult"
-    [("environment", "TptpFofSkolemTerm:Env"),
-     ("source", "TptpFofPrenex:Matrix"),
-     ("target", "TptpFofSkolem:Formula")],
-  ctor "tptp-fof-skolemize:form-request"
-    "TptpFofSkolemize:FormResult"
-    [("environment", "TptpFofSkolemTerm:Env"),
-     ("targetDepth", "TptpResolvedFof:Index"),
-     ("frontier", "TptpResolvedFof:Index"),
-     ("source", "TptpFofPrenex:Form")],
-  ctor "tptp-fof-skolemize:form-result"
-    "TptpFofSkolemize:FormResult"
-    [("environment", "TptpFofSkolemTerm:Env"),
-     ("targetDepth", "TptpResolvedFof:Index"),
-     ("frontier", "TptpResolvedFof:Index"),
-     ("source", "TptpFofPrenex:Form"),
-     ("target", "TptpFofSkolem:Formula"),
-     ("next", "TptpResolvedFof:Index"),
-     ("introduced", "TptpFofSkolem:IntroducedList")]
-]
 
 def matrixRewrites : List RewriteRule := [
   mkRule "tptp-fof-skolemize:matrix-verum"

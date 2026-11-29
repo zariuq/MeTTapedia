@@ -1,4 +1,5 @@
 import Mathlib.Data.List.Basic
+import Mathlib.Data.List.Induction
 
 /-!
 # First-occurrence positions under a supported relabeling
@@ -11,6 +12,8 @@ those indices. A total relabeling need not be injective outside that support.
 set_option autoImplicit false
 
 namespace List.FirstOccurrence
+
+section Index
 
 universe u v
 variable {α : Type u} {β : Type v} [DecidableEq α] [DecidableEq β]
@@ -47,5 +50,45 @@ theorem index_is_bounded (values : List α) (value : α) (present : value ∈ va
 
 theorem a_merging_map_changes_indices :
     ((["a","b"].map (fun _ : String => "same")).idxOf "same") ≠ ["a","b"].idxOf "b" := by decide
+
+end Index
+
+variable {α : Type*} [BEq α] [LawfulBEq α]
+
+theorem eraseDups_snoc (items : List α) (item : α) :
+    (items ++ [item]).eraseDups =
+      if item ∈ items then items.eraseDups else items.eraseDups ++ [item] := by
+  rw [List.eraseDups_append]
+  by_cases present : item ∈ items <;> simp [List.removeAll, List.eraseDups_cons, present]
+
+/-- Appending only previously seen values leaves the first occurrences unchanged. -/
+theorem eraseDups_append_of_subset {items tail : List α} (seen : tail ⊆ items) :
+    (items ++ tail).eraseDups = items.eraseDups := by
+  have erased : tail.removeAll items = [] := by
+    rw [List.removeAll, List.filter_eq_nil_iff]
+    intro value present
+    simp [seen present]
+  rw [List.eraseDups_append, erased, List.eraseDups_nil, List.append_nil]
+
+/-- Appending unseen items implements stable first-occurrence selection. -/
+theorem foldl_eq_eraseDups_append (prior items : List α) :
+    items.foldl (fun seen item => if item ∈ seen then seen else seen ++ [item])
+        prior.eraseDups = (prior ++ items).eraseDups := by
+  induction items generalizing prior with
+  | nil => simp
+  | cons item rest ih =>
+      simp only [List.foldl_cons, List.mem_eraseDups, ← eraseDups_snoc]
+      rw [ih, List.append_assoc]
+      rfl
+
+/-- Selecting a region commutes with keeping the first occurrence of each value. -/
+theorem filter_eraseDups (select : α → Bool) (items : List α) :
+    items.eraseDups.filter select = (items.filter select).eraseDups := by
+  induction items using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton items item ih =>
+      rw [eraseDups_snoc, List.filter_append]
+      cases selected : select item <;> by_cases present : item ∈ items <;>
+        simp [selected, present, ih, eraseDups_snoc, List.filter_append]
 
 end List.FirstOccurrence

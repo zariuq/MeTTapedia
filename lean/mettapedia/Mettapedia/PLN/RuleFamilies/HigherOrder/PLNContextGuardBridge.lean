@@ -492,7 +492,7 @@ structure ContextGuardBridgeProfile where
         {demoEvidence₂} demoEvidence observed itv
 
 /-- Public proof-carrying profile for the current WM-PLN context-guard bridge. -/
-def contextGuardBridgeProfile : ContextGuardBridgeProfile where
+theorem contextGuardBridgeProfile : ContextGuardBridgeProfile where
   queryContextWeakening := by
     intro State Query _ _ Γ Δ W q e hSub h
     exact queryJudgmentCtx_mono (State := State) (Query := Query) hSub h

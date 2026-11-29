@@ -7,7 +7,10 @@ import Mettapedia.GSLT.Distinction.ProductiveBlocksControls
 `FiniteBlocks` gives a size-dependent implementation with no uniform local
 instruction bound. Its local proofs compose, preserve duplicate publications
 and retain the exact suffix across a pause. The existing forward-only controls
-separately show why completion reflection cannot be inferred from preservation.
+separately show why completion reflection cannot be inferred from preservation,
+following the simulation-composition and stuttering-rank discipline of Milner
+(1989, *Communication and Concurrency*) and Leroy (2009, *Formal Verification
+of a Realistic Compiler*, CACM/JAR).
 
 * **The product, not the sum** (`product_holds`, `sum_bound_fails`,
   `product_bound_tight`).  A source publishing in one transition, a middle
@@ -89,69 +92,58 @@ def quickMedium : Bool → ℕ → Prop
 
 def mediumSlow (state state' : ℕ) : Prop := state ≤ 3 ∧ state' = 3 * state
 
+private theorem quick_publish_match {state : Bool} {state' : ℕ} {events : List ℕ} {next : Bool}
+    (rel : quickMedium state state') (stepped : quick.step state = some (.publish events next)) :
+    ∃ k ≤ 3, 0 < k ∧ ∃ next', medium.run k state' = (events, .exhausted next') ∧ quickMedium next next' := by
+  cases state with
+  | false =>
+      simp only [quick, Option.some.injEq, Transition.publish.injEq] at stepped
+      obtain ⟨rfl, rfl⟩ := stepped
+      change state' = 0 at rel; subst rel
+      exact ⟨3, le_rfl, by omega, 3, rfl, rfl⟩
+  | true => simp [quick] at stepped
+
+private theorem medium_silent_match {state state' next : ℕ}
+    (rel : mediumSlow state state') (stepped : medium.step state = some (.silent next)) :
+    ∃ k ≤ 3, 0 < k ∧ ∃ next', slow.run k state' = ([], .exhausted next') ∧ mediumSlow next next' := by
+  obtain ⟨bounded, rfl⟩ := rel
+  interval_cases state <;> simp [medium] at stepped
+  · subst stepped; exact ⟨3, le_rfl, by omega, 3, rfl, by omega, rfl⟩
+  · subst stepped; exact ⟨3, le_rfl, by omega, 6, rfl, by omega, rfl⟩
+
+private theorem medium_publish_match {state state' next : ℕ} {events : List ℕ}
+    (rel : mediumSlow state state') (stepped : medium.step state = some (.publish events next)) :
+    ∃ k ≤ 3, 0 < k ∧ ∃ next', slow.run k state' = (events, .exhausted next') ∧ mediumSlow next next' := by
+  obtain ⟨bounded, rfl⟩ := rel
+  interval_cases state <;> simp [medium] at stepped
+  obtain ⟨rfl, rfl⟩ := stepped
+  exact ⟨3, le_rfl, by omega, 9, rfl, by omega, rfl⟩
+
 theorem stage_one : CostSimulation quick medium quickMedium 3 where
-  silent := by
-    intro state _ _ _ stepped
-    cases state <;> simp [quick] at stepped
-  publish := by
-    intro state state' events next relatedStates stepped
+  silent := fun {state _ _} _ h => by cases state <;> simp [quick] at h
+  publish := fun {_ _ _ _} rel h => by
+    obtain ⟨k, hle, -, next', hrun, hrel⟩ := quick_publish_match rel h
+    exact ⟨k, hle, next', hrun, hrel⟩
+  finish := fun {state state' _} rel h => by
     cases state with
-    | false =>
-        simp only [quick, Option.some.injEq, Transition.publish.injEq] at stepped
-        obtain ⟨rfl, rfl⟩ := stepped
-        change state' = 0 at relatedStates
-        subst relatedStates
-        exact ⟨3, le_rfl, 3, rfl, rfl⟩
-    | true => simp [quick] at stepped
-  finish := by
-    intro state state' verdict relatedStates stepped
-    cases state with
-    | false => simp [quick] at stepped
-    | true =>
-        change state' = 3 at relatedStates
-        subst relatedStates
-        exact ⟨1, by omega, rfl⟩
-  fail := by
-    intro state _ _ _ stepped
-    cases state <;> simp [quick] at stepped
-  call := by
-    intro state _ _ _ _ stepped
-    cases state <;> simp [quick] at stepped
+    | false => simp [quick] at h
+    | true => change state' = 3 at rel; subst rel; exact ⟨1, by omega, rfl⟩
+  fail := fun {state _ _} _ h => by cases state <;> simp [quick] at h
+  call := fun {state _ _ _} _ h => by cases state <;> simp [quick] at h
 
 theorem stage_two : CostSimulation medium slow mediumSlow 3 where
-  silent := by
-    rintro state _ next ⟨bounded, rfl⟩ stepped
-    interval_cases state
-    · simp only [medium, Option.some.injEq, Transition.silent.injEq] at stepped
-      subst stepped
-      exact ⟨3, le_rfl, 3, rfl, by omega, rfl⟩
-    · simp only [medium, Option.some.injEq, Transition.silent.injEq] at stepped
-      subst stepped
-      exact ⟨3, le_rfl, 6, rfl, by omega, rfl⟩
-    · simp [medium] at stepped
-    · simp [medium] at stepped
-  publish := by
-    rintro state _ events next ⟨bounded, rfl⟩ stepped
-    interval_cases state
-    · simp [medium] at stepped
-    · simp [medium] at stepped
-    · simp only [medium, Option.some.injEq, Transition.publish.injEq] at stepped
-      obtain ⟨rfl, rfl⟩ := stepped
-      exact ⟨3, le_rfl, 9, rfl, by omega, rfl⟩
-    · simp [medium] at stepped
+  silent := fun {_ _ _} rel h => by
+    obtain ⟨k, hle, -, next', hrun, hrel⟩ := medium_silent_match rel h
+    exact ⟨k, hle, next', hrun, hrel⟩
+  publish := fun {_ _ _ _} rel h => by
+    obtain ⟨k, hle, -, next', hrun, hrel⟩ := medium_publish_match rel h
+    exact ⟨k, hle, next', hrun, hrel⟩
   finish := by
-    rintro state _ verdict ⟨bounded, rfl⟩ stepped
-    interval_cases state
-    · simp [medium] at stepped
-    · simp [medium] at stepped
-    · simp [medium] at stepped
-    · exact ⟨1, by omega, rfl⟩
-  fail := by
-    rintro state _ events ⟨bounded, rfl⟩ stepped
-    interval_cases state <;> simp [medium] at stepped
-  call := by
-    rintro state _ request saved ⟨bounded, rfl⟩ stepped
-    interval_cases state <;> simp [medium] at stepped
+    rintro state _ _ ⟨bounded, rfl⟩ h
+    interval_cases state <;> simp [medium] at h
+    exact ⟨1, by omega, rfl⟩
+  fail := by rintro state _ _ ⟨bounded, rfl⟩ h; interval_cases state <;> simp [medium] at h
+  call := by rintro state _ _ _ ⟨bounded, rfl⟩ h; interval_cases state <;> simp [medium] at h
 
 /-- **The composite holds at the product of the costs.** -/
 theorem product_holds : CostSimulation quick slow (compose quickMedium mediumSlow) 9 :=
@@ -183,48 +175,15 @@ theorem composite_final :
 
 theorem quick_progress : Progress quick medium quickMedium 3 (fun _ => 0) :=
   Progress.of_positive _
-    (by
-      intro state _ _
-      cases state <;> simp [quick])
-    (by
-      intro state _ _ _ stepped
-      cases state <;> simp [quick] at stepped)
-    (by
-      intro state state' events next relatedStates stepped
-      cases state with
-      | false =>
-          simp only [quick, Option.some.injEq, Transition.publish.injEq] at stepped
-          obtain ⟨rfl, rfl⟩ := stepped
-          change state' = 0 at relatedStates
-          subst relatedStates
-          exact ⟨3, le_rfl, by omega, 3, rfl, rfl⟩
-      | true => simp [quick] at stepped)
+    (fun {state _} _ => by cases state <;> simp [quick])
+    (fun {state _ _} _ h => by cases state <;> simp [quick] at h)
+    (fun {_ _ _ _} rel h => quick_publish_match rel h)
 
 theorem medium_progress : Progress medium slow mediumSlow 3 (fun _ => 0) :=
   Progress.of_positive _
-    (by
-      rintro state _ ⟨bounded, rfl⟩
-      interval_cases state <;> simp [medium])
-    (by
-      rintro state _ next ⟨bounded, rfl⟩ stepped
-      interval_cases state
-      · simp only [medium, Option.some.injEq, Transition.silent.injEq] at stepped
-        subst stepped
-        exact ⟨3, le_rfl, by omega, 3, rfl, by omega, rfl⟩
-      · simp only [medium, Option.some.injEq, Transition.silent.injEq] at stepped
-        subst stepped
-        exact ⟨3, le_rfl, by omega, 6, rfl, by omega, rfl⟩
-      · simp [medium] at stepped
-      · simp [medium] at stepped)
-    (by
-      rintro state _ events next ⟨bounded, rfl⟩ stepped
-      interval_cases state
-      · simp [medium] at stepped
-      · simp [medium] at stepped
-      · simp only [medium, Option.some.injEq, Transition.publish.injEq] at stepped
-        obtain ⟨rfl, rfl⟩ := stepped
-        exact ⟨3, le_rfl, by omega, 9, rfl, by omega, rfl⟩
-      · simp [medium] at stepped)
+    (by rintro state _ ⟨bounded, rfl⟩; interval_cases state <;> simp [medium])
+    (fun {_ _ _} rel h => medium_silent_match rel h)
+    (fun {_ _ _ _} rel h => medium_publish_match rel h)
 
 /-- **The two stages as a chain**: composite relation, cost nine, and
 reflected completion. -/
@@ -232,8 +191,7 @@ def chain : Stage quick slow :=
   (Stage.ofProgress quickMedium 3 stage_one quick_progress).comp
     (Stage.ofProgress mediumSlow 3 stage_two medium_progress)
 
-theorem chain_cost : chain.cost = 9 :=
-  rfl
+theorem chain_cost : chain.cost = 9 := rfl
 
 theorem chain_reflected (fuel' : ℕ) (final : (slow.observe fuel' 0).status.Final) :
     ∃ fuel, quick.observe fuel false = slow.observe fuel' 0 :=
@@ -251,42 +209,20 @@ def done : Machine Unit ℕ Unit Empty where
 
 def anyPair : Unit → Unit → Prop := fun _ _ => True
 
+private theorem spin_sim {M : Machine Unit ℕ Unit Empty} {c : ℕ}
+    (h : M.run c () = ([], .exhausted ())) : CostSimulation spin M anyPair c where
+  silent := fun {_ _ _} _ _ => ⟨c, le_rfl, (), h, trivial⟩
+  publish := fun {_ _ _ _} _ s => by cases s
+  finish := fun {_ _ _} _ s => by cases s
+  fail := fun {_ _ _} _ s => by cases s
+  call := fun {_ _ _ _} _ s => by cases s
+
 /-- The first stage moves its target on every transition. -/
-theorem spin_spin : CostSimulation spin spin anyPair 1 where
-  silent := by
-    intro _ _ _ _ _
-    exact ⟨1, le_rfl, (), rfl, trivial⟩
-  publish := by
-    intro _ _ _ _ _ stepped
-    cases stepped
-  finish := by
-    intro _ _ _ _ stepped
-    cases stepped
-  fail := by
-    intro _ _ _ _ stepped
-    cases stepped
-  call := by
-    intro _ _ _ _ _ stepped
-    cases stepped
+theorem spin_spin : CostSimulation spin spin anyPair 1 := spin_sim rfl
 
 /-- **The stuttering stage**: every silent transition of the middle machine is
 matched by a finishing target without a transition. -/
-theorem spin_done : CostSimulation spin done anyPair 0 where
-  silent := by
-    intro _ _ _ _ _
-    exact ⟨0, le_rfl, (), rfl, trivial⟩
-  publish := by
-    intro _ _ _ _ _ stepped
-    cases stepped
-  finish := by
-    intro _ _ _ _ stepped
-    cases stepped
-  fail := by
-    intro _ _ _ _ stepped
-    cases stepped
-  call := by
-    intro _ _ _ _ _ stepped
-    cases stepped
+theorem spin_done : CostSimulation spin done anyPair 0 := spin_sim rfl
 
 /-- The composite of the two stages is a forward simulation. -/
 theorem stutter_composite : CostSimulation spin done (compose anyPair anyPair) 0 :=
@@ -336,26 +272,18 @@ def halfway : Machine Bool ℕ Unit Empty where
 /-- **The source-only stage**: every transition of `halfway` is matched by
 `quick`. -/
 theorem halfway_forward : CostSimulation halfway quick Eq 1 where
-  silent := by
-    intro state _ _ _ stepped
-    cases state <;> simp [halfway] at stepped
+  silent := fun {state _ _} _ h => by cases state <;> simp [halfway] at h
   publish := by
-    rintro state _ events next rfl stepped
+    rintro state _ events next rfl h
     cases state with
     | false =>
-        simp only [halfway, Option.some.injEq, Transition.publish.injEq] at stepped
-        obtain ⟨rfl, rfl⟩ := stepped
+        simp only [halfway, Option.some.injEq, Transition.publish.injEq] at h
+        obtain ⟨rfl, rfl⟩ := h
         exact ⟨1, le_rfl, true, rfl, rfl⟩
-    | true => simp [halfway] at stepped
-  finish := by
-    intro state _ _ _ stepped
-    cases state <;> simp [halfway] at stepped
-  fail := by
-    intro state _ _ _ stepped
-    cases state <;> simp [halfway] at stepped
-  call := by
-    intro state _ _ _ _ stepped
-    cases state <;> simp [halfway] at stepped
+    | true => simp [halfway] at h
+  finish := fun {state _ _} _ h => by cases state <;> simp [halfway] at h
+  fail := fun {state _ _} _ h => by cases state <;> simp [halfway] at h
+  call := fun {state _ _ _} _ h => by cases state <;> simp [halfway] at h
 
 /-- The composite with the identity stage, which has both laws. -/
 theorem source_only_composite : CostSimulation halfway quick (compose Eq Eq) 1 :=
@@ -364,23 +292,22 @@ theorem source_only_composite : CostSimulation halfway quick (compose Eq Eq) 1 :
 theorem halfway_incomplete (fuel : ℕ) : (halfway.observe fuel false).status = .incomplete := by
   rcases fuel with _ | _ | fuel <;> rfl
 
-/-- **The composite does not reflect completion.** -/
-theorem source_only_not_reflected : ¬ ReflectsCompletion halfway quick (compose Eq Eq) := by
-  intro reflects
-  obtain ⟨fuel, reached⟩ := reflects (state := false) (state' := false) ⟨false, rfl, rfl⟩ 2 trivial
+private theorem halfway_ne_quick_final (fuel : ℕ)
+    (reached : halfway.observe fuel false = quick.observe 2 false) : False := by
   have status := congrArg Observation.status reached
   rw [halfway_incomplete] at status
   cases status
 
+/-- **The composite does not reflect completion.** -/
+theorem source_only_not_reflected : ¬ ReflectsCompletion halfway quick (compose Eq Eq) := fun reflects =>
+  let ⟨fuel, reached⟩ := reflects (state := false) (state' := false) ⟨false, rfl, rfl⟩ 2 trivial
+  halfway_ne_quick_final fuel reached
+
 /-- **The first stage has no backward simulation**, at any cost. -/
 theorem halfway_no_backward (back : ℕ) :
-    ¬ CostSimulation quick halfway (fun state' state => state = state') back := by
-  intro backward
-  obtain ⟨fuel, reached⟩ :=
-    reflectsCompletion_of_backward backward (state := false) (state' := false) rfl 2 trivial
-  have status := congrArg Observation.status reached
-  rw [halfway_incomplete] at status
-  cases status
+    ¬ CostSimulation quick halfway (fun state' state => state = state') back := fun backward =>
+  let ⟨fuel, reached⟩ := reflectsCompletion_of_backward backward (state := false) (state' := false) rfl 2 trivial
+  halfway_ne_quick_final fuel reached
 
 /-! ## Reflection without a backward simulation -/
 
@@ -389,24 +316,19 @@ open Controls (checker interpreter related)
 /-- The forward simulation moves the interpreter on every checker transition. -/
 theorem checker_progress : Progress checker interpreter related 3 (fun _ => 0) :=
   Progress.of_positive _
-    (by
-      intro state _ _
-      cases state <;> simp [checker])
-    (by
-      intro state _ _ _ stepped
-      cases state <;> simp [checker] at stepped)
-    (by
-      intro state state' events next relatedStates stepped
+    (fun {state _} _ => by cases state <;> simp [checker])
+    (fun {state _ _} _ h => by cases state <;> simp [checker] at h)
+    (fun {state state' _ _} rel h => by
       cases state with
       | start =>
-          simp only [checker, Option.some.injEq, Transition.publish.injEq] at stepped
-          obtain ⟨rfl, rfl⟩ := stepped
+          simp only [checker, Option.some.injEq, Transition.publish.injEq] at h
+          obtain ⟨rfl, rfl⟩ := h
           cases state' with
           | start => exact ⟨3, le_rfl, by omega, .emitted, rfl, trivial⟩
           | first => exact ⟨2, by omega, by omega, .emitted, rfl, trivial⟩
           | second => exact ⟨1, by omega, by omega, .emitted, rfl, trivial⟩
-          | emitted => exact relatedStates.elim
-      | verdict => simp [checker] at stepped)
+          | emitted => exact rel.elim
+      | verdict => simp [checker] at h)
 
 /-- **Completion is reflected by the forward simulation alone.** -/
 theorem checker_interpreter_reflected : ReflectsCompletion checker interpreter related :=
@@ -422,35 +344,18 @@ def interpreterRank : Controls.Interpret → ℕ
 transitions are matched without a checker transition. -/
 theorem interpreter_progress :
     Progress interpreter checker (fun state' state => related state state') 1 interpreterRank where
-  stuck := by
-    intro state' _ _ blocked
-    cases state' <;> simp [interpreter] at blocked
-  silent := by
-    intro state' state next relatedStates stepped
-    cases state' with
-    | start =>
-        simp only [interpreter, Option.some.injEq, Transition.silent.injEq] at stepped
-        subst stepped
-        cases state <;> simp only [related] at relatedStates
-        exact ⟨0, by omega, .start, rfl, trivial, fun _ => by decide⟩
-    | first =>
-        simp only [interpreter, Option.some.injEq, Transition.silent.injEq] at stepped
-        subst stepped
-        cases state <;> simp only [related] at relatedStates
-        exact ⟨0, by omega, .start, rfl, trivial, fun _ => by decide⟩
-    | second => simp [interpreter] at stepped
-    | emitted => simp [interpreter] at stepped
-  publish := by
-    intro state' state events next relatedStates stepped
-    cases state' with
-    | second =>
-        simp only [interpreter, Option.some.injEq, Transition.publish.injEq] at stepped
-        obtain ⟨rfl, rfl⟩ := stepped
-        cases state <;> simp only [related] at relatedStates
-        exact ⟨1, le_rfl, .verdict, rfl, trivial, fun zero => absurd zero (by omega)⟩
-    | start => simp [interpreter] at stepped
-    | first => simp [interpreter] at stepped
-    | emitted => simp [interpreter] at stepped
+  stuck := fun {state' _} _ h => by cases state' <;> simp [interpreter] at h
+  silent := fun {state' state _} rel h => by
+    cases state' <;> simp [interpreter] at h
+    · subst h; cases state <;> simp only [related] at rel
+      exact ⟨0, by omega, .start, rfl, trivial, fun _ => by decide⟩
+    · subst h; cases state <;> simp only [related] at rel
+      exact ⟨0, by omega, .start, rfl, trivial, fun _ => by decide⟩
+  publish := fun {state' state _ _} rel h => by
+    cases state' <;> simp [interpreter] at h
+    obtain ⟨rfl, rfl⟩ := h
+    cases state <;> simp only [related] at rel
+    exact ⟨1, le_rfl, .verdict, rfl, trivial, fun zero => absurd zero (by omega)⟩
 
 theorem interpreter_checker_reflected :
     ReflectsCompletion interpreter checker (fun state' state => related state state') :=
@@ -497,16 +402,13 @@ theorem checker_roundtrip_observation :
 theorem checker_roundtrip_not_identity :
     checkerToInterpreter.comp interpreterToChecker ≠ Stage.refl checker := by
   intro same
-  have costs := congrArg Stage.cost same
-  change 1 * 3 = 1 at costs
+  have costs : 1 * 3 = 1 := congrArg Stage.cost same
   omega
 
 theorem checker_chain_cost :
-    ((checkerToInterpreter.comp interpreterToChecker).comp checkerToInterpreter).cost = 9 :=
-  rfl
+    ((checkerToInterpreter.comp interpreterToChecker).comp checkerToInterpreter).cost = 9 := rfl
 
-theorem relabeled_chain_cost : (chain.relabel (fun value => value + 100) id id).cost = 9 :=
-  rfl
+theorem relabeled_chain_cost : (chain.relabel (fun value => value + 100) id id).cost = 9 := rfl
 
 /-- The same translation can be applied before or after composing the stages. -/
 theorem relabeled_chain_composes :
@@ -571,28 +473,18 @@ def stuckSpin : Controls.Wedge → Controls.Wedge → Prop :=
 /-- This deliberately weak counterexample matches every existing source
 transition; the related source has none. -/
 theorem stuck_spin_forward : CostSimulation Controls.wedgeMachine Controls.wedgeMachine stuckSpin 0 where
-  silent := by
-    rintro state state' next ⟨rfl, rfl⟩ stepped
-    cases stepped
-  publish := by
-    rintro state state' events next ⟨rfl, rfl⟩ stepped
-    cases stepped
-  finish := by
-    rintro state state' verdict ⟨rfl, rfl⟩ stepped
-    cases stepped
-  fail := by
-    rintro state state' events ⟨rfl, rfl⟩ stepped
-    cases stepped
-  call := by
-    rintro state state' request saved ⟨rfl, rfl⟩ stepped
-    cases stepped
+  silent := by rintro _ _ _ ⟨rfl, rfl⟩ s; cases s
+  publish := by rintro _ _ _ _ ⟨rfl, rfl⟩ s; cases s
+  finish := by rintro _ _ _ ⟨rfl, rfl⟩ s; cases s
+  fail := by rintro _ _ _ ⟨rfl, rfl⟩ s; cases s
+  call := by rintro _ _ _ _ ⟨rfl, rfl⟩ s; cases s
 
 def stuckSpinStage : Stage Controls.wedgeMachine Controls.wedgeMachine where
   related := stuckSpin
   cost := 0
   forward := stuck_spin_forward
   reflects := by
-    rintro state state' ⟨rfl, rfl⟩ fuel final
+    rintro _ _ ⟨rfl, rfl⟩ fuel final
     rw [(Controls.wedge_observations fuel).2.1] at final
     exact final.elim
 
@@ -613,8 +505,8 @@ theorem stuck_spin_does_not_match_stuck (cost : Nat) :
 /-- The identity retains actual stuckness and its endpoint through the
 stronger relation, including after composition. -/
 theorem stuck_identity_composes :
-    MatchesStuck Controls.wedgeMachine Controls.wedgeMachine (compose Eq Eq) 1 := by
-  exact (MatchesStuck.refl Controls.wedgeMachine).comp
+    MatchesStuck Controls.wedgeMachine Controls.wedgeMachine (compose Eq Eq) 1 :=
+  (MatchesStuck.refl Controls.wedgeMachine).comp
     (CostSimulation.refl Controls.wedgeMachine) (MatchesStuck.refl Controls.wedgeMachine)
 
 theorem stuck_identity_outcome :
@@ -635,7 +527,7 @@ theorem same_callback_preserves_all_outcomes
       OutcomeRel Eq ((caller.close protocol environment).run fuel state).2
         ((caller.close protocol environment).run count state).2 := by
   have simulation := (CostSimulation.refl caller).closed protocol protocol environment rfl rfl
-    (by intro saved saved' same reply; exact congrArg (fun s => protocol.resume s reply) same)
+    (fun {_ _} same reply => congrArg (fun s => protocol.resume s reply) same)
   simpa only [Nat.one_mul] using simulation.run_related_all
     ((MatchesStuck.refl caller).closed protocol protocol environment) fuel rfl
 
@@ -646,8 +538,8 @@ def ignoresCancellation : Callback Call LineEvent String Nat Unit :=
 theorem same_events_do_not_license_wrong_resumption :
     protocol.callEvent = ignoresCancellation.callEvent ∧
       protocol.replyEvent = ignoresCancellation.replyEvent ∧
-      protocol.resume .after .cancelled ≠ ignoresCancellation.resume .after .cancelled := by
-  exact ⟨rfl, rfl, by decide⟩
+      protocol.resume .after .cancelled ≠ ignoresCancellation.resume .after .cancelled :=
+  ⟨rfl, rfl, by decide⟩
 
 theorem ignored_cancellation_invents_an_answer :
     ((caller.close protocol cancelling).run 3 .start).1 =
@@ -689,15 +581,14 @@ theorem callback_reflects_completed_runs (state : Call) (fuel : Nat)
 
 theorem callback_complete_observation :
     (caller.close protocol reentrant).observe 3 .start =
-      retainedCaller.observe 6 (.running .start) := by
-  exact callbackStage.forward.final_eq_forward rfl (by trivial) (by trivial)
+      retainedCaller.observe 6 (.running .start) :=
+  callbackStage.forward.final_eq_forward rfl trivial trivial
 
 /-- Finishing the target after a source's absent transition cannot satisfy
 progress, regardless of its cost or the proposed administrative rank. -/
 theorem completing_after_stuck_is_not_progress (cost : Nat) (rank : Bool → Nat) :
-    ¬ Progress halfway quick Eq cost rank := by
-  intro progress
-  exact progress.stuck.not_final (state := true) rfl rfl 1 (by trivial)
+    ¬ Progress halfway quick Eq cost rank := fun progress =>
+  progress.stuck.not_final (state := true) rfl rfl 1 trivial
 
 /-- One caller exercises service invocation, a stuck endpoint, an uncaught
 fault and a genuine infinite computation under the same representation. -/
@@ -743,10 +634,10 @@ theorem partial_caller_diverges (fuel : Nat) :
 /-- Bounded services do not make an infinite caller terminate. Completion
 reflection supplies this result for every budget of the retained machine. -/
 theorem service_does_not_complete_diverging_caller (fuel : Nat) :
-    ¬ (partialRetained.observe fuel (.running 4)).status.Final := by
-  apply partialStage.reflects.never_completes (state := 4) rfl _ fuel
-  intro count
-  simp only [Machine.observe, partial_caller_diverges, Outcome.status, Status.Final, not_false_eq_true]
+    ¬ (partialRetained.observe fuel (.running 4)).status.Final :=
+  partialStage.reflects.never_completes (state := 4) rfl (fun count => by
+    simp only [Machine.observe, partial_caller_diverges, Outcome.status, Status.Final, not_false_eq_true])
+    fuel
 
 theorem no_completion_after_stuck (fuel : Nat) :
     ¬ (partialRetained.observe fuel (.running 2)).status.Final :=
@@ -758,10 +649,8 @@ theorem no_completion_after_stuck (fuel : Nat) :
 actual events and reply. An environment that omits its effect fails that test. -/
 theorem service_cannot_earn_wrong_environment :
     ¬ (∀ request : String, retainedService.run 3 0 =
-      ((plain request).1, .finished (plain request).2)) := by
-  intro claimed
-  have wrong := claimed "lookup"
-  cases wrong
+      ((plain request).1, .finished (plain request).2)) := fun claimed => by
+  have wrong := claimed "lookup"; cases wrong
 
 end HandlerControls
 
@@ -803,35 +692,28 @@ theorem discharge_debt (n debt fuel : Nat) :
     backend.run (debt + fuel) (n, debt) = backend.run fuel (n, 0) := by
   induction debt with
   | zero => simp only [Nat.zero_add]
-  | succ debt ih =>
-      rw [Nat.succ_add]
-      simpa only [Machine.run, backend] using ih
+  | succ debt ih => rw [Nat.succ_add]; simpa only [Machine.run, backend] using ih
 
 theorem one_forth {n : Nat} {state : Nat × Nat} (retained : related n state) :
     ∃ count, (backend.run count state).1 = (logical.run 1 n).1 ∧
       OutcomeRel related (logical.run 1 n).2 (backend.run count state).2 := by
-  rcases state with ⟨n', debt⟩
-  rcases retained with ⟨rfl, _⟩
+  rcases state with ⟨n', debt⟩; rcases retained with ⟨rfl, _⟩
   refine ⟨debt + 1, ?_, ?_⟩
-  · rw [discharge_debt]
-    cases n <;> rfl
-  · rw [discharge_debt]
-    cases n with
+  · rw [discharge_debt]; cases n <;> rfl
+  · rw [discharge_debt]; cases n with
     | zero => exact .finished ()
     | succ n => exact .exhausted ⟨rfl, le_rfl⟩
 
 theorem one_back {n : Nat} {state : Nat × Nat} (retained : related n state) :
     ∃ count, (logical.run count n).1 = (backend.run 1 state).1 ∧
       OutcomeRel related (logical.run count n).2 (backend.run 1 state).2 := by
-  rcases state with ⟨n', debt⟩
-  rcases retained with ⟨rfl, bound⟩
+  rcases state with ⟨n', debt⟩; rcases retained with ⟨rfl, bound⟩
   cases debt with
   | zero =>
-      refine ⟨1, ?_, ?_⟩
-      · cases n <;> rfl
-      · cases n with
-        | zero => exact .finished ()
-        | succ n => exact .exhausted ⟨rfl, le_rfl⟩
+      refine ⟨1, by cases n <;> rfl, ?_⟩
+      cases n with
+      | zero => exact .finished ()
+      | succ n => exact .exhausted ⟨rfl, le_rfl⟩
   | succ debt =>
       exact ⟨0, rfl, .exhausted ⟨rfl, Nat.le_trans (Nat.le_succ debt) bound⟩⟩
 
@@ -842,9 +724,8 @@ theorem no_uniform_cost (cost : Nat) : ¬ CostSimulation logical backend related
   obtain ⟨count, bound, next, ran, _⟩ := simulation.publish
     (state := cost + 1) (state' := (cost + 1, cost + 1))
     (show related (cost + 1) (cost + 1, cost + 1) from ⟨rfl, le_rfl⟩) rfl
-  have waiting := debt_before_boundary (cost + 1) (cost + 1) count
-    (bound.trans (Nat.le_succ cost))
-  have events := congrArg Prod.fst (waiting.symm.trans ran)
+  have events := congrArg Prod.fst
+    ((debt_before_boundary (cost + 1) (cost + 1) count (bound.trans (Nat.le_succ cost))).symm.trans ran)
   cases events
 
 theorem whole_prefixes (fuel n debt : Nat) (admitted : debt ≤ n) :
@@ -862,16 +743,10 @@ theorem round_trip_one (n debt : Nat) (admitted : debt ≤ n) :
     ∃ count, (logical.run count n).1 = (logical.run 1 n).1 ∧
       OutcomeRel (Mettapedia.GSLT.Distinction.SpanTransport.compose related
         (fun physical abstract => related abstract physical))
-        (logical.run 1 n).2 (logical.run count n).2 := by
-  have reverse : ∀ {physical abstract}, related abstract physical →
-      ∃ count, (logical.run count abstract).1 = (backend.run 1 physical).1 ∧
-        OutcomeRel (fun p a => related a p)
-          (backend.run 1 physical).2 (logical.run count abstract).2 := by
-    intro physical abstract retained
-    obtain ⟨count, eventEq, outcome⟩ := one_back retained
-    exact ⟨count, eventEq, outcome.symm⟩
-  exact logical.run_one_related_comp backend logical related (fun p a => related a p)
-    one_forth reverse ⟨(n, debt), ⟨rfl, admitted⟩, ⟨rfl, admitted⟩⟩
+        (logical.run 1 n).2 (logical.run count n).2 :=
+  logical.run_one_related_comp backend logical related (fun p a => related a p)
+    one_forth (fun h => let ⟨c, e, o⟩ := one_back h; ⟨c, e, o.symm⟩)
+    ⟨(n, debt), ⟨rfl, admitted⟩, ⟨rfl, admitted⟩⟩
 
 theorem retained_publications :
     backend.run 3 (2, 2) = ([2, 2], .exhausted (1, 1)) := rfl

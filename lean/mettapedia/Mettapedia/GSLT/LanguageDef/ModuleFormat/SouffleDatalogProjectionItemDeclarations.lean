@@ -68,7 +68,7 @@ theorem step (environment : Engine.RelationEnv) (space relations before start at
     (relationsProjected : Reference.relationsInto? relations fields tail = some result) :
     ReferenceStep.Step environment language (call (source space relations before start attributes) tail)
       (program result) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨5,rule,rule_at,initial space relations before start attributes tail,?_,
     extended (initial space relations before start attributes tail) fields result,?_,result_instantiated _ _ _ _⟩
   · rw [match_source]

@@ -28,7 +28,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Contracts.ObservationExecutors
 
-open OccurrenceObservers (Demand Result Trace observe Determines covers determines_iff)
+open OccurrenceObservers (Demand Trace observe Determines covers determines_iff)
 open OccurrenceExecution (reports)
 
 /-! ## Executors on completed traces -/
@@ -743,9 +743,26 @@ theorem presence_exact {pre post : List (Evaluation A S)} {answered : Evaluation
       (observe .presence (published (pre ++ answered :: post)), perform (pre ++ answered :: post) store) :=
   (presence_exact_iff silent answers store).mpr (perform_of_effectless unchanged _)
 
+/-- A change to a store of atoms. -/
+inductive StoreChange (Item : Type) where
+  | add (atom : Item)
+  | remove (atom : Item)
+
+/-- The effect of a list of store changes, applied in order. -/
+def StoreChange.applyAll {Item : Type} [DecidableEq Item] (changes : List (StoreChange Item))
+    (store : Multiset Item) : Multiset Item :=
+  changes.foldl (fun store change =>
+    match change with
+    | .add atom => atom ::ₘ store
+    | .remove atom => store.erase atom) store
+
+/-- The empty list of store changes is the evaluation without effect. -/
+theorem StoreChange.applyAll_nil {Item : Type} [DecidableEq Item] :
+    StoreChange.applyAll ([] : List (StoreChange Item)) = id := rfl
+
 /-- The first evaluation answers with no effect; the second answers and adds an atom. -/
 def secondAddsAtom : List (Evaluation String (Multiset String)) :=
-  [⟨["first"], id⟩, ⟨["second"], fun store => "added" ::ₘ store⟩]
+  [⟨["first"], StoreChange.applyAll []⟩, ⟨["second"], StoreChange.applyAll [.add "added"]⟩]
 
 /-- Negative control: stopping at the first answer returns the right answer
 but leaves a store without the atom the second evaluation adds. -/
@@ -838,6 +855,12 @@ example : (∀ answer, ¬Yields absence false answerThenSilence answer) ∧
     fun answer yields => completion_needed.1 ((count_yields_iff _).mp ⟨answer, yields⟩),
     .stop (batch := [true]) (by simp [answerThenSilence]) rfl⟩
 
+/-- On a completed run every executor returns, the comparison included. -/
+example : (∃ answer, Yields collectThenCompare [] (Stream'.Seq.ofList ([[], [true]] : Trace Bool)) answer) ∧
+    ∃ answer, Yields absence false (Stream'.Seq.ofList ([[], [true]] : Trace Bool)) answer :=
+  ⟨(collectThenCompare_yields_iff _).mpr (Stream'.Seq.terminates_ofList _),
+    (absence_yields_iff _).mpr (Stream'.Seq.terminates_ofList _)⟩
+
 example : firstAnswer.readsFrom () [[], [], [true], [false]] = 3 ∧
     presence.readsFrom () [[], [true, false], []] = 2 :=
   ⟨firstAnswer_readsFrom (pre := [[], []]) (by simp) (by simp),
@@ -879,25 +902,38 @@ example (answer : Bool) :
       Yields (presence.map not) () (Stream'.Seq.ofList [[], [true]]) answer :=
   presence_serves_comparison (Stream'.Seq.terminates_ofList _) answer
 
-private def effectFree : List (Evaluation String (Multiset String)) :=
-  [⟨[], fun store => "before" ::ₘ store⟩, ⟨["first"], id⟩, ⟨["second"], id⟩]
+private def beforeAnswer : Evaluation String (Multiset String) :=
+  ⟨[], StoreChange.applyAll [.add "before"]⟩
+private def firstOnly : Evaluation String (Multiset String) := ⟨["first"], StoreChange.applyAll []⟩
+private def secondOnly : Evaluation String (Multiset String) := ⟨["second"], StoreChange.applyAll []⟩
+private def secondAdding : Evaluation String (Multiset String) :=
+  ⟨["second"], StoreChange.applyAll [.add "added"]⟩
 
-/-- The positive statement: the evaluation before the answer still has its
-effect, and the skipped evaluation has none. -/
-example : firstAnswer.runWith () effectFree 0 =
-      (observe .first (published effectFree), perform effectFree 0) ∧
-    presence.runWith () effectFree 0 =
-      (observe .presence (published effectFree), perform effectFree 0) := by
-  have silent : ∀ e ∈ [(⟨[], fun store => "before" ::ₘ store⟩ : Evaluation String (Multiset String))],
-      e.answers = [] := by simp
-  have answers : (⟨["first"], id⟩ : Evaluation String (Multiset String)).answers ≠ [] := by simp
-  have unchanged : ∀ e ∈ [(⟨["second"], id⟩ : Evaluation String (Multiset String))],
-      e.effect = id := by simp
-  exact ⟨firstAnswer_exact silent answers unchanged 0, presence_exact silent answers unchanged 0⟩
+/-- The positive statement: the silent evaluation before the answer still has
+its effect, and the skipped evaluation changes nothing. -/
+example : firstAnswer.runWith () [beforeAnswer, firstOnly, secondOnly] 0 =
+      (observe .first (published [beforeAnswer, firstOnly, secondOnly]),
+        perform [beforeAnswer, firstOnly, secondOnly] 0) ∧
+    presence.runWith () [beforeAnswer, firstOnly, secondOnly] 0 =
+      (observe .presence (published [beforeAnswer, firstOnly, secondOnly]),
+        perform [beforeAnswer, firstOnly, secondOnly] 0) := by
+  have silent : ∀ e ∈ [beforeAnswer], e.answers = [] := by simp [beforeAnswer]
+  have answers : firstOnly.answers ≠ [] := by simp [firstOnly]
+  have unchanged : ∀ e ∈ [secondOnly], e.effect = id := by
+    simp [secondOnly, StoreChange.applyAll_nil]
+  exact ⟨firstAnswer_exact (post := [secondOnly]) silent answers unchanged 0,
+    presence_exact (post := [secondOnly]) silent answers unchanged 0⟩
 
-example : ¬(perform [(⟨["second"], fun store => "added" ::ₘ store⟩ : Evaluation String (Multiset String))]
-      (perform [(⟨["first"], id⟩ : Evaluation String (Multiset String))] 0) =
-    perform [(⟨["first"], id⟩ : Evaluation String (Multiset String))] 0) := by
+/-- The skipped evaluation that adds an atom changes the reached store. -/
+example : ¬(perform [secondAdding] (perform ([] ++ [firstOnly]) 0) = perform ([] ++ [firstOnly]) 0) := by
+  intro same
+  change ("added" ::ₘ 0 : Multiset String) = 0 at same
+  exact Multiset.cons_ne_zero same
+
+example : ¬(firstAnswer.runWith () ([] ++ firstOnly :: [secondAdding]) 0 =
+    (observe .first (published ([] ++ firstOnly :: [secondAdding])),
+      perform ([] ++ firstOnly :: [secondAdding]) 0)) := by
+  rw [firstAnswer_exact_iff (by simp) (by simp [firstOnly])]
   intro same
   change ("added" ::ₘ 0 : Multiset String) = 0 at same
   exact Multiset.cons_ne_zero same

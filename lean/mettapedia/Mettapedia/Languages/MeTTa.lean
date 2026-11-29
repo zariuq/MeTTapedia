@@ -9,6 +9,12 @@ import Mettapedia.Languages.MeTTa.SpaceKinds
 import Mettapedia.Languages.MeTTa.SpaceKindContracts
 import Mettapedia.Languages.MeTTa.SpaceKindRefinement
 import Mettapedia.Languages.MeTTa.SpaceKindSupportBridge
+import Mettapedia.Languages.MeTTa.SpaceKindTheories
+import Mettapedia.Languages.MeTTa.SpaceKindViews
+import Mettapedia.Languages.MeTTa.SpaceKindEngine
+import Mettapedia.Languages.MeTTa.SpaceKindFreeness
+import Mettapedia.Languages.MeTTa.SpaceKindGSLT
+import Mettapedia.Languages.MeTTa.SpaceKindAtoms
 import Mettapedia.Languages.MeTTa.SpaceValues
 import Mettapedia.Languages.MeTTa.SpaceContainers
 import Mettapedia.Languages.MeTTa.TensorSpaces

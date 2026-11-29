@@ -408,7 +408,7 @@ theorem demanded_reentry_with_marking_of_reads (reads : HEDemandedReadInterface.
     · rfl
   have delivered := Stateful.AtomRel.delivered (environment := HEDemandedReadInterface.environment reads minimal) (label := space)
     (world0 := ()) (live := live) (scope := scope) (value := HEDemandedConstructorEdge.heldResult) (expected := rangeDemand)
-    (frame := frame) (policy := (HEDemandedPublication.policy marking)) entry
+    (frame := frame) (policy := (HEDemandedPublication.policy marking)) (planning := none) entry
   simpa only [HEDemandedPublication.read, HEDemandedConstructorEdge.held_read] using delivered
 
 theorem demanded_reentry_with_marking (minimal : Minimal.Services) (marking : Entry.MarkPolicy) (frame : Frame) (live : List Atom) (scope : List String) :

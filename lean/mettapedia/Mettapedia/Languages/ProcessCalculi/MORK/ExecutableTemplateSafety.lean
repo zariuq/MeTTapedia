@@ -73,40 +73,6 @@ mutual
             substitution atoms free.2]
 end
 
-private theorem executableSubtermsWithin_expression
-    {allowed : List RawExecFact} {children : List Atom}
-    (root : ∀ raw, extractRawExecFact (.expression children) = some raw →
-      raw ∈ allowed)
-    (below : ExecutableSubtermListWithin allowed children) :
-    ExecutableSubtermsWithin allowed (.expression children) := by
-  intro raw member
-  simp only [rawExecSubterms, List.mem_append, Option.mem_toList] at member
-  rcases member with rootMember | childMember
-  · exact root raw rootMember
-  · exact below raw childMember
-
-/-- A fixed `exec` head with a non-directive arity cannot become a directive
-after substitution, because substitution preserves expression arity. -/
-private theorem extractRawExecFact_applySubst_execHead_none
-    (substitution : Subst) (tail : List Atom)
-    (absent : extractRawExecFact (.expression (.symbol "exec" :: tail)) =
-      none) :
-    extractRawExecFact
-      (applySubst substitution (.expression (.symbol "exec" :: tail))) =
-        none := by
-  cases tail with
-  | nil => rfl
-  | cons first tail =>
-      cases tail with
-      | nil => rfl
-      | cons second tail =>
-          cases tail with
-          | nil => rfl
-          | cons third tail =>
-              cases tail with
-              | nil => simp [extractRawExecFact] at absent
-              | cons fourth tail => rfl
-
 /-! ## Static authority -/
 
 mutual
@@ -116,107 +82,60 @@ mutual
       (allowed : List RawExecFact) : ∀ template,
       executableTemplateSafe allowed template = true →
         ExecutableSubtermsWithin allowed template
-    | .var _, _ => by
-        intro raw member
-        simp only [rawExecSubterms, Option.mem_toList] at member
-        cases member
-    | .symbol _, _ => by
-        intro raw member
-        simp only [rawExecSubterms, Option.mem_toList] at member
-        cases member
-    | .grounded _, _ => by
+    | .var _, _ | .symbol _, _ | .grounded _, _ => by
         intro raw member
         simp only [rawExecSubterms, Option.mem_toList] at member
         cases member
     | .expression children, safe => by
         cases children with
         | nil =>
-            apply executableSubtermsWithin_expression
-            · intro raw extracted
-              simp only [extractRawExecFact] at extracted
-              cases extracted
-            · exact executableSubtermListWithin_nil allowed
+            exact rawExecSubterms_expression_of_none rfl (executableSubtermListWithin_nil allowed)
         | cons head tail =>
             cases head with
-            | var name => simp [executableTemplateSafe] at safe
+            | var _ => simp [executableTemplateSafe] at safe
             | symbol name =>
                 cases headEq : name == "exec" with
                 | false =>
-                    have listSafe :
-                        executableTemplatesSafe allowed
-                          (.symbol name :: tail) = true := by
-                      simpa [executableTemplateSafe, headEq] using safe
                     have notName : name ≠ "exec" := by
-                      intro equal
-                      subst name
-                      simp at headEq
-                    apply executableSubtermsWithin_expression
-                    · intro raw extracted
-                      unfold extractRawExecFact at extracted
-                      simp [notName] at extracted
-                    · exact executableTemplatesSafe_static allowed
-                        (.symbol name :: tail) listSafe
+                      intro equal; subst name; simp at headEq
+                    exact rawExecSubterms_expression_of_none
+                      (by simp [extractRawExecFact, notName])
+                      (executableTemplatesSafe_static allowed (.symbol name :: tail)
+                        (by simpa [executableTemplateSafe, headEq] using safe))
                 | true =>
                     have nameEq : name = "exec" := by simpa using headEq
                     subst name
-                    cases extracted :
-                        extractRawExecFact
-                          (.expression (.symbol "exec" :: tail)) with
+                    cases extracted : extractRawExecFact (.expression (.symbol "exec" :: tail)) with
                     | none =>
-                        have listSafe :
-                            executableTemplatesSafe allowed
-                              (.symbol "exec" :: tail) = true := by
-                          simpa [executableTemplateSafe, extracted] using safe
-                        apply executableSubtermsWithin_expression
-                        · intro raw root
-                          rw [extracted] at root
-                          cases root
-                        · exact executableTemplatesSafe_static allowed
-                            (.symbol "exec" :: tail) listSafe
+                        exact rawExecSubterms_expression_of_none extracted
+                          (executableTemplatesSafe_static allowed (.symbol "exec" :: tail)
+                            (by simpa [executableTemplateSafe, extracted] using safe))
                     | some raw =>
                         have splitSafe :
-                            (atomFreeVars
-                                (.expression (.symbol "exec" :: tail)) = [] ∧
-                              raw ∈ allowed) ∧
-                              executableTemplatesSafe allowed
-                                (.symbol "exec" :: tail) = true := by
-                          simpa [executableTemplateSafe, extracted,
-                            Bool.and_eq_true] using safe
-                        apply executableSubtermsWithin_expression
-                        · intro candidate candidateExtract
-                          have equal := Option.some.inj
-                            (extracted.symm.trans candidateExtract)
-                          cases equal
-                          exact splitSafe.1.2
-                        · exact executableTemplatesSafe_static allowed
-                            (.symbol "exec" :: tail) splitSafe.2
+                            (atomFreeVars (.expression (.symbol "exec" :: tail)) = [] ∧ raw ∈ allowed) ∧
+                              executableTemplatesSafe allowed (.symbol "exec" :: tail) = true := by
+                          simpa [executableTemplateSafe, extracted, Bool.and_eq_true] using safe
+                        exact rawExecSubterms_expression_iff.mpr
+                          ⟨fun _ h => (by cases Option.some.inj (extracted.symm.trans h); exact splitSafe.1.2),
+                           executableTemplatesSafe_static allowed (.symbol "exec" :: tail) splitSafe.2⟩
             | grounded value =>
-                apply executableSubtermsWithin_expression
-                · intro raw extracted
-                  simp only [extractRawExecFact] at extracted
-                  cases extracted
-                · exact executableTemplatesSafe_static allowed
-                    (.grounded value :: tail) safe
+                exact rawExecSubterms_expression_of_none rfl
+                  (executableTemplatesSafe_static allowed (.grounded value :: tail) safe)
             | expression inner =>
-                apply executableSubtermsWithin_expression
-                · intro raw extracted
-                  simp only [extractRawExecFact] at extracted
-                  cases extracted
-                · exact executableTemplatesSafe_static allowed
-                    (.expression inner :: tail) safe
+                exact rawExecSubterms_expression_of_none rfl
+                  (executableTemplatesSafe_static allowed (.expression inner :: tail) safe)
 
   /-- List companion of `executableTemplateSafe_static`. -/
   theorem executableTemplatesSafe_static
       (allowed : List RawExecFact) : ∀ templates,
       executableTemplatesSafe allowed templates = true →
         ExecutableSubtermListWithin allowed templates
-    | [], _ => by exact executableSubtermListWithin_nil allowed
+    | [], _ => executableSubtermListWithin_nil allowed
     | template :: templates, safe => by
         simp only [executableTemplatesSafe, Bool.and_eq_true] at safe
-        apply executableSubtermListWithin_cons.mpr
-        constructor
-        · exact executableTemplateSafe_static allowed template safe.1
-        · exact executableTemplatesSafe_static allowed templates safe.2
+        exact executableSubtermListWithin_cons.mpr
+          ⟨executableTemplateSafe_static allowed template safe.1,
+           executableTemplatesSafe_static allowed templates safe.2⟩
 end
 
 /-! ## Substitution transport -/
@@ -240,136 +159,59 @@ mutual
             cases member
         | some value =>
             simpa [applySubst, found] using values.lookup found
-    | .symbol _, _ => by
-        intro raw member
-        simp only [applySubst, rawExecSubterms, Option.mem_toList] at member
-        cases member
-    | .grounded _, _ => by
+    | .symbol _, _ | .grounded _, _ => by
         intro raw member
         simp only [applySubst, rawExecSubterms, Option.mem_toList] at member
         cases member
     | .expression children, safe => by
         cases children with
         | nil =>
-            apply executableSubtermsWithin_expression
-            · intro raw extracted
-              simp only [extractRawExecFact] at extracted
-              cases extracted
-            · exact executableSubtermListWithin_nil allowed
+            exact rawExecSubterms_applySubst_expression_of_none substitution []
+              (fun _ _ h => by cases h) rfl (executableSubtermListWithin_nil allowed)
         | cons head tail =>
             cases head with
-            | var name => simp [executableTemplateSafe] at safe
+            | var _ => simp [executableTemplateSafe] at safe
             | symbol name =>
                 cases headEq : name == "exec" with
                 | false =>
-                    have listSafe :
-                        executableTemplatesSafe allowed
-                          (.symbol name :: tail) = true := by
-                      simpa [executableTemplateSafe, headEq] using safe
                     have notName : name ≠ "exec" := by
-                      intro equal
-                      subst name
-                      simp at headEq
-                    have rootNone :
-                        extractRawExecFact
-                          (applySubst substitution
-                            (.expression (.symbol name :: tail))) = none := by
-                      simp [applySubst, applySubst.applySubstList,
-                        extractRawExecFact, notName]
-                    have rootNone' :
-                        extractRawExecFact (.expression
-                          (applySubst.applySubstList substitution
-                            (.symbol name :: tail))) = none := by
-                      simpa only [applySubst] using rootNone
-                    apply executableSubtermsWithin_expression
-                    · intro raw root
-                      rw [rootNone'] at root
-                      cases root
-                    · exact executableTemplatesSafe_applySubst allowed
-                        substitution values (.symbol name :: tail) listSafe
+                      intro equal; subst name; simp at headEq
+                    exact rawExecSubterms_applySubst_expression_of_none substitution
+                      (.symbol name :: tail) (fun _ _ h => by cases h)
+                      (by simp [extractRawExecFact, notName])
+                      (executableTemplatesSafe_applySubst allowed substitution values
+                        (.symbol name :: tail) (by simpa [executableTemplateSafe, headEq] using safe))
                 | true =>
                     have nameEq : name = "exec" := by simpa using headEq
                     subst name
-                    cases extracted :
-                        extractRawExecFact
-                          (.expression (.symbol "exec" :: tail)) with
+                    cases extracted : extractRawExecFact (.expression (.symbol "exec" :: tail)) with
                     | none =>
-                        have listSafe :
-                            executableTemplatesSafe allowed
-                              (.symbol "exec" :: tail) = true := by
-                          simpa [executableTemplateSafe, extracted] using safe
-                        have rootNone :
-                            extractRawExecFact
-                              (applySubst substitution
-                                (.expression (.symbol "exec" :: tail))) =
-                                  none :=
-                          extractRawExecFact_applySubst_execHead_none
-                            substitution tail extracted
-                        have rootNone' :
-                            extractRawExecFact (.expression
-                              (applySubst.applySubstList substitution
-                                (.symbol "exec" :: tail))) = none := by
-                          simpa only [applySubst] using rootNone
-                        apply executableSubtermsWithin_expression
-                        · intro raw root
-                          rw [rootNone'] at root
-                          cases root
-                        · exact executableTemplatesSafe_applySubst allowed
-                            substitution values (.symbol "exec" :: tail)
-                            listSafe
+                        exact rawExecSubterms_applySubst_expression_of_none substitution
+                          (.symbol "exec" :: tail) (fun _ _ h => by cases h) extracted
+                          (executableTemplatesSafe_applySubst allowed substitution values
+                            (.symbol "exec" :: tail)
+                            (by simpa [executableTemplateSafe, extracted] using safe))
                     | some raw =>
                         have splitSafe :
-                            (atomFreeVars
-                                (.expression (.symbol "exec" :: tail)) = [] ∧
-                              raw ∈ allowed) ∧
-                              executableTemplatesSafe allowed
-                                (.symbol "exec" :: tail) = true := by
-                          simpa [executableTemplateSafe, extracted,
-                            Bool.and_eq_true] using safe
+                            (atomFreeVars (.expression (.symbol "exec" :: tail)) = [] ∧ raw ∈ allowed) ∧
+                              executableTemplatesSafe allowed (.symbol "exec" :: tail) = true := by
+                          simpa [executableTemplateSafe, extracted, Bool.and_eq_true] using safe
                         change ExecutableSubtermsWithin allowed
-                          (applySubst substitution
-                            (.expression (.symbol "exec" :: tail)))
+                          (applySubst substitution (.expression (.symbol "exec" :: tail)))
                         rw [applySubst_eq_self_of_atomFreeVars_nil
-                          substitution (.expression (.symbol "exec" :: tail))
-                          splitSafe.1.1]
+                          substitution (.expression (.symbol "exec" :: tail)) splitSafe.1.1]
                         exact executableTemplateSafe_static allowed
                           (.expression (.symbol "exec" :: tail)) safe
             | grounded value =>
-                have rootNone :
-                    extractRawExecFact
-                      (applySubst substitution
-                        (.expression (.grounded value :: tail))) = none := by
-                  simp [applySubst, applySubst.applySubstList,
-                    extractRawExecFact]
-                have rootNone' :
-                    extractRawExecFact (.expression
-                      (applySubst.applySubstList substitution
-                        (.grounded value :: tail))) = none := by
-                  simpa only [applySubst] using rootNone
-                apply executableSubtermsWithin_expression
-                · intro raw root
-                  rw [rootNone'] at root
-                  cases root
-                · exact executableTemplatesSafe_applySubst allowed
-                    substitution values (.grounded value :: tail) safe
+                exact rawExecSubterms_applySubst_expression_of_none substitution
+                  (.grounded value :: tail) (fun _ _ h => by cases h) rfl
+                  (executableTemplatesSafe_applySubst allowed substitution values
+                    (.grounded value :: tail) safe)
             | expression inner =>
-                have rootNone :
-                    extractRawExecFact
-                      (applySubst substitution
-                        (.expression (.expression inner :: tail))) = none := by
-                  simp [applySubst, applySubst.applySubstList,
-                    extractRawExecFact]
-                have rootNone' :
-                    extractRawExecFact (.expression
-                      (applySubst.applySubstList substitution
-                        (.expression inner :: tail))) = none := by
-                  simpa only [applySubst] using rootNone
-                apply executableSubtermsWithin_expression
-                · intro raw root
-                  rw [rootNone'] at root
-                  cases root
-                · exact executableTemplatesSafe_applySubst allowed
-                    substitution values (.expression inner :: tail) safe
+                exact rawExecSubterms_applySubst_expression_of_none substitution
+                  (.expression inner :: tail) (fun _ _ h => by cases h) rfl
+                  (executableTemplatesSafe_applySubst allowed substitution values
+                    (.expression inner :: tail) safe)
 
   /-- List companion of `executableTemplateSafe_applySubst`. -/
   theorem executableTemplatesSafe_applySubst
@@ -379,16 +221,13 @@ mutual
       executableTemplatesSafe allowed templates = true →
         ExecutableSubtermListWithin allowed
           (applySubst.applySubstList substitution templates)
-    | [], _ => by exact executableSubtermListWithin_nil allowed
+    | [], _ => executableSubtermListWithin_nil allowed
     | template :: templates, safe => by
         simp only [executableTemplatesSafe, Bool.and_eq_true] at safe
         simp only [applySubst.applySubstList]
-        apply executableSubtermListWithin_cons.mpr
-        constructor
-        · exact executableTemplateSafe_applySubst allowed substitution
-            values template safe.1
-        · exact executableTemplatesSafe_applySubst allowed substitution
-            values templates safe.2
+        exact executableSubtermListWithin_cons.mpr
+          ⟨executableTemplateSafe_applySubst allowed substitution values template safe.1,
+           executableTemplatesSafe_applySubst allowed substitution values templates safe.2⟩
 end
 
 /-! ## Controls -/

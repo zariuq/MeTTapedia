@@ -6,16 +6,15 @@ import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 The canonical rule interpreter carries an assignment through its premises in
 order. A nonrecursive premise supplies evidence and perhaps a new assignment;
-a congruence premise additionally requests one recursive reduction. The frames
-below separate those requests from the other evidence without discarding the
-intermediate assignments, candidate reducts, or repeated requests.
+a congruence premise additionally requests one recursive reduction; a
+quantified premise carries a frame of its body at each element of its
+collection, and requests what those frames request. The frames below separate
+those requests from the other evidence without discarding the intermediate
+assignments, candidate reducts, or repeated requests.
 
 The resulting rule constructor is equivalent to the existing bounded
 `ContextualStep.StepAt` relation. It is the source-level shape needed to feed
-the finite-premise rule polynomial. The existing `forAll` evaluator currently
-returns no results; the equivalence is parameterized by a base evaluator so a
-future collection interpreter can supply its evidence without changing the
-rule-constructor theorem.
+the finite-premise rule polynomial.
 -/
 
 set_option autoImplicit false
@@ -26,6 +25,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (bindParameter)
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
 open Mettapedia.OSLF.Binding.FiniteRulePremiseLists
@@ -133,8 +133,10 @@ theorem duplicate_positions_distinct {α : Type u} (value : α) :
 
 end ListedWitness
 
-/-- One nonrecursive outcome or one recursive reduction request, together
-with the exact assignment transition produced by the authored premise. -/
+mutual
+/-- One nonrecursive outcome, one recursive reduction request, or the body
+frames of a quantified premise, together with the exact assignment transition
+produced by the authored premise. -/
 inductive PremiseFrame (base : BasePremiseEvaluator) (lang : LanguageDef) :
     Bindings → Premise → Bindings → Type where
   | freshness {initial final : Bindings} {condition : FreshnessCondition}
@@ -145,11 +147,11 @@ inductive PremiseFrame (base : BasePremiseEvaluator) (lang : LanguageDef) :
       (valid : ListedWitness
         (base lang initial (.relationQuery relation arguments)) final) :
       PremiseFrame base lang initial (.relationQuery relation arguments) final
-  | forAll {initial final : Bindings} {collection parameter : String}
-      {body : Premise}
-      (valid : ListedWitness
-        (base lang initial (.forAll collection parameter body)) final) :
-      PremiseFrame base lang initial (.forAll collection parameter body) final
+  | forAll {initial : Bindings} {collection parameter : String} {body : Premise}
+      {kind : CollType} {elements : List Pattern}
+      (found : initial.lookup collection = some (.collection kind elements none))
+      (bodies : ForAllFrames base lang initial parameter body elements) :
+      PremiseFrame base lang initial (.forAll collection parameter body) initial
   | congruence {initial final matched : Bindings}
       {source target candidate : Pattern}
       (matchedPattern : ListedWitness (matchPattern target candidate) matched)
@@ -162,79 +164,184 @@ inductive PremiseFrame (base : BasePremiseEvaluator) (lang : LanguageDef) :
       (merges : mergeBindings initial matched = some final) :
       PremiseFrame base lang initial (.scopedStep step) final
 
-namespace PremiseFrame
+/-- The frames of a quantified body at each element of a collection, in order,
+with the parameter bound to the element. -/
+inductive ForAllFrames (base : BasePremiseEvaluator) (lang : LanguageDef) :
+    Bindings → String → Premise → List Pattern → Type where
+  | nil {bindings : Bindings} {parameter : String} {body : Premise} :
+      ForAllFrames base lang bindings parameter body []
+  | cons {bindings result : Bindings} {parameter : String} {body : Premise}
+      {element : Pattern} {elements : List Pattern}
+      (first : PremiseFrame base lang (bindParameter bindings parameter element) body result)
+      (rest : ForAllFrames base lang bindings parameter body elements) :
+      ForAllFrames base lang bindings parameter body (element :: elements)
+end
 
-/-- The recursive child requested by a frame, when it has one. -/
-def child? {base : BasePremiseEvaluator} {lang : LanguageDef}
-    {initial final : Bindings} {premise : Premise}
-    (frame : PremiseFrame base lang initial premise final) :
-    Option (Pattern × Pattern) :=
-  match frame with
-  | .freshness _ | .relationQuery _ | .forAll _ => none
+mutual
+/-- The recursive children requested by a frame, in order: the one child of a
+step premise, and the children of each body frame of a quantified premise. -/
+def PremiseFrame.children {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {initial final : Bindings} {premise : Premise} :
+    PremiseFrame base lang initial premise final → List (Pattern × Pattern)
+  | .freshness _ | .relationQuery _ => []
+  | .forAll _ bodies => bodies.children
   | .congruence (source := source) (candidate := candidate) _ _ =>
-      some (applyBindings initial source, candidate)
+      [(applyBindings initial source, candidate)]
   | .scopedRoot (step := step) (candidate := candidate) _ _ _ =>
-      some (applyBindings initial step.source, candidate)
+      [(applyBindings initial step.source, candidate)]
 
+/-- The recursive children requested by body frames, in element order. -/
+def ForAllFrames.children {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {bindings : Bindings} {parameter : String} {body : Premise} {elements : List Pattern} :
+    ForAllFrames base lang bindings parameter body elements → List (Pattern × Pattern)
+  | .nil => []
+  | .cons first rest => first.children ++ rest.children
+end
+
+mutual
 /-- All recursive requirements of a frame hold at one common depth. -/
-def ValidAt {base : BasePremiseEvaluator} {lang : LanguageDef}
+def PremiseFrame.ValidAt {base : BasePremiseEvaluator} {lang : LanguageDef}
     {initial final : Bindings} {premise : Premise}
-    (fuel : Nat) (frame : PremiseFrame base lang initial premise final) : Prop :=
-  match frame with
-  | .freshness _ | .relationQuery _ | .forAll _ => True
+    (fuel : Nat) : PremiseFrame base lang initial premise final → Prop
+  | .freshness _ | .relationQuery _ => True
+  | .forAll _ bodies => bodies.ValidAt fuel
   | .congruence (source := source) (candidate := candidate) _ _ =>
       StepAt base lang fuel (applyBindings initial source) candidate
   | .scopedRoot (step := step) (candidate := candidate) _ _ _ =>
       StepAt base lang fuel (applyBindings initial step.source) candidate
 
+/-- All recursive requirements of body frames hold at one common depth. -/
+def ForAllFrames.ValidAt {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {bindings : Bindings} {parameter : String} {body : Premise} {elements : List Pattern}
+    (fuel : Nat) : ForAllFrames base lang bindings parameter body elements → Prop
+  | .nil => True
+  | .cons first rest => first.ValidAt fuel ∧ rest.ValidAt fuel
+end
+
+mutual
 /-- A frame's validity is exactly the satisfaction of the recursively
-addressed child, if such a child exists. -/
-theorem validAt_iff_children
+addressed children. -/
+theorem PremiseFrame.validAt_iff_children
     {base : BasePremiseEvaluator} {lang : LanguageDef}
     {initial final : Bindings} {premise : Premise}
-    (fuel : Nat) (frame : PremiseFrame base lang initial premise final) :
+    (fuel : Nat) : ∀ (frame : PremiseFrame base lang initial premise final),
     frame.ValidAt fuel ↔
-      ∀ child, child ∈ frame.child?.toList →
-        StepAt base lang fuel child.1 child.2 := by
-  cases frame <;> simp [ValidAt, child?]
+      ∀ child, child ∈ frame.children →
+        StepAt base lang fuel child.1 child.2
+  | .freshness _ => by simp [PremiseFrame.ValidAt, PremiseFrame.children]
+  | .relationQuery _ => by simp [PremiseFrame.ValidAt, PremiseFrame.children]
+  | .forAll _ bodies => by
+      simp only [PremiseFrame.ValidAt, PremiseFrame.children]
+      exact ForAllFrames.validAt_iff_children fuel bodies
+  | .congruence _ _ => by simp [PremiseFrame.ValidAt, PremiseFrame.children]
+  | .scopedRoot _ _ _ => by simp [PremiseFrame.ValidAt, PremiseFrame.children]
+
+/-- Body frames are valid exactly when their recursively addressed children are. -/
+theorem ForAllFrames.validAt_iff_children
+    {base : BasePremiseEvaluator} {lang : LanguageDef}
+    {bindings : Bindings} {parameter : String} {body : Premise} {elements : List Pattern}
+    (fuel : Nat) : ∀ (frames : ForAllFrames base lang bindings parameter body elements),
+    frames.ValidAt fuel ↔
+      ∀ child, child ∈ frames.children →
+        StepAt base lang fuel child.1 child.2
+  | .nil => by simp [ForAllFrames.ValidAt, ForAllFrames.children]
+  | .cons first rest => by
+      simp only [ForAllFrames.ValidAt, ForAllFrames.children,
+        PremiseFrame.validAt_iff_children fuel first, ForAllFrames.validAt_iff_children fuel rest,
+        List.mem_append, or_imp, forall_and]
+end
+
+namespace PremiseFrame
 
 /-- Splitting a canonical premise proof records its exact static outcome and
-leaves only the recursive child to discharge. -/
+leaves only the recursive children to discharge. -/
 theorem premiseAt_iff_exists_frame
     {base : BasePremiseEvaluator} {lang : LanguageDef} {fuel : Nat}
     {initial final : Bindings} {premise : Premise} :
     PremiseAt base lang fuel initial premise final ↔
       ∃ frame : PremiseFrame base lang initial premise final,
         frame.ValidAt fuel := by
-  constructor
-  · intro evidence
-    cases evidence with
-    | freshness valid =>
-        obtain ⟨witness⟩ := ListedWitness.nonempty_iff_mem.mpr valid
-        exact ⟨.freshness witness, trivial⟩
-    | relationQuery valid =>
-        obtain ⟨witness⟩ := ListedWitness.nonempty_iff_mem.mpr valid
-        exact ⟨.relationQuery witness, trivial⟩
-    | forAll valid =>
-        obtain ⟨witness⟩ := ListedWitness.nonempty_iff_mem.mpr valid
-        exact ⟨.forAll witness, trivial⟩
-    | congruence recursive matchedPattern merges =>
-        obtain ⟨witness⟩ :=
-          ListedWitness.nonempty_iff_mem.mpr matchedPattern
-        exact ⟨.congruence witness merges, recursive⟩
-    | scopedRoot empty recursive matchedPattern merges =>
-        obtain ⟨witness⟩ :=
-          ListedWitness.nonempty_iff_mem.mpr matchedPattern
-        exact ⟨.scopedRoot empty witness merges, recursive⟩
-  · rintro ⟨frame, valid⟩
-    cases frame with
-    | freshness evidence => exact .freshness evidence.mem
-    | relationQuery evidence => exact .relationQuery evidence.mem
-    | forAll evidence => exact .forAll evidence.mem
-    | congruence matchedPattern merges =>
-        exact .congruence valid matchedPattern.mem merges
-    | scopedRoot empty matchedPattern merges =>
-        exact .scopedRoot empty valid matchedPattern.mem merges
+  induction premise generalizing initial final with
+  | freshness _ =>
+      constructor
+      · intro evidence
+        cases evidence with
+        | freshness valid =>
+            obtain ⟨witness⟩ := ListedWitness.nonempty_iff_mem.mpr valid
+            exact ⟨.freshness witness, trivial⟩
+      · rintro ⟨frame, _⟩
+        cases frame with
+        | freshness evidence => exact .freshness evidence.mem
+  | relationQuery _ _ =>
+      constructor
+      · intro evidence
+        cases evidence with
+        | relationQuery valid =>
+            obtain ⟨witness⟩ := ListedWitness.nonempty_iff_mem.mpr valid
+            exact ⟨.relationQuery witness, trivial⟩
+      · rintro ⟨frame, _⟩
+        cases frame with
+        | relationQuery evidence => exact .relationQuery evidence.mem
+  | congruence _ _ =>
+      constructor
+      · intro evidence
+        cases evidence with
+        | congruence recursive matchedPattern merges =>
+            obtain ⟨witness⟩ :=
+              ListedWitness.nonempty_iff_mem.mpr matchedPattern
+            exact ⟨.congruence witness merges, recursive⟩
+      · rintro ⟨frame, valid⟩
+        cases frame with
+        | congruence matchedPattern merges =>
+            exact .congruence valid matchedPattern.mem merges
+  | scopedStep _ =>
+      constructor
+      · intro evidence
+        cases evidence with
+        | scopedRoot empty recursive matchedPattern merges =>
+            obtain ⟨witness⟩ :=
+              ListedWitness.nonempty_iff_mem.mpr matchedPattern
+            exact ⟨.scopedRoot empty witness merges, recursive⟩
+      · rintro ⟨frame, valid⟩
+        cases frame with
+        | scopedRoot empty matchedPattern merges =>
+            exact .scopedRoot empty valid matchedPattern.mem merges
+  | forAll _ parameter body bodyIff =>
+      constructor
+      · intro evidence
+        cases evidence with
+        | forAll found bodies =>
+            have frames : ∀ {elements : List Pattern},
+                ForAllAt base lang fuel initial parameter body elements →
+                  ∃ frames : ForAllFrames base lang initial parameter body elements,
+                    frames.ValidAt fuel := by
+              intro elements
+              induction elements with
+              | nil => exact fun _ => ⟨.nil, trivial⟩
+              | cons element elements inductionHypothesis =>
+                  intro evidence
+                  cases evidence with
+                  | cons head tail =>
+                      obtain ⟨first, firstValid⟩ := bodyIff.mp head
+                      obtain ⟨rest, restValid⟩ := inductionHypothesis tail
+                      exact ⟨.cons first rest, firstValid, restValid⟩
+            obtain ⟨bodyFrames, valid⟩ := frames bodies
+            exact ⟨.forAll found bodyFrames, valid⟩
+      · rintro ⟨frame, valid⟩
+        cases frame with
+        | forAll found bodyFrames =>
+            have evidence : ∀ {elements : List Pattern}
+                (frames : ForAllFrames base lang initial parameter body elements),
+                frames.ValidAt fuel → ForAllAt base lang fuel initial parameter body elements := by
+              intro elements
+              induction elements with
+              | nil => exact fun _ _ => .nil
+              | cons element elements inductionHypothesis =>
+                  intro frames valid
+                  cases frames with
+                  | cons first rest =>
+                      exact .cons (bodyIff.mpr ⟨first, valid.1⟩) (inductionHypothesis rest valid.2)
+            exact .forAll found (evidence bodyFrames valid)
 
 end PremiseFrame
 
@@ -257,7 +364,7 @@ def children {base : BasePremiseEvaluator} {lang : LanguageDef}
     {initial final : Bindings} {premises : List Premise} :
     PremiseFrames base lang initial premises final → List (Pattern × Pattern)
   | .nil _ => []
-  | .cons first rest => first.child?.toList ++ rest.children
+  | .cons first rest => first.children ++ rest.children
 
 /-- All recursive requests in the ordered trace are discharged at one
 common contextual depth. -/
@@ -534,21 +641,6 @@ theorem mem_rewriteAt_iff_derivation
   exact mem_rewriteAt_iff_stepAt.trans
     (derivation_nonempty_iff_stepAt base lang fuel source target).symm
 
-/-- The current default engine has no collection-quantified premise result.
-The frame construction supports such evidence through an explicit base
-evaluator, but the default executable profile still needs that interpreter. -/
-theorem engine_forAll_has_no_frame
-    (relEnv : RelationEnv) (lang : LanguageDef)
-    (initial final : Bindings) (collection parameter : String)
-    (body : Premise) :
-    ¬ Nonempty (PremiseFrame (engineBasePremises relEnv) lang
-      initial (.forAll collection parameter body) final) := by
-  rintro ⟨frame⟩
-  cases frame with
-  | forAll valid =>
-      have member := valid.mem
-      simp [engineBasePremises, premiseStepWithEnv] at member
-
 #print axioms PremiseFrame.premiseAt_iff_exists_frame
 #print axioms ListedWitness.duplicate_positions_distinct
 #print axioms ListedWitness.map_injective
@@ -559,6 +651,5 @@ theorem engine_forAll_has_no_frame
 #print axioms derivation_nonempty_iff_stepAt
 #print axioms derivation_nonempty_iff_step
 #print axioms mem_rewriteAt_iff_derivation
-#print axioms engine_forAll_has_no_frame
 
 end Mettapedia.OSLF.Binding.CanonicalConditionalRuleFrames

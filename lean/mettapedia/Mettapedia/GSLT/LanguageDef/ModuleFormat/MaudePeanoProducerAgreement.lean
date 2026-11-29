@@ -69,7 +69,9 @@ theorem roots_iff_reference {context : Maude.VariableContext} {source : Maude.Te
       ReferenceStep.Step Engine.RelationEnv.empty (language peano) (encode source) target :=
   ((uniform_profile context).roots_iff_reference Engine.RelationEnv.empty
     (ReadsProvider.empty _) (by simp) (source_typed context source typed)).trans
-    (reference_step_same_core_iff (same_core context) Engine.RelationEnv.empty)
+    (reference_step_same_core_iff (same_core context)
+      ((uniform_profile context).forward (type := .base "Nat") (by simp)).byCapture aligned.byCapture
+      Engine.RelationEnv.empty)
 
 theorem roots_iff_source {context : Maude.VariableContext} {source target : Maude.Term}
     (typed : Maude.HasSort Maude.Examples.peano.signature context source "Nat") :

@@ -1,9 +1,12 @@
 import Mettapedia.Languages.ProcessCalculi.PiCalculus.Sums
+import Mettapedia.OSLF.MeTTaIL.MatchReflection
 
 /-!
 # The rule firing of the π-calculus with sums, by occurrence
 
-An independent specification of the rules of the π-calculus with sums (`PiSumRawStep`), by occurrence index:
+An independent specification of the rules of the π-calculus with guarded sums
+(`PiSumRawStep`, cf. Milner, *Communicating and Mobile Systems: The π-Calculus*,
+CUP 1999), by occurrence index:
 
 - a communication selects two sums among the components of a parallel composition, an input among the summands of
   the first and an output on the same channel among the summands of the second; the input's body receives the
@@ -22,6 +25,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Substitution (instantiateBVar)
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec
+open Mettapedia.OSLF.MeTTaIL.MatchReflection
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
@@ -66,76 +70,6 @@ def commBindings (channel body datum continuation : Pattern) (others others' res
 def tauBindings (continuation : Pattern) (others : List Pattern) : Bindings :=
   [("m", .collection .hashBag others none), ("k", continuation)]
 
-private theorem recv_match_iff (target : Pattern) (bindings : Bindings) :
-    MatchRel (.apply "PiRecv" [.fvar "x", .lambda none (.fvar "body")]) target bindings ↔
-      ∃ channel binder body, target = .apply "PiRecv" [channel, .lambda binder body] ∧
-        bindings = [("body", body), ("x", channel)] := by
-  constructor
-  · intro matched
-    cases matched with
-    | apply args _ =>
-      cases args with
-      | cons channelMatch tail merged =>
-        cases channelMatch
-        cases tail with
-        | cons bodyMatch last mergedBody =>
-          cases bodyMatch with
-          | lambda bodyMatch =>
-            cases bodyMatch
-            cases last
-            simp only [mergeBindings] at mergedBody
-            cases mergedBody
-            simp only [mergeBindings] at merged
-            cases merged
-            exact ⟨_, _, _, rfl, rfl⟩
-  · rintro ⟨channel, binder, body, rfl, rfl⟩
-    exact .apply (.cons .fvar (.cons (.lambda .fvar) .nil rfl) rfl) rfl
-
-private theorem send_match_iff (target : Pattern) (bindings : Bindings) :
-    MatchRel (.apply "PiSend" [.fvar "x", .fvar "z", .fvar "k"]) target bindings ↔
-      ∃ channel datum continuation, target = .apply "PiSend" [channel, datum, continuation] ∧
-        bindings = [("z", datum), ("k", continuation), ("x", channel)] := by
-  constructor
-  · intro matched
-    cases matched with
-    | apply args _ =>
-      cases args with
-      | cons channelMatch tail merged =>
-        cases channelMatch
-        cases tail with
-        | cons datumMatch tail' mergedDatum =>
-          cases datumMatch
-          cases tail' with
-          | cons continuationMatch last mergedContinuation =>
-            cases continuationMatch
-            cases last
-            simp only [mergeBindings] at mergedContinuation
-            cases mergedContinuation
-            simp only [mergeBindings] at mergedDatum
-            cases mergedDatum
-            simp only [mergeBindings] at merged
-            cases merged
-            exact ⟨_, _, _, rfl, rfl⟩
-  · rintro ⟨channel, datum, continuation, rfl, rfl⟩
-    exact .apply (.cons .fvar (.cons .fvar (.cons .fvar .nil rfl) rfl) rfl) rfl
-
-private theorem unary_match_iff (label var : String) (target : Pattern) (bindings : Bindings) :
-    MatchRel (.apply label [.fvar var]) target bindings ↔
-      ∃ argument, target = .apply label [argument] ∧ bindings = [(var, argument)] := by
-  constructor
-  · intro matched
-    cases matched with
-    | apply args _ =>
-      cases args with
-      | cons argumentMatch last merged =>
-        cases argumentMatch
-        cases last
-        simp [mergeBindings] at merged
-        subst merged
-        exact ⟨_, rfl, rfl⟩
-  · rintro ⟨argument, rfl, rfl⟩
-    exact .apply (.cons .fvar .nil rfl) rfl
-
 private theorem recvSum_match_iff (target : Pattern) (bindings : Bindings) :
     MatchRel (.apply "PiSum" [.collection .hashBag [.apply "PiRecv" [.fvar "x", .lambda none (.fvar "body")]]
         (some "m")]) target bindings ↔
@@ -144,33 +78,17 @@ private theorem recvSum_match_iff (target : Pattern) (bindings : Bindings) :
         target = .apply "PiSum" [.collection .hashBag guards sumTail] ∧
           guards[k] = .apply "PiRecv" [channel, .lambda binder body] ∧
           bindings = [("m", .collection .hashBag (guards.eraseIdx k) none), ("body", body), ("x", channel)] := by
+  rw [apply_hashBag_single_match_iff]
   constructor
-  · intro matched
-    cases matched with
-    | apply args _ =>
-      cases args with
-      | cons sumMatch last merged =>
-        cases last
-        cases sumMatch with
-        | collection _ bag =>
-          cases bag with
-          | cons k hk first remaining mergedFirst =>
-            obtain ⟨channel, binder, body, atGuard, rfl⟩ := (recv_match_iff _ _).mp first
-            cases remaining
-            simp [mergeBindings, List.find?] at mergedFirst
-            subst mergedFirst
-            simp [mergeBindings] at merged
-            subst merged
-            exact ⟨_, _, k, hk, channel, binder, body, rfl, atGuard, rfl⟩
+  · rintro ⟨guards, sumTail, k, hk, hb, rfl, hfirst, hmerged⟩
+    obtain ⟨channel, binder, body, atGuard, rfl⟩ :=
+      (binary_fvar_lambda_match_iff "PiRecv" "x" "body" (by decide) _ _).mp hfirst
+    simp [mergeBindings, List.find?] at hmerged
+    exact ⟨guards, sumTail, k, hk, channel, binder, body, rfl, atGuard, hmerged.symm⟩
   · rintro ⟨guards, sumTail, k, hk, channel, binder, body, rfl, atGuard, rfl⟩
-    have guardMatch : MatchRel (.apply "PiRecv" [.fvar "x", .lambda none (.fvar "body")]) guards[k]
-        [("body", body), ("x", channel)] := by
-      rw [atGuard]
-      exact (recv_match_iff _ _).mpr ⟨channel, binder, body, rfl, rfl⟩
-    exact .apply (.cons (.collection (by decide)
-      (MatchBagRel.cons (bs := [("m", .collection .hashBag (guards.eraseIdx k) none), ("body", body),
-          ("x", channel)]) k hk guardMatch .nilRest (by simp [mergeBindings, List.find?]))) .nil
-      (by simp [mergeBindings])) rfl
+    exact ⟨guards, sumTail, k, hk, _, rfl,
+      (binary_fvar_lambda_match_iff "PiRecv" "x" "body" (by decide) _ _).mpr ⟨channel, binder, body, atGuard, rfl⟩,
+      by simp [mergeBindings, List.find?]⟩
 
 private theorem sendSum_match_iff (target : Pattern) (bindings : Bindings) :
     MatchRel (.apply "PiSum" [.collection .hashBag [.apply "PiSend" [.fvar "x", .fvar "z", .fvar "k"]] (some "n")])
@@ -181,33 +99,18 @@ private theorem sendSum_match_iff (target : Pattern) (bindings : Bindings) :
           guards[l] = .apply "PiSend" [channel, datum, continuation] ∧
           bindings = [("n", .collection .hashBag (guards.eraseIdx l) none), ("z", datum), ("k", continuation),
             ("x", channel)] := by
+  rw [apply_hashBag_single_match_iff]
   constructor
-  · intro matched
-    cases matched with
-    | apply args _ =>
-      cases args with
-      | cons sumMatch last merged =>
-        cases last
-        cases sumMatch with
-        | collection _ bag =>
-          cases bag with
-          | cons l hl first remaining mergedFirst =>
-            obtain ⟨channel, datum, continuation, atGuard, rfl⟩ := (send_match_iff _ _).mp first
-            cases remaining
-            simp [mergeBindings, List.find?] at mergedFirst
-            subst mergedFirst
-            simp [mergeBindings] at merged
-            subst merged
-            exact ⟨_, _, l, hl, channel, datum, continuation, rfl, atGuard, rfl⟩
+  · rintro ⟨guards, sumTail, l, hl, hb, rfl, hfirst, hmerged⟩
+    obtain ⟨channel, datum, continuation, atGuard, rfl⟩ :=
+      (ternary_fvar_match_iff "PiSend" "x" "z" "k" (by decide) (by decide) (by decide) _ _).mp hfirst
+    simp [mergeBindings, List.find?] at hmerged
+    exact ⟨guards, sumTail, l, hl, channel, datum, continuation, rfl, atGuard, hmerged.symm⟩
   · rintro ⟨guards, sumTail, l, hl, channel, datum, continuation, rfl, atGuard, rfl⟩
-    have guardMatch : MatchRel (.apply "PiSend" [.fvar "x", .fvar "z", .fvar "k"]) guards[l]
-        [("z", datum), ("k", continuation), ("x", channel)] := by
-      rw [atGuard]
-      exact (send_match_iff _ _).mpr ⟨channel, datum, continuation, rfl, rfl⟩
-    exact .apply (.cons (.collection (by decide)
-      (MatchBagRel.cons (bs := [("n", .collection .hashBag (guards.eraseIdx l) none), ("z", datum),
-          ("k", continuation), ("x", channel)]) l hl guardMatch .nilRest (by simp [mergeBindings, List.find?]))) .nil
-      (by simp [mergeBindings])) rfl
+    exact ⟨guards, sumTail, l, hl, _, rfl,
+      (ternary_fvar_match_iff "PiSend" "x" "z" "k" (by decide) (by decide) (by decide) _ _).mpr
+        ⟨channel, datum, continuation, atGuard, rfl⟩,
+      by simp [mergeBindings, List.find?]⟩
 
 private theorem comm_match_iff (source : Pattern) (bindings : Bindings) :
     MatchRel piSumCommRewrite.left source bindings ↔
@@ -236,23 +139,19 @@ private theorem comm_match_iff (source : Pattern) (bindings : Bindings) :
           obtain ⟨guards', sumTail', l, hl, channel', datum, continuation, atSecond, atOutput, rfl⟩ :=
             (sendSum_match_iff _ _).mp second
           cases last
-          simp [mergeBindings, List.find?] at mergedSecond
-          subst mergedSecond
-          simp [mergeBindings, List.find?] at mergedFirst
-          obtain ⟨rfl, rfl⟩ := mergedFirst
+          simp [mergeBindings, List.find?] at mergedSecond; subst mergedSecond
+          simp [mergeBindings, List.find?] at mergedFirst; obtain ⟨rfl, rfl⟩ := mergedFirst
           exact ⟨_, _, i, hi, j, hj, guards, guards', sumTail, sumTail', k, hk, l, hl, channel, binder, body, datum,
             continuation, rfl, atFirst, atSecond, atInput, atOutput, rfl⟩
   · rintro ⟨elements, tail, i, hi, j, hj, guards, guards', sumTail, sumTail', k, hk, l, hl, channel, binder, body,
       datum, continuation, rfl, atFirst, atSecond, atInput, atOutput, rfl⟩
-    have firstMatch := (recvSum_match_iff _ _).mpr ⟨guards, sumTail, k, hk, channel, binder, body, rfl, atInput, rfl⟩
-    have secondMatch := (sendSum_match_iff _ _).mpr
-      ⟨guards', sumTail', l, hl, channel, datum, continuation, rfl, atOutput, rfl⟩
-    rw [← atFirst] at firstMatch
-    rw [← atSecond] at secondMatch
-    exact .collection (by decide) (.cons i hi firstMatch
+    exact .collection (by decide) (.cons i hi
+      ((recvSum_match_iff _ _).mpr ⟨guards, sumTail, k, hk, channel, binder, body, atFirst, atInput, rfl⟩)
       (MatchBagRel.cons (bs := [("rest", .collection .hashBag ((elements.eraseIdx i).eraseIdx j) none),
           ("n", .collection .hashBag (guards'.eraseIdx l) none), ("z", datum), ("k", continuation),
-          ("x", channel)]) j hj secondMatch .nilRest (by simp [mergeBindings, List.find?]))
+          ("x", channel)]) j hj
+        ((sendSum_match_iff _ _).mpr ⟨guards', sumTail', l, hl, channel, datum, continuation, atSecond, atOutput, rfl⟩)
+        .nilRest (by simp [mergeBindings, List.find?]))
       (by simp [mergeBindings, List.find?, commBindings]))
 
 private theorem tau_match_iff (source : Pattern) (bindings : Bindings) :
@@ -260,61 +159,17 @@ private theorem tau_match_iff (source : Pattern) (bindings : Bindings) :
       ∃ (guards : List Pattern) (sumTail : Option String) (k : ℕ) (hk : k < guards.length) (continuation : Pattern),
         source = .apply "PiSum" [.collection .hashBag guards sumTail] ∧ guards[k] = .apply "PiTau" [continuation] ∧
           bindings = tauBindings continuation (guards.eraseIdx k) := by
+  simp only [piSumTauRewrite]
+  rw [apply_hashBag_single_match_iff]
   constructor
-  · intro matched
-    simp only [piSumTauRewrite] at matched
-    cases matched with
-    | apply args _ =>
-      cases args with
-      | cons sumMatch last merged =>
-        cases last
-        cases sumMatch with
-        | collection _ bag =>
-          cases bag with
-          | cons k hk first remaining mergedFirst =>
-            obtain ⟨continuation, atSilent, rfl⟩ := (unary_match_iff "PiTau" "k" _ _).mp first
-            cases remaining
-            simp [mergeBindings, List.find?] at mergedFirst
-            subst mergedFirst
-            simp [mergeBindings] at merged
-            subst merged
-            exact ⟨_, _, k, hk, continuation, rfl, atSilent, rfl⟩
+  · rintro ⟨guards, sumTail, k, hk, hb, rfl, hfirst, hmerged⟩
+    obtain ⟨continuation, atSilent, rfl⟩ := (unary_fvar_match_iff "PiTau" "k" _ _).mp hfirst
+    simp [mergeBindings, List.find?] at hmerged
+    exact ⟨guards, sumTail, k, hk, continuation, rfl, atSilent, hmerged.symm⟩
   · rintro ⟨guards, sumTail, k, hk, continuation, rfl, atSilent, rfl⟩
-    have silentMatch := (unary_match_iff "PiTau" "k" _ _).mpr ⟨continuation, rfl, rfl⟩
-    rw [← atSilent] at silentMatch
-    exact .apply (.cons (.collection (by decide)
-      (MatchBagRel.cons (bs := [("m", .collection .hashBag (guards.eraseIdx k) none), ("k", continuation)]) k hk
-        silentMatch .nilRest (by simp [mergeBindings, List.find?]))) .nil (by simp [mergeBindings, tauBindings])) rfl
-
-private theorem par_match_inv {source : Pattern} {bindings : Bindings}
-    (matched : MatchRel (.collection .hashBag [.fvar "S"] (some "rest")) source bindings) :
-    ∃ (elements : List Pattern) (tail : Option String) (i : ℕ) (hi : i < elements.length),
-      source = .collection .hashBag elements tail ∧
-      bindings = [("rest", .collection .hashBag (elements.eraseIdx i) none), ("S", elements[i])] := by
-  cases matched with
-  | collection _ bag =>
-    cases bag with
-    | cons i hi first remaining merged =>
-      cases first
-      cases remaining
-      simp [mergeBindings] at merged
-      cases merged
-      exact ⟨_, _, i, hi, rfl, rfl⟩
-
-private theorem restriction_match_inv {source : Pattern} {bindings : Bindings}
-    (matched : MatchRel (.apply "PiNu" [.lambda none (.fvar "S")]) source bindings) :
-    ∃ binder body, source = .apply "PiNu" [.lambda binder body] ∧ bindings = [("S", body)] := by
-  cases matched with
-  | apply args _ =>
-    cases args with
-    | cons bodyMatch last merged =>
-      cases bodyMatch with
-      | lambda bodyMatch =>
-        cases bodyMatch
-        cases last
-        simp [mergeBindings] at merged
-        cases merged
-        exact ⟨_, _, rfl, rfl⟩
+    exact ⟨guards, sumTail, k, hk, _, rfl,
+      (unary_fvar_match_iff "PiTau" "k" _ _).mpr ⟨continuation, atSilent, rfl⟩,
+      by simp [mergeBindings, List.find?, tauBindings]⟩
 
 /-! ## What the rules leave -/
 
@@ -357,54 +212,22 @@ private theorem raw_of_stepAt {fuel : ℕ} {source target : Pattern}
       rw [matchPatternForRule_eq_syntactic] at matching
       have matchRel := matchPattern_iff_matchRel.mp matching
       rcases member with rfl | rfl | rfl | rfl
-      · obtain ⟨elements, tail, i, hi, j, hj, guards, guards', sumTail, sumTail', k, hk, l, hl, channel, binder, body,
-          datum, continuation, rfl, atFirst, atSecond, atInput, atOutput, rfl⟩ := (comm_match_iff _ _).mp matchRel
-        change PremisesAt _ _ _ _ [] _ at premises
-        cases premises
-        rw [comm_apply_exact] at result
-        cases result
-        exact .comm i hi j hj k hk l hl channel binder body datum continuation atFirst atSecond atInput atOutput
-      · obtain ⟨guards, sumTail, k, hk, continuation, rfl, atSilent, rfl⟩ := (tau_match_iff _ _).mp matchRel
-        change PremisesAt _ _ _ _ [] _ at premises
-        cases premises
-        rw [tau_apply_exact] at result
-        subst result
+      · obtain ⟨_, _, i, hi, j, hj, _, _, _, _, k, hk, l, hl, ch, bnd, body, datum, cont, rfl, at1, at2, atIn, atOut, rfl⟩ :=
+          (comm_match_iff _ _).mp matchRel
+        cases premises; rw [comm_apply_exact] at result; cases result
+        exact .comm i hi j hj k hk l hl ch bnd body datum cont at1 at2 atIn atOut
+      · obtain ⟨_, _, k, hk, cont, rfl, atSilent, rfl⟩ := (tau_match_iff _ _).mp matchRel
+        cases premises; rw [tau_apply_exact] at result; subst result
         exact .tau k hk _ atSilent
-      · change MatchRel (.collection .hashBag [.fvar "S"] (some "rest")) source initial at matchRel
-        obtain ⟨elements, tail, i, hi, rfl, rfl⟩ := par_match_inv matchRel
-        change PremisesAt _ _ _ _ [.congruence (.fvar "S") (.fvar "T")] _ at premises
-        cases premises with
-        | cons premise last =>
-          cases last
-          cases premise with
-          | @congruence _ _ premiseBindings _ _ _ candidate inner matched merged =>
-            have bindingsEq : premiseBindings = [("T", candidate)] := by
-              simpa [matchPattern] using matched
-            subst premiseBindings
-            have finalEq : final = [("T", candidate),
-                ("rest", .collection .hashBag (elements.eraseIdx i) none), ("S", elements[i])] := by
-              simpa [mergeBindings] using merged.symm
-            subst final
-            rw [parCong_apply_exact] at result
-            cases result
-            exact .par i hi (ih innerFuel (by omega) (by simpa [applyBindings] using inner))
-      · change MatchRel (.apply "PiNu" [.lambda none (.fvar "S")]) source initial at matchRel
-        obtain ⟨binder, body, rfl, rfl⟩ := restriction_match_inv matchRel
-        change PremisesAt _ _ _ _ [.congruence (.fvar "S") (.fvar "T")] _ at premises
-        cases premises with
-        | cons premise last =>
-          cases last
-          cases premise with
-          | @congruence _ _ premiseBindings _ _ _ candidate inner matched merged =>
-            have bindingsEq : premiseBindings = [("T", candidate)] := by
-              simpa [matchPattern] using matched
-            subst premiseBindings
-            have finalEq : final = [("T", candidate), ("S", body)] := by
-              simpa [mergeBindings] using merged.symm
-            subst final
-            rw [resCong_apply_exact] at result
-            cases result
-            exact .res binder (ih innerFuel (by omega) (by simpa [applyBindings] using inner))
+      · obtain ⟨elements, tail, i, hi, rfl, rfl⟩ :=
+          (hashBag_single_fvar_match_iff "S" "rest" (by decide) _ _).mp matchRel
+        obtain ⟨candidate, inner, rfl⟩ := premisesAt_congruence_ST_inv rfl premises
+        rw [parCong_apply_exact] at result; cases result
+        exact .par i hi (ih innerFuel (by omega) (by simpa [applyBindings] using inner))
+      · obtain ⟨binder, body, rfl, rfl⟩ := (unary_lambda_match_iff "PiNu" "S" _ _).mp matchRel
+        obtain ⟨candidate, inner, rfl⟩ := premisesAt_congruence_ST_inv rfl premises
+        rw [resCong_apply_exact] at result; cases result
+        exact .res binder (ih innerFuel (by omega) (by simpa [applyBindings] using inner))
 
 /-- **Every firing of the authored rules is a firing of the specification.** -/
 theorem raw_of_step {source target : Pattern}
@@ -416,49 +239,23 @@ theorem raw_of_step {source target : Pattern}
 theorem step_of_raw {source target : Pattern} (step : PiSumRawStep source target) :
     Step (engineBasePremises RelationEnv.empty) piSumCalc source target := by
   induction step with
-  | @comm elements tail i hi j hj guards guards' sumTail sumTail' k hk l hl channel binder body datum continuation
-      first second receiving sending =>
-    refine ⟨1, .rule (rule := piSumCommRewrite) (by rw [piSumCalc_rewrites]; simp) ?_ (.nil _)
-      (comm_apply_exact channel body datum continuation (guards.eraseIdx k) (guards'.eraseIdx l)
-        ((elements.eraseIdx i).eraseIdx j))⟩
-    rw [matchPatternForRule_eq_syntactic]
-    exact matchPattern_iff_matchRel.mpr ((comm_match_iff _ _).mpr
-      ⟨_, _, i, hi, j, hj, _, _, _, _, k, hk, l, hl, channel, binder, body, datum, continuation, rfl, first, second,
-        receiving, sending, rfl⟩)
-  | @tau guards sumTail k hk continuation silent =>
-    refine ⟨1, .rule (rule := piSumTauRewrite) (by rw [piSumCalc_rewrites]; simp) ?_ (.nil _)
-      (tau_apply_exact continuation (guards.eraseIdx k))⟩
-    rw [matchPatternForRule_eq_syntactic]
-    exact matchPattern_iff_matchRel.mpr ((tau_match_iff _ _).mpr ⟨_, _, k, hk, continuation, rfl, silent, rfl⟩)
+  | @comm elements tail i hi j hj guards guards' sumTail sumTail' k hk l hl ch bnd body datum cont first second rec snd =>
+    exact step_zero_premise_rule (rule := piSumCommRewrite) (by rw [piSumCalc_rewrites]; simp) rfl
+      ((comm_match_iff _ _).mpr ⟨_, _, i, hi, j, hj, _, _, _, _, k, hk, l, hl, ch, bnd, body, datum, cont, rfl,
+        first, second, rec, snd, rfl⟩)
+      (comm_apply_exact ch body datum cont (guards.eraseIdx k) (guards'.eraseIdx l) ((elements.eraseIdx i).eraseIdx j))
+  | @tau guards sumTail k hk cont silent =>
+    exact step_zero_premise_rule (rule := piSumTauRewrite) (by rw [piSumCalc_rewrites]; simp) rfl
+      ((tau_match_iff _ _).mpr ⟨_, _, k, hk, cont, rfl, silent, rfl⟩)
+      (tau_apply_exact cont (guards.eraseIdx k))
   | @par elements tail i hi target _ ih =>
-    obtain ⟨fuel, inner⟩ := ih
-    refine ⟨fuel + 1, .rule (rule := piParCongRewrite)
-      (initialBindings := [("rest", .collection .hashBag (elements.eraseIdx i) none), ("S", elements[i])])
-      (finalBindings := [("T", target), ("rest", .collection .hashBag (elements.eraseIdx i) none),
-        ("S", elements[i])]) ?_ ?_ ?_ (parCong_apply_exact _ _ _)⟩
-    · rw [piSumCalc_rewrites]; simp
-    · rw [matchPatternForRule_eq_syntactic]
-      exact matchPattern_iff_matchRel.mpr (.collection (by decide) (.cons i hi .fvar .nilRest rfl))
-    · apply PremisesAt.cons
-      · apply PremiseAt.congruence (premiseBindings := [("T", target)]) (candidate := target)
-        · simpa [applyBindings] using inner
-        · simp [matchPattern]
-        · rfl
-      · exact .nil _
+    exact step_single_congruence_rule (rule := piParCongRewrite) (by rw [piSumCalc_rewrites]; simp) rfl
+      (.collection (by decide) (.cons i hi .fvar .nilRest rfl)) (by simp [applyBindings]) rfl ih
+      (parCong_apply_exact _ _ _)
   | @res binder source target _ ih =>
-    obtain ⟨fuel, inner⟩ := ih
-    refine ⟨fuel + 1, .rule (rule := piResCongRewrite)
-      (initialBindings := [("S", source)]) (finalBindings := [("T", target), ("S", source)])
-      ?_ ?_ ?_ (resCong_apply_exact source target)⟩
-    · rw [piSumCalc_rewrites]; simp
-    · rw [matchPatternForRule_eq_syntactic]
-      exact matchPattern_iff_matchRel.mpr (.apply (.cons (.lambda .fvar) .nil rfl) rfl)
-    · apply PremisesAt.cons
-      · apply PremiseAt.congruence (premiseBindings := [("T", target)]) (candidate := target)
-        · simpa [applyBindings] using inner
-        · simp [matchPattern]
-        · rfl
-      · exact .nil _
+    exact step_single_congruence_rule (rule := piResCongRewrite) (by rw [piSumCalc_rewrites]; simp) rfl
+      (.apply (.cons (.lambda .fvar) .nil rfl) rfl) (by simp [applyBindings]) rfl ih
+      (resCong_apply_exact source target)
 
 /-- **The authored rules fire exactly as the specification says.** -/
 theorem step_iff_raw (source target : Pattern) :

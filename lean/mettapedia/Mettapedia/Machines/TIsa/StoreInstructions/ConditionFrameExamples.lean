@@ -1,0 +1,134 @@
+import Mettapedia.Machines.TIsa.StoreInstructions.ConditionFrameX86
+import Mettapedia.Machines.TIsa.Derivation.Conditions.GroundAtomFiring
+
+/-! Opening and resuming a nonempty condition, without restarting it. -/
+
+set_option autoImplicit false
+
+namespace Mettapedia.Machines.TIsa.StoreInstructions.ConditionFrame.Examples
+
+open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
+open Derivation.Conditions (Answers)
+open Derivation.Conditions.GroundAtomFiring (matcher)
+open PackedOccurrences (Codes)
+
+private abbrev SavedClosure := Closure Unit Word Word Unit
+
+private def context : SavedClosure :=
+  ⟨⟨7, (), []⟩, .goals [] .fire, ⟨⟨(), [], [], [], []⟩, [42]⟩, .quiescent⟩
+
+private def encodeClosure : SavedClosure → Option Word
+  | ⟨⟨point, (), []⟩, .goals [] .fire, ⟨⟨(), [], [], [], []⟩, seed⟩, .quiescent⟩ =>
+    if point = 7 ∧ seed = [42] then some 99 else none
+  | _ => none
+
+private def closureCodec : Codes SavedClosure where
+  encode := encodeClosure
+  decode := fun word => if word = 99 then some context else none
+  reads := by
+    intro frame word encoded
+    unfold encodeClosure at encoded
+    split at encoded
+    · split at encoded
+      · rename_i valid
+        obtain ⟨rfl, rfl⟩ := valid
+        cases encoded
+        rfl
+      · cases encoded
+    · cases encoded
+
+private def replyCodec : Codes (Unit × Word) where
+  encode := fun pair => some pair.2
+  decode := fun word => some ((), word)
+  reads := by rintro ⟨⟨⟩, point⟩ word encoded; cases encoded; rfl
+
+private def answers : Answers Unit Word Word Unit :=
+  ⟨⟨fun _ _ value => value⟩, fun _ _ => [3, 7, 7]⟩
+
+private def saved : Captured replyCodec closureCodec (matcher Word) answers context (entry answers context) :=
+  ⟨⟨[0, 7, 7], .cons rfl (.cons rfl (.cons rfl .nil))⟩, by decide, 99, rfl⟩
+
+theorem capture_constructs_saved_frame :
+    capture replyCodec closureCodec (matcher Word) answers context = some saved := rfl
+
+private def sourceBank : WordRegion.Region 4 :=
+  ⟨12288, by decide, X86CanonicalSpan.area_low _ _ (by decide), by decide⟩
+
+private def targetBank : WordRegion.Region 4 :=
+  ⟨4096, by decide, X86CanonicalSpan.area_low _ _ (by decide), by decide⟩
+
+private def frameLayout : WordFrameTransfer.Layout 4 :=
+  ⟨sourceBank, targetBank, Or.inr (by decide)⟩
+
+private def state (pos : Nat) : P1WordExecution.State :=
+  ⟨fun index => if index = WordFrameTransfer.P1.sourceReg then 12288 else if index = 0 then 4096 else 0,
+    fun region => if region = WordFrameTransfer.P1.sourceRegion then ⟨12288, 32, .readWrite⟩
+      else if region = ConditionCursorProgram.tapeRegion then ⟨8192, 24, .readWrite⟩ else ⟨4096, 32, .readWrite⟩,
+    fun _ => 0,
+    fun address =>
+      if address = 12288 then some (BitVec.ofNat 64 pos)
+      else if address = 12296 then some 3
+      else if address = 12304 then some 8192
+      else if address = 12312 then some 99
+      else if address = 8192 then some 0
+      else if address = 8200 || address = 8208 then some 7
+      else none,
+    100, 4⟩
+
+theorem copy_ready (pos : Nat) :
+    WordFrameTransfer.P1.Ready frameLayout (words saved pos (P1.tapeBase (state pos))) (state pos) := by
+  refine ⟨?_, ?_, rfl, rfl, rfl, rfl, ?_⟩
+  · change P1WordExecution.Usable ⟨12288, 32, .readWrite⟩ 32
+    exact ⟨rfl, by decide, by decide, by decide⟩
+  · change P1WordExecution.Usable ⟨4096, 32, .readWrite⟩ 32
+    exact ⟨rfl, by decide, by decide, by decide⟩
+  · intro i
+    fin_cases i <;> rfl
+
+theorem tape_ready (pos : Nat) : P1.TapeReady frameLayout saved.tape.words (state pos) := by
+  refine ⟨?_, ?_, Or.inl (by change 4096 + 32 ≤ 8192; decide)⟩
+  · change P1WordExecution.Usable ⟨8192, 24, .readWrite⟩ 24
+    exact ⟨rfl, by decide, by decide, by decide⟩
+  · intro i bounded
+    change i < 3 at bounded
+    have slots : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+    rcases slots with rfl | rfl | rfl <;> rfl
+
+private def observe (flow : P1WordExecution.Flow) : Option (Nat × Word × Word) := do
+  match flow with
+  | .returned .. => none
+  | .continuing after =>
+    let frame ← P1.readFrame closureCodec frameLayout after
+    pure (frame.1, frame.2.seed.points.headD 0, after.registers 8)
+
+private def run : Nat → Nat → Option (Nat × Word × Word)
+  | pos, count =>
+    let installed := P1WordExecution.execute (state pos) (WordFrameTransfer.P1.program 4)
+    observe ((List.replicate count ()).foldl (fun current _ =>
+      current.thenContinue fun next => P1WordExecution.execute next ConditionCursorProgram.program) installed)
+
+theorem open_tries_the_first_candidate : run 0 1 = some (1, 42, 1) := by
+  decide +kernel
+
+theorem retry_keeps_its_suffix_and_original_match : run 2 1 = some (3, 42, 2) := by
+  decide +kernel
+
+theorem retry_does_not_reopen_the_ask :
+    run 2 2 = some (3, 42, 0) ∧ run 2 2 ≠ run 0 2 := by
+  decide +kernel
+
+private def image : NativeImage.View :=
+  NativeImage.View.ofArray
+    ((WordFrameTransfer.X86.emit frameLayout (words saved 2 8192)).map (BitVec.ofNat 8)).toArray
+
+theorem same_native_bytes_open_or_restore :
+    X86PlacedScalar.Code image 0 (WordFrameTransfer.X86.emit frameLayout (words saved 0 8192)) ∧
+    X86PlacedScalar.Code image 0 (WordFrameTransfer.X86.emit frameLayout (words saved 2 8192)) := by
+  decide +kernel
+
+theorem a_live_frame_cannot_be_its_own_restore_target :
+    ¬ ∃ copying : WordFrameTransfer.Layout 4, copying.source.pointer = copying.target.pointer := by
+  rintro ⟨copying, overlap⟩
+  exact copying.pointer_ne (by decide) overlap
+
+end Mettapedia.Machines.TIsa.StoreInstructions.ConditionFrame.Examples

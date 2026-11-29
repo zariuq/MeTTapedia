@@ -16,6 +16,13 @@ name into a bound output.
   commutes with renaming (`receive_substitute`), a renamed payload included (`receive_renamed`).
 - **Every silent transition is a reduction** (`reduces_of_tau`): a communication merges the two scopes and reduces
   inside them (`comm_exposed`); a close does the same under the extruded name.
+
+## References
+
+- R. Milner, J. Parrow, and D. Walker, *A Calculus of Mobile Processes*, Parts I & II,
+  Information and Computation 100(1):1–77, 1992 (early transition semantics).
+- D. Sangiorgi and D. Walker, *The π-calculus: A Theory of Mobile Processes*,
+  Cambridge University Press, 2001 (§1.3–§1.4, early LTS and harmony with reduction).
 -/
 
 set_option autoImplicit false
@@ -97,39 +104,6 @@ theorem substitute_replicate_shape (x binder : Name) (body : Process) (old new :
   rw [Process.substitute]
   split_ifs <;> exact ⟨_, _, rfl⟩
 
-/-- The continuation of a binder renamed by a substitution, received, is the substituted continuation. -/
-theorem received_substitute {binder binder' : Name} {body body' : Process} {old new payload : Name}
-    (images : closeFVar 0 binder' (piToPattern body') =
-      applySubst [(old, .fvar new)] (closeFVar 0 binder (piToPattern body)))
-    (notPayload : payload ≠ old) :
-    Congruent (body'.substitute binder' payload) ((body.substitute binder payload).substitute old new) := by
-  refine congruent_of_piToPattern_eq _ _ _ le_rfl ?_
-  rw [← piToPattern_open_close_substitute, images, piToPattern_substitute, ← piToPattern_open_close_substitute]
-  exact (applySubst_openBVar_comm notPayload (by rfl)
-    (noExplicitSubst_closeFVar (piToPattern_noExplicitSubst body))).symm
-
-/-- **Receiving commutes with renaming**, up to structural congruence. -/
-theorem receive_substitute {x : Name} {receiver : Process} (receives : ReceivesOn x receiver) {old new payload : Name}
-    (notPayload : payload ≠ old) :
-    Congruent (receive (receiver.substitute old new) payload) ((receive receiver payload).substitute old new) := by
-  rcases receives with ⟨binder, body, rfl⟩ | ⟨binder, body, rfl⟩
-  · obtain ⟨binder', body', shape⟩ := substitute_input_shape x binder body old new
-    have images := congrArg piToPattern shape
-    rw [piToPattern_substitute] at images
-    simp only [piToPattern, applySubst, List.map_cons, List.map_nil, Pattern.apply.injEq, List.cons.injEq,
-      Pattern.lambda.injEq, true_and, and_true] at images
-    rw [shape]
-    exact received_substitute images.2.symm notPayload
-  · obtain ⟨binder', body', shape⟩ := substitute_replicate_shape x binder body old new
-    have images := congrArg piToPattern shape
-    rw [piToPattern_substitute] at images
-    simp only [piToPattern, applySubst, List.map_cons, List.map_nil, Pattern.apply.injEq, List.cons.injEq,
-      Pattern.lambda.injEq, true_and, and_true] at images
-    rw [shape]
-    simp only [receive, Process.substitute_par]
-    rw [shape]
-    exact Congruent.par (received_substitute images.2.symm notPayload) (Congruent.refl _)
-
 /-- The continuation of a binder renamed by a substitution, received at the renamed payload, is the substituted
 continuation. -/
 theorem received_renamed {binder binder' : Name} {body body' : Process} {old new payload : Name}
@@ -142,6 +116,14 @@ theorem received_renamed {binder binder' : Name} {body body' : Process} {old new
   rw [← piToPattern_open_close_substitute, images, piToPattern_substitute, ← piToPattern_open_close_substitute,
     applySubst_single_eq_mapFVars _ _ _ closed,
     applySubst_single_eq_mapFVars _ _ _ (noExplicitSubst_openBVar closed rfl), mapFVars_openBVar]
+
+/-- The continuation of a binder renamed by a substitution, received, is the substituted continuation. -/
+theorem received_substitute {binder binder' : Name} {body body' : Process} {old new payload : Name}
+    (images : closeFVar 0 binder' (piToPattern body') =
+      applySubst [(old, .fvar new)] (closeFVar 0 binder (piToPattern body)))
+    (notPayload : payload ≠ old) :
+    Congruent (body'.substitute binder' payload) ((body.substitute binder payload).substitute old new) := by
+  simpa [if_neg notPayload] using received_renamed (payload := payload) images
 
 /-- **Receiving commutes with renaming**, the payload renamed too. -/
 theorem receive_renamed {x : Name} {receiver : Process} (receives : ReceivesOn x receiver) (old new payload : Name) :
@@ -165,18 +147,28 @@ theorem receive_renamed {x : Name} {receiver : Process} (receives : ReceivesOn x
     rw [shape]
     exact Congruent.par (received_renamed images.2.symm) (Congruent.refl _)
 
+/-- **Receiving commutes with renaming**, up to structural congruence. -/
+theorem receive_substitute {x : Name} {receiver : Process} (receives : ReceivesOn x receiver) {old new payload : Name}
+    (notPayload : payload ≠ old) :
+    Congruent (receive (receiver.substitute old new) payload) ((receive receiver payload).substitute old new) := by
+  simpa [if_neg notPayload] using receive_renamed receives old new payload
+
 theorem freeNames_receive {x : Name} {receiver : Process} (receives : ReceivesOn x receiver) (payload : Name) :
     (receive receiver payload).freeNames ⊆ insert payload receiver.freeNames := by
-  rcases receives with ⟨binder, body, rfl⟩ | ⟨binder, body, rfl⟩
-  · intro name inside
+  have subMem : ∀ binder (body : Process) {name}, name ∈ (body.substitute binder payload).freeNames →
+      name = payload ∨ (name ∈ body.freeNames ∧ name ≠ binder) := by
+    intro binder body name inside
     have := Process.substitute_freeNames body binder payload inside
-    simp only [Finset.mem_insert, Finset.mem_sdiff, Finset.mem_singleton, Process.freeNames] at this ⊢
+    simp only [Finset.mem_insert, Finset.mem_sdiff, Finset.mem_singleton] at this
     tauto
-  · intro name inside
-    simp only [receive, Process.freeNames, Finset.mem_union] at inside
+  rcases receives with ⟨binder, body, rfl⟩ | ⟨binder, body, rfl⟩ <;> intro name inside
+  · have := subMem binder body inside
+    simp only [Finset.mem_insert, Process.freeNames, Finset.mem_sdiff, Finset.mem_singleton]
+    tauto
+  · simp only [receive, Process.freeNames, Finset.mem_union] at inside
     rcases inside with received | server
-    · have := Process.substitute_freeNames body binder payload received
-      simp only [Finset.mem_insert, Finset.mem_sdiff, Finset.mem_singleton, Process.freeNames] at this ⊢
+    · have := subMem binder body received
+      simp only [Finset.mem_insert, Process.freeNames, Finset.mem_sdiff, Finset.mem_singleton]
       tauto
     · exact Finset.mem_insert_of_mem server
 
@@ -200,6 +192,51 @@ theorem rename_under {names : List Name} {name fresh : Name} {body : Process} (n
   rw [← substitute_nuList nameOut freshOut]
   exact ⟨.alpha_nu name fresh _ notFree⟩
 
+private theorem extrude_par_left {p q a b : Process} {names : List Name}
+    (h : Congruent p (nuList names (.par a b))) (fresh : Disjoint names.toFinset q.freeNames) :
+    Congruent (.par p q) (nuList names (.par a (.par b q))) :=
+  (Congruent.par h (Congruent.refl _)).trans ((nuList_extrude fresh).trans (nuList_congruent _ (Congruent.assoc _ _ _)))
+
+private theorem extrude_par_right {p q a b : Process} {names : List Name}
+    (h : Congruent p (nuList names (.par a b))) (fresh : Disjoint names.toFinset q.freeNames) :
+    Congruent (.par q p) (nuList names (.par a (.par b q))) :=
+  (Congruent.comm _ _).trans (extrude_par_left h fresh)
+
+private theorem extrude_body_left {p q b : Process} {names : List Name}
+    (h : Congruent p (nuList names b)) (fresh : Disjoint names.toFinset q.freeNames) :
+    Congruent (.par p q) (nuList names (.par b q)) :=
+  (Congruent.par h (Congruent.refl _)).trans (nuList_extrude fresh)
+
+private theorem extrude_body_right {p q b : Process} {names : List Name}
+    (h : Congruent p (nuList names b)) (fresh : Disjoint names.toFinset q.freeNames) :
+    Congruent (.par q p) (nuList names (.par b q)) :=
+  (Congruent.comm _ _).trans (extrude_body_left h fresh)
+
+private theorem not_mem_freeNames_nuList_par_right {names : List Name} {a b : Process} {fresh : Name}
+    (h : fresh ∉ (nuList names (.par a b)).freeNames) : fresh ∉ (nuList names b).freeNames := by
+  intro inside
+  apply h
+  rw [freeNames_nuList] at inside ⊢
+  simp only [Finset.mem_sdiff, Process.freeNames, Finset.mem_union] at inside ⊢
+  exact ⟨Or.inr inside.1, inside.2⟩
+
+private theorem pick_fresh_res {names : List Name} {avoid extra : Finset Name} {x z name : Name}
+    (nodup : names.Nodup) (away : Disjoint names.toFinset (insert name avoid))
+    (notX : x ∉ names) (notZ : z ∉ names) :
+    ∃ fresh, name ∉ names ∧ fresh ∉ names ∧ fresh ∉ extra ∧ (fresh :: names).Nodup ∧
+      Disjoint (fresh :: names).toFinset avoid ∧ x ∉ fresh :: names ∧ z ∉ fresh :: names := by
+  have nameOut : name ∉ names := fun member =>
+    Finset.disjoint_left.mp away (List.mem_toFinset.mpr member) (Finset.mem_insert_self _ _)
+  obtain ⟨fresh, freshNot⟩ := exists_fresh (avoid ∪ names.toFinset ∪ extra ∪ {x, z})
+  simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, not_or] at freshNot
+  obtain ⟨⟨⟨freshAvoid, freshNames⟩, freshExtra⟩, freshX, freshZ⟩ := freshNot
+  have freshOut : fresh ∉ names := fun member => freshNames (List.mem_toFinset.mpr member)
+  refine ⟨fresh, nameOut, freshOut, freshExtra, List.nodup_cons.mpr ⟨freshOut, nodup⟩, ?_, ?_, ?_⟩
+  · rw [List.toFinset_cons]
+    exact Finset.disjoint_insert_left.mpr ⟨freshAvoid, away.mono_right (Finset.subset_insert _ _)⟩
+  · simp only [List.mem_cons, not_or]; exact ⟨Ne.symm freshX, notX⟩
+  · simp only [List.mem_cons, not_or]; exact ⟨Ne.symm freshZ, notZ⟩
+
 /-- **An output transition** exposes the output among parallel components under restrictions that avoid any finite
 set, and its target is the rest. -/
 theorem output_shape {source target : Process} {label : Label} (step : Transition source label target) :
@@ -208,62 +245,35 @@ theorem output_shape {source target : Process} {label : Label} (step : Transitio
         Congruent source (nuList names (.par (.output x z) rest)) ∧ Congruent target (nuList names rest) := by
   induction step with
   | output x z =>
-    intro x' z' same avoid
+    intro _ _ same _
     cases same
     exact ⟨[], .nil, List.nodup_nil, by simp, by simp, by simp, (Congruent.nilRight _).symm, Congruent.refl _⟩
-  | input => intro _ _ same; cases same
-  | replicate => intro _ _ same; cases same
   | parLeft right _ _ holds =>
     intro x z same avoid
     obtain ⟨names, rest, nodup, away, notX, notZ, before, after⟩ := holds same (avoid ∪ right.freeNames)
     have fresh : Disjoint names.toFinset right.freeNames := away.mono_right Finset.subset_union_right
-    refine ⟨names, .par rest right, nodup, away.mono_right Finset.subset_union_left, notX, notZ, ?_, ?_⟩
-    · exact (Congruent.par before (Congruent.refl _)).trans
-        ((nuList_extrude fresh).trans (nuList_congruent _ (Congruent.assoc _ _ _)))
-    · exact (Congruent.par after (Congruent.refl _)).trans (nuList_extrude fresh)
+    exact ⟨names, .par rest right, nodup, away.mono_right Finset.subset_union_left, notX, notZ,
+      extrude_par_left before fresh, extrude_body_left after fresh⟩
   | parRight left _ _ holds =>
     intro x z same avoid
     obtain ⟨names, rest, nodup, away, notX, notZ, before, after⟩ := holds same (avoid ∪ left.freeNames)
     have fresh : Disjoint names.toFinset left.freeNames := away.mono_right Finset.subset_union_right
-    refine ⟨names, .par rest left, nodup, away.mono_right Finset.subset_union_left, notX, notZ, ?_, ?_⟩
-    · exact (Congruent.par (Congruent.refl _) before).trans ((Congruent.comm _ _).trans
-        ((nuList_extrude fresh).trans (nuList_congruent _ (Congruent.assoc _ _ _))))
-    · exact (Congruent.par (Congruent.refl _) after).trans ((Congruent.comm _ _).trans (nuList_extrude fresh))
-  | commLeft => intro _ _ same; cases same
-  | commRight => intro _ _ same; cases same
-  | closeLeft => intro _ _ same; cases same
-  | closeRight => intro _ _ same; cases same
+    exact ⟨names, .par rest left, nodup, away.mono_right Finset.subset_union_left, notX, notZ,
+      extrude_par_right before fresh, extrude_body_right after fresh⟩
   | res name _ notInvolved holds =>
     intro x z same avoid
     subst same
     obtain ⟨names, rest, nodup, away, notX, notZ, before, after⟩ := holds rfl (insert name avoid)
-    have nameOut : name ∉ names := fun member =>
-      Finset.disjoint_left.mp away (List.mem_toFinset.mpr member) (Finset.mem_insert_self _ _)
     simp only [Label.names, Finset.mem_insert, Finset.mem_singleton, not_or] at notInvolved
-    obtain ⟨fresh, freshNot⟩ := exists_fresh (avoid ∪ names.toFinset ∪
-      (nuList names (.par (.output x z) rest)).freeNames ∪ {x, z})
-    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, not_or] at freshNot
-    obtain ⟨⟨⟨freshAvoid, freshNames⟩, freshFree⟩, freshX, freshZ⟩ := freshNot
-    have freshOut : fresh ∉ names := fun member => freshNames (List.mem_toFinset.mpr member)
-    have freshRest : fresh ∉ (nuList names rest).freeNames := by
-      intro inside
-      apply freshFree
-      rw [freeNames_nuList] at inside ⊢
-      simp only [Finset.mem_sdiff, Process.freeNames, Finset.mem_union] at inside ⊢
-      exact ⟨Or.inr inside.1, inside.2⟩
-    refine ⟨fresh :: names, rest.substitute name fresh, List.nodup_cons.mpr ⟨freshOut, nodup⟩, ?_, ?_, ?_, ?_, ?_⟩
-    · rw [List.toFinset_cons]
-      refine Finset.disjoint_insert_left.mpr ⟨freshAvoid, away.mono_right (Finset.subset_insert _ _)⟩
-    · simp only [List.mem_cons, not_or]
-      exact ⟨Ne.symm freshX, notX⟩
-    · simp only [List.mem_cons, not_or]
-      exact ⟨Ne.symm freshZ, notZ⟩
-    · refine (Congruent.nu name before).trans ((rename_under nameOut freshOut freshFree).trans ?_)
-      simp only [Process.substitute_par, Process.substitute_output, if_neg (Ne.symm notInvolved.1),
-        if_neg (Ne.symm notInvolved.2)]
-      exact Congruent.refl _
-    · exact (Congruent.nu name after).trans (rename_under nameOut freshOut freshRest)
-  | «open» => intro _ _ same; cases same
+    obtain ⟨fresh, nameOut, freshOut, freshFree, nodup', away', notX', notZ'⟩ :=
+      pick_fresh_res (extra := (nuList names (.par (.output x z) rest)).freeNames) nodup away notX notZ
+    refine ⟨fresh :: names, rest.substitute name fresh, nodup', away', notX', notZ', ?_,
+      (Congruent.nu name after).trans (rename_under nameOut freshOut (not_mem_freeNames_nuList_par_right freshFree))⟩
+    refine (Congruent.nu name before).trans ((rename_under nameOut freshOut freshFree).trans ?_)
+    simp only [Process.substitute_par, Process.substitute_output, if_neg (Ne.symm notInvolved.1),
+      if_neg (Ne.symm notInvolved.2)]
+    exact Congruent.refl _
+  | _ => intro _ _ same; cases same
 
 /-- **An input transition** exposes a receiver on the channel among parallel components under restrictions that avoid
 any finite set, and its target is what the receiver receives beside the rest. -/
@@ -273,14 +283,13 @@ theorem input_shape {source target : Process} {label : Label} (step : Transition
         Congruent source (nuList names (.par receiver rest)) ∧
         Congruent target (nuList names (.par (receive receiver z) rest)) := by
   induction step with
-  | output => intro _ _ same; cases same
   | input x binder z body =>
-    intro x' z' same avoid
+    intro _ _ same _
     cases same
     exact ⟨[], .input x binder body, .nil, List.nodup_nil, by simp, by simp, by simp, Or.inl ⟨binder, body, rfl⟩,
       (Congruent.nilRight _).symm, (Congruent.nilRight _).symm⟩
   | replicate x binder z body =>
-    intro x' z' same avoid
+    intro _ _ same _
     cases same
     exact ⟨[], .replicate x binder body, .nil, List.nodup_nil, by simp, by simp, by simp, Or.inr ⟨binder, body, rfl⟩,
       (Congruent.nilRight _).symm, (Congruent.nilRight _).symm⟩
@@ -289,56 +298,35 @@ theorem input_shape {source target : Process} {label : Label} (step : Transition
     obtain ⟨names, receiver, rest, nodup, away, notX, notZ, receives, before, after⟩ :=
       holds same (avoid ∪ right.freeNames)
     have fresh : Disjoint names.toFinset right.freeNames := away.mono_right Finset.subset_union_right
-    refine ⟨names, receiver, .par rest right, nodup, away.mono_right Finset.subset_union_left, notX, notZ, receives,
-      ?_, ?_⟩
-    · exact (Congruent.par before (Congruent.refl _)).trans
-        ((nuList_extrude fresh).trans (nuList_congruent _ (Congruent.assoc _ _ _)))
-    · exact (Congruent.par after (Congruent.refl _)).trans
-        ((nuList_extrude fresh).trans (nuList_congruent _ (Congruent.assoc _ _ _)))
+    exact ⟨names, receiver, .par rest right, nodup, away.mono_right Finset.subset_union_left, notX, notZ, receives,
+      extrude_par_left before fresh, extrude_par_left after fresh⟩
   | parRight left _ _ holds =>
     intro x z same avoid
     obtain ⟨names, receiver, rest, nodup, away, notX, notZ, receives, before, after⟩ :=
       holds same (avoid ∪ left.freeNames)
     have fresh : Disjoint names.toFinset left.freeNames := away.mono_right Finset.subset_union_right
-    refine ⟨names, receiver, .par rest left, nodup, away.mono_right Finset.subset_union_left, notX, notZ, receives,
-      ?_, ?_⟩
-    · exact (Congruent.par (Congruent.refl _) before).trans ((Congruent.comm _ _).trans
-        ((nuList_extrude fresh).trans (nuList_congruent _ (Congruent.assoc _ _ _))))
-    · exact (Congruent.par (Congruent.refl _) after).trans ((Congruent.comm _ _).trans
-        ((nuList_extrude fresh).trans (nuList_congruent _ (Congruent.assoc _ _ _))))
-  | commLeft => intro _ _ same; cases same
-  | commRight => intro _ _ same; cases same
-  | closeLeft => intro _ _ same; cases same
-  | closeRight => intro _ _ same; cases same
+    exact ⟨names, receiver, .par rest left, nodup, away.mono_right Finset.subset_union_left, notX, notZ, receives,
+      extrude_par_right before fresh, extrude_par_right after fresh⟩
   | res name _ notInvolved holds =>
     intro x z same avoid
     subst same
     obtain ⟨names, receiver, rest, nodup, away, notX, notZ, receives, before, after⟩ := holds rfl (insert name avoid)
-    have nameOut : name ∉ names := fun member =>
-      Finset.disjoint_left.mp away (List.mem_toFinset.mpr member) (Finset.mem_insert_self _ _)
     simp only [Label.names, Finset.mem_insert, Finset.mem_singleton, not_or] at notInvolved
-    obtain ⟨fresh, freshNot⟩ := exists_fresh (avoid ∪ names.toFinset ∪
-      (nuList names (.par receiver rest)).freeNames ∪ (nuList names (.par (receive receiver z) rest)).freeNames ∪
-        {x, z})
-    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, not_or] at freshNot
-    obtain ⟨⟨⟨⟨freshAvoid, freshNames⟩, freshFree⟩, freshFree'⟩, freshX, freshZ⟩ := freshNot
-    have freshOut : fresh ∉ names := fun member => freshNames (List.mem_toFinset.mpr member)
+    obtain ⟨fresh, nameOut, freshOut, freshBoth, nodup', away', notX', notZ'⟩ :=
+      pick_fresh_res
+        (extra := (nuList names (.par receiver rest)).freeNames ∪
+          (nuList names (.par (receive receiver z) rest)).freeNames)
+        nodup away notX notZ
+    simp only [Finset.mem_union, not_or] at freshBoth
     refine ⟨fresh :: names, receiver.substitute name fresh, rest.substitute name fresh,
-      List.nodup_cons.mpr ⟨freshOut, nodup⟩, ?_, ?_, ?_, receivesOn_substitute receives (Ne.symm notInvolved.1), ?_, ?_⟩
-    · rw [List.toFinset_cons]
-      exact Finset.disjoint_insert_left.mpr ⟨freshAvoid, away.mono_right (Finset.subset_insert _ _)⟩
-    · simp only [List.mem_cons, not_or]
-      exact ⟨Ne.symm freshX, notX⟩
-    · simp only [List.mem_cons, not_or]
-      exact ⟨Ne.symm freshZ, notZ⟩
-    · refine (Congruent.nu name before).trans ((rename_under nameOut freshOut freshFree).trans ?_)
-      rw [Process.substitute_par]
-      exact Congruent.refl _
-    · refine (Congruent.nu name after).trans ((rename_under nameOut freshOut freshFree').trans ?_)
+      nodup', away', notX', notZ', receivesOn_substitute receives (Ne.symm notInvolved.1), ?_, ?_⟩
+    · refine (Congruent.nu name before).trans ((rename_under nameOut freshOut freshBoth.1).trans ?_)
+      rw [Process.substitute_par]; exact Congruent.refl _
+    · refine (Congruent.nu name after).trans ((rename_under nameOut freshOut freshBoth.2).trans ?_)
       rw [Process.substitute_par]
       exact Congruent.nu fresh (nuList_congruent _ (Congruent.par
         (receive_substitute receives (Ne.symm notInvolved.2)).symm (Congruent.refl _)))
-  | «open» => intro _ _ same; cases same
+  | _ => intro _ _ same; cases same
 
 /-- **A bound output transition** exposes the output of its restricted name among parallel components under further
 restrictions that avoid any finite set, and its target is the rest with the name now free. -/
@@ -347,74 +335,50 @@ theorem boundOutput_shape {source target : Process} {label : Label} (step : Tran
       names.Nodup ∧ Disjoint names.toFinset avoid ∧ x ∉ names ∧ z ∉ names ∧ z ≠ x ∧
         Congruent source (.nu z (nuList names (.par (.output x z) rest))) ∧ Congruent target (nuList names rest) := by
   induction step with
-  | output => intro _ _ same; cases same
-  | input => intro _ _ same; cases same
-  | replicate => intro _ _ same; cases same
   | parLeft right _ bound holds =>
     intro x z same avoid
     subst same
     have zOut : z ∉ right.freeNames := Finset.disjoint_left.mp bound (by simp [Label.bound])
     obtain ⟨names, rest, nodup, away, notX, notZ, different, before, after⟩ := holds rfl (avoid ∪ right.freeNames)
     have fresh : Disjoint names.toFinset right.freeNames := away.mono_right Finset.subset_union_right
-    refine ⟨names, .par rest right, nodup, away.mono_right Finset.subset_union_left, notX, notZ, different, ?_, ?_⟩
-    · exact (Congruent.par before (Congruent.refl _)).trans (Congruent.trans (Congruent.symm ⟨.nu_par z _ _ zOut⟩)
-        (Congruent.nu z ((nuList_extrude fresh).trans (nuList_congruent _ (Congruent.assoc _ _ _)))))
-    · exact (Congruent.par after (Congruent.refl _)).trans (nuList_extrude fresh)
+    exact ⟨names, .par rest right, nodup, away.mono_right Finset.subset_union_left, notX, notZ, different,
+      (Congruent.par before (Congruent.refl _)).trans ((Congruent.symm ⟨.nu_par z _ _ zOut⟩).trans
+        (Congruent.nu z (extrude_par_left (Congruent.refl _) fresh))),
+      extrude_body_left after fresh⟩
   | parRight left _ bound holds =>
     intro x z same avoid
     subst same
     have zOut : z ∉ left.freeNames := Finset.disjoint_left.mp bound (by simp [Label.bound])
     obtain ⟨names, rest, nodup, away, notX, notZ, different, before, after⟩ := holds rfl (avoid ∪ left.freeNames)
     have fresh : Disjoint names.toFinset left.freeNames := away.mono_right Finset.subset_union_right
-    refine ⟨names, .par rest left, nodup, away.mono_right Finset.subset_union_left, notX, notZ, different, ?_, ?_⟩
-    · exact (Congruent.par (Congruent.refl _) before).trans ((Congruent.comm _ _).trans
-        (Congruent.trans (Congruent.symm ⟨.nu_par z _ _ zOut⟩)
-          (Congruent.nu z ((nuList_extrude fresh).trans (nuList_congruent _ (Congruent.assoc _ _ _))))))
-    · exact (Congruent.par (Congruent.refl _) after).trans ((Congruent.comm _ _).trans (nuList_extrude fresh))
-  | commLeft => intro _ _ same; cases same
-  | commRight => intro _ _ same; cases same
-  | closeLeft => intro _ _ same; cases same
-  | closeRight => intro _ _ same; cases same
+    exact ⟨names, .par rest left, nodup, away.mono_right Finset.subset_union_left, notX, notZ, different,
+      (Congruent.comm _ _).trans ((Congruent.par before (Congruent.refl _)).trans
+        ((Congruent.symm ⟨.nu_par z _ _ zOut⟩).trans
+          (Congruent.nu z (extrude_par_left (Congruent.refl _) fresh)))),
+      extrude_body_right after fresh⟩
   | res name _ notInvolved holds =>
     intro x z same avoid
     subst same
     obtain ⟨names, rest, nodup, away, notX, notZ, different, before, after⟩ := holds rfl (insert name avoid)
-    have nameOut : name ∉ names := fun member =>
-      Finset.disjoint_left.mp away (List.mem_toFinset.mpr member) (Finset.mem_insert_self _ _)
     simp only [Label.names, Finset.mem_insert, Finset.mem_singleton, not_or] at notInvolved
-    obtain ⟨fresh, freshNot⟩ := exists_fresh (avoid ∪ names.toFinset ∪
-      (nuList names (.par (.output x z) rest)).freeNames ∪ {x, z})
-    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, not_or] at freshNot
-    obtain ⟨⟨⟨freshAvoid, freshNames⟩, freshFree⟩, freshX, freshZ⟩ := freshNot
-    have freshOut : fresh ∉ names := fun member => freshNames (List.mem_toFinset.mpr member)
-    have freshRest : fresh ∉ (nuList names rest).freeNames := by
-      intro inside
-      apply freshFree
-      rw [freeNames_nuList] at inside ⊢
-      simp only [Finset.mem_sdiff, Process.freeNames, Finset.mem_union] at inside ⊢
-      exact ⟨Or.inr inside.1, inside.2⟩
-    refine ⟨fresh :: names, rest.substitute name fresh, List.nodup_cons.mpr ⟨freshOut, nodup⟩, ?_, ?_, ?_, different,
-      ?_, ?_⟩
-    · rw [List.toFinset_cons]
-      exact Finset.disjoint_insert_left.mpr ⟨freshAvoid, away.mono_right (Finset.subset_insert _ _)⟩
-    · simp only [List.mem_cons, not_or]
-      exact ⟨Ne.symm freshX, notX⟩
-    · simp only [List.mem_cons, not_or]
-      exact ⟨Ne.symm freshZ, notZ⟩
-    · refine (Congruent.nu name before).trans (Congruent.trans ⟨.nu_swap name z _⟩ (Congruent.nu z ?_))
-      refine (rename_under nameOut freshOut freshFree).trans ?_
-      simp only [Process.substitute_par, Process.substitute_output, if_neg (Ne.symm notInvolved.1),
-        if_neg (Ne.symm notInvolved.2)]
-      exact Congruent.refl _
-    · exact (Congruent.nu name after).trans (rename_under nameOut freshOut freshRest)
+    obtain ⟨fresh, nameOut, freshOut, freshFree, nodup', away', notX', notZ'⟩ :=
+      pick_fresh_res (extra := (nuList names (.par (.output x z) rest)).freeNames) nodup away notX notZ
+    refine ⟨fresh :: names, rest.substitute name fresh, nodup', away', notX', notZ', different, ?_,
+      (Congruent.nu name after).trans (rename_under nameOut freshOut (not_mem_freeNames_nuList_par_right freshFree))⟩
+    refine (Congruent.nu name before).trans ((Congruent.trans ⟨.nu_swap name z _⟩ (Congruent.nu z ?_)))
+    refine (rename_under nameOut freshOut freshFree).trans ?_
+    simp only [Process.substitute_par, Process.substitute_output, if_neg (Ne.symm notInvolved.1),
+      if_neg (Ne.symm notInvolved.2)]
+    exact Congruent.refl _
   | @«open» body body' x z premise different _ =>
-    intro x' z' same avoid
+    intro _ _ same avoid
     cases same
-    obtain ⟨names, rest, nodup, away, notX, notZ, before, after⟩ := output_shape premise rfl (insert z avoid)
+    obtain ⟨names, rest, nodup, away, notX, _, before, after⟩ := output_shape premise rfl (insert z avoid)
     have zOut : z ∉ names := fun member =>
       Finset.disjoint_left.mp away (List.mem_toFinset.mpr member) (Finset.mem_insert_self _ _)
     exact ⟨names, rest, nodup, away.mono_right (Finset.subset_insert _ _), notX, zOut, different,
       Congruent.nu z before, after⟩
+  | _ => intro _ _ same; cases same
 
 /-! ## Silent transitions are reductions -/
 
@@ -445,15 +409,15 @@ theorem freeNames_received {receiver rest : Process} {names : List Name} {x payl
   rw [freeNames_nuList] at inside
   obtain ⟨present, unbound⟩ := Finset.mem_sdiff.mp inside
   simp only [Process.freeNames, Finset.mem_union] at present
+  have ofBody : name ∈ (Process.par receiver rest).freeNames → name ∈ insert payload process.freeNames := fun h => by
+    refine Finset.mem_insert_of_mem ?_
+    rw [congruent.freeNames_eq, freeNames_nuList]
+    exact Finset.mem_sdiff.mpr ⟨h, unbound⟩
   rcases present with received | inRest
   · rcases Finset.mem_insert.mp (freeNames_receive receives payload received) with same | fromReceiver
     · exact Finset.mem_insert.mpr (Or.inl same)
-    · refine Finset.mem_insert_of_mem ?_
-      rw [congruent.freeNames_eq, freeNames_nuList]
-      exact Finset.mem_sdiff.mpr ⟨by simp [Process.freeNames, fromReceiver], unbound⟩
-  · refine Finset.mem_insert_of_mem ?_
-    rw [congruent.freeNames_eq, freeNames_nuList]
-    exact Finset.mem_sdiff.mpr ⟨by simp [Process.freeNames, inRest], unbound⟩
+    · exact ofBody (by simp [Process.freeNames, fromReceiver])
+  · exact ofBody (by simp [Process.freeNames, inRest])
 
 /-- The communication of an output and a receiver exposed under two lists of restrictions. -/
 theorem comm_exposed {left right left' right' : Process} {sendNames receiveNames : List Name}
@@ -489,73 +453,53 @@ theorem comm_exposed {left right left' right' : Process} {sendNames receiveNames
         (Congruent.par sendAfter.symm receiveAfter.symm))
   exact reduces_of_congruent before (reduces_nuList _ (reduces_parLeft _ (receive_reduces receives payload))) after
 
+private theorem reduces_comm {left left' right right' : Process} {x z : Name}
+    (sending : Transition left (.output x z) left') (receiving : Transition right (.input x z) right') :
+    Nonempty (Reduces (.par left right) (.par left' right')) := by
+  obtain ⟨sendNames, sendRest, _, sendAway, _, _, sendBefore, sendAfter⟩ :=
+    output_shape sending rfl (insert z right.freeNames)
+  obtain ⟨receiveNames, receiver, receiveRest, _, receiveAway, _, _, receives, receiveBefore, receiveAfter⟩ :=
+    input_shape receiving rfl (left.freeNames ∪ sendNames.toFinset)
+  exact comm_exposed receives sendBefore sendAfter receiveBefore receiveAfter sendAway receiveAway
+
+private theorem reduces_close {left left' right right' : Process} {x z : Name}
+    (sending : Transition left (.boundOutput x z) left') (receiving : Transition right (.input x z) right')
+    (outside : z ∉ right.freeNames) :
+    Nonempty (Reduces (.par left right) (.nu z (.par left' right'))) := by
+  obtain ⟨sendNames, sendRest, _, sendAway, _, _, _, sendBefore, sendAfter⟩ :=
+    boundOutput_shape sending rfl (insert z right.freeNames)
+  obtain ⟨receiveNames, receiver, receiveRest, _, receiveAway, _, receiveZ, receives, receiveBefore, receiveAfter⟩ :=
+    input_shape receiving rfl (insert z left.freeNames ∪ sendNames.toFinset)
+  have inner := comm_exposed (left := nuList sendNames (.par (.output x z) sendRest)) receives
+    (Congruent.refl _) sendAfter receiveBefore receiveAfter sendAway (by
+      refine Finset.disjoint_left.mpr fun name restricted inside => ?_
+      rcases Finset.mem_union.mp inside with free | bound
+      · by_cases isZ : name = z
+        · exact receiveZ (isZ ▸ List.mem_toFinset.mp restricted)
+        · refine Finset.disjoint_left.mp receiveAway restricted (Finset.mem_union_left _ (Finset.mem_insert_of_mem ?_))
+          rw [sendBefore.freeNames_eq]
+          simp only [Process.freeNames, Finset.mem_sdiff, Finset.mem_singleton]
+          exact ⟨free, isZ⟩
+      · exact Finset.disjoint_left.mp receiveAway restricted (Finset.mem_union_right _ bound))
+  exact reduces_of_congruent ((Congruent.par sendBefore (Congruent.refl _)).trans
+    (Congruent.symm ⟨.nu_par z _ _ outside⟩)) (inner.map fun step => .res z _ _ step) (Congruent.refl _)
+
 /-- **Every silent transition is a reduction.** -/
 theorem reduces_of_tau {source target : Process} {label : Label} (step : Transition source label target) :
     label = .tau → Nonempty (Reduces source target) := by
   induction step with
-  | output => intro same; cases same
-  | input => intro same; cases same
-  | replicate => intro same; cases same
   | parLeft right _ _ holds => intro same; exact (holds same).map fun inner => .par_left _ _ _ inner
   | parRight left _ _ holds => intro same; exact (holds same).map fun inner => .par_right _ _ _ inner
-  | @commLeft left left' right right' x z sending receiving _ _ =>
+  | commLeft sending receiving => intro _; exact reduces_comm sending receiving
+  | commRight receiving sending =>
     intro _
-    obtain ⟨sendNames, sendRest, _, sendAway, _, sendZ, sendBefore, sendAfter⟩ :=
-      output_shape sending rfl (insert z right.freeNames)
-    obtain ⟨receiveNames, receiver, receiveRest, _, receiveAway, _, _, receives, receiveBefore, receiveAfter⟩ :=
-      input_shape receiving rfl (left.freeNames ∪ sendNames.toFinset)
-    exact comm_exposed receives sendBefore sendAfter receiveBefore receiveAfter sendAway receiveAway
-  | @commRight left left' right right' x z receiving sending _ _ =>
+    exact reduces_of_congruent (Congruent.comm _ _) (reduces_comm sending receiving) (Congruent.comm _ _)
+  | closeLeft sending receiving outside => intro _; exact reduces_close sending receiving outside
+  | closeRight receiving sending outside =>
     intro _
-    obtain ⟨sendNames, sendRest, _, sendAway, _, sendZ, sendBefore, sendAfter⟩ :=
-      output_shape sending rfl (insert z left.freeNames)
-    obtain ⟨receiveNames, receiver, receiveRest, _, receiveAway, _, _, receives, receiveBefore, receiveAfter⟩ :=
-      input_shape receiving rfl (right.freeNames ∪ sendNames.toFinset)
-    exact reduces_of_congruent (Congruent.comm _ _)
-      (comm_exposed receives sendBefore sendAfter receiveBefore receiveAfter sendAway receiveAway)
-      (Congruent.comm _ _)
-  | @closeLeft left left' right right' x z sending receiving outside _ _ =>
-    intro _
-    obtain ⟨sendNames, sendRest, _, sendAway, _, sendZ, _, sendBefore, sendAfter⟩ :=
-      boundOutput_shape sending rfl (insert z right.freeNames)
-    obtain ⟨receiveNames, receiver, receiveRest, _, receiveAway, _, receiveZ, receives, receiveBefore, receiveAfter⟩ :=
-      input_shape receiving rfl (insert z left.freeNames ∪ sendNames.toFinset)
-    have inner := comm_exposed (left := nuList sendNames (.par (.output x z) sendRest)) receives
-      (Congruent.refl _) sendAfter receiveBefore receiveAfter sendAway ?_
-    · exact reduces_of_congruent ((Congruent.par sendBefore (Congruent.refl _)).trans
-        (Congruent.symm ⟨.nu_par z _ _ outside⟩)) (inner.map fun step => .res z _ _ step) (Congruent.refl _)
-    · refine Finset.disjoint_left.mpr fun name restricted inside => ?_
-      rcases Finset.mem_union.mp inside with free | bound
-      · by_cases isZ : name = z
-        · exact receiveZ (isZ ▸ List.mem_toFinset.mp restricted)
-        · refine Finset.disjoint_left.mp receiveAway restricted (Finset.mem_union_left _ ?_)
-          refine Finset.mem_insert_of_mem ?_
-          rw [sendBefore.freeNames_eq]
-          simp only [Process.freeNames, Finset.mem_sdiff, Finset.mem_singleton]
-          exact ⟨free, isZ⟩
-      · exact Finset.disjoint_left.mp receiveAway restricted (Finset.mem_union_right _ bound)
-  | @closeRight left left' right right' x z receiving sending outside _ _ =>
-    intro _
-    obtain ⟨sendNames, sendRest, _, sendAway, _, sendZ, _, sendBefore, sendAfter⟩ :=
-      boundOutput_shape sending rfl (insert z left.freeNames)
-    obtain ⟨receiveNames, receiver, receiveRest, _, receiveAway, _, receiveZ, receives, receiveBefore, receiveAfter⟩ :=
-      input_shape receiving rfl (insert z right.freeNames ∪ sendNames.toFinset)
-    have inner := comm_exposed (left := nuList sendNames (.par (.output x z) sendRest)) receives
-      (Congruent.refl _) sendAfter receiveBefore receiveAfter sendAway ?_
-    · exact reduces_of_congruent ((Congruent.comm _ _).trans ((Congruent.par sendBefore (Congruent.refl _)).trans
-        (Congruent.symm ⟨.nu_par z _ _ outside⟩))) (inner.map fun step => .res z _ _ step)
-        (Congruent.nu z (Congruent.comm _ _))
-    · refine Finset.disjoint_left.mpr fun name restricted inside => ?_
-      rcases Finset.mem_union.mp inside with free | bound
-      · by_cases isZ : name = z
-        · exact receiveZ (isZ ▸ List.mem_toFinset.mp restricted)
-        · refine Finset.disjoint_left.mp receiveAway restricted (Finset.mem_union_left _ ?_)
-          refine Finset.mem_insert_of_mem ?_
-          rw [sendBefore.freeNames_eq]
-          simp only [Process.freeNames, Finset.mem_sdiff, Finset.mem_singleton]
-          exact ⟨free, isZ⟩
-      · exact Finset.disjoint_left.mp receiveAway restricted (Finset.mem_union_right _ bound)
+    exact reduces_of_congruent (Congruent.comm _ _) (reduces_close sending receiving outside)
+      (Congruent.nu _ (Congruent.comm _ _))
   | res name _ _ holds => intro same; exact (holds same).map fun inner => .res name _ _ inner
-  | «open» => intro same; cases same
+  | _ => intro same; cases same
 
 end Mettapedia.Languages.ProcessCalculi.PiCalculus

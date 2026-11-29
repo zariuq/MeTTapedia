@@ -43,10 +43,12 @@ theorem completed_return_iff {space lookup policy value expected activation resu
     exact .keep keep
 
 theorem boundary_iff {Context World : Type} {environment : WorldEnvironment Context World}
+    {planning : Option (CallPlanner Context World)}
     {policy : Policy} {label : Context} {world finalWorld : World} {live scope caller original expected value activation results}
     (pass : PassDemand expected) :
     Stateful.BoundaryRel environment label world live scope caller
-      (.native original (some expected) .completed) value activation results finalWorld (policy := policy) ↔
+      (.native original (some expected) .completed) value activation results finalWorld
+        (policy := policy) (planning := planning) ↔
       results = [(value, activation)] ∧ finalWorld = world := by
   constructor
   · intro source
@@ -57,8 +59,10 @@ theorem boundary_iff {Context World : Type} {environment : WorldEnvironment Cont
     exact .nativeCompletedReturn (.keep (pass_keeps value.erase expected pass))
 
 private theorem batch_exact_at {Context World : Type} {environment : WorldEnvironment Context World}
+    {planning : Option (CallPlanner Context World)}
     {policy : Policy} {label : Context} {world finalWorld : World} {live scope caller site rows results}
-    (source : Stateful.BoundaryBatchRel environment label world live scope caller site rows results finalWorld (policy := policy))
+    (source : Stateful.BoundaryBatchRel environment label world live scope caller site rows results finalWorld
+      (policy := policy) (planning := planning))
     (accepted : ∃ original expected, site = .native original (some expected) .completed ∧ PassDemand expected) :
     results = rows ∧ finalWorld = world :=
   match source with
@@ -72,10 +76,12 @@ private theorem batch_exact_at {Context World : Type} {environment : WorldEnviro
 termination_by structural source
 
 theorem batch_iff {Context World : Type} {environment : WorldEnvironment Context World}
+    {planning : Option (CallPlanner Context World)}
     {policy : Policy} {label : Context} {world finalWorld : World} {live scope caller original expected rows results}
     (pass : PassDemand expected) :
     Stateful.BoundaryBatchRel environment label world live scope caller
-      (.native original (some expected) .completed) rows results finalWorld (policy := policy) ↔
+      (.native original (some expected) .completed) rows results finalWorld
+        (policy := policy) (planning := planning) ↔
       results = rows ∧ finalWorld = world := by
   constructor
   · intro source

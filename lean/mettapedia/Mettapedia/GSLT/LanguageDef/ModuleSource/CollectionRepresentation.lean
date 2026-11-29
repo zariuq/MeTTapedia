@@ -136,7 +136,7 @@ theorem wrapped_label_not_bare (language : LanguageDef) (label : String)
 theorem unwrap_keeps_named_application (bare : List (String × CollType))
     (label : String) (arguments : List Pattern) (named : bare.lookup label = none) :
     unwrap bare (.apply label arguments) = .apply label (arguments.map (unwrap bare)) := by
-  rw [unwrap, named]
+  rw [unwrap, named, unwrapList_eq_map]
 
 theorem unwrap_distinguishes_named_constructors (bare : List (String × CollType))
     (first second : String) (firstArguments secondArguments : List Pattern)

@@ -45,18 +45,21 @@ theorem closed_nonvariable (expected : Atom) (closed : TypeSubst.typeVars expect
 
 /-- The private one-row source match is built, then the actual independent
 merge appends that row without reconciling away the old caller constraints. -/
-theorem source_match (before : Bindings) (name : String) (expected : Atom)
+theorem source_matches (before : Bindings) (name : String) (expected : Atom)
     (closed : TypeSubst.typeVars expected = [])
     (notUndefined : expected ≠ Atom.undefinedType) (notAtom : expected ≠ Atom.atomType)
     (fresh : name ∉ specBindingVars before) :
-    TypeMatchRel expected (.var name) before (extend before name expected) := by
-  have single : MatchRel equalityGroundedSemantic expected (.var name)
-      (Bindings.empty.assign name expected) := by
-    apply MatchRel.nonVarVar (closed_nonvariable expected closed)
+    TypeMatchRel expected (.var name) before (extend before name expected) ∧
+      TypeMatchRel (.var name) expected before (extend before name expected) := by
+  have admissible : SemanticLoopFree (Bindings.empty.assign name expected) := by
     apply semanticLoopFree_single_assignment
     intro occurs
     have present := atomOccurs_mem_typeVars occurs
     simp [closed] at present
+  have single : MatchRel equalityGroundedSemantic expected (.var name)
+      (Bindings.empty.assign name expected) := .nonVarVar (closed_nonvariable expected closed) admissible
+  have swapped : MatchRel equalityGroundedSemantic (.var name) expected
+      (Bindings.empty.assign name expected) := .varNonVar (closed_nonvariable expected closed) admissible
   have merged : MergeRel equalityGroundedSemantic before (Bindings.empty.assign name expected)
       (extend before name expected) := by
     apply MergeRel.mk (order := [.value name expected])
@@ -67,7 +70,15 @@ theorem source_match (before : Bindings) (name : String) (expected : Atom)
           intro key member
           have same : key = name := by simpa using member
           simpa [same] using fresh)
-  exact .structural notUndefined notAtom (by simp [Atom.undefinedType]) (by simp [Atom.atomType]) single merged
+  exact ⟨.structural notUndefined notAtom (by simp [Atom.undefinedType]) (by simp [Atom.atomType]) single merged,
+    .structural (by simp [Atom.undefinedType]) (by simp [Atom.atomType]) notUndefined notAtom swapped merged⟩
+
+theorem source_match (before : Bindings) (name : String) (expected : Atom)
+    (closed : TypeSubst.typeVars expected = [])
+    (notUndefined : expected ≠ Atom.undefinedType) (notAtom : expected ≠ Atom.atomType)
+    (fresh : name ∉ specBindingVars before) :
+    TypeMatchRel expected (.var name) before (extend before name expected) :=
+  (source_matches before name expected closed notUndefined notAtom fresh).1
 
 /-- The model is earned from the incoming frame certificate, not supplied
 as an assumption about the desired output frame. -/
@@ -108,6 +119,25 @@ theorem fresh_range_frame (policy : Policy) (before : Frame) (name : String) (ex
   have source := source_match before.bindings name expected closed notUndefined notAtom fresh
   have model := extended_model before name expected closed fresh
   have selected : policy.matching.Rel expected (.var name) before.bindings (extend before.bindings name expected) := by
+    cases chosen : policy.matching with
+    | raw => exact source
+    | finite => exact ⟨source, model⟩
+  obtain ⟨after, bindings, renewed⟩ := Frame.TypeRenewRel.of_modelled_match before selected model
+  exact ⟨after, bindings, renewed, forced_range_read after before.bindings name expected closed bindings⟩
+
+/-- Checking a declared variable range against the caller's demand creates
+the same fresh binding with the range as the left operand of the check. -/
+theorem declared_range_frame (policy : Policy) (before : Frame) (name : String) (expected : Atom)
+    (closed : TypeSubst.typeVars expected = [])
+    (notUndefined : expected ≠ Atom.undefinedType) (notAtom : expected ≠ Atom.atomType)
+    (fresh : name ∉ specBindingVars before.bindings) :
+    ∃ after : Frame,
+      after.bindings = extend before.bindings name expected ∧
+      Frame.TypeRenewRel policy (.var name) expected before after ∧
+      ∀ readingPolicy : Policy, (after.read readingPolicy (.var name)).erase = expected := by
+  have source := (source_matches before.bindings name expected closed notUndefined notAtom fresh).2
+  have model := extended_model before name expected closed fresh
+  have selected : policy.matching.Rel (.var name) expected before.bindings (extend before.bindings name expected) := by
     cases chosen : policy.matching with
     | raw => exact source
     | finite => exact ⟨source, model⟩

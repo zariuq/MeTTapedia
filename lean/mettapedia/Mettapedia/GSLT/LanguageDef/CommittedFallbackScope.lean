@@ -168,7 +168,8 @@ theorem excursion_returns_saved_frames {queries : Queries Cursor Answer World Fa
     (route : Reaches queries saved.length ⟨nested ++ saved, world⟩ result)
     (returned : result.frames.length = saved.length) : result.frames = saved := by
   have locality := excursion_locality route (by simp)
-  have initial : trunc saved.length (nested ++ saved) = saved := by simp [trunc]
+  have initial : trunc saved.length (nested ++ saved) = saved :=
+    Mettapedia.Machines.EquationCut.trunc_append_length nested saved
   have final : trunc saved.length result.frames = result.frames := by
     rw [← returned, Mettapedia.Machines.EquationCut.trunc_length]
   have unchanged : trunc saved.length result.frames = trunc saved.length (nested ++ saved) :=

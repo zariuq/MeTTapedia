@@ -148,13 +148,6 @@ theorem recordedRootRuns_eq_of_ruleCore (relations : Engine.RelationEnv) (langua
   simp only [ruleCore, Prod.mk.injEq] at core
   simp only [recordedRootRuns, core.1, core.2.1, core.2.2]
 
-private theorem canonical_zero_premise (relations : Engine.RelationEnv) (language : LanguageDef)
-    (initial : Bindings) (premise : Premise) :
-    premiseStepUsing (engineBasePremises relations) language
-        (rewriteAt (engineBasePremises relations) language 0) initial premise =
-      Engine.premiseStepWithEnv relations language initial premise := by
-  cases premise <;> simp [premiseStepUsing, engineBasePremises, rewriteAt, Engine.premiseStepWithEnv]
-
 /-- Forgetting provenance returns the actual canonical engine's complete
 ordered result list, not merely its membership relation. -/
 theorem recordedPremiseRuns_bindings (relations : Engine.RelationEnv) (language : LanguageDef)
@@ -167,7 +160,7 @@ theorem recordedPremiseRuns_bindings (relations : Engine.RelationEnv) (language 
   | cons premise premises ih =>
     cases premise with
     | relationQuery relation arguments =>
-      simp only [recordedPremiseRuns, premisesUsing, canonical_zero_premise,
+      simp only [recordedPremiseRuns, premisesUsing, premiseStepUsing_engineBase_zero,
         Engine.premiseStepWithEnv, List.map_flatMap, List.map_map]
       change ((recordedEvents relations language initial relation arguments).flatMap fun event =>
         (recordedPremiseRuns relations language premises (position + 1) event.final).map RecordedPremiseRun.bindings) = _
@@ -175,7 +168,7 @@ theorem recordedPremiseRuns_bindings (relations : Engine.RelationEnv) (language 
         relations language initial relation arguments, List.flatMap_map]
       exact List.flatMap_congr (fun event _ => ih (position + 1) event.final)
     | _ =>
-      simp only [recordedPremiseRuns, premisesUsing, canonical_zero_premise, List.map_flatMap]
+      simp only [recordedPremiseRuns, premisesUsing, premiseStepUsing_engineBase_zero, List.map_flatMap]
       apply List.flatMap_congr
       intro next _
       exact ih (position + 1) next

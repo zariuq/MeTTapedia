@@ -1,3 +1,4 @@
+import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionPayloadProjection
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionDefinitions
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionProfileBodies
 import Mettapedia.Languages.HOLLight.ExactReadbackCache
@@ -15,8 +16,17 @@ open Mettapedia.Logic Mettapedia.Languages.OpenTheory
 open Mettapedia.Languages.HOLLight
 open HOLAdmissionTypes HOLAdmissionProfileBodies.Inclusion
 
+open DefinitionReplayExtension HOLAdmissionPayloadProjection
+
+private theorem declared_name : "tc_profile_inclusion" ∈ declaredNames := by decide +kernel
+
+private theorem planned_name :
+    (planned.1.constants.lookup "tc_profile_inclusion").isSome = true := by decide +kernel
+
 theorem constant_available :
-    (List.lookup "tc_profile_inclusion" HOLAdmissionDefinitions.received.symbols.constants).isSome = true := by decide +kernel
+    (List.lookup "tc_profile_inclusion" HOLAdmissionDefinitions.received.symbols.constants).isSome = true := by
+  rw [constant_lookup declared_name]
+  exact planned_name
 
 @[irreducible] def constant : Const :=
   (List.lookup "tc_profile_inclusion" HOLAdmissionDefinitions.received.symbols.constants).get constant_available
@@ -24,8 +34,18 @@ theorem constant_available :
 def symbol : Symbol inclusionType := .constant constant (Ty.fromHOL inclusionType) (Ty.toHOL_fromHOL inclusionType)
 def definition : HOL.ClosedFormula Symbol := .eq (.const symbol) body
 
+private def plannedFormula (value : Const) : HOL.ClosedFormula Symbol :=
+  .eq (.const (.constant value (Ty.fromHOL inclusionType) (Ty.toHOL_fromHOL inclusionType))) body
+
+private theorem checked_payload :
+    (projectedDefinition? planned "tc_profile_inclusion" 4 plannedFormula).isSome = true := by decide +kernel
+
 theorem definition_readable :
-    (ExactFormulaReadback.read? HOLAdmissionDefinitions.received.received.registered 23 definition).isSome = true := by decide +kernel
+    (ExactFormulaReadback.read? HOLAdmissionDefinitions.received.received.registered 23 definition).isSome = true := by
+  have checked := (congrArg Option.isSome (exact_readback declared_name 4 plannedFormula)).trans checked_payload
+  change (ExactFormulaReadback.read? _ 23 (plannedFormula constant)).isSome = true
+  unfold constant
+  exact read_of_matchDefinition checked
 
 @[irreducible] def readDefinition : ExactFormulaReadback.ReadFact HOLAdmissionDefinitions.received.received.registered definition :=
   (ExactFormulaReadback.read? HOLAdmissionDefinitions.received.received.registered 23 definition).get definition_readable

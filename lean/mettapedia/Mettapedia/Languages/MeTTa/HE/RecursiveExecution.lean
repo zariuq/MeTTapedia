@@ -588,6 +588,7 @@ theorem task_complete {task : Task} {results : List Result}
   | function => exact function_complete source stack
   | functionBranches => exact function_branches_complete source stack
   | invocations => exact invocations_complete source stack
+  | offers => exact False.elim source
   | minimal => exact minimal_complete source stack
   | body => exact body_complete source stack
   | invocation => exact invocation_complete source stack
@@ -1260,13 +1261,23 @@ open RecursiveTasks.Contextual RecursiveMachine.Contextual
 
 variable {Context World : Type} {environment : WorldEnvironment Context World} {policy : Policy}
 
-private theorem one {label : Context} {world afterWorld : World}
+private theorem one {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World}
     {before after : Control Context × List Continuation}
-    (advanced : WorldLocalStep (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy
+    (advanced : WorldLocalStep (planning := planning) (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy
       world label before afterWorld after) :
-    WorldLocalSteps environment policy label world before afterWorld after := .single advanced
+    WorldLocalSteps (planning := planning) environment policy label world before afterWorld after := .single advanced
 
-private theorem core {label : Context} {world : World}
+private theorem planned_step {planning : Option (Completed.CallPlanner Context World)} {label : Context}
+    {world afterWorld : World} {before after : Control Context × List Continuation}
+    (active : ∃ planner, planning = some planner)
+    (edge : ∀ planner, WorldLocalStep (admission := environment.arguments) (planning := some planner)
+      environment.view environment.services environment.dispatch environment.lookup policy
+      world label before afterWorld after) :
+    WorldLocalSteps (planning := planning) environment policy label world before afterWorld after := by
+  obtain ⟨planner,rfl⟩ := active
+  exact one (edge planner)
+
+private theorem core {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world : World}
     {before after : Control Context} {flatBefore flatAfter : Control}
     {stack remaining : List Continuation}
     (advanced : LocalStep (admission := environment.arguments) (environment.view world label) environment.dispatch environment.lookup policy
@@ -1274,15 +1285,20 @@ private theorem core {label : Context} {world : World}
     (first : UnscopedControl before flatBefore := by constructor)
     (managed : managedContextControl before = false := by
       first | rfl | unfold managedContextControl; split <;> simp_all [Minimal.embeddedInstruction,Entry.Value.erase])
-    (last : UnscopedControl after flatAfter := by constructor) :
-    WorldLocalSteps environment policy label world (before,stack) world (after,remaining) :=
-  .single (.core first managed advanced last)
+    (last : UnscopedControl after flatAfter := by constructor)
+    (entry : ∀ planner, planning = some planner → SharedEntry policy flatBefore := by
+      intro planner active
+      first | exact True.intro | exact (nomatch active)) :
+    WorldLocalSteps (planning := planning) environment policy label world (before,stack) world (after,remaining) :=
+  .single (match planning with
+    | none => .core first managed advanced last
+    | some planner => .plannedCore first managed (entry planner rfl) advanced last)
 
-theorem local_steps_context {childLabel : Context} {world afterWorld : World}
+theorem local_steps_context {planning : Option (Completed.CallPlanner Context World)} {childLabel : Context} {world afterWorld : World}
     {before after : Control Context × List Continuation}
-    (path : WorldLocalSteps environment policy childLabel world before afterWorld after)
+    (path : WorldLocalSteps (planning := planning) environment policy childLabel world before afterWorld after)
     (label : Context) (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.context childLabel before.1 before.2,stack)
+    WorldLocalSteps (planning := planning) environment policy label world (.context childLabel before.1 before.2,stack)
       afterWorld (.context childLabel after.1 after.2,stack) := by
   exact Relation.ReflTransGen.lift
     (fun state : World × (Control Context × List Continuation) =>
@@ -1292,10 +1308,10 @@ theorem local_steps_context {childLabel : Context} {world afterWorld : World}
 /-! The mutual proof follows the independent completed source tree. Child
 paths run under their actual saved continuations and transfer the reached
 world to the following source occurrence. -/
-theorem capture_complete {snapshots : Completed.SnapshotServices Context World} {label world afterWorld rows saved packed caller}
+theorem capture_complete {planning : Option (Completed.CallPlanner Context World)} {snapshots : Completed.SnapshotServices Context World} {label world afterWorld rows saved packed caller}
     (provided : environment.services.snapshots = some snapshots)
     (source : Completed.CaptureRowsRel snapshots label world rows saved packed afterWorld) (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.work (.capture rows saved caller),stack)
+    WorldLocalSteps (planning := planning) environment policy label world (.work (.capture rows saved caller),stack)
       afterWorld (.returning [(packed,caller)],stack) :=
   match source with
   | .nil => one (.captureNil provided)
@@ -1303,10 +1319,10 @@ theorem capture_complete {snapshots : Completed.SnapshotServices Context World} 
   | .cons present captured tail => (one (.captureOne provided present captured)).trans (capture_complete provided tail stack)
 termination_by structural source
 
-theorem restore_complete {snapshots : Completed.SnapshotServices Context World} {label world pairs saved results caller}
+theorem restore_complete {planning : Option (Completed.CallPlanner Context World)} {snapshots : Completed.SnapshotServices Context World} {label world pairs saved results caller}
     (provided : environment.services.snapshots = some snapshots)
     (source : Completed.RestoreRowsRel snapshots label world policy caller pairs saved results) (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.work (.restore pairs saved caller),stack)
+    WorldLocalSteps (planning := planning) environment policy label world (.work (.restore pairs saved caller),stack)
       world (.returning results,stack) :=
   match source with
   | .nil => one (.restoreNil provided)
@@ -1316,33 +1332,37 @@ termination_by structural source
 
 mutual
 
-theorem atom_complete {label : Context} {world afterWorld : World} {live scope value expected activation results}
+theorem atom_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {live scope value expected activation results}
     (source : Completed.Stateful.AtomRel environment label world live scope value expected activation results
-      afterWorld (policy := policy)) (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.work (.atom live scope value expected activation),stack)
+      afterWorld (policy := policy) (planning := planning)) (stack : List Continuation) :
+    WorldLocalSteps (planning := planning) environment policy label world (.work (.atom live scope value expected activation),stack)
       afterWorld (.returning results,stack) :=
   match source with
-  | .delivered entered => by exact core (.delivered entered)
-  | .cast entered casted transported => by exact core (.cast entered casted transported)
+  | .delivered entered => by exact core (.delivered entered) (entry := fun _ _ => entered)
+  | .cast entered casted transported => by exact core (planning := none) (.cast entered casted transported)
   | .tuple entered shaped untyped tuple calls priority => by
-      exact (core (.atomTuple entered shaped untyped)).trans
+      exact (core (planning := none) (.atomTuple entered shaped untyped)).trans
         ((tuple_complete tuple _).trans ((core .calls).trans
           ((calls_complete calls _).trans (core (.publish priority)))))
   | .function entered shaped selected invoked priority => by
-      exact (core (.atomFunction entered shaped selected)).trans
+      exact (core (planning := none) (.atomFunction entered shaped selected)).trans
         ((invocations_complete invoked _).trans (core (.publish priority)))
   | .fallback entered shaped selected tuple calls priority => by
-      exact (core (.atomFallback entered shaped selected)).trans
+      exact (core (planning := none) (.atomFallback entered shaped selected)).trans
         ((tuple_complete tuple _).trans ((core .calls).trans
           ((calls_complete calls _).trans ((core .diagnostics).trans (core (.publish priority))))))
   | .selectionFailed entered shaped selected priority => by
-      exact (core (.atomSelectionFailed entered shaped selected)).trans (core (.publish priority))
+      exact (core (planning := none) (.atomSelectionFailed entered shaped selected)).trans (core (.publish priority))
+  | .plannedCast entered casted => by exact one (.plannedCast entered casted)
+  | .planned entered shaped selected offered priority => by
+      exact (one (.plan entered shaped selected)).trans
+        ((offers_complete offered _ ⟨_,rfl⟩).trans (core (.publish priority)))
 termination_by structural source
 
-theorem tuple_complete {label : Context} {world afterWorld : World} {live scope values activation results}
+theorem tuple_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {live scope values activation results}
     (source : Completed.Stateful.TupleRel environment label world live scope values activation results
-      afterWorld (policy := policy)) (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.work (.tuple live scope values activation),stack)
+      afterWorld (policy := policy) (planning := planning)) (stack : List Continuation) :
+    WorldLocalSteps (planning := planning) environment policy label world (.work (.tuple live scope values activation),stack)
       afterWorld (.returning results,stack) :=
   match source with
   | .nil => by exact core .tupleNil
@@ -1353,10 +1373,10 @@ theorem tuple_complete {label : Context} {world afterWorld : World} {live scope 
         ((atom_complete head _).trans ((core .branches).trans (branches_complete tail _)))
 termination_by structural source
 
-theorem branches_complete {label : Context} {world afterWorld : World} {live scope tail heads results}
+theorem branches_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {live scope tail heads results}
     (source : Completed.Stateful.TupleBranchesRel environment label world live scope tail heads results
-      afterWorld (policy := policy)) (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.work (.branches live scope tail heads),stack)
+      afterWorld (policy := policy) (planning := planning)) (stack : List Continuation) :
+    WorldLocalSteps (planning := planning) environment policy label world (.work (.branches live scope tail heads),stack)
       afterWorld (.returning results,stack) :=
   match source with
   | .nil => by exact core .branchesNil
@@ -1369,10 +1389,10 @@ theorem branches_complete {label : Context} {world afterWorld : World} {live sco
           ((branches_complete rest _).trans (core .prepend)))))
 termination_by structural source
 
-theorem arguments_complete {label : Context} {world afterWorld : World} {live scope requests activation results}
+theorem arguments_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {live scope requests activation results}
     (source : Completed.Stateful.ArgumentsRel environment label world live scope requests activation results
-      afterWorld (policy := policy)) (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.work (.arguments live scope requests activation),stack)
+      afterWorld (policy := policy) (planning := planning)) (stack : List Continuation) :
+    WorldLocalSteps (planning := planning) environment policy label world (.work (.arguments live scope requests activation),stack)
       afterWorld (.returning results,stack) :=
   match source with
   | .nil => by exact core .argumentsNil
@@ -1381,10 +1401,10 @@ theorem arguments_complete {label : Context} {world afterWorld : World} {live sc
         ((atom_complete head _).trans ((core .arguments).trans (argument_branches_complete tail _)))
 termination_by structural source
 
-theorem argument_branches_complete {label : Context} {world afterWorld : World} {live scope original requests heads results}
+theorem argument_branches_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {live scope original requests heads results}
     (source : Completed.Stateful.ArgumentBranchesRel environment label world live scope original requests heads results
-      afterWorld (policy := policy)) (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.work (.argumentBranches live scope original requests heads),stack)
+      afterWorld (policy := policy) (planning := planning)) (stack : List Continuation) :
+    WorldLocalSteps (planning := planning) environment policy label world (.work (.argumentBranches live scope original requests heads),stack)
       afterWorld (.returning results,stack) :=
   match source with
   | .nil => by exact core .argumentBranchesNil
@@ -1397,10 +1417,10 @@ theorem argument_branches_complete {label : Context} {world afterWorld : World} 
           ((argument_branches_complete rest _).trans (core .prepend)))))
 termination_by structural source
 
-theorem function_complete {label : Context} {world afterWorld : World} {live scope expected signature operator arguments activation results}
+theorem function_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {live scope expected signature operator arguments activation results}
     (source : Completed.Stateful.FunctionRel environment label world live scope expected signature operator arguments activation results
-      afterWorld (policy := policy)) (stack : List Continuation) :
-    WorldLocalSteps environment policy label world
+      afterWorld (policy := policy) (planning := planning)) (stack : List Continuation) :
+    WorldLocalSteps (planning := planning) environment policy label world
       (.work (.function live scope expected signature operator arguments activation),stack) afterWorld (.returning results,stack) :=
   match source with
   | .evaluated arity head branches => by
@@ -1408,10 +1428,10 @@ theorem function_complete {label : Context} {world afterWorld : World} {live sco
         ((atom_complete head _).trans ((core .functionHeads).trans (function_branches_complete branches _)))
 termination_by structural source
 
-theorem function_branches_complete {label : Context} {world afterWorld : World} {live scope requests heads results}
+theorem function_branches_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {live scope requests heads results}
     (source : Completed.Stateful.FunctionBranchesRel environment label world live scope requests heads results
-      afterWorld (policy := policy)) (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.work (.functionBranches live scope requests heads),stack)
+      afterWorld (policy := policy) (planning := planning)) (stack : List Continuation) :
+    WorldLocalSteps (planning := planning) environment policy label world (.work (.functionBranches live scope requests heads),stack)
       afterWorld (.returning results,stack) :=
   match source with
   | .nil => by exact core .functionBranchesNil
@@ -1424,10 +1444,10 @@ theorem function_branches_complete {label : Context} {world afterWorld : World} 
           ((function_branches_complete rest _).trans (core .prepend)))))
 termination_by structural source
 
-theorem invocations_complete {label : Context} {world afterWorld : World} {live scope expected signature operator arguments activations results}
+theorem invocations_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {live scope expected signature operator arguments activations results}
     (source : Completed.Stateful.InvocationsRel environment label world live scope expected signature operator arguments activations results
-      afterWorld (policy := policy)) (stack : List Continuation) :
-    WorldLocalSteps environment policy label world
+      afterWorld (policy := policy) (planning := planning)) (stack : List Continuation) :
+    WorldLocalSteps (planning := planning) environment policy label world
       (.work (.invocations live scope expected signature operator arguments activations),stack) afterWorld (.returning results,stack) :=
   match source with
   | .nil => by exact core .invocationsNil
@@ -1438,10 +1458,10 @@ theorem invocations_complete {label : Context} {world afterWorld : World} {live 
             ((invocations_complete rest _).trans (core .prepend))))))
 termination_by structural source
 
-theorem calls_complete {label : Context} {world afterWorld : World} {live scope expected rows results}
-    (source : Completed.Stateful.CallsRel environment label world live scope expected rows results afterWorld (policy := policy))
+theorem calls_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {live scope expected rows results}
+    (source : Completed.Stateful.CallsRel environment label world live scope expected rows results afterWorld (policy := policy) (planning := planning))
     (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.work (.calls live scope expected rows),stack)
+    WorldLocalSteps (planning := planning) environment policy label world (.work (.calls live scope expected rows),stack)
       afterWorld (.returning results,stack) :=
   match source with
   | .nil => by exact core .callsNil
@@ -1451,10 +1471,10 @@ theorem calls_complete {label : Context} {world afterWorld : World} {live scope 
           ((calls_complete rest _).trans (core .prepend))))
 termination_by structural source
 
-theorem call_complete {label : Context} {world afterWorld : World} {live scope value expected activation results}
+theorem call_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {live scope value expected activation results}
     (source : Completed.Stateful.CallRel environment label world live scope value expected activation results
-      afterWorld (policy := policy)) (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.work (.call live scope value expected activation),stack)
+      afterWorld (policy := policy) (planning := planning)) (stack : List Continuation) :
+    WorldLocalSteps (planning := planning) environment policy label world (.work (.call live scope value expected activation),stack)
       afterWorld (.returning results,stack) :=
   match source with
   | .error failed => by exact core (.callError failed)
@@ -1470,10 +1490,10 @@ theorem call_complete {label : Context} {world afterWorld : World} {live scope v
       exact (one (.callGroundedResume shaped executable nonerror produced outcome)).trans (boundary_batch_complete batch _)
 termination_by structural source
 
-theorem equations_complete {label : Context} {world afterWorld : World} {live scope original expected activation works results}
+theorem equations_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {live scope original expected activation works results}
     (source : Completed.Stateful.EquationBodiesRel environment label world live scope original expected activation works results
-      afterWorld (policy := policy)) (stack : List Continuation) :
-    WorldLocalSteps environment policy label world
+      afterWorld (policy := policy) (planning := planning)) (stack : List Continuation) :
+    WorldLocalSteps (planning := planning) environment policy label world
       (.work (.equations live scope original expected activation works),stack) afterWorld (.returning results,stack) :=
   match source with
   | .nil => by exact core .equationsNil
@@ -1484,10 +1504,10 @@ theorem equations_complete {label : Context} {world afterWorld : World} {live sc
             ((equations_complete rest _).trans (core .prepend))))))
 termination_by structural source
 
-theorem return_complete {label : Context} {world afterWorld : World} {live scope original expected value activation results}
+theorem return_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {live scope original expected value activation results}
     (source : Completed.Stateful.ReturnRel environment label world live scope original expected value activation results
-      afterWorld (policy := policy)) (stack : List Continuation) :
-    WorldLocalSteps environment policy label world
+      afterWorld (policy := policy) (planning := planning)) (stack : List Continuation) :
+    WorldLocalSteps (planning := planning) environment policy label world
       (.work (.returned live scope original expected value activation),stack) afterWorld (.returning results,stack) :=
   match source with
   | .notReducible refused => by exact core (.returnRefused refused)
@@ -1496,10 +1516,10 @@ theorem return_complete {label : Context} {world afterWorld : World} {live scope
       exact (core (.returnEvaluate accepted running)).trans (atom_complete child _)
 termination_by structural source
 
-theorem minimal_complete {label : Context} {world afterWorld : World} {live scope caller value activation results}
-    (source : Completed.Stateful.MinimalRel environment label world live scope caller value activation results afterWorld (policy := policy))
+theorem minimal_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {live scope caller value activation results}
+    (source : Completed.Stateful.MinimalRel environment label world live scope caller value activation results afterWorld (policy := policy) (planning := planning))
     (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.work (.minimal live scope caller value activation),stack) afterWorld (.returning results,stack) :=
+    WorldLocalSteps (planning := planning) environment policy label world (.work (.minimal live scope caller value activation),stack) afterWorld (.returning results,stack) :=
   match source with
   | .data terminal => by exact core (.minimalData terminal)
   | .eval child => by exact (core .minimalEval).trans (invocation_complete child _)
@@ -1531,20 +1551,20 @@ theorem minimal_complete {label : Context} {world afterWorld : World} {live scop
       exact (one (.superposeEnter provided)).trans (restore_complete provided restored stack)
 termination_by structural source
 
-theorem body_complete {label : Context} {world afterWorld : World} {live scope caller value activation results}
-    (source : Completed.Stateful.BodyRel environment label world live scope caller value activation results afterWorld (policy := policy))
+theorem body_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {live scope caller value activation results}
+    (source : Completed.Stateful.BodyRel environment label world live scope caller value activation results afterWorld (policy := policy) (planning := planning))
     (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.work (.body live scope caller value activation),stack) afterWorld (.returning results,stack) :=
+    WorldLocalSteps (planning := planning) environment policy label world (.work (.body live scope caller value activation),stack) afterWorld (.returning results,stack) :=
   match source with
   | .run child batch => by
       exact (core .bodyStart).trans
         ((minimal_complete child _).trans ((core .boundaryBatch).trans (boundary_batch_complete batch _)))
 termination_by structural source
 
-theorem invocation_complete {label : Context} {world afterWorld : World} {live scope caller value activation results}
-    (source : Completed.Stateful.InvocationRel environment label world live scope caller value activation results afterWorld (policy := policy))
+theorem invocation_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {live scope caller value activation results}
+    (source : Completed.Stateful.InvocationRel environment label world live scope caller value activation results afterWorld (policy := policy) (planning := planning))
     (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.work (.invocation live scope caller value activation),stack) afterWorld (.returning results,stack) :=
+    WorldLocalSteps (planning := planning) environment policy label world (.work (.invocation live scope caller value activation),stack) afterWorld (.returning results,stack) :=
   match source with
   | .embedded ordinary entered child => by exact (core (.invocationEmbedded ordinary entered)).trans (minimal_complete child _)
   | .absent ordinary frontier => by exact core (.invocationAbsent ordinary frontier)
@@ -1556,10 +1576,10 @@ theorem invocation_complete {label : Context} {world afterWorld : World} {live s
       exact (one (.invocationGroundedResume shaped executable produced outcome)).trans (boundary_batch_complete batch _)
 termination_by structural source
 
-theorem invocation_equations_complete {label : Context} {world afterWorld : World} {live scope original activation works results}
-    (source : Completed.Stateful.InvocationEquationsRel environment label world live scope original activation works results afterWorld (policy := policy))
+theorem invocation_equations_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {live scope original activation works results}
+    (source : Completed.Stateful.InvocationEquationsRel environment label world live scope original activation works results afterWorld (policy := policy) (planning := planning))
     (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.work (.invocationEquations live scope original activation works),stack) afterWorld (.returning results,stack) :=
+    WorldLocalSteps (planning := planning) environment policy label world (.work (.invocationEquations live scope original activation works),stack) afterWorld (.returning results,stack) :=
   match source with
   | .nil => by exact core .invocationEquationsNil
   | .cons reached unified produced rest => by
@@ -1568,10 +1588,10 @@ theorem invocation_equations_complete {label : Context} {world afterWorld : Worl
           ((invocation_equations_complete rest _).trans (core .prepend))))
 termination_by structural source
 
-theorem boundary_complete {label : Context} {world afterWorld : World} {live scope caller site value activation results}
-    (source : Completed.Stateful.BoundaryRel environment label world live scope caller site value activation results afterWorld (policy := policy))
+theorem boundary_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {live scope caller site value activation results}
+    (source : Completed.Stateful.BoundaryRel environment label world live scope caller site value activation results afterWorld (policy := policy) (planning := planning))
     (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.work (.boundary live scope caller site value activation),stack) afterWorld (.returning results,stack) :=
+    WorldLocalSteps (planning := planning) environment policy label world (.work (.boundary live scope caller site value activation),stack) afterWorld (.returning results,stack) :=
   match source with
   | .chain child => by exact (core .boundaryChain).trans (minimal_complete child _)
   | .bodyTerminal terminal => by exact core (.boundaryBodyTerminal terminal)
@@ -1589,10 +1609,10 @@ theorem boundary_complete {label : Context} {world afterWorld : World} {live sco
   | .nativeCompletedReturn returned => by exact core (.boundaryNativeCompletedReturn returned)
 termination_by structural source
 
-theorem boundary_batch_complete {label : Context} {world afterWorld : World} {live scope caller site rows results}
-    (source : Completed.Stateful.BoundaryBatchRel environment label world live scope caller site rows results afterWorld (policy := policy))
+theorem boundary_batch_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {live scope caller site rows results}
+    (source : Completed.Stateful.BoundaryBatchRel environment label world live scope caller site rows results afterWorld (policy := policy) (planning := planning))
     (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.work (.boundaryBatch live scope caller site rows),stack) afterWorld (.returning results,stack) :=
+    WorldLocalSteps (planning := planning) environment policy label world (.work (.boundaryBatch live scope caller site rows),stack) afterWorld (.returning results,stack) :=
   match source with
   | .nil => by exact core .boundaryBatchNil
   | .cons child rest => by
@@ -1601,11 +1621,34 @@ theorem boundary_batch_complete {label : Context} {world afterWorld : World} {li
           ((boundary_batch_complete rest _).trans (core .prepend))))
 termination_by structural source
 
+theorem offers_complete {planning : Option (Completed.CallPlanner Context World)}
+    {label : Context} {world afterWorld : World} {site offers results}
+    (source : Completed.Stateful.CallOffersRel environment label policy site offers world results afterWorld
+      (planning := planning)) (stack : List Continuation)
+    (active : ∃ planner, planning = some planner) :
+    WorldLocalSteps (planning := planning) environment policy label world (.work (.offers site offers),stack)
+      afterWorld (.returning results,stack) :=
+  match source, active with
+  | .nil, enabled => by exact planned_step enabled (fun _ => .offersNil)
+  | .diagnostic rest, enabled => by
+      exact (planned_step enabled (fun _ => .offersDiagnostic)).trans
+        ((offers_complete rest _ enabled).trans (core .prepend))
+  | .invoke children rest, enabled => by
+      exact (planned_step enabled (fun _ => .offersInvoke)).trans
+        ((invocations_complete children _).trans ((core .append).trans
+          ((offers_complete rest _ enabled).trans (core .prepend))))
+  | .tuple children calls rest, enabled => by
+      exact (planned_step enabled (fun _ => .offersTuple)).trans
+        ((tuple_complete children _).trans ((core .calls).trans
+          ((calls_complete calls _).trans ((core .append).trans
+            ((offers_complete rest _ enabled).trans (core .prepend))))))
+termination_by structural source
+
 end
 
-theorem task_complete {label : Context} {world afterWorld : World} {task : Task} {results : List Result}
-    (source : task.WorldSourceRel environment policy label world results afterWorld) (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.work task,stack) afterWorld (.returning results,stack) := by
+theorem task_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {task : Task} {results : List Result}
+    (source : task.WorldSourceRel environment policy label world results afterWorld (planning := planning)) (stack : List Continuation) :
+    WorldLocalSteps (planning := planning) environment policy label world (.work task,stack) afterWorld (.returning results,stack) := by
   cases task with
   | atom => exact atom_complete source stack
   | tuple => exact tuple_complete source stack
@@ -1615,6 +1658,10 @@ theorem task_complete {label : Context} {world afterWorld : World} {task : Task}
   | function => exact function_complete source stack
   | functionBranches => exact function_branches_complete source stack
   | invocations => exact invocations_complete source stack
+  | offers =>
+      cases planning with
+      | none => exact False.elim source
+      | some planner => exact offers_complete source stack ⟨planner,rfl⟩
   | minimal => exact minimal_complete source stack
   | body => exact body_complete source stack
   | invocation => exact invocation_complete source stack
@@ -1633,9 +1680,9 @@ theorem task_complete {label : Context} {world afterWorld : World} {task : Task}
       cases reached
       exact restore_complete provided restored stack
 
-theorem continuation_complete {label : Context} {world afterWorld : World} {frame : Continuation} {before after : List Result}
-    (source : frame.WorldApplies environment policy label world before after afterWorld) (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (.returning before,frame :: stack) afterWorld (.returning after,stack) := by
+theorem continuation_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {frame : Continuation} {before after : List Result}
+    (source : frame.WorldApplies environment policy label world before after afterWorld (planning := planning)) (stack : List Continuation) :
+    WorldLocalSteps (planning := planning) environment policy label world (.returning before,frame :: stack) afterWorld (.returning after,stack) := by
   cases source with
   | publish priority => exact core (.publish priority)
   | singleton => exact core .singleton
@@ -1653,16 +1700,16 @@ theorem continuation_complete {label : Context} {world afterWorld : World} {fram
   | prepend => exact core .prepend
   | collect provided captured => exact (one (.collectEnter provided)).trans (capture_complete provided captured stack)
 
-theorem stack_complete {label : Context} {world afterWorld : World} {stack : List Continuation} {before after : List Result}
-    (source : WorldStackRel environment policy label world stack before after afterWorld) :
-    WorldLocalSteps environment policy label world (.returning before,stack) afterWorld (.returning after,[]) := by
+theorem stack_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {stack : List Continuation} {before after : List Result}
+    (source : WorldStackRel environment policy label world stack before after afterWorld (planning := planning)) :
+    WorldLocalSteps (planning := planning) environment policy label world (.returning before,stack) afterWorld (.returning after,[]) := by
   induction source with
   | nil => exact .refl
   | cons first _ ih => exact (continuation_complete first _).trans ih
 
-theorem control_complete {label : Context} {world afterWorld : World} {control : Control Context} {results : List Result}
-    (source : control.WorldSourceRel environment policy label world results afterWorld) (stack : List Continuation) :
-    WorldLocalSteps environment policy label world (control,stack) afterWorld (.returning results,stack) := by
+theorem control_complete {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World} {control : Control Context} {results : List Result}
+    (source : control.WorldSourceRel environment policy label world results afterWorld (planning := planning)) (stack : List Continuation) :
+    WorldLocalSteps (planning := planning) environment policy label world (control,stack) afterWorld (.returning results,stack) := by
   induction source generalizing stack with
   | work source => exact task_complete source stack
   | returning => exact .refl
@@ -1670,10 +1717,10 @@ theorem control_complete {label : Context} {world afterWorld : World} {control :
       exact (local_steps_context ((ih _).trans (stack_complete saved)) _ stack).trans (one .contextReturn)
 
 /-- Local blocks lift without changing the caller's publication prefix. -/
-theorem local_steps_lift {label : Context} {world afterWorld : World}
+theorem local_steps_lift {planning : Option (Completed.CallPlanner Context World)} {label : Context} {world afterWorld : World}
     {before after : Control Context × List Continuation}
-    (path : WorldLocalSteps environment policy label world before afterWorld after) (emitted : List Result) :
-    WorldSteps (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy
+    (path : WorldLocalSteps (planning := planning) environment policy label world before afterWorld after) (emitted : List Result) :
+    WorldSteps (planning := planning) (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy
       ⟨world,label,before.1,before.2,emitted⟩ ⟨afterWorld,label,after.1,after.2,emitted⟩ := by
   exact Relation.ReflTransGen.lift
     (fun state : World × (Control Context × List Continuation) =>
@@ -1701,12 +1748,12 @@ theorem restore_representation_square
     local_steps_lift (restore_complete provided
       ((Completed.RestoreRowsRel.represent_caller_iff agreement).mpr source) stack) emitted⟩
 
-theorem drain (label : Context) (world : World) (results emitted : List Result) :
-    WorldSteps (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy
+theorem drain {planning : Option (Completed.CallPlanner Context World)} (label : Context) (world : World) (results emitted : List Result) :
+    WorldSteps (planning := planning) (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy
       ⟨world,label,.returning results,[],emitted⟩ ⟨world,label,.returning [],[],emitted ++ results⟩ := by
   induction results generalizing emitted with
   | nil => simpa only [List.append_nil] using
-      (Relation.ReflTransGen.refl : WorldSteps (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy
+      (Relation.ReflTransGen.refl : WorldSteps (planning := planning) (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy
         ⟨world,label,.returning [],[],emitted⟩ ⟨world,label,.returning [],[],emitted⟩)
   | cons head tail ih =>
       simpa only [List.append_assoc,List.singleton_append] using
@@ -1715,9 +1762,9 @@ theorem drain (label : Context) (world : World) (results emitted : List Result) 
 
 /-- A completed source tree constructs the machine path to its exact answer
 history and reached world, including all saved contexts and continuations. -/
-theorem source_to_finished {state : WorldConfiguration Context World} {answers : List Result} {finalWorld : World}
-    (source : state.SourceRel environment policy answers finalWorld) :
-    WorldSteps (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy
+theorem source_to_finished {planning : Option (Completed.CallPlanner Context World)} {state : WorldConfiguration Context World} {answers : List Result} {finalWorld : World}
+    (source : state.SourceRel environment policy answers finalWorld (planning := planning)) :
+    WorldSteps (planning := planning) (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy
       state ⟨finalWorld,state.context,.returning [],[],answers⟩ := by
   obtain ⟨current,pending,childWorld,controlled,continued,same⟩ := source
   have work := (control_complete controlled state.stack).trans (stack_complete continued)
@@ -1726,15 +1773,19 @@ theorem source_to_finished {state : WorldConfiguration Context World} {answers :
 
 /-- Terminal runs reflect the independent source judgment. -/
 theorem finished_to_source {state : WorldConfiguration Context World} {answers : List Result} {finalWorld : World}
-    (path : WorldSteps (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy
+    {planning : Option (Completed.CallPlanner Context World)}
+    (path : WorldSteps (admission := environment.arguments) (planning := planning)
+      environment.view environment.services environment.dispatch environment.lookup policy
       state ⟨finalWorld,state.context,.returning [],[],answers⟩) :
-    state.SourceRel environment policy answers finalWorld := by
+    state.SourceRel environment policy answers finalWorld (planning := planning) := by
   apply RecursiveCorrectness.Contextual.Stateful.steps_source_back path
   exact ⟨[],[],_,.returning [],.nil [],by simp⟩
 
-theorem source_iff_finished (state : WorldConfiguration Context World) (answers : List Result) (finalWorld : World) :
-    state.SourceRel environment policy answers finalWorld ↔
-      WorldSteps (admission := environment.arguments) environment.view environment.services environment.dispatch environment.lookup policy
+theorem source_iff_finished (state : WorldConfiguration Context World) (answers : List Result) (finalWorld : World)
+    (planning : Option (Completed.CallPlanner Context World) := none) :
+    state.SourceRel environment policy answers finalWorld (planning := planning) ↔
+      WorldSteps (admission := environment.arguments) (planning := planning)
+        environment.view environment.services environment.dispatch environment.lookup policy
         state ⟨finalWorld,state.context,.returning [],[],answers⟩ :=
   ⟨source_to_finished,finished_to_source⟩
 

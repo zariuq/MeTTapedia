@@ -182,6 +182,7 @@ def petriNet : TokenNets.TokenNet petriCore where
     rcases member with rfl | rfl
     · exact ⟨⟨["A", "B"], ["C", "D"], "rest"⟩, ⟨rfl, rfl, rfl⟩, by decide, by decide⟩
     · exact ⟨⟨["C"], ["A"], "rest"⟩, ⟨rfl, rfl, rfl⟩, by decide, by decide⟩
+  byCapture := List.all_eq_true.mp (by decide +kernel)
 
 /-- **The least label of `{A}` for `ConsumeAB` is `{B}`**, with result `{C, D}`. -/
 theorem a_least_label :

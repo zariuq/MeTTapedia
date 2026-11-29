@@ -2266,84 +2266,32 @@ theorem saveMatcherRow_runtime_rules_exact_of_resolved
       Subst.lookup substitution "compressed-question-open-fault-rule" =
         some questionOpenFaultRule := by
   unfold saveMatcherRows at rowMember
-  rw [List.mem_map] at rowMember
-  obtain ⟨⟨matchedSubst, consumed⟩, matched, substEq⟩ := rowMember
-  change matchedSubst = substitution at substEq
-  subst matchedSubst
-  rw [compressedSaveDirective_input_exact] at matched
-  simp only [Conformance.Computable.cmatchInputSpec,
-    Conformance.Computable.cmatchPattern, mkPattern] at matched
-  unfold savePatterns at matched
-  simp only [Conformance.Computable.cmatchPattern.go,
-    List.mem_flatMap] at matched
-  obtain ⟨⟨s1, a1⟩, f1, r1⟩ := matched
-  obtain ⟨⟨s2, a2⟩, f2, r2⟩ := r1
-  obtain ⟨⟨s3, a3⟩, f3, r3⟩ := r2
-  obtain ⟨⟨s4, a4⟩, f4, r4⟩ := r3
-  obtain ⟨⟨s5, a5⟩, f5, r5⟩ := r4
-  obtain ⟨⟨s6, a6⟩, f6, r6⟩ := r5
-  obtain ⟨⟨s7, a7⟩, f7, r7⟩ := r6
-  obtain ⟨⟨s8, a8⟩, f8, r8⟩ := r7
-  obtain ⟨⟨s9, a9⟩, f9, r9⟩ := r8
-  obtain ⟨⟨s10, a10⟩, f10, r10⟩ := r9
-  obtain ⟨⟨s11, a11⟩, f11, r11⟩ := r10
-  obtain ⟨⟨s12, a12⟩, f12, r12⟩ := r11
-  obtain ⟨⟨s13, a13⟩, f13, finished⟩ := r12
-  have runtimeLookup : ∀
-      (beforeMatch afterMatch : Subst) (candidate : Atom)
-      (kind variableName : String) (expected : Atom),
-      (afterMatch, candidate) ∈
-          (compressedSaveDirective.atom :: saveLive space).filterMap
-            (fun atom =>
-              (Conformance.Computable.cmatchAtom beforeMatch
-                (saveOwnedRuleTemplate kind variableName) atom).map
-                  (·, atom)) →
-      presentation.resolve .runtime kind = some expected →
-      Subst.lookup afterMatch variableName = some expected ∧
-        afterMatch.lookupExtends beforeMatch := by
-    intro beforeMatch afterMatch candidate kind variableName expected
-      filtered resolved
-    obtain ⟨candidateMember, candidateMatch⟩ :=
-      save_cmatchAtom_filterMap_witness filtered
-    have candidateEq := saveOwnedRuntimeRule_candidate_eq
-      presentation represented directivePresent capabilities
-      beforeMatch kind variableName expected resolved candidateMember
-      candidateMatch
-    obtain ⟨payload, decodedEq, lookup⟩ :=
-      saveOwnedRule_match_decodes beforeMatch kind variableName candidateMatch
-    rw [candidateEq] at decodedEq
+  rw [compressedSaveDirective_input_exact] at rowMember
+  have runtimeLookup (kind variableName : String) (expected : Atom)
+      (authored : saveOwnedRuleTemplate kind variableName ∈ savePatterns)
+      (resolved : presentation.resolve .runtime kind = some expected) :
+      Subst.lookup substitution variableName = some expected := by
+    obtain ⟨beforeMatch, afterMatch, carrier, carrierMember, carrierMatch, finalExtends, _⟩ :=
+      Conformance.Computable.cmatchInputSpec_compat_factor_match_origin
+        (compressedSaveDirective.atom :: saveLive space) (mkPattern savePatterns)
+        (saveOwnedRuleTemplate kind variableName) authored rowMember
+    have selected := saveOwnedRuntimeRule_candidate_eq presentation represented
+      directivePresent capabilities beforeMatch kind variableName expected resolved carrierMember carrierMatch
+    obtain ⟨payload, decoded, lookup⟩ :=
+      saveOwnedRule_match_decodes beforeMatch kind variableName carrierMatch
+    rw [selected] at decoded
     have payloadEq : payload = expected := by
       symm
-      simpa [compressedOwnedRuntimeRuleRow] using decodedEq
-    refine ⟨by simpa only [payloadEq] using lookup, ?_⟩
-    rw [Conformance.cmatchAtom_eq_matchAtom] at candidateMatch
-    exact matchAtom_lookupExtends candidateMatch
-  obtain ⟨prefixAt8, _extends8⟩ := runtimeLookup s7 s8 a8 "prefix"
-    "compressed-prefix-rule" prefixRule f8 prefixResolved
-  obtain ⟨terminalAt9, extends9⟩ := runtimeLookup s8 s9 a9 "terminal"
-    "compressed-terminal-rule" terminalRule f9 terminalResolved
-  obtain ⟨proofAt10, extends10⟩ := runtimeLookup s9 s10 a10 "proof"
-    "compressed-proof-rule" proofRule f10 proofResolved
-  obtain ⟨invalidAt11, extends11⟩ := runtimeLookup s10 s11 a11
-    "invalid-byte" "compressed-invalid-byte-rule" invalidByteRule
-    f11 invalidByteResolved
-  obtain ⟨questionAt12, extends12⟩ := runtimeLookup s11 s12 a12 "question"
-    "compressed-question-rule" questionRule f12 questionResolved
-  obtain ⟨questionFaultAt13, extends13⟩ := runtimeLookup s12 s13 a13
-    "question-open-fault" "compressed-question-open-fault-rule"
-    questionOpenFaultRule f13 questionOpenFaultResolved
-  simp only [List.mem_singleton, Prod.mk.injEq] at finished
-  have finalEq : substitution = s13 := finished.1
-  subst substitution
-  exact
-    ⟨extends13 _ _ (extends12 _ _ (extends11 _ _
-        (extends10 _ _ (extends9 _ _ prefixAt8)))),
-      extends13 _ _ (extends12 _ _ (extends11 _ _
-        (extends10 _ _ terminalAt9))),
-      extends13 _ _ (extends12 _ _ (extends11 _ _ proofAt10)),
-      extends13 _ _ (extends12 _ _ invalidAt11),
-      extends13 _ _ questionAt12,
-      questionFaultAt13⟩
+      simpa [compressedOwnedRuntimeRuleRow] using decoded
+    exact finalExtends variableName expected (by simpa only [payloadEq] using lookup)
+  exact ⟨runtimeLookup "prefix" "compressed-prefix-rule" prefixRule (by simp [savePatterns]) prefixResolved,
+    runtimeLookup "terminal" "compressed-terminal-rule" terminalRule (by simp [savePatterns]) terminalResolved,
+    runtimeLookup "proof" "compressed-proof-rule" proofRule (by simp [savePatterns]) proofResolved,
+    runtimeLookup "invalid-byte" "compressed-invalid-byte-rule" invalidByteRule
+      (by simp [savePatterns]) invalidByteResolved,
+    runtimeLookup "question" "compressed-question-rule" questionRule (by simp [savePatterns]) questionResolved,
+    runtimeLookup "question-open-fault" "compressed-question-open-fault-rule" questionOpenFaultRule
+      (by simp [savePatterns]) questionOpenFaultResolved⟩
 
 /-- Base-presentation specialization of the presentation-parametric runtime
 origin theorem. -/

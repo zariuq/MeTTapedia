@@ -7,7 +7,7 @@ import Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority
 The existing base checker combines a complete atomless model decision with a
 finite native-refinement checker.  This module extends its statement and
 certificate languages with the independently meaningful Megalodon set-core
-authority.
+authority via `ModelSoundLaneExtension`.
 
 The earlier base checker enters exactly through a tagged prior lane.  Set-core formulas
 enter `modelSound` with ordinary Mathdata proof certificates.  Their native
@@ -30,6 +30,7 @@ open Mettapedia.GSLT.LanguageDef.KernelAuthority
 open Mettapedia.GSLT.LanguageDef.DerivabilitySemanticQualification
 open Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
 open Mettapedia.GSLT.LanguageDef.SemanticEvidence
+open Mettapedia.GSLT.LanguageDef
 
 private abbrev priorStatement :=
   Mettapedia.GSLT.LanguageDef.ModelQualifiedChecker.Statement
@@ -49,184 +50,76 @@ private abbrev setCoreContract :=
 /-! ## Extended statements, meanings, and evidence -/
 
 /-- Retain every old lower statement and add an external set-core formula. -/
-def Statement : Nat -> Type := fun level =>
-  Sum (priorStatement level)
-    Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.ClosedFormula
+abbrev Statement : Nat → Type :=
+  ModelSoundLaneExtension.Statement priorStatement setCoreTheory
 
 /-- Evidence provenance remains visible at the plural boundary. -/
-inductive Certificate where
-  | prior (certificate : priorCertificate)
-  | setCore
-      (proof : Mettapedia.Languages.Megalodon.MathdataKernel.Pf)
+abbrev Certificate : Type :=
+  ModelSoundLaneExtension.Certificate priorLayer setCoreContract
 
 /-- Native scope is inherited on old claims.  The set-core lane exposes only
 the fragment covered by its qualified native checker. -/
-def Scope (claim : LowerContract Statement 1) : Prop :=
-  match claim with
-  | ⟨targetLevel, kind, .inl statement⟩ =>
-      Mettapedia.GSLT.LanguageDef.ModelQualifiedChecker.Meaning
-        ⟨targetLevel, kind, statement⟩
-  | ⟨_targetLevel, .modelSound, .inr formula⟩ =>
-      Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.Covered formula
-  | ⟨_targetLevel, _kind, .inr _formula⟩ => False
+abbrev Scope : LowerContract Statement 1 → Prop :=
+  ModelSoundLaneExtension.Scope priorLayer
 
 /-- Meaning is inherited on old claims.  Set-core `modelSound` means external
 validity, which is strictly broader than the selected native scope. -/
-def Meaning (claim : LowerContract Statement 1) : Prop :=
-  match claim with
-  | ⟨targetLevel, kind, .inl statement⟩ =>
-      Mettapedia.GSLT.LanguageDef.ModelQualifiedChecker.Meaning
-        ⟨targetLevel, kind, statement⟩
-  | ⟨_targetLevel, .modelSound, .inr formula⟩ =>
-      Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.Valid formula
-  | ⟨_targetLevel, _kind, .inr _formula⟩ => False
+abbrev Meaning : LowerContract Statement 1 → Prop :=
+  ModelSoundLaneExtension.Meaning priorLayer
 
-def checker : Checker (LowerContract Statement 1) Certificate where
-  check claim certificate :=
-    match claim, certificate with
-    | ⟨targetLevel, kind, .inl statement⟩, .prior priorEvidence =>
-        Mettapedia.GSLT.LanguageDef.ModelQualifiedChecker.checker.check
-          ⟨targetLevel, kind, statement⟩ priorEvidence
-    | ⟨_targetLevel, .modelSound, .inr formula⟩, .setCore proof =>
-        Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.checker.check
-          formula proof
-    | _, _ => false
+abbrev checker : Checker (LowerContract Statement 1) Certificate :=
+  ModelSoundLaneExtension.checker priorLayer setCoreContract
 
-theorem checker_sound : checker.Sound Scope := by
-  intro claim certificate accepted
-  rcases claim with ⟨targetLevel, kind, statement⟩
-  cases statement <;> cases kind <;> cases certificate <;>
-    simp only [checker, Scope] at accepted ⊢
-  all_goals first
-    | exact
-        Mettapedia.GSLT.LanguageDef.ModelQualifiedChecker.checker_sound
-          _ _ accepted
-    | exact
-        Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.checker_authority.sound
-          _ _ accepted
-    | simp at accepted
+theorem checker_sound : checker.Sound Scope :=
+  ModelSoundLaneExtension.checker_sound priorLayer setCoreContract
 
-theorem checker_complete : checker.CertificateComplete Scope := by
-  intro claim inScope
-  rcases claim with ⟨targetLevel, kind, statement⟩
-  cases statement <;> cases kind <;>
-    simp only [Scope] at inScope ⊢
-  all_goals first
-    | obtain ⟨certificate, accepted⟩ :=
-        Mettapedia.GSLT.LanguageDef.ModelQualifiedChecker.checker_complete
-          _ inScope
-      exact ⟨.prior certificate, accepted⟩
-    | obtain ⟨proof, accepted⟩ :=
-        Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.checker_authority.complete
-          _ inScope
-      exact ⟨.setCore proof, accepted⟩
+theorem checker_complete : checker.CertificateComplete Scope :=
+  ModelSoundLaneExtension.checker_complete priorLayer setCoreContract
 
-theorem scope_sound : forall claim, Scope claim -> Meaning claim := by
-  intro claim inScope
-  rcases claim with ⟨targetLevel, kind, statement⟩
-  cases statement <;> cases kind <;>
-    simp only [Scope, Meaning] at inScope ⊢
-  all_goals first
-    | exact inScope
-    | exact
-        Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.covered_valid
-          inScope
+theorem scope_sound : ∀ claim, Scope claim → Meaning claim :=
+  ModelSoundLaneExtension.scope_sound priorLayer
 
-theorem checker_authority : checker.Authority Scope where
-  sound := checker_sound
-  complete := checker_complete
+theorem checker_authority : checker.Authority Scope :=
+  ModelSoundLaneExtension.checker_authority priorLayer setCoreContract
 
-def «layer» : BootstrapLayer Statement 1 where
-  Certificate := Certificate
-  Scope := Scope
-  Meaning := Meaning
-  scope_sound := scope_sound
-  checker := checker
-  scopeAuthority := checker_authority
+abbrev «layer» : BootstrapLayer Statement 1 :=
+  ModelSoundLaneExtension.layer priorLayer setCoreContract
 
 /-! ## Exact inclusions -/
 
-def liftPriorClaim
-    (claim : LowerContract priorStatement 1) : LowerContract Statement 1 where
-  targetLevel := claim.targetLevel
-  kind := claim.kind
-  statement := .inl claim.statement
+abbrev liftPriorClaim (claim : LowerContract priorStatement 1) :
+    LowerContract Statement 1 :=
+  ModelSoundLaneExtension.liftPriorClaim (extTheory := setCoreTheory) claim
 
-def priorInclusion : CertifiedTranslation
-    priorLayer.toAuthorityContract layer.toAuthorityContract where
-  mapKind := id
-  mapSignature := fun _signature => layer.toTheoryFamily.signatureOf ()
-  signature_commutes := by intro kind; cases kind; rfl
-  mapClaim := fun _kind claim => liftPriorClaim claim
-  mapCertificate := fun _kind certificate => .prior certificate
-  check_commutes := by
-    intro kind claim certificate
-    cases kind
-    rcases claim with ⟨targetLevel, contractKind, statement⟩
-    rfl
-  meaning_preserved := by
-    intro kind claim meaningful
-    cases kind
-    rcases claim with ⟨targetLevel, contractKind, statement⟩
-    exact meaningful
+abbrev priorInclusion : CertifiedTranslation
+    priorLayer.toAuthorityContract layer.toAuthorityContract :=
+  ModelSoundLaneExtension.priorInclusion priorLayer setCoreContract
 
 theorem priorInclusion_conservative :
-    priorInclusion.toTheoryTranslation.Conservative where
-  scope_reflecting := by
-    intro kind claim inScope
-    cases kind
-    rcases claim with ⟨targetLevel, contractKind, statement⟩
-    exact inScope
-  meaning_reflecting := by
-    intro kind claim meaningful
-    cases kind
-    rcases claim with ⟨targetLevel, contractKind, statement⟩
-    exact meaningful
+    priorInclusion.toTheoryTranslation.Conservative :=
+  ModelSoundLaneExtension.priorInclusion_conservative priorLayer setCoreContract
 
-def setCoreModelClaim
-    (formula :
-      Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.ClosedFormula) :
-    LowerContract Statement 1 where
-  targetLevel := ⟨0, by decide⟩
-  kind := .modelSound
-  statement := .inr formula
+abbrev setCoreModelClaim
+    (formula : Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.ClosedFormula) :
+    LowerContract Statement 1 :=
+  ModelSoundLaneExtension.extModelClaim (priorStatement := priorStatement)
+    (extTheory := setCoreTheory) formula
 
-def setCoreSourceSoundClaim
-    (formula :
-      Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.ClosedFormula) :
-    LowerContract Statement 1 where
-  targetLevel := ⟨0, by decide⟩
-  kind := .sourceSound
-  statement := .inr formula
+abbrev setCoreSourceSoundClaim
+    (formula : Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.ClosedFormula) :
+    LowerContract Statement 1 :=
+  ModelSoundLaneExtension.extSourceSoundClaim (priorStatement := priorStatement)
+    (extTheory := setCoreTheory) formula
 
 /-- The external set-core authority enters the base checker at exactly the
 `modelSound` contract kind. -/
-def setCoreToBaseChecker : CertifiedTranslation
-    setCoreContract layer.toAuthorityContract where
-  mapKind := id
-  mapSignature := fun _signature => layer.toTheoryFamily.signatureOf ()
-  signature_commutes := by intro kind; cases kind; rfl
-  mapClaim := fun _kind formula => setCoreModelClaim formula
-  mapCertificate := fun _kind proof => .setCore proof
-  check_commutes := by
-    intro kind formula proof
-    cases kind
-    rfl
-  meaning_preserved := by
-    intro kind formula meaningful
-    cases kind
-    exact meaningful
+abbrev setCoreToBaseChecker : CertifiedTranslation
+    setCoreContract layer.toAuthorityContract :=
+  ModelSoundLaneExtension.extInclusion priorLayer setCoreContract
 
 theorem setCoreToBaseChecker_conservative :
-    setCoreToBaseChecker.toTheoryTranslation.Conservative where
-  scope_reflecting := by
-    intro kind formula inScope
-    cases kind
-    exact inScope
-  meaning_reflecting := by
-    intro kind formula meaningful
-    cases kind
-    exact meaningful
+    setCoreToBaseChecker.toTheoryTranslation.Conservative :=
+  ModelSoundLaneExtension.extInclusion_conservative priorLayer setCoreContract
 
 /-! ## Semantic incompleteness is retained honestly -/
 
@@ -238,14 +131,13 @@ def quantifiedIdentity :
 
 theorem quantifiedIdentity_valid :
     Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.Valid
-      quantifiedIdentity := by
-  intro model value predicateHolds
-  exact predicateHolds
+      quantifiedIdentity :=
+  fun _model _value predicateHolds => predicateHolds
 
 theorem quantifiedIdentity_not_covered :
     Not (Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.Covered
       quantifiedIdentity) := by
-  rintro ⟨body, equality⟩
+  rintro ⟨_, equality⟩
   cases equality
 
 theorem quantifiedIdentity_meaning :
@@ -273,19 +165,18 @@ theorem setCore_identity_replays :
     checker.check
         (setCoreModelClaim
           Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.identityFormula)
-        (.setCore
+        (.inr
           (Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.reflexiveProof
             Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.predicateFormula)) =
       true :=
   Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.identity_replays
 
-theorem setCore_claim_rejects_prior_certificate
-    (certificate : priorCertificate) :
+theorem setCore_claim_rejects_prior_certificate (certificate : priorCertificate) :
     checker.check
         (setCoreModelClaim
           Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.identityFormula)
-        (.prior certificate) = false :=
-  rfl
+        (.inl certificate) = false :=
+  ModelSoundLaneExtension.ext_claim_rejects_prior_certificate priorLayer setCoreContract _ certificate
 
 theorem prior_claim_rejects_setCore_certificate
     (proof : Mettapedia.Languages.Megalodon.MathdataKernel.Pf) :
@@ -293,16 +184,16 @@ theorem prior_claim_rejects_setCore_certificate
         (liftPriorClaim
           (Mettapedia.GSLT.LanguageDef.ModelQualifiedChecker.modelClaim
             Mettapedia.GSLT.LanguageDef.AtomlessBooleanFirstOrderDecision.Canary.properPartSentence))
-        (.setCore proof) = false :=
-  rfl
+        (.inr proof) = false :=
+  ModelSoundLaneExtension.prior_claim_rejects_ext_certificate priorLayer setCoreContract _ proof
 
 theorem setCore_sourceSound_rejected
     (proof : Mettapedia.Languages.Megalodon.MathdataKernel.Pf) :
     checker.check
         (setCoreSourceSoundClaim
           Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.identityFormula)
-        (.setCore proof) = false :=
-  rfl
+        (.inr proof) = false :=
+  ModelSoundLaneExtension.ext_sourceSound_rejected priorLayer setCoreContract _ proof
 
 end Canary
 

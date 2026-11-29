@@ -2960,6 +2960,33 @@ theorem queryEquations_unaryIdentity_counter0_mem
         (.expression [.symbol head, .symbol value]) 10 := by
   simpa using queryEquations_unaryIdentity_counter0_mem_atFuel head var value 5
 
+/-- The unary identity's one binding supplies the equation, value and
+freshness conditions to its different checked call routes. -/
+private theorem unaryIdentity_binding_conditions (var value : String) :
+    (unaryIdentityBindings var value).equalities = [] ∧
+    (unaryIdentityBindings var value).applyFull (.var (unaryIdentityFresh0 var)) 10 = .symbol value ∧
+    ValueKeysFreshForValues (toLeaTTaMatchBindings (unaryIdentityBindings var value)) := by
+  have equations : (unaryIdentityBindings var value).equalities = [] := by
+    simp [unaryIdentityBindings, Bindings.assign, Bindings.empty]
+  refine ⟨equations, ?_, ?_⟩
+  · rw [Bindings.applyFull_no_equalities equations]
+    simp [Bindings.apply, Bindings.resolve, Bindings.resolveAtomAux, Bindings.hasAssignedVar,
+      unaryIdentityBindings, unaryIdentityFresh0, Bindings.assign, Bindings.isBound,
+      Bindings.empty, Bindings.lookup]
+  · rw [toLeaTTaMatchBindings_unaryIdentity]
+    exact ClosedValueBindings.valueKeysFreshForValues
+      (ClosedValueBindings.val (by simp [Metta.Atom.vars]) ClosedValueBindings.nil)
+
+private theorem unaryIdentity_head_not_executable (head value : String)
+    (ordinary : ¬ SpecialFormHead (.expression [.symbol head, .symbol value])) :
+    HeadNotExecutable GroundedDispatch.none (.expression [.symbol head, .symbol value]) := by
+  simp [HeadNotExecutable, GroundedDispatch.none]
+  constructor
+  · intro unifyHead
+    exact ordinary (by simp [SpecialFormHead, unifyHead])
+  · intro switchHead
+    exact ordinary (by simp [SpecialFormHead, switchHead])
+
 /-- Parameterized observed-call package for the singleton unary-identity rule.
 The theorem deliberately keeps the official HE query premises explicit; its
 contribution is deriving the LeaTTa executable item generically and packaging
@@ -2989,17 +3016,7 @@ theorem unaryIdentity_observed_mettaCall_of_queries_counter0
       (.expression [.symbol head, .symbol value]) (.symbol value)
       Atom.undefinedType Bindings.empty (unaryIdentityBindings var value)
       gt [] 0 := by
-  have heq : (unaryIdentityBindings var value).equalities = [] := by
-    simp [unaryIdentityBindings, Bindings.assign, Bindings.empty]
-  have hfull :
-      (unaryIdentityBindings var value).applyFull
-          (.var (unaryIdentityFresh0 var)) 10 =
-        .symbol value := by
-    rw [Bindings.applyFull_no_equalities heq]
-    simp [Bindings.apply, Bindings.resolve, unaryIdentityBindings,
-      Bindings.resolveAtomAux, Bindings.hasAssignedVar,
-      unaryIdentityFresh0, Bindings.assign, Bindings.isBound, Bindings.empty,
-      Bindings.lookup]
+  obtain ⟨heq, hfull, hfresh⟩ := unaryIdentity_binding_conditions var value
   simpa [hfull] using
     (observedMettaCall_of_instantiated_item_againstVisible_empty_input
       (space := unaryIdentitySpace head var)
@@ -3015,24 +3032,12 @@ theorem unaryIdentity_observed_mettaCall_of_queries_counter0
       (counter := 0)
       h_not_special
       h_not_error
-      (by
-        simp [HeadNotExecutable, GroundedDispatch.none]
-        constructor
-        · intro hunify
-          apply h_not_special
-          simp [SpecialFormHead, hunify]
-        · intro hswitch
-          apply h_not_special
-          simp [SpecialFormHead, hswitch])
+      (unaryIdentity_head_not_executable head value h_not_special)
       h_query_visible
       h_cover
       h_query_public
       heq
-      (by
-        rw [toLeaTTaMatchBindings_unaryIdentity]
-        exact ClosedValueBindings.valueKeysFreshForValues
-          (ClosedValueBindings.val (by simp [Metta.Atom.vars])
-            ClosedValueBindings.nil))
+      hfresh
       (by simp [atomDepth])
       (unaryIdentity_instantiated_queryOp_item_counter0 head var value gt)
       (by
@@ -3080,17 +3085,7 @@ theorem unaryIdentity_leattaEquationMettaCallStep_counter0
       (unaryIdentitySpace head var) GroundedDispatch.none 10
       (.expression [.symbol head, .symbol value]) Atom.undefinedType
       Bindings.empty (.symbol value, unaryIdentityBindings var value) := by
-  have heq : (unaryIdentityBindings var value).equalities = [] := by
-    simp [unaryIdentityBindings, Bindings.assign, Bindings.empty]
-  have hfull :
-      (unaryIdentityBindings var value).applyFull
-          (.var (unaryIdentityFresh0 var)) 10 =
-        .symbol value := by
-    rw [Bindings.applyFull_no_equalities heq]
-    simp [Bindings.apply, Bindings.resolve, unaryIdentityBindings,
-      Bindings.resolveAtomAux, Bindings.hasAssignedVar,
-      unaryIdentityFresh0, Bindings.assign, Bindings.isBound, Bindings.empty,
-      Bindings.lookup]
+  obtain ⟨heq, hfull, hfresh⟩ := unaryIdentity_binding_conditions var value
   simpa [hfull] using
     (leattaEquationMettaCallStep_of_instantiated_item_againstVisible_empty_input
       (space := unaryIdentitySpace head var)
@@ -3106,24 +3101,12 @@ theorem unaryIdentity_leattaEquationMettaCallStep_counter0
       (counter := 0)
       h_not_special
       h_not_error
-      (by
-        simp [HeadNotExecutable, GroundedDispatch.none]
-        constructor
-        · intro hunify
-          apply h_not_special
-          simp [SpecialFormHead, hunify]
-        · intro hswitch
-          apply h_not_special
-          simp [SpecialFormHead, hswitch])
+      (unaryIdentity_head_not_executable head value h_not_special)
       (queryEquationsAgainstVisible_unaryIdentity_counter0_mem head var value)
       (unaryIdentity_cover head value)
       (queryEquationsAvoiding_unaryIdentity_counter0_mem head var value)
       heq
-      (by
-        rw [toLeaTTaMatchBindings_unaryIdentity]
-        exact ClosedValueBindings.valueKeysFreshForValues
-          (ClosedValueBindings.val (by simp [Metta.Atom.vars])
-            ClosedValueBindings.nil))
+      hfresh
       (by simp [atomDepth])
       (unaryIdentity_instantiated_queryOp_item_counter0
         head var value (default : Metta.GroundingTable))
@@ -5695,18 +5678,7 @@ theorem leattaUnaryIdentityFragment_models_mettaCall
     MettaCall (LeaTTaBridge.unaryIdentitySpace head var) GroundedDispatch.none
       (.expression [.symbol head, .symbol value]) Atom.undefinedType
       Bindings.empty (.symbol value, LeaTTaBridge.unaryIdentityBindings var value) := by
-  have heq :
-      (LeaTTaBridge.unaryIdentityBindings var value).equalities = [] := by
-    simp [LeaTTaBridge.unaryIdentityBindings, Bindings.assign, Bindings.empty]
-  have hfull :
-      (LeaTTaBridge.unaryIdentityBindings var value).applyFull
-          (.var (LeaTTaBridge.unaryIdentityFresh0 var)) 10 =
-        .symbol value := by
-    rw [Bindings.applyFull_no_equalities heq]
-    simp [Bindings.apply, Bindings.resolve, Bindings.resolveAtomAux,
-      Bindings.hasAssignedVar, LeaTTaBridge.unaryIdentityBindings,
-      LeaTTaBridge.unaryIdentityFresh0, Bindings.assign, Bindings.isBound,
-      Bindings.empty, Bindings.lookup]
+  obtain ⟨heq, hfull, hfresh⟩ := LeaTTaBridge.unaryIdentity_binding_conditions var value
   simpa [hfull] using
     (leattaInstantiatedEquationFragment_models_mettaCall
       (space := LeaTTaBridge.unaryIdentitySpace head var)
@@ -5722,37 +5694,14 @@ theorem leattaUnaryIdentityFragment_models_mettaCall
       (counter := 0)
       h_not_special
       h_not_error
-      (by
-        simp [HeadNotExecutable, GroundedDispatch.none]
-        constructor
-        · intro hunify
-          apply h_not_special
-          simp [SpecialFormHead, hunify]
-        · intro hswitch
-          apply h_not_special
-          simp [SpecialFormHead, hswitch])
+      (LeaTTaBridge.unaryIdentity_head_not_executable head value h_not_special)
       (LeaTTaBridge.queryEquationsAgainstVisible_unaryIdentity_counter0_mem
         head var value)
       (LeaTTaBridge.unaryIdentity_cover head value)
       (LeaTTaBridge.queryEquationsAvoiding_unaryIdentity_counter0_mem
         head var value)
       heq
-      (by
-        have htranslated :
-            LeaTTaBridge.toLeaTTaMatchBindings
-                (LeaTTaBridge.unaryIdentityBindings var value) =
-              [Metta.BindingRel.val
-                (LeaTTaBridge.unaryIdentityFresh0 var) (Metta.Atom.sym value)] := by
-          simp [LeaTTaBridge.toLeaTTaMatchBindings,
-            LeaTTaBridge.toLeaTTaMatchSubst,
-            LeaTTaBridge.unaryIdentityBindings,
-            LeaTTaBridge.unaryIdentityFresh0, Bindings.assign,
-            Bindings.isBound, Bindings.lookup, Bindings.empty,
-            Spec.Match.SolutionTheory.encodeModelAtom, Metta.Bindings.ofSubst]
-        rw [htranslated]
-        exact ClosedValueBindings.valueKeysFreshForValues
-          (ClosedValueBindings.val (by simp [Metta.Atom.vars])
-            ClosedValueBindings.nil))
+      hfresh
       (by simp [BindingComposition.atomDepth])
       (LeaTTaBridge.unaryIdentity_instantiated_queryOp_item_counter0
         head var value (default : Metta.GroundingTable))

@@ -464,6 +464,51 @@ theorem mem_keys_of_lookup {bs : Bindings} {keys : List String} (keysOf : ∀ e 
   rw [lookup_eq_none_of_keys keysOf outside] at found
   cases found
 
+/-- Read a dotted continuation through a substitution-respecting view and
+an observer relation closed under substitution. The quoted value agreement
+is the observer's obligation. The ground-image and binder checks are shared. -/
+theorem dotted_reads_view {bs : Bindings} {keys vs : List String}
+    (keysOf : ∀ e ∈ bs, e.1 ∈ keys)
+    (bound : ∀ x ∈ keys, ∃ v, bs.lookup x = some v ∧ pvars v = [])
+    {σ : PSubst} (A : Pattern) (fo : firstOrder A = true)
+    (sub : ∀ x ∈ vs, x ∈ keys) (reads : ∀ x ∈ pvars A, x ∈ keys → x ∈ vs)
+    (kept : ∀ x ∈ keys, x ∉ binders A)
+    {view : Pattern → Pattern}
+    (freeVariables : ∀ {x}, x ∈ pvars (view A) → x ∈ pvars A)
+    (commutes : ∀ {τ : PSubst}, GroundValued τ → (∀ x ∈ binders A, τ x = none) →
+      view (psubst τ A) = psubst τ (view A))
+    {rel : Pattern → Pattern → Prop} (reflexive : ∀ p, rel p p)
+    (substitute : ∀ {first second : PSubst},
+      (∀ x ∈ pvars (view A), rel ((first x).getD (.fvar x)) ((second x).getD (.fvar x))) →
+        rel (psubst first (view A)) (psubst second (view A)))
+    (quoted : ∀ x ∈ keys, ∀ v, bs.lookup x = some v → rel (nQuote (psubst σ (.fvar x))) (nQuote v)) :
+    rel (psubst σ (dotted vs (view A))) (psubst σ (view (applyDot bs A))) := by
+  rw [applyDot_eq bs A fo]
+  have ground : GroundValued (fun x => (bs.lookup x).map nQuote) := by
+    intro x v found
+    obtain ⟨w, look, rfl⟩ := Option.map_eq_some_iff.mp found
+    obtain ⟨w', look', closed⟩ := bound x (mem_keys_of_lookup keysOf look)
+    obtain rfl := Option.some.inj (look.symm.trans look')
+    simp [nQuote, pvars, MeTTaOperationsComm.pvars.pvarsList, closed]
+  have untouched : ∀ x ∈ binders A, (fun x => (bs.lookup x).map nQuote) x = none := by
+    intro x inside
+    simp [lookup_eq_none_of_keys keysOf (fun member => kept x member inside)]
+  rw [commutes ground untouched]
+  unfold dotted
+  rw [psubst_comp, psubst_comp]
+  apply substitute
+  intro x occurs
+  by_cases inKeys : x ∈ keys
+  · have inVs := reads x (freeVariables occurs) inKeys
+    obtain ⟨v, found, closed⟩ := bound x inKeys
+    simp only [pcomp, quoteOn, if_pos inVs, Option.getD_some, psubst_nQuote, found, Option.map_some]
+    rw [psubst_of_pvars_nil σ v closed]
+    exact quoted x inKeys v found
+  · have notVs : x ∉ vs := fun inVs => inKeys (sub x inVs)
+    have look : bs.lookup x = none := lookup_eq_none_of_keys keysOf inKeys
+    simp only [pcomp, quoteOn, if_neg notVs, look, Option.map_none]
+    exact reflexive _
+
 /-- **A solution that agrees with a ground binding list reads a pre-dotted continuation as the
 representation of its dot.** The binding list binds every key to a variable-free value; the solution reads
 each key as its value; the dotted variables are keys, and are the continuation's keys; no inner pattern of
@@ -473,34 +518,11 @@ theorem dotted_reads_predot {bs : Bindings} {keys vs : List String} (keysOf : �
     {σ : PSubst} (agrees : ∀ x ∈ keys, ∀ v, bs.lookup x = some v → psubst σ (.fvar x) = v)
     (A : Pattern) (fo : firstOrder A = true) (sub : ∀ x ∈ vs, x ∈ keys)
     (reads : ∀ x ∈ pvars A, x ∈ keys → x ∈ vs) (kept : ∀ x ∈ keys, x ∉ binders A) :
-    psubst σ (dotted vs (predot A)) = psubst σ (predot (applyDot bs A)) := by
-  rw [applyDot_eq bs A fo]
-  have ground : GroundValued (fun x => (bs.lookup x).map nQuote) := by
-    intro x v found
-    change (bs.lookup x).map nQuote = some v at found
-    obtain ⟨w, look, rfl⟩ := Option.map_eq_some_iff.mp found
-    obtain ⟨w', look', closed⟩ := bound x (mem_keys_of_lookup keysOf look)
-    rw [look] at look'
-    obtain rfl := Option.some.inj look'
-    simp [nQuote, pvars, MeTTaOperationsComm.pvars.pvarsList, closed]
-  have untouched : ∀ x ∈ binders A, (fun x => (bs.lookup x).map nQuote) x = Option.none := by
-    intro x inside
-    have outside : x ∉ keys := fun inKeys => kept x inKeys inside
-    simp [lookup_eq_none_of_keys keysOf outside]
-  rw [predot_psubst ground A untouched]
-  unfold dotted
-  rw [psubst_comp, psubst_comp]
-  apply psubst_getD_congr_on
-  intro x occurs
-  have inA := mem_pvars_predot occurs
-  by_cases inKeys : x ∈ keys
-  · have inVs := reads x inA inKeys
-    obtain ⟨v, found, closed⟩ := bound x inKeys
-    simp only [pcomp, quoteOn, if_pos inVs, Option.getD_some, psubst_nQuote, found, Option.map_some]
-    rw [agrees x inKeys v found, psubst_of_pvars_nil σ v closed]
-  · have notVs : x ∉ vs := fun inVs => inKeys (sub x inVs)
-    have look : bs.lookup x = none := lookup_eq_none_of_keys keysOf inKeys
-    simp only [pcomp, quoteOn, if_neg notVs, look, Option.map_none]
+    psubst σ (dotted vs (predot A)) = psubst σ (predot (applyDot bs A)) :=
+  dotted_reads_view keysOf bound A fo sub reads kept
+    (fun h => mem_pvars_predot h) (fun ground outside => predot_psubst ground A outside)
+    (fun _ => rfl) (fun agree => psubst_getD_congr_on agree)
+    (fun x key v found => congrArg nQuote (agrees x key v found))
 
 /-! ## The COMM firing of the program -/
 

@@ -34,8 +34,9 @@ structure Var where
 
 structure State where
   vars : Array Var := #[]
-  /-- the variable made for a tuple of terms written over the common binders, and its arguments -/
-  memo : Std.HashMap (Array Expr) (Expr) := {}
+  /-- the variables made for a tuple of terms written over the common binders, each applied to its
+  binders -/
+  memo : Std.HashMap (Array Expr) (Array Expr) := {}
   /-- a level variable for a tuple of levels, and its levels in each occurrence -/
   levelVars : Array (LMVarId × Array Level) := #[]
   levelMemo : Std.HashMap (Array Level) Level := {}
@@ -99,14 +100,17 @@ def isNumeral (e : Expr) : Bool :=
 mutual
 
 /-- The generalization of the occurrences' terms `es` at one position, written over the common
-binders.  `outer` is the local context before any of the fragment's binders were opened. -/
-partial def gen (outer : LocalContext × LocalInstances) (bs : Binders) (es : Array Expr) : GenM Expr := do
+binders.  `outer` is the local context before any of the fragment's binders were opened; `expected`
+is the type the position must have in the generalization, when the term around it says so (an
+argument's domain, a body's codomain). -/
+partial def gen (outer : LocalContext × LocalInstances) (bs : Binders) (es : Array Expr)
+    (expected : Option Expr := none) : GenM Expr := do
   let es ← es.mapM fun e => return (← instantiateMVars e).consumeMData
   let cs := (Array.range es.size).map fun j => bs.toCommon j es[j]!
   if cs.all (· == cs[0]!) && closedOver bs.common cs[0]! then return cs[0]!
   let e0 := es[0]!
   -- a numeral is a value, as Lean writes it, not the application it elaborates to
-  if es.any isNumeral then return ← newVar outer bs es
+  if es.any isNumeral then return ← newVar outer bs es expected
   match e0 with
   | .app .. =>
     let n := e0.getAppNumArgs
@@ -120,11 +124,17 @@ partial def gen (outer : LocalContext × LocalInstances) (bs : Binders) (es : Ar
         | _ => pure false
       if sameHead then
         let f ← gen outer bs heads
+        -- each argument against the domain the generalized function gives it
+        let mut fty ← (inferType f : MetaM Expr)
         let mut args := #[]
         for i in [0:n] do
-          args := args.push (← gen outer bs (es.map (·.getArg! i)))
-        return mkAppN f args
-    newVar outer bs es
+          let fty' ← (whnf fty : MetaM Expr)
+          let a ← gen outer bs (es.map (·.getArg! i))
+            (match fty' with | .forallE _ d _ _ => some d | _ => none)
+          args := args.push a
+          fty := match fty' with | .forallE _ _ b _ => b.instantiate1 a | _ => fty'
+        return ← fits outer bs es expected (mkAppN f args)
+    newVar outer bs es expected
   | .const c _ =>
     if es.all (·.isConstOf c) then
       let n := e0.constLevels!.length
@@ -132,41 +142,70 @@ partial def gen (outer : LocalContext × LocalInstances) (bs : Binders) (es : Ar
       for i in [0:n] do
         levels := levels.push (← genLevel (es.map (·.constLevels![i]!)))
       return .const c levels.toList
-    newVar outer bs es
+    newVar outer bs es expected
   | .sort _ =>
     if es.all (·.isSort) then
       return .sort (← genLevel (es.map (·.sortLevel!)))
-    newVar outer bs es
+    newVar outer bs es expected
   | .lam n _ _ bi =>
-    if es.all (·.isLambda) then genBinder outer bs es n bi true else newVar outer bs es
+    if es.all (·.isLambda) then fits outer bs es expected (← genBinder outer bs es n bi true expected)
+    else newVar outer bs es expected
   | .forallE n _ _ bi =>
-    if es.all (·.isForall) then genBinder outer bs es n bi false else newVar outer bs es
+    if es.all (·.isForall) then genBinder outer bs es n bi false none else newVar outer bs es expected
   | .proj S i _ =>
     if es.all (fun e => match e with | .proj S' i' _ => S' == S && i' == i | _ => false) then
       return .proj S i (← gen outer bs (es.map (·.projExpr!)))
-    newVar outer bs es
-  | _ => newVar outer bs es
+    newVar outer bs es expected
+  | _ => newVar outer bs es expected
+
+/-- A generalization that keeps the occurrences' structure, against the type expected at its
+position: unifying the two may define a variable by the others (a function the occurrences apply in
+one place and write out in another); when they cannot be unified, the position is one variable. -/
+partial def fits (outer : LocalContext × LocalInstances) (bs : Binders) (es : Array Expr)
+    (expected : Option Expr) (r : Expr) : GenM Expr := do
+  match expected with
+  | none => return r
+  | some t =>
+    let ok ← (try isDefEq (← inferType r) t catch _ => pure false : MetaM Bool)
+    if ok then return r else newVar outer bs es expected
 
 /-- Binders at the same position: the types generalized, one common binder opened for the
-generalization and one for each occurrence, the bodies generalized under them. -/
+generalization and one for each occurrence, the bodies generalized under them; a function's body
+against the codomain its expected type gives it. -/
 partial def genBinder (outer : LocalContext × LocalInstances) (bs : Binders) (es : Array Expr) (n : Name)
-    (bi : BinderInfo) (isLambda : Bool) : GenM Expr := do
+    (bi : BinderInfo) (isLambda : Bool) (expected : Option Expr) : GenM Expr := do
   let ty ← gen outer bs (es.map (·.bindingDomain!))
+  let expectedPi ← match expected with
+    | some t => do
+      let t' ← (whnf t : MetaM Expr)
+      pure (if t'.isForall then some t' else none)
+    | none => pure none
   withLocalDecl n bi ty fun x => do
     withLocalDeclsD (es.map fun e => (n, fun _ => pure e.bindingDomain!)) fun own => do
       let bs' : Binders := { common := bs.common.push x,
                              own := (Array.range es.size).map fun k => bs.own[k]!.push own[k]! }
-      let body ← gen outer bs' ((Array.range es.size).map fun k => es[k]!.bindingBody!.instantiate1 own[k]!)
+      let codomain := expectedPi.map fun t => t.bindingBody!.instantiate1 x
+      let body ← gen outer bs' ((Array.range es.size).map fun k => es[k]!.bindingBody!.instantiate1 own[k]!) codomain
       if isLambda then mkLambdaFVars #[x] body else mkForallFVars #[x] body
 
-/-- A variable for the tuple `es`: a function of the common binders the terms and their types
-use, made outside the fragment's binders. -/
-partial def newVar (outer : LocalContext × LocalInstances) (bs : Binders) (es : Array Expr) : GenM Expr := do
+/-- A variable for the tuple `es`: a function of the common binders the terms and its type use,
+made outside the fragment's binders.  Its type is the type expected at its position when there is
+one (so that the generalization is well typed by construction), else the generalization of the
+terms' types at the same binders.  The same tuple is the same variable, when that variable's type
+is the type expected here (judged without assigning anything). -/
+partial def newVar (outer : LocalContext × LocalInstances) (bs : Binders) (es : Array Expr)
+    (expected : Option Expr := none) : GenM Expr := do
   let cs := (Array.range es.size).map fun j => bs.toCommon j es[j]!
-  if let some v := (← get).memo[cs]? then return v
-  -- its type: the generalization of the terms' types, at the same binders
-  let ty ← gen outer bs (← es.mapM fun e => (inferType e : MetaM Expr))
-  let ty ← instantiateMVars ty
+  let expected ← expected.mapM fun t => (instantiateMVars t : MetaM Expr)
+  for v in (← get).memo.getD cs #[] do
+    match expected with
+    | none => return v
+    | some t =>
+      let vt ← instantiateMVars (← (inferType v : MetaM Expr))
+      if ← (withNewMCtxDepth (isDefEq vt t) : MetaM Bool) then return v
+  let ty ← match expected with
+    | some t => pure t
+    | none => do instantiateMVars (← gen outer bs (← es.mapM fun e => (inferType e : MetaM Expr)))
   let used ← usedBinders bs.common (cs.push ty)
   let fty ← mkForallFVars used ty
   let m ← withLCtx outer.1 outer.2 (mkFreshExprMVar fty)
@@ -175,7 +214,7 @@ partial def newVar (outer : LocalContext × LocalInstances) (bs : Binders) (es :
     mkLambdaFVars ownUsed es[j]!
   let v := mkAppN m used
   modify fun s => { s with vars := s.vars.push { mvar := m.mvarId!, values },
-                           memo := s.memo.insert cs v }
+                           memo := s.memo.insert cs ((s.memo.getD cs #[]).push v) }
   return v
 
 end
@@ -192,26 +231,36 @@ structure Lemma where
   args : Array (Array Expr)
 
 /-- The least general generalization of `es`, abstracted over its variables (in the order they were
-made) and its level variables (named `u_1`, ...). -/
+made) and its level variables (named `u_1`, ...), then over the level parameters the occurrences
+share. -/
 def generalize (es : Array Expr) : MetaM Lemma := do
   let outer := (← getLCtx, ← getLocalInstances)
   let (body, st) ← (gen outer { own := es.map fun _ => #[] } es).run {}
-  let vars := st.vars.map (Expr.mvar ·.mvar)
+  -- a variable the typing defined by the others is not a parameter
+  let kept ← st.vars.filterM fun v => return !(← v.mvar.isAssigned) && !(← v.mvar.isDelayedAssigned)
+  let vars := kept.map (Expr.mvar ·.mvar)
   let trivial := (← instantiateMVars body).isMVar
   let value ← instantiateMVars (← mkLambdaFVars vars body (binderInfoForMVars := .default))
-  -- the level variables become parameters, in the order they were made
+  -- a level every occurrence shares (a theorem's own parameter) is a parameter of the lemma
+  let shared := (collectLevelParams {} value).params.toList
+  -- the level variables become parameters too, in the order they were made, named apart from those
   let mut params : List Name := []
   let mut value := value
   let mut i := 1
-  for (l, _) in st.levelVars do
-    let u := Name.mkSimple s!"u_{i}"
+  let levelVars ← st.levelVars.filterM fun (l, _) => return !(← isLevelMVarAssigned l)
+  for (l, _) in levelVars do
+    let mut u := Name.mkSimple s!"u_{i}"
+    while shared.contains u do
+      i := i + 1
+      u := Name.mkSimple s!"u_{i}"
     i := i + 1
     params := params ++ [u]
     assignLevelMVar l (.param u)
   value ← instantiateMVars value
   let type ← instantiateMVars (← inferType value)
-  let levels := (Array.range es.size).map fun j => st.levelVars.toList.map fun (_, ls) => ls[j]!
-  let args := (Array.range es.size).map fun j => st.vars.map fun v => v.values[j]!
+  params := params ++ shared
+  let levels := (Array.range es.size).map fun j => levelVars.toList.map fun (_, ls) => ls[j]!
+  let args := (Array.range es.size).map fun j => kept.map fun v => v.values[j]!
   return { trivial, levelParams := params, type, value, levels, args }
 
 /-- Add the lemma under `name`, judged by the kernel now (not in the background, where a

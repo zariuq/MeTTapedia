@@ -71,7 +71,7 @@ theorem step (environment : Engine.RelationEnv)
     (rightProjected : Reference.term? right = some second)
     (operatorProjected : Reference.comparisonOperator? operator first second = some result) :
     ReferenceStep.Step environment language (call (source left before operator after right)) result := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨41,rule,rule_at,initial left before operator after right,?_,
     resultBindings (initial left before operator after right) first second result,?_,
     result_instantiated _ _ _ _ _ _ _ _ _⟩

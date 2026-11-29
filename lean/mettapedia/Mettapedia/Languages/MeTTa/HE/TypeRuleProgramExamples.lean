@@ -83,16 +83,18 @@ def examples : List Entry := [
     subst type
     exact mismatch candidate)),
   pack (.functionType [int, bool] int), pack (.argumentsNil empty),
-  pack (.argumentsCons x Atom.undefinedType int [] [] empty empty empty),
+  pack (.argumentsKind x Atom.atomType [] [] empty empty (.atom _)),
+  pack (.argumentsCons x Atom.undefinedType int [] [] empty empty empty
+    (ArgumentKindCut.not_of_ne (by decide) (by decide))),
   pack (.application x (.expression [.symbol "->", int]) Atom.undefinedType int [] [] empty empty empty),
   pack (.applicable (.expression [x]) (.expression [.symbol "->", int]) Atom.undefinedType empty empty),
   pack (.wrongArity x int int int [x] [] empty (by decide)),
-  pack (.badArgument x int bool int x bool int [] [] [] [] empty empty rfl mismatch
-    (no_application _ _)),
+  pack (.badArgument x int bool int x bool int [] [] [] [] empty empty rfl
+    (ArgumentKindCut.not_of_ne (by decide) (by decide)) mismatch (no_application _ _)),
   pack (.badReturn x int bool int [] [] empty empty mismatch (no_application _ _))]
 
-theorem all_rule_forms : examples.length = 41 ∧
-    (examples.map (fun entry => TypeRuleData.ruleName entry.2.2)).eraseDups.length = 41 := by
+theorem all_rule_forms : examples.length = 42 ∧
+    (examples.map (fun entry => TypeRuleData.ruleName entry.2.2)).eraseDups.length = 42 := by
   decide +kernel
 
 def localAccepted (entry : Entry) : Bool :=

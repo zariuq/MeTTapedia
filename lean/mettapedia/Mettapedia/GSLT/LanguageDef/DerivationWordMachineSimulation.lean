@@ -1,5 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.DerivationWordMachineRelationEnv
-import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
+import Mettapedia.OSLF.MeTTaIL.RelationQueryOrderedPrefix
 import Mettapedia.OSLF.MeTTaIL.ContextualPremisePlan
 
 /-!
@@ -29,6 +29,146 @@ variable {Formula Rule Evidence Provenance Obligation ServiceState : Type}
 variable [DecidableEq Formula] [DecidableEq Rule] [DecidableEq Evidence]
   [DecidableEq Provenance] [DecidableEq Obligation]
   [DecidableEq ServiceState]
+
+omit [DecidableEq Rule] [DecidableEq Evidence] [DecidableEq Provenance] in
+/-- A decoded head record and suffix, together with the current fields' codec
+results, give the exact running term. This preserves the instruction order
+and does not assign a new root, index, or service state. -/
+theorem record_source_encodes_running
+    (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
+    (rootState : Option (RootClaim Formula Obligation)) (rootValue : Pattern)
+    (record : DerivationCheckMachineBinary.WordRecord)
+    (remaining : DerivationCheckMachineBinary.WordProgram)
+    (instruction : Instruction Formula Rule Evidence Provenance Obligation)
+    (instructions : List (Instruction Formula Rule Evidence Provenance Obligation))
+    (nodes : List (Node Formula)) (nextId : Nat) (service : ServiceState)
+    (serviceValue nodesValue : Pattern)
+    (headRead : DerivationCheckMachineBinary.decodeInstructionUsing?
+      host.codecs.decoders record = some instruction)
+    (tailRead : DerivationCheckMachineBinary.decodeProgramUsing?
+      host.codecs.decoders remaining = some instructions)
+    (rootRead : rootPattern? host rootState = some rootValue)
+    (serviceRead : encodeServiceState? host service = some serviceValue)
+    (nodesRead : nodesPattern? host nodes = some nodesValue) :
+    EncodesConfig host (record :: remaining)
+      (.running {
+        instructions := instruction :: instructions
+        nodes := nodes
+        nextId := nextId
+        root? := rootState
+        serviceState := service })
+      (run (recordsCons (wordsPattern record) (recordsPattern remaining)) nodesValue
+        (indexPattern nextId) rootValue serviceValue) := by
+  constructor
+  · simp [DerivationCheckMachineBinary.decodeProgramUsing?, headRead, tailRead]
+  · simp [runningPattern?, nodesRead, serviceRead, rootRead, recordsPattern, recordsCons,
+      DerivationWordMachineLanguageDef.a, DerivationWordMachineRelationEnv.a]
+
+omit [DecidableEq Rule] [DecidableEq Evidence] [DecidableEq Provenance] in
+/-- The first encoded record determines the first semantic instruction.
+The current state cannot claim a different instruction for the same record. -/
+theorem running_encoding_head_instruction
+    {host : Host Formula Rule Evidence Provenance Obligation ServiceState}
+    {record : DerivationCheckMachineBinary.WordRecord}
+    {remaining : DerivationCheckMachineBinary.WordProgram}
+    {state : State Formula Rule Evidence Provenance Obligation ServiceState} {target : Pattern}
+    {instruction : Instruction Formula Rule Evidence Provenance Obligation}
+    {instructions : List (Instruction Formula Rule Evidence Provenance Obligation)}
+    (encoded : EncodesRunning host (record :: remaining) state target)
+    (atHead : state.instructions = instruction :: instructions) :
+    DerivationCheckMachineBinary.decodeInstructionUsing? host.codecs.decoders record =
+      some instruction := by
+  have read := encoded.instructions_decode
+  rw [atHead] at read
+  cases headRead : DerivationCheckMachineBinary.decodeInstructionUsing? host.codecs.decoders record with
+  | none => simp [DerivationCheckMachineBinary.decodeProgramUsing?, headRead] at read
+  | some head =>
+      cases tailRead : DerivationCheckMachineBinary.decodeProgramUsing? host.codecs.decoders remaining with
+      | none => simp [DerivationCheckMachineBinary.decodeProgramUsing?, headRead, tailRead] at read
+      | some tail =>
+          have fields : head = instruction ∧ tail = instructions := by
+            simpa [DerivationCheckMachineBinary.decodeProgramUsing?, headRead, tailRead] using read
+          rw [fields.1]
+
+omit [DecidableEq Rule] [DecidableEq Evidence] [DecidableEq Provenance] in
+private theorem encoded_finish_cannot_read_as_drop
+    {host : Host Formula Rule Evidence Provenance Obligation ServiceState}
+    {record : DerivationCheckMachineBinary.WordRecord}
+    {remaining : DerivationCheckMachineBinary.WordProgram}
+    {state : State Formula Rule Evidence Provenance Obligation ServiceState} {target : Pattern}
+    {instructions : List (Instruction Formula Rule Evidence Provenance Obligation)} {id : Nat}
+    (encoded : EncodesRunning host (record :: remaining) state target)
+    (finished : state.instructions = .finish :: instructions)
+    (dropped : DerivationCheckMachineBinary.decodeInstructionUsing? host.codecs.decoders record =
+      some (.drop id)) : False := by
+  have exactInstruction := running_encoding_head_instruction encoded finished
+  have wrongConstructor := Option.some.inj (exactInstruction.symm.trans dropped)
+  cases wrongConstructor
+
+omit [DecidableEq ServiceState] in
+theorem decode_input_words_exact
+    (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
+    (record : DerivationCheckMachineBinary.WordRecord)
+    (id : Nat) (formula : Formula) (provenance : Provenance) (relevance : RelevanceWitness)
+    (formulaValue provenanceValue : Pattern)
+    (formulaRead : encodeFormula? host formula = some formulaValue)
+    (provenanceRead : encodeProvenance? host provenance = some provenanceValue)
+    (read : DerivationCheckMachineBinary.decodeInstructionUsing?
+      host.codecs.decoders record = some (.input id formula provenance relevance)) :
+    decodeDecision host (wordsPattern record) = decoded (DerivationCheckMachineLanguageDef.a "dcm:input" [indexPattern id, formulaValue, provenanceValue, relevancePattern relevance]) := by
+  apply decodeDecision_wordsPattern_exact host record (.input id formula provenance relevance) _ read
+  simp [instructionPattern?, formulaRead, provenanceRead, DerivationCheckMachineLanguageDef.a, DerivationWordMachineRelationEnv.a]
+
+omit [DecidableEq ServiceState] in
+theorem decode_infer_words_exact
+    (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
+    (record : DerivationCheckMachineBinary.WordRecord)
+    (id : Nat) (rule : Rule) (parents : List Nat) (evidence : Evidence)
+    (conclusion : Formula) (relevance : RelevanceWitness)
+    (ruleValue evidenceValue conclusionValue : Pattern)
+    (ruleRead : encodeRule? host rule = some ruleValue)
+    (evidenceRead : encodeEvidence? host evidence = some evidenceValue)
+    (conclusionRead : encodeFormula? host conclusion = some conclusionValue)
+    (read : DerivationCheckMachineBinary.decodeInstructionUsing?
+      host.codecs.decoders record = some (.infer id rule parents evidence conclusion relevance)) :
+    decodeDecision host (wordsPattern record) = decoded (DerivationCheckMachineLanguageDef.a "dcm:infer" [indexPattern id, ruleValue, parentIdsPattern parents, evidenceValue,
+        conclusionValue, relevancePattern relevance]) := by
+  apply decodeDecision_wordsPattern_exact host record (.infer id rule parents evidence conclusion relevance) _ read
+  simp [instructionPattern?, ruleRead, evidenceRead, conclusionRead, DerivationCheckMachineLanguageDef.a, DerivationWordMachineRelationEnv.a]
+
+omit [DecidableEq ServiceState] in
+theorem decode_drop_words_exact
+    (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
+    (record : DerivationCheckMachineBinary.WordRecord)
+    (id : Nat)
+    (read : DerivationCheckMachineBinary.decodeInstructionUsing?
+      host.codecs.decoders record = some (.drop id)) :
+    decodeDecision host (wordsPattern record) = decoded (DerivationCheckMachineLanguageDef.a "dcm:drop" [indexPattern id]) := by
+  apply decodeDecision_wordsPattern_exact host record (.drop id) _ read
+  simp [instructionPattern?, DerivationCheckMachineLanguageDef.a, DerivationWordMachineRelationEnv.a]
+
+omit [DecidableEq ServiceState] in
+theorem decode_root_words_exact
+    (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
+    (record : DerivationCheckMachineBinary.WordRecord)
+    (id : Nat) (obligation : Obligation)
+    (obligationValue : Pattern)
+    (obligationRead : encodeObligation? host obligation = some obligationValue)
+    (read : DerivationCheckMachineBinary.decodeInstructionUsing?
+      host.codecs.decoders record = some (.root id obligation)) :
+    decodeDecision host (wordsPattern record) = decoded (DerivationCheckMachineLanguageDef.a "dcm:root" [indexPattern id, obligationValue]) := by
+  apply decodeDecision_wordsPattern_exact host record (.root id obligation) _ read
+  simp [instructionPattern?, obligationRead, DerivationCheckMachineLanguageDef.a, DerivationWordMachineRelationEnv.a]
+
+omit [DecidableEq ServiceState] in
+theorem decode_finish_words_exact
+    (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
+    (record : DerivationCheckMachineBinary.WordRecord)
+    (read : DerivationCheckMachineBinary.decodeInstructionUsing?
+      host.codecs.decoders record = some (.finish)) :
+    decodeDecision host (wordsPattern record) = decoded (DerivationCheckMachineLanguageDef.a "dcm:finish") := by
+  apply decodeDecision_wordsPattern_exact host record (.finish) _ read
+  simp [instructionPattern?, DerivationCheckMachineLanguageDef.a, DerivationWordMachineRelationEnv.a]
 
 def inputStartBindings
     (record rest nodes nextId root serviceState : Pattern) : Bindings :=
@@ -210,11 +350,67 @@ theorem generic_record_left_match_exact
 
 #print axioms generic_record_left_match_exact
 
-private theorem matchRelationArgs_bound_cons_empty
-    {seed : Bindings} {key : String} {value : Pattern} {args values : List Pattern}
-    (bound : seed.lookup key = some value) (empty : matchRelationArgs seed args values = []) :
-    matchRelationArgs seed (.fvar key :: args) (value :: values) = [] := by
-  simp [matchRelationArgs, matchRelationArgument, bound, mergeBindings, empty]
+private theorem singleFieldReply_step_eq
+    {env : RelationEnv} {lang : LanguageDef} {seed : Bindings} {relation : String}
+    {names : List String} {values : List Pattern} {constructor outputName : String}
+    {output : Pattern}
+    (aligned : List.Forall₂ (fun name value => seed.lookup name = some value) names values)
+    (fresh : seed.lookup outputName = none)
+    (rows :
+      let request := values ++ [applyBindings seed (.apply constructor [.fvar outputName])]
+      builtinRelationTuples lang relation request ++ env.tuples relation request =
+        [values ++ [.apply constructor [output]]]) :
+    premiseStepWithEnv env lang seed
+      (.relationQuery relation (names.map Pattern.fvar ++ [.apply constructor [.fvar outputName]])) =
+      [(outputName, output) :: seed] := by
+  have noPair : seed.find? (fun entry => entry.1 == outputName) = none := by
+    simpa [Bindings.lookup] using fresh
+  have exactMatch :
+      matchRelationArgs seed [.apply constructor [.fvar outputName]]
+        [.apply constructor [output]] = [[(outputName, output)]] := by
+    simp [matchRelationArgs, matchRelationArgument, matchPattern, matchArgs, mergeBindings, noPair]
+  have stable :
+      (matchRelationArgs seed [.apply constructor [.fvar outputName]]
+        [.apply constructor [output]]).filterMap (mergeBindings []) =
+      matchRelationArgs seed [.apply constructor [.fvar outputName]] [.apply constructor [output]] := by
+    simp [exactMatch, mergeBindings]
+  rw [premiseStepWithEnv_relationQuery_bound_reply_eq aligned rows stable, exactMatch]
+  simp [mergeBindings, noPair]
+
+/-- With the two indices already bound, a declared field reply adds exactly one fresh binding. -/
+theorem indexAdvance_premise_field_eq
+    (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
+    (seed : Bindings) {nextId id output : Pattern} {expected actual : Nat}
+    {tag binding : String}
+    (nextBound : seed.lookup "nextId" = some nextId)
+    (idBound : seed.lookup "id" = some id)
+    (fresh : seed.lookup binding = none)
+    (nextDecoded : decodeIndex? nextId = some expected)
+    (idDecoded : decodeIndex? id = some actual)
+    (reply : indexDecision expected actual = .apply tag [output]) :
+    premiseStepWithEnv (relationEnv host) language seed
+      (query "DCMIndexAdvance" [v "nextId", v "id", .apply tag [.fvar binding]]) =
+      [(binding, output) :: seed] := by
+  refine singleFieldReply_step_eq (names := ["nextId", "id"]) (values := [nextId, id])
+    (.cons nextBound (.cons idBound .nil)) fresh ?_
+  simp only [builtinRelationTuples, relationEnv, List.nil_append, List.cons_append]
+  rw [indexAdvance_tuple_for_request host _ _ _ expected actual nextDecoded idDecoded, reply]
+  rfl
+
+private theorem unmatchedReply_step_eq_nil
+    {env : RelationEnv} {lang : LanguageDef} {seed : Bindings} {relation : String}
+    {names : List String} {values : List Pattern} {schema reply : Pattern}
+    (aligned : List.Forall₂ (fun name value => seed.lookup name = some value) names values)
+    (rows :
+      let request := values ++ [applyBindings seed schema]
+      builtinRelationTuples lang relation request ++ env.tuples relation request =
+        [values ++ [reply]])
+    (mismatch : matchRelationArgument seed schema reply = []) :
+    premiseStepWithEnv env lang seed (.relationQuery relation (names.map Pattern.fvar ++ [schema])) = [] := by
+  have rejected : matchRelationArgs seed [schema] [reply] = [] := by
+    simp [matchRelationArgs, mismatch]
+  rw [premiseStepWithEnv_relationQuery_bound_reply_eq aligned rows (by simp [rejected]), rejected]
+  rfl
 
 private theorem binaryDecision_premise_empty (env : RelationEnv) (lang : LanguageDef)
     (relation : String) (seed : Bindings) (first second : String)
@@ -226,18 +422,9 @@ private theorem binaryDecision_premise_empty (env : RelationEnv) (lang : Languag
       builtinRelationTuples lang relation request ++ env.tuples relation request =
         [[valueFirst, valueSecond, reply]])
     (mismatch : matchRelationArgument seed schema reply = []) :
-    premiseStepWithEnv env lang seed (.relationQuery relation [.fvar first, .fvar second, schema]) = [] := by
-  have noOutput : matchRelationArgs seed [schema] [reply] = [] := by
-    simp [matchRelationArgs, mismatch]
-  have noMatch : matchRelationArgs seed [.fvar first, .fvar second, schema]
-      [valueFirst, valueSecond, reply] = [] :=
-    matchRelationArgs_bound_cons_empty firstBound
-      (matchRelationArgs_bound_cons_empty secondBound noOutput)
-  change relationQueryStep env lang seed relation [.fvar first, .fvar second, schema] = []
-  simp only [relationQueryStep, List.map_cons, List.map_nil,
-    applyBindings_boundVariable_eq firstBound, applyBindings_boundVariable_eq secondBound]
-  rw [rows]
-  simp only [List.flatMap_singleton, noMatch, List.filterMap_nil]
+    premiseStepWithEnv env lang seed (.relationQuery relation [.fvar first, .fvar second, schema]) = [] :=
+  unmatchedReply_step_eq_nil (names := [first, second])
+    (.cons firstBound (.cons secondBound .nil)) rows mismatch
 
 theorem indexAdvance_premise_empty_of_fault
     (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
@@ -321,11 +508,60 @@ private theorem input_index_premise_exact
       (inputDecodedBindings record rest nodes nextId root serviceState id formula provenance relevance)
       advanceIndexQuery =
       [inputIndexedBindings record rest nodes nextId root serviceState id formula provenance relevance advanced] := by
-  simp [advanceIndexQuery, premiseStepWithEnv, relationQueryStep, builtinRelationTuples,
-    relationEnv, relationTuples, nextIdDecoded, idDecoded, indexAccepted,
-    inputStartBindings, inputDecodedBindings, inputIndexedBindings, query, v,
-    DerivationCheckMachineLanguageDef.a, matchRelationArgs, matchRelationArgument,
-    matchPattern, matchArgs, mergeBindings, applyBindings, Bindings.lookup]
+  exact indexAdvance_premise_field_eq host _ (tag := "dcm:decision-index") (binding := "advanced")
+    rfl rfl rfl nextIdDecoded idDecoded indexAccepted
+
+private theorem applyInputFaultRow_eq
+    (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
+    {rule : RewriteRule} {record rest nodes nextId root state fault : Pattern} {final : Bindings}
+    (left : rule.left =
+      run (recordsCons (v "record") (v "rest")) (v "nodes") (v "nextId") (v "root") (v "serviceState"))
+    (right : rule.right =
+      halted (DerivationCheckMachineLanguageDef.outcomeFault (v "fault")) (v "nodes"))
+    (aligned : ruleDepthAligned rule = true)
+    (plan : PremisePlan (engineBasePremises (relationEnv host)) language (fun _ => [])
+      (inputStartBindings record rest nodes nextId root state) rule.premises (some final))
+    (nodesFound : final.lookup "nodes" = some nodes)
+    (faultFound : final.lookup "fault" = some fault) :
+    applyRuleUsing (engineBasePremises (relationEnv host)) language (fun _ => []) rule
+      (run (recordsCons record rest) nodes nextId root state) =
+      [halted (DerivationCheckMachineLanguageDef.outcomeFault fault) nodes] := by
+  rw [applyRuleUsing_eq_of_plan (generic_record_left_match_exact _ _ _ _ _ _ _ left) plan]
+  change [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule language rule final] = _
+  rw [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule_eq_applyBindings
+    language rule final aligned, right]
+  simp only [halted, DerivationCheckMachineLanguageDef.outcomeFault,
+    DerivationWordMachineLanguageDef.a, DerivationCheckMachineLanguageDef.a, v,
+    applyBindings_fvar_of_lookup final "nodes" nodes nodesFound,
+    applyBindings_fvar_of_lookup final "fault" fault faultFound,
+    applyBindings, List.map_cons, List.map_nil]
+
+private theorem inputRelevanceAccept_step_eq
+    (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
+    (seed : Bindings) (idPattern relevancePatternValue : Pattern) (actualId : Nat)
+    (relevance : RelevanceWitness)
+    (idBound : seed.lookup "id" = some idPattern)
+    (relevanceBound : seed.lookup "relevance" = some relevancePatternValue)
+    (idDecoded : decodeIndex? idPattern = some actualId)
+    (relevanceDecoded : decodeRelevance? relevancePatternValue = some relevance)
+    (accepted : relevanceDecision actualId relevance = DerivationCheckMachineLanguageDef.a "dcm:decision-accept") :
+    premiseStepWithEnv (relationEnv host) language seed
+      (query "DCMRelevanceShapeDecision" [v "id", v "relevance",
+        DerivationCheckMachineLanguageDef.a "dcm:decision-accept"]) = [seed] := by
+  let answer := DerivationCheckMachineLanguageDef.a "dcm:decision-accept"
+  have fibre : matchRelationArgs seed [answer] [answer] = [[]] := by
+    simp [answer, DerivationCheckMachineLanguageDef.a, matchRelationArgs, matchRelationArgument,
+      matchPattern, matchArgs, mergeBindings]
+  have rows :
+      relationTuples host "DCMRelevanceShapeDecision"
+        [idPattern, relevancePatternValue, applyBindings seed answer] =
+      [[idPattern, relevancePatternValue, answer]] := by
+    rw [relevanceShape_tuple_for_request host _ _ _ actualId relevance idDecoded relevanceDecoded, accepted]
+  have result := premiseStepWithEnv_relationQuery_bound_reply_eq
+    (names := ["id", "relevance"]) (.cons idBound (.cons relevanceBound .nil))
+    (env := relationEnv host) (lang := language) (relation := "DCMRelevanceShapeDecision")
+    (argument := answer) (reply := answer) rows (by simp [fibre, mergeBindings])
+  simpa [fibre, mergeBindings, answer, query, v] using result
 
 theorem input_accept_applyRule_exact
     (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
@@ -387,29 +623,25 @@ theorem input_accept_applyRule_exact
       premiseStepWithEnv (relationEnv host) language afterIndex
         (query "DCMRelevanceShapeDecision" [v "id", v "relevance",
           DerivationCheckMachineLanguageDef.a "dcm:decision-accept"]) =
-        [afterIndex] := by
-    simp [premiseStepWithEnv, relationQueryStep, builtinRelationTuples,
-      relationEnv, relationTuples, idDecoded, relevanceDecoded,
-      relevanceAccepted, afterIndex, inputStartBindings,
-      inputDecodedBindings, inputIndexedBindings, query, v,
-      DerivationCheckMachineLanguageDef.a, matchRelationArgs,
-      matchRelationArgument, matchPattern, matchArgs, mergeBindings,
-      applyBindings, Bindings.lookup]
+        [afterIndex] :=
+    inputRelevanceAccept_step_eq host afterIndex idPattern relevancePatternValue actualId relevance
+      rfl
+      rfl
+      idDecoded relevanceDecoded relevanceAccepted
   have inputExact :
       premiseStepWithEnv (relationEnv host) language afterIndex
         (query "DCMInputDecision" [v "id", v "serviceState",
           v "provenance", v "formula",
           DerivationCheckMachineLanguageDef.decisionState
             (v "nextServiceState")]) = [final] := by
-    simp [premiseStepWithEnv, relationQueryStep, builtinRelationTuples,
-      relationEnv, relationTuples, idDecoded, serviceStateDecoded,
-      provenanceDecoded, formulaDecoded, inputAccepted, afterIndex, final,
-      inputStartBindings, inputDecodedBindings, inputIndexedBindings,
-      inputAcceptedBindings, query, v,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationCheckMachineLanguageDef.decisionState, matchRelationArgs,
-      matchRelationArgument, matchPattern, matchArgs, mergeBindings,
-      applyBindings, Bindings.lookup]
+    refine singleFieldReply_step_eq (names := ["id", "serviceState", "provenance", "formula"])
+      (values := [idPattern, serviceStatePattern, provenancePattern, formulaPattern])
+      (constructor := "dcm:decision-state") (outputName := "nextServiceState")
+      (.cons rfl (.cons rfl (.cons rfl (.cons rfl .nil)))) rfl ?_
+    simp only [builtinRelationTuples, relationEnv, List.nil_append, List.cons_append]
+    rw [inputDecision_tuple_for_request host actualId _ _ _ _ _ serviceState provenance formula
+      idDecoded serviceStateDecoded provenanceDecoded formulaDecoded, inputAccepted]
+    rfl
   refine (applyRuleUsing_eq_of_plan (result := some final)
     (generic_record_left_match_exact _ _ _ _ _ _ _ liftedInputAccept_left) ?_).trans ?_
   · rw [liftedInputAccept_premises]
@@ -671,7 +903,7 @@ theorem generic_lifted_record_rule_empty_of_decode_mismatch
       (run (recordsCons record rest) nodes nextId root serviceState) = [] := by
   have rejected := decode_query_empty_of_mismatch host
     (inputStartBindings record rest nodes nextId root serviceState) record
-    expectedInstruction actualInstruction (by simp [inputStartBindings, Bindings.lookup])
+    expectedInstruction actualInstruction rfl
     recordDecoded mismatchAtStart
   refine applyRuleUsing_eq_of_plan (result := none)
     (generic_record_left_match_exact _ _ _ _ _ _ _ leftExact) ?_
@@ -704,22 +936,30 @@ theorem input_index_fault_applyRule_empty
       (liftRewrite DerivationCheckMachineLanguageDef.inputIndexFaultTransition)
       (run (recordsCons record rest) nodes nextIdPattern root
         serviceStatePattern) = [] := by
-  simp [applyRuleUsing, premisesUsing, premiseStepUsing, engineBasePremises,
-    liftRewrite, sourceInstruction?, liftLeft, liftPattern, liftPremise,
-    DerivationCheckMachineLanguageDef.inputIndexFaultTransition,
-    DerivationCheckMachineLanguageDef.run,
-    DerivationCheckMachineLanguageDef.instructionsCons,
-    DerivationCheckMachineLanguageDef.decisionFault,
-    DerivationCheckMachineLanguageDef.outcomeFault,
-    DerivationCheckMachineLanguageDef.halted,
-    DerivationCheckMachineLanguageDef.a,
-    DerivationCheckMachineLanguageDef.v,
-    DerivationCheckMachineLanguageDef.query,
-    query, v, run, recordsCons, decoded, DerivationWordMachineLanguageDef.a,
-    relationEnv, relationTuples, recordDecoded, nextIdDecoded, idDecoded,
-    indexAccepted, premiseStepWithEnv, relationQueryStep,
-    builtinRelationTuples, matchRelationArgs, matchRelationArgument,
-    matchPattern, matchArgs, mergeBindings, applyBindings, Bindings.lookup]
+  let prior := inputDecodedBindings record rest nodes nextIdPattern root serviceStatePattern
+    idPattern formulaPattern provenancePattern relevancePatternValue
+  have rejected : premiseStepWithEnv (relationEnv host) language prior
+      (query "DCMIndexAdvance" [v "nextId", v "id", DerivationCheckMachineLanguageDef.decisionFault (v "fault")]) = [] := by
+    refine unmatchedReply_step_eq_nil (names := ["nextId", "id"]) (values := [nextIdPattern, idPattern])
+      (reply := DerivationCheckMachineLanguageDef.a "dcm:decision-index" [advancedPattern]) ?_ ?_ ?_
+    · exact .cons rfl (.cons rfl (.nil))
+    · simp only [builtinRelationTuples, relationEnv, List.nil_append, List.cons_append]
+      rw [indexAdvance_tuple_for_request host _ _ _ expectedId actualId nextIdDecoded idDecoded, indexAccepted]
+      rfl
+    · simp [matchRelationArgument, matchPattern, DerivationCheckMachineLanguageDef.decisionFault,
+        DerivationCheckMachineLanguageDef.a, v]
+  refine applyRuleUsing_eq_of_plan (result := none)
+    (generic_record_left_match_exact (liftRewrite DerivationCheckMachineLanguageDef.inputIndexFaultTransition)
+      record rest nodes nextIdPattern root serviceStatePattern liftedInputAccept_left) ?_
+  simp [liftRewrite, DerivationCheckMachineLanguageDef.inputIndexFaultTransition, sourceInstruction?,
+    liftPremise, liftPattern, DerivationCheckMachineLanguageDef.run,
+    DerivationCheckMachineLanguageDef.instructionsCons, DerivationCheckMachineLanguageDef.v,
+    DerivationCheckMachineLanguageDef.a, DerivationCheckMachineLanguageDef.query,
+    DerivationCheckMachineLanguageDef.decisionFault, query, v, decoded,
+    DerivationWordMachineLanguageDef.a]
+  exact .advance (input_decode_premise_exact host record rest nodes nextIdPattern root serviceStatePattern
+        idPattern formulaPattern provenancePattern relevancePatternValue recordDecoded)
+      (.reject rejected)
 
 #print axioms input_index_fault_applyRule_empty
 
@@ -748,25 +988,46 @@ theorem input_index_fault_applyRule_exact
       [halted
         (DerivationCheckMachineLanguageDef.outcomeFault faultPatternValue)
         nodes] := by
-  simp [applyRuleUsing, premisesUsing, premiseStepUsing, engineBasePremises,
-    liftRewrite, sourceInstruction?, liftLeft, liftPattern, liftPremise,
-    DerivationCheckMachineLanguageDef.inputIndexFaultTransition,
-    DerivationCheckMachineLanguageDef.run,
-    DerivationCheckMachineLanguageDef.instructionsCons,
-    DerivationCheckMachineLanguageDef.decisionFault,
-    DerivationCheckMachineLanguageDef.outcomeFault,
-    DerivationCheckMachineLanguageDef.halted,
-    DerivationCheckMachineLanguageDef.a,
-    DerivationCheckMachineLanguageDef.v,
-    DerivationCheckMachineLanguageDef.query,
-    query, v, run, halted, recordsCons, decoded,
-    DerivationWordMachineLanguageDef.a, relationEnv, relationTuples,
-    recordDecoded, nextIdDecoded, idDecoded, indexFaulted,
-    premiseStepWithEnv, relationQueryStep, builtinRelationTuples,
-    matchRelationArgs, matchRelationArgument, matchPattern, matchArgs,
-    mergeBindings, applyRuleBindings_eq_applyBindings,
-    ruleDepthAligned, depthAligned, depthAlignedList, captureDepth,
-    captureDepthList, applyBindings, Bindings.lookup]
+  let prior := inputDecodedBindings record rest nodes nextIdPattern root serviceStatePattern
+    idPattern formulaPattern provenancePattern relevancePatternValue
+  have faultStep : premiseStepWithEnv (relationEnv host) language prior
+      (query "DCMIndexAdvance" [v "nextId", v "id",
+        DerivationCheckMachineLanguageDef.decisionFault (v "fault")]) =
+      [("fault", faultPatternValue) :: prior] := by
+    refine singleFieldReply_step_eq (names := ["nextId", "id"]) (values := [nextIdPattern, idPattern])
+      (constructor := "dcm:decision-fault") (outputName := "fault") ?_ ?_ ?_
+    · exact .cons rfl (.cons rfl (.nil))
+    · simp [prior, inputStartBindings, inputDecodedBindings, Bindings.lookup]
+    · simp only [builtinRelationTuples, relationEnv, List.nil_append, List.cons_append]
+      rw [indexAdvance_tuple_for_request host _ _ _ expectedId actualId nextIdDecoded idDecoded, indexFaulted]
+      rfl
+  let faultRule := liftRewrite DerivationCheckMachineLanguageDef.inputIndexFaultTransition
+  have leftShape : faultRule.left = _ := liftedInputAccept_left
+  have rightShape : faultRule.right =
+      halted (DerivationCheckMachineLanguageDef.outcomeFault (v "fault")) (v "nodes") := by
+    simp [faultRule, liftRewrite, DerivationCheckMachineLanguageDef.inputIndexFaultTransition, liftPattern, halted,
+      DerivationCheckMachineLanguageDef.halted, DerivationCheckMachineLanguageDef.outcomeFault,
+      DerivationCheckMachineLanguageDef.a, DerivationCheckMachineLanguageDef.v,
+      DerivationWordMachineLanguageDef.a, v]
+  have aligned : ruleDepthAligned faultRule = true := by
+    apply ruleDepthAligned_of_binderFree faultRule
+    · simp [leftShape, run, recordsCons, DerivationWordMachineLanguageDef.a, v, binderFree, binderFreeList]
+    · simp [rightShape, halted, DerivationCheckMachineLanguageDef.outcomeFault,
+        DerivationCheckMachineLanguageDef.a, DerivationWordMachineLanguageDef.a,
+        v, binderFree, binderFreeList]
+  refine applyInputFaultRow_eq host (final := ("fault", faultPatternValue) :: prior)
+    leftShape rightShape aligned ?_ ?_ ?_
+  · simp [liftRewrite, DerivationCheckMachineLanguageDef.inputIndexFaultTransition, sourceInstruction?, liftPremise,
+      liftPattern, DerivationCheckMachineLanguageDef.run,
+      DerivationCheckMachineLanguageDef.instructionsCons, DerivationCheckMachineLanguageDef.v,
+      DerivationCheckMachineLanguageDef.a, DerivationCheckMachineLanguageDef.query,
+      DerivationCheckMachineLanguageDef.decisionFault, query, v, decoded,
+      DerivationWordMachineLanguageDef.a]
+    exact .advance (input_decode_premise_exact host record rest nodes nextIdPattern root serviceStatePattern
+          idPattern formulaPattern provenancePattern relevancePatternValue recordDecoded)
+        (.advance faultStep (.done (("fault", faultPatternValue) :: prior)))
+  · simp [prior, inputStartBindings, inputDecodedBindings, Bindings.lookup]
+  · rfl
 
 #print axioms input_index_fault_applyRule_exact
 
@@ -812,8 +1073,8 @@ theorem input_index_fault_excludes_later_rule
         (inputDecodedBindings record rest nodes nextIdPattern root serviceStatePattern
           idPattern formulaPattern provenancePattern relevancePatternValue)
         nextIdPattern idPattern (v "advanced") faultPatternValue expectedId actualId
-        (by simp [inputDecodedBindings, inputStartBindings, Bindings.lookup])
-        (by simp [inputDecodedBindings, Bindings.lookup])
+        rfl
+        rfl
         nextIdDecoded idDecoded indexFaulted))
   simp only [inputIndexSuccessSourceRules, List.mem_cons, List.mem_nil_iff,
     or_false] at membership
@@ -870,23 +1131,33 @@ theorem input_relevance_fault_applyRule_empty
         DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition)
       (run (recordsCons record rest) nodes nextIdPattern root
         serviceStatePattern) = [] := by
-  simp [applyRuleUsing, premisesUsing, premiseStepUsing, engineBasePremises,
-    liftRewrite, sourceInstruction?, liftLeft, liftPattern, liftPremise,
-    DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition,
-    DerivationCheckMachineLanguageDef.run,
-    DerivationCheckMachineLanguageDef.instructionsCons,
-    DerivationCheckMachineLanguageDef.decisionFault,
-    DerivationCheckMachineLanguageDef.outcomeFault,
-    DerivationCheckMachineLanguageDef.halted,
-    DerivationCheckMachineLanguageDef.a,
-    DerivationCheckMachineLanguageDef.v,
-    DerivationCheckMachineLanguageDef.query,
-    query, v, run, recordsCons, decoded, DerivationWordMachineLanguageDef.a,
-    relationEnv, relationTuples, recordDecoded, nextIdDecoded, idDecoded,
-    relevanceDecoded, indexAccepted, relevanceAccepted, premiseStepWithEnv,
-    relationQueryStep, builtinRelationTuples, matchRelationArgs,
-    matchRelationArgument, matchPattern, matchArgs, mergeBindings,
-    applyBindings, Bindings.lookup]
+  let prior := inputIndexedBindings record rest nodes nextIdPattern root serviceStatePattern
+    idPattern formulaPattern provenancePattern relevancePatternValue advancedPattern
+  have rejected : premiseStepWithEnv (relationEnv host) language prior
+      (query "DCMRelevanceShapeDecision" [v "id", v "relevance", DerivationCheckMachineLanguageDef.decisionFault (v "fault")]) = [] := by
+    refine unmatchedReply_step_eq_nil (names := ["id", "relevance"]) (values := [idPattern, relevancePatternValue])
+      (reply := DerivationCheckMachineLanguageDef.a "dcm:decision-accept") ?_ ?_ ?_
+    · exact .cons rfl (.cons rfl (.nil))
+    · simp only [builtinRelationTuples, relationEnv, List.nil_append, List.cons_append]
+      rw [relevanceShape_tuple_for_request host _ _ _ actualId relevance idDecoded relevanceDecoded, relevanceAccepted]
+      rfl
+    · simp [matchRelationArgument, matchPattern, DerivationCheckMachineLanguageDef.decisionFault,
+        DerivationCheckMachineLanguageDef.a, v]
+  refine applyRuleUsing_eq_of_plan (result := none)
+    (generic_record_left_match_exact (liftRewrite DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition)
+      record rest nodes nextIdPattern root serviceStatePattern liftedInputAccept_left) ?_
+  simp [liftRewrite, DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition, sourceInstruction?,
+    liftPremise, liftPattern, DerivationCheckMachineLanguageDef.run,
+    DerivationCheckMachineLanguageDef.instructionsCons, DerivationCheckMachineLanguageDef.v,
+    DerivationCheckMachineLanguageDef.a, DerivationCheckMachineLanguageDef.query,
+    DerivationCheckMachineLanguageDef.decisionFault, query, v, decoded,
+    DerivationWordMachineLanguageDef.a]
+  exact .advance (input_decode_premise_exact host record rest nodes nextIdPattern root serviceStatePattern
+        idPattern formulaPattern provenancePattern relevancePatternValue recordDecoded)
+      (.advance (input_index_premise_exact host record rest nodes nextIdPattern root serviceStatePattern
+        idPattern formulaPattern provenancePattern relevancePatternValue advancedPattern
+        expectedId actualId nextIdDecoded idDecoded indexAccepted)
+      (.reject rejected))
 
 #print axioms input_relevance_fault_applyRule_empty
 
@@ -922,25 +1193,49 @@ theorem input_relevance_fault_applyRule_exact
       [halted
         (DerivationCheckMachineLanguageDef.outcomeFault faultPatternValue)
         nodes] := by
-  simp [applyRuleUsing, premisesUsing, premiseStepUsing, engineBasePremises,
-    liftRewrite, sourceInstruction?, liftLeft, liftPattern, liftPremise,
-    DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition,
-    DerivationCheckMachineLanguageDef.run,
-    DerivationCheckMachineLanguageDef.instructionsCons,
-    DerivationCheckMachineLanguageDef.decisionFault,
-    DerivationCheckMachineLanguageDef.outcomeFault,
-    DerivationCheckMachineLanguageDef.halted,
-    DerivationCheckMachineLanguageDef.a,
-    DerivationCheckMachineLanguageDef.v,
-    DerivationCheckMachineLanguageDef.query,
-    query, v, run, halted, recordsCons, decoded,
-    DerivationWordMachineLanguageDef.a, relationEnv, relationTuples,
-    recordDecoded, nextIdDecoded, idDecoded, relevanceDecoded,
-    indexAccepted, relevanceFaulted, premiseStepWithEnv, relationQueryStep,
-    builtinRelationTuples, matchRelationArgs, matchRelationArgument,
-    matchPattern, matchArgs, mergeBindings, applyRuleBindings_eq_applyBindings,
-    ruleDepthAligned, depthAligned, depthAlignedList, captureDepth,
-    captureDepthList, applyBindings, Bindings.lookup]
+  let prior := inputIndexedBindings record rest nodes nextIdPattern root serviceStatePattern
+    idPattern formulaPattern provenancePattern relevancePatternValue advancedPattern
+  have faultStep : premiseStepWithEnv (relationEnv host) language prior
+      (query "DCMRelevanceShapeDecision" [v "id", v "relevance",
+        DerivationCheckMachineLanguageDef.decisionFault (v "fault")]) =
+      [("fault", faultPatternValue) :: prior] := by
+    refine singleFieldReply_step_eq (names := ["id", "relevance"]) (values := [idPattern, relevancePatternValue])
+      (constructor := "dcm:decision-fault") (outputName := "fault") ?_ ?_ ?_
+    · exact .cons rfl (.cons rfl (.nil))
+    · simp [prior, inputStartBindings, inputDecodedBindings, inputIndexedBindings, Bindings.lookup]
+    · simp only [builtinRelationTuples, relationEnv, List.nil_append, List.cons_append]
+      rw [relevanceShape_tuple_for_request host _ _ _ actualId relevance idDecoded relevanceDecoded, relevanceFaulted]
+      rfl
+  let faultRule := liftRewrite DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition
+  have leftShape : faultRule.left = _ := liftedInputAccept_left
+  have rightShape : faultRule.right =
+      halted (DerivationCheckMachineLanguageDef.outcomeFault (v "fault")) (v "nodes") := by
+    simp [faultRule, liftRewrite, DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition, liftPattern, halted,
+      DerivationCheckMachineLanguageDef.halted, DerivationCheckMachineLanguageDef.outcomeFault,
+      DerivationCheckMachineLanguageDef.a, DerivationCheckMachineLanguageDef.v,
+      DerivationWordMachineLanguageDef.a, v]
+  have aligned : ruleDepthAligned faultRule = true := by
+    apply ruleDepthAligned_of_binderFree faultRule
+    · simp [leftShape, run, recordsCons, DerivationWordMachineLanguageDef.a, v, binderFree, binderFreeList]
+    · simp [rightShape, halted, DerivationCheckMachineLanguageDef.outcomeFault,
+        DerivationCheckMachineLanguageDef.a, DerivationWordMachineLanguageDef.a,
+        v, binderFree, binderFreeList]
+  refine applyInputFaultRow_eq host (final := ("fault", faultPatternValue) :: prior)
+    leftShape rightShape aligned ?_ ?_ ?_
+  · simp [liftRewrite, DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition, sourceInstruction?, liftPremise,
+      liftPattern, DerivationCheckMachineLanguageDef.run,
+      DerivationCheckMachineLanguageDef.instructionsCons, DerivationCheckMachineLanguageDef.v,
+      DerivationCheckMachineLanguageDef.a, DerivationCheckMachineLanguageDef.query,
+      DerivationCheckMachineLanguageDef.decisionFault, query, v, decoded,
+      DerivationWordMachineLanguageDef.a]
+    exact .advance (input_decode_premise_exact host record rest nodes nextIdPattern root serviceStatePattern
+          idPattern formulaPattern provenancePattern relevancePatternValue recordDecoded)
+        (.advance (input_index_premise_exact host record rest nodes nextIdPattern root serviceStatePattern
+          idPattern formulaPattern provenancePattern relevancePatternValue advancedPattern
+          expectedId actualId nextIdDecoded idDecoded indexAccepted)
+        (.advance faultStep (.done (("fault", faultPatternValue) :: prior))))
+  · simp [prior, inputStartBindings, inputDecodedBindings, inputIndexedBindings, Bindings.lookup]
+  · rfl
 
 #print axioms input_relevance_fault_applyRule_exact
 
@@ -991,8 +1286,8 @@ theorem input_relevance_fault_excludes_later_rule
           (inputIndexedBindings record rest nodes nextIdPattern root serviceStatePattern
             idPattern formulaPattern provenancePattern relevancePatternValue advancedPattern)
           idPattern relevancePatternValue faultPatternValue actualId relevance
-          (by simp [inputIndexedBindings, inputDecodedBindings, Bindings.lookup])
-          (by simp [inputIndexedBindings, inputDecodedBindings, Bindings.lookup])
+          rfl
+          rfl
           idDecoded relevanceDecoded relevanceFaulted)))
   simp only [inputRelevanceSuccessSourceRules, List.mem_cons, List.mem_nil_iff,
     or_false] at membership
@@ -1058,23 +1353,37 @@ theorem input_decision_fault_applyRule_empty
         DerivationCheckMachineLanguageDef.inputDecisionFaultTransition)
       (run (recordsCons record rest) nodes nextIdPattern root
         serviceStatePattern) = [] := by
-  simp [applyRuleUsing, premisesUsing, premiseStepUsing, engineBasePremises,
-    liftRewrite, sourceInstruction?, liftLeft, liftPattern, liftPremise,
-    DerivationCheckMachineLanguageDef.inputDecisionFaultTransition,
-    DerivationCheckMachineLanguageDef.run,
-    DerivationCheckMachineLanguageDef.instructionsCons,
-    DerivationCheckMachineLanguageDef.decisionFault,
-    DerivationCheckMachineLanguageDef.decisionState,
-    DerivationCheckMachineLanguageDef.a,
-    DerivationCheckMachineLanguageDef.v,
-    DerivationCheckMachineLanguageDef.query,
-    query, v, run, recordsCons, decoded, DerivationWordMachineLanguageDef.a,
-    relationEnv, relationTuples, recordDecoded, nextIdDecoded, idDecoded,
-    relevanceDecoded, serviceStateDecoded, provenanceDecoded, formulaDecoded,
-    indexAccepted, relevanceAccepted, inputAccepted, premiseStepWithEnv,
-    relationQueryStep, builtinRelationTuples, matchRelationArgs,
-    matchRelationArgument, matchPattern, matchArgs, mergeBindings,
-    applyBindings, Bindings.lookup]
+  let prior := inputIndexedBindings record rest nodes nextIdPattern root serviceStatePattern
+    idPattern formulaPattern provenancePattern relevancePatternValue advancedPattern
+  have rejected : premiseStepWithEnv (relationEnv host) language prior
+      (query "DCMInputDecision" [v "id", v "serviceState", v "provenance", v "formula", DerivationCheckMachineLanguageDef.decisionFault (v "fault")]) = [] := by
+    refine unmatchedReply_step_eq_nil (names := ["id", "serviceState", "provenance", "formula"]) (values := [idPattern, serviceStatePattern, provenancePattern, formulaPattern])
+      (reply := DerivationCheckMachineLanguageDef.decisionState nextServiceStatePattern) ?_ ?_ ?_
+    · exact .cons rfl (.cons rfl (.cons rfl (.cons rfl (.nil))))
+    · simp only [builtinRelationTuples, relationEnv, List.nil_append, List.cons_append]
+      rw [inputDecision_tuple_for_request host actualId _ _ _ _ _ serviceState provenance formula
+        idDecoded serviceStateDecoded provenanceDecoded formulaDecoded, inputAccepted]
+      rfl
+    · simp [matchRelationArgument, matchPattern, DerivationCheckMachineLanguageDef.decisionFault,
+        DerivationCheckMachineLanguageDef.a, v, DerivationCheckMachineLanguageDef.decisionState]
+  refine applyRuleUsing_eq_of_plan (result := none)
+    (generic_record_left_match_exact (liftRewrite DerivationCheckMachineLanguageDef.inputDecisionFaultTransition)
+      record rest nodes nextIdPattern root serviceStatePattern liftedInputAccept_left) ?_
+  simp [liftRewrite, DerivationCheckMachineLanguageDef.inputDecisionFaultTransition, sourceInstruction?,
+    liftPremise, liftPattern, DerivationCheckMachineLanguageDef.run,
+    DerivationCheckMachineLanguageDef.instructionsCons, DerivationCheckMachineLanguageDef.v,
+    DerivationCheckMachineLanguageDef.a, DerivationCheckMachineLanguageDef.query,
+    DerivationCheckMachineLanguageDef.decisionFault, query, v, decoded,
+    DerivationWordMachineLanguageDef.a]
+  exact .advance (input_decode_premise_exact host record rest nodes nextIdPattern root serviceStatePattern
+        idPattern formulaPattern provenancePattern relevancePatternValue recordDecoded)
+      (.advance (input_index_premise_exact host record rest nodes nextIdPattern root serviceStatePattern
+        idPattern formulaPattern provenancePattern relevancePatternValue advancedPattern
+        expectedId actualId nextIdDecoded idDecoded indexAccepted)
+      (.advance (inputRelevanceAccept_step_eq host prior idPattern relevancePatternValue actualId relevance
+        rfl rfl
+        idDecoded relevanceDecoded relevanceAccepted)
+      (.reject rejected)))
 
 #print axioms input_decision_fault_applyRule_empty
 
@@ -1120,26 +1429,54 @@ theorem input_decision_fault_applyRule_exact
       [halted
         (DerivationCheckMachineLanguageDef.outcomeFault faultPatternValue)
         nodes] := by
-  simp [applyRuleUsing, premisesUsing, premiseStepUsing, engineBasePremises,
-    liftRewrite, sourceInstruction?, liftLeft, liftPattern, liftPremise,
-    DerivationCheckMachineLanguageDef.inputDecisionFaultTransition,
-    DerivationCheckMachineLanguageDef.run,
-    DerivationCheckMachineLanguageDef.instructionsCons,
-    DerivationCheckMachineLanguageDef.decisionFault,
-    DerivationCheckMachineLanguageDef.outcomeFault,
-    DerivationCheckMachineLanguageDef.halted,
-    DerivationCheckMachineLanguageDef.a,
-    DerivationCheckMachineLanguageDef.v,
-    DerivationCheckMachineLanguageDef.query,
-    query, v, run, halted, recordsCons, decoded,
-    DerivationWordMachineLanguageDef.a, relationEnv, relationTuples,
-    recordDecoded, nextIdDecoded, idDecoded, relevanceDecoded,
-    serviceStateDecoded, provenanceDecoded, formulaDecoded, indexAccepted,
-    relevanceAccepted, inputFaulted, premiseStepWithEnv, relationQueryStep,
-    builtinRelationTuples, matchRelationArgs, matchRelationArgument,
-    matchPattern, matchArgs, mergeBindings, applyRuleBindings_eq_applyBindings,
-    ruleDepthAligned, depthAligned, depthAlignedList, captureDepth,
-    captureDepthList, applyBindings, Bindings.lookup]
+  let prior := inputIndexedBindings record rest nodes nextIdPattern root serviceStatePattern
+    idPattern formulaPattern provenancePattern relevancePatternValue advancedPattern
+  have faultStep : premiseStepWithEnv (relationEnv host) language prior
+      (query "DCMInputDecision" [v "id", v "serviceState", v "provenance", v "formula",
+        DerivationCheckMachineLanguageDef.decisionFault (v "fault")]) =
+      [("fault", faultPatternValue) :: prior] := by
+    refine singleFieldReply_step_eq (names := ["id", "serviceState", "provenance", "formula"]) (values := [idPattern, serviceStatePattern, provenancePattern, formulaPattern])
+      (constructor := "dcm:decision-fault") (outputName := "fault") ?_ ?_ ?_
+    · exact .cons rfl (.cons rfl (.cons rfl (.cons rfl (.nil))))
+    · simp [prior, inputStartBindings, inputDecodedBindings, inputIndexedBindings, Bindings.lookup]
+    · simp only [builtinRelationTuples, relationEnv, List.nil_append, List.cons_append]
+      rw [inputDecision_tuple_for_request host actualId _ _ _ _ _ serviceState provenance formula
+        idDecoded serviceStateDecoded provenanceDecoded formulaDecoded, inputFaulted]
+      rfl
+  let faultRule := liftRewrite DerivationCheckMachineLanguageDef.inputDecisionFaultTransition
+  have leftShape : faultRule.left = _ := liftedInputAccept_left
+  have rightShape : faultRule.right =
+      halted (DerivationCheckMachineLanguageDef.outcomeFault (v "fault")) (v "nodes") := by
+    simp [faultRule, liftRewrite, DerivationCheckMachineLanguageDef.inputDecisionFaultTransition, liftPattern, halted,
+      DerivationCheckMachineLanguageDef.halted, DerivationCheckMachineLanguageDef.outcomeFault,
+      DerivationCheckMachineLanguageDef.a, DerivationCheckMachineLanguageDef.v,
+      DerivationWordMachineLanguageDef.a, v]
+  have aligned : ruleDepthAligned faultRule = true := by
+    apply ruleDepthAligned_of_binderFree faultRule
+    · simp [leftShape, run, recordsCons, DerivationWordMachineLanguageDef.a, v, binderFree, binderFreeList]
+    · simp [rightShape, halted, DerivationCheckMachineLanguageDef.outcomeFault,
+        DerivationCheckMachineLanguageDef.a, DerivationWordMachineLanguageDef.a,
+        v, binderFree, binderFreeList]
+  refine applyInputFaultRow_eq host (final := ("fault", faultPatternValue) :: prior)
+    leftShape rightShape aligned ?_ ?_ ?_
+  · simp [liftRewrite, DerivationCheckMachineLanguageDef.inputDecisionFaultTransition, sourceInstruction?, liftPremise,
+      liftPattern, DerivationCheckMachineLanguageDef.run,
+      DerivationCheckMachineLanguageDef.instructionsCons, DerivationCheckMachineLanguageDef.v,
+      DerivationCheckMachineLanguageDef.a, DerivationCheckMachineLanguageDef.query,
+      DerivationCheckMachineLanguageDef.decisionFault, query, v, decoded,
+      DerivationWordMachineLanguageDef.a]
+    exact .advance (input_decode_premise_exact host record rest nodes nextIdPattern root serviceStatePattern
+          idPattern formulaPattern provenancePattern relevancePatternValue recordDecoded)
+        (.advance (input_index_premise_exact host record rest nodes nextIdPattern root serviceStatePattern
+          idPattern formulaPattern provenancePattern relevancePatternValue advancedPattern
+          expectedId actualId nextIdDecoded idDecoded indexAccepted)
+        (.advance (inputRelevanceAccept_step_eq host prior idPattern relevancePatternValue actualId relevance
+          rfl
+          rfl
+          idDecoded relevanceDecoded relevanceAccepted)
+        (.advance faultStep (.done (("fault", faultPatternValue) :: prior)))))
+  · simp [prior, inputStartBindings, inputDecodedBindings, inputIndexedBindings, Bindings.lookup]
+  · rfl
 
 #print axioms input_decision_fault_applyRule_exact
 
@@ -1181,23 +1518,32 @@ theorem input_decision_fault_excludes_accept
       (liftRewrite DerivationCheckMachineLanguageDef.inputAcceptTransition)
       (run (recordsCons record rest) nodes nextIdPattern root
         serviceStatePattern) = [] := by
-  simp [applyRuleUsing, premisesUsing, premiseStepUsing, engineBasePremises,
-    liftRewrite, sourceInstruction?, liftLeft, liftPattern, liftPremise,
-    DerivationCheckMachineLanguageDef.inputAcceptTransition,
-    DerivationCheckMachineLanguageDef.run,
-    DerivationCheckMachineLanguageDef.instructionsCons,
-    DerivationCheckMachineLanguageDef.decisionFault,
-    DerivationCheckMachineLanguageDef.decisionState,
-    DerivationCheckMachineLanguageDef.a,
-    DerivationCheckMachineLanguageDef.v,
-    DerivationCheckMachineLanguageDef.query,
-    query, v, run, recordsCons, decoded,
-    DerivationWordMachineLanguageDef.a, relationEnv, relationTuples,
-    recordDecoded, nextIdDecoded, idDecoded, relevanceDecoded,
-    serviceStateDecoded, provenanceDecoded, formulaDecoded, indexAccepted,
-    relevanceAccepted, inputFaulted, premiseStepWithEnv, relationQueryStep,
-    builtinRelationTuples, matchRelationArgs, matchRelationArgument,
-    matchPattern, matchArgs, mergeBindings, applyBindings, Bindings.lookup]
+  let prior := inputIndexedBindings record rest nodes nextIdPattern root serviceStatePattern
+    idPattern formulaPattern provenancePattern relevancePatternValue advancedPattern
+  have rejected : premiseStepWithEnv (relationEnv host) language prior
+      (query "DCMInputDecision" [v "id", v "serviceState", v "provenance", v "formula", DerivationCheckMachineLanguageDef.decisionState (v "nextServiceState")]) = [] := by
+    refine unmatchedReply_step_eq_nil (names := ["id", "serviceState", "provenance", "formula"]) (values := [idPattern, serviceStatePattern, provenancePattern, formulaPattern])
+      (reply := DerivationCheckMachineLanguageDef.decisionFault faultPatternValue) ?_ ?_ ?_
+    · exact .cons rfl (.cons rfl (.cons rfl (.cons rfl (.nil))))
+    · simp only [builtinRelationTuples, relationEnv, List.nil_append, List.cons_append]
+      rw [inputDecision_tuple_for_request host actualId _ _ _ _ _ serviceState provenance formula
+        idDecoded serviceStateDecoded provenanceDecoded formulaDecoded, inputFaulted]
+      rfl
+    · simp [matchRelationArgument, matchPattern, DerivationCheckMachineLanguageDef.decisionFault,
+        DerivationCheckMachineLanguageDef.a, v, DerivationCheckMachineLanguageDef.decisionState]
+  refine applyRuleUsing_eq_of_plan (result := none)
+    (generic_record_left_match_exact (liftRewrite DerivationCheckMachineLanguageDef.inputAcceptTransition)
+      record rest nodes nextIdPattern root serviceStatePattern liftedInputAccept_left) ?_
+  rw [liftedInputAccept_premises]
+  exact .advance (input_decode_premise_exact host record rest nodes nextIdPattern root serviceStatePattern
+        idPattern formulaPattern provenancePattern relevancePatternValue recordDecoded)
+      (.advance (input_index_premise_exact host record rest nodes nextIdPattern root serviceStatePattern
+        idPattern formulaPattern provenancePattern relevancePatternValue advancedPattern
+        expectedId actualId nextIdDecoded idDecoded indexAccepted)
+      (.advance (inputRelevanceAccept_step_eq host prior idPattern relevancePatternValue actualId relevance
+        rfl rfl
+        idDecoded relevanceDecoded relevanceAccepted)
+      (.reject rejected)))
 
 #print axioms input_decision_fault_excludes_accept
 
@@ -1500,6 +1846,86 @@ theorem finish_shape_rules_on_input_record_empty
 
 #print axioms finish_shape_rules_on_input_record_empty
 
+private def beforeInputRows : List RewriteRule := [
+  malformedRecordTransition, liftRewrite DerivationCheckMachineLanguageDef.missingFinishTransition]
+
+private def inputRows : List RewriteRule := [
+  liftRewrite DerivationCheckMachineLanguageDef.inputIndexFaultTransition,
+  liftRewrite DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition,
+  liftRewrite DerivationCheckMachineLanguageDef.inputDecisionFaultTransition,
+  liftRewrite DerivationCheckMachineLanguageDef.inputAcceptTransition]
+
+private def afterInputRows : List RewriteRule :=
+  (DerivationCheckMachineLanguageDef.transitions.drop 5).pmap
+    (fun row admitted => liftRewrite row admitted)
+    (fun row member => source_transition_has_no_binding_metadata row (List.mem_of_mem_drop member))
+
+private theorem inputRowBlocks :
+    language.rewrites = beforeInputRows ++ inputRows ++ afterInputRows := rfl
+
+private theorem selectedInputRows {α : Type} (step : RewriteRule → List α)
+    (beforeEmpty : beforeInputRows.flatMap step = [])
+    (afterEmpty : afterInputRows.flatMap step = []) :
+    language.rewrites.flatMap step = inputRows.flatMap step := by
+  simp only [inputRowBlocks, List.flatMap_append, beforeEmpty, afterEmpty,
+    List.nil_append, List.append_nil]
+
+private theorem inputRows_flatMap {α : Type} (step : RewriteRule → List α) :
+    inputRows.flatMap step =
+      step (liftRewrite DerivationCheckMachineLanguageDef.inputIndexFaultTransition) ++
+      step (liftRewrite DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition) ++
+      step (liftRewrite DerivationCheckMachineLanguageDef.inputDecisionFaultTransition) ++
+      step (liftRewrite DerivationCheckMachineLanguageDef.inputAcceptTransition) := by
+  simp only [inputRows, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.append_assoc]
+
+private theorem sourceRows_after_input :
+    DerivationCheckMachineLanguageDef.transitions.drop 5 =
+      genericNonInputSourceRules ++
+        ([DerivationCheckMachineLanguageDef.duplicateRootTransition] ++
+          ([DerivationCheckMachineLanguageDef.rootFaultTransition,
+            DerivationCheckMachineLanguageDef.rootAcceptTransition] ++
+            ([DerivationCheckMachineLanguageDef.finishTrailingTransition,
+              DerivationCheckMachineLanguageDef.finishMissingRootTransition] ++
+              [DerivationCheckMachineLanguageDef.finishRelevanceFaultTransition,
+                DerivationCheckMachineLanguageDef.finishRootFaultTransition,
+                DerivationCheckMachineLanguageDef.finishVerifiedTransition]))) := rfl
+
+/-- The tail of the authored table contributes no answers for a decoded input at an empty root. -/
+private theorem afterInputRows_empty
+    (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
+    (record : DerivationCheckMachineBinary.WordRecord)
+    (remaining : DerivationCheckMachineBinary.WordProgram)
+    (nodes nextId serviceState id formula provenance relevance : Pattern)
+    (decodedInput : decodeDecision host (wordsPattern record) =
+      decoded (DerivationCheckMachineLanguageDef.a "dcm:input" [id, formula, provenance, relevance])) :
+    afterInputRows.flatMap (fun rule =>
+      applyRuleUsing (engineBasePremises (relationEnv host)) language (fun _ => []) rule
+        (run (recordsCons (wordsPattern record) (recordsPattern remaining)) nodes nextId
+          DerivationCheckMachineLanguageDef.rootNone serviceState)) = [] := by
+  apply List.flatMap_eq_nil_iff.mpr
+  intro row present
+  obtain ⟨original, member, rfl⟩ := List.mem_pmap.mp present
+  let admitted := source_transition_has_no_binding_metadata original (List.mem_of_mem_drop member)
+  have partitioned := member
+  rw [sourceRows_after_input] at partitioned
+  rcases List.mem_append.mp partitioned with generic | later
+  · exact generic_non_input_lifted_rule_empty host original (wordsPattern record)
+      (recordsPattern remaining) nodes nextId DerivationCheckMachineLanguageDef.rootNone
+      serviceState id formula provenance relevance generic decodedInput admitted
+  rcases List.mem_append.mp later with duplicate | later
+  · rcases List.mem_singleton.mp duplicate with rfl
+    exact duplicate_root_on_root_none_applyRule_empty host (wordsPattern record)
+      (recordsPattern remaining) nodes nextId serviceState
+  rcases List.mem_append.mp later with root | finish
+  · exact root_rules_on_input_record_empty host original (wordsPattern record)
+      (recordsPattern remaining) nodes nextId serviceState id formula provenance relevance
+      root decodedInput admitted
+  rcases List.mem_append.mp finish with shape | linked
+  · exact finish_shape_rules_on_input_record_empty host original record remaining
+      nodes nextId serviceState id formula provenance relevance shape decodedInput admitted
+  · exact finish_root_some_rules_on_root_none_empty host original (wordsPattern record)
+      (recordsPattern remaining) nodes nextId serviceState linked admitted
+
 /-- A decoded input record restricts the full authored transition table to the
 four input rows.  This is the reusable no-invention partition: semantic input
 cases need only decide which one of those four rows succeeds. -/
@@ -1539,103 +1965,19 @@ theorem input_record_rewriteAt_partition
           (liftRewrite DerivationCheckMachineLanguageDef.inputAcceptTransition)
           source := by
   dsimp only
-  change language.rewrites.flatMap (fun rule =>
-      applyRuleUsing (engineBasePremises (relationEnv host)) language
-        (fun _ => []) rule
-        (run (recordsCons (wordsPattern record)
-          (recordsPattern remainingRecords)) nodes nextIdPattern
-          DerivationCheckMachineLanguageDef.rootNone
-          serviceStatePattern)) = _
-  rw [show language.rewrites = transitions by rfl]
-  simp only [transitions, liftedTransitions_eq_admitted_map,
-    DerivationCheckMachineLanguageDef.transitions,
-    List.map_attach_eq_pmap, List.pmap, List.flatMap_cons, List.flatMap_nil]
-  rw [malformed_record_applyRule_empty host (wordsPattern record)
-    (recordsPattern remainingRecords) nodes nextIdPattern
-    DerivationCheckMachineLanguageDef.rootNone serviceStatePattern
-    (DerivationCheckMachineLanguageDef.a "dcm:input"
-      [idPattern, formulaPattern, provenancePattern, relevancePatternValue])
-    recordDecoded]
-  rw [missing_finish_applyRule_empty host (wordsPattern record)
-    (recordsPattern remainingRecords) nodes nextIdPattern
-    DerivationCheckMachineLanguageDef.rootNone serviceStatePattern]
-  rw [generic_non_input_lifted_rule_empty host
-    DerivationCheckMachineLanguageDef.inferIndexFaultTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    DerivationCheckMachineLanguageDef.rootNone serviceStatePattern idPattern
-    formulaPattern provenancePattern relevancePatternValue
-    (by simp [genericNonInputSourceRules]) recordDecoded]
-  rw [generic_non_input_lifted_rule_empty host
-    DerivationCheckMachineLanguageDef.inferRelevanceFaultTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    DerivationCheckMachineLanguageDef.rootNone serviceStatePattern idPattern
-    formulaPattern provenancePattern relevancePatternValue
-    (by simp [genericNonInputSourceRules]) recordDecoded]
-  rw [generic_non_input_lifted_rule_empty host
-    DerivationCheckMachineLanguageDef.inferParentFaultTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    DerivationCheckMachineLanguageDef.rootNone serviceStatePattern idPattern
-    formulaPattern provenancePattern relevancePatternValue
-    (by simp [genericNonInputSourceRules]) recordDecoded]
-  rw [generic_non_input_lifted_rule_empty host
-    DerivationCheckMachineLanguageDef.inferRuleFaultTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    DerivationCheckMachineLanguageDef.rootNone serviceStatePattern idPattern
-    formulaPattern provenancePattern relevancePatternValue
-    (by simp [genericNonInputSourceRules]) recordDecoded]
-  rw [generic_non_input_lifted_rule_empty host
-    DerivationCheckMachineLanguageDef.inferAcceptTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    DerivationCheckMachineLanguageDef.rootNone serviceStatePattern idPattern
-    formulaPattern provenancePattern relevancePatternValue
-    (by simp [genericNonInputSourceRules]) recordDecoded]
-  rw [generic_non_input_lifted_rule_empty host
-    DerivationCheckMachineLanguageDef.dropFaultTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    DerivationCheckMachineLanguageDef.rootNone serviceStatePattern idPattern
-    formulaPattern provenancePattern relevancePatternValue
-    (by simp [genericNonInputSourceRules]) recordDecoded]
-  rw [generic_non_input_lifted_rule_empty host
-    DerivationCheckMachineLanguageDef.dropAcceptTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    DerivationCheckMachineLanguageDef.rootNone serviceStatePattern idPattern
-    formulaPattern provenancePattern relevancePatternValue
-    (by simp [genericNonInputSourceRules]) recordDecoded]
-  rw [duplicate_root_on_root_none_applyRule_empty host (wordsPattern record)
-    (recordsPattern remainingRecords) nodes nextIdPattern serviceStatePattern]
-  rw [root_rules_on_input_record_empty host
-    DerivationCheckMachineLanguageDef.rootFaultTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    serviceStatePattern idPattern formulaPattern provenancePattern
-    relevancePatternValue (by simp) recordDecoded]
-  rw [root_rules_on_input_record_empty host
-    DerivationCheckMachineLanguageDef.rootAcceptTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    serviceStatePattern idPattern formulaPattern provenancePattern
-    relevancePatternValue (by simp) recordDecoded]
-  rw [finish_shape_rules_on_input_record_empty host
-    DerivationCheckMachineLanguageDef.finishTrailingTransition record
-    remainingRecords nodes nextIdPattern serviceStatePattern idPattern
-    formulaPattern provenancePattern relevancePatternValue (by simp)
-    recordDecoded]
-  rw [finish_shape_rules_on_input_record_empty host
-    DerivationCheckMachineLanguageDef.finishMissingRootTransition record
-    remainingRecords nodes nextIdPattern serviceStatePattern idPattern
-    formulaPattern provenancePattern relevancePatternValue (by simp)
-    recordDecoded]
-  rw [finish_root_some_rules_on_root_none_empty host
-    DerivationCheckMachineLanguageDef.finishRelevanceFaultTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    serviceStatePattern (by simp)]
-  rw [finish_root_some_rules_on_root_none_empty host
-    DerivationCheckMachineLanguageDef.finishRootFaultTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    serviceStatePattern (by simp)]
-  rw [finish_root_some_rules_on_root_none_empty host
-    DerivationCheckMachineLanguageDef.finishVerifiedTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    serviceStatePattern (by simp)]
-  simp
+  let current := run (recordsCons (wordsPattern record) (recordsPattern remainingRecords))
+    nodes nextIdPattern DerivationCheckMachineLanguageDef.rootNone serviceStatePattern
+  let step (rule : RewriteRule) := applyRuleUsing (engineBasePremises (relationEnv host))
+    language (fun _ => []) rule current
+  change language.rewrites.flatMap step = _
+  have beforeEmpty : beforeInputRows.flatMap step = [] := by
+    simp only [beforeInputRows, step, current, List.flatMap_cons, List.flatMap_nil,
+      malformed_record_applyRule_empty host _ _ _ _ _ _ _ recordDecoded,
+      missing_finish_applyRule_empty, List.nil_append]
+  have afterEmpty : afterInputRows.flatMap step = [] :=
+    afterInputRows_empty host record remainingRecords nodes nextIdPattern serviceStatePattern
+      idPattern formulaPattern provenancePattern relevancePatternValue recordDecoded
+  exact (selectedInputRows step beforeEmpty afterEmpty).trans (inputRows_flatMap step)
 
 #print axioms input_record_rewriteAt_partition
 
@@ -1754,31 +2096,8 @@ theorem input_index_fault_semantic_square
       EncodesConfig host remainingRecords (.halted (.fault failure))
         target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host
-          (.input actualId formula provenance relevance) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern actualId, formulaPattern, provenancePattern,
-           relevancePattern relevance]) := by
-    simp [instructionPattern?, formulaEncoded, provenanceEncoded,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern actualId, formulaPattern, provenancePattern,
-           relevancePattern relevance]) := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern actualId, formulaPattern, provenancePattern,
-           relevancePattern relevance]]
-    exact decodeDecision_wordsPattern_exact host record
-      (.input actualId formula provenance relevance)
-      (DerivationCheckMachineLanguageDef.a "dcm:input"
-        [indexPattern actualId, formulaPattern, provenancePattern,
-         relevancePattern relevance])
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_input_words_exact host record actualId formula provenance relevance
+    formulaPattern provenancePattern formulaEncoded provenanceEncoded recordInstructionDecoded
   have expectedIdDiffers : expectedId ≠ actualId := Ne.symm idsDiffer
   have indexFaulted :
       indexDecision expectedId actualId =
@@ -1789,12 +2108,10 @@ theorem input_index_fault_semantic_square
       DerivationCheckMachineLanguageDef.a,
       DerivationWordMachineRelationEnv.a]
   constructor
-  · constructor
-    · simp [DerivationCheckMachineBinary.decodeProgramUsing?,
-        recordInstructionDecoded, remainingDecoded]
-    · simp [runningPattern?, nodesEncoded, serviceStateEncoded, rootPattern?,
-        recordsPattern, recordsCons, DerivationWordMachineLanguageDef.a,
-        DerivationWordMachineRelationEnv.a]
+  · exact record_source_encodes_running host none DerivationCheckMachineLanguageDef.rootNone record
+      remainingRecords (.input actualId formula provenance relevance) remainingInstructions
+      oldNodes expectedId serviceState serviceStatePattern nodesPatternValue recordInstructionDecoded
+      remainingDecoded rfl serviceStateEncoded nodesEncoded
   constructor
   · simp [step?, advance, replaceInstructions, haltFault, idsDiffer]
   constructor
@@ -1932,30 +2249,8 @@ theorem input_relevance_fault_semantic_square
       EncodesConfig host remainingRecords (.halted (.fault failure))
         target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host (.input id formula provenance relevance) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern id, formulaPattern, provenancePattern,
-           relevancePattern relevance]) := by
-    simp [instructionPattern?, formulaEncoded, provenanceEncoded,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern id, formulaPattern, provenancePattern,
-           relevancePattern relevance]) := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern id, formulaPattern, provenancePattern,
-           relevancePattern relevance]]
-    exact decodeDecision_wordsPattern_exact host record
-      (.input id formula provenance relevance)
-      (DerivationCheckMachineLanguageDef.a "dcm:input"
-        [indexPattern id, formulaPattern, provenancePattern,
-         relevancePattern relevance])
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_input_words_exact host record id formula provenance relevance
+    formulaPattern provenancePattern formulaEncoded provenanceEncoded recordInstructionDecoded
   have indexAccepted :
       indexDecision id id =
         DerivationCheckMachineLanguageDef.a "dcm:decision-index"
@@ -1971,12 +2266,10 @@ theorem input_relevance_fault_semantic_square
       DerivationCheckMachineLanguageDef.a,
       DerivationWordMachineRelationEnv.a]
   constructor
-  · constructor
-    · simp [DerivationCheckMachineBinary.decodeProgramUsing?,
-        recordInstructionDecoded, remainingDecoded]
-    · simp [runningPattern?, nodesEncoded, serviceStateEncoded, rootPattern?,
-        recordsPattern, recordsCons, DerivationWordMachineLanguageDef.a,
-        DerivationWordMachineRelationEnv.a]
+  · exact record_source_encodes_running host none DerivationCheckMachineLanguageDef.rootNone record
+      remainingRecords (.input id formula provenance relevance) remainingInstructions
+      oldNodes id serviceState serviceStatePattern nodesPatternValue recordInstructionDecoded
+      remainingDecoded rfl serviceStateEncoded nodesEncoded
   constructor
   · simp [step?, advance, replaceInstructions, haltFault,
       relevanceMalformed]
@@ -2128,30 +2421,8 @@ theorem input_decision_fault_semantic_square
       EncodesConfig host remainingRecords (.halted (.fault failure))
         target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host (.input id formula provenance relevance) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern id, formulaPattern, provenancePattern,
-           relevancePattern relevance]) := by
-    simp [instructionPattern?, formulaEncoded, provenanceEncoded,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern id, formulaPattern, provenancePattern,
-           relevancePattern relevance]) := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern id, formulaPattern, provenancePattern,
-           relevancePattern relevance]]
-    exact decodeDecision_wordsPattern_exact host record
-      (.input id formula provenance relevance)
-      (DerivationCheckMachineLanguageDef.a "dcm:input"
-        [indexPattern id, formulaPattern, provenancePattern,
-         relevancePattern relevance])
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_input_words_exact host record id formula provenance relevance
+    formulaPattern provenancePattern formulaEncoded provenanceEncoded recordInstructionDecoded
   have serviceStateDecoded :=
     decodeServiceState_encodeServiceState host serviceState
       serviceStatePattern serviceStateEncoded
@@ -2181,12 +2452,10 @@ theorem input_decision_fault_semantic_square
       DerivationCheckMachineLanguageDef.a,
       DerivationWordMachineRelationEnv.a]
   constructor
-  · constructor
-    · simp [DerivationCheckMachineBinary.decodeProgramUsing?,
-        recordInstructionDecoded, remainingDecoded]
-    · simp [runningPattern?, nodesEncoded, serviceStateEncoded, rootPattern?,
-        recordsPattern, recordsCons, DerivationWordMachineLanguageDef.a,
-        DerivationWordMachineRelationEnv.a]
+  · exact record_source_encodes_running host none DerivationCheckMachineLanguageDef.rootNone record
+      remainingRecords (.input id formula provenance relevance) remainingInstructions
+      oldNodes id serviceState serviceStatePattern nodesPatternValue recordInstructionDecoded
+      remainingDecoded rfl serviceStateEncoded nodesEncoded
   constructor
   · simp [step?, advance, replaceInstructions, haltFault,
       relevanceWellFormed, serviceRejected]
@@ -2463,30 +2732,8 @@ theorem input_accept_semantic_square
         [target] ∧
       EncodesConfig host remainingRecords (.running after) target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host (.input id formula provenance relevance) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern id, formulaPattern, provenancePattern,
-           relevancePattern relevance]) := by
-    simp [instructionPattern?, formulaEncoded, provenanceEncoded,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern id, formulaPattern, provenancePattern,
-           relevancePattern relevance]) := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:input"
-          [indexPattern id, formulaPattern, provenancePattern,
-           relevancePattern relevance]]
-    exact decodeDecision_wordsPattern_exact host record
-      (.input id formula provenance relevance)
-      (DerivationCheckMachineLanguageDef.a "dcm:input"
-        [indexPattern id, formulaPattern, provenancePattern,
-         relevancePattern relevance])
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_input_words_exact host record id formula provenance relevance
+    formulaPattern provenancePattern formulaEncoded provenanceEncoded recordInstructionDecoded
   have serviceStateDecoded :=
     decodeServiceState_encodeServiceState host serviceState
       serviceStatePattern serviceStateEncoded
@@ -2516,12 +2763,10 @@ theorem input_accept_semantic_square
       DerivationCheckMachineLanguageDef.a,
       DerivationWordMachineRelationEnv.a]
   constructor
-  · constructor
-    · simp [DerivationCheckMachineBinary.decodeProgramUsing?,
-        recordInstructionDecoded, remainingDecoded]
-    · simp [runningPattern?, nodesEncoded, serviceStateEncoded, rootPattern?,
-        recordsPattern, recordsCons, DerivationWordMachineLanguageDef.a,
-        DerivationWordMachineRelationEnv.a]
+  · exact record_source_encodes_running host none DerivationCheckMachineLanguageDef.rootNone record
+      remainingRecords (.input id formula provenance relevance) remainingInstructions
+      oldNodes id serviceState serviceStatePattern nodesPatternValue recordInstructionDecoded
+      remainingDecoded rfl serviceStateEncoded nodesEncoded
   constructor
   · simp [step?, advance, replaceInstructions, relevanceWellFormed,
       serviceAccepted]

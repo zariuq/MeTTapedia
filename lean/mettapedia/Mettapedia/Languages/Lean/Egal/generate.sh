@@ -19,7 +19,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 project=$(cd "$here/../../../.." && pwd)
-cetta=${CETTA:-cetta}
+cetta=$(command -v "${CETTA:-cetta}") || { echo "no CeTTa: ${CETTA:-cetta}" >&2; exit 1; }
 families=(Nat Bool List Option Sum Prod Mettapedia.Languages.Lean.Declarations.Controls.Vec Eq Or And Iff
           Exists Nat.le Fin Add Zero False Decidable LT LE Max Ordering
           Mul One NPow Semigroup Monoid NSMul AddSemigroup AddMonoid AddCommMonoid

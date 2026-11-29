@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
 import Mettapedia.GSLT.LanguageDef.StructuralInclusion
 import Mettapedia.GSLT.LanguageDef.TptpFofClausificationBatchLanguageDef
 import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
@@ -38,26 +39,14 @@ def a (label : String) (arguments : List Pattern := []) : Pattern :=
 
 def v (name : String) : Pattern := .fvar name
 
-def request (occurrence polarity skolem cnf : Pattern) : Pattern :=
-  a "tptp-fof-batch-gen:request" [occurrence, polarity, skolem, cnf]
-
-def indexEntries (occurrence localIndex clauses : Pattern) : Pattern :=
-  a "tptp-fof-batch-gen:index-entries"
-    [occurrence, localIndex, clauses]
+declare_base_sort_operators addedTerms (a, ctor) [
+  request "tptp-fof-batch-gen:request" "TptpFofBatchGen:Request"
+    [(occurrence : "TptpFofBatch:Occurrence"), (polarity : "TptpFofBatch:Polarity"), (skolem : "TptpFofSkolem:Output"), (cnf : "TptpFofCnf:Output")],
+  indexEntries "tptp-fof-batch-gen:index-entries" "TptpFofBatch:ClauseEntries"
+    [(occurrence : "TptpFofBatch:Occurrence"), (localIndex as "local-index" : "TptpResolvedFof:Index"), (clauses : "TptpFofCnf:Clauses")]
+]
 
 def addedTypes : List TypeDecl := ["TptpFofBatchGen:Request"]
-
-def addedTerms : List GrammarRule := [
-  ctor "tptp-fof-batch-gen:request" "TptpFofBatchGen:Request"
-    [("occurrence", "TptpFofBatch:Occurrence"),
-     ("polarity", "TptpFofBatch:Polarity"),
-     ("skolem", "TptpFofSkolem:Output"),
-     ("cnf", "TptpFofCnf:Output")],
-  ctor "tptp-fof-batch-gen:index-entries" "TptpFofBatch:ClauseEntries"
-    [("occurrence", "TptpFofBatch:Occurrence"),
-     ("local-index", "TptpResolvedFof:Index"),
-     ("clauses", "TptpFofCnf:Clauses")]
-]
 
 def mkRule (name : String) (context : List (String × String))
     (premises : List Premise) (left right : Pattern) : RewriteRule := {

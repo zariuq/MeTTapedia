@@ -12,6 +12,12 @@ transition up to the order of the target's members (`step_of_bagMove`), so a per
 moves (`BagMove.perm`).
 
 Transitions keep typed object processes typed object processes (`LStep.typed`).
+
+### References
+- R. Milner, *Communication and Concurrency*, Prentice-Hall, 1989 (CCS labelled transition
+  semantics and strong bisimulation).
+- R. Milner, *Functions as Processes*, Mathematical Structures in Computer Science
+  2(2):119–141, 1992 (structural congruence as a strong bisimulation).
 -/
 
 set_option autoImplicit false
@@ -295,87 +301,72 @@ theorem matched_unitElim (admitted : admits definitions = true) {free : FreeType
       EquationEquiv (engineBasePremises RelationEnv.empty) ccsRecCalc
         (.collection .hashBag (front ++ .apply "CNil" [] :: rest) none) (.collection .hashBag (front ++ rest) none) := by
     intro front rest frontTyped
+    have frontMembers := members_of_bag (block := ccsBlock) frontTyped
     have withNil : HasType ccsRecCalc free bound (.collection .hashBag (front ++ .apply "CNil" [] :: rest) none)
-        (.base "Proc") := by
-      apply bag_typed (block := ccsBlock) (rest := none)
-      have frontMembers := members_of_bag (block := ccsBlock) frontTyped
-      intro element member
-      rcases List.mem_append.mp member with inFront | inRest
-      · exact frontMembers element (List.mem_append_left _ inFront)
-      · rcases List.mem_cons.mp inRest with rfl | inRest
-        · exact nil_typed
-        · exact frontMembers element (List.mem_append_right _ inRest)
+        (.base "Proc") :=
+      bag_typed (block := ccsBlock) (rest := none) fun element member => by
+        rcases List.mem_append.mp member with inFront | inRest
+        · exact frontMembers element (List.mem_append_left _ inFront)
+        · rcases List.mem_cons.mp inRest with rfl | inRest
+          · exact nil_typed
+          · exact frontMembers element (List.mem_append_right _ inRest)
     exact derivedInstance_equivalent (ccsRecBlockLanguage.unitElim withNil)
+  have finishDrop : ∀ {res front rest' res' : List Pattern},
+      HasType ccsRecCalc free bound (.collection .hashBag res none) (.base "Proc") →
+      res.Perm (front ++ .apply "CNil" [] :: rest') →
+      res'.Perm (front ++ rest') →
+      EquationEquiv (engineBasePremises RelationEnv.empty) ccsRecCalc
+        (.collection .hashBag res none) (.collection .hashBag res' none) := by
+    intro res front rest' res' resTyped permMid permOut
+    have reorderedTyped : HasType ccsRecCalc free bound
+        (.collection .hashBag (front ++ .apply "CNil" [] :: rest') none) (.base "Proc") :=
+      bag_typed (block := ccsBlock) (members_of_perm (members_of_bag (block := ccsBlock) resTyped) permMid)
+    have withoutNilTyped : HasType ccsRecCalc free bound
+        (.collection .hashBag (front ++ rest') none) (.base "Proc") :=
+      bag_typed (block := ccsBlock) (rest := none) fun e he =>
+        members_of_bag (block := ccsBlock) reorderedTyped e (by
+          rcases List.mem_append.mp he with h | h
+          · exact List.mem_append_left _ h
+          · exact List.mem_append_right _ (List.mem_cons_of_mem _ h))
+    exact .trans _ _ _ (bag_result_equivalent permMid resTyped)
+      (.trans _ _ _ (dropped withoutNilTyped) (bag_result_equivalent permOut.symm withoutNilTyped))
+  have finishInsert : ∀ {front rest res' : List Pattern},
+      HasType ccsRecCalc free bound (.collection .hashBag (front ++ rest) none) (.base "Proc") →
+      HasType ccsRecCalc free bound (.collection .hashBag res' none) (.base "Proc") →
+      res'.Perm (front ++ .apply "CNil" [] :: rest) →
+      EquationEquiv (engineBasePremises RelationEnv.empty) ccsRecCalc
+        (.collection .hashBag (front ++ rest) none) (.collection .hashBag res' none) := by
+    intro front rest res' srcTyped dstTyped permOut
+    have midTyped : HasType ccsRecCalc free bound
+        (.collection .hashBag (front ++ .apply "CNil" [] :: rest) none) (.base "Proc") :=
+      bag_typed (block := ccsBlock) (members_of_perm (members_of_bag (block := ccsBlock) dstTyped) permOut)
+    exact .trans _ _ _ (.symm _ _ (dropped srcTyped)) (bag_result_equivalent permOut.symm midTyped)
   constructor
   · intro action target step
     obtain ⟨targetTyped, -⟩ := step.typed admitted typed object
     obtain ⟨result, move, rfl⟩ := bagMove_of_step step
     rcases (move.perm middle).result_cases with ⟨member, rest, moved, perm, memberStep, rfl⟩ |
       ⟨first, second, rest, moved, moved', name, perm, firstStep, secondStep, rfl, rfl⟩
-    · have notNil : member ≠ .apply "CNil" [] := fun same => nil_no_step (same ▸ memberStep)
-      obtain ⟨rest', restPerm, listPerm⟩ := perm_cons_cons_of_ne perm notNil
+    · obtain ⟨rest', restPerm, listPerm⟩ :=
+        perm_cons_cons_of_ne perm fun same => nil_no_step (same ▸ memberStep)
       obtain ⟨result', step', resultPerm⟩ := step_of_bagMove (.one listPerm memberStep) none
-      refine ⟨_, step', ?_⟩
-      have reordered := bag_result_equivalent (restPerm.cons moved) targetTyped
-      have reorderedTyped : HasType ccsRecCalc free bound
-          (.collection .hashBag (moved :: .apply "CNil" [] :: rest') none) (.base "Proc") :=
-        bag_typed (block := ccsBlock) (members_of_perm (members_of_bag (block := ccsBlock) targetTyped)
-          (restPerm.cons moved))
-      have withoutNil := dropped (front := [moved]) (rest := rest') (by
-        apply bag_typed (block := ccsBlock) (rest := none)
-        intro element member
-        exact members_of_bag (block := ccsBlock) reorderedTyped element (by
-          simp only [List.singleton_append, List.mem_cons] at member ⊢
-          tauto))
-      simp only [List.singleton_append] at withoutNil
-      have resultTyped : HasType ccsRecCalc free bound (.collection .hashBag (moved :: rest') none) (.base "Proc") := by
-        apply bag_typed (block := ccsBlock) (rest := none)
-        intro element member
-        exact members_of_bag (block := ccsBlock) reorderedTyped element (by
-          simp only [List.mem_cons] at member ⊢
-          tauto)
-      exact .trans _ _ _ reordered (.trans _ _ _ withoutNil (bag_result_equivalent resultPerm.symm resultTyped))
-    · have firstNotNil : first ≠ .apply "CNil" [] := fun same => nil_no_step (same ▸ firstStep)
-      have secondNotNil : second ≠ .apply "CNil" [] := fun same => nil_no_step (same ▸ secondStep)
-      obtain ⟨rest₁, restPerm₁, listPerm₁⟩ := perm_cons_cons_of_ne perm firstNotNil
-      obtain ⟨rest₂, restPerm₂, listPerm₂⟩ := perm_cons_cons_of_ne restPerm₁.symm secondNotNil
-      have listPerm : (pre ++ post).Perm (first :: second :: rest₂) := listPerm₁.trans (listPerm₂.cons first)
-      obtain ⟨result', step', resultPerm⟩ := step_of_bagMove (.two listPerm firstStep secondStep) none
-      refine ⟨_, step', ?_⟩
-      have restIs : rest.Perm (.apply "CNil" [] :: rest₂) := restPerm₂
-      have reordered := bag_result_equivalent ((restIs.cons moved').cons moved) targetTyped
-      have reorderedTyped : HasType ccsRecCalc free bound
-          (.collection .hashBag (moved :: moved' :: .apply "CNil" [] :: rest₂) none) (.base "Proc") :=
-        bag_typed (block := ccsBlock) (members_of_perm (members_of_bag (block := ccsBlock) targetTyped)
-          ((restIs.cons moved').cons moved))
-      have withoutNil := dropped (front := [moved, moved']) (rest := rest₂) (by
-        apply bag_typed (block := ccsBlock) (rest := none)
-        intro element member
-        exact members_of_bag (block := ccsBlock) reorderedTyped element (by
-          simp only [List.cons_append, List.nil_append, List.mem_cons] at member ⊢
-          tauto))
-      simp only [List.cons_append, List.nil_append] at withoutNil
-      have resultTyped : HasType ccsRecCalc free bound (.collection .hashBag (moved :: moved' :: rest₂) none)
-          (.base "Proc") := by
-        apply bag_typed (block := ccsBlock) (rest := none)
-        intro element member
-        exact members_of_bag (block := ccsBlock) reorderedTyped element (by
-          simp only [List.mem_cons] at member ⊢
-          tauto)
-      exact .trans _ _ _ reordered (.trans _ _ _ withoutNil (bag_result_equivalent resultPerm.symm resultTyped))
-  · have shorterTyped : HasType ccsRecCalc free bound (.collection .hashBag (pre ++ post) none) (.base "Proc") := by
-      apply bag_typed (block := ccsBlock) (rest := none)
-      intro element member
-      exact members element (by
-        rcases List.mem_append.mp member with inPre | inPost
-        · exact List.mem_append_left _ inPre
-        · exact List.mem_append_right _ (List.mem_cons_of_mem _ inPost))
-    have shorterObject : isObjectPattern (.collection .hashBag (pre ++ post) none) = true := by
-      have objects := bag_objects object
-      exact isObject_bag.mpr fun element member => objects element (by
-        rcases List.mem_append.mp member with inPre | inPost
-        · exact List.mem_append_left _ inPre
-        · exact List.mem_append_right _ (List.mem_cons_of_mem _ inPost))
+      exact ⟨_, step', finishDrop (front := [moved]) (rest' := rest') targetTyped (restPerm.cons moved) resultPerm⟩
+    · obtain ⟨rest₁, restPerm₁, listPerm₁⟩ :=
+        perm_cons_cons_of_ne perm fun same => nil_no_step (same ▸ firstStep)
+      obtain ⟨rest₂, restPerm₂, listPerm₂⟩ :=
+        perm_cons_cons_of_ne restPerm₁.symm fun same => nil_no_step (same ▸ secondStep)
+      obtain ⟨result', step', resultPerm⟩ :=
+        step_of_bagMove (.two (listPerm₁.trans (listPerm₂.cons first)) firstStep secondStep) none
+      exact ⟨_, step', finishDrop (front := [moved, moved']) (rest' := rest₂)
+        targetTyped ((restPerm₂.cons moved').cons moved) resultPerm⟩
+  · have sub : ∀ e ∈ pre ++ post, e ∈ pre ++ .apply "CNil" [] :: post := fun e he => by
+      rcases List.mem_append.mp he with h | h
+      · exact List.mem_append_left _ h
+      · exact List.mem_append_right _ (List.mem_cons_of_mem _ h)
+    have shorterTyped : HasType ccsRecCalc free bound (.collection .hashBag (pre ++ post) none) (.base "Proc") :=
+      bag_typed (block := ccsBlock) (rest := none) fun e he => members e (sub e he)
+    have shorterObject : isObjectPattern (.collection .hashBag (pre ++ post) none) = true :=
+      isObject_bag.mpr fun e he => bag_objects object e (sub e he)
     intro action target step
     obtain ⟨targetTyped, -⟩ := step.typed admitted shorterTyped shorterObject
     obtain ⟨result, move, rfl⟩ := bagMove_of_step step
@@ -384,25 +375,11 @@ theorem matched_unitElim (admitted : admits definitions = true) {free : FreeType
     · have withNil : (pre ++ .apply "CNil" [] :: post).Perm (member :: .apply "CNil" [] :: rest) :=
         middle.trans ((perm.cons _).trans (List.Perm.swap _ _ _))
       obtain ⟨result', step', resultPerm⟩ := step_of_bagMove (.one withNil memberStep) none
-      refine ⟨_, step', ?_⟩
-      have withoutNil := dropped (front := [moved]) (rest := rest) (by simpa using targetTyped)
-      simp only [List.singleton_append] at withoutNil
-      have resultTyped := (step'.typed admitted typed object).1
-      exact .trans _ _ _ (.symm _ _ withoutNil) (bag_result_equivalent resultPerm.symm (by
-        apply bag_typed (block := ccsBlock) (rest := none)
-        intro element member
-        exact members_of_bag (block := ccsBlock) resultTyped element (resultPerm.mem_iff.mpr member)))
+      exact ⟨_, step', finishInsert (front := [moved]) targetTyped (step'.typed admitted typed object).1 resultPerm⟩
     · have withNil : (pre ++ .apply "CNil" [] :: post).Perm (first :: second :: .apply "CNil" [] :: rest) :=
         middle.trans ((perm.cons _).trans ((List.Perm.swap _ _ _).trans ((List.Perm.swap _ _ _).cons _)))
       obtain ⟨result', step', resultPerm⟩ := step_of_bagMove (.two withNil firstStep secondStep) none
-      refine ⟨_, step', ?_⟩
-      have withoutNil := dropped (front := [moved, moved']) (rest := rest) (by simpa using targetTyped)
-      simp only [List.cons_append, List.nil_append] at withoutNil
-      have resultTyped := (step'.typed admitted typed object).1
-      exact .trans _ _ _ (.symm _ _ withoutNil) (bag_result_equivalent resultPerm.symm (by
-        apply bag_typed (block := ccsBlock) (rest := none)
-        intro element member
-        exact members_of_bag (block := ccsBlock) resultTyped element (resultPerm.mem_iff.mpr member)))
+      exact ⟨_, step', finishInsert (front := [moved, moved']) targetTyped (step'.typed admitted typed object).1 resultPerm⟩
 
 /-! ## A bag inside a bag -/
 
@@ -471,6 +448,29 @@ theorem matched_flatten (admitted : admits definitions = true) {free : FreeTypeC
     intro front inner' back nestedBagTyped
     have derived := ccsRecBlockLanguage.flatten nestedBagTyped
     exact ⟨derived_typed_forward (block := ccsBlock) derived nestedBagTyped, derivedInstance_equivalent derived⟩
+  have resultsForward : ∀ {res front nested back res' : List Pattern},
+      HasType ccsRecCalc free bound (.collection .hashBag res none) (.base "Proc") →
+      res.Perm (front ++ .collection .hashBag nested none :: back) →
+      (front ++ nested ++ back).Perm res' →
+      EquationEquiv (engineBasePremises RelationEnv.empty) ccsRecCalc
+        (.collection .hashBag res none) (.collection .hashBag res' none) := by
+    intro res front nested back res' resTyped permNested permFlat
+    obtain ⟨typed₁, same₁⟩ := permuted permNested resTyped
+    obtain ⟨typed₂, same₂⟩ := flattened typed₁
+    obtain ⟨-, same₃⟩ := permuted permFlat typed₂
+    exact .trans _ _ _ same₁ (.trans _ _ _ same₂ same₃)
+  have resultsBack : ∀ {res front nested back res' : List Pattern},
+      HasType ccsRecCalc free bound (.collection .hashBag res none) (.base "Proc") →
+      HasType ccsRecCalc free bound (.collection .hashBag res' none) (.base "Proc") →
+      res.Perm (front ++ nested ++ back) →
+      res'.Perm (front ++ .collection .hashBag nested none :: back) →
+      EquationEquiv (engineBasePremises RelationEnv.empty) ccsRecCalc
+        (.collection .hashBag res none) (.collection .hashBag res' none) := by
+    intro res front nested back res' resTyped res'Typed flatPerm nestedPerm
+    obtain ⟨-, same₁⟩ := permuted flatPerm resTyped
+    obtain ⟨typedNested, same₃⟩ := permuted nestedPerm res'Typed
+    obtain ⟨-, same₂⟩ := flattened typedNested
+    exact .trans _ _ _ same₁ (.trans _ _ _ (.symm _ _ same₂) (.symm _ _ same₃))
   constructor
   · intro action target step
     obtain ⟨targetTyped, -⟩ := step.typed admitted typed object
@@ -482,135 +482,70 @@ theorem matched_flatten (admitted : admits definitions = true) {free : FreeTypeC
         have restPerm : others.Perm rest := perm.cons_inv
         obtain ⟨innerResult, innerMove, rfl⟩ := bagMove_of_step memberStep
         obtain ⟨result', step', resultPerm⟩ := step_of_bagMove (innerMove.extend others) none
-        refine ⟨_, step', ?_⟩
-        obtain ⟨typed₁, same₁⟩ := flattened (front := []) (inner' := innerResult) (back := rest) (by simpa using targetTyped)
-        simp only [List.nil_append] at typed₁ same₁
-        obtain ⟨typed₂, same₂⟩ := permuted (show (innerResult ++ rest).Perm result' by
-          exact (restPerm.symm.append_left innerResult).trans resultPerm.symm) typed₁
-        exact .trans _ _ _ same₁ same₂
+        exact ⟨_, step', resultsForward (front := []) (nested := innerResult) (back := rest) targetTyped .rfl
+          ((restPerm.symm.append_left innerResult).trans resultPerm.symm)⟩
       · obtain ⟨rest', restPerm, othersPerm⟩ := perm_cons_cons_of_ne perm isNested
         have flatPerm : (inner ++ others).Perm (member :: (inner ++ rest')) :=
           (othersPerm.append_left inner).trans List.perm_middle
         obtain ⟨result', step', resultPerm⟩ := step_of_bagMove (.one flatPerm memberStep) none
-        refine ⟨_, step', ?_⟩
-        obtain ⟨typed₁, same₁⟩ := permuted (restPerm.cons moved) targetTyped
-        obtain ⟨typed₂, same₂⟩ := flattened (front := [moved]) (inner' := inner) (back := rest') (by simpa using typed₁)
-        simp only [List.singleton_append] at typed₂ same₂
-        obtain ⟨-, same₃⟩ := permuted (show (moved :: (inner ++ rest')).Perm result' by
-          simpa using resultPerm.symm) (by simpa using typed₂)
-        exact .trans _ _ _ same₁ (.trans _ _ _ (by simp only [List.cons_append] at same₂; exact same₂) same₃)
+        exact ⟨_, step', resultsForward (front := [moved]) (nested := inner) (back := rest') targetTyped
+          (restPerm.cons moved) (by simpa using resultPerm.symm)⟩
     · by_cases firstNested : first = .collection .hashBag inner none
       · subst firstNested
         obtain ⟨innerResult, innerMove, rfl⟩ := bagMove_of_step firstStep
         rcases innerMove.result_cases with ⟨element, inner', elementMoved, innerPerm, elementStep, rfl⟩ |
           ⟨_, _, _, _, _, _, _, _, _, absurd, _⟩
         · have othersPerm : others.Perm (second :: rest) := perm.cons_inv
-          have flatPerm : (inner ++ others).Perm (element :: second :: (inner' ++ rest)) := by
-            refine (innerPerm.append othersPerm).trans ?_
-            perm_ac
+          have flatPerm : (inner ++ others).Perm (element :: second :: (inner' ++ rest)) :=
+            (innerPerm.append othersPerm).trans (by perm_ac)
           obtain ⟨result', step', resultPerm⟩ := step_of_bagMove (.two flatPerm elementStep secondStep) none
-          refine ⟨_, step', ?_⟩
-          obtain ⟨typed₁, same₁⟩ := flattened (front := []) (inner' := elementMoved :: inner') (back := moved' :: rest)
-            (by simpa using targetTyped)
-          simp only [List.nil_append] at typed₁ same₁
-          obtain ⟨-, same₂⟩ := permuted (show (elementMoved :: inner' ++ moved' :: rest).Perm result' by
-            refine List.Perm.trans ?_ resultPerm.symm
-            perm_ac) typed₁
-          exact .trans _ _ _ same₁ same₂
+          exact ⟨_, step', resultsForward (front := []) (nested := elementMoved :: inner') (back := moved' :: rest)
+            targetTyped .rfl (List.Perm.trans (by perm_ac) resultPerm.symm)⟩
         · cases absurd
       · by_cases secondNested : second = .collection .hashBag inner none
         · subst secondNested
           obtain ⟨innerResult, innerMove, rfl⟩ := bagMove_of_step secondStep
           rcases innerMove.result_cases with ⟨element, inner', elementMoved, innerPerm, elementStep, rfl⟩ |
             ⟨_, _, _, _, _, _, _, _, _, absurd, _⟩
-          · have swapped : (Pattern.collection .hashBag inner none :: others).Perm
-                (Pattern.collection .hashBag inner none :: first :: rest) := perm.trans (List.Perm.swap _ _ _)
-            have othersPerm : others.Perm (first :: rest) := swapped.cons_inv
-            have flatPerm : (inner ++ others).Perm (first :: element :: (inner' ++ rest)) := by
-              refine (innerPerm.append othersPerm).trans ?_
-              perm_ac
+          · have othersPerm : others.Perm (first :: rest) := (perm.trans (List.Perm.swap _ _ _)).cons_inv
+            have flatPerm : (inner ++ others).Perm (first :: element :: (inner' ++ rest)) :=
+              (innerPerm.append othersPerm).trans (by perm_ac)
             obtain ⟨result', step', resultPerm⟩ := step_of_bagMove (.two flatPerm firstStep elementStep) none
-            refine ⟨_, step', ?_⟩
-            obtain ⟨typed₁, same₁⟩ := flattened (front := [moved]) (inner' := elementMoved :: inner') (back := rest)
-              (by simpa using targetTyped)
-            simp only [List.singleton_append] at typed₁ same₁
-            obtain ⟨-, same₂⟩ := permuted (show (moved :: (elementMoved :: inner' ++ rest)).Perm result' by
-              refine List.Perm.trans ?_ resultPerm.symm
-              perm_ac) (by simpa using typed₁)
-            exact .trans _ _ _ (by simp only [List.cons_append] at same₁; exact same₁) same₂
+            exact ⟨_, step', resultsForward (front := [moved]) (nested := elementMoved :: inner') (back := rest)
+              targetTyped .rfl (List.Perm.trans (by perm_ac) resultPerm.symm)⟩
           · cases absurd
         · obtain ⟨rest₁, restPerm₁, othersPerm₁⟩ := perm_cons_cons_of_ne perm firstNested
           obtain ⟨rest₂, restPerm₂, restPerm₁'⟩ := perm_cons_cons_of_ne restPerm₁.symm secondNested
-          have flatPerm : (inner ++ others).Perm (first :: second :: (inner ++ rest₂)) := by
-            refine ((othersPerm₁.trans (restPerm₁'.cons first)).append_left inner).trans ?_
-            perm_ac
+          have flatPerm : (inner ++ others).Perm (first :: second :: (inner ++ rest₂)) :=
+            ((othersPerm₁.trans (restPerm₁'.cons first)).append_left inner).trans (by perm_ac)
           obtain ⟨result', step', resultPerm⟩ := step_of_bagMove (.two flatPerm firstStep secondStep) none
-          refine ⟨_, step', ?_⟩
-          obtain ⟨typed₁, same₁⟩ := permuted ((restPerm₂.cons moved').cons moved) targetTyped
-          obtain ⟨typed₂, same₂⟩ := flattened (front := [moved, moved']) (inner' := inner) (back := rest₂)
-            (by simpa using typed₁)
-          obtain ⟨-, same₃⟩ := permuted (show ([moved, moved'] ++ inner ++ rest₂).Perm result' by
-            refine List.Perm.trans ?_ resultPerm.symm
-            perm_ac) typed₂
-          exact .trans _ _ _ same₁ (.trans _ _ _ (by simp only [List.cons_append, List.nil_append] at same₂; exact same₂) same₃)
+          exact ⟨_, step', resultsForward (front := [moved, moved']) (nested := inner) (back := rest₂)
+            targetTyped ((restPerm₂.cons moved').cons moved) (List.Perm.trans (by perm_ac) resultPerm.symm)⟩
   · intro action target step
     obtain ⟨targetTyped, -⟩ := step.typed admitted flatTyped flatObject
     obtain ⟨result, move, rfl⟩ := bagMove_of_step step
-    have nestedLeaves : ∀ {innerResult : List Pattern} {action' : Action},
-        BagMove definitions inner action' innerResult →
-        ∃ innerResult', LStep definitions (.collection .hashBag inner none) action'
-          (.collection .hashBag innerResult' none) ∧ innerResult'.Perm innerResult :=
-      fun innerMove => step_of_bagMove innerMove none
     rcases move.result_cases with ⟨member, rest, moved, perm, memberStep, rfl⟩ |
       ⟨first, second, rest, moved, moved', name, perm, firstStep, secondStep, rfl, rfl⟩
     · by_cases inInner : member ∈ inner
       · have innerPerm := List.perm_cons_erase inInner
         have restPerm : rest.Perm (inner.erase member ++ others) :=
           (perm.symm.trans (innerPerm.append_right others)).cons_inv
-        obtain ⟨innerResult', nestedStep, innerResultPerm⟩ := nestedLeaves (.one innerPerm memberStep)
+        obtain ⟨innerResult', nestedStep, innerResultPerm⟩ := step_of_bagMove (.one innerPerm memberStep) none
         obtain ⟨result', step', resultPerm⟩ := step_of_bagMove
           (.one (List.Perm.refl (Pattern.collection .hashBag inner none :: others)) nestedStep) none
-        refine ⟨_, step', ?_⟩
-        obtain ⟨typed₁, same₁⟩ := permuted (show (moved :: rest).Perm (innerResult' ++ others) by
-          refine List.Perm.trans ?_ (innerResultPerm.symm.append_right others)
-          exact (restPerm.cons moved)) targetTyped
-        have resultTyped := (step'.typed admitted typed object).1
-        obtain ⟨typedNested, -⟩ := permuted resultPerm resultTyped
-        obtain ⟨-, same₂⟩ := flattened (front := []) (inner' := innerResult') (back := others) (by simpa using typedNested)
-        simp only [List.nil_append] at same₂
-        obtain ⟨-, same₃⟩ := permuted resultPerm resultTyped
-        exact .trans _ _ _ same₁ (.trans _ _ _ (.symm _ _ same₂) (.symm _ _ same₃))
-      · have inOthers : member ∈ others := by
-          have := perm.mem_iff.mpr List.mem_cons_self
-          rcases List.mem_append.mp this with inInner' | inOthers
-          · exact absurd inInner' inInner
-          · exact inOthers
+        exact ⟨_, step', resultsBack (front := []) (nested := innerResult') (back := others)
+          targetTyped (step'.typed admitted typed object).1
+          ((restPerm.cons moved).trans (innerResultPerm.symm.append_right others)) (by simpa using resultPerm)⟩
+      · have inOthers : member ∈ others := (List.mem_append.mp (perm.mem_iff.mpr List.mem_cons_self)).resolve_left inInner
         have othersPerm := List.perm_cons_erase inOthers
         have restPerm : rest.Perm (inner ++ others.erase member) :=
           (perm.symm.trans ((othersPerm.append_left inner).trans List.perm_middle)).cons_inv
         obtain ⟨result', step', resultPerm⟩ := step_of_bagMove
           (.one ((othersPerm.cons _).trans (List.Perm.swap _ _ _)) memberStep) none
-        refine ⟨_, step', ?_⟩
-        have resultTyped := (step'.typed admitted typed object).1
-        obtain ⟨typedFlat, same₁⟩ := permuted (restPerm.cons moved) targetTyped
-        obtain ⟨typedNested, -⟩ := permuted resultPerm resultTyped
-        obtain ⟨-, same₂⟩ := flattened (front := [moved]) (inner' := inner) (back := others.erase member)
-          (by simpa using typedNested)
-        simp only [List.singleton_append] at same₂
-        obtain ⟨-, same₃⟩ := permuted resultPerm resultTyped
-        exact .trans _ _ _ same₁ (.trans _ _ _ (.symm _ _ (by simp only [List.cons_append] at same₂; exact same₂)) (.symm _ _ same₃))
-    · have resultsBack : ∀ {front back nested result' : List Pattern},
-          (moved :: moved' :: rest).Perm (front ++ nested ++ back) →
-          result'.Perm (front ++ Pattern.collection .hashBag nested none :: back) →
-          HasType ccsRecCalc free bound (.collection .hashBag result' none) (.base "Proc") →
-          EquationEquiv (engineBasePremises RelationEnv.empty) ccsRecCalc
-            (.collection .hashBag (moved :: moved' :: rest) none) (.collection .hashBag result' none) := by
-        intro front back nested result' flatPerm resultPerm resultTyped
-        obtain ⟨-, same₁⟩ := permuted flatPerm targetTyped
-        obtain ⟨typedNested, same₃⟩ := permuted resultPerm resultTyped
-        obtain ⟨-, same₂⟩ := flattened (front := front) (inner' := nested) (back := back) typedNested
-        exact .trans _ _ _ same₁ (.trans _ _ _ (.symm _ _ same₂) (.symm _ _ same₃))
-      by_cases firstInner : first ∈ inner
+        exact ⟨_, step', resultsBack (front := [moved]) (nested := inner) (back := others.erase member)
+          targetTyped (step'.typed admitted typed object).1 (by simpa using restPerm.cons moved)
+          (by simpa using resultPerm)⟩
+    · by_cases firstInner : first ∈ inner
       · have innerPerm₁ := List.perm_cons_erase firstInner
         have secondRest : (second :: rest).Perm (inner.erase first ++ others) :=
           (perm.symm.trans (innerPerm₁.append_right others)).cons_inv
@@ -619,35 +554,27 @@ theorem matched_flatten (admitted : admits definitions = true) {free : FreeTypeC
           have restPerm : rest.Perm ((inner.erase first).erase second ++ others) :=
             (secondRest.trans (innerPerm₂.append_right others)).cons_inv
           obtain ⟨innerResult', nestedStep, innerResultPerm⟩ :=
-            nestedLeaves (.two (innerPerm₁.trans (innerPerm₂.cons first)) firstStep secondStep)
+            step_of_bagMove (.two (innerPerm₁.trans (innerPerm₂.cons first)) firstStep secondStep) none
           obtain ⟨result', step', resultPerm⟩ := step_of_bagMove
             (.one (List.Perm.refl (Pattern.collection .hashBag inner none :: others)) nestedStep) none
-          refine ⟨_, step', resultsBack (front := []) (back := others) (nested := innerResult') ?_ (by simpa using resultPerm)
-            (step'.typed admitted typed object).1⟩
-          refine List.Perm.trans ?_ (innerResultPerm.symm.append_right others)
-          refine ((restPerm.cons moved').cons moved).trans ?_
-          perm_ac
-        · have secondOthers : second ∈ others := by
-            have := secondRest.mem_iff.mp List.mem_cons_self
-            rcases List.mem_append.mp this with inInner' | inOthers
-            · exact absurd inInner' secondInner
-            · exact inOthers
+          exact ⟨_, step', resultsBack (front := []) (nested := innerResult') (back := others)
+            targetTyped (step'.typed admitted typed object).1
+            ((((restPerm.cons moved').cons moved).trans (by perm_ac)).trans (innerResultPerm.symm.append_right others))
+            (by simpa using resultPerm)⟩
+        · have secondOthers : second ∈ others :=
+            (List.mem_append.mp (secondRest.mem_iff.mp List.mem_cons_self)).resolve_left secondInner
           have othersPerm := List.perm_cons_erase secondOthers
           have restPerm : rest.Perm (inner.erase first ++ others.erase second) :=
             (secondRest.trans ((othersPerm.append_left _).trans List.perm_middle)).cons_inv
-          obtain ⟨innerResult', nestedStep, innerResultPerm⟩ := nestedLeaves (.one innerPerm₁ firstStep)
+          obtain ⟨innerResult', nestedStep, innerResultPerm⟩ := step_of_bagMove (.one innerPerm₁ firstStep) none
           obtain ⟨result', step', resultPerm⟩ := step_of_bagMove
             (.two (othersPerm.cons _) nestedStep secondStep) none
-          refine ⟨_, step', resultsBack (front := []) (back := moved' :: others.erase second) (nested := innerResult')
-            ?_ (by simpa using resultPerm) (step'.typed admitted typed object).1⟩
-          refine List.Perm.trans ?_ (innerResultPerm.symm.append_right _)
-          refine ((restPerm.cons moved').cons moved).trans ?_
-          perm_ac
-      · have firstOthers : first ∈ others := by
-          have := perm.mem_iff.mpr List.mem_cons_self
-          rcases List.mem_append.mp this with inInner' | inOthers
-          · exact absurd inInner' firstInner
-          · exact inOthers
+          exact ⟨_, step', resultsBack (front := []) (nested := innerResult') (back := moved' :: others.erase second)
+            targetTyped (step'.typed admitted typed object).1
+            ((((restPerm.cons moved').cons moved).trans (by perm_ac)).trans (innerResultPerm.symm.append_right _))
+            (by simpa using resultPerm)⟩
+      · have firstOthers : first ∈ others :=
+          (List.mem_append.mp (perm.mem_iff.mpr List.mem_cons_self)).resolve_left firstInner
         have othersPerm₁ := List.perm_cons_erase firstOthers
         have secondRest : (second :: rest).Perm (inner ++ others.erase first) :=
           (perm.symm.trans ((othersPerm₁.append_left inner).trans List.perm_middle)).cons_inv
@@ -655,32 +582,27 @@ theorem matched_flatten (admitted : admits definitions = true) {free : FreeTypeC
         · have innerPerm := List.perm_cons_erase secondInner
           have restPerm : rest.Perm (inner.erase second ++ others.erase first) :=
             (secondRest.trans (innerPerm.append_right _)).cons_inv
-          obtain ⟨innerResult', nestedStep, innerResultPerm⟩ := nestedLeaves (.one innerPerm secondStep)
+          obtain ⟨innerResult', nestedStep, innerResultPerm⟩ := step_of_bagMove (.one innerPerm secondStep) none
           obtain ⟨result', step', resultPerm⟩ := step_of_bagMove
             (.two ((othersPerm₁.cons _).trans (List.Perm.swap _ _ _)) firstStep nestedStep) none
-          refine ⟨_, step', resultsBack (front := [moved]) (back := others.erase first) (nested := innerResult')
-            ?_ (by simpa using resultPerm) (step'.typed admitted typed object).1⟩
-          have innerSide : (moved' :: inner.erase second).Perm innerResult' := innerResultPerm.symm
-          refine ((restPerm.cons moved').cons moved).trans ?_
-          exact (List.Perm.trans (by perm_ac) ((innerSide.append_right (others.erase first)).cons moved)).trans
-            (by perm_ac)
-        · have secondOthers : second ∈ others.erase first := by
-            have := secondRest.mem_iff.mp List.mem_cons_self
-            rcases List.mem_append.mp this with inInner' | inOthers
-            · exact absurd inInner' secondInner
-            · exact inOthers
+          exact ⟨_, step', resultsBack (front := [moved]) (nested := innerResult') (back := others.erase first)
+            targetTyped (step'.typed admitted typed object).1
+            (((restPerm.cons moved').cons moved).trans
+              ((List.Perm.trans (by perm_ac) ((innerResultPerm.symm.append_right (others.erase first)).cons moved)).trans
+                (by perm_ac)))
+            (by simpa using resultPerm)⟩
+        · have secondOthers : second ∈ others.erase first :=
+            (List.mem_append.mp (secondRest.mem_iff.mp List.mem_cons_self)).resolve_left secondInner
           have othersPerm₂ := List.perm_cons_erase secondOthers
           have restPerm : rest.Perm (inner ++ (others.erase first).erase second) :=
             (secondRest.trans ((othersPerm₂.append_left inner).trans List.perm_middle)).cons_inv
           have bagPerm : (Pattern.collection .hashBag inner none :: others).Perm
-              (first :: second :: Pattern.collection .hashBag inner none :: (others.erase first).erase second) := by
-            refine ((othersPerm₁.trans (othersPerm₂.cons first)).cons _).trans ?_
-            perm_ac
+              (first :: second :: Pattern.collection .hashBag inner none :: (others.erase first).erase second) :=
+            ((othersPerm₁.trans (othersPerm₂.cons first)).cons _).trans (by perm_ac)
           obtain ⟨result', step', resultPerm⟩ := step_of_bagMove (.two bagPerm firstStep secondStep) none
-          refine ⟨_, step', resultsBack (front := [moved, moved']) (back := (others.erase first).erase second)
-            (nested := inner) ?_ (by simpa using resultPerm) (step'.typed admitted typed object).1⟩
-          refine ((restPerm.cons moved').cons moved).trans ?_
-          perm_ac
+          exact ⟨_, step', resultsBack (front := [moved, moved']) (nested := inner)
+            (back := (others.erase first).erase second) targetTyped (step'.typed admitted typed object).1
+            (((restPerm.cons moved').cons moved).trans (by perm_ac)) (by simpa using resultPerm)⟩
 
 /-! ## Restriction -/
 
@@ -864,11 +786,29 @@ theorem matched_extrusion (admitted : admits definitions = true) {free : FreeTyp
   have bagMembersOf : ∀ {context : List TypeExpr} {list : List Pattern},
       HasType ccsRecCalc free context (.collection .hashBag list none) (.base "Proc") →
       Members ccsRecCalc ccsBlock free context list := fun listTyped => members_of_bag (block := ccsBlock) listTyped
+  have forwards : ∀ {res : List Pattern} {innerBody : Pattern} {list res' : List Pattern},
+      HasType ccsRecCalc free bound (.collection .hashBag res none) (.base "Proc") →
+      HasType ccsRecCalc free (.base "Name" :: bound) innerBody (.base "Proc") →
+      res.Perm (.apply "CNu" [.lambda none innerBody] :: list) →
+      (innerBody :: list.map (liftBVars 0 1)).Perm res' →
+      EquationEquiv (engineBasePremises RelationEnv.empty) ccsRecCalc
+        (.collection .hashBag res none)
+        (.apply "CNu" [.lambda none (.collection .hashBag res' none)]) := by
+    intro res innerBody list res' resTyped innerBodyTyped resPerm liftedPerm
+    have orderedTyped := typed_of_members resTyped fun e he => resPerm.mem_iff.mpr he
+    have listMembers : Members ccsRecCalc ccsBlock free bound list :=
+      fun e he => bagMembersOf orderedTyped e (List.mem_cons_of_mem _ he)
+    have liftedTyped : HasType ccsRecCalc free (.base "Name" :: bound)
+        (.collection .hashBag (innerBody :: list.map (liftBVars 0 1)) none) (.base "Proc") :=
+      bag_typed (block := ccsBlock) (rest := none) fun e he =>
+        (List.mem_cons.mp he).elim (fun h => h ▸ innerBodyTyped)
+          (fun lifted => by simpa using lift_members 1 listMembers e lifted)
+    exact .trans _ _ _ (permuted resPerm resTyped)
+      (.trans _ _ _ (extruded innerBodyTyped listMembers) (nuPermuted liftedPerm liftedTyped))
   constructor
   · intro action target step
     obtain ⟨targetTyped, -⟩ := step.typed admitted bagTyped bagObject
     obtain ⟨result, move, rfl⟩ := bagMove_of_step step
-    have targetMembers := bagMembersOf targetTyped
     rcases move.result_cases with ⟨member, rest, moved, perm, memberStep, rfl⟩ |
       ⟨first, second, rest, moved, moved', name, perm, firstStep, secondStep, rfl, rfl⟩
     · by_cases isRestricted : member = .apply "CNu" [.lambda none body]
@@ -877,118 +817,57 @@ theorem matched_extrusion (admitted : admits definitions = true) {free : FreeTyp
         obtain ⟨inner, innerTarget, innerStep, seen, rfl⟩ := lstep_restriction_inv memberStep
         obtain ⟨result', step', resultPerm⟩ := step_of_bagMove (definitions := definitions)
           (.one (List.Perm.refl (body :: others.map (liftBVars 0 1))) innerStep) none
-        refine ⟨_, .res none step' seen, ?_⟩
-        have innerTyped := (innerStep.typed admitted bodyTyped bodyObject).1
-        have movedTyped := targetMembers _ List.mem_cons_self
-        have restMembers : Members ccsRecCalc ccsBlock free bound rest :=
-          fun element member => targetMembers element (List.mem_cons_of_mem _ member)
-        refine .trans _ _ _ (extruded innerTyped restMembers) (nuPermuted ?_ ?_)
-        · exact ((restPerm.symm.map (liftBVars 0 1)).cons innerTarget).trans resultPerm.symm
-        · exact bag_typed (block := ccsBlock) (rest := none) fun element member =>
-            (List.mem_cons.mp member).elim (fun same => same ▸ innerTyped)
-              (fun lifted => by simpa using lift_members 1 restMembers element lifted)
+        exact ⟨_, .res none step' seen,
+          forwards targetTyped (innerStep.typed admitted bodyTyped bodyObject).1 .rfl
+            (((restPerm.symm.map (liftBVars 0 1)).cons innerTarget).trans resultPerm.symm)⟩
       · obtain ⟨rest', restPerm, othersPerm⟩ := perm_cons_cons_of_ne perm isRestricted
-        have memberTyped := othersMembers member (othersPerm.mem_iff.mpr List.mem_cons_self)
-        have memberObject := othersObjects member (othersPerm.mem_iff.mpr List.mem_cons_self)
-        have named := memberStep.named admitted memberTyped memberObject
+        have named := memberStep.named admitted (othersMembers member (othersPerm.mem_iff.mpr List.mem_cons_self))
+          (othersObjects member (othersPerm.mem_iff.mpr List.mem_cons_self))
         have insidePerm : (body :: others.map (liftBVars 0 1)).Perm
             (liftBVars 0 1 member :: body :: rest'.map (liftBVars 0 1)) := by
           refine ((othersPerm.map (liftBVars 0 1)).cons body).trans ?_
-          simp only [List.map_cons]
-          exact List.Perm.swap _ _ _
+          simp only [List.map_cons]; exact List.Perm.swap _ _ _
         obtain ⟨result', step', resultPerm⟩ := step_of_bagMove (.one insidePerm (memberStep.lift admitted)) none
-        refine ⟨_, .res none step' (Action.lower?_lift_one named), ?_⟩
-        have targetOrdered := permuted ((restPerm.cons moved).trans (List.Perm.swap _ _ _)) targetTyped
-        have orderedTyped : HasType ccsRecCalc free bound
-            (.collection .hashBag (.apply "CNu" [.lambda none body] :: moved :: rest') none) (.base "Proc") :=
-          typed_of_members targetTyped fun element member =>
-            ((restPerm.cons moved).trans (List.Perm.swap _ _ _)).mem_iff.mpr member
-        have orderedMembers := bagMembersOf orderedTyped
-        have extrudedTarget := extruded (list := moved :: rest') bodyTyped
-          (fun element member => orderedMembers element (List.mem_cons_of_mem _ member))
-        refine .trans _ _ _ targetOrdered (.trans _ _ _ extrudedTarget (nuPermuted ?_ ?_))
-        · refine List.Perm.trans ?_ resultPerm.symm
-          simp only [List.map_cons]
-          exact List.Perm.swap _ _ _
-        · exact bag_typed (block := ccsBlock) (rest := none) fun element member =>
-            (List.mem_cons.mp member).elim (fun same => same ▸ bodyTyped) (fun lifted => by
-              simpa using lift_members 1 (fun element member => orderedMembers element (List.mem_cons_of_mem _ member))
-                element lifted)
-    · have liftedTyped : ∀ {list : List Pattern}, Members ccsRecCalc ccsBlock free bound list →
-          ∀ {inner : Pattern}, HasType ccsRecCalc free (.base "Name" :: bound) inner (.base "Proc") →
-          HasType ccsRecCalc free (.base "Name" :: bound)
-            (.collection .hashBag (inner :: list.map (liftBVars 0 1)) none) (.base "Proc") :=
-        by
-          intro list listMembers inner innerTyped
-          exact bag_typed (block := ccsBlock) (rest := none) fun element member =>
-            (List.mem_cons.mp member).elim (fun same => same ▸ innerTyped)
-              (fun lifted => by simpa using lift_members 1 listMembers element lifted)
-      by_cases firstRestricted : first = .apply "CNu" [.lambda none body]
+        exact ⟨_, .res none step' (Action.lower?_lift_one named),
+          forwards targetTyped bodyTyped ((restPerm.cons moved).trans (List.Perm.swap _ _ _))
+            (by refine List.Perm.trans ?_ resultPerm.symm; simp only [List.map_cons]; exact List.Perm.swap _ _ _)⟩
+    · by_cases firstRestricted : first = .apply "CNu" [.lambda none body]
       · subst firstRestricted
         have othersPerm : others.Perm (second :: rest) := perm.cons_inv
         obtain ⟨inner, innerTarget, innerStep, seen, rfl⟩ := lstep_restriction_inv firstStep
-        have innerIs : inner = (Action.act name).lift 1 := Action.lower?_some seen
-        subst innerIs
+        obtain rfl : inner = (Action.act name).lift 1 := Action.lower?_some seen
         have insidePerm : (body :: others.map (liftBVars 0 1)).Perm
             (body :: liftBVars 0 1 second :: rest.map (liftBVars 0 1)) := by
           simpa using (othersPerm.map (liftBVars 0 1)).cons body
         obtain ⟨result', step', resultPerm⟩ := step_of_bagMove (.two insidePerm innerStep (secondStep.lift admitted)) none
-        refine ⟨_, .res none step' rfl, ?_⟩
-        have innerTyped := (innerStep.typed admitted bodyTyped bodyObject).1
-        have listMembers : Members ccsRecCalc ccsBlock free bound (moved' :: rest) :=
-          fun element member => targetMembers element (List.mem_cons_of_mem _ member)
-        refine .trans _ _ _ (extruded innerTyped listMembers) (nuPermuted ?_ (liftedTyped listMembers innerTyped))
-        simpa using resultPerm.symm
+        exact ⟨_, .res none step' rfl,
+          forwards targetTyped (innerStep.typed admitted bodyTyped bodyObject).1 .rfl (by simpa using resultPerm.symm)⟩
       · by_cases secondRestricted : second = .apply "CNu" [.lambda none body]
         · subst secondRestricted
           have othersPerm : others.Perm (first :: rest) := (perm.trans (List.Perm.swap _ _ _)).cons_inv
           obtain ⟨inner, innerTarget, innerStep, seen, rfl⟩ := lstep_restriction_inv secondStep
-          have innerIs : inner = (Action.coact name).lift 1 := Action.lower?_some seen
-          subst innerIs
+          obtain rfl : inner = (Action.coact name).lift 1 := Action.lower?_some seen
           have insidePerm : (body :: others.map (liftBVars 0 1)).Perm
               (liftBVars 0 1 first :: body :: rest.map (liftBVars 0 1)) := by
             refine ((othersPerm.map (liftBVars 0 1)).cons body).trans ?_
-            simp only [List.map_cons]
-            exact List.Perm.swap _ _ _
+            simp only [List.map_cons]; exact List.Perm.swap _ _ _
           obtain ⟨result', step', resultPerm⟩ := step_of_bagMove (.two insidePerm (firstStep.lift admitted) innerStep) none
-          refine ⟨_, .res none step' rfl, ?_⟩
-          have innerTyped := (innerStep.typed admitted bodyTyped bodyObject).1
-          have listMembers : Members ccsRecCalc ccsBlock free bound (moved :: rest) := by
-            intro element member
-            rcases List.mem_cons.mp member with rfl | inRest
-            · exact targetMembers _ List.mem_cons_self
-            · exact targetMembers element (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ inRest))
-          have reordered := permuted (List.Perm.swap (Pattern.apply "CNu" [.lambda none innerTarget]) moved rest)
-            targetTyped
-          refine .trans _ _ _ reordered (.trans _ _ _ (extruded innerTyped listMembers)
-            (nuPermuted ?_ (liftedTyped listMembers innerTyped)))
-          refine List.Perm.trans ?_ resultPerm.symm
-          simp only [List.map_cons]
-          exact List.Perm.swap _ _ _
+          exact ⟨_, .res none step' rfl,
+            forwards targetTyped (innerStep.typed admitted bodyTyped bodyObject).1
+              (List.Perm.swap _ _ _)
+              (by refine List.Perm.trans ?_ resultPerm.symm; simp only [List.map_cons]; exact List.Perm.swap _ _ _)⟩
         · obtain ⟨rest₁, restPerm₁, othersPerm₁⟩ := perm_cons_cons_of_ne perm firstRestricted
           obtain ⟨rest₂, restPerm₂, restPerm₁'⟩ := perm_cons_cons_of_ne restPerm₁.symm secondRestricted
-          have othersPerm : others.Perm (first :: second :: rest₂) := othersPerm₁.trans (restPerm₁'.cons first)
           have insidePerm : (body :: others.map (liftBVars 0 1)).Perm
               (liftBVars 0 1 first :: liftBVars 0 1 second :: body :: rest₂.map (liftBVars 0 1)) := by
-            refine ((othersPerm.map (liftBVars 0 1)).cons body).trans ?_
-            simp only [List.map_cons]
-            perm_ac
+            refine (((othersPerm₁.trans (restPerm₁'.cons first)).map (liftBVars 0 1)).cons body).trans ?_
+            simp only [List.map_cons]; perm_ac
           obtain ⟨result', step', resultPerm⟩ := step_of_bagMove
             (.two insidePerm (firstStep.lift admitted) (secondStep.lift admitted)) none
-          refine ⟨_, .res none step' rfl, ?_⟩
-          have orderedPerm : (moved :: moved' :: rest).Perm
-              (Pattern.apply "CNu" [.lambda none body] :: moved :: moved' :: rest₂) := by
-            refine ((restPerm₂.cons moved').cons moved).trans ?_
-            perm_ac
-          have orderedTyped := typed_of_members targetTyped fun element member => orderedPerm.mem_iff.mpr member
-          have orderedMembers := bagMembersOf orderedTyped
-          have listMembers : Members ccsRecCalc ccsBlock free bound (moved :: moved' :: rest₂) :=
-            fun element member => orderedMembers element (List.mem_cons_of_mem _ member)
-          refine .trans _ _ _ (permuted orderedPerm targetTyped) (.trans _ _ _ (extruded bodyTyped listMembers)
-            (nuPermuted ?_ (liftedTyped listMembers bodyTyped)))
-          refine List.Perm.trans ?_ resultPerm.symm
-          simp only [List.map_cons]
-          perm_ac
+          exact ⟨_, .res none step' rfl,
+            forwards (list := moved :: moved' :: rest₂) targetTyped bodyTyped
+              (((restPerm₂.cons moved').cons moved).trans (by perm_ac))
+              (by refine List.Perm.trans ?_ resultPerm.symm; simp only [List.map_cons]; perm_ac)⟩
   · intro action target step
     obtain ⟨inner, innerTarget, innerStep, seen, rfl⟩ := lstep_restriction_inv step
     have innerTargetTyped := (innerStep.typed admitted insideTyped insideObject).1

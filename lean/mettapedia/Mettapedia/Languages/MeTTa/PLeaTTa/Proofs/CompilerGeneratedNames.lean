@@ -5047,47 +5047,6 @@ private abbrev AppCoreGeneratedNamesFor (fuel : Nat)
       CompilerAtomNamesAllowed external origin next term ∧
       CompilerGoalsNamesAllowed external origin next goals
 
-private theorem compileAppCoreFuel_hQuote_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hQuote := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
-  constructor
-  · apply chainify_namesAllowed
-    simpa using argumentsAllowed
-  · simp
-
-private theorem compileAppCoreFuel_hPredicate_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hPredicate := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ goal _
-  exact compileArgsThenFreshBin_generatedNames fuel ih external origin env
-    start head "Predicate" [goal] term goals next originStart envAllowed
-    (by simpa using argumentsAllowed) compiled
-
 private theorem compileTranslatePredicateWith_generatedNames
     (fuel : Nat) (ih : CompilerGeneratedNamesAt fuel)
     (external : String → Prop) (origin : Nat) (env : CEnv) (start : Nat)
@@ -5158,9 +5117,111 @@ private theorem compileTranslatePredicateWith_generatedNames
                     predicateAllowed.mono (Nat.le_succ nextCounter))
                   resultAllowed "translatePredicate"
 
-private theorem compileAppCoreFuel_hTranslatePredicate_generatedNames
-    (fuel : Nat) (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hTranslatePredicate := by
+/-- Appending a goal after expression compilation and fresh allocation
+preserves name admission when the goal's constructor preserves it. -/
+private theorem compileExprThenOneGoal_generatedNames (fuel : Nat)
+    (ih : CompilerGeneratedNamesAt fuel)
+    (external : String → Prop) (origin : Nat) (env : CEnv) (start : Nat)
+    (source term : Atom) (goals : List Goal) (next : Nat)
+    (build : Atom → Atom → Goal) (originStart : origin ≤ start)
+    (envAllowed : CompilerEnvNamesAllowed external origin start env)
+    (sourceAllowed : CompilerAtomNamesAllowed external origin start source)
+    (buildAllowed : ∀ limit value result,
+      CompilerAtomNamesAllowed external origin limit value →
+      CompilerAtomNamesAllowed external origin limit result →
+      CompilerGoalNamesAllowed external origin limit (build value result))
+    (compiled : (do
+      let (value, previous, middle) ← compileExprFuel fuel env start source
+      let (result, finalCounter) := fresh middle
+      .ok (result, previous ++ [build value result], finalCounter)) = .ok (term, goals, next)) :
+    CompilerAtomNamesAllowed external origin next term ∧
+      CompilerGoalsNamesAllowed external origin next goals := by
+  apply compileExprThenFresh_generatedNames fuel ih external origin env start source term goals next
+    (fun value previous result => previous ++ [build value result]) originStart envAllowed sourceAllowed
+  · intro limit value previous result _ valueNames previousNames resultNames
+    apply (compilerGoalsNamesAllowed_append_iff external origin limit previous [build value result]).2
+    exact ⟨previousNames, (compilerGoalsNamesAllowed_cons_iff external origin limit _ []).2
+      ⟨buildAllowed limit value result valueNames resultNames, compilerGoalsNamesAllowed_nil _ _ _⟩⟩
+  · exact compiled
+
+/-- The equality comes before the three ordered goal streams, and the
+result is the third expression at its actual final counter. -/
+private theorem compileBindingThenBody_generatedNames (fuel : Nat)
+    (ih : CompilerGeneratedNamesAt fuel)
+    (external : String → Prop) (origin : Nat) (env : CEnv) (start : Nat)
+    (first second body term : Atom) (goals : List Goal) (next : Nat)
+    (originStart : origin ≤ start) (envAllowed : CompilerEnvNamesAllowed external origin start env)
+    (sourcesAllowed : CompilerAtomsNamesAllowed external origin start [first, second, body])
+    (compiled : (do
+      let (left, beforeLeft, middleLeft) ← compileExprFuel fuel env start first
+      let (right, beforeRight, middleRight) ← compileExprFuel fuel env middleLeft second
+      let (result, beforeBody, finalCounter) ← compileExprFuel fuel env middleRight body
+      .ok (result, [Goal.eq left right] ++ beforeLeft ++ beforeRight ++ beforeBody,
+        finalCounter)) = .ok (term, goals, next)) :
+    CompilerAtomNamesAllowed external origin next term ∧
+      CompilerGoalsNamesAllowed external origin next goals := by
+  have sources : CompilerAtomNamesAllowed external origin start first ∧
+      CompilerAtomNamesAllowed external origin start second ∧
+      CompilerAtomNamesAllowed external origin start body := by
+    simpa [and_assoc] using sourcesAllowed
+  refine compileThreeExpr_generatedNames fuel ih external origin env start first second body
+    term goals next (fun _ _ result => result)
+    (fun left beforeLeft right beforeRight _ beforeBody =>
+      [Goal.eq left right] ++ beforeLeft ++ beforeRight ++ beforeBody)
+    originStart envAllowed sources.1 sources.2.1 sources.2.2 ?_ compiled
+  intro limit left beforeLeft right beforeRight result beforeBody
+    leftNames leftGoals rightNames rightGoals resultNames bodyGoals
+  refine ⟨resultNames, ?_⟩
+  simp only [List.singleton_append]
+  apply (compilerGoalsNamesAllowed_cons_iff external origin limit _ _).2
+  refine ⟨compilerGoalNamesAllowed_eq leftNames rightNames, ?_⟩
+  change CompilerGoalsNamesAllowed external origin limit ((beforeLeft ++ beforeRight) ++ beforeBody)
+  exact (compilerGoalsNamesAllowed_append_iff external origin limit _ _).2
+    ⟨(compilerGoalsNamesAllowed_append_iff external origin limit _ _).2 ⟨leftGoals, rightGoals⟩, bodyGoals⟩
+
+/-- Binary stream operations keep the two collections in operand order
+and emit their selected operation before spreading the combined answers. -/
+private theorem compileCollectedPair_generatedNames (fuel : Nat)
+    (ih : CompilerGeneratedNamesAt fuel)
+    (external : String → Prop) (origin : Nat) (env : CEnv) (start : Nat)
+    (operation : String) (first second term : Atom) (goals : List Goal) (next : Nat)
+    (originStart : origin ≤ start) (envAllowed : CompilerEnvNamesAllowed external origin start env)
+    (sourcesAllowed : CompilerAtomsNamesAllowed external origin start [first, second])
+    (compiled : (do
+      let (left, leftGoals, middleLeft) ← compileExprFuel fuel env start first
+      let (right, rightGoals, middleRight) ← compileExprFuel fuel env middleLeft second
+      let (leftAnswers, afterLeft) := fresh middleRight
+      let (rightAnswers, afterRight) := fresh afterLeft
+      let (combined, afterCombined) := fresh afterRight
+      let (result, finalCounter) := fresh afterCombined
+      .ok (result, [Goal.findall left leftGoals leftAnswers, Goal.findall right rightGoals rightAnswers,
+        Goal.bin operation [leftAnswers, rightAnswers] combined, Goal.spread combined result],
+        finalCounter)) = .ok (term, goals, next)) :
+    CompilerAtomNamesAllowed external origin next term ∧
+      CompilerGoalsNamesAllowed external origin next goals := by
+  have sources : CompilerAtomNamesAllowed external origin start first ∧
+      CompilerAtomNamesAllowed external origin start second := by
+    simpa using sourcesAllowed
+  refine compileTwoExprThenFourFresh_generatedNames fuel ih external origin env start
+    first second term goals next
+    (fun left leftGoals right rightGoals leftAnswers rightAnswers combined result =>
+      [Goal.findall left leftGoals leftAnswers, Goal.findall right rightGoals rightAnswers,
+        Goal.bin operation [leftAnswers, rightAnswers] combined, Goal.spread combined result])
+    originStart envAllowed sources.1 sources.2 ?_ compiled
+  intro limit left leftGoals right rightGoals leftAnswers rightAnswers combined result _
+    leftNames leftAllowed rightNames rightAllowed leftAnswersNames rightAnswersNames
+    combinedNames resultNames
+  simp only [compilerGoalsNamesAllowed_cons_iff, compilerGoalsNamesAllowed_nil, and_true]
+  exact ⟨compilerGoalNamesAllowed_findall leftNames leftAllowed leftAnswersNames,
+    compilerGoalNamesAllowed_findall rightNames rightAllowed rightAnswersNames,
+    compilerGoalNamesAllowed_bin (by simpa using And.intro leftAnswersNames rightAnswersNames)
+      combinedNames operation, compilerGoalNamesAllowed_spread combinedNames resultNames⟩
+
+set_option maxHeartbeats 18000000 in
+/-- Open the compiler equation at its classified head. Each case proves only
+the name obligations of the selected body and its ordinary fallback. -/
+private theorem appCoreGeneratedNamesFor (fuel : Nat) (ih : CompilerGeneratedNamesAt fuel)
+    (kind : AppCoreHead) : AppCoreGeneratedNamesFor fuel kind := by
   unfold AppCoreGeneratedNamesFor
   intro external origin env start head arguments term goals next originStart
     envAllowed argumentsAllowed classified compiled
@@ -5168,1665 +5229,1254 @@ private theorem compileAppCoreFuel_hTranslatePredicate_generatedNames
     .ok (term, goals, next) at compiled
   rw [compileAppCoreFuel.eq_def] at compiled
   simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ goal _
-  exact compileTranslatePredicateWith_generatedNames fuel ih external origin
-    env start goal term goals next originStart envAllowed
-    (by simpa using argumentsAllowed) compiled
-
-private theorem compileAppCoreFuel_hCallPredicate_generatedNames
-    (fuel : Nat) (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hCallPredicate := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ predicate _
-  exact compileExprThenFresh_generatedNames fuel ih external origin env start
-    predicate term goals next
-    (fun compiledTerm compiledGoals result =>
-      compiledGoals ++ [Goal.bin "translatePredicate" [compiledTerm] result])
-    originStart envAllowed
-    (by simpa using argumentsAllowed)
-    (by
-      intro limit compiledTerm compiledGoals result _ termAllowed goalsAllowed
-        resultAllowed
-      apply (compilerGoalsNamesAllowed_append_iff external origin limit
-        compiledGoals [Goal.bin "translatePredicate" [compiledTerm] result]).2
-      constructor
-      · exact goalsAllowed
-      · simp only [compilerGoalsNamesAllowed_cons_iff,
-          compilerGoalsNamesAllowed_nil, and_true]
-        exact compilerGoalNamesAllowed_bin (by simpa using termAllowed)
-          resultAllowed "translatePredicate")
-    compiled
-
-local macro "solve_one_expr_wact_generated_names" fuel:ident ih:ident
-    operation:str : tactic =>
-  `(tactic|
-    (intro external origin env start head arguments term goals next originStart
-       envAllowed argumentsAllowed classified compiled
-     change compileAppCoreFuel (Nat.succ $fuel) env start head arguments =
-       .ok (term, goals, next) at compiled
-     rw [compileAppCoreFuel.eq_def] at compiled
-     simp only [classified] at compiled
-     split at compiled <;> try contradiction
-     all_goals try
-       exact compileAppDefaultWith_compiler_generatedNames $fuel $ih external
-         origin env start head _ term goals next originStart envAllowed
-         argumentsAllowed compiled
-     rename_i _ _ source _
-     exact compileExprThenFresh_generatedNames $fuel $ih external origin env
-       start source term goals next
-       (fun compiledTerm compiledGoals result =>
-         compiledGoals ++ [Goal.wact $operation [compiledTerm] result])
-       originStart envAllowed (by simpa using argumentsAllowed)
-       (by
-         intro limit compiledTerm compiledGoals result _ termAllowed goalsAllowed
-           resultAllowed
-         apply (compilerGoalsNamesAllowed_append_iff external origin limit
-           compiledGoals [Goal.wact $operation [compiledTerm] result]).2
-         constructor
-         · exact goalsAllowed
-         · simp only [compilerGoalsNamesAllowed_cons_iff,
-             compilerGoalsNamesAllowed_nil, and_true]
-           exact compilerGoalNamesAllowed_wact (by simpa using termAllowed)
-             resultAllowed $operation)
-       compiled))
-
-local macro "solve_one_expr_bin_generated_names" fuel:ident ih:ident
-    operation:str : tactic =>
-  `(tactic|
-    (intro external origin env start head arguments term goals next originStart
-       envAllowed argumentsAllowed classified compiled
-     change compileAppCoreFuel (Nat.succ $fuel) env start head arguments =
-       .ok (term, goals, next) at compiled
-     rw [compileAppCoreFuel.eq_def] at compiled
-     simp only [classified] at compiled
-     split at compiled <;> try contradiction
-     all_goals try
-       exact compileAppDefaultWith_compiler_generatedNames $fuel $ih external
-         origin env start head _ term goals next originStart envAllowed
-         argumentsAllowed compiled
-     rename_i _ _ source _
-     exact compileExprThenFresh_generatedNames $fuel $ih external origin env
-       start source term goals next
-       (fun compiledTerm compiledGoals result =>
-         compiledGoals ++ [Goal.bin $operation [compiledTerm] result])
-       originStart envAllowed (by simpa using argumentsAllowed)
-       (by
-         intro limit compiledTerm compiledGoals result _ termAllowed goalsAllowed
-           resultAllowed
-         apply (compilerGoalsNamesAllowed_append_iff external origin limit
-           compiledGoals [Goal.bin $operation [compiledTerm] result]).2
-         constructor
-         · exact goalsAllowed
-         · simp only [compilerGoalsNamesAllowed_cons_iff,
-             compilerGoalsNamesAllowed_nil, and_true]
-           exact compilerGoalNamesAllowed_bin (by simpa using termAllowed)
-             resultAllowed $operation)
-       compiled))
-
-private theorem compileAppCoreFuel_hAssertaPredicate_generatedNames
-    (fuel : Nat) (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hAssertaPredicate := by
-  unfold AppCoreGeneratedNamesFor
-  solve_one_expr_wact_generated_names fuel ih "assertaPredicate"
-
-private theorem compileAppCoreFuel_hAssertzPredicate_generatedNames
-    (fuel : Nat) (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hAssertzPredicate := by
-  unfold AppCoreGeneratedNamesFor
-  solve_one_expr_wact_generated_names fuel ih "assertzPredicate"
-
-private theorem compileAppCoreFuel_hRetractPredicate_generatedNames
-    (fuel : Nat) (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hRetractPredicate := by
-  unfold AppCoreGeneratedNamesFor
-  solve_one_expr_wact_generated_names fuel ih "retractPredicate"
-
-private theorem compileAppCoreFuel_hProcessMettaString_generatedNames
-    (fuel : Nat) (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hProcessMettaString := by
-  unfold AppCoreGeneratedNamesFor
-  solve_one_expr_wact_generated_names fuel ih "process_metta_string"
-
-private theorem compileAppCoreFuel_hGetType_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hGetType := by
-  unfold AppCoreGeneratedNamesFor
-  solve_one_expr_bin_generated_names fuel ih "get-type"
-
-private theorem compileAppCoreFuel_hGetMetatype_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hGetMetatype := by
-  unfold AppCoreGeneratedNamesFor
-  solve_one_expr_bin_generated_names fuel ih "get-metatype"
-
-local macro "solve_direct_app_generated_names" fuel:ident ih:ident : tactic =>
-  `(tactic|
-    (intro external origin env start head arguments term goals next originStart
-       envAllowed argumentsAllowed classified compiled
-     change compileAppCoreFuel (Nat.succ $fuel) env start head arguments =
-       .ok (term, goals, next) at compiled
-     rw [compileAppCoreFuel.eq_def] at compiled
-     simp only [classified] at compiled
-     split at compiled <;> try contradiction
-     all_goals try
-       exact compileAppDefaultWith_compiler_generatedNames $fuel $ih external
-         origin env start head _ term goals next originStart envAllowed
-         argumentsAllowed compiled
-     all_goals
-       exact CompilerGeneratedNamesAt.app $ih external origin env start _ _
-         term goals next originStart envAllowed (by
-           simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed)
-         compiled))
-
-private theorem compileAppCoreFuel_hTrace_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hTrace := by
-  unfold AppCoreGeneratedNamesFor
-  solve_direct_app_generated_names fuel ih
-
-private theorem compileAppCoreFuel_hHashPlus_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hHashPlus := by
-  unfold AppCoreGeneratedNamesFor
-  solve_direct_app_generated_names fuel ih
-
-private theorem compileAppCoreFuel_hHashMinus_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hHashMinus := by
-  unfold AppCoreGeneratedNamesFor
-  solve_direct_app_generated_names fuel ih
-
-private theorem compileAppCoreFuel_hFor_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hFor := by
-  unfold AppCoreGeneratedNamesFor
-  solve_direct_app_generated_names fuel ih
-
-private theorem compileAppCoreFuel_hReduce_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hReduce := by
-  unfold AppCoreGeneratedNamesFor
-  solve_direct_app_generated_names fuel ih
-
-private theorem compileAppCoreFuel_hGetTypeSpace_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hGetTypeSpace := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ space source _
-  have pairAllowed :
-      CompilerAtomNamesAllowed external origin start space ∧
-      CompilerAtomNamesAllowed external origin start source := by
-    simpa using argumentsAllowed
-  exact ih.app external origin env start "get-type" [source] term goals next
-    originStart envAllowed (by simpa using pairAllowed.2) compiled
-
-private theorem compileAppCoreFuel_hEmpty_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hEmpty := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
-  constructor
-  · simp [compilerTrueA]
-  · simp only [compilerGoalsNamesAllowed_cons_iff,
-      compilerGoalsNamesAllowed_nil, and_true]
-    exact compilerGoalNamesAllowed_eq (by simp [compilerTrueA]) (by simp [compilerFalseA])
-
-private theorem compileAppCoreFuel_hCut_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hCut := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
-  constructor <;> simp [CompilerNamesAllowed, specializationGoalVars, compilerTrueA]
-
-private theorem compileAppCoreFuel_hUnquote_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hUnquote := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  · rename_i _ _ expression _
-    exact ih.app external origin env start "eval" [expression] term goals next
-      originStart envAllowed (by simpa using argumentsAllowed) compiled
-  · rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
+  cases kind with
+  | hQuote =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
     constructor
     · apply chainify_namesAllowed
-      simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed
+      simpa using argumentsAllowed
     · simp
-
-private theorem compileAppCoreFuel_hWithMutex_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hWithMutex := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ mutex body _
-  have bodyAllowed : CompilerAtomNamesAllowed external origin start body := by
-    have pair : CompilerAtomNamesAllowed external origin start mutex ∧
-        CompilerAtomNamesAllowed external origin start body := by
-      simpa using argumentsAllowed
-    exact pair.2
-  exact ih.expr external origin env start body term goals next originStart
-    envAllowed bodyAllowed compiled
-
-private theorem compileAppCoreFuel_hGetState_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hGetState := by
-  unfold AppCoreGeneratedNamesFor
-  solve_one_expr_wact_generated_names fuel ih "get-state"
-
-private theorem compileAppCoreFuel_hCollapse_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hCollapse := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ source _
-  exact compileExprThenFresh_generatedNames fuel ih external origin env start
-    source term goals next
-    (fun compiledTerm compiledGoals result =>
-      [Goal.findall compiledTerm compiledGoals result])
-    originStart envAllowed (by simpa using argumentsAllowed)
-    (by
-      intro limit compiledTerm compiledGoals result _ termAllowed goalsAllowed
-        resultAllowed
-      simp only [compilerGoalsNamesAllowed_cons_iff,
-        compilerGoalsNamesAllowed_nil, and_true]
-      exact compilerGoalNamesAllowed_findall termAllowed goalsAllowed
-        resultAllowed)
-    compiled
-
-private theorem compileAppCoreFuel_hOnce_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hOnce := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ source _
-  exact compileExprThenFresh_generatedNames fuel ih external origin env start
-    source term goals next
-    (fun compiledTerm compiledGoals result =>
-      [Goal.onceg compiledTerm compiledGoals result])
-    originStart envAllowed (by simpa using argumentsAllowed)
-    (by
-      intro limit compiledTerm compiledGoals result _ termAllowed goalsAllowed
-        resultAllowed
-      simp only [compilerGoalsNamesAllowed_cons_iff,
-        compilerGoalsNamesAllowed_nil, and_true]
-      exact compilerGoalNamesAllowed_onceg termAllowed goalsAllowed
-        resultAllowed)
-    compiled
-
-private theorem compileAppCoreFuel_hEval_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hEval := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ source _
-  simp only [fresh] at compiled
-  rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
-  have sourceAllowed : CompilerAtomNamesAllowed external origin start
-      (chainify source) := by
-    apply chainify_namesAllowed
-    simpa using argumentsAllowed
-  have resultAllowed : CompilerAtomNamesAllowed external origin (start + 1)
-      (Atom.var (compilerGeneratedName start)) := by
-    simp only [compilerAtomNamesAllowed_var_iff]
-    exact .generated originStart (by omega)
-  constructor
-  · exact resultAllowed
-  · simp only [compilerGoalsNamesAllowed_cons_iff,
-        compilerGoalsNamesAllowed_nil, and_true]
-    exact compilerGoalNamesAllowed_evalg
-      (sourceAllowed.mono (Nat.le_succ start)) resultAllowed
-
-private theorem compileAppCoreFuel_hCatch_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hCatch := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ source _
-  exact compileExprThenFresh_generatedNames fuel ih external origin env start
-    source term goals next
-    (fun compiledTerm compiledGoals result =>
-      [Goal.catchg compiledTerm compiledGoals result])
-    originStart envAllowed (by simpa using argumentsAllowed)
-    (by
-      intro limit compiledTerm compiledGoals result _ termAllowed goalsAllowed
-        resultAllowed
-      simp only [compilerGoalsNamesAllowed_cons_iff,
-        compilerGoalsNamesAllowed_nil, and_true]
-      exact compilerGoalNamesAllowed_catchg termAllowed goalsAllowed
-        resultAllowed)
-    compiled
-
-private theorem compileAppCoreFuel_hGetAtoms_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hGetAtoms := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ source _
-  exact compileExprThenFresh_generatedNames fuel ih external origin env start
-    source term goals next
-    (fun compiledTerm compiledGoals result =>
-      compiledGoals ++ [Goal.smatch (spacePat compiledTerm result)])
-    originStart envAllowed (by simpa using argumentsAllowed)
-    (by
-      intro limit compiledTerm compiledGoals result _ termAllowed goalsAllowed
-        resultAllowed
-      apply (compilerGoalsNamesAllowed_append_iff external origin limit
-        compiledGoals [Goal.smatch (spacePat compiledTerm result)]).2
-      exact ⟨goalsAllowed, by
-        simp only [compilerGoalsNamesAllowed_cons_iff,
-          compilerGoalsNamesAllowed_nil, and_true]
-        exact compilerGoalNamesAllowed_smatch
-          (spacePat_namesAllowed termAllowed resultAllowed)⟩)
-    compiled
-
-private theorem compileAppCoreFuel_hAndThen_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hAndThen := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ first second _
-  have pairAllowed :
-      CompilerAtomNamesAllowed external origin start first ∧
-      CompilerAtomNamesAllowed external origin start second := by
-    simpa using argumentsAllowed
-  exact compileTwoExprThenFresh_generatedNames fuel ih external origin env
-    start first second term goals next
-    (fun firstTerm firstGoals secondTerm secondGoals result =>
-      firstGoals ++ [Goal.ite firstTerm
-        (result, secondGoals ++ [Goal.eq result secondTerm])
-        (result, [Goal.eq result compilerFalseA]) result])
-    originStart envAllowed pairAllowed.1 pairAllowed.2
-    (by
-      intro limit firstTerm firstGoals secondTerm secondGoals result _
-        firstTermAllowed firstGoalsAllowed secondTermAllowed secondGoalsAllowed
-        resultAllowed
-      apply (compilerGoalsNamesAllowed_append_iff external origin limit
-        firstGoals [Goal.ite firstTerm
-          (result, secondGoals ++ [Goal.eq result secondTerm])
-          (result, [Goal.eq result compilerFalseA]) result]).2
+  | hPredicate =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ goal _
+    exact compileArgsThenFreshBin_generatedNames fuel ih external origin env
+      start head "Predicate" [goal] term goals next originStart envAllowed
+      (by simpa using argumentsAllowed) compiled
+  | hTranslatePredicate =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ goal _
+    exact compileTranslatePredicateWith_generatedNames fuel ih external origin
+      env start goal term goals next originStart envAllowed
+      (by simpa using argumentsAllowed) compiled
+  | hCallPredicate =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ source _
+    exact compileExprThenOneGoal_generatedNames fuel ih external origin env start source term goals next
+      (fun value result => .bin "translatePredicate" [value] result) originStart envAllowed
+      (by simpa using argumentsAllowed)
+      (fun _ _ _ valueNames resultNames =>
+        compilerGoalNamesAllowed_bin (by simpa using valueNames) resultNames "translatePredicate") compiled
+  | hAssertaPredicate =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ source _
+    exact compileExprThenOneGoal_generatedNames fuel ih external origin env start source term goals next
+      (fun value result => .wact "assertaPredicate" [value] result) originStart envAllowed
+      (by simpa using argumentsAllowed)
+      (fun _ _ _ valueNames resultNames =>
+        compilerGoalNamesAllowed_wact (by simpa using valueNames) resultNames "assertaPredicate") compiled
+  | hAssertzPredicate =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ source _
+    exact compileExprThenOneGoal_generatedNames fuel ih external origin env start source term goals next
+      (fun value result => .wact "assertzPredicate" [value] result) originStart envAllowed
+      (by simpa using argumentsAllowed)
+      (fun _ _ _ valueNames resultNames =>
+        compilerGoalNamesAllowed_wact (by simpa using valueNames) resultNames "assertzPredicate") compiled
+  | hRetractPredicate =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ source _
+    exact compileExprThenOneGoal_generatedNames fuel ih external origin env start source term goals next
+      (fun value result => .wact "retractPredicate" [value] result) originStart envAllowed
+      (by simpa using argumentsAllowed)
+      (fun _ _ _ valueNames resultNames =>
+        compilerGoalNamesAllowed_wact (by simpa using valueNames) resultNames "retractPredicate") compiled
+  | hProcessMettaString =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ source _
+    exact compileExprThenOneGoal_generatedNames fuel ih external origin env start source term goals next
+      (fun value result => .wact "process_metta_string" [value] result) originStart envAllowed
+      (by simpa using argumentsAllowed)
+      (fun _ _ _ valueNames resultNames =>
+        compilerGoalNamesAllowed_wact (by simpa using valueNames) resultNames "process_metta_string") compiled
+  | hUnquote =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    · rename_i _ _ expression _
+      exact ih.app external origin env start "eval" [expression] term goals next
+        originStart envAllowed (by simpa using argumentsAllowed) compiled
+    · rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
       constructor
-      · exact firstGoalsAllowed
-      · simp only [compilerGoalsNamesAllowed_cons_iff,
-          compilerGoalsNamesAllowed_nil, and_true]
-        apply compilerGoalNamesAllowed_ite firstTermAllowed resultAllowed
-        · apply (compilerGoalsNamesAllowed_append_iff external origin limit
-              secondGoals [Goal.eq result secondTerm]).2
-          exact ⟨secondGoalsAllowed, by
-            simp only [compilerGoalsNamesAllowed_cons_iff,
-              compilerGoalsNamesAllowed_nil, and_true]
-            exact compilerGoalNamesAllowed_eq resultAllowed secondTermAllowed⟩
-        · exact resultAllowed
-        · simp only [compilerGoalsNamesAllowed_cons_iff,
-            compilerGoalsNamesAllowed_nil, and_true]
-          exact compilerGoalNamesAllowed_eq resultAllowed (by simp [compilerFalseA])
-        · exact resultAllowed)
-    compiled
-
-private theorem compileAppCoreFuel_hOrElse_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hOrElse := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ first second _
-  have pairAllowed :
-      CompilerAtomNamesAllowed external origin start first ∧
-      CompilerAtomNamesAllowed external origin start second := by
-    simpa using argumentsAllowed
-  exact compileTwoExprThenFresh_generatedNames fuel ih external origin env
-    start first second term goals next
-    (fun firstTerm firstGoals secondTerm secondGoals result =>
-      firstGoals ++ [Goal.ite firstTerm
-        (result, [Goal.eq result compilerTrueA])
-        (result, secondGoals ++ [Goal.eq result secondTerm]) result])
-    originStart envAllowed pairAllowed.1 pairAllowed.2
-    (by
-      intro limit firstTerm firstGoals secondTerm secondGoals result _
-        firstTermAllowed firstGoalsAllowed secondTermAllowed secondGoalsAllowed
-        resultAllowed
-      apply (compilerGoalsNamesAllowed_append_iff external origin limit
-        firstGoals [Goal.ite firstTerm
-          (result, [Goal.eq result compilerTrueA])
-          (result, secondGoals ++ [Goal.eq result secondTerm]) result]).2
-      constructor
-      · exact firstGoalsAllowed
-      · simp only [compilerGoalsNamesAllowed_cons_iff,
-          compilerGoalsNamesAllowed_nil, and_true]
-        apply compilerGoalNamesAllowed_ite firstTermAllowed resultAllowed
-        · simp only [compilerGoalsNamesAllowed_cons_iff,
-            compilerGoalsNamesAllowed_nil, and_true]
-          exact compilerGoalNamesAllowed_eq resultAllowed (by simp [compilerTrueA])
-        · exact resultAllowed
-        · apply (compilerGoalsNamesAllowed_append_iff external origin limit
-              secondGoals [Goal.eq result secondTerm]).2
-          exact ⟨secondGoalsAllowed, by
-            simp only [compilerGoalsNamesAllowed_cons_iff,
-              compilerGoalsNamesAllowed_nil, and_true]
-            exact compilerGoalNamesAllowed_eq resultAllowed secondTermAllowed⟩
-        · exact resultAllowed)
-    compiled
-
-private theorem compileAppCoreFuel_hCons_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hCons := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ first second _
-  have pairAllowed :
-      CompilerAtomNamesAllowed external origin start first ∧
-      CompilerAtomNamesAllowed external origin start second := by
-    simpa using argumentsAllowed
-  exact compileTwoExpr_generatedNames fuel ih external origin env start first
-    second term goals next consC
-    (fun _ firstGoals _ secondGoals => firstGoals ++ secondGoals)
-    originStart envAllowed pairAllowed.1 pairAllowed.2
-    (by
-      intro limit firstTerm firstGoals secondTerm secondGoals _ firstTermAllowed
-        firstGoalsAllowed secondTermAllowed secondGoalsAllowed
-      exact ⟨consC_namesAllowed firstTermAllowed secondTermAllowed,
-        (compilerGoalsNamesAllowed_append_iff external origin limit
-          firstGoals secondGoals).2 ⟨firstGoalsAllowed, secondGoalsAllowed⟩⟩)
-    compiled
-
-private theorem compileAppCoreFuel_hChangeState_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hChangeState := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ first second _
-  have pairAllowed :
-      CompilerAtomNamesAllowed external origin start first ∧
-      CompilerAtomNamesAllowed external origin start second := by
-    simpa using argumentsAllowed
-  exact compileTwoExprThenFresh_generatedNames fuel ih external origin env
-    start first second term goals next
-    (fun firstTerm firstGoals secondTerm secondGoals result =>
-      firstGoals ++ secondGoals ++
-        [Goal.wact "change-state!" [firstTerm, secondTerm] result])
-    originStart envAllowed pairAllowed.1 pairAllowed.2
-    (by
-      intro limit firstTerm firstGoals secondTerm secondGoals result _
-        firstTermAllowed firstGoalsAllowed secondTermAllowed secondGoalsAllowed
-        resultAllowed
-      rw [List.append_assoc]
-      apply (compilerGoalsNamesAllowed_append_iff external origin limit
-        firstGoals (secondGoals ++
-          [Goal.wact "change-state!" [firstTerm, secondTerm] result])).2
-      exact ⟨firstGoalsAllowed, by
-        apply (compilerGoalsNamesAllowed_append_iff external origin limit
-          secondGoals [Goal.wact "change-state!" [firstTerm, secondTerm] result]).2
-        exact ⟨secondGoalsAllowed, by
-          simp only [compilerGoalsNamesAllowed_cons_iff,
-            compilerGoalsNamesAllowed_nil, and_true]
-          exact compilerGoalNamesAllowed_wact (by simpa using
-            (And.intro firstTermAllowed secondTermAllowed)) resultAllowed
-            "change-state!"⟩⟩)
-    compiled
-
-private theorem compileAppCoreFuel_hEqual_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hEqual := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ first second _
-  have pairAllowed :
-      CompilerAtomNamesAllowed external origin start first ∧
-      CompilerAtomNamesAllowed external origin start second := by
-    simpa using argumentsAllowed
-  exact compileTwoExprThenFresh_generatedNames fuel ih external origin env
-    start first second term goals next
-    (fun firstTerm firstGoals secondTerm secondGoals result =>
-      [Goal.softcut (bindingTemplate (chainOf [firstTerm, secondTerm])
-          [first, second])
-        (firstGoals ++ secondGoals ++ [Goal.eq firstTerm secondTerm])
-        [Goal.eq result compilerTrueA] [Goal.eq result compilerFalseA]])
-    originStart envAllowed pairAllowed.1 pairAllowed.2
-    (by
-      intro limit firstTerm firstGoals secondTerm secondGoals result startLimit
-        firstTermAllowed firstGoalsAllowed secondTermAllowed secondGoalsAllowed
-        resultAllowed
-      simp only [compilerGoalsNamesAllowed_cons_iff,
-        compilerGoalsNamesAllowed_nil, and_true]
-      apply compilerGoalNamesAllowed_softcut
-      · apply bindingTemplate_namesAllowed
-        · exact chainOf_namesAllowed (by simpa using
-            (And.intro firstTermAllowed secondTermAllowed))
-        · exact (by simpa using
-            (And.intro (pairAllowed.1.mono startLimit)
-              (pairAllowed.2.mono startLimit)))
-      · rw [List.append_assoc]
-        apply (compilerGoalsNamesAllowed_append_iff external origin limit
-          firstGoals (secondGoals ++ [Goal.eq firstTerm secondTerm])).2
-        exact ⟨firstGoalsAllowed, by
-          apply (compilerGoalsNamesAllowed_append_iff external origin limit
-            secondGoals [Goal.eq firstTerm secondTerm]).2
-          exact ⟨secondGoalsAllowed, by
-            simp only [compilerGoalsNamesAllowed_cons_iff,
-              compilerGoalsNamesAllowed_nil, and_true]
-            exact compilerGoalNamesAllowed_eq firstTermAllowed secondTermAllowed⟩⟩
-      · simp only [compilerGoalsNamesAllowed_cons_iff,
-          compilerGoalsNamesAllowed_nil, and_true]
-        exact compilerGoalNamesAllowed_eq resultAllowed (by simp [compilerTrueA])
-      · simp only [compilerGoalsNamesAllowed_cons_iff,
-          compilerGoalsNamesAllowed_nil, and_true]
-        exact compilerGoalNamesAllowed_eq resultAllowed (by simp [compilerFalseA]))
-    compiled
-
-private theorem compileAppCoreFuel_hIf_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hIf := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  · rename_i _ _ condition thenSource _
-    have pairAllowed :
-        CompilerAtomNamesAllowed external origin start condition ∧
-        CompilerAtomNamesAllowed external origin start thenSource := by
-      simpa using argumentsAllowed
-    exact compileTwoExprThenFresh_generatedNames fuel ih external origin env
-      start condition thenSource term goals next
-      (fun conditionTerm conditionGoals thenTerm thenGoals result =>
-        let thenCompiled := compileBranch result (thenTerm, thenGoals)
-        thenCompiled.1 ++ conditionGoals ++
-          [Goal.ite conditionTerm thenCompiled.2
-            (result, [Goal.eq compilerTrueA compilerFalseA]) result])
-      originStart envAllowed pairAllowed.1 pairAllowed.2
-      (by
-        intro limit conditionTerm conditionGoals thenTerm thenGoals result _
-          conditionAllowed conditionGoalsAllowed thenTermAllowed
-          thenGoalsAllowed resultAllowed
-        have thenAllowed := compileBranch_namesAllowed resultAllowed
-          thenTermAllowed thenGoalsAllowed rfl
-        rw [List.append_assoc]
-        apply (compilerGoalsNamesAllowed_append_iff external origin limit
-          (compileBranch result (thenTerm, thenGoals)).1
-          (conditionGoals ++
-            [Goal.ite conditionTerm
-              (compileBranch result (thenTerm, thenGoals)).2
-              (result, [Goal.eq compilerTrueA compilerFalseA]) result])).2
-        constructor
-        · exact thenAllowed.1
-        · apply (compilerGoalsNamesAllowed_append_iff external origin limit
-              conditionGoals
-              [Goal.ite conditionTerm
-                (compileBranch result (thenTerm, thenGoals)).2
-                (result, [Goal.eq compilerTrueA compilerFalseA]) result]).2
-          constructor
-          · exact conditionGoalsAllowed
-          · simp only [compilerGoalsNamesAllowed_cons_iff,
-              compilerGoalsNamesAllowed_nil, and_true]
-            apply compilerGoalNamesAllowed_ite conditionAllowed thenAllowed.2.1
-              thenAllowed.2.2 resultAllowed
-            · simp only [compilerGoalsNamesAllowed_cons_iff,
-                compilerGoalsNamesAllowed_nil, and_true]
-              exact compilerGoalNamesAllowed_eq (by simp [compilerTrueA])
-                (by simp [compilerFalseA])
-            · exact resultAllowed)
-      compiled
-  · rename_i _ _ condition thenSource elseSource _
-    have tripleAllowed :
-        CompilerAtomNamesAllowed external origin start condition ∧
-        CompilerAtomNamesAllowed external origin start thenSource ∧
-        CompilerAtomNamesAllowed external origin start elseSource := by
-      simpa [and_assoc] using argumentsAllowed
-    exact compileThreeExprThenFresh_generatedNames fuel ih external origin env
-      start condition thenSource elseSource term goals next
-      (fun conditionTerm conditionGoals thenTerm thenGoals elseTerm elseGoals
-          result =>
-        let thenCompiled := compileBranch result (thenTerm, thenGoals)
-        let elseCompiled := compileBranch result (elseTerm, elseGoals)
-        thenCompiled.1 ++ elseCompiled.1 ++ conditionGoals ++
-          [Goal.ite conditionTerm thenCompiled.2 elseCompiled.2 result])
-      originStart envAllowed tripleAllowed.1 tripleAllowed.2.1
-      tripleAllowed.2.2
-      (by
-        intro limit conditionTerm conditionGoals thenTerm thenGoals elseTerm
-          elseGoals result _ conditionAllowed conditionGoalsAllowed
-          thenTermAllowed thenGoalsAllowed elseTermAllowed elseGoalsAllowed
-          resultAllowed
-        have thenAllowed := compileBranch_namesAllowed resultAllowed
-          thenTermAllowed thenGoalsAllowed rfl
-        have elseAllowed := compileBranch_namesAllowed resultAllowed
-          elseTermAllowed elseGoalsAllowed rfl
-        rw [List.append_assoc, List.append_assoc]
-        apply (compilerGoalsNamesAllowed_append_iff external origin limit
-          (compileBranch result (thenTerm, thenGoals)).1
-          ((compileBranch result (elseTerm, elseGoals)).1 ++
-            (conditionGoals ++
-              [Goal.ite conditionTerm
-                (compileBranch result (thenTerm, thenGoals)).2
-                (compileBranch result (elseTerm, elseGoals)).2 result]))).2
-        constructor
-        · exact thenAllowed.1
-        · apply (compilerGoalsNamesAllowed_append_iff external origin limit
-              (compileBranch result (elseTerm, elseGoals)).1
-              (conditionGoals ++
-                [Goal.ite conditionTerm
-                  (compileBranch result (thenTerm, thenGoals)).2
-                  (compileBranch result (elseTerm, elseGoals)).2 result])).2
-          constructor
-          · exact elseAllowed.1
-          · apply (compilerGoalsNamesAllowed_append_iff external origin limit
-                conditionGoals
-                [Goal.ite conditionTerm
-                  (compileBranch result (thenTerm, thenGoals)).2
-                  (compileBranch result (elseTerm, elseGoals)).2 result]).2
-            constructor
-            · exact conditionGoalsAllowed
-            · simp only [compilerGoalsNamesAllowed_cons_iff,
-                compilerGoalsNamesAllowed_nil, and_true]
-              exact compilerGoalNamesAllowed_ite conditionAllowed
-                thenAllowed.2.1 thenAllowed.2.2 elseAllowed.2.1
-                elseAllowed.2.2 resultAllowed)
-      compiled
-
-local macro "solve_three_expr_eq_generated_names" fuel:ident ih:ident : tactic =>
-  `(tactic|
-    (intro external origin env start head arguments term goals next originStart
-       envAllowed argumentsAllowed classified compiled
-     change compileAppCoreFuel (Nat.succ $fuel) env start head arguments =
-       .ok (term, goals, next) at compiled
-     rw [compileAppCoreFuel.eq_def] at compiled
-     simp only [classified] at compiled
-     split at compiled <;> try contradiction
-     all_goals try
-       exact compileAppDefaultWith_compiler_generatedNames $fuel $ih external
-         origin env start head _ term goals next originStart envAllowed
-         argumentsAllowed compiled
-     rename_i _ _ first second third _
-     have tripleAllowed :
-         CompilerAtomNamesAllowed external origin start first ∧
-         CompilerAtomNamesAllowed external origin start second ∧
-         CompilerAtomNamesAllowed external origin start third := by
-       simpa [and_assoc] using argumentsAllowed
-     exact compileThreeExpr_generatedNames $fuel $ih external origin env start
-       first second third term goals next (fun _ _ thirdTerm => thirdTerm)
-       (fun firstTerm firstGoals secondTerm secondGoals _ thirdGoals =>
-         [Goal.eq firstTerm secondTerm] ++ firstGoals ++ secondGoals ++
-           thirdGoals)
-       originStart envAllowed tripleAllowed.1 tripleAllowed.2.1
-       tripleAllowed.2.2
-       (by
-         intro limit firstTerm firstGoals secondTerm secondGoals thirdTerm
-           thirdGoals firstTermAllowed firstGoalsAllowed secondTermAllowed
-           secondGoalsAllowed thirdTermAllowed thirdGoalsAllowed
-         constructor
-         · exact thirdTermAllowed
-         · simp only [List.singleton_append]
-           apply (compilerGoalsNamesAllowed_cons_iff external origin limit
-             (Goal.eq firstTerm secondTerm)
-             (firstGoals ++ secondGoals ++ thirdGoals)).2
-           constructor
-           · exact compilerGoalNamesAllowed_eq firstTermAllowed
-               secondTermAllowed
-           · rw [List.append_assoc]
-             apply (compilerGoalsNamesAllowed_append_iff external origin limit
-               firstGoals (secondGoals ++ thirdGoals)).2
-             exact ⟨firstGoalsAllowed,
-               (compilerGoalsNamesAllowed_append_iff external origin limit
-                 secondGoals thirdGoals).2
-                 ⟨secondGoalsAllowed, thirdGoalsAllowed⟩⟩)
-       compiled))
-
-private theorem compileAppCoreFuel_hLet_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hLet := by
-  unfold AppCoreGeneratedNamesFor
-  solve_three_expr_eq_generated_names fuel ih
-
-private theorem compileAppCoreFuel_hChain_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hChain := by
-  unfold AppCoreGeneratedNamesFor
-  solve_three_expr_eq_generated_names fuel ih
-
-private theorem compileAppCoreFuel_hLetStar_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hLetStar := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ bindings body _
-  have inputsAllowed :
-      CompilerAtomsNamesAllowed external origin start bindings ∧
-      CompilerAtomNamesAllowed external origin start body := by
-    simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed
-  cases desugaredEq : desugarLetStar? bindings body with
-  | none =>
-      simp only [desugaredEq] at compiled
-      contradiction
-  | some nested =>
-      simp only [desugaredEq] at compiled
-      exact ih.expr external origin env start nested term goals next originStart
-        envAllowed
-        (desugarLetStar_namesAllowed inputsAllowed.1 inputsAllowed.2
-          desugaredEq)
-        compiled
-
-private theorem compileAppCoreFuel_hProgn_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hProgn := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  rename_i notEmptyTrue
-  have notEmpty : arguments.isEmpty = false := by
-    cases isEmptyEq : arguments.isEmpty <;> simp_all
-  simp only [Bind.bind, Except.bind] at compiled
-  split at compiled
-  · contradiction
-  · rename_i result compiledList
-    rcases result with ⟨terms, compiledGoals, nextCounter⟩
-    rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
-    have termsNotEmpty : terms.isEmpty = false := by
-      cases arguments with
-      | nil => simp at notEmpty
-      | cons source sources =>
-          exact compileListFuel_terms_isEmpty_false compiledList
-    have classifiedNames := ih.list external origin env start arguments
-      terms compiledGoals nextCounter originStart envAllowed
-      argumentsAllowed compiledList
-    exact ⟨classifiedNames.1.atom_mem
-        (list_getLast_bang_mem_of_isEmpty_false termsNotEmpty),
-      classifiedNames.2⟩
-
-private theorem compileAppCoreFuel_hProg1_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hProg1 := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  rename_i notEmptyTrue
-  have notEmpty : arguments.isEmpty = false := by
-    cases isEmptyEq : arguments.isEmpty <;> simp_all
-  simp only [Bind.bind, Except.bind] at compiled
-  split at compiled
-  · contradiction
-  · rename_i result compiledList
-    rcases result with ⟨terms, compiledGoals, nextCounter⟩
-    rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
-    have termsNotEmpty : terms.isEmpty = false := by
-      cases arguments with
-      | nil => simp at notEmpty
-      | cons source sources =>
-          exact compileListFuel_terms_isEmpty_false compiledList
-    have classifiedNames := ih.list external origin env start arguments
-      terms compiledGoals nextCounter originStart envAllowed
-      argumentsAllowed compiledList
-    exact ⟨classifiedNames.1.atom_mem
-        (list_head_bang_mem_of_isEmpty_false termsNotEmpty),
-      classifiedNames.2⟩
-
-private theorem compileAppCoreFuel_hTransaction_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hTransaction := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ body _
-  have bodyAllowed :
-      CompilerAtomNamesAllowed external origin start body := by
-    simpa using argumentsAllowed
-  simp only [Bind.bind, Except.bind] at compiled
-  split at compiled
-  · contradiction
-  · rename_i bodyResult bodyEq
-    rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
-    have bodyNames := ih.expr external origin env start body bodyResult.1
-      bodyResult.2.1 bodyResult.2.2 originStart envAllowed bodyAllowed bodyEq
-    constructor
-    · exact bodyNames.1
-    · simp only [compilerGoalsNamesAllowed_cons_iff,
-        compilerGoalsNamesAllowed_nil, and_true]
-      apply compilerGoalNamesAllowed_transactiong
-      · apply bindingTemplate_namesAllowed bodyNames.1
-        simpa using bodyAllowed.mono
-          (compileExprFuel_counter_mono fuel env start body bodyResult.1
-            bodyResult.2.1 bodyResult.2.2 bodyEq)
-      · exact bodyNames.2
-
-private theorem compileAppCoreFuel_hUnique_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hUnique := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ source _
-  have sourceAllowed :
-      CompilerAtomNamesAllowed external origin start source := by
-    simpa using argumentsAllowed
-  exact compileExprThenThreeFresh_generatedNames fuel ih external origin env
-    start source term goals next
-    (fun compiledTerm compiledGoals collected deduplicated result =>
-      [Goal.findall compiledTerm compiledGoals collected,
-        Goal.bin "unique-atom" [collected] deduplicated,
-        Goal.spread deduplicated result])
-    originStart envAllowed sourceAllowed
-    (by
-      intro limit compiledTerm compiledGoals collected deduplicated result _
-        compiledTermAllowed compiledGoalsAllowed collectedAllowed
-        deduplicatedAllowed resultAllowed
-      simp only [compilerGoalsNamesAllowed_cons_iff,
-        compilerGoalsNamesAllowed_nil, and_true]
-      constructor
-      · exact compilerGoalNamesAllowed_findall compiledTermAllowed
-          compiledGoalsAllowed collectedAllowed
-      · constructor
-        · exact compilerGoalNamesAllowed_bin (by simpa using collectedAllowed)
-            deduplicatedAllowed _
-        · exact compilerGoalNamesAllowed_spread deduplicatedAllowed
-            resultAllowed)
-    compiled
-
-local macro "solve_binary_stream_set_generated_names" fuel:ident ih:ident
-    operation:str : tactic =>
-  `(tactic|
-    (intro external origin env start head arguments term goals next originStart
-       envAllowed argumentsAllowed classified compiled
-     change compileAppCoreFuel (Nat.succ $fuel) env start head arguments =
-       .ok (term, goals, next) at compiled
-     rw [compileAppCoreFuel.eq_def] at compiled
-     simp only [classified] at compiled
-     split at compiled <;> try contradiction
-     all_goals try
-       exact compileAppDefaultWith_compiler_generatedNames $fuel $ih external
-         origin env start head _ term goals next originStart envAllowed
-         argumentsAllowed compiled
-     rename_i _ _ firstSource secondSource _
-     have sourcesAllowed :
-         CompilerAtomNamesAllowed external origin start firstSource ∧
-         CompilerAtomNamesAllowed external origin start secondSource := by
-       simpa using argumentsAllowed
-     exact compileTwoExprThenFourFresh_generatedNames $fuel $ih external
-       origin env start firstSource secondSource term goals next
-       (fun firstTerm firstGoals secondTerm secondGoals firstCollected
-           secondCollected combined result =>
-         [Goal.findall firstTerm firstGoals firstCollected,
-           Goal.findall secondTerm secondGoals secondCollected,
-           Goal.bin $operation [firstCollected, secondCollected] combined,
-           Goal.spread combined result])
-       originStart envAllowed sourcesAllowed.1 sourcesAllowed.2
-       (by
-         intro limit firstTerm firstGoals secondTerm secondGoals firstCollected
-           secondCollected combined result _ firstTermAllowed
-           firstGoalsAllowed secondTermAllowed secondGoalsAllowed
-           firstCollectedAllowed secondCollectedAllowed combinedAllowed
-           resultAllowed
-         simp only [compilerGoalsNamesAllowed_cons_iff,
-           compilerGoalsNamesAllowed_nil, and_true]
-         constructor
-         · exact compilerGoalNamesAllowed_findall firstTermAllowed
-             firstGoalsAllowed firstCollectedAllowed
-         · constructor
-           · exact compilerGoalNamesAllowed_findall secondTermAllowed
-               secondGoalsAllowed secondCollectedAllowed
-           · constructor
-             · exact compilerGoalNamesAllowed_bin
-                 (by
-                   simpa using
-                     (And.intro firstCollectedAllowed secondCollectedAllowed))
-                 combinedAllowed _
-             · exact compilerGoalNamesAllowed_spread combinedAllowed
-                 resultAllowed)
-       compiled))
-
-private theorem compileAppCoreFuel_hUnion_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hUnion := by
-  unfold AppCoreGeneratedNamesFor
-  solve_binary_stream_set_generated_names fuel ih "union-atom"
-
-private theorem compileAppCoreFuel_hIntersection_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hIntersection := by
-  unfold AppCoreGeneratedNamesFor
-  solve_binary_stream_set_generated_names fuel ih "intersection-atom"
-
-private theorem compileAppCoreFuel_hSubtraction_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hSubtraction := by
-  unfold AppCoreGeneratedNamesFor
-  solve_binary_stream_set_generated_names fuel ih "subtraction-atom"
-
-private theorem compileAppCoreFuel_hSucceedsPredicate_generatedNames
-    (fuel : Nat) (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hSucceedsPredicate := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ space relation remaining _
-  have expressionAllowed : CompilerAtomNamesAllowed external origin start
-      (Atom.expr (space :: Atom.sym relation :: remaining)) := by
-    simpa using argumentsAllowed
-  have splitAllowed := compilerAtomExprCons_namesAllowed expressionAllowed
-  have patternAllowed : CompilerAtomNamesAllowed external origin start
-      (Atom.expr (Atom.sym relation :: remaining)) :=
-    (compilerAtomNamesAllowed_expr_iff external origin start _).2
-      splitAllowed.2
-  exact compileSpaceBoolean_generatedNames fuel ih external origin env start
-    space (Atom.expr (Atom.sym relation :: remaining)) term goals next
-    originStart envAllowed splitAllowed.1 patternAllowed compiled
-
-private theorem compileAppCoreFuel_hFind_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hFind := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ space pattern _
-  have sourcesAllowed :
-      CompilerAtomNamesAllowed external origin start space ∧
-      CompilerAtomNamesAllowed external origin start pattern := by
-    simpa using argumentsAllowed
-  exact compileSpaceBoolean_generatedNames fuel ih external origin env start
-    space pattern term goals next originStart envAllowed sourcesAllowed.1
-    sourcesAllowed.2 compiled
-
-local macro "solve_world_data_action_generated_names" fuel:ident ih:ident
-    operation:str : tactic =>
-  `(tactic|
-    (intro external origin env start head arguments term goals next originStart
-       envAllowed argumentsAllowed classified compiled
-     change compileAppCoreFuel (Nat.succ $fuel) env start head arguments =
-       .ok (term, goals, next) at compiled
-     rw [compileAppCoreFuel.eq_def] at compiled
-     simp only [classified] at compiled
-     split at compiled <;> try contradiction
-     all_goals try
-       exact compileAppDefaultWith_compiler_generatedNames $fuel $ih external
-         origin env start head _ term goals next originStart envAllowed
-         argumentsAllowed compiled
-     all_goals try (repeat' split at compiled)
-     all_goals
-       exact compileWorldDataAction_generatedNames $fuel $ih external origin
-         env start $operation _ _ term goals next originStart envAllowed
-         (by simpa using argumentsAllowed) compiled))
-
-private theorem compileAppCoreFuel_hAddAtom_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hAddAtom := by
-  unfold AppCoreGeneratedNamesFor
-  solve_world_data_action_generated_names fuel ih "add-atom"
-
-private theorem compileAppCoreFuel_hRemoveAtom_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hRemoveAtom := by
-  unfold AppCoreGeneratedNamesFor
-  solve_world_data_action_generated_names fuel ih "remove-atom"
-
-private theorem compileAppCoreFuel_hCall_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hCall := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  all_goals try
-    exact compileExprThenFresh_generatedNames fuel ih external origin env
-      start _ term goals next
-      (fun compiledTerm compiledGoals result => compiledGoals ++
-        [Goal.spread compiledTerm result])
-      originStart envAllowed
-      (by simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed)
-      (by
-        intro limit compiledTerm compiledGoals result _ compiledTermAllowed
-          compiledGoalsAllowed resultAllowed
-        apply (compilerGoalsNamesAllowed_append_iff external origin limit
-          compiledGoals [Goal.spread compiledTerm result]).2
-        constructor
-        · exact compiledGoalsAllowed
-        · simp only [compilerGoalsNamesAllowed_cons_iff,
-            compilerGoalsNamesAllowed_nil, and_true]
-          exact compilerGoalNamesAllowed_spread compiledTermAllowed
-            resultAllowed)
-      compiled
-  all_goals
-    exact compileArgsThenFreshCall_generatedNames fuel ih external origin env
-      start _ _ term goals next originStart envAllowed
-      (by simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed)
-      compiled
-
-private theorem compileAppCoreFuel_hDoubleEqual_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hDoubleEqual := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  all_goals try (repeat' split at compiled)
-  all_goals try contradiction
-  all_goals
-    exact compileExprThenFreshFoldEquality_generatedNames fuel ih external
-      origin env start _ _ term goals next originStart envAllowed
-      (by simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed)
-      compiled
-
-private theorem compileAppCoreFuel_hBind_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hBind := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  all_goals try
-    exact ih.app external origin env start "change-state!" [_, _] term goals
-      next originStart envAllowed
-      (by simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed)
-      compiled
-  all_goals
+      · apply chainify_namesAllowed
+        simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed
+      · simp
+  | hEmpty =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
     rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
     constructor
     · simp [compilerTrueA]
     · simp only [compilerGoalsNamesAllowed_cons_iff,
         compilerGoalsNamesAllowed_nil, and_true]
       exact compilerGoalNamesAllowed_eq (by simp [compilerTrueA]) (by simp [compilerFalseA])
-
-private theorem compileAppCoreFuel_hSuperpose_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hSuperpose := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  all_goals try
-    exact compileNonemptySuperposeThenFresh_generatedNames fuel ih external
-      origin env
-      start
-      _ term goals next originStart envAllowed
-      (by simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed)
-      compiled
-  all_goals
-    exact compileExprThenFresh_generatedNames fuel ih external origin env start
-      _ term goals next
-      (fun compiledTerm compiledGoals result => compiledGoals ++
-        [Goal.spread compiledTerm result])
-      originStart envAllowed
-      (by simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed)
+  | hCut =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
+    constructor <;> simp [CompilerNamesAllowed, specializationGoalVars, compilerTrueA]
+  | hTest =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ expression expected _
+    have sourcesAllowed :
+        CompilerAtomNamesAllowed external origin start expression ∧
+        CompilerAtomNamesAllowed external origin start expected := by
+      simpa using argumentsAllowed
+    exact compileExprFreshExprFresh_generatedNames fuel ih external origin env
+      start expression expected term goals next
+      (fun expressionTerm expressionGoals answers expectedTerm expectedGoals
+          result =>
+        [Goal.findall expressionTerm expressionGoals answers] ++ expectedGoals ++
+          [Goal.bin "#test-results" [answers, expectedTerm] result])
+      originStart envAllowed sourcesAllowed.1 sourcesAllowed.2
       (by
-        intro limit compiledTerm compiledGoals result _ compiledTermAllowed
-          compiledGoalsAllowed resultAllowed
-        apply (compilerGoalsNamesAllowed_append_iff external origin limit
-          compiledGoals [Goal.spread compiledTerm result]).2
-        constructor
-        · exact compiledGoalsAllowed
-        · simp only [compilerGoalsNamesAllowed_cons_iff,
-            compilerGoalsNamesAllowed_nil, and_true]
-          exact compilerGoalNamesAllowed_spread compiledTermAllowed
-            resultAllowed)
+        intro limit expressionTerm expressionGoals answers expectedTerm
+          expectedGoals result _ expressionTermAllowed expressionGoalsAllowed
+          answersAllowed expectedTermAllowed expectedGoalsAllowed resultAllowed
+        simp only [compilerGoalsNamesAllowed_append_iff,
+          compilerGoalsNamesAllowed_cons_iff, compilerGoalsNamesAllowed_nil,
+          and_true]
+        exact ⟨⟨compilerGoalNamesAllowed_findall expressionTermAllowed
+            expressionGoalsAllowed answersAllowed,
+          expectedGoalsAllowed⟩,
+          compilerGoalNamesAllowed_bin
+            (by simpa using And.intro answersAllowed expectedTermAllowed)
+            resultAllowed _⟩)
       compiled
-
-private theorem compileAppCoreFuel_hHyperpose_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hHyperpose := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  all_goals try
-    exact compileAmbThenFresh_generatedNames fuel ih external origin env start
-      _ term goals next originStart envAllowed
-      (by simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed)
-      compiled
-  all_goals
-    exact compileExprThenTwoFresh_generatedNames fuel ih external origin env
-      start _ term goals next
-      (fun compiledTerm compiledGoals intermediate result =>
-        compiledGoals ++ [Goal.spread compiledTerm intermediate,
-          Goal.evalg intermediate result])
-      originStart envAllowed
-      (by simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed)
+  | hTrace =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    all_goals
+      exact CompilerGeneratedNamesAt.app ih external origin env start _ _
+        term goals next originStart envAllowed (by
+          simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed) compiled
+  | hAndThen =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ first second _
+    have pairAllowed :
+        CompilerAtomNamesAllowed external origin start first ∧
+        CompilerAtomNamesAllowed external origin start second := by
+      simpa using argumentsAllowed
+    exact compileTwoExprThenFresh_generatedNames fuel ih external origin env
+      start first second term goals next
+      (fun firstTerm firstGoals secondTerm secondGoals result =>
+        firstGoals ++ [Goal.ite firstTerm
+          (result, secondGoals ++ [Goal.eq result secondTerm])
+          (result, [Goal.eq result compilerFalseA]) result])
+      originStart envAllowed pairAllowed.1 pairAllowed.2
       (by
-        intro limit compiledTerm compiledGoals intermediate result _
-          compiledTermAllowed compiledGoalsAllowed intermediateAllowed
+        intro limit firstTerm firstGoals secondTerm secondGoals result _
+          firstTermAllowed firstGoalsAllowed secondTermAllowed secondGoalsAllowed
           resultAllowed
         apply (compilerGoalsNamesAllowed_append_iff external origin limit
-          compiledGoals [Goal.spread compiledTerm intermediate,
-            Goal.evalg intermediate result]).2
+          firstGoals [Goal.ite firstTerm
+            (result, secondGoals ++ [Goal.eq result secondTerm])
+            (result, [Goal.eq result compilerFalseA]) result]).2
         constructor
-        · exact compiledGoalsAllowed
+        · exact firstGoalsAllowed
         · simp only [compilerGoalsNamesAllowed_cons_iff,
             compilerGoalsNamesAllowed_nil, and_true]
-          exact ⟨compilerGoalNamesAllowed_spread compiledTermAllowed
-            intermediateAllowed,
-            compilerGoalNamesAllowed_evalg intermediateAllowed resultAllowed⟩)
+          apply compilerGoalNamesAllowed_ite firstTermAllowed resultAllowed
+          · apply (compilerGoalsNamesAllowed_append_iff external origin limit
+                secondGoals [Goal.eq result secondTerm]).2
+            exact ⟨secondGoalsAllowed, by
+              simp only [compilerGoalsNamesAllowed_cons_iff,
+                compilerGoalsNamesAllowed_nil, and_true]
+              exact compilerGoalNamesAllowed_eq resultAllowed secondTermAllowed⟩
+          · exact resultAllowed
+          · simp only [compilerGoalsNamesAllowed_cons_iff,
+              compilerGoalsNamesAllowed_nil, and_true]
+            exact compilerGoalNamesAllowed_eq resultAllowed (by simp [compilerFalseA])
+          · exact resultAllowed)
       compiled
-
-private theorem compileAppCoreFuel_hTest_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hTest := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ expression expected _
-  have sourcesAllowed :
-      CompilerAtomNamesAllowed external origin start expression ∧
-      CompilerAtomNamesAllowed external origin start expected := by
-    simpa using argumentsAllowed
-  exact compileExprFreshExprFresh_generatedNames fuel ih external origin env
-    start expression expected term goals next
-    (fun expressionTerm expressionGoals answers expectedTerm expectedGoals
-        result =>
-      [Goal.findall expressionTerm expressionGoals answers] ++ expectedGoals ++
-        [Goal.bin "#test-results" [answers, expectedTerm] result])
-    originStart envAllowed sourcesAllowed.1 sourcesAllowed.2
-    (by
-      intro limit expressionTerm expressionGoals answers expectedTerm
-        expectedGoals result _ expressionTermAllowed expressionGoalsAllowed
-        answersAllowed expectedTermAllowed expectedGoalsAllowed resultAllowed
-      simp only [compilerGoalsNamesAllowed_append_iff,
-        compilerGoalsNamesAllowed_cons_iff, compilerGoalsNamesAllowed_nil,
-        and_true]
-      exact ⟨⟨compilerGoalNamesAllowed_findall expressionTermAllowed
-          expressionGoalsAllowed answersAllowed,
-        expectedGoalsAllowed⟩,
-        compilerGoalNamesAllowed_bin
-          (by simpa using And.intro answersAllowed expectedTermAllowed)
-          resultAllowed _⟩)
-    compiled
-
-private theorem compileAppCoreFuel_hForall_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hForall := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ generator predicate _
-  have sourcesAllowed :
-      CompilerAtomNamesAllowed external origin start generator ∧
-      CompilerAtomNamesAllowed external origin start predicate := by
-    simpa using argumentsAllowed
-  exact compileExprFreshExprFresh_generatedNames fuel ih external origin env
-    start generator predicate term goals next
-    (fun generatorTerm generatorGoals collected predicateTerm predicateGoals
-        result =>
-      [Goal.findall generatorTerm generatorGoals collected] ++ predicateGoals ++
-        [Goal.call "#allacc" [predicateTerm, collected] result])
-    originStart envAllowed sourcesAllowed.1 sourcesAllowed.2
-    (by
-      intro limit generatorTerm generatorGoals collected predicateTerm
-        predicateGoals result _ generatorTermAllowed generatorGoalsAllowed
-        collectedAllowed predicateTermAllowed predicateGoalsAllowed
-        resultAllowed
-      simp only [compilerGoalsNamesAllowed_append_iff,
-        compilerGoalsNamesAllowed_cons_iff, compilerGoalsNamesAllowed_nil,
-        and_true]
-      exact ⟨⟨compilerGoalNamesAllowed_findall generatorTermAllowed
-          generatorGoalsAllowed collectedAllowed,
-        predicateGoalsAllowed⟩,
-        compilerGoalNamesAllowed_call
-          (by simpa using And.intro predicateTermAllowed collectedAllowed)
-          resultAllowed _⟩)
-      compiled
-
-private theorem compileAppCoreFuel_hFoldall_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hFoldall := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  rename_i _ _ folder generator initial _
-  have sourcesAllowed :
-      CompilerAtomNamesAllowed external origin start folder ∧
-      CompilerAtomNamesAllowed external origin start generator ∧
-      CompilerAtomNamesAllowed external origin start initial := by
-    simpa [and_assoc] using argumentsAllowed
-  simp only [Bind.bind, Except.bind] at compiled
-  cases generatorEq : compileExprFuel fuel env start generator with
-  | error message =>
-      simp only [generatorEq] at compiled
-      contradiction
-  | ok generatorResult =>
-      simp only [generatorEq, fresh] at compiled
-      have generatorCounter := compileExprFuel_counter_mono fuel env start
-        generator generatorResult.1 generatorResult.2.1 generatorResult.2.2
-        generatorEq
-      have generatorNames := ih.expr external origin env start generator
-        generatorResult.1 generatorResult.2.1 generatorResult.2.2
-        originStart envAllowed sourcesAllowed.2.1 generatorEq
-      have innerStart : start ≤ generatorResult.2.2 + 1 :=
-        Nat.le_trans generatorCounter (by omega)
-      have collectedAllowed : CompilerAtomNamesAllowed external origin
-          (generatorResult.2.2 + 1)
-          (Atom.var (compilerGeneratedName generatorResult.2.2)) := by
-        simp only [compilerAtomNamesAllowed_var_iff]
-        exact .generated (Nat.le_trans originStart generatorCounter) (by omega)
-      exact compileTwoExprThenFresh_generatedNames fuel ih external origin env
-        (generatorResult.2.2 + 1) folder initial term goals next
-        (fun folderTerm folderGoals initialTerm initialGoals result =>
-          [Goal.findall generatorResult.1 generatorResult.2.1
-              (Atom.var (compilerGeneratedName generatorResult.2.2))] ++
-            folderGoals ++ initialGoals ++
-            [Goal.call "#foldacc"
-              [folderTerm,
-                Atom.var (compilerGeneratedName generatorResult.2.2),
-                initialTerm] result])
-        (Nat.le_trans originStart innerStart) (envAllowed.mono innerStart)
-        (sourcesAllowed.1.mono innerStart)
-        (sourcesAllowed.2.2.mono innerStart)
-        (by
-          intro limit folderTerm folderGoals initialTerm initialGoals result
-            innerLimit folderTermAllowed folderGoalsAllowed initialTermAllowed
-            initialGoalsAllowed resultAllowed
-          have generatorTermAllowed := generatorNames.1.mono
-            (Nat.le_trans (by omega : generatorResult.2.2 ≤
-              generatorResult.2.2 + 1) innerLimit)
-          have generatorGoalsAllowed := generatorNames.2.mono
-            (Nat.le_trans (by omega : generatorResult.2.2 ≤
-              generatorResult.2.2 + 1) innerLimit)
-          have collectedAtLimit := collectedAllowed.mono innerLimit
-          simp only [compilerGoalsNamesAllowed_append_iff,
-            compilerGoalsNamesAllowed_cons_iff,
+  | hOrElse =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ first second _
+    have pairAllowed :
+        CompilerAtomNamesAllowed external origin start first ∧
+        CompilerAtomNamesAllowed external origin start second := by
+      simpa using argumentsAllowed
+    exact compileTwoExprThenFresh_generatedNames fuel ih external origin env
+      start first second term goals next
+      (fun firstTerm firstGoals secondTerm secondGoals result =>
+        firstGoals ++ [Goal.ite firstTerm
+          (result, [Goal.eq result compilerTrueA])
+          (result, secondGoals ++ [Goal.eq result secondTerm]) result])
+      originStart envAllowed pairAllowed.1 pairAllowed.2
+      (by
+        intro limit firstTerm firstGoals secondTerm secondGoals result _
+          firstTermAllowed firstGoalsAllowed secondTermAllowed secondGoalsAllowed
+          resultAllowed
+        apply (compilerGoalsNamesAllowed_append_iff external origin limit
+          firstGoals [Goal.ite firstTerm
+            (result, [Goal.eq result compilerTrueA])
+            (result, secondGoals ++ [Goal.eq result secondTerm]) result]).2
+        constructor
+        · exact firstGoalsAllowed
+        · simp only [compilerGoalsNamesAllowed_cons_iff,
             compilerGoalsNamesAllowed_nil, and_true]
-          exact ⟨⟨⟨compilerGoalNamesAllowed_findall generatorTermAllowed
-                generatorGoalsAllowed collectedAtLimit,
-              folderGoalsAllowed⟩,
-            initialGoalsAllowed⟩,
-            compilerGoalNamesAllowed_call
-              (by
-                simpa using And.intro folderTermAllowed
-                  (And.intro collectedAtLimit initialTermAllowed))
-              resultAllowed _⟩)
-        compiled
-
-private theorem compileAppCoreFuel_hMatch_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hMatch := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  case h_55 =>
-    rename_i _ _ spaceSource patternSource templateSource _
-    exact compileMatch_generatedNames fuel ih external origin env start
-      spaceSource patternSource templateSource term goals next originStart
-      envAllowed (by simpa [and_assoc] using argumentsAllowed)
+          apply compilerGoalNamesAllowed_ite firstTermAllowed resultAllowed
+          · simp only [compilerGoalsNamesAllowed_cons_iff,
+              compilerGoalsNamesAllowed_nil, and_true]
+            exact compilerGoalNamesAllowed_eq resultAllowed (by simp [compilerTrueA])
+          · exact resultAllowed
+          · apply (compilerGoalsNamesAllowed_append_iff external origin limit
+                secondGoals [Goal.eq result secondTerm]).2
+            exact ⟨secondGoalsAllowed, by
+              simp only [compilerGoalsNamesAllowed_cons_iff,
+                compilerGoalsNamesAllowed_nil, and_true]
+              exact compilerGoalNamesAllowed_eq resultAllowed secondTermAllowed⟩
+          · exact resultAllowed)
       compiled
-  case h_57 =>
-    rename_i _ _ space pattern _
-    rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
+  | hHashPlus =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    all_goals
+      exact CompilerGeneratedNamesAt.app ih external origin env start _ _
+        term goals next originStart envAllowed (by
+          simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed) compiled
+  | hHashMinus =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    all_goals
+      exact CompilerGeneratedNamesAt.app ih external origin env start _ _
+        term goals next originStart envAllowed (by
+          simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed) compiled
+  | hCons =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ first second _
+    have pairAllowed :
+        CompilerAtomNamesAllowed external origin start first ∧
+        CompilerAtomNamesAllowed external origin start second := by
+      simpa using argumentsAllowed
+    exact compileTwoExpr_generatedNames fuel ih external origin env start first
+      second term goals next consC
+      (fun _ firstGoals _ secondGoals => firstGoals ++ secondGoals)
+      originStart envAllowed pairAllowed.1 pairAllowed.2
+      (by
+        intro limit firstTerm firstGoals secondTerm secondGoals _ firstTermAllowed
+          firstGoalsAllowed secondTermAllowed secondGoalsAllowed
+        exact ⟨consC_namesAllowed firstTermAllowed secondTermAllowed,
+          (compilerGoalsNamesAllowed_append_iff external origin limit
+            firstGoals secondGoals).2 ⟨firstGoalsAllowed, secondGoalsAllowed⟩⟩)
+      compiled
+  | hIf =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    · rename_i _ _ condition thenSource _
+      have pairAllowed :
+          CompilerAtomNamesAllowed external origin start condition ∧
+          CompilerAtomNamesAllowed external origin start thenSource := by
+        simpa using argumentsAllowed
+      exact compileTwoExprThenFresh_generatedNames fuel ih external origin env
+        start condition thenSource term goals next
+        (fun conditionTerm conditionGoals thenTerm thenGoals result =>
+          let thenCompiled := compileBranch result (thenTerm, thenGoals)
+          thenCompiled.1 ++ conditionGoals ++
+            [Goal.ite conditionTerm thenCompiled.2
+              (result, [Goal.eq compilerTrueA compilerFalseA]) result])
+        originStart envAllowed pairAllowed.1 pairAllowed.2
+        (by
+          intro limit conditionTerm conditionGoals thenTerm thenGoals result _
+            conditionAllowed conditionGoalsAllowed thenTermAllowed
+            thenGoalsAllowed resultAllowed
+          have thenAllowed := compileBranch_namesAllowed resultAllowed
+            thenTermAllowed thenGoalsAllowed rfl
+          rw [List.append_assoc]
+          apply (compilerGoalsNamesAllowed_append_iff external origin limit
+            (compileBranch result (thenTerm, thenGoals)).1
+            (conditionGoals ++
+              [Goal.ite conditionTerm
+                (compileBranch result (thenTerm, thenGoals)).2
+                (result, [Goal.eq compilerTrueA compilerFalseA]) result])).2
+          constructor
+          · exact thenAllowed.1
+          · apply (compilerGoalsNamesAllowed_append_iff external origin limit
+                conditionGoals
+                [Goal.ite conditionTerm
+                  (compileBranch result (thenTerm, thenGoals)).2
+                  (result, [Goal.eq compilerTrueA compilerFalseA]) result]).2
+            constructor
+            · exact conditionGoalsAllowed
+            · simp only [compilerGoalsNamesAllowed_cons_iff,
+                compilerGoalsNamesAllowed_nil, and_true]
+              apply compilerGoalNamesAllowed_ite conditionAllowed thenAllowed.2.1
+                thenAllowed.2.2 resultAllowed
+              · simp only [compilerGoalsNamesAllowed_cons_iff,
+                  compilerGoalsNamesAllowed_nil, and_true]
+                exact compilerGoalNamesAllowed_eq (by simp [compilerTrueA])
+                  (by simp [compilerFalseA])
+              · exact resultAllowed)
+        compiled
+    · rename_i _ _ condition thenSource elseSource _
+      have tripleAllowed :
+          CompilerAtomNamesAllowed external origin start condition ∧
+          CompilerAtomNamesAllowed external origin start thenSource ∧
+          CompilerAtomNamesAllowed external origin start elseSource := by
+        simpa [and_assoc] using argumentsAllowed
+      exact compileThreeExprThenFresh_generatedNames fuel ih external origin env
+        start condition thenSource elseSource term goals next
+        (fun conditionTerm conditionGoals thenTerm thenGoals elseTerm elseGoals
+            result =>
+          let thenCompiled := compileBranch result (thenTerm, thenGoals)
+          let elseCompiled := compileBranch result (elseTerm, elseGoals)
+          thenCompiled.1 ++ elseCompiled.1 ++ conditionGoals ++
+            [Goal.ite conditionTerm thenCompiled.2 elseCompiled.2 result])
+        originStart envAllowed tripleAllowed.1 tripleAllowed.2.1
+        tripleAllowed.2.2
+        (by
+          intro limit conditionTerm conditionGoals thenTerm thenGoals elseTerm
+            elseGoals result _ conditionAllowed conditionGoalsAllowed
+            thenTermAllowed thenGoalsAllowed elseTermAllowed elseGoalsAllowed
+            resultAllowed
+          have thenAllowed := compileBranch_namesAllowed resultAllowed
+            thenTermAllowed thenGoalsAllowed rfl
+          have elseAllowed := compileBranch_namesAllowed resultAllowed
+            elseTermAllowed elseGoalsAllowed rfl
+          rw [List.append_assoc, List.append_assoc]
+          apply (compilerGoalsNamesAllowed_append_iff external origin limit
+            (compileBranch result (thenTerm, thenGoals)).1
+            ((compileBranch result (elseTerm, elseGoals)).1 ++
+              (conditionGoals ++
+                [Goal.ite conditionTerm
+                  (compileBranch result (thenTerm, thenGoals)).2
+                  (compileBranch result (elseTerm, elseGoals)).2 result]))).2
+          constructor
+          · exact thenAllowed.1
+          · apply (compilerGoalsNamesAllowed_append_iff external origin limit
+                (compileBranch result (elseTerm, elseGoals)).1
+                (conditionGoals ++
+                  [Goal.ite conditionTerm
+                    (compileBranch result (thenTerm, thenGoals)).2
+                    (compileBranch result (elseTerm, elseGoals)).2 result])).2
+            constructor
+            · exact elseAllowed.1
+            · apply (compilerGoalsNamesAllowed_append_iff external origin limit
+                  conditionGoals
+                  [Goal.ite conditionTerm
+                    (compileBranch result (thenTerm, thenGoals)).2
+                    (compileBranch result (elseTerm, elseGoals)).2 result]).2
+              constructor
+              · exact conditionGoalsAllowed
+              · simp only [compilerGoalsNamesAllowed_cons_iff,
+                  compilerGoalsNamesAllowed_nil, and_true]
+                exact compilerGoalNamesAllowed_ite conditionAllowed
+                  thenAllowed.2.1 thenAllowed.2.2 elseAllowed.2.1
+                  elseAllowed.2.2 resultAllowed)
+        compiled
+  | hLet =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ first second body _
+    exact compileBindingThenBody_generatedNames fuel ih external origin env start first second body
+      term goals next originStart envAllowed argumentsAllowed compiled
+  | hLetStar =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ bindings body _
     have inputsAllowed :
+        CompilerAtomsNamesAllowed external origin start bindings ∧
+        CompilerAtomNamesAllowed external origin start body := by
+      simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed
+    cases desugaredEq : desugarLetStar? bindings body with
+    | none =>
+        simp only [desugaredEq] at compiled
+        contradiction
+    | some nested =>
+        simp only [desugaredEq] at compiled
+        exact ih.expr external origin env start nested term goals next originStart
+          envAllowed
+          (desugarLetStar_namesAllowed inputsAllowed.1 inputsAllowed.2
+            desugaredEq)
+          compiled
+  | hCase =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ scrutinee arms _
+    have sourcesAllowed :
+        CompilerAtomNamesAllowed external origin start scrutinee ∧
+        CompilerAtomsNamesAllowed external origin start arms := by
+      simpa using argumentsAllowed
+    exact compileCase_generatedNames fuel ih external origin env start
+      scrutinee arms term goals next originStart envAllowed sourcesAllowed.1
+      sourcesAllowed.2 compiled
+  | hCollapse =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ source _
+    exact compileExprThenFresh_generatedNames fuel ih external origin env start
+      source term goals next
+      (fun compiledTerm compiledGoals result =>
+        [Goal.findall compiledTerm compiledGoals result])
+      originStart envAllowed (by simpa using argumentsAllowed)
+      (by
+        intro limit compiledTerm compiledGoals result _ termAllowed goalsAllowed
+          resultAllowed
+        simp only [compilerGoalsNamesAllowed_cons_iff,
+          compilerGoalsNamesAllowed_nil, and_true]
+        exact compilerGoalNamesAllowed_findall termAllowed goalsAllowed
+          resultAllowed)
+      compiled
+  | hOnce =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ source _
+    exact compileExprThenFresh_generatedNames fuel ih external origin env start
+      source term goals next
+      (fun compiledTerm compiledGoals result =>
+        [Goal.onceg compiledTerm compiledGoals result])
+      originStart envAllowed (by simpa using argumentsAllowed)
+      (by
+        intro limit compiledTerm compiledGoals result _ termAllowed goalsAllowed
+          resultAllowed
+        simp only [compilerGoalsNamesAllowed_cons_iff,
+          compilerGoalsNamesAllowed_nil, and_true]
+        exact compilerGoalNamesAllowed_onceg termAllowed goalsAllowed
+          resultAllowed)
+      compiled
+  | hSuperpose =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    all_goals try
+      exact compileNonemptySuperposeThenFresh_generatedNames fuel ih external
+        origin env
+        start
+        _ term goals next originStart envAllowed
+        (by simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed)
+        compiled
+    all_goals
+      exact compileExprThenFresh_generatedNames fuel ih external origin env start
+        _ term goals next
+        (fun compiledTerm compiledGoals result => compiledGoals ++
+          [Goal.spread compiledTerm result])
+        originStart envAllowed
+        (by simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed)
+        (by
+          intro limit compiledTerm compiledGoals result _ compiledTermAllowed
+            compiledGoalsAllowed resultAllowed
+          apply (compilerGoalsNamesAllowed_append_iff external origin limit
+            compiledGoals [Goal.spread compiledTerm result]).2
+          constructor
+          · exact compiledGoalsAllowed
+          · simp only [compilerGoalsNamesAllowed_cons_iff,
+              compilerGoalsNamesAllowed_nil, and_true]
+            exact compilerGoalNamesAllowed_spread compiledTermAllowed
+              resultAllowed)
+        compiled
+  | hUnify =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    all_goals try (repeat' split at compiled)
+    all_goals try
+      exact compileUnifyList_generatedNames fuel ih external origin env start
+        _ term goals next originStart envAllowed
+        (by simpa using argumentsAllowed) compiled
+    all_goals try
+      exact compileSelfUnifyFromList_generatedNames fuel ih external origin env
+        start _ _ _ term goals next originStart envAllowed
+        (by simpa using argumentsAllowed) compiled
+    all_goals try
+      exact compileGeneralUnifyFromList_generatedNames fuel ih external origin env
+        start _ _ _ _ term goals next originStart envAllowed
+        (by simpa using argumentsAllowed) compiled
+  | hSucceedsPredicate =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ space relation remaining _
+    have expressionAllowed : CompilerAtomNamesAllowed external origin start
+        (Atom.expr (space :: Atom.sym relation :: remaining)) := by
+      simpa using argumentsAllowed
+    have splitAllowed := compilerAtomExprCons_namesAllowed expressionAllowed
+    have patternAllowed : CompilerAtomNamesAllowed external origin start
+        (Atom.expr (Atom.sym relation :: remaining)) :=
+      (compilerAtomNamesAllowed_expr_iff external origin start _).2
+        splitAllowed.2
+    exact compileSpaceBoolean_generatedNames fuel ih external origin env start
+      space (Atom.expr (Atom.sym relation :: remaining)) term goals next
+      originStart envAllowed splitAllowed.1 patternAllowed compiled
+  | hFor =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    all_goals
+      exact CompilerGeneratedNamesAt.app ih external origin env start _ _
+        term goals next originStart envAllowed (by
+          simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed) compiled
+  | hChain =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ first second body _
+    exact compileBindingThenBody_generatedNames fuel ih external origin env start first second body
+      term goals next originStart envAllowed argumentsAllowed compiled
+  | hFoldall =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ folder generator initial _
+    have sourcesAllowed :
+        CompilerAtomNamesAllowed external origin start folder ∧
+        CompilerAtomNamesAllowed external origin start generator ∧
+        CompilerAtomNamesAllowed external origin start initial := by
+      simpa [and_assoc] using argumentsAllowed
+    simp only [Bind.bind, Except.bind] at compiled
+    cases generatorEq : compileExprFuel fuel env start generator with
+    | error message =>
+        simp only [generatorEq] at compiled
+        contradiction
+    | ok generatorResult =>
+        simp only [generatorEq, fresh] at compiled
+        have generatorCounter := compileExprFuel_counter_mono fuel env start
+          generator generatorResult.1 generatorResult.2.1 generatorResult.2.2
+          generatorEq
+        have generatorNames := ih.expr external origin env start generator
+          generatorResult.1 generatorResult.2.1 generatorResult.2.2
+          originStart envAllowed sourcesAllowed.2.1 generatorEq
+        have innerStart : start ≤ generatorResult.2.2 + 1 :=
+          Nat.le_trans generatorCounter (by omega)
+        have collectedAllowed : CompilerAtomNamesAllowed external origin
+            (generatorResult.2.2 + 1)
+            (Atom.var (compilerGeneratedName generatorResult.2.2)) := by
+          simp only [compilerAtomNamesAllowed_var_iff]
+          exact .generated (Nat.le_trans originStart generatorCounter) (by omega)
+        exact compileTwoExprThenFresh_generatedNames fuel ih external origin env
+          (generatorResult.2.2 + 1) folder initial term goals next
+          (fun folderTerm folderGoals initialTerm initialGoals result =>
+            [Goal.findall generatorResult.1 generatorResult.2.1
+                (Atom.var (compilerGeneratedName generatorResult.2.2))] ++
+              folderGoals ++ initialGoals ++
+              [Goal.call "#foldacc"
+                [folderTerm,
+                  Atom.var (compilerGeneratedName generatorResult.2.2),
+                  initialTerm] result])
+          (Nat.le_trans originStart innerStart) (envAllowed.mono innerStart)
+          (sourcesAllowed.1.mono innerStart)
+          (sourcesAllowed.2.2.mono innerStart)
+          (by
+            intro limit folderTerm folderGoals initialTerm initialGoals result
+              innerLimit folderTermAllowed folderGoalsAllowed initialTermAllowed
+              initialGoalsAllowed resultAllowed
+            have generatorTermAllowed := generatorNames.1.mono
+              (Nat.le_trans (by omega : generatorResult.2.2 ≤
+                generatorResult.2.2 + 1) innerLimit)
+            have generatorGoalsAllowed := generatorNames.2.mono
+              (Nat.le_trans (by omega : generatorResult.2.2 ≤
+                generatorResult.2.2 + 1) innerLimit)
+            have collectedAtLimit := collectedAllowed.mono innerLimit
+            simp only [compilerGoalsNamesAllowed_append_iff,
+              compilerGoalsNamesAllowed_cons_iff,
+              compilerGoalsNamesAllowed_nil, and_true]
+            exact ⟨⟨⟨compilerGoalNamesAllowed_findall generatorTermAllowed
+                  generatorGoalsAllowed collectedAtLimit,
+                folderGoalsAllowed⟩,
+              initialGoalsAllowed⟩,
+              compilerGoalNamesAllowed_call
+                (by
+                  simpa using And.intro folderTermAllowed
+                    (And.intro collectedAtLimit initialTermAllowed))
+                resultAllowed _⟩)
+          compiled
+  | hForall =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ generator predicate _
+    have sourcesAllowed :
+        CompilerAtomNamesAllowed external origin start generator ∧
+        CompilerAtomNamesAllowed external origin start predicate := by
+      simpa using argumentsAllowed
+    exact compileExprFreshExprFresh_generatedNames fuel ih external origin env
+      start generator predicate term goals next
+      (fun generatorTerm generatorGoals collected predicateTerm predicateGoals
+          result =>
+        [Goal.findall generatorTerm generatorGoals collected] ++ predicateGoals ++
+          [Goal.call "#allacc" [predicateTerm, collected] result])
+      originStart envAllowed sourcesAllowed.1 sourcesAllowed.2
+      (by
+        intro limit generatorTerm generatorGoals collected predicateTerm
+          predicateGoals result _ generatorTermAllowed generatorGoalsAllowed
+          collectedAllowed predicateTermAllowed predicateGoalsAllowed
+          resultAllowed
+        simp only [compilerGoalsNamesAllowed_append_iff,
+          compilerGoalsNamesAllowed_cons_iff, compilerGoalsNamesAllowed_nil,
+          and_true]
+        exact ⟨⟨compilerGoalNamesAllowed_findall generatorTermAllowed
+            generatorGoalsAllowed collectedAllowed,
+          predicateGoalsAllowed⟩,
+          compilerGoalNamesAllowed_call
+            (by simpa using And.intro predicateTermAllowed collectedAllowed)
+            resultAllowed _⟩)
+        compiled
+  | hProgn =>
+    clear classified
+    simp only [] at compiled
+    split at compiled <;> try contradiction
+    rename_i notEmptyTrue
+    have notEmpty : arguments.isEmpty = false := by
+      cases isEmptyEq : arguments.isEmpty <;> simp_all
+    simp only [Bind.bind, Except.bind] at compiled
+    split at compiled
+    · contradiction
+    · rename_i result compiledList
+      rcases result with ⟨terms, compiledGoals, nextCounter⟩
+      rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
+      have termsNotEmpty : terms.isEmpty = false := by
+        cases arguments with
+        | nil => simp at notEmpty
+        | cons source sources =>
+            exact compileListFuel_terms_isEmpty_false compiledList
+      have classifiedNames := ih.list external origin env start arguments
+        terms compiledGoals nextCounter originStart envAllowed
+        argumentsAllowed compiledList
+      exact ⟨classifiedNames.1.atom_mem
+          (list_getLast_bang_mem_of_isEmpty_false termsNotEmpty),
+        classifiedNames.2⟩
+  | hProg1 =>
+    clear classified
+    simp only [] at compiled
+    split at compiled <;> try contradiction
+    rename_i notEmptyTrue
+    have notEmpty : arguments.isEmpty = false := by
+      cases isEmptyEq : arguments.isEmpty <;> simp_all
+    simp only [Bind.bind, Except.bind] at compiled
+    split at compiled
+    · contradiction
+    · rename_i result compiledList
+      rcases result with ⟨terms, compiledGoals, nextCounter⟩
+      rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
+      have termsNotEmpty : terms.isEmpty = false := by
+        cases arguments with
+        | nil => simp at notEmpty
+        | cons source sources =>
+            exact compileListFuel_terms_isEmpty_false compiledList
+      have classifiedNames := ih.list external origin env start arguments
+        terms compiledGoals nextCounter originStart envAllowed
+        argumentsAllowed compiledList
+      exact ⟨classifiedNames.1.atom_mem
+          (list_head_bang_mem_of_isEmpty_false termsNotEmpty),
+        classifiedNames.2⟩
+  | hWithMutex =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ mutex body _
+    have bodyAllowed : CompilerAtomNamesAllowed external origin start body := by
+      have pair : CompilerAtomNamesAllowed external origin start mutex ∧
+          CompilerAtomNamesAllowed external origin start body := by
+        simpa using argumentsAllowed
+      exact pair.2
+    exact ih.expr external origin env start body term goals next originStart
+      envAllowed bodyAllowed compiled
+  | hTransaction =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ body _
+    have bodyAllowed :
+        CompilerAtomNamesAllowed external origin start body := by
+      simpa using argumentsAllowed
+    simp only [Bind.bind, Except.bind] at compiled
+    split at compiled
+    · contradiction
+    · rename_i bodyResult bodyEq
+      rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
+      have bodyNames := ih.expr external origin env start body bodyResult.1
+        bodyResult.2.1 bodyResult.2.2 originStart envAllowed bodyAllowed bodyEq
+      constructor
+      · exact bodyNames.1
+      · simp only [compilerGoalsNamesAllowed_cons_iff,
+          compilerGoalsNamesAllowed_nil, and_true]
+        apply compilerGoalNamesAllowed_transactiong
+        · apply bindingTemplate_namesAllowed bodyNames.1
+          simpa using bodyAllowed.mono
+            (compileExprFuel_counter_mono fuel env start body bodyResult.1
+              bodyResult.2.1 bodyResult.2.2 bodyEq)
+        · exact bodyNames.2
+  | hHyperpose =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    all_goals try
+      exact compileAmbThenFresh_generatedNames fuel ih external origin env start
+        _ term goals next originStart envAllowed
+        (by simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed)
+        compiled
+    all_goals
+      exact compileExprThenTwoFresh_generatedNames fuel ih external origin env
+        start _ term goals next
+        (fun compiledTerm compiledGoals intermediate result =>
+          compiledGoals ++ [Goal.spread compiledTerm intermediate,
+            Goal.evalg intermediate result])
+        originStart envAllowed
+        (by simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed)
+        (by
+          intro limit compiledTerm compiledGoals intermediate result _
+            compiledTermAllowed compiledGoalsAllowed intermediateAllowed
+            resultAllowed
+          apply (compilerGoalsNamesAllowed_append_iff external origin limit
+            compiledGoals [Goal.spread compiledTerm intermediate,
+              Goal.evalg intermediate result]).2
+          constructor
+          · exact compiledGoalsAllowed
+          · simp only [compilerGoalsNamesAllowed_cons_iff,
+              compilerGoalsNamesAllowed_nil, and_true]
+            exact ⟨compilerGoalNamesAllowed_spread compiledTermAllowed
+              intermediateAllowed,
+              compilerGoalNamesAllowed_evalg intermediateAllowed resultAllowed⟩)
+        compiled
+  | hUnique =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ source _
+    have sourceAllowed :
+        CompilerAtomNamesAllowed external origin start source := by
+      simpa using argumentsAllowed
+    exact compileExprThenThreeFresh_generatedNames fuel ih external origin env
+      start source term goals next
+      (fun compiledTerm compiledGoals collected deduplicated result =>
+        [Goal.findall compiledTerm compiledGoals collected,
+          Goal.bin "unique-atom" [collected] deduplicated,
+          Goal.spread deduplicated result])
+      originStart envAllowed sourceAllowed
+      (by
+        intro limit compiledTerm compiledGoals collected deduplicated result _
+          compiledTermAllowed compiledGoalsAllowed collectedAllowed
+          deduplicatedAllowed resultAllowed
+        simp only [compilerGoalsNamesAllowed_cons_iff,
+          compilerGoalsNamesAllowed_nil, and_true]
+        constructor
+        · exact compilerGoalNamesAllowed_findall compiledTermAllowed
+            compiledGoalsAllowed collectedAllowed
+        · constructor
+          · exact compilerGoalNamesAllowed_bin (by simpa using collectedAllowed)
+              deduplicatedAllowed _
+          · exact compilerGoalNamesAllowed_spread deduplicatedAllowed
+              resultAllowed)
+      compiled
+  | hUnion =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ first second _
+    exact compileCollectedPair_generatedNames fuel ih external origin env start "union-atom" first second
+      term goals next originStart envAllowed argumentsAllowed compiled
+  | hIntersection =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ first second _
+    exact compileCollectedPair_generatedNames fuel ih external origin env start "intersection-atom" first second
+      term goals next originStart envAllowed argumentsAllowed compiled
+  | hSubtraction =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ first second _
+    exact compileCollectedPair_generatedNames fuel ih external origin env start "subtraction-atom" first second
+      term goals next originStart envAllowed argumentsAllowed compiled
+  | hEval =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ source _
+    simp only [fresh] at compiled
+    rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
+    have sourceAllowed : CompilerAtomNamesAllowed external origin start
+        (chainify source) := by
+      apply chainify_namesAllowed
+      simpa using argumentsAllowed
+    have resultAllowed : CompilerAtomNamesAllowed external origin (start + 1)
+        (Atom.var (compilerGeneratedName start)) := by
+      simp only [compilerAtomNamesAllowed_var_iff]
+      exact .generated originStart (by omega)
+    constructor
+    · exact resultAllowed
+    · simp only [compilerGoalsNamesAllowed_cons_iff,
+          compilerGoalsNamesAllowed_nil, and_true]
+      exact compilerGoalNamesAllowed_evalg
+        (sourceAllowed.mono (Nat.le_succ start)) resultAllowed
+  | hCatch =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ source _
+    exact compileExprThenFresh_generatedNames fuel ih external origin env start
+      source term goals next
+      (fun compiledTerm compiledGoals result =>
+        [Goal.catchg compiledTerm compiledGoals result])
+      originStart envAllowed (by simpa using argumentsAllowed)
+      (by
+        intro limit compiledTerm compiledGoals result _ termAllowed goalsAllowed
+          resultAllowed
+        simp only [compilerGoalsNamesAllowed_cons_iff,
+          compilerGoalsNamesAllowed_nil, and_true]
+        exact compilerGoalNamesAllowed_catchg termAllowed goalsAllowed
+          resultAllowed)
+      compiled
+  | hCall =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    all_goals try
+      exact compileExprThenFresh_generatedNames fuel ih external origin env
+        start _ term goals next
+        (fun compiledTerm compiledGoals result => compiledGoals ++
+          [Goal.spread compiledTerm result])
+        originStart envAllowed
+        (by simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed)
+        (by
+          intro limit compiledTerm compiledGoals result _ compiledTermAllowed
+            compiledGoalsAllowed resultAllowed
+          apply (compilerGoalsNamesAllowed_append_iff external origin limit
+            compiledGoals [Goal.spread compiledTerm result]).2
+          constructor
+          · exact compiledGoalsAllowed
+          · simp only [compilerGoalsNamesAllowed_cons_iff,
+              compilerGoalsNamesAllowed_nil, and_true]
+            exact compilerGoalNamesAllowed_spread compiledTermAllowed
+              resultAllowed)
+        compiled
+    all_goals
+      exact compileArgsThenFreshCall_generatedNames fuel ih external origin env
+        start _ _ term goals next originStart envAllowed
+        (by simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed)
+        compiled
+  | hReduce =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    all_goals
+      exact CompilerGeneratedNamesAt.app ih external origin env start _ _
+        term goals next originStart envAllowed (by
+          simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed) compiled
+  | hGetTypeSpace =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ space source _
+    have pairAllowed :
+        CompilerAtomNamesAllowed external origin start space ∧
+        CompilerAtomNamesAllowed external origin start source := by
+      simpa using argumentsAllowed
+    exact ih.app external origin env start "get-type" [source] term goals next
+      originStart envAllowed (by simpa using pairAllowed.2) compiled
+  | hGetAtoms =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ source _
+    exact compileExprThenFresh_generatedNames fuel ih external origin env start
+      source term goals next
+      (fun compiledTerm compiledGoals result =>
+        compiledGoals ++ [Goal.smatch (spacePat compiledTerm result)])
+      originStart envAllowed (by simpa using argumentsAllowed)
+      (by
+        intro limit compiledTerm compiledGoals result _ termAllowed goalsAllowed
+          resultAllowed
+        apply (compilerGoalsNamesAllowed_append_iff external origin limit
+          compiledGoals [Goal.smatch (spacePat compiledTerm result)]).2
+        exact ⟨goalsAllowed, by
+          simp only [compilerGoalsNamesAllowed_cons_iff,
+            compilerGoalsNamesAllowed_nil, and_true]
+          exact compilerGoalNamesAllowed_smatch
+            (spacePat_namesAllowed termAllowed resultAllowed)⟩)
+      compiled
+  | hGetType =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ source _
+    exact compileExprThenOneGoal_generatedNames fuel ih external origin env start source term goals next
+      (fun value result => .bin "get-type" [value] result) originStart envAllowed
+      (by simpa using argumentsAllowed)
+      (fun _ _ _ valueNames resultNames =>
+        compilerGoalNamesAllowed_bin (by simpa using valueNames) resultNames "get-type") compiled
+  | hGetMetatype =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ source _
+    exact compileExprThenOneGoal_generatedNames fuel ih external origin env start source term goals next
+      (fun value result => .bin "get-metatype" [value] result) originStart envAllowed
+      (by simpa using argumentsAllowed)
+      (fun _ _ _ valueNames resultNames =>
+        compilerGoalNamesAllowed_bin (by simpa using valueNames) resultNames "get-metatype") compiled
+  | hMatch =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    case h_55 =>
+      rename_i _ _ spaceSource patternSource templateSource _
+      exact compileMatch_generatedNames fuel ih external origin env start
+        spaceSource patternSource templateSource term goals next originStart
+        envAllowed (by simpa [and_assoc] using argumentsAllowed)
+        compiled
+    case h_57 =>
+      rename_i _ _ space pattern _
+      rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
+      have inputsAllowed :
+          CompilerAtomNamesAllowed external origin start space ∧
+          CompilerAtomNamesAllowed external origin start pattern := by
+        simpa using argumentsAllowed
+      constructor
+      · apply partialValue_namesAllowed
+        simpa using And.intro (chainify_namesAllowed inputsAllowed.1)
+          (chainify_namesAllowed inputsAllowed.2)
+      · simp
+  | hFind =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ space pattern _
+    have sourcesAllowed :
         CompilerAtomNamesAllowed external origin start space ∧
         CompilerAtomNamesAllowed external origin start pattern := by
       simpa using argumentsAllowed
-    constructor
-    · apply partialValue_namesAllowed
-      simpa using And.intro (chainify_namesAllowed inputsAllowed.1)
-        (chainify_namesAllowed inputsAllowed.2)
-    · simp
-
-private theorem compileAppCoreFuel_hCase_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hCase := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
+    exact compileSpaceBoolean_generatedNames fuel ih external origin env start
+      space pattern term goals next originStart envAllowed sourcesAllowed.1
+      sourcesAllowed.2 compiled
+  | hDoubleEqual =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    all_goals try (repeat' split at compiled)
+    all_goals try contradiction
+    all_goals
+      exact compileExprThenFreshFoldEquality_generatedNames fuel ih external
+        origin env start _ _ term goals next originStart envAllowed
+        (by simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed)
+        compiled
+  | hEqual =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ first second _
+    have pairAllowed :
+        CompilerAtomNamesAllowed external origin start first ∧
+        CompilerAtomNamesAllowed external origin start second := by
+      simpa using argumentsAllowed
+    exact compileTwoExprThenFresh_generatedNames fuel ih external origin env
+      start first second term goals next
+      (fun firstTerm firstGoals secondTerm secondGoals result =>
+        [Goal.softcut (bindingTemplate (chainOf [firstTerm, secondTerm])
+            [first, second])
+          (firstGoals ++ secondGoals ++ [Goal.eq firstTerm secondTerm])
+          [Goal.eq result compilerTrueA] [Goal.eq result compilerFalseA]])
+      originStart envAllowed pairAllowed.1 pairAllowed.2
+      (by
+        intro limit firstTerm firstGoals secondTerm secondGoals result startLimit
+          firstTermAllowed firstGoalsAllowed secondTermAllowed secondGoalsAllowed
+          resultAllowed
+        simp only [compilerGoalsNamesAllowed_cons_iff,
+          compilerGoalsNamesAllowed_nil, and_true]
+        apply compilerGoalNamesAllowed_softcut
+        · apply bindingTemplate_namesAllowed
+          · exact chainOf_namesAllowed (by simpa using
+              (And.intro firstTermAllowed secondTermAllowed))
+          · exact (by simpa using
+              (And.intro (pairAllowed.1.mono startLimit)
+                (pairAllowed.2.mono startLimit)))
+        · rw [List.append_assoc]
+          apply (compilerGoalsNamesAllowed_append_iff external origin limit
+            firstGoals (secondGoals ++ [Goal.eq firstTerm secondTerm])).2
+          exact ⟨firstGoalsAllowed, by
+            apply (compilerGoalsNamesAllowed_append_iff external origin limit
+              secondGoals [Goal.eq firstTerm secondTerm]).2
+            exact ⟨secondGoalsAllowed, by
+              simp only [compilerGoalsNamesAllowed_cons_iff,
+                compilerGoalsNamesAllowed_nil, and_true]
+              exact compilerGoalNamesAllowed_eq firstTermAllowed secondTermAllowed⟩⟩
+        · simp only [compilerGoalsNamesAllowed_cons_iff,
+            compilerGoalsNamesAllowed_nil, and_true]
+          exact compilerGoalNamesAllowed_eq resultAllowed (by simp [compilerTrueA])
+        · simp only [compilerGoalsNamesAllowed_cons_iff,
+            compilerGoalsNamesAllowed_nil, and_true]
+          exact compilerGoalNamesAllowed_eq resultAllowed (by simp [compilerFalseA]))
+      compiled
+  | hAddAtom =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    all_goals try (repeat' split at compiled)
+    all_goals
+      exact compileWorldDataAction_generatedNames fuel ih external origin env start "add-atom" _ _
+        term goals next originStart envAllowed (by simpa using argumentsAllowed) compiled
+  | hRemoveAtom =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    all_goals try (repeat' split at compiled)
+    all_goals
+      exact compileWorldDataAction_generatedNames fuel ih external origin env start "remove-atom" _ _
+        term goals next originStart envAllowed (by simpa using argumentsAllowed) compiled
+  | hBind =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    all_goals try
+      exact ih.app external origin env start "change-state!" [_, _] term goals
+        next originStart envAllowed
+        (by simpa [CompilerNamesAllowed, Atom.vars] using argumentsAllowed)
+        compiled
+    all_goals
+      rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
+      constructor
+      · simp [compilerTrueA]
+      · simp only [compilerGoalsNamesAllowed_cons_iff,
+          compilerGoalsNamesAllowed_nil, and_true]
+        exact compilerGoalNamesAllowed_eq (by simp [compilerTrueA]) (by simp [compilerFalseA])
+  | hGetState =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ source _
+    exact compileExprThenOneGoal_generatedNames fuel ih external origin env start source term goals next
+      (fun value result => .wact "get-state" [value] result) originStart envAllowed
+      (by simpa using argumentsAllowed)
+      (fun _ _ _ valueNames resultNames =>
+        compilerGoalNamesAllowed_wact (by simpa using valueNames) resultNames "get-state") compiled
+  | hChangeState =>
+    clear classified
+    split at compiled <;> try contradiction
+    all_goals try
+      exact compileAppDefaultWith_compiler_generatedNames fuel ih external
+        origin env start head _ term goals next originStart envAllowed
+        argumentsAllowed compiled
+    rename_i _ _ first second _
+    have pairAllowed :
+        CompilerAtomNamesAllowed external origin start first ∧
+        CompilerAtomNamesAllowed external origin start second := by
+      simpa using argumentsAllowed
+    exact compileTwoExprThenFresh_generatedNames fuel ih external origin env
+      start first second term goals next
+      (fun firstTerm firstGoals secondTerm secondGoals result =>
+        firstGoals ++ secondGoals ++
+          [Goal.wact "change-state!" [firstTerm, secondTerm] result])
+      originStart envAllowed pairAllowed.1 pairAllowed.2
+      (by
+        intro limit firstTerm firstGoals secondTerm secondGoals result _
+          firstTermAllowed firstGoalsAllowed secondTermAllowed secondGoalsAllowed
+          resultAllowed
+        rw [List.append_assoc]
+        apply (compilerGoalsNamesAllowed_append_iff external origin limit
+          firstGoals (secondGoals ++
+            [Goal.wact "change-state!" [firstTerm, secondTerm] result])).2
+        exact ⟨firstGoalsAllowed, by
+          apply (compilerGoalsNamesAllowed_append_iff external origin limit
+            secondGoals [Goal.wact "change-state!" [firstTerm, secondTerm] result]).2
+          exact ⟨secondGoalsAllowed, by
+            simp only [compilerGoalsNamesAllowed_cons_iff,
+              compilerGoalsNamesAllowed_nil, and_true]
+            exact compilerGoalNamesAllowed_wact (by simpa using
+              (And.intro firstTermAllowed secondTermAllowed)) resultAllowed
+              "change-state!"⟩⟩)
+      compiled
+  | other =>
+    clear classified
     exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
+      origin env start head arguments term goals next originStart envAllowed
       argumentsAllowed compiled
-  rename_i _ _ scrutinee arms _
-  have sourcesAllowed :
-      CompilerAtomNamesAllowed external origin start scrutinee ∧
-      CompilerAtomsNamesAllowed external origin start arms := by
-    simpa using argumentsAllowed
-  exact compileCase_generatedNames fuel ih external origin env start
-    scrutinee arms term goals next originStart envAllowed sourcesAllowed.1
-    sourcesAllowed.2 compiled
-
-private theorem compileAppCoreFuel_hUnify_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .hUnify := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  split at compiled <;> try contradiction
-  all_goals try
-    exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-      origin env start head _ term goals next originStart envAllowed
-      argumentsAllowed compiled
-  all_goals try (repeat' split at compiled)
-  all_goals try
-    exact compileUnifyList_generatedNames fuel ih external origin env start
-      _ term goals next originStart envAllowed
-      (by simpa using argumentsAllowed) compiled
-  all_goals try
-    exact compileSelfUnifyFromList_generatedNames fuel ih external origin env
-      start _ _ _ term goals next originStart envAllowed
-      (by simpa using argumentsAllowed) compiled
-  all_goals try
-    exact compileGeneralUnifyFromList_generatedNames fuel ih external origin env
-      start _ _ _ _ term goals next originStart envAllowed
-      (by simpa using argumentsAllowed) compiled
-
-private theorem compileAppCoreFuel_other_generatedNames (fuel : Nat)
-    (ih : CompilerGeneratedNamesAt fuel) :
-    AppCoreGeneratedNamesFor fuel .other := by
-  unfold AppCoreGeneratedNamesFor
-  intro external origin env start head arguments term goals next originStart
-    envAllowed argumentsAllowed classified compiled
-  change compileAppCoreFuel (Nat.succ fuel) env start head arguments =
-    .ok (term, goals, next) at compiled
-  rw [compileAppCoreFuel.eq_def] at compiled
-  simp only [classified] at compiled
-  exact compileAppDefaultWith_compiler_generatedNames fuel ih external
-    origin env start head arguments term goals next originStart envAllowed
-    argumentsAllowed compiled
-
 
 theorem compileAppCoreFuel_generatedNames_step (fuel : Nat)
     (ih : CompilerGeneratedNamesAt fuel) :
@@ -6842,239 +6492,9 @@ theorem compileAppCoreFuel_generatedNames_step (fuel : Nat)
         CompilerGoalsNamesAllowed external origin next goals := by
   intro external origin env start head arguments term goals next originStart
     envAllowed argumentsAllowed compiled
-  cases classified : classifyAppCoreHead head with
-  | hQuote =>
-      exact compileAppCoreFuel_hQuote_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hPredicate =>
-      exact compileAppCoreFuel_hPredicate_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hTranslatePredicate =>
-      exact compileAppCoreFuel_hTranslatePredicate_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hCallPredicate =>
-      exact compileAppCoreFuel_hCallPredicate_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hAssertaPredicate =>
-      exact compileAppCoreFuel_hAssertaPredicate_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hAssertzPredicate =>
-      exact compileAppCoreFuel_hAssertzPredicate_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hRetractPredicate =>
-      exact compileAppCoreFuel_hRetractPredicate_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hProcessMettaString =>
-      exact compileAppCoreFuel_hProcessMettaString_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hUnquote =>
-      exact compileAppCoreFuel_hUnquote_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hEmpty =>
-      exact compileAppCoreFuel_hEmpty_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hCut =>
-      exact compileAppCoreFuel_hCut_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hTest =>
-      exact compileAppCoreFuel_hTest_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hTrace =>
-      exact compileAppCoreFuel_hTrace_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hAndThen =>
-      exact compileAppCoreFuel_hAndThen_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hOrElse =>
-      exact compileAppCoreFuel_hOrElse_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hHashPlus =>
-      exact compileAppCoreFuel_hHashPlus_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hHashMinus =>
-      exact compileAppCoreFuel_hHashMinus_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hCons =>
-      exact compileAppCoreFuel_hCons_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hIf =>
-      exact compileAppCoreFuel_hIf_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hLet =>
-      exact compileAppCoreFuel_hLet_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hLetStar =>
-      exact compileAppCoreFuel_hLetStar_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hCase =>
-      exact compileAppCoreFuel_hCase_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hCollapse =>
-      exact compileAppCoreFuel_hCollapse_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hOnce =>
-      exact compileAppCoreFuel_hOnce_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hSuperpose =>
-      exact compileAppCoreFuel_hSuperpose_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hUnify =>
-      exact compileAppCoreFuel_hUnify_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hSucceedsPredicate =>
-      exact compileAppCoreFuel_hSucceedsPredicate_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hFor =>
-      exact compileAppCoreFuel_hFor_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hChain =>
-      exact compileAppCoreFuel_hChain_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hFoldall =>
-      exact compileAppCoreFuel_hFoldall_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hForall =>
-      exact compileAppCoreFuel_hForall_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hProgn =>
-      exact compileAppCoreFuel_hProgn_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hProg1 =>
-      exact compileAppCoreFuel_hProg1_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hWithMutex =>
-      exact compileAppCoreFuel_hWithMutex_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hTransaction =>
-      exact compileAppCoreFuel_hTransaction_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hHyperpose =>
-      exact compileAppCoreFuel_hHyperpose_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hUnique =>
-      exact compileAppCoreFuel_hUnique_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hUnion =>
-      exact compileAppCoreFuel_hUnion_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hIntersection =>
-      exact compileAppCoreFuel_hIntersection_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hSubtraction =>
-      exact compileAppCoreFuel_hSubtraction_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hEval =>
-      exact compileAppCoreFuel_hEval_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hCatch =>
-      exact compileAppCoreFuel_hCatch_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hCall =>
-      exact compileAppCoreFuel_hCall_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hReduce =>
-      exact compileAppCoreFuel_hReduce_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hGetTypeSpace =>
-      exact compileAppCoreFuel_hGetTypeSpace_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hGetAtoms =>
-      exact compileAppCoreFuel_hGetAtoms_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hGetType =>
-      exact compileAppCoreFuel_hGetType_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hGetMetatype =>
-      exact compileAppCoreFuel_hGetMetatype_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hMatch =>
-      exact compileAppCoreFuel_hMatch_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hFind =>
-      exact compileAppCoreFuel_hFind_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hDoubleEqual =>
-      exact compileAppCoreFuel_hDoubleEqual_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hEqual =>
-      exact compileAppCoreFuel_hEqual_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hAddAtom =>
-      exact compileAppCoreFuel_hAddAtom_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hRemoveAtom =>
-      exact compileAppCoreFuel_hRemoveAtom_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hBind =>
-      exact compileAppCoreFuel_hBind_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hGetState =>
-      exact compileAppCoreFuel_hGetState_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | hChangeState =>
-      exact compileAppCoreFuel_hChangeState_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
-  | other =>
-      exact compileAppCoreFuel_other_generatedNames fuel ih external origin env
-        start head arguments term goals next originStart envAllowed
-        argumentsAllowed classified compiled
+  exact appCoreGeneratedNamesFor fuel ih (classifyAppCoreHead head)
+    external origin env start head arguments term goals next originStart envAllowed
+    argumentsAllowed rfl compiled
 
 theorem compilerGeneratedNamesAt_succ (fuel : Nat)
     (ih : CompilerGeneratedNamesAt fuel) :

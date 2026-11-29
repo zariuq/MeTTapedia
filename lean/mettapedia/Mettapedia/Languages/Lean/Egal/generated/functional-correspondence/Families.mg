@@ -5886,6 +5886,18 @@ apply Lean_CEK_St_ind.
     Lean_CEK_Frame), (motive (Lean_CEK_St_mk_node x0 x1)))) H0 x0 Hx0) x1 Hx1).
 Qed.
 
+Theorem Lean_CEK_St_field0_typed : forall s :e Lean_CEK_St, Lean_RecordField 0 s :e Lean_CEK_Ctl.
+apply Lean_CEK_St_ind.
+let x0. assume H0: x0 :e Lean_CEK_Ctl. let x1. assume H1: x1 :e (Lean_List Lean_CEK_Frame).
+prove (proj1 (Lean_CEK_St_mk_node x0 x1)) 0 :e Lean_CEK_Ctl.
+rewrite Lean_CEK_St_mk_field0 x0 x1. exact H0.
+Qed.
+Theorem Lean_CEK_St_field1_typed : forall s :e Lean_CEK_St, Lean_RecordField 1 s :e (Lean_List Lean_CEK_Frame).
+apply Lean_CEK_St_ind.
+let x0. assume H0: x0 :e Lean_CEK_Ctl. let x1. assume H1: x1 :e (Lean_List Lean_CEK_Frame).
+prove (proj1 (Lean_CEK_St_mk_node x0 x1)) 1 :e (Lean_List Lean_CEK_Frame).
+rewrite Lean_CEK_St_mk_field1 x0 x1. exact H1.
+Qed.
 
 
 
@@ -8001,6 +8013,24 @@ apply Lean_Krivine_KSt_ind.
     (Pi_ x2 :e (Lean_List Lean_Krivine_NThunk), (motive (Lean_Krivine_KSt_mk_node x0 x1 x2))))) H0 x0 Hx0) x1 Hx1) x2 Hx2).
 Qed.
 
+Theorem Lean_Krivine_KSt_field0_typed : forall s :e Lean_Krivine_KSt, Lean_RecordField 0 s :e Lean_Tm.
+apply Lean_Krivine_KSt_ind.
+let x0. assume H0: x0 :e Lean_Tm. let x1. assume H1: x1 :e (Lean_List Lean_Krivine_NThunk). let x2. assume H2: x2 :e (Lean_List Lean_Krivine_NThunk).
+prove (proj1 (Lean_Krivine_KSt_mk_node x0 x1 x2)) 0 :e Lean_Tm.
+rewrite Lean_Krivine_KSt_mk_field0 x0 x1 x2. exact H0.
+Qed.
+Theorem Lean_Krivine_KSt_field1_typed : forall s :e Lean_Krivine_KSt, Lean_RecordField 1 s :e (Lean_List Lean_Krivine_NThunk).
+apply Lean_Krivine_KSt_ind.
+let x0. assume H0: x0 :e Lean_Tm. let x1. assume H1: x1 :e (Lean_List Lean_Krivine_NThunk). let x2. assume H2: x2 :e (Lean_List Lean_Krivine_NThunk).
+prove (proj1 (Lean_Krivine_KSt_mk_node x0 x1 x2)) 1 :e (Lean_List Lean_Krivine_NThunk).
+rewrite Lean_Krivine_KSt_mk_field1 x0 x1 x2. exact H1.
+Qed.
+Theorem Lean_Krivine_KSt_field2_typed : forall s :e Lean_Krivine_KSt, Lean_RecordField 2 s :e (Lean_List Lean_Krivine_NThunk).
+apply Lean_Krivine_KSt_ind.
+let x0. assume H0: x0 :e Lean_Tm. let x1. assume H1: x1 :e (Lean_List Lean_Krivine_NThunk). let x2. assume H2: x2 :e (Lean_List Lean_Krivine_NThunk).
+prove (proj1 (Lean_Krivine_KSt_mk_node x0 x1 x2)) 2 :e (Lean_List Lean_Krivine_NThunk).
+rewrite Lean_Krivine_KSt_mk_field2 x0 x1 x2. exact H2.
+Qed.
 
 
 
@@ -9143,6 +9173,24 @@ apply Lean_BoundedDeterministicRun_Result_ind.
     Lean_BoundedDeterministicRun_Outcome, (motive (Lean_BoundedDeterministicRun_Result_mk_node x0 x1 x2))))) H0 x0 Hx0) x1 Hx1) x2 Hx2).
 Qed.
 
+Theorem Lean_BoundedDeterministicRun_Result_field0_typed : forall s :e Lean_BoundedDeterministicRun_Result, Lean_RecordField 0 s :e P0.
+apply Lean_BoundedDeterministicRun_Result_ind.
+let x0. assume H0: x0 :e P0. let x1. assume H1: x1 :e Lean_Nat. let x2. assume H2: x2 :e Lean_BoundedDeterministicRun_Outcome.
+prove (proj1 (Lean_BoundedDeterministicRun_Result_mk_node x0 x1 x2)) 0 :e P0.
+rewrite Lean_BoundedDeterministicRun_Result_mk_field0 x0 x1 x2. exact H0.
+Qed.
+Theorem Lean_BoundedDeterministicRun_Result_field1_typed : forall s :e Lean_BoundedDeterministicRun_Result, Lean_RecordField 1 s :e Lean_Nat.
+apply Lean_BoundedDeterministicRun_Result_ind.
+let x0. assume H0: x0 :e P0. let x1. assume H1: x1 :e Lean_Nat. let x2. assume H2: x2 :e Lean_BoundedDeterministicRun_Outcome.
+prove (proj1 (Lean_BoundedDeterministicRun_Result_mk_node x0 x1 x2)) 1 :e Lean_Nat.
+rewrite Lean_BoundedDeterministicRun_Result_mk_field1 x0 x1 x2. exact H1.
+Qed.
+Theorem Lean_BoundedDeterministicRun_Result_field2_typed : forall s :e Lean_BoundedDeterministicRun_Result, Lean_RecordField 2 s :e Lean_BoundedDeterministicRun_Outcome.
+apply Lean_BoundedDeterministicRun_Result_ind.
+let x0. assume H0: x0 :e P0. let x1. assume H1: x1 :e Lean_Nat. let x2. assume H2: x2 :e Lean_BoundedDeterministicRun_Outcome.
+prove (proj1 (Lean_BoundedDeterministicRun_Result_mk_node x0 x1 x2)) 2 :e Lean_BoundedDeterministicRun_Outcome.
+rewrite Lean_BoundedDeterministicRun_Result_mk_field2 x0 x1 x2. exact H2.
+Qed.
 
 
 

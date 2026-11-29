@@ -13,8 +13,19 @@ dominance of sublevels (`cmpSub`, `leSub`), `addguard`, `incr`, and the
 insertion with dominance test `addSub` (the corrected `Add`).
 
 Each rule of `ΣU` is computed once on a term whose free variables stand for
-its arguments (`reducesPure_inst`); the recursive calls are reduced by induction
-and put back by `Reduces.instantiate`.
+its arguments (`reducesPure_inst`); control flow (`case`, `if`, `and`) is
+reduced lazily via `reduces_case_eval`, `reduces_if_eval`, and
+`reduces_and_eval`, list encodings share generic adequacy theorems
+(`insert_reduces`, `fold_reduces`, `listCode_*`), and recursive calls are
+reassembled by congruence and `Reduces.instantiate`.
+
+## References
+
+- F. Blanqui and R. Vaishnav, *Encoding Lean's Type Theory in Dedukti*,
+  arXiv:2609.24604 (2026), Fig. 1 (`ΣU` and the Géran normal form `Max`).
+- A. Assaf, G. Burel, R. Cauderlier, D. Delahaye, G. Dowek, C. Dubois,
+  F. Gilbert, P. Halmagrand, O. Hermant, and R. Saillard, *Dedukti: a Logical
+  Framework based on the λΠ-Calculus Modulo Theory* (2016).
 -/
 
 set_option autoImplicit false
@@ -174,18 +185,28 @@ def setCode : List Sublevel → Term
 /-- The level whose set of sublevels is `set`. -/
 def normalCode (set : List Sublevel) : Term := ap "Max" [setCode set]
 
-theorem natListCode_closed : ∀ list : List Nat, Closed (natListCode list)
-  | [] => .app .con .con
-  | head :: rest => .app (.app (.app .con .con) (numeral_closed head)) (natListCode_closed rest)
+/-- Generic closedness of a `nil`/`cons`-encoded list. -/
+theorem listCode_closed {α : Type} {typeCode : Term} {elemCode : α → Term}
+    {enc : List α → Term} (typeClosed : Closed typeCode)
+    (elemClosed : ∀ a, Closed (elemCode a))
+    (hNil : enc [] = ap "nil" [typeCode])
+    (hCons : ∀ h t, enc (h :: t) = ap "cons" [typeCode, elemCode h, enc t]) :
+    ∀ list : List α, Closed (enc list)
+  | [] => hNil ▸ .app .con typeClosed
+  | head :: rest =>
+      hCons head rest ▸ .app (.app (.app .con typeClosed) (elemClosed head))
+        (listCode_closed typeClosed elemClosed hNil hCons rest)
+
+theorem natListCode_closed : ∀ list : List Nat, Closed (natListCode list) :=
+  listCode_closed .con numeral_closed rfl (fun _ _ => rfl)
 
 theorem sublevelCode_closed : ∀ sublevel : Sublevel, Closed (sublevelCode sublevel)
   | .cst guard constant => .app (.app .con (natListCode_closed guard)) (numeral_closed constant)
   | .var guard index offset =>
       .app (.app (.app .con (natListCode_closed guard)) (numeral_closed index)) (numeral_closed offset)
 
-theorem setCode_closed : ∀ set : List Sublevel, Closed (setCode set)
-  | [] => .app .con .con
-  | head :: rest => .app (.app (.app .con .con) (sublevelCode_closed head)) (setCode_closed rest)
+theorem setCode_closed : ∀ set : List Sublevel, Closed (setCode set) :=
+  listCode_closed .con sublevelCode_closed rfl (fun _ _ => rfl)
 
 /-! ## Putting reductions of the values back -/
 
@@ -209,36 +230,81 @@ theorem reduces_values {values values' : List Term}
 theorem closed_list {values : List Term} (closed : ∀ value ∈ values, Closed value) :
     ∀ value ∈ values, Closed value := closed
 
+/-- Membership in a short list of values, for the closedness side conditions. -/
+theorem closed_of_mem {values : List Term} (closed : List.Forall Closed values) :
+    ∀ value ∈ values, Closed value :=
+  List.forall_iff_forall_mem.mp closed
+
+/-- Instantiate a kernel-checked schematic reduction with `List.Forall Closed` side condition. -/
+private theorem reducesPure_step {skeleton result : Term} {fuel : Nat}
+    (computed : evaluate pureSig pureRulesExplicit fuel skeleton = result)
+    (values : List Term) (closed : List.Forall Closed values)
+    (skeletonFlat : flatBelow values.length skeleton = true)
+    (resultFlat : flatBelow values.length result = true) :
+    Reduces pureTheoryExplicit (inst (assign values) skeleton) (inst (assign values) result) :=
+  reducesPure_inst computed values (closed_of_mem closed) skeletonFlat resultFlat
+
+/-- Kernel-checked schematic rule firing on standard closed encodings. -/
+local macro "eval_step" fuel:term "," skel:term "," res:term "," vals:term : term =>
+  `(reducesPure_step (skeleton := $skel) (result := $res) (fuel := $fuel) (by decide +kernel)
+    $vals (by simp [numeral_closed, natListCode_closed, sublevelCode_closed, setCode_closed]) rfl rfl)
+
+/-- Lazy reduction of a Dedukti `case` expression: reduce the scrutinee, dispatch via
+`case_reduces`, and reduce only the selected branch to `target`. -/
+private theorem reduces_case_eval (code : Term) {cTerm ltTerm eqTerm gtTerm target : Term}
+    {outcome : Ordering}
+    (hc : Reduces pureTheoryExplicit cTerm (cmpCode outcome))
+    (hlt : outcome = .lt → Reduces pureTheoryExplicit ltTerm target)
+    (heq : outcome = .eq → Reduces pureTheoryExplicit eqTerm target)
+    (hgt : outcome = .gt → Reduces pureTheoryExplicit gtTerm target) :
+    Reduces pureTheoryExplicit (ap "case" [code, cTerm, ltTerm, eqTerm, gtTerm]) target := by
+  have hscrut : Reduces pureTheoryExplicit
+      (ap "case" [code, cTerm, ltTerm, eqTerm, gtTerm])
+      (ap "case" [code, cmpCode outcome, ltTerm, eqTerm, gtTerm]) :=
+    Reduces.app (Reduces.app (Reduces.app (Reduces.app .refl hc) .refl) .refl) .refl
+  refine hscrut.trans ((case_reduces code outcome ltTerm eqTerm gtTerm).trans ?_)
+  cases outcome
+  · exact hlt rfl
+  · exact heq rfl
+  · exact hgt rfl
+
+/-- Lazy reduction of a Dedukti `if` expression: reduce the condition, dispatch via
+`if_reduces`, and reduce only the selected branch to `target`. -/
+private theorem reduces_if_eval (code : Term) {bTerm tTerm eTerm target : Term} {choice : Bool}
+    (hb : Reduces pureTheoryExplicit bTerm (boolCode choice))
+    (ht : choice = true → Reduces pureTheoryExplicit tTerm target)
+    (he : choice = false → Reduces pureTheoryExplicit eTerm target) :
+    Reduces pureTheoryExplicit (ap "if" [code, bTerm, tTerm, eTerm]) target := by
+  have hcond : Reduces pureTheoryExplicit
+      (ap "if" [code, bTerm, tTerm, eTerm])
+      (ap "if" [code, boolCode choice, tTerm, eTerm]) :=
+    Reduces.app (Reduces.app (Reduces.app .refl hb) .refl) .refl
+  refine hcond.trans ((if_reduces code choice tTerm eTerm).trans ?_)
+  cases choice
+  · exact he rfl
+  · exact ht rfl
+
+/-- Reduce a Dedukti conjunction `and a b` by reducing both operands and firing `and_reduces`. -/
+private theorem reduces_and_eval {aTerm bTerm : Term} {a b : Bool}
+    (ha : Reduces pureTheoryExplicit aTerm (boolCode a))
+    (hb : Reduces pureTheoryExplicit bTerm (boolCode b)) :
+    Reduces pureTheoryExplicit (ap "and" [aTerm, bTerm]) (boolCode (a && b)) :=
+  (Reduces.app (Reduces.app .refl ha) hb).trans (and_reduces a b)
+
 /-! ## Naturals -/
 
 /-- `eqN` compares two numerals. -/
 theorem eqN_reduces (first second : Nat) :
     Reduces pureTheoryExplicit (ap "eqN" [numeral first, numeral second])
       (boolCode (decide (first = second))) := by
-  have unfolded := reducesPure_inst (skeleton := ap "eqN" [.var 0, .var 1])
-    (result := ap "case" [.con "B_code", ap "cmpN" [.var 0, .var 1], .con "false", .con "true",
-      .con "false"]) (fuel := 10) (by decide +kernel) [numeral first, numeral second]
-    (fun value member => by
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl <;> exact numeral_closed _) rfl rfl
+  have unfolded := eval_step 10, ap "eqN" [.var 0, .var 1],
+    ap "case" [.con "B_code", ap "cmpN" [.var 0, .var 1], .con "false", .con "true", .con "false"],
+    [numeral first, numeral second]
   inst_simp at unfolded
-  refine unfolded.trans ?_
-  have compared : Reduces pureTheoryExplicit
-      (ap "case" [.con "B_code", ap "cmpN" [numeral first, numeral second], .con "false", .con "true",
-        .con "false"])
-      (ap "case" [.con "B_code", cmpCode (cmpNat first second), .con "false", .con "true",
-        .con "false"]) :=
-    Reduces.app (Reduces.app (Reduces.app (Reduces.app .refl (cmpN_reduces first second)) .refl) .refl)
-      .refl
-  refine (by simpa [ap, apT] using compared : Reduces pureTheoryExplicit _ _).trans
-    ((case_reduces _ _ _ _ _).trans ?_)
-  rcases outcome : cmpNat first second with _ | _ | _
-  · have below := cmpNat_eq_lt.mp outcome
-    simp [boolCode, show first ≠ second by omega, Relation.ReflTransGen.refl]
-  · have same := cmpNat_eq_eq.mp outcome
-    simp [boolCode, same, Relation.ReflTransGen.refl]
-  · have above := cmpNat_eq_gt.mp outcome
-    simp [boolCode, show first ≠ second by omega, Relation.ReflTransGen.refl]
+  refine unfolded.trans (reduces_case_eval (.con "B_code") (cmpN_reduces first second) ?_ ?_ ?_)
+  · intro h; have := cmpNat_eq_lt.mp h; simp [boolCode, show first ≠ second by omega, Relation.ReflTransGen.refl]
+  · intro h; simp [boolCode, cmpNat_eq_eq.mp h, Relation.ReflTransGen.refl]
+  · intro h; have := cmpNat_eq_gt.mp h; simp [boolCode, show first ≠ second by omega, Relation.ReflTransGen.refl]
 
 /-- `incl` decides inclusion of sorted sets of naturals. -/
 theorem incl_reduces :
@@ -247,51 +313,32 @@ theorem incl_reduces :
         (ap "incl" [.con "N_code", .con "cmpN", natListCode first, natListCode second])
         (boolCode (inclNat first second))
   | [], second => by
-      have computed := reducesPure_inst (skeleton := ap "incl" [.con "N_code", .con "cmpN",
-        ap "nil" [.con "N_code"], .var 0]) (result := .con "true") (fuel := 1) (by decide +kernel)
-        [natListCode second] (fun value member => by
-          rw [List.mem_singleton.mp member]; exact natListCode_closed _) rfl rfl
+      have computed := eval_step 1,
+        ap "incl" [.con "N_code", .con "cmpN", ap "nil" [.con "N_code"], .var 0],
+        .con "true", [natListCode second]
       inst_simp at computed
       simpa [natListCode, inclNat, boolCode, ap, apT] using computed
   | head :: rest, [] => by
-      have computed := reducesPure_inst (skeleton := ap "incl" [.con "N_code", .con "cmpN",
-        ap "cons" [.con "N_code", .var 0, .var 1], ap "nil" [.con "N_code"]]) (result := .con "false")
-        (fuel := 1) (by decide +kernel) [numeral head, natListCode rest] (fun value member => by
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-          rcases member with rfl | rfl
-          · exact numeral_closed _
-          · exact natListCode_closed _) rfl rfl
+      have computed := eval_step 1,
+        ap "incl" [.con "N_code", .con "cmpN", ap "cons" [.con "N_code", .var 0, .var 1],
+          ap "nil" [.con "N_code"]],
+        .con "false", [numeral head, natListCode rest]
       inst_simp at computed
       simpa [natListCode, inclNat, boolCode, ap, apT] using computed
   | head :: rest, head' :: rest' => by
-      have computed := reducesPure_inst (skeleton := ap "incl" [.con "N_code", .con "cmpN",
-          ap "cons" [.con "N_code", .var 0, .var 1], ap "cons" [.con "N_code", .var 2, .var 3]])
-        (result := ap "case" [.con "B_code", ap "cmpN" [.var 0, .var 2], .con "false",
+      have computed := eval_step 1,
+        ap "incl" [.con "N_code", .con "cmpN", ap "cons" [.con "N_code", .var 0, .var 1],
+          ap "cons" [.con "N_code", .var 2, .var 3]],
+        ap "case" [.con "B_code", ap "cmpN" [.var 0, .var 2], .con "false",
           ap "incl" [.con "N_code", .con "cmpN", .var 1, .var 3],
-          ap "incl" [.con "N_code", .con "cmpN", ap "cons" [.con "N_code", .var 0, .var 1], .var 3]])
-        (fuel := 1) (by decide +kernel) [numeral head, natListCode rest, numeral head', natListCode rest']
-        (fun value member => by
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-          rcases member with rfl | rfl | rfl | rfl
-          · exact numeral_closed _
-          · exact natListCode_closed _
-          · exact numeral_closed _
-          · exact natListCode_closed _) rfl rfl
-      have inner := reduces_values
-        (values := [ap "cmpN" [numeral head, numeral head'],
-          ap "incl" [.con "N_code", .con "cmpN", natListCode rest, natListCode rest'],
-          ap "incl" [.con "N_code", .con "cmpN", natListCode (head :: rest), natListCode rest']])
-        (values' := [cmpCode (cmpNat head head'), boolCode (inclNat rest rest'),
-          boolCode (inclNat (head :: rest) rest')])
-        (.cons (cmpN_reduces head head') (.cons (incl_reduces rest rest')
-          (.cons (incl_reduces (head :: rest) rest') .nil)))
-        (ap "case" [.con "B_code", .var 0, .con "false", .var 1, .var 2])
-      inst_simp at computed inner
-      simp only [natListCode] at inner ⊢
-      refine computed.trans (by simpa [ap, apT] using inner) |>.trans ?_
-      refine (case_reduces _ _ _ _ _).trans ?_
-      rcases outcome : cmpNat head head' with _ | _ | _ <;> simp [inclNat, outcome, boolCode,
-        Relation.ReflTransGen.refl]
+          ap "incl" [.con "N_code", .con "cmpN", ap "cons" [.con "N_code", .var 0, .var 1], .var 3]],
+        [numeral head, natListCode rest, numeral head', natListCode rest']
+      inst_simp at computed
+      refine (computed : Reduces pureTheoryExplicit _ _).trans
+        (reduces_case_eval (.con "B_code") (cmpN_reduces head head') ?_ ?_ ?_)
+      · intro h; simp [inclNat, h, boolCode, Relation.ReflTransGen.refl]
+      · intro h; simp only [inclNat, h]; exact incl_reduces rest rest'
+      · intro h; simp only [inclNat, h]; exact incl_reduces (head :: rest) rest'
 
 /-! ## Sorted insertion, union and comparison of sets -/
 
@@ -309,52 +356,32 @@ theorem insert_reduces {α : Type} (typeCode comparison : Term) (code : α → T
       Reduces pureTheoryExplicit (ap "add" [typeCode, comparison, code element, listCode list])
         (listCode (insertSorted compare element list))
   | element, [] => by
-      have computed := reducesPure_inst (skeleton := ap "add" [.var 0, .var 1, .var 2, ap "nil" [.var 0]])
+      have computed := reducesPure_step
+        (skeleton := ap "add" [.var 0, .var 1, .var 2, ap "nil" [.var 0]])
         (result := ap "cons" [.var 0, .var 2, ap "nil" [.var 0]]) (fuel := 1) (by decide +kernel)
-        [typeCode, comparison, code element] (fun value member => by
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-          rcases member with rfl | rfl | rfl
-          · exact typeCodeClosed
-          · exact comparisonClosed
-          · exact codeClosed _) rfl rfl
+        [typeCode, comparison, code element]
+        (by simp [typeCodeClosed, comparisonClosed, codeClosed]) rfl rfl
       inst_simp at computed
       rw [listNil, insertSorted, listCons, listNil]
       simpa [ap, apT] using computed
   | element, head :: rest => by
-      have computed := reducesPure_inst
+      have computed := reducesPure_step
         (skeleton := ap "add" [.var 0, .var 1, .var 2, ap "cons" [.var 0, .var 3, .var 4]])
         (result := ap "case" [ap "set" [.var 0], apT (.var 1) [.var 2, .var 3],
           ap "cons" [.var 0, .var 2, ap "cons" [.var 0, .var 3, .var 4]],
           ap "cons" [.var 0, .var 3, .var 4],
           ap "cons" [.var 0, .var 3, ap "add" [.var 0, .var 1, .var 2, .var 4]]])
         (fuel := 1) (by decide +kernel) [typeCode, comparison, code element, code head, listCode rest]
-        (fun value member => by
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-          rcases member with rfl | rfl | rfl | rfl | rfl
-          · exact typeCodeClosed
-          · exact comparisonClosed
-          · exact codeClosed _
-          · exact codeClosed _
-          · exact listClosed _) rfl rfl
-      have inner := reduces_values
-        (values := [apT comparison [code element, code head],
-          ap "add" [typeCode, comparison, code element, listCode rest], typeCode, code element,
-          code head, listCode rest])
-        (values' := [cmpCode (compare element head), listCode (insertSorted compare element rest),
-          typeCode, code element, code head, listCode rest])
-        (.cons (compared element head) (.cons (insert_reduces typeCode comparison code listCode compare
-          typeCodeClosed comparisonClosed codeClosed listClosed listNil listCons compared element rest)
-          (.cons .refl (.cons .refl (.cons .refl (.cons .refl .nil))))))
-        (ap "case" [ap "set" [.var 2], .var 0, ap "cons" [.var 2, .var 3, ap "cons" [.var 2, .var 4, .var 5]],
-          ap "cons" [.var 2, .var 4, .var 5], ap "cons" [.var 2, .var 4, .var 1]])
-      inst_simp at computed inner
+        (by simp [typeCodeClosed, comparisonClosed, codeClosed, listClosed]) rfl rfl
+      inst_simp at computed
+      have ih := insert_reduces typeCode comparison code listCode compare
+        typeCodeClosed comparisonClosed codeClosed listClosed listNil listCons compared element rest
       rw [listCons]
-      refine computed.trans (by simpa [ap, apT] using inner) |>.trans ?_
-      refine (case_reduces _ _ _ _ _).trans ?_
-      rcases outcome : compare element head with _ | _ | _
-      · simp [insertSorted, outcome, listCons, ap, apT, Relation.ReflTransGen.refl]
-      · simp [insertSorted, outcome, listCons, ap, apT, Relation.ReflTransGen.refl]
-      · simp [insertSorted, outcome, listCons, ap, apT, Relation.ReflTransGen.refl]
+      refine (computed : Reduces pureTheoryExplicit _ _).trans
+        (reduces_case_eval (ap "set" [typeCode]) (compared element head) ?_ ?_ ?_)
+      · intro h; simp only [insertSorted, h]; rw [listCons, listCons]; exact .refl
+      · intro h; simp only [insertSorted, h]; rw [listCons]; exact .refl
+      · intro h; simp only [insertSorted, h]; rw [listCons]; exact Reduces.app .refl ih
 
 /-- `add` on sorted sets of naturals. -/
 theorem insertNat_reduces (element : Nat) (list : List Nat) :
@@ -371,33 +398,21 @@ theorem union_reduces :
         (ap "union" [.con "N_code", .con "cmpN", natListCode first, natListCode second])
         (natListCode (unionSorted cmpNat first second))
   | [], second => by
-      have computed := reducesPure_inst (skeleton := ap "union" [.con "N_code", .con "cmpN",
-          ap "nil" [.con "N_code"], .var 0]) (result := .var 0) (fuel := 1) (by decide +kernel)
-        [natListCode second] (fun value member => by
-          rw [List.mem_singleton.mp member]; exact natListCode_closed _) rfl rfl
+      have computed := eval_step 1,
+        ap "union" [.con "N_code", .con "cmpN", ap "nil" [.con "N_code"], .var 0],
+        .var 0, [natListCode second]
       inst_simp at computed
       simpa [natListCode, unionSorted, ap, apT] using computed
   | head :: rest, second => by
-      have computed := reducesPure_inst (skeleton := ap "union" [.con "N_code", .con "cmpN",
-          ap "cons" [.con "N_code", .var 0, .var 1], .var 2])
-        (result := ap "add" [.con "N_code", .con "cmpN", .var 0,
-          ap "union" [.con "N_code", .con "cmpN", .var 1, .var 2]]) (fuel := 1) (by decide +kernel)
-        [numeral head, natListCode rest, natListCode second] (fun value member => by
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-          rcases member with rfl | rfl | rfl
-          · exact numeral_closed _
-          · exact natListCode_closed _
-          · exact natListCode_closed _) rfl rfl
+      have computed := eval_step 1,
+        ap "union" [.con "N_code", .con "cmpN", ap "cons" [.con "N_code", .var 0, .var 1], .var 2],
+        ap "add" [.con "N_code", .con "cmpN", .var 0,
+          ap "union" [.con "N_code", .con "cmpN", .var 1, .var 2]],
+        [numeral head, natListCode rest, natListCode second]
       inst_simp at computed
-      have inner := union_reduces rest second
-      have plugged : Reduces pureTheoryExplicit
-          (ap "add" [.con "N_code", .con "cmpN", numeral head,
-            ap "union" [.con "N_code", .con "cmpN", natListCode rest, natListCode second]])
-          (ap "add" [.con "N_code", .con "cmpN", numeral head, natListCode (unionSorted cmpNat rest second)]) :=
-        Reduces.app .refl inner
       simp only [natListCode, unionSorted]
-      exact (by simpa [ap, apT] using computed : Reduces pureTheoryExplicit _ _).trans
-        (plugged.trans (insertNat_reduces head _))
+      exact (computed : Reduces pureTheoryExplicit _ _).trans
+        ((Reduces.app .refl (union_reduces rest second)).trans (insertNat_reduces head _))
 
 /-- **`cmpset` compares sorted sets of naturals.** -/
 theorem cmpset_reduces :
@@ -407,70 +422,44 @@ theorem cmpset_reduces :
         (cmpCode (cmpList cmpNat first second))
   | [], [] => reducesPure_of_evaluate (fuel := 1) (by decide +kernel)
   | [], head :: rest => by
-      have computed := reducesPure_inst (skeleton := ap "cmpset" [.con "N_code", .con "cmpN",
-          ap "nil" [.con "N_code"], ap "cons" [.con "N_code", .var 0, .var 1]]) (result := .con "lt")
-        (fuel := 1) (by decide +kernel) [numeral head, natListCode rest] (fun value member => by
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-          rcases member with rfl | rfl
-          · exact numeral_closed _
-          · exact natListCode_closed _) rfl rfl
+      have computed := eval_step 1,
+        ap "cmpset" [.con "N_code", .con "cmpN", ap "nil" [.con "N_code"],
+          ap "cons" [.con "N_code", .var 0, .var 1]],
+        .con "lt", [numeral head, natListCode rest]
       inst_simp at computed
       simpa [natListCode, cmpList, cmpCode, ap, apT] using computed
   | head :: rest, [] => by
-      have computed := reducesPure_inst (skeleton := ap "cmpset" [.con "N_code", .con "cmpN",
-          ap "cons" [.con "N_code", .var 0, .var 1], ap "nil" [.con "N_code"]]) (result := .con "gt")
-        (fuel := 1) (by decide +kernel) [numeral head, natListCode rest] (fun value member => by
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-          rcases member with rfl | rfl
-          · exact numeral_closed _
-          · exact natListCode_closed _) rfl rfl
+      have computed := eval_step 1,
+        ap "cmpset" [.con "N_code", .con "cmpN", ap "cons" [.con "N_code", .var 0, .var 1],
+          ap "nil" [.con "N_code"]],
+        .con "gt", [numeral head, natListCode rest]
       inst_simp at computed
       simpa [natListCode, cmpList, cmpCode, ap, apT] using computed
   | head :: rest, head' :: rest' => by
-      have computed := reducesPure_inst (skeleton := ap "cmpset" [.con "N_code", .con "cmpN",
-          ap "cons" [.con "N_code", .var 0, .var 1], ap "cons" [.con "N_code", .var 2, .var 3]])
-        (result := ap "case" [.con "C_code", ap "cmpN" [.var 0, .var 2], .con "lt",
-          ap "cmpset" [.con "N_code", .con "cmpN", .var 1, .var 3], .con "gt"])
-        (fuel := 1) (by decide +kernel) [numeral head, natListCode rest, numeral head', natListCode rest']
-        (fun value member => by
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-          rcases member with rfl | rfl | rfl | rfl
-          · exact numeral_closed _
-          · exact natListCode_closed _
-          · exact numeral_closed _
-          · exact natListCode_closed _) rfl rfl
-      have inner := reduces_values
-        (values := [ap "cmpN" [numeral head, numeral head'],
-          ap "cmpset" [.con "N_code", .con "cmpN", natListCode rest, natListCode rest']])
-        (values' := [cmpCode (cmpNat head head'), cmpCode (cmpList cmpNat rest rest')])
-        (.cons (cmpN_reduces head head') (.cons (cmpset_reduces rest rest') .nil))
-        (ap "case" [.con "C_code", .var 0, .con "lt", .var 1, .con "gt"])
-      inst_simp at computed inner
-      simp only [natListCode] at inner ⊢
-      refine computed.trans (by simpa [ap, apT] using inner) |>.trans ?_
-      refine (case_reduces _ _ _ _ _).trans ?_
-      rcases outcome : cmpNat head head' with _ | _ | _ <;>
-        simp [cmpList, outcome, cmpCode, Relation.ReflTransGen.refl]
+      have computed := eval_step 1,
+        ap "cmpset" [.con "N_code", .con "cmpN", ap "cons" [.con "N_code", .var 0, .var 1],
+          ap "cons" [.con "N_code", .var 2, .var 3]],
+        ap "case" [.con "C_code", ap "cmpN" [.var 0, .var 2], .con "lt",
+          ap "cmpset" [.con "N_code", .con "cmpN", .var 1, .var 3], .con "gt"],
+        [numeral head, natListCode rest, numeral head', natListCode rest']
+      inst_simp at computed
+      refine (computed : Reduces pureTheoryExplicit _ _).trans
+        (reduces_case_eval (.con "C_code") (cmpN_reduces head head') ?_ ?_ ?_)
+      · intro h; simp [cmpList, h, cmpCode, Relation.ReflTransGen.refl]
+      · intro h; simp only [cmpList, h]; exact cmpset_reduces rest rest'
+      · intro h; simp [cmpList, h, cmpCode, Relation.ReflTransGen.refl]
 
 /-- `cmpG` is `cmpset N_code cmpN`. -/
 theorem cmpG_reduces (first second : List Nat) :
     Reduces pureTheoryExplicit (ap "cmpG" [natListCode first, natListCode second])
       (cmpCode (cmpList cmpNat first second)) := by
-  have unfolded := reducesPure_inst (skeleton := ap "cmpG" [.var 0, .var 1])
-    (result := ap "cmpset" [.con "N_code", .con "cmpN", .var 0, .var 1]) (fuel := 1) (by decide +kernel)
-    [natListCode first, natListCode second] (fun value member => by
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-      rcases member with rfl | rfl <;> exact natListCode_closed _) rfl rfl
+  have unfolded := eval_step 1, ap "cmpG" [.var 0, .var 1],
+    ap "cmpset" [.con "N_code", .con "cmpN", .var 0, .var 1],
+    [natListCode first, natListCode second]
   inst_simp at unfolded
-  exact (by simpa [ap, apT] using unfolded : Reduces pureTheoryExplicit _ _).trans
-    (cmpset_reduces first second)
+  exact (unfolded : Reduces pureTheoryExplicit _ _).trans (cmpset_reduces first second)
 
 /-! ## Sublevels -/
-
-/-- Membership in a short list of values, for the closedness side conditions. -/
-theorem closed_of_mem {values : List Term} (closed : List.Forall Closed values) :
-    ∀ value ∈ values, Closed value :=
-  List.forall_iff_forall_mem.mp closed
 
 /-- **`cmpS` compares sublevels.** -/
 theorem cmpS_reduces (first second : Sublevel) :
@@ -480,70 +469,50 @@ theorem cmpS_reduces (first second : Sublevel) :
   | cst guard constant =>
       cases second with
       | var guard' index' offset' =>
-          have computed := reducesPure_inst (skeleton := ap "cmpS" [ap "cst" [.var 0, .var 1],
-              ap "var" [.var 2, .var 3, .var 4]]) (result := .con "lt") (fuel := 1) (by decide +kernel)
+          have computed := eval_step 1,
+            ap "cmpS" [ap "cst" [.var 0, .var 1], ap "var" [.var 2, .var 3, .var 4]], .con "lt",
             [natListCode guard, numeral constant, natListCode guard', numeral index', numeral offset']
-            (closed_of_mem (by simp [natListCode_closed, numeral_closed])) rfl rfl
           inst_simp at computed
           simpa [sublevelCode, cmpSub, cmpCode, ap, apT] using computed
       | cst guard' constant' =>
-          have computed := reducesPure_inst (skeleton := ap "cmpS" [ap "cst" [.var 0, .var 1],
-              ap "cst" [.var 2, .var 3]])
-            (result := ap "case" [.con "C_code", ap "cmpG" [.var 0, .var 2], .con "lt",
-              ap "cmpN" [.var 1, .var 3], .con "gt"]) (fuel := 1) (by decide +kernel)
+          have computed := eval_step 1,
+            ap "cmpS" [ap "cst" [.var 0, .var 1], ap "cst" [.var 2, .var 3]],
+            ap "case" [.con "C_code", ap "cmpG" [.var 0, .var 2], .con "lt",
+              ap "cmpN" [.var 1, .var 3], .con "gt"],
             [natListCode guard, numeral constant, natListCode guard', numeral constant']
-            (closed_of_mem (by simp [natListCode_closed, numeral_closed])) rfl rfl
-          have inner := reduces_values
-            (values := [ap "cmpG" [natListCode guard, natListCode guard'],
-              ap "cmpN" [numeral constant, numeral constant']])
-            (values' := [cmpCode (cmpList cmpNat guard guard'), cmpCode (cmpNat constant constant')])
-            (.cons (cmpG_reduces guard guard') (.cons (cmpN_reduces constant constant') .nil))
-            (ap "case" [.con "C_code", .var 0, .con "lt", .var 1, .con "gt"])
-          inst_simp at computed inner
-          refine (by simpa [sublevelCode, ap, apT] using computed : Reduces pureTheoryExplicit _ _).trans
-            ((by simpa [ap, apT] using inner : Reduces pureTheoryExplicit _ _).trans
-              ((case_reduces _ _ _ _ _).trans ?_))
-          rcases outcome : cmpList cmpNat guard guard' with _ | _ | _ <;>
-            simp [cmpSub, outcome, cmpCode, Relation.ReflTransGen.refl]
+          inst_simp at computed
+          refine (computed : Reduces pureTheoryExplicit _ _).trans
+            (reduces_case_eval (.con "C_code") (cmpG_reduces guard guard') ?_ ?_ ?_)
+          · intro h; simp [cmpSub, h, cmpCode, Relation.ReflTransGen.refl]
+          · intro h; simp only [cmpSub, h]; exact cmpN_reduces constant constant'
+          · intro h; simp [cmpSub, h, cmpCode, Relation.ReflTransGen.refl]
   | var guard index offset =>
       cases second with
       | cst guard' constant' =>
-          have computed := reducesPure_inst (skeleton := ap "cmpS" [ap "var" [.var 0, .var 1, .var 2],
-              ap "cst" [.var 3, .var 4]]) (result := .con "gt") (fuel := 1) (by decide +kernel)
+          have computed := eval_step 1,
+            ap "cmpS" [ap "var" [.var 0, .var 1, .var 2], ap "cst" [.var 3, .var 4]], .con "gt",
             [natListCode guard, numeral index, numeral offset, natListCode guard', numeral constant']
-            (closed_of_mem (by simp [natListCode_closed, numeral_closed])) rfl rfl
           inst_simp at computed
           simpa [sublevelCode, cmpSub, cmpCode, ap, apT] using computed
       | var guard' index' offset' =>
-          have computed := reducesPure_inst (skeleton := ap "cmpS" [ap "var" [.var 0, .var 1, .var 2],
-              ap "var" [.var 3, .var 4, .var 5]])
-            (result := ap "case" [.con "C_code", ap "cmpG" [.var 0, .var 3], .con "lt",
-              ap "case" [.con "C_code", ap "cmpN" [.var 1, .var 4], .con "lt", ap "cmpN" [.var 2, .var 5],
-                .con "gt"], .con "gt"]) (fuel := 1) (by decide +kernel)
+          have computed := eval_step 1,
+            ap "cmpS" [ap "var" [.var 0, .var 1, .var 2], ap "var" [.var 3, .var 4, .var 5]],
+            ap "case" [.con "C_code", ap "cmpG" [.var 0, .var 3], .con "lt",
+              ap "case" [.con "C_code", ap "cmpN" [.var 1, .var 4], .con "lt",
+                ap "cmpN" [.var 2, .var 5], .con "gt"], .con "gt"],
             [natListCode guard, numeral index, numeral offset, natListCode guard', numeral index',
-              numeral offset'] (closed_of_mem (by simp [natListCode_closed, numeral_closed])) rfl rfl
-          have inner := reduces_values
-            (values := [ap "cmpG" [natListCode guard, natListCode guard'],
-              ap "cmpN" [numeral index, numeral index'], ap "cmpN" [numeral offset, numeral offset']])
-            (values' := [cmpCode (cmpList cmpNat guard guard'), cmpCode (cmpNat index index'),
-              cmpCode (cmpNat offset offset')])
-            (.cons (cmpG_reduces guard guard') (.cons (cmpN_reduces index index')
-              (.cons (cmpN_reduces offset offset') .nil)))
-            (ap "case" [.con "C_code", .var 0, .con "lt",
-              ap "case" [.con "C_code", .var 1, .con "lt", .var 2, .con "gt"], .con "gt"])
-          inst_simp at computed inner
-          refine (by simpa [sublevelCode, ap, apT] using computed : Reduces pureTheoryExplicit _ _).trans
-            ((by simpa [ap, apT] using inner : Reduces pureTheoryExplicit _ _).trans
-              ((case_reduces _ _ _ _ _).trans ?_))
-          rcases outcome : cmpList cmpNat guard guard' with _ | _ | _
-          · simp [cmpSub, outcome, cmpCode, Relation.ReflTransGen.refl]
-          · simp only [cmpSub, outcome]
-            have nested := case_reduces (.con "C_code") (cmpNat index index') (.con "lt")
-              (cmpCode (cmpNat offset offset')) (.con "gt")
-            refine (by simpa [ap, apT] using nested : Reduces pureTheoryExplicit _ _).trans ?_
-            rcases inner' : cmpNat index index' with _ | _ | _ <;>
-              simp [cmpCode, Relation.ReflTransGen.refl]
-          · simp [cmpSub, outcome, cmpCode, Relation.ReflTransGen.refl]
+              numeral offset']
+          inst_simp at computed
+          refine (computed : Reduces pureTheoryExplicit _ _).trans
+            (reduces_case_eval (.con "C_code") (cmpG_reduces guard guard') ?_ ?_ ?_)
+          · intro h; simp [cmpSub, h, cmpCode, Relation.ReflTransGen.refl]
+          · intro h
+            simp only [cmpSub, h]
+            refine reduces_case_eval (.con "C_code") (cmpN_reduces index index') ?_ ?_ ?_
+            · intro h'; simp [h', cmpCode, Relation.ReflTransGen.refl]
+            · intro h'; simp only [h']; exact cmpN_reduces offset offset'
+            · intro h'; simp [h', cmpCode, Relation.ReflTransGen.refl]
+          · intro h; simp [cmpSub, h, cmpCode, Relation.ReflTransGen.refl]
 
 /-- **`leS` tests dominance of sublevels.** -/
 theorem leS_reduces (first second : Sublevel) :
@@ -553,86 +522,56 @@ theorem leS_reduces (first second : Sublevel) :
   | var guard index offset =>
       cases second with
       | cst guard' constant' =>
-          have computed := reducesPure_inst (skeleton := ap "leS" [ap "var" [.var 0, .var 1, .var 2],
-              ap "cst" [.var 3, .var 4]]) (result := .con "false") (fuel := 1) (by decide +kernel)
+          have computed := eval_step 1,
+            ap "leS" [ap "var" [.var 0, .var 1, .var 2], ap "cst" [.var 3, .var 4]], .con "false",
             [natListCode guard, numeral index, numeral offset, natListCode guard', numeral constant']
-            (closed_of_mem (by simp [natListCode_closed, numeral_closed])) rfl rfl
           inst_simp at computed
           simpa [sublevelCode, leSub, boolCode, ap, apT] using computed
       | var guard' index' offset' =>
-          have computed := reducesPure_inst (skeleton := ap "leS" [ap "var" [.var 0, .var 1, .var 2],
-              ap "var" [.var 3, .var 4, .var 5]])
-            (result := ap "and" [ap "incl" [.con "N_code", .con "cmpN", .var 3, .var 0],
-              ap "and" [ap "eqN" [.var 1, .var 4], ap "leN" [.var 2, .var 5]]]) (fuel := 1)
-            (by decide +kernel)
+          have computed := eval_step 1,
+            ap "leS" [ap "var" [.var 0, .var 1, .var 2], ap "var" [.var 3, .var 4, .var 5]],
+            ap "and" [ap "incl" [.con "N_code", .con "cmpN", .var 3, .var 0],
+              ap "and" [ap "eqN" [.var 1, .var 4], ap "leN" [.var 2, .var 5]]],
             [natListCode guard, numeral index, numeral offset, natListCode guard', numeral index',
-              numeral offset'] (closed_of_mem (by simp [natListCode_closed, numeral_closed])) rfl rfl
-          have inner := reduces_values
-            (values := [ap "incl" [.con "N_code", .con "cmpN", natListCode guard', natListCode guard],
-              ap "eqN" [numeral index, numeral index'], ap "leN" [numeral offset, numeral offset']])
-            (values' := [boolCode (inclNat guard' guard), boolCode (decide (index = index')),
-              boolCode (decide (offset ≤ offset'))])
-            (.cons (incl_reduces guard' guard) (.cons (eqN_reduces index index')
-              (.cons (leN_reduces offset offset') .nil)))
-            (ap "and" [.var 0, ap "and" [.var 1, .var 2]])
-          inst_simp at computed inner
-          refine (by simpa [sublevelCode, ap, apT] using computed : Reduces pureTheoryExplicit _ _).trans
-            ((by simpa [ap, apT] using inner : Reduces pureTheoryExplicit _ _).trans ?_)
-          have innerAnd := and_reduces (decide (index = index')) (decide (offset ≤ offset'))
-          refine (Reduces.app .refl (by simpa [ap, apT] using innerAnd)).trans ?_
-          simpa [leSub, ap, apT] using and_reduces (inclNat guard' guard)
-            (decide (index = index') && decide (offset ≤ offset'))
+              numeral offset']
+          inst_simp at computed
+          exact (by simpa [sublevelCode, ap, apT] using computed : Reduces pureTheoryExplicit _ _).trans
+            (reduces_and_eval (incl_reduces guard' guard)
+              (reduces_and_eval (eqN_reduces index index') (leN_reduces offset offset')))
   | cst guard constant =>
       cases second with
       | cst guard' constant' =>
-          have computed := reducesPure_inst (skeleton := ap "leS" [ap "cst" [.var 0, .var 1],
-              ap "cst" [.var 2, .var 3]])
-            (result := ap "and" [ap "incl" [.con "N_code", .con "cmpN", .var 2, .var 0],
-              ap "leN" [.var 1, .var 3]]) (fuel := 1) (by decide +kernel)
+          have computed := eval_step 1,
+            ap "leS" [ap "cst" [.var 0, .var 1], ap "cst" [.var 2, .var 3]],
+            ap "and" [ap "incl" [.con "N_code", .con "cmpN", .var 2, .var 0],
+              ap "leN" [.var 1, .var 3]],
             [natListCode guard, numeral constant, natListCode guard', numeral constant']
-            (closed_of_mem (by simp [natListCode_closed, numeral_closed])) rfl rfl
-          have inner := reduces_values
-            (values := [ap "incl" [.con "N_code", .con "cmpN", natListCode guard', natListCode guard],
-              ap "leN" [numeral constant, numeral constant']])
-            (values' := [boolCode (inclNat guard' guard), boolCode (decide (constant ≤ constant'))])
-            (.cons (incl_reduces guard' guard) (.cons (leN_reduces constant constant') .nil))
-            (ap "and" [.var 0, .var 1])
-          inst_simp at computed inner
-          refine (by simpa [sublevelCode, ap, apT] using computed : Reduces pureTheoryExplicit _ _).trans
-            ((by simpa [ap, apT] using inner : Reduces pureTheoryExplicit _ _).trans ?_)
-          simpa [leSub, ap, apT] using and_reduces (inclNat guard' guard) (decide (constant ≤ constant'))
+          inst_simp at computed
+          exact (by simpa [sublevelCode, ap, apT] using computed : Reduces pureTheoryExplicit _ _).trans
+            (reduces_and_eval (incl_reduces guard' guard) (leN_reduces constant constant'))
       | var guard' index' offset' =>
-          have computed := reducesPure_inst (skeleton := ap "leS" [ap "cst" [.var 0, .var 1],
-              ap "var" [.var 2, .var 3, .var 4]])
-            (result := ap "and" [ap "incl" [.con "N_code", .con "cmpN", .var 2, .var 0],
-              ap "leN" [.var 1, ap "s" [.var 4]]]) (fuel := 1) (by decide +kernel)
+          have computed := eval_step 1,
+            ap "leS" [ap "cst" [.var 0, .var 1], ap "var" [.var 2, .var 3, .var 4]],
+            ap "and" [ap "incl" [.con "N_code", .con "cmpN", .var 2, .var 0],
+              ap "leN" [.var 1, ap "s" [.var 4]]],
             [natListCode guard, numeral constant, natListCode guard', numeral index', numeral offset']
-            (closed_of_mem (by simp [natListCode_closed, numeral_closed])) rfl rfl
-          have inner := reduces_values
-            (values := [ap "incl" [.con "N_code", .con "cmpN", natListCode guard', natListCode guard],
-              ap "leN" [numeral constant, ap "s" [numeral offset']]])
-            (values' := [boolCode (inclNat guard' guard), boolCode (decide (constant ≤ offset' + 1))])
-            (.cons (incl_reduces guard' guard) (.cons (leN_reduces constant (offset' + 1) :
-              Reduces pureTheoryExplicit (ap "leN" [numeral constant, ap "s" [numeral offset']]) _) .nil))
-            (ap "and" [.var 0, .var 1])
-          inst_simp at computed inner
-          refine (by simpa [sublevelCode, ap, apT] using computed : Reduces pureTheoryExplicit _ _).trans
-            ((by simpa [ap, apT] using inner : Reduces pureTheoryExplicit _ _).trans ?_)
-          simpa [leSub, ap, apT] using and_reduces (inclNat guard' guard) (decide (constant ≤ offset' + 1))
+          inst_simp at computed
+          exact (computed : Reduces pureTheoryExplicit _ _).trans
+            (reduces_and_eval (incl_reduces guard' guard)
+              (leN_reduces constant (offset' + 1) :
+                Reduces pureTheoryExplicit (ap "leN" [numeral constant, ap "s" [numeral offset']]) _))
 
 theorem guard_reduces (sublevel : Sublevel) :
     Reduces pureTheoryExplicit (ap "guard" [sublevelCode sublevel]) (natListCode (guardOfSub sublevel)) := by
   cases sublevel with
   | cst guard constant =>
-      have computed := reducesPure_inst (skeleton := ap "guard" [ap "cst" [.var 0, .var 1]]) (result := .var 0)
-        (fuel := 1) (by decide +kernel) [natListCode guard, numeral constant]
-        (closed_of_mem (by simp [natListCode_closed, numeral_closed])) rfl rfl
+      have computed := eval_step 1, ap "guard" [ap "cst" [.var 0, .var 1]], .var 0,
+        [natListCode guard, numeral constant]
       inst_simp at computed
       simpa [sublevelCode, guardOfSub, ap, apT] using computed
   | var guard index offset =>
-      have computed := reducesPure_inst (skeleton := ap "guard" [ap "var" [.var 0, .var 1, .var 2]])
-        (result := .var 0) (fuel := 1) (by decide +kernel) [natListCode guard, numeral index, numeral offset]
-        (closed_of_mem (by simp [natListCode_closed, numeral_closed])) rfl rfl
+      have computed := eval_step 1, ap "guard" [ap "var" [.var 0, .var 1, .var 2]], .var 0,
+        [natListCode guard, numeral index, numeral offset]
       inst_simp at computed
       simpa [sublevelCode, guardOfSub, ap, apT] using computed
 
@@ -642,73 +581,36 @@ theorem addguard_reduces (first second : Sublevel) :
       (sublevelCode (addguardSub first second)) := by
   cases first with
   | cst guard constant =>
-      have computed := reducesPure_inst (skeleton := ap "addguard" [ap "cst" [.var 0, .var 1], .var 2])
-        (result := ap "cst" [ap "union" [.con "N_code", .con "cmpN", .var 0, ap "guard" [.var 2]], .var 1])
-        (fuel := 1) (by decide +kernel) [natListCode guard, numeral constant, sublevelCode second]
-        (closed_of_mem (by simp [natListCode_closed, numeral_closed, sublevelCode_closed])) rfl rfl
-      have guarded := reduces_values
-        (values := [ap "guard" [sublevelCode second], natListCode guard, numeral constant])
-        (values' := [natListCode (guardOfSub second), natListCode guard, numeral constant])
-        (.cons (guard_reduces second) (.cons .refl (.cons .refl .nil)))
-        (ap "cst" [ap "union" [.con "N_code", .con "cmpN", .var 1, .var 0], .var 2])
-      have united := reduces_values
-        (values := [ap "union" [.con "N_code", .con "cmpN", natListCode guard, natListCode (guardOfSub second)],
-          numeral constant])
-        (values' := [natListCode (unionSorted cmpNat guard (guardOfSub second)), numeral constant])
-        (.cons (union_reduces guard (guardOfSub second)) (.cons .refl .nil)) (ap "cst" [.var 0, .var 1])
-      inst_simp at computed guarded united
-      refine (computed : Reduces pureTheoryExplicit
-        (ap "addguard" [sublevelCode (.cst guard constant), sublevelCode second])
-        (ap "cst" [ap "union" [.con "N_code", .con "cmpN", natListCode guard,
-          ap "guard" [sublevelCode second]], numeral constant])).trans ?_
-      refine (guarded : Reduces pureTheoryExplicit _
-        (ap "cst" [ap "union" [.con "N_code", .con "cmpN", natListCode guard,
-          natListCode (guardOfSub second)], numeral constant])).trans ?_
-      exact united
+      have computed := eval_step 1, ap "addguard" [ap "cst" [.var 0, .var 1], .var 2],
+        ap "cst" [ap "union" [.con "N_code", .con "cmpN", .var 0, ap "guard" [.var 2]], .var 1],
+        [natListCode guard, numeral constant, sublevelCode second]
+      inst_simp at computed
+      have hguard := (Reduces.app .refl (guard_reduces second)).trans
+        (union_reduces guard (guardOfSub second))
+      exact (computed : Reduces pureTheoryExplicit _ _).trans
+        (Reduces.app (Reduces.app .refl hguard) .refl)
   | var guard index offset =>
-      have computed := reducesPure_inst
-        (skeleton := ap "addguard" [ap "var" [.var 0, .var 1, .var 2], .var 3])
-        (result := ap "var" [ap "union" [.con "N_code", .con "cmpN", .var 0, ap "guard" [.var 3]], .var 1,
-          .var 2]) (fuel := 1) (by decide +kernel)
+      have computed := eval_step 1, ap "addguard" [ap "var" [.var 0, .var 1, .var 2], .var 3],
+        ap "var" [ap "union" [.con "N_code", .con "cmpN", .var 0, ap "guard" [.var 3]], .var 1, .var 2],
         [natListCode guard, numeral index, numeral offset, sublevelCode second]
-        (closed_of_mem (by simp [natListCode_closed, numeral_closed, sublevelCode_closed])) rfl rfl
-      have guarded := reduces_values
-        (values := [ap "guard" [sublevelCode second], natListCode guard, numeral index, numeral offset])
-        (values' := [natListCode (guardOfSub second), natListCode guard, numeral index, numeral offset])
-        (.cons (guard_reduces second) (.cons .refl (.cons .refl (.cons .refl .nil))))
-        (ap "var" [ap "union" [.con "N_code", .con "cmpN", .var 1, .var 0], .var 2, .var 3])
-      have united := reduces_values
-        (values := [ap "union" [.con "N_code", .con "cmpN", natListCode guard, natListCode (guardOfSub second)],
-          numeral index, numeral offset])
-        (values' := [natListCode (unionSorted cmpNat guard (guardOfSub second)), numeral index,
-          numeral offset])
-        (.cons (union_reduces guard (guardOfSub second)) (.cons .refl (.cons .refl .nil)))
-        (ap "var" [.var 0, .var 1, .var 2])
-      inst_simp at computed guarded united
-      refine (computed : Reduces pureTheoryExplicit
-        (ap "addguard" [sublevelCode (.var guard index offset), sublevelCode second])
-        (ap "var" [ap "union" [.con "N_code", .con "cmpN", natListCode guard,
-          ap "guard" [sublevelCode second]], numeral index, numeral offset])).trans ?_
-      refine (guarded : Reduces pureTheoryExplicit _
-        (ap "var" [ap "union" [.con "N_code", .con "cmpN", natListCode guard,
-          natListCode (guardOfSub second)], numeral index, numeral offset])).trans ?_
-      exact united
+      inst_simp at computed
+      have hguard := (Reduces.app .refl (guard_reduces second)).trans
+        (union_reduces guard (guardOfSub second))
+      exact (computed : Reduces pureTheoryExplicit _ _).trans
+        (Reduces.app (Reduces.app (Reduces.app .refl hguard) .refl) .refl)
 
 theorem incr_reduces (sublevel : Sublevel) :
     Reduces pureTheoryExplicit (ap "incr" [sublevelCode sublevel]) (sublevelCode (incrSub sublevel)) := by
   cases sublevel with
   | cst guard constant =>
-      have computed := reducesPure_inst (skeleton := ap "incr" [ap "cst" [.var 0, .var 1]])
-        (result := ap "cst" [.var 0, ap "s" [.var 1]]) (fuel := 1) (by decide +kernel)
-        [natListCode guard, numeral constant]
-        (closed_of_mem (by simp [natListCode_closed, numeral_closed])) rfl rfl
+      have computed := eval_step 1, ap "incr" [ap "cst" [.var 0, .var 1]],
+        ap "cst" [.var 0, ap "s" [.var 1]], [natListCode guard, numeral constant]
       inst_simp at computed
       simpa [sublevelCode, incrSub, numeral, ap, apT] using computed
   | var guard index offset =>
-      have computed := reducesPure_inst (skeleton := ap "incr" [ap "var" [.var 0, .var 1, .var 2]])
-        (result := ap "var" [.var 0, .var 1, ap "s" [.var 2]]) (fuel := 1) (by decide +kernel)
+      have computed := eval_step 1, ap "incr" [ap "var" [.var 0, .var 1, .var 2]],
+        ap "var" [.var 0, .var 1, ap "s" [.var 2]],
         [natListCode guard, numeral index, numeral offset]
-        (closed_of_mem (by simp [natListCode_closed, numeral_closed])) rfl rfl
       inst_simp at computed
       simpa [sublevelCode, incrSub, numeral, ap, apT] using computed
 
@@ -728,16 +630,12 @@ theorem Incr_reduces :
       Reduces pureTheoryExplicit (ap "Incr" [setCode set]) (setCode (set.map incrSub))
   | [] => reducesPure_of_evaluate (fuel := 1) (by decide +kernel)
   | head :: rest => by
-      have computed := reducesPure_inst (skeleton := ap "Incr" [ap "cons" [.con "S_code", .var 0, .var 1]])
-        (result := ap "cons" [.con "S_code", ap "incr" [.var 0], ap "Incr" [.var 1]]) (fuel := 1)
-        (by decide +kernel) [sublevelCode head, setCode rest]
-        (closed_of_mem (by simp [sublevelCode_closed, setCode_closed])) rfl rfl
-      have inner := reduces_values (values := [ap "incr" [sublevelCode head], ap "Incr" [setCode rest]])
-        (values' := [sublevelCode (incrSub head), setCode (rest.map incrSub)])
-        (.cons (incr_reduces head) (.cons (Incr_reduces rest) .nil))
-        (ap "cons" [.con "S_code", .var 0, .var 1])
-      inst_simp at computed inner
-      exact (computed : Reduces pureTheoryExplicit (ap "Incr" [setCode (head :: rest)]) _).trans inner
+      have computed := eval_step 1, ap "Incr" [ap "cons" [.con "S_code", .var 0, .var 1]],
+        ap "cons" [.con "S_code", ap "incr" [.var 0], ap "Incr" [.var 1]],
+        [sublevelCode head, setCode rest]
+      inst_simp at computed
+      exact (computed : Reduces pureTheoryExplicit (ap "Incr" [setCode (head :: rest)]) _).trans
+        (Reduces.app (Reduces.app .refl (incr_reduces head)) (Incr_reduces rest))
 
 /-- **`Add`, corrected, computes `addSub`.** -/
 theorem Add_reduces (sublevel : Sublevel) :
@@ -745,74 +643,79 @@ theorem Add_reduces (sublevel : Sublevel) :
       Reduces pureTheoryExplicit (ap "Add" [sublevelCode sublevel, setCode set])
         (setCode (addSub sublevel set))
   | [] => by
-      have computed := reducesPure_inst (skeleton := ap "Add" [.var 0, ap "nil" [.con "S_code"]])
-        (result := ap "cons" [.con "S_code", .var 0, ap "nil" [.con "S_code"]]) (fuel := 1)
-        (by decide +kernel) [sublevelCode sublevel]
-        (closed_of_mem (by simp [sublevelCode_closed])) rfl rfl
+      have computed := eval_step 1, ap "Add" [.var 0, ap "nil" [.con "S_code"]],
+        ap "cons" [.con "S_code", .var 0, ap "nil" [.con "S_code"]], [sublevelCode sublevel]
       inst_simp at computed
       exact computed
   | head :: rest => by
-      have computed := reducesPure_inst
-        (skeleton := ap "Add" [.var 0, ap "cons" [.con "S_code", .var 1, .var 2]])
-        (result := ap "if" [ap "set" [.con "S_code"], ap "leS" [.var 0, .var 1],
+      have computed := eval_step 1,
+        ap "Add" [.var 0, ap "cons" [.con "S_code", .var 1, .var 2]],
+        ap "if" [ap "set" [.con "S_code"], ap "leS" [.var 0, .var 1],
           ap "cons" [.con "S_code", .var 1, .var 2],
           ap "if" [ap "set" [.con "S_code"], ap "leS" [.var 1, .var 0], ap "Add" [.var 0, .var 2],
-            ap "add" [.con "S_code", .con "cmpS", .var 1, ap "Add" [.var 0, .var 2]]]]) (fuel := 1)
-        (by decide +kernel) [sublevelCode sublevel, sublevelCode head, setCode rest]
-        (closed_of_mem (by simp [sublevelCode_closed, setCode_closed])) rfl rfl
-      have inner := reduces_values
-        (values := [ap "leS" [sublevelCode sublevel, sublevelCode head],
-          ap "leS" [sublevelCode head, sublevelCode sublevel], ap "Add" [sublevelCode sublevel, setCode rest],
-          sublevelCode head, setCode rest])
-        (values' := [boolCode (leSub sublevel head), boolCode (leSub head sublevel),
-          setCode (addSub sublevel rest), sublevelCode head, setCode rest])
-        (.cons (leS_reduces sublevel head) (.cons (leS_reduces head sublevel)
-          (.cons (Add_reduces sublevel rest) (.cons .refl (.cons .refl .nil)))))
-        (ap "if" [ap "set" [.con "S_code"], .var 0, ap "cons" [.con "S_code", .var 3, .var 4],
-          ap "if" [ap "set" [.con "S_code"], .var 1, .var 2,
-            ap "add" [.con "S_code", .con "cmpS", .var 3, .var 2]]])
-      inst_simp at computed inner
+            ap "add" [.con "S_code", .con "cmpS", .var 1, ap "Add" [.var 0, .var 2]]]],
+        [sublevelCode sublevel, sublevelCode head, setCode rest]
+      inst_simp at computed
       refine (computed : Reduces pureTheoryExplicit (ap "Add" [sublevelCode sublevel, setCode (head :: rest)])
-        _).trans (inner.trans ?_)
-      refine (if_reduces _ _ _ _).trans ?_
-      by_cases dominated : leSub sublevel head
-      · simp only [dominated, if_true, addSub]
-        exact .refl
-      · simp only [dominated, Bool.false_eq_true, if_false]
-        refine (if_reduces _ _ _ _).trans ?_
-        by_cases dominates : leSub head sublevel
-        · simp only [dominates, if_true, addSub, dominated, Bool.false_eq_true, if_false]
-          exact .refl
-        · simp only [dominates, Bool.false_eq_true, if_false, addSub, dominated]
-          exact insertSub_reduces head (addSub sublevel rest)
+        _).trans ?_
+      refine reduces_if_eval (ap "set" [.con "S_code"]) (leS_reduces sublevel head) ?_ ?_
+      · intro h; simp only [addSub, h, if_true]; exact .refl
+      · intro h
+        refine reduces_if_eval (ap "set" [.con "S_code"]) (leS_reduces head sublevel) ?_ ?_
+        · intro h'; simp only [addSub, h, h', Bool.false_eq_true, if_false, if_true]
+          exact Add_reduces sublevel rest
+        · intro h'; simp only [addSub, h, h', Bool.false_eq_true, if_false]
+          exact (Reduces.app .refl (Add_reduces sublevel rest)).trans
+            (insertSub_reduces head (addSub sublevel rest))
+
+/-- **Generic adequacy of `fold`** over any `nil`/`cons`-encoded list and closed step function. -/
+theorem fold_reduces {α β : Type} (typeCode resCode stepCode : Term)
+    (elemCode : α → Term) (listCode : List α → Term) (accCode : β → Term)
+    (stepFn : α → β → β)
+    (typeClosed : Closed typeCode) (resClosed : Closed resCode) (stepClosed : Closed stepCode)
+    (elemClosed : ∀ a, Closed (elemCode a)) (listClosed : ∀ l, Closed (listCode l))
+    (accClosed : ∀ b, Closed (accCode b))
+    (listNil : listCode [] = ap "nil" [typeCode])
+    (listCons : ∀ h t, listCode (h :: t) = ap "cons" [typeCode, elemCode h, listCode t])
+    (stepRed : ∀ a b,
+      Reduces pureTheoryExplicit (apT stepCode [elemCode a, accCode b]) (accCode (stepFn a b))) :
+    ∀ (list : List α) (acc : β),
+      Reduces pureTheoryExplicit
+        (ap "fold" [typeCode, resCode, stepCode, listCode list, accCode acc])
+        (accCode (list.foldl (fun acc' a => stepFn a acc') acc))
+  | [], acc => by
+      have computed := reducesPure_step
+        (skeleton := ap "fold" [.var 0, .var 1, .var 2, ap "nil" [.var 0], .var 3])
+        (result := .var 3) (fuel := 1) (by decide +kernel)
+        [typeCode, resCode, stepCode, accCode acc]
+        (by simp [typeClosed, resClosed, stepClosed, accClosed]) rfl rfl
+      inst_simp at computed
+      rw [listNil]
+      simpa [ap, apT] using computed
+  | head :: rest, acc => by
+      have computed := reducesPure_step
+        (skeleton := ap "fold" [.var 0, .var 1, .var 2, ap "cons" [.var 0, .var 3, .var 4], .var 5])
+        (result := ap "fold" [.var 0, .var 1, .var 2, .var 4, apT (.var 2) [.var 3, .var 5]])
+        (fuel := 1) (by decide +kernel)
+        [typeCode, resCode, stepCode, elemCode head, listCode rest, accCode acc]
+        (by simp [typeClosed, resClosed, stepClosed, elemClosed, listClosed, accClosed]) rfl rfl
+      inst_simp at computed
+      rw [listCons]
+      exact (by simpa [ap, apT] using computed : Reduces pureTheoryExplicit _ _).trans
+        ((Reduces.app .refl (stepRed head acc)).trans
+          (fold_reduces typeCode resCode stepCode elemCode listCode accCode stepFn
+            typeClosed resClosed stepClosed elemClosed listClosed accClosed
+            listNil listCons stepRed rest (stepFn head acc)))
 
 /-- **`fold … Add` inserts the elements of the first set into the second.** -/
 theorem foldAdd_reduces :
     ∀ first second : List Sublevel,
       Reduces pureTheoryExplicit
         (ap "fold" [.con "S_code", ap "set" [.con "S_code"], .con "Add", setCode first, setCode second])
-        (setCode (maxSet first second))
-  | [], second => by
-      have computed := reducesPure_inst (skeleton := ap "fold" [.con "S_code", ap "set" [.con "S_code"],
-          .con "Add", ap "nil" [.con "S_code"], .var 0]) (result := .var 0) (fuel := 1) (by decide +kernel)
-        [setCode second] (closed_of_mem (by simp [setCode_closed])) rfl rfl
-      inst_simp at computed
-      exact computed
-  | head :: rest, second => by
-      have computed := reducesPure_inst (skeleton := ap "fold" [.con "S_code", ap "set" [.con "S_code"],
-          .con "Add", ap "cons" [.con "S_code", .var 0, .var 1], .var 2])
-        (result := ap "fold" [.con "S_code", ap "set" [.con "S_code"], .con "Add", .var 1,
-          ap "Add" [.var 0, .var 2]]) (fuel := 1) (by decide +kernel)
-        [sublevelCode head, setCode rest, setCode second]
-        (closed_of_mem (by simp [sublevelCode_closed, setCode_closed])) rfl rfl
-      have inner := reduces_values (values := [ap "Add" [sublevelCode head, setCode second], setCode rest])
-        (values' := [setCode (addSub head second), setCode rest])
-        (.cons (Add_reduces head second) (.cons .refl .nil))
-        (ap "fold" [.con "S_code", ap "set" [.con "S_code"], .con "Add", .var 1, .var 0])
-      inst_simp at computed inner
-      exact (computed : Reduces pureTheoryExplicit
-        (ap "fold" [.con "S_code", ap "set" [.con "S_code"], .con "Add", setCode (head :: rest),
-          setCode second]) _).trans (inner.trans (foldAdd_reduces rest (addSub head second)))
+        (setCode (maxSet first second)) :=
+  fold_reduces (.con "S_code") (ap "set" [.con "S_code"]) (.con "Add")
+    sublevelCode setCode setCode addSub .con (.app .con .con) .con
+    sublevelCode_closed setCode_closed setCode_closed rfl (fun _ _ => rfl) Add_reduces
 
 /-- `fold … (Addguard u)` inserts `addguard u v` for every `v`. -/
 theorem foldAddguard_reduces (sublevel : Sublevel) :
@@ -821,46 +724,19 @@ theorem foldAddguard_reduces (sublevel : Sublevel) :
         (ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "Addguard" [sublevelCode sublevel],
           setCode set, setCode accumulated])
         (setCode (set.foldl (fun accumulated' other => addSub (addguardSub sublevel other) accumulated')
-          accumulated))
-  | [], accumulated => by
-      have computed := reducesPure_inst (skeleton := ap "fold" [.con "S_code", ap "set" [.con "S_code"],
-          ap "Addguard" [.var 0], ap "nil" [.con "S_code"], .var 1]) (result := .var 1) (fuel := 1)
-        (by decide +kernel) [sublevelCode sublevel, setCode accumulated]
-        (closed_of_mem (by simp [sublevelCode_closed, setCode_closed])) rfl rfl
-      inst_simp at computed
-      exact computed
-  | head :: rest, accumulated => by
-      have computed := reducesPure_inst (skeleton := ap "fold" [.con "S_code", ap "set" [.con "S_code"],
-          ap "Addguard" [.var 0], ap "cons" [.con "S_code", .var 1, .var 2], .var 3])
-        (result := ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "Addguard" [.var 0], .var 2,
-          ap "Addguard" [.var 0, .var 1, .var 3]]) (fuel := 1) (by decide +kernel)
-        [sublevelCode sublevel, sublevelCode head, setCode rest, setCode accumulated]
-        (closed_of_mem (by simp [sublevelCode_closed, setCode_closed])) rfl rfl
-      have unfolded := reducesPure_inst (skeleton := ap "Addguard" [.var 0, .var 1, .var 2])
-        (result := ap "Add" [ap "addguard" [.var 0, .var 1], .var 2]) (fuel := 3) (by decide +kernel)
-        [sublevelCode sublevel, sublevelCode head, setCode accumulated]
-        (closed_of_mem (by simp [sublevelCode_closed, setCode_closed])) rfl rfl
-      have guarded := reduces_values
-        (values := [ap "addguard" [sublevelCode sublevel, sublevelCode head], setCode accumulated])
-        (values' := [sublevelCode (addguardSub sublevel head), setCode accumulated])
-        (.cons (addguard_reduces sublevel head) (.cons .refl .nil)) (ap "Add" [.var 0, .var 1])
-      inst_simp at computed unfolded guarded
-      have step : Reduces pureTheoryExplicit
-          (ap "Addguard" [sublevelCode sublevel, sublevelCode head, setCode accumulated])
-          (setCode (addSub (addguardSub sublevel head) accumulated)) :=
-        (unfolded.trans guarded).trans (Add_reduces _ _)
-      have inner := reduces_values
-        (values := [ap "Addguard" [sublevelCode sublevel, sublevelCode head, setCode accumulated],
-          sublevelCode sublevel, setCode rest])
-        (values' := [setCode (addSub (addguardSub sublevel head) accumulated), sublevelCode sublevel,
-          setCode rest])
-        (.cons step (.cons .refl (.cons .refl .nil)))
-        (ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "Addguard" [.var 1], .var 2, .var 0])
-      inst_simp at inner
-      exact (computed : Reduces pureTheoryExplicit
-        (ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "Addguard" [sublevelCode sublevel],
-          setCode (head :: rest), setCode accumulated]) _).trans
-        (inner.trans (foldAddguard_reduces sublevel rest _))
+          accumulated)) :=
+  fold_reduces (.con "S_code") (ap "set" [.con "S_code"]) (ap "Addguard" [sublevelCode sublevel])
+    sublevelCode setCode setCode (fun other acc => addSub (addguardSub sublevel other) acc)
+    .con (.app .con .con) (.app .con (sublevelCode_closed sublevel))
+    sublevelCode_closed setCode_closed setCode_closed rfl (fun _ _ => rfl)
+    (fun other acc => by
+      have unfolded := eval_step 3, ap "Addguard" [.var 0, .var 1, .var 2],
+        ap "Add" [ap "addguard" [.var 0, .var 1], .var 2],
+        [sublevelCode sublevel, sublevelCode other, setCode acc]
+      inst_simp at unfolded
+      exact (by simpa [ap, apT] using unfolded : Reduces pureTheoryExplicit _ _).trans
+        ((Reduces.app (Reduces.app .refl (addguard_reduces sublevel other)) .refl).trans
+          (Add_reduces _ _)))
 
 /-- `fold … (FoldAddguard F)` computes `guardedSet`. -/
 theorem foldFoldAddguard_reduces (guards : List Sublevel) :
@@ -868,66 +744,39 @@ theorem foldFoldAddguard_reduces (guards : List Sublevel) :
       Reduces pureTheoryExplicit
         (ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "FoldAddguard" [setCode guards],
           setCode set, setCode accumulated])
-        (setCode (guardedSet set guards accumulated))
-  | [], accumulated => by
-      have computed := reducesPure_inst (skeleton := ap "fold" [.con "S_code", ap "set" [.con "S_code"],
-          ap "FoldAddguard" [.var 0], ap "nil" [.con "S_code"], .var 1]) (result := .var 1) (fuel := 1)
-        (by decide +kernel) [setCode guards, setCode accumulated]
-        (closed_of_mem (by simp [setCode_closed])) rfl rfl
-      inst_simp at computed
-      exact computed
-  | head :: rest, accumulated => by
-      have computed := reducesPure_inst (skeleton := ap "fold" [.con "S_code", ap "set" [.con "S_code"],
-          ap "FoldAddguard" [.var 0], ap "cons" [.con "S_code", .var 1, .var 2], .var 3])
-        (result := ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "FoldAddguard" [.var 0], .var 2,
-          ap "FoldAddguard" [.var 0, .var 1, .var 3]]) (fuel := 1) (by decide +kernel)
-        [setCode guards, sublevelCode head, setCode rest, setCode accumulated]
-        (closed_of_mem (by simp [sublevelCode_closed, setCode_closed])) rfl rfl
-      have unfolded := reducesPure_inst (skeleton := ap "FoldAddguard" [.var 0, .var 1, .var 2])
-        (result := ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "Addguard" [.var 1], .var 0, .var 2])
-        (fuel := 4) (by decide +kernel) [setCode guards, sublevelCode head, setCode accumulated]
-        (closed_of_mem (by simp [sublevelCode_closed, setCode_closed])) rfl rfl
-      inst_simp at computed unfolded
-      have step : Reduces pureTheoryExplicit
-          (ap "FoldAddguard" [setCode guards, sublevelCode head, setCode accumulated])
-          (setCode (guards.foldl (fun accumulated' other => addSub (addguardSub head other) accumulated')
-            accumulated)) :=
-        unfolded.trans (foldAddguard_reduces head guards accumulated)
-      have inner := reduces_values
-        (values := [ap "FoldAddguard" [setCode guards, sublevelCode head, setCode accumulated],
-          setCode guards, setCode rest])
-        (values' := [setCode (guards.foldl (fun accumulated' other =>
-            addSub (addguardSub head other) accumulated') accumulated), setCode guards, setCode rest])
-        (.cons step (.cons .refl (.cons .refl .nil)))
-        (ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "FoldAddguard" [.var 1], .var 2, .var 0])
-      inst_simp at inner
-      exact (computed : Reduces pureTheoryExplicit
-        (ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "FoldAddguard" [setCode guards],
-          setCode (head :: rest), setCode accumulated]) _).trans
-        (inner.trans (foldFoldAddguard_reduces guards rest _))
+        (setCode (guardedSet set guards accumulated)) :=
+  fold_reduces (.con "S_code") (ap "set" [.con "S_code"]) (ap "FoldAddguard" [setCode guards])
+    sublevelCode setCode setCode
+    (fun element acc => guards.foldl (fun acc' other => addSub (addguardSub element other) acc') acc)
+    .con (.app .con .con) (.app .con (setCode_closed guards))
+    sublevelCode_closed setCode_closed setCode_closed rfl (fun _ _ => rfl)
+    (fun element acc => by
+      have unfolded := eval_step 4, ap "FoldAddguard" [.var 0, .var 1, .var 2],
+        ap "fold" [.con "S_code", ap "set" [.con "S_code"], ap "Addguard" [.var 1], .var 0, .var 2],
+        [setCode guards, sublevelCode element, setCode acc]
+      inst_simp at unfolded
+      exact (by simpa [ap, apT] using unfolded : Reduces pureTheoryExplicit _ _).trans
+        (foldAddguard_reduces element guards acc))
 
 /-! ## Levels -/
 
 theorem succ_reduces (set : List Sublevel) :
     Reduces pureTheoryExplicit (succ (normalCode set)) (normalCode (succSet set)) := by
-  have computed := reducesPure_inst (skeleton := succ (ap "Max" [.var 0]))
-    (result := ap "Max" [ap "Add" [ap "cst" [ap "nil" [.con "N_code"], ap "s" [zeroN]], ap "Incr" [.var 0]]])
-    (fuel := 1) (by decide +kernel) [setCode set] (closed_of_mem (by simp [setCode_closed])) rfl rfl
-  have inner := reduces_values (values := [ap "Incr" [setCode set]]) (values' := [setCode (set.map incrSub)])
-    (.cons (Incr_reduces set) .nil)
-    (ap "Max" [ap "Add" [ap "cst" [ap "nil" [.con "N_code"], ap "s" [zeroN]], .var 0]])
-  simp only [succ, zeroN] at computed inner
-  inst_simp at computed inner
+  have computed := eval_step 1, succ (ap "Max" [.var 0]),
+    ap "Max" [ap "Add" [ap "cst" [ap "nil" [.con "N_code"], ap "s" [zeroN]], ap "Incr" [.var 0]]],
+    [setCode set]
+  simp only [succ, zeroN] at computed
+  inst_simp at computed
   exact (computed : Reduces pureTheoryExplicit (succ (normalCode set)) _).trans
-    (inner.trans (Reduces.app .refl (Add_reduces (.cst [] 1) (set.map incrSub))))
+    ((Reduces.app .refl (Reduces.app .refl (Incr_reduces set))).trans
+      (Reduces.app .refl (Add_reduces (.cst [] 1) (set.map incrSub))))
 
 theorem max_reduces (first second : List Sublevel) :
     Reduces pureTheoryExplicit (ap "max" [normalCode first, normalCode second])
       (normalCode (maxSet first second)) := by
-  have computed := reducesPure_inst (skeleton := ap "max" [ap "Max" [.var 0], ap "Max" [.var 1]])
-    (result := ap "Max" [ap "fold" [.con "S_code", ap "set" [.con "S_code"], .con "Add", .var 0, .var 1]])
-    (fuel := 2) (by decide +kernel) [setCode first, setCode second]
-    (closed_of_mem (by simp [setCode_closed])) rfl rfl
+  have computed := eval_step 2, ap "max" [ap "Max" [.var 0], ap "Max" [.var 1]],
+    ap "Max" [ap "fold" [.con "S_code", ap "set" [.con "S_code"], .con "Add", .var 0, .var 1]],
+    [setCode first, setCode second]
   inst_simp at computed
   exact (computed : Reduces pureTheoryExplicit (ap "max" [normalCode first, normalCode second]) _).trans
     (Reduces.app .refl (foldAdd_reduces first second))
@@ -937,20 +786,19 @@ theorem imax_reduces (first second : List Sublevel) :
       (normalCode (imaxSet first second)) := by
   cases second with
   | nil =>
-      have computed := reducesPure_inst (skeleton := imax (ap "Max" [.var 0]) (ap "Max" [ap "nil" [.con "S_code"]]))
-        (result := ap "Max" [ap "nil" [.con "S_code"]]) (fuel := 1) (by decide +kernel) [setCode first]
-        (closed_of_mem (by simp [setCode_closed])) rfl rfl
+      have computed := eval_step 1,
+        imax (ap "Max" [.var 0]) (ap "Max" [ap "nil" [.con "S_code"]]),
+        ap "Max" [ap "nil" [.con "S_code"]], [setCode first]
       simp only [imax] at computed
       inst_simp at computed
       exact computed
   | cons head rest =>
-      have computed := reducesPure_inst
-        (skeleton := imax (ap "Max" [.var 0]) (ap "Max" [ap "cons" [.con "S_code", .var 1, .var 2]]))
-        (result := ap "Max" [ap "fold" [.con "S_code", ap "set" [.con "S_code"],
+      have computed := eval_step 2,
+        imax (ap "Max" [.var 0]) (ap "Max" [ap "cons" [.con "S_code", .var 1, .var 2]]),
+        ap "Max" [ap "fold" [.con "S_code", ap "set" [.con "S_code"],
           ap "FoldAddguard" [ap "cons" [.con "S_code", .var 1, .var 2]], .var 0,
-          ap "cons" [.con "S_code", .var 1, .var 2]]]) (fuel := 2) (by decide +kernel)
+          ap "cons" [.con "S_code", .var 1, .var 2]]],
         [setCode first, sublevelCode head, setCode rest]
-        (closed_of_mem (by simp [sublevelCode_closed, setCode_closed])) rfl rfl
       simp only [imax] at computed
       inst_simp at computed
       exact (computed : Reduces pureTheoryExplicit (imax (normalCode first) (normalCode (head :: rest))) _).trans
@@ -992,18 +840,32 @@ theorem numeral_setConstructors (count : Nat) :
     ∀ name ∈ constantsOf (numeral count), name ∈ setConstructors := fun name member =>
   List.mem_append_left _ (numeral_constants count name member)
 
-theorem natListCode_constants : ∀ (list : List Nat), ∀ name ∈ constantsOf (natListCode list),
-    name ∈ setConstructors
+/-- Generic constructor-membership bound for a `nil`/`cons`-encoded list. -/
+theorem listCode_constants {α : Type} {typeName : String} {elemCode : α → Term}
+    {enc : List α → Term} (typeMem : typeName ∈ setConstructors)
+    (elemMem : ∀ a, ∀ name ∈ constantsOf (elemCode a), name ∈ setConstructors)
+    (hNil : enc [] = ap "nil" [.con typeName])
+    (hCons : ∀ h t, enc (h :: t) = ap "cons" [.con typeName, elemCode h, enc t]) :
+    ∀ (list : List α), ∀ name ∈ constantsOf (enc list), name ∈ setConstructors
   | [], name, member => by
-      simp [natListCode, ap, apT, constantsOf] at member
-      rcases member with rfl | rfl <;> simp [setConstructors, levelConstructors]
+      rw [hNil] at member
+      simp only [ap, apT, List.foldl, constantsOf, List.mem_append, List.mem_singleton] at member
+      rcases member with rfl | rfl
+      · simp [setConstructors, levelConstructors]
+      · exact typeMem
   | head :: rest, name, member => by
-      simp only [natListCode, ap, apT, List.foldl, constantsOf, List.mem_append, List.mem_singleton] at member
+      rw [hCons] at member
+      simp only [ap, apT, List.foldl, constantsOf, List.mem_append, List.mem_singleton] at member
       rcases member with ((rfl | rfl) | inner) | inner
       · simp [setConstructors, levelConstructors]
-      · simp [setConstructors, levelConstructors]
-      · exact numeral_setConstructors head name inner
-      · exact natListCode_constants rest name inner
+      · exact typeMem
+      · exact elemMem head name inner
+      · exact listCode_constants typeMem elemMem hNil hCons rest name inner
+
+theorem natListCode_constants : ∀ (list : List Nat), ∀ name ∈ constantsOf (natListCode list),
+    name ∈ setConstructors :=
+  listCode_constants (by simp [setConstructors, levelConstructors]) numeral_setConstructors
+    rfl (fun _ _ => rfl)
 
 theorem sublevelCode_constants : ∀ (sublevel : Sublevel), ∀ name ∈ constantsOf (sublevelCode sublevel),
     name ∈ setConstructors
@@ -1022,29 +884,29 @@ theorem sublevelCode_constants : ∀ (sublevel : Sublevel), ∀ name ∈ constan
       · exact numeral_setConstructors offset name inner
 
 theorem setCode_constants : ∀ (set : List Sublevel), ∀ name ∈ constantsOf (setCode set),
-    name ∈ setConstructors
-  | [], name, member => by
-      simp [setCode, ap, apT, constantsOf] at member
-      rcases member with rfl | rfl <;> simp [setConstructors, levelConstructors]
-  | head :: rest, name, member => by
-      simp only [setCode, ap, apT, List.foldl, constantsOf, List.mem_append, List.mem_singleton] at member
-      rcases member with ((rfl | rfl) | inner) | inner
-      · simp [setConstructors, levelConstructors]
-      · simp [setConstructors, levelConstructors]
-      · exact sublevelCode_constants head name inner
-      · exact setCode_constants rest name inner
+    name ∈ setConstructors :=
+  listCode_constants (by simp [setConstructors, levelConstructors]) sublevelCode_constants
+    rfl (fun _ _ => rfl)
 
-theorem natListCode_flat : ∀ list : List Nat, flatBelow 0 (natListCode list) = true
-  | [] => rfl
-  | head :: rest => by simp [natListCode, ap, apT, flatBelow, numeral_flat, natListCode_flat rest]
+/-- Generic flatness (`flatBelow 0`) for a `nil`/`cons`-encoded list. -/
+theorem listCode_flat {α : Type} {typeName : String} {elemCode : α → Term}
+    {enc : List α → Term} (elemFlat : ∀ a, flatBelow 0 (elemCode a) = true)
+    (hNil : enc [] = ap "nil" [.con typeName])
+    (hCons : ∀ h t, enc (h :: t) = ap "cons" [.con typeName, elemCode h, enc t]) :
+    ∀ list : List α, flatBelow 0 (enc list) = true
+  | [] => by rw [hNil]; rfl
+  | head :: rest => by
+      rw [hCons]
+      simp [ap, apT, flatBelow, elemFlat head, listCode_flat elemFlat hNil hCons rest]
+
+theorem natListCode_flat : ∀ list : List Nat, flatBelow 0 (natListCode list) = true :=
+  listCode_flat numeral_flat rfl (fun _ _ => rfl)
 
 theorem sublevelCode_flat : ∀ sublevel : Sublevel, flatBelow 0 (sublevelCode sublevel) = true
-  | .cst guard constant => by simp [sublevelCode, ap, apT, flatBelow, numeral_flat, natListCode_flat]
-  | .var guard index offset => by simp [sublevelCode, ap, apT, flatBelow, numeral_flat, natListCode_flat]
+  | .cst _ _ | .var _ _ _ => by simp [sublevelCode, ap, apT, flatBelow, numeral_flat, natListCode_flat]
 
-theorem setCode_flat : ∀ set : List Sublevel, flatBelow 0 (setCode set) = true
-  | [] => rfl
-  | head :: rest => by simp [setCode, ap, apT, flatBelow, sublevelCode_flat, setCode_flat rest]
+theorem setCode_flat : ∀ set : List Sublevel, flatBelow 0 (setCode set) = true :=
+  listCode_flat sublevelCode_flat rfl (fun _ _ => rfl)
 
 /-- **The code of every set of sublevels is normal**, in every theory with
 headed rules that defines none of its constants. -/
@@ -1060,14 +922,23 @@ theorem normalCode_normal {theory : Theory} (headed : theory.Headed)
     · simp [setConstructors, levelConstructors]
     · exact setCode_constants set name inner
 
-theorem natListCode_injective : ∀ {first second : List Nat}, natListCode first = natListCode second →
-    first = second
+/-- Generic injectivity of a `nil`/`cons`-encoded list. -/
+theorem listCode_injective {α : Type} {typeCode : Term} {elemCode : α → Term}
+    {enc : List α → Term} (elemInj : ∀ {a b}, elemCode a = elemCode b → a = b)
+    (hNil : enc [] = ap "nil" [typeCode])
+    (hCons : ∀ h t, enc (h :: t) = ap "cons" [typeCode, elemCode h, enc t]) :
+    ∀ {first second : List α}, enc first = enc second → first = second
   | [], [], _ => rfl
-  | [], _ :: _, same => by simp [natListCode, ap, apT] at same
-  | _ :: _, [], same => by simp [natListCode, ap, apT] at same
+  | [], _ :: _, same => by rw [hNil, hCons] at same; simp [ap, apT] at same
+  | _ :: _, [], same => by rw [hNil, hCons] at same; simp [ap, apT] at same
   | head :: rest, head' :: rest', same => by
-      simp only [natListCode, ap, apT, List.foldl, Term.app.injEq, true_and] at same
-      rw [numeral_injective same.1, natListCode_injective same.2]
+      rw [hCons, hCons] at same
+      simp only [ap, apT, List.foldl, Term.app.injEq, true_and] at same
+      rw [elemInj same.1, listCode_injective elemInj hNil hCons same.2]
+
+theorem natListCode_injective : ∀ {first second : List Nat}, natListCode first = natListCode second →
+    first = second :=
+  listCode_injective numeral_injective rfl (fun _ _ => rfl)
 
 theorem sublevelCode_injective : ∀ {first second : Sublevel}, sublevelCode first = sublevelCode second →
     first = second
@@ -1077,17 +948,11 @@ theorem sublevelCode_injective : ∀ {first second : Sublevel}, sublevelCode fir
   | .var _ _ _, .var _ _ _, same => by
       simp only [sublevelCode, ap, apT, List.foldl, Term.app.injEq, true_and] at same
       rw [natListCode_injective same.1.1, numeral_injective same.1.2, numeral_injective same.2]
-  | .cst _ _, .var _ _ _, same => by simp [sublevelCode, ap, apT] at same
-  | .var _ _ _, .cst _ _, same => by simp [sublevelCode, ap, apT] at same
+  | .cst _ _, .var _ _ _, same | .var _ _ _, .cst _ _, same => by simp [sublevelCode, ap, apT] at same
 
 theorem setCode_injective : ∀ {first second : List Sublevel}, setCode first = setCode second →
-    first = second
-  | [], [], _ => rfl
-  | [], _ :: _, same => by simp [setCode, ap, apT] at same
-  | _ :: _, [], same => by simp [setCode, ap, apT] at same
-  | head :: rest, head' :: rest', same => by
-      simp only [setCode, ap, apT, List.foldl, Term.app.injEq, true_and] at same
-      rw [sublevelCode_injective same.1, setCode_injective same.2]
+    first = second :=
+  listCode_injective sublevelCode_injective rfl (fun _ _ => rfl)
 
 theorem normalCode_injective {first second : List Sublevel} (same : normalCode first = normalCode second) :
     first = second := by
@@ -1117,6 +982,7 @@ theorem conv_code_iff_normalSet {first second : LeanLevel} :
 #print axioms leS_reduces
 #print axioms addguard_reduces
 #print axioms Add_reduces
+#print axioms fold_reduces
 #print axioms code_reduces_normalSet
 #print axioms normalCode_normal
 #print axioms normalCode_injective

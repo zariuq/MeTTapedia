@@ -31,7 +31,12 @@ theorem premiseStepWithEnv_language_independent
     (bindings : Bindings) (premise : Premise) :
     premiseStepWithEnv relEnv oldLang bindings premise =
       premiseStepWithEnv relEnv newLang bindings premise := by
-  cases premise <;> rfl
+  induction premise generalizing bindings with
+  | forAll collection parameter body ih =>
+      simp only [premiseStepWithEnv]
+      exact congrArg (fun evaluate => forAllStep evaluate bindings collection parameter)
+        (funext ih)
+  | _ => rfl
 
 /-- A successful scoped oracle premise always records a step event at the
 premise's authored index. -/

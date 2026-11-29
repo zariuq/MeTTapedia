@@ -1991,13 +1991,10 @@ theorem drop_source_encodes_running
       serviceStatePattern
     EncodesConfig host (record :: remainingRecords) (.running before)
       source := by
-  dsimp only
-  constructor
-  · simp [DerivationCheckMachineBinary.decodeProgramUsing?,
-      recordInstructionDecoded, remainingDecoded]
-  · simp [runningPattern?, nodesEncoded, serviceStateEncoded, rootEncoded,
-      recordsPattern, recordsCons, DerivationWordMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
+  exact record_source_encodes_running host rootState rootPatternValue record
+    remainingRecords (.drop id) remainingInstructions oldNodes nextId serviceState
+    serviceStatePattern nodesPatternValue recordInstructionDecoded remainingDecoded
+    rootEncoded serviceStateEncoded nodesEncoded
 
 #print axioms drop_source_encodes_running
 
@@ -2047,22 +2044,7 @@ theorem drop_fault_semantic_square_encoded_root
       EncodesConfig host remainingRecords (.halted (.fault failure))
         target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host (.drop id) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:drop"
-          [indexPattern id]) := by
-    simp [instructionPattern?, DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:drop"
-          [indexPattern id]) := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:drop" [indexPattern id]]
-    exact decodeDecision_wordsPattern_exact host record (.drop id)
-      (DerivationCheckMachineLanguageDef.a "dcm:drop" [indexPattern id])
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_drop_words_exact host record id recordInstructionDecoded
   have nodesDecoded :=
     decodeNodes_nodesPattern host oldNodes nodesPatternValue nodesEncoded
   have dropFaulted :
@@ -2142,22 +2124,7 @@ theorem drop_accept_semantic_square_encoded_root
         [target] ∧
       EncodesConfig host remainingRecords (.running after) target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host (.drop id) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:drop"
-          [indexPattern id]) := by
-    simp [instructionPattern?, DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:drop"
-          [indexPattern id]) := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:drop" [indexPattern id]]
-    exact decodeDecision_wordsPattern_exact host record (.drop id)
-      (DerivationCheckMachineLanguageDef.a "dcm:drop" [indexPattern id])
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_drop_words_exact host record id recordInstructionDecoded
   have nodesDecoded :=
     decodeNodes_nodesPattern host oldNodes nodesPatternValue nodesEncoded
   have dropAccepted :
@@ -2330,13 +2297,10 @@ theorem root_source_encodes_running
       serviceStatePattern
     EncodesConfig host (record :: remainingRecords) (.running before)
       source := by
-  dsimp only
-  constructor
-  · simp [DerivationCheckMachineBinary.decodeProgramUsing?,
-      recordInstructionDecoded, remainingDecoded]
-  · simp [runningPattern?, nodesEncoded, serviceStateEncoded, rootEncoded,
-      recordsPattern, recordsCons, DerivationWordMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
+  exact record_source_encodes_running host rootState rootPatternValue record
+    remainingRecords (.root id obligation) remainingInstructions oldNodes nextId serviceState
+    serviceStatePattern nodesPatternValue recordInstructionDecoded remainingDecoded
+    rootEncoded serviceStateEncoded nodesEncoded
 
 #print axioms root_source_encodes_running
 
@@ -2393,24 +2357,8 @@ theorem duplicate_root_semantic_square
       EncodesConfig host remainingRecords (.halted (.fault failure))
         target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host (.root id obligation) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:root"
-          [indexPattern id, obligationPattern]) := by
-    simp [instructionPattern?, obligationEncoded,
-      DerivationCheckMachineLanguageDef.a, DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:root"
-          [indexPattern id, obligationPattern]) := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:root"
-          [indexPattern id, obligationPattern]]
-    exact decodeDecision_wordsPattern_exact host record (.root id obligation)
-      (DerivationCheckMachineLanguageDef.a "dcm:root"
-        [indexPattern id, obligationPattern])
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_root_words_exact host record id obligation
+    obligationPattern obligationEncoded recordInstructionDecoded
   have rootEncoded : rootPattern? host (some priorRoot) =
       some (DerivationCheckMachineLanguageDef.rootSome
         (indexPattern priorRoot.id) priorFormulaPattern
@@ -2484,24 +2432,8 @@ theorem missing_root_node_semantic_square
       EncodesConfig host remainingRecords (.halted (.fault failure))
         target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host (.root id obligation) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:root"
-          [indexPattern id, obligationPattern]) := by
-    simp [instructionPattern?, obligationEncoded,
-      DerivationCheckMachineLanguageDef.a, DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:root"
-          [indexPattern id, obligationPattern]) := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:root"
-          [indexPattern id, obligationPattern]]
-    exact decodeDecision_wordsPattern_exact host record (.root id obligation)
-      (DerivationCheckMachineLanguageDef.a "dcm:root"
-        [indexPattern id, obligationPattern])
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_root_words_exact host record id obligation
+    obligationPattern obligationEncoded recordInstructionDecoded
   have nodesDecoded :=
     decodeNodes_nodesPattern host oldNodes nodesPatternValue nodesEncoded
   have rootFaulted : rootShapeDecision host oldNodes id =
@@ -2580,24 +2512,8 @@ theorem malformed_root_semantic_square
       EncodesConfig host remainingRecords (.halted (.fault failure))
         target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host (.root id obligation) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:root"
-          [indexPattern id, obligationPattern]) := by
-    simp [instructionPattern?, obligationEncoded,
-      DerivationCheckMachineLanguageDef.a, DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:root"
-          [indexPattern id, obligationPattern]) := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:root"
-          [indexPattern id, obligationPattern]]
-    exact decodeDecision_wordsPattern_exact host record (.root id obligation)
-      (DerivationCheckMachineLanguageDef.a "dcm:root"
-        [indexPattern id, obligationPattern])
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_root_words_exact host record id obligation
+    obligationPattern obligationEncoded recordInstructionDecoded
   have nodesDecoded :=
     decodeNodes_nodesPattern host oldNodes nodesPatternValue nodesEncoded
   have rootFaulted : rootShapeDecision host oldNodes id =
@@ -2689,24 +2605,8 @@ theorem root_accept_semantic_square
         [target] ∧
       EncodesConfig host remainingRecords (.running after) target := by
   dsimp only
-  have instructionPatternEncoded :
-      instructionPattern? host (.root id obligation) =
-        some (DerivationCheckMachineLanguageDef.a "dcm:root"
-          [indexPattern id, obligationPattern]) := by
-    simp [instructionPattern?, obligationEncoded,
-      DerivationCheckMachineLanguageDef.a, DerivationWordMachineRelationEnv.a]
-  have recordDecoded :
-      decodeDecision host (wordsPattern record) =
-        decoded (DerivationCheckMachineLanguageDef.a "dcm:root"
-          [indexPattern id, obligationPattern]) := by
-    change decodeDecision host (wordsPattern record) =
-      DerivationWordMachineRelationEnv.a "dwm:decoded"
-        [DerivationCheckMachineLanguageDef.a "dcm:root"
-          [indexPattern id, obligationPattern]]
-    exact decodeDecision_wordsPattern_exact host record (.root id obligation)
-      (DerivationCheckMachineLanguageDef.a "dcm:root"
-        [indexPattern id, obligationPattern])
-      recordInstructionDecoded instructionPatternEncoded
+  have recordDecoded := decode_root_words_exact host record id obligation
+    obligationPattern obligationEncoded recordInstructionDecoded
   have nodesDecoded :=
     decodeNodes_nodesPattern host oldNodes nodesPatternValue nodesEncoded
   have rootAccepted : rootShapeDecision host oldNodes id =

@@ -141,16 +141,41 @@ theorem headedBy_applyBindings (names : List String) (bindings : Bindings) (sour
   · simpa [applyBindings, headedBy] using headed
   · contradiction
 
-private theorem base_language_independent (env : RelationEnv) (left right : LanguageDef)
-    (bindings : Bindings) (premise : Premise) :
-    engineBasePremises env left bindings premise = engineBasePremises env right bindings premise := by
-  cases premise <;> rfl
-
-/-- A syntactic closure test on existing premises, not an execution model. -/
+/-- A syntactic closure test on existing premises, not an execution model.  A
+quantified premise is closed when its body is. -/
 def premiseClosed (names : List String) : Premise → Bool
   | .congruence source _ => headedBy names source
   | .scopedStep step => !step.binders.isEmpty || headedBy names step.source
+  | .forAll _ _ body => premiseClosed names body
   | _ => true
+
+private theorem premise_congr (names : List String) (env : RelationEnv)
+    (left right : LanguageDef) (executeLeft executeRight : Pattern → List Pattern)
+    (recursive : ∀ source, headedBy names source = true → executeLeft source = executeRight source)
+    (premise : Premise) (closed : premiseClosed names premise = true) (bindings : Bindings) :
+    premiseStepUsing (engineBasePremises env) left executeLeft bindings premise =
+      premiseStepUsing (engineBasePremises env) right executeRight bindings premise := by
+  induction premise generalizing bindings with
+  | congruence source target =>
+    simp only [premiseStepUsing]
+    rw [recursive _ (headedBy_applyBindings names bindings source closed)]
+  | scopedStep step =>
+    by_cases empty : step.binders.isEmpty = true
+    · have headed : headedBy names step.source = true := by
+        simpa [premiseClosed, empty] using closed
+      simp only [premiseStepUsing, empty, ↓reduceIte]
+      rw [recursive _ (headedBy_applyBindings names bindings step.source headed)]
+    · simp [premiseStepUsing, empty]
+  | freshness condition =>
+    exact engineBasePremises_language_independent env left right bindings (.freshness condition)
+  | relationQuery relation arguments =>
+    exact engineBasePremises_language_independent env left right bindings
+      (.relationQuery relation arguments)
+  | forAll _ _ _ bodySame =>
+    simp only [premiseStepUsing]
+    congr 1
+    funext inner
+    exact bodySame (by simpa only [premiseClosed] using closed) inner
 
 private theorem premises_congr (names : List String) (env : RelationEnv)
     (left right : LanguageDef) (executeLeft executeRight : Pattern → List Pattern)
@@ -162,25 +187,8 @@ private theorem premises_congr (names : List String) (env : RelationEnv)
   induction premises generalizing bindings with
   | nil => rfl
   | cons premise rest ih =>
-    have first : premiseStepUsing (engineBasePremises env) left executeLeft bindings premise =
-        premiseStepUsing (engineBasePremises env) right executeRight bindings premise := by
-      cases premise with
-      | congruence source target =>
-        simp only [premiseStepUsing]
-        rw [recursive _ (headedBy_applyBindings names bindings source
-          (closed (.congruence source target) (by simp))) ]
-      | scopedStep step =>
-        by_cases empty : step.binders.isEmpty = true
-        · have headed : headedBy names step.source = true := by
-            simpa [premiseClosed, empty] using closed (.scopedStep step) (by simp)
-          simp only [premiseStepUsing, empty, ↓reduceIte]
-          rw [recursive _ (headedBy_applyBindings names bindings step.source headed)]
-        · simp [premiseStepUsing, empty]
-      | freshness condition => exact base_language_independent env left right bindings (.freshness condition)
-      | relationQuery relation arguments =>
-        exact base_language_independent env left right bindings (.relationQuery relation arguments)
-      | forAll collection parameter body =>
-        exact base_language_independent env left right bindings (.forAll collection parameter body)
+    have first := premise_congr names env left right executeLeft executeRight recursive premise
+      (closed premise (by simp)) bindings
     simp only [premisesUsing, first]
     apply List.flatMap_congr
     intro next _

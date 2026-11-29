@@ -1,3 +1,4 @@
+import Mettapedia.Tools.AuditStandardAxioms
 import Mettapedia.TypeTheory.Calculi.ContextualCode.Syntax
 import Mettapedia.TypeTheory.Calculi.ContextualCode.Reduction
 import Mettapedia.TypeTheory.Calculi.ContextualCode.Confluence
@@ -44,68 +45,16 @@ inside code are rigid for matching.
 
 namespace Mettapedia.TypeTheory.Calculi.ContextualCode
 
-#print axioms Term.subst_subst
-#print axioms Pat.fill_injective
-#print axioms Pat.mentions_fill
-#print axioms Pat.fill_bind
-#print axioms Pat.fill_rename
-#print axioms Step.subst
-#print axioms Normal.no_step
-#print axioms steps_appsN_lamN
-#print axioms instAll_name
-#print axioms instAll_asWritten
-#print axioms lift_reaches_normal
-#print axioms church_rosser
-#print axioms normal_form_unique
-#print axioms template_unique
-#print axioms name_unique
-#print axioms instAll_iff
-#print axioms embed_subst
-#print axioms step_embed
-#print axioms step_of_embed
-#print axioms normal_embed
-#print axioms normal_of_embed
-#print axioms hole_never_binds
-#print axioms issue579_subst
-#print axioms issue579_no_match
-#print axioms issue579_match
-#print axioms issue579_hole_stuck
-#print axioms issue579_hole_takes_name
-#print axioms parts_example
-#print axioms show_constant_body
-#print axioms show_bound_body_stuck
-#print axioms leakyLet_disagrees
-#print axioms leakyLet_incoherent
-#print axioms letAsBeta_name_unique
-#print axioms leakyQuote_incoherent
-#print axioms bothBrackets_incoherent
-#print axioms derivedBracket_not_asWritten
-#print axioms Surface.resolve_perm
-#print axioms Surface.alpha_quote
-#print axioms alpha_example
-#print axioms alpha_example_by_swap
-#print axioms lambda_names_quote
-#print axioms lambda_names_reference
-#print axioms lambda_names_pair
-#print axioms lambda_names_passed_name
-#print axioms lam_dollar_quote
-#print axioms let_dollar_quote
-#print axioms let_dollar_quote_not_five
-#print axioms hygiene_example
-#print axioms hygiene_not_captured
-#print axioms bracket_example
-#print axioms pair_bracket_all
-#print axioms pair_bracket_twice
-#print axioms openFirst_closeSym
-#print axioms closeSym_openFirst
-#print axioms run_rawBody
-#print axioms rawBody_bracket
-#print axioms close_openFresh
-#print axioms openFresh_equivariant
-#print axioms openFresh_capture
-#print axioms close_fresh_is_raw
-#print axioms bounded_steps
-#print axioms no_self_code
-#print axioms fresh_of_size_le
 
 end Mettapedia.TypeTheory.Calculi.ContextualCode
+
+#audit_standard_axioms [
+  Mettapedia.TypeTheory.Calculi.ContextualCode.Confluence,
+  Mettapedia.TypeTheory.Calculi.ContextualCode.Controls,
+  Mettapedia.TypeTheory.Calculi.ContextualCode.Destructuring,
+  Mettapedia.TypeTheory.Calculi.ContextualCode.Embedding,
+  Mettapedia.TypeTheory.Calculi.ContextualCode.Freshness,
+  Mettapedia.TypeTheory.Calculi.ContextualCode.Matching,
+  Mettapedia.TypeTheory.Calculi.ContextualCode.Reduction,
+  Mettapedia.TypeTheory.Calculi.ContextualCode.Surface,
+  Mettapedia.TypeTheory.Calculi.ContextualCode.Syntax]

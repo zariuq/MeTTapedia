@@ -280,13 +280,13 @@ Mettapedia.Machines.CEK.evalV.eq_5	generated-helper	theorem	interpretation	Lean_
 Mettapedia.Machines.CEK.evalV.eq_def	generated-helper	theorem	not-needed		Lean's compilation of recursion and matching; the reading takes each function from its equation theorems and each matcher from its definition
 Mettapedia.Machines.CEK.evalV.match_1	generated-helper	definition	expanded		matcher, read by its definition at each use
 Mettapedia.Machines.CEK.evalV.match_3	generated-helper	definition	expanded		matcher, read by its definition at each use
-Mettapedia.Machines.CEK.evalV.match_5	generated-helper	definition	not-needed		no read definition, equation, theorem or test uses it
+Mettapedia.Machines.CEK.evalV.match_5	generated-helper	definition	expanded		matcher, read by its definition at each use
 Mettapedia.Machines.CEK.eval_to_machine	declaration	theorem	target-reconstruction	Lean_CEK_eval_to_machine	statement read from Lean, proved in Egal
 Mettapedia.Machines.CEK.execute	declaration	definition	interpretation	Lean_CEK_execute	function read from its equation theorems; Lean's equations proved
 Mettapedia.Machines.CEK.final_ret_nil	declaration	theorem	target-reconstruction	Lean_CEK_final_ret_nil	statement read from Lean, proved in Egal
 Mettapedia.Machines.CEK.run	declaration	definition	interpretation	Lean_CEK_run	function read from its equation theorems; Lean's equations proved
 Mettapedia.Machines.CEK.step	declaration	definition	interpretation	Lean_CEK_step	function read from its equation theorems; Lean's equations proved
-Mettapedia.Machines.CEK.step.match_1	generated-helper	definition	not-needed		no read definition, equation, theorem or test uses it
+Mettapedia.Machines.CEK.step.match_1	generated-helper	definition	expanded		matcher, read by its definition at each use
 Mettapedia.Machines.CEK.steps_final_unique	declaration	theorem	target-reconstruction	Lean_CEK_steps_final_unique	statement read from Lean, proved in Egal
 Mettapedia.Machines.Krivine.KSt	declaration	inductive	interpretation	Lean_Krivine_KSt	family
 Mettapedia.Machines.Krivine.KSt._sizeOf_1	generated-helper	definition	not-needed		Lean's size measure for termination; not part of the development's meaning
@@ -358,7 +358,7 @@ Mettapedia.Machines.Krivine.NVal.noConfusionType	generated-helper	definition	rep
 Mettapedia.Machines.Krivine.NVal.rec	generated-helper	recursor	interpretation	Lean_Krivine_NVal_rec	the family's recursor, with its computation rules
 Mettapedia.Machines.Krivine.NVal.recOn	generated-helper	definition	unfolded		reducible definition: Lean unfolds it where it is used, and the reading reads the result
 Mettapedia.Machines.Krivine.Presents	declaration	definition	interpretation	Lean_Krivine_Presents	function read from its equation theorems; Lean's equations proved
-Mettapedia.Machines.Krivine.Presents.match_1	generated-helper	definition	not-needed		no read definition, equation, theorem or test uses it
+Mettapedia.Machines.Krivine.Presents.match_1	generated-helper	definition	expanded		matcher, read by its definition at each use
 Mettapedia.Machines.Krivine.answer	dependency	definition	interpretation	Lean_Krivine_answer	function read from its equation theorems; Lean's equations proved
 Mettapedia.Machines.Krivine.answer._sparseCasesOn_1	generated-helper	definition	unfolded		reducible definition: Lean unfolds it where it is used, and the reading reads the result
 Mettapedia.Machines.Krivine.answer.match_1	generated-helper	definition	not-needed		no read definition, equation, theorem or test uses it
@@ -374,12 +374,12 @@ Mettapedia.Machines.Krivine.evalN.eq_5	generated-helper	theorem	interpretation	L
 Mettapedia.Machines.Krivine.evalN.eq_def	generated-helper	theorem	not-needed		Lean's compilation of recursion and matching; the reading takes each function from its equation theorems and each matcher from its definition
 Mettapedia.Machines.Krivine.evalN.match_1	generated-helper	definition	expanded		matcher, read by its definition at each use
 Mettapedia.Machines.Krivine.evalN.match_3	generated-helper	definition	expanded		matcher, read by its definition at each use
-Mettapedia.Machines.Krivine.evalN.match_5	generated-helper	definition	not-needed		no read definition, equation, theorem or test uses it
+Mettapedia.Machines.Krivine.evalN.match_5	generated-helper	definition	expanded		matcher, read by its definition at each use
 Mettapedia.Machines.Krivine.eval_to_machine	declaration	theorem	target-reconstruction	Lean_Krivine_eval_to_machine	statement read from Lean, proved in Egal
 Mettapedia.Machines.Krivine.execute	declaration	definition	interpretation	Lean_Krivine_execute	function read from its equation theorems; Lean's equations proved
 Mettapedia.Machines.Krivine.kstep	declaration	definition	interpretation	Lean_Krivine_kstep	function read from its equation theorems; Lean's equations proved
 Mettapedia.Machines.Krivine.kstep.match_1	generated-helper	definition	expanded		matcher, read by its definition at each use
-Mettapedia.Machines.Krivine.kstep.match_3	generated-helper	definition	not-needed		no read definition, equation, theorem or test uses it
+Mettapedia.Machines.Krivine.kstep.match_3	generated-helper	definition	expanded		matcher, read by its definition at each use
 Mettapedia.Machines.Krivine.run	declaration	definition	interpretation	Lean_Krivine_run	function read from its equation theorems; Lean's equations proved
 Mettapedia.Machines.Tm	declaration	inductive	interpretation	Lean_Tm	family
 Mettapedia.Machines.Tm._sizeOf_1	generated-helper	definition	not-needed		Lean's size measure for termination; not part of the development's meaning
@@ -446,7 +446,7 @@ Mettapedia.Machines.instDecidableEqTm.decEq._proof_8	generated-helper	theorem	no
 Mettapedia.Machines.instDecidableEqTm.decEq._proof_9	generated-helper	theorem	not-needed		a proof inside a definition; proofs are irrelevant in the interpretation (0)
 Mettapedia.Machines.instDecidableEqTm.decEq._sunfold	generated-helper	definition	not-needed		Lean's compilation of recursion and matching; the reading takes each function from its equation theorems and each matcher from its definition
 Mettapedia.Machines.instDecidableEqTm.decEq._unsafe_rec	generated-helper	definition	not-needed		Lean's compilation of recursion and matching; the reading takes each function from its equation theorems and each matcher from its definition
-Mettapedia.Machines.instDecidableEqTm.decEq.match_1	generated-helper	definition	not-needed		no read definition, equation, theorem or test uses it
+Mettapedia.Machines.instDecidableEqTm.decEq.match_1	generated-helper	definition	expanded		matcher, read by its definition at each use
 Mod	dependency	inductive	not-needed		no read definition, equation, theorem or test uses it; Lean reaches it through type classes whose instances are unfolded, or through display and panic messages
 Mod.mk	dependency	constructor	not-needed		no read definition, equation, theorem or test uses it; Lean reaches it through type classes whose instances are unfolded, or through display and panic messages
 Mod.mod	dependency	definition	not-needed		no read definition, equation, theorem or test uses it

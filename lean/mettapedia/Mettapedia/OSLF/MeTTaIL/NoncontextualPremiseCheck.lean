@@ -8,11 +8,21 @@ namespace Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-/-- Top-level dispatch to the base premise interpreter. A quantified
-premise has the semantics supplied by that interpreter. -/
+/-- Whether a premise is interpreted without recursive language steps: a
+freshness or relation-query premise, or a quantified premise whose body is. -/
 def noncontextualPremise : Premise → Bool
-  | .freshness _ | .relationQuery _ _ | .forAll _ _ _ => true
+  | .freshness _ | .relationQuery _ _ => true
+  | .forAll _ _ body => noncontextualPremise body
   | .congruence _ _ | .scopedStep _ => false
+
+private theorem cons_of_noncontextualPremise :
+    ∀ (premise : Premise), noncontextualPremise premise = true →
+      ∀ {rest : List Premise}, NoncontextualPremises rest →
+        NoncontextualPremises (premise :: rest)
+  | .freshness _, _, _, rest => .freshness rest
+  | .relationQuery _ _, _, _, rest => .relationQuery rest
+  | .forAll _ _ body, accepted, _, rest =>
+      .forAll (cons_of_noncontextualPremise body accepted .nil) rest
 
 theorem check_noncontextualPremises_iff (premises : List Premise) :
     premises.all noncontextualPremise = true ↔ NoncontextualPremises premises := by
@@ -21,17 +31,16 @@ theorem check_noncontextualPremises_iff (premises : List Premise) :
     | nil => exact fun _ => .nil
     | cons premise rest ih =>
       intro accepted
-      cases premise with
-      | freshness condition => exact .freshness (ih accepted)
-      | relationQuery relation arguments => exact .relationQuery (ih accepted)
-      | forAll collection binder body => exact .forAll (ih accepted)
-      | congruence lhs rhs => cases accepted
-      | scopedStep request => cases accepted
+      simp only [List.all_cons, Bool.and_eq_true] at accepted
+      exact cons_of_noncontextualPremise premise accepted.1 (ih accepted.2)
   · intro declared
     induction declared with
     | nil => rfl
-    | freshness _ checked | relationQuery _ checked | forAll _ checked =>
+    | freshness _ checked | relationQuery _ checked =>
       exact checked
+    | forAll _ _ body rest =>
+      simp only [List.all_cons, List.all_nil, Bool.and_true] at body
+      simp only [List.all_cons, noncontextualPremise, body, rest, Bool.and_self]
 
 /-- Reflect a check of the actual rule list into the premise guard of the
 root-executor equivalence. -/

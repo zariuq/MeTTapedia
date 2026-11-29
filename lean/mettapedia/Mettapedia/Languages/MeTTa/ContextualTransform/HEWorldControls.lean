@@ -2309,7 +2309,7 @@ theorem literal_error_stops_file (world : World) (label : Bool) (remaining : Lis
     ⟨world, label, .work (FileCommands.entry value), [], []⟩
   have evaluated : AtomRel environment label world [] [] (Entry.Value.ofAtom value) Atom.undefinedType
       Frame.empty [answer] world := by
-    have entered := Stateful.AtomRel.delivered (environment := environment) (label := label)
+    have entered := Stateful.AtomRel.delivered (environment := environment) (label := label) (planning := none)
       (world0 := world) (live := []) (scope := []) (value := Entry.Value.ofAtom value)
       (expected := Atom.undefinedType) (frame := Frame.empty) (policy := .unmarked)
       (by rw [Frame.read_empty]

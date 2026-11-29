@@ -66,6 +66,19 @@ enabled after the log and makes identities never seen before (`commitValid`):
   epoch, a stale owner's log is chosen at its old epoch after the new owner was elected without it;
   the two chosen logs both take the token.
 * `Controls.fenced_refuses_stale`: in the same run with fencing, the stale owner's log is refused.
+
+## References
+
+* L. Lamport, "The Part-Time Parliament", *ACM Transactions on Computer Systems* 16(2):133–169, 1998;
+  L. Lamport, "Paxos Made Simple", *ACM SIGACT News* 32(4):51–58, 2001 (ballot/epoch promises,
+  highest-accepted-epoch state transfer, and acceptor fencing).
+* B. M. Oki and B. H. Liskov, "Viewstamped Replication: A New Primary Copy Method to Support
+  Highly-Available Distributed Systems", *PODC* 1988; D. Ongaro and J. Ousterhout, "In Search of an
+  Understandable Consensus Algorithm", *USENIX ATC* 2014 (replicated command-log leader failover and
+  committed-prefix extension invariants).
+* D. K. Gifford, "Weighted Voting for Replicated Data", *SOSP* 1979; M. Vukolić, *Quorum Systems:
+  With Applications to Storage and Consensus*, Morgan & Claypool, 2012 (abstract intersecting
+  quorum systems).
 -/
 
 set_option autoImplicit false
@@ -190,15 +203,7 @@ instance (a : V) (who : P) (e ae : ℕ) (al : List C) (m : Msg V P C) :
 omit [DecidableEq V] [DecidableEq P] [DecidableEq C] in
 theorem isPromiseFor_iff {a : V} {who : P} {e : ℕ} {m : Msg V P C} :
     m.IsPromiseFor a who e ↔ ∃ ae al, m = .promise a who e ae al := by
-  cases m with
-  | promise a' w e' ae al =>
-      simp only [IsPromiseFor, promise.injEq]
-      constructor
-      · rintro ⟨rfl, rfl, rfl⟩; exact ⟨ae, al, by simp⟩
-      · rintro ⟨_, _, rfl, rfl, rfl, _, _⟩; exact ⟨rfl, rfl, rfl⟩
-  | prepare => simp [IsPromiseFor]
-  | accept => simp [IsPromiseFor]
-  | accepted => simp [IsPromiseFor]
+  cases m <;> simp [IsPromiseFor]
 
 end Msg
 
@@ -311,23 +316,8 @@ structure Inv (s : State V P C) : Prop where
   accept_admissible : ∀ who e L, Msg.accept who e L ∈ s.sent → Admissible valid L
 
 omit [DecidableEq V] [DecidableEq P] [DecidableEq C] [DecidablePred quorum] [(log : List C) → (c : C) → Decidable (valid log c)] in
-theorem inv_init : Inv (quorum := quorum) (valid := valid) (State.init : State V P C) where
-  acc_le _ := le_rfl
-  acc_dom _ _ _ h := by simp [State.init] at h
-  acc_cur _ := Or.inl ⟨rfl, rfl⟩
-  promise_le _ _ _ _ _ h := by simp [State.init] at h
-  promise_report _ _ _ _ _ h := by simp [State.init] at h
-  promise_unique _ _ _ _ _ _ _ _ h := by simp [State.init] at h
-  accepted_src _ _ _ h := by simp [State.init] at h
-  prepare_le _ _ h := by simp [State.init] at h
-  promise_src _ _ _ _ _ h := by simp [State.init] at h
-  accept_le _ _ _ h := by simp [State.init] at h
-  cand_pos _ h := by simp [State.init] at h
-  electing_silent _ h := by simp [State.init] at h
-  owner_max _ _ h := by simp [State.init] at h
-  accept_chain _ _ _ _ h := by simp [State.init] at h
-  accept_elected _ _ _ h := by simp [State.init] at h
-  accept_admissible _ _ _ h := by simp [State.init] at h
+theorem inv_init : Inv (quorum := quorum) (valid := valid) (State.init : State V P C) := by
+  constructor <;> intros <;> first | exact le_rfl | exact Or.inl ⟨rfl, rfl⟩ | simp [State.init] at *
 
 /-! ### Preservation, event by event -/
 
@@ -335,48 +325,122 @@ section Preservation
 
 variable {s : State V P C}
 
+omit [DecidableEq V] [DecidableEq C] [DecidablePred quorum]
+  [(log : List C) → (c : C) → Decidable (valid log c)] in
+/-- Shared invariant-preservation step for candidate transitions (`elect` and `propose`) that
+update `who` at its current epoch to `.owner newLog` and emit `Msg.accept who epoch newLog`. -/
+private theorem inv_send_accept (inv : Inv (quorum := quorum) (valid := valid) s) (who : P)
+    (newLog : List C) (pos : 1 ≤ (s.cand who).epoch)
+    (extendsPrior : ∀ L, Msg.accept who (s.cand who).epoch L ∈ s.sent → L <+: newLog)
+    (elected : ∃ Q ae al, quorum Q ∧
+      (∀ a ∈ Q, ∃ ae' al', Msg.promise a who (s.cand who).epoch ae' al' ∈ s.sent ∧
+        (ae' < ae ∨ (ae' = ae ∧ al'.length ≤ al.length))) ∧
+      (∃ a ∈ Q, Msg.promise a who (s.cand who).epoch ae al ∈ s.sent) ∧ al <+: newLog)
+    (admissible : Admissible valid newLog) :
+    Inv (quorum := quorum) (valid := valid)
+      { s with cand := Function.update s.cand who ⟨(s.cand who).epoch, .owner newLog⟩
+               sent := .accept who (s.cand who).epoch newLog :: s.sent } := by
+  set e := (s.cand who).epoch
+  set K := Function.update s.cand who ⟨e, .owner newLog⟩ with hK
+  have epochSame : ∀ w, (K w).epoch = (s.cand w).epoch := fun w => by
+    by_cases h : w = who <;> simp [K, e, h]
+  constructor
+  all_goals intros; simp only [List.mem_cons, reduceCtorEq, false_or, Msg.accept.injEq] at *
+  · exact inv.acc_le _
+  · exact inv.acc_dom _ _ _ ‹_›
+  · exact inv.acc_cur _
+  · exact inv.promise_le _ _ _ _ _ ‹_›
+  · exact inv.promise_report _ _ _ _ _ ‹_›
+  · exact inv.promise_unique _ _ _ _ _ _ _ _ ‹_› ‹_›
+  · obtain ⟨w, hw⟩ := inv.accepted_src _ _ _ ‹_›; exact ⟨w, Or.inr hw⟩
+  · rw [epochSame]; exact inv.prepare_le _ _ ‹_›
+  · exact inv.promise_src _ _ _ _ _ ‹_›
+  · rw [epochSame]
+    rcases ‹_ ∨ _› with ⟨rfl, rfl, rfl⟩ | h
+    · exact ⟨pos, le_rfl⟩
+    · exact inv.accept_le _ _ _ h
+  · rw [epochSame]
+    rename_i w ph
+    by_cases same : w = who
+    · subst same; exact pos
+    · rw [hK, Function.update_of_ne same] at ph; exact inv.cand_pos w ph
+  · rename_i w ph L
+    intro h
+    by_cases same : w = who
+    · subst same; simp [K] at ph
+    · rw [hK, Function.update_of_ne same] at ph h
+      rcases h with ⟨rfl, _, _⟩ | h
+      · exact absurd rfl same
+      · exact inv.electing_silent w ph L h
+  · rename_i w log ph
+    by_cases same : w = who
+    · subst same
+      simp only [K, Function.update_self, Phase.owner.injEq] at ph ⊢
+      subst ph
+      refine ⟨Or.inl (by simp), fun L h => ?_⟩
+      rcases h with ⟨_, _, rfl⟩ | h
+      · exact List.prefix_refl _
+      · exact extendsPrior L h
+    · rw [hK, Function.update_of_ne same] at ph ⊢
+      obtain ⟨present, maximal⟩ := inv.owner_max w log ph
+      refine ⟨Or.inr present, fun L h => ?_⟩
+      rcases h with ⟨rfl, _, _⟩ | h
+      · exact absurd rfl same
+      · exact maximal L h
+  · rename_i w e' L L' h h'
+    rcases h with ⟨h₁, h₂, h₃⟩ | h <;> rcases h' with ⟨h₁', h₂', h₃'⟩ | h' <;> subst_vars
+    · exact Or.inl (List.prefix_refl _)
+    · exact Or.inr (extendsPrior L' h')
+    · exact Or.inl (extendsPrior L h)
+    · exact inv.accept_chain w e' L L' h h'
+  · rename_i w e' L h
+    rcases h with ⟨h₁, h₂, h₃⟩ | h <;> subst_vars
+    · exact elected
+    · exact inv.accept_elected w e' L h
+  · rename_i w e' L h
+    rcases h with ⟨h₁, h₂, h₃⟩ | h <;> subst_vars
+    · exact admissible
+    · exact inv.accept_admissible w e' L h
+
 theorem inv_start (inv : Inv (quorum := quorum) (valid := valid) s) (who : P) (e : ℕ) :
     Inv (quorum := quorum) (valid := valid) (apply quorum fenced valid s (.start who e)) := by
   simp only [apply]
   split_ifs with higher
-  · have epochGe : ∀ w, (s.cand w).epoch ≤ (Function.update s.cand who ⟨e, .electing⟩ w).epoch := by
-      intro w
+  · set K := Function.update s.cand who ⟨e, .electing⟩
+    have epochGe : ∀ w, (s.cand w).epoch ≤ (K w).epoch :=
+      fun w => by by_cases h : w = who <;> simp [K, h, higher.le]
+    constructor
+    all_goals intros; simp only [List.mem_cons, reduceCtorEq, false_or, Msg.prepare.injEq] at *
+    · exact inv.acc_le _
+    · exact inv.acc_dom _ _ _ ‹_›
+    · exact inv.acc_cur _
+    · exact inv.promise_le _ _ _ _ _ ‹_›
+    · exact inv.promise_report _ _ _ _ _ ‹_›
+    · exact inv.promise_unique _ _ _ _ _ _ _ _ ‹_› ‹_›
+    · exact inv.accepted_src _ _ _ ‹_›
+    · rcases ‹_ ∨ _› with ⟨rfl, rfl⟩ | h
+      · simp [K]
+      · exact (inv.prepare_le _ _ h).trans (epochGe _)
+    · exact Or.inr (inv.promise_src _ _ _ _ _ ‹_›)
+    · obtain ⟨pos, le⟩ := inv.accept_le _ _ _ ‹_›
+      exact ⟨pos, le.trans (epochGe _)⟩
+    · rename_i w ph
       by_cases same : w = who
-      · subst same; simp only [Function.update_self]; exact higher.le
-      · rw [Function.update_of_ne same]
-    refine ⟨inv.acc_le, fun a e' L h => ?_, fun a => ?_, fun a w e' ae al h => ?_,
-      fun a w e' ae al h => ?_, fun a w w' e' ae ae' al al' h h' => ?_, fun a e' L h => ?_,
-      fun w e' h => ?_, fun a w e' ae al h => ?_, fun w e' L h => ?_, fun w ph => ?_,
-      fun w ph L h => ?_, fun w log ph => ?_, fun w e' L L' h h' => ?_, fun w e' L h => ?_,
-      fun w e' L h => ?_⟩
-    all_goals simp only [List.mem_cons, reduceCtorEq, false_or] at *
-    · exact inv.acc_dom a e' L h
-    · exact inv.acc_cur a
-    · exact inv.promise_le a w e' ae al h
-    · exact inv.promise_report a w e' ae al h
-    · exact inv.promise_unique a w w' e' ae ae' al al' h h'
-    · exact inv.accepted_src a e' L h
-    · rcases h with ⟨rfl, rfl⟩ | h
-      · simp
-      · exact (inv.prepare_le w e' h).trans (epochGe w)
-    · exact Or.inr (inv.promise_src a w e' ae al h)
-    · obtain ⟨pos, le⟩ := inv.accept_le w e' L h
-      exact ⟨pos, le.trans (epochGe w)⟩
-    · by_cases same : w = who
-      · subst same; simp only [Function.update_self]; omega
-      · rw [Function.update_of_ne same] at ph ⊢; exact inv.cand_pos w ph
-    · by_cases same : w = who
-      · subst same
-        simp only [Function.update_self] at h
-        have := (inv.accept_le _ _ L h).2
-        omega
-      · rw [Function.update_of_ne same] at ph h; exact inv.electing_silent w ph L h
-    · by_cases same : w = who
-      · subst same; simp only [Function.update_self, reduceCtorEq] at ph
-      · rw [Function.update_of_ne same] at ph ⊢; exact inv.owner_max w log ph
-    · exact inv.accept_chain w e' L L' h h'
-    · exact inv.accept_elected w e' L h
-    · exact inv.accept_admissible w e' L h
+      · subst same; simp only [K, Function.update_self]; omega
+      · simp only [K, Function.update_of_ne same] at ph ⊢; exact inv.cand_pos w ph
+    · rename_i w ph L
+      intro h
+      by_cases same : w = who
+      · subst same; simp only [K, Function.update_self] at h
+        have := (inv.accept_le _ _ L h).2; omega
+      · simp only [K, Function.update_of_ne same] at ph h; exact inv.electing_silent w ph L h
+    · rename_i w log ph
+      by_cases same : w = who
+      · subst same; simp [K] at ph
+      · simp only [K, Function.update_of_ne same] at ph ⊢; exact inv.owner_max w log ph
+    · exact inv.accept_chain _ _ _ _ ‹_› ‹_›
+    · exact inv.accept_elected _ _ _ ‹_›
+    · exact inv.accept_admissible _ _ _ ‹_›
   · exact inv
 
 theorem inv_promise (inv : Inv (quorum := quorum) (valid := valid) s) (a : V) (who : P) (e : ℕ) :
@@ -385,56 +449,45 @@ theorem inv_promise (inv : Inv (quorum := quorum) (valid := valid) s) (a : V) (w
   split_ifs with guard
   · obtain ⟨prepared, below⟩ := guard
     set A := Function.update s.acc a ⟨e, (s.acc a).acceptedEpoch, (s.acc a).log⟩
-    have epochSame : ∀ b, (A b).acceptedEpoch = (s.acc b).acceptedEpoch := by
-      intro b; by_cases same : b = a
-      · subst same; simp [A]
-      · simp [A, Function.update_of_ne same]
-    have logSame : ∀ b, (A b).log = (s.acc b).log := by
-      intro b; by_cases same : b = a
-      · subst same; simp [A]
-      · simp [A, Function.update_of_ne same]
-    have promisedGe : ∀ b, (s.acc b).promised ≤ (A b).promised := by
-      intro b; by_cases same : b = a
-      · subst same; simp only [A, Function.update_self]; exact below.le
-      · simp [A, Function.update_of_ne same]
-    refine ⟨fun b => ?_, fun b e' L h => ?_, fun b => ?_, fun b w e' ae al h => ?_,
-      fun b w e' ae al h => ?_, fun b w w' e' ae ae' al al' h h' => ?_, fun b e' L h => ?_,
-      fun w e' h => ?_, fun b w e' ae al h => ?_, fun w e' L h => ?_, fun w ph => ?_,
-      fun w ph L h => ?_, fun w log ph => ?_, fun w e' L L' h h' => ?_, fun w e' L h => ?_,
-      fun w e' L h => ?_⟩
-    all_goals simp only [List.mem_cons, reduceCtorEq, false_or, Msg.promise.injEq] at *
-    · rw [epochSame]; exact (inv.acc_le b).trans (promisedGe b)
-    · rw [epochSame, logSame]; exact inv.acc_dom b e' L h
-    · rw [epochSame, logSame]; exact inv.acc_cur b
-    · rcases h with ⟨h₁, h₂, h₃, h₄, h₅⟩ | h <;> subst_vars
+    have epochSame : ∀ b, (A b).acceptedEpoch = (s.acc b).acceptedEpoch :=
+      fun b => by by_cases h : b = a <;> simp [A, h]
+    have logSame : ∀ b, (A b).log = (s.acc b).log :=
+      fun b => by by_cases h : b = a <;> simp [A, h]
+    have promisedGe : ∀ b, (s.acc b).promised ≤ (A b).promised :=
+      fun b => by by_cases h : b = a <;> simp [A, h, below.le]
+    constructor
+    all_goals intros; simp only [List.mem_cons, reduceCtorEq, false_or, Msg.promise.injEq] at *
+    · rw [epochSame]; exact (inv.acc_le _).trans (promisedGe _)
+    · rw [epochSame, logSame]; exact inv.acc_dom _ _ _ ‹_›
+    · rw [epochSame, logSame]; exact inv.acc_cur _
+    · rcases ‹_ ∨ _› with ⟨rfl, rfl, rfl, rfl, rfl⟩ | h
       · simp [A]
-      · exact (inv.promise_le b w e' ae al h).trans (promisedGe b)
-    · rcases h with ⟨h₁, h₂, h₃, h₄, h₅⟩ | h <;> subst_vars
-      · refine ⟨lt_of_le_of_lt (inv.acc_le b) below, inv.acc_cur b, fun e'' L'' h'' _ => ?_⟩
-        exact inv.acc_dom b e'' L'' h''
-      · exact inv.promise_report b w e' ae al h
-    · rcases h with ⟨h₁, h₂, h₃, h₄, h₅⟩ | h <;> rcases h' with ⟨h₁', h₂', h₃', h₄', h₅'⟩ | h' <;> subst_vars
+      · exact (inv.promise_le _ _ _ _ _ h).trans (promisedGe _)
+    · rcases ‹_ ∨ _› with ⟨rfl, rfl, rfl, rfl, rfl⟩ | h
+      · exact ⟨lt_of_le_of_lt (inv.acc_le _) below, inv.acc_cur _, fun e'' L'' h'' _ =>
+          inv.acc_dom _ e'' L'' h''⟩
+      · exact inv.promise_report _ _ _ _ _ h
+    · rename_i b w w' e' ae ae' al al' h h'
+      rcases h with ⟨h₁, h₂, h₃, h₄, h₅⟩ | h <;> rcases h' with ⟨h₁', h₂', h₃', h₄', h₅'⟩ | h' <;> subst_vars
       · exact ⟨rfl, rfl, rfl⟩
       · have := inv.promise_le b w' e' ae' al' h'; omega
       · have := inv.promise_le b w e' ae al h; omega
       · exact inv.promise_unique b w w' e' ae ae' al al' h h'
-    · exact inv.accepted_src b e' L h
-    · exact inv.prepare_le w e' h
-    · rcases h with ⟨h₁, h₂, h₃, h₄, h₅⟩ | h <;> subst_vars
+    · exact inv.accepted_src _ _ _ ‹_›
+    · exact inv.prepare_le _ _ ‹_›
+    · rcases ‹_ ∨ _› with ⟨rfl, rfl, rfl, rfl, rfl⟩ | h
       · exact prepared
-      · exact inv.promise_src b w e' ae al h
-    · exact inv.accept_le w e' L h
-    · exact inv.cand_pos w ph
-    · exact inv.electing_silent w ph L h
-    · exact inv.owner_max w log ph
-    · exact inv.accept_chain w e' L L' h h'
-    · obtain ⟨Q, ae, al, isQ, reports, best, pre⟩ := inv.accept_elected w e' L h
-      refine ⟨Q, ae, al, isQ, fun b member => ?_, ?_, pre⟩
-      · obtain ⟨ae', al', h', dom⟩ := reports b member
-        exact ⟨ae', al', Or.inr h', dom⟩
-      · obtain ⟨b, member, h'⟩ := best
-        exact ⟨b, member, Or.inr h'⟩
-    · exact inv.accept_admissible w e' L h
+      · exact inv.promise_src _ _ _ _ _ h
+    · exact inv.accept_le _ _ _ ‹_›
+    · exact inv.cand_pos _ ‹_›
+    · exact inv.electing_silent _ ‹_› _
+    · exact inv.owner_max _ _ ‹_›
+    · exact inv.accept_chain _ _ _ _ ‹_› ‹_›
+    · obtain ⟨Q, ae, al, isQ, reports, ⟨b, mem, hb⟩, pre⟩ := inv.accept_elected _ _ _ ‹_›
+      exact ⟨Q, ae, al, isQ, fun c m => by
+        obtain ⟨ae', al', hc, dom⟩ := reports c m; exact ⟨ae', al', Or.inr hc, dom⟩,
+        ⟨b, mem, Or.inr hb⟩, pre⟩
+    · exact inv.accept_admissible _ _ _ ‹_›
   · exact inv
 
 theorem inv_elect (inv : Inv (quorum := quorum) (valid := valid) s) (who : P) (Q : Finset V)
@@ -443,73 +496,16 @@ theorem inv_elect (inv : Inv (quorum := quorum) (valid := valid) s) (who : P) (Q
   simp only [apply]
   split_ifs with guard
   · obtain ⟨electing, isQ, promised, ⟨b₀, inQ₀, reported⟩, below⟩ := guard
-    set e := (s.cand who).epoch
-    set K := Function.update s.cand who ⟨e, .owner al⟩ with hK
-    have epochSame : ∀ w, (K w).epoch = (s.cand w).epoch := by
-      intro w; by_cases same : w = who
-      · subst same; simp [K, e]
-      · simp [K, Function.update_of_ne same]
-    have pos : 1 ≤ e := inv.cand_pos who (by rw [electing]; exact fun h => by cases h)
-    refine ⟨inv.acc_le, fun b e' L h => ?_, fun b => ?_, fun b w e' ae' al' h => ?_,
-      fun b w e' ae' al' h => ?_, fun b w w' e' ae₁ ae₂ al₁ al₂ h h' => ?_, fun b e' L h => ?_,
-      fun w e' h => ?_, fun b w e' ae' al' h => ?_, fun w e' L h => ?_, fun w ph => ?_,
-      fun w ph L h => ?_, fun w log ph => ?_, fun w e' L L' h h' => ?_, fun w e' L h => ?_,
-      fun w e' L h => ?_⟩
-    all_goals simp only [List.mem_cons, reduceCtorEq, false_or, Msg.accept.injEq] at *
-    · exact inv.acc_dom b e' L h
-    · exact inv.acc_cur b
-    · exact inv.promise_le b w e' ae' al' h
-    · exact inv.promise_report b w e' ae' al' h
-    · exact inv.promise_unique b w w' e' ae₁ ae₂ al₁ al₂ h h'
-    · obtain ⟨w, hw⟩ := inv.accepted_src b e' L h
-      exact ⟨w, Or.inr hw⟩
-    · rw [epochSame]; exact inv.prepare_le w e' h
-    · exact inv.promise_src b w e' ae' al' h
-    · rw [epochSame]
-      rcases h with ⟨h₁, h₂, h₃⟩ | h <;> subst_vars
-      · exact ⟨pos, le_rfl⟩
-      · exact inv.accept_le w e' L h
-    · rw [epochSame]
-      by_cases same : w = who
-      · subst same; exact pos
-      · rw [hK, Function.update_of_ne same] at ph; exact inv.cand_pos w ph
-    · by_cases same : w = who
-      · subst same; simp [K] at ph
-      · rw [hK, Function.update_of_ne same] at ph h
-        rcases h with ⟨rfl, _, _⟩ | h
-        · exact absurd rfl same
-        · exact inv.electing_silent w ph L h
-    · by_cases same : w = who
-      · subst same
-        simp only [K, Function.update_self, Phase.owner.injEq] at ph ⊢
-        subst ph
-        refine ⟨Or.inl (by simp), fun L h => ?_⟩
-        rcases h with ⟨_, _, rfl⟩ | h
-        · exact List.prefix_refl _
-        · exact absurd h (inv.electing_silent _ electing L)
-      · rw [hK, Function.update_of_ne same] at ph ⊢
-        obtain ⟨present, maximal⟩ := inv.owner_max w log ph
-        refine ⟨Or.inr present, fun L h => ?_⟩
-        rcases h with ⟨rfl, _, _⟩ | h
-        · exact absurd rfl same
-        · exact maximal L h
-    · rcases h with ⟨h₁, h₂, h₃⟩ | h <;> rcases h' with ⟨h₁', h₂', h₃'⟩ | h' <;> subst_vars
-      · exact Or.inl (List.prefix_refl _)
-      · exact absurd h' (inv.electing_silent _ electing L')
-      · exact absurd h (inv.electing_silent _ electing L)
-      · exact inv.accept_chain w e' L L' h h'
-    · rcases h with ⟨h₁, h₂, h₃⟩ | h <;> subst_vars
-      · refine ⟨Q, ae, _, isQ, fun b member => ?_, ⟨b₀, inQ₀, reported⟩, List.prefix_refl _⟩
-        obtain ⟨m, inSent, isPromise⟩ := promised b member
-        obtain ⟨ae', al', rfl⟩ := Msg.isPromiseFor_iff.mp isPromise
-        exact ⟨ae', al', inSent, below b member _ inSent rfl rfl rfl⟩
-      · exact inv.accept_elected w e' L h
-    · rcases h with ⟨h₁, h₂, h₃⟩ | h <;> subst_vars
-      · rcases (inv.promise_report b₀ _ _ _ _ reported).2.1 with ⟨_, rfl⟩ | acceptedThere
-        · exact .nil
-        · obtain ⟨w', hw'⟩ := inv.accepted_src b₀ _ _ acceptedThere
-          exact inv.accept_admissible w' _ _ hw'
-      · exact inv.accept_admissible w e' L h
+    refine inv_send_accept inv who al (inv.cand_pos who (by rw [electing]; simp))
+      (fun L h => absurd h (inv.electing_silent who electing L))
+      ⟨Q, ae, al, isQ, fun b member => ?_, ⟨b₀, inQ₀, reported⟩, List.prefix_refl _⟩ ?_
+    · obtain ⟨m, inSent, isPromise⟩ := promised b member
+      obtain ⟨ae', al', rfl⟩ := Msg.isPromiseFor_iff.mp isPromise
+      exact ⟨ae', al', inSent, below b member _ inSent rfl rfl rfl⟩
+    · rcases (inv.promise_report b₀ _ _ _ _ reported).2.1 with ⟨_, rfl⟩ | acceptedThere
+      · exact .nil
+      · obtain ⟨w', hw'⟩ := inv.accepted_src b₀ _ _ acceptedThere
+        exact inv.accept_admissible w' _ _ hw'
   · exact inv
 
 theorem inv_propose (inv : Inv (quorum := quorum) (valid := valid) s) (who : P) (c : C) :
@@ -520,69 +516,12 @@ theorem inv_propose (inv : Inv (quorum := quorum) (valid := valid) s) (who : P) 
   · exact inv
   · simp only
     split_ifs with ok
-    · set e := (s.cand who).epoch
-      set K := Function.update s.cand who ⟨e, .owner (log ++ [c])⟩ with hK
-      have epochSame : ∀ w, (K w).epoch = (s.cand w).epoch := by
-        intro w; by_cases same : w = who
-        · subst same; simp [K, e]
-        · simp [K, Function.update_of_ne same]
-      have pos : 1 ≤ e := inv.cand_pos who (by rw [phaseIs]; exact fun h => by cases h)
-      obtain ⟨present, maximal⟩ := inv.owner_max who log phaseIs
-      refine ⟨inv.acc_le, fun b e' L h => ?_, fun b => ?_, fun b w e' ae' al' h => ?_,
-        fun b w e' ae' al' h => ?_, fun b w w' e' ae₁ ae₂ al₁ al₂ h h' => ?_, fun b e' L h => ?_,
-        fun w e' h => ?_, fun b w e' ae' al' h => ?_, fun w e' L h => ?_, fun w ph => ?_,
-        fun w ph L h => ?_, fun w log' ph => ?_, fun w e' L L' h h' => ?_, fun w e' L h => ?_,
-        fun w e' L h => ?_⟩
-      all_goals simp only [List.mem_cons, reduceCtorEq, false_or, Msg.accept.injEq] at *
-      · exact inv.acc_dom b e' L h
-      · exact inv.acc_cur b
-      · exact inv.promise_le b w e' ae' al' h
-      · exact inv.promise_report b w e' ae' al' h
-      · exact inv.promise_unique b w w' e' ae₁ ae₂ al₁ al₂ h h'
-      · obtain ⟨w, hw⟩ := inv.accepted_src b e' L h
-        exact ⟨w, Or.inr hw⟩
-      · rw [epochSame]; exact inv.prepare_le w e' h
-      · exact inv.promise_src b w e' ae' al' h
-      · rw [epochSame]
-        rcases h with ⟨h₁, h₂, h₃⟩ | h <;> subst_vars
-        · exact ⟨pos, le_rfl⟩
-        · exact inv.accept_le w e' L h
-      · rw [epochSame]
-        by_cases same : w = who
-        · subst same; exact pos
-        · rw [hK, Function.update_of_ne same] at ph; exact inv.cand_pos w ph
-      · by_cases same : w = who
-        · subst same; simp [K] at ph
-        · rw [hK, Function.update_of_ne same] at ph h
-          rcases h with ⟨rfl, _, _⟩ | h
-          · exact absurd rfl same
-          · exact inv.electing_silent w ph L h
-      · by_cases same : w = who
-        · subst same
-          simp only [K, Function.update_self, Phase.owner.injEq] at ph ⊢
-          subst ph
-          refine ⟨Or.inl (by simp), fun L h => ?_⟩
-          rcases h with ⟨_, _, rfl⟩ | h
-          · exact List.prefix_refl _
-          · exact (maximal L h).trans (List.prefix_append _ _)
-        · rw [hK, Function.update_of_ne same] at ph ⊢
-          obtain ⟨present', maximal'⟩ := inv.owner_max w log' ph
-          refine ⟨Or.inr present', fun L h => ?_⟩
-          rcases h with ⟨rfl, _, _⟩ | h
-          · exact absurd rfl same
-          · exact maximal' L h
-      · rcases h with ⟨h₁, h₂, h₃⟩ | h <;> rcases h' with ⟨h₁', h₂', h₃'⟩ | h' <;> subst_vars
-        · exact Or.inl (List.prefix_refl _)
-        · exact Or.inr ((maximal L' h').trans (List.prefix_append _ _))
-        · exact Or.inl ((maximal L h).trans (List.prefix_append _ _))
-        · exact inv.accept_chain w e' L L' h h'
-      · rcases h with ⟨h₁, h₂, h₃⟩ | h <;> subst_vars
-        · obtain ⟨Q, ae, al, isQ, reports, best, pre⟩ := inv.accept_elected _ _ log present
-          exact ⟨Q, ae, al, isQ, reports, best, pre.trans (List.prefix_append _ _)⟩
-        · exact inv.accept_elected w e' L h
-      · rcases h with ⟨h₁, h₂, h₃⟩ | h <;> subst_vars
-        · exact .snoc (inv.accept_admissible _ _ log present) ok
-        · exact inv.accept_admissible w e' L h
+    · obtain ⟨present, maximal⟩ := inv.owner_max who log phaseIs
+      obtain ⟨Q, ae, al, isQ, reports, best, pre⟩ := inv.accept_elected _ _ log present
+      exact inv_send_accept inv who (log ++ [c]) (inv.cand_pos who (by rw [phaseIs]; simp))
+        (fun L h => (maximal L h).trans (List.prefix_append _ _))
+        ⟨Q, ae, al, isQ, reports, best, pre.trans (List.prefix_append _ _)⟩
+        (.snoc (inv.accept_admissible _ _ log present) ok)
     · exact inv
 
 theorem inv_accept (fencedOn : fenced = true) (inv : Inv (quorum := quorum) (valid := valid) s)
@@ -595,58 +534,51 @@ theorem inv_accept (fencedOn : fenced = true) (inv : Inv (quorum := quorum) (val
     set A := Function.update s.acc a ⟨max (s.acc a).promised e, e, log⟩
     have atA : A a = ⟨max (s.acc a).promised e, e, log⟩ := by simp [A]
     have other : ∀ b, b ≠ a → A b = s.acc b := fun b h => by simp [A, Function.update_of_ne h]
-    have promisedGe : ∀ b, (s.acc b).promised ≤ (A b).promised := by
-      intro b; by_cases same : b = a
-      · subst same; simp only [atA]; exact le_max_left _ _
-      · rw [other b same]
-    refine ⟨fun b => ?_, fun b e' L h => ?_, fun b => ?_, fun b w e' ae al h => ?_,
-      fun b w e' ae al h => ?_, fun b w w' e' ae ae' al al' h h' => ?_, fun b e' L h => ?_,
-      fun w e' h => ?_, fun b w e' ae al h => ?_, fun w e' L h => ?_, fun w ph => ?_,
-      fun w ph L h => ?_, fun w log' ph => ?_, fun w e' L L' h h' => ?_, fun w e' L h => ?_,
-      fun w e' L h => ?_⟩
-    all_goals simp only [List.mem_cons, reduceCtorEq, false_or, Msg.accepted.injEq] at *
-    · by_cases same : b = a
+    have promisedGe : ∀ b, (s.acc b).promised ≤ (A b).promised :=
+      fun b => by by_cases h : b = a <;> simp [A, h]
+    constructor
+    all_goals intros; simp only [List.mem_cons, reduceCtorEq, false_or, Msg.accepted.injEq] at *
+    · rename_i b
+      by_cases same : b = a
       · subst same; simp only [atA]; exact le_max_right _ _
       · rw [other b same]; exact inv.acc_le b
-    · by_cases same : b = a
-      · subst same
-        simp only [atA]
+    · rename_i b e' L h
+      by_cases same : b = a
+      · subst same; simp only [atA]
         rcases h with ⟨_, rfl, rfl⟩ | h
         · exact ⟨le_rfl, fun _ => List.prefix_refl _⟩
         · obtain ⟨le, sameLog⟩ := inv.acc_dom b e' L h
           rcases fresher with lt | ⟨eq, pre⟩
-          · exact ⟨by omega, fun h' => by omega⟩
-          · exact ⟨by omega, fun h' => (sameLog (by omega)).trans pre⟩
+          · exact ⟨by omega, fun _ => by omega⟩
+          · exact ⟨by omega, fun _ => (sameLog (by omega)).trans pre⟩
       · rw [other b same]
         rcases h with ⟨rfl, _, _⟩ | h
         · exact absurd rfl same
         · exact inv.acc_dom b e' L h
-    · by_cases same : b = a
+    · rename_i b
+      by_cases same : b = a
       · subst same; simp only [atA]; exact Or.inr (Or.inl (by simp))
-      · rw [other b same]
-        rcases inv.acc_cur b with h | h
-        · exact Or.inl h
-        · exact Or.inr (Or.inr h)
-    · exact (inv.promise_le b w e' ae al h).trans (promisedGe b)
-    · obtain ⟨lt, cur, earlier⟩ := inv.promise_report b w e' ae al h
+      · rw [other b same]; exact (inv.acc_cur b).imp_right Or.inr
+    · exact (inv.promise_le _ _ _ _ _ ‹_›).trans (promisedGe _)
+    · rename_i b w e' ae al h
+      obtain ⟨lt, cur, earlier⟩ := inv.promise_report b w e' ae al h
       refine ⟨lt, cur.imp_right Or.inr, fun e'' L'' h'' below => ?_⟩
       rcases h'' with ⟨rfl, rfl, rfl⟩ | h''
-      · have := inv.promise_le b w e' ae al h
-        omega
+      · have := inv.promise_le b w e' ae al h; omega
       · exact earlier e'' L'' h'' below
-    · exact inv.promise_unique b w w' e' ae ae' al al' h h'
-    · rcases h with ⟨_, rfl, rfl⟩ | h
+    · exact inv.promise_unique _ _ _ _ _ _ _ _ ‹_› ‹_›
+    · rcases ‹_ ∨ _› with ⟨_, rfl, rfl⟩ | h
       · exact ⟨who, sentAccept⟩
-      · exact inv.accepted_src b e' L h
-    · exact inv.prepare_le w e' h
-    · exact inv.promise_src b w e' ae al h
-    · exact inv.accept_le w e' L h
-    · exact inv.cand_pos w ph
-    · exact inv.electing_silent w ph L h
-    · exact inv.owner_max w log' ph
-    · exact inv.accept_chain w e' L L' h h'
-    · exact inv.accept_elected w e' L h
-    · exact inv.accept_admissible w e' L h
+      · exact inv.accepted_src _ _ _ h
+    · exact inv.prepare_le _ _ ‹_›
+    · exact inv.promise_src _ _ _ _ _ ‹_›
+    · exact inv.accept_le _ _ _ ‹_›
+    · exact inv.cand_pos _ ‹_›
+    · exact inv.electing_silent _ ‹_› _
+    · exact inv.owner_max _ _ ‹_›
+    · exact inv.accept_chain _ _ _ _ ‹_› ‹_›
+    · exact inv.accept_elected _ _ _ ‹_›
+    · exact inv.accept_admissible _ _ _ ‹_›
   · exact inv
 
 /-- **Every event keeps the invariant**, when acceptors fence. -/
@@ -762,6 +694,16 @@ theorem chosen_extends (inv : Inv (quorum := quorum) (valid := valid) s) :
             · exact List.prefix_of_prefix_length_le (List.prefix_refl alA) h lenA
           exact preA.trans (preLa.trans (alAal.trans pre))
 
+omit [DecidableEq V] [DecidableEq P] [DecidableEq C] [DecidablePred quorum] [(log : List C) → (c : C) → Decidable (valid log c)] in
+/-- Any chosen log is a prefix of some `accept` message sent at that epoch. -/
+private theorem chosen_witness (inv : Inv (quorum := quorum) (valid := valid) s) {e : ℕ} {L : List C}
+    (chosen : Chosen quorum s e L) : ∃ who L', Msg.accept who e L' ∈ s.sent ∧ L <+: L' := by
+  obtain ⟨Q, isQ, accepts⟩ := chosen
+  obtain ⟨a, inQ, -⟩ := system Q Q isQ isQ
+  obtain ⟨L', acceptedL', pre⟩ := accepts a inQ
+  obtain ⟨w, src⟩ := inv.accepted_src a e L' acceptedL'
+  exact ⟨w, L', src, pre⟩
+
 omit [DecidableEq V] [DecidableEq P] [DecidablePred quorum] [(log : List C) → (c : C) → Decidable (valid log c)] in
 /-- **Every new owner's log extends everything chosen at or before its epoch**: nothing committed
 is lost across failover. -/
@@ -772,10 +714,7 @@ theorem owner_extends_chosen (inv : Inv (quorum := quorum) (valid := valid) s) {
   rcases Nat.lt_or_ge e (s.cand who).epoch with lt | ge
   · exact chosen_extends system inv _ who log present e L chosen lt
   · have eq : e = (s.cand who).epoch := le_antisymm atOrBefore ge
-    obtain ⟨Q, isQ, accepts⟩ := chosen
-    obtain ⟨a, inQ, -⟩ := system Q Q isQ isQ
-    obtain ⟨L', acceptedL', pre⟩ := accepts a inQ
-    obtain ⟨w, src⟩ := inv.accepted_src a e L' acceptedL'
+    obtain ⟨w, L', src, pre⟩ := chosen_witness system inv chosen
     rw [eq] at src
     obtain rfl := one_owner_per_epoch system inv src present
     exact pre.trans (maximal L' src)
@@ -785,15 +724,8 @@ omit [DecidableEq V] [DecidableEq P] [DecidablePred quorum] [(log : List C) → 
 theorem chosen_comparable (inv : Inv (quorum := quorum) (valid := valid) s) {e₁ e₂ : ℕ}
     {L₁ L₂ : List C} (chosen₁ : Chosen quorum s e₁ L₁) (chosen₂ : Chosen quorum s e₂ L₂) :
     L₁ <+: L₂ ∨ L₂ <+: L₁ := by
-  have witness : ∀ {e L}, Chosen quorum s e L → ∃ who L', Msg.accept who e L' ∈ s.sent ∧ L <+: L' := by
-    intro e L chosen
-    obtain ⟨Q, isQ, accepts⟩ := chosen
-    obtain ⟨a, inQ, -⟩ := system Q Q isQ isQ
-    obtain ⟨L', acceptedL', pre⟩ := accepts a inQ
-    obtain ⟨w, src⟩ := inv.accepted_src a e L' acceptedL'
-    exact ⟨w, L', src, pre⟩
-  obtain ⟨w₁, L₁', src₁, pre₁⟩ := witness chosen₁
-  obtain ⟨w₂, L₂', src₂, pre₂⟩ := witness chosen₂
+  obtain ⟨w₁, L₁', src₁, pre₁⟩ := chosen_witness system inv chosen₁
+  obtain ⟨w₂, L₂', src₂, pre₂⟩ := chosen_witness system inv chosen₂
   rcases lt_trichotomy e₁ e₂ with lt | rfl | gt
   · exact List.prefix_or_prefix_of_prefix (chosen_extends system inv e₂ w₂ L₂' src₂ e₁ L₁ chosen₁ lt) pre₂
   · rcases accepts_comparable system inv src₁ src₂ with h | h
@@ -806,10 +738,7 @@ omit [DecidableEq V] [DecidableEq P] [DecidableEq C] [DecidablePred quorum] [(lo
 /-- **Chosen logs are admissible.** -/
 theorem chosen_admissible (inv : Inv (quorum := quorum) (valid := valid) s) {e : ℕ} {L : List C}
     (chosen : Chosen quorum s e L) : Admissible valid L := by
-  obtain ⟨Q, isQ, accepts⟩ := chosen
-  obtain ⟨a, inQ, -⟩ := system Q Q isQ isQ
-  obtain ⟨L', acceptedL', pre⟩ := accepts a inQ
-  obtain ⟨w, src⟩ := inv.accepted_src a e L' acceptedL'
+  obtain ⟨w, L', src, pre⟩ := chosen_witness system inv chosen
   exact (inv.accept_admissible w e L' src).prefix pre
 
 end Safety
@@ -827,16 +756,13 @@ theorem sent_apply (s : State V P C) (ev : Event V P C) :
     ∀ m ∈ s.sent, m ∈ (apply quorum fenced valid s ev).sent := by
   intro m member
   cases ev with
-  | start who e => simp only [apply]; split_ifs <;> simp [member]
-  | promise a who e => simp only [apply]; split_ifs <;> simp [member]
-  | elect who Q ae al => simp only [apply]; split_ifs <;> simp [member]
   | propose who c =>
       simp only [apply]
       rcases (s.cand who).phase with _ | _ | log
       · exact member
       · exact member
       · simp only; split_ifs <;> simp [member]
-  | accept a who e log => simp only [apply]; split_ifs <;> simp [member]
+  | _ => simp only [apply]; split_ifs <;> simp [member]
 
 theorem sent_run (s : State V P C) :
     ∀ (events : List (Event V P C)), ∀ m ∈ s.sent, m ∈ (run quorum fenced valid s events).sent := by

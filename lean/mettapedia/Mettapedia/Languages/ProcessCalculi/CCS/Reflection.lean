@@ -4,7 +4,9 @@ import Mettapedia.Languages.ProcessCalculi.Ambient.MobileAmbientsReflection
 /-!
 # The rule firing of CCS, by occurrence
 
-An independent specification of CCS's rules (`CCSRawStep`), by occurrence index:
+An independent specification of Milner's CCS reaction rules (`CCSRawStep`,
+cf. Milner, *Communication and Concurrency*, Prentice Hall 1989), by occurrence
+index:
 
 - a reaction selects two sums among the components of a parallel composition, an action among the summands of the
   first and the co-action on the same name among the summands of the second, and releases both continuations into
@@ -22,6 +24,7 @@ namespace Mettapedia.Languages.ProcessCalculi.CCS
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec
+open Mettapedia.OSLF.MeTTaIL.MatchReflection
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
@@ -74,38 +77,19 @@ theorem sum_match_iff (guard nameVar continuationVar othersVar : String)
         target = .apply "CSum" [.collection .hashBag guards sumTail] ∧ guards[k] = .apply guard [name, continuation] ∧
           bindings = [(othersVar, .collection .hashBag (guards.eraseIdx k) none), (continuationVar, continuation),
             (nameVar, name)] := by
-  have continuationFresh : (continuationVar == othersVar) = false := by
-    simpa [beq_eq_false_iff_ne] using fresh.1.symm
-  have nameFresh : (nameVar == othersVar) = false := by
-    simpa [beq_eq_false_iff_ne] using fresh.2.symm
+  have continuationFresh : (continuationVar == othersVar) = false := beq_eq_false_iff_ne.mpr fresh.1.symm
+  have nameFresh : (nameVar == othersVar) = false := beq_eq_false_iff_ne.mpr fresh.2.symm
+  rw [apply_hashBag_single_match_iff]
   constructor
-  · intro matched
-    cases matched with
-    | apply args _ =>
-      cases args with
-      | cons sumMatch last merged =>
-        cases last
-        cases sumMatch with
-        | collection _ bag =>
-          cases bag with
-          | cons k hk first remaining mergedFirst =>
-            obtain ⟨name, continuation, atGuard, rfl⟩ :=
-              (binary_match_iff guard nameVar continuationVar distinct _ _).mp first
-            cases remaining
-            simp [mergeBindings, List.find?, continuationFresh, nameFresh] at mergedFirst
-            subst mergedFirst
-            simp [mergeBindings] at merged
-            subst merged
-            exact ⟨_, _, k, hk, name, continuation, rfl, atGuard, rfl⟩
+  · rintro ⟨guards, sumTail, k, hk, hb, rfl, hfirst, hmerged⟩
+    obtain ⟨name, continuation, atGuard, rfl⟩ :=
+      (binary_match_iff guard nameVar continuationVar distinct _ _).mp hfirst
+    simp [mergeBindings, List.find?, continuationFresh, nameFresh] at hmerged
+    exact ⟨guards, sumTail, k, hk, name, continuation, rfl, atGuard, hmerged.symm⟩
   · rintro ⟨guards, sumTail, k, hk, name, continuation, rfl, atGuard, rfl⟩
-    have guardMatch : MatchRel (.apply guard [.fvar nameVar, .fvar continuationVar]) guards[k]
-        [(continuationVar, continuation), (nameVar, name)] := by
-      rw [atGuard]
-      exact (binary_match_iff guard nameVar continuationVar distinct _ _).mpr ⟨name, continuation, rfl, rfl⟩
-    exact .apply (.cons (.collection (by decide)
-      (MatchBagRel.cons (bs := [(othersVar, .collection .hashBag (guards.eraseIdx k) none),
-          (continuationVar, continuation), (nameVar, name)]) k hk guardMatch .nilRest
-        (by simp [mergeBindings, List.find?, continuationFresh, nameFresh]))) .nil (by simp [mergeBindings])) rfl
+    exact ⟨guards, sumTail, k, hk, _, rfl,
+      (binary_match_iff guard nameVar continuationVar distinct _ _).mpr ⟨name, continuation, atGuard, rfl⟩,
+      by simp [mergeBindings, List.find?, continuationFresh, nameFresh]⟩
 
 theorem react_match_iff (source : Pattern) (bindings : Bindings) :
     MatchRel ccsReactRewrite.left source bindings ↔
@@ -132,102 +116,54 @@ theorem react_match_iff (source : Pattern) (bindings : Bindings) :
           obtain ⟨guards', sumTail', l, hl, name', continuation', atSecond, atCoaction, rfl⟩ :=
             (sum_match_iff "CCoAct" "a" "q" "n" (by decide) (by decide) _ _).mp second
           cases last
-          simp [mergeBindings, List.find?] at mergedSecond
-          subst mergedSecond
-          simp [mergeBindings, List.find?] at mergedFirst
-          obtain ⟨rfl, rfl⟩ := mergedFirst
+          simp [mergeBindings, List.find?] at mergedSecond; subst mergedSecond
+          simp [mergeBindings, List.find?] at mergedFirst; obtain ⟨rfl, rfl⟩ := mergedFirst
           exact ⟨_, _, i, hi, j, hj, guards, guards', sumTail, sumTail', k, hk, l, hl, name, continuation,
             continuation', rfl, atFirst, atSecond, atAction, atCoaction, rfl⟩
   · rintro ⟨elements, tail, i, hi, j, hj, guards, guards', sumTail, sumTail', k, hk, l, hl, name, continuation,
       continuation', rfl, atFirst, atSecond, atAction, atCoaction, rfl⟩
-    have firstMatch := (sum_match_iff "CAct" "a" "p" "m" (by decide) (by decide) _ _).mpr
-      ⟨guards, sumTail, k, hk, name, continuation, rfl, atAction, rfl⟩
-    have secondMatch := (sum_match_iff "CCoAct" "a" "q" "n" (by decide) (by decide) _ _).mpr
-      ⟨guards', sumTail', l, hl, name, continuation', rfl, atCoaction, rfl⟩
-    rw [← atFirst] at firstMatch
-    rw [← atSecond] at secondMatch
-    exact .collection (by decide) (.cons i hi firstMatch
+    exact .collection (by decide) (.cons i hi
+      ((sum_match_iff "CAct" "a" "p" "m" (by decide) (by decide) _ _).mpr
+        ⟨guards, sumTail, k, hk, name, continuation, atFirst, atAction, rfl⟩)
       (MatchBagRel.cons (bs := [("rest", .collection .hashBag ((elements.eraseIdx i).eraseIdx j) none),
-          ("n", .collection .hashBag (guards'.eraseIdx l) none), ("q", continuation'), ("a", name)]) j hj secondMatch
+          ("n", .collection .hashBag (guards'.eraseIdx l) none), ("q", continuation'), ("a", name)]) j hj
+        ((sum_match_iff "CCoAct" "a" "q" "n" (by decide) (by decide) _ _).mpr
+          ⟨guards', sumTail', l, hl, name, continuation', atSecond, atCoaction, rfl⟩)
         .nilRest (by simp [mergeBindings, List.find?])) (by simp [mergeBindings, List.find?, reactBindings]))
 
 theorem unary_match_iff (label var : String) (target : Pattern) (bindings : Bindings) :
     MatchRel (.apply label [.fvar var]) target bindings ↔
-      ∃ argument, target = .apply label [argument] ∧ bindings = [(var, argument)] := by
-  constructor
-  · intro matched
-    cases matched with
-    | apply args _ =>
-      cases args with
-      | cons argumentMatch last merged =>
-        cases argumentMatch
-        cases last
-        simp [mergeBindings] at merged
-        subst merged
-        exact ⟨_, rfl, rfl⟩
-  · rintro ⟨argument, rfl, rfl⟩
-    exact .apply (.cons .fvar .nil rfl) rfl
+      ∃ argument, target = .apply label [argument] ∧ bindings = [(var, argument)] :=
+  unary_fvar_match_iff label var target bindings
 
 theorem tau_match_iff (source : Pattern) (bindings : Bindings) :
     MatchRel ccsTauRewrite.left source bindings ↔
       ∃ (guards : List Pattern) (sumTail : Option String) (k : ℕ) (hk : k < guards.length) (continuation : Pattern),
         source = .apply "CSum" [.collection .hashBag guards sumTail] ∧ guards[k] = .apply "CTau" [continuation] ∧
           bindings = tauBindings continuation (guards.eraseIdx k) := by
+  simp only [ccsTauRewrite]
+  rw [apply_hashBag_single_match_iff]
   constructor
-  · intro matched
-    simp only [ccsTauRewrite] at matched
-    cases matched with
-    | apply args _ =>
-      cases args with
-      | cons sumMatch last merged =>
-        cases last
-        cases sumMatch with
-        | collection _ bag =>
-          cases bag with
-          | cons k hk first remaining mergedFirst =>
-            obtain ⟨continuation, atSilent, rfl⟩ := (unary_match_iff "CTau" "p" _ _).mp first
-            cases remaining
-            simp [mergeBindings, List.find?] at mergedFirst
-            subst mergedFirst
-            simp [mergeBindings] at merged
-            subst merged
-            exact ⟨_, _, k, hk, continuation, rfl, atSilent, rfl⟩
+  · rintro ⟨guards, sumTail, k, hk, hb, rfl, hfirst, hmerged⟩
+    obtain ⟨continuation, atSilent, rfl⟩ := (unary_match_iff "CTau" "p" _ _).mp hfirst
+    simp [mergeBindings, List.find?] at hmerged
+    exact ⟨guards, sumTail, k, hk, continuation, rfl, atSilent, hmerged.symm⟩
   · rintro ⟨guards, sumTail, k, hk, continuation, rfl, atSilent, rfl⟩
-    have silentMatch := (unary_match_iff "CTau" "p" _ _).mpr ⟨continuation, rfl, rfl⟩
-    rw [← atSilent] at silentMatch
-    exact .apply (.cons (.collection (by decide)
-      (MatchBagRel.cons (bs := [("m", .collection .hashBag (guards.eraseIdx k) none), ("p", continuation)]) k hk
-        silentMatch .nilRest (by simp [mergeBindings, List.find?]))) .nil (by simp [mergeBindings, tauBindings])) rfl
+    exact ⟨guards, sumTail, k, hk, _, rfl,
+      (unary_match_iff "CTau" "p" _ _).mpr ⟨continuation, atSilent, rfl⟩,
+      by simp [mergeBindings, List.find?, tauBindings]⟩
 
 theorem par_match_inv {source : Pattern} {bindings : Bindings}
     (matched : MatchRel (.collection .hashBag [.fvar "S"] (some "rest")) source bindings) :
     ∃ (elements : List Pattern) (tail : Option String) (i : ℕ) (hi : i < elements.length),
       source = .collection .hashBag elements tail ∧
-      bindings = [("rest", .collection .hashBag (elements.eraseIdx i) none), ("S", elements[i])] := by
-  cases matched with
-  | collection _ bag =>
-    cases bag with
-    | cons i hi first remaining merged =>
-      cases first
-      cases remaining
-      simp [mergeBindings] at merged
-      cases merged
-      exact ⟨_, _, i, hi, rfl, rfl⟩
+      bindings = [("rest", .collection .hashBag (elements.eraseIdx i) none), ("S", elements[i])] :=
+  (hashBag_single_fvar_match_iff "S" "rest" (by decide) source bindings).mp matched
 
 theorem restriction_match_inv {source : Pattern} {bindings : Bindings}
     (matched : MatchRel (.apply "CNu" [.lambda none (.fvar "S")]) source bindings) :
-    ∃ binder body, source = .apply "CNu" [.lambda binder body] ∧ bindings = [("S", body)] := by
-  cases matched with
-  | apply args _ =>
-    cases args with
-    | cons bodyMatch last merged =>
-      cases bodyMatch with
-      | lambda bodyMatch =>
-        cases bodyMatch
-        cases last
-        simp [mergeBindings] at merged
-        cases merged
-        exact ⟨_, _, rfl, rfl⟩
+    ∃ binder body, source = .apply "CNu" [.lambda binder body] ∧ bindings = [("S", body)] :=
+  (unary_lambda_match_iff "CNu" "S" source bindings).mp matched
 
 /-! ## What the rules leave -/
 
@@ -264,7 +200,6 @@ variable {language : LanguageDef}
   (rewritesIs : language.rewrites = [ccsReactRewrite, ccsTauRewrite, ccsParCongRewrite, ccsResCongRewrite])
 
 include rewritesIs in
-
 private theorem raw_of_stepAt_of {fuel : ℕ} {source target : Pattern}
     (step : StepAt (engineBasePremises RelationEnv.empty) language fuel source target) :
     CCSRawStep source target := by
@@ -277,54 +212,21 @@ private theorem raw_of_stepAt_of {fuel : ℕ} {source target : Pattern}
       rw [matchPatternForRule_eq_syntactic] at matching
       have matchRel := matchPattern_iff_matchRel.mp matching
       rcases member with rfl | rfl | rfl | rfl
-      · obtain ⟨elements, tail, i, hi, j, hj, guards, guards', sumTail, sumTail', k, hk, l, hl, name, continuation,
-          continuation', rfl, atFirst, atSecond, atAction, atCoaction, rfl⟩ := (react_match_iff _ _).mp matchRel
-        change PremisesAt _ _ _ _ [] _ at premises
-        cases premises
-        rw [react_apply_exact] at result
-        cases result
-        exact .react i hi j hj k hk l hl name continuation continuation' atFirst atSecond atAction atCoaction
-      · obtain ⟨guards, sumTail, k, hk, continuation, rfl, atSilent, rfl⟩ := (tau_match_iff _ _).mp matchRel
-        change PremisesAt _ _ _ _ [] _ at premises
-        cases premises
-        rw [tau_apply_exact] at result
-        subst result
+      · obtain ⟨_, _, i, hi, j, hj, _, _, _, _, k, hk, l, hl, name, cont, cont', rfl, at1, at2, atAct, atCo, rfl⟩ :=
+          (react_match_iff _ _).mp matchRel
+        cases premises; rw [react_apply_exact] at result; cases result
+        exact .react i hi j hj k hk l hl name cont cont' at1 at2 atAct atCo
+      · obtain ⟨_, _, k, hk, cont, rfl, atSilent, rfl⟩ := (tau_match_iff _ _).mp matchRel
+        cases premises; rw [tau_apply_exact] at result; subst result
         exact .tau k hk _ atSilent
-      · change MatchRel (.collection .hashBag [.fvar "S"] (some "rest")) source initial at matchRel
-        obtain ⟨elements, tail, i, hi, rfl, rfl⟩ := par_match_inv matchRel
-        change PremisesAt _ _ _ _ [.congruence (.fvar "S") (.fvar "T")] _ at premises
-        cases premises with
-        | cons premise last =>
-          cases last
-          cases premise with
-          | @congruence _ _ premiseBindings _ _ _ candidate inner matched merged =>
-            have bindingsEq : premiseBindings = [("T", candidate)] := by
-              simpa [matchPattern] using matched
-            subst premiseBindings
-            have finalEq : final = [("T", candidate),
-                ("rest", .collection .hashBag (elements.eraseIdx i) none), ("S", elements[i])] := by
-              simpa [mergeBindings] using merged.symm
-            subst final
-            rw [parCong_apply_exact] at result
-            cases result
-            exact .par i hi (ih innerFuel (by omega) (by simpa [applyBindings] using inner))
-      · change MatchRel (.apply "CNu" [.lambda none (.fvar "S")]) source initial at matchRel
-        obtain ⟨binder, body, rfl, rfl⟩ := restriction_match_inv matchRel
-        change PremisesAt _ _ _ _ [.congruence (.fvar "S") (.fvar "T")] _ at premises
-        cases premises with
-        | cons premise last =>
-          cases last
-          cases premise with
-          | @congruence _ _ premiseBindings _ _ _ candidate inner matched merged =>
-            have bindingsEq : premiseBindings = [("T", candidate)] := by
-              simpa [matchPattern] using matched
-            subst premiseBindings
-            have finalEq : final = [("T", candidate), ("S", body)] := by
-              simpa [mergeBindings] using merged.symm
-            subst final
-            rw [resCong_apply_exact] at result
-            cases result
-            exact .res binder (ih innerFuel (by omega) (by simpa [applyBindings] using inner))
+      · obtain ⟨elements, tail, i, hi, rfl, rfl⟩ := par_match_inv matchRel
+        obtain ⟨candidate, inner, rfl⟩ := premisesAt_congruence_ST_inv rfl premises
+        rw [parCong_apply_exact] at result; cases result
+        exact .par i hi (ih innerFuel (by omega) (by simpa [applyBindings] using inner))
+      · obtain ⟨binder, body, rfl, rfl⟩ := restriction_match_inv matchRel
+        obtain ⟨candidate, inner, rfl⟩ := premisesAt_congruence_ST_inv rfl premises
+        rw [resCong_apply_exact] at result; cases result
+        exact .res binder (ih innerFuel (by omega) (by simpa [applyBindings] using inner))
 
 include rewritesIs in
 /-- **Every firing of the authored rules is a firing of the specification.** -/
@@ -338,49 +240,23 @@ include rewritesIs in
 theorem step_of_raw_of {source target : Pattern} (step : CCSRawStep source target) :
     Step (engineBasePremises RelationEnv.empty) language source target := by
   induction step with
-  | @react elements tail i hi j hj guards guards' sumTail sumTail' k hk l hl name continuation continuation' first
-      second acting coacting =>
-    refine ⟨1, .rule (rule := ccsReactRewrite) (by rw [rewritesIs]; simp) ?_ (.nil _)
-      (react_apply_exact name continuation continuation' (guards.eraseIdx k) (guards'.eraseIdx l)
-        ((elements.eraseIdx i).eraseIdx j))⟩
-    rw [matchPatternForRule_eq_syntactic]
-    exact matchPattern_iff_matchRel.mpr ((react_match_iff _ _).mpr
-      ⟨_, _, i, hi, j, hj, _, _, _, _, k, hk, l, hl, name, continuation, continuation', rfl, first, second, acting,
-        coacting, rfl⟩)
-  | @tau guards sumTail k hk continuation silent =>
-    refine ⟨1, .rule (rule := ccsTauRewrite) (by rw [rewritesIs]; simp) ?_ (.nil _)
-      (tau_apply_exact continuation (guards.eraseIdx k))⟩
-    rw [matchPatternForRule_eq_syntactic]
-    exact matchPattern_iff_matchRel.mpr ((tau_match_iff _ _).mpr ⟨_, _, k, hk, continuation, rfl, silent, rfl⟩)
+  | @react elements tail i hi j hj guards guards' sumTail sumTail' k hk l hl name cont cont' first second act coact =>
+    exact step_zero_premise_rule (rule := ccsReactRewrite) (by rw [rewritesIs]; simp) rfl
+      ((react_match_iff _ _).mpr ⟨_, _, i, hi, j, hj, _, _, _, _, k, hk, l, hl, name, cont, cont', rfl,
+        first, second, act, coact, rfl⟩)
+      (react_apply_exact name cont cont' (guards.eraseIdx k) (guards'.eraseIdx l) ((elements.eraseIdx i).eraseIdx j))
+  | @tau guards sumTail k hk cont silent =>
+    exact step_zero_premise_rule (rule := ccsTauRewrite) (by rw [rewritesIs]; simp) rfl
+      ((tau_match_iff _ _).mpr ⟨_, _, k, hk, cont, rfl, silent, rfl⟩)
+      (tau_apply_exact cont (guards.eraseIdx k))
   | @par elements tail i hi target _ ih =>
-    obtain ⟨fuel, inner⟩ := ih
-    refine ⟨fuel + 1, .rule (rule := ccsParCongRewrite)
-      (initialBindings := [("rest", .collection .hashBag (elements.eraseIdx i) none), ("S", elements[i])])
-      (finalBindings := [("T", target), ("rest", .collection .hashBag (elements.eraseIdx i) none),
-        ("S", elements[i])]) ?_ ?_ ?_ (parCong_apply_exact _ _ _)⟩
-    · rw [rewritesIs]; simp
-    · rw [matchPatternForRule_eq_syntactic]
-      exact matchPattern_iff_matchRel.mpr (.collection (by decide) (.cons i hi .fvar .nilRest rfl))
-    · apply PremisesAt.cons
-      · apply PremiseAt.congruence (premiseBindings := [("T", target)]) (candidate := target)
-        · simpa [applyBindings] using inner
-        · simp [matchPattern]
-        · rfl
-      · exact .nil _
+    exact step_single_congruence_rule (rule := ccsParCongRewrite) (by rw [rewritesIs]; simp) rfl
+      (.collection (by decide) (.cons i hi .fvar .nilRest rfl)) (by simp [applyBindings]) rfl ih
+      (parCong_apply_exact _ _ _)
   | @res binder source target _ ih =>
-    obtain ⟨fuel, inner⟩ := ih
-    refine ⟨fuel + 1, .rule (rule := ccsResCongRewrite)
-      (initialBindings := [("S", source)]) (finalBindings := [("T", target), ("S", source)])
-      ?_ ?_ ?_ (resCong_apply_exact source target)⟩
-    · rw [rewritesIs]; simp
-    · rw [matchPatternForRule_eq_syntactic]
-      exact matchPattern_iff_matchRel.mpr (.apply (.cons (.lambda .fvar) .nil rfl) rfl)
-    · apply PremisesAt.cons
-      · apply PremiseAt.congruence (premiseBindings := [("T", target)]) (candidate := target)
-        · simpa [applyBindings] using inner
-        · simp [matchPattern]
-        · rfl
-      · exact .nil _
+    exact step_single_congruence_rule (rule := ccsResCongRewrite) (by rw [rewritesIs]; simp) rfl
+      (.apply (.cons (.lambda .fvar) .nil rfl) rfl) (by simp [applyBindings]) rfl ih
+      (resCong_apply_exact source target)
 
 include rewritesIs in
 /-- **The authored rules fire exactly as the specification says**, in any language with CCS's rules. -/
@@ -402,6 +278,5 @@ theorem raw_of_step {source target : Pattern}
 theorem step_of_raw {source target : Pattern} (step : CCSRawStep source target) :
     Step (engineBasePremises RelationEnv.empty) ccsCalc source target :=
   step_of_raw_of ccsCalc_rewrites step
-
 
 end Mettapedia.Languages.ProcessCalculi.CCS

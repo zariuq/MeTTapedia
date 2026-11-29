@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
 import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
 import Mettapedia.GSLT.LanguageDef.StructuralInclusion
 import Mettapedia.GSLT.LanguageDef.TptpFofSkolemLanguageDef
@@ -78,103 +79,40 @@ def targetTermsNil : Pattern := a "tptp-fof-skolem:terms-nil"
 def targetTermsCons (head tail : Pattern) : Pattern :=
   a "tptp-fof-skolem:terms-cons" [head, tail]
 
-def envNil : Pattern := a "tptp-fof-skolem-term:env-nil"
-def envCons (head tail : Pattern) : Pattern :=
-  a "tptp-fof-skolem-term:env-cons" [head, tail]
-
-/-! ## Operation constructors -/
-
-def termShiftRequest (source : Pattern) : Pattern :=
-  a "tptp-fof-skolem-term:term-shift-request" [source]
-def termShiftResult (source target : Pattern) : Pattern :=
-  a "tptp-fof-skolem-term:term-shift-result" [source, target]
-def termsShiftRequest (source : Pattern) : Pattern :=
-  a "tptp-fof-skolem-term:terms-shift-request" [source]
-def termsShiftResult (source target : Pattern) : Pattern :=
-  a "tptp-fof-skolem-term:terms-shift-result" [source, target]
-def envShiftRequest (source : Pattern) : Pattern :=
-  a "tptp-fof-skolem-term:env-shift-request" [source]
-def envShiftResult (source target : Pattern) : Pattern :=
-  a "tptp-fof-skolem-term:env-shift-result" [source, target]
-def variablesRequest (depth : Pattern) : Pattern :=
-  a "tptp-fof-skolem-term:variables-request" [depth]
-def variablesResult (depth target : Pattern) : Pattern :=
-  a "tptp-fof-skolem-term:variables-result" [depth, target]
-def lookupRequest (environment index : Pattern) : Pattern :=
-  a "tptp-fof-skolem-term:lookup-request" [environment, index]
-def lookupResult (environment index target : Pattern) : Pattern :=
-  a "tptp-fof-skolem-term:lookup-result" [environment, index, target]
-def translateTermRequest (environment source : Pattern) : Pattern :=
-  a "tptp-fof-skolem-term:translate-term-request" [environment, source]
-def translateTermResult (environment source target : Pattern) : Pattern :=
-  a "tptp-fof-skolem-term:translate-term-result"
-    [environment, source, target]
-def translateTermsRequest (environment source : Pattern) : Pattern :=
-  a "tptp-fof-skolem-term:translate-terms-request" [environment, source]
-def translateTermsResult (environment source target : Pattern) : Pattern :=
-  a "tptp-fof-skolem-term:translate-terms-result"
-    [environment, source, target]
-
-def operationTerms : List GrammarRule := [
-  ctor "tptp-fof-skolem-term:env-nil" "TptpFofSkolemTerm:Env" [],
-  ctor "tptp-fof-skolem-term:env-cons" "TptpFofSkolemTerm:Env"
-    [("head", "TptpFofSkolem:Term"), ("tail", "TptpFofSkolemTerm:Env")],
-  ctor "tptp-fof-skolem-term:term-shift-request"
-    "TptpFofSkolemTerm:TermShiftResult"
-    [("source", "TptpFofSkolem:Term")],
-  ctor "tptp-fof-skolem-term:term-shift-result"
-    "TptpFofSkolemTerm:TermShiftResult"
-    [("source", "TptpFofSkolem:Term"),
-     ("target", "TptpFofSkolem:Term")],
-  ctor "tptp-fof-skolem-term:terms-shift-request"
-    "TptpFofSkolemTerm:TermsShiftResult"
-    [("source", "TptpFofSkolem:Terms")],
-  ctor "tptp-fof-skolem-term:terms-shift-result"
-    "TptpFofSkolemTerm:TermsShiftResult"
-    [("source", "TptpFofSkolem:Terms"),
-     ("target", "TptpFofSkolem:Terms")],
-  ctor "tptp-fof-skolem-term:env-shift-request"
-    "TptpFofSkolemTerm:EnvShiftResult"
-    [("source", "TptpFofSkolemTerm:Env")],
-  ctor "tptp-fof-skolem-term:env-shift-result"
-    "TptpFofSkolemTerm:EnvShiftResult"
-    [("source", "TptpFofSkolemTerm:Env"),
-     ("target", "TptpFofSkolemTerm:Env")],
-  ctor "tptp-fof-skolem-term:variables-request"
-    "TptpFofSkolemTerm:VariablesResult"
-    [("depth", "TptpResolvedFof:Index")],
-  ctor "tptp-fof-skolem-term:variables-result"
-    "TptpFofSkolemTerm:VariablesResult"
-    [("depth", "TptpResolvedFof:Index"),
-     ("target", "TptpFofSkolem:Terms")],
-  ctor "tptp-fof-skolem-term:lookup-request"
-    "TptpFofSkolemTerm:LookupResult"
-    [("environment", "TptpFofSkolemTerm:Env"),
-     ("index", "TptpResolvedFof:Index")],
-  ctor "tptp-fof-skolem-term:lookup-result"
-    "TptpFofSkolemTerm:LookupResult"
-    [("environment", "TptpFofSkolemTerm:Env"),
-     ("index", "TptpResolvedFof:Index"),
-     ("target", "TptpFofSkolem:Term")],
-  ctor "tptp-fof-skolem-term:translate-term-request"
-    "TptpFofSkolemTerm:TranslateTermResult"
-    [("environment", "TptpFofSkolemTerm:Env"),
-     ("source", "TptpResolvedFof:Term")],
-  ctor "tptp-fof-skolem-term:translate-term-result"
-    "TptpFofSkolemTerm:TranslateTermResult"
-    [("environment", "TptpFofSkolemTerm:Env"),
-     ("source", "TptpResolvedFof:Term"),
-     ("target", "TptpFofSkolem:Term")],
-  ctor "tptp-fof-skolem-term:translate-terms-request"
-    "TptpFofSkolemTerm:TranslateTermsResult"
-    [("environment", "TptpFofSkolemTerm:Env"),
-     ("source", "TptpResolvedFof:Terms")],
-  ctor "tptp-fof-skolem-term:translate-terms-result"
-    "TptpFofSkolemTerm:TranslateTermsResult"
-    [("environment", "TptpFofSkolemTerm:Env"),
-     ("source", "TptpResolvedFof:Terms"),
-     ("target", "TptpFofSkolem:Terms")]
+declare_base_sort_operators operationTerms (a, ctor) [
+  envNil "tptp-fof-skolem-term:env-nil" "TptpFofSkolemTerm:Env" [],
+  envCons "tptp-fof-skolem-term:env-cons" "TptpFofSkolemTerm:Env"
+    [(head : "TptpFofSkolem:Term"), (tail : "TptpFofSkolemTerm:Env")],
+  termShiftRequest "tptp-fof-skolem-term:term-shift-request" "TptpFofSkolemTerm:TermShiftResult"
+    [(source : "TptpFofSkolem:Term")],
+  termShiftResult "tptp-fof-skolem-term:term-shift-result" "TptpFofSkolemTerm:TermShiftResult"
+    [(source : "TptpFofSkolem:Term"), (target : "TptpFofSkolem:Term")],
+  termsShiftRequest "tptp-fof-skolem-term:terms-shift-request" "TptpFofSkolemTerm:TermsShiftResult"
+    [(source : "TptpFofSkolem:Terms")],
+  termsShiftResult "tptp-fof-skolem-term:terms-shift-result" "TptpFofSkolemTerm:TermsShiftResult"
+    [(source : "TptpFofSkolem:Terms"), (target : "TptpFofSkolem:Terms")],
+  envShiftRequest "tptp-fof-skolem-term:env-shift-request" "TptpFofSkolemTerm:EnvShiftResult"
+    [(source : "TptpFofSkolemTerm:Env")],
+  envShiftResult "tptp-fof-skolem-term:env-shift-result" "TptpFofSkolemTerm:EnvShiftResult"
+    [(source : "TptpFofSkolemTerm:Env"), (target : "TptpFofSkolemTerm:Env")],
+  variablesRequest "tptp-fof-skolem-term:variables-request" "TptpFofSkolemTerm:VariablesResult"
+    [(depth : "TptpResolvedFof:Index")],
+  variablesResult "tptp-fof-skolem-term:variables-result" "TptpFofSkolemTerm:VariablesResult"
+    [(depth : "TptpResolvedFof:Index"), (target : "TptpFofSkolem:Terms")],
+  lookupRequest "tptp-fof-skolem-term:lookup-request" "TptpFofSkolemTerm:LookupResult"
+    [(environment : "TptpFofSkolemTerm:Env"), (index : "TptpResolvedFof:Index")],
+  lookupResult "tptp-fof-skolem-term:lookup-result" "TptpFofSkolemTerm:LookupResult"
+    [(environment : "TptpFofSkolemTerm:Env"), (index : "TptpResolvedFof:Index"), (target : "TptpFofSkolem:Term")],
+  translateTermRequest "tptp-fof-skolem-term:translate-term-request" "TptpFofSkolemTerm:TranslateTermResult"
+    [(environment : "TptpFofSkolemTerm:Env"), (source : "TptpResolvedFof:Term")],
+  translateTermResult "tptp-fof-skolem-term:translate-term-result" "TptpFofSkolemTerm:TranslateTermResult"
+    [(environment : "TptpFofSkolemTerm:Env"), (source : "TptpResolvedFof:Term"), (target : "TptpFofSkolem:Term")],
+  translateTermsRequest "tptp-fof-skolem-term:translate-terms-request" "TptpFofSkolemTerm:TranslateTermsResult"
+    [(environment : "TptpFofSkolemTerm:Env"), (source : "TptpResolvedFof:Terms")],
+  translateTermsResult "tptp-fof-skolem-term:translate-terms-result" "TptpFofSkolemTerm:TranslateTermsResult"
+    [(environment : "TptpFofSkolemTerm:Env"), (source : "TptpResolvedFof:Terms"), (target : "TptpFofSkolem:Terms")]
 ]
+/-! ## Operation constructors -/
 
 /-! ## Authored rows -/
 

@@ -430,7 +430,7 @@ theorem mayFire_of_step {source target : Pattern} {label : StepLabel} (own : lab
     (step : Tiny.step source label target) : mayFire source = true := by
   obtain ⟨-, -, witness, valid, -⟩ := (tiny_step own).mp step
   cases valid with
-  | @rule _ index rule _ _ _ found matched _ =>
+  | @rule _ _ index rule _ _ _ found matched _ _ =>
     rw [matchPatternForRule_eq_syntactic] at matched
     match index, found with
     | 0, found =>

@@ -24,6 +24,8 @@ def application : RewriteRule :=
 
 def language : LanguageDef := {Kernel.language with rewrites := [application]}
 
+theorem application_byCapture : ReferenceStep.readsByCapture application = true := by decide +kernel
+
 def provider (known : List Pattern) : GeneralPremise.ProviderSnapshot where
   signatures := [⟨relation, [.base "DlGroundAtomData"], [.input]⟩]
   rows := known.map fun fact => ⟨relation, [fact]⟩
@@ -89,7 +91,7 @@ theorem application_step_of_all (identifier grounding conclusion : Pattern) (pre
       (Kernel.groundApplication identifier grounding conclusion premises known)
       (Kernel.groundResult identifier grounding conclusion premises known) := by
   obtain ⟨bodies, allValid⟩ := all_query_bodies identifier grounding conclusion premises known premises
-    (ReferenceStep.captureSites application) present
+    (ReferenceStep.bodySites (ReferenceStep.captureSites application) "B" "element") present
   have quantified : ReferenceStep.PremiseValid (environment known) language (ReferenceStep.captureSites application)
       (Kernel.applicationBindings identifier grounding conclusion premises known)
       (.forAll "B" "element" premise) (.forAll bodies)
@@ -105,7 +107,7 @@ theorem application_step_of_all (identifier grounding conclusion : Pattern) (pre
     (show ReferenceStep.PremisesValid (environment known) language (ReferenceStep.captureSites application)
       (Kernel.applicationBindings identifier grounding conclusion premises known) application.premises
       [.forAll bodies] (Kernel.applicationBindings identifier grounding conclusion premises known) from
-      .cons quantified (.nil _))
+      .cons quantified (.nil _)) (ReferenceStep.ruleReduct?_of_readsByCapture application_byCapture _)
   change ReferenceStep.StepValid _ _ _ _
     (applyBindingsScoped _ _ 0 Kernel.applicationRule.right) at valid
   rw [Kernel.application_rhs_instantiated] at valid
@@ -137,7 +139,7 @@ theorem application_step_shape (identifier grounding conclusion : Pattern)
       ∀ element ∈ premises, element ∈ known := by
   obtain ⟨witness, valid⟩ := step
   cases valid with
-  | @rule _ index rule initial final witnesses found matched validPremises =>
+  | @rule _ _ index rule initial final witnesses found matched validPremises reduced =>
     have bound : index < language.rewrites.length := by
       by_contra outside
       rw [List.getElem?_eq_none (by omega)] at found
@@ -162,6 +164,8 @@ theorem application_step_shape (identifier grounding conclusion : Pattern)
         simp [Bindings.lookup, Kernel.applicationBindings] at found
         rcases found with ⟨rfl, rfl⟩
         cases rest
+        rw [ReferenceStep.ruleReduct?_of_readsByCapture application_byCapture] at reduced
+        obtain rfl := Option.some.inj reduced
         exact ⟨Kernel.application_rhs_instantiated _ _ _ _ _ _,
           all_query_bodies_only_mem identifier grounding conclusion premises known _ _ bodies⟩
 

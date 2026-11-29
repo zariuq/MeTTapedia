@@ -3,164 +3,104 @@
     theorems proved from them.  Do not edit. **)
 
 (** Projection: Mettapedia.Machines.CEK.St.ctl, field 0 of Mettapedia.Machines.CEK.St. **)
-Definition Lean_CEK_St_ctl : set -> set := fun  s => Lean_CEK_St_rec (fun y0 :e Lean_CEK_Ctl => (fun y1 :e (Lean_List Lean_CEK_Frame) => y0)) s.
+Definition Lean_CEK_St_ctl : set -> set := fun  s => Lean_RecordField 0 s.
 Theorem Lean_CEK_St_ctl_In : forall s :e Lean_CEK_St, Lean_CEK_St_ctl s :e Lean_CEK_Ctl.
 let s. assume Hs: s :e Lean_CEK_St.
-exact Lean_CEK_St_rec_type (fun _ => Lean_CEK_Ctl) (fun y0 :e Lean_CEK_Ctl => (fun y1 :e (Lean_List Lean_CEK_Frame) => y0)) (lam_Pi Lean_CEK_Ctl (fun y0 => (Pi_ y1 :e (Lean_List Lean_CEK_Frame),
-    Lean_CEK_Ctl)) (fun y0 => (fun y1 :e (Lean_List Lean_CEK_Frame) => y0)) (fun y0 Hy0 => (lam_Pi (Lean_List Lean_CEK_Frame) (fun y1 => Lean_CEK_Ctl) (fun y1 => y0) (fun y1 Hy1 => Hy0)))) s Hs.
+exact Lean_CEK_St_field0_typed s Hs.
 Qed.
 Theorem Lean_CEK_St_ctl_mk : forall y0 :e Lean_CEK_Ctl, forall y1 :e (Lean_List Lean_CEK_Frame), Lean_CEK_St_ctl (Lean_CEK_St_mk_node y0 y1) = y0.
-let y0. assume Hy0: y0 :e Lean_CEK_Ctl. let y1. assume Hy1: y1 :e (Lean_List Lean_CEK_Frame). prove Lean_CEK_St_rec (fun y0 :e Lean_CEK_Ctl => (fun y1 :e (Lean_List Lean_CEK_Frame) => y0))
-    (Lean_CEK_St_mk_node y0 y1) = y0.
-rewrite Lean_CEK_St_iota0 (fun y0 :e Lean_CEK_Ctl => (fun y1 :e (Lean_List Lean_CEK_Frame) => y0)) y0 Hy0 y1 Hy1.
-rewrite beta Lean_CEK_Ctl (fun y0 => (fun y1 :e (Lean_List Lean_CEK_Frame) => y0)) y0 Hy0.
-rewrite beta (Lean_List Lean_CEK_Frame) (fun y1 => y0) y1 Hy1.
-reflexivity.
+let y0. assume Hy0: y0 :e Lean_CEK_Ctl. let y1. assume Hy1: y1 :e (Lean_List Lean_CEK_Frame). prove (proj1 (Lean_CEK_St_mk_node y0 y1)) 0 = y0.
+exact Lean_CEK_St_mk_field0 y0 y1.
 Qed.
 
 (** Projection: Mettapedia.Machines.CEK.St.k, field 1 of Mettapedia.Machines.CEK.St. **)
-Definition Lean_CEK_St_k : set -> set := fun  s => Lean_CEK_St_rec (fun y0 :e Lean_CEK_Ctl => (fun y1 :e (Lean_List Lean_CEK_Frame) => y1)) s.
+Definition Lean_CEK_St_k : set -> set := fun  s => Lean_RecordField 1 s.
 Theorem Lean_CEK_St_k_In : forall s :e Lean_CEK_St, Lean_CEK_St_k s :e (Lean_List Lean_CEK_Frame).
 let s. assume Hs: s :e Lean_CEK_St.
-exact Lean_CEK_St_rec_type (fun _ => (Lean_List Lean_CEK_Frame)) (fun y0 :e Lean_CEK_Ctl => (fun y1 :e (Lean_List Lean_CEK_Frame) => y1)) (lam_Pi Lean_CEK_Ctl (fun y0 => (Pi_ y1 :e (Lean_List
-    Lean_CEK_Frame), (Lean_List Lean_CEK_Frame))) (fun y0 => (fun y1 :e (Lean_List Lean_CEK_Frame) => y1)) (fun y0 Hy0 => (lam_Pi (Lean_List Lean_CEK_Frame) (fun y1 => (Lean_List Lean_CEK_Frame))
-    (fun y1 => y1) (fun y1 Hy1 => Hy1)))) s Hs.
+exact Lean_CEK_St_field1_typed s Hs.
 Qed.
 Theorem Lean_CEK_St_k_mk : forall y0 :e Lean_CEK_Ctl, forall y1 :e (Lean_List Lean_CEK_Frame), Lean_CEK_St_k (Lean_CEK_St_mk_node y0 y1) = y1.
-let y0. assume Hy0: y0 :e Lean_CEK_Ctl. let y1. assume Hy1: y1 :e (Lean_List Lean_CEK_Frame). prove Lean_CEK_St_rec (fun y0 :e Lean_CEK_Ctl => (fun y1 :e (Lean_List Lean_CEK_Frame) => y1))
-    (Lean_CEK_St_mk_node y0 y1) = y1.
-rewrite Lean_CEK_St_iota0 (fun y0 :e Lean_CEK_Ctl => (fun y1 :e (Lean_List Lean_CEK_Frame) => y1)) y0 Hy0 y1 Hy1.
-rewrite beta Lean_CEK_Ctl (fun y0 => (fun y1 :e (Lean_List Lean_CEK_Frame) => y1)) y0 Hy0.
-rewrite beta (Lean_List Lean_CEK_Frame) (fun y1 => y1) y1 Hy1.
-reflexivity.
+let y0. assume Hy0: y0 :e Lean_CEK_Ctl. let y1. assume Hy1: y1 :e (Lean_List Lean_CEK_Frame). prove (proj1 (Lean_CEK_St_mk_node y0 y1)) 1 = y1.
+exact Lean_CEK_St_mk_field1 y0 y1.
 Qed.
 
 (** Projection: Mettapedia.Machines.Krivine.KSt.s, field 2 of Mettapedia.Machines.Krivine.KSt. **)
-Definition Lean_Krivine_KSt_s : set -> set := fun  s => Lean_Krivine_KSt_rec (fun y0 :e Lean_Tm => (fun y1 :e (Lean_List Lean_Krivine_NThunk) => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y2))) s.
+Definition Lean_Krivine_KSt_s : set -> set := fun  s => Lean_RecordField 2 s.
 Theorem Lean_Krivine_KSt_s_In : forall s :e Lean_Krivine_KSt, Lean_Krivine_KSt_s s :e (Lean_List Lean_Krivine_NThunk).
 let s. assume Hs: s :e Lean_Krivine_KSt.
-exact Lean_Krivine_KSt_rec_type (fun _ => (Lean_List Lean_Krivine_NThunk)) (fun y0 :e Lean_Tm => (fun y1 :e (Lean_List Lean_Krivine_NThunk) => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y2)))
-    (lam_Pi Lean_Tm (fun y0 => (Pi_ y1 :e (Lean_List Lean_Krivine_NThunk), (Pi_ y2 :e (Lean_List Lean_Krivine_NThunk), (Lean_List Lean_Krivine_NThunk)))) (fun y0 => (fun y1 :e (Lean_List
-    Lean_Krivine_NThunk) => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y2))) (fun y0 Hy0 => (lam_Pi (Lean_List Lean_Krivine_NThunk) (fun y1 => (Pi_ y2 :e (Lean_List Lean_Krivine_NThunk),
-    (Lean_List Lean_Krivine_NThunk))) (fun y1 => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y2)) (fun y1 Hy1 => (lam_Pi (Lean_List Lean_Krivine_NThunk) (fun y2 => (Lean_List Lean_Krivine_NThunk))
-    (fun y2 => y2) (fun y2 Hy2 => Hy2)))))) s Hs.
+exact Lean_Krivine_KSt_field2_typed s Hs.
 Qed.
 Theorem Lean_Krivine_KSt_s_mk : forall y0 :e Lean_Tm, forall y1 :e (Lean_List Lean_Krivine_NThunk), forall y2 :e (Lean_List Lean_Krivine_NThunk), Lean_Krivine_KSt_s (Lean_Krivine_KSt_mk_node y0 y1
     y2) = y2.
-let y0. assume Hy0: y0 :e Lean_Tm. let y1. assume Hy1: y1 :e (Lean_List Lean_Krivine_NThunk). let y2. assume Hy2: y2 :e (Lean_List Lean_Krivine_NThunk). prove Lean_Krivine_KSt_rec (fun y0 :e Lean_Tm
-    => (fun y1 :e (Lean_List Lean_Krivine_NThunk) => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y2))) (Lean_Krivine_KSt_mk_node y0 y1 y2) = y2.
-rewrite Lean_Krivine_KSt_iota0 (fun y0 :e Lean_Tm => (fun y1 :e (Lean_List Lean_Krivine_NThunk) => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y2))) y0 Hy0 y1 Hy1 y2 Hy2.
-rewrite beta Lean_Tm (fun y0 => (fun y1 :e (Lean_List Lean_Krivine_NThunk) => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y2))) y0 Hy0.
-rewrite beta (Lean_List Lean_Krivine_NThunk) (fun y1 => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y2)) y1 Hy1.
-rewrite beta (Lean_List Lean_Krivine_NThunk) (fun y2 => y2) y2 Hy2.
-reflexivity.
+let y0. assume Hy0: y0 :e Lean_Tm. let y1. assume Hy1: y1 :e (Lean_List Lean_Krivine_NThunk). let y2. assume Hy2: y2 :e (Lean_List Lean_Krivine_NThunk). prove (proj1 (Lean_Krivine_KSt_mk_node y0 y1
+    y2)) 2 = y2.
+exact Lean_Krivine_KSt_mk_field2 y0 y1 y2.
 Qed.
 
 (** Projection: Mettapedia.Machines.Krivine.KSt.t, field 0 of Mettapedia.Machines.Krivine.KSt. **)
-Definition Lean_Krivine_KSt_t : set -> set := fun  s => Lean_Krivine_KSt_rec (fun y0 :e Lean_Tm => (fun y1 :e (Lean_List Lean_Krivine_NThunk) => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y0))) s.
+Definition Lean_Krivine_KSt_t : set -> set := fun  s => Lean_RecordField 0 s.
 Theorem Lean_Krivine_KSt_t_In : forall s :e Lean_Krivine_KSt, Lean_Krivine_KSt_t s :e Lean_Tm.
 let s. assume Hs: s :e Lean_Krivine_KSt.
-exact Lean_Krivine_KSt_rec_type (fun _ => Lean_Tm) (fun y0 :e Lean_Tm => (fun y1 :e (Lean_List Lean_Krivine_NThunk) => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y0))) (lam_Pi Lean_Tm (fun y0 =>
-    (Pi_ y1 :e (Lean_List Lean_Krivine_NThunk), (Pi_ y2 :e (Lean_List Lean_Krivine_NThunk), Lean_Tm))) (fun y0 => (fun y1 :e (Lean_List Lean_Krivine_NThunk) => (fun y2 :e (Lean_List
-    Lean_Krivine_NThunk) => y0))) (fun y0 Hy0 => (lam_Pi (Lean_List Lean_Krivine_NThunk) (fun y1 => (Pi_ y2 :e (Lean_List Lean_Krivine_NThunk), Lean_Tm)) (fun y1 => (fun y2 :e (Lean_List
-    Lean_Krivine_NThunk) => y0)) (fun y1 Hy1 => (lam_Pi (Lean_List Lean_Krivine_NThunk) (fun y2 => Lean_Tm) (fun y2 => y0) (fun y2 Hy2 => Hy0)))))) s Hs.
+exact Lean_Krivine_KSt_field0_typed s Hs.
 Qed.
 Theorem Lean_Krivine_KSt_t_mk : forall y0 :e Lean_Tm, forall y1 :e (Lean_List Lean_Krivine_NThunk), forall y2 :e (Lean_List Lean_Krivine_NThunk), Lean_Krivine_KSt_t (Lean_Krivine_KSt_mk_node y0 y1
     y2) = y0.
-let y0. assume Hy0: y0 :e Lean_Tm. let y1. assume Hy1: y1 :e (Lean_List Lean_Krivine_NThunk). let y2. assume Hy2: y2 :e (Lean_List Lean_Krivine_NThunk). prove Lean_Krivine_KSt_rec (fun y0 :e Lean_Tm
-    => (fun y1 :e (Lean_List Lean_Krivine_NThunk) => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y0))) (Lean_Krivine_KSt_mk_node y0 y1 y2) = y0.
-rewrite Lean_Krivine_KSt_iota0 (fun y0 :e Lean_Tm => (fun y1 :e (Lean_List Lean_Krivine_NThunk) => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y0))) y0 Hy0 y1 Hy1 y2 Hy2.
-rewrite beta Lean_Tm (fun y0 => (fun y1 :e (Lean_List Lean_Krivine_NThunk) => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y0))) y0 Hy0.
-rewrite beta (Lean_List Lean_Krivine_NThunk) (fun y1 => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y0)) y1 Hy1.
-rewrite beta (Lean_List Lean_Krivine_NThunk) (fun y2 => y0) y2 Hy2.
-reflexivity.
+let y0. assume Hy0: y0 :e Lean_Tm. let y1. assume Hy1: y1 :e (Lean_List Lean_Krivine_NThunk). let y2. assume Hy2: y2 :e (Lean_List Lean_Krivine_NThunk). prove (proj1 (Lean_Krivine_KSt_mk_node y0 y1
+    y2)) 0 = y0.
+exact Lean_Krivine_KSt_mk_field0 y0 y1 y2.
 Qed.
 
 (** Projection: Mettapedia.Machines.Krivine.KSt.ρ, field 1 of Mettapedia.Machines.Krivine.KSt. **)
-Definition Lean_Krivine_KSt_u961 : set -> set := fun  s => Lean_Krivine_KSt_rec (fun y0 :e Lean_Tm => (fun y1 :e (Lean_List Lean_Krivine_NThunk) => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y1)))
-    s.
+Definition Lean_Krivine_KSt_u961 : set -> set := fun  s => Lean_RecordField 1 s.
 Theorem Lean_Krivine_KSt_u961_In : forall s :e Lean_Krivine_KSt, Lean_Krivine_KSt_u961 s :e (Lean_List Lean_Krivine_NThunk).
 let s. assume Hs: s :e Lean_Krivine_KSt.
-exact Lean_Krivine_KSt_rec_type (fun _ => (Lean_List Lean_Krivine_NThunk)) (fun y0 :e Lean_Tm => (fun y1 :e (Lean_List Lean_Krivine_NThunk) => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y1)))
-    (lam_Pi Lean_Tm (fun y0 => (Pi_ y1 :e (Lean_List Lean_Krivine_NThunk), (Pi_ y2 :e (Lean_List Lean_Krivine_NThunk), (Lean_List Lean_Krivine_NThunk)))) (fun y0 => (fun y1 :e (Lean_List
-    Lean_Krivine_NThunk) => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y1))) (fun y0 Hy0 => (lam_Pi (Lean_List Lean_Krivine_NThunk) (fun y1 => (Pi_ y2 :e (Lean_List Lean_Krivine_NThunk),
-    (Lean_List Lean_Krivine_NThunk))) (fun y1 => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y1)) (fun y1 Hy1 => (lam_Pi (Lean_List Lean_Krivine_NThunk) (fun y2 => (Lean_List Lean_Krivine_NThunk))
-    (fun y2 => y1) (fun y2 Hy2 => Hy1)))))) s Hs.
+exact Lean_Krivine_KSt_field1_typed s Hs.
 Qed.
 Theorem Lean_Krivine_KSt_u961_mk : forall y0 :e Lean_Tm, forall y1 :e (Lean_List Lean_Krivine_NThunk), forall y2 :e (Lean_List Lean_Krivine_NThunk), Lean_Krivine_KSt_u961 (Lean_Krivine_KSt_mk_node y0
     y1 y2) = y1.
-let y0. assume Hy0: y0 :e Lean_Tm. let y1. assume Hy1: y1 :e (Lean_List Lean_Krivine_NThunk). let y2. assume Hy2: y2 :e (Lean_List Lean_Krivine_NThunk). prove Lean_Krivine_KSt_rec (fun y0 :e Lean_Tm
-    => (fun y1 :e (Lean_List Lean_Krivine_NThunk) => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y1))) (Lean_Krivine_KSt_mk_node y0 y1 y2) = y1.
-rewrite Lean_Krivine_KSt_iota0 (fun y0 :e Lean_Tm => (fun y1 :e (Lean_List Lean_Krivine_NThunk) => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y1))) y0 Hy0 y1 Hy1 y2 Hy2.
-rewrite beta Lean_Tm (fun y0 => (fun y1 :e (Lean_List Lean_Krivine_NThunk) => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y1))) y0 Hy0.
-rewrite beta (Lean_List Lean_Krivine_NThunk) (fun y1 => (fun y2 :e (Lean_List Lean_Krivine_NThunk) => y1)) y1 Hy1.
-rewrite beta (Lean_List Lean_Krivine_NThunk) (fun y2 => y1) y2 Hy2.
-reflexivity.
+let y0. assume Hy0: y0 :e Lean_Tm. let y1. assume Hy1: y1 :e (Lean_List Lean_Krivine_NThunk). let y2. assume Hy2: y2 :e (Lean_List Lean_Krivine_NThunk). prove (proj1 (Lean_Krivine_KSt_mk_node y0 y1
+    y2)) 1 = y1.
+exact Lean_Krivine_KSt_mk_field1 y0 y1 y2.
 Qed.
 
 (** Projection: Mettapedia.Machines.BoundedDeterministicRun.Result.state, field 0 of Mettapedia.Machines.BoundedDeterministicRun.Result. **)
-Definition Lean_BoundedDeterministicRun_Result_state : set -> set -> set := fun a0 s => Lean_BoundedDeterministicRun_Result_rec a0 (fun y0 :e a0 => (fun y1 :e Lean_Nat => (fun y2 :e
-    Lean_BoundedDeterministicRun_Outcome => y0))) s.
+Definition Lean_BoundedDeterministicRun_Result_state : set -> set -> set := fun a0 s => Lean_RecordField 0 s.
 Theorem Lean_BoundedDeterministicRun_Result_state_In : forall a0, forall s :e (Lean_BoundedDeterministicRun_Result a0), Lean_BoundedDeterministicRun_Result_state a0 s :e a0.
 let a0. let s. assume Hs: s :e (Lean_BoundedDeterministicRun_Result a0).
-exact Lean_BoundedDeterministicRun_Result_rec_type a0 (fun _ => a0) (fun y0 :e a0 => (fun y1 :e Lean_Nat => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y0))) (lam_Pi a0 (fun y0 => (Pi_ y1 :e
-    Lean_Nat, (Pi_ y2 :e Lean_BoundedDeterministicRun_Outcome, a0))) (fun y0 => (fun y1 :e Lean_Nat => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y0))) (fun y0 Hy0 => (lam_Pi Lean_Nat (fun y1
-    => (Pi_ y2 :e Lean_BoundedDeterministicRun_Outcome, a0)) (fun y1 => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y0)) (fun y1 Hy1 => (lam_Pi Lean_BoundedDeterministicRun_Outcome (fun y2 =>
-    a0) (fun y2 => y0) (fun y2 Hy2 => Hy0)))))) s Hs.
+exact Lean_BoundedDeterministicRun_Result_field0_typed a0 s Hs.
 Qed.
 Theorem Lean_BoundedDeterministicRun_Result_state_mk : forall a0, forall y0 :e a0, forall y1 :e Lean_Nat, forall y2 :e Lean_BoundedDeterministicRun_Outcome, Lean_BoundedDeterministicRun_Result_state
     a0 (Lean_BoundedDeterministicRun_Result_mk_node a0 y0 y1 y2) = y0.
-let a0. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e Lean_Nat. let y2. assume Hy2: y2 :e Lean_BoundedDeterministicRun_Outcome. prove Lean_BoundedDeterministicRun_Result_rec a0 (fun y0 :e
-    a0 => (fun y1 :e Lean_Nat => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y0))) (Lean_BoundedDeterministicRun_Result_mk_node a0 y0 y1 y2) = y0.
-rewrite Lean_BoundedDeterministicRun_Result_iota0 a0 (fun y0 :e a0 => (fun y1 :e Lean_Nat => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y0))) y0 Hy0 y1 Hy1 y2 Hy2.
-rewrite beta a0 (fun y0 => (fun y1 :e Lean_Nat => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y0))) y0 Hy0.
-rewrite beta Lean_Nat (fun y1 => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y0)) y1 Hy1.
-rewrite beta Lean_BoundedDeterministicRun_Outcome (fun y2 => y0) y2 Hy2.
-reflexivity.
+let a0. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e Lean_Nat. let y2. assume Hy2: y2 :e Lean_BoundedDeterministicRun_Outcome. prove (proj1 (Lean_BoundedDeterministicRun_Result_mk_node a0
+    y0 y1 y2)) 0 = y0.
+exact Lean_BoundedDeterministicRun_Result_mk_field0 a0 y0 y1 y2.
 Qed.
 
 (** Projection: Mettapedia.Machines.BoundedDeterministicRun.Result.steps, field 1 of Mettapedia.Machines.BoundedDeterministicRun.Result. **)
-Definition Lean_BoundedDeterministicRun_Result_steps : set -> set -> set := fun a0 s => Lean_BoundedDeterministicRun_Result_rec a0 (fun y0 :e a0 => (fun y1 :e Lean_Nat => (fun y2 :e
-    Lean_BoundedDeterministicRun_Outcome => y1))) s.
+Definition Lean_BoundedDeterministicRun_Result_steps : set -> set -> set := fun a0 s => Lean_RecordField 1 s.
 Theorem Lean_BoundedDeterministicRun_Result_steps_In : forall a0, forall s :e (Lean_BoundedDeterministicRun_Result a0), Lean_BoundedDeterministicRun_Result_steps a0 s :e Lean_Nat.
 let a0. let s. assume Hs: s :e (Lean_BoundedDeterministicRun_Result a0).
-exact Lean_BoundedDeterministicRun_Result_rec_type a0 (fun _ => Lean_Nat) (fun y0 :e a0 => (fun y1 :e Lean_Nat => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y1))) (lam_Pi a0 (fun y0 => (Pi_
-    y1 :e Lean_Nat, (Pi_ y2 :e Lean_BoundedDeterministicRun_Outcome, Lean_Nat))) (fun y0 => (fun y1 :e Lean_Nat => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y1))) (fun y0 Hy0 => (lam_Pi
-    Lean_Nat (fun y1 => (Pi_ y2 :e Lean_BoundedDeterministicRun_Outcome, Lean_Nat)) (fun y1 => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y1)) (fun y1 Hy1 => (lam_Pi
-    Lean_BoundedDeterministicRun_Outcome (fun y2 => Lean_Nat) (fun y2 => y1) (fun y2 Hy2 => Hy1)))))) s Hs.
+exact Lean_BoundedDeterministicRun_Result_field1_typed a0 s Hs.
 Qed.
 Theorem Lean_BoundedDeterministicRun_Result_steps_mk : forall a0, forall y0 :e a0, forall y1 :e Lean_Nat, forall y2 :e Lean_BoundedDeterministicRun_Outcome, Lean_BoundedDeterministicRun_Result_steps
     a0 (Lean_BoundedDeterministicRun_Result_mk_node a0 y0 y1 y2) = y1.
-let a0. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e Lean_Nat. let y2. assume Hy2: y2 :e Lean_BoundedDeterministicRun_Outcome. prove Lean_BoundedDeterministicRun_Result_rec a0 (fun y0 :e
-    a0 => (fun y1 :e Lean_Nat => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y1))) (Lean_BoundedDeterministicRun_Result_mk_node a0 y0 y1 y2) = y1.
-rewrite Lean_BoundedDeterministicRun_Result_iota0 a0 (fun y0 :e a0 => (fun y1 :e Lean_Nat => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y1))) y0 Hy0 y1 Hy1 y2 Hy2.
-rewrite beta a0 (fun y0 => (fun y1 :e Lean_Nat => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y1))) y0 Hy0.
-rewrite beta Lean_Nat (fun y1 => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y1)) y1 Hy1.
-rewrite beta Lean_BoundedDeterministicRun_Outcome (fun y2 => y1) y2 Hy2.
-reflexivity.
+let a0. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e Lean_Nat. let y2. assume Hy2: y2 :e Lean_BoundedDeterministicRun_Outcome. prove (proj1 (Lean_BoundedDeterministicRun_Result_mk_node a0
+    y0 y1 y2)) 1 = y1.
+exact Lean_BoundedDeterministicRun_Result_mk_field1 a0 y0 y1 y2.
 Qed.
 
 (** Projection: Mettapedia.Machines.BoundedDeterministicRun.Result.outcome, field 2 of Mettapedia.Machines.BoundedDeterministicRun.Result. **)
-Definition Lean_BoundedDeterministicRun_Result_outcome : set -> set -> set := fun a0 s => Lean_BoundedDeterministicRun_Result_rec a0 (fun y0 :e a0 => (fun y1 :e Lean_Nat => (fun y2 :e
-    Lean_BoundedDeterministicRun_Outcome => y2))) s.
+Definition Lean_BoundedDeterministicRun_Result_outcome : set -> set -> set := fun a0 s => Lean_RecordField 2 s.
 Theorem Lean_BoundedDeterministicRun_Result_outcome_In : forall a0, forall s :e (Lean_BoundedDeterministicRun_Result a0), Lean_BoundedDeterministicRun_Result_outcome a0 s :e
     Lean_BoundedDeterministicRun_Outcome.
 let a0. let s. assume Hs: s :e (Lean_BoundedDeterministicRun_Result a0).
-exact Lean_BoundedDeterministicRun_Result_rec_type a0 (fun _ => Lean_BoundedDeterministicRun_Outcome) (fun y0 :e a0 => (fun y1 :e Lean_Nat => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y2)))
-    (lam_Pi a0 (fun y0 => (Pi_ y1 :e Lean_Nat, (Pi_ y2 :e Lean_BoundedDeterministicRun_Outcome, Lean_BoundedDeterministicRun_Outcome))) (fun y0 => (fun y1 :e Lean_Nat => (fun y2 :e
-    Lean_BoundedDeterministicRun_Outcome => y2))) (fun y0 Hy0 => (lam_Pi Lean_Nat (fun y1 => (Pi_ y2 :e Lean_BoundedDeterministicRun_Outcome, Lean_BoundedDeterministicRun_Outcome)) (fun y1 => (fun y2
-    :e Lean_BoundedDeterministicRun_Outcome => y2)) (fun y1 Hy1 => (lam_Pi Lean_BoundedDeterministicRun_Outcome (fun y2 => Lean_BoundedDeterministicRun_Outcome) (fun y2 => y2) (fun y2 Hy2 =>
-    Hy2)))))) s Hs.
+exact Lean_BoundedDeterministicRun_Result_field2_typed a0 s Hs.
 Qed.
 Theorem Lean_BoundedDeterministicRun_Result_outcome_mk : forall a0, forall y0 :e a0, forall y1 :e Lean_Nat, forall y2 :e Lean_BoundedDeterministicRun_Outcome,
     Lean_BoundedDeterministicRun_Result_outcome a0 (Lean_BoundedDeterministicRun_Result_mk_node a0 y0 y1 y2) = y2.
-let a0. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e Lean_Nat. let y2. assume Hy2: y2 :e Lean_BoundedDeterministicRun_Outcome. prove Lean_BoundedDeterministicRun_Result_rec a0 (fun y0 :e
-    a0 => (fun y1 :e Lean_Nat => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y2))) (Lean_BoundedDeterministicRun_Result_mk_node a0 y0 y1 y2) = y2.
-rewrite Lean_BoundedDeterministicRun_Result_iota0 a0 (fun y0 :e a0 => (fun y1 :e Lean_Nat => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y2))) y0 Hy0 y1 Hy1 y2 Hy2.
-rewrite beta a0 (fun y0 => (fun y1 :e Lean_Nat => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y2))) y0 Hy0.
-rewrite beta Lean_Nat (fun y1 => (fun y2 :e Lean_BoundedDeterministicRun_Outcome => y2)) y1 Hy1.
-rewrite beta Lean_BoundedDeterministicRun_Outcome (fun y2 => y2) y2 Hy2.
-reflexivity.
+let a0. let y0. assume Hy0: y0 :e a0. let y1. assume Hy1: y1 :e Lean_Nat. let y2. assume Hy2: y2 :e Lean_BoundedDeterministicRun_Outcome. prove (proj1 (Lean_BoundedDeterministicRun_Result_mk_node a0
+    y0 y1 y2)) 2 = y2.
+exact Lean_BoundedDeterministicRun_Result_mk_field2 a0 y0 y1 y2.
 Qed.
 
 (** Eq.rec: Eq is a proposition with one constructor that may eliminate into any sort; with proofs
@@ -933,6 +873,19 @@ rewrite (eq_i_tra ((fun c1_2_1 :e Lean_Tm => (Lean_Option_rec Lean_Krivine_NVal 
     (Lean_Krivine_NThunk_mk_node c1_2_1 v_x) v_x7) v_a_c))))) (Lean_Krivine_evalN v_n v_x v_f))) v_a H_v_a) (Lean_eq_refl (Lean_Option_rec Lean_Krivine_NVal (Lean_Option_none_node Lean_Krivine_NVal)
     (Sigma Lean_Krivine_NVal (Lean_Krivine_NVal_rec (fun v_a_c :e Lean_Nat => (Lean_Option_none_node Lean_Krivine_NVal)) (fun v_a_c :e Lean_Tm => (fun v_x7 :e (Lean_List Lean_Krivine_NThunk) =>
     (Lean_Krivine_evalN v_n (Lean_List_cons_node Lean_Krivine_NThunk (Lean_Krivine_NThunk_mk_node v_a v_x) v_x7) v_a_c))))) (Lean_Krivine_evalN v_n v_x v_f)))).
+reflexivity.
+Qed.
+
+(** Unit.unit, from its equation theorem **)
+Definition Lean_Unit_unit : set := Lean_PUnit_unit_node.
+Theorem Lean_Unit_unit_In : Lean_Unit_unit :e Lean_PUnit.
+exact Lean_PUnit_unit_typed.
+Qed.
+Theorem Lean_Unit_unit_eq_1 : Lean_Unit_unit = Lean_PUnit_unit_node.
+
+reflexivity.
+Qed.
+Theorem Lean_Unit_unit_unfold : Lean_Unit_unit = Lean_PUnit_unit_node.
 reflexivity.
 Qed.
 
@@ -2596,19 +2549,6 @@ reflexivity.
 Qed.
 Theorem Lean_FunctionalCorrespondenceRuns_substitutionApplied_unfold : Lean_FunctionalCorrespondenceRuns_substitutionApplied = (Lean_Tm_app_node (Lean_Tm_app_node (Lean_Tm_app_node
     Lean_FunctionalCorrespondenceRuns_substitution Lean_FunctionalCorrespondenceRuns_constant) Lean_FunctionalCorrespondenceRuns_constant) (Lean_Tm_lit_node (LeanNum 7))).
-reflexivity.
-Qed.
-
-(** Unit.unit, from its equation theorem **)
-Definition Lean_Unit_unit : set := Lean_PUnit_unit_node.
-Theorem Lean_Unit_unit_In : Lean_Unit_unit :e Lean_PUnit.
-exact Lean_PUnit_unit_typed.
-Qed.
-Theorem Lean_Unit_unit_eq_1 : Lean_Unit_unit = Lean_PUnit_unit_node.
-
-reflexivity.
-Qed.
-Theorem Lean_Unit_unit_unfold : Lean_Unit_unit = Lean_PUnit_unit_node.
 reflexivity.
 Qed.
 

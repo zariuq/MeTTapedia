@@ -108,7 +108,7 @@ theorem execution (batch : Nat) (s : State) (a : Action) :
           (request (encodeState s) (encodeAction a)) := by
     unfold rewriteStepWithPremisesUsing
     rw [uses_tcalc_transition]
-    let rule : RewriteRule := ⟨"Execute", [],
+    let rule : RewriteRule := ⟨"Execute", [("s", .base "State"), ("f", .base "Firing"), ("t", .base "State")],
       [.relationQuery "prepared" [.fvar "s", .fvar "f", .fvar "t"],
        .relationQuery "permitted" [.fvar "s", .fvar "f"]],
       .apply "Request" [.fvar "s", .fvar "f"], .apply "At" [.fvar "t"], none⟩
@@ -120,7 +120,10 @@ theorem execution (batch : Nat) (s : State) (a : Action) :
       applyRuleWithPremisesUsing,
       Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.matchPatternForRule,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule,
-      applyPremisesWithEnv, premiseStepWithEnv, relationQueryStep, builtinRelationTuples, rule]
+      applyPremisesWithEnv, rule]
+    simp only [← Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises_eq_premiseStepWithEnv,
+      Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises_language_independent _ language
+        Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Presentation.language]
   rw [same, Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Presentation.execution]
   simp only [queries, decode_encode_state, decode_encode_action]
   by_cases ready : Prepared s a <;> by_cases permit : Permitted batch s a <;>

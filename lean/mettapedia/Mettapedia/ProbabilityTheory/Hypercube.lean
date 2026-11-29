@@ -43,4 +43,10 @@ import Mettapedia.ProbabilityTheory.Hypercube.Taxonomy
 import Mettapedia.ProbabilityTheory.Hypercube.ThetaSemantics
 import Mettapedia.ProbabilityTheory.Hypercube.UnifiedTheory
 import Mettapedia.ProbabilityTheory.Hypercube.OrthomodularVertex
+import Mettapedia.ProbabilityTheory.Hypercube.SubspaceLogic
 import Mettapedia.ProbabilityTheory.Hypercube.WeaknessOrder
+import Mettapedia.ProbabilityTheory.Hypercube.AxisLaws
+import Mettapedia.ProbabilityTheory.Hypercube.BeliefControls
+import Mettapedia.ProbabilityTheory.Hypercube.FiniteQuantum
+import Mettapedia.ProbabilityTheory.Hypercube.IndependentProducts
+import Mettapedia.ProbabilityTheory.Hypercube.MeasurableBelief

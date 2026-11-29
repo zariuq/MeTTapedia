@@ -2,6 +2,22 @@ import Mettapedia.Logic.LP.UnificationIdempotence
 import Mettapedia.Logic.LP.TermEquality
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsComm
 
+/-!
+# Principal syntactic unification for MeTTa-IL patterns
+
+Encodes MeTTa-IL `Pattern` terms into a first-order signature (`Head`, `sig`) and
+computes occurs-checked, idempotent, relevant most-general unifiers via a two-budget
+kernel-evaluable Martelli–Montanari solver (`solveEquations`), proven equivalent to
+`Mettapedia.Logic.LP.unifyTotal`.
+
+## References
+
+- A. Martelli and U. Montanari, *An Efficient Unification Algorithm*,
+  ACM Transactions on Programming Languages and Systems 4(2):258–282, 1982.
+- F. Baader and W. Snyder, *Unification Theory*, in *Handbook of Automated Reasoning*
+  (A. Robinson and A. Voronkov, eds.), Vol. I, Ch. 8, Elsevier/MIT Press, 2001.
+-/
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Corrected
@@ -139,6 +155,10 @@ theorem mmSize_pos_of_cons (head : LTerm × LTerm) (rest : Equations) :
   simp only [mmSize]
   omega
 
+private theorem size_eq_succ {head : LTerm × LTerm} {rest : Equations} {size : ℕ}
+    (sized : mmSize (head :: rest) ≤ size) : ∃ s, size = s + 1 :=
+  ⟨size - 1, by have := mmSize_pos_of_cons head rest; omega⟩
+
 theorem solveWith_eq_unifyTotal (next : Equations → Option (Subst sig)) (bound : ℕ)
     (nextSpec : ∀ equations : Equations, mmVarCount equations < bound → next equations = unifyTotal equations)
     (equations : Equations) :
@@ -148,96 +168,59 @@ theorem solveWith_eq_unifyTotal (next : Equations → Option (Subst sig)) (bound
   | case1 => intro size _ _; cases size <;> rfl
   | case2 rest v ih =>
       intro size sized counted
-      obtain ⟨s, rfl⟩ : ∃ s, size = s + 1 :=
-        ⟨size - 1, by have := mmSize_pos_of_cons (.var v, .var v) rest; omega⟩
+      obtain ⟨s, rfl⟩ := size_eq_succ sized
       simp only [solveWith]
       exact ih s (by have := mmSize_var_eq_lt (σ := sig) v rest; omega)
         (le_trans (mmVarCount_cons_ge _ _ rest) counted)
-  | case3 rest v other notEqual childResult =>
+  | case3 rest v other notEqual childResult
+  | case4 rest v other notEqual _ childResult =>
       intro size sized counted
-      obtain ⟨s, rfl⟩ : ∃ s, size = s + 1 :=
-        ⟨size - 1, by have := mmSize_pos_of_cons (.var v, .var other) rest; omega⟩
-      have smaller := mmVarCount_eliminate_lt (σ := sig) v (.var other) rest
-        (by simpa [Mettapedia.Logic.LP.Term.occursIn] using notEqual)
-      simp [solveWith, notEqual, nextSpec _ (lt_of_lt_of_le smaller counted), childResult]
-  | case4 rest v other notEqual childTheta childResult =>
-      intro size sized counted
-      obtain ⟨s, rfl⟩ : ∃ s, size = s + 1 :=
-        ⟨size - 1, by have := mmSize_pos_of_cons (.var v, .var other) rest; omega⟩
+      obtain ⟨s, rfl⟩ := size_eq_succ sized
       have smaller := mmVarCount_eliminate_lt (σ := sig) v (.var other) rest
         (by simpa [Mettapedia.Logic.LP.Term.occursIn] using notEqual)
       simp [solveWith, notEqual, nextSpec _ (lt_of_lt_of_le smaller counted), childResult]
   | case5 rest v term notVariable occurs =>
-      intro size sized counted
-      obtain ⟨s, rfl⟩ : ∃ s, size = s + 1 :=
-        ⟨size - 1, by have := mmSize_pos_of_cons (.var v, term) rest; omega⟩
+      intro size sized _
+      obtain ⟨s, rfl⟩ := size_eq_succ sized
       cases term with
       | var other => exact absurd rfl (notVariable other)
       | const constant => exact constant.elim
-      | app function arguments => simp [solveWith, occurs]
-  | case6 rest v term notVariable notOccurs childResult =>
+      | app _ _ => simp [solveWith, occurs]
+  | case6 rest v term notVariable notOccurs childResult
+  | case7 rest v term notVariable notOccurs _ childResult =>
       intro size sized counted
-      obtain ⟨s, rfl⟩ : ∃ s, size = s + 1 :=
-        ⟨size - 1, by have := mmSize_pos_of_cons (.var v, term) rest; omega⟩
+      obtain ⟨s, rfl⟩ := size_eq_succ sized
       have smaller := mmVarCount_eliminate_lt (σ := sig) v term rest (by simpa using notOccurs)
       cases term with
       | var other => exact absurd rfl (notVariable other)
       | const constant => exact constant.elim
-      | app function arguments =>
+      | app _ _ =>
           simp [solveWith, notOccurs, nextSpec _ (lt_of_lt_of_le smaller counted), childResult]
-  | case7 rest v term notVariable notOccurs childTheta childResult =>
-      intro size sized counted
-      obtain ⟨s, rfl⟩ : ∃ s, size = s + 1 :=
-        ⟨size - 1, by have := mmSize_pos_of_cons (.var v, term) rest; omega⟩
-      have smaller := mmVarCount_eliminate_lt (σ := sig) v term rest (by simpa using notOccurs)
-      cases term with
-      | var other => exact absurd rfl (notVariable other)
-      | const constant => exact constant.elim
-      | app function arguments =>
-          simp [solveWith, notOccurs, nextSpec _ (lt_of_lt_of_le smaller counted), childResult]
-  | case8 rest constant => exact constant.elim
-  | case9 rest constant => exact constant.elim
-  | case10 rest constant => exact constant.elim
-  | case11 rest constant => exact constant.elim
-  | case12 rest constant => exact constant.elim
+  | case8 _ constant | case9 _ constant | case10 _ constant | case11 _ constant | case12 _ constant =>
+      exact constant.elim
   | case13 rest function arguments v occurs =>
-      intro size sized counted
-      obtain ⟨s, rfl⟩ : ∃ s, size = s + 1 :=
-        ⟨size - 1, by have := mmSize_pos_of_cons (.app function arguments, .var v) rest; omega⟩
+      intro size sized _
+      obtain ⟨s, rfl⟩ := size_eq_succ sized
       simp [solveWith, occurs]
-  | case14 rest function arguments v notOccurs childResult =>
+  | case14 rest function arguments v notOccurs childResult
+  | case15 rest function arguments v notOccurs _ childResult =>
       intro size sized counted
-      obtain ⟨s, rfl⟩ : ∃ s, size = s + 1 :=
-        ⟨size - 1, by have := mmSize_pos_of_cons (.app function arguments, .var v) rest; omega⟩
+      obtain ⟨s, rfl⟩ := size_eq_succ sized
       have smaller := mmVarCount_eliminate_lt (σ := sig) v (.app function arguments) rest
         (by simpa using notOccurs)
       rw [← mmVarCount_swap] at smaller
       simp [solveWith, notOccurs, nextSpec _ (lt_of_lt_of_le smaller counted), childResult]
-  | case15 rest function arguments v notOccurs childTheta childResult =>
-      intro size sized counted
-      obtain ⟨s, rfl⟩ : ∃ s, size = s + 1 :=
-        ⟨size - 1, by have := mmSize_pos_of_cons (.app function arguments, .var v) rest; omega⟩
-      have smaller := mmVarCount_eliminate_lt (σ := sig) v (.app function arguments) rest
-        (by simpa using notOccurs)
-      rw [← mmVarCount_swap] at smaller
-      simp [solveWith, notOccurs, nextSpec _ (lt_of_lt_of_le smaller counted), childResult]
-  | case16 rest function arguments constant => exact constant.elim
+  | case16 _ _ _ constant => exact constant.elim
   | case17 rest function targetArguments sourceArguments ih =>
       intro size sized counted
-      obtain ⟨s, rfl⟩ : ∃ s, size = s + 1 :=
-        ⟨size - 1, by
-          have := mmSize_pos_of_cons (.app function sourceArguments, .app function targetArguments) rest
-          omega⟩
+      obtain ⟨s, rfl⟩ := size_eq_succ sized
       simp only [solveWith, dite_true]
-      have smaller := mmSize_app_eq_decompose_lt (σ := sig) function sourceArguments targetArguments rest
-      exact ih s (Nat.le_of_lt_succ (lt_of_lt_of_le smaller sized))
+      exact ih s (Nat.le_of_lt_succ (lt_of_lt_of_le
+          (mmSize_app_eq_decompose_lt (σ := sig) function sourceArguments targetArguments rest) sized))
         (le_trans (mmVarCount_app_eq_decompose_le function sourceArguments targetArguments rest) counted)
-  | case18 rest leftFunction leftArguments rightFunction rightArguments notEqual =>
-      intro size sized counted
-      obtain ⟨s, rfl⟩ : ∃ s, size = s + 1 :=
-        ⟨size - 1, by
-          have := mmSize_pos_of_cons (.app leftFunction leftArguments,
-            .app rightFunction rightArguments) rest; omega⟩
+  | case18 rest _ _ _ _ notEqual =>
+      intro size sized _
+      obtain ⟨s, rfl⟩ := size_eq_succ sized
       simp [solveWith, notEqual]
 
 theorem solve_eq_unifyTotal (eliminations : ℕ) (equations : Equations)
@@ -345,50 +328,33 @@ def lift (τ : PSubst) : Subst sig := fun v => encode ((τ v).getD (.fvar v))
 theorem app_apply_cast (c : String) {m n : ℕ} (e : m = n)
     (f : Fin m → LTerm) (g : Fin n → LTerm) (same : ∀ i, f i = g (i.cast e)) :
     (Mettapedia.Logic.LP.Term.app (Head.apply c m) f : LTerm) = .app (Head.apply c n) g := by
-  subst e
-  have : f = g := funext fun i => by simpa using same i
-  subst this
-  rfl
+  subst e; congr 1; exact funext fun i => by simpa using same i
 
 theorem app_collection_cast (ct : CollType) (rest : Option String) {m n : ℕ}
     (e : m = n) (f : Fin m → LTerm) (g : Fin n → LTerm) (same : ∀ i, f i = g (i.cast e)) :
     (Mettapedia.Logic.LP.Term.app (Head.collection ct rest m) f : LTerm) =
       .app (Head.collection ct rest n) g := by
-  subst e
-  have : f = g := funext fun i => by simpa using same i
-  subst this
-  rfl
+  subst e; congr 1; exact funext fun i => by simpa using same i
 
 theorem encode_psubst (τ : PSubst) (p : Pattern) :
     encode (psubst τ p) = (lift τ).applyTerm (encode p) := by
   induction p using Pattern.rec (motive_2 := fun ps =>
       encodeList (psubst.psubstList τ ps) = (encodeList ps).map (lift τ).applyTerm) with
-  | bvar n =>
-      simp only [psubst, encode]
-      congr 1
-      funext i
-      exact i.elim0
+  | bvar n => simp only [psubst, encode]; congr 1; funext i; exact i.elim0
   | fvar x => simp [encode, lift, psubst, Subst.applyTerm_var]
   | apply c args ih =>
       simp only [psubst, encode, Subst.applyTerm_app]
       exact app_apply_cast c (by rw [ih, List.length_map]) _ _ fun i => by
-        rw [List.get_of_eq ih]
-        simp
-  | lambda nm body ih =>
-      simp only [psubst, encode, Subst.applyTerm_app, ih]
-  | multiLambda n nms body ih =>
+        rw [List.get_of_eq ih]; simp
+  | lambda nm body ih | multiLambda n nms body ih =>
       simp only [psubst, encode, Subst.applyTerm_app, ih]
   | subst body repl ihb ihr =>
       simp only [psubst, encode, Subst.applyTerm_app]
-      congr 1
-      funext i
-      split <;> simp [ihb, ihr]
+      congr 1; funext i; split <;> simp [ihb, ihr]
   | collection ct elems rest ih =>
       simp only [psubst, encode, Subst.applyTerm_app]
-      exact app_collection_cast ct rest (by rw [ih, List.length_map]) _ _
-        fun i => by
-          rw [List.get_of_eq ih]
-          simp
+      exact app_collection_cast ct rest (by rw [ih, List.length_map]) _ _ fun i => by
+        rw [List.get_of_eq ih]; simp
   | nil => rfl
   | cons p ps head tail => simp [encodeList, psubst.psubstList, head, tail]
 
@@ -411,35 +377,12 @@ theorem encode_decode (T : LTerm) : encode (decode T) = T := by
           exact app_collection_cast ct rest (by simp [encodeList_eq_map]) _ _ fun i => by
             simp only [encodeList_eq_map, List.get_eq_getElem, List.getElem_map, List.getElem_ofFn]
             exact ih _
-      | bvar k =>
-          simp only [decode, encode]
-          congr 1
-          funext i
-          exact i.elim0
-      | lambda nm =>
-          simp only [decode, encode, ih]
-          congr 1
-          funext i
-          congr 1
-          exact Fin.ext (by have bound : i.val < 1 := i.isLt; show 0 = i.val; omega)
-      | multiLambda n nms =>
-          simp only [decode, encode, ih]
-          congr 1
-          funext i
-          congr 1
-          exact Fin.ext (by have bound : i.val < 1 := i.isLt; show 0 = i.val; omega)
+      | bvar k => simp only [decode, encode]; congr 1; funext i; exact i.elim0
+      | lambda nm | multiLambda n nms =>
+          simp only [decode, encode, ih]; congr 1; funext i; congr 1
+          exact Fin.ext (by have : i.val < 1 := i.isLt; show 0 = i.val; omega)
       | subst =>
-          simp only [decode, encode, ih]
-          congr 1
-          funext i
-          have bound : i.val < 2 := i.isLt
-          by_cases zero : i.val = 0
-          · simp only [zero, if_true]
-            congr 1
-            exact Fin.ext zero.symm
-          · simp only [zero, if_false]
-            congr 1
-            exact Fin.ext (by simp; omega)
+          simp only [decode, encode, ih]; congr 1; funext i; fin_cases i <;> rfl
 
 theorem lift_lower (θ : Subst sig) : lift (lower θ) = θ := by
   funext v
@@ -459,10 +402,8 @@ theorem mem_freeVars_listApp (head : Head) (L : List LTerm) (e : Head.arity head
       ∃ T ∈ L, x ∈ T.freeVars := by
   rw [mem_freeVars_app_iff]
   constructor
-  · rintro ⟨i, member⟩
-    exact ⟨_, List.get_mem _ _, member⟩
-  · rintro ⟨T, member, occurs⟩
-    obtain ⟨i, rfl⟩ := List.get_of_mem member
+  · rintro ⟨i, member⟩; exact ⟨_, List.get_mem _ _, member⟩
+  · rintro ⟨T, member, occurs⟩; obtain ⟨i, rfl⟩ := List.get_of_mem member
     exact ⟨i.cast e.symm, by simpa using occurs⟩
 
 theorem mem_freeVars_encode (p : Pattern) (x : String) :
@@ -474,17 +415,11 @@ theorem mem_freeVars_encode (p : Pattern) (x : String) :
       intro member
       obtain ⟨i, _⟩ := (mem_freeVars_app_iff (head := Head.bvar n) (ts := Fin.elim0)).mp member
       exact i.elim0
-  | fvar y =>
-      simp [encode, Mettapedia.Logic.LP.Term.freeVars, pvars]
+  | fvar y => simp [encode, Mettapedia.Logic.LP.Term.freeVars, pvars]
   | apply c args ih =>
       simp only [pvars]
-      rw [← ih, ← mem_freeVars_listApp (.apply c (encodeList args).length) (encodeList args) rfl]
-      rfl
-  | lambda nm body ih =>
-      simp only [encode, pvars]
-      rw [mem_freeVars_app_iff, ← ih]
-      exact ⟨fun ⟨_, member⟩ => member, fun member => ⟨⟨0, Nat.zero_lt_one⟩, member⟩⟩
-  | multiLambda n nms body ih =>
+      rw [← ih, ← mem_freeVars_listApp (.apply c (encodeList args).length) (encodeList args) rfl]; rfl
+  | lambda nm body ih | multiLambda n nms body ih =>
       simp only [encode, pvars]
       rw [mem_freeVars_app_iff, ← ih]
       exact ⟨fun ⟨_, member⟩ => member, fun member => ⟨⟨0, Nat.zero_lt_one⟩, member⟩⟩
@@ -492,18 +427,14 @@ theorem mem_freeVars_encode (p : Pattern) (x : String) :
       simp only [encode, pvars, List.mem_append]
       rw [mem_freeVars_app_iff, ← ihb, ← ihr]
       constructor
-      · rintro ⟨i, member⟩
-        by_cases zero : i.val = 0
-        · simp only [zero, if_true] at member; exact .inl member
-        · simp only [zero, if_false] at member; exact .inr member
+      · rintro ⟨i, member⟩; fin_cases i <;> [exact .inl member; exact .inr member]
       · rintro (member | member)
         · exact ⟨⟨0, by decide⟩, by simpa using member⟩
         · exact ⟨⟨1, by decide⟩, by simpa using member⟩
   | collection ct elems rest ih =>
       simp only [pvars]
       rw [← ih, ← mem_freeVars_listApp (.collection ct rest (encodeList elems).length)
-        (encodeList elems) rfl]
-      rfl
+        (encodeList elems) rfl]; rfl
   | nil => simp [encodeList, pvars.pvarsList]
   | cons p ps head tail =>
       simp only [encodeList, List.mem_cons, pvars.pvarsList, List.mem_append, ← head, ← tail]
@@ -543,42 +474,48 @@ def unify (t u : Pattern) : Option Bindings :=
 
 theorem lookup_cons (key : String) (value : Pattern) (rest : Bindings) (v : String) :
     Bindings.lookup ((key, value) :: rest) v = if key = v then some value else rest.lookup v := by
-  by_cases same : key = v
-  · subst same; simp [Bindings.lookup]
-  · simp [Bindings.lookup, same]
+  by_cases same : key = v <;> simp [Bindings.lookup, same]
+
+private theorem toBindings_cons (θ : Subst sig) (w : String) (ws : List String) :
+    toBindings θ (w :: ws) =
+      if decode (θ w) = .fvar w then toBindings θ ws else (w, decode (θ w)) :: toBindings θ ws := by
+  by_cases fixed : decode (θ w) = .fvar w <;> simp [toBindings, fixed]
+
+private theorem mem_toBindings_iff {θ : Subst sig} {vs : List String} {entry : String × Pattern} :
+    entry ∈ toBindings θ vs ↔
+      entry.1 ∈ vs ∧ decode (θ entry.1) ≠ .fvar entry.1 ∧ entry.2 = decode (θ entry.1) := by
+  simp only [toBindings, List.mem_filterMap]
+  constructor
+  · rintro ⟨v, inside, produced⟩
+    split at produced
+    · cases produced
+    · rename_i moved; cases produced; exact ⟨inside, moved, rfl⟩
+  · rintro ⟨inside, moved, valEq⟩
+    exact ⟨entry.1, inside, by rw [if_neg moved, ← valEq]⟩
 
 theorem getD_lookup_toBindings (θ : Subst sig) (vs : List String) (v : String) :
     ((toBindings θ vs).lookup v).getD (.fvar v) = if v ∈ vs then decode (θ v) else .fvar v := by
   induction vs with
   | nil => simp [toBindings, Bindings.lookup]
   | cons w ws ih =>
+      rw [toBindings_cons]
       by_cases fixed : decode (θ w) = .fvar w
-      · have rest : toBindings θ (w :: ws) = toBindings θ ws := by simp [toBindings, fixed]
-        rw [rest, ih]
-        by_cases same : v = w
-        · subst same; simp [fixed]
-        · simp [same]
-      · have rest : toBindings θ (w :: ws) = (w, decode (θ w)) :: toBindings θ ws := by
-          simp [toBindings, fixed]
-        rw [rest, lookup_cons]
+      · rw [if_pos fixed, ih]; by_cases same : v = w <;> simp [same, fixed]
+      · rw [if_neg fixed, lookup_cons]
         by_cases same : w = v
         · subst same; simp
         · simp only [same, if_false, ih, List.mem_cons]
-          by_cases inside : v ∈ ws
-          · simp [inside]
-          · simp [inside, Ne.symm same]
+          by_cases inside : v ∈ ws <;> simp [inside, Ne.symm same]
 
 theorem lookup_toBindings_of_fixed (θ : Subst sig) (vs : List String) {x : String}
     (fixed : decode (θ x) = .fvar x) : (toBindings θ vs).lookup x = none := by
   induction vs with
   | nil => simp [toBindings, Bindings.lookup]
   | cons w ws ih =>
-      by_cases fixedW : decode (θ w) = .fvar w
-      · have rest : toBindings θ (w :: ws) = toBindings θ ws := by simp [toBindings, fixedW]
-        rw [rest, ih]
-      · have rest : toBindings θ (w :: ws) = (w, decode (θ w)) :: toBindings θ ws := by
-          simp [toBindings, fixedW]
-        rw [rest, lookup_cons]
+      rw [toBindings_cons]
+      split_ifs with fixedW
+      · exact ih
+      · rw [lookup_cons]
         have different : w ≠ x := fun same => fixedW (same ▸ fixed)
         simp [different, ih]
 
@@ -589,18 +526,22 @@ theorem psubst_getD_congr {σ τ : PSubst}
       psubst.psubstList σ ps = psubst.psubstList τ ps) with
   | bvar n => rfl
   | fvar x => simp only [psubst]; exact agree x
-  | apply c args ih => simp only [psubst, ih]
-  | lambda nm body ih => simp only [psubst, ih]
-  | multiLambda n nms body ih => simp only [psubst, ih]
-  | subst body repl ihb ihr => simp only [psubst, ihb, ihr]
-  | collection ct elems rest ih => simp only [psubst, ih]
+  | apply _ _ ih | lambda _ _ ih | multiLambda _ _ _ ih | collection _ _ _ ih => simp only [psubst, ih]
+  | subst _ _ ihb ihr => simp only [psubst, ihb, ihr]
   | nil => rfl
-  | cons p ps head tail => simp only [psubst.psubstList, head, tail]
+  | cons _ _ head tail => simp only [psubst.psubstList, head, tail]
 
 theorem mem_eqVars_pair (t u : Pattern) (x : String) :
     x ∈ eqVars [(encode t, encode u)] ↔ x ∈ pvars t ++ pvars u := by
   simp only [eqVars, Finset.mem_union, Finset.notMem_empty, or_false, List.mem_append]
   rw [mem_freeVars_encode, mem_freeVars_encode]
+
+private theorem unifies_lift_singleton {t u : Pattern} {τ : PSubst} (solves : psubst τ t = psubst τ u) :
+    Unifies (lift τ) [(encode t, encode u)] := by
+  intro pair member
+  rw [List.mem_singleton] at member
+  subst member
+  simp only [← encode_psubst, solves]
 
 /-- What `unify` returns, in terms of the total unifier. -/
 theorem unify_spec {t u : Pattern} {bs : Bindings} (found : unify t u = some bs) :
@@ -624,18 +565,15 @@ theorem unify_spec {t u : Pattern} {bs : Bindings} (found : unify t u = some bs)
       · rfl
       · rename_i outside
         have notVariable : v ∉ eqVars [(encode t, encode u)] := by
-          rw [mem_eqVars_pair]
-          simpa [patternVariables] using outside
-        rw [relevant.fixes v notVariable]
-        rfl
+          rw [mem_eqVars_pair]; simpa [patternVariables] using outside
+        rw [relevant.fixes v notVariable]; rfl
 
 /-- **Soundness.** One pass of the bindings makes the two patterns equal. -/
 theorem unify_sound {t u : Pattern} {bs : Bindings} (found : unify t u = some bs) :
     psubst bs.lookup t = psubst bs.lookup u := by
   obtain ⟨θ, total, _, _, agree⟩ := unify_spec found
-  rw [agree, agree, ← decode_applyTerm_encode, ← decode_applyTerm_encode]
-  have unifies := unifyTotal_sound _ θ total
-  rw [unifies (encode t, encode u) (List.mem_singleton_self _)]
+  rw [agree, agree, ← decode_applyTerm_encode, ← decode_applyTerm_encode,
+    unifyTotal_sound _ θ total (encode t, encode u) (List.mem_singleton_self _)]
 
 /-- **Idempotence.** A second pass changes nothing. -/
 theorem unify_idempotent {t u : Pattern} {bs : Bindings} (found : unify t u = some bs)
@@ -651,13 +589,8 @@ theorem unify_most_general {t u : Pattern} {bs : Bindings} (found : unify t u = 
     (τ : PSubst) (solves : psubst τ t = psubst τ u) (p : Pattern) :
     psubst τ (psubst bs.lookup p) = psubst τ p := by
   obtain ⟨θ, total, relevant, _, agree⟩ := unify_spec found
-  have unifies : Unifies (lift τ) [(encode t, encode u)] := by
-    intro pair member
-    rw [List.mem_singleton] at member
-    subst member
-    simp only [← encode_psubst, solves]
   have absorbs := Mettapedia.Logic.LP.Subst.absorbs_of_moreGeneral relevant.absorbs
-    (unifyTotal_mgu _ θ total (lift τ) unifies)
+    (unifyTotal_mgu _ θ total (lift τ) (unifies_lift_singleton solves))
   rw [agree]
   apply encode_injective
   rw [encode_psubst, encode_psubst_lower, ← Mettapedia.Logic.LP.Subst.applyTerm_comp,
@@ -667,12 +600,7 @@ theorem unify_most_general {t u : Pattern} {bs : Bindings} (found : unify t u = 
 theorem unify_complete {t u : Pattern} (solvable : ∃ τ : PSubst, psubst τ t = psubst τ u) :
     ∃ bs, unify t u = some bs := by
   obtain ⟨τ, solves⟩ := solvable
-  have unifies : Unifies (lift τ) [(encode t, encode u)] := by
-    intro pair member
-    rw [List.mem_singleton] at member
-    subst member
-    simp only [← encode_psubst, solves]
-  obtain ⟨θ, total⟩ := unifyTotal_complete ⟨lift τ, unifies⟩
+  obtain ⟨θ, total⟩ := unifyTotal_complete ⟨lift τ, unifies_lift_singleton solves⟩
   exact ⟨toBindings θ (patternVariables t u), by simp [unify, unifier_eq, total]⟩
 
 /-- `none` is a genuine failure: no substitution unifies the pair. -/
@@ -681,8 +609,7 @@ theorem unify_eq_none_iff (t u : Pattern) :
   constructor
   · intro failed solvable
     obtain ⟨bs, found⟩ := unify_complete solvable
-    rw [failed] at found
-    cases found
+    rw [failed] at found; cases found
   · intro unsolvable
     cases result : unify t u with
     | none => rfl
@@ -693,27 +620,18 @@ theorem unify_keys {t u : Pattern} {bs : Bindings} (found : unify t u = some bs)
     ∀ entry ∈ bs, entry.1 ∈ pvars t ++ pvars u := by
   obtain ⟨θ, _, _, rfl, _⟩ := unify_spec found
   intro entry member
-  simp only [toBindings, List.mem_filterMap] at member
-  obtain ⟨v, inside, produced⟩ := member
-  split at produced
-  · cases produced
-  · cases produced
-    simpa [patternVariables] using inside
+  simpa [patternVariables] using (mem_toBindings_iff.mp member).1
 
 /-- **Relevance.** Bound values mention only variables of the two patterns. -/
 theorem unify_value_vars {t u : Pattern} {bs : Bindings} (found : unify t u = some bs) :
     ∀ entry ∈ bs, ∀ x ∈ pvars entry.2, x ∈ pvars t ++ pvars u := by
   obtain ⟨θ, _, relevant, rfl, _⟩ := unify_spec found
   intro entry member x occurs
-  simp only [toBindings, List.mem_filterMap] at member
-  obtain ⟨v, inside, produced⟩ := member
-  split at produced
-  · cases produced
-  · cases produced
-    rw [mem_pvars_decode] at occurs
-    have inV : v ∈ eqVars [(encode t, encode u)] := by
-      rw [mem_eqVars_pair]; simpa [patternVariables] using inside
-    exact (mem_eqVars_pair t u x).mp (relevant.range v inV occurs)
+  obtain ⟨inside, _, valEq⟩ := mem_toBindings_iff.mp member
+  rw [valEq, mem_pvars_decode] at occurs
+  have inV : entry.1 ∈ eqVars [(encode t, encode u)] := by
+    rw [mem_eqVars_pair]; simpa [patternVariables] using inside
+  exact (mem_eqVars_pair t u x).mp (relevant.range entry.1 inV occurs)
 
 /-- **One pass.** Every bound value is already final: none of its variables is
 bound. This is what a triangular binding list lacks. -/
@@ -721,15 +639,9 @@ theorem unify_value_unbound {t u : Pattern} {bs : Bindings} (found : unify t u =
     ∀ entry ∈ bs, ∀ x ∈ pvars entry.2, bs.lookup x = none := by
   obtain ⟨θ, _, relevant, rfl, _⟩ := unify_spec found
   intro entry member x occurs
-  simp only [toBindings, List.mem_filterMap] at member
-  obtain ⟨v, inside, produced⟩ := member
-  split at produced
-  · cases produced
-  · cases produced
-    rw [mem_pvars_decode] at occurs
-    apply lookup_toBindings_of_fixed
-    rw [relevant.unbound v x occurs]
-    rfl
+  obtain ⟨_, _, valEq⟩ := mem_toBindings_iff.mp member
+  rw [valEq, mem_pvars_decode] at occurs
+  exact lookup_toBindings_of_fixed θ _ (by rw [relevant.unbound entry.1 x occurs]; rfl)
 
 /-- **Applying the unifier is the manuscript's dot.** One pass of the dotted
 bindings replaces each variable the unifier binds by the quotation of its
@@ -743,23 +655,12 @@ theorem applyDot_unify {t u : Pattern} {bs : Bindings} (found : unify t u = some
   refine ⟨Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsComm.applyDot_eq
     bs P fo, ?_⟩
   intro x w lookupX
-  have member : (x, w) ∈ bs := by
-    unfold Bindings.lookup at lookupX
-    cases findX : bs.find? (fun entry => entry.1 == x) with
-    | none => rw [findX] at lookupX; cases lookupX
-    | some entry =>
-        rw [findX] at lookupX
-        simp only [Option.map_some, Option.some.injEq] at lookupX
-        have inside := List.mem_of_find?_eq_some findX
-        have key := List.find?_some findX
-        simp only [beq_iff_eq] at key
-        obtain ⟨k, value⟩ := entry
-        simp only at key lookupX
-        subst key lookupX
-        exact inside
-  have unbound := unify_value_unbound found (x, w) member
+  obtain ⟨⟨k, value⟩, findX, rfl⟩ := Option.map_eq_some_iff.mp lookupX
+  have key : k = x := by simpa using List.find?_some findX
+  subst key
+  have unbound := unify_value_unbound found (k, value) (List.mem_of_find?_eq_some findX)
   rw [Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsComm.psubst_congr
-      bs.lookup (fun _ => none) w (fun y occurs => by simpa using unbound y occurs),
+      bs.lookup (fun _ => none) value (fun y occurs => by simpa using unbound y occurs),
     Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsComm.psubst_none]
 
 end Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Corrected

@@ -509,20 +509,17 @@ theorem generatedSource_profiles_valid :
     generatedSource.profiles.isValid = true := by
   rfl
 
-/-- The revisioned package passes the generic checked-source admission using
-the already established generated-calculus validity theorem. -/
-theorem generatedSource_isValid : generatedSource.isValid = true := by
-  unfold CheckedSource.GSLTSource.isValid
-  rw [generatedSource_identity_valid, generatedSource_assumptions_valid,
-    generatedSource_profiles_valid]
-  exact generatedDefinition_valid
-
 def generatedCheckedSource : CheckedSource.CheckedGSLT where
   source := generatedSource
   identityValid := generatedSource_identity_valid
   assumptionsValid := generatedSource_assumptions_valid
   profilesValid := generatedSource_profiles_valid
   definitionValid := generatedDefinition_valid
+
+/-- The revisioned package passes the generic checked-source admission using
+the already established generated-calculus validity theorem. -/
+theorem generatedSource_isValid : generatedSource.isValid = true :=
+  generatedCheckedSource.source_isValid
 
 /-- Physical source package: revision identity and the exact inference
 definition in one CeTTa carrier. -/

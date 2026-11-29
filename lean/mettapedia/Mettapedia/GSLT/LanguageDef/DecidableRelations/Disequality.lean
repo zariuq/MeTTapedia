@@ -297,10 +297,12 @@ theorem stepValid_of_rule {relEnv : RelationEnv} {language : LanguageDef} {rule 
     (premises : PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final)
     (right : rule.right = yes) : ∃ witness, StepValid relEnv language term witness yes := by
   obtain ⟨index, found⟩ := List.mem_iff_getElem?.mp member
-  have step := StepValid.rule (relEnv := relEnv) (language := language) found
-    (by rw [matchPatternForRule_eq_syntactic]; exact matched) premises
-  rw [right, applyBindingsScoped_yes] at step
-  exact ⟨_, step⟩
+  have reduced : ruleReduct? rule final = some yes := by
+    unfold ruleReduct?
+    rw [right]
+    split <;> rfl
+  exact ⟨_, StepValid.rule (relEnv := relEnv) (language := language) found
+    (by rw [matchPatternForRule_eq_syntactic]; exact matched) premises reduced⟩
 
 /-- **The data of a step to the verdict**: a rule of the language matched the term, and its premises held. -/
 theorem stepValid_yes_cases {relEnv : RelationEnv} {language : LanguageDef} {term : Pattern} {witness : Witness}

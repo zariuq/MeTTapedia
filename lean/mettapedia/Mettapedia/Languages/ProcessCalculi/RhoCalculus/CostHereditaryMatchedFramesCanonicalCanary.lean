@@ -1058,7 +1058,7 @@ theorem aligned_views_have_restoration_alignment :
 
 /-- The corrected adapter accepts the very pair that refutes common-frame
 canonical equality. -/
-noncomputable def aligned_views_have_restoration_apex_via_alignment :
+theorem aligned_views_have_restoration_apex_via_alignment :
     RhoMatchedStaticFramesApex leftView rightView :=
   RhoMatchedStaticFramesApex.ofRestorationAligned leftView rightView
     aligned_views_have_restoration_alignment

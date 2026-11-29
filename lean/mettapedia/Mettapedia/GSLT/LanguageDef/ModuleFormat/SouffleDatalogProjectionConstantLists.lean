@@ -119,7 +119,7 @@ theorem tail_source_more (sites source before after tail value : Pattern) :
 
 theorem empty_step (environment : Engine.RelationEnv) :
     ReferenceStep.Step environment language (call empty) (groundTuple []) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨31,rule 0,rule_at 0,[],?_,[],?_,rhs_empty _⟩
   · rw [match_empty]
     exact List.mem_singleton_self _
@@ -129,7 +129,7 @@ theorem empty_step (environment : Engine.RelationEnv) :
 theorem one_step (environment : Engine.RelationEnv) (source trailing value : Pattern)
     (child : ReferenceStep.Step environment language (.apply "ProjectConstant" [source]) value) :
     ReferenceStep.Step environment language (call (one source trailing)) (groundTuple [value]) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨32,rule 1,rule_at 1,oneBindings source trailing,?_,
     withValue (oneBindings source trailing) value,?_,rhs_one _ _ _ _⟩
   · rw [match_one]
@@ -152,7 +152,7 @@ theorem more_step (environment : Engine.RelationEnv)
     (headChild : ReferenceStep.Step environment language (.apply "ProjectConstant" [source]) value)
     (tailChild : ReferenceStep.Step environment language (call tail) (groundTuple rest)) :
     ReferenceStep.Step environment language (call (more source before after tail)) (groundTuple (value :: rest)) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨33,rule 2,rule_at 2,moreBindings source before after tail,?_,
     withRest (withValue (moreBindings source before after tail) value) rest,?_,rhs_more _ _ _ _ _ _ _⟩
   · rw [match_more]

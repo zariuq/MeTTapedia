@@ -450,16 +450,164 @@ structure LocalRule (rule : RewriteRule) (kind : CollType) (rest : String) : Pro
 theorem appendFrame_collection (kind : CollType) (elements frame : List Pattern) :
     appendFrame frame (.collection kind elements none) = .collection kind (elements ++ frame) none := rfl
 
+open Mettapedia.OSLF.MeTTaIL
+
+private theorem substitute_firstOrder (assignment : ContextSubstitution.Assignment)
+    {term : Pattern} (ground : FirstOrder term) :
+    ContextSubstitution.substitute assignment term = term := by
+  induction ground with
+  | @apply constructor arguments _ inner =>
+      simp only [ContextSubstitution.substitute, ContextSubstitution.substituteList_eq_map]
+      congr 1
+      conv => rhs; rw [← List.map_id arguments]
+      exact List.map_congr_left inner
+
+private theorem substitute_ground_collection (assignment : ContextSubstitution.Assignment)
+    (kind : CollType) {elements : List Pattern} (ground : ∀ x ∈ elements, FirstOrder x) :
+    ContextSubstitution.substitute assignment (.collection kind elements none) =
+      .collection kind elements none := by
+  simp only [ContextSubstitution.substitute, ContextSubstitution.substituteList_eq_map]
+  congr 1
+  conv => rhs; rw [← List.map_id elements]
+  exact List.map_congr_left fun x member => substitute_firstOrder assignment (ground x member)
+
+/-- Transport the declared occurrence along a first-order extension, including refusal. -/
+private theorem occurrenceValue?_extends_ground_rest (rule : RewriteRule) (spec : RuleBindingSpec)
+    (kind : CollType) (rest : String) (path : List Nat)
+    {elements frame : List Pattern} (ground : ∀ x ∈ elements, FirstOrder x)
+    (extended : ∀ x ∈ elements ++ frame, FirstOrder x) :
+    DeclaredInstantiation.occurrenceValue? rule spec (captureSites rule) .right rest path 0
+      (.collection kind (elements ++ frame) none) =
+    (DeclaredInstantiation.occurrenceValue? rule spec (captureSites rule) .right rest path 0
+      (.collection kind elements none)).map (appendFrame frame) := by
+  unfold DeclaredInstantiation.occurrenceValue?
+  cases bound : DeclaredInstantiation.bindingArguments? rule spec
+      ((captureDepth rest 0 (captureSites rule)).getD 0) rest with
+  | none => simp [bound]
+  | some arguments =>
+      cases used : RuleBinding.arguments? rule spec rest .right path with
+      | none => simp [bound]
+      | some supplied =>
+          cases spine : RuleBinding.variableSpine? ((captureDepth rest 0 (captureSites rule)).getD 0) arguments with
+          | none => simp [bound, DeclaredInstantiation.valueAt?, DeclaredInstantiation.bodyAt?, spine]
+          | some _ =>
+              by_cases arity : supplied.length = arguments.length
+              <;> simp [bound, DeclaredInstantiation.valueAt?, DeclaredInstantiation.bodyAt?, spine,
+                substitute_ground_collection _ kind ground, substitute_ground_collection _ kind extended,
+                arity, appendFrame]
+
+private theorem instantiate_ignores_extended_rest (rule : RewriteRule) (spec : RuleBindingSpec)
+    {bindings : Bindings} {rest : String} {frame : List Pattern}
+    {pattern : Pattern} (avoids : Avoids rest pattern) :
+    ∀ (path : List Nat) (depth : Nat),
+      DeclaredInstantiation.instantiate? rule spec (captureSites rule) (extendRest rest frame bindings)
+        .right path depth pattern =
+      DeclaredInstantiation.instantiate? rule spec (captureSites rule) bindings .right path depth pattern := by
+  induction avoids with
+  | fvar different =>
+      intro path depth
+      simp only [DeclaredInstantiation.instantiate?, find?_extendRest_of_ne different]
+  | @apply constructor arguments _ inner =>
+      intro path depth
+      have stable : ∀ (patterns : List Pattern), (∀ pattern ∈ patterns, pattern ∈ arguments) →
+          ∀ start, DeclaredInstantiation.instantiateList? rule spec (captureSites rule)
+            (extendRest rest frame bindings) .right path depth start patterns =
+          DeclaredInstantiation.instantiateList? rule spec (captureSites rule) bindings .right path depth start patterns := by
+        intro patterns
+        induction patterns with
+        | nil => intros; rfl
+        | cons pattern more later =>
+            intro included start
+            simp only [DeclaredInstantiation.instantiateList?, inner pattern (included pattern List.mem_cons_self),
+              later (fun x member => included x (List.mem_cons_of_mem pattern member))]
+      simp only [DeclaredInstantiation.instantiate?, stable arguments (fun _ item => item) 0]
+
+private theorem instantiateList_ignores_extended_rest (rule : RewriteRule) (spec : RuleBindingSpec)
+    {bindings : Bindings} {rest : String} {frame : List Pattern} :
+    ∀ (patterns : List Pattern), (∀ pattern ∈ patterns, Avoids rest pattern) →
+      ∀ path depth start, DeclaredInstantiation.instantiateList? rule spec (captureSites rule)
+        (extendRest rest frame bindings) .right path depth start patterns =
+        DeclaredInstantiation.instantiateList? rule spec (captureSites rule) bindings .right path depth start patterns
+  | [], _, _, _, _ => rfl
+  | head :: tail, avoids, path, depth, start => by
+      simp only [DeclaredInstantiation.instantiateList?,
+        instantiate_ignores_extended_rest rule spec (avoids head List.mem_cons_self),
+        instantiateList_ignores_extended_rest rule spec tail
+          (fun item member => avoids item (List.mem_cons_of_mem head member))]
+
+private theorem spliceMembers?_appendFrame (kind : CollType) (explicit frame : List Pattern) (value : Pattern) :
+    DeclaredInstantiation.spliceMembers? kind explicit (appendFrame frame value) =
+      (DeclaredInstantiation.spliceMembers? kind explicit value).map (appendFrame frame) := by
+  cases value <;> try rfl
+  case collection receivedKind elements rest =>
+    cases rest <;> simp [DeclaredInstantiation.spliceMembers?, appendFrame, List.append_assoc]
+
+/-- The frame action commutes with the actual reduct, including refusal by a declaration. -/
+theorem ruleReduct?_local_frame {rule : RewriteRule} {kind : CollType} {rest : String}
+    (local_ : LocalRule rule kind rest) {bindings : Bindings} {remaining frame : List Pattern}
+    (found : bindings.find? (·.1 == rest) = some (rest, .collection kind remaining none))
+    (ground : ∀ x ∈ remaining, FirstOrder x) (frameGround : ∀ x ∈ frame, FirstOrder x) :
+    ruleReduct? rule (extendRest rest frame bindings) =
+      (ruleReduct? rule bindings).map (appendFrame frame) := by
+  obtain ⟨made, rightShape, madeAvoid⟩ := local_.right
+  have extended : ∀ x ∈ remaining ++ frame, FirstOrder x := by
+    intro x inside
+    rcases List.mem_append.mp inside with earlier | framed
+    · exact ground x earlier
+    · exact frameGround x framed
+  cases declared : rule.bindings with
+  | none =>
+      simp only [ruleReduct?_of_undeclared declared, Option.map_some, rightShape,
+        applyBindingsScoped_collection, restSplice_of_found found ground,
+        restSplice_of_found (find?_extendRest_rest found) extended, appendFrame_collection, List.append_assoc]
+      have equal : made.map (applyBindingsScoped (captureSites rule) (extendRest rest frame bindings) 0) =
+          made.map (applyBindingsScoped (captureSites rule) bindings 0) :=
+        List.map_congr_left fun pattern member => applyBindingsScoped_extendRest (madeAvoid pattern member)
+      rw [equal]
+  | some spec =>
+      simp only [ruleReduct?, declared, rightShape, DeclaredInstantiation.instantiate?,
+        instantiateList_ignores_extended_rest rule spec made madeAvoid, found, find?_extendRest_rest found]
+      cases DeclaredInstantiation.instantiateList? rule spec (captureSites rule) bindings .right [] 0 0 made with
+      | none => rfl
+      | some explicit =>
+          simp only [bind, Option.bind_some, DeclaredInstantiation.splice?, beq_self_eq_true, ↓reduceIte]
+          rw [occurrenceValue?_extends_ground_rest rule spec kind rest _ ground extended]
+          cases DeclaredInstantiation.occurrenceValue? rule spec (captureSites rule) .right rest
+            ([] ++ [made.length]) 0 (.collection kind remaining none)
+          · rfl
+          · simp [spliceMembers?_appendFrame]
+
+private def frameControl (declaration : RuleBindingSpec) : RewriteRule :=
+  ⟨"WriteAndRetain", [("tail", .base "Store")], [],
+    .collection .hashBag [] (some "tail"),
+    .collection .hashBag [.apply "Written" []] (some "tail"), some declaration⟩
+
+private def frameControlBindings : Bindings :=
+  [("tail", .collection .hashBag [.apply "Original" []] none)]
+
+example :
+    let rule := frameControl ⟨[("tail", [])], []⟩
+    ruleReduct? rule (extendRest "tail" [.apply "Added" []] frameControlBindings) =
+      some (.collection .hashBag [.apply "Written" [], .apply "Original" [], .apply "Added" []] none) := by
+  decide +kernel
+
+example :
+    let rule := frameControl ⟨[], []⟩
+    ruleReduct? rule frameControlBindings = none ∧
+    ruleReduct? rule (extendRest "tail" [.apply "Added" []] frameControlBindings) = none := by
+  decide +kernel
+
+
 /-- **A local rule's step carries a frame along**: from the bag with extra first-order elements it steps to its result
 with the same extra elements. -/
 theorem frame_step {relEnv : RelationEnv} {language : LanguageDef} {rule : RewriteRule} {kind : CollType}
     {rest : String} (local_ : LocalRule rule kind rest) (member : rule ∈ language.rewrites)
     {stored frame : List Pattern} (storedFirst : ∀ x ∈ stored, FirstOrder x) (frameFirst : ∀ x ∈ frame, FirstOrder x)
-    {initial : Bindings} (matched : initial ∈ matchPattern rule.left (.collection kind stored none)) :
+    {initial : Bindings} (matched : initial ∈ matchPattern rule.left (.collection kind stored none))
+    {target : Pattern} (reduced : ruleReduct? rule initial = some target) :
     ∃ witness, StepValid relEnv language (.collection kind (stored ++ frame) none) witness
-      (appendFrame frame (applyBindingsScoped (captureSites rule) initial 0 rule.right)) := by
+      (appendFrame frame target) := by
   obtain ⟨taken, leftShape, takenAvoid⟩ := local_.left
-  obtain ⟨made, rightShape, madeAvoid⟩ := local_.right
   rw [leftShape] at matched
   have related := matchPattern_sound matched
   cases related with
@@ -474,25 +622,11 @@ theorem frame_step {relEnv : RelationEnv} {language : LanguageDef} {rule : Rewri
       rw [local_.noPremises]
       exact .nil _
     obtain ⟨index, rulePosition⟩ := List.mem_iff_getElem?.mp member
-    have step := StepValid.rule (relEnv := relEnv) (language := language) rulePosition
-      (by rw [matchPatternForRule_eq_syntactic]; exact frameMatched) premises
     have remainingFirst : ∀ x ∈ remaining, FirstOrder x := fun x inRemaining => storedFirst x (remainingIn x inRemaining)
-    have allFirst : ∀ x ∈ remaining ++ frame, FirstOrder x := by
-      intro x inAll
-      rcases List.mem_append.mp inAll with early | late
-      · exact remainingFirst x early
-      · exact frameFirst x late
-    have target : applyBindingsScoped (captureSites rule) (extendRest rest frame initial) 0 rule.right =
-        appendFrame frame (applyBindingsScoped (captureSites rule) initial 0 rule.right) := by
-      rw [rightShape]
-      simp only [applyBindingsScoped, applyBindingsScopedList_eq_map,
-        restSplice_of_found (find?_extendRest_rest found) allFirst, restSplice_of_found found remainingFirst,
-        appendFrame_collection]
-      rw [List.append_assoc]
-      congr 2
-      exact List.map_congr_left fun pattern inMade => applyBindingsScoped_extendRest (madeAvoid pattern inMade)
-    rw [target] at step
-    exact ⟨_, step⟩
+    have framed := ruleReduct?_local_frame local_ (frame := frame) found remainingFirst frameFirst
+    rw [reduced] at framed
+    exact ⟨_, .rule rulePosition (by rw [matchPatternForRule_eq_syntactic]; exact frameMatched)
+      premises framed⟩
   | vectorRest _ _ => exact absurd rfl local_.notVector
 
 /-- The data of a step: a rule of the language matched the term, its premises held, and the target is its right side. -/
@@ -500,11 +634,11 @@ theorem stepValid_rule_cases {relEnv : RelationEnv} {language : LanguageDef} {te
     {witness : Witness} (step : StepValid relEnv language term witness target) :
     ∃ rule ∈ language.rewrites, ∃ initial final witnesses, initial ∈ matchPattern rule.left term ∧
       PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final ∧
-      target = applyBindingsScoped (captureSites rule) final 0 rule.right := by
+      ruleReduct? rule final = some target := by
   cases step with
-  | rule found matched premises =>
+  | rule found matched premises reduced =>
       exact ⟨_, List.mem_of_getElem? found, _, _, _, by rwa [matchPatternForRule_eq_syntactic] at matched,
-        premises, rfl⟩
+        premises, reduced⟩
 
 /-- **A language whose rules are local is frame monotone**: each step from a bag of first-order elements is matched by a
 step from the bag with extra first-order elements to the result with them. -/
@@ -514,11 +648,11 @@ theorem frame_monotone {relEnv : RelationEnv} {language : LanguageDef} {kind : C
     {target : Pattern} (step : StepValid relEnv language (.collection kind stored none) witness target) :
     ∃ witness', StepValid relEnv language (.collection kind (stored ++ frame) none) witness'
       (appendFrame frame target) := by
-  obtain ⟨rule, member, initial, final, witnesses, matched, premises, rfl⟩ := stepValid_rule_cases step
+  obtain ⟨rule, member, initial, final, witnesses, matched, premises, reduced⟩ := stepValid_rule_cases step
   obtain ⟨rest, local_⟩ := locals rule member
   rw [local_.noPremises] at premises
   cases premises
-  exact frame_step local_ member storedFirst frameFirst matched
+  exact frame_step local_ member storedFirst frameFirst matched reduced
 
 
 /-! ## A rule guarded by non-membership is not frame monotone -/
@@ -576,10 +710,10 @@ theorem copy_step (relEnv : RelationEnv) :
       (nonMemberBindings a (.collection .hashBag [] none)) :=
     .cons (.forAll (kind := .hashBag) (elements := []) (by simp [Bindings.lookup, List.find?]) .nil) (.nil _)
   obtain ⟨index, position⟩ := List.mem_iff_getElem?.mp (show copyRule ∈ language.rewrites by simp [language])
-  have step := StepValid.rule (relEnv := relEnv) (language := language) position
-    (by rw [matchPatternForRule_eq_syntactic]; exact matched) premises
-  rw [copy_result a_firstOrder (by simp)] at step
-  exact ⟨_, step⟩
+  have reduced : ruleReduct? copyRule (nonMemberBindings a (.collection .hashBag [] none)) =
+      some (.collection .hashBag [a, a] none) := by
+    rw [ruleReduct?_of_undeclared (rfl : copyRule.bindings = none), copy_result a_firstOrder (by simp)]
+  exact ⟨_, .rule position (by rw [matchPatternForRule_eq_syntactic]; exact matched) premises reduced⟩
 
 /-- **Nothing steps from `{a, a}`**: the copying rule binds the rest to `{a}`, where `a` is a member, and the
 disequality rules do not match a bag. -/

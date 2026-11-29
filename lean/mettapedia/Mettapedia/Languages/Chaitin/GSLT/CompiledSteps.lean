@@ -35,8 +35,12 @@ private theorem premises_independent (base : BasePremiseEvaluator) (lang : Langu
       apply List.flatMap_congr
       intro next _
       exact ih next
-  | forAll rest ih =>
-      simp only [premisesUsing, premiseStepUsing]
+  | @forAll _ _ body _ _ _ bodyIh ih =>
+      have same : ∀ inner, premiseStepUsing base lang first inner body =
+          premiseStepUsing base lang second inner body := by
+        intro inner
+        simpa [premisesUsing] using bodyIh inner
+      simp only [premisesUsing, premiseStepUsing, same]
       apply List.flatMap_congr
       intro next _
       exact ih next

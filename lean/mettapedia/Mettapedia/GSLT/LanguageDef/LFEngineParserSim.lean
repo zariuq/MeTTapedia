@@ -8,7 +8,7 @@ bricks needed by the eventual mutual `parser_sim` / `lfrec_sim` theorem.
 
 Integrity: 0 sorry / 0 native_decide.
 -/
-import Mettapedia.GSLT.LanguageDef.GuardedEvaluation
+import Mettapedia.GSLT.LanguageDef.GuardedReachability
 import Mettapedia.GSLT.LanguageDef.LFEngineResolveSim
 
 namespace Mettapedia.GSLT.LanguageDef.LFParserSim
@@ -94,112 +94,41 @@ theorem first_active_to_raw {r : Option (LF.Term × List LF.Tok)} {call : AST}
   exact ⟨N, hN⟩
 
 theorem first_matches_zero {r : Option (LF.Term × List LF.Tok)} {call : AST}
-    (h : MatchesParseRaw r call) : FirstMatchesParseRaw r call := by
-  refine ⟨0, ?_, ?_⟩
-  · simpa only [eval] using h
-  · intro k hk
-    exact False.elim (Nat.not_lt_zero k hk)
+    (h : MatchesParseRaw r call) : FirstMatchesParseRaw r call :=
+  GuardedEvaluation.GuardedReach.zero (p := pLF) (guard := fun state => ¬ ParserResultShape state)
+    h
 
 theorem first_matches_one {r : Option (LF.Term × List LF.Tok)} {call v : AST}
     (hstep : eval pLF 1 call = v) (h : MatchesParseRaw r v)
-    (hnot : ¬ ParserResultShape call) : FirstMatchesParseRaw r call := by
-  refine ⟨1, ?_, ?_⟩
-  · rw [hstep]
-    exact h
-  · intro k hk
-    have hk0 : k = 0 := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hk)
-    subst k
-    simpa only [eval] using hnot
+    (hnot : ¬ ParserResultShape call) : FirstMatchesParseRaw r call :=
+  GuardedEvaluation.GuardedReach.one (p := pLF) (guard := fun state => ¬ ParserResultShape state)
+    hstep h hnot
 
 theorem first_matches_prepend {r : Option (LF.Term × List LF.Tok)} {call next : AST}
     (hstep : eval pLF 1 call = next) (hnot : ¬ ParserResultShape call)
-    (hnext : FirstMatchesParseRaw r next) : FirstMatchesParseRaw r call := by
-  rcases hnext with ⟨N, hN, hguard⟩
-  refine ⟨1 + N, ?_, ?_⟩
-  · have htotal : eval pLF (1 + N) call = eval pLF N next :=
-      eval_trans pLF 1 N call next (eval pLF N next) hstep rfl
-    rw [htotal]
-    exact hN
-  · intro k hk
-    cases k with
-    | zero =>
-        simpa only [eval] using hnot
-    | succ k =>
-        have hk' : Nat.succ k < Nat.succ N := by
-          simpa [Nat.succ_eq_add_one, Nat.add_comm] using hk
-        have hkN : k < N := Nat.succ_lt_succ_iff.mp hk'
-        have htotal : eval pLF (Nat.succ k) call = eval pLF k next := by
-          have h := eval_trans pLF 1 k call next (eval pLF k next) hstep rfl
-          simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-        rw [htotal]
-        exact hguard k hkN
+    (hnext : FirstMatchesParseRaw r next) : FirstMatchesParseRaw r call :=
+  GuardedEvaluation.GuardedReach.prepend (p := pLF) (guard := fun state => ¬ ParserResultShape state)
+    hstep hnot hnext
 
 theorem first_active_zero {r : Option (LF.Term × List LF.Tok)} {call : AST}
-    (h : MatchesParseRaw r call) : FirstActiveMatchesParseRaw r call := by
-  refine ⟨0, ?_, ?_⟩
-  · simpa only [eval] using h
-  · intro k hk
-    exact False.elim (Nat.not_lt_zero k hk)
+    (h : MatchesParseRaw r call) : FirstActiveMatchesParseRaw r call :=
+  GuardedEvaluation.GuardedReach.zero h
 
 theorem first_active_one {r : Option (LF.Term × List LF.Tok)} {call v : AST}
     (hstep : eval pLF 1 call = v) (h : MatchesParseRaw r v)
-    (hactive : ParserActiveShape call) : FirstActiveMatchesParseRaw r call := by
-  refine ⟨1, ?_, ?_⟩
-  · rw [hstep]
-    exact h
-  · intro k hk
-    have hk0 : k = 0 := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hk)
-    subst k
-    simpa only [eval] using hactive
+    (hactive : ParserActiveShape call) : FirstActiveMatchesParseRaw r call :=
+  GuardedEvaluation.GuardedReach.one hstep h hactive
 
 theorem first_active_prepend {r : Option (LF.Term × List LF.Tok)} {call next : AST}
     (hstep : eval pLF 1 call = next) (hactive : ParserActiveShape call)
-    (hnext : FirstActiveMatchesParseRaw r next) : FirstActiveMatchesParseRaw r call := by
-  rcases hnext with ⟨N, hN, hguard⟩
-  refine ⟨1 + N, ?_, ?_⟩
-  · have htotal : eval pLF (1 + N) call = eval pLF N next :=
-      eval_trans pLF 1 N call next (eval pLF N next) hstep rfl
-    rw [htotal]
-    exact hN
-  · intro k hk
-    cases k with
-    | zero =>
-        simpa only [eval] using hactive
-    | succ k =>
-        have hk' : Nat.succ k < Nat.succ N := by
-          simpa [Nat.succ_eq_add_one, Nat.add_comm] using hk
-        have hkN : k < N := Nat.succ_lt_succ_iff.mp hk'
-        have htotal : eval pLF (Nat.succ k) call = eval pLF k next := by
-          have h := eval_trans pLF 1 k call next (eval pLF k next) hstep rfl
-          simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-        rw [htotal]
-        exact hguard k hkN
+    (hnext : FirstActiveMatchesParseRaw r next) : FirstActiveMatchesParseRaw r call :=
+  GuardedEvaluation.GuardedReach.prepend hstep hactive hnext
 
 theorem first_active_prepend_eval {r : Option (LF.Term × List LF.Tok)} {call next : AST}
     {M : Nat} (hstep : eval pLF M call = next)
     (hguard : ∀ k, k < M → ParserActiveShape (eval pLF k call))
-    (hnext : FirstActiveMatchesParseRaw r next) : FirstActiveMatchesParseRaw r call := by
-  rcases hnext with ⟨N, hN, hnextGuard⟩
-  refine ⟨M + N, ?_, ?_⟩
-  · have htotal : eval pLF (M + N) call = eval pLF N next :=
-      eval_trans pLF M N call next (eval pLF N next) hstep rfl
-    rw [htotal]
-    exact hN
-  · intro k hk
-    by_cases hkM : k < M
-    · exact hguard k hkM
-    · have hge : M ≤ k := Nat.le_of_not_gt hkM
-      let j := k - M
-      have hjN : j < N := by
-        omega
-      have hk_eq : k = M + j := by
-        omega
-      have hshift : eval pLF k call = eval pLF j next := by
-        have htotal : eval pLF (M + j) call = eval pLF j next :=
-          eval_trans pLF M j call next (eval pLF j next) hstep rfl
-        simpa [hk_eq] using htotal
-      rw [hshift]
-      exact hnextGuard j hjN
+    (hnext : FirstActiveMatchesParseRaw r next) : FirstActiveMatchesParseRaw r call :=
+  GuardedEvaluation.GuardedReach.prepend_eval hstep hguard hnext
 
 theorem not_result_tm (f ctx toks : AST) : ¬ ParserResultShape (tm f ctx toks) := by
   intro h
@@ -1082,70 +1011,26 @@ theorem matches_parse_shiftable_exact (t : LF.Term) (rest : List LF.Tok) :
   matches_parse_shiftable_some_of_payload (shiftable_encTerm t)
 
 theorem first_active_shiftable_zero {r : Option (LF.Term × List LF.Tok)} {call : AST}
-    (h : MatchesParseShiftable r call) : FirstActiveMatchesParseShiftable r call := by
-  refine ⟨0, ?_, ?_⟩
-  · simpa only [eval] using h
-  · intro k hk
-    exact False.elim (Nat.not_lt_zero k hk)
+    (h : MatchesParseShiftable r call) : FirstActiveMatchesParseShiftable r call :=
+  GuardedEvaluation.GuardedReach.zero h
 
 theorem first_active_shiftable_one {r : Option (LF.Term × List LF.Tok)} {call v : AST}
     (hstep : eval pLF 1 call = v) (h : MatchesParseShiftable r v)
-    (hactive : ParserActiveShape call) : FirstActiveMatchesParseShiftable r call := by
-  refine ⟨1, ?_, ?_⟩
-  · rw [hstep]
-    exact h
-  · intro k hk
-    have hk0 : k = 0 := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hk)
-    subst k
-    simpa only [eval] using hactive
+    (hactive : ParserActiveShape call) : FirstActiveMatchesParseShiftable r call :=
+  GuardedEvaluation.GuardedReach.one hstep h hactive
 
 theorem first_active_shiftable_prepend {r : Option (LF.Term × List LF.Tok)} {call next : AST}
     (hstep : eval pLF 1 call = next) (hactive : ParserActiveShape call)
     (hnext : FirstActiveMatchesParseShiftable r next) :
-    FirstActiveMatchesParseShiftable r call := by
-  rcases hnext with ⟨N, hN, hguard⟩
-  refine ⟨1 + N, ?_, ?_⟩
-  · have htotal : eval pLF (1 + N) call = eval pLF N next :=
-      eval_trans pLF 1 N call next (eval pLF N next) hstep rfl
-    rw [htotal]
-    exact hN
-  · intro k hk
-    cases k with
-    | zero => simpa only [eval] using hactive
-    | succ k =>
-        have hk' : Nat.succ k < Nat.succ N := by
-          simpa [Nat.succ_eq_add_one, Nat.add_comm] using hk
-        have hkN : k < N := Nat.succ_lt_succ_iff.mp hk'
-        have htotal : eval pLF (Nat.succ k) call = eval pLF k next := by
-          have h := eval_trans pLF 1 k call next (eval pLF k next) hstep rfl
-          simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-        rw [htotal]
-        exact hguard k hkN
+    FirstActiveMatchesParseShiftable r call :=
+  GuardedEvaluation.GuardedReach.prepend hstep hactive hnext
 
 theorem first_active_shiftable_prepend_eval {r : Option (LF.Term × List LF.Tok)}
     {call next : AST} {M : Nat} (hstep : eval pLF M call = next)
     (hguard : ∀ k, k < M → ParserActiveShape (eval pLF k call))
     (hnext : FirstActiveMatchesParseShiftable r next) :
-    FirstActiveMatchesParseShiftable r call := by
-  rcases hnext with ⟨N, hN, hNguard⟩
-  refine ⟨M + N, ?_, ?_⟩
-  · have htotal : eval pLF (M + N) call = eval pLF N next :=
-      eval_trans pLF M N call next (eval pLF N next) hstep rfl
-    rw [htotal]
-    exact hN
-  · intro k hk
-    by_cases hkM : k < M
-    · exact hguard k hkM
-    · have hge : M ≤ k := Nat.le_of_not_gt hkM
-      let j := k - M
-      have hjlt : j < N := by omega
-      have hk_eq : k = M + j := by omega
-      have hshift : eval pLF k call = eval pLF j next := by
-        have htotal : eval pLF (M + j) call = eval pLF j next :=
-          eval_trans pLF M j call next (eval pLF j next) hstep rfl
-        simpa [hk_eq] using htotal
-      rw [hshift]
-      exact hNguard j hjlt
+    FirstActiveMatchesParseShiftable r call :=
+  GuardedEvaluation.GuardedReach.prepend_eval hstep hguard hnext
 
 /-! ## Normal forms for encoded tokens, token streams, and parser result shapes -/
 
@@ -1311,18 +1196,8 @@ theorem first_active_bind_active {r q : Option (LF.Term × List LF.Tok)} {call :
       oneStep pLF (F s) = some (F s'))
     (hfirst : FirstActiveMatchesParseRaw r call)
     (hend : ∀ {v : AST}, MatchesParseRaw r v → FirstActiveMatchesParseRaw q (F v)) :
-    FirstActiveMatchesParseRaw q (F call) := by
-  rcases hfirst with ⟨Nchild, hchild, hguard⟩
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_active_with_guard F hwrap hcong Nchild rfl hguard
-  rcases hend hchild with ⟨Nend, hendRaw, hendGuard⟩
-  refine ⟨Mctx + Nend, ?_, ?_⟩
-  · have htotal : eval pLF (Mctx + Nend) (F call)
-        = eval pLF Nend (F (eval pLF Nchild call)) :=
-      eval_trans pLF Mctx Nend _ _ _ hMctx rfl
-    rw [htotal]
-    exact hendRaw
-  · exact GuardedEvaluation.eval_guard_append pLF hMctx hMguard hendGuard
+    FirstActiveMatchesParseRaw q (F call) :=
+  GuardedEvaluation.GuardedReach.bind F hwrap hcong hfirst hend
 
 theorem first_active_shiftable_bind_active {r q : Option (LF.Term × List LF.Tok)} {call : AST}
     (F : AST → AST)
@@ -1331,18 +1206,8 @@ theorem first_active_shiftable_bind_active {r q : Option (LF.Term × List LF.Tok
       oneStep pLF (F s) = some (F s'))
     (hfirst : FirstActiveMatchesParseShiftable r call)
     (hend : ∀ {v : AST}, MatchesParseShiftable r v → FirstActiveMatchesParseShiftable q (F v)) :
-    FirstActiveMatchesParseShiftable q (F call) := by
-  rcases hfirst with ⟨Nchild, hchild, hguard⟩
-  obtain ⟨Mctx, hMctx, hMguard⟩ :=
-    cong_eval_active_with_guard F hwrap hcong Nchild rfl hguard
-  rcases hend hchild with ⟨Nend, hendRaw, hendGuard⟩
-  refine ⟨Mctx + Nend, ?_, ?_⟩
-  · have htotal : eval pLF (Mctx + Nend) (F call)
-        = eval pLF Nend (F (eval pLF Nchild call)) :=
-      eval_trans pLF Mctx Nend _ _ _ hMctx rfl
-    rw [htotal]
-    exact hendRaw
-  · exact GuardedEvaluation.eval_guard_append pLF hMctx hMguard hendGuard
+    FirstActiveMatchesParseShiftable q (F call) :=
+  GuardedEvaluation.GuardedReach.bind F hwrap hcong hfirst hend
 
 theorem hcong_Ok : ∀ s s', oneStep pLF s = some s' →
     oneStep pLF (Ok s) = some (Ok s') := by

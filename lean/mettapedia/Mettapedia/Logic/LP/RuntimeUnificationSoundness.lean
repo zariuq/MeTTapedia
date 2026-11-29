@@ -2057,34 +2057,8 @@ theorem readListFuel_ok_pointwise {σ : LPSignature} {heap : Heap σ}
       readListFuel heap fuel addresses = .ok terms →
       addresses.length = terms.length ∧
       ∀ k (hk : k < addresses.length) (hk' : k < terms.length),
-        readTermFuel heap fuel addresses[k] = .ok terms[k] := by
-  intro addresses
-  induction addresses with
-  | nil =>
-      intro terms h
-      simp only [readListFuel] at h
-      cases h
-      exact ⟨rfl, fun k hk _ => absurd hk (Nat.not_lt_zero k)⟩
-  | cons head tailA ih =>
-      intro terms h
-      simp only [readListFuel, Bind.bind, Except.bind] at h
-      cases hHead : readTermFuel heap fuel head with
-      | error e => rw [hHead] at h; cases h
-      | ok headTerm =>
-          rw [hHead] at h
-          cases hTail : readListFuel heap fuel tailA with
-          | error e => rw [hTail] at h; cases h
-          | ok tailTerms =>
-              rw [hTail] at h
-              cases h
-              obtain ⟨hLen, hPoint⟩ := ih hTail
-              refine ⟨congrArg (· + 1) hLen, ?_⟩
-              intro k hk hk'
-              cases k with
-              | zero => simpa using hHead
-              | succ k =>
-                  have := hPoint k (by simpa using hk) (by simpa using hk')
-                  simpa using this
+        readTermFuel heap fuel addresses[k] = .ok terms[k] :=
+  readListFuel_ok_pointwise_naturality
 
 /-- Invert a successful atom readback: same symbol, pointwise arguments. -/
 theorem readAtom_ok_inv {σ : LPSignature} {heap : Heap σ}

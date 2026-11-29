@@ -1,0 +1,13 @@
+apply lam_Pi Lean_Nat (fun y0 => (Lean_Decidable (Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node y0))))
+  (fun y0 => (Lean_Decidable_isFalse_node (Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node y0)) 0)).
+let y0. assume Hy0: y0 :e Lean_Nat.
+claim Not: 0 :e Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node y0) -> False.
+{ assume H: 0 :e Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node y0).
+  apply SepE2 1 (fun x => exists w, w :e Lean_Int_NonNeg (Lean_Int_negSucc_node y0)) 0 H.
+  let w. assume Hw: w :e Lean_Int_NonNeg (Lean_Int_negSucc_node y0).
+  apply Lean_Int_NonNeg_ind (fun i t => i <> Lean_Int_negSucc_node y0)
+    (fun x0 Hx0 => Lean_Int_noconf0_1 x0 y0) (Lean_Int_negSucc_node y0) w Hw.
+  reflexivity. }
+exact Lean_Decidable_isFalse_typed (Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node y0)) 0
+  (Lean_refute_0 (Lean_Int_NonNeg_Prop (Lean_Int_negSucc_node y0))
+    (Lean_Int_NonNeg_Prop_prop (Lean_Int_negSucc_node y0)) Not).

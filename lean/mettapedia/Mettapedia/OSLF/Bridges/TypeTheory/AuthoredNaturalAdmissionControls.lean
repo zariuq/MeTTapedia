@@ -37,6 +37,11 @@ def declarations : List (String × Bool) := [
   ("changed successor reduct is refused",
     decide (¬ Matches .succ { succAdmission.row with right := .fvar "s" }
       succName natEliminateName)),
+  ("successor row with its predecessor at another sort is refused",
+    decide (¬ Matches .succ
+      { succAdmission.row with
+        typeContext := [("p", .base "Term"), ("z", .base "Term"), ("s", .base "Term"), ("n", .base "Term")] }
+      succName natEliminateName)),
   ("undeclared pattern variable is refused",
     (lowerPattern Branch.zero.environment (.fvar "undeclared")).isNone),
   ("binder is outside this concrete row interpretation",

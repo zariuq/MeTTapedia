@@ -1,3 +1,5 @@
+import Mettapedia.GSLT.LanguageDef.RewriteValidationNameTraversal
+import Mettapedia.GSLT.LanguageDef.StructuralCategory
 import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 import Mettapedia.GSLT.LanguageDef.CanonicalWire
 import Mettapedia.GSLT.LanguageDef.DerivationCheckMachineLanguageDef
@@ -570,11 +572,85 @@ theorem wire_isSome : (CanonicalWire.renderLanguage? language).isSome := by
 def wire : String :=
   (CanonicalWire.renderLanguage? language).getD ""
 
+private def wordLiftSymbols : LanguageDefSymbolMap :=
+  { LanguageDefSymbolMap.id with
+    sort := fun name => if name = "Instructions" then "Records" else name
+    constructor := fun label =>
+      if label = "dcm:run" then "dwm:run"
+      else if label = "dcm:halted" then "dwm:halted" else label }
+
+theorem liftPattern_eq_structuralMap (pattern : Pattern) :
+    liftPattern pattern = mapPattern wordLiftSymbols pattern := by
+  induction pattern using Pattern.inductionOn with
+  | hbvar index => simp only [liftPattern, mapPattern]
+  | hfvar name => simp only [liftPattern, mapPattern]
+  | happly label arguments each =>
+    have mapped : arguments.map liftPattern = arguments.map (mapPattern wordLiftSymbols) :=
+      List.map_congr_left each
+    by_cases run : label = "dcm:run"
+    · subst label
+      simp [liftPattern, mapPattern, wordLiftSymbols, mapped]
+    · by_cases halted : label = "dcm:halted"
+      · subst label
+        simp [liftPattern, mapPattern, wordLiftSymbols, mapped]
+      · simp [liftPattern, mapPattern, wordLiftSymbols, run, halted, mapped]
+  | hlambda binder body ih => simp only [liftPattern, mapPattern, ih]
+  | hmultiLambda arity binders body ih => simp only [liftPattern, mapPattern, ih]
+  | hsubst body replacement bodyIH replacementIH =>
+    simp only [liftPattern, mapPattern, bodyIH, replacementIH]
+  | hcollection kind elements rest each =>
+    simp only [liftPattern, mapPattern, mapPatternList_eq_map]
+    rw [List.map_congr_left each]
+
+
+theorem liftTypeExpr_eq_structuralMap (type : TypeExpr) :
+    liftTypeExpr type = mapTypeExpr wordLiftSymbols type := by
+  induction type with
+  | base name =>
+    by_cases instructions : name = "Instructions"
+    · subst name
+      simp [liftTypeExpr, mapTypeExpr, wordLiftSymbols]
+    · simp [liftTypeExpr, mapTypeExpr, wordLiftSymbols, instructions]
+  | arrow domain codomain domainIH codomainIH =>
+    simp only [liftTypeExpr, mapTypeExpr, domainIH, codomainIH]
+  | multiBinder body ih => simp only [liftTypeExpr, mapTypeExpr, ih]
+  | collection kind element ih => simp only [liftTypeExpr, mapTypeExpr, ih]
+
+theorem liftPremise_eq_structuralMap (premise : Premise) :
+    liftPremise premise = mapPremise wordLiftSymbols premise := by
+  have patterns : liftPattern = mapPattern wordLiftSymbols := funext liftPattern_eq_structuralMap
+  have sorts : liftTypeExpr = mapTypeExpr wordLiftSymbols := funext liftTypeExpr_eq_structuralMap
+  induction premise <;>
+    simp_all [liftPremise, mapPremise, wordLiftSymbols, LanguageDefSymbolMap.id]
+
+
+private theorem structural_lift_unfold (rewrite : RewriteRule) (unannotated : rewrite.bindings = none) :
+    RewriteValidationCertificate.checkByNameTraversal language (liftRewrite rewrite unannotated) =
+      RewriteValidationCertificate.checkByNameTraversal language
+        { name := "dwm:lift:" ++ rewrite.name
+          typeContext :=
+            (if (sourceInstruction? rewrite.left).isSome then [("record", .base "Words")] else []) ++
+              (if rewrite.name = "dcm:finish-trailing" then [("nextRecord", .base "Words")] else []) ++
+              mapTypeContext wordLiftSymbols rewrite.typeContext
+          premises :=
+            (match sourceInstruction? rewrite.left with
+             | none => []
+             | some instruction => [query "DWMDecodeRecord" [v "record", decoded instruction]]) ++
+              rewrite.premises.map (mapPremise wordLiftSymbols)
+          left := liftLeft rewrite.left
+          right := mapPattern wordLiftSymbols rewrite.right } := by
+  have types : liftTypeExpr = mapTypeExpr wordLiftSymbols := funext liftTypeExpr_eq_structuralMap
+  have premises : liftPremise = mapPremise wordLiftSymbols := funext liftPremise_eq_structuralMap
+  simp only [liftRewrite, liftContext, mapTypeContext, types, premises, liftPattern_eq_structuralMap]
+
 set_option maxHeartbeats 30000000 in
 set_option maxRecDepth 100000 in
 private theorem rewrites_validate :
     ∀ rewrite ∈ language.rewrites,
       LanguageDef.validateRewrite language rewrite = [] := by
+  apply Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate.validateRewrite_eq_nil_of_all (by decide)
+  rw [Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate.check_all_eq_checkByNameTraversal]
+  apply List.all_eq_true.mpr
   intro rewrite membership
   change rewrite ∈ transitions at membership
   simp only [transitions, liftedTransitions_eq_admitted_map,
@@ -584,120 +660,17 @@ private theorem rewrites_validate :
   rcases membership with
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
   all_goals
-    simp (config := { maxSteps := 4000000 })
-      [LanguageDef.validateRewrite, LanguageDef.validateTypeExpr_eq_nil_iff,
-      language, terms, retainedSourceTerm,
-      retainedSourceType, malformedRecordTransition, liftRewrite,
-      sourceInstruction?, liftContext, liftTypeExpr, liftPremise, liftPattern,
-      liftLeft, a, v, query, run, halted, recordsNil, recordsCons, decoded,
-      decodeRejected,
-      DerivationCheckMachineLanguageDef.ctor,
-      DerivationCheckMachineLanguageDef.typed,
-      DerivationCheckMachineLanguageDef.v,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationCheckMachineLanguageDef.query,
-      DerivationCheckMachineLanguageDef.run,
-      DerivationCheckMachineLanguageDef.halted,
-      DerivationCheckMachineLanguageDef.instructionsNil,
-      DerivationCheckMachineLanguageDef.instructionsCons,
-      DerivationCheckMachineLanguageDef.nodesCons,
-      DerivationCheckMachineLanguageDef.node,
-      DerivationCheckMachineLanguageDef.rootNone,
-      DerivationCheckMachineLanguageDef.rootSome,
-      DerivationCheckMachineLanguageDef.decisionFault,
-      DerivationCheckMachineLanguageDef.decisionState,
-      DerivationCheckMachineLanguageDef.outcomeFault,
-      DerivationCheckMachineLanguageDef.commonContext,
-      DerivationCheckMachineLanguageDef.missingFinishTransition,
-      DerivationCheckMachineLanguageDef.inputIndexFaultTransition,
-      DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition,
-      DerivationCheckMachineLanguageDef.inputDecisionFaultTransition,
-      DerivationCheckMachineLanguageDef.inputAcceptTransition,
-      DerivationCheckMachineLanguageDef.inferIndexFaultTransition,
-      DerivationCheckMachineLanguageDef.inferRelevanceFaultTransition,
-      DerivationCheckMachineLanguageDef.inferParentFaultTransition,
-      DerivationCheckMachineLanguageDef.inferRuleFaultTransition,
-      DerivationCheckMachineLanguageDef.inferAcceptTransition,
-      DerivationCheckMachineLanguageDef.dropFaultTransition,
-      DerivationCheckMachineLanguageDef.dropAcceptTransition,
-      DerivationCheckMachineLanguageDef.duplicateRootTransition,
-      DerivationCheckMachineLanguageDef.rootFaultTransition,
-      DerivationCheckMachineLanguageDef.rootAcceptTransition,
-      DerivationCheckMachineLanguageDef.finishTrailingTransition,
-      DerivationCheckMachineLanguageDef.finishMissingRootTransition,
-      DerivationCheckMachineLanguageDef.finishRelevanceFaultTransition,
-      DerivationCheckMachineLanguageDef.finishRootFaultTransition,
-      DerivationCheckMachineLanguageDef.finishVerifiedTransition,
-      DerivationCheckMachineLanguageDef.language,
-      DerivationCheckMachineLanguageDef.terms,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premisePatterns,
-      LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames, LanguageDef.premiseStepTypeExprs,
-      LanguageDef.premiseLocallyScoped,
-      LanguageDef.premiseForAllParams, Pattern.constructorRefs,
-      Pattern.constructorRefsList, Pattern.freeFvarNames,
-      Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.typeNames, TypeDecl.plain, List.filter_cons,
-      TypeExpr.baseNames]
+    rw [structural_lift_unfold]
+    have patterns : liftPattern = mapPattern wordLiftSymbols := funext liftPattern_eq_structuralMap
+    simp only [liftLeft, patterns]
+    decide +kernel
 
-set_option maxHeartbeats 30000000 in
 set_option maxRecDepth 100000 in
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
-  all_goals first
-  | exact rewrites_validate
-  | (simp (config := { maxSteps := 4000000 })
-      [language, terms, retainedSourceTerm, retainedSourceType,
-      DerivationCheckMachineLanguageDef.language,
-      DerivationCheckMachineLanguageDef.terms,
-      DerivationCheckMachineLanguageDef.ctor,
-      DerivationCheckMachineLanguageDef.transitions,
-      DerivationCheckMachineLanguageDef.typed,
-      DerivationCheckMachineLanguageDef.v,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationCheckMachineLanguageDef.query,
-      DerivationCheckMachineLanguageDef.run,
-      DerivationCheckMachineLanguageDef.halted,
-      DerivationCheckMachineLanguageDef.instructionsNil,
-      DerivationCheckMachineLanguageDef.instructionsCons,
-      DerivationCheckMachineLanguageDef.nodesCons,
-      DerivationCheckMachineLanguageDef.node,
-      DerivationCheckMachineLanguageDef.rootNone,
-      DerivationCheckMachineLanguageDef.rootSome,
-      DerivationCheckMachineLanguageDef.decisionFault,
-      DerivationCheckMachineLanguageDef.decisionState,
-      DerivationCheckMachineLanguageDef.outcomeFault,
-      DerivationCheckMachineLanguageDef.commonContext,
-      DerivationCheckMachineLanguageDef.missingFinishTransition,
-      DerivationCheckMachineLanguageDef.inputIndexFaultTransition,
-      DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition,
-      DerivationCheckMachineLanguageDef.inputDecisionFaultTransition,
-      DerivationCheckMachineLanguageDef.inputAcceptTransition,
-      DerivationCheckMachineLanguageDef.inferIndexFaultTransition,
-      DerivationCheckMachineLanguageDef.inferRelevanceFaultTransition,
-      DerivationCheckMachineLanguageDef.inferParentFaultTransition,
-      DerivationCheckMachineLanguageDef.inferRuleFaultTransition,
-      DerivationCheckMachineLanguageDef.inferAcceptTransition,
-      DerivationCheckMachineLanguageDef.dropFaultTransition,
-      DerivationCheckMachineLanguageDef.dropAcceptTransition,
-      DerivationCheckMachineLanguageDef.duplicateRootTransition,
-      DerivationCheckMachineLanguageDef.rootFaultTransition,
-      DerivationCheckMachineLanguageDef.rootAcceptTransition,
-      DerivationCheckMachineLanguageDef.finishTrailingTransition,
-      DerivationCheckMachineLanguageDef.finishMissingRootTransition,
-      DerivationCheckMachineLanguageDef.finishRelevanceFaultTransition,
-      DerivationCheckMachineLanguageDef.finishRootFaultTransition,
-      DerivationCheckMachineLanguageDef.finishVerifiedTransition,
-      transitions, liftedTransitions_eq_admitted_map, liftRewrite, sourceInstruction?,
-      liftContext, liftTypeExpr, liftPremise, liftPattern, liftLeft,
-      malformedRecordTransition, a, v, query, run, halted, recordsNil,
-      recordsCons, decoded, decodeRejected,
-      LanguageDef.concreteSyntaxRowsValid,
-      LanguageDef.concreteSyntaxItemAllowed, LanguageDef.typeNames,
-      TermParam.typeExpr, TypeExpr.baseNames, TypeDecl.plain, List.filter_cons])
+  apply (Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate.validate_eq_nil_iff_signature_and_rewrites language).mpr
+  exact ⟨by decide +kernel, by decide +kernel, rewrites_validate⟩
 
 def validated : ValidatedLanguageDef where
   language := language

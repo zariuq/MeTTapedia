@@ -444,7 +444,7 @@ theorem unwrap_simulates {redex : Pattern} {witness : Witness} {contractum : Pat
     ∃ witness' contractum', StepValid relEnv wrapped (unwrapCanon redex) witness' contractum' ∧
       (∀ label : StepLabel, label.admits witness = label.admits witness') ∧ unwrapCanon contractum' = unwrapCanon contractum := by
   cases valid with
-  | @rule _ index rule initial final witnesses found matched premises =>
+  | @rule _ _ index rule initial final witnesses found matched premises reduced =>
     obtain ⟨rfl, rfl⟩ : index = 0 ∧ rule = firstRule := by
       cases index with
       | zero =>
@@ -452,6 +452,7 @@ theorem unwrap_simulates {redex : Pattern} {witness : Witness} {contractum : Pat
         exact ⟨rfl, found.symm⟩
       | succ _ => simp [wrapped] at found
     cases premises
+    cases reduced
     rw [matchPatternForRule, matchPatternForRule_eq_syntactic_of_no_presentations rfl] at matched
     obtain ⟨first, second, rfl, foundFirst⟩ := matchRel_pair (matchPattern_sound matched)
     have pairObject : IsObject (pair first second) := state.2
@@ -466,7 +467,7 @@ theorem unwrap_simulates {redex : Pattern} {witness : Witness} {contractum : Pat
         (by
           rw [matchPatternForRule, matchPatternForRule_eq_syntactic_of_no_presentations rfl]
           exact matchRel_complete (.apply (.cons .fvar (.cons .fvar .nil rfl) (by simp [mergeBindings])) rfl))
-        (PremisesValid.nil _)
+        (PremisesValid.nil _) rfl
       rwa [show firstRule.right = .fvar "x" from rfl,
         scoped_x (sites := captureSites firstRule) (value := unwrap first) (by simp) (by decide)] at valid'
     · cases label <;> rfl
@@ -491,7 +492,7 @@ def start : Pattern := wrap (pair (wrap ok) err)
 theorem stuck_as_written {witness : Witness} {target : Pattern} : ¬ StepValid relEnv wrapped start witness target := by
   intro valid
   cases valid with
-  | @rule _ index rule _ _ _ found matched _ =>
+  | @rule _ _ index rule _ _ _ found matched _ _ =>
     have isFirst : rule = firstRule := by
       cases index with
       | zero =>

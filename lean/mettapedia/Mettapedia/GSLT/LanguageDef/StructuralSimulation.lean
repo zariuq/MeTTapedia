@@ -114,7 +114,7 @@ theorem langReduces_map_of_structuralMorphism
     (engineBasePremises_empty_maps_results morphism.symbols
       constructorInjective relationFixesEq)
     (fun bindings premise result member =>
-      engineBasePremises_language_agnostic RelationEnv.empty
+      engineBasePremises_language_independent RelationEnv.empty
           (mapLanguageDef morphism.symbols source.language) target.language
           bindings premise ▸ member)
     step

@@ -7,6 +7,22 @@ The strict MM2 directive parser preserves the executable-schema discipline of
 the rule-scoped scheduler.  This is the syntax-to-execution seam: a parsed
 sink cannot introduce an executable shell whose authored syntax was not
 already structurally authorized.
+
+Both the syntactic Boolean schema check (`executableSchemaTemplateSafe`) and
+the semantic lineage authorization predicate (`ExecutableSchemaAtomAuthorized`)
+are hereditary on expression subterms, so their preservation across strict
+sink, sink-list, and template parsing follows from one syntax-directed
+hereditary inversion principle.
+
+## References
+
+- G. D. Plotkin, *A Structural Approach to Operational Semantics*,
+  Journal of Logic and Algebraic Programming 60–61 (2004), 17–139
+  (syntax-directed rule inversion).
+- B. C. Pierce, *Types and Programming Languages*, MIT Press (2002),
+  Ch. 8–9 (preservation of safety invariants across elaboration and reduction).
+- L. G. Meredith and M. Radestock, *A Reflective Higher-Order Calculus*,
+  ENTCS 141(5) (2005), 49–67 (reflective executable process shells).
 -/
 
 set_option autoImplicit false
@@ -17,74 +33,6 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.ProcessCalculi.MORK
 open Mettapedia.Languages.ProcessCalculi.MORK.WQComputable
 
-/-- A strict parsed sink preserves the structural executable-schema check on
-its authored syntax. -/
-theorem parseSupportedSink_schemaSafe
-    (schemas : List RawExecFact) {source : Atom} {sink : Sink}
-    (parsed : parseSupportedSink source = some sink)
-    (safe : executableSchemaTemplateSafe schemas source = true) :
-    executableSchemaSafeSink schemas sink = true := by
-  unfold parseSupportedSink at parsed
-  split at parsed
-  · injection parsed with equal
-    subst sink
-    simpa [executableSchemaSafeSink, executableSchemaTemplateSafe,
-      executableSchemaTemplatesSafe] using safe
-  · injection parsed with equal
-    subst sink
-    simp [executableSchemaSafeSink]
-  · have atomEqual := parseExtremaSink_atom_eq_body true _ _ sink parsed
-    cases sink with
-    | add atom =>
-        simp only [Sink.atom] at atomEqual
-        change executableSchemaTemplateSafe schemas atom = true
-        rw [atomEqual]
-        simp [executableSchemaTemplateSafe, executableSchemaTemplatesSafe,
-          Bool.and_eq_true] at safe
-        exact safe.2
-    | remove atom =>
-        simp [executableSchemaSafeSink]
-    | head count atom =>
-        simp only [Sink.atom] at atomEqual
-        change executableSchemaTemplateSafe schemas atom = true
-        rw [atomEqual]
-        simp [executableSchemaTemplateSafe, executableSchemaTemplatesSafe,
-          Bool.and_eq_true] at safe
-        exact safe.2
-    | tail count atom =>
-        simp only [Sink.atom] at atomEqual
-        change executableSchemaTemplateSafe schemas atom = true
-        rw [atomEqual]
-        simp [executableSchemaTemplateSafe, executableSchemaTemplatesSafe,
-          Bool.and_eq_true] at safe
-        exact safe.2
-  · have atomEqual := parseExtremaSink_atom_eq_body false _ _ sink parsed
-    cases sink with
-    | add atom =>
-        simp only [Sink.atom] at atomEqual
-        change executableSchemaTemplateSafe schemas atom = true
-        rw [atomEqual]
-        simp [executableSchemaTemplateSafe, executableSchemaTemplatesSafe,
-          Bool.and_eq_true] at safe
-        exact safe.2
-    | remove atom =>
-        simp [executableSchemaSafeSink]
-    | head count atom =>
-        simp only [Sink.atom] at atomEqual
-        change executableSchemaTemplateSafe schemas atom = true
-        rw [atomEqual]
-        simp [executableSchemaTemplateSafe, executableSchemaTemplatesSafe,
-          Bool.and_eq_true] at safe
-        exact safe.2
-    | tail count atom =>
-        simp only [Sink.atom] at atomEqual
-        change executableSchemaTemplateSafe schemas atom = true
-        rw [atomEqual]
-        simp [executableSchemaTemplateSafe, executableSchemaTemplatesSafe,
-          Bool.and_eq_true] at safe
-        exact safe.2
-  · contradiction
-
 /-- A structurally safe syntax list certifies each of its members. -/
 theorem executableSchemaTemplatesSafe_mem
     (schemas : List RawExecFact) {atoms : List Atom} {atom : Atom}
@@ -93,15 +41,147 @@ theorem executableSchemaTemplatesSafe_mem
     executableSchemaTemplateSafe schemas atom = true := by
   induction atoms with
   | nil => simp at member
-  | cons head tail induction =>
+  | cons head tail ih =>
       have parts : executableSchemaTemplateSafe schemas head = true ∧
           executableSchemaTemplatesSafe schemas tail = true := by
         simpa [executableSchemaTemplatesSafe, Bool.and_eq_true] using safe
-      simp only [List.mem_cons] at member
-      rcases member with equal | member
-      · subst atom
-        exact parts.1
-      · exact induction parts.2 member
+      rcases List.mem_cons.mp member with rfl | member
+      · exact parts.1
+      · exact ih parts.2 member
+
+/-! ### Hereditary Subterm Preservation Across Strict Parsing -/
+
+private abbrev SinkBodyProp (P : Atom → Prop) : Sink → Prop
+  | .add atom | .head _ atom | .tail _ atom => P atom
+  | .remove _ => True
+
+private theorem executableSchemaTemplateSafe_child
+    (schemas : List RawExecFact) {children : List Atom} {atom : Atom}
+    (safe : executableSchemaTemplateSafe schemas (.expression children) = true)
+    (member : atom ∈ children) :
+    executableSchemaTemplateSafe schemas atom = true := by
+  apply executableSchemaTemplatesSafe_mem schemas _ member
+  unfold executableSchemaTemplateSafe at safe
+  cases children with
+  | nil => simp at member
+  | cons head tail =>
+      cases head with
+      | var _ => simp at safe
+      | grounded _ | expression _ => exact safe
+      | symbol name =>
+          dsimp only at safe
+          split at safe
+          · cases h : extractRawExecFact (.expression (.symbol name :: tail)) with
+            | none => simpa [h] using safe
+            | some raw =>
+                simp only [h, Bool.and_eq_true] at safe
+                exact safe.2
+          · exact safe
+
+private theorem parseExtremaSink_body_prop {P : Atom → Prop}
+    (isHead : Bool) (count body : Atom) {sink : Sink}
+    (parsed : parseExtremaSink isHead count body = some sink)
+    (hBody : P body) :
+    SinkBodyProp P sink := by
+  have hEq := parseExtremaSink_atom_eq_body isHead count body sink parsed
+  cases sink with
+  | remove _ => trivial
+  | add _ | head _ _ | tail _ _ =>
+      simp only [Sink.atom] at hEq
+      rwa [hEq]
+
+private theorem parseSupportedSink_hereditary {P : Atom → Prop}
+    (hChild : ∀ {children a}, P (.expression children) → a ∈ children → P a)
+    {source : Atom} {sink : Sink}
+    (parsed : parseSupportedSink source = some sink)
+    (hSource : P source) :
+    SinkBodyProp P sink := by
+  unfold parseSupportedSink at parsed
+  split at parsed
+  · injection parsed with h; subst sink
+    exact hChild hSource (by simp)
+  · injection parsed with h; subst sink
+    trivial
+  · exact parseExtremaSink_body_prop true _ _ parsed (hChild hSource (by simp))
+  · exact parseExtremaSink_body_prop false _ _ parsed (hChild hSource (by simp))
+  · contradiction
+
+private theorem parseSupportedSinkList_hereditary {P : Atom → Prop}
+    (hChild : ∀ {children a}, P (.expression children) → a ∈ children → P a) :
+    ∀ {sources : List Atom} {sinks : List Sink},
+      parseSupportedSinkList sources = some sinks →
+      (∀ a ∈ sources, P a) →
+      ∀ sink ∈ sinks, SinkBodyProp P sink
+  | [], sinks, parsed, _, sink, member => by
+      simp [parseSupportedSinkList] at parsed
+      subst sinks
+      simp at member
+  | source :: sources, sinks, parsed, hAll, sink, member => by
+      rcases Option.bind_eq_some_iff.mp parsed with ⟨first, hFirst, hRestBind⟩
+      rcases Option.bind_eq_some_iff.mp hRestBind with ⟨rest, hRest, hPure⟩
+      injection hPure with hEq
+      subst sinks
+      rcases List.mem_cons.mp member with rfl | member
+      · exact parseSupportedSink_hereditary hChild hFirst (hAll source (by simp))
+      · exact parseSupportedSinkList_hereditary hChild hRest
+          (fun a ha => hAll a (List.mem_cons_of_mem _ ha)) sink member
+
+private theorem parseSupportedTemplate_hereditary {P : Atom → Prop}
+    (hChild : ∀ {children a}, P (.expression children) → a ∈ children → P a)
+    {source : Atom} {template : Template}
+    (parsed : parseSupportedTemplate source = some template)
+    (hSource : P source) :
+    ∀ sink ∈ template.sinks, SinkBodyProp P sink := by
+  unfold parseSupportedTemplate at parsed
+  split at parsed
+  · injection parsed with h; subst template
+    intro sink member
+    rcases List.mem_map.mp member with ⟨atom, atomMember, rfl⟩
+    exact hChild hSource (List.mem_cons_of_mem _ atomMember)
+  · rcases Option.bind_eq_some_iff.mp parsed with ⟨sinks, hSinks, hPure⟩
+    injection hPure with hEq
+    subst template
+    exact parseSupportedSinkList_hereditary hChild hSinks
+      (fun a ha => hChild hSource (List.mem_cons_of_mem _ ha))
+  · contradiction
+
+private theorem sink_schemaSafe_of_bodyProp
+    (schemas : List RawExecFact) {sink : Sink}
+    (h : SinkBodyProp (fun a => executableSchemaTemplateSafe schemas a = true) sink) :
+    executableSchemaSafeSink schemas sink = true := by
+  cases sink with
+  | remove _ => rfl
+  | add _ | head _ _ | tail _ _ => exact h
+
+private theorem decodeSupportedSourceExec_inv
+    {raw : RawExecFact} {directive : SourceExecFact}
+    (decoded : decodeSupportedSourceExec raw = some directive) :
+    ∃ tmpl, parseSupportedTemplate raw.templateExpr = some tmpl ∧
+      directive.rule.tmpl = tmpl ∧ directive.atom = raw.atom := by
+  rcases Option.bind_eq_some_iff.mp decoded with ⟨_, _, hRest⟩
+  rcases Option.bind_eq_some_iff.mp hRest with ⟨tmpl, hTmpl, hPure⟩
+  injection hPure with hEq
+  subst directive
+  exact ⟨tmpl, hTmpl, rfl, rfl⟩
+
+private theorem extractSupportedSourceExecFact_inv
+    {atom : Atom} {directive : SourceExecFact}
+    (decoded : extractSupportedSourceExecFact atom = some directive) :
+    ∃ raw, extractRawExecFact atom = some raw ∧
+      decodeSupportedSourceExec raw = some directive :=
+  Option.bind_eq_some_iff.mp decoded
+
+/-! ### Syntactic Schema-Safety Preservation -/
+
+/-- A strict parsed sink preserves the structural executable-schema check on
+its authored syntax. -/
+theorem parseSupportedSink_schemaSafe
+    (schemas : List RawExecFact) {source : Atom} {sink : Sink}
+    (parsed : parseSupportedSink source = some sink)
+    (safe : executableSchemaTemplateSafe schemas source = true) :
+    executableSchemaSafeSink schemas sink = true :=
+  sink_schemaSafe_of_bodyProp schemas <|
+    parseSupportedSink_hereditary (executableSchemaTemplateSafe_child schemas) parsed safe
 
 /-- The strict list parser preserves schema safety for every decoded sink. -/
 theorem parseSupportedSinkList_schemaSafe
@@ -109,30 +189,12 @@ theorem parseSupportedSinkList_schemaSafe
     ∀ {sources : List Atom} {sinks : List Sink},
       parseSupportedSinkList sources = some sinks →
       executableSchemaTemplatesSafe schemas sources = true →
-      sinks.all (executableSchemaSafeSink schemas) = true
-  | [], sinks, parsed, _ => by
-      simp [parseSupportedSinkList] at parsed
-      subst sinks
-      rfl
-  | source :: sources, sinks, parsed, safe => by
-      unfold parseSupportedSinkList at parsed
-      cases sourceParsed : parseSupportedSink source with
-      | none => simp [sourceParsed] at parsed
-      | some first =>
-          cases restParsed : parseSupportedSinkList sources with
-          | none => simp [sourceParsed, restParsed] at parsed
-          | some rest =>
-              simp [sourceParsed, restParsed] at parsed
-              subst sinks
-              have parts : executableSchemaTemplateSafe schemas source = true ∧
-                  executableSchemaTemplatesSafe schemas sources = true := by
-                simpa [executableSchemaTemplatesSafe, Bool.and_eq_true]
-                  using safe
-              have firstSafe : executableSchemaSafeSink schemas first = true :=
-                parseSupportedSink_schemaSafe schemas sourceParsed parts.1
-              have restSafe : rest.all (executableSchemaSafeSink schemas) = true :=
-                parseSupportedSinkList_schemaSafe schemas restParsed parts.2
-              simpa [Bool.and_eq_true] using And.intro firstSafe restSafe
+      sinks.all (executableSchemaSafeSink schemas) = true :=
+  fun parsed safe =>
+    List.all_eq_true.mpr fun _ hMem =>
+      sink_schemaSafe_of_bodyProp schemas <|
+        parseSupportedSinkList_hereditary (executableSchemaTemplateSafe_child schemas)
+          parsed (fun _ ha => executableSchemaTemplatesSafe_mem schemas safe ha) _ hMem
 
 /-- Strict template parsing preserves the schema safety of every sink that the
 rule-scoped engine can materialize. -/
@@ -140,56 +202,11 @@ theorem parseSupportedTemplate_schemaSafe
     (schemas : List RawExecFact) {source : Atom} {template : Template}
     (parsed : parseSupportedTemplate source = some template)
     (safe : executableSchemaTemplateSafe schemas source = true) :
-    ExecutableSchemaSafeTemplate schemas template := by
-  cases source with
-  | var name => simp [parseSupportedTemplate] at parsed
-  | symbol name => simp [parseSupportedTemplate] at parsed
-  | grounded value => simp [parseSupportedTemplate] at parsed
-  | expression children =>
-      cases children with
-      | nil => simp [parseSupportedTemplate] at parsed
-      | cons head tail =>
-          cases head with
-          | var name => simp [parseSupportedTemplate] at parsed
-          | grounded value => simp [parseSupportedTemplate] at parsed
-          | expression inner => simp [parseSupportedTemplate] at parsed
-          | symbol name =>
-              by_cases comma : name = ","
-              · subst name
-                change some (mkTemplate (tail.map Sink.add)) = some template
-                  at parsed
-                injection parsed with equal
-                subst template
-                have tailSafe :
-                    executableSchemaTemplatesSafe schemas tail = true := by
-                  simpa [executableSchemaTemplateSafe,
-                    executableSchemaTemplatesSafe, Bool.and_eq_true] using safe
-                change (tail.map Sink.add).all
-                  (executableSchemaSafeSink schemas) = true
-                apply List.all_eq_true.mpr
-                intro sink member
-                simp only [List.mem_map] at member
-                rcases member with ⟨atom, atomMember, equal⟩
-                subst sink
-                simpa [executableSchemaSafeSink] using
-                  executableSchemaTemplatesSafe_mem schemas tailSafe atomMember
-              · by_cases output : name = "O"
-                · subst name
-                  unfold parseSupportedTemplate at parsed
-                  cases sinksParsed : parseSupportedSinkList tail with
-                  | none => simp [sinksParsed] at parsed
-                  | some sinks =>
-                      simp [sinksParsed] at parsed
-                      subst template
-                      have tailSafe :
-                          executableSchemaTemplatesSafe schemas tail = true := by
-                        simpa [executableSchemaTemplateSafe,
-                          executableSchemaTemplatesSafe, Bool.and_eq_true]
-                          using safe
-                      simpa [ExecutableSchemaSafeTemplate, mkTemplate] using
-                        parseSupportedSinkList_schemaSafe schemas sinksParsed
-                          tailSafe
-                · simp [parseSupportedTemplate, comma, output] at parsed
+    ExecutableSchemaSafeTemplate schemas template :=
+  List.all_eq_true.mpr fun _ hMem =>
+    sink_schemaSafe_of_bodyProp schemas <|
+      parseSupportedTemplate_hereditary (executableSchemaTemplateSafe_child schemas)
+        parsed safe _ hMem
 
 /-- Decoding a supported directive carries syntax-proved schema safety into the
 structured rule consumed by rule-scoped execution. -/
@@ -199,17 +216,11 @@ theorem decodeSupportedSourceExec_schemaSafe
     (decoded : decodeSupportedSourceExec raw = some directive)
     (safe : executableSchemaTemplateSafe schemas raw.templateExpr = true) :
     ExecutableSchemaSafeTemplate schemas directive.rule.tmpl := by
-  unfold decodeSupportedSourceExec at decoded
-  cases inputParsed : parseSupportedInput raw.inputExpr with
-  | none => simp [inputParsed] at decoded
-  | some input =>
-      simp only [inputParsed] at decoded
-      cases templateParsed : parseSupportedTemplate raw.templateExpr with
-      | none => simp [templateParsed] at decoded
-      | some template =>
-          simp [templateParsed] at decoded
-          subst directive
-          exact parseSupportedTemplate_schemaSafe schemas templateParsed safe
+  rcases decodeSupportedSourceExec_inv decoded with ⟨_, hTmpl, hEq, _⟩
+  rw [hEq]
+  exact parseSupportedTemplate_schemaSafe schemas hTmpl safe
+
+/-! ### Semantic Lineage-Authorization Preservation -/
 
 /-- Strict sink parsing preserves semantic schema lineage for each
 support-producing body. -/
@@ -221,113 +232,10 @@ theorem parseSupportedSink_lineageAuthorized
     | .add atom | .head _ atom | .tail _ atom =>
         ExecutableSchemaAtomAuthorized schemas atom
     | .remove _ => True := by
-  cases source with
-  | var name => simp [parseSupportedSink] at parsed
-  | symbol name => simp [parseSupportedSink] at parsed
-  | grounded value => simp [parseSupportedSink] at parsed
-  | expression children =>
-      cases children with
-      | nil => simp [parseSupportedSink] at parsed
-      | cons head tail =>
-          cases head with
-          | var name => simp [parseSupportedSink] at parsed
-          | grounded value => simp [parseSupportedSink] at parsed
-          | expression inner => simp [parseSupportedSink] at parsed
-          | symbol name =>
-              cases tail with
-              | nil => simp [parseSupportedSink] at parsed
-              | cons first tail =>
-                  cases tail with
-                  | nil =>
-                      by_cases plus : name = "+"
-                      · subst name
-                        change some (.add first) = some sink at parsed
-                        injection parsed with equal
-                        subst sink
-                        exact executableSchemaAtomAuthorized_hereditary schemas
-                          [.symbol "+", first] authorized first (by simp)
-                      · by_cases minus : name = "-"
-                        · subst name
-                          change some (.remove first) = some sink at parsed
-                          injection parsed with equal
-                          subst sink
-                          trivial
-                        · simp [parseSupportedSink, plus, minus] at parsed
-                  | cons second tail =>
-                      cases tail with
-                      | nil =>
-                          by_cases headName : name = "head"
-                          · subst name
-                            change parseExtremaSink true first second = some sink
-                              at parsed
-                            have secondAuthorized :=
-                              executableSchemaAtomAuthorized_hereditary schemas
-                                [.symbol "head", first, second] authorized second
-                                (by simp)
-                            cases sink with
-                            | add atom =>
-                                change ExecutableSchemaAtomAuthorized schemas atom
-                                have atomEqual :=
-                                  parseExtremaSink_atom_eq_body true first second
-                                    (.add atom) parsed
-                                simp only [Sink.atom] at atomEqual
-                                rw [atomEqual]
-                                exact secondAuthorized
-                            | remove atom => trivial
-                            | head count atom =>
-                                change ExecutableSchemaAtomAuthorized schemas atom
-                                have atomEqual :=
-                                  parseExtremaSink_atom_eq_body true first second
-                                    (.head count atom) parsed
-                                simp only [Sink.atom] at atomEqual
-                                rw [atomEqual]
-                                exact secondAuthorized
-                            | tail count atom =>
-                                change ExecutableSchemaAtomAuthorized schemas atom
-                                have atomEqual :=
-                                  parseExtremaSink_atom_eq_body true first second
-                                    (.tail count atom) parsed
-                                simp only [Sink.atom] at atomEqual
-                                rw [atomEqual]
-                                exact secondAuthorized
-                          · by_cases tailName : name = "tail"
-                            · subst name
-                              change parseExtremaSink false first second = some sink
-                                at parsed
-                              have secondAuthorized :=
-                                executableSchemaAtomAuthorized_hereditary schemas
-                                  [.symbol "tail", first, second] authorized second
-                                  (by simp)
-                              cases sink with
-                              | add atom =>
-                                  change ExecutableSchemaAtomAuthorized schemas atom
-                                  have atomEqual :=
-                                    parseExtremaSink_atom_eq_body false first second
-                                      (.add atom) parsed
-                                  simp only [Sink.atom] at atomEqual
-                                  rw [atomEqual]
-                                  exact secondAuthorized
-                              | remove atom => trivial
-                              | head count atom =>
-                                  change ExecutableSchemaAtomAuthorized schemas atom
-                                  have atomEqual :=
-                                    parseExtremaSink_atom_eq_body false first second
-                                      (.head count atom) parsed
-                                  simp only [Sink.atom] at atomEqual
-                                  rw [atomEqual]
-                                  exact secondAuthorized
-                              | tail count atom =>
-                                  change ExecutableSchemaAtomAuthorized schemas atom
-                                  have atomEqual :=
-                                    parseExtremaSink_atom_eq_body false first second
-                                      (.tail count atom) parsed
-                                  simp only [Sink.atom] at atomEqual
-                                  rw [atomEqual]
-                                  exact secondAuthorized
-                            · simp [parseSupportedSink, headName, tailName]
-                                at parsed
-                      | cons third tail =>
-                          simp [parseSupportedSink] at parsed
+  have h := parseSupportedSink_hereditary
+    (fun h ha => executableSchemaAtomAuthorized_hereditary schemas _ h _ ha)
+    parsed authorized
+  cases sink <;> exact h
 
 /-- The strict sink-list parser preserves lineage authorization for every
 decoded sink. -/
@@ -340,41 +248,11 @@ theorem parseSupportedSinkList_lineageAuthorized
         match sink with
         | .add atom | .head _ atom | .tail _ atom =>
             ExecutableSchemaAtomAuthorized schemas atom
-        | .remove _ => True
-  | [], sinks, parsed, _, sink, member => by
-      simp [parseSupportedSinkList] at parsed
-      subst sinks
-      simp at member
-  | source :: sources, sinks, parsed, authorized, sink, member => by
-      rcases authorized with ⟨sourceAuthorized, sourcesAuthorized⟩
-      unfold parseSupportedSinkList at parsed
-      cases sourceParsed : parseSupportedSink source with
-      | none => simp [sourceParsed] at parsed
-      | some first =>
-          cases restParsed : parseSupportedSinkList sources with
-          | none => simp [sourceParsed, restParsed] at parsed
-          | some rest =>
-              simp [sourceParsed, restParsed] at parsed
-              subst sinks
-              simp only [List.mem_cons] at member
-              rcases member with equal | member
-              · subst sink
-                cases first with
-                | add atom =>
-                    change ExecutableSchemaAtomAuthorized schemas atom
-                    exact parseSupportedSink_lineageAuthorized schemas sourceParsed
-                      sourceAuthorized
-                | remove atom => trivial
-                | head count atom =>
-                    change ExecutableSchemaAtomAuthorized schemas atom
-                    exact parseSupportedSink_lineageAuthorized schemas sourceParsed
-                      sourceAuthorized
-                | tail count atom =>
-                    change ExecutableSchemaAtomAuthorized schemas atom
-                    exact parseSupportedSink_lineageAuthorized schemas sourceParsed
-                      sourceAuthorized
-              · exact parseSupportedSinkList_lineageAuthorized schemas
-                  restParsed sourcesAuthorized sink member
+        | .remove _ => True :=
+  fun parsed authorized =>
+    parseSupportedSinkList_hereditary
+      (fun h ha => executableSchemaAtomAuthorized_hereditary schemas _ h _ ha)
+      parsed (fun _ ha => executableSchemaAtomsAuthorized_mem schemas authorized ha)
 
 /-- Strict template parsing carries semantic schema lineage from syntax into
 the structured rule consumed by rule-scoped execution. -/
@@ -382,46 +260,10 @@ theorem parseSupportedTemplate_lineageAuthorized
     (schemas : List RawExecFact) {source : Atom} {template : Template}
     (parsed : parseSupportedTemplate source = some template)
     (authorized : ExecutableSchemaAtomAuthorized schemas source) :
-    ExecutableSchemaAuthorizedTemplate schemas template := by
-  cases source with
-  | var name => simp [parseSupportedTemplate] at parsed
-  | symbol name => simp [parseSupportedTemplate] at parsed
-  | grounded value => simp [parseSupportedTemplate] at parsed
-  | expression children =>
-      cases children with
-      | nil => simp [parseSupportedTemplate] at parsed
-      | cons head tail =>
-          cases head with
-          | var name => simp [parseSupportedTemplate] at parsed
-          | grounded value => simp [parseSupportedTemplate] at parsed
-          | expression inner => simp [parseSupportedTemplate] at parsed
-          | symbol name =>
-              by_cases comma : name = ","
-              · subst name
-                change some (mkTemplate (tail.map Sink.add)) = some template
-                  at parsed
-                injection parsed with equal
-                subst template
-                rcases authorized with ⟨childrenAuthorized, _⟩
-                rcases childrenAuthorized with ⟨_, tailAuthorized⟩
-                intro sink member
-                rcases List.mem_map.mp member with ⟨atom, atomMember, equal⟩
-                subst sink
-                exact executableSchemaAtomsAuthorized_mem schemas
-                  tailAuthorized atomMember
-              · by_cases output : name = "O"
-                · subst name
-                  unfold parseSupportedTemplate at parsed
-                  cases sinksParsed : parseSupportedSinkList tail with
-                  | none => simp [sinksParsed] at parsed
-                  | some sinks =>
-                      simp [sinksParsed] at parsed
-                      subst template
-                      rcases authorized with ⟨childrenAuthorized, _⟩
-                      rcases childrenAuthorized with ⟨_, tailAuthorized⟩
-                      exact parseSupportedSinkList_lineageAuthorized schemas
-                        sinksParsed tailAuthorized
-                · simp [parseSupportedTemplate, comma, output] at parsed
+    ExecutableSchemaAuthorizedTemplate schemas template :=
+  parseSupportedTemplate_hereditary
+    (fun h ha => executableSchemaAtomAuthorized_hereditary schemas _ h _ ha)
+    parsed authorized
 
 /-- Decoding a supported directive transfers lineage authorization of its
 template syntax into the parsed scheduler template. -/
@@ -432,34 +274,16 @@ theorem decodeSupportedSourceExec_lineageAuthorized
     (templateAuthorized :
       ExecutableSchemaAtomAuthorized schemas raw.templateExpr) :
     ExecutableSchemaAuthorizedTemplate schemas directive.rule.tmpl := by
-  unfold decodeSupportedSourceExec at decoded
-  cases inputParsed : parseSupportedInput raw.inputExpr with
-  | none => simp [inputParsed] at decoded
-  | some input =>
-      simp only [inputParsed] at decoded
-      cases parsedTemplate : parseSupportedTemplate raw.templateExpr with
-      | none => simp [parsedTemplate] at decoded
-      | some template =>
-          simp [parsedTemplate] at decoded
-          subst directive
-          exact parseSupportedTemplate_lineageAuthorized schemas parsedTemplate
-            templateAuthorized
+  rcases decodeSupportedSourceExec_inv decoded with ⟨_, hTmpl, hEq, _⟩
+  rw [hEq]
+  exact parseSupportedTemplate_lineageAuthorized schemas hTmpl templateAuthorized
 
 private theorem decodeSupportedSourceExec_atom_eq_raw
     {raw : RawExecFact} {directive : SourceExecFact}
     (decoded : decodeSupportedSourceExec raw = some directive) :
     directive.atom = raw.atom := by
-  unfold decodeSupportedSourceExec at decoded
-  cases inputParsed : parseSupportedInput raw.inputExpr with
-  | none => simp [inputParsed] at decoded
-  | some input =>
-      simp only [inputParsed] at decoded
-      cases parsedTemplate : parseSupportedTemplate raw.templateExpr with
-      | none => simp [parsedTemplate] at decoded
-      | some template =>
-          simp [parsedTemplate] at decoded
-          subst directive
-          rfl
+  rcases decodeSupportedSourceExec_inv decoded with ⟨_, _, _, hEq⟩
+  exact hEq
 
 /-- Strict supported-directive decoding preserves the exact atom selected by
 the scheduler shell. -/
@@ -467,15 +291,9 @@ theorem extractSupportedSourceExecFact_atom_eq
     {atom : Atom} {directive : SourceExecFact}
     (decoded : extractSupportedSourceExecFact atom = some directive) :
     directive.atom = atom := by
-  unfold extractSupportedSourceExecFact at decoded
-  cases rawExtract : extractRawExecFact atom with
-  | none => simp [rawExtract] at decoded
-  | some raw =>
-      simp only [rawExtract] at decoded
-      calc
-        directive.atom = raw.atom :=
-          decodeSupportedSourceExec_atom_eq_raw decoded
-        _ = atom := extractRawExecFact_atom_eq rawExtract
+  rcases extractSupportedSourceExecFact_inv decoded with ⟨raw, hRaw, hDec⟩
+  exact (decodeSupportedSourceExec_atom_eq_raw hDec).trans
+    (extractRawExecFact_atom_eq hRaw)
 
 /-- A strictly decoded scheduler directive inherits lineage authorization from
 its exact executable syntax shell. -/
@@ -484,13 +302,11 @@ theorem extractSupportedSourceExecFact_lineageAuthorized
     (decoded : extractSupportedSourceExecFact atom = some directive)
     (authorized : ExecutableSchemaAtomAuthorized schemas atom) :
     ExecutableSchemaAuthorizedTemplate schemas directive.rule.tmpl := by
-  unfold extractSupportedSourceExecFact at decoded
-  cases rawExtract : extractRawExecFact atom with
-  | none => simp [rawExtract] at decoded
-  | some raw =>
-      simp only [rawExtract] at decoded
-      exact decodeSupportedSourceExec_lineageAuthorized schemas decoded
-        (executableSchemaAtomAuthorized_rawTemplate schemas rawExtract authorized)
+  rcases extractSupportedSourceExecFact_inv decoded with ⟨_, hRaw, hDec⟩
+  exact decodeSupportedSourceExec_lineageAuthorized schemas hDec
+    (executableSchemaAtomAuthorized_rawTemplate schemas hRaw authorized)
+
+/-! ### Rule-Scoped Queue Preservation -/
 
 /-- Parsing and scheduling compose at the executable-authority boundary: a
 strictly decoded, lineage-authorized shell cannot introduce an unauthorized
@@ -502,13 +318,11 @@ theorem cFireRuleScopedSourceExecFact_lineageAuthorized_of_extract
     (spaceWithin : AtomsWithin (ExecutableSchemaAtomAuthorized schemas) space)
     (atomAuthorized : ExecutableSchemaAtomAuthorized schemas atom) :
     AtomsWithin (ExecutableSchemaAtomAuthorized schemas)
-      (cFireRuleScopedSourceExecFact space directive) := by
-  apply cFireRuleScopedSourceExecFact_lineageAuthorized schemas space directive
+      (cFireRuleScopedSourceExecFact space directive) :=
+  cFireRuleScopedSourceExecFact_lineageAuthorized schemas space directive
     spaceWithin
-  · rw [extractSupportedSourceExecFact_atom_eq decoded]
-    exact atomAuthorized
-  · exact extractSupportedSourceExecFact_lineageAuthorized schemas decoded
-      atomAuthorized
+    (by rwa [extractSupportedSourceExecFact_atom_eq decoded])
+    (extractSupportedSourceExecFact_lineageAuthorized schemas decoded atomAuthorized)
 
 /-- Every strict scheduler candidate inherits both the selected atom's
 lineage and its parsed-template authorization from a member of the live
@@ -520,14 +334,10 @@ theorem cSupportedSourceExecFacts_lineageAuthorized
     (member : directive ∈ cSupportedSourceExecFacts space) :
     ExecutableSchemaAtomAuthorized schemas directive.atom ∧
       ExecutableSchemaAuthorizedTemplate schemas directive.rule.tmpl := by
-  unfold cSupportedSourceExecFacts at member
   rcases List.mem_filterMap.mp member with ⟨atom, atomMember, decoded⟩
   have atomAuthorized := spaceWithin atom atomMember
-  exact ⟨by
-    rw [extractSupportedSourceExecFact_atom_eq decoded]
-    exact atomAuthorized,
-    extractSupportedSourceExecFact_lineageAuthorized schemas decoded
-      atomAuthorized⟩
+  exact ⟨by rwa [extractSupportedSourceExecFact_atom_eq decoded],
+    extractSupportedSourceExecFact_lineageAuthorized schemas decoded atomAuthorized⟩
 
 /-- One actual rule-scoped queue transition preserves finite executable
 schema lineage under either unsupported-directive policy.  The consuming
@@ -539,57 +349,46 @@ theorem cRuleScopedSourceWorkQueueStep_lineageAuthorized
     (spaceWithin : AtomsWithin (ExecutableSchemaAtomAuthorized schemas) space)
     (moved : cRuleScopedSourceWorkQueueStep policy space = some next) :
     AtomsWithin (ExecutableSchemaAtomAuthorized schemas) next := by
+  unfold cRuleScopedSourceWorkQueueStep at moved
   cases policy with
   | leaveInert =>
-      unfold cRuleScopedSourceWorkQueueStep at moved
       cases selected : selectNextScheduled (cSupportedSourceExecFacts space) with
       | none => simp [selected] at moved
       | some directive =>
-          simp only [selected] at moved
-          injection moved with nextEqual
+          simp only [selected, Option.some.injEq] at moved
           subst next
-          have directiveAuthorized :=
+          have ⟨hAtom, hTmpl⟩ :=
             cSupportedSourceExecFacts_lineageAuthorized schemas space spaceWithin
               (selectNextScheduled_mem selected)
           exact cFireRuleScopedSourceExecFact_lineageAuthorized schemas space
-            directive spaceWithin directiveAuthorized.1 directiveAuthorized.2
+            directive spaceWithin hAtom hTmpl
   | consume =>
-      unfold cRuleScopedSourceWorkQueueStep at moved
       cases selected : selectNextScheduled (cRawExecFacts space) with
       | none => simp [selected] at moved
       | some raw =>
-          have rawMember : raw ∈ cRawExecFacts space :=
-            selectNextScheduled_mem selected
-          unfold cRawExecFacts at rawMember
-          rcases List.mem_filterMap.mp rawMember with
+          rcases List.mem_filterMap.mp (selectNextScheduled_mem selected) with
             ⟨atom, atomMember, rawExtract⟩
           have atomAuthorized := spaceWithin atom atomMember
-          have rawAuthorized : ExecutableSchemaAtomAuthorized schemas raw.atom := by
-            rw [extractRawExecFact_atom_eq rawExtract]
-            exact atomAuthorized
           cases decoded : decodeSupportedSourceExec raw with
           | none =>
-              simp only [selected, cConsumeRuleScopedRawExecFact_unsupported space raw decoded] at moved
-              injection moved with nextEqual
+              simp only [selected,
+                cConsumeRuleScopedRawExecFact_unsupported space raw decoded,
+                Option.some.injEq] at moved
               subst next
               exact morkEraseSupport_atomsWithin
-                (ExecutableSchemaAtomAuthorized schemas) space raw.atom
-                spaceWithin
+                (ExecutableSchemaAtomAuthorized schemas) space raw.atom spaceWithin
           | some directive =>
-              simp only [selected, cConsumeRuleScopedRawExecFact_supported space raw directive decoded] at moved
-              injection moved with nextEqual
+              simp only [selected,
+                cConsumeRuleScopedRawExecFact_supported space raw directive decoded,
+                Option.some.injEq] at moved
               subst next
-              have templateAuthorized :=
-                decodeSupportedSourceExec_lineageAuthorized schemas decoded
-                  (executableSchemaAtomAuthorized_rawTemplate schemas rawExtract
-                    atomAuthorized)
-              have directiveAuthorized :
-                  ExecutableSchemaAtomAuthorized schemas directive.atom := by
-                rw [decodeSupportedSourceExec_atom_eq_raw decoded,
-                  extractRawExecFact_atom_eq rawExtract]
-                exact atomAuthorized
               exact cFireRuleScopedSourceExecFact_lineageAuthorized schemas space
-                directive spaceWithin directiveAuthorized templateAuthorized
+                directive spaceWithin
+                (by rwa [decodeSupportedSourceExec_atom_eq_raw decoded,
+                  extractRawExecFact_atom_eq rawExtract])
+                (decodeSupportedSourceExec_lineageAuthorized schemas decoded
+                  (executableSchemaAtomAuthorized_rawTemplate schemas rawExtract
+                    atomAuthorized))
 
 /-- Exact-fuel rule-scoped execution preserves finite executable-schema
 lineage at every reachable state. -/
@@ -600,18 +399,16 @@ theorem cRuleScopedSourceWorkQueueRunN_lineageAuthorized
       AtomsWithin (ExecutableSchemaAtomAuthorized schemas)
         (cRuleScopedSourceWorkQueueRunN policy fuel space).1
   | 0, space, spaceWithin => by
-      simp [cRuleScopedSourceWorkQueueRunN]
-      exact spaceWithin
+      simpa [cRuleScopedSourceWorkQueueRunN] using spaceWithin
   | fuel + 1, space, spaceWithin => by
       simp only [cRuleScopedSourceWorkQueueRunN]
       cases moved : cRuleScopedSourceWorkQueueStep policy space with
       | none => simpa [moved] using spaceWithin
       | some next =>
-          have nextWithin := cRuleScopedSourceWorkQueueStep_lineageAuthorized
-            schemas policy space next spaceWithin moved
           simpa [moved] using
-            cRuleScopedSourceWorkQueueRunN_lineageAuthorized schemas policy fuel
-              next nextWithin
+            cRuleScopedSourceWorkQueueRunN_lineageAuthorized schemas policy fuel next
+              (cRuleScopedSourceWorkQueueStep_lineageAuthorized schemas policy
+                space next spaceWithin moved)
 
 section AxiomAudit
 

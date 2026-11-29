@@ -639,33 +639,19 @@ theorem call_source {atoms : List Atom} (program : IfCallProgram atoms) {c : Ato
                 (Completed.ArgumentBranchesRel.singleton_continuing_iff (fun stop =>
                   (DataAtom.grounded (.bool b)).not_stopped (by
                     simpa only [Entry.Value.erase_ofAtom] using stop.1))).mp conditionBranches
-              cases yesArguments with
-              | cons yesRel yesBranches =>
-                  have yesDelivered := atom_demand_source yesRel
-                  subst yesDelivered
-                  rw [readY] at yesBranches
-                  obtain ⟨_, noArguments, rfl⟩ :=
-                    yesBranches.continuing_singleton (fun stop => stop.2 rfl)
-                  cases noArguments with
-                  | cons noRel noBranches =>
-                      have noDelivered := atom_demand_source noRel
-                      subst noDelivered
-                      rw [readN] at noBranches
-                      obtain ⟨_, packets, rfl⟩ :=
-                        noBranches.continuing_singleton (fun stop => stop.2 rfl)
-                      cases packets
-                      rw [returnType] at calls
-                      simp only [List.map_cons, List.map_nil,
-                        Completed.argumentPrepend_packet] at calls
-                      cases calls with
-                      | cons callRel restCalls =>
-                          cases restCalls
-                          rw [assembled_eq] at callRel
-                          have answered := call_query_source program branches
-                            callRel
-                          exact publish_answers
-                            (by simp only [List.append_nil]; exact answered)
-                            clean priority
+              rw [AtomDemands.argumentsRel_pair_fixed yesArguments (readY _) (readN _)] at calls
+              rw [returnType] at calls
+              simp only [List.map_cons, List.map_nil,
+                Completed.argumentPrepend_packet] at calls
+              cases calls with
+              | cons callRel restCalls =>
+                  cases restCalls
+                  rw [assembled_eq] at callRel
+                  have answered := call_query_source program branches
+                    callRel
+                  exact publish_answers
+                    (by simp only [List.append_nil]; exact answered)
+                    clean priority
 
 /-! ## A complete run -/
 

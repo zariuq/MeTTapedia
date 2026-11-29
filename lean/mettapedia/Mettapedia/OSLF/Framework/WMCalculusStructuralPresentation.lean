@@ -16,10 +16,11 @@ and revision's two observational laws remain directed rules, with the existing
 premise-aware congruence rules. In particular no state unit is declared.
 
 The generic raw equation matcher does not enforce its `typeContext` during
-instantiation. The closed sorted-instance relation supplies that discipline,
-but the existing WM atom encoder uses free variables, so a typed open-context
-comparison needs a separate context-indexed instance theorem. This module
-states only relations earned by the current matcher.
+instantiation. The disciplined equation theory reads its instances at typed
+places of terms closed in free atoms, but the existing WM atom encoder uses
+free variables, so the typed instances here are root instances in an explicit
+free-variable context (`OpenSortedEquationInstance`). This module states only
+relations earned by the current matcher.
 -/
 
 set_option autoImplicit false
@@ -369,10 +370,9 @@ theorem typed_zero_instance (free : FreeTypeContext)
     simp only [combineZeroEquation, List.mem_cons, List.not_mem_nil,
       or_false, Prod.mk.injEq] at member
     obtain ⟨rfl, rfl⟩ := member
-    constructor
-    · simpa [applyBindings] using (encodeWM_isObject term)
-    · simpa [applyBindings, sortType] using
-        ((encodeWM_hasType_iff wmStructuralLanguageDef rfl free term).2 typed)
+    simpa [applyBindings, sortType] using
+      ((encodeWM_openPatternWellSorted_iff_bound wmStructuralLanguageDef rfl free []
+        term).2 typed)
   · simp [combineZeroEquation, applyBindings]
 
 theorem typed_comm_instance (free : FreeTypeContext)
@@ -395,14 +395,12 @@ theorem typed_comm_instance (free : FreeTypeContext)
     simp only [combineCommEquation, List.mem_cons, List.not_mem_nil,
       or_false, Prod.mk.injEq] at member
     rcases member with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · constructor
-      · simpa [bindings, applyBindings] using (encodeWM_isObject first)
-      · simpa [bindings, applyBindings, sortType] using
-          ((encodeWM_hasType_iff wmStructuralLanguageDef rfl free first).2 firstTyped)
-    · constructor
-      · simpa [bindings, applyBindings] using (encodeWM_isObject second)
-      · simpa [bindings, applyBindings, sortType] using
-          ((encodeWM_hasType_iff wmStructuralLanguageDef rfl free second).2 secondTyped)
+    · simpa [bindings, applyBindings, sortType] using
+        ((encodeWM_openPatternWellSorted_iff_bound wmStructuralLanguageDef rfl free []
+          first).2 firstTyped)
+    · simpa [bindings, applyBindings, sortType] using
+        ((encodeWM_openPatternWellSorted_iff_bound wmStructuralLanguageDef rfl free []
+          second).2 secondTyped)
   · simp [bindings, combineCommEquation, pCombine, applyBindings]
 
 theorem typed_assoc_instance (free : FreeTypeContext)
@@ -427,30 +425,27 @@ theorem typed_assoc_instance (free : FreeTypeContext)
     simp only [combineAssocEquation, List.mem_cons, List.not_mem_nil,
       or_false, Prod.mk.injEq] at member
     rcases member with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · constructor
-      · simpa [bindings, applyBindings] using (encodeWM_isObject first)
-      · simpa [bindings, applyBindings, sortType] using
-          ((encodeWM_hasType_iff wmStructuralLanguageDef rfl free first).2 firstTyped)
-    · constructor
-      · simpa [bindings, applyBindings] using (encodeWM_isObject second)
-      · simpa [bindings, applyBindings, sortType] using
-          ((encodeWM_hasType_iff wmStructuralLanguageDef rfl free second).2 secondTyped)
-    · constructor
-      · simpa [bindings, applyBindings] using (encodeWM_isObject third)
-      · simpa [bindings, applyBindings, sortType] using
-          ((encodeWM_hasType_iff wmStructuralLanguageDef rfl free third).2 thirdTyped)
+    · simpa [bindings, applyBindings, sortType] using
+        ((encodeWM_openPatternWellSorted_iff_bound wmStructuralLanguageDef rfl free []
+          first).2 firstTyped)
+    · simpa [bindings, applyBindings, sortType] using
+        ((encodeWM_openPatternWellSorted_iff_bound wmStructuralLanguageDef rfl free []
+          second).2 secondTyped)
+    · simpa [bindings, applyBindings, sortType] using
+        ((encodeWM_openPatternWellSorted_iff_bound wmStructuralLanguageDef rfl free []
+          third).2 thirdTyped)
   · simp [bindings, combineAssocEquation, pCombine, applyBindings]
 
 /-- A query of a named world supplies an open, well-sorted evidence value.
-The closed sorted-instance discipline cannot admit the same substitution,
+The bindings discipline closed in free atoms cannot admit the same substitution,
 because its two atom names have no types in the empty context. -/
 theorem named_evidence_open_not_closed :
     let term : WMTerm .evidence :=
       .extract (.state "world") (.query "question")
     let bindings : Bindings := [("e", encodeWM term)]
-    SortedBindingsIn wmStructuralLanguageDef specimenFree
+    SortedBindings wmStructuralLanguageDef specimenFree [] BinderScope.empty
         combineZeroEquation.typeContext bindings ∧
-      ¬ SortedBindings wmStructuralLanguageDef
+      ¬ SortedBindings wmStructuralLanguageDef FreeTypeContext.empty [] BinderScope.empty
         combineZeroEquation.typeContext bindings := by
   dsimp
   constructor
@@ -458,16 +453,13 @@ theorem named_evidence_open_not_closed :
     simp only [combineZeroEquation, List.mem_cons, List.not_mem_nil,
       or_false, Prod.mk.injEq] at member
     obtain ⟨rfl, rfl⟩ := member
-    constructor
-    · simpa [applyBindings] using
-        (encodeWM_isObject (.extract (.state "world") (.query "question")))
-    · simpa [applyBindings, sortType] using
-        ((encodeWM_hasType_iff wmStructuralLanguageDef rfl specimenFree
-          (.extract (.state "world") (.query "question"))).2
-          (by simp [AtomsTyped, specimenFree, sortType]))
+    simpa [applyBindings, sortType] using
+      ((encodeWM_openPatternWellSorted_iff_bound wmStructuralLanguageDef rfl specimenFree []
+        (.extract (.state "world") (.query "question"))).2
+        (by simp [AtomsTyped, specimenFree, sortType]))
   · intro closed
     have typed := (closed "e" (.base "BinaryEvidence")
-      (by simp [combineZeroEquation])).2
+      (by simp [combineZeroEquation])).1
     have typed' : HasType wmStructuralLanguageDef FreeTypeContext.empty []
         (encodeWM (.extract (.state "world") (.query "question")))
         (sortType .evidence) := by

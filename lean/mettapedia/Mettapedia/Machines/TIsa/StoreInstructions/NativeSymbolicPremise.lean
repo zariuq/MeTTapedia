@@ -42,6 +42,20 @@ variable {slot candidate : Word} {capacity : ℕ} {arena : Arena}
 def Layout.finish (layout : Layout slot candidate capacity arena) (remember : ℕ) : ℕ :=
   remember + 7 + layout.operands.width + layout.destination.width
 
+def Layout.writes (layout : Layout slot candidate capacity arena) (node : Node) : Finset ℕ :=
+  footprint layout.record.cell.address ∪ layout.destination.writes node
+
+def clobbers (dst : P1Source.Reg) : Finset Register :=
+  NativeRoleGate.clobbers ∪ (NativeEquationInputs.clobbers ∪ X86Immediate32.writes (X86BoundedLoad.physical dst))
+
+theorem clobbers_data (dst : P1Source.Reg) : clobbers dst ⊆ dataRegisters := by
+  refine Finset.union_subset NativeRoleGate.clobbers_data (Finset.union_subset NativeEquationInputs.clobbers_data ?_)
+  intro r written
+  simp only [X86Immediate32.writes, Finset.mem_insert, Finset.mem_singleton] at written
+  rcases written with rfl | rfl
+  · exact data_key _
+  · decide
+
 structure Layout.Placed (layout : Layout slot candidate capacity arena) (node : Node) (role : Role)
     (image : NativeImage.View) (start remember refused : ℕ) (result : Fin 16) : Prop where
   useGate : NativeRoleGate.Gate image start remember refused layout.identity (layout.uses.forRole role)
@@ -118,6 +132,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     letI : VectorOpcodeHandlers := vector
     ∃ after steps abstract,
       (X86FuelPrefix.fetches steps).run before = .ok () after ∧
+      X86StateFrame.Frame (clobbers dst) (if role.allows (st.levels level) id then layout.writes node else ∅) before after ∧
       executeInstructionWith (SymbolicExecution.profile knowledge).step st
         (.transform (.premise role pattern level index dst)) = .ok abstract ∧
       lookup after (X86BoundedLoad.physical dst) = some (abstract.machine.registers dst) ∧
@@ -146,7 +161,8 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       (X86FrameLoad.linkedHandlers other) extra vector denied placed.returns.noFits (X86BoundedLoad.physical dst) 0 placed.returns.no
     have memory := roleFrame.trans (X86StateFrame.registerOnly returned)
     refine ⟨after, probeCost + 1, st.write dst 0,
-      X86FuelPrefix.fetches_then probeCost 1 before checked after ranRole ranNo, ?_, ?_, ?_⟩
+      X86FuelPrefix.fetches_then probeCost 1 before checked after ranRole ranNo, ?_, ?_, ?_, ?_⟩
+    · exact memory.mono (Finset.union_subset_union (Finset.Subset.refl _) Finset.subset_union_right) (by simp)
     · simpa [allowed] using abstract
     · simpa [StoreInstructions.State.write, P1WordExecution.State.write] using value
     · exact ⟨fun address => memory.memory address (by simp), rfl, point⟩
@@ -187,7 +203,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     have rolePrefix := X86FuelPrefix.fetches_then probeCost 1 before checked marked ranRole ranMark
     have appended := X86FuelPrefix.fetches_then (probeCost + 1) 7 before marked published rolePrefix ranAppend
     refine ⟨after, (probeCost + 1 + 7) + 1, result,
-      X86FuelPrefix.fetches_then (probeCost + 1 + 7) 1 before published after appended ranYes, ?_, ?_, ?_⟩
+      X86FuelPrefix.fetches_then (probeCost + 1 + 7) 1 before published after appended ranYes, memory, ?_, ?_, ?_⟩
     · simpa [allowed, result] using abstract
     · simpa [result, StoreInstructions.State.setLevel, StoreInstructions.State.write, P1WordExecution.State.write] using value
     · simp only [if_true, levelExact]

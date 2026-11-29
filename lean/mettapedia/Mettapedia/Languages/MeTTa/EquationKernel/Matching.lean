@@ -14,6 +14,13 @@ the computed bindings, so the matcher is not part of the trust base: a wrong
 matcher could only cause refusals (`compressed_claim_sound`). Its
 completeness (`matchAtom_complete`) gives every step a compressed form that
 the checker accepts (`compressed_step_complete`).
+
+## References
+
+- F. Baader and T. Nipkow, *Term Rewriting and All That*, Cambridge University
+  Press, 1998.
+- R. Pollack, *How to Believe a Machine-Checked Proof*, in *Twenty-Five Years
+  of Constructive Type Theory*, Oxford University Press, 1998.
 -/
 
 set_option autoImplicit false
@@ -58,10 +65,8 @@ def Bindings.Covers (bindings : Bindings) (names : List Var) : Prop :=
 theorem lookup_cons (name key : Var) (value : Atom) (rest : Bindings) :
     ((key, value) :: rest).lookup name = if name = key then some value else rest.lookup name := by
   by_cases same : name = key
-  · subst same
-    simp [List.lookup]
-  · have different : (name == key) = false := by simpa using same
-    simp [List.lookup, different, same]
+  · subst same; simp [List.lookup]
+  · simp [List.lookup, show (name == key) = false by simpa using same, same]
 
 /-- Keys of the extended bindings come from the earlier bindings or the pattern. -/
 def Bindings.KeysFrom (extended bindings : Bindings) (names : List Var) : Prop :=
@@ -78,19 +83,14 @@ theorem matchAtom_complete (σ : Subst) :
   | .var name, bindings, agrees => by
       cases bound : bindings.lookup name with
       | none =>
-          refine ⟨(name, subst σ (.var name)) :: bindings, ?_, ?_, ?_, ?_, ?_⟩
-          · simp [matchAtom, bound]
+          refine ⟨(name, subst σ (.var name)) :: bindings, by simp [matchAtom, bound], ?_, ?_, ?_, ?_⟩
           · intro key value found
             rw [lookup_cons] at found
             split_ifs at found with same
-            · cases found
-              subst same
-              simp [subst]
+            · cases found; subst same; simp [subst]
             · exact agrees key value found
           · intro key member
-            simp only [vars, List.mem_singleton] at member
-            subst member
-            simp
+            simp only [vars, List.mem_singleton] at member; subst member; simp
           · intro key present
             rw [lookup_cons] at present
             split_ifs at present with same
@@ -99,36 +99,25 @@ theorem matchAtom_complete (σ : Subst) :
           · intro key present
             rw [lookup_cons]
             split_ifs with same
-            · subst same
-              exact absurd bound present
+            · subst same; exact absurd bound present
             · rfl
       | some value =>
-          have same : value = subst σ (.var name) := by
-            simpa [subst] using agrees name value bound
-          refine ⟨bindings, ?_, agrees, ?_, fun _ present => .inl present, fun _ _ => rfl⟩
-          · simp [matchAtom, bound, same]
-          · intro key member
-            simp only [vars, List.mem_singleton] at member
-            subst member
-            simp [bound]
-  | .symbol name, bindings, agrees =>
+          have same : value = subst σ (.var name) := by simpa [subst] using agrees name value bound
+          exact ⟨bindings, by simp [matchAtom, bound, same], agrees,
+            fun key member => by simp only [vars, List.mem_singleton] at member; subst member; simp [bound],
+            fun _ present => .inl present, fun _ _ => rfl⟩
+  | .symbol _, bindings, agrees =>
       ⟨bindings, by simp [matchAtom, subst], agrees, by simp [Bindings.Covers, vars],
         fun _ present => .inl present, fun _ _ => rfl⟩
-  | .grounded value, bindings, agrees =>
+  | .grounded _, bindings, agrees =>
       ⟨bindings, by simp [matchAtom, subst], agrees, by simp [Bindings.Covers, vars],
         fun _ present => .inl present, fun _ _ => rfl⟩
   | .expression patterns, bindings, agrees => by
       obtain ⟨extended, matched, extendedAgrees, covers, keysFrom, keeps⟩ :=
         matchAtoms_complete σ patterns bindings agrees
-      refine ⟨extended, ?_, extendedAgrees, ?_, ?_, keeps⟩
-      · rw [subst_expression]
-        simpa [matchAtom] using matched
-      · intro key member
-        rw [vars_expression] at member
-        exact covers key member
-      · intro key present
-        rw [vars_expression]
-        exact keysFrom key present
+      exact ⟨extended, by rw [subst_expression]; simpa [matchAtom] using matched, extendedAgrees,
+        fun key member => covers key (vars_expression patterns ▸ member),
+        fun key present => vars_expression patterns ▸ keysFrom key present, keeps⟩
 
 theorem matchAtoms_complete (σ : Subst) :
     ∀ (patterns : List Atom) (bindings : Bindings), bindings.AgreesWith σ →
@@ -144,23 +133,19 @@ theorem matchAtoms_complete (σ : Subst) :
         matchAtom_complete σ pattern bindings agrees
       obtain ⟨extended, rest, extendedAgrees, extendedCovers, extendedKeys, extendedKeeps⟩ :=
         matchAtoms_complete σ patterns middle middleAgrees
-      refine ⟨extended, ?_, extendedAgrees, ?_, ?_, ?_⟩
-      · simp [matchAtoms, first, rest]
+      refine ⟨extended, by simp [matchAtoms, first, rest], extendedAgrees, ?_, ?_, ?_⟩
       · intro key member
         rcases (by simpa [List.flatMap_cons] using member :
-            key ∈ vars pattern ∨ ∃ child ∈ patterns, key ∈ vars child) with here | ⟨child, childMember, inner⟩
-        · have present := middleCovers key here
-          rw [extendedKeeps key present]
-          exact present
-        · exact extendedCovers key (List.mem_flatMap.mpr ⟨child, childMember, inner⟩)
+            key ∈ vars pattern ∨ ∃ child ∈ patterns, key ∈ vars child) with here | ⟨child, cm, inner⟩
+        · have present := middleCovers key here; rwa [extendedKeeps key present]
+        · exact extendedCovers key (List.mem_flatMap.mpr ⟨child, cm, inner⟩)
       · intro key present
         rcases extendedKeys key present with earlier | there
         · rcases middleKeys key earlier with older | here
           · exact .inl older
           · exact .inr (List.mem_flatMap.mpr ⟨pattern, List.mem_cons_self .., here⟩)
-        · exact .inr (List.mem_flatMap.mpr (by
-            obtain ⟨child, member, inner⟩ := List.mem_flatMap.mp there
-            exact ⟨child, List.mem_cons_of_mem _ member, inner⟩))
+        · obtain ⟨child, member, inner⟩ := List.mem_flatMap.mp there
+          exact .inr (List.mem_flatMap.mpr ⟨child, List.mem_cons_of_mem _ member, inner⟩)
       · intro key present
         rw [extendedKeeps key (by rw [middleKeeps key present]; exact present), middleKeeps key present]
 
@@ -181,9 +166,36 @@ theorem subst_toSubst_of_agrees {bindings : Bindings} {σ : Subst} {atom : Atom}
     subst bindings.toSubst atom = subst σ atom := by
   apply subst_congr_getD
   intro name member
-  have present := covers name member
-  obtain ⟨value, found⟩ := Option.ne_none_iff_exists'.mp present
+  obtain ⟨value, found⟩ := Option.ne_none_iff_exists'.mp (covers name member)
   simp [Bindings.toSubst, found, agrees name value found]
+
+/-- Matching `left` against `subst σ left` from empty bindings, combined with
+right-only bindings from `σ`, recovers both `subst σ left` and `subst σ right`. -/
+private theorem matchAtom_complete_combined (σ : Subst) (left right : Atom) :
+    ∃ matched, matchAtom left (subst σ left) [] = some matched ∧
+      subst (matched ++ bindingsOn σ (rightOnly left right)).toSubst left = subst σ left ∧
+      subst (matched ++ bindingsOn σ (rightOnly left right)).toSubst right = subst σ right := by
+  obtain ⟨matched, matchedEq, agrees, covers, keysFrom, _⟩ :=
+    matchAtom_complete σ left [] (fun _ _ found => nomatch found)
+  let combined := matched ++ bindingsOn σ (rightOnly left right)
+  have onLeft : ∀ name ∈ vars left,
+      (combined.toSubst name).getD (.var name) = (σ name).getD (.var name) := by
+    intro name member
+    obtain ⟨value, found⟩ := Option.ne_none_iff_exists'.mp (covers name member)
+    simp [combined, Bindings.toSubst, lookup_append, found, agrees name value found]
+  refine ⟨matched, matchedEq, subst_congr_getD _ _ _ onLeft, subst_congr_getD _ _ _ fun name member => ?_⟩
+  by_cases hLeft : name ∈ vars left
+  · exact onLeft name hLeft
+  · have absent : matched.lookup name = none := by
+      by_contra present
+      rcases keysFrom name present with earlier | here
+      · exact earlier rfl
+      · exact hLeft here
+    have extraFound := lookup_bindingsOn σ (rightOnly left right) name
+      (by simp [rightOnly, member, hLeft])
+    simp only [Bindings.toSubst, lookup_append, absent, Option.none_or]
+    simp only [Bindings.toSubst] at extraFound
+    rw [extraFound]
 
 /-! ## Compressed step rows -/
 
@@ -230,36 +242,12 @@ theorem compressed_step_complete {program : List Atom} {table : List Claim} {pri
       have same := (equationSides_eq_some.mpr equation).symm.trans sides
       simp only [Option.some.injEq, Prod.mk.injEq] at same
       obtain ⟨rfl, rfl⟩ := same
-      let σ := bindings.toSubst
-      obtain ⟨matched, matchedEq, agrees, covers, keysFrom, _⟩ :=
-        matchAtom_complete σ left' [] (by intro _ _ found; cases found)
-      let combined := matched ++ bindingsOn σ (rightOnly left' right')
-      have combinedLeft : subst combined.toSubst left' = subst σ left' := by
-        apply subst_congr_getD
-        intro name member
-        obtain ⟨value, found⟩ := Option.ne_none_iff_exists'.mp (covers name member)
-        simp [combined, Bindings.toSubst, lookup_append, found, agrees name value found]
-      have combinedRight : subst combined.toSubst right' = subst σ right' := by
-        apply subst_congr_getD
-        intro name member
-        by_cases onLeft : name ∈ vars left'
-        · obtain ⟨value, found⟩ := Option.ne_none_iff_exists'.mp (covers name onLeft)
-          simp [combined, Bindings.toSubst, lookup_append, found, agrees name value found]
-        · have absent : matched.lookup name = none := by
-            by_contra present
-            rcases keysFrom name present with earlier | here
-            · exact earlier rfl
-            · exact onLeft here
-          have rightMember : name ∈ rightOnly left' right' := by simp [rightOnly, member, onLeft]
-          have extraFound := lookup_bindingsOn σ _ name rightMember
-          simp only [combined, Bindings.toSubst, lookup_append, absent, Option.none_or]
-          simp only [Bindings.toSubst] at extraFound
-          rw [extraFound]
-      have matchedAt : matchAtom left' (subst bindings.toSubst left') [] = some matched := matchedEq
+      obtain ⟨matched, matchedAt, combinedLeft, combinedRight⟩ :=
+        matchAtom_complete_combined bindings.toSubst left' right'
       unfold compressedClaim? compressedBindings
       simp only [atPrior, sides, found, matchedAt, Option.map_some, Option.bind_some]
-      apply (Row.claim?_exact _ _ _ _).mpr
-      exact .step atPrior equation cited (combinedLeft ▸ found) (combinedRight ▸ replaced)
+      exact (Row.claim?_exact _ _ _ _).mpr
+        (.step atPrior equation cited (combinedLeft ▸ found) (combinedRight ▸ replaced))
 
 /-! ## Sites given as patterns
 
@@ -306,11 +294,8 @@ theorem exists_hole_context (hole : Var) :
       ∃ context : Context, pattern = context.fill (.var hole) ∧ hole ∉ context.keptVars
   | .var name, once => by
       have same : name = hole := by
-        by_contra different
-        simp [vars, List.count_cons] at once
-        exact different once
-      subst same
-      exact ⟨.hole, rfl, by simp [Context.keptVars]⟩
+        by_contra different; simp [vars, List.count_cons] at once; exact different once
+      subst same; exact ⟨.hole, rfl, by simp [Context.keptVars]⟩
   | .symbol _, once => by simp [vars] at once
   | .grounded _, once => by simp [vars] at once
   | .expression atoms, once => by
@@ -318,19 +303,15 @@ theorem exists_hole_context (hole : Var) :
       obtain ⟨left, child, right, split, leftNone, childOnce, rightNone⟩ :=
         exists_unique_child hole atoms once
       obtain ⟨inner, childFill, innerFree⟩ := exists_hole_context hole child childOnce
-      refine ⟨.arg left inner right, ?_, ?_⟩
-      · rw [split, childFill]
-        rfl
-      · intro member
-        simp only [Context.keptVars, List.mem_append] at member
-        rcases member with (inLeft | inInner) | inRight
-        · exact absurd (List.count_pos_iff.mpr inLeft) (by omega)
-        · exact innerFree inInner
-        · exact absurd (List.count_pos_iff.mpr inRight) (by omega)
+      refine ⟨.arg left inner right, by rw [split, childFill]; rfl, fun member => ?_⟩
+      simp only [Context.keptVars, List.mem_append] at member
+      rcases member with (inLeft | inInner) | inRight
+      · exact absurd (List.count_pos_iff.mpr inLeft) (by omega)
+      · exact innerFree inInner
+      · exact absurd (List.count_pos_iff.mpr inRight) (by omega)
 termination_by pattern => sizeOf pattern
 decreasing_by
-  subst split
-  simp_wf
+  subst split; simp_wf
   have : sizeOf child < sizeOf (left ++ child :: right) := List.sizeOf_lt_of_mem (by simp)
   omega
 where
@@ -343,11 +324,10 @@ where
         simp only [List.flatMap_cons, List.count_append] at once
         by_cases here : (vars atom).count hole = 1
         · exact ⟨[], atom, rest, rfl, by simp, here, by omega⟩
-        · have later : (rest.flatMap vars).count hole = 1 := by omega
-          have none : (vars atom).count hole = 0 := by omega
-          obtain ⟨left, child, right, split, leftNone, childOnce, rightNone⟩ :=
-            exists_unique_child hole rest later
-          exact ⟨atom :: left, child, right, by simp [split], by simp [List.flatMap_cons, none, leftNone],
+        · obtain ⟨left, child, right, split, leftNone, childOnce, rightNone⟩ :=
+            exists_unique_child hole rest (by omega)
+          exact ⟨atom :: left, child, right, by simp [split],
+            by simp [List.flatMap_cons, show (vars atom).count hole = 0 by omega, leftNone],
             childOnce, rightNone⟩
 
 theorem Context.substitute_congr (context : Context) {σ τ : Subst}
@@ -357,17 +337,12 @@ theorem Context.substitute_congr (context : Context) {σ τ : Subst}
   | hole => rfl
   | arg left inner right ih =>
       simp only [Context.substitute]
-      have keep : ∀ child, child ∈ left ∨ child ∈ right → subst σ child = subst τ child := by
-        intro child member
-        apply subst_congr_getD
-        intro name inner'
-        apply agree
-        simp only [Context.keptVars, List.mem_append, List.mem_flatMap]
-        rcases member with here | there
-        · exact .inl (.inl ⟨child, here, inner'⟩)
-        · exact .inr ⟨child, there, inner'⟩
-      rw [List.map_congr_left (fun child member => keep child (.inl member)),
-        List.map_congr_left (fun child member => keep child (.inr member)),
+      have keep : ∀ child, child ∈ left ∨ child ∈ right → subst σ child = subst τ child :=
+        fun child member => subst_congr_getD _ _ _ fun name inner' => agree name <| by
+          simp only [Context.keptVars, List.mem_append, List.mem_flatMap]
+          exact member.elim (fun h => .inl (.inl ⟨child, h, inner'⟩)) (fun h => .inr ⟨child, h, inner'⟩)
+      rw [List.map_congr_left (fun child m => keep child (.inl m)),
+        List.map_congr_left (fun child m => keep child (.inr m)),
         ih (fun name member => agree name (by simp [Context.keptVars, member]))]
 
 /-- The claim of a step whose site is a pattern with one hole. -/
@@ -412,17 +387,15 @@ theorem contextClaim_sound {program : List Atom} {table : List Claim} {prior : N
           split_ifs at accepted with recovered
           simp only [Option.some.injEq, Prod.mk.injEq] at accepted
           obtain ⟨rfl, rfl⟩ := accepted
-          refine ⟨current, atPrior, ?_⟩
           obtain ⟨context, shape, free⟩ := exists_hole_context hole pattern conditions.1
           have stored := (Citation.valid_spaceOf.mpr conditions.2).mem
           rw [equationSides_eq_some.mp sides] at stored
           let σ := (inner ++ extra).toSubst
           have sameContext : context.substitute (Bindings.toSubst ((hole, subst σ left) :: around)) =
-              context.substitute (Bindings.toSubst ((hole, subst σ right) :: around)) := by
-            apply Context.substitute_congr
-            intro name member
-            have different : name ≠ hole := fun same => free (same ▸ member)
-            simp [Bindings.toSubst, lookup_cons, different]
+              context.substitute (Bindings.toSubst ((hole, subst σ right) :: around)) :=
+            Context.substitute_congr context fun name member => by
+              simp [Bindings.toSubst, lookup_cons, show name ≠ hole from fun same => free (same ▸ member)]
+          refine ⟨current, atPrior, ?_⟩
           rw [shape, Context.substitute_fill] at recovered ⊢
           have holeLeft : subst (Bindings.toSubst ((hole, subst σ left) :: around)) (.var hole) =
               subst σ left := by simp [subst, Bindings.toSubst]
@@ -442,19 +415,16 @@ def freshName (names : List Var) : Var :=
 
 theorem le_sum_of_mem_nat : ∀ {numbers : List Nat} {number : Nat}, number ∈ numbers → number ≤ numbers.sum
   | [], _, member => absurd member List.not_mem_nil
-  | head :: rest, number, member => by
+  | _ :: rest, _, member => by
       rcases List.mem_cons.mp member with rfl | later
       · simp
-      · have := le_sum_of_mem_nat later
-        simp only [List.sum_cons]
-        omega
+      · have := le_sum_of_mem_nat later; simp only [List.sum_cons]; omega
 
 theorem freshName_not_mem (names : List Var) : freshName names ∉ names := by
   intro member
   have bound : (freshName names).length ≤ (names.map String.length).sum :=
     le_sum_of_mem_nat (List.mem_map.mpr ⟨_, member, rfl⟩)
-  simp [freshName] at bound
-  omega
+  simp [freshName] at bound; omega
 
 theorem Context.substitute_empty (context : Context) :
     context.substitute SubstitutionAlgebra.empty = context := by
@@ -462,11 +432,9 @@ theorem Context.substitute_empty (context : Context) :
   | hole => rfl
   | arg left inner right ih =>
       simp only [Context.substitute, ih]
-      congr 1
-      · exact (List.map_congr_left fun child _ => SubstitutionAlgebra.subst_empty child).trans
-          (List.map_id left)
-      · exact (List.map_congr_left fun child _ => SubstitutionAlgebra.subst_empty child).trans
-          (List.map_id right)
+      exact congrArg₂ (Context.arg · inner ·)
+        ((List.map_congr_left fun c _ => SubstitutionAlgebra.subst_empty c).trans (List.map_id left))
+        ((List.map_congr_left fun c _ => SubstitutionAlgebra.subst_empty c).trans (List.map_id right))
 
 theorem Context.keptVars_subset (context : Context) (atom : Atom) :
     ∀ name ∈ context.keptVars, name ∈ vars (context.fill atom) :=
@@ -487,90 +455,48 @@ theorem contextClaim_complete {program : List Atom} {table : List Claim} {prior 
       obtain ⟨rfl, rfl⟩ := same
       let σ := bindings.toSubst
       obtain ⟨context, _, fill, replace⟩ := exists_context_of_subatom? found
-      rw [replace] at replaced
-      cases replaced
+      rw [replace] at replaced; cases replaced
       let hole := freshName (vars current)
-      have holeAbsent : hole ∉ vars current := freshName_not_mem _
       have holeFree : hole ∉ context.keptVars := fun member =>
-        holeAbsent (fill ▸ Context.keptVars_subset context _ hole member)
+        freshName_not_mem _ (fill ▸ Context.keptVars_subset context _ hole member)
       refine ⟨context.fill (.var hole), hole, ?_⟩
       have once : (vars (context.fill (.var hole))).count hole = 1 := by
-        rw [Context.count_fill, List.count_eq_zero_of_not_mem holeFree]
-        simp [vars]
-      -- matching the pattern against the current atom
+        rw [Context.count_fill, List.count_eq_zero_of_not_mem holeFree]; simp [vars]
       let ρ : Subst := fun name => if name = hole then some (subst σ left') else none
-      have ρContext : context.substitute ρ = context := by
-        refine (Context.substitute_congr context (τ := SubstitutionAlgebra.empty) ?_).trans
+      have ρContext : context.substitute ρ = context :=
+        (Context.substitute_congr context (τ := SubstitutionAlgebra.empty) fun name member => by
+          simp [ρ, show name ≠ hole from fun eq => holeFree (eq ▸ member), SubstitutionAlgebra.empty]).trans
           (Context.substitute_empty context)
-        intro name member
-        have different : name ≠ hole := fun equal => holeFree (equal ▸ member)
-        simp [ρ, different, SubstitutionAlgebra.empty]
       have ρPattern : subst ρ (context.fill (.var hole)) = current := by
-        rw [Context.substitute_fill, ρContext, ← fill]
-        simp [ρ, subst, σ]
+        rw [Context.substitute_fill, ρContext, ← fill]; simp [ρ, subst, σ]
       obtain ⟨around, aroundEq, aroundAgrees, aroundCovers, _, _⟩ :=
-        matchAtom_complete ρ (context.fill (.var hole)) [] (by intro _ _ found; cases found)
+        matchAtom_complete ρ (context.fill (.var hole)) [] (fun _ _ found => nomatch found)
       rw [ρPattern] at aroundEq
       have holeBound : around.lookup hole = some (subst σ left') := by
-        have present := aroundCovers hole (by
-          rw [Context.vars_fill]
-          exact .inr (by simp [vars]))
-        obtain ⟨value, found'⟩ := Option.ne_none_iff_exists'.mp present
-        rw [found', aroundAgrees hole value found']
-        simp [ρ]
-      -- matching the left side against the subatom
-      obtain ⟨inner, innerEq, innerAgrees, innerCovers, innerKeys, _⟩ :=
-        matchAtom_complete σ left' [] (by intro _ _ found; cases found)
-      let combined := inner ++ bindingsOn σ (rightOnly left' right')
-      have combinedLeft : subst combined.toSubst left' = subst σ left' := by
-        apply subst_congr_getD
-        intro name member
-        obtain ⟨value, found'⟩ := Option.ne_none_iff_exists'.mp (innerCovers name member)
-        simp [combined, Bindings.toSubst, lookup_append, found', innerAgrees name value found']
-      have combinedRight : subst combined.toSubst right' = subst σ right' := by
-        apply subst_congr_getD
-        intro name member
-        by_cases onLeft : name ∈ vars left'
-        · obtain ⟨value, found'⟩ := Option.ne_none_iff_exists'.mp (innerCovers name onLeft)
-          simp [combined, Bindings.toSubst, lookup_append, found', innerAgrees name value found']
-        · have absent : inner.lookup name = none := by
-            by_contra present
-            rcases innerKeys name present with earlier | here
-            · exact earlier rfl
-            · exact onLeft here
-          have rightMember : name ∈ rightOnly left' right' := by simp [rightOnly, member, onLeft]
-          have extraFound := lookup_bindingsOn σ _ name rightMember
-          simp only [combined, Bindings.toSubst, lookup_append, absent, Option.none_or]
-          simp only [Bindings.toSubst] at extraFound
-          rw [extraFound]
-      -- the kept parts are bound to themselves
+        obtain ⟨value, found'⟩ := Option.ne_none_iff_exists'.mp
+          (aroundCovers hole ((Context.vars_fill _ _ _).mpr (.inr (by simp [vars]))))
+        rw [found', aroundAgrees hole value found']; simp [ρ]
+      obtain ⟨inner, innerAt, combinedLeft, combinedRight⟩ :=
+        matchAtom_complete_combined σ left' right'
       have keptSame : ∀ value : Atom,
-          context.substitute (Bindings.toSubst ((hole, value) :: around)) = context := by
-        intro value
-        refine (Context.substitute_congr context (τ := SubstitutionAlgebra.empty) ?_).trans
+          context.substitute (Bindings.toSubst ((hole, value) :: around)) = context := fun value =>
+        (Context.substitute_congr context (τ := SubstitutionAlgebra.empty) fun name member => by
+          have different : name ≠ hole := fun eq => holeFree (eq ▸ member)
+          obtain ⟨bound, found'⟩ := Option.ne_none_iff_exists'.mp
+            (aroundCovers name ((Context.vars_fill _ _ _).mpr (.inl member)))
+          have agreed := aroundAgrees name bound found'
+          simp only [ρ, different, if_false, Option.getD_none] at agreed
+          simp [Bindings.toSubst, lookup_cons, different, found', agreed, SubstitutionAlgebra.empty]).trans
           (Context.substitute_empty context)
-        intro name member
-        have different : name ≠ hole := fun equal => holeFree (equal ▸ member)
-        have kept := aroundCovers name (by
-          rw [Context.vars_fill]
-          exact .inl member)
-        obtain ⟨bound, found'⟩ := Option.ne_none_iff_exists'.mp kept
-        have agreed := aroundAgrees name bound found'
-        simp only [ρ, different, if_false, Option.getD_none] at agreed
-        simp [Bindings.toSubst, lookup_cons, different, found', agreed, SubstitutionAlgebra.empty]
-      have innerAt : matchAtom left' (subst σ left') [] = some inner := innerEq
       unfold contextClaim?
       simp only [atPrior, sides, once, Citation.valid_spaceOf.mp cited, and_self, if_true, aroundEq,
         holeBound, innerAt]
-      have recovered : subst (Bindings.toSubst ((hole, subst combined.toSubst left') :: around))
+      have recovered : subst (Bindings.toSubst ((hole, subst (inner ++ bindingsOn σ (rightOnly left' right')).toSubst left') :: around))
           (context.fill (.var hole)) = current := by
-        rw [Context.substitute_fill, keptSame, combinedLeft, ← fill]
-        simp [subst, Bindings.toSubst, σ]
-      have target : subst (Bindings.toSubst ((hole, subst combined.toSubst right') :: around))
+        rw [Context.substitute_fill, keptSame, combinedLeft, ← fill]; simp [subst, Bindings.toSubst, σ]
+      have target : subst (Bindings.toSubst ((hole, subst (inner ++ bindingsOn σ (rightOnly left' right')).toSubst right') :: around))
           (context.fill (.var hole)) = context.fill (subst σ right') := by
-        rw [Context.substitute_fill, keptSame, combinedRight]
-        simp [subst, Bindings.toSubst]
-      simp only [combined] at recovered target
+        rw [Context.substitute_fill, keptSame, combinedRight]; simp [subst, Bindings.toSubst]
       rw [if_pos recovered, target]
 
 end Mettapedia.Languages.MeTTa.EquationKernel

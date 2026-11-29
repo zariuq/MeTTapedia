@@ -1,3 +1,4 @@
+import Mettapedia.Tools.AuditStandardAxioms
 import Mettapedia.GSLT.Compilation.BagRewritesOnTheStep
 import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSharedOutputControls
 import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
@@ -179,10 +180,4 @@ end Controls
 
 end Mettapedia.GSLT.Compilation.PetriPlanOnTheStep
 
-#print axioms Mettapedia.GSLT.Compilation.PetriPlanOnTheStep.compiles
-#print axioms Mettapedia.GSLT.Compilation.PetriPlanOnTheStep.step_iff_rootFiring
-#print axioms Mettapedia.GSLT.Compilation.PetriPlanOnTheStep.rootFiring_iff_rewrites
-#print axioms Mettapedia.GSLT.Compilation.PetriPlanOnTheStep.planStep_iff_rewrites
-#print axioms Mettapedia.GSLT.Compilation.PetriPlanOnTheStep.planStep_target
-#print axioms Mettapedia.GSLT.Compilation.PetriPlanOnTheStep.Controls.consume_steps
-#print axioms Mettapedia.GSLT.Compilation.PetriPlanOnTheStep.Controls.lone_token_stuck
+#audit_current_standard_axioms

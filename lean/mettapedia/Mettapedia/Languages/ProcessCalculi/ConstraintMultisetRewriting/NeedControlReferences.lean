@@ -33,6 +33,40 @@ def Control.names : Control A → List A
   | .task goal stack => goal.names ++ stack.flatMap Frame.names
   | .returned results stack => results.map Prod.snd ++ stack.flatMap Frame.names
 
+/-- Physical instruction selection does not need an interpretation of
+any snapshot outside the control's support. -/
+theorem selectWithReads_congr (program : Program) (control : Control Nat)
+    (firstMeta secondMeta : Nat → Option (Nat × List Nat))
+    (firstCell secondCell : Nat → Nat → Option CallTimeChoice.Suspension)
+    (headers : ∀ name ∈ control.names, firstMeta name = secondMeta name)
+    (cell : ∀ name ∈ control.names, ∀ index, firstCell name index = secondCell name index) :
+    selectWithReads program firstMeta firstCell control =
+      selectWithReads program secondMeta secondCell control := by
+  cases control with
+  | returned results stack =>
+    cases stack with
+    | nil => rfl
+    | cons frame rest => cases frame <;> rfl
+  | task goal stack =>
+    cases goal with
+    | eval source env code =>
+      have onMeta := headers source (by simp [Control.names, Goal.names])
+      have onCell := fun index => cell source (by simp [Control.names, Goal.names]) index
+      cases code <;> simp [selectWithReads, onMeta, onCell]
+    | forceVal source value =>
+      have onCell := fun index => cell source (by simp [Control.names, Goal.names]) index
+      cases value <;> simp [selectWithReads, onCell]
+    | alts source branches =>
+      cases branches with
+      | nil => rfl
+      | cons branch rest => cases branch; rfl
+    | seqK code env results | commitK cell results | followK results =>
+      cases results with
+      | nil => rfl
+      | cons result rest =>
+        obtain ⟨outcome, source⟩ := result
+        cases outcome <;> rfl
+
 @[simp] theorem Goal.names_map (change : A → B) (goal : Goal A) :
     (goal.map change).names = goal.names.map change := by
   cases goal <;> simp [Goal.names,Goal.map,List.map_map,resultMap,Function.comp_def]

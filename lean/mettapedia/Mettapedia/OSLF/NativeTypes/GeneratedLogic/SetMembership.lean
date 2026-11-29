@@ -61,6 +61,11 @@ theorem membership_flat : FlatSetLanguage membership hfRule 1 where
     rw [List.mem_singleton] at member
     subst member
     exact Or.inl ⟨"x", rfl, by simp⟩
+  byCapture := by
+    intro rule member
+    rw [show membership.rewrites = [memberRule] from rfl, List.mem_singleton] at member
+    subst member
+    rfl
 
 /-- The language has no atoms: its only constructor takes a set. -/
 theorem membership_pure (label : String) : ¬ AtomOf membership hfRule.category label := by
@@ -94,17 +99,18 @@ theorem member_fires (values : List Pattern) (index : ℕ) (bound : index < valu
     rw [matchPatternForRule_eq_syntactic]
     exact matchPattern_iff_matchRel.mpr (.collection (by decide) (.cons index bound .fvar .nilRest
       (member_bindings _ _)))
-  have fired := StepValid.rule (relEnv := relEnv) (index := 0) rfl matched (.nil _)
+  have fired := StepValid.rule (relEnv := relEnv) (index := 0) rfl matched (.nil _) rfl
   rwa [member_instance] at fired
 
 /-- **Every step of a presentation of a set leads to one of its members.** -/
 theorem member_of_step {values : List Pattern} {witness : Witness} {contractum : Pattern}
     (valid : StepValid relEnv membership (set values) witness contractum) : contractum ∈ values := by
   cases valid with
-  | @rule _ index rule initial final witnesses found matched premises =>
+  | @rule _ _ index rule initial final witnesses found matched premises reduced =>
     have isMember : rule = memberRule := List.mem_singleton.mp (List.mem_of_getElem? found)
     subst isMember
     cases premises
+    cases reduced
     rw [matchPatternForRule_eq_syntactic] at matched
     have related := matchPattern_iff_matchRel.mp matched
     cases related with

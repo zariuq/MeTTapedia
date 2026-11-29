@@ -18,10 +18,11 @@ open Lean Elab Command
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
 declare_syntax_cat baseSortOperand
-syntax "(" ident ":" str ")" : baseSortOperand
+syntax "(" ident (" as " str)? ":" str ")" : baseSortOperand
 
 declare_syntax_cat baseSortOperator
 syntax ident str str "[" baseSortOperand,* "]" : baseSortOperator
+syntax "grammar_entry " term : baseSortOperator
 
 /-- Declare pattern constructors and their ordered grammar table from one row list. -/
 syntax (name := declareBaseSortOperators) "declare_base_sort_operators " ident
@@ -34,6 +35,7 @@ elab_rules : command
       for row in rows.getElems do
         let rule ← withRef row do
           match row with
+          | `(baseSortOperator| grammar_entry $entry:term) => pure entry
           | `(baseSortOperator| $name:ident $label:str $category:str [$fields:baseSortOperand,*]) =>
               let mut binders : Array (TSyntax ``Lean.Parser.Term.bracketedBinder) := #[]
               let mut arguments : Array Term := #[]
@@ -41,14 +43,14 @@ elab_rules : command
               let mut names : Array Name := #[]
               for field in fields.getElems do
                 match field with
-                | `(baseSortOperand| ($parameter:ident : $sort:str)) =>
+                | `(baseSortOperand| ($parameter:ident $[as $field:str]? : $sort:str)) =>
                     let parameterName := parameter.getId.eraseMacroScopes
                     if names.contains parameterName then
                       throwErrorAt parameter "duplicate operator parameter {parameterName}"
                     names := names.push parameterName
                     binders := binders.push (← `(bracketedBinder| ($parameter : Pattern)))
                     arguments := arguments.push ⟨parameter.raw⟩
-                    let fieldName := Syntax.mkStrLit parameterName.toString
+                    let fieldName := field.getD (Syntax.mkStrLit parameterName.toString)
                     slots := slots.push (← `(($fieldName, $sort)))
                 | _ => throwUnsupportedSyntax
               elabCommand (← `(def $name $binders* : Pattern := $pattern $label [$arguments,*]))

@@ -24,6 +24,26 @@ import Mettapedia.Machines.TIsa.Derivation.SerialReopening
 import Mettapedia.Machines.TIsa.Derivation.SymbolicIndex
 import Mettapedia.Machines.TIsa.Derivation.SymbolicIndexedPorts
 import Mettapedia.Machines.TIsa.Derivation.FiniteUnifier
+import Mettapedia.Machines.TIsa.Derivation.Conditions.Specialize
+import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterCode
+import Mettapedia.Machines.TIsa.Derivation.Conditions.RetainedAskExamples
+import Mettapedia.Machines.TIsa.Derivation.Conditions.TableAnswerExamples
+import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursorExamples
+import Mettapedia.Machines.TIsa.Derivation.Conditions.RetainedPollExamples
+import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterTail
+import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterEffectExamples
+import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedCallTable
+import Mettapedia.Machines.TIsa.Derivation.Conditions.Instructions
+import Mettapedia.Machines.TIsa.Derivation.Conditions.TableWork
+import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedTableExamples
+import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedTableRetentionExamples
+import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSelection
+import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
+import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortQueries
+import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortSchedule
+import Mettapedia.Machines.TIsa.Derivation.Conditions.EnteredTheoryExamples
+import Mettapedia.Machines.TIsa.Derivation.Conditions.AskWork
+import Mettapedia.Machines.Specialization.InterleavedDriving
 
 /-!
 # The derivation of the transform calculus' abstract machine and instruction set
@@ -138,5 +158,24 @@ namespace Mettapedia.Machines.TIsa.Derivation
 #print axioms FiniteUnifier.finishes_at
 #print axioms FiniteUnifier.resume
 #print axioms FiniteUnifier.solved_exact
+#print axioms Conditions.StampedAsks.compiled_keys
+#print axioms Conditions.StampedAsks.compiled_queryReads
+#print axioms Conditions.EnteredTheory.World.slice_exact
+#print axioms Conditions.EnteredTheory.World.new_publication_authorized
+#print axioms Conditions.EnteredTheory.path_reaches
+#print axioms Conditions.EnteredTheory.checkpointRealization
+#print axioms Conditions.EnteredTheory.Examples.resumed_read_is_old_but_authority_is_live
+#print axioms Conditions.EnteredTheory.Examples.presence_alone_cannot_resume
+#print axioms Conditions.EnteredTheory.Examples.live_view_and_packet_cannot_resume
+#print axioms Conditions.EnteredTheory.Examples.read_view_and_packet_cannot_resume
+#print axioms Conditions.EnteredTheory.Examples.views_and_presence_cannot_resume
+#print axioms Conditions.AskWork.dispatches
+#print axioms Conditions.AskWork.work_wins_iff
+#print axioms Conditions.AskWork.Examples.long_rejection_prefix_dispatches
+#print axioms Conditions.AskWork.Examples.short_calls_lose_despite_dispatch_savings
+#print axioms Conditions.AskWork.Examples.longer_calls_win_after_reuse
+#print axioms Conditions.FinitePortQueries.Run.lift
+#print axioms Conditions.FinitePortQueries.Run.schedule
+#print axioms Conditions.FiringSequence.compiled_readCompleted_iff
 
 end Mettapedia.Machines.TIsa.Derivation

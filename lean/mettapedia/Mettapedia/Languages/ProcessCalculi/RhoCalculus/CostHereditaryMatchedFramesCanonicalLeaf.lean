@@ -28,7 +28,7 @@ selected them.
 The occurrence tokens determine the environment slots and both output names.
 The three possible support regimes are derived from positional availability;
 the caller supplies only the genuinely recursive child closure data. -/
-noncomputable def selectedCanonicalOccurrences_commonRestorationApex_of_closeSmaller
+theorem selectedCanonicalOccurrences_commonRestorationApex_of_closeSmaller
     {color : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
     (leftNode rightNode : CostStaticRegionNode rhoCIGSLT color targetFree)

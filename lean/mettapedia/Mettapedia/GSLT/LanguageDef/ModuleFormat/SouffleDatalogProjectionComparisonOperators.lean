@@ -58,7 +58,7 @@ theorem result_instantiated (sites : Pattern) (kind : Fin 6) (left right : Patte
 
 theorem step (environment : Engine.RelationEnv) (kind : Fin 6) (left right : Pattern) :
     ReferenceStep.Step environment language (call (source kind) left right) (result kind left right) := by
-  apply (ReferenceStep.step_rule_iff environment language _ _).mpr
+  apply (step_applier_iff environment _ _).mpr
   refine ⟨42 + kind.val,rule kind,rule_at kind,bindings left right,?_,bindings left right,?_,
     result_instantiated _ _ _ _⟩
   · rw [match_call]

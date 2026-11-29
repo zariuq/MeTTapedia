@@ -82,14 +82,6 @@ theorem MapsBasePremiseResults.toTarget {symbols : LanguageDefSymbolMap}
     MapsBasePremiseResultsAt symbols base base' source target :=
   fun bindings premise result member => mono _ _ _ (maps source bindings premise result member)
 
-/-- The default evaluator does not consult the language argument. -/
-theorem engineBasePremises_language_agnostic
-    (relEnv : RelationEnv) (firstLanguage secondLanguage : LanguageDef)
-    (bindings : Bindings) (premise : Premise) :
-    engineBasePremises relEnv firstLanguage bindings premise =
-      engineBasePremises relEnv secondLanguage bindings premise := by
-  cases premise <;> rfl
-
 end Mettapedia.GSLT.LanguageDef.StructuralSimulation
 
 namespace Mettapedia.GSLT.LanguageDef.SymbolMapSimulation
@@ -245,6 +237,33 @@ theorem mem_matchPattern_mapPattern (symbols : LanguageDefSymbolMap) {pattern te
 
 /-! ## Premises and bounded steps -/
 
+/-- Binding lookup commutes with the symbol action, which keeps schema names. -/
+theorem lookup_mapBindings (symbols : LanguageDefSymbolMap)
+    (bindings : Bindings) (name : String) :
+    (mapBindings symbols bindings).lookup name =
+      (bindings.lookup name).map (mapPattern symbols) := by
+  simp only [Bindings.lookup, find?_mapBindings, Option.map_map]
+  rfl
+
+/-- Binding a quantified parameter commutes with the symbol action, which keeps
+schema names. -/
+theorem mapBindings_bindParameter (symbols : LanguageDefSymbolMap) (bindings : Bindings)
+    (parameter : String) (element : Pattern) :
+    mapBindings symbols (Mettapedia.OSLF.MeTTaIL.ReferenceStep.bindParameter bindings parameter element) =
+      Mettapedia.OSLF.MeTTaIL.ReferenceStep.bindParameter (mapBindings symbols bindings) parameter
+        (mapPattern symbols element) := by
+  simp [Mettapedia.OSLF.MeTTaIL.ReferenceStep.bindParameter, mapBindings, List.filter_map,
+    Function.comp_def]
+
+/-- A closed collection bound to a name stays bound to the mapped collection. -/
+theorem lookup_mapBindings_collection (symbols : LanguageDefSymbolMap) {bindings : Bindings}
+    {name : String} {kind : CollType} {elements : List Pattern}
+    (found : bindings.lookup name = some (.collection kind elements none)) :
+    (mapBindings symbols bindings).lookup name =
+      some (.collection kind (elements.map (mapPattern symbols)) none) := by
+  rw [lookup_mapBindings, found]
+  simp [mapPattern]
+
 /-- Evidence for one premise maps along a symbol action, given that bounded
 steps at the same depth do. -/
 theorem premiseAt_map_of_stepAt_to {symbols : LanguageDefSymbolMap}
@@ -258,29 +277,45 @@ theorem premiseAt_map_of_stepAt_to {symbols : LanguageDefSymbolMap}
     PremiseAt base' language' fuel
       (mapBindings symbols initial) (mapPremise symbols premise)
       (mapBindings symbols final) := by
-  cases evidence with
-  | freshness member => exact .freshness (mapsBaseResults _ _ _ member)
-  | relationQuery member => exact .relationQuery (mapsBaseResults _ _ _ member)
-  | forAll member => exact .forAll (mapsBaseResults _ _ _ member)
-  | congruence recursive matched merged =>
-      rename_i premiseBindings premiseSource premiseTarget candidate
-      refine PremiseAt.congruence
-        (premiseBindings := mapBindings symbols premiseBindings)
-        (candidate := mapPattern symbols candidate) ?_ ?_ ?_
-      · rw [applyBindings_mapPattern]
-        exact steps recursive
-      · exact mem_matchPattern_mapPattern symbols matched
-      · exact mergeBindings_mapBindings_of_some symbols merged
-  | scopedRoot empty recursive matched merged =>
-      rename_i premiseBindings step candidate
-      refine PremiseAt.scopedRoot
-        (premiseBindings := mapBindings symbols premiseBindings)
-        (candidate := mapPattern symbols candidate)
-        (by simp [empty]) ?_ ?_ ?_
-      · rw [applyBindings_mapPattern]
-        exact steps recursive
-      · exact mem_matchPattern_mapPattern symbols matched
-      · exact mergeBindings_mapBindings_of_some symbols merged
+  induction premise generalizing initial final with
+  | forAll _ _ _ bodyMaps =>
+      cases evidence with
+      | forAll found bodies =>
+          exact .forAll (lookup_mapBindings_collection symbols found)
+            (forAllAt_iff.mpr fun mapped inside => by
+              obtain ⟨element, member, rfl⟩ := List.mem_map.mp inside
+              obtain ⟨result, body⟩ := forAllAt_iff.mp bodies element member
+              exact ⟨mapBindings symbols result,
+                mapBindings_bindParameter symbols initial _ element ▸ bodyMaps body⟩)
+  | freshness _ =>
+      cases evidence with
+      | freshness member => exact .freshness (mapsBaseResults _ _ _ member)
+  | relationQuery _ _ =>
+      cases evidence with
+      | relationQuery member => exact .relationQuery (mapsBaseResults _ _ _ member)
+  | congruence _ _ =>
+      cases evidence with
+      | congruence recursive matched merged =>
+          rename_i premiseBindings candidate
+          refine PremiseAt.congruence
+            (premiseBindings := mapBindings symbols premiseBindings)
+            (candidate := mapPattern symbols candidate) ?_ ?_ ?_
+          · rw [applyBindings_mapPattern]
+            exact steps recursive
+          · exact mem_matchPattern_mapPattern symbols matched
+          · exact mergeBindings_mapBindings_of_some symbols merged
+  | scopedStep _ =>
+      cases evidence with
+      | scopedRoot empty recursive matched merged =>
+          rename_i premiseBindings candidate
+          refine PremiseAt.scopedRoot
+            (premiseBindings := mapBindings symbols premiseBindings)
+            (candidate := mapPattern symbols candidate)
+            (by simp [empty]) ?_ ?_ ?_
+          · rw [applyBindings_mapPattern]
+            exact steps recursive
+          · exact mem_matchPattern_mapPattern symbols matched
+          · exact mergeBindings_mapBindings_of_some symbols merged
 
 /-- Evidence for a list of premises maps along a symbol action, given that
 bounded steps at the same depth do. -/
@@ -539,13 +574,6 @@ theorem premisesAt_map_of_structuralMorphism {base base' : BasePremiseEvaluator}
 
 /-! ## The evaluator with no external relation -/
 
-private theorem lookup_mapBindings (symbols : LanguageDefSymbolMap)
-    (bindings : Bindings) (name : String) :
-    (mapBindings symbols bindings).lookup name =
-      (bindings.lookup name).map (mapPattern symbols) := by
-  simp only [Bindings.lookup, find?_mapBindings, Option.map_map]
-  rfl
-
 private theorem freeVars_mapPattern (symbols : LanguageDefSymbolMap) (pattern : Pattern) :
     freeVars (mapPattern symbols pattern) = freeVars pattern := by
   induction pattern using Pattern.inductionOn with
@@ -718,13 +746,22 @@ theorem engineBasePremises_empty_maps_results (symbols : LanguageDefSymbolMap)
     MapsBasePremiseResults symbols (engineBasePremises RelationEnv.empty)
       (engineBasePremises RelationEnv.empty) := by
   intro language bindings premise result member
-  cases premise with
+  induction premise generalizing bindings result with
   | congruence left right =>
       simp [engineBasePremises] at member
   | scopedStep step =>
       simp [engineBasePremises, premiseStepWithEnv] at member
-  | forAll collection parameter body =>
-      simp [engineBasePremises, premiseStepWithEnv] at member
+  | forAll collection parameter body bodyMaps =>
+      simp only [engineBasePremises, premiseStepWithEnv] at member
+      obtain ⟨rfl, kind, elements, found, holds⟩ := mem_forAllStep_iff.mp member
+      simp only [mapPremise, engineBasePremises, premiseStepWithEnv]
+      refine mem_forAllStep_iff.mpr ⟨rfl, kind, elements.map (mapPattern symbols),
+        lookup_mapBindings_collection symbols found, fun mapped inside => ?_⟩
+      obtain ⟨element, member, rfl⟩ := List.mem_map.mp inside
+      obtain ⟨answer, answered⟩ := holds element member
+      refine ⟨mapBindings symbols answer, ?_⟩
+      rw [← mapBindings_bindParameter, ← engineBasePremises_eq_premiseStepWithEnv]
+      exact bodyMaps _ _ (by rwa [engineBasePremises_eq_premiseStepWithEnv])
   | freshness condition =>
       have memberEval : result ∈ premiseStepWithEnv RelationEnv.empty
           language bindings (.freshness condition) := member
@@ -764,7 +801,7 @@ theorem engineBasePremises_empty_mono (first second : LanguageDef)
     (bindings : Bindings) (premise : Premise) (result : Bindings)
     (member : result ∈ engineBasePremises RelationEnv.empty first bindings premise) :
     result ∈ engineBasePremises RelationEnv.empty second bindings premise :=
-  engineBasePremises_language_agnostic RelationEnv.empty first second bindings premise ▸ member
+  engineBasePremises_language_independent RelationEnv.empty first second bindings premise ▸ member
 
 /-- **One-step reduction is preserved along every structural presentation
 morphism that fixes the built-in relation name**, for the evaluator with no

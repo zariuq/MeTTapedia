@@ -136,8 +136,10 @@ private theorem firstSignatureApplicable :
       (afterArguments := Bindings.empty)
   · rfl
   · rfl
-  · exact ArgumentsApplicableRel.cons aType ATypeMatch
-      (ArgumentsApplicableRel.nil Bindings.empty)
+  · exact ArgumentsApplicableRel.cons
+      (ArgumentKindCut.not_of_ne (by simp [Atom.atomType])
+        (by simp [getMetaType, Atom.symbolType]))
+      aType ATypeMatch (ArgumentsApplicableRel.nil Bindings.empty)
   · exact RATypeMatch
 
 private theorem firstSignatureSelected :

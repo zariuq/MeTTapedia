@@ -41,7 +41,8 @@ def presentedPremiseAt (recursive : Pattern → List (Witness × Pattern)) (site
       | some (.collection _ elements none) =>
           (elements.foldr
             (fun element rest =>
-              (presentedPremiseAt recursive sites (bindParameter bindings parameter element) body).flatMap
+              (presentedPremiseAt recursive (bodySites sites collection parameter)
+                (bindParameter bindings parameter element) body).flatMap
                 fun entry => rest.map (entry.1 :: ·))
             [[]]).map fun bodies => (.forAll bodies, bindings)
       | _ => []
@@ -78,8 +79,8 @@ def presentedStepsAt : ℕ → Pattern → List (Witness × Pattern)
         | some rule =>
             (matchPatternForRule language rule source).flatMap fun initial =>
               (presentedPremisesAt relEnv language present (presentedStepsAt fuel) (captureSites rule) initial
-                rule.premises).map fun entry =>
-                  (.rule index initial entry.1, applyBindingsScoped (captureSites rule) entry.2 0 rule.right)
+                rule.premises).filterMap fun entry =>
+                  (ruleReduct? rule entry.2).map fun target => (.rule index initial entry.1, target)
 
 /-! ## Soundness -/
 
@@ -164,10 +165,10 @@ theorem stepValid_of_mem_presentedStepsAt : ∀ {fuel : ℕ} {source target : Pa
     split at rest
     · simp at rest
     · rename_i rule found
-      simp only [List.mem_flatMap, List.mem_map, Prod.mk.injEq] at rest
-      obtain ⟨initial, matched, ⟨witnesses, final⟩, premisesMember, rfl, rfl⟩ := rest
+      simp only [List.mem_flatMap, List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq] at rest
+      obtain ⟨initial, matched, ⟨witnesses, final⟩, premisesMember, reduct, reduced, rfl, rfl⟩ := rest
       exact .presentedRule found matched
-        (presentedPremisesValid_of_mem (stepValid_of_mem_presentedStepsAt (fuel := fuel)) premisesMember)
+        (presentedPremisesValid_of_mem (stepValid_of_mem_presentedStepsAt (fuel := fuel)) premisesMember) reduced
 
 /-! ## Completeness -/
 
@@ -263,7 +264,7 @@ theorem mem_presentedStepsAt_of_stepValid : ∀ {fuel : ℕ} {source target : Pa
       (witness, target) ∈ presentedStepsAt relEnv language present fuel source
   | fuel, source, target, witness, valid, bounded => by
     cases valid with
-    | @presentedRule _ _ index rule initial final witnesses found matched premises =>
+    | @presentedRule _ _ _ index rule initial final witnesses found matched premises reduced =>
       simp only [Witness.depth] at bounded
       obtain ⟨smaller, rfl⟩ : ∃ smaller, fuel = smaller + 1 := ⟨fuel - 1, by omega⟩
       have premisesBounded : ∀ witness ∈ witnesses, witness.depth ≤ smaller :=
@@ -274,10 +275,10 @@ theorem mem_presentedStepsAt_of_stepValid : ∀ {fuel : ℕ} {source target : Pa
         cases found
       simp only [presentedStepsAt, List.mem_flatMap, List.mem_range]
       refine ⟨index, indexBound, ?_⟩
-      simp only [found, List.mem_flatMap, List.mem_map, Prod.mk.injEq]
+      simp only [found, List.mem_flatMap, List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq]
       exact ⟨initial, matched, (witnesses, final),
         mem_presentedPremisesAt_of_valid (fun valid bounded => mem_presentedStepsAt_of_stepValid valid bounded)
-          premises premisesBounded, rfl, rfl⟩
+          premises premisesBounded, _, reduced, rfl, rfl⟩
 
 /-! ## Complete listings -/
 
@@ -289,7 +290,8 @@ def presentedPremiseEnough (check : Pattern → Bool) (sites : Pattern) : Bindin
       match bindings.lookup collection with
       | some (.collection _ elements none) =>
           elements.all fun element =>
-            presentedPremiseEnough check sites (bindParameter bindings parameter element) body
+            presentedPremiseEnough check (bodySites sites collection parameter) (bindParameter bindings parameter element)
+              body
       | _ => true
   | bindings, premise =>
       if isBase premise = true then true
@@ -413,13 +415,13 @@ theorem presentedDepth_le_of_enough : ∀ {fuel : ℕ} {source target : Pattern}
       StepValid relEnv language source witness target (.presented present) → witness.depth ≤ fuel
   | 0, source, target, witness, checked, valid => by
     cases valid with
-    | @presentedRule _ _ index rule initial final witnesses found matched premises =>
+    | @presentedRule _ _ _ index rule initial final witnesses found matched premises =>
       simp only [presentedEnough, List.all_eq_true, List.isEmpty_iff] at checked
       rw [checked rule (List.mem_of_getElem? found)] at matched
       cases matched
   | fuel + 1, source, target, witness, checked, valid => by
     cases valid with
-    | @presentedRule _ _ index rule initial final witnesses found matched premises =>
+    | @presentedRule _ _ _ index rule initial final witnesses found matched premises =>
       simp only [presentedEnough, List.all_eq_true] at checked
       have premisesBound := presentedDepth_le_of_premisesEnough
         (fun valid bounded => mem_presentedStepsAt_of_stepValid valid bounded)
@@ -447,18 +449,18 @@ theorem stepValid_presented_iff_of_premises_nil (noPremises : ∀ rule ∈ langu
   constructor
   · intro valid
     cases valid with
-    | presentedRule found matched premises =>
+    | presentedRule found matched premises reduced =>
       have none := noPremises _ (List.mem_of_getElem? found)
       rw [none] at premises
       cases premises
-      exact .rule found matched (by rw [none]; exact .nil _)
+      exact .rule found matched (by rw [none]; exact .nil _) reduced
   · intro valid
     cases valid with
-    | rule found matched premises =>
+    | rule found matched premises reduced =>
       have none := noPremises _ (List.mem_of_getElem? found)
       rw [none] at premises
       cases premises
-      exact .presentedRule found matched (by rw [none]; exact .presentedNil _)
+      exact .presentedRule found matched (by rw [none]; exact .presentedNil _) reduced
 
 /-- **Rules without premises step alike under every equational policy**: a theory reads only the boundaries of
 premises. -/
@@ -469,18 +471,18 @@ theorem stepValid_equational_iff_of_premises_nil {theory : Setoid Pattern}
   constructor
   · intro valid
     cases valid with
-    | equationalRule found matched premises =>
+    | equationalRule found matched premises reduced =>
       have none := noPremises _ (List.mem_of_getElem? found)
       rw [none] at premises
       cases premises
-      exact .rule found matched (by rw [none]; exact .nil _)
+      exact .rule found matched (by rw [none]; exact .nil _) reduced
   · intro valid
     cases valid with
-    | rule found matched premises =>
+    | rule found matched premises reduced =>
       have none := noPremises _ (List.mem_of_getElem? found)
       rw [none] at premises
       cases premises
-      exact .equationalRule found matched (by rw [none]; exact .equationalNil _)
+      exact .equationalRule found matched (by rw [none]; exact .equationalNil _) reduced
 
 /-! ## Listed presentations are equivalent presentations -/
 
@@ -508,8 +510,8 @@ theorem stepValid_equational_of_presented {theory : Setoid Pattern}
         StepValid relEnv language source witness target (.equational theory)
   | .rule _ _ witnesses, _, _, valid => by
     cases valid with
-    | presentedRule found matched premises =>
-      exact .equationalRule found matched (premisesValid_equational_of_presented related witnesses premises)
+    | presentedRule found matched premises reduced =>
+      exact .equationalRule found matched (premisesValid_equational_of_presented related witnesses premises) reduced
   | .base _, _, _, valid => by cases valid
   | .premiseStep _ _ _ _, _, _, valid => by cases valid
   | .forAll _, _, _, valid => by cases valid
@@ -582,8 +584,7 @@ def checkPresentedStep (source : Pattern) : Witness → Option Pattern
       | none => none
       | some rule =>
           if initial ∈ matchPatternForRule language rule source then
-            (checkPresentedPremises (captureSites rule) initial rule.premises witnesses).map
-              (fun final => applyBindingsScoped (captureSites rule) final 0 rule.right)
+            (checkPresentedPremises (captureSites rule) initial rule.premises witnesses).bind (ruleReduct? rule)
           else none
   | _ => none
 
@@ -615,7 +616,8 @@ def checkPresentedPremise (sites : Pattern) (bindings : Bindings) : Premise → 
   | .forAll collection parameter body, .forAll bodies =>
       match bindings.lookup collection with
       | some (.collection _ elements none) =>
-          if checkPresentedForAll sites bindings parameter body elements bodies = true then some bindings else none
+          if checkPresentedForAll (bodySites sites collection parameter) bindings parameter body elements bodies = true
+          then some bindings else none
       | _ => none
   | _, _ => none
 
@@ -643,8 +645,8 @@ theorem stepValid_of_checkPresentedStep : ∀ (witness : Witness) {source target
     · rename_i rule found
       split at checked
       · rename_i matched
-        obtain ⟨final, premisesChecked, rfl⟩ := Option.map_eq_some_iff.mp checked
-        exact .presentedRule found matched (premisesValid_of_checkPresentedPremises witnesses premisesChecked)
+        obtain ⟨final, premisesChecked, reduced⟩ := Option.bind_eq_some_iff.mp checked
+        exact .presentedRule found matched (premisesValid_of_checkPresentedPremises witnesses premisesChecked) reduced
       · cases checked
   | .base _, _, _, checked => by simp [checkPresentedStep] at checked
   | .premiseStep _ _ _ _, _, _, checked => by simp [checkPresentedStep] at checked

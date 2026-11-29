@@ -343,9 +343,11 @@ theorem nested_source_iff {Context World : Type} (environment : WorldEnvironment
 /-- Returning producer-completed data may check its type but cannot execute
 it as new code or change the host world. -/
 theorem completed_boundary_world {Context World : Type} {environment : WorldEnvironment Context World}
+    {planning : Option (CallPlanner Context World)}
     {policy : Policy} {label : Context} {world finalWorld : World} {live scope caller original expected value activation results}
     (source : Stateful.BoundaryRel environment label world live scope caller
-      (.native original (some expected) .completed) value activation results finalWorld (policy := policy)) :
+      (.native original (some expected) .completed) value activation results finalWorld
+        (policy := policy) (planning := planning)) :
     finalWorld = world := by
   cases source
   rfl
@@ -381,8 +383,10 @@ theorem completed_boundary_permute {Context World : Type} {environment : WorldEn
   boundary_permute schedule (fun a _ b _ _ => completed_boundary_swap a b) batch
 
 private theorem completed_batch_world_at {Context World : Type} {environment : WorldEnvironment Context World}
+    {planning : Option (CallPlanner Context World)}
     {policy : Policy} {label : Context} {world finalWorld : World} {live scope caller site rows results}
-    (source : Stateful.BoundaryBatchRel environment label world live scope caller site rows results finalWorld (policy := policy))
+    (source : Stateful.BoundaryBatchRel environment label world live scope caller site rows results finalWorld
+      (policy := policy) (planning := planning))
     (completed : ∃ original expected, site = .native original (some expected) .completed) : finalWorld = world :=
   match source with
   | .nil => rfl
@@ -394,9 +398,11 @@ private theorem completed_batch_world_at {Context World : Type} {environment : W
 termination_by structural source
 
 theorem completed_batch_world {Context World : Type} {environment : WorldEnvironment Context World}
+    {planning : Option (CallPlanner Context World)}
     {policy : Policy} {label : Context} {world finalWorld : World} {live scope caller original expected rows results}
     (source : Stateful.BoundaryBatchRel environment label world live scope caller
-      (.native original (some expected) .completed) rows results finalWorld (policy := policy)) :
+      (.native original (some expected) .completed) rows results finalWorld
+        (policy := policy) (planning := planning)) :
     finalWorld = world := completed_batch_world_at source ⟨_, _, rfl⟩
 
 /-- At completed provenance, the call's final world is precisely a world

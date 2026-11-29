@@ -818,170 +818,49 @@ private theorem compileTranslatePredicateWith_success_stable
     rw [ih.list _ _ _ _ _ _ listEq]
     exact compiled
 
-local macro "solve_app_core_fuel" fuel:ident ih:ident : tactic => `(tactic|
-  (intro env start head arguments term goals next classified compiled
-   change (compileAppCoreFuel (Nat.succ $fuel) env start head arguments =
-      .ok (term, goals, next)) at compiled
-   change (compileAppCoreFuel (Nat.succ ($fuel + 1)) env start head arguments =
-      .ok (term, goals, next))
-   rw [compileAppCoreFuel.eq_def] at compiled ⊢
-   simp only [classified] at compiled ⊢
-   clear classified
-   try (split at compiled <;> try contradiction)
-   all_goals try simp only [Bind.bind, Except.bind] at compiled ⊢
-   all_goals try (repeat' split at compiled)
-   all_goals try contradiction
-   all_goals try
-     exact compileAppDefaultFuel_success_stable $fuel $ih _ _ _ _ _ compiled
-   all_goals try simp_all [fresh]
-   all_goals try
-     have ambStable := compileAmbBranchesWith_success_stable
-       (fun counter expression =>
-         compileExprFuel $fuel env counter expression)
-       (fun counter expression =>
-         compileExprFuel ($fuel + 1) env counter expression)
-       (by
-         intro counter expression value branchCompiled
-         exact CompilerFuelStepAt.expr $ih env counter expression
-           value.1 value.2.1 value.2.2 branchCompiled)
-       _ _ _ (by assumption)
-     simp_all
-   all_goals grind [CompilerFuelStepAt.expr, CompilerFuelStepAt.pattern,
-     CompilerFuelStepAt.app, CompilerFuelStepAt.typedArgs,
-     CompilerFuelStepAt.argsAt, CompilerFuelStepAt.caseArms,
-     CompilerFuelStepAt.patternList, CompilerFuelStepAt.list,
-     compileTranslatePredicateWith_success_stable]))
+local macro "finish_app_core_fuel" fuel:ident ih:ident env:ident compiled:ident : tactic =>
+  `(tactic|
+    (try (split at $compiled:ident <;> try contradiction)
+     all_goals try simp only [Bind.bind, Except.bind] at $compiled:ident ⊢
+     all_goals try (repeat' split at $compiled:ident)
+     all_goals try contradiction
+     all_goals try
+       exact compileAppDefaultFuel_success_stable $fuel $ih _ _ _ _ _ $compiled:term
+     all_goals try simp_all [fresh]
+     all_goals try
+       have ambStable := compileAmbBranchesWith_success_stable
+         (fun counter expression =>
+           compileExprFuel $fuel $env:term counter expression)
+         (fun counter expression =>
+           compileExprFuel ($fuel + 1) $env:term counter expression)
+         (by
+           intro counter expression value branchCompiled
+           exact CompilerFuelStepAt.expr $ih $env:term counter expression
+             value.1 value.2.1 value.2.2 branchCompiled)
+         _ _ _ (by assumption)
+       simp_all
+     all_goals grind [CompilerFuelStepAt.expr, CompilerFuelStepAt.pattern,
+       CompilerFuelStepAt.app, CompilerFuelStepAt.typedArgs,
+       CompilerFuelStepAt.argsAt, CompilerFuelStepAt.caseArms,
+       CompilerFuelStepAt.patternList, CompilerFuelStepAt.list,
+       compileTranslatePredicateWith_success_stable]))
 
-local macro "prove_app_core_fuel" theoremName:ident kind:term : command =>
-  `(private theorem $theoremName (fuel : Nat)
-      (ih : CompilerFuelStepAt fuel) :
-      AppCoreFuelStableFor fuel $kind := by
-        unfold AppCoreFuelStableFor
-        solve_app_core_fuel fuel ih)
-
-prove_app_core_fuel compileAppCoreFuel_hQuote_stable .hQuote
-prove_app_core_fuel compileAppCoreFuel_hPredicate_stable .hPredicate
-prove_app_core_fuel compileAppCoreFuel_hTranslatePredicate_stable .hTranslatePredicate
-prove_app_core_fuel compileAppCoreFuel_hCallPredicate_stable .hCallPredicate
-prove_app_core_fuel compileAppCoreFuel_hAssertaPredicate_stable .hAssertaPredicate
-prove_app_core_fuel compileAppCoreFuel_hAssertzPredicate_stable .hAssertzPredicate
-prove_app_core_fuel compileAppCoreFuel_hRetractPredicate_stable .hRetractPredicate
-prove_app_core_fuel compileAppCoreFuel_hProcessMettaString_stable .hProcessMettaString
-prove_app_core_fuel compileAppCoreFuel_hUnquote_stable .hUnquote
-prove_app_core_fuel compileAppCoreFuel_hEmpty_stable .hEmpty
-prove_app_core_fuel compileAppCoreFuel_hCut_stable .hCut
-prove_app_core_fuel compileAppCoreFuel_hTest_stable .hTest
-prove_app_core_fuel compileAppCoreFuel_hTrace_stable .hTrace
-prove_app_core_fuel compileAppCoreFuel_hAndThen_stable .hAndThen
-prove_app_core_fuel compileAppCoreFuel_hOrElse_stable .hOrElse
-prove_app_core_fuel compileAppCoreFuel_hHashPlus_stable .hHashPlus
-prove_app_core_fuel compileAppCoreFuel_hHashMinus_stable .hHashMinus
-prove_app_core_fuel compileAppCoreFuel_hCons_stable .hCons
-prove_app_core_fuel compileAppCoreFuel_hIf_stable .hIf
-prove_app_core_fuel compileAppCoreFuel_hLet_stable .hLet
-prove_app_core_fuel compileAppCoreFuel_hLetStar_stable .hLetStar
-prove_app_core_fuel compileAppCoreFuel_hCase_stable .hCase
-prove_app_core_fuel compileAppCoreFuel_hCollapse_stable .hCollapse
-prove_app_core_fuel compileAppCoreFuel_hOnce_stable .hOnce
-prove_app_core_fuel compileAppCoreFuel_hSuperpose_stable .hSuperpose
-prove_app_core_fuel compileAppCoreFuel_hUnify_stable .hUnify
-prove_app_core_fuel compileAppCoreFuel_hSucceedsPredicate_stable .hSucceedsPredicate
-prove_app_core_fuel compileAppCoreFuel_hFor_stable .hFor
-prove_app_core_fuel compileAppCoreFuel_hChain_stable .hChain
-prove_app_core_fuel compileAppCoreFuel_hFoldall_stable .hFoldall
-prove_app_core_fuel compileAppCoreFuel_hForall_stable .hForall
-prove_app_core_fuel compileAppCoreFuel_hProgn_stable .hProgn
-prove_app_core_fuel compileAppCoreFuel_hProg1_stable .hProg1
-prove_app_core_fuel compileAppCoreFuel_hWithMutex_stable .hWithMutex
-prove_app_core_fuel compileAppCoreFuel_hTransaction_stable .hTransaction
-prove_app_core_fuel compileAppCoreFuel_hHyperpose_stable .hHyperpose
-prove_app_core_fuel compileAppCoreFuel_hUnique_stable .hUnique
-prove_app_core_fuel compileAppCoreFuel_hUnion_stable .hUnion
-prove_app_core_fuel compileAppCoreFuel_hIntersection_stable .hIntersection
-prove_app_core_fuel compileAppCoreFuel_hSubtraction_stable .hSubtraction
-prove_app_core_fuel compileAppCoreFuel_hEval_stable .hEval
-prove_app_core_fuel compileAppCoreFuel_hCatch_stable .hCatch
-prove_app_core_fuel compileAppCoreFuel_hCall_stable .hCall
-prove_app_core_fuel compileAppCoreFuel_hReduce_stable .hReduce
-prove_app_core_fuel compileAppCoreFuel_hGetTypeSpace_stable .hGetTypeSpace
-prove_app_core_fuel compileAppCoreFuel_hGetAtoms_stable .hGetAtoms
-prove_app_core_fuel compileAppCoreFuel_hGetType_stable .hGetType
-prove_app_core_fuel compileAppCoreFuel_hGetMetatype_stable .hGetMetatype
-prove_app_core_fuel compileAppCoreFuel_hMatch_stable .hMatch
-prove_app_core_fuel compileAppCoreFuel_hFind_stable .hFind
-prove_app_core_fuel compileAppCoreFuel_hDoubleEqual_stable .hDoubleEqual
-prove_app_core_fuel compileAppCoreFuel_hEqual_stable .hEqual
-prove_app_core_fuel compileAppCoreFuel_hAddAtom_stable .hAddAtom
-prove_app_core_fuel compileAppCoreFuel_hRemoveAtom_stable .hRemoveAtom
-prove_app_core_fuel compileAppCoreFuel_hBind_stable .hBind
-prove_app_core_fuel compileAppCoreFuel_hGetState_stable .hGetState
-prove_app_core_fuel compileAppCoreFuel_hChangeState_stable .hChangeState
-prove_app_core_fuel compileAppCoreFuel_other_stable .other
-
+set_option maxHeartbeats 12000000 in
+/-- Fuel stability compares successful runs of the same selected application
+body. Each recursive call uses the stability law at the preceding fuel. -/
 private theorem compileAppCoreFuel_all_kinds_stable (fuel : Nat)
-    (ih : CompilerFuelStepAt fuel) :
-    ∀ kind, AppCoreFuelStableFor fuel kind := by
-  intro kind
-  cases kind <;>
-    first
-    | exact compileAppCoreFuel_hQuote_stable fuel ih
-    | exact compileAppCoreFuel_hPredicate_stable fuel ih
-    | exact compileAppCoreFuel_hTranslatePredicate_stable fuel ih
-    | exact compileAppCoreFuel_hCallPredicate_stable fuel ih
-    | exact compileAppCoreFuel_hAssertaPredicate_stable fuel ih
-    | exact compileAppCoreFuel_hAssertzPredicate_stable fuel ih
-    | exact compileAppCoreFuel_hRetractPredicate_stable fuel ih
-    | exact compileAppCoreFuel_hProcessMettaString_stable fuel ih
-    | exact compileAppCoreFuel_hUnquote_stable fuel ih
-    | exact compileAppCoreFuel_hEmpty_stable fuel ih
-    | exact compileAppCoreFuel_hCut_stable fuel ih
-    | exact compileAppCoreFuel_hTest_stable fuel ih
-    | exact compileAppCoreFuel_hTrace_stable fuel ih
-    | exact compileAppCoreFuel_hAndThen_stable fuel ih
-    | exact compileAppCoreFuel_hOrElse_stable fuel ih
-    | exact compileAppCoreFuel_hHashPlus_stable fuel ih
-    | exact compileAppCoreFuel_hHashMinus_stable fuel ih
-    | exact compileAppCoreFuel_hCons_stable fuel ih
-    | exact compileAppCoreFuel_hIf_stable fuel ih
-    | exact compileAppCoreFuel_hLet_stable fuel ih
-    | exact compileAppCoreFuel_hLetStar_stable fuel ih
-    | exact compileAppCoreFuel_hCase_stable fuel ih
-    | exact compileAppCoreFuel_hCollapse_stable fuel ih
-    | exact compileAppCoreFuel_hOnce_stable fuel ih
-    | exact compileAppCoreFuel_hSuperpose_stable fuel ih
-    | exact compileAppCoreFuel_hUnify_stable fuel ih
-    | exact compileAppCoreFuel_hSucceedsPredicate_stable fuel ih
-    | exact compileAppCoreFuel_hFor_stable fuel ih
-    | exact compileAppCoreFuel_hChain_stable fuel ih
-    | exact compileAppCoreFuel_hFoldall_stable fuel ih
-    | exact compileAppCoreFuel_hForall_stable fuel ih
-    | exact compileAppCoreFuel_hProgn_stable fuel ih
-    | exact compileAppCoreFuel_hProg1_stable fuel ih
-    | exact compileAppCoreFuel_hWithMutex_stable fuel ih
-    | exact compileAppCoreFuel_hTransaction_stable fuel ih
-    | exact compileAppCoreFuel_hHyperpose_stable fuel ih
-    | exact compileAppCoreFuel_hUnique_stable fuel ih
-    | exact compileAppCoreFuel_hUnion_stable fuel ih
-    | exact compileAppCoreFuel_hIntersection_stable fuel ih
-    | exact compileAppCoreFuel_hSubtraction_stable fuel ih
-    | exact compileAppCoreFuel_hEval_stable fuel ih
-    | exact compileAppCoreFuel_hCatch_stable fuel ih
-    | exact compileAppCoreFuel_hCall_stable fuel ih
-    | exact compileAppCoreFuel_hReduce_stable fuel ih
-    | exact compileAppCoreFuel_hGetTypeSpace_stable fuel ih
-    | exact compileAppCoreFuel_hGetAtoms_stable fuel ih
-    | exact compileAppCoreFuel_hGetType_stable fuel ih
-    | exact compileAppCoreFuel_hGetMetatype_stable fuel ih
-    | exact compileAppCoreFuel_hMatch_stable fuel ih
-    | exact compileAppCoreFuel_hFind_stable fuel ih
-    | exact compileAppCoreFuel_hDoubleEqual_stable fuel ih
-    | exact compileAppCoreFuel_hEqual_stable fuel ih
-    | exact compileAppCoreFuel_hAddAtom_stable fuel ih
-    | exact compileAppCoreFuel_hRemoveAtom_stable fuel ih
-    | exact compileAppCoreFuel_hBind_stable fuel ih
-    | exact compileAppCoreFuel_hGetState_stable fuel ih
-    | exact compileAppCoreFuel_hChangeState_stable fuel ih
-    | exact compileAppCoreFuel_other_stable fuel ih
+    (ih : CompilerFuelStepAt fuel) (kind : AppCoreHead) :
+    AppCoreFuelStableFor fuel kind := by
+  unfold AppCoreFuelStableFor
+  intro env start head arguments term goals next classified compiled
+  change (compileAppCoreFuel (Nat.succ fuel) env start head arguments =
+    .ok (term, goals, next)) at compiled
+  change (compileAppCoreFuel (Nat.succ (fuel + 1)) env start head arguments =
+    .ok (term, goals, next))
+  rw [compileAppCoreFuel.eq_def] at compiled ⊢
+  simp only [classified] at compiled ⊢
+  clear classified
+  cases kind <;> finish_app_core_fuel fuel ih env compiled
 
 theorem compileAppCoreFuel_stable_step (fuel : Nat)
     (ih : CompilerFuelStepAt fuel) :
